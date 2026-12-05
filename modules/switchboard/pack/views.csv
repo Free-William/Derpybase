@@ -1,0 +1,6 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+board,Work across both boxes,board,work,status,title|needs_box|owner|owner_box|community|checker|cross_family,,,
+work,All work,table,work,,title|status|needs_box|owner|owner_box|checker|cross_family|result|claimed_at,,status,
+inbox,Messages,table,message,,author|community|to|subject|re|about,,,
+byhome,Messages by community,bars,message,community,,,,
+members,Members,table,member,,name|family|box|home|writer|last_beat,,box,

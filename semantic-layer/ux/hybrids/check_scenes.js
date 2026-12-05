@@ -10,7 +10,7 @@ require('./kit.js'); require('./entries/_scene-kit.js');
 const S = HK.scene; let fail = 0, n = 0;
 const eq = (what, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { fail++; console.log(`  FAIL ${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`); } else console.log(`  ok   ${what}: ${JSON.stringify(got)}`); };
 // what build.py inlines
-const data = JSON.parse(cp.execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${__dirname}'); import build; print(json.dumps({'hd': build.hybrid_data(), 'two': build.two_meanings(), 'expl': build.explain_data(), 'worlds': build.worlds_data()}))`], {maxBuffer: 1 << 26}).toString());
+const data = JSON.parse(cp.execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${__dirname}'); import build; print(json.dumps({'hd': build.hybrid_data(), 'two': build.two_meanings(), 'expl': build.explain_data(), 'worlds': build.worlds_data(), 'pipe': build.pipe_data()}))`], {maxBuffer: 1 << 26}).toString());
 
 console.log('1. Tall to star (record/hybrid.html, docs/24: five members, 20 tall rows)');
 { const src = fs.readFileSync(path.join(UX, 'record/hybrid-data.js'), 'utf8'), HD = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));
@@ -94,11 +94,71 @@ console.log('5. Many worlds (docs/images/src/modules_visual.html, starters/, the
   // "Eleven starters, two bigger worked examples, and invent your own": the starters folder and the picture's "Also" line
   const files = fs.readdirSync(path.join(ROOT, 'starters')).filter(f => f.endsWith('.md') && f !== 'README.md').map(f => f.slice(0, -3)), nonStarter = ['healthcare-flagship', 'invent-your-own'];
   eq('eleven starters in the folder (the flagship and invent-your-own are the other two)', [files.filter(f => !nonStarter.includes(f)).length, F.starters], [11, 11]);
-  eq('five shown as starters + six in "Also" = 11', [M.filter(m => /^Starter/.test(m.k)).length, F.also.length - 1, M.filter(m => /^Starter/.test(m.k)).length + F.also.length - 1], [5, 6, 11]);
-  eq('the "Also" line is read from the picture', html.includes('Also: ' + F.also.join(', ') + ', and <b>invent your own</b>'), true);
+  eq('five shown as starters + six in "Also" = 11', [M.filter(m => /^Starter/.test(m.k)).length, F.also.length, M.filter(m => /^Starter/.test(m.k)).length + F.also.length], [5, 6, 11]);
+  const picAlso = html.match(/Also: ([^<]*?), and <b>invent your own<\/b>/)[1].split(', '), idxNames = fs.readFileSync(path.join(ROOT, 'starters/README.md'), 'utf8');
+  eq('the "Also" line is the picture\'s, keeping only names in the starters/README.md index (no Campaign Studio)', [F.also, picAlso.filter(n => !idxNames.includes('[' + n + ']') && !idxNames.includes('[**' + n + '**]'))], [picAlso.filter(n => idxNames.includes('[' + n + ']')), ['Campaign Studio']]);
+  eq('every name in "Also" is a link in the starters index', F.also.every(n => idxNames.includes('[' + n + ']')), true);
   eq('Campaign Studio is a worked example in docs/24 (the second bigger one)', fs.readFileSync(path.join(ROOT, 'docs/24-studio-in-depth.md'), 'utf8').includes('Campaign Studio'), true);
   const fnd = require('fs').readFileSync(path.join(__dirname, 'entries/scene-worlds.js'), 'utf8');
   eq('the card\'s finding says 12 rows, 6 approved, 3 proposed, 3 held', ['12 rows, 6 approved, 3 proposed and 3 held', '6 rows in, 6 accounted for'].every(t => fnd.includes(t)), true); }
+
+console.log('6. The reviewer\'s fixes (the tower and hourglass reports, the drill note, the reshape repeats, the star owner, the blocks, the fixes)');
+{ const F = S.facts(data.pipe), py = (code) => JSON.parse(cp.execFileSync('python3', ['-c', `import json,sys; sys.path.insert(0,'${UX}'); ${code}`], {maxBuffer: 1 << 26}).toString());
+  // item 1: the report reads "21,893 approved · 4 proposed rows left out" (tall_table_app.html line 229: APP.approved, APP.proposed), counts taken from tall_table.html's data
+  const tt = fs.readFileSync(path.join(UX, 'tall_table.html'), 'utf8'), ap = JSON.parse(tt.match(/"approvals":(\{[^}]*\})/)[1]);
+  eq('1. approvals in the build are the bridge\'s (tall_table.html)', F.approvals, ap);
+  eq('1. approved + proposed are every row of the store', F.approvals.approved + F.approvals.proposed, F.tall);
+  eq('1. the report line', S.approvedLine(F), '21,893 approved · 4 proposed rows left out');
+  const app = fs.readFileSync(path.join(UX, 'tall_table_app.html'), 'utf8'); eq('1. the original prints it the same way', app.includes("`${fmt(APP.approved || 0)} approved · ${APP.proposed || 0} proposed rows left out`"), true);
+  // item 2: the architecture page pairs rows_in with fact_rows, and its gate box says "N held (gate + intake)"
+  const A = py("import architecture_bridge as ab; d = ab.build(); print(json.dumps({k: d[k] for k in ('rows_in', 'fact_rows', 'dictionary_rows', 'store_rows', 'holds_gate', 'holds_intake')}))");
+  eq('2. 2,204 file rows pair with 21,712 facts admitted (not the 22,388 intake rows)', [F.filesRows, F.factRows], [A.rows_in, A.fact_rows]);
+  eq('2. ...which are 2,204 and 21,712', [A.rows_in, A.fact_rows], [2204, 21712]);
+  eq('2. facts + dictionary rows are the store\'s rows', [F.factRows + F.dictRows, F.tall, A.dictionary_rows], [A.store_rows, A.store_rows, F.dictRows]);
+  eq('2. the intake count (22,388) is not the facts: it holds the dictionary rows and the refused file twice', [F.intake, F.intake - F.factRows > F.dictRows], [22388, true]);
+  const arch = fs.readFileSync(path.join(UX, 'architecture_app.html'), 'utf8'); eq('2. the original gate box reads "n held (gate + intake)"', arch.includes('held (${D.holds_gate} gate + ${D.holds_intake} intake)'), true);
+  eq('2. the gate box line', [S.heldSplit(F), S.heldLine(F)], [`${A.holds_gate} gate + ${A.holds_intake} intake`, `${A.holds_gate + A.holds_intake} held (${A.holds_gate} gate + ${A.holds_intake} intake)`]);
+  eq('2. 10 gate + 3 intake', S.heldSplit(F), '10 gate + 3 intake');
+  // item 3: "X counts for A but not for B", for every drilled cell, from the markdown's own lists
+  const T = S.twoFacts(data.two), cl = (n, k) => S.sameClause(T.customers.find(c => c.short === n), k);
+  eq('3. Birch under Sales', cl('Birch', 'sales'), 'Birch counts for Support but not for Sales');
+  eq('3. Birch under Support', cl('Birch', 'support'), 'Birch counts for Support but not for Sales');
+  eq('3. Cobalt under Sales', cl('Cobalt', 'sales'), 'Cobalt counts for Sales but not for Support');
+  eq('3. Cobalt under Support', cl('Cobalt', 'support'), 'Cobalt counts for Sales but not for Support');
+  eq('3. Aster, Dune and Elm agree under both, so there is no clause', ['Aster', 'Dune', 'Elm'].flatMap(n => ['sales', 'support'].map(k => cl(n, k))), Array(6).fill(null));
+  // item 6: repeats are cells beyond the first that a tall row fills
+  const C = {member: ['payer', 'sex', 'dob', 'zip'], all: ['payer', 'sex', 'dob', 'zip', 'svc_from', 'bill_kind', 'billing_name', 'billed_total', 'paid_total', 'paid_date']};
+  const R6 = data.expl.reshape, rf = (g, cols, d) => S.reshapeFacts(R6, g, cols, d);
+  eq('6. one row per claim, member columns, as of 2025-04-05: 6 repeats', rf('claim', C.member, '2025-04-05').copies, 6);
+  eq('6. one row per version, every column, ever: 15 repeats', rf('version', C.all, null).copies, 15);
+  // the same counts worked out here from the rows: a member row fills every claim's cell, a claim's own payer row fills one
+  { const rows = R6.rows, mem = a => rows.filter(r => r.entity === R6.member && r.attr === a).length;
+    const claims3 = S.reshapeFacts(R6, 'claim', C.member, '2025-04-05').rows.length;
+    eq('6. a member fact (sex, dob, zip) is one tall row filling one cell on each of the 3 claims: 2 repeats each = 6', [['sex', 'dob', 'zip'].map(mem), claims3, ['sex', 'dob', 'zip'].length * (claims3 - 1)], [[1, 1, 1], 3, 6]);
+    const nVer = R6.versions.length; eq('6. version/every column/ever: 6 versions; sex, dob, zip, 3 member rows x 5 repeats = 15', [nVer, 3 * (nVer - 1)], [6, 15]); }
+  // item 4: Paid belongs to Finance in Studio's LAYER_IDS; the star reads the owner from a copy of that list
+  const st = fs.readFileSync(path.join(UX, 'studio.html'), 'utf8'), lid = new Function('return ' + st.slice(st.indexOf('const LAYER_IDS = ') + 18, st.indexOf('};', st.indexOf('const LAYER_IDS = ')) + 1))();
+  const starSrc = fs.readFileSync(path.join(__dirname, 'entries/scene-star.js'), 'utf8'), mine = new Function('return ' + starSrc.slice(starSrc.indexOf('const LAYER_IDS = ') + 18, starSrc.indexOf('};', starSrc.indexOf('const LAYER_IDS = ')) + 1))();
+  eq('4. Studio puts paid in the Finance layer', [lid.fin.includes('paid'), lid.care.includes('paid')], [true, false]);
+  eq('4. the star\'s copy of the list is Studio\'s (every id it lists is in the same layer there)', Object.keys(mine).every(k => mine[k].every(id => lid[k].includes(id))), true);
+  eq('4. the star no longer says Paid is the Care layer\'s', [/owned by the Care layer/.test(starSrc), /owned by the \$\{OWNER\.paid\}/.test(starSrc)], [false, true]);
+  // item 5: a block never spans two categories, so every kind in the key shows
+  { const bad = []; for (const tag of S.TAGS) for (const table of [false, true]) for (const per of [100, 1000]) { const R = S.runs(F, tag, table), cells = S.cells(R, per);
+      const seen = new Set(cells.map(c => c.k)), rowsIn = cells.reduce((a, c) => a + c.n, 0), perKind = {}; cells.forEach(c => { perKind[c.k] = (perKind[c.k] || 0) + c.n; });
+      if (R.key.some(e => !seen.has(e.k)) || rowsIn !== R.total || cells.some(c => c.n > per) || R.key.some(e => perKind[e.k] !== e.n)) bad.push([tag, table, per]); }
+    eq('5. at 100 and 1000 per block, every kind in the key has a block and the blocks add to every row (all tags, both stages)', bad, []);
+    const R = S.runs(F, 'approval', false), c1 = S.cells(R, 100), kinds = k => c1.filter(c => c.k === k).length;
+    eq('5. by gate result at 100 per block: held, repeats and refused each show (10, 40, 441 rows)', [kinds('held') >= 1, kinds('unchanged') >= 1, kinds('refused') >= 1, R.key.map(e => [e.k, e.n])], [true, true, true, [['admitted', 21897], ['unchanged', 40], ['held', 10], ['refused', 441]]]);
+    eq('5. the key says the block count differs from N/100', /never mixes two kinds of row/.test(S.cellNote(R, 100, S.runs(F, 'approval', true))), true); }
+  // items 7 and 8: refusals whose fix fits (the hybrid jumps to the furthest step; same-total fixes both pieces at once), and a Sales-only crosstab is not refused over the hidden default cell
+  global.HYBRIDS.length = 0; require('./entries/scene-hybrid.js'); require('./entries/scene-same-total.js');
+  const hy = HYBRIDS.find(h => h.id === 'scene-hybrid'), sm = HYBRIDS.find(h => h.id === 'scene-same-total'), apply = (r, f) => (f.fix.set || [f.fix]).reduce((a, z) => HK.set(a, z.path, z.value), r);
+  const mk = (h, spec) => { let r = h.recipe; h.slots.forEach((sl, i) => { r = HK.set(r, sl.path, spec.split('|')[i]); }); return r; };
+  for (const [h, spec] of [[hy, 'members|or|on|all'], [hy, 'members|or|off|payer'], [hy, 'atoms|and|off|all'], [sm, 'tiles|sales|down|aster:support']]) { const r = mk(h, spec), f = h.fits(r, HK); eq(`7. ${spec} is refused, and its fix fits`, [!!f, f && !h.fits(apply(r, f), HK)], [true, true]); }
+  eq('7. hybrid members|or|on|all: one jump, to the measure', apply(mk(hy, 'members|or|on|all'), hy.fits(mk(hy, 'members|or|on|all'), HK)).run.upto, 'measure');
+  eq('7. hybrid members|or|off|payer: one jump, to the guard (the furthest step any piece needs is the guard)', apply(mk(hy, 'members|or|off|payer'), hy.fits(mk(hy, 'members|or|off|payer'), HK)).run.upto, 'guard');
+  eq('8. a Sales-only crosstab with the default drill cell fits', sm.fits(mk(sm, 'crosstab|sales|down|cobalt:support'), HK), null);
+  eq('8. ...but at the drill stage the hidden cell is still refused', !!sm.fits(mk(sm, 'drill|sales|down|cobalt:support'), HK), true); }
 
 console.log(fail ? `\n${fail} of ${n} checks failed` : `\nall ${n} scene checks match the originals`);
 process.exit(fail ? 1 : 0);

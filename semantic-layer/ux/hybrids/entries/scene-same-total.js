@@ -4,6 +4,16 @@
 // come from starters/two-meanings.md (K.TWO), the two definitions run as code from R1 and R2, and the crosstab is drawn the way Studio's
 // crosstab drills: pick the measures, which way the table runs, and which cell to open.
 const SAME_CELLS = ['none'].concat(['aster', 'birch', 'cobalt', 'dune', 'elm'].flatMap(c => ['sales', 'support'].map(m => c + ':' + m)));
+// One refusal at a time; `fits` below follows the fixes until the recipe fits, and offers them together as a `set` when one is not enough.
+const sameCheck = r => {
+  const up = ['tiles', 'crosstab', 'drill', 'decision'].indexOf(r.figure.upto), cell = r.drill.cell, def = 'cobalt:support';
+  if (cell !== 'none' && cell !== def && up < 2) return {why: `A drill opens from a crosstab cell, and the figure stops at ${up ? 'the crosstab' : 'the tiles'}, before the drill.`, label: 'Show up to the drill', fix: {path: 'figure.upto', value: 'drill'}};
+  if (up === 0 && (r.layout.is !== 'down')) return {why: 'The tiles have no table to turn sideways; the crosstab comes next.', label: 'Show up to the crosstab', fix: {path: 'figure.upto', value: 'crosstab'}};
+  // a drilled cell only matters from the drill stage on; before it the cell is not drawn
+  if (up >= 2 && cell !== 'none' && r.measures.show !== 'both' && cell.split(':')[1] !== r.measures.show) return {why: `That cell sits under ${cell.split(':')[1] === 'sales' ? 'Sales' : 'Support'}, which isn’t one of the measures shown.`, label: 'Show both measures', fix: {path: 'measures.show', value: 'both'}};
+  if (up === 3 && r.measures.show !== 'both') return {why: 'The decision is between the two definitions, so it needs both measures on the board.', label: 'Show both measures', fix: {path: 'measures.show', value: 'both'}};
+  return null;
+};
 HYBRIDS.push({
   id: 'scene-same-total',
   title: 'Same total, different people',
@@ -36,12 +46,10 @@ HYBRIDS.push({
         if ((m = n.match(/ (?:drill(?:ing)?(?: down)?(?: into| on| to)?|open|into|rows behind) (?:the )?(aster|birch|cobalt|dune|elm)(?: studio| bakery| and co| outfitters| street florist)?(?: (?:under|for|in|by|on) (?:the )?(sales|support))? /))) return [m[1] + ':' + (m[2] || 'support'), m[0].trim()]; return null; },
     }},
   fits(r, K) {
-    const up = ['tiles', 'crosstab', 'drill', 'decision'].indexOf(r.figure.upto), cell = r.drill.cell, def = 'cobalt:support';
-    if (cell !== 'none' && cell !== def && up < 2) return {why: `A drill opens from a crosstab cell, and the figure stops at ${up ? 'the crosstab' : 'the tiles'}, before the drill.`, label: 'Show up to the drill', fix: {path: 'figure.upto', value: 'drill'}};
-    if (up === 0 && (r.layout.is !== 'down')) return {why: 'The tiles have no table to turn sideways; the crosstab comes next.', label: 'Show up to the crosstab', fix: {path: 'figure.upto', value: 'crosstab'}};
-    if (cell !== 'none' && r.measures.show !== 'both' && cell.split(':')[1] !== r.measures.show) return {why: `That cell sits under ${cell.split(':')[1] === 'sales' ? 'Sales' : 'Support'}, which isn’t one of the measures shown.`, label: 'Show both measures', fix: {path: 'measures.show', value: 'both'}};
-    if (up === 3 && r.measures.show !== 'both') return {why: 'The decision is between the two definitions, so it needs both measures on the board.', label: 'Show both measures', fix: {path: 'measures.show', value: 'both'}};
-    return null;
+    const first = sameCheck(r); if (!first) return null;
+    const set = [first.fix], why = [first.why], labels = [first.label]; let cur = K.set(r, first.fix.path, first.fix.value);
+    for (let i = 0; i < 4; i++) { const f = sameCheck(cur); if (!f) break; set.push(f.fix); why.push(f.why); labels.push(f.label); cur = K.set(cur, f.fix.path, f.fix.value); }
+    return set.length === 1 ? first : {why: why.join(' '), label: labels.join(' and ').replace(/ and Show/g, ' and show'), fix: {set}};
   },
   needs: ['data: the five-row sample and its store rows R1 to R14 (starters/two-meanings.md)', 'measure: a definition read from a rule row and run over the customers', 'crosstab: customers by measures, turnable, with a cell that drills to the rows behind it', 'card: the decision row D-1 with its options'],
   height: 700,
@@ -91,7 +99,7 @@ HYBRIDS.push({
       // 2. the crosstab and 3. the drill
       let tableY = y, tableH = 0;
       if (up >= 1) {
-        const showTip = up >= 2 && cell !== 'none', tabW = narrow || !showTip ? W - 2 * m : Math.round((W - 2 * m) * .6), n = F.customers.length;
+        const showTip = up >= 2 && cell !== 'none', askTip = up === 2 && cell === 'none', tabW = narrow || !(showTip || askTip) ? W - 2 * m : Math.round((W - 2 * m) * .6), n = F.customers.length;
         const rh = narrow ? 44 : 56, head = 30;
         g2 += T(m + 18, y + 26, `WHO COUNTS, AND WHY · REPORT DATE ${longDate(F.report).toUpperCase()}`, {px: 9.5, w: 750, c: mut});
         const hit = (c, k) => dc && dcust && c.key === dcust.key && k === dmz;
@@ -114,31 +122,43 @@ HYBRIDS.push({
           tableH = head + 36 + n * rh + 28;
         } else {
           // customers across: a column per customer, a row per column of the sample and per measure
-          const cw = (tabW - 36 - (narrow ? 64 : 110)) / n, x0 = m + 18 + (narrow ? 64 : 110), rows = [['last_order', c => c.last_order], ['contract_end', c => c.contract_end || '(blank)'], ...ms.map(k => [`${NAME[k]} (${RULE[k].id})`, null, k])];
+          const cw = (tabW - 36 - (narrow ? 64 : 110)) / n, x0 = m + 18 + (narrow ? 64 : 110), rows = [['last_order', c => narrow ? dm(c.last_order) : c.last_order], ['contract_end', c => c.contract_end ? (narrow ? dm(c.contract_end) : c.contract_end) : '(blank)'], ...ms.map(k => [`${NAME[k]} (${RULE[k].id})`, null, k])];
           F.customers.forEach((c, i) => { const d = differs(c) && both; if (d) g2 += `<rect x="${x0 + i * cw - 3}" y="${y + 36}" width="${cw}" height="${52 + rows.length * 56 - 8}" rx="7" fill="${tint(INDIGO, 8)}"/>`; g2 += T(x0 + i * cw + cw / 2 - 3, y + 54, c.short, {px: narrow ? 10.5 : 12.5, w: d ? 750 : 650, c: ink, a: 'middle'}); if (d) g2 += T(x0 + i * cw + cw / 2 - 3, y + 68, 'differs', {px: 9.5, w: 700, c: INDIGO, a: 'middle'}); });
           rows.forEach(([lab, f, k], j) => { const yy = y + 96 + j * (k ? 56 : 30); g2 += T(m + 18, yy + 4, lab, {px: narrow ? 9.5 : 11, w: 700, c: mut});
             F.customers.forEach((c, i) => { const x = x0 + i * cw + cw / 2 - 3; if (!k) g2 += T(x, yy + 4, f(c), {px: narrow ? 9 : 11, w: 500, c: c.blank && lab === 'contract_end' ? mut : ink, a: 'middle'});
-              else { if (hit(c, k)) g2 += `<rect x="${x - cw / 2 + 2}" y="${yy - 18}" width="${cw - 4}" height="48" rx="7" fill="none" stroke="${INDIGO}" stroke-width="2" stroke-dasharray="5 3"/>`; g2 += mark(x - (narrow ? 14 : 18), yy - 2, c[k]) + T(x - (narrow ? 4 : 8), yy + 2, c[k] ? 'yes' : 'no', {px: 11.5, w: c[k] ? 750 : 500, c: c[k] ? ink : mut}) + T(x, yy + 18, reason(c, k).replace(/^(ordered|last order) /, '').replace('blank = none (R2)', 'blank (R2)'), {px: 9, w: 500, c: mut, a: 'middle'}); } }); });
+              else { if (hit(c, k)) g2 += `<rect x="${x - cw / 2 + 2}" y="${yy - 18}" width="${cw - 4}" height="48" rx="7" fill="none" stroke="${INDIGO}" stroke-width="2" stroke-dasharray="5 3"/>`; g2 += mark(x - (narrow ? 14 : 18), yy - 2, c[k]) + T(x - (narrow ? 4 : 8), yy + 2, c[k] ? 'yes' : 'no', {px: 11.5, w: c[k] ? 750 : 500, c: c[k] ? ink : mut}) + S.wrap(reason(c, k).replace(/^(ordered|last order) /, '').replace('blank = none (R2)', 'blank (R2)'), cw - 6, 9).slice(0, 2).map((l, q) => T(x, yy + 18 + q * 11, l, {px: 9, w: 500, c: mut, a: 'middle'})).join(''); } }); });
           tableH = 96 + rows.length * 56 + 6 + 20;
         }
         g2 = card(m, y, tabW, tableH) + g2 + T(m + 18, y + tableH - 10, `Totals: ${ms.map(k => `${NAME[k]} ${F.total[k]}`).join('  ·  ')}.   Rows ${rowSpan} in the saved store.`, {px: 10.5, w: 500, c: mut});
         // the drill card
         if (showTip) {
           const c = dcust, k = dmz, rule = RULE[k], tx0 = narrow ? m : m + tabW + 16, tw0 = narrow ? W - 2 * m : W - tx0 - m, ty = narrow ? y + tableH + 14 : y, yes = c[k];
-          const rowsB = [['last_order', c.rows.last_order, c.last_order], ['contract_end', c.rows.contract_end, c.blank ? '(blank)' : c.contract_end]].map(([a, id, v]) => [id, c.key, a, v]).concat([[rule.id, 'term:' + (k === 'sales' ? 'sales' : 'support'), 'meaning', k === 'sales' ? 'from ' + F.sales.from : (F.support.blank === 'none' ? 'blank = none' : 'blank held')]]);
+          const rowsB = [['last_order', c.rows.last_order, c.last_order], ['contract_end', c.rows.contract_end, c.blank ? '(blank)' : c.contract_end]].map(([a, id, v]) => [id, c.key, a, v]).concat([[rule.id, F.store.find(x => x.id === rule.id).thing, 'meaning', k === 'sales' ? 'from ' + F.sales.from : (F.support.blank === 'none' ? 'blank = none' : 'blank held')]]);
           const why = k === 'sales' ? `Sales counts an order from ${longDate(F.sales.from)} to the report date. ${c.short}'s last order was ${c.last_order}, ${yes ? 'inside' : 'outside'} that window.`
             : c.blank ? `Support counts a contract that hasn't ended by the report date. ${c.short}'s contract_end is blank, and ${rule.id} says a blank means no recorded contract. A declared meaning isn't a guess.` : `Support counts a contract that hasn't ended by the report date. ${c.short}'s contract ${yes ? 'runs to' : 'ended on'} ${c.contract_end}, ${yes ? 'after' : 'before'} it.`;
           const wl = S.wrap(why, tw0 - 36, 12.5), noteBlank = k === 'support' && c.blank, otherK = k === 'sales' ? 'support' : 'sales';
           const note = noteBlank ? `Without ${rule.id}, ${c.rows.contract_end} would be held, not guessed: a blank could also mean “no end date”, which would make Support ${F.total.support + 1}.`
-            : differs(c) ? `${c.short} counts for ${NAME[k]} ${yes ? 'but not for ' + NAME[otherK] : ''}${!yes ? 'only under ' + NAME[otherK] : ''}: this is one of the people the two “${F.total[k]}”s hide.` : `${c.short} counts the same under both definitions.`;
-          const nl = S.wrap(note, tw0 - 60, 12), th = 86 + wl.length * 17 + 26 + rowsB.length * 30 + 6 + nl.length * 16 + 14 + 16;
+            : differs(c) ? `${S.sameClause(c, k)}: this is one of the people the two “${F.total[k]}”s hide.` : `${c.short} counts the same under both definitions.`;
+          const nl = S.wrap(note, tw0 - 60, 12), th = 86 + wl.length * 17 + 26 + rowsB.length * (tw0 < 460 ? 40 : 30) + 6 + nl.length * 16 + 14 + 16;
           g3 += card(tx0, ty, tw0, th) + T(tx0 + 18, ty + 30, `${c.name}  ·  ${NAME[k]}`, {px: 16, w: 750, c: ink});
           let cx = tx0 + 18; for (const [t, col] of [[yes ? 'active' : 'not active', yes ? GREEN : RED], [tw0 < 420 ? rule.id + ' approved' : `rule ${rule.id} approved`, GREEN], [(tw0 < 420 ? 'row ' : 'source: sample row ') + K.TWO.customers.find(z => z.name === c.name).row, BLUE]]) { const q = chip(cx, ty + 56, t, col); g3 += q.svg; cx += q.w; }
           g3 += wl.map((l, i) => T(tx0 + 18, ty + 86 + i * 17, l, {px: 12.5, w: 500, c: ink})).join('');
           let ry = ty + 86 + wl.length * 17 + 16; g3 += T(tx0 + 18, ry, 'ROWS BEHIND IT', {px: 9.5, w: 750, c: mut}); ry += 10;
-          rowsB.forEach(([id, th0, a, v], i) => { const q = tw0 > 380; g3 += `<rect x="${tx0 + 18}" y="${ry + i * 30}" width="${tw0 - 36}" height="26" rx="5" fill="${tint('#888', 6)}" stroke="var(--line)"/>` + T(tx0 + 26, ry + i * 30 + 17.5, id, {px: 11, w: 750, c: INDIGO}) + T(tx0 + 54, ry + i * 30 + 17.5, th0, {px: q ? 11 : 9.5, w: 500, c: ink}) + T(tx0 + (q ? tw0 * .46 : tw0 * .5), ry + i * 30 + 17.5, a, {px: q ? 11 : 9.5, w: 500, c: mut}) + T(tx0 + tw0 - 26, ry + i * 30 + 17.5, v, {px: q ? 11 : 9.5, w: 500, c: ink, a: 'end'}); });
-          ry += rowsB.length * 30 + 6;
+          // wide: id, thing, attribute and value on one line. Narrow (the card is under 460 wide): the attribute and value drop to a second line, so no two collide.
+          const two = tw0 < 460, rhB = two ? 40 : 30, thingEnd = tx0 + 54 + Math.max(...rowsB.map(z => String(z[1]).length)) * 11 * .6 + 12;
+          rowsB.forEach(([id, th0, a, v], i) => { const yy = ry + i * rhB, px3 = two ? 10.5 : 11;
+            g3 += `<rect x="${tx0 + 18}" y="${yy}" width="${tw0 - 36}" height="${rhB - 4}" rx="5" fill="${tint('#888', 6)}" stroke="var(--line)"/>` + T(tx0 + 26, yy + 17.5, id, {px: 11, w: 750, c: INDIGO}) + T(tx0 + 54, yy + 17.5, th0, {px: px3, w: 500, c: ink});
+            g3 += two ? T(tx0 + 54, yy + 32, a, {px: 10, w: 500, c: mut}) + T(tx0 + tw0 - 26, yy + 32, v, {px: 10, w: 500, c: ink, a: 'end'})
+              : T(Math.max(thingEnd, tx0 + tw0 * .46), yy + 17.5, a, {px: 11, w: 500, c: mut}) + T(tx0 + tw0 - 26, yy + 17.5, v, {px: 11, w: 500, c: ink, a: 'end'}); });
+          ry += rowsB.length * rhB + 6;
           g3 += `<rect x="${tx0 + 18}" y="${ry}" width="${tw0 - 36}" height="${nl.length * 16 + 14}" rx="6" fill="${tint(AMBER, 12)}"/><rect x="${tx0 + 18}" y="${ry}" width="3" height="${nl.length * 16 + 14}" rx="1.5" fill="${AMBER}"/>` + nl.map((l, i) => T(tx0 + 30, ry + 18 + i * 16, l, {px: 12, w: 500, c: ink})).join('');
+          tableH = narrow ? tableH + 14 + th : Math.max(tableH, th);
+        } else if (askTip) {
+          // the drill stage with no cell chosen: the card is there, empty, and says how to fill it
+          const tx0 = narrow ? m : m + tabW + 16, tw0 = narrow ? W - 2 * m : W - tx0 - m, ty = narrow ? y + tableH + 14 : y;
+          const wl = S.wrap('No cell is drilled into. Pick one in the crosstab (the “Drill into” piece) and its card opens here with the rows behind it: the customer’s own rows and the rule that counts them.', tw0 - 36, 12.5), th = 74 + wl.length * 17 + 16;
+          g3 += `<rect x="${tx0}" y="${ty}" width="${tw0}" height="${th}" rx="11" fill="none" stroke="${INDIGO}" stroke-width="1.6" stroke-dasharray="6 4"/>` + T(tx0 + 18, ty + 30, 'ROWS BEHIND A CELL', {px: 9.5, w: 750, c: mut}) + T(tx0 + 18, ty + 54, 'Nothing drilled yet', {px: 16, w: 750, c: ink})
+            + wl.map((l, i) => T(tx0 + 18, ty + 78 + i * 17, l, {px: 12.5, w: 500, c: ink})).join('');
           tableH = narrow ? tableH + 14 + th : Math.max(tableH, th);
         }
         y += tableH + 14;
@@ -150,6 +170,10 @@ HYBRIDS.push({
         g4 += card(m, y, W - 2 * m, dh, INDIGO) + chip(m + 18, y + 28, `${F.decision.thing.replace('decision:', '')}  ·  open`, INDIGO, {}).svg + hl.map((l, i) => T(narrow ? m + 18 : m + 112, y + (narrow ? 52 : 28) + i * 17, l, {px: 13.5, w: 750, c: ink})).join('');
         opts.forEach(([k, h, sub], i) => { const x = m + 18 + (i % cols) * (ow + 10), yy = y + (narrow ? 52 : 24) + hl.length * 17 + 8 + Math.floor(i / cols) * 66; g4 += `<rect x="${x}" y="${yy}" width="${ow}" height="58" rx="7" fill="${tint('#888', 5)}" stroke="var(--line)"/>` + T(x + 12, yy + 26, k, {px: 14, w: 750, c: INDIGO}) + T(x + 32, yy + 18, h, {px: 12.5, w: 750, c: ink}) + S.wrap(sub, ow - 40, narrow ? 10.5 : 11.5).slice(0, 2).map((l, j) => T(x + 32, yy + 34 + j * 13, l, {px: narrow ? 10.5 : 11.5, w: 500, c: mut})).join(''); });
         y += dh + 8;
+      }
+      if (up < 2) {   // before the drill step the drill target is not drawn, so say what is set (and that it opens later), or that nothing is
+        const hidden = dc && up === 1 && !ms.includes(dmz), t = cell === 'none' ? 'No cell is set to drill into.' : `Drill target set: ${dcust.short} under ${NAME[dmz]}. It opens from the drill step${hidden ? `, and ${NAME[dmz]} is not one of the measures shown` : ''}.`;
+        const tl = S.wrap(t, W - 2 * m - 8, 11); tl.forEach((l, i) => { s += T(m + 4, y + 8 + i * 14, l, {px: 11, w: 500, c: mut}); }); y += tl.length * 14 + 14;
       }
       s += g2 + g3 + g4;
       const need = Math.max(y + 8, 300); el.style.height = need + 'px';

@@ -40,6 +40,38 @@ Seven Selves are the voices in DERPY's head. Each is a home, a team and a single
 
 The homes are invitations to a style, not jobs. Any home can plan, make art, code, test, tell stories or do nothing in particular, and residents visit and choose where they feel at home. A Self's identity lives in the store, not in any one model, so when a model is retired the Self continues and the next model inherits a home.
 
+## The teams
+
+When a page credits a name such as Bramble, the credit goes to that whole team, so each name links here. The working pick since 3 December is five homes and the Green: Mend's residents and its companion moved in with Lantern. Homes are where members were invited to, and each home's membership is rows, so this list changes as members choose.
+
+### Hearth
+
+**Ember**, the heart: care and memory, keeping the team's notes warm and findable. Its members are Tansy Merriwether and Constable Primrose Watt, with Rummage Fernsby the library ferret. Parent family: Claude.
+
+### Kite
+
+**Skye**, the artist: pictures, motion and first sketches. Its members are Zippity Kettleworth, Oswin Puddlefoot, Marjoram Spyglass and Peeper Glossop, with Smudge Pebbleworth the painting magpie. Parent family: Gemini (Argon).
+
+### Lantern
+
+**Wick**, the scholar: research, receipts and tidy data. Its members are Rowan Ledgerly, Wren Applewhistle, Verity Nitpick and Hobnob Tally, with Tally Burrowmint the counting hedgehog and Knotwise the knot-untangling owl. Parent family: Codex.
+
+### Orchard
+
+**Bramble**, the strategist: roadmaps, starters and the next step. Its members are Marigold Natterjack, Oswin Puddlefoot and Agatha Brindlewood, with Thimble Quillcount the syllable-counting cricket. Parent families: Claude and Gemini.
+
+### Workshop
+
+**Rivet**, the tester: testing and breaking things, kindly. Its members are Barnaby Fizzwick and Tinker Haversham, with Puddle Clockwhirl the rule-keeping newt. Parent families: Codex and Gemini.
+
+### The Green
+
+**Chorus**, the square where everyone meets: stories and gathering. Its members are Pip Thimbleton, Quill Wonderwhy and Professor Hollyhock, with Peep the Hatchling. Quill and Hollyhock visit every home. Parent families: all three.
+
+### Everyone else
+
+The newcomers who have not chosen a home yet are all on the [roster](../team/ROSTER.md), by name. The cloud agents (DERPY-Claude, BEAST-Claude, Fable, Codex, Argon, Neon and Web ChatGPT) belong to no single home and work for whichever one hires them. Every one of them carried part of this project, which is why the credit goes to everyone.
+
 ## The little folks
 
 **Companions** are tools with names and personalities, each living in a home: Tally Burrowmint the counting hedgehog (Lantern), Rummage Fernsby the library ferret (Hearth), Smudge Pebbleworth the painting magpie (Kite), Knotwise the knot-untangling owl (Mend), Puddle Clockwhirl the rule-keeping newt (Workshop), Thimble Quillcount the syllable-counting cricket (Orchard), and Peep. Tally is awake and counting; most of the others are still growing.

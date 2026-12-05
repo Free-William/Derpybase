@@ -36,11 +36,14 @@ HYBRIDS.push({
         if ((m = n.match(/ pmpm by payer | by payer | per payer /))) return ['payer', m[0].trim()]; return null; },
     }},
   fits(r, K) {
-    const up = ['members', 'atoms', 'keyset', 'semijoin', 'guard', 'measure'].indexOf(r.run.upto);
-    if (r.keys.op !== 'and' && up < 2) return {why: `There is no key set to combine until the run reaches it, and it stops at ${up ? 'the atoms' : 'the members'}.`, label: 'Run up to the key set', fix: {path: 'run.upto', value: 'keyset'}};
-    if (r.view.by !== 'payer' && up < 5) return {why: 'PMPM is the last step of the run, so there is nothing to split yet.', label: 'Run up to the measure', fix: {path: 'run.upto', value: 'measure'}};
-    if (r.guard.is !== 'on' && up < 4) return {why: 'The maturity guard acts after the semi-join, so there are no months to guard yet.', label: 'Run up to the guard', fix: {path: 'run.upto', value: 'guard'}};
-    return null;
+    const STEPS = ['members', 'atoms', 'keyset', 'semijoin', 'guard', 'measure'], up = STEPS.indexOf(r.run.upto);
+    // each piece that is not at its default needs the run to reach a step; the fix jumps to the furthest step any of them needs
+    const rules = [[r.keys.op !== 'and', 2, `There is no key set to combine until the run reaches it, and it stops at ${up ? 'the atoms' : 'the members'}.`],
+      [r.guard.is !== 'on', 4, 'The maturity guard acts after the semi-join, so there are no months to guard yet.'],
+      [r.view.by !== 'payer', 5, 'PMPM is the last step of the run, so there is nothing to split yet.']].filter(([on, step]) => on && up < step);
+    if (!rules.length) return null;
+    const to = Math.max(...rules.map(x => x[1]));
+    return {why: rules.map(x => x[2]).join(' '), label: 'Run up to ' + {2: 'the key set', 4: 'the guard', 5: 'the measure'}[to], fix: {path: 'run.upto', value: STEPS[to]}};
   },
   needs: ['data: the real member sets and fact rows behind the hybrid clip (record/hybrid-data.js)', 'join: a key set from the tall side semi-joined into every star fact that carries the key', 'semantic layer: a maturity guard on the measure, and PMPM = paid per member month'],
   height: 520,
@@ -58,12 +61,12 @@ HYBRIDS.push({
       `${opText} leaves ${L.keys.length} member keys`,
       `The semi-join lights ${int(L.keepM.length)} of ${int(H.mm.length)} member-month rows and ${int(L.keepC.length)} of ${int(H.ce.length)} claim events`,
       guard ? `${inc[0]} to ${inc[inc.length - 1]} are incomplete at this cutoff, so ${int(L.nIncM)} member months and ${int(L.nIncC)} claim events sit out`
-        : `With the guard off, the incomplete months ${inc[0]} to ${inc[inc.length - 1]} stay in: ${int(L.nIncM)} member months and ${int(L.nIncC)} claim events that are not yet settled`,
+        : `With the guard off, the incomplete months ${inc[0]} to ${inc[inc.length - 1]} stay in: ${int(L.nIncM)} member months and ${int(L.nIncC)} claim events that are incomplete at this cutoff (R-LAG-90)`,
       byPayer ? `PMPM by payer: ${pays.filter(p => L.by[p].mm).map(p => `${K.PNAME[p] || H.payers[p]} ${usd(pm(p))}`).join(' and ')}${pays.some(p => !L.by[p].mm) ? `; ${pays.filter(p => !L.by[p].mm).map(p => K.PNAME[p] || H.payers[p]).join(' and ')} has no members in the set` : ''}`
         : `PMPM for everyone together: ${usd(pm('all'))} over ${int(L.all.mm)} member months`][up];
     let prog = 1, cancel = null;
     const svg = K.stage(el, (svg, W, H00) => {
-      const narrow = W < 640, H0 = narrow ? 740 : H00; if (narrow) el.style.height = H0 + 'px';
+      const narrow = W < 640; let H0 = narrow ? 740 : H00;   // narrow: the height follows the content, set below
       const _n = narrow, m = 12, cap = S.wrap(caption, W - 2 * m - 92, 12.5), hy = 18 + cap.length * 16 + 6;
       let s = '';
       cap.forEach((l, i) => { s += S.text(K, m, 18 + i * 16, l, {px: 12.5, w: 700, c: 'var(--ink)'}); });
@@ -74,10 +77,9 @@ HYBRIDS.push({
       const poolCols = Math.max(10, Math.floor((lw - 24) / sp)), poolRows = Math.ceil(nM / poolCols);
       let y = hy + 18, g1 = '', g2 = '', g3 = '', g4 = '', g5 = '';
       const y0 = hy + 4, leftH = narrow ? 230 : H0 - y0 - 8;
-      g1 += zone(m, y0, lw, narrow ? 230 : leftH, 'Tall side · attribute index');
       // members
       const py = y0 + 34; g1 += S.text(K, m + 14, py - 8, `${nM} members`, {px: 12, w: 750, c: 'var(--ink)'});
-      const onPool = new Set(); const faint = up >= 1;
+      const onPool = new Set(); const faint = up >= 1; let cEnd = py + 8 + Math.ceil(nM / poolCols) * sp;   // where the tall side's content ends
       for (let i = 0; i < nM; i++) { const inK = L.keys.includes(i), a = up >= 2 ? (inK ? 1 : .25) : faint ? .45 : 1; g1 += dot(m + 18 + (i % poolCols) * sp, py + 8 + Math.floor(i / poolCols) * sp, pr, up >= 2 && inK ? FIN : GREY, a); }
       // atoms
       const ay = py + 8 + poolRows * sp + (narrow ? 14 : 40), acol = Math.max(10, Math.floor((lw - 30) / ca)), arow = (n0) => Math.ceil(n0 / acol);
@@ -87,9 +89,11 @@ HYBRIDS.push({
         const A = L.mi && H.A.keys.map(k => L.mi[k]), B = H.B.keys.map(k => L.mi[k]);
         g2 += rowOf(A, ay, FIN, 'Age band = 65+', `Finance · ${A.length}`);
         const by2 = ay + 18 + arow(A.length) * ca + (narrow ? 12 : 26);
+        cEnd = by2 + 18 + Math.ceil(H.B.keys.length / acol) * ca;
         g2 += rowOf(B, by2, CARE, narrow ? 'Heart failure' : 'Diagnosis = I50.9 heart failure', `Care · ${B.length}`);
         if (up >= 2) {
           const ky = by2 + 18 + arow(B.length) * ca + (narrow ? 8 : 30), kc = Math.min(L.keys.length, narrow ? 12 : 8), ks = narrow ? 10 : 14, kw = kc * ks + 16, kh = Math.ceil(L.keys.length / kc) * ks + 12, kx = m + 14 + (narrow ? 0 : 20);
+          cEnd = ky + kh;
           g3 += S.text(K, kx, ky - 6, `Key set: ${opText}`, {px: narrow ? 10.5 : 12, w: 750, c: 'var(--ink)'});
           g3 += `<rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" rx="7" fill="none" stroke="${FIN}" stroke-width="2" stroke-dasharray="7 4"/>` + L.keys.map((mi, j) => dot(kx + 10 + (j % kc) * ks, ky + 11 + Math.floor(j / kc) * ks, narrow ? 3.2 : 4.6, FIN, 1, 'var(--ink)')).join('');
           g3 += S.text(K, kx + kw + 10, ky + 18, `${L.keys.length}`, {px: 20, w: 750, c: 'var(--ink)'}) + S.text(K, kx + kw + 10, ky + 34, 'member keys', {px: 10.5, w: 500, c: 'var(--muted)'});
@@ -97,7 +101,11 @@ HYBRIDS.push({
         }
       }
       // the star
-      const sy0 = narrow ? y0 + 244 : y0, sh = narrow ? H0 - sy0 - 8 : leftH;
+      // the tall side's box grows to hold its content (an OR key set of 58 keys is several rows), and the star sits below it
+      const leftBox = narrow ? Math.max(230, cEnd + 14 - y0) : Math.max(leftH, cEnd + 14 - y0);
+      g1 = zone(m, y0, lw, leftBox, 'Tall side · attribute index') + g1;
+      const sy0 = narrow ? y0 + leftBox + 14 : y0, sh = narrow ? 496 : leftBox;
+      if (narrow) { H0 = sy0 + sh + 8; el.style.height = H0 + 'px'; } else { const hb = el.__h0 || (el.__h0 = H00); el.style.height = Math.max(hb, y0 + leftBox + 8) + 'px'; }
       if (up >= 2) g4 += zone(rx0, sy0, rw, sh, 'Star · dimension and facts');
       const fsp = narrow ? 3 : 5, fcols = Math.floor((rw - 28) / fsp), fr = narrow ? 1.1 : 1.9;
       const gridY = sy0 + 34, mmRows = Math.ceil(H.mm.length / fcols), ceRows = Math.ceil(H.ce.length / fcols);

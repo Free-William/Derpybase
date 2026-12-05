@@ -1,0 +1,28 @@
+let n=0;
+const pol=()=>{const id='policy:p'+(++n);tx(mk(id,{kind:'policy',name:'Q',status:'Draft',author:'person:priya',owner:'person:priya',description:'d'}));tx(mk(id,{status:'In review'}));return id};
+const polTry=(label,o)=>{const id=pol();CK('D5 '+label,tx(mk(id,{status:'Approved',...o})));return id};
+const good={effective:'2027-01-01',next_review:'2027-12-01'};
+polTry('approve author',{approver:'person:priya',...good});
+polTry('approve by control owner',{approver:'person:mina',...good});
+polTry('approve no dates',{approver:'person:rhea'});
+CK('D5 draft->approved skip',tx(mk((()=>{const id='policy:s';tx(mk(id,{kind:'policy',name:'Q',status:'Draft',author:'person:priya',owner:'person:priya',description:'d'}));return id})(),{status:'Approved',approver:'person:rhea',...good})));
+const P=polTry('approve by CRO ok',{approver:'person:rhea',...good});
+const exn=()=>{const id='exception:e'+(++n);tx([...mk(id,{kind:'exception',name:'X',status:'Requested',requester:'person:mina'}),...E(id,'against',P)]);return id};
+const exTry=(label,o)=>{const id=exn();CK('D5x '+label,tx(mk(id,{status:'Granted',...o})));return id};
+exTry('requester approves',{approver:'person:mina',justification:'j',expires:'2027-03-01'});
+exTry('no justification',{approver:'person:priya',expires:'2027-03-01'});
+exTry('no expiry',{approver:'person:priya',justification:'j'});
+exTry('control owner grants',{approver:'person:grace',justification:'j',expires:'2027-03-01'});
+exTry('beyond max',{approver:'person:priya',justification:'j',expires:'2029-03-01'});
+const e1=exTry('ok',{approver:'person:priya',justification:'j',expires:'2027-03-01'});
+CK('D6 edit expires after grant',tx(mk(e1,{expires:'2031-01-01'})));
+log(getv(e1,'expires'),getv(e1,'status'),getv(e1,'lapsed'));
+const e2=exTry('ok2 expired date',{approver:'person:priya',justification:'j',expires:'2026-12-10'});
+CK('D6 Granted->Expired',tx(mk(e1,{status:'Expired'})));
+CK('D6 Expired->Granted',tx(mk(e1,{status:'Granted',approver:'person:priya'})));
+// retire control mapped
+tx(mk('control:k1',{kind:'control',name:'K1',owner:'person:wes',status:'Active'}));
+tx(mk('risk:rr',{kind:'risk',name:'RR',category:'Cyber',likelihood:2,impact:2,res_likelihood:1,res_impact:1,owner:'person:wes',status:'Identified'}));
+tx(E('control:k1','mitigates','risk:rr'));tx(E('control:k1','implements',P));
+CK('D6 retire mapped control',tx(mk('control:k1',{status:'Retired'})));
+log(getv('control:k1','status'),getv('control:k1','effectiveness'),'risk ctrl',getv('risk:rr','controls'),getv('risk:rr','controls_effective'));

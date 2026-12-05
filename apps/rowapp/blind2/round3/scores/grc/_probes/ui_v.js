@@ -1,0 +1,13 @@
+const {open}=require('./lib');
+(async()=>{const {b,p}=await open('V');
+const id=await p.evaluate(()=>Object.values(__S().ents).find(e=>e.kind=='test'&&e.status=='Reviewed'&&e.evidence).id);
+console.log('test',id);
+await p.evaluate(id=>window.bastion.open(id),id);
+await p.waitForSelector('#f_evidence');
+console.log('before',await p.inputValue('#f_evidence'), 'disabled?',await p.isDisabled('#f_evidence'));
+await p.fill('#f_evidence','');
+await p.click('[data-a=save]');
+await p.waitForTimeout(300);
+console.log('toast',await p.textContent('#toast').catch(()=>''));
+console.log('after',await p.evaluate(id=>JSON.stringify(__S().ents[id].evidence),id));
+await b.close()})();

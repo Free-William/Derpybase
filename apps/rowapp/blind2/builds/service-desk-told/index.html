@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fernwick Service Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#1d2733;background:#f2f4f7}
+header{background:#1f3a4d;color:#fff;padding:8px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}nav button{background:none;border:0;color:#cfe3f0;padding:6px 10px;cursor:pointer;font-size:14px}
+nav button.on{color:#fff;border-bottom:2px solid #62d2a2}.badge{background:#d9534f;color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
+.bar{background:#fff;border-bottom:1px solid #d5dbe1;padding:6px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.asof-banner{background:#fff3cd;border-bottom:1px solid #e0c36a;padding:6px 16px;font-weight:600}
+main{padding:16px;max-width:1200px;margin:auto}table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #d5dbe1;padding:5px 8px;text-align:left;vertical-align:top}th{background:#e8edf2}
+tr.row{cursor:pointer}tr.row:hover{background:#eef6fb}button,select,input,textarea{font:inherit}
+button.p{background:#2d6e8e;color:#fff;border:0;padding:5px 12px;border-radius:3px;cursor:pointer}button.p:disabled{opacity:.4}
+.card{background:#fff;border:1px solid #d5dbe1;padding:12px;margin:12px 0}.src{color:#4a5b6b;font-size:12px}
+.msg{background:#e3f4ea;border:1px solid #8fcca8;padding:6px 10px;margin:8px 0}.msg.bad{background:#fdeaea;border-color:#e0908f}
+.changed{background:#fff3cd}.tag{display:inline-block;padding:0 6px;border-radius:3px;background:#dde5ec;font-size:12px}
+.tag.conflict{background:#ffd9a8}.tag.invalid{background:#f6b8b8}textarea{width:100%;height:220px;font-family:monospace}
+</style></head><body>
+<header><h1>Fernwick Service Desk</h1><nav id="nav"></nav>
+<span style="margin-left:auto">Acting as <select id="user"></select></span></header>
+<div class="bar">View as of: <input type="datetime-local" step="1" id="asof"> <button id="asofGo" data-act="asof-apply">Show</button>
+<button id="asofNow" data-act="asof-clear">Back to now</button></div>
+<div id="banner"></div><main id="main"></main>
+<script>
+"use strict";
+const USERS=['Marisol Quenby','Taddeo Orvik','Priya Lanterman','Jonas Whitlock-Ade','Ilse Brannigan','Kofi Ansel-Reyes'];
+const GROUPS=['Service Desk','Network Ops','Database Admins','Field Support','Messaging Team'];
+const SCHEMA={
+ incident:{label:'Incident',idRe:/^INC\d{7}$/,idHint:'INC + 7 digits',prefix:'INC',pad:7,cols:['short_description','status','priority','assignment_group','assigned_to'],fields:{
+  short_description:{max:160},status:{list:['New','In Progress','On Hold','Resolved','Closed']},priority:{list:['P1','P2','P3','P4']},
+  category:{list:['Network','Hardware','Software','Access','Email','Database']},assignment_group:{list:GROUPS},assigned_to:{list:USERS},caller:{list:USERS}}},
+ change:{label:'Change',idRe:/^CHG\d{7}$/,idHint:'CHG + 7 digits',prefix:'CHG',pad:7,cols:['short_description','state','type','risk'],fields:{
+  short_description:{max:160},state:{list:['Draft','Assess','Authorize','Scheduled','Implement','Review','Closed','Cancelled']},
+  type:{list:['Standard','Normal','Emergency']},risk:{list:['Low','Moderate','High']},assignment_group:{list:GROUPS},requested_by:{list:USERS}}},
+ ci:{label:'CMDB CI',idRe:/^CI-\d{4}$/,idHint:'CI- + 4 digits',prefix:'CI-',pad:4,cols:['name','class','status','location'],fields:{
+  name:{max:80},class:{list:['Server','Network Gear','Database','Application','Workstation']},status:{list:['Operational','Maintenance','Retired']},
+  location:{list:['LON1','NYC2','SIN1','FRA1']},owner:{list:USERS}}}
+};
+// ---------- engine: append-only log, state is a pure replay of it ----------
+let LOG=[],SEQ=0,STATE=emptyState();
+function emptyState(){return{records:{},facts:{},holds:{},signoffs:[]}}
+const fkey=(e,i,f)=>e+'|'+i+'|'+f, skey=s=>s.kind+':'+s.name;
+function apply(s,e){
+ if(e.k==='set'){const rk=e.ent+'|'+e.id;s.records[rk]=s.records[rk]||{ent:e.ent,id:e.id,createdAt:e.t};
+  const f=s.facts[fkey(e.ent,e.id,e.field)]=s.facts[fkey(e.ent,e.id,e.field)]||{ent:e.ent,id:e.id,field:e.field,history:[]};
+  f.value=e.value;f.sources=[{source:e.source,at:e.t}];f.history.push({value:e.value,source:e.source,at:e.t,resolvedBy:e.resolvedBy||null});}
+ else if(e.k==='corroborate'){s.facts[fkey(e.ent,e.id,e.field)].sources.push({source:e.source,at:e.t});}
+ else if(e.k==='hold'){s.holds[e.hid]=Object.assign({},e,{status:'open'});}
+ else if(e.k==='resolve'){const h=s.holds[e.hid];h.status='resolved';h.resolution={action:e.action,by:e.by,at:e.t,value:e.value};}
+ else if(e.k==='signoff'){s.signoffs.push(e);}
+}
+function replay(asOf){const s=emptyState();for(const e of LOG)if(e.t<=asOf)apply(s,e);return s}
+function emit(e,at){const last=LOG.length?LOG[LOG.length-1].t:0;e.t=Math.max(at==null?Date.now():at,last+1);e.seq=++SEQ;LOG.push(e);apply(STATE,e);persist();return e}
+function persist(){try{localStorage.setItem('sd_log_v1',JSON.stringify(LOG))}catch(x){}}
+function validate(ent,id,field,value){
+ const sc=SCHEMA[ent];if(!sc)return'Unknown record type "'+ent+'"';
+ if(typeof id!=='string'||!sc.idRe.test(id))return'Record id "'+id+'" does not match the declared code ('+sc.idHint+')';
+ const f=sc.fields[field];if(!f)return'Field "'+field+'" is not declared for '+sc.label;
+ if(typeof value!=='string')return'Value must be text, got '+typeof value;
+ if(f.list)return f.list.includes(value)?null:'"'+value+'" is not in the declared list for '+field+' ('+f.list.join(', ')+')';
+ if(!value.trim())return'Value for '+field+' is empty';
+ if(value.length>f.max)return'Value for '+field+' exceeds '+f.max+' characters';
+ return null}
+// Single write path. Never overwrites a differing value from another source; never stores an undeclared value.
+function ingest(ent,id,field,value,source,at){
+ const bad=validate(ent,id,field,value);
+ const base={ent,id,field,value,source};
+ if(bad){const hid='H'+(SEQ+1);emit(Object.assign({k:'hold',kind:'invalid',hid,reason:bad},base),at);return{status:'held-invalid',hid,reason:bad}}
+ const cur=STATE.facts[fkey(ent,id,field)];
+ if(!cur){emit(Object.assign({k:'set'},base),at);return{status:'stored'}}
+ if(cur.value===value){if(!cur.sources.some(x=>skey(x.source)===skey(source)))emit(Object.assign({k:'corroborate'},base),at);return{status:'corroborated'}}
+ if(cur.sources.every(x=>skey(x.source)===skey(source))){emit(Object.assign({k:'set'},base),at);return{status:'updated'}}
+ const hid='H'+(SEQ+1);
+ const reason='Conflicts with "'+cur.value+'" from '+cur.sources.map(x=>x.source.name).join(', ');
+ emit(Object.assign({k:'hold',kind:'conflict',hid,reason,against:{value:cur.value,sources:cur.sources}},base),at);
+ return{status:'held-conflict',hid,reason}}
+function resolve(hid,action,by,value){
+ const h=STATE.holds[hid];if(!h||h.status!=='open')return{error:'No such open hold'};
+ if(action==='accept'&&h.kind==='conflict'){emit({k:'set',ent:h.ent,id:h.id,field:h.field,value:h.value,source:h.source,resolvedBy:by});emit({k:'resolve',hid,action,by,value:h.value});return{ok:true}}
+ if(action==='keep'||action==='discard'){emit({k:'resolve',hid,action,by,value:null});return{ok:true}}
+ if(action==='manual'){const bad=validate(h.ent,h.id,h.field,value);if(bad)return{error:bad};
+  emit({k:'set',ent:h.ent,id:h.id,field:h.field,value,source:{kind:'person',name:by},resolvedBy:by});emit({k:'resolve',hid,action,by,value});return{ok:true}}
+ return{error:'Bad action'}}
+function signoff(ent,id,by,label,at){
+ if(!STATE.records[ent+'|'+id])return{error:'No such record'};const snap={};
+ for(const f in SCHEMA[ent].fields){const x=STATE.facts[fkey(ent,id,f)];if(x)snap[f]={value:x.value,source:x.sources[0].source,at:x.history[x.history.length-1].at}}
+ emit({k:'signoff',ent,id,by,label:label||'Approved',snap},at);return{ok:true}}
+function postSignoffChanges(st,so){const rows=[];
+ for(const f in SCHEMA[so.ent].fields){const x=st.facts[fkey(so.ent,so.id,f)];if(!x)continue;
+  const ch=x.history.filter(h=>h.at>so.t);if(ch.length)rows.push({field:f,signed:so.snap[f]?so.snap[f].value:null,now:x.value,changes:ch})}
+ return rows}
+function nextId(ent,st){const sc=SCHEMA[ent];let n=0;for(const k in st.records){const r=st.records[k];if(r.ent===ent)n=Math.max(n,parseInt(r.id.slice(sc.prefix.length),10)||0)}
+ return sc.prefix+String(n+1).padStart(sc.pad,'0')}
+// ---------- seed (goes through ingest like everything else) ----------
+function seed(){
+ const H=3600000,base=Date.now()-6*86400000;let t=base;const at=()=>(t+=37*60000);
+ const P=n=>({kind:'person',name:n}),A={kind:'automation',name:'Tarn Watch monitoring'},I={kind:'import',name:'Legacy ticket export 2026-11'};
+ const put=(ent,id,o,src)=>{for(const f in o)ingest(ent,id,f,o[f],src,at())};
+ put('ci','CI-0101',{name:'mail-gw-01',class:'Server',status:'Operational',location:'LON1',owner:'Kofi Ansel-Reyes'},I);
+ put('ci','CI-0102',{name:'core-sw-nyc2',class:'Network Gear',status:'Operational',location:'NYC2',owner:'Taddeo Orvik'},I);
+ put('ci','CI-0103',{name:'ledger-db-02',class:'Database',status:'Maintenance',location:'FRA1',owner:'Jonas Whitlock-Ade'},I);
+ put('ci','CI-0104',{name:'old-print-srv',class:'Server',status:'Decommissioned',location:'LDN1',owner:'Ilse Brannigan'},I);
+ put('incident','INC0010001',{short_description:'Outbound email delayed for Finance',status:'In Progress',priority:'P2',category:'Email',assignment_group:'Messaging Team',assigned_to:'Kofi Ansel-Reyes',caller:'Priya Lanterman'},P('Marisol Quenby'));
+ put('incident','INC0010002',{short_description:'VPN drops every 20 minutes in Singapore office',status:'New',priority:'P3',category:'Network',assignment_group:'Network Ops',caller:'Jonas Whitlock-Ade'},A);
+ put('incident','INC0010003',{short_description:'Ledger database slow at month end',status:'On Hold',priority:'P3',category:'Database',assignment_group:'Database Admins'},A);
+ put('incident','INC0010003',{priority:'P2',status:'Pending Vendor'},I);
+ put('incident','INC0010004',{short_description:'Replace cracked laptop screen',status:'Resolved',priority:'P4',category:'Hardwre',assignment_group:'Field Support',assigned_to:'Ilse Brannigan'},I);
+ put('incident','INC0010005',{short_description:'Cannot reset password',status:'New',priority:'P0',category:'Access',assignment_group:'Service Desk'},P('Marisol Quenby'));
+ put('incident','INC00100',{short_description:'Record with a malformed id',status:'New'},I);
+ put('change','CHG0000101',{short_description:'Patch mail gateway to 4.2',state:'Authorize',type:'Normal',risk:'Moderate',assignment_group:'Messaging Team',requested_by:'Kofi Ansel-Reyes'},P('Kofi Ansel-Reyes'));
+ put('change','CHG0000102',{short_description:'Core switch firmware upgrade NYC2',state:'Scheduled',type:'Normal',risk:'Low',assignment_group:'Network Ops',requested_by:'Taddeo Orvik'},P('Taddeo Orvik'));
+ signoff('change','CHG0000102','Ilse Brannigan','CAB approval',at());
+ put('change','CHG0000102',{risk:'High',state:'Implement'},P('Taddeo Orvik'));
+ put('change','CHG0000103',{short_description:'Retire print server',state:'Draft',type:'Standard',risk:'Severe'},P('Ilse Brannigan'));
+}
+function init(){let ok=false;try{const s=localStorage.getItem('sd_log_v1');if(s){const l=JSON.parse(s);if(Array.isArray(l)&&l.length){LOG=l;SEQ=l.reduce((m,e)=>Math.max(m,e.seq),0);STATE=replay(Infinity);ok=true}}}catch(x){}
+ if(!ok){LOG=[];SEQ=0;STATE=emptyState();seed()}}
+function resetAll(){try{localStorage.removeItem('sd_log_v1')}catch(x){}LOG=[];SEQ=0;STATE=emptyState();seed();S.asOf=null;render()}
+// ---------- UI ----------
+const S={view:'incident',rec:null,asOf:null,user:USERS[0],msg:null,creating:null};
+const h=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function fmt(ms){const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+const fshow=ms=>fmt(ms).replace('T',' ');
+const view=()=>S.asOf==null?STATE:replay(S.asOf);
+const srcTxt=s=>h(s.name)+' <span class="tag">'+h(s.kind)+'</span>';
+function render(){
+ const st=view(),open=Object.values(STATE.holds).filter(x=>x.status==='open').length;
+ document.getElementById('nav').innerHTML=[['incident','Incidents'],['change','Changes'],['ci','CMDB'],['held','Held'+(open?' <span class="badge" id="heldCount">'+open+'</span>':'')],['import','Import / Automation'],['log','Audit log']]
+  .map(([v,l])=>'<button data-act="nav" data-view="'+v+'" class="'+(S.view===v?'on':'')+'">'+l+'</button>').join('');
+ document.getElementById('banner').innerHTML=S.asOf==null?'':'<div class="asof-banner" id="asofBanner">Read-only: showing the desk as it was known at '+h(fshow(S.asOf))+'</div>';
+ document.getElementById('user').innerHTML=USERS.map(u=>'<option'+(u===S.user?' selected':'')+'>'+h(u)+'</option>').join('');
+ const m=document.getElementById('main');let out='';
+ if(S.msg)out+='<div class="msg '+(S.msg.bad?'bad':'')+'" id="msg">'+S.msg.html+'</div>';
+ if(S.view==='held')out+=pageHeld(st);else if(S.view==='import')out+=pageImport();else if(S.view==='log')out+=pageLog();
+ else if(S.creating)out+=pageNew(S.creating,st);else if(S.rec)out+=pageDetail(S.rec.ent,S.rec.id,st);else out+=pageList(S.view,st);
+ m.innerHTML=out}
+function pageList(ent,st){const sc=SCHEMA[ent];const rows=Object.values(st.records).filter(r=>r.ent===ent).sort((a,b)=>a.id<b.id?-1:1);
+ return '<h2>'+sc.label+'s</h2>'+(S.asOf==null?'<button class="p" data-act="new" data-ent="'+ent+'" id="newBtn">New '+sc.label+'</button>':'')+
+ '<table id="list"><tr><th>Number</th>'+sc.cols.map(c=>'<th>'+h(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr class="row" data-act="open" data-ent="'+ent+'" data-id="'+h(r.id)+'"><td>'+h(r.id)+'</td>'+
+  sc.cols.map(c=>{const f=st.facts[fkey(ent,r.id,c)];return'<td data-f="'+c+'" title="'+(f?h('from '+f.sources.map(x=>x.source.name).join(', ')+' at '+fshow(f.sources[0].at)):'')+'">'+h(f?f.value:'')+'</td>'}).join('')+'</tr>').join('')+'</table>'}
+function input(ent,field,val,id){const f=SCHEMA[ent].fields[field];
+ if(f.list)return'<select data-field="'+field+'" id="'+id+'"><option value=""></option>'+f.list.map(o=>'<option'+(o===val?' selected':'')+'>'+h(o)+'</option>').join('')+'</select>';
+ return'<input data-field="'+field+'" id="'+id+'" size="50" value="'+h(val||'')+'">'}
+function pageNew(ent,st){const sc=SCHEMA[ent];return'<h2>New '+sc.label+' <span id="newId">'+h(nextId(ent,st))+'</span></h2><div class="card"><table>'+Object.keys(sc.fields).map(f=>'<tr><th>'+f+'</th><td>'+input(ent,f,'','new-'+f)+'</td></tr>').join('')+'</table><p><button class="p" data-act="create">Create</button> <button data-act="back">Cancel</button></p></div>'}
+function pageDetail(ent,id,st){const sc=SCHEMA[ent],live=S.asOf==null;
+ if(!st.records[ent+'|'+id])return'<p>No such record at this time.</p><button data-act="back">Back</button>';
+ let o='<h2>'+h(id)+'</h2><button data-act="back">Back to list</button><div class="card"><table id="fields"><tr><th>Field</th><th>Value</th><th>Source</th><th>Learned</th></tr>';
+ for(const f in sc.fields){const x=st.facts[fkey(ent,id,f)];
+  o+='<tr data-field-row="'+f+'"><th>'+f+'</th><td class="val">'+(live?input(ent,f,x&&x.value,'f-'+f):h(x?x.value:''))+'</td><td class="src">'+(x?x.sources.map(s=>srcTxt(s.source)).join('<br>'):'')+'</td><td class="src">'+(x?h(fshow(x.history[x.history.length-1].at)):'')+'</td></tr>'}
+ o+='</table>'+(live?'<p><button class="p" data-act="save" id="saveBtn">Save changes</button> <button class="p" data-act="signoff" id="signBtn">Sign off / approve as '+h(S.user)+'</button></p>':'')+'</div>';
+ const sos=st.signoffs.filter(s=>s.ent===ent&&s.id===id);
+ for(const so of sos){const rows=postSignoffChanges(st,so);
+  o+='<div class="card signoff"><b>'+h(so.label)+'</b> by '+h(so.by)+' at '+h(fshow(so.t))+'<table><tr><th>Field</th><th>Signed value</th><th>Value now</th><th>Changed after sign-off</th></tr>'+
+  Object.keys(so.snap).map(f=>{const r=rows.find(x=>x.field===f);return'<tr'+(r?' class="changed" data-changed="'+f+'"':'')+'><td>'+f+'</td><td class="signed">'+h(so.snap[f].value)+'</td><td class="now">'+h(r?r.now:so.snap[f].value)+'</td><td>'+(r?r.changes.map(c=>h(c.value)+' by '+h(c.source.name)+' at '+h(fshow(c.at))).join('<br>'):'')+'</td></tr>'}).join('')+
+  rows.filter(r=>!so.snap[r.field]).map(r=>'<tr class="changed"><td>'+r.field+'</td><td class="signed">(not set)</td><td class="now">'+h(r.now)+'</td><td>added after sign-off</td></tr>').join('')+'</table></div>'}
+ const hs=Object.values(st.holds).filter(x=>x.ent===ent&&x.id===id&&x.status==='open');
+ if(hs.length)o+='<div class="card"><b>Held values (not stored) for this record</b><ul>'+hs.map(x=>'<li>'+h(x.field)+': "'+h(x.value)+'" from '+h(x.source.name)+' - '+h(x.reason)+'</li>').join('')+'</ul></div>';
+ const hist=Object.values(st.facts).filter(x=>x.ent===ent&&x.id===id).flatMap(x=>x.history.map(y=>Object.assign({field:x.field},y))).sort((a,b)=>a.at-b.at);
+ o+='<div class="card"><b>History</b><table>'+hist.map(y=>'<tr><td>'+h(fshow(y.at))+'</td><td>'+y.field+'</td><td>'+h(y.value)+'</td><td>'+h(y.source.name)+(y.resolvedBy?' (resolved by '+h(y.resolvedBy)+')':'')+'</td></tr>').join('')+'</table></div>';
+ return o}
+function pageHeld(st){const all=Object.values(st.holds).sort((a,b)=>a.t-b.t),op=all.filter(x=>x.status==='open'),live=S.asOf==null;
+ const row=x=>'<tr data-hid="'+x.hid+'"><td>'+h(x.hid)+'</td><td><span class="tag '+x.kind+'">'+x.kind+'</span></td><td>'+h(SCHEMA[x.ent]?SCHEMA[x.ent].label:x.ent)+' '+h(x.id)+'</td><td>'+h(x.field)+'</td><td class="hv">'+h(x.value)+'</td><td>'+srcTxt(x.source)+'<br><span class="src">'+h(fshow(x.t))+'</span></td><td class="reason">'+h(x.reason)+'</td><td>';
+ let o='<h2>Held for a person to resolve</h2><table id="heldTable"><tr><th>Id</th><th>Kind</th><th>Record</th><th>Field</th><th>Held value</th><th>From / when</th><th>Reason</th><th>Action</th></tr>';
+ for(const x of op){o+=row(x)+(live?(x.kind==='conflict'?'<button data-act="resolve" data-hid="'+x.hid+'" data-action="keep">Keep current</button> <button data-act="resolve" data-hid="'+x.hid+'" data-action="accept">Accept this</button> ':'<button data-act="resolve" data-hid="'+x.hid+'" data-action="discard">Discard</button> ')+
+  '<br><input id="man-'+x.hid+'" placeholder="other value"> <button data-act="resolve" data-hid="'+x.hid+'" data-action="manual">Set value</button>':'')+'</td></tr>'}
+ o+='</table>'+(op.length?'':'<p>Nothing is held.</p>');
+ const done=all.filter(x=>x.status==='resolved');
+ if(done.length)o+='<h3>Resolved</h3><table>'+done.map(x=>row(x)+h(x.resolution.action)+' by '+h(x.resolution.by)+' at '+h(fshow(x.resolution.at))+(x.resolution.value?' ('+h(x.resolution.value)+')':'')+'</td></tr>').join('')+'</table>';
+ return o}
+const SAMPLE=[{entity:'incident',id:'INC0010002',fields:{priority:'P2',status:'Triaged'}},{entity:'incident',id:'INC0010006',fields:{short_description:'Badge reader offline, lobby',status:'New',priority:'P3',category:'Hardware'}},{entity:'ci',id:'CI-0105',fields:{name:'hr-portal-app',class:'Application',status:'Operational',location:'SIN1'}}];
+function pageImport(){return'<h2>Import / automation feed</h2><div class="card"><p>Records as JSON: <code>[{"entity","id","fields":{...}}]</code>. Differing values are held, undeclared values are held.</p>'+
+ '<p>Source name <input id="impName" value="Vendor sync batch"> kind <select id="impKind"><option>import</option><option>automation</option></select></p><textarea id="impText">'+h(JSON.stringify(SAMPLE,null,1))+'</textarea>'+
+ '<p><button class="p" data-act="import" id="impGo">Run import</button> <button data-act="reset" id="resetBtn">Reset demo data</button></p></div>'}
+function pageLog(){return'<h2>Audit log</h2><table id="logTable"><tr><th>#</th><th>Time</th><th>Event</th><th>Record</th><th>Field</th><th>Value</th><th>Source</th></tr>'+
+ LOG.filter(e=>S.asOf==null||e.t<=S.asOf).slice().reverse().map(e=>'<tr><td>'+e.seq+'</td><td>'+h(fshow(e.t))+'</td><td>'+e.k+(e.kind?' ('+e.kind+')':'')+'</td><td>'+h(e.id||e.hid||'')+'</td><td>'+h(e.field||'')+'</td><td>'+h(e.value||'')+'</td><td>'+h(e.source?e.source.name:(e.by||''))+'</td></tr>').join('')+'</table>'}
+function report(rs){const bad=rs.some(r=>r.status.startsWith('held'));
+ S.msg={bad,html:rs.map(r=>h(r.label)+': <b>'+r.status+'</b>'+(r.reason?' - '+h(r.reason):'')).join('<br>')}}
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-act]');if(!a)return;const d=a.dataset,live=S.asOf==null;
+ switch(d.act){
+ case'nav':S.view=d.view;S.rec=null;S.creating=null;S.msg=null;break;
+ case'open':S.rec={ent:d.ent,id:d.id};S.msg=null;break;
+ case'back':S.rec=null;S.creating=null;break;
+ case'new':S.creating=d.ent;S.msg=null;break;
+ case'create':{if(!live)return;const ent=S.creating,id=nextId(ent,STATE),rs=[];
+  for(const f in SCHEMA[ent].fields){const v=document.getElementById('new-'+f).value;if(v!=='')rs.push(Object.assign({label:f},ingest(ent,id,f,v,{kind:'person',name:S.user})))}
+  report(rs);S.creating=null;S.rec={ent,id};break}
+ case'save':{if(!live)return;const{ent,id}=S.rec,rs=[];
+  document.querySelectorAll('[data-field]').forEach(el=>{const f=el.dataset.field,x=STATE.facts[fkey(ent,id,f)];if(el.value!==(x?x.value:'')&&el.value!=='')rs.push(Object.assign({label:f},ingest(ent,id,f,el.value,{kind:'person',name:S.user})))});
+  if(!rs.length)S.msg={html:'No changes'};else report(rs);break}
+ case'signoff':if(!live)return;signoff(S.rec.ent,S.rec.id,S.user);S.msg={html:'Signed off by '+h(S.user)};break;
+ case'resolve':{if(!live)return;const r=resolve(d.hid,d.action,S.user,(document.getElementById('man-'+d.hid)||{}).value);S.msg=r.error?{bad:true,html:h(r.error)}:{html:'Resolved '+h(d.hid)};break}
+ case'import':{if(!live)return;let recs;try{recs=JSON.parse(document.getElementById('impText').value)}catch(x){S.msg={bad:true,html:'Not valid JSON'};break}
+  const src={kind:document.getElementById('impKind').value,name:document.getElementById('impName').value||'import'},rs=[];
+  for(const r of recs)for(const f in(r.fields||{}))rs.push(Object.assign({label:r.id+'.'+f},ingest(r.entity,r.id,f,r.fields[f],src)));
+  report(rs);break}
+ case'reset':resetAll();return;
+ case'asof-apply':{const v=document.getElementById('asof').value;if(!v)return;S.asOf=new Date(v).getTime();break}
+ case'asof-clear':S.asOf=null;document.getElementById('asof').value='';break;
+ }render()});
+document.getElementById('user').addEventListener('change',e=>{S.user=e.target.value});
+window.SD={ingest,resolve,signoff,validate,get state(){return STATE},get log(){return LOG},replay,setAsOf(ms){S.asOf=ms;render()},render,schema:SCHEMA};
+init();render();
+</script></body></html>

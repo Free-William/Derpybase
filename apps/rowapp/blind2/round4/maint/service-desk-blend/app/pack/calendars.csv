@@ -1,0 +1,5 @@
+calendar,start,end,days,utc_offset_min,dst,label
+Business days (UK),00:00,24:00,1|2|3|4|5,0,EU,"Whole working days, Monday to Friday, UK bank holidays (used to count days, e.g. approval reminders)"
+UK,08:00,18:00,1|2|3|4|5,0,EU,"UK office hours 08:00-18:00 UK time, Monday to Friday, UK bank holidays"
+Germany,07:00,17:00,1|2|3|4|5,60,EU,"German office hours 07:00-17:00 German time, Monday to Friday, German public holidays"
+Singapore,09:00,18:00,1|2|3|4|5,480,,"Singapore office hours 09:00-18:00 Singapore time, Monday to Friday, Singapore public holidays"

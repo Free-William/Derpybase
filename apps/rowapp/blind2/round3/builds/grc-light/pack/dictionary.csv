@@ -1,0 +1,42 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,person|unit|risk|control|test|issue|policy|requirement|comment,,grc admin
+name,Display name or title,text,,,,grc admin
+role,Person's role,code,,Chief risk officer|Chief compliance officer|Risk manager|Control owner|Internal auditor|Audit manager|Compliance analyst,,grc admin
+email,Work email,text,,,,grc admin
+description,What the record is about,text,,,no description yet,risk manager
+category,Risk category,code,,Operational|Technology|Compliance|Financial|Third party|Strategic,,risk manager
+owner,Accountable person (a person entity id),text,,,unassigned,risk manager
+status,Where a record stands in its workflow,code,,Identified|Assessed|Treatment planned|Monitored|Accepted|Closed|Draft|Active|Retired|Planned|In progress|Completed|Reviewed|Open|Remediating|Validation|In review|Approved,,risk manager
+inh_likelihood,Inherent likelihood (1 rare to 5 almost certain),integer,,,not rated,risk manager
+inh_impact,Inherent impact (1 minor to 5 severe),integer,,,not rated,risk manager
+res_likelihood,Residual likelihood after controls (1-5),integer,,,not rated,risk manager
+res_impact,Residual impact after controls (1-5),integer,,,not rated,risk manager
+treatment,Chosen risk response,code,,Mitigate|Accept|Transfer|Avoid,no treatment chosen,risk manager
+acceptance_reason,Why the residual risk is accepted,text,,,not accepted,risk manager
+accepted_by,Person who accepted the risk (a person entity id),text,,,not accepted,risk manager
+closure_reason,Why the record was closed,text,,,not closed,risk manager
+next_review,Date of the next scheduled review,date,,,no review scheduled,risk manager
+control_type,How the control acts,code,,Preventive|Detective|Corrective,,control owner
+automation,Whether the control runs by hand or in a system,code,,Manual|Automated|IT-dependent manual,,control owner
+frequency,How often the control operates,code,,Per event|Daily|Weekly|Monthly|Quarterly|Annual,,control owner
+key_control,Whether the control is a key control,code,,Yes|No,,control owner
+tester,Person testing the control (a person entity id),text,,,unassigned,audit manager
+reviewer,Person reviewing the test (a person entity id),text,,,not reviewed,audit manager
+result,Test conclusion,code,,Pass|Fail,not concluded,audit manager
+test_date,Date the test was performed,date,,,not performed,audit manager
+sample_size,Number of items sampled,integer,,,not sampled,audit manager
+exceptions_found,Number of sample items that failed,integer,,,not sampled,audit manager
+period,Period the test covers,text,,,,audit manager
+severity,How serious the issue is,code,,Critical|High|Medium|Low,,audit manager
+due,Date remediation is due,date,,,no due date,audit manager
+plan,Remediation plan,text,,,no plan,control owner
+evidence,Evidence that remediation is done,text,,,no evidence,control owner
+validator,Person who validated the fix (a person entity id),text,,,not validated,audit manager
+opened,Date the issue was raised,date,,,,audit manager
+author,Person who wrote the policy (a person entity id),text,,,,compliance
+approver,Person who approved the policy (a person entity id),text,,,not approved,compliance
+version,Policy version,text,,,,compliance
+body,Text of a policy or comment,text,,,,compliance
+review_due,Date the policy must be reviewed again,date,,,no review date,compliance
+framework,Regulation or standard a requirement comes from,code,,SOX ITGC|Data protection|Customs compliance,,compliance
+ref,Requirement reference,text,,,,compliance

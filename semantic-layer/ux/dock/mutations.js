@@ -11,7 +11,7 @@ const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const src = fs.readFileSync(PAGE, 'utf8');
 const M = [
   // [name, find, replace]
-  ['the drop zones wrap side by side again', 'body.snap #buildpane>.shelves{flex-direction:column;flex-wrap:nowrap;', 'body.snap #buildpane>.shelves{flex-wrap:wrap;'],
+  ['the drop zones lose their strips', 'grid-template-areas:"vals vals vals vals" "rows rows rows rows" "filt as with plate";', 'grid-template-areas:"vals rows filt as" "with plate . .";'],
   ['the drop zones stick even when they would take most of the frame', 'sh.offsetHeight > 0 && sh.offsetHeight <= pane.clientHeight * .45;', 'sh.offsetHeight > 0;'],
   ['the drop zones never stick', "  sh.classList.toggle('dstick', ok);", "  sh.classList.toggle('dstick', false);"],
   ['the panel width is not saved', '  if (!quiet) store.set(KW, String(D.w));', ''],
@@ -29,6 +29,35 @@ const M = [
   ['Move earlier moves nothing', '[a[i], a[j]] = [a[j], a[i]]; renderAll();', 'renderAll();'],
   ['Add puts the field on the wrong shelf', "const targetShelf = f => f.role === 'measure' ? 'vals' : f.role === 'filter' ? 'filters' : 'rows';", "const targetShelf = f => 'vals';"],
   ['the menu lets the arrow keys fall through', "if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); const n = L.length;", "if (false){ e.preventDefault(); const n = L.length;"],
+  // the parity floor (Will, 12-05): what Tableau and Power BI do, never deeper
+  ['the example layers never load', 'if (!off) load(true);', ''],
+  ['the layer switcher switches nothing', "o.classList.toggle('dlay', !inLayer(id));", "o.classList.toggle('dlay', false);"],
+  ['F2 does nothing', "if (e.key !== 'F2') return;", 'return;'],
+  ['Hide hides nothing', "o.classList.toggle('dhid', D.hid.has(id));", "o.classList.toggle('dhid', false);"],
+  ['New calculation leaves the field out', "$('#expr').value = MEAS[id] ? `SUM(${ref})`", "$('#expr').value = MEAS[id] ? `SUM()`"],
+  ['a folder is made but nothing moves', 'PATHS[id] = [[top, name]]; FOLD[id] = name;', 'FOLD[id] = name;'],
+  ['a group puts nothing together', 'return S.has(String(v)) ? g.name : v;', 'return v;'],
+  ['the average is a sum', "if (AGG[id]==='avg' && sums[id])", 'if (false)'],
+  ['a ratio\'s own sum gets averaged', 'if (meas.includes(id) && !MEAS[id].ratio && !comp.has(id) &&', 'if (meas.includes(id) && !MEAS[id].ratio &&'],
+  ['a ratio offers an aggregation it can\'t have', "  if (m && m.ratio) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation'", "  if (false) return {head: `<b>${esc(nameOf(id))}</b> · aggregation`, items: [{ic: '⊘', t: 'A ratio of sums: it has no other aggregation'"],
+  ['the number format never changes', 'if (!m.fmt0) m.fmt0 = m.fmt; m.fmt = k;', 'if (!m.fmt0) m.fmt0 = m.fmt;'],
+  ['a filter control keeps nothing', 'vals.has(v) ? vals.delete(v) : vals.add(v);', ''],
+  ['Keep only filters nothing', 'rows = rows.filter(r => S.has(String(D[1](r))) === !!v.keep);', ''],
+  ['Exclude keeps instead', 'pairs.forEach(([d, v]) => state.vfil.push({d, vals: [String(v)], keep}));', 'pairs.forEach(([d, v]) => state.vfil.push({d, vals: [String(v)], keep: true}));'],
+  ['a value filter has no pill', "const nx = sh.querySelector(':scope > .snapnext'); nx ? sh.insertBefore(c, nx) : sh.appendChild(c);", ''],
+  ['drill down is never offered', "if (kids.length) it.push({ic: '⤓'", "if (false) it.push({ic: '⤓'"],
+  ['the tooltip line is dropped', 'if (T.note) m.lines.push(T.note);', ''],
+  ['Swap swaps nothing', '[state.rows[0], state.rows[1]] = [state.rows[1], state.rows[0]]; renderAll();', 'renderAll();'],
+  ['Esc leaves full screen on', "if (e.key === 'Escape' && body.classList.contains('dfull') && menu.el.hidden", "if (false && body.classList.contains('dfull') && menu.el.hidden"],
+  ['a new sheet keeps the old pieces', "Object.assign(specNow(), {rows: [], vals: [], filters: [], vfil: [],", 'Object.assign(specNow(), {vfil: [],'],
+  ['Duplicate makes an empty sheet', "const spec = base ? JSON.parse(JSON.stringify(base.spec)) :", 'const spec = false ? 0 :'],
+  ['Ctrl+S saves nothing', 'store.set(KS, JSON.stringify({v: 1, sheets: WB.sheets', '(String({v: 1, sheets: WB.sheets'],
+  ['a saved workbook is not opened again', "  if (o && o.v === 1 && Array.isArray(o.sheets) && o.sheets.length){", '  if (false){'],
+  ['Aggregation hides behind a submenu again', "if (MEAS[id] && on === 'vals'){ const am = aggMenu(id); am.items.forEach(", "if (MEAS[id] && on === 'vals'){ const am = {items: []}; am.items.forEach("],
+  ['the zones\' scroll padding follows you to other tabs', "  const ok = state.tab === 'build' && body.classList.contains('snap')", "  const ok = body.classList.contains('snap')"],
+  ['a layer chip browses nothing', "D.layer = b.dataset.dlayer; store.set(KL, D.layer); renderTree();", "store.set(KL, D.layer); renderTree();"],
+  ['New calculation needs the menu again', "if (e.target.closest('[data-dcalc]')) return blankCalc();", ''],
+  ['a command leaves its menu open', '  closeMenu(false); it.run();\n});', '  it.run();\n});'],
 ];
 const {why, tally} = require('../mut_verdict.js');
 const T = tally(), broken = [];

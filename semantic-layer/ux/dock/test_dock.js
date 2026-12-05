@@ -39,14 +39,17 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     return {dir: getComputedStyle(sh).flexDirection, row: z.map(e => e && getComputedStyle(e).flexDirection), top: z.map(e => e ? Math.round(R(e).top) : -1), left: z.map(e => e ? Math.round(R(e).left) : -1),
       w: z.map(e => e ? Math.round(R(e).width) : 0), shW: Math.round(R(sh).width), chart: Math.round(R(document.getElementById('vizbox')).top), shB: Math.round(R(sh).bottom)};
   });
-  check('the drop zones stack as rows: Show, by, only, as, with, top to bottom', rows.dir === 'column' && rows.row.every(r => r === 'row') && rows.top.every((t, i) => i === 0 || t > rows.top[i - 1]), rows);
-  check('…each row runs the full width of the frame, from the same left edge', rows.left.every(l => l === rows.left[0]) && rows.w.every(w => w >= rows.shW - 4), rows);
+  // Tableau's shape: Show and by are full-width strips (Columns / Rows); only, as and with share the third strip
+  // (Filters, Marks, Parameters), left to right
+  check('the drop zones are thin strips: Show, then by, then only · as · with side by side', rows.row.every(r => r === 'row') && rows.top[1] > rows.top[0] && rows.top[2] > rows.top[1] &&
+    rows.top[3] === rows.top[2] && rows.top[4] === rows.top[2] && rows.left[2] < rows.left[3] && rows.left[3] < rows.left[4], rows);
+  check('…Show and by run the full width of the frame, from the same left edge', rows.left[0] === rows.left[1] && rows.left[2] === rows.left[0] && rows.w[0] >= rows.shW - 4 && rows.w[1] >= rows.shW - 4, rows);
   check('…and the chart is under them', rows.chart > rows.shB, rows);
   const st = await p.evaluate(() => { const sh = document.querySelector('#buildpane>.shelves'), c = document.querySelector('.pane.center'); c.scrollTop = 600; return new Promise(r => requestAnimationFrame(() => r({stick: sh.classList.contains('dstick'), top: Math.round(sh.getBoundingClientRect().top), ct: Math.round(c.getBoundingClientRect().top), share: sh.offsetHeight / c.clientHeight}))); });
   check('the drop zones stay in view while the chart scrolls under them', st.stick && Math.abs(st.top - st.ct) <= 2 && st.share <= .45, st);
   await p.evaluate(() => document.querySelector('.pane.center').scrollTop = 0);
   {
-    const s = await fresh({width: 1440, height: 560});
+    const s = await fresh({width: 1440, height: 380});
     const sh = await s.p.evaluate(() => { const e = document.querySelector('#buildpane>.shelves'), c = document.querySelector('.pane.center'); return {stick: e.classList.contains('dstick'), share: e.offsetHeight / c.clientHeight}; });
     check('known-bad: in a short window the zones would take most of the frame, so they scroll with the page instead', !sh.stick && sh.share > .45, sh);
     await s.ctx.close();
@@ -152,10 +155,10 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     for (let i = 0; i < 600; i++){ const b0 = base[i % base.length], id = 'zz_' + i, l = L[i % 4], g = G[Math.floor(i / 4) % 6];
       const f = Object.assign({}, b0, {id, name: `${l.split(' ')[0]} metric ${i}`, caption: `${l.split(' ')[0]} metric ${i}`}); FIELDS.push(f); FB[id] = f; PATHS[id] = [[l, g, 'Set ' + (i % 5)]]; }
     const t = performance.now(); renderTree(); const dt = performance.now() - t;
-    return {dt, objs: document.querySelectorAll('#tree .obj').length, dn: document.getElementById('dn').textContent, folders: document.querySelectorAll('#tree .folder').length};
+    return {dt, objs: document.querySelectorAll('#tree .obj').length, dn: document.getElementById('dn').textContent, dnt: document.getElementById('dn').title, folders: document.querySelectorAll('#tree .folder').length};
   });
   check('600 extra objects across four layers render in under 1.5 s', big.objs >= 600 && big.dt < 1500, big);
-  check('…and the panel says how many objects and folders it holds', /^614 objects · \d+ folders$/.test(big.dn), big.dn);
+  check('…and the panel says how many objects it holds, and in how many folders', big.dn === '614 objects' && /^614 objects in \d+ folders$/.test(big.dnt), big);
   const sc = await p.evaluate(() => new Promise(r => { const tb = document.getElementById('tree'); tb.scrollTop = tb.scrollHeight * .6; requestAnimationFrame(() => requestAnimationFrame(() => {
     const top = tb.getBoundingClientRect().top, hs = [...tb.querySelectorAll('.folder>.fh')].filter(h => { const t = h.getBoundingClientRect().top; return t >= top - 1 && t <= top + 80; });
     r({stuck: hs.length, names: hs.map(h => h.textContent.trim().split(/\s+/).slice(0, 2).join(' '))}); })); }));
@@ -168,6 +171,162 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const sq = await p.evaluate(() => ({ids: [...new Set([...document.querySelectorAll('#tree .obj')].map(o => o.dataset.id))], dn: document.getElementById('dn').textContent}));
   check('search narrows hundreds of objects to the ones that match', sq.ids.length >= 1 && sq.ids.length <= 15 && sq.ids.every(id => /^zz_/.test(id)) && /match/.test(sq.dn), sq);
   await ctx.close();
+
+  // 7. the parity floor: what Tableau and Power BI do on a right-click, and more (Will, 12-05: never less, never deeper)
+  ({ctx, p} = await fresh());
+  const menuTexts = () => p.evaluate(() => [...document.querySelectorAll('#ctxmenu [role^=menuitem]')].map(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()));
+  const pick = async t => { await p.evaluate(t => { const b = [...document.querySelectorAll('#ctxmenu [role^=menuitem]')].find(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim().startsWith(t)); if (!b) throw new Error('no menu item ' + t); b.click(); }, t); await p.waitForTimeout(120); };
+  const rclick = async sel => { const bx = await p.evaluate(s => { const e = typeof s === 'string' ? document.querySelector(s) : null; if (!e) return null; e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); return {x: r.left + Math.min(12, r.width / 2), y: r.top + Math.min(8, r.height / 2)}; }, sel); if (!bx) throw new Error('nothing at ' + sel); await p.mouse.click(bx.x, bx.y, {button: 'right'}); await p.waitForTimeout(150); };
+  // the example workspace: hundreds of designed fields from five layers, labelled as invented
+  const ws = await p.evaluate(() => ({n: XLAYERS.count(), all: FIELDS.length, layers: new Set(FIELDS.flatMap(f => layersOf(f.id))).size, head: document.getElementById('pickhead').textContent,
+    honest: FIELDS.filter(f => f.example).every(f => f.status === 'not_built' && /invented/.test(f.meaning)), same: XLAYERS.ids.rx.slice(0, 3)}));
+  check('the example workspace adds 300+ designed fields in three more layers (five in all)', ws.n >= 300 && ws.layers === 5, ws);
+  check('…every example field says it is invented and designed, with no rows', ws.honest, ws);
+  check('…and the picker head says "N of M · 5 layers"', new RegExp(`\\d+ of ${ws.all}`).test(ws.head) && /5 layers/.test(ws.head), ws.head);
+  check('…the same names every time (no randomness)', ws.same.join() === 'ex_rx_drug_class,ex_rx_drug_name,ex_rx_brand_or_generic', ws.same);
+  // the layer switcher, at the top of the Data panel (one click, as Tableau's data source list)
+  await p.evaluate(() => PICKER.all()); await p.click('#dlayer [data-dlayer="care"]'); await p.waitForTimeout(150);
+  const ly = await p.evaluate(() => { const vis = [...document.querySelectorAll('#tree .obj')].filter(o => o.offsetParent); return {n: vis.length, care: vis.every(o => o.dataset.layer.split('+').includes('care')), dn: document.getElementById('dn').textContent}; });
+  check('one click on a layer chip shows that layer\'s fields only', ly.n > 3 && ly.care, ly);
+  await p.click('#dlayer [data-dlayer=""]'); await p.waitForTimeout(100);
+  await p.click('#dbar [data-dcalc]');
+  const bc = await p.evaluate(() => ({tab: state.tab, expr: document.getElementById('expr').value, focus: document.activeElement.id}));
+  check('ƒ+ on the panel\'s bar starts a new calculation in one click', bc.tab === 'studio' && bc.expr === '' && bc.focus === 'expr', bc);
+  await p.evaluate(() => switchTab('build'));
+  // rename in place: F2, type, Enter; the shelf piece takes the new name; an empty name restores it
+  await p.focus('#tree .obj[data-id="payer"]'); await p.keyboard.press('F2'); await p.waitForTimeout(80);
+  const rn0 = await p.evaluate(() => !!document.querySelector('#tree .obj[data-id="payer"] input.dren'));
+  await p.keyboard.press('Control+A'); await p.keyboard.type('Health plan'); await p.keyboard.press('Enter'); await p.waitForTimeout(120);
+  const rn = await p.evaluate(() => ({tree: document.querySelector('#tree .obj[data-id="payer"] .nm').textContent, chip: (document.querySelector('#sh-rows .chip[data-id="payer"]') || {}).textContent || '', saved: JSON.parse(localStorage.getItem('derpy-dock-names') || '{}').payer}));
+  check('F2 renames a field where it sits; the piece on the shelf and the saved name follow', rn0 && rn.tree === 'Health plan' && /Health plan/.test(rn.chip) && rn.saved === 'Health plan', {rn0, rn});
+  await p.evaluate(() => DOCK.setName('payer', ''));
+  check('…and an empty name gives the field its own name back', await p.evaluate(() => document.querySelector('#tree .obj[data-id="payer"] .nm').textContent === (FB.payer.caption || FB.payer.name) && !JSON.parse(localStorage.getItem('derpy-dock-names') || '{}').payer));
+  // hide and unhide
+  await rclick('#tree .obj[data-id="sex"]'); await pick('Hide');
+  const hd = await p.evaluate(() => ({vis: !!document.querySelector('#tree .obj[data-id="sex"]').offsetParent, btn: document.querySelector('#dbar .dhidn').textContent, shown: !document.querySelector('#dbar .dhidn').hidden}));
+  check('Hide takes a field out of the list, and the panel says how many are hidden', !hd.vis && hd.shown && /1 hidden/.test(hd.btn), hd);
+  await p.click('#dbar .dhidn');
+  check('…one click shows the hidden fields again', await p.evaluate(() => !!document.querySelector('#tree .obj[data-id="sex"]').offsetParent));
+  await rclick('#tree .obj[data-id="sex"]'); await pick('Unhide'); await p.click('#dbar .dhidn').catch(() => {});
+  check('…and Unhide puts it back for good', await p.evaluate(() => !DOCK.hidden.length && !!document.querySelector('#tree .obj[data-id="sex"]').offsetParent));
+  // a field's menu has what Tableau's has: rename, hide, new calculation, describe (field page), folders, groups
+  await rclick('#tree .obj[data-id="payer"]');
+  const fm = await menuTexts();
+  check('a field\'s menu: rename, hide, new calculation, field page, group values, move to a folder', ['Rename…', 'Hide', 'New calculation from it…', 'Open its field page', 'Group values…', 'Move to a folder…'].every(t => fm.includes(t)), fm);
+  await pick('New calculation from it…');
+  const nc = await p.evaluate(() => ({tab: state.tab, expr: document.getElementById('expr').value, name: document.getElementById('fname').value}));
+  check('New calculation opens formula studio with the field already in the formula', nc.tab === 'studio' && /\[Payer\]/.test(nc.expr) && /Payer/.test(nc.name), nc);
+  await p.evaluate(() => switchTab('build'));
+  // folders and groups
+  await p.evaluate(() => DOCK.setFolder('sex', 'My folder'));
+  const fd = await p.evaluate(() => ({path: PATHS.sex, here: [...document.querySelectorAll('#tree .folder>.fh')].some(h => /My folder/.test(h.textContent))}));
+  check('Move to a folder puts the field in a new folder in the list', fd.path[0][1] === 'My folder' && fd.here, fd);
+  await p.evaluate(() => DOCK.setFolder('sex', ''));
+  const gr = await p.evaluate(() => { const V = DOCK.valuesOf('payer'), gid = DOCK.makeGroup({d: 'payer', vals: V.slice(0, 2), name: 'First two'});
+    const sv = {rows: state.rows, vals: state.vals, filters: state.filters}; state.rows = [gid]; state.vals = ['paid']; state.filters = []; const Q = runQuery(); state.rows = ['payer']; const Q0 = runQuery(); Object.assign(state, sv);
+    const tot = q => q.sums ? q.sums.paid.__tot : null; return {gid, keys: Q.rows.map(r => JSON.stringify(r.kv)), tot: tot(Q), tot0: tot(Q0), n0: Q0.rows.length, meaning: FB[gid].meaning}; });
+  check('Group values makes a new field that puts the ticked values together, and the total does not move', gr.gid && gr.keys.includes(JSON.stringify(['First two'])) && gr.keys.length === gr.n0 - 1 && gr.tot === gr.tot0, gr);
+  // a piece's menu: filter, filter control, sort, aggregation, format, remove
+  await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; state.vfil = []; state.agg = {}; renderAll(); });
+  await rclick('#sh-vals .chip[data-id="paid"]');
+  const pm = await menuTexts();
+  check('a piece\'s menu: take off, sort, aggregation (right there, two actions as in Power BI), number format', ['Take off Show', 'Sort', 'Aggregation: Average', 'Aggregation: Minimum', 'Number format'].every(t => pm.some(x => x.startsWith(t))), pm);
+  await pick('Aggregation: Average');
+  const ag = await p.evaluate(() => { const Q = runQuery(), rows = factRows('claim_event'), by = {}; rows.forEach(r => { const k = JSON.stringify([r.payer]); (by[k] = by[k] || []).push(MEAS.paid.f(r)); });
+    const k = Object.keys(by)[0], mean = by[k].reduce((a, b) => a + b, 0) / by[k].length;
+    state.agg = {}; const Qs = runQuery(); return {agg: (window.__lastQ, null), got: Q.sums.paid[k], mean, pmpm: Q.sums.mm_any && Qs.sums.mm_any ? [Q.sums.paid.__tot, Qs.sums.paid.__tot] : null, step: Q.steps.some(s => /Aggregation: average/.test(s))}; });
+  check('Aggregation > Average shows each group\'s average, and the receipt says so', Math.abs(ag.got - ag.mean) < 1e-6 && ag.step, ag);
+  const ag2 = await p.evaluate(() => { state.agg = {paid: 'avg'}; state.vals = ['paid', 'pmpm']; const Q = runQuery(); const a = Q.sums.paid.__tot; state.agg = {}; const b = runQuery().sums.paid.__tot; return {a, b}; });
+  check('known-bad: averaging a measure that a ratio on the view divides would break the ratio, so the sum stays', ag2.a === ag2.b, ag2);
+  await p.evaluate(() => { state.vals = ['paid']; state.agg = {}; renderAll(); });
+  await p.evaluate(() => { state.vals = ['pmpm']; renderAll(); });
+  await rclick('#sh-vals .chip[data-id="pmpm"]');
+  const ar = await menuTexts(); await p.keyboard.press('Escape');
+  check('known-bad: a ratio refuses another aggregation, with the reason', ar.some(t => /ratio of sums/.test(t)), ar);
+  // number format
+  const nf = await p.evaluate(() => { DOCK.setFmt('paid', 'usd2'); const a = fmt('paid', 123456); DOCK.setFmt('paid', 'usd'); return {a, b: fmt('paid', 123456)}; });
+  check('Number format changes how a measure prints, and back', /\$1,234\.56/.test(nf.a) && nf.b === '$1,235', nf);
+  // a filter control on the view, for the reader
+  await p.evaluate(() => { state.rows = ['payer', 'month']; state.vals = ['paid']; renderAll(); DOCK.slicer('payer', true); });
+  const v1 = await p.evaluate(() => DOCK.valuesOf('payer')[0]);
+  await p.click(`#vizbox .dvslicers [data-dvsl="payer"][data-v="${v1}"]`); await p.waitForTimeout(150);
+  const sl = await p.evaluate(() => ({vf: state.vfil, keys: runQuery().rows.map(r => r.kv[0])}));
+  check('Show a filter control puts the field\'s values on the view; a click keeps only that value', sl.vf.length === 1 && sl.vf[0].keep && sl.keys.every(k => k === v1), sl);
+  await p.click('#vizbox .dvslicers [data-dvsl="payer"][data-all]'); await p.waitForTimeout(100);
+  check('…and All takes the filter off again', await p.evaluate(() => !state.vfil.length));
+  await p.evaluate(() => DOCK.slicer('payer', false));
+  // a mark: keep only, exclude, the rows behind it
+  await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.viz = 'bars'; state.vfil = []; renderAll(); });
+  const mk0 = await p.evaluate(() => { const m = document.querySelector('#vizbox .vchart [data-dv]'); const r = m.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + Math.min(8, r.height / 2), n: runQuery().rows.length}; });
+  await p.mouse.click(mk0.x, mk0.y, {button: 'right'}); await p.waitForTimeout(150);
+  const cm = await menuTexts();
+  check('right-click a mark: keep only, exclude, the rows behind it, sort, tooltip, full screen', cm.some(t => /^Keep only /.test(t)) && cm.some(t => /^Exclude Payer = /.test(t)) && cm.includes('View the rows behind it') && cm.includes('Sort') && cm.includes('Edit the tooltip…') && cm.includes('Full screen'), cm);
+  await pick('Keep only');
+  const ko = await p.evaluate(() => ({vf: state.vfil, n: runQuery().rows.length, pill: !!document.querySelector('#sh-filters .chip.dvf'), step: runQuery().steps.some(s => /^Keep only Payer/.test(s)), open: DOCK.menuOpen}));
+  check('Keep only filters the view to that mark, puts a pill on the only shelf and a line in the receipt', ko.n === 1 && ko.vf[0].keep && ko.pill && ko.step && !ko.open, ko);
+  await p.evaluate(() => { state.vfil = []; renderAll(); });
+  const mk1 = await p.evaluate(() => { const m = document.querySelector('#vizbox .vchart [data-dv]'); const r = m.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + Math.min(8, r.height / 2)}; });
+  await p.mouse.click(mk1.x, mk1.y, {button: 'right'}); await p.waitForTimeout(150); await pick('Exclude');
+  const ex = await p.evaluate(() => ({vf: state.vfil, n: runQuery().rows.length, keys: runQuery().rows.map(r => r.kv[0])}));
+  check('Exclude takes that mark\'s value out of the view', ex.vf.length === 1 && ex.vf[0].keep === false && ex.n === mk0.n - 1 && !ex.keys.includes(ex.vf[0].vals[0]), ex);
+  await rclick('#sh-filters .chip.dvf'); await pick('Remove this filter');
+  check('…and right-click the pill > Remove takes the filter off', await p.evaluate(() => !state.vfil.length && !document.querySelector('#sh-filters .chip.dvf')));
+  // drill down a declared hierarchy from the chart
+  await p.evaluate(() => { state.rows = ['specialty']; state.vals = ['claim_events']; state.viz = 'bars'; renderAll(); });
+  await rclick('#vizbox .vctl');
+  const dr = await menuTexts(); await p.keyboard.press('Escape');
+  check('right-click the chart offers Drill down along the declared hierarchy', dr.some(t => /^Drill down to /.test(t)), dr);
+  // tooltip: choose the lines, add your own
+  await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.tipx = {hide: [], note: 'Source: settled claims'}; renderAll(); });
+  const tp = await p.evaluate(() => { const m = document.querySelector('#vizbox .vchart').__res.marks[0]; return m.lines; });
+  check('the tooltip editor adds your own line to every hover card', tp[tp.length - 1] === 'Source: settled claims', tp);
+  await p.evaluate(() => { state.tipx = {hide: [], note: ''}; renderAll(); });
+  // swap (toolbar button and Ctrl+W), full screen (button and Esc)
+  await p.evaluate(() => { state.rows = ['payer', 'month']; renderAll(); });
+  await p.click('#vizbox [data-dswap]'); const sw1 = await p.evaluate(() => state.rows.join());
+  await p.focus('#vizbox [data-dfull]'); await p.keyboard.press('Control+w'); const sw2 = await p.evaluate(() => state.rows.join());
+  check('Swap (one click, or Ctrl+W) swaps the two dimensions', sw1 === 'month,payer' && sw2 === 'payer,month', {sw1, sw2});
+  await p.click('#vizbox [data-dfull]'); await p.waitForTimeout(250);
+  const fs1 = await p.evaluate(() => ({on: document.body.classList.contains('dfull'), head: !!document.querySelector('header').offsetParent, h: document.getElementById('vizbox').getBoundingClientRect().height, H: innerHeight}));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  const fs2 = await p.evaluate(() => document.body.classList.contains('dfull'));
+  check('Full screen shows the chart alone, at the window\'s height; Esc brings everything back', fs1.on && !fs1.head && fs1.h > fs1.H * .9 && !fs2, {fs1, fs2});
+  // sheets: + makes a new one, a tab switches, right-click duplicates, Ctrl+S saves, a reload brings them back
+  await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; renderAll(); });
+  await p.click('#dsheets [data-dnewsheet]'); await p.waitForTimeout(120);
+  const sh2 = await p.evaluate(() => ({tabs: document.querySelectorAll('#dsheets [data-dsheet]').length, rows: state.rows.length, on: document.querySelector('#dsheets .dsheet.on').textContent}));
+  await p.click('#dsheets [data-dsheet="0"]'); await p.waitForTimeout(120);
+  const sh1 = await p.evaluate(() => state.rows.join());
+  check('+ makes a new, empty sheet; the first tab brings the first sheet back as it was', sh2.tabs === 2 && sh2.rows === 0 && sh2.on === 'Sheet 2' && sh1 === 'payer', {sh2, sh1});
+  await rclick('#dsheets [data-dsheet="0"]'); await pick('Duplicate');
+  const sh3 = await p.evaluate(() => ({names: [...document.querySelectorAll('#dsheets [data-dsheet]')].map(t => t.textContent), rows: state.rows.join()}));
+  check('right-click a tab > Duplicate copies the sheet beside it', sh3.names.join('|') === 'Sheet 1|Sheet 1 (copy)|Sheet 2' && sh3.rows === 'payer', sh3);
+  await p.keyboard.press('Control+s'); await p.waitForTimeout(100);
+  const sv = await p.evaluate(() => JSON.parse(localStorage.getItem('derpy-dock-workbook') || 'null'));
+  check('Ctrl+S saves the workbook (every sheet and the dashboard) in this browser', sv && sv.sheets.length === 3 && sv.cur === 1, sv && {n: sv.sheets.length, cur: sv.cur});
+  await p.reload(); await p.waitForFunction(() => window.DOCK && window.PICKER); await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); switchTab('build'); }); await p.waitForTimeout(150);
+  const rl = await p.evaluate(() => ({tabs: [...document.querySelectorAll('#dsheets [data-dsheet]')].map(t => t.textContent), on: (document.querySelector('#dsheets .dsheet.on') || {}).textContent, rows: state.rows.join()}));
+  check('…and a reload opens the saved workbook on the same sheet', rl.tabs.length === 3 && rl.on === 'Sheet 1 (copy)' && rl.rows === 'payer', rl);
+  // a text box inside the chart keeps the browser's own menu; the hover card never sits on top of a menu
+  const tb = await p.evaluate(() => { const s = document.querySelector('#vizbox select'); const ev = new MouseEvent('contextmenu', {bubbles: true, cancelable: true, button: 2, clientX: 5, clientY: 5}); s.dispatchEvent(ev); return {prevented: ev.defaultPrevented, open: DOCK.menuOpen}; });
+  check('a list or text box inside the chart keeps the browser\'s own menu', !tb.prevented && !tb.open, tb);
+  await p.evaluate(() => { const t = document.getElementById('tip'); if (t){ t.classList.add('on'); } });
+  await rclick('#tree .obj[data-id="paid"]');
+  const tip = await p.evaluate(() => { const t = document.getElementById('tip'); return t ? t.classList.contains('on') : false; });
+  check('opening a menu puts the hover card away', !tip);
+  // the sticky zones' scroll padding belongs to Build: on another tab it would push things scrolled into view too low
+  await p.evaluate(() => { const c = document.querySelector('.pane.center'); c.scrollTop = 400; DOCK.stick(); switchTab('dash'); });
+  check('another tab scrolls without the drop zones\' padding', await p.evaluate(() => !document.querySelector('.pane.center').style.scrollPaddingTop));
+  await p.evaluate(() => switchTab('build'));
+  await p.keyboard.press('Escape');
+  await ctx.close();
+  {
+    const c2 = await b.newContext({viewport: {width: 1280, height: 800}}), p2 = await c2.newPage();
+    await p2.goto('file://' + path.resolve(PAGE) + '?workspace=small#build'); await p2.waitForFunction(() => window.DOCK && window.PICKER);
+    const sm = await p2.evaluate(() => ({ex: FIELDS.filter(f => f.example).length, layers: new Set(FIELDS.flatMap(f => layersOf(f.id))).size}));
+    check('?workspace=small leaves the example layers out (two layers, no invented fields)', sm.ex === 0 && sm.layers === 2, sm);
+    await c2.close();
+  }
 
   check('no page errors', errs.length === 0, errs);
   await b.close();

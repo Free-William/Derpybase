@@ -197,3 +197,39 @@ body.snap #buildpane>.shelves .shelf>.chips{flex-wrap:nowrap;overflow-x:auto;ove
 body.snap #buildpane>.shelves .shelf>.chips>*{flex:0 0 auto}
 body.snap #buildpane>.shelves .chip{height:30px}
 body.snap #buildpane>.shelves .chips .gap{height:30px}
+/* a name typed inside a menu (folder, group, sheet) */
+.ctxmenu .dminl{display:flex;flex-direction:column;gap:3px;padding:4px 9px 6px;font-size:11.5px;color:var(--muted)}
+.ctxmenu .dmin{font:inherit;font-size:13px;color:var(--ink);padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.ctxmenu .dmin:focus{outline:2px solid var(--accent);outline-offset:0}
+/* a piece whose aggregation isn't its sum */
+.chip .dagg{font-size:9.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--accent);border-radius:4px;padding:1px 4px}
+/* filter controls on the view, for the reader */
+.dvslicers{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px}
+.dvsl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px}
+.dvsl b{margin-right:4px;font-weight:600}
+.dvsl .vchip{padding:1px 8px}
+.dvsl .dvslx{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;margin-left:2px}
+/* the tooltip editor */
+.dtip{position:fixed;z-index:310;width:260px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(20,20,40,.22);padding:10px 12px;font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.dtip label{display:flex;gap:6px;align-items:center}
+.dtip .dtipn{flex-direction:column;align-items:stretch;margin-top:4px;color:var(--muted);font-size:11.5px}
+.dtip .dtipn input{font:inherit;font-size:12.5px;color:var(--ink);padding:3px 6px;border:1px solid var(--line);border-radius:6px}
+.dtip .dtipb{text-align:right;margin-top:4px}
+/* sheet tabs under the chart, as in Tableau */
+.dsheets{display:flex;align-items:center;gap:2px;margin-top:4px;min-height:24px;font-size:12px;overflow-x:auto;scrollbar-width:thin}
+.dsheet{flex:0 0 auto;border:1px solid var(--line);border-top:0;background:#f6f6f9;color:var(--muted);padding:2px 12px;border-radius:0 0 7px 7px;cursor:pointer;font:inherit;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsheet.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 2px 0 var(--accent) inset}
+.dsheet.dnew{padding:2px 9px}
+.dsheets .dsaved{margin-left:auto;color:var(--muted);font-size:11px;white-space:nowrap;padding-left:8px}
+body.dfull .dsheets{display:none}
+/* layer chips: one click browses one layer */
+.treehead .dlayers{display:flex;gap:3px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.treehead .dlayers::-webkit-scrollbar{display:none}
+.treehead .dlayers .dlay{flex:0 0 auto;font:inherit;font-size:11.5px;padding:1px 6px;border-radius:5px;border:0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.treehead .dlayers .dlay.on{color:var(--ink);background:#fff;box-shadow:0 0 0 1px var(--line)}
+.treehead .dlayers .dlay:hover{color:var(--ink)}
+.treehead .viewopts:not([open])>summary::before{content:"⚙" / ""}
+.treehead .viewopts .dsortbox{display:flex;align-items:center;gap:6px;margin:4px 0}
+.treehead .viewopts .dexample{display:block;margin-top:6px;font-size:11.5px}
+.dbar .dcalc{font-weight:700;font-style:italic}
+.treehead .dopts:has(.viewopts[open]){flex-wrap:wrap}

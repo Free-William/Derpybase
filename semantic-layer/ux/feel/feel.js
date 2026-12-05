@@ -21,7 +21,7 @@ if (window.FEEL) return;
 const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
 const mm = window.matchMedia ? window.matchMedia.bind(window) : null;
 const osCalm = () => !!(mm && mm('(prefers-reduced-motion: reduce)').matches);
-const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: (v => v == null || isNaN(+v) ? .5 : Math.max(0, Math.min(1, +v)))(store.get('derpy-volume'))};
+const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: (v => v == null || isNaN(+v) ? .3 : Math.max(0, Math.min(1, +v)))(store.get('derpy-volume'))};
 FEEL.calm = () => FEEL.less || osCalm();
 // ------------------------------------------------------------------ themes are rows
 // feel/themes.csv, sound_packs.csv, motion_sets.csv and tricks.csv, embedded by embed.py as window.FEEL_ROWS. A theme
@@ -35,7 +35,8 @@ const THEME = {}, PACK = {}, SET = {}; ROWS.themes.forEach(t => { THEME[t.theme]
 ROWS.sound_packs.forEach(r => { (PACK[r.pack] = PACK[r.pack] || {})[r.cue] = {voice: r.voice, k: Math.pow(2, (+r.transpose || 0) / 12), g: r.gain === '' ? 1 : +r.gain, d: r.decay === '' ? 1 : +r.decay, wave: r.wave || ''}; });
 ROWS.motion_sets.forEach(r => { (SET[r.set] = SET[r.set] || {})[r.trick] = String(r.on) === '1'; });
 const saved = (() => { try { return JSON.parse(store.get('derpy-feel') || '{}') || {}; } catch (e) { return {}; } })();
-FEEL.theme = THEME[saved.theme] ? saved.theme : ROWS.themes[0].theme; FEEL.pack = PACK[saved.pack] ? saved.pack : null; FEEL.tricks = saved.tricks && typeof saved.tricks === 'object' ? saved.tricks : {};
+const ASK = (() => { try { return new URLSearchParams(location.search).get('feel'); } catch (e) { return null; } })();
+FEEL.theme = THEME[ASK] ? ASK : THEME[saved.theme] ? saved.theme : ROWS.themes[0].theme; FEEL.pack = PACK[saved.pack] ? saved.pack : null; FEEL.tricks = saved.tricks && typeof saved.tricks === 'object' ? saved.tricks : {};
 const save = () => store.set('derpy-feel', JSON.stringify({theme: FEEL.theme, pack: FEEL.pack, tricks: FEEL.tricks}));
 // the theme in force at an element: its own or its nearest ancestor's data-feel, else the dashboard's
 const host = el => el && el.closest ? el.closest('[data-feel]') : null; // the nearest element that carries its own theme
@@ -43,14 +44,23 @@ FEEL.themeAt = el => { const h = host(el), id = h && h.dataset.feel; return THEM
 const own = el => { const h = host(el); return !!(h && THEME[h.dataset.feel]); };
 FEEL.packAt = el => own(el) ? THEME[FEEL.themeAt(el)].sound_pack : FEEL.pack || THEME[FEEL.theme].sound_pack;
 // whether a trick runs at an element. Less motion wins over everything (mark tones are sound, not motion).
-FEEL.on = (trick, el) => { if (trick !== 'mark_tones' && FEEL.calm()) return false; const s = SET[THEME[FEEL.themeAt(el)].motion_set] || {};
+const SOUND_TRICK = {mark_tones: 1, ui_sounds: 1, tile_notes: 1, dot_notes: 1}; // these are sound, not motion
+FEEL.on = (trick, el) => { if (!SOUND_TRICK[trick] && FEEL.calm()) return false; const s = SET[THEME[FEEL.themeAt(el)].motion_set] || {};
   if (!own(el) && trick in FEEL.tricks) return !!FEEL.tricks[trick]; return trick in s ? s[trick] : true; };
 // a look is dark when its panel is: dark looks get lightened status colours and dark tints (feel/skin.py)
 function isDark(look){ const p = ((window.FEEL_ROWS && window.FEEL_ROWS.looks) || []).find(r => r.look === look && r.var === 'f-panel'); if (!p) return false; const h = p.value.replace('#', ''), v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] < .4; }
 FEEL.isDark = isDark;
-function paintBody(){ const b = document.body; if (!b) return; b.classList.toggle('feel-calm', FEEL.calm()); b.dataset.feelTheme = FEEL.theme; const lk = THEME[FEEL.theme].look || ''; if (lk) b.dataset.feelLook = lk; else delete b.dataset.feelLook; if (isDark(lk)) b.dataset.feelDark = '1'; else delete b.dataset.feelDark;
+// Varied colours: when the theme has no look of its own (Studio, Quiet), each area of Studio and each chart on a
+// dashboard takes a look from surfaces.csv, so the product isn't one off-white everywhere. A theme with a look wins.
+const SURF = {}; (ROWS.surfaces || []).forEach(r => { SURF[r.surface] = r.look; });
+const TILE_LOOKS = Object.keys(SURF).filter(k => k.startsWith('tile:')).length;
+FEEL.varied = store.get('derpy-varied') !== 'off';
+const variedNow = () => FEEL.varied && !THEME[FEEL.theme].look;
+function surfaceLook(){ if (!variedNow()) return ''; const tab = typeof state !== 'undefined' && state.tab; return SURF['tab:' + tab] || SURF['tab:*'] || ''; }
+FEEL.setVaried = function(on){ FEEL.varied = !!on; store.set('derpy-varied', on ? 'on' : 'off'); paintBody(); if (typeof renderDash === 'function') renderDash(); paintCtl(); announce(on ? 'Varied colours on: each area and each chart has its own.' : 'Varied colours off.'); };
+function paintBody(){ const b = document.body; if (!b) return; b.classList.toggle('feel-calm', FEEL.calm()); b.dataset.feelTheme = FEEL.theme; const lk = THEME[FEEL.theme].look || surfaceLook(); if (lk) b.dataset.feelLook = lk; else delete b.dataset.feelLook; if (isDark(lk)) b.dataset.feelDark = '1'; else delete b.dataset.feelDark;
   ['tab_slide', 'view_fade', 'pop_in', 'tile_pulse'].forEach(t => b.classList.toggle('feel-no-' + t, !FEEL.on(t, null))); }
-FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx(); paintBody(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); return true; };
+FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx(); paintBody(); tileButtons(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); return true; };
 FEEL.setPack = function(p){ FEEL.pack = PACK[p] && p !== THEME[FEEL.theme].sound_pack ? p : null; save(); paintCtl(); FEEL.play('snap'); };
 FEEL.setTrick = function(t, on){ const s = SET[THEME[FEEL.theme].motion_set] || {}; if ((t in s ? s[t] : true) === !!on) delete FEEL.tricks[t]; else FEEL.tricks[t] = !!on; save(); paintBody(); movePill(true); paintCtl(); };
 // Every module asks matchMedia whether to animate. With "Less motion" on, that question gets a yes from here too.
@@ -79,23 +89,25 @@ function hiss(C, out, t, {f = 2000, f2, q = 1.2, g = .05, a = .003, d = .05, kin
   v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + a + d);
   s.connect(fl); fl.connect(v); v.connect(out); s.start(t, (t * 7.3) % .9); s.stop(t + a + d + .03); }
 // a soft mallet note: the fundamental, a quiet fourth partial that dies fast, and a felt tap
-function mallet(C, out, t, f, g = .09, d = .32){ tone(C, out, t, {f, g, a: .003, d}); tone(C, out, t, {f: f * 4, g: g * .16, a: .002, d: d * .25}); hiss(C, out, t, {f: 1400, g: g * .12, d: .012}); }
+function mallet(C, out, t, f, g = .09, d = .32){ tone(C, out, t, {f, g, a: .014, d}); tone(C, out, t, {f: f * 2, g: g * .07, a: .014, d: d * .4}); }
 // A mouth: a buzzy source through two or three vowel formants, with vibrato and a wobble in pitch, so it sounds like
 // someone doing the noise themselves. syl = [{v: vowel, f: start pitch, f2: end pitch, d: seconds, c: 1 for a "d/b" onset}].
 const VOW = {oo: [310, 870, 2250], ee: [280, 2250, 2900], oh: [500, 900, 2500], ah: [730, 1150, 2500], uh: [600, 1050, 2400], ih: [400, 1900, 2550]};
 function vox(C, out, t, syl, g = .2){
   let at = t; g *= MOD.g;
-  syl.forEach((s, n) => { const d = s.d * MOD.d, f = s.f * MOD.k, f2 = (s.f2 || s.f) * MOD.k, o = C.createOscillator(), lfo = C.createOscillator(), lg = C.createGain(), env = C.createGain(), V = VOW[s.v], V2 = VOW[s.v2 || s.v];
+  syl.forEach((s, n) => { const d = s.d * MOD.d, f = s.f * MOD.k, f2 = (s.f2 || s.f) * MOD.k, o = C.createOscillator(), lfo = C.createOscillator(), lg = C.createGain(), env = C.createGain(), K = s.s || 1, V = VOW[s.v].map(x => x * K), V2 = VOW[s.v2 || s.v].map(x => x * K);
     o.type = 'sawtooth'; o.frequency.setValueAtTime(f * (1 + ((n * 37) % 7 - 3) * .006), at); o.frequency.exponentialRampToValueAtTime(f2, at + d * (s.v2 ? .55 : 1)); if (s.f3) o.frequency.exponentialRampToValueAtTime(s.f3 * MOD.k, at + d);
     lfo.frequency.value = 5.5 + n; lg.gain.value = f * .018; lfo.connect(lg); lg.connect(o.frequency);
     env.gain.setValueAtTime(.0001, at); env.gain.exponentialRampToValueAtTime(g, at + (s.c ? .012 : .05)); env.gain.setValueAtTime(g, at + d * .7); env.gain.exponentialRampToValueAtTime(.0001, at + d);
     V.forEach((fq, i) => { const b = C.createBiquadFilter(), bg = C.createGain(); b.type = 'bandpass'; b.Q.value = i ? 9 : 5; b.frequency.setValueAtTime(fq, at);
-      if (s.v2){ b.frequency.linearRampToValueAtTime(V2[i], at + d * .45); if (s.v3) b.frequency.linearRampToValueAtTime(VOW[s.v3][i], at + d * .95); }
+      if (s.v2){ b.frequency.linearRampToValueAtTime(V2[i], at + d * .45); if (s.v3) b.frequency.linearRampToValueAtTime(VOW[s.v3][i] * K, at + d * .95); }
       bg.gain.value = [1, .55, .22][i]; o.connect(b); b.connect(bg); bg.connect(env); });
     env.connect(out); o.start(at); lfo.start(at); o.stop(at + d + .03); lfo.stop(at + d + .03);
     if (s.c){ const k = MOD; MOD = {k: 1, g: 1, d: 1, wave: ''}; hiss(C, out, at, {f: s.c === 'b' ? 500 : 2400, g: .05 * k.g, d: .012, kind: s.c === 'b' ? 'lowpass' : 'bandpass'}); MOD = k; }
+    if (s.n){ const k = MOD; MOD = {k: 1, g: 1, d: 1, wave: ''}; hiss(C, out, at, {f: s.n[0], g: s.n[2] * k.g, d: s.n[1], q: 1.4}); MOD = k; } // p, z, h, wh: breath or buzz at the start
     at += d + (s.gap || 0); });
 }
+const G = 1.32;
 const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51]; // C major pentatonic from C5: any two of them sit well together
 const VOICES = {
   tap:    (C, o, t) => { hiss(C, o, t, {f: 3200, g: .035, d: .014}); tone(C, o, t, {f: 1500, f2: 1100, g: .03, d: .03}); },
@@ -121,6 +133,26 @@ const VOICES = {
   doobly: (C, o, t) => vox(C, o, t, [{v: 'oo', f: 262, d: .11, c: 'd'}, {v: 'uh', v2: 'ee', f: 330, f2: 392, d: .12, c: 'b'}, {v: 'oo', f: 311, f2: 250, d: .2, c: 'd'}], .2),
   woo:    (C, o, t) => vox(C, o, t, [{v: 'oo', v2: 'ee', v3: 'oo', f: 196, f2: 590, f3: 240, d: .85}], .19),
   nuhuh:  (C, o, t) => vox(C, o, t, [{v: 'uh', f: 185, f2: 175, d: .13, c: 'd', gap: .05}, {v: 'uh', f: 150, f2: 120, d: .2, c: 'd'}], .2),
+  // 8-bit: a small voice doing every noise itself, like a child playing spaceships. G is her formant scale; all of it is synthesis.
+  pew:    (C, o, t) => vox(C, o, t, [{v: 'ee', v2: 'oo', f: 980, f2: 420, d: .17, s: G, n: [3500, .02, .07]}], .17),
+  zoom:   (C, o, t) => vox(C, o, t, [{v: 'oo', f: 330, f2: 700, d: .3, s: G, n: [5200, .12, .045]}, {v: 'oo', f: 700, f2: 650, d: .09, s: 1}], .17),
+  vwoo:   (C, o, t) => vox(C, o, t, [{v: 'oo', v2: 'oh', v3: 'oo', f: 300, f2: 620, f3: 340, d: .32, s: G}], .17),
+  whee:   (C, o, t) => vox(C, o, t, [{v: 'ee', f: 520, f2: 1050, d: .3, s: G, n: [2200, .07, .05]}], .36),
+  yay:    (C, o, t) => vox(C, o, t, [{v: 'ee', v2: 'ah', f: 620, f2: 760, d: .2, s: G}, {v: 'ah', v2: 'ee', f: 760, f2: 600, d: .16, s: G}], .16),
+  uhoh:   (C, o, t) => vox(C, o, t, [{v: 'uh', f: 560, d: .12, s: G, gap: .06}, {v: 'oh', f: 420, f2: 400, d: .2, s: G}], .3),
+  nope:   (C, o, t) => vox(C, o, t, [{v: 'oh', f: 520, f2: 360, d: .15, s: G, c: 'd'}], .3),
+  tada:   (C, o, t) => vox(C, o, t, [{v: 'ah', f: 560, d: .07, s: G, c: 'd', gap: .02}, {v: 'ah', f: 840, f2: 860, d: .24, s: G, c: 'd'}], .17),
+  bing:   (C, o, t) => vox(C, o, t, [{v: 'ih', f: 880, f2: 900, d: .14, s: G, c: 'b'}], .34),
+  pip:    (C, o, t) => vox(C, o, t, [{v: 'ih', f: 760, f2: 820, d: .05, s: G, c: 'b'}], .24),
+  boing:  (C, o, t) => vox(C, o, t, [{v: 'oh', v2: 'ih', f: 300, f2: 700, d: .2, s: G, c: 'b'}], .16),
+  hehe:   (C, o, t) => vox(C, o, t, [820, 740, 660].map((f, i) => ({v: 'ih', f, d: i === 2 ? .08 : .06, s: G, n: [2200, .03, .035], gap: .03})), .3),
+  la:     (C, o, t, p) => { const f = SCALE[Math.max(0, Math.min(7, (p && p.i) || 0))] * .75; vox(C, o, t, [{v: 'ah', f, f2: f * 1.02, d: .13, s: G, c: 'd'}], .22); },
+  // clicks only, a rustle of leaves, and the music toy's bells
+  clk:    (C, o, t, p) => { const f = 900 + ((p && p.i) || 0) * 140; hiss(C, o, t, {f: 3000, g: .09, d: .014}); tone(C, o, t, {f, f2: f * .7, g: .08, d: .03}); },
+  clack:  (C, o, t) => { for (const [k, f] of [[0, 760], [.075, 560]]){ hiss(C, o, t + k, {f: 2200, g: .09, d: .016}); tone(C, o, t + k, {f, f2: f * .7, g: .09, d: .035}); } },
+  swish:  (C, o, t, p) => hiss(C, o, t, {f: 600, f2: 1800 + ((p && p.i) || 0) * 320, q: 1.1, g: .2, a: .03, d: .16}),
+  bell:   (C, o, t, p) => { const f = SCALE[Math.max(0, Math.min(7, (p && p.i) || 0))]; tone(C, o, t, {f, g: .075, a: .006, d: .5}); tone(C, o, t, {f: f * 2, g: .028, a: .006, d: .3}); tone(C, o, t, {f: f * 3.01, g: .012, a: .004, d: .15}); },
+  jingle: (C, o, t, p) => { const n = Math.max(2, Math.min(7, (p && p.n) || 3)); for (let k = 0; k < n; k++) VOICES.bell(C, o, t + k * .075, {i: (k * 2 + ((p && p.i) || 0)) % 8}); hiss(C, o, t, {f: 7000, g: .012, d: .05 + n * .03}); },
   note:   (C, o, t, p) => mallet(C, o, t, SCALE[Math.max(0, Math.min(SCALE.length - 1, (p && p.i) || 0))]),
   clear:  (C, o, t) => { mallet(C, o, t, 880, .06, .22); mallet(C, o, t + .08, 659.25, .06, .26); },
   pin:    (C, o, t) => { tone(C, o, t, {f: 1318.5, g: .06, d: .5}); tone(C, o, t + .03, {f: 1975.5, g: .035, d: .6}); hiss(C, o, t, {f: 5000, g: .02, d: .02}); },
@@ -144,7 +176,9 @@ FEEL.captions = store.get('derpy-captions') === 'on';
 let capT = 0;
 function caption(name){ const t = CAP[name]; if (!FEEL.captions || !t) return; let c = document.getElementById('feelcap'); if (!c){ c = document.createElement('div'); c.id = 'feelcap'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); }
   c.textContent = '♪ ' + t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), 1500); FEEL.lastCaption = t; }
+const UI_CUE = {tap: 1, tick: 1, tab: 1, open: 1, close: 1, toggle: 1};
 FEEL.play = function(name, p){
+  if (UI_CUE[name] && !(p && p.force) && !FEEL.on('ui_sounds', p && p.el)) return false;
   const late = p && p.delay; if (!late) caption(name); else if (FEEL.captions && CAP[name] && name !== 'note') setTimeout(() => caption(name), late * 1000);
   if (!FEEL.sound) return false;
   const c = cueOf(FEEL.packAt(p && p.el), name); lastAt = performance.now(); if (!c) return false;
@@ -170,7 +204,7 @@ FEEL.now = () => (performance.now() - FEEL.t0) / 1000;
 
 // ------------------------------------------------------------------ the header: a sound button and the Feel menu
 const escH = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-function setSound(on){ FEEL.sound = !!on; store.set('derpy-sound', on ? 'on' : 'off'); store.set('derpy-snap-sound', on ? 'on' : 'off'); if (window.SNAP) window.SNAP.sound = !!on; paintCtl(); if (on) FEEL.play('toggle', {on: true}); announce(on ? 'Sound on.' : 'Sound off.'); }
+function setSound(on){ FEEL.sound = !!on; store.set('derpy-sound', on ? 'on' : 'off'); store.set('derpy-snap-sound', on ? 'on' : 'off'); if (window.SNAP) window.SNAP.sound = !!on; paintCtl(); if (on) FEEL.play('toggle', {on: true, force: true}); announce(on ? 'Sound on.' : 'Sound off.'); }
 function setLess(on){ FEEL.less = !!on; store.set('derpy-motion', on ? 'less' : 'full'); paintBody(); paintCtl(); movePill(true); if (on) clearFx(); FEEL.play('toggle', {on: !on}); announce(on ? 'Less motion: lines, pulses and slides are off.' : 'Full motion.'); }
 FEEL.setSound = setSound; FEEL.setLess = setLess;
 const LOOK = {}; (ROWS.looks || []).forEach(r => { (LOOK[r.look] = LOOK[r.look] || {})[r.var] = r.value; });
@@ -181,10 +215,11 @@ function menuHTML(){
   const th = t => `<label class="feel-th${t.theme === FEEL.theme ? ' on' : ''}"><input type="radio" name="feeltheme" value="${escH(t.theme)}"${t.theme === FEEL.theme ? ' checked' : ''}><span><b>${swatch(t)}${escH(t.name)}</b><small>${escH(t.description)}</small></span></label>`;
   const themes = `<div class="feel-kind">Professional</div>${ROWS.themes.filter(t => t.kind !== 'fun').map(th).join('')}<div class="feel-kind">Fun</div>${ROWS.themes.filter(t => t.kind === 'fun').map(th).join('')}`;
   const packs = Object.keys(PACK).map(k => `<option value="${escH(k)}"${k === pack ? ' selected' : ''}>${escH(k[0].toUpperCase() + k.slice(1))}${k === T.sound_pack ? ' (theme)' : ''}</option>`).join('');
-  const tricks = ROWS.tricks.map(t => { const on = t.trick in FEEL.tricks ? FEEL.tricks[t.trick] : (t.trick in set ? set[t.trick] : true), dis = t.trick !== 'mark_tones' && FEEL.calm();
+  const tricks = ROWS.tricks.map(t => { const on = t.trick in FEEL.tricks ? FEEL.tricks[t.trick] : (t.trick in set ? set[t.trick] : true), dis = !SOUND_TRICK[t.trick] && FEEL.calm();
     return `<label class="feel-tr" title="${escH(t.what)}"><input type="checkbox" data-feeltrick="${escH(t.trick)}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${escH(t.label)}</span></label>`; }).join('');
   const changed = FEEL.pack || Object.keys(FEEL.tricks).length;
   return `<h4>Theme <small>for the whole of Studio; a tile can take its own from its ♪ menu</small></h4><div class="feel-ths" role="radiogroup" aria-label="Theme">${themes}</div>
+    <div class="feel-row"><label class="feel-tr" title="Build, Dashboard, Flows and Hybrids each get their own colour, and so does each chart on a dashboard. Applies to themes that have no colours of their own (Studio and Quiet)."><input type="checkbox" data-feelvaried${FEEL.varied ? ' checked' : ''}${THEME[FEEL.theme].look ? ' disabled' : ''}><span>Varied colours <small>each area and each chart gets its own</small></span></label></div>
     <h4>Sounds <small>all made in the page, no files</small></h4><div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelsound${FEEL.sound ? ' checked' : ''}><span>Sound on</span></label><label class="feel-tr" title="A short line at the bottom left names each sound, with the sound on or off"><input type="checkbox" data-feelcap${FEEL.captions ? ' checked' : ''}><span>Captions</span></label><label>Pack <select data-feelpack aria-label="Sound pack">${packs}</select></label><label>Volume <input type="range" data-feelvol min="0" max="100" step="5" value="${Math.round(FEEL.volume * 100)}" aria-label="Volume"></label><button type="button" class="feel-lnk" data-feeltry>▶ Try it</button></div>
     <div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelless${FEEL.calm() ? ' checked' : ''}${os && !FEEL.less ? ' disabled' : ''}><span>Less motion (turns off everything that moves)</span></label>${changed ? '<button type="button" class="feel-lnk" data-feelreset>Back to the theme’s own</button>' : ''}</div>
     <details class="feel-more"${FEEL.moreOpen ? ' open' : ''}><summary>Choose each interaction <small>${os && !FEEL.less ? 'your system asks for reduced motion, so the moving ones are off' : ROWS.tricks.length + ' effects you can switch on or off'}</small></summary><div class="feel-trs">${tricks}</div></details>`;
@@ -194,7 +229,7 @@ function paintCtl(){
   s.setAttribute('aria-pressed', FEEL.sound); s.setAttribute('aria-label', 'Sound'); s.innerHTML = `<span aria-hidden="true">${FEEL.sound ? '\u{1F50A}' : '\u{1F507}'}</span><span class="lb">Sound ${FEEL.sound ? 'on' : 'off'}</span>`;
   s.title = FEEL.sound ? 'Sound is on: snaps, filters and refusals each have a cue. Click to mute.' : 'Sound is off. Click for soft cues on snaps, filters and refusals (all made in the page, no files).';
   m.innerHTML = `<span aria-hidden="true">✦</span><span class="lb">Feel: ${escH(THEME[FEEL.theme].name)}${FEEL.calm() ? ' · less motion' : ''}</span><span aria-hidden="true">▾</span>`;
-  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, inside = !!(f && pop.contains(f)), key = inside ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelcap]') ? '[data-feelcap]' : f.matches('[data-feelvol]') ? '[data-feelvol]' : f.matches('[data-feelless]') ? '[data-feelless]' : null) : null;
+  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, inside = !!(f && pop.contains(f)), key = inside ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelcap]') ? '[data-feelcap]' : f.matches('[data-feelvol]') ? '[data-feelvol]' : f.matches('[data-feelless]') ? '[data-feelless]' : f.matches('[data-feelvaried]') ? '[data-feelvaried]' : null) : null;
     pop.innerHTML = menuHTML(); const again = (key && $(key, pop)) || (inside && ($('input[name=feeltheme]:checked', pop) || $('input', pop))); again && again.focus(); }
 }
 function liveEl(){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } return l; }
@@ -214,7 +249,7 @@ function mountCtl(){
   $('#feelsound').addEventListener('click', () => setSound(!FEEL.sound)); $('#feelopen').addEventListener('click', () => openMenu());
   pop.addEventListener('change', e => { const t = e.target;
     if (t.name === 'feeltheme') FEEL.setTheme(t.value); else if (t.matches('[data-feelpack]')) FEEL.setPack(t.value); else if (t.dataset.feeltrick) FEEL.setTrick(t.dataset.feeltrick, t.checked);
-    else if (t.matches('[data-feelsound]')) setSound(t.checked); else if (t.matches('[data-feelless]')) setLess(t.checked);
+    else if (t.matches('[data-feelvaried]')) FEEL.setVaried(t.checked); else if (t.matches('[data-feelsound]')) setSound(t.checked); else if (t.matches('[data-feelless]')) setLess(t.checked);
     else if (t.matches('[data-feelcap]')){ FEEL.captions = t.checked; store.set('derpy-captions', t.checked ? 'on' : 'off'); if (t.checked) caption('toggle'); announce(t.checked ? 'Sound captions on.' : 'Sound captions off.'); } });
   pop.addEventListener('input', e => { if (e.target.matches('[data-feelvol]')){ FEEL.volume = +e.target.value / 100; store.set('derpy-volume', String(FEEL.volume)); if (OUT) OUT.gain.value = FEEL.volume * 2.2; } });
   pop.addEventListener('click', e => { if (e.target.closest('[data-feelreset]')){ FEEL.pack = null; FEEL.tricks = {}; save(); paintBody(); paintCtl(); }
@@ -242,7 +277,7 @@ function tileMenu(btn){
   m.addEventListener('keydown', e => { const bs = $$('button', m), k = bs.indexOf(document.activeElement); if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)){ e.preventDefault(); bs[(k + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length].focus(); } });
   ($('[aria-checked=true]', m) || $('button', m)).focus();
 }
-function tileButtons(){ $$('#tiles .tile').forEach(el => { const i = +el.dataset.ti, t = state.dash[i] || {}; if (t.feelTheme && THEME[t.feelTheme]){ el.dataset.feel = t.feelTheme; const lk = THEME[t.feelTheme].look || 'studio'; el.dataset.feelLook = lk; if (isDark(lk)){ el.dataset.feelDark = '1'; delete el.dataset.feelLight; } else { el.dataset.feelLight = '1'; delete el.dataset.feelDark; } } else { delete el.dataset.feel; delete el.dataset.feelLook; delete el.dataset.feelDark; delete el.dataset.feelLight; }
+function tileButtons(){ $$('#tiles .tile').forEach(el => { const i = +el.dataset.ti, t = state.dash[i] || {}; if (t.feelTheme && THEME[t.feelTheme]){ el.dataset.feel = t.feelTheme; const lk = THEME[t.feelTheme].look || 'studio'; el.dataset.feelLook = lk; if (isDark(lk)){ el.dataset.feelDark = '1'; delete el.dataset.feelLight; } else { el.dataset.feelLight = '1'; delete el.dataset.feelDark; } } else { delete el.dataset.feel; delete el.dataset.feelDark; const sl = variedNow() && TILE_LOOKS ? SURF['tile:' + (i % TILE_LOOKS)] : ''; if (sl){ el.dataset.feelLook = sl; el.dataset.feelLight = '1'; } else { delete el.dataset.feelLook; delete el.dataset.feelLight; } }
   const tb = $('.tb', el); if (!tb || $('[data-feeltile]', tb)) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.feeltile = i; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Feel and sound for ' + (t.title || 'this tile')); b.title = 'This tile’s theme, and hear the chart'; b.textContent = '♪'; if (t.feelTheme) b.classList.add('own');
   tb.insertBefore(b, $('[data-tedit]', tb) || tb.firstChild); }); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-feeltile]'); if (b){ e.stopPropagation(); tileMenu(b); } }, true);
@@ -381,10 +416,11 @@ function wave(before, sigBefore, why){
     // the cells whose text changed
     $$('td,.dv-kpi b,.dv-kpi .v', w.el).forEach(td => { const tr = td.closest('tr'); const k = (tr ? tr.children[0].textContent + '|' + [...tr.children].indexOf(td) : td.className + [...td.parentNode.children].indexOf(td)); const old = before[w.i].cells.get(k);
       if (flash && old != null && old !== td.textContent && !td.querySelector('table')) restart(td, 'feel-chg', land); });
-    if (filterChanged) FEEL.play('note', {i: hits, delay: land / 1000, el: w.el}); hits++; });
+    if (filterChanged && FEEL.on('tile_notes', w.el)) FEEL.play('note', {i: hits, delay: land / 1000, el: w.el}); hits++; });
   if (!filterChanged) return;
   const cleared = !F && !state.slicers.some(s => window.DASH.active(s));
   if (cleared && sigBefore !== sigNow) FEEL.play('clear'); else if (order.length) FEEL.play('wave');
+  if (filterChanged) channelCue($('#tiles'));
   // a slicer chip that just arrived pops in
   if (why.added){ const c = $(`#dashslicers [data-dslwrap="${why.added}"]`); c && restart(c, 'feel-pop', 0); }
   FEEL.lastWave = {hits, cant, lines: drawn, at: FEEL.now()};
@@ -428,7 +464,7 @@ function flowsWire(){
   let timer = 0, lastMode = null, hov = null;
   const svgOf = () => $('.fl-canvas svg.fl-svg', host);
   const refresh = () => { const svg = svgOf(); if (!svg || !svg.isConnected) return; const all = $$('g.fl-links > path.fl-link', svg).filter(p => !p.style.pointerEvents);
-    FEEL.lastStreams = streams(svg, all.filter(p => !p.classList.contains('fl-dim')), 'once', 2200); streams(svg, all.filter(p => p.classList.contains('fl-lit')), 'lit', 0); };
+    FEEL.lastStreams = FEEL.on('stream_auto', svg) ? streams(svg, all.filter(p => !p.classList.contains('fl-dim')), 'once', 2200) : 0; streams(svg, all.filter(p => p.classList.contains('fl-lit')), 'lit', 0); };
   const mo = new MutationObserver(ms => {
     if (ms.every(m => m.target.closest && m.target.closest('.feel-streams'))) return;
     const svg = svgOf(); if (!svg) return; const mode = (svg.getAttribute('class') || '').replace(/\s*fl-svg\s*/, '').trim();
@@ -444,18 +480,41 @@ function flowsWire(){
 // picks on the Flows tab and its linked charts
 if (window.FLOWS){
   const F = window.FLOWS, basePick = F.pick, baseClear = F.clear;
-  if (basePick) F.pick = function(){ const had = !!state.dashFocus, r = basePick.apply(this, arguments); FEEL.play(state.dashFocus ? 'wave' : had ? 'clear' : 'tap'); if (state.dashFocus && FEEL.on('origin_ring', $('.fl-wrap')) && performance.now() - PTR.t < 700) ring(PTR.x, PTR.y, {r: 30}); later(60, () => { $$('.fl-ltile').forEach((t, i) => { if (FEEL.on('tile_pulse', t)) restart(t, 'feel-hit', 120 + i * 90); if (state.dashFocus) FEEL.play('note', {i, delay: (120 + i * 90) / 1000}); }); }); return r; };
+  if (basePick) F.pick = function(){ const had = !!state.dashFocus, r = basePick.apply(this, arguments); FEEL.play(state.dashFocus ? 'wave' : had ? 'clear' : 'tap'); channelCue($('.fl-wrap')); if (state.dashFocus && FEEL.on('origin_ring', $('.fl-wrap')) && performance.now() - PTR.t < 700) ring(PTR.x, PTR.y, {r: 30}); later(60, () => { $$('.fl-ltile').forEach((t, i) => { if (FEEL.on('tile_pulse', t)) restart(t, 'feel-hit', 120 + i * 90); if (state.dashFocus) FEEL.play('note', {i, delay: (120 + i * 90) / 1000}); }); }); return r; };
   if (baseClear) F.clear = function(){ const r = baseClear.apply(this, arguments); if (r) FEEL.play('clear'); return r; };
 }
 
 // ------------------------------------------------------------------ Studio hooks: tabs, pins, the AI build, toasts, snaps
-if (typeof window.switchTab === 'function'){ const base = switchTab; switchTab = function(t){ const was = state.tab, r = base.apply(this, arguments); movePill(); if (was !== t){ const v = $('#v-' + t); if (v && FEEL.on('view_fade', null)) restart(v, 'feel-in', 0); } if (t === 'flows') later(50, () => FEEL.flowsArm && FEEL.flowsArm()); return r; }; }
+if (typeof window.switchTab === 'function'){ const base = switchTab; switchTab = function(t){ const was = state.tab, r = base.apply(this, arguments); paintBody(); movePill(); if (was !== t){ const v = $('#v-' + t); if (v && FEEL.on('view_fade', null)) restart(v, 'feel-in', 0); } if (t === 'flows') later(50, () => FEEL.flowsArm && FEEL.flowsArm()); return r; }; }
 if (typeof window.pin === 'function'){ const base = pin; pin = function(){ const r = base.apply(this, arguments); if (r){ FEEL.play('pin'); const n = $('#dashn'); if (n){ restart(n, 'feel-bump', 0); const b = n.getBoundingClientRect(); ring(b.left + b.width / 2, b.top + b.height / 2, {r: 22, col: '#fff'}); } } else FEEL.play('refuse'); return r; }; }
 if (typeof window.runAgent === 'function'){ const base = runAgent; runAgent = function(){ const was = typeof AG !== 'undefined' && AG.running; if (was) return base.apply(this, arguments); FEEL.play('start'); return FEEL.track(base.apply(this, arguments)).then(r => { FEEL.play('done'); return r; }); }; }
 if (typeof window.aiPoint === 'function'){ const base = aiPoint; aiPoint = async function(){ const r = await base.apply(this, arguments); FEEL.play('tap'); return r; }; }
 if (typeof window.toast === 'function'){ const base = toast; toast = function(t){ const el = $('#toast'), was = el && el.classList.contains('on'); const r = base.apply(this, arguments); if (el && !was && FEEL.on('pop_in', null)) restart(el, 'feel-toast', 0); return r; }; }
 // A piece that snaps in (Build shelves, the Flows board, any SnapKit board) gets a ring; a refusal gets a low double knock.
 // snap.js and kit.js call FEEL.snapped(ok) from their tick() when this module is on the page.
+// Channels are what is selected: each slicer value, and a pick in Flows. In a theme with dot notes, selecting one more
+// plays a longer jingle, and the dots' notes gain a bell an octave up per channel (up to two).
+function channels(){ let n = 0; try { (state.slicers || []).forEach(x => { n += (x.values || []).length; if (x.lo != null || x.hi != null) n++; }); if (state.dashFocus) n++; } catch (e) {} return n; }
+FEEL.channels = channels;
+const TOY = {inside: new Map(), last: new Map(), played: 0, lastN: 0};
+FEEL.toy = TOY;
+function toyTick(){
+  const svg = $('.fl-canvas svg.fl-svg'), on = svg && typeof state !== 'undefined' && state.tab === 'flows' && svg.classList.contains('fl-dots') && FEEL.on('dot_notes', svg);
+  if (!on){ if (TOY.inside.size) TOY.inside.clear(); return void setTimeout(toyTick, 400); }
+  const nodes = $$('.fl-nodes rect.fl-node[data-node]', svg).map((e, i) => { const x = +e.getAttribute('x'), y = +e.getAttribute('y'), w = +e.getAttribute('width'), h = +e.getAttribute('height'); return {e, i, cx: x + w / 2, cy: y + h / 2, r: Math.max(w, h) / 2 + 3}; });
+  const now = performance.now(), ch = Math.min(2, channels()), seen = new Set();
+  $$('.fl-dots circle.fl-dot', svg).forEach(d => { if (d.style.display === 'none' || !d.hasAttribute('cx')) return; const x = +d.getAttribute('cx'), y = +d.getAttribute('cy'); seen.add(d);
+    const at = nodes.find(n => Math.hypot(x - n.cx, y - n.cy) <= n.r), was = TOY.inside.get(d);
+    if (at && was !== undefined && was !== at.i && !d.classList.contains('fl-dim')){ // it has just come through this gate
+      if (now - (TOY.last.get(at.i) || 0) > 110 && now - TOY.lastAny > 45){ TOY.last.set(at.i, now); TOY.lastAny = now; TOY.played++;
+        FEEL.play('bell', {el: svg, i: at.i % 8}); for (let k = 1; k <= ch; k++) FEEL.play('bell', {el: svg, i: (at.i + 2 * k) % 8, delay: .05 * k});
+        if (FEEL.on('snap_ring', svg) && at.e.animate) at.e.animate([{filter: 'brightness(1.5)'}, {filter: 'none'}], {duration: 260}); } }
+    TOY.inside.set(d, at ? at.i : -1); });
+  TOY.inside.forEach((v, d) => { if (!seen.has(d)) TOY.inside.delete(d); });
+  requestAnimationFrame(toyTick);
+}
+TOY.lastAny = 0; setTimeout(toyTick, 600);
+function channelCue(el){ const n = channels(); if (n > TOY.lastN && FEEL.on('dot_notes', el || document.body)) FEEL.play('jingle', {el, n: 2 + n, delay: .12}); TOY.lastN = n; }
 FEEL.snapped = function(ok){
   FEEL.play(ok ? 'snap' : 'refuse');
   later(30, () => { const c = $('.chip.snapin') || $('.ppiece.snapin'); if (ok && c && FEEL.on('snap_ring', c)){ const r = c.getBoundingClientRect(); if (r.width) ring(r.left + r.width / 2, r.top + r.height / 2, {r: Math.max(30, r.width * .6), ms: 460, w: 1.6}); } });

@@ -18,3 +18,5 @@ done,done,The AI build or a replay finishes or a theme is applied
 morph,chart changes shape,The flow chart changes mode
 drop,node dropped,A node is dropped
 mark,,A mark under the pointer (higher for a bigger value)
+bell,dot passes a gate,A dot reaches a node in Flows (themes with dot notes)
+jingle,one more selected,One more thing is selected (themes with dot notes)

@@ -37,9 +37,9 @@ body[data-feel-look=fuzzy]{background-image:radial-gradient(rgba(162,49,140,.10)
 body[data-feel-look=mycelium]{background-image:radial-gradient(circle at 12% 18%,rgba(122,62,157,.10) 0 38px,transparent 40px),radial-gradient(circle at 83% 64%,rgba(150,110,60,.13) 0 60px,transparent 62px),radial-gradient(circle at 46% 88%,rgba(122,62,157,.07) 0 26px,transparent 28px),radial-gradient(rgba(90,70,40,.10) 1px,transparent 1.5px);background-size:auto,auto,auto,14px 14px}
 body[data-feel-look=greenhouse]{background-image:repeating-linear-gradient(115deg,rgba(28,122,63,.05) 0 2px,transparent 2px 22px)}
 body[data-feel-look=meat]{background-image:radial-gradient(ellipse 60% 18% at 20% 30%,rgba(255,255,255,.55),transparent 70%),radial-gradient(ellipse 50% 12% at 75% 62%,rgba(255,255,255,.5),transparent 70%),radial-gradient(ellipse 40% 10% at 40% 88%,rgba(255,255,255,.45),transparent 70%)}
-body[data-feel-look=starship]{background-image:radial-gradient(rgba(228,241,255,.55) .7px,transparent 1.1px),radial-gradient(rgba(94,230,208,.4) .7px,transparent 1.1px);background-size:131px 113px,89px 149px;background-position:11px 17px,47px 71px}
-[data-feel-look=starship] .tile,.tile[data-feel-look=starship]{box-shadow:inset 6px 0 0 var(--f-accent),var(--f-shadow);padding-left:18px}
-[data-feel-look=starship] :is(h2,h5,.dsl-lab,#tabs button){letter-spacing:.08em}
+body[data-feel-look=eightbit]{background-image:radial-gradient(rgba(228,241,255,.55) .7px,transparent 1.1px),radial-gradient(rgba(94,230,208,.4) .7px,transparent 1.1px);background-size:131px 113px,89px 149px;background-position:11px 17px,47px 71px}
+[data-feel-look=eightbit] .tile,.tile[data-feel-look=eightbit]{box-shadow:inset 6px 0 0 var(--f-accent),var(--f-shadow);padding-left:18px}
+[data-feel-look=eightbit] :is(h2,h5,.dsl-lab,#tabs button){letter-spacing:.08em}
 body[data-feel-look=arcade]{background-image:linear-gradient(rgba(255,63,164,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(63,220,255,.08) 1px,transparent 1px);background-size:32px 32px}
 [data-feel-look=arcade] :is(button,.chip,.dsl-chip):not(.feel-btn){box-shadow:2px 2px 0 #3fdcff}
 [data-feel-look=arcade] .tile,.tile[data-feel-look=arcade]{border-color:#3fdcff}
@@ -69,3 +69,7 @@ body[data-feel-look=arcade]{background-image:linear-gradient(rgba(255,63,164,.10
 [data-feel-look=contrast] .fl-svg path.fl-link{filter:brightness(2.6) saturate(1.4)}
 
 body[data-feel-look] .skit .chip.skit-nofit,[data-feel-look] .skit .chip.skit-nofit.skit-nofit{opacity:.78}
+
+/* the music toy: primary colours, a row of coloured keys along the top of every tile, and round pegs for buttons */
+body[data-feel-look=musictoy]{background-image:radial-gradient(circle at 20px 20px,rgba(21,101,192,.10) 0 4px,transparent 5px),radial-gradient(circle at 60px 60px,rgba(194,24,91,.09) 0 4px,transparent 5px);background-size:80px 80px}
+[data-feel-look=musictoy] .tile,.tile[data-feel-look=musictoy]{border-top-width:9px;border-image:repeating-linear-gradient(90deg,#e53935 0 12.5%,#fb8c00 12.5% 25%,#fdd835 25% 37.5%,#43a047 37.5% 50%,#00acc1 50% 62.5%,#1e88e5 62.5% 75%,#8e24aa 75% 87.5%,#d81b60 87.5% 100%) 9 3 3 3 / 9px 3px 3px 3px}

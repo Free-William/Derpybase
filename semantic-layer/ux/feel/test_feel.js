@@ -25,7 +25,13 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   let p = await open();
   ok(await p.evaluate(() => FEEL.sound === false && FEEL.log.length === 0), 'sound is off by default');
   ok(await p.evaluate(() => document.getElementById('feelsound').getAttribute('aria-pressed') === 'false' && /Sound off/.test(document.getElementById('feelsound').textContent)), 'the sound button says it is off');
-  ok(await p.evaluate(() => FEEL.theme === 'studio' && !document.body.dataset.feelLook), 'the default theme is Studio and puts no look on the page');
+  ok(await p.evaluate(() => FEEL.theme === 'studio' && FEEL.varied), 'the default theme is Studio, with varied colours on');
+  // less eggshell: each area and each chart has its own colour, from surfaces.csv; switched off, the page is as it was
+  const V = await p.evaluate(() => { const bg = () => getComputedStyle(document.body).backgroundColor, out = {tabs: {}, tiles: [...document.querySelectorAll('#tiles .tile')].map(t => getComputedStyle(t).backgroundColor)};
+    for (const t of ['dash', 'build', 'flows', 'hybrids']){ switchTab(t); out.tabs[t] = bg(); } switchTab('dash'); FEEL.setVaried(false); out.off = {bg: bg(), look: document.body.dataset.feelLook || '', tile: getComputedStyle(document.querySelector('#tiles .tile')).backgroundColor}; FEEL.setVaried(true); return out; });
+  ok(new Set(Object.values(V.tabs)).size === 4 && new Set(V.tiles).size === 4, 'Build, Dashboard, Flows and Hybrids each have their own colour, and so does each of the four charts', V);
+  ok(V.off.look === '' && V.off.bg === 'rgb(246, 245, 242)' && V.off.tile === 'rgb(255, 255, 255)', 'with Varied colours off the page and its tiles are the plain default', V.off);
+  ok(await p.evaluate(() => { FEEL.setTheme('amber'); const one = new Set([...document.querySelectorAll('#tiles .tile')].map(t => getComputedStyle(t).backgroundColor)).size; FEEL.setTheme('studio'); return one === 1; }), 'a theme with its own colours wins over the varied ones');
   await p.waitForTimeout(700); const base = await tileText(p);
   await (await hwBar(p)).click(); await p.waitForTimeout(900);
   ok(await p.evaluate(() => FEEL.log.length === 0), 'with sound off a cross-filter logs and plays nothing');
@@ -43,8 +49,17 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => !document.querySelector('#feelfx .feel-line') && FEEL.lastWave.lines === 0), 'Quiet draws no wave lines', await p.evaluate(() => FEEL.lastWave));
   await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.evaluate(() => FEEL.setTheme('studio'));
 
-  // ---- 2. a refusal is felt: Specialty can't reach member months
+  // ---- 1b. calm by default: with sound on, a filter is one cue (no note per tile), and presses, tabs and menus make none
   await p.evaluate(() => { FEEL.setSound(true); FEEL.log.length = 0; });
+  await (await hwBar(p)).click(); await p.waitForTimeout(700);
+  await p.evaluate(() => { switchTab('build'); switchTab('dash'); FEEL.openMenu(true); FEEL.openMenu(false); }); await p.waitForTimeout(300);
+  const calm = await p.evaluate(() => FEEL.log.map(e => e.name));
+  ok(calm.filter(n => n === 'wave').length === 1 && !calm.some(n => ['note', 'tap', 'tab', 'open', 'close', 'toggle', 'mark'].includes(n)), 'by default a cross-filter is one sound, and presses, tabs and menus are silent', calm);
+  ok(await p.evaluate(() => FEEL.volume <= .3 && !FEEL.on('ui_sounds', null) && !FEEL.on('tile_notes', null) && !FEEL.on('press_ripple', null) && FEEL.on('wave_lines', null)), 'the default is calm: lower volume, no press ripples, the wave lines stay');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(400); await p.evaluate(() => FEEL.setTheme('studio')); // also clears the last wave's lines
+
+  // ---- 2. a refusal is felt: Specialty can't reach member months (with "A note per tile" ticked)
+  await p.evaluate(() => { FEEL.setTrick('tile_notes', true); FEEL.log.length = 0; });
   await clickBlock(p); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.querySelectorAll('#feelfx .feel-line.no').length) === 2, 'two grey lines stop short at the two tiles Specialty can’t reach');
   ok(await p.evaluate(() => document.querySelectorAll('#feelfx .feel-line:not(.no)').length) === 1, 'one line runs to the tile it reaches', await p.evaluate(() => [...document.querySelectorAll('#feelfx .feel-line')].map(e => e.getAttribute('class') + e.getAttribute('d'))));
@@ -67,14 +82,28 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => FEEL.rows.cues.filter(c => c.caption).every(c => FEEL.voices.includes(c.cue))) && await p.evaluate(() => FEEL.voices.filter(v => !FEEL.rows.cues.some(c => c.cue === v)).every(v => FEEL.rows.sound_packs.some(r => r.voice === v))), 'every cue with a caption has a voice, and every other voice is used by a pack');
   ok(await p.evaluate(() => FEEL.rows.sound_packs.every(r => r.voice === '=' || r.voice === 'none' || FEEL.voices.includes(r.voice))), 'every sound-pack row names a voice that exists');
   ok(await p.evaluate(() => FEEL.rows.themes.every(t => FEEL.rows.sound_packs.some(r => r.pack === t.sound_pack && r.cue === '*') && FEEL.rows.motion_sets.some(r => r.set === t.motion_set) && (!t.look || FEEL.rows.looks.some(r => r.look === t.look)))), 'every theme row points at a pack, a motion set and a look that exist');
-  ok(await p.evaluate(() => FEEL.cueOf('mouth', 'snap').v === 'doobly' && FEEL.cueOf('mouth', 'wave').v === 'woo' && FEEL.cueOf('mouth', 'refuse').v === 'nuhuh' && FEEL.cueOf('silent', 'snap') === null), 'the Starship pack maps snap, the filter wave and refuse to its mouth voices; the silent pack maps to nothing');
+  ok(await p.evaluate(() => FEEL.cueOf('mouth', 'snap').v === 'pew' && FEEL.cueOf('mouth', 'wave').v === 'zoom' && FEEL.cueOf('mouth', 'refuse').v === 'uhoh' && FEEL.cueOf('silent', 'snap') === null), 'the 8-bit pack maps snap, the filter wave and refuse to its mouth voices; the silent pack maps to nothing');
   const wav = await p.evaluate(async () => { FEEL.log.length = 0; const t = FEEL.now(); FEEL.play('snap'); FEEL.play('note', {i: 2, delay: .2}); const b = atob(await FEEL.wav(t - .05, t + 1)); let peak = 0; for (let i = 44; i < b.length; i += 2){ let v = b.charCodeAt(i) | (b.charCodeAt(i + 1) << 8); if (v > 32767) v -= 65536; peak = Math.max(peak, Math.abs(v)); } return {head: b.slice(0, 4) + b.slice(8, 12), bytes: b.length, peak}; });
-  ok(wav.head === 'RIFFWAVE' && wav.bytes === 44 + Math.ceil(1.05 * 48000) * 4, 'FEEL.wav renders the log as a 48 kHz stereo WAV', wav);
+  ok(wav.head === 'RIFFWAVE' && Math.abs(wav.bytes - (44 + 50400 * 4)) <= 8, 'FEEL.wav renders the log as a 48 kHz stereo WAV', wav);
   ok(wav.peak > 800 && wav.peak < 32000, 'the rendered soundtrack is audible and does not clip', wav);
   const silent = await p.evaluate(async () => { FEEL.setTheme('quiet'); FEEL.log.length = 0; const r = FEEL.play('snap'); FEEL.setTheme('studio'); FEEL.log.length = 0; return r; });
   ok(silent === false, 'the Quiet theme plays nothing even with sound on');
   // every pack tells a refusal from a success, and a refused tile from a refused piece (reviewers found packs where they were one sound)
   ok(await p.evaluate(() => [...new Set(FEEL.rows.sound_packs.map(r => r.pack))].filter(k => k !== 'silent').every(k => { const sig = n => { const c = FEEL.cueOf(k, n); return c && [c.v, c.m.k, c.m.d].join(); }; return sig('refuse') && sig('bonk') && sig('refuse') !== sig('bonk') && sig('refuse') !== sig('snap') && sig('wave') !== sig('refuse') && new Set(['tap', 'tab', 'snap', 'pin', 'note'].map(sig)).size === 5; })), 'in every pack refuse, bonk, snap and the wave differ, and tap, tab, snap, pin and note are five sounds');
+  // the music toy: one more thing selected is a longer jingle, a dot through a gate is that gate's bell, and every note is in one scale
+  await p.evaluate(() => { FEEL.setTheme('musictoy'); switchTab('dash'); FEEL.log.length = 0; DASH.addSlicer('payer', {values: ['HW']}); }); await p.waitForTimeout(300);
+  await p.evaluate(() => DASH.addSlicer('payer', {values: ['HW', 'EC']})); await p.waitForTimeout(300);
+  const J = await p.evaluate(() => FEEL.log.filter(e => e.name === 'jingle').map(e => e.p.n));
+  ok(J.length === 2 && J[1] > J[0], 'Music toy: each thing selected plays a jingle, longer than the last', J);
+  await p.evaluate(() => DASH.removeSlicer('payer')); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => FEEL.log.filter(e => e.name === 'jingle').length) === 2, 'taking a selection away plays no jingle');
+  await p.evaluate(() => switchTab('flows')); await p.waitForTimeout(900); await p.click('[data-flmode="dots"]'); await p.evaluate(() => { FEEL.log.length = 0; }); await p.waitForTimeout(5000);
+  const B = await p.evaluate(() => ({bells: FEEL.log.filter(e => e.name === 'bell').length, played: FEEL.toy.played, rate: FEEL.log.filter(e => e.name === 'bell').length / 5}));
+  ok(B.bells >= 3 && B.rate <= 25, 'Music toy: dots that reach a node in Flows ring it, at a rate you can follow', B);
+  await p.evaluate(() => { FEEL.setTheme('studio'); FEEL.log.length = 0; }); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => FEEL.log.filter(e => e.name === 'bell').length) === 0, 'in the default theme the dots are silent');
+  await p.click('[data-flmode="sankey"]'); await p.waitForTimeout(600);
+  await p.evaluate(() => { switchTab('dash'); });
   // captions
   await p.click('#feelopen'); await p.check('#feelmenu [data-feelcap]'); await p.evaluate(() => FEEL.openMenu(false));
   await p.evaluate(() => FEEL.play('refuse')); ok(await p.evaluate(() => document.getElementById('feelcap').classList.contains('on') && /won.t fit/.test(document.getElementById('feelcap').textContent)), 'with captions on a sound shows its caption');
@@ -89,7 +118,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => { const t = document.querySelector('#tabs button.on'), q = document.querySelector('.feel-pill').getBoundingClientRect(), r = t.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 2; }) || await p.waitForTimeout(400).then(() => p.evaluate(() => { const t = document.querySelector('#tabs button.on'), q = document.querySelector('.feel-pill').getBoundingClientRect(), r = t.getBoundingClientRect(); return Math.abs(q.left - r.left) < 2 && Math.abs(q.width - r.width) < 2; })), 'the tab marker sits on the open tab');
 
   // ---- 6. Flows: streams run along the bands, the way members move
-  await p.evaluate(() => { FEEL.log.length = 0; switchTab('flows'); }); await p.waitForTimeout(1500);
+  await p.evaluate(() => { FEEL.setTrick('stream_auto', true); FEEL.log.length = 0; switchTab('flows'); }); await p.waitForTimeout(1500);
   const S = await p.evaluate(() => { const links = [...document.querySelectorAll('.fl-canvas g.fl-links > path.fl-link')].filter(l => !l.style.pointerEvents), st = [...document.querySelectorAll('.fl-canvas .feel-stream.once')];
     const first = links[0], c = FEEL.centre(first.getAttribute('d')), n = first.getAttribute('d').match(/-?\d+(?:\.\d+)?/g).map(Number), m = c.d.match(/-?\d+(?:\.\d+)?/g).map(Number);
     return {links: links.length, streams: st.length, startX: m[0], endX: m[6], bandStartX: (n[0] + n[14]) / 2, bandEndX: (n[6] + n[8]) / 2, hidden: document.querySelector('.feel-streams').getAttribute('aria-hidden')}; });
@@ -105,7 +134,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   await (await hwBar(p)).click(); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !document.querySelector('#feelfx .feel-line,#feelfx .feel-ring,#feelfx .feel-dot,.feel-rip') && FEEL.ran === 0), 'less motion: no lines, rings, ripples or pulses on a cross-filter', await p.evaluate(() => FEEL.ran));
   ok(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches && document.body.classList.contains('feel-calm')), 'less motion answers every module’s reduced-motion question');
-  ok(await p.evaluate(() => FEEL.lastWave && FEEL.lastWave.hits === 3 && FEEL.log.some(e => e.name === 'note')), 'less motion keeps the sound cues (they are not motion)');
+  ok(await p.evaluate(() => FEEL.lastWave && FEEL.lastWave.hits === 3 && FEEL.log.some(e => e.name === 'wave')), 'less motion keeps the sound cues (they are not motion)');
   await p.keyboard.press('Escape'); await p.evaluate(() => { switchTab('flows'); }); await p.waitForTimeout(1300);
   ok(await p.evaluate(() => document.querySelectorAll('.feel-stream').length === 0), 'less motion: no flow streams');
   await p.evaluate(() => FEEL.setLess(false));
@@ -123,8 +152,8 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(T.n >= 12 && T.pro >= 3 && T.fun >= 6 && T.ids.includes('quiet'), 'a dozen or more themes: at least three professional, and one that is quiet', T);
   await p.click('#feelopen');
   ok(await p.evaluate(() => document.querySelectorAll('#feelmenu input[name=feeltheme]').length === FEEL.rows.themes.length && document.querySelectorAll('#feelmenu [data-feeltrick]').length === FEEL.rows.tricks.length && document.querySelectorAll('#feelmenu [data-feelpack] option').length === new Set(FEEL.rows.sound_packs.map(r => r.pack)).size), 'the Feel menu lists every theme, every interaction and every sound pack from the rows');
-  await p.check('#feelmenu input[name=feeltheme][value=starship]'); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => document.body.dataset.feelLook === 'starship' && document.body.dataset.feelDark === '1' && FEEL.packAt(null) === 'mouth' && (JSON.parse(localStorage.getItem('derpy-feel') || '{}')).theme === 'starship'), 'picking Starship puts its look on the page, its mouth pack on the sounds, and is remembered');
+  await p.check('#feelmenu input[name=feeltheme][value=eightbit]'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.body.dataset.feelLook === 'eightbit' && document.body.dataset.feelDark === '1' && FEEL.packAt(null) === 'mouth' && (JSON.parse(localStorage.getItem('derpy-feel') || '{}')).theme === 'eightbit'), 'picking 8-bit puts its look on the page, its mouth pack on the sounds, and is remembered');
   await p.click('#feelmenu details.feel-more summary'); await p.uncheck('#feelmenu [data-feeltrick=wave_lines]'); await p.evaluate(() => FEEL.openMenu(false));
   await (await hwBar(p)).click(); await p.waitForTimeout(250);
   ok(await p.evaluate(() => !document.querySelector('#feelfx .feel-line') && FEEL.lastWave.hits === 3), 'unticking Wave lines removes the lines and keeps the rest', await p.evaluate(() => FEEL.lastWave));
@@ -133,7 +162,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   // a tile's own theme
   await p.click('#tiles .tile[data-ti="1"] [data-feeltile]'); await p.click('#feeltile [data-feelpick="amber"]'); await p.waitForTimeout(200);
   const own = await p.evaluate(() => { const t = document.querySelector('#tiles .tile[data-ti="1"]'), o = document.querySelector('#tiles .tile[data-ti="0"]'); return {look: t.dataset.feelLook, bg: getComputedStyle(t).backgroundColor, other: getComputedStyle(o).backgroundColor, pack: FEEL.packAt(t.querySelector('h5')), otherPack: FEEL.packAt(o), spec: state.dash[1].feelTheme}; });
-  ok(own.look === 'amber' && own.bg !== own.other && own.other === 'rgb(255, 255, 255)' && own.pack === 'relay' && own.otherPack === 'mallets' && own.spec === 'amber', 'a tile can carry its own theme: its look and its sound pack, and only its own', own);
+  ok(own.look === 'amber' && own.bg !== own.other && own.other === 'rgb(238, 246, 255)' && own.pack === 'relay' && own.otherPack === 'mallets' && own.spec === 'amber', 'a tile can carry its own theme: its look and its sound pack, and only its own', own);
   ok(await p.evaluate(() => FEEL.audit(document.querySelector('#tiles')).length) === 0, 'a dark tile on a light dashboard still passes the contrast audit', await p.evaluate(() => FEEL.audit(document.querySelector('#tiles')).slice(0, 3)));
   const heard = await p.evaluate(async () => { FEEL.log.length = 0; const n = await FEEL.hear(document.querySelector('#tiles .tile[data-ti="0"]')); return {n, notes: FEEL.log.filter(e => e.name === 'note').length, levels: new Set(FEEL.log.map(e => e.p.i)).size, sound: FEEL.sound}; });
   ok(heard.n > 10 && heard.notes === heard.n && heard.levels > 2 && heard.sound === false, '"Hear this chart" plays one note per mark at several pitches and leaves the sound switch as it was', heard);

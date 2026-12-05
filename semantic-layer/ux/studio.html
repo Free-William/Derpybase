@@ -10,7 +10,7 @@
   --accent:#4b3fd1; --accent-soft:#eeecff;
   --BB:#0072B2; --HW:#009E73; --EC:#D08C00; --RF:#CC79A7; --NONE:#9a9aa3;
   --BBs:#e3eff8; --HWs:#e0f4ee; --ECs:#fbf0db; --RFs:#f8e9f1;
-  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --ok:#1d7a4f;
+  --held:#b4372b; --held-soft:#fbe9e7; --prop:#8a5a00; --ok:#186e47;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -33,6 +33,8 @@ header .desk b{background:var(--accent);color:#fff;border-radius:9px;padding:0 6
 /* Below 1700px the tabs take their own row, so no label ever wraps into a second or third line. */
 header{white-space:nowrap}
 @media (max-width:1700px){header{flex-wrap:wrap;row-gap:4px;padding-bottom:4px}header nav{order:9;flex-basis:100%;margin-left:-8px;overflow-x:auto}}
+/* below 1366px the logo's subtitle gives way, so the header buttons stay on one row even when the data pill reads "Published figures · PSI/EPFL" */
+@media (max-width:1365px){header .logo small{display:none}}
 .main{display:grid;grid-template-columns:330px 1fr 380px;min-height:0}
 .pane{min-height:0;overflow:auto;background:var(--panel)}
 .left{border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -165,6 +167,8 @@ td.na{color:#c3c3ca;text-align:center!important}
 .wiki h3{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:16px 0 6px;font-weight:600}
 .pills{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
 .pill{font-size:11px;border-radius:10px;padding:1px 8px;border:1px solid var(--line);background:#fafaf8;color:var(--ink2)}
+/* a payer pill keeps its colour in the border and a dot; its words stay in the ink colour so they read on every theme */
+.pill .pdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
 .pill.ap{background:#e8f5ee;border-color:#bfe3cf;color:var(--ok)}
 .pill.pr{background:#fff3dc;border-color:#f0d49a;color:var(--prop)}
 .pill.rj{background:var(--held-soft);border-color:#f0c4be;color:var(--held)}
@@ -201,6 +205,9 @@ td.na{color:#c3c3ca;text-align:center!important}
 .mapwrap{padding:14px 16px 40px}
 .maptools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
+/* the model map never shrinks its boxes past readable: below 1000 px it keeps its size and scrolls sideways inside the tab */
+svg.graph{min-width:1000px}
+#mapbody{overflow-x:auto}
 .gnode{cursor:pointer}
 .gnode text{font-size:12px;fill:var(--ink)}
 .gnode .gg{font-size:11px;fill:var(--muted)}
@@ -224,6 +231,13 @@ table.bus td{width:34px;height:30px;text-align:center;border-radius:5px;font-siz
 
 /* ---------- formula studio ---------- */
 .studio{display:grid;grid-template-columns:1fr 310px;gap:14px;padding:14px 16px 40px}.studio>.tplcard{grid-column:1/-1}#tpls{display:flex;flex-wrap:wrap;gap:6px}#tpls .tpl{width:auto;margin:0}
+/* the editor never pushes the live checks off the page: a wide preview scrolls inside its card, the checks column slims when the tab is narrow so every edit's verdict stays in view, and drops below the editor only on a phone-width tab */
+#v-studio{container-type:inline-size}
+.studio{grid-template-columns:minmax(0,1fr) 310px}
+.studio>.card{min-width:0}
+#fprev{overflow-x:auto}
+@container (max-width:760px){.studio{grid-template-columns:minmax(0,1fr) 230px}#fshape{grid-template-columns:1fr;row-gap:0}#fshape dd{margin-bottom:6px}}
+@container (max-width:540px){.studio{grid-template-columns:minmax(0,1fr)}}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .card h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
 .tpl{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fafaf8;border-radius:8px;padding:7px 9px;margin-bottom:6px;font-size:12.5px}
@@ -240,6 +254,8 @@ textarea#expr{font-family:var(--mono);font-size:13px;min-height:96px;line-height
 .tk{border-radius:5px;padding:1px 5px;margin:0 1px}
 .tk-fn{background:#eee9ff;color:#3b2e95}.tk-bad{background:var(--held-soft);color:var(--held);text-decoration:underline wavy}
 .tk-ref{color:#fff}
+/* a field token reads in the ink colour on a light tint of its payer colour(s), with the full colour (or all three payers' colours) as an underline bar */
+.tk.tk-ref{color:var(--ink);background-color:color-mix(in srgb,var(--tkc) 16%,var(--panel));border-bottom:3px solid var(--tkc)}
 .ops{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .ops button{border:1px solid var(--line);background:#fafaf8;border-radius:6px;padding:2px 6px;font-family:var(--mono);font-size:11px}
 .checks{display:flex;flex-direction:column;gap:6px}
@@ -256,9 +272,11 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .barpage h1{font-size:30px;margin:0 0 4px;letter-spacing:-.4px}
 .barpage .lede{font-size:15px;color:var(--ink2);max-width:860px}
 .trio{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin-top:22px;align-items:start}
+/* the mock field pane's struck-out and exploration rows, as classes so every theme recolours them */
+.row.mockdim{color:#6e6e78}.row.mockraw{color:#7a4a00}
 /* when a field page opens beside it, the bar page gets a narrow column: stack the three eras instead of squeezing them */
 .barpage{container-type:inline-size}
-@container (max-width:860px){.trio{grid-template-columns:1fr}.barpage{padding:20px 16px 48px}}
+@container (max-width:860px){.trio{grid-template-columns:1fr}}
 .era{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .era .eh{padding:12px 14px;border-bottom:1px solid var(--line)}
 .era .eh b{font-size:14px}
@@ -351,6 +369,11 @@ pre.json{font-family:var(--mono);font-size:11px;background:#f7f7f9;border:1px so
 .trip .surv .pics img{width:100%;display:block;border-radius:6px;transition:opacity .4s}
 .trip .surv .pics figcaption{font-size:12px;color:#555;margin-top:6px}
 @media (max-width:900px){.trip .flow{grid-template-columns:1fr 1fr}.trip .targets,.trip .imports,.trip .honest{grid-template-columns:1fr}.trip .flow div:after{display:none}}
+/* the five import-to-export steps never get narrower than about 200 px: three to a row, then two, then one, as the page narrows (the arrows only read in one row) */
+@container (max-width:1080px){.trip .flow{grid-template-columns:repeat(3,minmax(0,1fr))}.trip .flow div:after{display:none}}
+@container (max-width:860px){.trip .targets,.trip .imports,.trip .honest{grid-template-columns:1fr}}
+@container (max-width:660px){.trip .flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:440px){.trip .flow{grid-template-columns:1fr}}
 
 
 body.wide .main{grid-template-columns:1fr}
@@ -429,6 +452,18 @@ table.res td.n:hover{background:#f4f3ff}
 /* layout: folders left, wide canvas, field pages in a drawer */
 .main{grid-template-columns:310px 1fr 0}
 body.drawer .main{grid-template-columns:310px 1fr 390px}
+/* The field-page drawer shares space like a game's side panel: it never makes the page beside it unreadable.
+   Wide tabs hide the folder column, so the page keeps every pixel the drawer does not take (it used to land in the 310 px folder slot). */
+body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}
+/* the header button shows at a glance whether the drawer is open */
+body.drawer #drawerbtn{background:#3a3a4c;box-shadow:inset 0 -2px 0 var(--accent)}
+.main>.center{min-width:0}
+/* Under 1260 px the folders, the page and the drawer cannot all fit with the page at 560 px or more, so the drawer floats over the page's right edge instead. */
+@media (min-width:821px) and (max-width:1259px){
+  .main{position:relative}
+  body.drawer .main{grid-template-columns:310px minmax(0,1fr) 0}
+  body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 0}
+  body.drawer .right{position:absolute;top:0;right:0;bottom:0;width:390px;z-index:40;overflow:auto;background:var(--panel);box-shadow:-14px 0 34px rgba(20,20,40,.18)}}
 .right{display:none;position:relative}
 body.drawer .right{display:block;animation:slidein .18s ease-out}
 @keyframes slidein{from{transform:translateX(30px);opacity:.3}to{transform:none;opacity:1}}
@@ -473,6 +508,8 @@ body.drawer .right{display:block;animation:slidein .18s ease-out}
 .ask{display:flex;gap:6px;flex:1;min-width:320px}
 .ask input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:13.5px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+/* on a big screen the tiles share the row four at most, so four tiles fill a 2560 px screen instead of leaving a fifth of it empty */
+.tiles{grid-template-columns:repeat(auto-fill,minmax(max(420px,calc((100% - 36px) / 4)),1fr))}
 .tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;position:relative}
 .tile h5{margin:0 0 2px;font-size:13.5px}
 .tile .meta{font-size:11px;color:var(--muted);margin-bottom:6px}
@@ -1382,6 +1419,10 @@ body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:11px
 .tile .fl-svg .fl-lab{font-size:11px}
 @media (max-width:1100px){.fl-main{grid-template-columns:1fr}.fl-stagecol{order:-1}.fl-ltiles{grid-template-columns:1fr}.fl-modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.fl-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the tab can also be narrow because a field page is open beside it: the same steps, measured on the tab instead of the window */
+.fl-wrap{container-type:inline-size}
+@container (max-width:1060px){.fl-main{grid-template-columns:minmax(0,1fr)}.fl-stagecol{order:-1}.fl-modes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:480px){.fl-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.fl-svg .fl-labels.now{opacity:1}
 .fl-svg .fl-labels.in{animation:none;opacity:1}.fl-mode{transition:none}}
 .fl-board .skit{padding-bottom:6px}
@@ -1502,6 +1543,8 @@ rect.lx-ghost{fill:none}
 .fl-layers .fl-lmain{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
 .fl-layers .fl-lnote{min-height:20px;font-size:12.5px;color:var(--ink2,#4a4860);margin:4px 0}
 @media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:1fr}.fl-layers .fl-lmain>div:last-child{order:-1}}
+/* stacked too when the Flows tab itself is narrow (a field page open beside it) */
+@container (max-width:900px){.fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}.fl-layers .fl-lmain>div:last-child{order:-1}}
 .draft.real{background:#0e9f9a !important;color:#fff !important}
 /* loops (loops.js): an energy-flow Sankey whose recovered heat runs back under the line */
 .lp-wrap{--lx-ink:var(--ink,#1d1b2e);--lx-ink2:var(--ink2,#4a4860);--lx-muted:var(--muted,#6f6c85);--lx-line:var(--line,#e3e1ee);--lx-accent:var(--accent,#4b3fd1);position:relative;color:var(--lx-ink);font-size:13px}
@@ -1993,6 +2036,7 @@ body.feel :is(.dv-tml,.dv-tmv){paint-order:stroke;stroke:rgba(20,20,30,.62);stro
 :where([data-feel-look]) .tk-fn{background:#eee9ff;color:#3b2e95}:where([data-feel-dark]) .tk-fn:not(:where([data-feel-light],[data-feel-light] *)){background-color:color-mix(in srgb,#eee9ff 26%,var(--f-panel));color:#b8b1e7}
 :where([data-feel-look]) .tk-bad{background:var(--held-soft);color:var(--held)}
 :where([data-feel-look]) .tk-ref{color:var(--f-hink)}
+:where([data-feel-look]) .tk.tk-ref{color:var(--ink);background-color:color-mix(in srgb,var(--tkc) 16%,var(--panel));border-bottom:3px solid var(--tkc)}
 :where([data-feel-look]) .ops button{border:1px solid var(--line);background:var(--f-panel)}
 :where([data-feel-look]) .ck .i{color:var(--f-hink)}
 :where([data-feel-look]) .ck.ok .i{background:var(--ok)}
@@ -2002,6 +2046,8 @@ body.feel :is(.dv-tml,.dv-tmv){paint-order:stroke;stroke:rgba(20,20,30,.62);stro
 :where([data-feel-look]) .prev td,:where([data-feel-look]) .prev th{border-bottom:1px solid var(--line2)}
 :where([data-feel-look]) pre.json{background:var(--f-panel);border:1px solid var(--line)}
 :where([data-feel-look]) .barpage .lede{color:var(--ink2)}
+:where([data-feel-look]) .row.mockdim{color:var(--f-muted)}
+:where([data-feel-look]) .row.mockraw{color:#7a4a00}:where([data-feel-dark]) .row.mockraw:not(:where([data-feel-light],[data-feel-light] *)){color:#fad69e}
 :where([data-feel-look]) .era{background:var(--f-panel);border:1px solid var(--line)}
 :where([data-feel-look]) .era .eh{border-bottom:1px solid var(--line)}
 :where([data-feel-look]) .era .eh span{color:var(--muted)}
@@ -2097,6 +2143,8 @@ body.feel :is(.dv-tml,.dv-tmv){paint-order:stroke;stroke:rgba(20,20,30,.62);stro
 :where([data-feel-look]) .drill td,:where([data-feel-look]) .drill th{border-bottom:1px solid var(--line2)}
 :where([data-feel-look]) .drill tr.h td{background:repeating-linear-gradient(135deg,#fff 0 6px,#fdf1ef 6px 9px);color:var(--held)}
 :where([data-feel-look]) .toast{background:var(--f-hbg);color:var(--f-hink)}
+body:where([data-feel-look]).drawer #drawerbtn{background:var(--f-hbg2,var(--f-hbg))}
+@media (min-width:821px) and (max-width:1259px){body:where([data-feel-look]).drawer .right{background:var(--panel)}}
 :where([data-feel-look]) .drawerx{border:1px solid var(--line);background:var(--f-panel)}
 :where([data-feel-look]) .tip{background:var(--f-panel);border:1px solid var(--line)}
 :where([data-feel-look]) .tip .m{color:var(--ink2)}
@@ -2735,7 +2783,7 @@ body[data-feel-look=arcade]{background-image:linear-gradient(rgba(255,63,164,.10
 [data-feel-look=boardroom] .tile,.tile[data-feel-look=boardroom]{border-color:var(--f-line)}
 [data-feel-look] .dsl-badge.cf,[data-feel-look] .dsl-chip.on,[data-feel-look] .dsl-badge.src{background:var(--f-accent-soft);color:var(--f-ink);border-color:var(--f-accent)}
 [data-feel-dark]{--held:#ff9a8f;--held-soft:#4a1f1b;--prop:#f0b860;--ok:#6fdca6;--BBs:#12324a;--HWs:#0f3a2e;--ECs:#3d2c08;--RFs:#3f1f30}
-[data-feel-light]{--held:#b4372b;--held-soft:#fbe9e7;--prop:#8a5a00;--ok:#1d7a4f;--BBs:#e3eff8;--HWs:#e0f4ee;--ECs:#fbf0db;--RFs:#f8e9f1}
+[data-feel-light]{--held:#b4372b;--held-soft:#fbe9e7;--prop:#8a5a00;--ok:#186e47;--BBs:#e3eff8;--HWs:#e0f4ee;--ECs:#fbf0db;--RFs:#f8e9f1}
 
 /* what the second sheet can't reach: a gradient behind a chosen button, and the paper-coloured outline that keeps chart labels readable over marks */
 [data-feel-look] .fl-mode.on{background:var(--f-panel)}
@@ -2839,7 +2887,7 @@ body.feel-calm .toy-node circle{transition:none}body.feel-calm .toy-node.ring ci
   <label style="font-size:12px;color:#bdbdc9">As of
     <select id="cutoff"></select></label>
   <button class="desk" id="cmdbtn" title="Command palette">Search and run <span class="kbd">Ctrl K</span></button>
-  <button class="desk" id="drawerbtn" title="Field pages drawer">Field pages</button>
+  <button class="desk" id="drawerbtn" title="Open the field pages beside this tab" aria-pressed="false">Field pages</button>
   <button class="desk" id="deskbtn" title="Proposals you made in this session">Decision desk <b id="deskn">0</b></button>
 </header>
 <button id="fieldsbtn">☰ Fields</button>
@@ -5260,7 +5308,10 @@ function renderTree(){
     }
   };
   walk(root, 0, '');
-  tb.innerHTML = html.join('') || '<div class="hint" style="padding:12px">Nothing matches.</div>';
+  // an empty list always says why and what to do next
+  tb.innerHTML = html.join('') || (q ? `<div class="hint" style="padding:12px;line-height:1.6">Nothing matches “${esc(state.q.trim())}”. Try a meaning, like “cost” or “held”, or <button type="button" class="chipbtn" data-clearq>Clear the search</button></div>`
+    : '<div class="hint" style="padding:12px;line-height:1.6">No fields to show here. <b>Choose pieces…</b> above adds fields to this project, or switch the grouping above.</div>');
+  const cq = tb.querySelector('[data-clearq]'); if (cq) cq.onclick = () => { state.q = ''; $('#q').value = ''; renderTree(); $('#q').focus(); };
 }
 function objHTML(f, depth){
   const hc = holdCount(f.id), c = compat(f), w = weight(f);
@@ -5908,7 +5959,7 @@ function tipHTML(f){
     if (pf && pf.rows){ body += `<div class="lbl">Per-row distribution</div><div class="small">min ${fmt(f.id,pf.min)} · p25 ${fmt(f.id,pf.p25)} · median ${fmt(f.id,pf.median)} · p75 ${fmt(f.id,pf.p75)} · max ${fmt(f.id,pf.max)}${pf.negative_share?` · ${(100*pf.negative_share).toFixed(1)}% negative`:''}</div>`; }
   } else if (f.status==='not_built'){ body += `<div class="small">Designed, not built in this draft (${esc(f.came_from)}).</div>`; }
   return `<h6><span class="role r-${f.role}">${ROLE_CH[f.role]}</span>${esc(f.caption || f.name)}</h6>
-    <div class="pills" style="margin:2px 0">${f.status!=='built'?`<span class="pill rj">${f.status.replace('_',' ')}</span>`:''}<span class="pill ${f.approval==='approved'?'ap':f.approval==='rejected'?'rj':'pr'}">${f.approval}</span>${famOf(f).map(x=>`<span class="pill" style="border-color:${SRC_COL[x]};color:${SRC_COL[x]}">${x}</span>`).join('')}${f.grain?`<span class="pill">${esc(f.grain)}</span>`:''}</div>
+    <div class="pills" style="margin:2px 0">${f.status!=='built'?`<span class="pill rj">${f.status.replace('_',' ')}</span>`:''}<span class="pill ${f.approval==='approved'?'ap':f.approval==='rejected'?'rj':'pr'}">${f.approval}</span>${famOf(f).map(x=>`<span class="pill" style="border-color:${SRC_COL[x]}"><i class="pdot" style="background:${SRC_COL[x]}"></i>${x}</span>`).join('')}${f.grain?`<span class="pill">${esc(f.grain)}</span>`:''}</div>
     <div class="m">${esc(f.description || f.meaning)}</div>${body}
     ${why ? `<div class="cav" style="border-color:var(--held)">${esc(why)}</div>` : cav ? `<div class="cav">${esc(cav.text)}</div>` : ''}
     <div class="acts"><button data-ta="page">Field page</button>${MEAS[f.id]&&f.status==='built'?'<button data-ta="rows">Rows behind it</button>':''}<button data-ta="add">Add to canvas</button>${DIM[f.id]?'<button data-ta="values">All values</button>':''}</div>`;
@@ -6342,7 +6393,7 @@ function filterCmd(){
   CMD.items = (q.length ? all.filter(c => q.every(w => (c.k+' '+c.t+' '+(c.d||'')).toLowerCase().includes(w))) : all.filter(c => c.k==='Preset' || c.k==='Go' || c.k==='View')).slice(0, 40);
   CMD.i = 0; drawCmd();
 }
-function drawCmd(){ $('#cmdlist').innerHTML = CMD.items.map((c,i) => `<div class="it${i===CMD.i?' on':''}" data-i="${i}"><span class="k">${c.k}</span><span>${esc(c.t)}</span>${c.d?`<span class="d">${esc(c.d)}</span>`:''}</div>`).join('') || '<div class="hint" style="padding:10px">No matches.</div>'; const on = $('#cmdlist .on'); if (on) on.scrollIntoView({block:'nearest'}); }
+function drawCmd(){ $('#cmdlist').innerHTML = CMD.items.map((c,i) => `<div class="it${i===CMD.i?' on':''}" data-i="${i}"><span class="k">${c.k}</span><span>${esc(c.t)}</span>${c.d?`<span class="d">${esc(c.d)}</span>`:''}</div>`).join('') || '<div class="hint" style="padding:10px;line-height:1.6">No matches. Try a field (“paid”), a tab (“dashboard”), a chart (“line”) or a cutoff (“2025”).</div>'; const on = $('#cmdlist .on'); if (on) on.scrollIntoView({block:'nearest'}); }
 function runCmd(i){ const c = CMD.items[i]; closeCmd(); if (c){ c.run(); toast(c.t); } }
 
 // ------------------------------------------------------------ wiring lane: chips -> store entities -> relationships
@@ -6428,7 +6479,7 @@ function valuePage(f){
   if (S) return `<h3>Values · how common, and their stakes</h3><div class="small">${pf.distinct} distinct across ${pf.rows} ${pf.entity_kind} rows at ${state.cutoff}. ${STAKE_KINDS[S.sk||'cost'].name} is ${STAKE_KINDS[S.sk||'cost'][S.kind==='pmpm'?'pm':'pc']}, shaded by percentile.</div><table class="vals"><tr><th>Value</th><th>Share</th><th>${STAKE_KINDS[S.sk||'cost'].name}</th></tr>${pf.values.slice(0,15).map(x=>`<tr><td>${esc(x.value)}</td><td><span class="fb" style="width:${Math.max(2,50*x.count/mx)}px"></span>${(100*x.share).toFixed(1)}%</td><td>${S.rate[x.value]!=null?`<span class="heat" style="background:${heatCol(S.pct[x.value])}"></span> ${stakeShort(S, S.rate[x.value])}`:'<span class="small">none</span>'}</td></tr>`).join('')}</table>`;
   return `<h3>Values · how common each is</h3><div class="small">${pf.distinct} distinct across ${pf.rows} ${pf.entity_kind} rows at ${state.cutoff}</div><table class="vals"><tr><th>Value</th><th>Share</th><th>Rows</th></tr>${pf.values.slice(0,15).map(x=>`<tr><td>${esc(f.id==='payer'?SRC_NAME[x.value]:x.value)}</td><td><span class="fb" style="width:${Math.max(2,70*x.count/mx)}px;background:${f.id==='payer'?SRC_COL[x.value]:'#9c9ca8'}"></span>${(100*x.share).toFixed(1)}%</td><td>${x.count}</td></tr>`).join('')}</table>`;
 }
-function openDrawer(on=true){ state.drawer = on; document.body.classList.toggle('drawer', on); if (state.tab==='build') requestAnimationFrame(() => renderBuild()); }
+function openDrawer(on=true){ state.drawer = on; document.body.classList.toggle('drawer', on); const db = $('#drawerbtn'); if (db){ db.setAttribute('aria-pressed', String(on)); db.title = on ? 'Close the field pages' : 'Open the field pages beside this tab'; } if (state.tab==='build') requestAnimationFrame(() => renderBuild()); }
 function renderWiki(){
   const f = FB[state.sel]; if (!f){ $('#wiki').innerHTML=''; return; }
   const hc = M.hold_counts.filter(h => h.field===f.id && h.recorded_cutoff===state.cutoff);
@@ -6448,7 +6499,7 @@ function renderWiki(){
       <span class="pill ${f.approval==='approved'?'ap':f.approval==='rejected'?'rj':'pr'}">${f.approval}</span>
       <span class="pill">origin: ${f.origin}</span>
       ${f.sensitivity==='restricted'?'<span class="pill rs">🔒 restricted</span>':''}
-      ${fam.map(x=>`<span class="pill" style="border-color:${SRC_COL[x]};color:${SRC_COL[x]}">${SRC_NAME[x]}</span>`).join('')}
+      ${fam.map(x=>`<span class="pill" style="border-color:${SRC_COL[x]}"><i class="pdot" style="background:${SRC_COL[x]}"></i>${SRC_NAME[x]}</span>`).join('')}
     </div>
     <div>${esc(f.meaning)}</div>
     ${hc.length ? `<div class="warn refuse" style="margin-top:8px"><span class="ic">⏸</span><span>${hc.map(h=>`${h.count} held at ${state.cutoff}: ${Object.entries(h.by_code).map(([c,n])=>`${c} ×${n}`).join(', ')}`).join('; ')}</span></div>` : ''}
@@ -6497,11 +6548,14 @@ const GPOS = {
   member:[820,50], payer:[1010,120], calendar:[1010,250], provider:[1010,350], diagnosis:[1010,430], cutoff:[820,470],
 };
 function usedEntities(){ const s = new Set(); [...state.rows, ...state.vals, ...state.filters].forEach(id => entityFor(id).forEach(e => s.add(e))); if (state.vals.some(v=>MEAS[v]?.ratio)) s.add('derived'); return s; }
+// a box's second line (grain · form) is cut to the 150 px box with an ellipsis; the whole line is in the box's tooltip
+function fitGrain(E){ const t = E.grain + (E.form ? ' · ' + E.form.replace('_',' ') : ''); return t.length > 25 ? t.slice(0,24).trimEnd() + '…' : t; }
 function renderGraph(){
   const W = 1120, H = 570, used = $('#onlyused').checked ? usedEntities() : null;
   let s = `<svg class="graph${used?' dim':''}" viewBox="0 0 ${W} ${H}" id="gsvg"><defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#f2f2f2"/></pattern></defs>`;
   // lanes
-  [['BB',30,150],['HW',185,120],['EC',340,150]].forEach(([p,y,h]) => s += `<rect x="12" y="${y}" width="190" height="${h}" rx="12" fill="${({BB:'#e3eff8',HW:'#e0f4ee',EC:'#fbf0db'})[p]}"/><text x="22" y="${y+16}" font-size="11" font-weight="700" fill="${SRC_COL[p]}">${SRC_NAME[p]}</text>`);
+  // lanes: each payer's name sits at the foot of its lane, below its boxes, so no box covers it
+  [['BB',30,150],['HW',185,132],['EC',340,150]].forEach(([p,y,h]) => s += `<rect x="12" y="${y}" width="190" height="${h}" rx="12" fill="${({BB:'#e3eff8',HW:'#e0f4ee',EC:'#fbf0db'})[p]}"/><text x="22" y="${y+h-9}" font-size="11" font-weight="700" fill="${SRC_COL[p]}">${SRC_NAME[p]}</text>`);
   s += `<text x="470" y="20" font-size="11" fill="#999" text-anchor="middle">STORE (through the gate)</text><text x="930" y="20" font-size="11" fill="#999" text-anchor="middle">CONFORMED DIMENSIONS</text>`;
   const relMax = Math.max(1, ...RELS.map(r => relStats(r)?.rows || 0)), placed = Object.values(GPOS).map(([x,y]) => [x, y, 75, 20]);
   RELS.forEach(r => {
@@ -6528,9 +6582,9 @@ function renderGraph(){
     const fam = E.family==='ALL' ? PAYERS : E.family==='NONE' ? ['NONE'] : [E.family];
     const hi = !used || used.has(e);
     const fill = E.layer==='source' ? '#fff' : E.layer==='intake' ? 'url(#hat)' : '#fff';
-    s += `<g class="gnode${hi?' hi':''}" data-ent="${e}" transform="translate(${x-75},${y-20})"><rect width="150" height="40" rx="8" fill="${fill}" stroke="${E.name.includes('not built')?'#ccc':'#cfcfd6'}" ${E.layer==='intake'||E.name.includes('not built')?'stroke-dasharray="4 3"':''}/>` +
+    s += `<g class="gnode${hi?' hi':''}" data-ent="${e}" transform="translate(${x-75},${y-20})"><title>${esc(E.name + ' · ' + E.grain + (E.form ? ' · ' + E.form.replace('_',' ') : ''))}</title><rect width="150" height="40" rx="8" fill="${fill}" stroke="${E.name.includes('not built')?'#ccc':'#cfcfd6'}" ${E.layer==='intake'||E.name.includes('not built')?'stroke-dasharray="4 3"':''}/>` +
       fam.map((x2,i)=>`<rect x="0" y="${i*40/fam.length}" width="5" height="${40/fam.length}" fill="${SRC_COL[x2]}"/>`).join('') +
-      `<text x="12" y="17">${esc(E.name.length>22?E.name.slice(0,21)+'…':E.name)}</text><text x="12" y="31" class="gg">${esc(E.grain)}${E.form?' · '+E.form.replace('_',' '):''}</text></g>`;
+      `<text x="12" y="16">${esc(E.name.length>22?E.name.slice(0,21)+'…':E.name)}</text><text x="12" y="32" class="gg">${esc(fitGrain(E))}</text></g>`;
   });
   s += `</svg><div class="busnote">Solid lines are approved joins; dashed are derivations (rules that fold source rows into the store), identity links, proposed or inactive role-playing joins. Crow's feet mark the many end. <b>Each join is measured on its own rows at this cutoff:</b> the line's width is how many rows travel it, and the small chart on it shows how each key fans out, with the median rows per key (~n; no chart under ten keys) and a coral dot where rows carry no key. Hue on the left edge of each box is the source; three stripes mean all three payers merge there. Hover a box to light up its neighbours.</div>`;
   $('#mapbody').innerHTML = s;
@@ -6692,7 +6746,7 @@ function studioCheck(){
   const names = BYNAME();
   $('#toks').innerHTML = R.toks.map(t => {
     if (t.t==='ref'){ const f = names[t.v.toLowerCase()]; if (!f) return `<span class="tk tk-bad">${esc(t.raw)}</span>`;
-      const fam = famOf(f); return `<span class="tk tk-ref" style="background:${fam.length===3?'linear-gradient(90deg,'+fam.map(x=>SRC_COL[x]).join(',')+')':SRC_COL[fam[0]]}">${esc(f.name)}</span>`; }
+      const fam = famOf(f); return `<span class="tk tk-ref" style="--tkc:${SRC_COL[fam[0]]}${fam.length===3 ? ';border-image:linear-gradient(90deg,' + fam.map(x=>SRC_COL[x]).join(',') + ') 1' : ''}">${esc(f.name)}</span>`; }
     if (t.t==='fn') return `<span class="tk ${VOCAB[t.v]?'tk-fn':'tk-bad'}">${esc(t.raw)}</span>`;
     return `<span>${esc(t.raw)}</span>`;
   }).join(' ');
@@ -6769,8 +6823,8 @@ function renderBarPage(){
       ${['<b>Member months (any day)</b>','Member months (mid-month)','Member days'].map(t=>`<div class="row" style="padding-left:18px"><span style="width:5px;height:16px;display:flex;flex-direction:column"><i style="flex:1;background:${SRC_COL.BB}"></i><i style="flex:1;background:${SRC_COL.HW}"></i><i style="flex:1;background:${SRC_COL.EC}"></i></span><span class="role r-measure" style="width:16px;height:16px">Σ</span>${t}</div>`).join('')}
       <div class="row fold">▾ Cost › Paid</div>
       <div class="row" style="padding-left:18px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(180,55,43,.07) 6px 9px)"><span style="width:5px;height:16px;display:flex;flex-direction:column"><i style="flex:3;background:${SRC_COL.BB}"></i><i style="flex:5;background:${SRC_COL.HW}"></i><i style="flex:2;background:${SRC_COL.EC}"></i></span><span class="role r-measure" style="width:16px;height:16px">Σ</span><b>Paid amount (settled)</b><span class="badge b-held" style="margin-left:auto">⏸ 4</span></div>
-      <div class="row" style="padding-left:18px;color:#999"><span class="role r-measure" style="width:16px;height:16px;opacity:.5">Σ</span><s>Paid amount (latest row)</s></div>
-      <div class="row" style="padding-left:18px;color:#7a4a00"><span class="role" style="width:16px;height:16px;background:repeating-linear-gradient(45deg,#c58a2a,#c58a2a 3px,#e3b45d 3px,#e3b45d 6px)">Σ</span>Raw header paid <span class="small">&nbsp;exploration</span></div>
+      <div class="row mockdim" style="padding-left:18px"><span class="role r-measure" style="width:16px;height:16px;opacity:.5">Σ</span><s>Paid amount (latest row)</s></div>
+      <div class="row mockraw" style="padding-left:18px"><span class="role" style="width:16px;height:16px;background:repeating-linear-gradient(45deg,#c58a2a,#c58a2a 3px,#e3b45d 3px,#e3b45d 6px)">Σ</span>Raw header paid <span class="small">&nbsp;exploration</span></div>
       <div class="row fold">▾ Providers</div>
       <div class="row" style="padding-left:18px;opacity:.3"><span style="width:5px;height:16px;background:${SRC_COL.RF}"></span><span class="role r-dimension" style="width:16px;height:16px">D</span>Billing provider <span class="small">&nbsp;faded: no provider on member months</span></div>
     </div>
@@ -7318,7 +7372,8 @@ function fitSvgLabels(root){
       if (fs0 * k >= LABEL_MIN_PX - .05){ t.style.fontSize = t.dataset.fsInline; t.removeAttribute('visibility'); delete t.dataset.fitDrop; if (t.textContent.trim()) kept.push(t.getBoundingClientRect()); }
       else small.push([t, k]);
     });
-    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    // two labels on one line need a clear gap (4px), or "2024-01" and "2024-03" read as one word "2024-012024-03"
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > -4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
     const sb = svg.getBoundingClientRect();
     small.forEach(([t, k]) => {
       t.removeAttribute('visibility'); t.style.fontSize = t.dataset.fsInline;

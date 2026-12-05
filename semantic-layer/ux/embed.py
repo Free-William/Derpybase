@@ -17,6 +17,10 @@ page=page.replace('<script>/*DASHJS*/</script>','<script>'+open(os.path.join('da
 # Flows: flow charts built from nodes (flow/core.js is the grammar, flow/flow.js the tab; SnapKit draws the board).
 page=page.replace('/*FLOWCSS*/',''.join(open(f).read() for f in (os.path.join('snap','kit.css'), os.path.join('flow','flow.css'), os.path.join('flow','layers.css'))))
 page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).read() for f in (os.path.join('snap','kit.js'), os.path.join('flow','core.js'), os.path.join('flow','view.js'), os.path.join('flow','flow.js'), os.path.join('flow','layers.js'), os.path.join('flow','loops.js'))).replace('</script','<\\/script')+'\n// Layered flows: real US energy rows (flow/energy/build_energy.py from EIA MER Table 1.3)\nwindow.FLOW_ENERGY='+open(os.path.join('flow','energy','energy_rows.json')).read().replace('</','<\\/')+';\n// Energy flow with loops: a wood-to-gas plant (PSI/EPFL published figures; flow/energy/wood_to_gas.json)\nwindow.FLOW_PLANT='+open(os.path.join('flow','energy','wood_to_gas.json')).read().replace('</','<\\/')+';\n'+open(os.path.join('flow','layers_tab.js')).read().replace('</script','<\\/script')+'</script>')
+# The piece picker: the whole semantic layer, searched and ticked down to a project set that Build's field list, snap
+# pieces and command palette offer (picker/picker.js runs after snap, dash and flow, and uses the page's globals).
+page=page.replace('/*PICKERCSS*/',open(os.path.join('picker','picker.css')).read())
+page=page.replace('<script>/*PICKERJS*/</script>','<script>'+open(os.path.join('picker','picker.js')).read().replace('</script','<\\/script')+'</script>')
 # Hybrids: network and chart hybrids built from pieces or a typed prompt (hybrids/ is the kit, the forms and the workbench;
 # hybtab/tab.js mounts it on Studio's own rows). Each form is its own <script>, as in the gallery, so one that fails to
 # parse leaves the others working. The .hk-tip rule is the gallery's tooltip style, which kit.js's K.tip needs.

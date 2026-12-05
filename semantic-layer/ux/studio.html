@@ -11832,7 +11832,7 @@ HYBRIDS.push({
 </script>
 <script>// SPDX-License-Identifier: Apache-2.0
 // Prompt routes for DERPYBase Studio's AI box: asks that name a chart type Studio already draws (crosstab, map, KPI cards,
-// heatmap, box plot, histogram) or a hybrid form, answered before the word plan. Deterministic, in the page, no language model.
+// heatmap, box plot, histogram), a hybrid form or a Flows view (when the Flows tab is in the page), answered before the word plan. Deterministic, in the page, no language model.
 //
 //   routePlan(ask, ctx) -> a plan in agentPlan's own shape ({title, tiles, preface, after?}), or null
 //
@@ -11875,10 +11875,83 @@ HYBRIDS.push({
   // words of the scripted showcase dashboards and the Flows tab, which keep their own plans
   const NOT_HYBRID = /\b(both layers|two layers|layers?|sankey|alluvial|flows?)\b/;
 
-  // ---------------------------------------------------------------- the hooks other tabs fill in
-  // PLANROUTES.hooks.flows(ask, ctx) -> a plan or null. The Flows modes (map, bubbles, network, Sankey, alluvial, moving dots)
-  // are not on this branch; when that tab lands, set it here and routePlan will ask it after the hybrids and before the charts.
-  const hooks = {flows: null};
+  // ---------------------------------------------------------------- Flows tab
+  // The Flows tab (flow/flow.js, window.FLOWS) draws care settings as a map, bubbles, a network, a Sankey, an alluvial chart or
+  // moving dots, from a recipe. A Flows ask is routed here, before the hybrids and the charts, when it names MOVEMENT (a flow
+  // between, patient flow, moving, go next, journey, path, alluvial, where patients go) or a CARE SETTING. That is the whole rule:
+  //   "show patient flow as a sankey", "alluvial of care settings over time", "dots moving between settings", "network of care
+  //   settings", "bubbles of settings sized by paid", "map of where patients go"  -> Flows
+  //   "sankey over time", "sankey of paid by payer"  (no movement word)             -> agentPlan keeps its own Sankey
+  //   "map of paid by zip", "where are our members", crosstabs, KPIs, heatmaps, box plots, histograms   -> the existing routes
+  // A bare "settings" counts only beside a Flows view word (bubbles, network, dots, sankey, alluvial, map).
+  const FLOW_MOVE = /\b(alluvial|patient flows?|flows? (?:between|from|through|of (?:patients?|members?))|(?:patients?|members?) flows?|moving|move[sd]? between|go(?:es)? next|go(?:es)? to next|journeys?|care paths?|patient paths?|pathways?|paths? between|where (?:do |did )?(?:our )?(?:patients?|members?) go)\b/;
+  const FLOW_SETTING = /\b(?:care|site of care|places of care) settings?\b|\bsettings of care\b/;
+  const FLOW_VIEW = /\b(bubbles?|networks?|dots?|sankey|alluvial|map)\b/;
+  const FLOW_SKIP = /\b(zip3?|zip ?codes?|cross ?tabs?|pivot|matrix|kpis?|heat ?maps?|histograms?|box ?plots?|per member|pmpm)\b/;
+  const FLOW_DEFAULTS = {map: 'a map', bubbles: 'bubbles', network: 'a network', sankey: 'a Sankey', alluvial: 'an alluvial chart', dots: 'moving dots'};
+  function flowsHook(ask, ctx) {
+    const FL = root.FLOWS;
+    if (!FL || typeof FL.apply !== 'function') return null;   // studio-launch has no Flows tab: everything else works as it does today
+    const q = norm(ask);
+    const move = has(q, FLOW_MOVE), setting = has(q, FLOW_SETTING) || (has(q, /\bsettings?\b/) && has(q, FLOW_VIEW));
+    if (!move && !setting) return null;
+    if (has(q, FLOW_SKIP)) return null;
+    // the mode named, most specific first; with none named the movement word picks one and the plan says so
+    let mode = has(q, /\b(dots?|particles?)\b/) ? 'dots' : has(q, /\balluvial\b/) ? 'alluvial' : has(q, /\bsankey\b/) ? 'sankey'
+      : has(q, /\b(networks?|graph|web)\b/) ? 'network' : has(q, /\bbubbles?\b/) ? 'bubbles' : has(q, /\bmap\b/) ? 'map' : null;
+    let named = !!mode;
+    if (!mode) mode = has(q, /\bjourneys?\b/) ? 'dots' : has(q, /\bgo(?:es)? (?:to )?next\b/) ? 'network' : move ? 'sankey' : 'bubbles';
+    const notes = [];
+    // a size named for a map makes it bubbles: a map has no size
+    const size = has(q, /\b(paid|cost|costs|spend|dollars|allowed)\b/) ? 'paid' : has(q, /\b(claims?|visits?)\b/) ? 'claims' : has(q, /\b(patients?|members?)\b/) ? 'patients' : null;
+    if (mode === 'map' && has(q, /\bsized?\b/) && size) { mode = 'bubbles'; notes.push('A map has no size, so “sized by” makes this bubbles.'); }
+    const by = has(q, /\bspecialt/) ? 'specialty' : 'kind';
+    const links = {via: 'member', seq: 'next'};
+    const sz = size || 'patients';
+    const recipe = {map: () => ({nodes: {by}, links: null, place: {layout: 'map'}, draw: {mark: 'dot'}}),
+      bubbles: () => ({nodes: {by}, links: null, place: {layout: 'map'}, draw: {mark: 'dot'}, size: sz}),
+      network: () => Object.assign({nodes: {by}, links, place: {layout: 'map'}, draw: {mark: 'dot'}}, size ? {size} : {}),
+      sankey: () => ({nodes: {by}, links, place: {layout: 'columns'}, draw: {mark: 'band'}, size: sz}),
+      alluvial: () => ({nodes: {by}, links, place: {layout: 'columns'}, draw: {mark: 'band'}, order: 'visit', size: sz}),
+      dots: () => Object.assign({nodes: {by}, links, place: {layout: 'map'}, draw: {mark: 'unit'}}, has(q, /\b(moving|over time|calendar|day)\b/) || !named ? {window: {by: 'day'}} : {}),
+    }[mode]();
+    const what = FLOW_DEFAULTS[mode], nodeName = by === 'specialty' ? 'specialty groups' : 'care settings';
+    notes.unshift(`“${ask.trim()}” is about ${move ? 'how patients move' : 'care settings'}, which the Flows tab draws. Read as ${what} of ${nodeName}${recipe.size ? ', sized by ' + recipe.size : ''}.`);
+    if (!named) notes.push(`You didn’t name a view, so this starts as ${what}. Say “sankey”, “alluvial”, “network”, “bubbles”, “map” or “dots” for another.`);
+    if (mode === 'sankey' && has(q, /\b(over time|by month|monthly)\b/)) notes.push('A Sankey has no time axis. Say “alluvial” for one column per visit, or “dots” to watch patients move by date.');
+    return {title: `${FLOW_DEFAULTS[mode][0].toUpperCase()}${FLOW_DEFAULTS[mode].slice(1)} of ${nodeName}`, tiles: [], preface: notes, flows: {ask, mode, recipe}};
+  }
+
+  // What the AI box does with a plan that carries flows: draw the recipe through FLOWS.apply (the same board a person snaps
+  // pieces onto, so it can be undone), and say in Studio's log what was drawn, or why it can't be. A refusal is shown with
+  // its why and its fix, and nothing is drawn over it.
+  async function runFlows(plan) {
+    const fx = plan.flows, FL = root.FLOWS, doc = root.document, log = doc.getElementById('agentlog');
+    const e = x => typeof root.esc === 'function' ? root.esc(x) : String(x == null ? '' : x).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const AGx = AG; AGx.running = true; AGx.stop = false;
+    let res;
+    try { res = FL.apply(fx.recipe); } catch (err) { res = {why: 'The Flows tab stopped on an error: ' + (err && err.message || err), fix: null}; }
+    const refused = !res || !!res.why || !res.board;
+    const lines = plan.preface.slice();
+    if (refused) {
+      const fix = res && res.fix ? (typeof res.fix === 'string' ? res.fix : `change ${res.fix.path} to ${JSON.stringify(res.fix.value)}`) : null;
+      lines.push(`The Flows tab can’t draw this: ${res && res.why || 'it gave no reason'}${fix ? ` Fix: ${fix}.` : ''} Nothing was drawn, and the board is as it was.`);
+    } else lines.push(`Drew ${FLOW_DEFAULTS[res.mode] || res.mode}${res.hybrid ? ' with a chart in each node' : ''} on the Flows tab. Click any piece of its sentence to change it; undo takes it back.`);
+    if (log) {
+      log.classList.add('on');
+      log.innerHTML = `<div class="hd"><b>AI is ${refused ? 'unable to build' : 'building'} “${e(plan.title)}” ${refused ? '' : 'on the Flows tab'}</b><span class="small" style="color:#9a9ab0">${lines.length} steps</span></div>`
+        + `<div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page from your words, with no language model. It uses the same recipe the Flows tab reads and writes.</div>`
+        + `<div id="agsteps">${lines.map((t, i) => `<div class="st done"><span class="n">${i + 1}</span><span>${e(t)}</span></div>`).join('')}</div>`;
+      log.scrollTop = log.scrollHeight;
+    }
+    AGx.running = false;
+    if (AGx.next != null) { const nx = AGx.next; AGx.next = null; AGx.stop = false; setTimeout(() => runAgent(nx), 400); }
+    else if (log) setTimeout(() => log.classList.toggle('on', false), refused ? 20000 : 9000);
+    return res;
+  }
+
+  // PLANROUTES.hooks.flows(ask, ctx) -> a plan or null
+  const hooks = {flows: flowsHook};
 
   // ---------------------------------------------------------------- fields from Studio's resolver
   function fieldsOf(ask, ctx) {
@@ -12004,8 +12077,8 @@ HYBRIDS.push({
     ask = String(ask || '');
     const q = norm(ask);
     if (!q.trim()) return null;
-    const h = hybrid(ask, ctx); if (h) return h;
     if (hooks.flows) { const f = hooks.flows(ask, ctx); if (f) return f; }
+    const h = hybrid(ask, ctx); if (h) return h;
     let run = null;
     if (has(q, TRIG.crosstab)) run = crosstab;
     else if (has(q, TRIG.kpi)) run = kpi;
@@ -12061,7 +12134,19 @@ HYBRIDS.push({
     agentSteps = plan => base0(plan).map(st => st.op === 'set_viz' && SAY[st.viz] ? Object.assign({}, st, {say: `Show it as ${SAY[st.viz]}.`}) : st);
   }
 
-  const API = {routePlan, route, hooks, TRIG, HYBRID_CUE, ROUTE_WORDS};
+  // The AI box calls runAgent by name. A plan that carries flows is drawn on the Flows tab; every other plan, a replay or a
+  // build already running goes on unchanged (the Hybrids wrapper, when there is one, sits underneath this).
+  if (typeof runAgent === 'function' && typeof agentPlan === 'function' && !runAgent.flowsWrapped) {
+    const base1 = runAgent;
+    runAgent = function (ask, replay) {
+      if (replay || AG.running) return base1(ask, replay);
+      const plan = agentPlan(ask || 'cost and utilization overview');
+      return plan && plan.flows ? root.PLANROUTES.runFlows(plan) : base1(ask, replay);
+    };
+    runAgent.flowsWrapped = true;
+  }
+
+  const API = {routePlan, route, hooks, runFlows, TRIG, HYBRID_CUE, ROUTE_WORDS};
   root.PLANROUTES = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

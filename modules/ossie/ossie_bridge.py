@@ -572,12 +572,26 @@ def export(conn, known_at, audience="internal", name="derpybase_model", descript
         helper(td, tcol)
         for r in edge_rows:
             own(r, "rel:" + e)
+        card, fell_back = CARD_OUT.get(a.get("cardinality"), "ManyToOne"), None
+        if card == "OneToOne" and [fcol] != list(fd.get("primary_key") or []):
+            # Ossie asks a one-to-one's from side to be a key. Declare it only when the data holds it right now.
+            expr = next(((x.get("expression") or {}).get("sql") for x in fd["fields"] if x["name"] == fcol), fcol)
+            dup = conn.execute("SELECT COUNT(*) FROM (SELECT %s AS v FROM (%s) AS src WHERE %s IS NOT NULL GROUP BY v "
+                               "HAVING COUNT(*) > 1)" % (expr, fd["source"], expr)).fetchone()[0]
+            if dup:
+                card = "ManyToOne"
+                fell_back = ("declared one-to-one, but %s of %s.%s repeat%s at this cutoff (the rows stay visible, and "
+                             "held where the kernel holds them); sent as ManyToOne"
+                             % ("1 value" if dup == 1 else "%d values" % dup, fk, fcol, "s" if dup == 1 else ""))
+            elif [fcol] not in (fd.get("unique_keys") or []):
+                fd.setdefault("unique_keys", []).append([fcol])
         rel = {"name": e[len("edge:"):].replace("-", "_"), "from": fk, "to": tk, "from_columns": [fcol], "to_columns": [tcol],
-               "cardinality": CARD_OUT.get(a.get("cardinality"), "ManyToOne"),
+               "cardinality": card,
                "ai_context": {"instructions": (a.get("rule") or "") + ". " + how},
                "nonportable_extensions": _ext(edge_rows)}
         relationships.append(rel)
-        rc.add(e, "relationship", "native", "%s.%s -> %s.%s (%s)" % (fk, fcol, tk, tcol, rel["cardinality"]))
+        rc.add(e, "relationship", "fallback" if fell_back else "native",
+               "%s.%s -> %s.%s (%s)%s" % (fk, fcol, tk, tcol, card, (": " + fell_back) if fell_back else ""))
 
     # Holds, at the knowledge cutoff.
     hsrc = ("SELECT hold_id, entity, kind, attr, value, code, reason, source AS source_name, origin, held_at FROM (SELECT *, "
@@ -1106,7 +1120,7 @@ def check_doc(doc):
 
 def compare_docs(a, b):
     """Name what changed between two Ossie documents, by identity rather than by bytes: datasets, each dataset's set of
-    fields and its primary key (ordered), each relationship's ends and its ORDERED column pairs, and each metric's
+    fields and its primary key (ordered), each relationship's ends, cardinality and ORDERED column pairs, and each metric's
     expressions. A schema-valid document can still drop a field or swap a key's target columns (which changes the
     join), so a validator pass is paired with this. Returns a list of differences; empty means the same identities."""
     def ds(doc):
@@ -1141,6 +1155,8 @@ def compare_docs(a, b):
         diffs.append("relationship %s only in %s" % (n, "first" if n in ra else "second"))
     for n in sorted(set(ra) & set(rb), key=str):
         x, y = ra[n], rb[n]
+        if (x.get("cardinality") or "ManyToOne") != (y.get("cardinality") or "ManyToOne"):
+            diffs.append("relationship %s cardinality %s became %s" % (n, x.get("cardinality"), y.get("cardinality")))
         if (x.get("from"), x.get("to")) != (y.get("from"), y.get("to")):
             diffs.append("relationship %s ends %s->%s became %s->%s" % (n, x.get("from"), x.get("to"), y.get("from"), y.get("to")))
         px = list(zip(x.get("from_columns") or [], x.get("to_columns") or []))
@@ -1348,11 +1364,27 @@ def main(argv=None):
         sl.install(conn, "2024-01-01T00:00:00Z")
         install(conn, "2024-01-01T00:00:00Z")
         rows, rec = import_doc(load(a.file))
+        if rec.get("refused"):
+            print(receipt_md(rec))
+            return 2
         admit(conn, rows, "ossie-in", "2024-01-02T00:00:00Z")
         docs = export_imported(conn)
+        if not docs and (_ours(load(a.file)) or {}).get("generated_from"):
+            # A DERPYBase file comes home as our own rows, exactly. Its datasets were built from the store's facts at
+            # its cutoff, and an Ossie file carries definitions, not facts, so a fresh store can't rebuild them.
+            print(json.dumps({"refused": "roundtrip", "reason": "this is a DERPYBase export: its %d rows were imported, "
+                              "but its datasets need the facts it was built from; re-export from a store that holds them "
+                              "(for the Heronwood example: export-demo)" % len(rows),
+                              "receipt": [i for i in rec["items"] if i["item"] == "DERPYBASE extension"],
+                              "rows_restored": len(rows), "wrote": None}))
+            return 2
+        if not docs:
+            print("nothing to write: the file imported, but holds no model to send back out")
+            return 2
         dump(docs[0], a.out)
         print("imported %d rows, wrote %s" % (len(rows), a.out))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

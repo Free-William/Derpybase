@@ -1,0 +1,861 @@
+{
+ "note": "Each check number three ways: from CMS's CSV files with Python's csv module alone, and from the database through the published measure's formula. Tableau Desktop is the third route.",
+ "checked": 122,
+ "matched": 122,
+ "rows": [
+  {
+   "check": "Discharges by year",
+   "group": "2017",
+   "database": 7398125.0,
+   "files": 7398125.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2018",
+   "database": 7193078.0,
+   "files": 7193078.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2019",
+   "database": 6964500.0,
+   "files": 6964500.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2020",
+   "database": 5608636.0,
+   "files": 5608636.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2021",
+   "database": 5252878.0,
+   "files": 5252878.0,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2017",
+   "database": 99140983430.32,
+   "files": 99140983430.32,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2018",
+   "database": 100629631861.29,
+   "files": 100629631861.29,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2019",
+   "database": 101840036129.56,
+   "files": 101840036129.56,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2020",
+   "database": 92419482409.71,
+   "files": 92419482409.71,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2021",
+   "database": 92295526697.92,
+   "files": 92295526697.92,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2017",
+   "database": 3182,
+   "files": 3182.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2018",
+   "database": 3152,
+   "files": 3152.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2019",
+   "database": 3111,
+   "files": 3111.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2020",
+   "database": 3071,
+   "files": 3071.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2021",
+   "database": 3055,
+   "files": 3055.0,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2017",
+   "database": 13400.8256727644,
+   "files": 13400.825672764382,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2018",
+   "database": 13989.787384662,
+   "files": 13989.787384662031,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2019",
+   "database": 14622.7347447139,
+   "files": 14622.734744713905,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2020",
+   "database": 16478.0674676891,
+   "files": 16478.067467689114,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2021",
+   "database": 17570.4683599962,
+   "files": 17570.46835999618,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AK",
+   "database": 948455284.8,
+   "files": 948455284.8,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AL",
+   "database": 6826576094.79,
+   "files": 6826576094.79,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AR",
+   "database": 4583590418.88,
+   "files": 4583590418.88,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AZ",
+   "database": 8423030899.89,
+   "files": 8423030899.89,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "CA",
+   "database": 47706200002.07,
+   "files": 47706200002.07,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "CO",
+   "database": 5138782082.94,
+   "files": 5138782082.94,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "CT",
+   "database": 6641994050.17,
+   "files": 6641994050.17,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "DC",
+   "database": 2716755071.34,
+   "files": 2716755071.34,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "DE",
+   "database": 2360710019.52,
+   "files": 2360710019.52,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "FL",
+   "database": 31996525910.02,
+   "files": 31996525910.02,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "GA",
+   "database": 12690591046.95,
+   "files": 12690591046.95,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "HI",
+   "database": 1256533279.96,
+   "files": 1256533279.96,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "IA",
+   "database": 4132560508.23,
+   "files": 4132560508.23,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "ID",
+   "database": 1531174994.77,
+   "files": 1531174994.77,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "IL",
+   "database": 20748880454.57,
+   "files": 20748880454.57,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "IN",
+   "database": 10065967700.58,
+   "files": 10065967700.58,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "KS",
+   "database": 4580156780.38,
+   "files": 4580156780.38,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "KY",
+   "database": 7256396104.24,
+   "files": 7256396104.24,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "LA",
+   "database": 5934389972.43,
+   "files": 5934389972.43,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MA",
+   "database": 17032604418.99,
+   "files": 17032604418.99,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MD",
+   "database": 15363719349.43,
+   "files": 15363719349.43,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "ME",
+   "database": 1834125068.93,
+   "files": 1834125068.93,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MI",
+   "database": 16425811970.51,
+   "files": 16425811970.51,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MN",
+   "database": 9935313452.22,
+   "files": 9935313452.22,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MO",
+   "database": 10088012039.94,
+   "files": 10088012039.94,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MS",
+   "database": 5010096859.25,
+   "files": 5010096859.25,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MT",
+   "database": 1365640710.54,
+   "files": 1365640710.54,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NC",
+   "database": 16341287324.21,
+   "files": 16341287324.21,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "ND",
+   "database": 1521397171.92,
+   "files": 1521397171.92,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NE",
+   "database": 3119249560.05,
+   "files": 3119249560.05,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NH",
+   "database": 2383982261.15,
+   "files": 2383982261.15,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NJ",
+   "database": 15957511157.01,
+   "files": 15957511157.01,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NM",
+   "database": 1946621405.27,
+   "files": 1946621405.27,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NV",
+   "database": 4050685913.48,
+   "files": 4050685913.48,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NY",
+   "database": 38021180797.07,
+   "files": 38021180797.07,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "OH",
+   "database": 16973547320.88,
+   "files": 16973547320.88,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "OK",
+   "database": 6617655122.82,
+   "files": 6617655122.82,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "OR",
+   "database": 4185298757.04,
+   "files": 4185298757.04,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "PA",
+   "database": 21324484750.37,
+   "files": 21324484750.37,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "RI",
+   "database": 1374300488.68,
+   "files": 1374300488.68,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "SC",
+   "database": 7875206139.17,
+   "files": 7875206139.17,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "SD",
+   "database": 1862674211.68,
+   "files": 1862674211.68,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "TN",
+   "database": 11167860130.51,
+   "files": 11167860130.51,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "TX",
+   "database": 31603664965.76,
+   "files": 31603664965.76,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "UT",
+   "database": 2468154162.11,
+   "files": 2468154162.11,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "VA",
+   "database": 14053820653.08,
+   "files": 14053820653.08,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "VT",
+   "database": 753805463.13,
+   "files": 753805463.13,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WA",
+   "database": 9287906539.09,
+   "files": 9287906539.09,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WI",
+   "database": 6701369046.61,
+   "files": 6701369046.61,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WV",
+   "database": 3543239185.58,
+   "files": 3543239185.58,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WY",
+   "database": 596163455.79,
+   "files": 596163455.79,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AK",
+   "database": 0.8591164967,
+   "files": 0.8591164966958071,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AL",
+   "database": 0.8045061777,
+   "files": 0.8045061777223105,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AR",
+   "database": 0.8570769551,
+   "files": 0.8570769550696299,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AZ",
+   "database": 0.8488267989,
+   "files": 0.848826798946371,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "CA",
+   "database": 0.8767539884,
+   "files": 0.8767539883959552,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "CO",
+   "database": 0.8355267003,
+   "files": 0.8355267003292639,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "CT",
+   "database": 0.8270979991,
+   "files": 0.8270979990624041,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "DC",
+   "database": 0.7635546507,
+   "files": 0.7635546507204408,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "DE",
+   "database": 0.8053034808,
+   "files": 0.8053034808343574,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "FL",
+   "database": 0.843345675,
+   "files": 0.8433456749584078,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "GA",
+   "database": 0.8238139281,
+   "files": 0.8238139280985366,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "HI",
+   "database": 0.7703437099,
+   "files": 0.7703437099101854,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "IA",
+   "database": 0.8542247646,
+   "files": 0.8542247645690196,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "ID",
+   "database": 0.8547362472,
+   "files": 0.8547362472482052,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "IL",
+   "database": 0.8085217073,
+   "files": 0.8085217073485551,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "IN",
+   "database": 0.8585555972,
+   "files": 0.8585555972121823,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "KS",
+   "database": 0.8454489975,
+   "files": 0.8454489975032534,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "KY",
+   "database": 0.8329073248,
+   "files": 0.8329073247584255,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "LA",
+   "database": 0.8252637037,
+   "files": 0.8252637037458813,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MA",
+   "database": 0.8790513235,
+   "files": 0.8790513235167263,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MD",
+   "database": 0.9148955103,
+   "files": 0.9148955103323656,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "ME",
+   "database": 0.8296386478,
+   "files": 0.8296386477982733,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MI",
+   "database": 0.8414859562,
+   "files": 0.8414859562477289,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MN",
+   "database": 0.8390988623,
+   "files": 0.839098862333045,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MO",
+   "database": 0.8739475052,
+   "files": 0.8739475051897774,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MS",
+   "database": 0.8616662438,
+   "files": 0.8616662437512734,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MT",
+   "database": 0.8783216377,
+   "files": 0.8783216376917369,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NC",
+   "database": 0.8140274524,
+   "files": 0.8140274523655425,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "ND",
+   "database": 0.858027277,
+   "files": 0.8580272770144483,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NE",
+   "database": 0.8482109041,
+   "files": 0.8482109041020718,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NH",
+   "database": 0.8699732472,
+   "files": 0.869973247212641,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NJ",
+   "database": 0.8428917822,
+   "files": 0.8428917821775314,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NM",
+   "database": 0.8441205139,
+   "files": 0.8441205139229873,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NV",
+   "database": 0.8545272614,
+   "files": 0.8545272614499615,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NY",
+   "database": 0.8446681561,
+   "files": 0.8446681561232543,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "OH",
+   "database": 0.8038538662,
+   "files": 0.8038538662071854,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "OK",
+   "database": 0.8464870547,
+   "files": 0.8464870547383416,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "OR",
+   "database": 0.8458077757,
+   "files": 0.8458077756684665,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "PA",
+   "database": 0.7931150018,
+   "files": 0.7931150018410901,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "RI",
+   "database": 0.8461328566,
+   "files": 0.8461328565610097,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "SC",
+   "database": 0.8193776879,
+   "files": 0.8193776879356816,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "SD",
+   "database": 0.8653230225,
+   "files": 0.8653230225355713,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "TN",
+   "database": 0.8098395315,
+   "files": 0.80983953149465,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "TX",
+   "database": 0.8271423019,
+   "files": 0.8271423019479339,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "UT",
+   "database": 0.82663267,
+   "files": 0.8266326700013766,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "VA",
+   "database": 0.7957257131,
+   "files": 0.7957257131105601,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "VT",
+   "database": 0.8277916046,
+   "files": 0.8277916045991658,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WA",
+   "database": 0.8241883578,
+   "files": 0.8241883578083475,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WI",
+   "database": 0.8070718177,
+   "files": 0.8070718176677605,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WV",
+   "database": 0.8065738049,
+   "files": 0.8065738049327277,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WY",
+   "database": 0.8663705721,
+   "files": 0.8663705720532086,
+   "match": true
+  }
+ ]
+}

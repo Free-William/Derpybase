@@ -1,0 +1,208 @@
+subject,attr,value,origin,status,note,learned_at
+table:dim_drg,exists,yes,catalog,approved,,2026-12-05T09:41:35Z
+column:dim_drg.drg_code,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:dim_drg.drg_desc,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+table:dim_hospital,exists,yes,catalog,approved,,2026-12-05T09:41:35Z
+column:dim_hospital.ccn,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:dim_hospital.ccn,db_comment,"CMS Certification Number, six characters, leading zeros kept.",db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:dim_hospital.hospital_name,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:dim_hospital.city,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:dim_hospital.state,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:dim_hospital.zip5,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_code,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_code,db_comment,Rural-Urban Commuting Area code of the hospital's ZIP.,db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:dim_hospital.ruca_desc,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+table:dim_year,exists,yes,catalog,approved,,2026-12-05T09:41:35Z
+column:dim_year.data_year,datatype,int64,catalog,approved,native type integer,2026-12-05T09:41:35Z
+table:fct_inpatient,exists,yes,catalog,approved,,2026-12-05T09:41:35Z
+table:fct_inpatient,db_comment,"CMS Medicare Inpatient Hospitals by Provider and Service: one row per hospital, MS-DRG and year. Original Medicare (fee-for-service) only. CMS leaves out any hospital and DRG with fewer than 11 discharges.",db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:fct_inpatient.ccn,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:fct_inpatient.drg_code,datatype,string,catalog,approved,native type text,2026-12-05T09:41:35Z
+column:fct_inpatient.data_year,datatype,int64,catalog,approved,native type integer,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,datatype,int64,catalog,approved,native type integer,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,db_comment,CMS Tot_Dschrgs.,db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,datatype,decimal,catalog,approved,"native type numeric(14,2)",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,db_comment,"CMS Avg_Submtd_Cvrd_Chrg: the hospital's average charge for the DRG. A list price, not what was paid.",db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,datatype,decimal,catalog,approved,"native type numeric(14,2)",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,db_comment,"CMS Avg_Tot_Pymt_Amt: average paid to the hospital from all payers, patient share included.",db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,datatype,decimal,catalog,approved,"native type numeric(14,2)",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,db_comment,CMS Avg_Mdcr_Pymt_Amt: average Medicare paid.,db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,datatype,decimal,catalog,approved,"native type numeric(18,2)",2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,db_comment,"Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.",db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,datatype,decimal,catalog,approved,"native type numeric(18,2)",2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,db_comment,Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.,db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,datatype,decimal,catalog,approved,"native type numeric(18,2)",2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,db_comment,Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.,db_comment,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+relationship:fct_inpatient.ccn->dim_hospital.ccn,cardinality,many_to_one,db_fk,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+relationship:fct_inpatient.ccn->dim_hospital.ccn,declared_fk,fct_inpatient_ccn_fkey,db_fk,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+relationship:fct_inpatient.data_year->dim_year.data_year,cardinality,many_to_one,db_fk,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+relationship:fct_inpatient.data_year->dim_year.data_year,declared_fk,fct_inpatient_data_year_fkey,db_fk,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+relationship:fct_inpatient.drg_code->dim_drg.drg_code,cardinality,many_to_one,db_fk,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+relationship:fct_inpatient.drg_code->dim_drg.drg_code,declared_fk,fct_inpatient_drg_code_fkey,db_fk,approved,"P-DB-DECLARED: what the database's owners declared (comments, foreign keys) is their own approved metadata",2026-12-05T09:41:35Z
+table:dim_drg,caption,DRG,inferred,proposed,from the table name,2026-12-05T09:41:35Z
+column:dim_drg.drg_code,caption,DRG,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:dim_drg.drg_desc,caption,DRG description,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+table:dim_hospital,caption,Hospital,inferred,proposed,from the table name,2026-12-05T09:41:35Z
+column:dim_hospital.ccn,caption,CCN,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:dim_hospital.hospital_name,caption,Hospital name,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:dim_hospital.city,caption,City,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:dim_hospital.state,caption,State,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:dim_hospital.zip5,caption,ZIP5,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_code,caption,RUCA,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_desc,caption,RUCA description,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+table:dim_year,caption,Year,inferred,proposed,from the table name,2026-12-05T09:41:35Z
+column:dim_year.data_year,caption,Data year,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+table:fct_inpatient,caption,Inpatient,inferred,proposed,from the table name,2026-12-05T09:41:35Z
+column:fct_inpatient.ccn,caption,CCN,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.drg_code,caption,DRG,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.data_year,caption,Data year,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,caption,Total discharges,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,additivity,additive,inferred,proposed,an amount or count on a fact table,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,summarize,sum,inferred,proposed,additive,2026-12-05T09:41:35Z
+measure:fct_inpatient.total_discharges_total,formula,sum(fct_inpatient.total_discharges),inferred,proposed,sum of an additive column,2026-12-05T09:41:35Z
+measure:fct_inpatient.total_discharges_total,caption,Total discharges (sum),inferred,proposed,,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,caption,Avg covered charge,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,additivity,non-additive,inferred,proposed,"the name reads as a rate, ratio or average: summing it would mislead",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,summarize,none,inferred,proposed,not additive,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,caption,Avg total payment,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,additivity,non-additive,inferred,proposed,"the name reads as a rate, ratio or average: summing it would mislead",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,summarize,none,inferred,proposed,not additive,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,caption,Avg medicare payment,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,additivity,non-additive,inferred,proposed,"the name reads as a rate, ratio or average: summing it would mislead",2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,summarize,none,inferred,proposed,not additive,2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,caption,Covered charges,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,additivity,additive,inferred,proposed,an amount or count on a fact table,2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,summarize,sum,inferred,proposed,additive,2026-12-05T09:41:35Z
+measure:fct_inpatient.covered_charges_total,formula,sum(fct_inpatient.covered_charges),inferred,proposed,sum of an additive column,2026-12-05T09:41:35Z
+measure:fct_inpatient.covered_charges_total,caption,Covered charges (sum),inferred,proposed,,2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,caption,Total payments,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,additivity,additive,inferred,proposed,an amount or count on a fact table,2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,summarize,sum,inferred,proposed,additive,2026-12-05T09:41:35Z
+measure:fct_inpatient.total_payments_total,formula,sum(fct_inpatient.total_payments),inferred,proposed,sum of an additive column,2026-12-05T09:41:35Z
+measure:fct_inpatient.total_payments_total,caption,Total payments (sum),inferred,proposed,,2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,caption,Medicare payments,inferred,proposed,from the column name,2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,additivity,additive,inferred,proposed,an amount or count on a fact table,2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,summarize,sum,inferred,proposed,additive,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_payments_total,formula,sum(fct_inpatient.medicare_payments),inferred,proposed,sum of an additive column,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_payments_total,caption,Medicare payments (sum),inferred,proposed,,2026-12-05T09:41:35Z
+measure:fct_inpatient.row_count,formula,count_rows(fct_inpatient),inferred,proposed,rows of a fact table,2026-12-05T09:41:35Z
+measure:fct_inpatient.row_count,caption,Inpatient rows,inferred,proposed,,2026-12-05T09:41:35Z
+column:dim_drg.drg_code,caption,DRG,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_drg.drg_desc,caption,DRG description,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_hospital.ccn,caption,CCN,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_hospital.city,caption,City,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_hospital.hospital_name,caption,Hospital name,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_code,caption,RUCA,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_desc,caption,RUCA description,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_hospital.state,caption,State,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_hospital.zip5,caption,ZIP5,person,approved,approved by person,2026-12-05T09:41:35Z
+column:dim_year.data_year,caption,Data year,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,caption,Avg covered charge,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,additivity,non-additive,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,summarize,none,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,caption,Avg medicare payment,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,additivity,non-additive,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,summarize,none,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,caption,Avg total payment,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,additivity,non-additive,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,summarize,none,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.ccn,caption,CCN,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,caption,Covered charges,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,additivity,additive,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,summarize,sum,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.data_year,caption,Data year,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.drg_code,caption,DRG,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,caption,Medicare payments,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,additivity,additive,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,summarize,sum,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,caption,Total discharges,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,additivity,additive,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,summarize,sum,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,caption,Total payments,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,additivity,additive,person,approved,approved by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,summarize,sum,person,approved,approved by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.row_count,formula,count_rows(fct_inpatient),person,approved,approved by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.row_count,caption,Inpatient rows,person,approved,approved by person,2026-12-05T09:41:35Z
+table:dim_drg,caption,DRG,person,approved,approved by person,2026-12-05T09:41:35Z
+table:dim_hospital,caption,Hospital,person,approved,approved by person,2026-12-05T09:41:35Z
+table:dim_year,caption,Year,person,approved,approved by person,2026-12-05T09:41:35Z
+table:fct_inpatient,caption,Inpatient,person,approved,approved by person,2026-12-05T09:41:35Z
+table:fct_inpatient,caption,Inpatient stays,person,approved,typed by person,2026-12-05T09:41:35Z
+table:dim_hospital,caption,Hospital,person,approved,typed by person,2026-12-05T09:41:35Z
+table:dim_drg,caption,DRG,person,approved,typed by person,2026-12-05T09:41:35Z
+table:dim_year,caption,Year,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_year.data_year,caption,Year,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_year.data_year,description,Calendar year of discharge. CMS publishes each year about 18 months later.,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.ccn,caption,Hospital CCN,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.hospital_name,caption,Hospital,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.hospital_name,description,The hospital's name in the most recent year it appears. Names change; the CCN doesn't.,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.state,caption,State,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.state,description,"Two-letter state of the hospital, not of the patient.",person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.city,description,City of the hospital.,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.zip5,caption,ZIP code,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_code,caption,Rural-urban code,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_desc,caption,Rural-urban area,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_hospital.ruca_desc,description,"Rural-Urban Commuting Area of the hospital's ZIP, in words, as of the most recent year.",person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_drg.drg_code,caption,DRG code,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_drg.drg_code,description,"Medicare Severity Diagnosis Related Group, three characters with leading zeros. A few codes were redefined between years.",person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_drg.drg_desc,caption,DRG,person,approved,typed by person,2026-12-05T09:41:35Z
+column:dim_drg.drg_desc,description,CMS's wording for the DRG in the most recent year it appears.,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.ccn,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.drg_code,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.data_year,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_covered_charge,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_total_payment,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.avg_medicare_payment,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_discharges,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.covered_charges,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.total_payments,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+column:fct_inpatient.medicare_payments,hidden,true,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.discharges,formula,sum(fct_inpatient.total_discharges),person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.discharges,caption,Discharges,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.discharges,description,"Original Medicare inpatient discharges. A hospital and DRG with fewer than 11 in a year isn't in CMS's file, so totals run below all Medicare stays.",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.discharges,folder,Volume,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.discharges,format,integer,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.hospitals,formula,count_distinct(fct_inpatient.ccn),person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.hospitals,caption,Hospitals reporting,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.hospitals,description,Hospitals with at least one DRG of 11 or more discharges.,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.hospitals,folder,Volume,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.hospitals,format,integer,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.payments,formula,sum(fct_inpatient.total_payments),person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.payments,caption,Total payments,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.payments,description,"Paid to hospitals from all payers, the patient's share included: CMS's average total payment times discharges, line by line.",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.payments,folder,Dollars,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.payments,format,currency:USD:0,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_paid,formula,sum(fct_inpatient.medicare_payments),person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_paid,caption,Medicare payments,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_paid,description,"What Medicare itself paid: CMS's average Medicare payment times discharges, line by line.",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_paid,folder,Dollars,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_paid,format,currency:USD:0,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charges,formula,sum(fct_inpatient.covered_charges),person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charges,caption,Covered charges,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charges,description,"What hospitals billed. A list price: several times what's paid, and not comparable between hospitals.",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charges,folder,Dollars,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charges,format,currency:USD:0,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.pay_per_discharge,formula,"ratio(sum(fct_inpatient.total_payments), sum(fct_inpatient.total_discharges))",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.pay_per_discharge,caption,Payment per discharge,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.pay_per_discharge,description,"Total payments over discharges, so every stay counts once. Averaging CMS's per-line averages instead overstates it by about 5%.",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.pay_per_discharge,folder,Per discharge,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.pay_per_discharge,format,currency:USD:0,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_per_discharge,formula,"ratio(sum(fct_inpatient.medicare_payments), sum(fct_inpatient.total_discharges))",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_per_discharge,caption,Medicare payment per discharge,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_per_discharge,description,Medicare payments over discharges.,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_per_discharge,folder,Per discharge,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_per_discharge,format,currency:USD:0,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charge_per_discharge,formula,"ratio(sum(fct_inpatient.covered_charges), sum(fct_inpatient.total_discharges))",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charge_per_discharge,caption,Charge per discharge,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charge_per_discharge,description,Covered charges over discharges. A list price.,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charge_per_discharge,folder,Per discharge,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.charge_per_discharge,format,currency:USD:0,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_share,formula,"ratio(sum(fct_inpatient.medicare_payments), sum(fct_inpatient.total_payments))",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_share,caption,Medicare share of payment,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_share,description,Medicare payments over total payments. The rest is the patient's share and other payers.,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_share,folder,Per discharge,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.medicare_share,format,percent:1,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.row_count,caption,Lines in CMS's files,person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.row_count,description,"One line per hospital, DRG and year. Not a count of stays.",person,approved,typed by person,2026-12-05T09:41:35Z
+measure:fct_inpatient.row_count,folder,Volume,person,approved,typed by person,2026-12-05T09:41:35Z
+hierarchy:dim_hospital.Where,levels,"[""state"",""city"",""hospital_name""]",person,approved,typed by person,2026-12-05T09:41:35Z

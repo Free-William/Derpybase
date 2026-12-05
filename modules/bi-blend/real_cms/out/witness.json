@@ -1,0 +1,537 @@
+{
+ "by": "bi-blend v0.1 (draft)",
+ "database": "postgresql://localhost:55432/warehouse",
+ "note": "Computed by the database itself with plain GROUP BY queries. Open the data source in Tableau, build the same grouping, and compare values and states. Not yet compared inside Tableau.",
+ "checks": [
+  {
+   "measure": "Discharges",
+   "by": "dim_year.data_year",
+   "results": {
+    "2017": {
+     "value": 7398125.0,
+     "state": "value"
+    },
+    "2018": {
+     "value": 7193078.0,
+     "state": "value"
+    },
+    "2019": {
+     "value": 6964500.0,
+     "state": "value"
+    },
+    "2020": {
+     "value": 5608636.0,
+     "state": "value"
+    },
+    "2021": {
+     "value": 5252878.0,
+     "state": "value"
+    }
+   },
+   "sql_dialect": "postgres"
+  },
+  {
+   "measure": "Total payments",
+   "by": "dim_year.data_year",
+   "results": {
+    "2017": {
+     "value": 99140983430.32,
+     "state": "value"
+    },
+    "2018": {
+     "value": 100629631861.29,
+     "state": "value"
+    },
+    "2019": {
+     "value": 101840036129.56,
+     "state": "value"
+    },
+    "2020": {
+     "value": 92419482409.71,
+     "state": "value"
+    },
+    "2021": {
+     "value": 92295526697.92,
+     "state": "value"
+    }
+   },
+   "sql_dialect": "postgres"
+  },
+  {
+   "measure": "Payment per discharge",
+   "by": "dim_year.data_year",
+   "results": {
+    "2017": {
+     "value": 13400.8256727644,
+     "state": "value"
+    },
+    "2018": {
+     "value": 13989.787384662,
+     "state": "value"
+    },
+    "2019": {
+     "value": 14622.7347447139,
+     "state": "value"
+    },
+    "2020": {
+     "value": 16478.0674676891,
+     "state": "value"
+    },
+    "2021": {
+     "value": 17570.4683599962,
+     "state": "value"
+    }
+   },
+   "sql_dialect": "postgres"
+  },
+  {
+   "measure": "Total payments",
+   "by": "dim_hospital.state",
+   "results": {
+    "AK": {
+     "value": 948455284.8,
+     "state": "value"
+    },
+    "AL": {
+     "value": 6826576094.79,
+     "state": "value"
+    },
+    "AR": {
+     "value": 4583590418.88,
+     "state": "value"
+    },
+    "AZ": {
+     "value": 8423030899.89,
+     "state": "value"
+    },
+    "CA": {
+     "value": 47706200002.07,
+     "state": "value"
+    },
+    "CO": {
+     "value": 5138782082.94,
+     "state": "value"
+    },
+    "CT": {
+     "value": 6641994050.17,
+     "state": "value"
+    },
+    "DC": {
+     "value": 2716755071.34,
+     "state": "value"
+    },
+    "DE": {
+     "value": 2360710019.52,
+     "state": "value"
+    },
+    "FL": {
+     "value": 31996525910.02,
+     "state": "value"
+    },
+    "GA": {
+     "value": 12690591046.95,
+     "state": "value"
+    },
+    "HI": {
+     "value": 1256533279.96,
+     "state": "value"
+    },
+    "IA": {
+     "value": 4132560508.23,
+     "state": "value"
+    },
+    "ID": {
+     "value": 1531174994.77,
+     "state": "value"
+    },
+    "IL": {
+     "value": 20748880454.57,
+     "state": "value"
+    },
+    "IN": {
+     "value": 10065967700.58,
+     "state": "value"
+    },
+    "KS": {
+     "value": 4580156780.38,
+     "state": "value"
+    },
+    "KY": {
+     "value": 7256396104.24,
+     "state": "value"
+    },
+    "LA": {
+     "value": 5934389972.43,
+     "state": "value"
+    },
+    "MA": {
+     "value": 17032604418.99,
+     "state": "value"
+    },
+    "MD": {
+     "value": 15363719349.43,
+     "state": "value"
+    },
+    "ME": {
+     "value": 1834125068.93,
+     "state": "value"
+    },
+    "MI": {
+     "value": 16425811970.51,
+     "state": "value"
+    },
+    "MN": {
+     "value": 9935313452.22,
+     "state": "value"
+    },
+    "MO": {
+     "value": 10088012039.94,
+     "state": "value"
+    },
+    "MS": {
+     "value": 5010096859.25,
+     "state": "value"
+    },
+    "MT": {
+     "value": 1365640710.54,
+     "state": "value"
+    },
+    "NC": {
+     "value": 16341287324.21,
+     "state": "value"
+    },
+    "ND": {
+     "value": 1521397171.92,
+     "state": "value"
+    },
+    "NE": {
+     "value": 3119249560.05,
+     "state": "value"
+    },
+    "NH": {
+     "value": 2383982261.15,
+     "state": "value"
+    },
+    "NJ": {
+     "value": 15957511157.01,
+     "state": "value"
+    },
+    "NM": {
+     "value": 1946621405.27,
+     "state": "value"
+    },
+    "NV": {
+     "value": 4050685913.48,
+     "state": "value"
+    },
+    "NY": {
+     "value": 38021180797.07,
+     "state": "value"
+    },
+    "OH": {
+     "value": 16973547320.88,
+     "state": "value"
+    },
+    "OK": {
+     "value": 6617655122.82,
+     "state": "value"
+    },
+    "OR": {
+     "value": 4185298757.04,
+     "state": "value"
+    },
+    "PA": {
+     "value": 21324484750.37,
+     "state": "value"
+    },
+    "RI": {
+     "value": 1374300488.68,
+     "state": "value"
+    },
+    "SC": {
+     "value": 7875206139.17,
+     "state": "value"
+    },
+    "SD": {
+     "value": 1862674211.68,
+     "state": "value"
+    },
+    "TN": {
+     "value": 11167860130.51,
+     "state": "value"
+    },
+    "TX": {
+     "value": 31603664965.76,
+     "state": "value"
+    },
+    "UT": {
+     "value": 2468154162.11,
+     "state": "value"
+    },
+    "VA": {
+     "value": 14053820653.08,
+     "state": "value"
+    },
+    "VT": {
+     "value": 753805463.13,
+     "state": "value"
+    },
+    "WA": {
+     "value": 9287906539.09,
+     "state": "value"
+    },
+    "WI": {
+     "value": 6701369046.61,
+     "state": "value"
+    },
+    "WV": {
+     "value": 3543239185.58,
+     "state": "value"
+    },
+    "WY": {
+     "value": 596163455.79,
+     "state": "value"
+    }
+   },
+   "sql_dialect": "postgres"
+  },
+  {
+   "measure": "Medicare share of payment",
+   "by": "dim_hospital.state",
+   "results": {
+    "AK": {
+     "value": 0.8591164967,
+     "state": "value"
+    },
+    "AL": {
+     "value": 0.8045061777,
+     "state": "value"
+    },
+    "AR": {
+     "value": 0.8570769551,
+     "state": "value"
+    },
+    "AZ": {
+     "value": 0.8488267989,
+     "state": "value"
+    },
+    "CA": {
+     "value": 0.8767539884,
+     "state": "value"
+    },
+    "CO": {
+     "value": 0.8355267003,
+     "state": "value"
+    },
+    "CT": {
+     "value": 0.8270979991,
+     "state": "value"
+    },
+    "DC": {
+     "value": 0.7635546507,
+     "state": "value"
+    },
+    "DE": {
+     "value": 0.8053034808,
+     "state": "value"
+    },
+    "FL": {
+     "value": 0.843345675,
+     "state": "value"
+    },
+    "GA": {
+     "value": 0.8238139281,
+     "state": "value"
+    },
+    "HI": {
+     "value": 0.7703437099,
+     "state": "value"
+    },
+    "IA": {
+     "value": 0.8542247646,
+     "state": "value"
+    },
+    "ID": {
+     "value": 0.8547362472,
+     "state": "value"
+    },
+    "IL": {
+     "value": 0.8085217073,
+     "state": "value"
+    },
+    "IN": {
+     "value": 0.8585555972,
+     "state": "value"
+    },
+    "KS": {
+     "value": 0.8454489975,
+     "state": "value"
+    },
+    "KY": {
+     "value": 0.8329073248,
+     "state": "value"
+    },
+    "LA": {
+     "value": 0.8252637037,
+     "state": "value"
+    },
+    "MA": {
+     "value": 0.8790513235,
+     "state": "value"
+    },
+    "MD": {
+     "value": 0.9148955103,
+     "state": "value"
+    },
+    "ME": {
+     "value": 0.8296386478,
+     "state": "value"
+    },
+    "MI": {
+     "value": 0.8414859562,
+     "state": "value"
+    },
+    "MN": {
+     "value": 0.8390988623,
+     "state": "value"
+    },
+    "MO": {
+     "value": 0.8739475052,
+     "state": "value"
+    },
+    "MS": {
+     "value": 0.8616662438,
+     "state": "value"
+    },
+    "MT": {
+     "value": 0.8783216377,
+     "state": "value"
+    },
+    "NC": {
+     "value": 0.8140274524,
+     "state": "value"
+    },
+    "ND": {
+     "value": 0.858027277,
+     "state": "value"
+    },
+    "NE": {
+     "value": 0.8482109041,
+     "state": "value"
+    },
+    "NH": {
+     "value": 0.8699732472,
+     "state": "value"
+    },
+    "NJ": {
+     "value": 0.8428917822,
+     "state": "value"
+    },
+    "NM": {
+     "value": 0.8441205139,
+     "state": "value"
+    },
+    "NV": {
+     "value": 0.8545272614,
+     "state": "value"
+    },
+    "NY": {
+     "value": 0.8446681561,
+     "state": "value"
+    },
+    "OH": {
+     "value": 0.8038538662,
+     "state": "value"
+    },
+    "OK": {
+     "value": 0.8464870547,
+     "state": "value"
+    },
+    "OR": {
+     "value": 0.8458077757,
+     "state": "value"
+    },
+    "PA": {
+     "value": 0.7931150018,
+     "state": "value"
+    },
+    "RI": {
+     "value": 0.8461328566,
+     "state": "value"
+    },
+    "SC": {
+     "value": 0.8193776879,
+     "state": "value"
+    },
+    "SD": {
+     "value": 0.8653230225,
+     "state": "value"
+    },
+    "TN": {
+     "value": 0.8098395315,
+     "state": "value"
+    },
+    "TX": {
+     "value": 0.8271423019,
+     "state": "value"
+    },
+    "UT": {
+     "value": 0.82663267,
+     "state": "value"
+    },
+    "VA": {
+     "value": 0.7957257131,
+     "state": "value"
+    },
+    "VT": {
+     "value": 0.8277916046,
+     "state": "value"
+    },
+    "WA": {
+     "value": 0.8241883578,
+     "state": "value"
+    },
+    "WI": {
+     "value": 0.8070718177,
+     "state": "value"
+    },
+    "WV": {
+     "value": 0.8065738049,
+     "state": "value"
+    },
+    "WY": {
+     "value": 0.8663705721,
+     "state": "value"
+    }
+   },
+   "sql_dialect": "postgres"
+  },
+  {
+   "measure": "Hospitals reporting",
+   "by": "dim_year.data_year",
+   "results": {
+    "2017": {
+     "value": 3182,
+     "state": "value"
+    },
+    "2018": {
+     "value": 3152,
+     "state": "value"
+    },
+    "2019": {
+     "value": 3111,
+     "state": "value"
+    },
+    "2020": {
+     "value": 3071,
+     "state": "value"
+    },
+    "2021": {
+     "value": 3055,
+     "state": "value"
+    }
+   },
+   "sql_dialect": "postgres"
+  }
+ ]
+}

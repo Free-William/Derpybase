@@ -32,7 +32,13 @@ jobs:
           python -c "import json,sys; p=json.load(open(sys.argv[1]))['probes']; bad=[k for k,v in p.items() if not v['pass']]; sys.exit('probe fails the known-good fixture: '+', '.join(bad) if bad else 0)" "$RUNNER_TEMP/fixture.json"
       - name: Probe Studio's Build tab
         run: node testing/usability/probe_workspace.js
-      - name: The ratchet (no new gaps below the floor)
-        run: python testing/usability/check_floor.py
+      - name: The ratchet against master's baseline (no new gaps, and the known list may only shrink)
+        run: |
+          git fetch --depth=1 origin master
+          git show origin/master:testing/usability/baseline.json > "$RUNNER_TEMP/master-baseline.json" 2>/dev/null || : > "$RUNNER_TEMP/master-baseline.json"
+          python testing/usability/check_floor.py --baseline "$RUNNER_TEMP/master-baseline.json"
       - name: The hard gate, for information (must be clean before any parity claim)
         run: python testing/usability/check_floor.py --gate || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: usability-floor-probe, path: testing/usability/results/probe.json }

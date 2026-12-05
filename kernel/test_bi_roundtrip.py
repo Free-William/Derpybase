@@ -9,6 +9,7 @@ when they're available (each is skipped, and says so, otherwise):
   DERPY_PBIR_SCHEMAS=path/to/microsoft/json-schemas         (jsonschema; Power BI project and report schemas)
 None of these opens a file in Power BI Desktop or Tableau Desktop. See docs/14-studio-bi-roundtrip.md, section 7.
 """
+import io
 import json
 import os
 import re
@@ -266,7 +267,7 @@ class NativeFindings(unittest.TestCase):
 
     def test_ratio_divides_as_double(self):
         tmdl = "\n".join(b.tmdl_files(self.ir).values())
-        self.assertIn("DIVIDE(CONVERT([Paid amount (settled)], DOUBLE), CONVERT([Member months (any day)], DOUBLE))", tmdl)
+        self.assertIn("DIVIDE(CONVERT([Paid amount (settled)] + 0, DOUBLE), CONVERT([Member months (any day)], DOUBLE))", tmdl)
         self.assertIn("dataType: decimal", tmdl)   # money itself stays exact (Codex 989)
         self.assertEqual(b.dax_to_formula(self.ir, "DIVIDE(CONVERT([Paid amount (settled)], DOUBLE), CONVERT([Member months (any day)], DOUBLE))")[0],
                          "ratio([paid], [mm_any])")
@@ -279,11 +280,11 @@ class NativeFindings(unittest.TestCase):
         self.assertEqual({g: v["state"] for g, v in got.items()}, {2024: "partial", 2025: "partial"})   # BEAST-Claude 434 #4
 
     def test_unplaced_grain_reads_unknown(self):
-        self.assertEqual(b.unplaced_dims(self.ir, _m(self.ir, "paid")), ["Member", "Provider"])
+        self.assertEqual(b.unplaced_dims(self.ir, _m(self.ir, "paid")), ["Age band", "Member", "Plan", "Provider"])
         got = b.evaluate(self.ir, "paid", "Provider.provider")
         self.assertEqual({v["state"] for v in got.values()}, {"unknown"})   # NW-4: never "confirmed"
         tmdl = "\n".join(b.tmdl_files(self.ir).values())
-        self.assertIn("VAR u = ISFILTERED('Member') || ISFILTERED('Provider')", tmdl)
+        self.assertIn("VAR u = ISFILTERED('Age band') || ISFILTERED('Member') || ISFILTERED('Plan') || ISFILTERED('Provider')", tmdl)
         self.assertIn('h > 0 && u, "unknown"', tmdl)
         self.assertEqual(b.unplaced_dims(self.fx, _m(self.fx, "approved_cost")), [])   # the fixture's holds cover its only dimension
 
@@ -298,6 +299,36 @@ class NativeFindings(unittest.TestCase):
             {"type": "line", "title": "L", "category": ["Calendar.month"], "values": ["mm_any"]}]}]})
         vis = [v for k, v in files.items() if k.endswith("visual.json")][0]
         self.assertEqual(vis["visual"]["query"]["sortDefinition"]["sort"][0]["direction"], "Ascending")
+
+    def test_pmpm_by_specialty_is_refused_or_explicit(self):
+        """Studio refuses PMPM by Specialty (a chasm trap) and offers 'PMPM contribution (all-member denominator)'. The
+        export agrees: PMPM is BLANK and 'refused' when a table that reaches one fact only filters it (a star would
+        otherwise divide paid by specialty by ALL member months, silently), and the explicit measure is there."""
+        tmdl = "\n".join(b.tmdl_files(self.ir).values())
+        self.assertIn("measure 'PMPM (paid per member per month)' = IF(ISFILTERED('Claim') || ISFILTERED('Member month') || ISFILTERED('Provider'), BLANK(), DIVIDE(", tmdl)
+        self.assertIn('r, "refused: its numerator and denominator are on different facts', tmdl)
+        self.assertIn("CALCULATE([Member months (any day)], REMOVEFILTERS('Claim'[Claim chain], ", tmdl)
+        self.assertIn("), REMOVEFILTERS('Provider'))", tmdl)
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm", "Provider.specialty").values()}, {"refused"})
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "per_1000", "Claim.bill_kind").values()}, {"refused"})
+        overall = b.evaluate(self.ir, "pmpm")["(all)"]["value"]
+        parts = b.evaluate(self.ir, "pmpm_allmm", "Provider.specialty")
+        self.assertGreater(len(parts), 3)
+        self.assertAlmostEqual(sum(v["value"] or 0 for v in parts.values()), overall, places=6)   # contributions add up
+        by_payer = b.evaluate(self.ir, "pmpm_allmm", "Payer.payer")   # known-bad: a denominator left whole by payer too
+        self.assertEqual({k: v["value"] for k, v in by_payer.items()}, {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm", "Payer.payer").items()})
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm_allmm", "Member.sex").values()} - {"unknown", "partial", "confirmed"}, set())
+        cap = _m(self.ir, "pmpm_allmm")
+        self.assertEqual(cap["caption"], "PMPM contribution (all-member denominator)")
+        self.assertIn("not a rate for that group's own members", cap["description"])
+        guarded = b.measure_dax(self.ir, _m(self.ir, "pmpm"))
+        self.assertEqual(b.dax_to_formula(self.ir, guarded), ("ratio([paid], [mm_any])", "recognized"))   # round trip stays lossless
+        rec = {i["item"]: i for i in b.receipt(self.ir, "powerbi")["items"]}
+        self.assertIn("refused", rec["Claim.[PMPM (paid per member per month)] chasm guard"]["why"])
+        self.assertIn("REMOVEFILTERS", rec["Claim.[PMPM contribution (all-member denominator)] denominator"]["why"])
+        tab = {i["item"]: i for i in b.receipt(self.ir, "tableau")["items"]}
+        self.assertEqual(tab["Claim.[PMPM contribution (all-member denominator)]"]["status"], "blocked")   # Tableau: one data source per fact
+        self.assertNotIn("blending, not attempted", tab["Claim.[PMPM (paid per member per month)]"]["why"])
 
     def test_rows_travel_inside_the_model(self):
         files = b.tmdl_files(self.ir)
@@ -389,8 +420,593 @@ class NativeFindings(unittest.TestCase):
         self.assertEqual(len(back["relationships"]), 1)
 
 
+class LaunchReview(unittest.TestCase):
+    """The senior BI practitioner's launch-eve review (2026-12-04): each finding fails on the export before the fix."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ir = b.ir_from_studio(studio_model())
+        cls.tmdl = "\n".join(b.tmdl_files(cls.ir).values())
+
+    @staticmethod
+    def expanded_clears(ir, dax):
+        """Tables whose filters a REMOVEFILTERS(<table>) in this DAX clears through the expanded table: the table
+        itself plus everything it reaches along active many-to-one relationships."""
+        out = set()
+        for tn in re.findall(r"REMOVEFILTERS\('((?:[^']|'')+)'\)", dax):
+            out |= b._reach(ir, {tn.replace("''", "'")})
+        return out
+
+    def test_contribution_denominator_keeps_payer_and_period(self):
+        """Finding 1: REMOVEFILTERS('Claim') cleared the expanded Claim table, Payer and Calendar with it, so
+        Heronwood's contribution read $306,190 / 2,646 member months instead of / 827."""
+        dax = b.measure_dax(self.ir, _m(self.ir, "pmpm_allmm"))
+        self.assertNotIn("REMOVEFILTERS('Claim')", dax)
+        self.assertEqual(self.expanded_clears(self.ir, dax) & {"Payer", "Calendar", "Member", "Plan", "Age band"}, set())
+        old = dax.replace(dax[dax.index("REMOVEFILTERS('Claim'["):dax.index("), REMOVEFILTERS('Provider')") + 1], "REMOVEFILTERS('Claim')")
+        self.assertIn("Payer", self.expanded_clears(self.ir, old))   # known-bad: the old denominator clears payer
+        self.assertIn("Calendar", self.expanded_clears(self.ir, old))
+        w = {c["measure"]: c["results"] for c in b.witness(self.ir, [("pmpm_allmm", "Payer.payer"), ("pmpm", "Payer.payer")])["checks"]}
+        self.assertAlmostEqual(w["pmpm_allmm"]["HW"]["value"], w["pmpm"]["HW"]["value"], places=9)
+        mm_hw = sum(r["mm_any_v"] or 0 for r in b.table(self.ir, "Member month")["rows"] if r["payer"] == "HW")
+        mm_all = sum(r["mm_any_v"] or 0 for r in b.table(self.ir, "Member month")["rows"])
+        paid_hw = sum(r["paid_v"] or 0 for r in b.table(self.ir, "Claim")["rows"] if r["payer"] == "HW")
+        self.assertAlmostEqual(w["pmpm_allmm"]["HW"]["value"], paid_hw / mm_hw, places=6)
+        self.assertNotAlmostEqual(w["pmpm_allmm"]["HW"]["value"], paid_hw / mm_all, places=2)   # the value the review saw
+
+    def test_pmpm_splits_by_plan_and_age_band(self):
+        """Finding 2: Plan and Age band lived on 'Member month', so the chasm guard blanked PMPM by them although
+        Studio computes it. They are conformed now: claims relate by the plan and age band on the service date."""
+        g = b.chasm_tables(self.ir, _m(self.ir, "pmpm"))
+        self.assertNotIn("Plan", g)
+        self.assertNotIn("Age band", g)
+        self.assertIn("Member month", g)   # dual status still lives on member months only: refused, as in Studio
+        rows_mm, rows_c = b.table(self.ir, "Member month")["rows"], b.table(self.ir, "Claim")["rows"]
+        for by, kmm, kc in (("Plan.plan", "plan", "plan_on_svc"), ("Age band.age_band", "age_band", "age_band_on_svc")):
+            got = b.evaluate(self.ir, "pmpm", by)
+            self.assertNotIn("refused", {v["state"] for v in got.values()})
+            for g_, v in got.items():
+                mm = sum(r["mm_any_v"] or 0 for r in rows_mm if r[kmm] == g_)
+                paid = sum(r["paid_v"] or 0 for r in rows_c if r[kc] == g_)
+                self.assertEqual(v["value"], paid / mm if mm else None, (by, g_))
+        self.assertNotIn("ISFILTERED('Plan')", b.measure_dax(self.ir, _m(self.ir, "pmpm")))
+        self.assertIn("Member month.plan -> Plan.plan", [i["item"] for i in b.receipt(self.ir, "powerbi")["items"]])
+        # known-bad: the old shape (plan as a column of Member month) is guarded, so PMPM by Plan is BLANK
+        old = json.loads(json.dumps(self.ir))
+        old["relationships"] = [r for r in old["relationships"] if r["to_table"] not in ("Plan", "Age band")]
+        old["tables"] = [t for t in old["tables"] if t["name"] not in ("Plan", "Age band")]
+        b.column(b.table(old, "Member month"), "plan")["hidden"] = False
+        self.assertEqual({v["state"] for v in b.evaluate(old, "pmpm", "Member month.plan").values()}, {"refused"})
+
+    def test_enrolled_with_no_claims_is_a_real_zero(self):
+        """Finding 7: a member month with no claim is PMPM 0, not 'no eligible result'; no denominator stays blank."""
+        got = b.evaluate(self.ir, "pmpm", "Member.member_key")
+        with_mm = {r["member_key"] for r in b.table(self.ir, "Member month")["rows"] if r["mm_any_v"]}
+        with_claims = {r["member_key"] for r in b.table(self.ir, "Claim")["rows"]}
+        zero = sorted(with_mm - with_claims)
+        self.assertTrue(zero)
+        self.assertEqual({got[k]["value"] for k in zero}, {0})
+        no_mm = [k for k, v in got.items() if k not in with_mm]
+        self.assertTrue(all(got[k]["value"] is None for k in no_mm))
+        self.assertIn("CONVERT([Paid amount (settled)] + 0, DOUBLE)", self.tmdl)   # DAX: BLANK + 0 = 0; DIVIDE(0, BLANK) = BLANK
+        self.assertIn("([Claims (settled)] + 0) * 12000", self.tmdl)
+        self.assertEqual(b.dax_to_formula(self.ir, b.measure_dax(self.ir, _m(self.ir, "pmpm"))), ("ratio([paid], [mm_any])", "recognized"))
+
+    def test_calendar_is_a_marked_date_table(self):
+        """Finding 8: Month was a string and nothing was marked, so YTD, SPLY and rolling 12 couldn't work."""
+        cal = self.tmdl[self.tmdl.index("table Calendar"):]
+        cal = cal[:cal.index("\n\tpartition")]
+        self.assertIn("\tdataCategory: Time", cal)
+        blk = cal[cal.index("column 'Month start'"):]
+        blk = blk[:blk.index("sourceColumn")]
+        self.assertIn("dataType: dateTime", blk)
+        self.assertIn("isKey", blk)
+        bim = next(t for t in b.to_bim(self.ir)["model"]["tables"] if t["name"] == "Calendar")
+        self.assertEqual(bim.get("dataCategory"), "Time")
+        self.assertTrue(next(c for c in bim["columns"] if c["name"] == "Month start").get("isKey"))
+        rows = b.table(self.ir, "Calendar")["rows"]
+        self.assertTrue(all(r["date"] == r["month"] + "-01" for r in rows))
+        self.assertEqual(len({r["date"] for r in rows}), len(rows))   # a key: one row per date
+        self.assertIn("date", [c.get("datatype") for c in b.table(b.tableau_split(self.ir)[0], "Calendar")["columns"]])   # Tableau too
+        # known-bad: the export before the fix has no date-typed column in Calendar
+        self.assertNotIn("date", [c["datatype"] for c in b.table(self.ir, "Calendar")["columns"] if c["name"] != "date"])
+
+    def test_tableau_receipt_names_the_t1c_module(self):
+        """Finding 10: no ratio across facts is in the plain Tableau export; the receipt says it needs T1c."""
+        tab = {i["item"]: i for i in b.receipt(self.ir, "tableau")["items"]}
+        for cap in ("PMPM (paid per member per month)", "PMPM contribution (all-member denominator)"):
+            self.assertEqual(tab["Claim.[%s]" % cap]["status"], "blocked")
+            self.assertIn("T1c module (modules/bi-blend", tab["Claim.[%s]" % cap]["why"])
+        for part in b.tableau_split(self.ir):
+            self.assertNotIn("pmpm", [m["name"] for t in part["tables"] for m in t.get("measures", [])])
+
+    def test_witness_says_which_export_was_opened(self):
+        """Finding 11: 'Not yet compared against a real tool' was stale; it names the export opened and what came after."""
+        note = b.witness(self.ir, [("paid", "Payer.payer")])["note"]
+        self.assertNotIn("Not yet compared", note)
+        self.assertIn(b.OPENED_EXPORT, note)
+        self.assertIn("checked by hand", note); self.assertNotIn("Habitat", note); self.assertNotIn("Claude", note)   # no internal names on screen
+        self.assertIn("kernel tests only", note)
+
+
 def _m(ir, name):
     return b._find_measure(ir, name)[1]
+
+
+class TableauModel:
+    """What Tableau's documented multi-fact semantics compute from an exported workbook, read from the .twb XML and
+    the exported CSV files alone (never the IR): each aggregate runs on its own base table, broken down only by view
+    fields on tables that base table reaches; a field it doesn't reach repeats its total ("Measure values are repeated
+    for unrelated dimension values") and a filter on such a field doesn't reach it ("A filter doesn't impact the
+    values of fields it isn't related to"), Tableau's multi-fact docs. EXCLUDE drops fields from the view's grain.
+    Enough of the calculation language to run what mf_calc() writes: SUM, COUNT, MIN, ABS, + - * /, comparisons,
+    AND, IF ... THEN ... [ELSE ...] END, and {EXCLUDE [f], ... : expr}. This is our reading of the docs, not Tableau."""
+
+    def __init__(self, twb, csvs, ds_index=0):
+        import csv as _csv
+        root = ET.fromstring(twb.encode()) if isinstance(twb, str) else twb
+        ds = (root.find("datasources").findall("datasource") if root.tag == "workbook" else [root])[ds_index]
+        self.ds = ds
+        conn = ds.find("connection")
+        self.field = {m.get("key"): tuple(x.strip("[]") for x in m.get("value").split("].[")) for m in conn.find("cols")}
+        obj_rel = {o.get("id"): o.find("properties/relation").get("name") for o in ds.iter("object")}
+        self.rels = []
+        for r in ds.iter("relationship"):
+            l, rr = [e.get("op") for e in r.find("expression").findall("expression")]
+            self.rels.append((obj_rel[r.find("first-end-point").get("object-id")], self.field[l][1],
+                              obj_rel[r.find("second-end-point").get("object-id")], self.field[rr][1]))
+        self.rows = {}
+        for rel in set(obj_rel.values()):
+            self.rows[rel] = list(_csv.DictReader(io.StringIO(csvs["Data/derpy/" + rel])))
+        seconds = {r[2] for r in self.rels}
+        self.bases = sorted({r[0] for r in self.rels} - seconds)
+        self.calcs = {c.get("name"): c.find("calculation").get("formula") for c in ds.findall("column") if c.find("calculation") is not None}
+        self.by_caption = {c.get("caption"): c.get("name") for c in ds.findall("column")}
+        self._path = {}
+
+    def reach(self, base):
+        memo = self.__dict__.setdefault("_reach", {})
+        if base not in memo:
+            memo[base] = self._reach_of(base)
+        return memo[base]
+
+    def _reach_of(self, base):
+        out, todo = {base}, [base]
+        while todo:
+            n = todo.pop()
+            for a, _ac, z, _zc in self.rels:
+                if a == n and z not in out and z not in self.bases:
+                    out.add(z)
+                    todo.append(z)
+        return out
+
+    def value(self, base, row, field):
+        """The value of a view field for one base-table row, following relationships; None when unrelated."""
+        memo = self.__dict__.setdefault("_vals", {})
+        key = (base, id(row), field)
+        if key not in memo:
+            memo[key] = self._value(base, row, field)
+        return memo[key]
+
+    def _value(self, base, row, field):
+        rel, col = self.field[field]
+        if rel == base:
+            return row[col]
+        for a, ac, z, zc in self.rels:
+            if z == rel and a in self.reach(base):
+                parent = row if a == base else self._row_in(base, row, a)
+                key = None if parent is None else parent[ac]
+                idx = self._path.setdefault((z, zc), {})
+                if not idx:
+                    for x in self.rows[z]:
+                        idx.setdefault(x[zc], x)
+                hit = idx.get(key)
+                return None if hit is None else hit[col]
+        raise KeyError(field)
+
+    def _row_in(self, base, row, rel):
+        for a, ac, z, zc in self.rels:
+            if z == rel and a in self.reach(base):
+                parent = row if a == base else self._row_in(base, row, a)
+                idx = self._path.setdefault((z, zc), {})
+                if not idx:
+                    for x in self.rows[z]:
+                        idx.setdefault(x[zc], x)
+                return None if parent is None else idx.get(parent[ac])
+        return None
+
+    def agg(self, fn, field, cell, filters):
+        base = self.field[field][0]
+        reach = self.reach(base)
+        vals = []
+        for r in self.rows[base]:
+            ok = True
+            for f, v in list(cell.items()) + [(f, None) for f in filters]:
+                if self.field[f][0] not in reach:
+                    continue          # unrelated: the total repeats, and its filter doesn't reach this base table
+                got = self.value(base, r, f)
+                if (v is not None and got != v) or (v is None and got not in filters[f]):
+                    ok = False
+                    break
+            if ok:
+                vals.append(r[self.field[field][1]])
+        if fn == "COUNT":
+            return len([v for v in vals if v != ""]) or None
+        nums = [float(v) for v in vals if v != ""]
+        return sum(nums) if nums else None
+
+    # --- the calculation language
+    _TOK = re.compile(r"\s*(\{|\}|\[[^\]]+\]|\d+\.\d+|\d+|<=|>=|<>|[-+*/()<>=,:]|[A-Z_]+)")
+
+    def run(self, formula, cell, filters=None):
+        toks = self._TOK.findall(formula)
+        assert "".join(toks) == re.sub(r"\s+(?![^\[]*\])", "", formula), formula
+        self._t, self._i = toks, 0
+        out = self._if_or_expr(dict(cell), filters or {})
+        assert self._i == len(toks), (formula, toks[self._i:])
+        return out
+
+    def _peek(self):
+        return self._t[self._i] if self._i < len(self._t) else None
+
+    def _eat(self, want=None):
+        tok = self._t[self._i]
+        assert want is None or tok == want, (want, tok, self._t)
+        self._i += 1
+        return tok
+
+    def _if_or_expr(self, cell, flt):
+        if self._peek() != "IF":
+            return self._or(cell, flt)
+        self._eat("IF")
+        cond = self._or(cell, flt)
+        self._eat("THEN")
+        a = self._or(cell, flt)
+        b2 = None
+        if self._peek() == "ELSE":
+            self._eat()
+            b2 = self._or(cell, flt)
+        self._eat("END")
+        return a if cond else b2          # a NULL condition isn't true
+
+    def _or(self, cell, flt):
+        v = self._and(cell, flt)
+        while self._peek() == "OR":
+            self._eat()
+            w = self._and(cell, flt)
+            v = bool(v) or bool(w)
+        return v
+
+    def _and(self, cell, flt):
+        v = self._cmp(cell, flt)
+        while self._peek() == "AND":
+            self._eat()
+            w = self._cmp(cell, flt)
+            v = None if v is None or w is None else (v and w)
+        return v
+
+    def _cmp(self, cell, flt):
+        v = self._add(cell, flt)
+        if self._peek() in ("<", "<=", ">", ">=", "=", "<>"):
+            op = self._eat()
+            w = self._add(cell, flt)
+            if v is None or w is None:
+                return None
+            return {"<": v < w, "<=": v <= w, ">": v > w, ">=": v >= w, "=": v == w, "<>": v != w}[op]
+        return v
+
+    def _add(self, cell, flt):
+        v = self._mul(cell, flt)
+        while self._peek() in ("+", "-"):
+            op = self._eat()
+            w = self._mul(cell, flt)
+            v = None if v is None or w is None else (v + w if op == "+" else v - w)
+        return v
+
+    def _mul(self, cell, flt):
+        v = self._atom(cell, flt)
+        while self._peek() in ("*", "/"):
+            op = self._eat()
+            w = self._atom(cell, flt)
+            v = None if v is None or w is None else (v * w if op == "*" else (v / w if w else None))
+        return v
+
+    def _atom(self, cell, flt):
+        tok = self._eat()
+        if tok == "(":
+            v = self._if_or_expr(cell, flt)
+            self._eat(")")
+            return v
+        if tok == "{":
+            kind = self._eat()
+            fields = []
+            while self._peek() != ":":
+                f = self._eat()
+                if f != ",":
+                    fields.append(f)
+            self._eat(":")
+            if kind == "EXCLUDE":
+                inner = {k: v for k, v in cell.items() if k not in fields}
+            elif kind == "FIXED":                     # FIXED ignores the view and dimension filters
+                inner, flt = {k: v for k, v in cell.items() if k in fields}, {}
+            else:
+                raise AssertionError(kind)
+            v = self._if_or_expr(inner, flt)
+            self._eat("}")
+            return v
+        if re.match(r"\d", tok):
+            return float(tok)
+        if tok in ("SUM", "COUNT", "MIN", "ABS", "ZN"):
+            self._eat("(")
+            if tok in ("SUM", "COUNT") and self._peek().startswith("[") and self._peek() in self.field:
+                v = self.agg(tok, self._eat(), cell, flt)
+            else:
+                v = self._if_or_expr(cell, flt)
+                if tok == "ABS":
+                    v = None if v is None else abs(v)
+                elif tok == "ZN":
+                    v = 0.0 if v is None else v
+                elif tok != "MIN":
+                    raise AssertionError("aggregate of an expression: " + tok)
+            self._eat(")")
+            return v
+        if tok.startswith("[") and tok in self.calcs:
+            return self.run_nested(self.calcs[tok], cell, flt)
+        raise AssertionError("unknown token " + tok)
+
+    def run_nested(self, formula, cell, flt):
+        saved = (self._t, self._i)
+        try:
+            self._t, self._i = self._TOK.findall(formula), 0
+            return self._if_or_expr(cell, flt)
+        finally:
+            self._t, self._i = saved
+
+    def by(self, formula, field, filters=None):
+        rel, col = self.field[field]
+        groups = sorted({r[col] for r in self.rows[rel]})
+        return {g: self.run(formula, {field: g}, filters) for g in groups}
+
+
+def mf_structure_problems(root, facts=("claim.csv", "member_month.csv", "held_chain.csv"),
+                          shared=("payer.csv", "calendar.csv", "member.csv", "plan.csv", "age_band.csv")):
+    """What split='multi-fact' must look like: one data source; every fact a base table (only ever the first end of
+    a relationship); no relationship between two facts; Claim and Member month both related to every shared
+    dimension; the inactive paid-month relationship left out; and no calculation refers to another (a published
+    multi-fact data source can't hold nested calculations)."""
+    errs = []
+    dss = root.find("datasources").findall("datasource") if root.tag == "workbook" else [root]
+    if len(dss) != 1:
+        return ["%d data sources, not one" % len(dss)]
+    ds = dss[0]
+    obj = {o.get("id"): o.find("properties/relation").get("name") for o in ds.iter("object")}
+    cols = {m.get("key"): m.get("value") for m in ds.find("connection").find("cols")}
+    pairs = []
+    for r in ds.iter("relationship"):
+        a, z = obj[r.find("first-end-point").get("object-id")], obj[r.find("second-end-point").get("object-id")]
+        l, rr = [cols[e.get("op")] for e in r.find("expression").findall("expression")]
+        pairs.append((a, z, l, rr))
+    seconds = {z for _a, z, _l, _r in pairs}
+    for f in facts:
+        if f in seconds:
+            errs.append("%s is the second end of a relationship, so it isn't a base table" % f)
+        if f not in obj.values():
+            errs.append("%s missing" % f)
+    for a, z, l, rr in pairs:
+        if a in facts and z in facts:
+            errs.append("fact to fact: %s -> %s" % (a, z))
+        if "paid_month" in l:
+            errs.append("inactive relationship written: %s" % l)
+    for f in ("claim.csv", "member_month.csv"):
+        for d in shared:
+            if not any(a == f and z == d for a, z, _l, _r in pairs):
+                errs.append("%s not related to %s" % (f, d))
+    for c in ds.findall("column"):
+        calc = c.find("calculation")
+        if calc is not None and "[Calculation_" in (calc.get("formula") or ""):
+            errs.append("nested calculation in %s" % c.get("caption"))
+    return errs
+
+
+def mf_calc_problems(formula, kind):
+    """A cross-fact ratio's calculation: guarded against fields one side reaches (kind 'ratio'), or only against
+    member-month-only fields (kind 'contribution'), inline, and dividing two aggregates."""
+    errs = []
+    if "[Calculation_" in formula:
+        errs.append("refers to another calculation")
+    if not re.match(r"^IF .* THEN \(.*\) / \(.*\) END$", formula):
+        errs.append("not IF <guard> THEN <ratio> END")
+    claim_side = "{EXCLUDE" in formula and "[specialty]" in formula and "[bill_kind]" in formula
+    mm_side = "[plan]" in formula and "[age_band]" in formula
+    if kind == "ratio" and not (claim_side and mm_side):
+        errs.append("guard misses one side")
+    if kind == "contribution" and (claim_side or not mm_side):
+        errs.append("contribution must be guarded on member-month fields only")
+    if "FIXED" in formula:
+        errs.append("FIXED ignores the shared fields and their filters")
+    return errs
+
+
+class MultiFact(unittest.TestCase):
+    """split='multi-fact' (opt-in): one Tableau data source over the CSV files with every fact as a base table.
+    Nothing here opens Tableau. The witness runs the exported formulas over the exported CSVs under Tableau's
+    documented multi-fact semantics (TableauModel) and compares with Studio's evaluate()."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ir = b.ir_from_studio(studio_model())
+        cls.mf = b.with_split(cls.ir, "multi-fact")
+        cls.sheets = b.tableau_sheets(cls.mf, [("pmpm", "Payer.payer"), ("per_1000", "Payer.payer"), ("paid", "Payer.payer")])
+        cls.twb = b.to_twb(cls.mf, sheets=cls.sheets)
+        cls.root = ET.fromstring(cls.twb.encode())
+        cls.csvs = b.tableau_data_files(cls.mf)
+        cls.tm = TableauModel(cls.root, cls.csvs)
+        cls.f = {cap: cls.tm.calcs[name] for cap, name in cls.tm.by_caption.items() if name in cls.tm.calcs}
+
+    def test_default_is_unchanged(self):
+        self.assertEqual(b.to_twb(self.ir), b.to_twb(b.with_split(self.ir, "per-fact")))
+        self.assertEqual(len(b.tableau_split(self.ir)), 3)
+        self.assertNotIn("EXCLUDE", b.to_twb(self.ir))
+        with self.assertRaises(ValueError):
+            b.with_split(self.ir, "multifact")
+        with self.assertRaises(ValueError):
+            b.tableau_split(dict(self.ir, tableau_split="blend"))
+
+    def test_structure(self):
+        self.assertEqual(mf_structure_problems(self.root), [])
+        self.assertEqual(self.tm.bases, ["claim.csv", "held_chain.csv", "member_month.csv"])
+        self.assertEqual(sorted(self.csvs), sorted("Data/derpy/%s.csv" % n for n in
+                         ("age_band", "calendar", "claim", "held_chain", "member", "member_month", "payer", "plan", "provider")))
+        # known-bad: the default export (three data sources), a fact related to a fact, a nested calculation
+        self.assertIn("3 data sources, not one", mf_structure_problems(ET.fromstring(b.to_twb(self.ir).encode())))
+        bad = ET.fromstring(self.twb.encode())
+        mm_id = bad.find(".//object[@caption='Member month']").get("id")
+        claim_id = bad.find(".//object[@caption='Claim']").get("id")
+        rel = next(r for r in bad.iter("relationship") if r.find("first-end-point").get("object-id") == claim_id)
+        rel.find("second-end-point").set("object-id", mm_id)       # Claim related straight to Member month
+        self.assertTrue(any("fact to fact" in e for e in mf_structure_problems(bad)))
+        nested = re.sub(r'formula="IF [^"]*"', 'formula="[Calculation_0123456789abcdef] / 2"', self.twb, count=1)
+        self.assertTrue(any("nested" in e for e in mf_structure_problems(ET.fromstring(nested.encode()))))
+
+    def test_calcs(self):
+        pmpm, per, contrib = (self.f[c] for c in ("PMPM (paid per member per month)", "Claims per 1,000 member-years",
+                                                  "PMPM contribution (all-member denominator)"))
+        self.assertEqual(mf_calc_problems(pmpm, "ratio"), [])
+        self.assertEqual(mf_calc_problems(per, "ratio"), [])
+        self.assertIn("* 12000", per)
+        self.assertEqual(mf_calc_problems(contrib, "contribution"), [])
+        self.assertTrue(pmpm.endswith("THEN (ZN(SUM([paid_v]))) / (SUM([mm_any_v])) END"))
+        self.assertIn("ZN(SUM([counts_v])) * 12000", per)
+        for conformed in ("[plan (plan.csv)]", "[age_band (age_band.csv)]"):   # reached by both facts: not guarded
+            self.assertNotIn(conformed, pmpm)
+        # known-bad: the unguarded ratio T1c writes, a guard on one side only, and a FIXED denominator
+        self.assertIn("not IF <guard> THEN <ratio> END", mf_calc_problems("(SUM([paid_v])) / (SUM([mm_any_v]))", "ratio"))
+        self.assertIn("guard misses one side", mf_calc_problems(contrib, "ratio"))
+        self.assertIn("contribution must be guarded on member-month fields only", mf_calc_problems(pmpm, "contribution"))
+        self.assertTrue(mf_calc_problems("IF 1 THEN (SUM([paid_v])) / (MIN({FIXED : SUM([mm_any_v])})) END", "contribution"))
+        self.assertEqual([s["name"] for s in self.sheets], ["PMPM (paid per member per month) by Payer",
+                         "Claims per 1,000 member-years by Payer", "Paid amount (settled) by Payer"])
+
+    def _f(self, ref):
+        t, c = b._find_col(self.mf, ref)
+        part = b.tableau_split(self.mf)[0]
+        return "[%s]" % b.tableau_names(part)[(t["name"], c["name"])]
+
+    def _close(self, got, want):
+        self.assertEqual(set(got), set(want))
+        for k in want:
+            if want[k] is None:
+                self.assertIsNone(got[k], k)
+            else:
+                self.assertIsNotNone(got[k], k)
+                self.assertLess(abs(got[k] - want[k]), 1e-9 * max(1, abs(want[k])), k)
+
+    def test_witness_pmpm_by_payer(self):
+        got = self.tm.by(self.f["PMPM (paid per member per month)"], self._f("Payer.payer"))
+        studio = {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm", "Payer.payer").items()}
+        self._close(got, studio)
+        hw = next(r["payer"] for r in b.table(self.ir, "Payer")["rows"] if r["payer_name"] == "Heronwood Advantage")
+        self.assertAlmostEqual(got[hw], 370.24240628778716, places=9)     # Studio's PMPM for Heronwood Advantage, CUT-FINAL
+        by_name = self.tm.by(self.f["PMPM (paid per member per month)"], self._f("Payer.payer_name"))
+        self.assertAlmostEqual(by_name["Heronwood Advantage"], got[hw], places=9)
+        per = self.tm.by(self.f["Claims per 1,000 member-years"], self._f("Payer.payer"))
+        self._close(per, {k: v["value"] * 12000 for k, v in b.evaluate(self.ir, "per_1000", "Payer.payer").items()})
+        by_month = self.tm.by(self.f["PMPM (paid per member per month)"], self._f("Calendar.month"))
+        self._close(by_month, {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm", "Calendar.month").items()})
+        # known-bad: the same aggregation from the per-fact export can't be built (PMPM isn't in it), and a CSV
+        # with one claim's paid changed moves Heronwood's number
+        self.assertNotIn("PMPM (paid per member per month)", b.to_twb(self.ir))
+        lines = self.csvs["Data/derpy/claim.csv"].split("\r\n")
+        hdr = lines[0].split(",")
+        i = next(n for n, l in enumerate(lines[1:], 1) if l.split(",")[hdr.index("payer")] == hw and l.split(",")[hdr.index("paid_v")] not in ("", "0", "0.0"))
+        cells = lines[i].split(",")
+        cells[hdr.index("paid_v")] = str(float(cells[hdr.index("paid_v")]) + 1)
+        lines[i] = ",".join(cells)
+        tampered = TableauModel(self.root, dict(self.csvs, **{"Data/derpy/claim.csv": "\r\n".join(lines)}))
+        self.assertNotAlmostEqual(tampered.by(self.f["PMPM (paid per member per month)"], self._f("Payer.payer"))[hw], got[hw], places=6)
+
+    def test_conformed_dimensions_and_real_zero(self):
+        """Plan and Age band are conformed (both facts relate to them), so PMPM by them equals Studio's, as in Power
+        BI; Dual is a member-month column and stays refused. An enrolled member with no claims is a real 0."""
+        pmpm = self.f["PMPM (paid per member per month)"]
+        studio = {ref: b.evaluate(self.ir, "pmpm", ref) for ref in ("Plan.plan", "Age band.age_band", "Member.member_key", "Calendar.date")}
+        for ref, want in studio.items():
+            self._close(self.tm.by(pmpm, self._f(ref)), {k: v["value"] for k, v in want.items()})
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm", "Member month.dual").values()}, {"refused"})
+        self.assertEqual(set(self.tm.by(pmpm, self._f("Member month.dual")).values()), {None})
+        members = self.tm.by(pmpm, self._f("Member.member_key"))
+        zeros = [k for k, v in studio["Member.member_key"].items() if v["value"] == 0]
+        self.assertTrue(zeros)
+        self.assertTrue(all(members[k] == 0 for k in zeros))
+        # known-bad: without ZN the guard's comparison is NULL there and the member shows nothing, not 0
+        plain = pmpm.replace("ZN(", "(")
+        self.assertTrue(all(self.tm.by(plain, self._f("Member.member_key"))[k] is None for k in zeros))
+        # known-bad: the claim's own plan column (a fact column, not the conformed table) is still refused
+        self.assertEqual(set(self.tm.by(pmpm, self._f("Claim.plan_on_svc")).values()), {None})
+
+    def test_chasm_is_refused_like_studio(self):
+        spec = self._f("Provider.specialty")
+        got = self.tm.by(self.f["PMPM (paid per member per month)"], spec)
+        self.assertEqual({k: v["state"] for k, v in b.evaluate(self.ir, "pmpm", "Provider.specialty").items()} and set(got.values()), {None})
+        for ref in ("Claim.bill_kind", "Member month.plan", "Member month.age_band", "Member month.dual", "Provider.provider"):
+            self.assertEqual(set(self.tm.by(self.f["PMPM (paid per member per month)"], self._f(ref)).values()), {None}, ref)
+        self.assertEqual(set(self.tm.by(self.f["Claims per 1,000 member-years"], spec).values()), {None})
+        # known-bad: the unguarded ratio (T1c's) shows a number for every specialty: paid by specialty over ALL
+        # member months, i.e. the contribution, labelled PMPM
+        plain = self.tm.by("(SUM([paid_v])) / (SUM([mm_any_v]))", spec)
+        self.assertNotIn(None, plain.values())
+        contrib = {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm_allmm", "Provider.specialty").items()}
+        self._close(plain, contrib)
+
+    def test_contribution_matches_studio(self):
+        c = self.f["PMPM contribution (all-member denominator)"]
+        spec = self.tm.by(c, self._f("Provider.specialty"))
+        self._close(spec, {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm_allmm", "Provider.specialty").items()})
+        self._close(self.tm.by(c, self._f("Payer.payer")), {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm_allmm", "Payer.payer").items()})
+        self._close(self.tm.by(c, self._f("Claim.bill_kind")), {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm_allmm", "Claim.bill_kind").items()})
+        self.assertEqual({v["state"] for v in b.evaluate(self.ir, "pmpm_allmm", "Member month.plan").values()}, {"refused"})
+        self.assertEqual(set(self.tm.by(c, self._f("Member month.plan")).values()), {None})
+        # known-bad: a FIXED denominator (the obvious LOD) agrees by specialty but not by payer, where it divides
+        # each payer's paid by every payer's member months
+        fixed = "(SUM([paid_v])) / (MIN({FIXED : SUM([mm_any_v])}))"
+        self._close(self.tm.by(fixed, self._f("Provider.specialty")), {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm_allmm", "Provider.specialty").items()})
+        by_payer = self.tm.by(fixed, self._f("Payer.payer"))
+        studio = {k: v["value"] for k, v in b.evaluate(self.ir, "pmpm_allmm", "Payer.payer").items()}
+        self.assertTrue(any(abs(by_payer[k] - studio[k]) > 1 for k in studio))
+
+    def test_filter_blind_spot_is_real_and_in_the_receipt(self):
+        """The guard can't see the Filters shelf. This pins the limitation so it can't be claimed away."""
+        pmpm = self.f["PMPM (paid per member per month)"]
+        spec = self._f("Provider.specialty")
+        one = sorted({r["specialty"] for r in b.table(self.ir, "Provider")["rows"]})[0]
+        filtered = self.tm.by(pmpm, self._f("Payer.payer"), {spec: {one}})
+        whole = self.tm.by(pmpm, self._f("Payer.payer"))
+        self.assertTrue(all(v is not None for v in filtered.values()))
+        self.assertTrue(any(abs((filtered[k] or 0) - whole[k]) > 1e-6 for k in whole))   # a silently different number
+        rec = {i["item"]: i for i in b.receipt(self.mf, "tableau")["items"]}
+        self.assertIn("no calculation can see it", rec["Claim.[PMPM (paid per member per month)] filters"]["why"])
+        self.assertIn("NULL when a field from Provider", rec["Claim.[PMPM (paid per member per month)] chasm guard"]["why"])
+        self.assertIn("Held chain", rec["Claim.[PMPM (paid per member per month)] unrelated tables"]["why"])
+        self.assertIn("2024.2.1", rec["model shape"]["why"])
+        self.assertNotIn("Claim.[PMPM (paid per member per month)]", {i for i, v in rec.items() if v["status"] == "blocked"})
+        old = {i["item"]: i for i in b.receipt(self.ir, "tableau")["items"]}
+        self.assertEqual(old["Claim.[PMPM (paid per member per month)]"]["status"], "blocked")   # default unchanged
+
+    def test_shape_and_packages(self):
+        import tableau_shape_check as sc
+        for flavor in ("modern", "flagged"):
+            self.assertEqual(sc.check_root(ET.fromstring(b.to_twb(self.mf, sheets=self.sheets, flavor=flavor).encode())), [], flavor)
+            self.assertEqual(sc.check_root(ET.fromstring(b.to_tds(b.tableau_split(self.mf)[0], flavor=flavor).encode())), [], flavor)
+        tmp = tempfile.mkdtemp()
+        try:
+            self.assertEqual(len(b.write_tdsx(self.mf, os.path.join(tmp, "s.tdsx"))), 1)
+            with zipfile.ZipFile(b.write_twbx(self.mf, os.path.join(tmp, "s.twbx"), sheets=self.sheets)) as z:
+                self.assertEqual(len([n for n in z.namelist() if n.endswith(".csv")]), 9)
+        finally:
+            shutil.rmtree(tmp)
+        back = b.import_tableau(b.to_tds(b.tableau_split(self.mf)[0]))
+        self.assertEqual(len(back["tables"]), 9)
+        self.assertEqual(_m(back, "pmpm")["formula"], "ratio([paid], [mm_any])")   # the guard doesn't leak into the IR
 
 
 class GatherAndSynthesize(unittest.TestCase):

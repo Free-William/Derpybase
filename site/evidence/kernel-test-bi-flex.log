@@ -1,0 +1,50 @@
+$ (cd kernel && /usr/local/bin/python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex)
+# exit 0
+
+.ssss/home/user/wt-evidence/kernel/test_bi_roundtrip.py:37: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/kernel/../semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
+  h = open(STUDIO, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/wt-evidence/kernel/test_bi_roundtrip.py:1026: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpn4ln0kr7/derpy_gather.sql' mode='r' encoding='UTF-8'>
+  for stmt in open(os.path.join(tmp, "derpy_gather.sql")).read().split(";\n"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../home/user/wt-evidence/kernel/bi_roundtrip.py:2496: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/kernel/fixtures/bi/foreign_orchard.tds' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/user/wt-evidence/kernel/test_bi_roundtrip.py:151: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/kernel/fixtures/bi/foreign_orchard.bim' mode='r' encoding='UTF-8'>
+  ir = b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read(), "foreign_orchard.bim")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.............../usr/local/lib/python3.13/json/decoder.py:361: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f14ec7b4040>
+  obj, end = self.scan_once(s, idx)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........../home/user/wt-evidence/kernel/test_bi_roundtrip.py:346: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/kernel/fixtures/bi/foreign_orchard.bim' mode='r' encoding='UTF-8'>
+  for ir in (self.fx, self.ir, b.import_bim(open(os.path.join(FIX, "foreign_orchard.bim")).read())):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........./home/user/wt-evidence/kernel/bi_roundtrip.py:2313: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl9wbs66b/def/database.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/wt-evidence/kernel/bi_roundtrip.py:2313: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl9wbs66b/def/model.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/wt-evidence/kernel/bi_roundtrip.py:2313: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl9wbs66b/def/relationships.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/wt-evidence/kernel/bi_roundtrip.py:2313: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl9wbs66b/def/tables/DERPY Holds.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/wt-evidence/kernel/bi_roundtrip.py:2313: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl9wbs66b/def/tables/Region.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/wt-evidence/kernel/bi_roundtrip.py:2313: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl9wbs66b/def/tables/Repair cost.tmdl' mode='r' encoding='utf-8-sig'>
+  texts.append(open(os.path.join(root, f), encoding="utf-8-sig").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+../home/user/wt-evidence/kernel/test_bi_roundtrip.py:248: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpw6eis2ui/pbi2/DERPYBase Studio (CUT-FINAL).SemanticModel/definition/expressions.tmdl' mode='r' encoding='UTF-8'>
+  expr = open(os.path.join(folder["semantic_model"], "definition", "expressions.tmdl")).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......./home/user/wt-evidence/kernel/bi_demo.py:52: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/kernel/../semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
+  text = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........
+----------------------------------------------------------------------
+Ran 60 tests in 21.711s
+
+OK (skipped=4)

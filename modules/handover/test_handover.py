@@ -245,13 +245,15 @@ class Kit(unittest.TestCase):
     def test_essentials_is_short_and_carries_every_part(self):
         text = ho.essentials()
         self.assertLess(len(text.split()), 1500)          # cheap to keep in any model's context
-        for need in ("Universal Data Curation System", "Nonevil Master Plan", "You might be wrong", "Nobody is trapped",
+        for need in ("Universal Data Curation System", "You might be wrong", "Nobody is trapped",
                      "Explore forks", "barrier", "never the bottleneck", "gamer check", "compute row", "Local first",
                      "the gate", "Honest numbers", "One note per subject".lower(), "10%"):
             self.assertIn(need.lower(), text.lower(), need)
         for home, _c, _p in ho.sb.HOMES:                  # the communities come from the switchboard's genesis
             self.assertIn("**%s**" % home.capitalize(), text)
-        self.assertNotIn("On the switchboard: post the fork", text)   # the how-to detail stays in the playbook
+        self.assertNotIn("On the switchboard: post the fork", text)
+        for word in (bytes.fromhex("6e656d70"), bytes.fromhex("6e6f6e6576696c")):   # a name our human keeps private
+            self.assertNotIn(word.decode(), text.lower())
 
     def test_essentials_green_ids_match_the_green_module_when_present(self):
         ids = [r["id"] for r in ho.read_csv(os.path.join(ho.ROWS, "essentials.csv")) if r["section"] == "Green commitments"]

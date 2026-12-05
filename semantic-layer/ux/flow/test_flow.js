@@ -296,6 +296,78 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
     const before = JSON.stringify(FLOWS.board), r2 = FLOWS.apply({nodes: {by: 'provider'}}), same = before === JSON.stringify(FLOWS.board); return {r1, drawn, r2, same}; });
   check('FLOWS.apply draws a recipe through the board (network of charts)', ap.r1.mode === 'network' && ap.r1.hybrid === 'payer' && ap.drawn.mode === 'network' && ap.drawn.cards === 6 && /"join":"inside"/.test(ap.drawn.back), ap);
   check('FLOWS.apply refuses an unfit recipe with a fix and leaves the board', !ap.r2.board && ap.r2.fix && ap.same, ap.r2);
+
+  // ---------------------------------------------------------------- Journeys: the dot flow from the board's pieces
+  const TRI = {nodes: {by: 'triage'}, draw: {mark: 'journey'}, window: {by: 'week'}, encode: {color: 'esi', size: 'cost'}, with: [{chart: 'kpis'}, {chart: 'heat', join: 'finale'}]};
+  const chip = id => p.evaluate(id => { const c = document.querySelector(`.fl-board .skit-tray .chip[data-id="${id}"]`); c.click(); return !!c; }, id);
+  const jv = () => p.evaluate(() => { const j = FLOWS.journeys(); if (!j) return null; const S = j.ctl.state;
+    return {source: j.source, color: S.color, size: S.size, clock: S.clockMode, playing: S.playing, items: j.ctl.items.length, zones: j.ctl.zones.map(z => z.label), kpis: document.querySelectorAll('.fl-journeys .dfv-kpi').length,
+      finale: !!(S.clockMode === 'wall' ? j.ctl.cfg.wall.finale : j.ctl.cfg.finale), sig: j.sig, mounted: document.querySelectorAll('.fl-journeys .dfv').length, mode: FLOWS.last.mode, canvas: getComputedStyle(document.querySelector('.fl-canvas')).display, tips: document.querySelectorAll('.dfv-tip').length}; });
+  const tab0 = await p.evaluate(() => document.querySelectorAll('.dfv-tip').length);
+  const j1 = await p.evaluate(rc => { const r = FLOWS.apply(JSON.parse(rc)); return {r, back: JSON.stringify(FLOWS.recipe())}; }, JSON.stringify(TRI)); const j1s = await jv();
+  check('FLOWS.apply draws the triage recipe as journeys, through the board', j1.r.mode === 'journeys' && j1s && j1s.mode === 'journeys' && j1s.source === 'triage' && j1s.mounted === 1 && j1s.canvas === 'none', [j1.r, j1s]);
+  check('triage: zones are the preset’s node rows, one patient per journeys item', j1s.zones.length === 15 && j1s.zones.includes('Door and triage') && j1s.zones.includes('Treatment bays') && j1s.items === 2772, [j1s.zones.length, j1s.items]);
+  check('triage: the pieces are the engine’s state (acuity, cost, calendar week, tiles and finale on)', j1s.color === 'esi' && j1s.size === 'cost' && j1s.clock === 'wall' && j1s.kpis === 5 && j1s.finale === true, j1s);
+  check('FLOWS.recipe reads the journeys board back as the same words', JSON.stringify(JSON.parse(j1.back)) === JSON.stringify(JSON.parse(await p.evaluate(() => JSON.stringify(FLOWS.recipe())))) && /"window":\{"by":"week"\}/.test(j1.back) && /"color":"esi"/.test(j1.back) && /"chart":"heat"/.test(j1.back), j1.back);
+  check('reduced motion: the journeys start paused', j1s.playing === false, j1s.playing);
+  // changing a piece redraws, in place: one engine, not a fresh one
+  await p.evaluate(() => { window.__jv0 = FLOWS.journeys().ctl; });
+  await chip('k_channel'); const j2 = await jv();
+  check('snapping Way in recolours the dots in place', j2.color === 'channel' && await p.evaluate(() => window.__jv0 === FLOWS.journeys().ctl), j2);
+  await chip('c_aligned'); const j3 = await jv();
+  check('snapping From first contact moves the engine to the first-contact clock (1414 patients; the lead-in week is background)', j3.clock === 'aligned' && j3.items === 1414 && j3.color === 'channel', j3);
+  await chip('s_none'); check('snapping Same size changes the size', (await jv()).size === 'none');
+  const un = await p.evaluate(() => { document.querySelector('.fl-board .skit-rail[data-rail="show"] .chip[data-id="p_kpis"] .x, .fl-board .chip[data-id="p_kpis"] [data-x], .fl-board .chip[data-id="p_kpis"] button').click(); return null; }).catch(() => 'noX');
+  const j4 = await jv();
+  check('taking KPI tiles off takes the tiles away (a fresh engine without them)', j4.kpis === 0 && j4.mode === 'journeys', [j4, un]);
+  await chip('p_kpis'); const j5 = await jv();
+  check('snapping KPI tiles back puts the five tiles back', j5.kpis === 5, j5);
+  // the engine's own side panel is a board change too
+  const j6 = await p.evaluate(async () => { document.querySelector('.fl-journeys .dfv-opt[data-k="color"][data-v="payer"]').click(); await new Promise(r => setTimeout(r, 60)); return {board: FLOWS.board.colour, sent: document.querySelector('.fl-sent').textContent}; });
+  check('choosing a colour on the engine’s side panel updates the board and its sentence', j6.board[0] === 'k_payer' && /coloured by payer/.test(j6.sent), j6);
+  // leaving journeys tears the engine down
+  await mode('sankey'); const j7 = await p.evaluate(() => ({mounted: document.querySelectorAll('.fl-journeys .dfv').length, hidden: document.querySelector('.fl-journeys').hidden, canvas: getComputedStyle(document.querySelector('.fl-canvas')).display, tips: document.querySelectorAll('.dfv-tip').length, jv: FLOWS.journeys(), mode: FLOWS.last.mode}));
+  check('leaving journeys unmounts the engine (no tooltip left behind) and brings the canvas back', j7.mounted === 0 && j7.hidden && j7.canvas !== 'none' && j7.tips === tab0 && j7.jv === null && j7.mode === 'sankey', [j7, tab0]);
+  // the mode button builds journeys from whatever board is there, and the same pieces build a claims journey
+  await mode('journeys'); const c1 = await jv();
+  check('the Journeys mode button draws claims journeys on the care settings', c1.mode === 'journeys' && c1.source === 'claims' && c1.zones.includes('Emergency') && c1.zones.includes('Not yet seen') && c1.kpis === 4 && c1.color === 'payer', c1);
+  const c2 = await p.evaluate(() => { const ctx = FLOWS.compute(FLOWS.board, 'flows', {movers: false}), ctl = FLOWS.journeys().ctl, big = 1e9;
+    const paid = ctl.items.reduce((s, it) => s + DotFlow.linAt(it.s.allowed, big), 0), visits = ctl.items.reduce((s, it) => s + DotFlow.linAt(it.s.visits, big), 0);
+    return {items: ctl.items.length, members: Object.keys(ctx.V.byMember).length, paid: Math.round(paid * 100), want: Object.values(ctx.V.byMember).flat().reduce((s, v) => s + v.paid, 0), visits: Math.round(visits), wantV: ctx.V.nVisits, zones: ctl.zones.length, nodes: ctx.nodes.length}; });
+  check('claims journeys: one dot per member, paid and visits are the store’s', c2.items === c2.members && c2.members === 152 && c2.paid === c2.want && c2.visits === c2.wantV && c2.zones === c2.nodes + 1, c2);
+  const seats = await p.evaluate(() => { const ctl = FLOWS.journeys().ctl; ctl.set({color: 'here', size: 'visits'}); ctl.seek(1); ctl.render(); ctl.pause();
+    const T = 1e9, here = {}; ctl.items.forEach(it => { const z = DotFlow.stepAt(it.s.here, T); here[z] = (here[z] || 0) + 1; });
+    const ctx = FLOWS.compute(FLOWS.board, 'flows', {movers: false}), last = {}; Object.values(ctx.V.byMember).forEach(vs => { const z = vs[vs.length - 1].node; last[z] = (last[z] || 0) + 1; });
+    return {here, last}; });
+  check('claims journeys: where each member ends up is the node of their last visit', JSON.stringify(Object.entries(seats.here).sort()) === JSON.stringify(Object.entries(seats.last).sort()), seats);
+  const c4 = await p.evaluate(() => { const out = {}, ap = w => { FLOWS.apply({nodes: {by: 'kind'}, draw: {mark: 'journey'}, window: {by: 'first_contact'}, encode: {color: 'payer', size: 'cost'}, with: w}); const c = FLOWS.journeys().ctl; return {kpis: document.querySelectorAll('.fl-journeys .dfv-kpi').length, finale: !!c.cfg.finale, wallFinale: !!c.cfg.wall.finale}; };
+    out.bare = ap([]); out.both = ap([{chart: 'kpis'}, {chart: 'heat', join: 'finale'}]); FLOWS.journeys().ctl.set({clock: 'wall'}); const c = FLOWS.journeys().ctl; c.seek(1); c.render(); out.card = (document.querySelector('.fl-journeys .dfv-fin') || {}).textContent || ''; return out; });
+  check('claims journeys: KPI tiles and the finale are the board’s pieces (off: none; on: four tiles and a heat strip by setting)', c4.bare.kpis === 0 && !c4.bare.finale && !c4.bare.wallFinale && c4.both.kpis === 4 && c4.both.finale && c4.both.wallFinale && /Visits starting in each twelfth/.test(c4.card), c4);
+  // node edits and slicers reach it: hiding a node takes its zone away
+  const c3 = await p.evaluate(() => { const before = FLOWS.journeys().ctl.zones.length; document.querySelector('[data-flhide="snf"]').click(); return {before, after: FLOWS.journeys().ctl.zones.length, items: FLOWS.journeys().ctl.items.length}; });
+  check('hiding a node removes its zone from the journeys', c3.after === c3.before - 1, c3);
+  await p.evaluate(() => { document.querySelector('[data-flhide="snf"]').click(); });
+  // refusals with fixes
+  const r1 = await p.evaluate(() => { const before = JSON.stringify(FLOWS.board); document.querySelector('.fl-board .skit-tray .chip[data-id="k_esi"]').click(); const pop = (document.querySelector('.fl-board .snappop') || {}).textContent || ''; return {pop, same: before === JSON.stringify(FLOWS.board), fixes: [...document.querySelectorAll('.fl-board .snappop button')].map(b => b.textContent)}; });
+  check('Acuity on claims is refused (claims carry no acuity), board unchanged, with fixes', /carry no esi/.test(r1.pop) && r1.same && r1.fixes.some(f => /Switch to the ER triage zones/.test(f)), r1);
+  const r2 = await p.evaluate(() => { const b = [...document.querySelectorAll('.fl-board .snappop button')].find(x => /Switch to the ER triage zones/.test(x.textContent)); b.click(); return {nodes: FLOWS.board.nodes[0], colour: FLOWS.board.colour[0], src: FLOWS.journeys().source}; });
+  check('its fix switches the nodes to the triage zones and applies the colour', r2.nodes === 'n_triage' && r2.colour === 'k_esi' && r2.src === 'triage', r2);
+  const r3 = await p.evaluate(() => { const before = JSON.stringify(FLOWS.board); document.querySelector('.fl-board .skit-tray .chip[data-id="l_next"]').click(); const pop = (document.querySelector('.fl-board .snappop') || {}).textContent || ''; return {pop, same: before === JSON.stringify(FLOWS.board), mode: FLOWS.last.mode}; });
+  check('links on a journeys board are refused (journeys carry their own path), board unchanged', /follow each member on a clock/.test(r3.pop) && r3.same && r3.mode === 'journeys', r3);
+  const r4 = await p.evaluate(() => { [...document.querySelectorAll('.fl-board .snappop button')].find(x => /Take the journey off/.test(x.textContent)).click(); return {mode: FLOWS.last.mode, nodes: FLOWS.board.nodes[0], clock: FLOWS.board.clock.length, colour: FLOWS.board.colour.length}; });
+  check('its fix takes the journey off and draws a network of care settings', r4.mode === 'network' && r4.nodes === 'n_setting' && !r4.clock && !r4.colour, r4);
+  const r5 = await p.evaluate(() => { const before = JSON.stringify(FLOWS.board); document.querySelector('.fl-board .skit-tray .chip[data-id="k_payer"]').click(); const pop = (document.querySelector('.fl-board .snappop') || {}).textContent || ''; const b = [...document.querySelectorAll('.fl-board .snappop button')].find(x => /Draw journeys/.test(x.textContent)); const fx = !!b; b && b.click(); return {pop, same: before !== null, fx, mode: FLOWS.last.mode, clock: FLOWS.board.clock[0], colour: FLOWS.board.colour[0], links: FLOWS.board.links.length}; });
+  check('a colour onto a network is refused (journeys carry their own path); its fix draws journeys with a clock', /have nothing to add/.test(r5.pop) && r5.fx && r5.mode === 'journeys' && r5.clock === 'c_aligned' && r5.colour === 'k_payer' && !r5.links, r5);
+  const r5b = await p.evaluate(() => { document.querySelector('[data-flmode="map"]').click(); const before = JSON.stringify(FLOWS.board); document.querySelector('.fl-board .skit-tray .chip[data-id="k_payer"]').click(); const pop = (document.querySelector('.fl-board .snappop') || {}).textContent || ''; const same = before === JSON.stringify(FLOWS.board); const b = [...document.querySelectorAll('.fl-board .snappop button')].find(x => /Snap in From first contact/.test(x.textContent)); b && b.click(); return {pop, same, mode: FLOWS.last.mode, clock: FLOWS.board.clock[0], colour: FLOWS.board.colour[0]}; });
+  check('a colour with no clock on the board is refused; its fix snaps in the clock too', /needs a clock/.test(r5b.pop) && r5b.same && r5b.mode === 'journeys' && r5b.clock === 'c_aligned' && r5b.colour === 'k_payer', r5b);
+  const r6 = await p.evaluate(() => { FLOWS.apply({nodes: {by: 'triage'}, draw: {mark: 'journey'}, window: {by: 'week'}, encode: {color: 'esi', size: 'cost'}}); document.querySelector('.fl-board .chip[data-id="n_setting"], .fl-board .skit-tray .chip[data-id="n_setting"]').click(); return {colour: FLOWS.board.colour, nodes: FLOWS.board.nodes[0], note: (document.querySelector('.fl-note') || {}).textContent || '', mode: FLOWS.last.mode}; });
+  check('swapping the nodes to care settings drops the acuity colour (claims lack it) and says so', r6.mode === 'journeys' && !r6.colour.length && /Acuity \(ESI\) came off/.test(r6.note), r6);
+  const r7 = await p.evaluate(() => { const before = JSON.stringify(FLOWS.board), a = FLOWS.apply({nodes: {by: 'kind'}, draw: {mark: 'journey'}, encode: {color: 'esi'}}); return {a, same: before === JSON.stringify(FLOWS.board)}; });
+  check('FLOWS.apply refuses acuity on claims with a fix, and leaves the board', !r7.a.board && /carry no esi/.test(r7.a.why) && r7.a.fix.value === 'payer' && r7.same, r7);
+  // pinning a journey is refused plainly: it is a moving picture with a clock of its own
+  const pn = await p.evaluate(() => { FLOWS.apply({nodes: {by: 'kind'}, draw: {mark: 'journey'}, window: {by: 'first_contact'}, encode: {color: 'payer', size: 'cost'}}); const n = state.dash.length, r = FLOWS.pin(); return {r, same: state.dash.length === n}; });
+  check('Pin to dashboard on journeys is refused and pins nothing', pn.r === null && pn.same, pn);
+
   check('no page errors', !errs.length, errs);
   await b.close();
   console.log(`${n - failed.length}/${n} checks passed`);

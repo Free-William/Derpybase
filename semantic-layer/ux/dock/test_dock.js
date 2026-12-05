@@ -236,8 +236,8 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     const k = Object.keys(by)[0], mean = by[k].reduce((a, b) => a + b, 0) / by[k].length;
     state.agg = {}; const Qs = runQuery(); return {agg: (window.__lastQ, null), got: Q.sums.paid[k], mean, pmpm: Q.sums.mm_any && Qs.sums.mm_any ? [Q.sums.paid.__tot, Qs.sums.paid.__tot] : null, step: Q.steps.some(s => /Aggregation: average/.test(s))}; });
   check('Aggregation > Average shows each group\'s average, and the receipt says so', Math.abs(ag.got - ag.mean) < 1e-6 && ag.step, ag);
-  const ag2 = await p.evaluate(() => { state.agg = {paid: 'avg'}; state.vals = ['paid', 'pmpm']; const Q = runQuery(); const a = Q.sums.paid.__tot; state.agg = {}; const b = runQuery().sums.paid.__tot; return {a, b}; });
-  check('known-bad: averaging a measure that a ratio on the view divides would break the ratio, so the sum stays', ag2.a === ag2.b, ag2);
+  const ag2 = await p.evaluate(() => { state.agg = {paid: 'avg'}; state.vals = ['paid', 'pmpm']; const Q = runQuery(), k = Q.rows[0].k; const a = {pmpm: val(Q, 'pmpm', k), tot: totalOf(Q, 'pmpm'), paid: val(Q, 'paid', k)}; state.agg = {}; const Q2 = runQuery(); const b = {pmpm: val(Q2, 'pmpm', k), tot: totalOf(Q2, 'pmpm'), paid: val(Q2, 'paid', k)}; return {a, b}; });
+  check('averaging a measure that a ratio on the view divides leaves the ratio exactly as it was', ag2.a.pmpm === ag2.b.pmpm && ag2.a.tot === ag2.b.tot && ag2.a.paid < ag2.b.paid, ag2);
   await p.evaluate(() => { state.vals = ['paid']; state.agg = {}; renderAll(); });
   await p.evaluate(() => { state.vals = ['pmpm']; renderAll(); });
   await rclick('#sh-vals .chip[data-id="pmpm"]');
@@ -314,6 +314,25 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await rclick('#tree .obj[data-id="paid"]');
   const tip = await p.evaluate(() => { const t = document.getElementById('tip'); return t ? t.classList.contains('on') : false; });
   check('opening a menu puts the hover card away', !tip);
+  // one action is one undo step: a double-click add, then Ctrl+Z, puts the board back
+  const u0 = await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; renderAll(); return JSON.stringify([state.rows, state.vals]); });
+  await p.waitForTimeout(350); await p.dblclick('#tree .obj[data-id="month"]'); await p.waitForTimeout(350);
+  const u1 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
+  await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
+  const u2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
+  check('a double-click add is one undo step: Ctrl+Z puts the board back', u1 !== u0 && u2 === u0, {u0, u1, u2});
+  // the same when the add makes the chart fall back to a table (a dimension alone): the fallback is part of the step
+  const ub0 = await p.evaluate(() => { state.rows = []; state.vals = []; state.filters = []; state.viz = 'bars'; renderAll(); return JSON.stringify([state.rows, state.vals]); });
+  await p.waitForTimeout(350); await p.dblclick('#tree .obj[data-id="payer"]'); await p.waitForTimeout(350);
+  const ub1 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
+  await p.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur()); await p.keyboard.press('Control+z'); await p.waitForTimeout(250);
+  const ub2 = await p.evaluate(() => JSON.stringify([state.rows, state.vals]));
+  check('an add that turns the chart into a table is still one undo step', ub1 !== ub0 && ub2 === ub0, {ub0, ub1, ub2});
+  await p.evaluate(() => { state.rows = ['payer']; state.vals = ['paid']; state.filters = []; state.viz = 'bars'; renderAll(); }); await p.waitForTimeout(200);
+  // the chart bar's buttons survive a redraw, so one press and a second press work on the same button
+  await p.evaluate(() => { state.rows = ['payer', 'month']; renderAll(); }); const sb = await p.$('#vizbox [data-dswap]'); await p.evaluate(() => { state.viz = 'line'; renderAll(); });
+  const sbs = await p.$('#vizbox [data-dswap]'); const same = sb && sbs ? await p.evaluate(([x, y]) => x === y, [sb, sbs]) : false;
+  check('the Swap button is the same element after a redraw', same);
   // the sticky zones' scroll padding belongs to Build: on another tab it would push things scrolled into view too low
   await p.evaluate(() => { const c = document.querySelector('.pane.center'); c.scrollTop = 400; DOCK.stick(); switchTab('dash'); });
   check('another tab scrolls without the drop zones\' padding', await p.evaluate(() => !document.querySelector('.pane.center').style.scrollPaddingTop));

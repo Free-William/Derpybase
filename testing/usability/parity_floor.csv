@@ -16,7 +16,7 @@ N01,navigation,Undo and redo,Ctrl+Z / Ctrl+Y or toolbar arrows,1,Ctrl+Z / Ctrl+Y
 N02,navigation,Change the chart type of the view you're on,Show Me > pick (or the Marks type list),2,Click a visual in the Visualizations gallery,1,Chart gallery row always visible,1,,docs
 N03,navigation,Rename a field where it sits,Right-click > Rename,2,Right-click > Rename (or double-click),2,"Right-click > Rename… (or F2 on the field), renamed where it sits",2,,docs
 N04,navigation,Hide a field from the list,Right-click > Hide,2,Right-click > Hide in report view,2,Right-click > Hide; '1 hidden' at the top of the panel shows it again,2,,docs
-N05,navigation,Start a new calculation,Analysis > Create Calculated Field,2,Home ribbon > New measure,1,Formula studio tab (or right-click a field > New calculation from it…),1,,docs
+N05,navigation,Start a new calculation,Analysis > Create Calculated Field,2,Home ribbon > New measure,1,ƒ+ on the Data panel's bar (or the Formula studio tab),1,,docs
 F01,analysis,Filter the view on a field's values,Drag to Filters > pick values,2,Drag to the Filters pane > tick values,2,Right-click a piece > Filter: choose values > tick (or right-click a mark > Keep only),2,,docs
 F02,analysis,Put a filter control on the view for the reader,Right-click the filter pill > Show Filter,2,Add a slicer visual > drop the field,2,Right-click a piece > Show a filter control on the view,2,,docs
 F03,analysis,Sort the view,Sort icon on the axis or toolbar,1,Visual's More options > Sort axis,2,Sort list on the chart's own bar,1,,docs
@@ -33,11 +33,12 @@ F13,analysis,"Make a group, set or bins from a field",Right-click > Create > Gro
 F14,analysis,Make a parameter the reader can change,Right-click > Create > Parameter,3,Modeling > New parameter,2,Parameters rail: make one,1,,docs
 D01,sheets,Add a new sheet or page,New Worksheet tab,1,+ page tab,1,＋ on the sheet tabs under the view,1,,docs
 D02,sheets,Duplicate a sheet or page,Right-click the tab > Duplicate,2,Right-click the tab > Duplicate page,2,Right-click the sheet tab > Duplicate,2,,docs
-D03,sheets,Cross-filter between tiles of a dashboard,Use as Filter on the sheet,1,On by default,0,On by default: click a mark or value in a tile,0,,docs
+D03,sheets,Cross-filter between tiles of a dashboard,"Use as Filter on the sheet, then click a mark",2,Click a mark (cross-filter is on by default),1,Click a mark or value in a tile (on by default),1,,docs
 D04,sheets,See a mark's values on hover,Tooltip on hover,0,Tooltip on hover,0,Hover card,0,,docs
+V01,sheets,Give the view the whole screen,Presentation mode (F7),1,Focus mode on the visual,1,⤢ Full screen on the chart's bar (Esc comes back),1,,docs
 E01,files,Save,Ctrl+S,1,Ctrl+S,1,Ctrl+S (saves every sheet and the dashboard in this browser),1,,docs
 E02,files,Export the view's data or image,Worksheet > Export > Image / Data,3,Visual's More options > Export data,2,Download list > pick,2,,docs
 P01,pieces,Reorder pieces on a drop zone by dragging,Drag the pill,1,Drag the field in the well,1,Drag the piece,1,,docs
 P02,pieces,Tell dimensions from measures at a glance,Blue and green pills and field icons,0,Field icons (sigma for measures),0,D and sigma badges on every piece,0,,docs
 S01,scale,Hundreds of fields from several sources in one workspace,"Data pane lists every data source; you browse one at a time, its tables collapsible",0,"Many tables, hundreds of columns, each table collapsible",0,"Five semantic layers in one Data panel (351 fields with the example workspace), folders collapsible",0,P7-realistic-scale,docs
-S02,scale,Switch which source or layer you are browsing,Click the data source at the top of the Data pane,1,Expand the table in the Data pane,1,Layer list beside the Data panel's search box,1,,docs
+S02,scale,Switch which source or layer you are browsing,Click the data source at the top of the Data pane,1,Expand the table in the Data pane,1,One click on a layer chip under the Data panel's search box,1,,docs

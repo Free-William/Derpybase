@@ -252,15 +252,12 @@ function verdict(id, pass, detail) {
     const expr = await p.evaluate(() => { const e = document.getElementById('expr'); return e ? (e.value || e.textContent) : null; });
     return {pass: !!m.item && !!expr && !!name && expr.includes('[' + name + ']'), ...m, expr: expr && expr.slice(0, 60)};
   });
-  await task('P12-switch-layer', 2, async p => {
-    const r = await p.evaluate(async f => {
-      const s = document.getElementById('dlayer'); if (!s) return {switcher: false};
-      const shown = () => [...document.querySelectorAll('#tree .obj')].filter(eval(f)).map(o => o.getAttribute('data-id')).join(',');
-      const opts = [...s.options].map(o => o.value); const a = shown();
-      s.value = opts[opts.length - 1]; s.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 300));
-      return {switcher: true, options: opts.length, changed: shown() !== a};
-    }, vis);
-    return {pass: !!r.switcher && r.options >= 2 && r.changed, ...r};
+  // One click on a layer chip (Studio moved from a select to visible chips so this is one action, as in Tableau).
+  await task('P12-switch-layer', 1, async p => {
+    const shown = () => p.evaluate(f => [...document.querySelectorAll('#tree .obj')].filter(eval(f)).map(o => o.getAttribute('data-id')).join(','), vis);
+    const chips = await p.$$('#dlayer [data-dlayer]'); if (chips.length < 3) return {pass: false, switcher: false, chips: chips.length};
+    const a = await shown(); await chips[chips.length - 1].click(); await p.waitForTimeout(300); const b2 = await shown();
+    return {pass: b2 !== a && b2.length > 0, switcher: true, chips: chips.length, changed: b2 !== a};
   });
   await task('P13-swap', 1, async p => {
     const a = await sh(p); const btn = await p.$('#vizbox [data-dswap]'); if (!btn) return {pass: false, control: false};
@@ -309,11 +306,12 @@ function verdict(id, pass, detail) {
   });
   await task('P20-filter-control', 2, async p => {
     const m = await menuCmd(p, '#sh-rows .chip, #sh-filters .chip', /filter control/);
-    const n = await p.evaluate(() => document.querySelectorAll('#vizbox .dslicers [data-dsl]').length);
+    const n = await p.evaluate(() => document.querySelectorAll('#vizbox .dvslicers [data-dvsl]').length);
     return {pass: !!m.item && n > 0, ...m, controls: n};
   });
   await task('P21-group-values', 2, async p => {
-    const m = await menuCmd(p, '#tree .obj[data-id]', /group values/);
+    // a dimension: grouping is for a field with values (Tableau offers Create > Group on dimensions)
+    const m = await menuCmd(p, '#tree .obj[data-id]:has(.role.r-dimension)', /group values/);
     const ok = await p.evaluate(f => [...document.querySelectorAll('[role=menu] input, .ctxmenu .dmin, .ctxmenu input')].some(eval(f)), vis);
     return {pass: !!m.item && ok, ...m, editor_open: ok};
   });

@@ -17,7 +17,8 @@
 const path = require('path'), fs = require('fs');
 let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
-const URL = 'file://' + path.resolve(PAGE) + '#build';
+// the dictionary's own layer: the example workspace (dock/layers.js, checked in dock/test_dock.js) stays out of these counts
+const URL = 'file://' + path.resolve(PAGE) + '?workspace=small#build';
 const DICT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dictionary.json'), 'utf8'));
 let n = 0; const failed = [];
 const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); } };

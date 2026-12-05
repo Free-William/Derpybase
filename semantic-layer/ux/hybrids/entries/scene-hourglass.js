@@ -8,7 +8,7 @@ HYBRIDS.push({
   title: 'Architecture hourglass',
   data: 'pipeline',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
-  finding: 'Rows swell about tenfold when each file row bursts into facts (2,204 file rows become 22,388), then 21,897 pass one gate into one store.',
+  finding: 'Rows swell about tenfold when each file row bursts into facts (2,204 file rows become 21,712 facts admitted), and with the 185 dictionary rows the one store holds 21,897.',
   prompt: 'Show the hourglass from sources to reports: files in, one gate, one store, then copies and team views, with the width showing sources.',
   words: ['hourglass', 'architecture', 'funnel', 'gate', 'store', 'sources', 'copies', 'team views', 'fields', 'width', 'neck', 'held'],
   hint: '“the hourglass from sources to reports, width showing fields” or “same but running top to bottom”.',
@@ -39,21 +39,27 @@ HYBRIDS.push({
     const built = A ? A.surfaces.filter(s => s.form !== 'proposed') : [], later = A ? A.surfaces.filter(s => s.form === 'proposed') : [];
     const teams = A ? Object.values(A.layers) : [], heldAll = F.holdsGate + F.holdsIntake;
     // every layer: a name, a width for each measure (null where it isn't counted), and what to call the count
+    // u: what to call the count, long and (narrow) short. Fields are the 89 column names the files carry, then the 40 dictionary words each column is mapped to.
     const ALL = [
-      {id: 'files', name: 'Files arrive', rows: F.filesRows, fields: F.columns, sources: F.sourceCount, u: ['file rows', 'column names', 'sources']},
-      {id: 'funnel', name: 'Funnel', rows: F.filesRows, fields: F.dictKeys, sources: F.sourceCount, u: ['rows', 'column names', 'sources']},
-      {id: 'burst', name: 'Burst', rows: F.intake, fields: F.dictKeys, sources: F.sourceCount, u: ['facts', 'column names', 'sources']},
-      {id: 'gate', name: 'One gate', rows: F.admitted, fields: F.dictKeys, sources: F.sourceCount, u: ['pass', 'words checked', 'sources']},
-      {id: 'store', name: 'One store', rows: F.tall, fields: F.dictKeys, sources: 1, u: ['rows', 'words', 'store']},
-      {id: 'copies', name: 'Copies for speed', rows: A ? built.reduce((a, s) => a + (s.rows || 0), 0) : null, fields: A ? A.fields : null, sources: built.length, u: ['rows', 'fields', 'copies']},
-      {id: 'views', name: 'Team views', rows: null, fields: A ? A.fields : null, sources: teams.length, u: ['rows', 'fields', 'teams']},
-      {id: 'outputs', name: 'Who reads it', rows: null, fields: A ? A.fields : null, sources: A ? A.outputs.length : null, u: ['rows', 'fields', 'readers']},
+      {id: 'files', name: 'Files arrive', rows: F.filesRows, fields: F.columns, sources: F.sourceCount, u: ['file rows', 'column names', 'sources'], us: ['rows', 'names', 'sources']},
+      {id: 'funnel', name: 'Funnel', rows: F.filesRows, fields: F.dictKeys, sources: F.sourceCount, u: ['rows', 'dictionary words', 'sources'], us: ['rows', 'words', 'sources']},
+      {id: 'burst', name: 'Burst', rows: F.factRows, fields: F.dictKeys, sources: F.sourceCount, u: ['facts', 'dictionary words', 'sources'], us: ['facts', 'words', 'sources']},
+      {id: 'gate', name: 'One gate', rows: F.factRows, fields: F.dictKeys, sources: F.sourceCount, u: ['facts pass', 'dictionary words', 'sources'], us: ['pass', 'words', 'sources']},
+      {id: 'store', name: 'One store', rows: F.tall, fields: F.dictKeys, sources: 1, u: ['rows', 'dictionary words', 'store'], us: ['rows', 'words', 'store']},
+      {id: 'copies', name: 'Copies for speed', rows: A ? built.reduce((a, s) => a + (s.rows || 0), 0) : null, fields: A ? A.fields : null, sources: built.length, u: ['rows', 'fields', 'copies'], us: ['rows', 'fields', 'copies']},
+      {id: 'views', name: 'Team views', rows: null, fields: A ? A.fields : null, sources: teams.length, u: ['rows', 'fields', 'teams'], us: ['rows', 'fields', 'teams']},
+      {id: 'outputs', name: 'Who reads it', rows: null, fields: A ? A.fields : null, sources: A ? A.outputs.length : null, u: ['rows', 'fields', 'readers'], us: ['rows', 'fields', 'readers']},
     ];
     const SHOW = {whole: ALL.map(l => l.id), in: ['files', 'funnel', 'burst', 'gate', 'store'], neck: ['funnel', 'burst', 'gate', 'store'], out: ['store', 'copies', 'views', 'outputs']}[r.layers.show];
-    const L = ALL.filter(l => SHOW.includes(l.id)), n = L.length, mi = ['rows', 'fields', 'sources'].indexOf(measure), val = l => l[measure] == null ? 0 : l[measure];
-    const caption = {whole: `${int(F.filesRows)} file rows burst into ${int(F.intake)} facts; ${int(F.admitted)} pass one gate into one store, which fans out to ${built.length} copies and ${teams.length} team views`,
-      in: `${int(F.filesRows)} file rows burst into ${int(F.intake)} facts; ${int(F.admitted)} pass one gate into one store`,
-      neck: `${int(F.intake)} facts reach one gate; ${int(F.admitted)} pass into one store`,
+    const L = ALL.filter(l => SHOW.includes(l.id)), n = L.length, mi = ['rows', 'fields', 'sources'].indexOf(measure);
+    // a layer that doesn't count this measure keeps the width of the last one that did (only a refused recipe, such as rows through the output half, gets here)
+    let lastW = 0; const carried = new Map(L.map(l => [l.id, l[measure] == null ? lastW : (lastW = l[measure])])), val = l => carried.get(l.id);
+    // 2,204 file rows are compared with the 21,712 facts admitted from them (not the 22,388 intake rows, which also hold the dictionary's 185 rows and the East Calder file twice);
+    // the store's 21,897 rows are those facts plus the dictionary rows.
+    const burstT = `${int(F.filesRows)} file rows burst into facts, ${int(F.factRows)} of them admitted`, storeT = `with the ${int(F.dictRows)} dictionary rows they make one store of ${int(F.tall)}`;
+    const caption = {whole: `${burstT}; ${storeT}, which fans out to ${built.length} copies and ${teams.length} team views`,
+      in: `${burstT}; ${storeT}`,
+      neck: `${int(F.factRows)} facts pass one gate (${int(heldAll)} held, ${int(F.refused)} rows sent back); ${storeT}`,
       out: A ? `One store of ${int(F.tall)} rows fans out to ${built.length} copies and ${teams.length} team views (${A.fields} fields) for ${A.outputs.length} kinds of reader` : ''}[r.layers.show];
     let prog = 1, cancel = null;
     const svg = K.stage(el, (svg, W, H) => {
@@ -85,14 +91,16 @@ HYBRIDS.push({
         const bar = sgn => { const [x, y] = at('gate', sgn * (w / 2 - bl / 2)); return horiz ? `<rect x="${(x - thick / 2).toFixed(1)}" y="${(y - bl / 2).toFixed(1)}" width="${thick}" height="${bl.toFixed(1)}" rx="3.5" fill="#2c2c38"/>` : `<rect x="${(x - bl / 2).toFixed(1)}" y="${(y - thick / 2).toFixed(1)}" width="${bl.toFixed(1)}" height="${thick}" rx="3.5" fill="#2c2c38"/>`; };
         const [x1, y1] = at('gate', -(w / 2 - bl)), [x2, y2] = at('gate', w / 2 - bl);
         s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${S.OK}" stroke-dasharray="3 4" stroke-width="1.4"/>${bar(-1)}${bar(1)}`;
-        const [cxk, cyk] = at('gate', -(w / 2 + 14)); s += `<circle cx="${cxk.toFixed(1)}" cy="${cyk.toFixed(1)}" r="9" fill="${S.OK}"/><path d="M${(cxk - 4).toFixed(1)} ${cyk.toFixed(1)} l3 3.2 l5.5 -6" fill="none" stroke="#fff" stroke-width="2"/>`;
+        const [cxk, cyk] = at('gate', 0); /* on the passage itself, clear of the boxes' labels */ s += `<circle cx="${cxk.toFixed(1)}" cy="${cyk.toFixed(1)}" r="9" fill="${S.OK}"/><path d="M${(cxk - 4).toFixed(1)} ${cyk.toFixed(1)} l3 3.2 l5.5 -6" fill="none" stroke="#fff" stroke-width="2"/>`;
         const near = Math.max(Wd[Math.max(0, idx('gate') - 1)], w, Wd[Math.min(n - 1, idx('gate') + 1)]) / 2 + 12;
         const box = (side, label, count, c, dots) => {   // a dashed box beside the stream, with a count
-          const bw = narrow ? 64 : 92, bh = 30, [x, y] = at('gate', side * (near + (side < 0 ? 22 : 0) + bh / 2)), bx = horiz ? x - bw / 2 : cx + maxW / 2 + 8, by = horiz ? y - bh / 2 : (side > 0 ? gy + 4 : gy - bh - 18);
+          const bw = narrow ? 64 : 92, bh = 30, [x, y] = at('gate', side * (near + (side < 0 ? 22 : 0) + bh / 2)), bx = horiz ? x - bw / 2 : cx + maxW / 2 + 8;
+          let by = horiz ? y - bh / 2 : (side > 0 ? gy + 4 : gy - bh - 18);
+          if (horiz) by = Math.max(top + 4, Math.min(by, H - (narrow ? 66 : 34) - 20 - bh - (narrow ? 24 : 14)));   // never down into the layer labels, nor up into the caption
           let o = `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="7" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-dasharray="4 3"/>`;
           if (dots) for (let j = 0; j < dots; j++) o += dot(bx + 9 + (j % 7) * ((bw - 18) / 6), by + 9 + Math.floor(j / 7) * 11, 3, c);
           else o += S.text(K, bx + bw / 2, by + 19, '✗ ' + count, {px: 11, w: 750, c, a: 'middle'});
-          o += S.text(K, bx + bw / 2, by + bh + 12, dots ? `${count} held` : label, {px: 10, w: 650, c, a: 'middle'});
+          if (dots) { const ls = narrow || !horiz ? [`${count} held`, S.heldSplit(F)] : [S.heldLine(F)]; ls.forEach((t, j) => { o += S.text(K, bx + bw / 2, by + bh + 12 + j * 11, t, {px: 10, w: 650, c, a: 'middle'}); }); } else o += S.text(K, bx + bw / 2, by + bh + 12, label, {px: 10, w: 650, c, a: 'middle'});
           return o;
         };
         if (gateShow !== 'hide') s += box(1, '', heldAll, S.HELD, heldAll);
@@ -113,10 +121,12 @@ HYBRIDS.push({
       if (idx('outputs') >= 0) { const vs = spread('outputs', A.outputs.length, 36), c = narrow ? 8 : 10; A.outputs.forEach((o, j) => { const [x, y] = at('outputs', vs[j]); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${c}" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>` + S.text(K, x, y + 3.5, ['☺', '▦', '▤', '✦'][j] || o[0], {px: 9.5, w: 750, c: 'var(--ink)', a: 'middle'}); if (!narrow && horiz) s += S.text(K, x + c + 4, y + 4, o, {px: 10, w: 600, c: 'var(--ink2)'}); }); }
       s += '</g>';
       // labels: the layer name and its count for the measure in use
-      const countOf = (l, i) => l[measure] == null ? '' : `${int(l[measure])} ${l.u[mi]}`;
+      const tight = narrow || (horiz && flowL / n < 135), countOf = (l, i) => l[measure] == null ? '' : `${int(l[measure])} ${(tight ? l.us : l.u)[mi]}`;   // short units when the labels sit closer than a long one is wide
       L.forEach((l, i) => {
         const t = l.name, c = countOf(l, i);
-        if (horiz) { const [x] = pos(U(i), 0), by = H - (narrow ? 66 : 34) + (narrow && i % 2 ? 28 : 0), lw = flowL / n; s += S.text(K, Math.max(m + 18, Math.min(W - m - 18, x)), by, narrow ? t.replace('Files arrive', 'Files').replace('Copies for speed', 'Copies').replace('Team views', 'Teams').replace('Who reads it', 'Readers') : t, {px: narrow ? 10 : 12.5, w: 750, c: 'var(--ink)', a: 'middle'}) + S.text(K, Math.max(m + 18, Math.min(W - m - 18, x)), by + (narrow ? 11 : 15), c, {px: narrow ? 9.5 : 11, w: 500, c: 'var(--muted)', a: 'middle'}); }
+        if (horiz) { const [x] = pos(U(i), 0), by = H - (narrow ? 66 : 34) + (narrow && i % 2 ? 28 : 0), tt = narrow ? t.replace('Files arrive', 'Files').replace('Copies for speed', 'Copies').replace('Team views', 'Teams').replace('Who reads it', 'Readers') : t;
+          const half = Math.max(tt.length * (narrow ? 10 : 12.5) * .31, c.length * (narrow ? 9.5 : 11) * .28) + 2, lx = Math.max(m + half, Math.min(W - m - half, x));   // keep the whole label inside the drawing
+          s += S.text(K, lx, by, tt, {px: narrow ? 10 : 12.5, w: 750, c: 'var(--ink)', a: 'middle'}) + S.text(K, lx, by + (narrow ? 11 : 15), c, {px: narrow ? 9.5 : 11, w: 500, c: 'var(--muted)', a: 'middle'}); }
         else { const [, y] = pos(U(i), 0); s += S.text(K, labX, y - 2, t, {px: 12.5, w: 750, c: 'var(--ink)'}) + S.text(K, labX, y + 13, c, {px: 11, w: 500, c: 'var(--muted)'}); }
       });
       if (horiz && !narrow && idx('files') >= 0) { const d = F.payers.map(p => `${p.name} ${int(p.rows)}`).join(' · '); s += S.text(K, m, H - 2, narrow ? 'Files: ' + d.replace(/ /g, ' ') : 'Rows in the files: ' + d, {px: 9.5, w: 500, c: 'var(--muted)'}); }

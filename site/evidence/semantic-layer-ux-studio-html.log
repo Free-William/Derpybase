@@ -1,4 +1,4 @@
 $ (cd semantic-layer/ux && node viz/test_studio_page.js studio.html)
 # exit 0
-304 checks, 0 failed
+318 checks, 0 failed
 

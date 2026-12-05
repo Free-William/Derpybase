@@ -9,7 +9,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 H = "handover.py"
 M = [
     # the budget
-    (H, '    if rep is None or wu is None:', '    if False:'),
+    (H, '    if rep is None or (wu is None and ku is None):', '    if False:'),
+    (H, '    if wu is None:\n        return advise_weekly_only', '    if False:\n        return advise_weekly_only'),
+    (H, '    if ku >= HANDOFF_WEEK:\n        return "HANDOFF", "week', '    if ku > 100:\n        return "HANDOFF", "week'),
+    (H, '        if over < -PACE_SLACK:', '        if over < -PACE_SLACK - 100:'),
+    (H, '        if over > PACE_SLACK:', '        if over > PACE_SLACK + 100:'),
+    (H, 'return -1 if ku is None else (100 - ku) / 2', 'return -1'),
+    (H, '"now": now if now is not None else time.time(), "unread": True}', '"now": now if now is not None else time.time()}'),
+    (H, '        "## While your claim settles", "",', ''),
+    (H, '{r["writer"] for r in done} - {claimant, f.app.get("root_writer", "will")}', '{r["writer"] for r in done} - {claimant}'),
+    (H, 'and max(r["seen"] for r in rs) <= place:', ':'),
+    (H, '                             for e in mine] or ["  none"]', '                             for e in mine if False] or ["  none"]'),
     (H, '    if wr is not None and now >= wr:', '    if False:'),
     (H, '    if now - rep > hours * 3600:', '    if False:'),
     (H, '    if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_WINDOW:', '    if wu >= HANDOFF_WINDOW:'),

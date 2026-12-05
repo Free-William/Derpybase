@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node viz/test_restricted.js)
+# exit 0
+26/26 restricted-field checks passed
+

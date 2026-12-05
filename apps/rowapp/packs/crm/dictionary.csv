@@ -17,3 +17,11 @@ probability,Win probability the team uses for a stage,integer,percent,,,sales op
 activity_type,Kind of touchpoint,code,,Call|Email|Meeting,,owner
 when,Date of an activity,date,,,,owner
 note,What happened,text,,,,owner
+employees,Head count of an account (synthetic depth),integer,people,,not researched yet,sales ops
+annual_revenue,Yearly revenue of an account (synthetic depth),decimal,USD,,not researched yet,sales ops
+tier,Account tier the team serves it at (synthetic depth),code,,Strategic|Growth|Core,not tiered yet,sales ops
+lead_source,Where an account or deal first came from (synthetic depth),code,,Inbound web|Referral|Event|Outbound|Partner,not recorded,sales ops
+product,What a deal sells (synthetic depth),code,,Platform|Analytics add-on|Support plan|Integrations|Training,not chosen yet,owner
+competitor,Main competitor in a deal (synthetic depth),code,,Northbeam|Corvid|Pellucid|None known,not asked yet,owner
+role,A contact's part in buying (synthetic depth),code,,Economic buyer|Champion|Technical evaluator|End user,not known,contact
+duration_min,Length of a call or meeting (synthetic depth),integer,minutes,,,owner

@@ -11,3 +11,4 @@ account,won,Won (USD),"sum_in('for_account', 'amount', 'stage', 'Closed Won')"
 account,lost,Lost (USD),"sum_in('for_account', 'amount', 'stage', 'Closed Lost')"
 account,pipeline,Open pipeline (USD),"sum_in('for_account', 'amount') - won - lost"
 activity,opportunity,Opportunity,out('about')
+opportunity,industry,Industry,"get(account, 'industry')"

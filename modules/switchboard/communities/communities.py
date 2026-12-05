@@ -40,7 +40,7 @@ def read(name, root=ROWS):
 
 
 def load(root=ROWS):
-    return {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette")}
+    return {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette", "custom-models")}
 
 
 def residents(d):
@@ -111,6 +111,15 @@ def check(d):
                 out.append(("C9", r["id"], "a resident runs on the box: family open-models"))
         if r["change"] in ("new", "moved", "woken", "swapped") and not r["why"].strip():
             out.append(("C10", r["id"], "a change says why"))
+    ids = {r["id"] for r in d["roster"]}
+    for m in d["custom-models"]:
+        for k in ("gap", "method", "data", "provenance", "bar", "explains_by"):
+            if not m[k].strip():
+                out.append(("C12", m["id"], "a custom model states its %s" % k))
+        if m["base"] not in ids:
+            out.append(("C12", m["id"], "its base %r isn't on the roster" % m["base"]))
+        if not any(s["community"] == m["community"] and s["key"] == "the-bar" for s in d["self"]):
+            out.append(("C12", m["id"], "its community has no bar to beat"))
     for comp in d["companions"]:
         if comp["module"] and not os.path.exists(os.path.join(ROOT, comp["module"], "module.csv")) \
                 and not comp.get("manifest_in"):

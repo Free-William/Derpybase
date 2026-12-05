@@ -92,6 +92,13 @@ class Rows(unittest.TestCase):
         d = edit(lambda d: d["companions"][0].update(module="modules/nowhere"))
         self.assertIn("C11", rules(d))
 
+    def test_c12_custom_models_explain_themselves(self):
+        for k in ("provenance", "bar", "explains_by"):
+            d = edit(lambda d, k=k: d["custom-models"][0].update({k: ""}))
+            self.assertIn("C12", rules(d), k)
+        d = edit(lambda d: d["custom-models"][0].update(base="ghost"))
+        self.assertIn("C12", rules(d))
+
     def test_art_has_a_local_painter_per_stage(self):
         for stage in ("thumbnails", "critique", "refine", "finish", "sound"):
             self.assertTrue(any(r["tier"] != "premium" for r in cm.doers(D, "kite", stage)), stage)

@@ -162,6 +162,11 @@ for (const mark of ['bar', 'line', 'area']) {
   check('CSV marks incomplete periods', lines[3].endsWith(',no'));
   check('CSV keeps the held count', lines[3].startsWith('2024-03,A,-5,partial,2,'));
   check('CSV carries the receipt', /# Served by test/.test(csv));
+  // a figure over several months (no Month on rows) is 'partial' when the frame says a month in its scope is immature
+  const G = Object.assign({}, F, {periodOf: (c, own) => own === 'yes' ? 'partial' : own});
+  const gl = DV.csv(G, {y: ['paid']}).trim().split('\n');
+  check('CSV: a frame can say a period is partial; its own incomplete period still reads no', gl[1].endsWith(',partial') && gl[3].endsWith(',no'), gl.slice(0, 4));
+  check('known-bad: without the frame\'s word the same cell reads yes', lines[1].endsWith(',yes'));
   const svg = DV.render(F, {mark: 'bar', y: ['paid'], x: 'month', color: 'payer'}).html.match(/<svg[\s\S]*?<\/svg>/)[0];
   const file = DV.svgFile(svg, ['Title', 'Served by x']);
   check('SVG file is standalone with styles and the receipt footer', /xmlns="http:\/\/www.w3.org\/2000\/svg"/.test(file) && /<style>/.test(file) && /Served by x/.test(file) && !/tabindex/.test(file));
@@ -291,6 +296,23 @@ for (const mark of ['bar', 'line', 'area']) {
   check('every engine mark has a native-support entry for both tools', Object.keys(DV.MARKS).every(id => DV.NATIVE.view[id] && ['native', 'extension', 'drawn'].includes(DV.NATIVE.view[id].tableau) && ['native', 'extension', 'drawn'].includes(DV.NATIVE.view[id].powerbi)));
   check('every calculation has a native-support entry', Object.keys(DV.CALCS).every(id => DV.NATIVE.calc[id]));
   check('every entry says what data it needs', ['view', 'calc', 'feature'].every(k => Object.values(DV.NATIVE[k]).every(e => Array.isArray(e.needs) && e.needs.length && e.note.tableau && e.note.powerbi)));
+  // pinned: every entry's level in each tool (t = Tableau, p = Power BI; n native, e extension, d drawn). A change here is a
+  // claim about the tools, so it has to be made in this table on purpose.
+  const PIN = {
+    view: 'table:nn line:nn area:nn bar:nn combo:nn point:nn heat:nn kpi:nn box:ne hist:nn treemap:nn waterfall:en pie:en tree:dd sankey:ee graph:dd ' +
+      'crosstab:nn map:ee belief:ee',
+    calc: 'pct_total:nn running:nn pop:nn pop_pct:nn sply:nn ytd:nn rolling3:nn rolling12:nn rank:nn',
+    feature: 'ref_avg:nn ref_median:nn ref_target:nn ref_iqr:nd ghost:dd nest:nn facet:nn top_n:ee labels:nn replay:dd suppress:dd slicer:nn ' +
+      'slicer_range:nn cross_filter:nn cross_highlight:nn slicer_reach:dd flow_map:nn flow_bubbles:nn flow_network:dd flow_sankey:ee flow_alluvial:ee ' +
+      'flow_dots:dd flow_journeys:dd flow_nodes:dd flow_hy_payer:dd flow_hy_strip:ne states:dd',
+  };
+  const L = {native: 'n', extension: 'e', drawn: 'd'};
+  for (const k of ['view', 'calc', 'feature']) {
+    const want = PIN[k].trim().split(/\s+/), have = Object.entries(DV.NATIVE[k]).map(([id, e]) => `${id}:${L[e.tableau] || '?'}${L[e.powerbi] || '?'}`);
+    const diff = have.filter(x => !want.includes(x)).concat(want.filter(x => !have.includes(x)).map(x => 'missing ' + x));
+    check(`native table (${k}) matches the pinned levels for both tools${diff.length ? ': ' + diff.join(', ') : ''}`, !diff.length);
+  }
+  check('every native entry has a plain-words label, never its id', ['view', 'calc', 'feature'].every(k => Object.entries(DV.NATIVE[k]).every(([id, e]) => e.label && e.label !== id && DV.NATIVE_LABELS[id] === e.label)));
   check('known facts: Power BI box plots are extension-only, Sankey is an extension in both, the network is drawn', lv('view', 'box', 'powerbi') === 'extension' && lv('view', 'box', 'tableau') === 'native' && lv('view', 'sankey', 'tableau') === 'extension' && lv('view', 'graph', 'powerbi') === 'drawn');
   const tall = DV.frame(Object.assign({}, F, {dims: ['payer'], cells: [{k: 'A', kv: {payer: 'A'}, v: {paid: 5, pmpm: 1}}, {k: 'B', kv: {payer: 'B'}, v: {paid: -2, pmpm: 1}}], rowsOf: () => [1, 2, 3, 4, 5, 6]}));
   const pbi = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'powerbi'}).map(o => [o.id, o])), tab = Object.fromEntries(DV.options(tall, {y: ['paid']}, {target: 'tableau'}).map(o => [o.id, o])), adv = Object.fromEntries(DV.options(tall, {y: ['paid']}).map(o => [o.id, o]));
@@ -308,6 +330,155 @@ for (const mark of ['bar', 'line', 'area']) {
   check('fromRows reads the state words the BI measures return', W.cells.map(c => c.st.paid).join() === 'zero,none,ok');
   check('the engine builds no HTML strings for the DOM (Power BI visual lint: no innerHTML/outerHTML)', !/\.(inner|outer)HTML\s*=/.test(require('fs').readFileSync(process.env.VIZ_JS || path.join(__dirname, 'viz.js'), 'utf8')));
   check('fromRows frames render', !DV.render(R, {mark: 'bar', y: ['paid'], x: 'payer'}).refused);
+}
+// 17. crosstab: totals by meaning, every state shown, multi-valued and suppressed totals refused, a keyboard grid
+{
+  DV.GEO = DV.GEO || require(path.join(__dirname, 'vendor', 'geo-new-england.js'));
+  const F = frame(); F.fields.pmpm.scale = 1;
+  // PMPM cells carry numerator and denominator; the 2024-02 A cell has member months but no claims
+  F.cells.find(c => c.k === 'b').parts = {pmpm: [null, 4]};
+  F.cells.find(c => c.k === 'c').parts = {pmpm: [-5, 5]}; F.cells.find(c => c.k === 'c').v.pmpm = -1;
+  F.cells.find(c => c.k === 'd').parts = {pmpm: [7, 1]}; F.cells.find(c => c.k === 'd').v.pmpm = 7;
+  F.cells.find(c => c.k === 'e').parts = {pmpm: [0, 2]};
+  F.cells.find(c => c.k === 'f').parts = {pmpm: [4, 2]};
+  const r = DV.render(F, {mark: 'crosstab', y: ['paid', 'pmpm'], cols: ['payer']}), X = r.xt;
+  check('crosstab: renders as a grid', !r.refused && /role="grid"/.test(r.html));
+  const colA = X.colE.find(c => c.assign.payer === 'A'), colT = X.colE.find(c => c.kind === 'grand');
+  const tot = X.get(X.grand, colT, 'pmpm'), cellRatios = F.cells.filter(c => DV.hasVal(c.st.pmpm)).map(c => c.v.pmpm);
+  check('crosstab: the PMPM total is sum(numerators) / sum(denominators) (16 / 19)', Math.abs(tot.v - 16 / 19) < 1e-9);
+  check('crosstab: known-bad, the PMPM total is not the sum of the cell ratios', Math.abs(tot.v - cellRatios.reduce((a, b) => a + b, 0)) > 1e-6);
+  check('crosstab: known-bad, nor their mean', Math.abs(tot.v - cellRatios.reduce((a, b) => a + b, 0) / cellRatios.length) > 1e-6);
+  check('crosstab: a no-result cell\'s denominator still counts in the ratio total (A: 5 / 14)', Math.abs(X.get(X.grand, colA, 'pmpm').v - 5 / 14) < 1e-9);
+  check('crosstab: an additive total sums the cells that have a value (A: 10 − 5)', X.get(X.grand, colA, 'paid').v === 5);
+  check('crosstab: a total over a held cell is partial', X.get(X.grand, colA, 'paid').st === 'partial');
+  const rowB = X.rowE.find(x => x.assign.month === '2024-02');
+  check('crosstab: the no-result cell stays no result, not 0', X.get(rowB, colA, 'paid').st === 'none' && X.get(rowB, colA, 'paid').v == null);
+  const tr = r.html.split('<tr').find(t => /data-xr="r1"/.test(t)) || '';
+  check('crosstab: the no-result cell is written "no result", never 0', /2024-02/.test(tr) && /<span class="dv-xn">no result<\/span>/.test(tr) && !/>\$?0<\/td>[\s\S]*dv-xn/.test(tr.split('</th>')[1].split('</td>')[0] + '</td>'));
+  check('crosstab: confirmed zero is written as 0', /<td [^>]*class="dv-xc st-zero[^"]*"[^>]*>\$0<\/td>/.test(r.html));
+  check('crosstab: a partial cell carries the ⏸ badge; an incomplete period is hatched', /class="dv-xc st-partial[^"]*"[^>]*>[^<]*<svg class="dv-xb"/.test(r.html) && /dv-xinc/.test(r.html));
+  check('crosstab: a combination with no fact is no result, not 0', (() => { const G = DV.frame(Object.assign({}, F, {cells: F.cells.filter(c => c.k !== 'e')})); const Y = DV.crosstab(G, {y: ['paid'], cols: ['payer']}); return Y.get(Y.rowE.find(x => x.assign.month === '2024-02'), Y.colE.find(c => c.assign.payer === 'B'), 'paid').st === 'none'; })());
+  const noParts = frame(); noParts.fields.pmpm.scale = 1;
+  const np = DV.crosstab(noParts, {y: ['pmpm'], cols: ['payer']});
+  check('crosstab: a ratio total with a cell lacking numerator and denominator is refused, never averaged', np.get(np.grand, np.colE.find(c => c.kind === 'grand'), 'pmpm').st === 'refused' && /never a sum or an average/.test(np.get(np.grand, np.colE.find(c => c.kind === 'grand'), 'pmpm').why));
+  // nested rows: a stepped tree, each group row carrying its subtotal
+  const N = DV.crosstab(F, {y: ['paid'], cols: []});
+  check('crosstab: nested rows get a subtotal row per group, then the grand total', N.rowE.filter(x => x.kind === 'sub').length === 3 && N.rowE[N.rowE.length - 1].kind === 'grand' && N.get(N.rowE.find(x => x.kind === 'sub' && x.value === '2024-01'), N.colE[0], 'paid').v === 17);
+  // sorting: whole groups move, the grand total stays last, no-result rows sink
+  const ord = DV.xtOrder(X, {col: colT.id, m: 'paid', dir: 'desc'}), lab = id => (X.rowE.find(x => x.id === id).assign.month || 'G');
+  check('crosstab: sorting by a column orders rows by it and keeps the total last', ord.map(lab).join() === '2024-01,2024-02,2024-03,G');
+  check('crosstab: sorting ascending reverses it', DV.xtOrder(X, {col: colT.id, m: 'paid', dir: 'asc'}).map(lab).join() === '2024-03,2024-02,2024-01,G');
+  // the keyboard grid: one tab stop, labelled cells, sortable headers
+  check('crosstab: one tab stop, every cell labelled, headers sortable', (r.html.match(/tabindex="0"/g) || []).length === 1 && (r.html.match(/role="gridcell"/g) || []).length === X.rowE.length * X.colE.length * 2 && /role="gridcell"[^>]*aria-label="[^"]+"/.test(r.html) && /data-xs="[^"]+" aria-sort="none"/.test(r.html));
+  // multi-valued: totals across it would double count, so they are refused with the reason
+  const tall = DV.fromTall([{entity: 1, attr: 'lang', value: 'en'}, {entity: 1, attr: 'lang', value: 'fr'}, {entity: 2, attr: 'lang', value: 'en'}, {entity: 1, attr: 'city', value: 'O'}, {entity: 2, attr: 'city', value: 'P'}], {dims: ['lang', 'city'], measure: {id: 'people', name: 'People'}});
+  const T = DV.crosstab(tall, {y: ['people'], cols: ['city']}), tg = T.get(T.grand, T.colE.find(c => c.kind === 'grand'), 'people');
+  check('crosstab: a total across a multi-valued dimension is refused with the reason', tg.st === 'refused' && /multi-valued/.test(tg.why));
+  check('crosstab: known-bad, it would have counted 3 people for 2', T.grand && tall.cells.reduce((a, c) => a + c.v.people, 0) === 3 && tall.meta.entities === 2);
+  check('crosstab: a total across a single-valued dimension of it is still drawn', T.get(T.rowE.find(x => x.value === 'en'), T.colE.find(c => c.kind === 'grand'), 'people').v === 2);
+  check('crosstab: the refusal is written under the table', /total[s]? not shown: [^<]*multi-valued/.test(DV.render(tall, {mark: 'crosstab', y: ['people'], cols: ['city']}).html));
+  const wide = DV.frame({fields: {d: {name: 'Day', kind: 'dim'}, p: {name: 'Plan', kind: 'dim'}, a: {name: 'A', kind: 'measure'}, b: {name: 'B', kind: 'measure'}, c: {name: 'C', kind: 'measure'}}, dims: ['p', 'd'], meas: ['a', 'b', 'c'], cells: Array.from({length: 30}, (x, i) => ({k: 'k' + i, kv: {p: 'P', d: 'd' + i}, v: {a: 1, b: 2, c: 3}}))});
+  check('crosstab: too many columns is refused with a way out', /would need 93 columns; put Day on rows/.test(DV.render(wide, {mark: 'crosstab', cols: ['d']}).refused || '') && !DV.render(wide, {mark: 'crosstab', cols: []}).refused);
+}
+// 18. restricted dimensions: small-cell suppression, totals that can't leak, and the map's own refusals
+{
+  const zf = (rows, o = {}) => DV.frame({fields: {z: Object.assign({name: 'ZIP3', kind: 'dim', geo: 'zip3', restricted: true, suppress: {k: 11, unit: 'members'}}, o.z || {}), mm: {name: 'Member months', kind: 'measure', additive: true}, pmpm: {name: 'PMPM', kind: 'measure', ratio: true, additive: false, scale: 1}},
+    dims: ['z'], meas: ['mm', 'pmpm'], cells: rows.map(([z, v, p]) => ({k: z, kv: {z}, v: {mm: v, pmpm: v / 10}, parts: {pmpm: [v, 10]}, pop: p}))});
+  const Z = zf([['011', 160, 16], ['012', 330, 33], ['010', 50, 5], ['021', 200, 20], ['017', 180, 18]]);
+  const S1 = DV.suppress(Z, {complementary: false}), at = (G, z) => G.cells.find(c => c.kv.z === z);
+  check('suppression: an area under k members is suppressed, with no value, parts or member count', at(S1, '010').st.mm === 'suppressed' && at(S1, '010').v.mm == null && !at(S1, '010').parts.pmpm && at(S1, '010').pop == null);
+  check('suppression: known-bad, an area at k or more is shown', at(S1, '011').st.mm === 'ok' && at(S1, '011').v.mm === 160);
+  check('suppression: a suppressed area can\'t be drilled', at(S1, '010').k == null);
+  const csv = DV.csv(S1, {y: ['mm', 'pmpm']});
+  check('suppression: the CSV leaves it blank with its state, numerator and denominator too', /^010,,suppressed,0,,suppressed,0,,,yes$/m.test(csv));
+  const xt = DV.render(Z, {mark: 'crosstab', y: ['mm']}), xg = xt.xt.get(xt.xt.grand, xt.xt.colE[0], 'mm');
+  check('suppression: a crosstab total containing a suppressed cell is withheld with the reason', xg.st === 'refused' && /suppressed/.test(xg.why) && /suppressed<\/span>/.test(xt.html));
+  // one rule for the Table, the Crosstab and the Map: the map suppresses the same small areas and withholds its total
+  // ("All areas") whenever an area is suppressed, so neither one area nor the hidden block can be had by subtraction
+  const m = DV.render(Z, {mark: 'map', y: ['mm']}, {width: 900, height: 420});
+  const sup = m.frame.cells.filter(c => c.st.mm === 'suppressed');
+  const shownTotal = G => { const t = G.marks.find(k => /^All areas/.test(k.lines[0])); return t ? +t.lines[0].split(': ').pop().replace(/[^\d.-]/g, '') : null; };
+  check('map: an area under k members is suppressed, as in the crosstab', sup.length === 1 && at(m.frame, '010').sup === 'primary' && !m.refused);
+  check('map: with a suppressed area the total is withheld with the reason, never printed', shownTotal(m) === null && /All areas/.test(m.html) && /withheld/.test(m.html) && /subtraction/.test(m.html) && !/>920</.test(m.html), m.html.match(/All areas.{0,300}/));
+  check('map: the note says the total is withheld', /total of all areas is withheld/.test(m.note || m.html));
+  // known-bad: the old rule (complementary suppression, then a total) still gives the hidden block away by subtraction
+  const C = DV.suppress(Z, {complementary: true}), ct = DV.aggregate(C, C.cells, ['z'], 'mm');
+  const block = ct.v - C.cells.filter(c => DV.hasVal(c.st.mm)).reduce((a, c) => a + c.v.mm, 0);
+  check('known-bad: complementary suppression with a shown total gives the hidden block\'s sum by subtraction', ct.st === 'ok' && ct.v === 920 && block === C.cells.filter(c => c.st.mm === 'suppressed').reduce((a, c) => a + c.__orig.v.mm, 0) && block === 210, {ct, block});
+  check('suppress (complementary, kept for callers that need it): hides one more area when a single small one would leak', C.suppression.complementary === 1 && at(C, '011').sup === 'complementary' && C.suppression.protected);
+  check('suppress (complementary): two small areas that together reach k need no more hiding', DV.suppress(zf([['011', 160, 16], ['012', 330, 33], ['010', 50, 5], ['013', 60, 6]]), {complementary: true}).suppression.complementary === 0);
+  check('map: suppressed areas are drawn distinctly, never as zero or a shade', /<polygon [^>]*fill="#eceae4"/.test(m.html) && />&lt;11</.test(m.html) && !m.marks.some(k => /ZIP3 010|^010/.test(k.lines[0]) && /: 0$/.test(k.lines[1])));
+  check('map: no tile can be drilled (the dimension is restricted)', m.marks.every(k => k.k == null));
+  check('map: an area with no member is a hollow tile that says so', m.marks.some(k => /no member in this area|no eligible result/.test(k.lines.join(' ')) ) && /stroke-dasharray="2 2"/.test(m.html));
+  const clean = DV.render(zf([['011', 160, 16], ['012', 330, 33]]), {mark: 'map', y: ['mm']}, {width: 900});
+  check('map: with nothing suppressed the total is shown, and it is the full total', shownTotal(clean) === 490 && />490</.test(clean.html));
+  const lone = DV.render(zf([['010', 50, 5]]), {mark: 'map', y: ['mm']}, {width: 900});
+  check('map: a lone small area is suppressed and the total withheld with the reason', /withheld/.test(lone.html) && lone.frame.cells[0].st.mm === 'suppressed');
+  // what the map refuses
+  const F = frame();
+  check('map: refuses a non-geographic dimension with the reason', /Payer is not a geographic dimension/.test(DV.render(DV.frame(Object.assign({}, F, {dims: ['payer'], cells: F.cells.filter(c => c.kv.month === '2024-01')})), {mark: 'map', y: ['paid']}).refused || ''));
+  check('map: refuses a restricted area without member counts (it couldn\'t suppress)', /member count/.test(DV.render(DV.frame(Object.assign({}, Z, {cells: Z.cells.map(c => Object.assign({}, c, {pop: undefined}))})), {mark: 'map', y: ['mm']}).refused || ''));
+  check('map: refuses a restricted dimension with no small-cell rule', /no small-cell rule/.test(DV.render(zf([['011', 160, 16]], {z: {suppress: null}}), {mark: 'map', y: ['mm']}).refused || ''));
+  check('every other view refuses a restricted dimension', ['bar', 'treemap', 'heat', 'line'].every(mk => /restricted/.test(DV.render(Z, {mark: mk, y: ['mm']}).refused || '')));
+  check('a calculation over a restricted dimension is refused', /restricted/.test(DV.render(Z, {mark: 'crosstab', y: ['mm'], calc: {op: 'pct_total'}}).refused || ''));
+  const opt = Object.fromEntries(DV.options(Z, {y: ['mm']}).map(o => [o.id, o]));
+  check('options: the map is offered and suggested for a geographic dimension', opt.map.ok && DV.suggest(Z, {y: ['mm']}) === 'map');
+  check('native table: the crosstab is native in both tools; the ZIP3 map needs an extra shape file in both, with notes that say how', DV.NATIVE.view.crosstab.tableau === 'native' && DV.NATIVE.view.crosstab.powerbi === 'native' && DV.NATIVE.view.map.tableau === 'extension' && DV.NATIVE.view.map.powerbi === 'extension' && /preview/.test(DV.NATIVE.view.map.note.powerbi) && /spatial file/.test(DV.NATIVE.view.map.note.tableau));
+}
+// 19. exports in display units: money stored in cents leaves in dollars to the cent, with the unit in the header;
+// a ratio's numerator and denominator in the same units; members by display name with the code beside; spoken parts in words
+{
+  const cents = v => '$' + (v / 100).toFixed(2), C = {div: 100, dp: 2, unit: 'USD'};
+  const U = DV.frame({fields: {payer: {name: 'Payer', kind: 'dim', label: v => ({BB: 'Bluebonnet Mutual', HW: 'Hollow Wren'})[v] || v},
+      paid: {name: 'Paid', kind: 'measure', additive: true, fmt: cents, exp: C}, mm: {name: 'Member months', kind: 'measure', additive: true, fmt: v => String(v), exp: {dp: 0, unit: 'member months'}},
+      pmpm: {name: 'PMPM', kind: 'measure', ratio: true, additive: false, scale: 1, fmt: cents, exp: {div: 100, dp: 2, unit: 'USD per member month'},
+        partsOf: [{name: 'Paid', exp: C, fmt: cents}, {name: 'Member months', exp: {dp: 0}, fmt: v => String(v)}]}},
+    dims: ['payer'], meas: ['paid', 'mm', 'pmpm'],
+    cells: [{k: 'bb', kv: {payer: 'BB'}, v: {paid: 665110, mm: 65, pmpm: 665110 / 65}, parts: {pmpm: [665110, 65]}}, {k: 'hw', kv: {payer: 'HW'}, v: {paid: 1856960, mm: 4444, pmpm: 1856960 / 4444}, parts: {pmpm: [1856960, 4444]}}]});
+  const lines = DV.csv(U, {y: ['paid', 'mm', 'pmpm']}).trim().split('\n'), head = lines[0], bb = lines.find(l => l.startsWith('Bluebonnet')) || lines.find(l => /(^|,)BB,/.test(l)) || '';
+  const cols = head.match(/("[^"]*"|[^,]+)/g), row = bb.split(','), at = re => row[cols.findIndex(c => re.test(c))];
+  check('CSV: money leaves in dollars to the cent, never cents', at(/^"Paid, USD"$/) === '6651.10');
+  check('CSV: known-bad, a PMPM 100 times too big is caught', +at(/^"PMPM, USD per member month"$/) === 102.32 && +at(/^"PMPM, USD per member month"$/) !== 10232.46);
+  check('CSV: the PMPM equals numerator over denominator in the written units', Math.abs(+at(/numerator/) / +at(/denominator/) - +at(/^"PMPM, USD/)) < .005 && at(/numerator/) === '6651.10' && at(/denominator/) === '65');
+  check('CSV: counts leave as integers with their unit', at(/^"Member months, member months"$/) === '65');
+  check('CSV: members leave by name with the code beside them', /^Payer,Payer code,/.test(head) && bb.startsWith('Bluebonnet Mutual,BB,'));
+  const r = DV.render(U, {mark: 'crosstab', y: ['pmpm']});
+  check('spoken parts are in words and display units, never cents run into a formatted value', /Paid \$18569\.60 ÷ Member months 4444/.test(r.html) && !/1856960/.test(r.html));
+  check('the crosstab total speaks its summed parts in display units', /Paid \$25220\.70 ÷ Member months 4509: numerators/.test(r.html) && !/2522070/.test(r.html));
+  const P = DV.calc(U, {mark: 'bar', x: 'payer', y: ['paid'], calc: {op: 'pct_total'}});
+  check('CSV: a percent of total leaves as a percent, not divided as money', /"Paid · % of total, percent"/.test(DV.csv(P, {y: ['paid']})) && /,26\.37,/.test(DV.csv(P, {y: ['paid']})));
+}
+// 20. a shared denominator (an all-member denominator, not split by a dimension it doesn't carry) counts once in a total
+{
+  const S = DV.frame({fields: {sp: {name: 'Specialty', kind: 'dim'}, c: {name: 'PMPM contribution', kind: 'measure', ratio: true, additive: false, scale: 1}},
+    dims: ['sp'], meas: ['c'], cells: [['A', 300], ['B', 500], ['C', 200]].map(([sp, paid]) => ({k: sp, kv: {sp}, v: {c: paid / 100}, parts: {c: [paid, 100, '', '', 'all']}}))});
+  const r = DV.render(S, {mark: 'crosstab', y: ['c']}), g = r.xt.get(r.xt.grand, r.xt.colE[0], 'c');
+  check('a shared denominator is counted once: the contributions add up to the overall ratio (known-bad: divided by 3 x 100)', Math.abs(g.v - 10) < 1e-9 && Math.abs(g.v - 1000 / 300) > 1);
+}
+// 21. incomplete periods are marked on every view that draws them (frame(): 2024-03 is still filling)
+{
+  const bar = DV.render(frame(), {mark: 'bar', y: ['paid'], x: 'month', color: 'payer', stack: false});
+  const hatchId = (/<pattern id="(h[^"]+)"/.exec(bar.html) || [])[1];
+  check('bar: the incomplete period gets a hatched band behind it', hatchId && (bar.html.match(/<rect [^>]*fill="url\(#h[^"]*\)"[^>]*class="dv-inc"/g) || []).length === 1);
+  check('bar: the band is labelled as still filling', /incomplete · still filling/.test(bar.html));
+  const incMarks = marksOf(bar).map((m, i) => [m, i]).filter(([m]) => m.k === 'f').map(([, i]) => i);
+  const hatched = [...bar.html.matchAll(/<rect [^>]*fill="url\(#h[^"]*\)" pointer-events="none"\/>/g)].length;
+  check('bar: each bar in an incomplete period is hatched over and faded', incMarks.length === 1 && hatched >= 1 && rects(bar.html).some(x => x.i === incMarks[0] && /fill-opacity="\.5"/.test(x.tag)));
+  const settled = marksOf(bar).findIndex(m => m.k === 'd');
+  check('bar: a settled bar is not faded (known-bad: every bar faded)', settled >= 0 && rects(bar.html).some(x => x.i === settled && !/fill-opacity/.test(x.tag)));
+  const ln = DV.render(frame(), {mark: 'line', y: ['paid'], x: 'month', color: 'payer'});
+  const segs = [...ln.html.matchAll(/<line [^>]*class="dv-seg[^"]*" data-series="B"\/>/g)].map(m => m[0]);
+  check('line: the segment into an incomplete period is dashed, the settled one solid', segs.length === 2 && !/stroke-dasharray/.test(segs[0]) && /stroke-dasharray="5 4"/.test(segs[1]));
+  // a rolling window that reaches back over an incomplete period is flagged, not passed off as settled
+  const months = ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06'];
+  const R = DV.frame({fields: {month: {name: 'Month', kind: 'dim', time: 'valid', order: months}, paid: {name: 'Paid', kind: 'measure', additive: true}},
+    dims: ['month'], meas: ['paid'], cells: months.map(mo => ({k: mo, kv: {month: mo}, v: {paid: 10}})), maturity: (d, v) => v === '2024-03' ? 'incomplete' : null});
+  const r3 = DV.calc(R, {mark: 'line', y: ['paid'], x: 'month', calc: {op: 'rolling3'}}), at = k => r3.cells.find(c => c.k === k);
+  check('rolling 3: a window that includes an incomplete period is immature and says so', at('2024-04').st.paid === 'immature' && /includes an incomplete period/.test(at('2024-04').note || ''));
+  check('rolling 3: a window clear of it is settled (known-bad: every window flagged)', at('2024-06').st.paid === 'ok' && at('2024-05').st.paid === 'immature');
+  // scatter: a partial point says so in its tooltip
+  const sc = DV.render(frame(), {mark: 'point', y: ['paid', 'pmpm']}), sp = marksOf(sc).find(m => m.k === 'c');
+  check('scatter: a partial point says "partial" in its tooltip', sp && sp.lines.some(l => /partial: held chains not counted/.test(l)));
 }
 // 15. compact axis numbers
 check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' && DV.compact(80000) === '80K' && DV.compact(-2500000, '$') === '−$2.5M' && DV.compact(0) === '0');

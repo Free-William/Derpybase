@@ -371,21 +371,21 @@
           </formatted-text>
         </desc>
       </column>
-      <column caption="Covered charges (Inpatient discharges)" datatype="real" name="[covered_charges]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.&quot;}">
+      <column caption="Covered charges (column)" datatype="real" name="[covered_charges]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.&quot;}">
         <desc>
           <formatted-text>
             <run>Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.</run>
           </formatted-text>
         </desc>
       </column>
-      <column caption="Total payments (Inpatient discharges)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
+      <column caption="Total payments (column)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
         <desc>
           <formatted-text>
             <run>Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.</run>
           </formatted-text>
         </desc>
       </column>
-      <column caption="Medicare payments (Inpatient discharges)" datatype="real" name="[medicare_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
+      <column caption="Medicare payments (column)" datatype="real" name="[medicare_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
         <desc>
           <formatted-text>
             <run>Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.</run>
@@ -682,7 +682,7 @@
             <column caption="Total payments" datatype="real" name="[Calculation_f09a56f83daa5a0f]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0">
               <calculation class="tableau" formula="SUM([total_payments])" />
             </column>
-            <column caption="Total payments (Inpatient discharges)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
+            <column caption="Total payments (column)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
             <column-instance column="[data_year (dim_year)]" derivation="None" name="[none:data_year (dim_year):nk]" pivot="key" type="nominal" />
             <column-instance column="[Calculation_f09a56f83daa5a0f]" derivation="User" name="[usr:Calculation_f09a56f83daa5a0f:qk]" pivot="key" type="quantitative" />
           </datasource-dependencies>
@@ -716,7 +716,7 @@
             <column caption="Payment per discharge" datatype="real" name="[Calculation_48febd0e5f1b5c0c]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0">
               <calculation class="tableau" formula="(SUM([total_payments])) / (SUM([total_discharges]))" />
             </column>
-            <column caption="Total payments (Inpatient discharges)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
+            <column caption="Total payments (column)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
             <column caption="Total discharges" datatype="integer" name="[total_discharges]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
             <column-instance column="[data_year (dim_year)]" derivation="None" name="[none:data_year (dim_year):nk]" pivot="key" type="nominal" />
             <column-instance column="[Calculation_48febd0e5f1b5c0c]" derivation="User" name="[usr:Calculation_48febd0e5f1b5c0c:qk]" pivot="key" type="quantitative" />
@@ -751,7 +751,7 @@
             <column caption="Total payments" datatype="real" name="[Calculation_f09a56f83daa5a0f]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0">
               <calculation class="tableau" formula="SUM([total_payments])" />
             </column>
-            <column caption="Total payments (Inpatient discharges)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
+            <column caption="Total payments (column)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
             <column-instance column="[state]" derivation="None" name="[none:state:nk]" pivot="key" type="nominal" />
             <column-instance column="[Calculation_f09a56f83daa5a0f]" derivation="User" name="[usr:Calculation_f09a56f83daa5a0f:qk]" pivot="key" type="quantitative" />
           </datasource-dependencies>
@@ -785,8 +785,8 @@
             <column caption="Medicare share of payment" datatype="real" name="[Calculation_74e2e50d314a57bb]" role="measure" type="quantitative" default-format="p0.0%">
               <calculation class="tableau" formula="(SUM([medicare_payments])) / (SUM([total_payments]))" />
             </column>
-            <column caption="Medicare payments (Inpatient discharges)" datatype="real" name="[medicare_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
-            <column caption="Total payments (Inpatient discharges)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
+            <column caption="Medicare payments (column)" datatype="real" name="[medicare_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
+            <column caption="Total payments (column)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" />
             <column-instance column="[state]" derivation="None" name="[none:state:nk]" pivot="key" type="nominal" />
             <column-instance column="[Calculation_74e2e50d314a57bb]" derivation="User" name="[usr:Calculation_74e2e50d314a57bb:qk]" pivot="key" type="quantitative" />
           </datasource-dependencies>

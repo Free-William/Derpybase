@@ -361,21 +361,21 @@
       </formatted-text>
     </desc>
   </column>
-  <column caption="Covered charges (Inpatient discharges)" datatype="real" name="[covered_charges]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.&quot;}">
+  <column caption="Covered charges (column)" datatype="real" name="[covered_charges]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.&quot;}">
     <desc>
       <formatted-text>
         <run>Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.</run>
       </formatted-text>
     </desc>
   </column>
-  <column caption="Total payments (Inpatient discharges)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
+  <column caption="Total payments (column)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
     <desc>
       <formatted-text>
         <run>Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.</run>
       </formatted-text>
     </desc>
   </column>
-  <column caption="Medicare payments (Inpatient discharges)" datatype="real" name="[medicare_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
+  <column caption="Medicare payments (column)" datatype="real" name="[medicare_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
     <desc>
       <formatted-text>
         <run>Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.</run>

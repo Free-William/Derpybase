@@ -1,0 +1,21 @@
+key,value
+id,almanac
+version,0.1.0
+kind,pack
+title,Almanac (a companion)
+for,"The forecast ledger: dated predictions with odds, scored with the Brier score when they resolve"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/almanac/almanac.py score forecasts.csv
+tests,python modules/switchboard/communities/test_communities.py
+status_design,proposed
+status_source,first pass
+status_run,tests in a cloud container; no forecasts recorded yet
+companion_name,Almanac Sprout
+companion_creature,seed-counting mole
+companion_home,orchard
+audience,user

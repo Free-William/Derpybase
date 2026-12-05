@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-05T22:51Z from commit `261daf7f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-05T22:53Z from commit `e64482f5` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 9212a90b6c3bd6ffdbf32319a022ac8496d1e4144bca0a602deaaaca13d18edb  AGENTS.md
-6467d0b14d7460f548bb2bc9bfae2c99ae342c9c105e5a824d83636e285ce12f  README.md
+77e2f8570152d56073a634e5ff9611c992c5874d8bddafed572f7e0eaf0276b0  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 12d63e5e7376f7775a74627bb8f4f3048e650c4447164d9dfd72c111e8a872b4  STATUS.md
@@ -210,11 +210,11 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#flows-hybrids-nodes-drawn-as-charts"><img src="docs/gallery/thumbs/flow-hybrids.gif" width="88" height="55" alt="Flows hybrids: nodes drawn as charts" title="Flows hybrids: nodes drawn as charts"></a>
 <a href="docs/gallery/studio.md#a-hybrid-chart-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build.gif" width="88" height="55" alt="A hybrid chart, built piece by piece" title="A hybrid chart, built piece by piece"></a>
 <a href="docs/gallery/studio.md#handoff-loom-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-loom.gif" width="88" height="55" alt="Handoff loom, built piece by piece" title="Handoff loom, built piece by piece"></a>
-<a href="docs/gallery/studio.md#the-web-needs-time-built-piece-by-piece"><img src="docs/gallery/thumbs/beast-window-web.gif" width="88" height="55" alt="The web needs time, built piece by piece" title="The web needs time, built piece by piece"></a>
-<a href="docs/gallery/studio.md#take-the-hubs-out-built-piece-by-piece"><img src="docs/gallery/thumbs/bramble-hub-fragility.gif" width="88" height="55" alt="Take the hubs out, built piece by piece" title="Take the hubs out, built piece by piece"></a>
-<a href="docs/gallery/studio.md#a-scatter-that-keeps-its-links-built-piece-by-piece"><img src="docs/gallery/thumbs/opus-scatter-net.gif" width="88" height="55" alt="A scatter that keeps its links, built piece by piece" title="A scatter that keeps its links, built piece by piece"></a>
-<a href="docs/gallery/studio.md#seen-next-after-the-er-built-piece-by-piece"><img src="docs/gallery/thumbs/ember-er-handoff.gif" width="88" height="55" alt="Seen next after the ER, built piece by piece" title="Seen next after the ER, built piece by piece"></a>
-<a href="docs/gallery/studio.md#payer-exit-test-built-piece-by-piece"><img src="docs/gallery/thumbs/bramble-payer-exit.gif" width="88" height="55" alt="Payer exit test, built piece by piece" title="Payer exit test, built piece by piece"></a>
+<a href="docs/gallery/studio.md#the-web-needs-time-step-by-step"><img src="docs/gallery/thumbs/beast-window-web.gif" width="88" height="55" alt="The web needs time, step by step" title="The web needs time, step by step"></a>
+<a href="docs/gallery/studio.md#take-the-hubs-out-step-by-step"><img src="docs/gallery/thumbs/bramble-hub-fragility.gif" width="88" height="55" alt="Take the hubs out, step by step" title="Take the hubs out, step by step"></a>
+<a href="docs/gallery/studio.md#a-scatter-that-keeps-its-links-step-by-step"><img src="docs/gallery/thumbs/opus-scatter-net.gif" width="88" height="55" alt="A scatter that keeps its links, step by step" title="A scatter that keeps its links, step by step"></a>
+<a href="docs/gallery/studio.md#seen-next-after-the-er-step-by-step"><img src="docs/gallery/thumbs/ember-er-handoff.gif" width="88" height="55" alt="Seen next after the ER, step by step" title="Seen next after the ER, step by step"></a>
+<a href="docs/gallery/studio.md#payer-exit-test-step-by-step"><img src="docs/gallery/thumbs/bramble-payer-exit.gif" width="88" height="55" alt="Payer exit test, step by step" title="Payer exit test, step by step"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
 <a href="docs/gallery/studio.md#layered-energy-flow-of-the-us-one-layer-per-year"><img src="docs/gallery/thumbs/flow-layers.gif" width="88" height="55" alt="Layered energy flow of the US, one layer per year" title="Layered energy flow of the US, one layer per year"></a>

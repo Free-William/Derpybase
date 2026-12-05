@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 25 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 26 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
+[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Layered energy Sankey](#layered-sankey-of-real-us-energy) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
 
 ## Slicers and click to cross-filter
 
@@ -207,6 +207,18 @@ A node can be drawn as a chart of the rows inside it, so the network and the cha
 Built with: Studio: the Flows tab.
 
 Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+
+## Layered Sankey of real US energy
+
+<img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then US energy plays from 2015 to 2025: coal shrinks, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.">
+
+**The layered board snaps itself together from pieces, then US energy plays from 2015 to 2025: coal shrinks, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.**
+
+Real data from the US Energy Information Administration (Monthly Energy Review Table 1.3), one Sankey per year on one scale with node slots that never move, so widths compare across years. The year in front is drawn in full; the other years stay visible as cues, and a line over the chart names the biggest movers. It is built from snap pieces or a typed ask.
+
+Built with: Studio: the Flows tab, layered board.
+
+Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
 
 ## A hybrid chart, built piece by piece
 

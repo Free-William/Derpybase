@@ -92,13 +92,90 @@ These are the `DViz.NATIVE` `flow_*` entries. The comparison table and the targe
 
 With the target set to Tableau native or Power BI native, each mode button shows its level, and the note says what the tool would need.
 
+## Layered flows: one Sankey per year, real US energy
+
+![The layered board snaps itself together, then the years play from 2015 to 2025](../../../docs/images/flow-layers.gif)
+
+A second board in the Flows tab (open `studio.html#layers`) draws real data: US primary energy consumption from the
+US Energy Information Administration's Monthly Energy Review, Table 1.3, for 2015 to 2025. Sources (solar, wind,
+hydro, geothermal, biomass, nuclear, natural gas, coal, petroleum) flow into EIA's three groups (renewables, nuclear,
+fossil fuels), and the groups flow into the US total. `energy/build_energy.py` reads the archived EIA CSV (its sha256 is
+checked), writes `energy/energy_rows.json` as flow rows `{year, from, to, quads, msn}`, and fails unless the
+renewable sources add to EIA's renewables total and every year's bands add to EIA's total. One band is a remainder (the
+total minus everything drawn), which EIA's footnotes say is net imports of electricity and coal coke. The data is a US
+government work and in the public domain. The 2025 figures are EIA's first annual numbers and may be revised.
+
+The sentence on the board reads: **Draw** US energy · **linked by** Flows into · **sized by** Quads · **layered by** Year ·
+**with cues** Ghost years, Trend badges, Change tint. Each piece adds one thing: the nodes alone, a network, a Sankey for
+one year, then a layer per year. Year is refused until there are bands, and a cue is refused until there are layers.
+Each refusal comes with a fix, and taking Year off takes the cues with it.
+
+The year in front is drawn in full. The layers behind it show the change on the same frame. Every layer uses one scale
+and node slots that never move, so widths can be compared across years.
+- **Ghost years**: every other year's bands as a faint shadow and an outline, dotted after the front year, with the
+  first year outlined bold. Where the years agree the shadows pile up; where a band has moved they spread out.
+- **Trend badges**: each node's eleven values as a sparkline, with a dot for the year in front, and its change over the
+  range as ▲ 7.3× / ▼ −44% / ≈ flat. The direction is a glyph as well as a colour.
+- **Change tint**: the deck of year cards under the chart. Behind the front year, each card tints its bands teal where
+  that year had more than the front year and orange where it had less. Teal and orange are used by no fuel.
+- A line over the chart names the biggest movers for the year in front ("Since 2015: Solar 7.3×, Wind 2.4×, Coal −44%,
+  Natural gas +23%.").
+- A step between years glides the bands and briefly pulses what grew and what shrank (not under reduced motion or Less
+  motion). With the game-feel layer, it plays `FEEL.play('morph')` and `note`/`drop` for the four biggest movers.
+
+Deck cards, ◀ ▶, ▶ Play the years, and ← → Home End (focus stays put through every redraw) change the year in front.
+`FlowLayers` (layers.js) is portable like FlowView: no innerHTML, no `arguments`, no Studio globals.
+
+**Prompt hook.** `FLOWS.apply({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'quads', layers: {by: 'year'}, cues:
+['ghost', 'trend', 'tint']})` builds the board through the board, so the build can be undone and replayed. A recipe that
+can't be drawn returns `{why, fix}` and leaves the board alone. `FLOWS.layersRecipe()` reads the board back. The new
+words the shared recipe format lacks are in `FlowLayers.RECIPE_NEEDS`.
+
+**Not yet:** the EIA sector tables (2.2 to 2.6: electricity, homes, businesses, industry, transport) would give the full
+source → electricity → sector → useful/lost picture. eia.gov is blocked from the cloud box that built this, so those
+tables are being fetched separately. Layering the care flows by quarter is also not done yet: their quarterly moves are 1
+to 7 per link, too few to show a steady drift.
+
 ## How it hooks in
 
 `core.js` is pure: rows and node rows go in, and visits, moves, steps, member sets and positions come out. It runs in the page and in node. `flow.js` is the tab. Like `dash.js`, it runs after the page script and wraps globals instead of editing them: `atomSet` and `lab` (the three flow attributes), `tileBody` (a pinned flow), and `renderAll` and `switchTab` (the tab). The board is a `SnapKit` board (`snap/kit.js`), so its pieces, teeth, refusals with fixes, undo and "Snap it together" replay match the rest of Studio. Refusals: Visit order needs links, a date needs a member, and visit order and dots both set the order, so the board offers a choice between them. Taking a piece out takes out what depends on it. `embed.py` puts `kit.css` + `flow.css` and `kit.js` + `core.js` + `flow.js` into `studio.html`.
 
+## FlowView: the same drawing outside Studio
+
+`view.js` (`window.FlowView`) is the drawing on its own. It takes rows and node rows and gives back a picture. It reads FlowCore and nothing of Studio's: formats, payer names and colours, the focus and what a pick means all come in through an environment. The Flows tab passes Studio's environment, and a Tableau extension or Power BI visual passes its own. Both draw the same picture: `test_view.js` checks it byte for byte.
+
+```js
+FlowView.draw(el, rows, FlowCore.preset('bill_kind'), board, {
+  width: 900, height: 500, T: Date.UTC(2024, 9, 1),         // T: the dots' date
+  money: cents => '$' + Math.round(cents / 100),
+  payers: {BB: {name: 'Bluebonnet Mutual', color: '#0072B2'}},
+  focus: {attr: 'care_node', values: ['bill_kind|ed']},       // optional highlight
+  onPick: ({attr, value, members}) => { /* the host's selection */ },
+});
+```
+
+- `rows` are claims at claim grain: `{member_key, svc: 'YYYY-MM-DD', bill_kind (or specialty), paid (cents), payer, status}`.
+- `onPick` gets the member keys the pick means. Picks are a node (`care_node`), a band (`care_path`) or a dot (`flow_member`), the same members Studio's key-set term means.
+- It mounts through DOMParser and assigns no `innerHTML`, because Power BI's certification lint rejects it.
+- v1 draws still frames. To play the dots, redraw with a new `T`.
+
+**Recipes.** `FlowCore.toRecipe(board)` and `FlowCore.fromRecipe(recipe)` write a flow in the hybrids gallery's shared recipe format (`../hybrids/README.md`):
+- `nodes.by` is `kind` or `specialty`.
+- `links` is `{via: 'member', seq: 'next'}`.
+- `order: 'visit'` gives the alluvial.
+- `place.layout` is `map` or `columns`.
+- `draw.mark` is `dot`, `band`, `unit` or `card`.
+- `size` is `patients`, `claims` or `paid`.
+- `with` is `[{chart: 'bars', by: 'payer', join: 'inside'}]` or `[{chart: 'strip', join: 'path'}]`.
+- `window: {by: 'day'}` turns on the service date.
+
+In Studio, `FLOWS.apply(recipe)` is the prompt hook. It draws a recipe through the board, so the result can be undone and replayed, and returns `{board, mode, hybrid}` or `{why, fix}`. `FLOWS.recipe()` reads the current flow back as a recipe. `fromRecipe` refuses what the grammar can't draw with `{why, fix}`, the same shape as the gallery's `fits()`. The words the format lacked are listed in `FlowCore.RECIPE_NEEDS`.
+
 ## Tests
 
-- `node test_core.js`: 63 checks on the real draft store, in node, each with a known-bad case. They cover:
+- `test_layers.js` (50 checks: rows against the EIA CSV, one scale, cues against the data, board, prompt hook, keyboard, pulses, sound hook) and `mutations_layers.js` (26/26 caught).
+
+- `node test_core.js`: 67 checks on the real draft store, in node, each with a known-bad case. They cover:
   - void claims;
   - runs folding into visits;
   - weights summing across nodes and links;
@@ -107,8 +184,9 @@ With the target set to Tableau native or Power BI native, each mode button shows
   - merge, split, move and hide, including no invented moves across a hidden node;
   - care-order ties;
   - where a member is on a given day;
-  - the hybrids: payer bars equal the store's paid for each node and payer, the strip order, and which modes each hybrid fits.
-- `node test_flow.js`: 84 checks in Chromium on the built page. They cover:
+  - the hybrids: payer bars equal the store's paid for each node and payer, the strip order, and which modes each hybrid fits;
+  - recipes: 88 boards round-trip through `toRecipe` and `fromRecipe`; unfit recipes are refused with fixes that fit.
+- `node test_flow.js`: 86 checks in Chromium on the built page. They cover:
   - every mode;
   - bands equal to the core's moves, and returns flowing into exactly their "back to" copies;
   - band widths proportional to the weight;
@@ -121,6 +199,7 @@ With the target set to Tableau native or Power BI native, each mode button shows
   - the keyboard, Esc, the Power BI target and the Specialty nodes;
   - the hybrids: refusals and fixes, card bars summing to node paid on one scale, a payer pick redrawing the cards, pinned charts, hybrids coming off with a note, strip rows and bars equal to members and visits, strip picks both ways, the date line;
   - fixes from the reviews: alluvial step picks, undo dropping a stale pick, Esc from anywhere, the pinned cutoff, no leftover shapes after fast switches, and paused dots going idle.
+- `node test_view.js`: 15 checks. It loads core.js and view.js on a blank page with no Studio. It checks that every mode and both hybrids draw byte for byte what Studio draws, that picks return exactly the members Studio means, and that view.js assigns no innerHTML and reads no Studio global.
 - `node mutations.js`: breaks one rule at a time in a copy of the page (or of `core.js`) and checks that a test fails. All 40 are caught.
 - `record/record_flows.js` records `docs/images/flows.gif` (`./encode.sh flows 960 12 160`). `record/record_hybrids.js` records `docs/images/flow-hybrids.gif` (`./encode.sh hybrids 960 12 160`, then copy `out/hybrids.gif`).
 

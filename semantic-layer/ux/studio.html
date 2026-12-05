@@ -1428,6 +1428,68 @@ body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:11px
 .fl-hyoff{color:#b4236b}
 .fl-tstrip .fl-sscroll{max-height:240px}
 .fl-tkey{margin:2px 0 0}
+/* SPDX-License-Identifier: Apache-2.0
+   Layered flows (layers.js): one Sankey per year, the front one in full, the rest as cues. Uses Studio's --ink/--line
+   variables when it is inside Studio and falls back to its own values elsewhere (the BI plugins, the clip page). */
+.lx-wrap{--lx-ink:var(--ink,#1d1b2e);--lx-ink2:var(--ink2,#4a4860);--lx-muted:var(--muted,#6f6c85);--lx-line:var(--line,#e3e1ee);--lx-accent:var(--accent,#4b3fd1);
+  position:relative;outline:none;color:var(--lx-ink);font-size:13px}
+.lx-wrap:focus-visible{box-shadow:0 0 0 2px var(--lx-accent);border-radius:10px}
+.lx-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px;flex-wrap:wrap}
+.lx-say{flex:1 1 100%;order:3;margin:0;font-size:14px;font-weight:600;color:var(--lx-ink)}
+.lx-title b{font-size:15px}.lx-title span{color:var(--lx-muted);margin-left:4px}
+.lx-ctl{display:flex;gap:6px}
+.lx-ctl button{border:1px solid var(--lx-line);background:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:12.5px;color:var(--lx-ink);cursor:pointer;min-height:30px}
+.lx-ctl button:hover{border-color:var(--lx-accent)}
+.lx-ctl button[aria-pressed="true"]{background:var(--lx-accent);color:#fff;border-color:var(--lx-accent)}
+.lx-stage{background:#fff;border:1px solid var(--lx-line);border-radius:12px;overflow:hidden}
+.lx-svg{display:block;font-family:inherit}
+.lx-yearmark{font-size:88px;font-weight:800;fill:var(--lx-ink);opacity:.06;letter-spacing:-3px}
+.lx-head{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;fill:var(--lx-muted)}
+.lx-band{fill-opacity:.5;transition:fill-opacity .15s}
+.lx-band:hover{fill-opacity:.8}
+.lx-line{fill:none;stroke-width:2;stroke-opacity:.7}
+.lx-node{stroke:#fff;stroke-width:1}
+.lx-ghost{fill-opacity:.05;stroke-width:1.3;vector-effect:non-scaling-stroke}
+rect.lx-ghost{fill:none}
+.lx-ghost.ref{stroke-width:2.2;fill-opacity:.07}
+.lx-ghost.fut{stroke-dasharray:3 3}
+.lx-ghost.fut.ref{stroke-dasharray:6 3}
+.lx-ghosts{transition:opacity .25s}
+.lx-lab{font-size:12px;font-weight:600;fill:var(--lx-ink);paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.lx-val{font-size:11px;font-weight:500;fill:var(--lx-ink2)}
+.lx-badge text{font-size:11px;font-weight:600;fill:var(--lx-ink2);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.lx-badge .g{font-size:10px}
+.lx-spark path{fill:none;stroke:var(--lx-muted);stroke-width:1.3}
+.lx-spark circle{fill:var(--lx-ink);stroke:#fff;stroke-width:1}
+.lx-badge.up .lx-spark path{stroke:#257de0}.lx-badge.down .lx-spark path{stroke:#e0484a}
+.lx-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 2px;font-size:12px;color:var(--lx-ink2)}
+.lx-legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.lx-legend .sw.ghost{background:rgba(80,80,100,.08);border:1px solid var(--lx-ink2)}
+.lx-legend .sw.ghost.ref{border-width:2px}
+/* the deck: every layer as a card, fanned; the front year lifts out */
+.lx-deck{display:flex;padding:14px 4px 6px 22px;overflow-x:auto}
+.lx-card{flex:1 1 0;min-width:78px;max-width:120px;margin-left:-14px;border:1px solid var(--lx-line);background:#fff;border-radius:10px;padding:4px 4px 3px;cursor:pointer;position:relative;
+  box-shadow:-3px 2px 6px rgba(30,25,70,.08);transition:transform .2s,box-shadow .2s,border-color .2s;font:inherit;color:var(--lx-ink)}
+.lx-card svg{display:block;width:100%;height:auto}
+.lx-card b{display:block;font-size:11.5px;text-align:center;margin-top:1px}
+.lx-card:hover,.lx-card:focus-visible{transform:translateY(-6px);z-index:30;border-color:var(--lx-accent);outline:none}
+.lx-card.on{transform:translateY(-12px);z-index:40;border:2px solid var(--lx-accent);box-shadow:0 8px 18px rgba(75,63,209,.25)}
+.lx-card.on b{color:var(--lx-accent)}
+.lx-src{font-size:11px;color:var(--lx-muted);margin:6px 2px 0;max-width:1100px}
+.lx-src a{color:inherit}
+/* pulses on a step: what grew glows, what shrank dims for a moment */
+@keyframes lx-grew{0%{fill-opacity:.5}35%{fill-opacity:.95}100%{fill-opacity:.5}}
+@keyframes lx-shrank{0%{fill-opacity:.5}35%{fill-opacity:.18}100%{fill-opacity:.5}}
+.lx-band.lx-grew{animation:lx-grew .9s ease-out 1}
+.lx-band.lx-shrank{animation:lx-shrank .9s ease-out 1}
+@media (prefers-reduced-motion: reduce){.lx-band.lx-grew,.lx-band.lx-shrank{animation:none}.lx-card{transition:none}}
+/* inside Studio's Flows tab */
+.fl-layers{margin-top:26px;padding-top:16px;border-top:1px solid var(--line,#e3e1ee)}
+.fl-layers h2{margin:0 0 2px;font-size:18px}
+.fl-layers .fl-lmain{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.fl-layers .fl-lnote{min-height:20px;font-size:12.5px;color:var(--ink2,#4a4860);margin:4px 0}
+@media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:1fr}}
+.draft.real{background:#0e9f9a !important;color:#fff !important}
 
 /* HStudio workbench (studio.js). Everything is scoped under .hstudio and coloured from Studio's CSS variables
    (--bg --panel --ink --ink2 --muted --line --line2 --accent --accent-soft --held), with fallbacks so it also
@@ -8141,9 +8203,388 @@ function toCSV(nodes, attr){
   return ['source_field,source_value,node,x,y,hidden', ...nodes.flatMap(n => n.values.map(v => [attr, v, n.label, n.x.toFixed(3), n.y.toFixed(3), n.hidden ? 1 : 0].map(q).join(',')))].join('\n') + '\n';
 }
 
-const FlowCore = {HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
+// ------------------------------------------------------------------ recipes: a flow in the gallery's shared recipe format
+// (semantic-layer/ux/hybrids/README.md: nodes, links, place, draw, size, with, window). New words the format lacks are
+// listed in RECIPE_NEEDS: links.seq 'next', order 'visit', place.layout 'map' | 'columns', with.join 'inside'.
+const SIZE_OF = {members: 'patients', visits: 'claims', paid: 'paid'}, WEIGHT_OF = {patients: 'members', claims: 'visits', paid: 'paid'};
+const RECIPE_NEEDS = ["links.seq: 'next' (a member's next visit at another node)", "order: 'visit' (columns by visit number)", "place.layout: 'map' (the node rows' x, y) and 'columns' (Sankey, alluvial)", "with.join: 'inside' (a chart drawn inside each node)"];
+function toRecipe(board){
+  const F = fields(board), m = mode(board); if (m === 'empty') return null;
+  const r = {nodes: {by: F.attr === 'specialty' ? 'specialty' : 'kind'}, links: F.links ? {via: 'member', seq: 'next'} : null,
+    place: {layout: m === 'sankey' || m === 'alluvial' ? 'columns' : 'map'},
+    draw: {mark: m === 'dots' ? 'unit' : m === 'sankey' || m === 'alluvial' ? 'band' : F.as === 'payer' && hybridOK('payer', m) ? 'card' : 'dot'}};
+  if (F.weight) r.size = SIZE_OF[F.weight];
+  if (F.order && F.links) r.order = 'visit';
+  if (F.member && F.date) r.window = {by: 'day'};
+  const hy = hybrid(board);
+  if (hy === 'payer') r.with = [{chart: 'bars', by: 'payer', of: 'paid', join: 'inside'}];
+  if (hy === 'strip') r.with = [{chart: 'strip', join: 'path'}];
+  return r;
+}
+// The board a recipe asks for, or {why, fix} when the Flows grammar can't draw it (fix: one change that makes it fit).
+function fromRecipe(r){
+  if (!r || !r.nodes) return {why: 'A flow starts from nodes: say what they are (nodes.by).', fix: {path: 'nodes.by', value: 'kind'}};
+  const by = r.nodes.by; if (by !== 'kind' && by !== 'specialty') return {why: `Flows have node rows for care setting (kind) and specialty, not ${by}.`, fix: {path: 'nodes.by', value: 'kind'}};
+  const b = {nodes: [by === 'specialty' ? 'n_specialty' : 'n_setting'], links: [], weight: [], order: [], follow: [], as: []};
+  const mark = (r.draw || {}).mark || 'dot';
+  if (r.links){ if (r.links.via !== 'member') return {why: 'Flow links follow a member from one visit to the next.', fix: {path: 'links.via', value: 'member'}}; b.links = ['l_next']; }
+  if (r.size){ const w = WEIGHT_OF[r.size]; if (!w) return {why: `A flow can be sized by patients, claims or paid, not ${r.size}.`, fix: {path: 'size', value: 'patients'}}; b.weight = ['w_' + w]; }
+  if (mark === 'band' && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'member', seq: 'next'}}};
+  if (mark === 'band' && !b.weight.length) b.weight = ['w_members'];
+  if (r.order === 'visit'){ if (!r.links) return {why: 'Visit order needs links to join one visit to the next.', fix: {path: 'links', value: {via: 'member', seq: 'next'}}}; b.order = ['o_visit']; if (!b.weight.length) b.weight = ['w_members']; }
+  if (mark === 'unit'){ if (b.order.length) return {why: 'Dots follow the calendar; visit order lines members up by visit number. Pick one.', fix: {path: 'order', value: null}}; b.follow = r.window ? ['f_member', 'f_date'] : ['f_member']; b.weight = []; }
+  for (const w of r.with || []){
+    if (w.chart === 'bars' && w.by === 'payer'){ b.as = ['g_payer']; if (!hybridOK('payer', mode(b))) return {why: 'A chart fits inside a node that is a place (map, bubbles, network), not a flow bar or a crowd of dots.', fix: {path: 'draw.mark', value: 'card'}}; }
+    else if (w.chart === 'strip'){ b.as = ['g_strip']; if (!hybridOK('strip', mode(b))) return {why: 'The journey strip has a row per member, so it goes with the dots.', fix: {path: 'draw.mark', value: 'unit'}}; }
+    else return {why: `Flows draw bars by payer inside nodes, or a journey strip; not ${w.chart}${w.by ? ' by ' + w.by : ''}.`, fix: {path: 'with', value: []}};
+  }
+  if (mark === 'card' && !b.as.length){ b.as = ['g_payer']; if (b.links.length && b.weight.length) b.weight = []; }
+  return {board: b};
+}
+
+const FlowCore = {toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowCore;
 root.FlowCore = FlowCore;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// FlowView: the Flows drawing on its own. Rows and node rows in, a picture out: map, bubbles, network, Sankey (returns
+// into "back to" copies), alluvial, dots at a date, and the two hybrids (nodes as charts of paid by payer, a journey
+// strip under the dots). It reads FlowCore and nothing of Studio's: formats, payer colours, the focus and what a pick
+// means come in through an environment (ctx.E), so the Flows tab and a Tableau or Power BI plugin draw the same picture.
+// No innerHTML: FlowView.draw mounts its markup through DOMParser (Power BI's certification lint rejects innerHTML).
+'use strict';
+(function(root){
+const C = root.FlowCore;
+const NF = new Intl.NumberFormat('en-US');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const plural = (n, w) => `${NF.format(n)} ${w}${n === 1 ? '' : 's'}`;
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+const ATTR_NAME = {bill_kind: 'Care setting', specialty: 'Specialty group'};
+const W8 = {members: {name: 'Members', unit: 'members', meas: 'claim_events'}, visits: {name: 'Visits', unit: 'visits', meas: 'claim_events'}, paid: {name: 'Paid', unit: 'paid', meas: 'paid'}};
+function parsePick(v){ const [attr, rest = ''] = String(v).split('|'), [ab, k] = rest.split('@'), [a, b] = ab.split('>'); return {attr, a, b: b || null, k: k == null ? null : +k}; }
+// The environment: what a host supplies. Defaults draw a plain picture with no focus.
+const DEFAULT = {
+  money: c => '$' + NF.format(Math.round(c / 100)),
+  payers: ['BB', 'HW', 'EC'],
+  payerColor: p => ({BB: '#0072B2', HW: '#009E73', EC: '#D08C00'}[p] || '#777'),
+  payerName: p => p,
+  focus: () => null,                 // a member-set focus {attr, values} the picture highlights (lit / dim)
+  memberSet: (attr, v, ctx) => memberSetOf(ctx, attr, v),
+};
+let E = DEFAULT;
+const fmtW = (kind, v) => kind === 'paid' ? E.money(v) : NF.format(v) + ' ' + W8[kind].unit.replace(/s$/, v === 1 ? '' : 's');
+// what a pick means, from the flow's own visits (a host without Studio's key sets uses this)
+function memberSetOf(ctx, attr, v){
+  const V = ctx.Vall || ctx.V;
+  if (attr === 'flow_member') return new Set(V.byMember[v] ? [v] : []);
+  const P = parsePick(v);
+  if (attr === 'care_node') return P.k == null ? C.membersAt(V, P.a) : C.membersAtStep(V, P.a, P.k);
+  return P.k == null ? C.membersOn(V, P.a, P.b) : C.membersOnStep(V, P.a, P.b, P.k);
+}
+// ------------------------------------------------------------------ layouts: every mode as the same kind of glyphs, so one morphs into the next
+// node glyph {key, base, x, y, w, h, rx, fill}  (x, y = centre; a circle is a square with rx = w/2)
+// link glyph {key, base, p: [x0,y0,x1,y1,x2,y2,x3,y3], w0, w1, fill}  (a band around a cubic centreline)
+const PAD = {l: 64, r: 64, t: 34, b: 42};
+const posOf = (n, W, H) => ({x: PAD.l + n.x * (W - PAD.l - PAD.r), y: PAD.t + n.y * (H - PAD.t - PAD.b)});
+function bentLink(a, b, ra, rb, bend){
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, px = -uy, py = ux, k = d * (bend == null ? .1 : bend);
+  const x0 = a.x + ux * ra, y0 = a.y + uy * ra, x3 = b.x - ux * rb, y3 = b.y - uy * rb;
+  return [x0, y0, x0 + dx * .3 + px * k, y0 + dy * .3 + py * k, x3 - dx * .3 + px * k, y3 - dy * .3 + py * k, x3, y3];
+}
+function layout(ctx, W, H){
+  const {m, nodes, G, kind} = ctx, vis = nodes.filter(n => !n.hidden), out = {nodes: [], links: [], labels: [], heads: [], m};
+  if (m === 'empty') return out;
+  const lab = (x, y, t, s, anchor, cls) => out.labels.push({x, y, t, s, anchor: anchor || 'middle', cls: cls || ''});
+  if (m === 'map' || m === 'bubbles' || m === 'network' || m === 'dots'){
+    const maxw = Math.max(1, ...vis.map(n => (G.nodes[n.id] || {}).w || 0));
+    const R = {};
+    vis.forEach(n => {
+      const p = posOf(n, W, H), g = G.nodes[n.id], w = g ? g.w : 0;
+      const r = m === 'bubbles' ? 7 + 50 * Math.sqrt(w / maxw) : m === 'dots' ? 22 : 17;
+      if (ctx.hy === 'payer'){
+        // a node drawn as a chart: a card (still the node: drag, drop, pick), its bars drawn on top by glyphsSVG
+        const sc = Math.min(1, Math.max(.72, W / 1000)), cw = Math.round((m === 'bubbles' ? 84 + 56 * Math.sqrt(w / maxw) : 112) * sc), ch = Math.round(cw * .7);
+        R[n.id] = Math.max(cw, ch) / 2 * .78;
+        out.nodes.push({key: 'n:' + n.id, base: 'n:' + n.id, id: n.id, x: p.x, y: p.y, w: cw, h: ch, rx: 8, fill: n.color, empty: !g, card: true});
+        lab(p.x, p.y + ch / 2 + 14, n.label, g ? (m === 'bubbles' ? fmtW(kind, w) : E.money(g.paid) + ' paid') : '', 'middle');
+        return;
+      }
+      R[n.id] = r;
+      out.nodes.push({key: 'n:' + n.id, base: 'n:' + n.id, id: n.id, x: p.x, y: p.y, w: 2 * r, h: 2 * r, rx: r, fill: n.color, empty: !g});
+      lab(p.x, p.y + r + 14, n.label, m === 'bubbles' ? fmtW(kind, w) : '', 'middle');
+    });
+    if (m === 'network' || m === 'dots'){
+      const maxl = Math.max(1, ...Object.values(G.links).map(l => l.w));
+      for (const l of Object.values(G.links)){
+        const a = vis.find(n => n.id === l.a), b = vis.find(n => n.id === l.b); if (!a || !b) continue;
+        const pa = posOf(a, W, H), pb = posOf(b, W, H);
+        const wide = m === 'dots' && ctx.F.weight ? 1 + 9 * l.w / maxl : 0;
+        out.links.push({key: 'l:' + l.key, base: 'l:' + l.key, a: l.a, b: l.b, p: bentLink(pa, pb, R[l.a] + 2, R[l.b] + 6), w0: wide || (m === 'dots' ? 1.3 : 2.1), w1: wide || (m === 'dots' ? 1.3 : 1), fill: a.color, data: l});
+      }
+    }
+    return out;
+  }
+  if (m === 'sankey') return sankey(ctx, W, H, out, lab);
+  return alluvial(ctx, W, H, out, lab);
+}
+// Columns come from the map: nodes whose x positions are close share a column, left to right as the person placed them.
+function columnsOf(vis){
+  const s = vis.slice().sort((a, b) => a.x - b.x), cols = [];
+  s.forEach(n => { const c = cols[cols.length - 1]; if (c && n.x - c[0].x < .075) c.push(n); else cols.push([n]); });
+  cols.forEach(c => c.sort((a, b) => a.y - b.y));
+  return cols;
+}
+function sankey(ctx, W, H, out, lab){
+  const {nodes, G, kind} = ctx, vis = nodes.filter(n => !n.hidden && G.nodes[n.id]);
+  const cols = columnsOf(vis), colOf = {}; cols.forEach((c, i) => c.forEach(n => colOf[n.id] = i));
+  const links = Object.values(G.links).filter(l => colOf[l.a] != null && colOf[l.b] != null);
+  // A move back to an earlier column (a return) would cross the whole chart. It goes forward instead, into a hollow
+  // copy of its node in a "back to" column on the right, so every band reads left to right. Visit order unrolls them.
+  const isBack = l => colOf[l.b] <= colOf[l.a], back = links.filter(isBack);
+  const ghosts = vis.filter(n => back.some(l => l.b === n.id)).sort((a, b) => a.y - b.y);
+  const all = ghosts.length ? [...cols, ghosts.map(n => Object.assign({}, n, {ghost: true}))] : cols;
+  const top = PAD.t + 34, gap = 38, bw = 13, bottom = H - PAD.b - 4;
+  const tgt = l => isBack(l) ? 'g:' + l.b : l.b;
+  const inW = {}, outW = {}; links.forEach(l => { outW[l.a] = (outW[l.a] || 0) + l.w; inW[tgt(l)] = (inW[tgt(l)] || 0) + l.w; });
+  const kOf = (n) => n.ghost ? 'g:' + n.id : n.id;
+  const val = n => n.ghost ? inW[kOf(n)] || 0 : Math.max(inW[n.id] || 0, outW[n.id] || 0);
+  const k = Math.min(...all.map(c => (bottom - top - gap * (c.length - 1)) / Math.max(1e-9, c.reduce((s, n) => s + val(n), 0))));
+  const x0 = PAD.l + 70, x1 = W - PAD.r - 100, step = all.length > 1 ? (x1 - x0) / (all.length - 1) : 0;
+  const box = {};
+  all.forEach((c, i) => {
+    const tot = c.reduce((s, n) => s + Math.max(3, val(n) * k), 0) + gap * (c.length - 1);
+    let y = top + (bottom - top - tot) / 2;
+    c.forEach(n => { const h = Math.max(3, val(n) * k), x = x0 + i * step, id = kOf(n); box[id] = {x, y, h}; y += h + gap;
+      out.nodes.push({key: n.ghost ? 'n:' + id : 'n:' + n.id, base: 'n:' + n.id, id: n.id, ghost: !!n.ghost, x: x + bw / 2, y: box[id].y + h / 2, w: bw, h, rx: 3, fill: n.color});
+      // labels sit beside the bar, away from the middle of the chart; the sub-line says what the bar is (what flows
+      // through it) and what the node holds in all, so a short bar beside a big number is not a surprise
+      const first = i === 0, last = i === all.length - 1 && all.length > 1, through = val(n), total = n.ghost ? through : G.nodes[n.id].w;
+      const short = v => kind === 'paid' ? E.money(v) : NF.format(v);
+      const sub = n.ghost ? `back here: ${fmtW(kind, through)}` : through < total ? `${short(through)} moving · ${short(total)} in all` : fmtW(kind, total);
+      if (first || last) lab(first ? x - 7 : x + bw + 7, box[id].y + h / 2 - 6, (n.ghost ? '↺ ' : '') + n.label, sub, first ? 'end' : 'start', 'side');
+      else lab(x + bw / 2, box[id].y - 24, n.label, sub, 'middle', 'top'); });
+  });
+  if (ghosts.length) out.heads.push({x: x1 + bw / 2, y: PAD.t - 2, t: 'Back to'});
+  // ports: bands leave and arrive in the order of the other end's height, so they don't cross at the node
+  const yOf = id => box[id].y, outOff = {}, inOff = {};
+  vis.forEach(n => { let o = 0; links.filter(l => l.a === n.id).sort((a, b) => yOf(tgt(a)) - yOf(tgt(b))).forEach(l => { outOff[l.key] = o; o += l.w * k; }); });
+  Object.keys(box).forEach(id => { let i = 0; links.filter(l => tgt(l) === id).sort((a, b) => yOf(a.a) - yOf(b.a)).forEach(l => { inOff[l.key] = i; i += l.w * k; }); });
+  links.forEach(l => {
+    const A = box[l.a], B = box[tgt(l)], w = Math.max(.8, l.w * k), sy = A.y + outOff[l.key] + w / 2, ty = B.y + inOff[l.key] + w / 2;
+    const sx = A.x + bw, tx = B.x, mx = sx + (tx - sx) / 2;
+    out.links.push({key: 'l:' + l.key, base: 'l:' + l.key, a: l.a, b: l.b, p: [sx, sy, mx, sy, mx, ty, tx, ty], w0: w / 2, w1: w / 2, fill: (nodes.find(n => n.id === l.a) || {}).color, back: isBack(l), data: l});
+  });
+  out.back = back.length;
+  return out;
+}
+function alluvial(ctx, W, H, out, lab){
+  const {nodes, S, kind} = ctx, vis = nodes.filter(n => !n.hidden), yOrder = vis.slice().sort((a, b) => a.y - b.y).map(n => n.id);
+  const top = PAD.t + 18, bottom = H - PAD.b, gap = 12, bw = 13;
+  const colTot = S.cols.map(c => Object.values(c).reduce((s, n) => s + n.w, 0));
+  const k = Math.min(...S.cols.map((c, i) => (bottom - top - gap * (Object.keys(c).length - 1)) / Math.max(1e-9, colTot[i])));
+  const x0 = PAD.l + 20, x1 = W - PAD.r - 70, step = S.K > 1 ? (x1 - x0) / (S.K - 1) : 0, box = {};
+  S.cols.forEach((c, i) => {
+    const ids = yOrder.filter(id => c[id]); let y = top + (bottom - top - (ids.reduce((s2, id) => s2 + Math.max(1.5, c[id].w * k), 0) + gap * (ids.length - 1))) / 2;
+    const x = x0 + i * step;
+    out.heads.push({x: x + bw / 2, y: PAD.t - 6, t: ORD[i] + ' visit'});
+    ids.forEach(id => { const h = Math.max(1.5, c[id].w * k), n = nodes.find(q => q.id === id), key = id + '@' + i; box[key] = {x, y, h};
+      out.nodes.push({key: 'n:' + key, base: 'n:' + id, id, step: i, x: x + bw / 2, y: y + h / 2, w: bw, h, rx: 3, fill: n.color});
+      if (h >= 8) lab(i === S.K - 1 && S.K > 1 ? x - 5 : x + bw + 5, y + h / 2 - 1, n.label, h >= 24 ? fmtW(kind, c[id].w) : '', i === S.K - 1 && S.K > 1 ? 'end' : 'start', 'side');
+      y += h + gap; });
+  });
+  const outOff = {}, inOff = {};
+  const yb = key => (box[key] || {y: 0}).y;
+  S.cols.forEach((c, i) => Object.keys(c).forEach(id => {
+    let o = 0; S.links.filter(l => l.k === i + 1 && l.a === id).sort((a, b) => yb(a.b + '@' + (i + 1)) - yb(b.b + '@' + (i + 1))).forEach(l => { outOff[l.key] = o; o += l.w * k; });
+    let q = 0; S.links.filter(l => l.k === i && l.b === id).sort((a, b) => yb(a.a + '@' + (i - 1)) - yb(b.a + '@' + (i - 1))).forEach(l => { inOff[l.key] = q; q += l.w * k; });
+  }));
+  S.links.forEach(l => {
+    const A = box[l.a + '@' + (l.k - 1)], B = box[l.b + '@' + l.k]; if (!A || !B) return;
+    const w = Math.max(.6, l.w * k), sy = A.y + outOff[l.key] + w / 2, ty = B.y + inOff[l.key] + w / 2, sx = A.x + bw, tx = B.x, mx = (sx + tx) / 2;
+    out.links.push({key: 'l:' + l.key, base: 'l:' + l.a + '>' + l.b, a: l.a, b: l.b, k: l.k, p: [sx, sy, mx, sy, mx, ty, tx, ty], w0: w / 2, w1: w / 2, fill: (nodes.find(n => n.id === l.a) || {}).color, data: l});
+  });
+  if (S.beyond) lab(PAD.l + 6, H - PAD.b + 22, `${plural(S.beyond, 'member')} had more than ${S.K} visits; later visits aren’t drawn (columns stop where fewer than 3 members are left)`, '', 'start', 'note');
+  return out;
+}
+
+// ------------------------------------------------------------------ drawing: a band around a cubic centreline
+function bandPath(g){
+  const [x0, y0, x1, y1, x2, y2, x3, y3] = g.p;
+  const n = (ax, ay, bx, by) => { let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy); if (d < 1e-6) return [0, -1]; return [-dy / d, dx / d]; };
+  const [n0x, n0y] = Math.hypot(x1 - x0, y1 - y0) > 1e-6 ? n(x0, y0, x1, y1) : n(x0, y0, x3, y3);
+  const [n1x, n1y] = Math.hypot(x3 - x2, y3 - y2) > 1e-6 ? n(x2, y2, x3, y3) : n(x0, y0, x3, y3);
+  const a = g.w0, b = g.w1, f = v => v.toFixed(1);
+  return `M${f(x0 + n0x * a)},${f(y0 + n0y * a)}C${f(x1 + n0x * a)},${f(y1 + n0y * a)} ${f(x2 + n1x * b)},${f(y2 + n1y * b)} ${f(x3 + n1x * b)},${f(y3 + n1y * b)}L${f(x3 - n1x * b)},${f(y3 - n1y * b)}C${f(x2 - n1x * b)},${f(y2 - n1y * b)} ${f(x1 - n0x * a)},${f(y1 - n0y * a)} ${f(x0 - n0x * a)},${f(y0 - n0y * a)}Z`;
+}
+const bez = (p, u) => { const v = 1 - u; return [v*v*v*p[0] + 3*v*v*u*p[2] + 3*v*u*u*p[4] + u*u*u*p[6], v*v*v*p[1] + 3*v*v*u*p[3] + 3*v*u*u*p[5] + u*u*u*p[7]]; };
+
+// What a glyph stands for, as a pick and in words.
+function nodeTitle(ctx, id, step){
+  if (ctx.B && step == null) return nodeTitle0(ctx, id, step) + (ctx.B[id] ? ' · paid by payer: ' + E.payers.filter(p => ctx.B[id][p]).map(p => `${E.payerName(p)} ${E.money(ctx.B[id][p].paid)} (${plural(ctx.B[id][p].members, 'member')})`).join(', ') : '');
+  return nodeTitle0(ctx, id, step);
+}
+function nodeTitle0(ctx, id, step){
+  const n = ctx.nodes.find(q => q.id === id), g = ctx.G.nodes[id];
+  if (step != null && ctx.S){ const c = ctx.S.cols[step][id]; return `${n.label}, ${['1st','2nd','3rd','4th','5th'][step]} visit: ${fmtW(ctx.kind, c.w)}${ctx.kind !== 'members' ? ` (${plural(c.members, 'member')})` : ''}`; }
+  return g ? `${n.label}: ${plural(g.members, 'member')}, ${plural(g.visits, 'visit')}, ${E.money(g.paid)} paid. Source values: ${n.values.join(', ')}` : `${n.label}: no visits${n.values.length ? '' : ' (no source values)'}. Source values: ${n.values.join(', ') || 'none'}`;
+}
+function linkTitle(ctx, g){
+  const a = ctx.nodes.find(q => q.id === g.a), b = ctx.nodes.find(q => q.id === g.b), d = g.data;
+  if (g.k != null) return `${a.label} then ${b.label} (${['','2nd','3rd','4th','5th'][g.k]} visit): ${fmtW(ctx.kind, d.w)}`;
+  return `${a.label} then ${b.label}: ${plural(d.members, 'member')}, ${plural(d.moves, 'move')}, ${E.money(d.paid)} paid at the visit it reaches${g.back ? ' (goes back to an earlier column)' : ''}`;
+}
+const pickOf = (ctx, g) => g.p ? {attr: 'care_path', value: `${ctx.attr}|${g.a}>${g.b}${g.k != null ? '@' + g.k : ''}`} : {attr: 'care_node', value: `${ctx.attr}|${g.id}${g.step != null ? '@' + g.step : ''}`};
+// Highlight for the view that made the pick: lit or dim, never filtered.
+function litOf(ctx, g){
+  const F = E.focus(); if (!F || !ctx.src) return null;
+  const vals = (F.values || [F.value]);
+  if (F.attr === 'flow_member'){ const vs = vals.flatMap(v => (ctx.V.byMember[v] || [])); return g.p ? vs.some((v, i) => i && !v.cut && vs[i - 1].node === g.a && v.node === g.b && (g.k == null || v.i === g.k)) : vs.some(v => v.node === g.id && (g.step == null || v.i === g.step)); }
+  const P = vals.map(parsePick).filter(q => q.attr === ctx.attr), sameStep = (k, q) => q.k == null || k == null || k === q.k;
+  if (F.attr === 'care_node') return g.p ? P.some(q => (g.a === q.a && sameStep(g.k - 1, q)) || (g.b === q.a && sameStep(g.k, q))) : P.some(q => g.id === q.a && sameStep(g.step, q));
+  if (F.attr === 'care_path') return g.p ? P.some(q => g.a === q.a && g.b === q.b && sameStep(g.k, q)) : P.some(q => (g.id === q.a && sameStep(g.step == null ? null : g.step + 1, q)) || (g.id === q.b && sameStep(g.step, q)));
+  return null;
+}
+// ------------------------------------------------------------------ hybrids: a chart inside each node, and a journey strip under the dots
+// paid (cents) in a few characters, for a value printed inside a card: $205k, $2.7k, $1.2M
+const fmtK = c => { const d = c / 100; return d >= 1e6 ? '$' + (d / 1e6).toFixed(1) + 'M' : d >= 1e4 ? '$' + Math.round(d / 1e3) + 'k' : d >= 1e3 ? '$' + (d / 1e3).toFixed(1) + 'k' : '$' + Math.round(d); };
+const glyphMax = ctx => Math.max(1, ...Object.values(ctx.B || {}).flatMap(n => Object.values(n).map(c => c.paid)));
+// Bars share one scale across every node, so a tall bar in one card means more paid than a short one in another.
+function glyphsSVG(ctx, L){
+  if (ctx.hy !== 'payer' || !ctx.B) return '';
+  const max = glyphMax(ctx);
+  return L.nodes.filter(g => g.card).map(g => {
+    const b = ctx.B[g.id] || {}, padX = 9, padT = 17, padB = 15, iw = g.w - 2 * padX, ih = g.h - padT - padB, bw = iw / E.payers.length, s = litOf(ctx, g);
+    const x0 = g.x - g.w / 2 + padX, base = g.y + g.h / 2 - padB, top = E.payers.reduce((a, p) => b[p] && (!a || b[p].paid > b[a].paid) ? p : a, null);
+    const bars = E.payers.map((p, i) => { const c = b[p], h = c && c.paid > 0 ? Math.max(3, ih * c.paid / max) : 0, x = x0 + i * bw + bw * .14;
+      return `<rect class="fl-gbar" x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(bw * .72).toFixed(1)}" height="${h.toFixed(1)}" fill="${E.payerColor(p)}" data-payer="${p}" data-paid-cents="${c ? c.paid : 0}"/>` +
+        (p === top ? `<text class="fl-gval" x="${(x + bw * .36).toFixed(1)}" y="${(base - h - 3).toFixed(1)}" text-anchor="middle">${esc(fmtK(c.paid))}</text>` : '') +
+        `<text class="fl-gtick" x="${(x + bw * .36).toFixed(1)}" y="${(base + 11).toFixed(1)}" text-anchor="middle">${p}</text>`; }).join('');
+    return `<g class="fl-glyph${s === null ? '' : s ? ' fl-lit' : ' fl-dim'}" data-for="${esc(g.id)}"><line class="fl-gbase" x1="${x0.toFixed(1)}" x2="${(x0 + iw).toFixed(1)}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}"/>${bars}</g>`;
+  }).join('');
+}
+// The strip: one row per member, each visit a bar on the calendar in its node's colour. Same rows as the dots.
+function stripSVG(ctx, W, T){
+  const sp = C.span(ctx.V); if (!sp) return '';
+  // members who moved first (their rows carry colour), then those who stayed at one node; rows stay big enough to click
+  const ord0 = C.stripOrder(ctx.V, ctx.nodes), mv = ord0.filter(m => ctx.V.byMember[m].length > 1), order = [...mv, ...ord0.filter(m => ctx.V.byMember[m].length < 2)];
+  const n = order.length, rh = n > 45 ? 6 : 9, top = 38, sep = mv.length && mv.length < n ? 16 : 0, H = top + n * rh + sep + 6;
+  const yOf = i => top + i * rh + (i >= mv.length ? sep : 0);
+  const x = t => PAD.l + (t - sp.t0) / Math.max(1, sp.t1 - sp.t0) * (W - PAD.l - PAD.r), col = {}; ctx.nodes.forEach(nd => col[nd.id] = nd.color);
+  const F = E.focus(), lit = F && ctx.src ? litMembers(ctx, F) : null;
+  const months = []; for (let d = new Date(sp.t0); d.getTime() <= sp.t1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))){ const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); if (t >= sp.t0) months.push(t); }
+  const axis = months.map(t => `<line class="fl-sgrid" x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${top - 4}" y2="${H - 4}"/><text class="fl-stick" x="${(x(t) + 3).toFixed(1)}" y="${top - 9}">${MON[new Date(t).getUTCMonth()]}</text>${new Date(t).getUTCMonth() ? '' : `<text class="fl-stick yr" x="${(x(t) + 3).toFixed(1)}" y="${top - 23}">${new Date(t).getUTCFullYear()}</text>`}`).join('') +
+    (sep ? `<text class="fl-ssep" x="${PAD.l}" y="${(top + mv.length * rh + 11).toFixed(1)}">${esc(plural(n - mv.length, 'member'))} with one visit (never moved)</text>` : '');
+  const rows = order.map((m, i) => { const y = yOf(i), vs = ctx.V.byMember[m], cls = lit ? (lit.has(m) ? ' fl-lit' : ' fl-dim') : '';
+    return `<g class="fl-srow${cls}" data-cfd="flow_member" data-cfv="${esc(m)}"><rect class="fl-shit" x="${PAD.l - 6}" y="${y}" width="${W - PAD.l - PAD.r + 12}" height="${rh}"/>${vs.map(v => { const a = x(C.t(v.start)), b = Math.max(a + 2, x(C.t(v.end) + C.DAY));
+      return `<rect class="fl-svis" x="${a.toFixed(1)}" y="${(y + .5).toFixed(1)}" width="${(b - a).toFixed(1)}" height="${Math.max(1.5, rh - 1)}" fill="${col[v.node]}" data-node="${esc(v.node)}"/>`; }).join('')}<title>${esc(memberTitle(ctx, m))}</title></g>`; }).join('');
+  const cur = T != null && ctx.F.date ? `<line class="fl-scur" x1="${x(T).toFixed(1)}" x2="${x(T).toFixed(1)}" y1="${top - 4}" y2="${H - 2}"/>` : '';
+  return `<svg class="fl-ssvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Journey strip: ${esc(plural(n, 'member'))}, each visit on the calendar" data-t0="${sp.t0}" data-t1="${sp.t1}" data-w="${W}">${axis}${rows}${cur}</svg>`;
+}
+// Members a pick means, for highlighting the strip (the same sets the cross-filter uses).
+function litMembers(ctx, F){
+  const vals = F.values || [F.value], out = new Set();
+  if (F.attr === 'flow_member') vals.forEach(v => out.add(v));
+  else if (/^care_/.test(F.attr)) vals.forEach(v => E.memberSet(F.attr, v, ctx).forEach(k => out.add(k)));
+  else return null;
+  return out;
+}
+
+// ------------------------------------------------------------------ the static picture (a flow pinned to the dashboard, the GIF's first frame, tests)
+function wrapSVG(W, H, L, ctx, extra){
+  const cls = g => { const s = litOf(ctx, g); return s === null ? '' : s ? ' dsl-sel fl-lit' : ' dsl-dim fl-dim'; };
+  const ln = L.links.map(g => `<path class="fl-link${g.back ? ' back' : ''}${cls(g)}" d="${bandPath(g)}" fill="${g.fill}" data-cfd="care_path" data-cfv="${esc(pickOf(ctx, g).value)}" data-key="${esc(g.key)}"><title>${esc(linkTitle(ctx, g))}</title></path>`).join('');
+  const nd = L.nodes.map(g => `<rect class="fl-node${g.empty ? ' empty' : ''}${g.ghost ? ' ghost' : ''}${g.card ? ' card' : ''}${cls(g)}" x="${(g.x - g.w / 2).toFixed(1)}" y="${(g.y - g.h / 2).toFixed(1)}" width="${g.w.toFixed(1)}" height="${g.h.toFixed(1)}" rx="${g.rx.toFixed(1)}" fill="${g.fill}" style="--nc:${g.fill}" data-cfd="care_node" data-cfv="${esc(pickOf(ctx, g).value)}" data-key="${esc(g.key)}"><title>${esc(nodeTitle(ctx, g.id, g.step))}</title></rect>`).join('');
+  return `<svg class="fl-svg fl-${L.m}" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(C.MODE_NAME[L.m] || '')} of ${esc(ATTR_NAME[ctx.attr])}">${ln}${nd}${extra}${labelsSVG(L)}</svg>`;
+}
+function labelsSVG(L){
+  return L.heads.map(h => `<text class="fl-head" x="${h.x.toFixed(1)}" y="${h.y.toFixed(1)}" text-anchor="middle">${esc(h.t)}</text>`).join('') +
+    L.labels.map(l => `<text class="fl-lab ${l.cls}" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor}"${l.cls === 'side' ? ' dominant-baseline="middle"' : ''}>${esc(l.t)}${l.s ? `<tspan class="fl-sub" ${l.cls === 'side' ? `x="${l.x.toFixed(1)}" dy="13"` : `x="${l.x.toFixed(1)}" dy="13"`}>${esc(l.s)}</tspan>` : ''}</text>`).join('');
+}
+// Dots at rest: every member where they were last seen at the end of the window (or at ctx.T when time is on).
+function seats(n){ const out = []; for (let i = 0; i < n; i++){ const r = 3.5 * Math.sqrt(i + .5), a = i * 2.39996; out.push([r * Math.cos(a), r * Math.sin(a)]); } return out; }
+function dotsAt(ctx, L, T){
+  const span = C.span(ctx.V); if (!span) return {dots: [], occ: {}};
+  const at = T == null || !ctx.F.date ? span.t1 : T, pos = {}; L.nodes.forEach(g => pos[g.id] = g);
+  const occ = {}, dots = [], byKey = new Map();
+  for (const m of Object.keys(ctx.V.byMember)){
+    const w = C.whereAt(ctx.V.byMember[m], at, 6); if (!w) continue;
+    if (w.at){ if (!pos[w.at]) continue; (occ[w.at] = occ[w.at] || []).push(m); const d = {m, at: w.at, visit: w.visit}; dots.push(d); byKey.set(m, d); }
+    else { const a = pos[w.from], b = pos[w.to]; if (!a || !b) continue; const lk = L.links.find(g => g.a === w.from && g.b === w.to); const p = lk ? lk.p : bentLink(a, b, 0, 0);
+      const u = w.u < .5 ? 2 * w.u * w.u : 1 - Math.pow(-2 * w.u + 2, 2) / 2, [x, y] = bez(p, u); dots.push({m, x, y, moving: true, from: w.from, to: w.to, visit: w.visit}); }
+  }
+  for (const [id, ms] of Object.entries(occ)){ const s = seats(ms.length), g = pos[id]; ms.sort().forEach((m, i) => { const d = byKey.get(m); d.x = g.x + s[i][0]; d.y = g.y + s[i][1]; }); }
+  return {dots, occ, at};
+}
+const occR = n => Math.max(18, 3.5 * Math.sqrt(n + .5) + 9);
+function dotsStatic(ctx, L, W, H){
+  const D = dotsAt(ctx, L, ctx.T);
+  L.nodes.forEach(g => { const n = (D.occ[g.id] || []).length, r = occR(n); g.w = g.h = 2 * r; g.rx = r; });
+  L.labels = L.nodes.map(g => ({x: g.x, y: g.y + g.h / 2 + 14, t: ctx.nodes.find(n => n.id === g.id).label, s: plural((D.occ[g.id] || []).length, 'member'), anchor: 'middle', cls: ''}));
+  const lit = ctx.src && E.focus() && E.focus().attr === 'flow_member' ? new Set(E.focus().values || [E.focus().value]) : null;
+  const dots = D.dots.map(d => `<circle data-dv="1" class="fl-dot${lit ? (lit.has(d.m) ? ' fl-lit' : ' fl-dim') : ''}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="2.7" fill="${E.payerColor(ctx.V.payerOf[d.m]) || '#666'}" data-cfd="flow_member" data-cfv="${esc(d.m)}"><title>${esc(memberTitle(ctx, d.m))}</title></circle>`).join('');
+  return wrapSVG(W, H, L, ctx, `<g class="fl-dots">${dots}</g>`).replace('class="fl-svg', 'class="fl-svg fl-nodes-soft');
+}
+function memberTitle(ctx, m){
+  const vs = ctx.V.byMember[m] || [], nm = id => (ctx.nodes.find(n => n.id === id) || {label: id}).label;
+  return `Member ${m} (${E.payerName(ctx.V.payerOf[m]) || ''}): ${vs.map(v => `${nm(v.node)} ${v.start.slice(5).replace('-', '/')}`).join(' → ')}`;
+}
+
+
+// ------------------------------------------------------------------ the public face
+// Every entry point draws under its ctx's environment (synchronous, so a host's formats never leak into another's).
+const under = f => function(ctx, ...rest){ const save = E; E = Object.assign({}, DEFAULT, (ctx && ctx.E) || {}); try { return f.call(this, ctx, ...rest); } finally { E = save; } };
+// One flow from rows: the grammar's pieces, ready to lay out. rows are claim grain {member_key, svc, <attr>, paid, payer, status}.
+function compute(rows, nodeRows, board, o){
+  o = o || {};
+  const F = C.fields(board), m = C.mode(board), attr = F.attr || 'bill_kind', kind = F.weight || 'members';
+  const V = C.visits(rows, nodeRows, attr), Vall = V;
+  V.stayers = Object.values(V.byMember).filter(vs => vs.length < 2).length;
+  if (o.movers){ for (const [mm, vs] of Object.entries(V.byMember)) if (vs.length < 2){ delete V.byMember[mm]; V.nVisits--; V.claims -= vs[0].claims; } }
+  const ctx = {F, m, attr, nodes: nodeRows, kind, V, Vall, T: o.T == null ? null : o.T, src: !!o.src, E: o.E || {}, P: {src: !!o.src}};
+  ctx.G = C.graph(V, kind);
+  if (m === 'alluvial') ctx.S = C.steps(V, kind, o.K || 5);
+  ctx.hy = C.hybrid(board);
+  if (ctx.hy === 'payer') ctx.B = C.breakdown(V);
+  return ctx;
+}
+// A DOMParser mount: SVG markup under an svg-namespaced wrapper, HTML under a body; nodes imported, never innerHTML.
+function mount(el, markup){
+  while (el.firstChild) el.removeChild(el.firstChild);
+  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>${markup}</body></html>`, 'text/html');
+  [...doc.body.childNodes].forEach(n => el.appendChild(el.ownerDocument.importNode(n, true)));
+}
+// draw(el, rows, nodeRows, board, {width, height, T, movers, pick, onPick, payers, money, focus})
+//   payers: {code: {name, color}}; money: cents -> text; focus: {attr, values} to highlight; onPick({attr, value, members})
+function draw(el, rows, nodeRows, board, o){
+  o = o || {};
+  const W = o.width || el.clientWidth || 900, H = o.height || Math.round(W * .56);
+  const pay = o.payers || null, env = {};
+  if (pay){ env.payers = Object.keys(pay); env.payerColor = p => (pay[p] || {}).color || '#777'; env.payerName = p => (pay[p] || {}).name || p; }
+  if (o.money) env.money = o.money;
+  if (o.focus) env.focus = () => o.focus;
+  const ctx = compute(rows, nodeRows, board, {T: o.T, movers: o.movers, K: o.K, src: !!o.focus, E: env});
+  mount(el, `<div class="fl-view">${under(staticSVG)(ctx, W, H)}</div>`);
+  if (o.onPick && !el.__flPick){ el.__flPick = true; el.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-cfd]'); if (!t || !el.__flCtx) return;
+    const attr = t.dataset.cfd, value = t.dataset.cfv; el.__flOnPick({attr, value, members: [...memberSetOf(el.__flCtx, attr, value)].sort(), additive: e.ctrlKey || e.metaKey}); }); }
+  el.__flCtx = ctx; el.__flOnPick = o.onPick;
+  return {mode: ctx.m, hybrid: ctx.hy, members: Object.keys(ctx.V.byMember).length, visits: ctx.V.nVisits, moves: ctx.V.nMoves, span: C.span(ctx.V)};
+}
+function staticSVG(ctx, W, H){
+  const L = layout(ctx, W, H);
+  if (ctx.m === 'dots') return dotsStatic(ctx, L, W, H) + (ctx.hy === 'strip' ? `<div class="fl-strip fl-tstrip"><div class="fl-sscroll">${stripSVG(ctx, W, ctx.T)}</div></div>` : '');
+  const key = ctx.hy === 'payer' ? `<div class="fl-legend fl-tkey"><span class="small">Bars = paid by payer, one scale (tallest ${esc(E.money(glyphMax(ctx)))}):</span>${E.payers.map(p => `<span><i style="background:${E.payerColor(p)}"></i>${esc(E.payerName(p))}</span>`).join('')}</div>` : '';
+  return wrapSVG(W, H, L, ctx, `<g class="fl-glyphs">${glyphsSVG(ctx, L)}</g>`) + key;
+}
+root.FlowView = {
+  draw, compute, mount, parsePick, PAD, posOf, bentLink, bandPath, bez, seats, occR, pickOf, esc, plural, MON, ORD, ATTR_NAME, W8, fmtK, DEFAULT,
+  layout: under(layout), staticSVG: under(staticSVG), glyphsSVG: under(glyphsSVG), stripSVG: under(stripSVG), dotsAt: under(dotsAt), labelsSVG,
+  nodeTitle: under(nodeTitle), linkTitle: under(linkTitle), memberTitle: under(memberTitle), litOf: under(litOf), litMembers: under(litMembers), glyphMax,
+  fmtW: (ctx, kind, v) => under(() => fmtW(kind, v))(ctx),
+};
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // SPDX-License-Identifier: Apache-2.0
@@ -8163,7 +8604,7 @@ root.FlowCore = FlowCore;
 // three flow attributes), tileBody (a flow pinned to the dashboard), renderAll and switchTab (the Flows tab).
 'use strict';
 (function(){
-if (typeof state === 'undefined' || !window.FlowCore || !window.SnapKit) return;
+if (typeof state === 'undefined' || !window.FlowCore || !window.FlowView || !window.SnapKit) return;
 const C = window.FlowCore, NS = 'http://www.w3.org/2000/svg';
 const FL = window.FLOWS = {
   nodes: {bill_kind: C.preset('bill_kind'), specialty: C.preset('specialty')},
@@ -8231,7 +8672,7 @@ function computeAt(board, srcId, o){
   const V = C.visits(rows, nodes, attr);
   V.stayers = Object.values(V.byMember).filter(vs => vs.length < 2).length;
   if (movers){ for (const [mm, vs] of Object.entries(V.byMember)) if (vs.length < 2){ delete V.byMember[mm]; V.nVisits--; V.claims -= vs[0].claims; } }
-  const out = {F, m, attr, nodes, kind, P, V, keep, nAll: all.length, nRows: rows.length, movers, T: 'T' in o ? o.T : FL.T, cutoff: state.cutoff};
+  const out = {F, m, attr, nodes, kind, P, V, keep, nAll: all.length, nRows: rows.length, movers, T: 'T' in o ? o.T : FL.T, cutoff: state.cutoff, src: P.src, E: STUDIO_ENV};
   out.G = C.graph(V, kind);
   if (m === 'alluvial') out.S = C.steps(V, kind, FL.K);
   out.hy = C.hybrid(board);
@@ -8239,262 +8680,16 @@ function computeAt(board, srcId, o){
   return out;
 }
 
-// ------------------------------------------------------------------ layouts: every mode as the same kind of glyphs, so one morphs into the next
-// node glyph {key, base, x, y, w, h, rx, fill}  (x, y = centre; a circle is a square with rx = w/2)
-// link glyph {key, base, p: [x0,y0,x1,y1,x2,y2,x3,y3], w0, w1, fill}  (a band around a cubic centreline)
-const PAD = {l: 64, r: 64, t: 34, b: 42};
-const posOf = (n, W, H) => ({x: PAD.l + n.x * (W - PAD.l - PAD.r), y: PAD.t + n.y * (H - PAD.t - PAD.b)});
-function bentLink(a, b, ra, rb, bend){
-  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d, px = -uy, py = ux, k = d * (bend == null ? .1 : bend);
-  const x0 = a.x + ux * ra, y0 = a.y + uy * ra, x3 = b.x - ux * rb, y3 = b.y - uy * rb;
-  return [x0, y0, x0 + dx * .3 + px * k, y0 + dy * .3 + py * k, x3 - dx * .3 + px * k, y3 - dy * .3 + py * k, x3, y3];
-}
-function layout(ctx, W, H){
-  const {m, nodes, G, kind} = ctx, vis = nodes.filter(n => !n.hidden), out = {nodes: [], links: [], labels: [], heads: [], m};
-  if (m === 'empty') return out;
-  const lab = (x, y, t, s, anchor, cls) => out.labels.push({x, y, t, s, anchor: anchor || 'middle', cls: cls || ''});
-  if (m === 'map' || m === 'bubbles' || m === 'network' || m === 'dots'){
-    const maxw = Math.max(1, ...vis.map(n => (G.nodes[n.id] || {}).w || 0));
-    const R = {};
-    vis.forEach(n => {
-      const p = posOf(n, W, H), g = G.nodes[n.id], w = g ? g.w : 0;
-      const r = m === 'bubbles' ? 7 + 50 * Math.sqrt(w / maxw) : m === 'dots' ? 22 : 17;
-      if (ctx.hy === 'payer'){
-        // a node drawn as a chart: a card (still the node: drag, drop, pick), its bars drawn on top by glyphsSVG
-        const sc = Math.min(1, Math.max(.72, W / 1000)), cw = Math.round((m === 'bubbles' ? 84 + 56 * Math.sqrt(w / maxw) : 112) * sc), ch = Math.round(cw * .7);
-        R[n.id] = Math.max(cw, ch) / 2 * .78;
-        out.nodes.push({key: 'n:' + n.id, base: 'n:' + n.id, id: n.id, x: p.x, y: p.y, w: cw, h: ch, rx: 8, fill: n.color, empty: !g, card: true});
-        lab(p.x, p.y + ch / 2 + 14, n.label, g ? (m === 'bubbles' ? fmtW(kind, w) : fmt('paid', g.paid) + ' paid') : '', 'middle');
-        return;
-      }
-      R[n.id] = r;
-      out.nodes.push({key: 'n:' + n.id, base: 'n:' + n.id, id: n.id, x: p.x, y: p.y, w: 2 * r, h: 2 * r, rx: r, fill: n.color, empty: !g});
-      lab(p.x, p.y + r + 14, n.label, m === 'bubbles' ? fmtW(kind, w) : '', 'middle');
-    });
-    if (m === 'network' || m === 'dots'){
-      const maxl = Math.max(1, ...Object.values(G.links).map(l => l.w));
-      for (const l of Object.values(G.links)){
-        const a = vis.find(n => n.id === l.a), b = vis.find(n => n.id === l.b); if (!a || !b) continue;
-        const pa = posOf(a, W, H), pb = posOf(b, W, H);
-        const wide = m === 'dots' && ctx.F.weight ? 1 + 9 * l.w / maxl : 0;
-        out.links.push({key: 'l:' + l.key, base: 'l:' + l.key, a: l.a, b: l.b, p: bentLink(pa, pb, R[l.a] + 2, R[l.b] + 6), w0: wide || (m === 'dots' ? 1.3 : 2.1), w1: wide || (m === 'dots' ? 1.3 : 1), fill: a.color, data: l});
-      }
-    }
-    return out;
-  }
-  if (m === 'sankey') return sankey(ctx, W, H, out, lab);
-  return alluvial(ctx, W, H, out, lab);
-}
-// Columns come from the map: nodes whose x positions are close share a column, left to right as the person placed them.
-function columnsOf(vis){
-  const s = vis.slice().sort((a, b) => a.x - b.x), cols = [];
-  s.forEach(n => { const c = cols[cols.length - 1]; if (c && n.x - c[0].x < .075) c.push(n); else cols.push([n]); });
-  cols.forEach(c => c.sort((a, b) => a.y - b.y));
-  return cols;
-}
-function sankey(ctx, W, H, out, lab){
-  const {nodes, G, kind} = ctx, vis = nodes.filter(n => !n.hidden && G.nodes[n.id]);
-  const cols = columnsOf(vis), colOf = {}; cols.forEach((c, i) => c.forEach(n => colOf[n.id] = i));
-  const links = Object.values(G.links).filter(l => colOf[l.a] != null && colOf[l.b] != null);
-  // A move back to an earlier column (a return) would cross the whole chart. It goes forward instead, into a hollow
-  // copy of its node in a "back to" column on the right, so every band reads left to right. Visit order unrolls them.
-  const isBack = l => colOf[l.b] <= colOf[l.a], back = links.filter(isBack);
-  const ghosts = vis.filter(n => back.some(l => l.b === n.id)).sort((a, b) => a.y - b.y);
-  const all = ghosts.length ? [...cols, ghosts.map(n => Object.assign({}, n, {ghost: true}))] : cols;
-  const top = PAD.t + 34, gap = 38, bw = 13, bottom = H - PAD.b - 4;
-  const tgt = l => isBack(l) ? 'g:' + l.b : l.b;
-  const inW = {}, outW = {}; links.forEach(l => { outW[l.a] = (outW[l.a] || 0) + l.w; inW[tgt(l)] = (inW[tgt(l)] || 0) + l.w; });
-  const kOf = (n) => n.ghost ? 'g:' + n.id : n.id;
-  const val = n => n.ghost ? inW[kOf(n)] || 0 : Math.max(inW[n.id] || 0, outW[n.id] || 0);
-  const k = Math.min(...all.map(c => (bottom - top - gap * (c.length - 1)) / Math.max(1e-9, c.reduce((s, n) => s + val(n), 0))));
-  const x0 = PAD.l + 70, x1 = W - PAD.r - 100, step = all.length > 1 ? (x1 - x0) / (all.length - 1) : 0;
-  const box = {};
-  all.forEach((c, i) => {
-    const tot = c.reduce((s, n) => s + Math.max(3, val(n) * k), 0) + gap * (c.length - 1);
-    let y = top + (bottom - top - tot) / 2;
-    c.forEach(n => { const h = Math.max(3, val(n) * k), x = x0 + i * step, id = kOf(n); box[id] = {x, y, h}; y += h + gap;
-      out.nodes.push({key: n.ghost ? 'n:' + id : 'n:' + n.id, base: 'n:' + n.id, id: n.id, ghost: !!n.ghost, x: x + bw / 2, y: box[id].y + h / 2, w: bw, h, rx: 3, fill: n.color});
-      // labels sit beside the bar, away from the middle of the chart; the sub-line says what the bar is (what flows
-      // through it) and what the node holds in all, so a short bar beside a big number is not a surprise
-      const first = i === 0, last = i === all.length - 1 && all.length > 1, through = val(n), total = n.ghost ? through : G.nodes[n.id].w;
-      const short = v => kind === 'paid' ? fmt('paid', v) : fmtN.format(v);
-      const sub = n.ghost ? `back here: ${fmtW(kind, through)}` : through < total ? `${short(through)} moving · ${short(total)} in all` : fmtW(kind, total);
-      if (first || last) lab(first ? x - 7 : x + bw + 7, box[id].y + h / 2 - 6, (n.ghost ? '↺ ' : '') + n.label, sub, first ? 'end' : 'start', 'side');
-      else lab(x + bw / 2, box[id].y - 24, n.label, sub, 'middle', 'top'); });
-  });
-  if (ghosts.length) out.heads.push({x: x1 + bw / 2, y: PAD.t - 2, t: 'Back to'});
-  // ports: bands leave and arrive in the order of the other end's height, so they don't cross at the node
-  const yOf = id => box[id].y, outOff = {}, inOff = {};
-  vis.forEach(n => { let o = 0; links.filter(l => l.a === n.id).sort((a, b) => yOf(tgt(a)) - yOf(tgt(b))).forEach(l => { outOff[l.key] = o; o += l.w * k; }); });
-  Object.keys(box).forEach(id => { let i = 0; links.filter(l => tgt(l) === id).sort((a, b) => yOf(a.a) - yOf(b.a)).forEach(l => { inOff[l.key] = i; i += l.w * k; }); });
-  links.forEach(l => {
-    const A = box[l.a], B = box[tgt(l)], w = Math.max(.8, l.w * k), sy = A.y + outOff[l.key] + w / 2, ty = B.y + inOff[l.key] + w / 2;
-    const sx = A.x + bw, tx = B.x, mx = sx + (tx - sx) / 2;
-    out.links.push({key: 'l:' + l.key, base: 'l:' + l.key, a: l.a, b: l.b, p: [sx, sy, mx, sy, mx, ty, tx, ty], w0: w / 2, w1: w / 2, fill: (nodes.find(n => n.id === l.a) || {}).color, back: isBack(l), data: l});
-  });
-  out.back = back.length;
-  return out;
-}
-function alluvial(ctx, W, H, out, lab){
-  const {nodes, S, kind} = ctx, vis = nodes.filter(n => !n.hidden), yOrder = vis.slice().sort((a, b) => a.y - b.y).map(n => n.id);
-  const top = PAD.t + 18, bottom = H - PAD.b, gap = 12, bw = 13;
-  const colTot = S.cols.map(c => Object.values(c).reduce((s, n) => s + n.w, 0));
-  const k = Math.min(...S.cols.map((c, i) => (bottom - top - gap * (Object.keys(c).length - 1)) / Math.max(1e-9, colTot[i])));
-  const x0 = PAD.l + 20, x1 = W - PAD.r - 70, step = S.K > 1 ? (x1 - x0) / (S.K - 1) : 0, box = {};
-  S.cols.forEach((c, i) => {
-    const ids = yOrder.filter(id => c[id]); let y = top + (bottom - top - (ids.reduce((s2, id) => s2 + Math.max(1.5, c[id].w * k), 0) + gap * (ids.length - 1))) / 2;
-    const x = x0 + i * step;
-    out.heads.push({x: x + bw / 2, y: PAD.t - 6, t: ORD[i] + ' visit'});
-    ids.forEach(id => { const h = Math.max(1.5, c[id].w * k), n = nodes.find(q => q.id === id), key = id + '@' + i; box[key] = {x, y, h};
-      out.nodes.push({key: 'n:' + key, base: 'n:' + id, id, step: i, x: x + bw / 2, y: y + h / 2, w: bw, h, rx: 3, fill: n.color});
-      if (h >= 8) lab(i === S.K - 1 && S.K > 1 ? x - 5 : x + bw + 5, y + h / 2 - 1, n.label, h >= 24 ? fmtW(kind, c[id].w) : '', i === S.K - 1 && S.K > 1 ? 'end' : 'start', 'side');
-      y += h + gap; });
-  });
-  const outOff = {}, inOff = {};
-  const yb = key => (box[key] || {y: 0}).y;
-  S.cols.forEach((c, i) => Object.keys(c).forEach(id => {
-    let o = 0; S.links.filter(l => l.k === i + 1 && l.a === id).sort((a, b) => yb(a.b + '@' + (i + 1)) - yb(b.b + '@' + (i + 1))).forEach(l => { outOff[l.key] = o; o += l.w * k; });
-    let q = 0; S.links.filter(l => l.k === i && l.b === id).sort((a, b) => yb(a.a + '@' + (i - 1)) - yb(b.a + '@' + (i - 1))).forEach(l => { inOff[l.key] = q; q += l.w * k; });
-  }));
-  S.links.forEach(l => {
-    const A = box[l.a + '@' + (l.k - 1)], B = box[l.b + '@' + l.k]; if (!A || !B) return;
-    const w = Math.max(.6, l.w * k), sy = A.y + outOff[l.key] + w / 2, ty = B.y + inOff[l.key] + w / 2, sx = A.x + bw, tx = B.x, mx = (sx + tx) / 2;
-    out.links.push({key: 'l:' + l.key, base: 'l:' + l.a + '>' + l.b, a: l.a, b: l.b, k: l.k, p: [sx, sy, mx, sy, mx, ty, tx, ty], w0: w / 2, w1: w / 2, fill: (nodes.find(n => n.id === l.a) || {}).color, data: l});
-  });
-  if (S.beyond) lab(PAD.l + 6, H - PAD.b + 22, `${plural(S.beyond, 'member')} had more than ${S.K} visits; later visits aren’t drawn (columns stop where fewer than 3 members are left)`, '', 'start', 'note');
-  return out;
-}
-
-// ------------------------------------------------------------------ drawing: a band around a cubic centreline
-function bandPath(g){
-  const [x0, y0, x1, y1, x2, y2, x3, y3] = g.p;
-  const n = (ax, ay, bx, by) => { let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy); if (d < 1e-6) return [0, -1]; return [-dy / d, dx / d]; };
-  const [n0x, n0y] = Math.hypot(x1 - x0, y1 - y0) > 1e-6 ? n(x0, y0, x1, y1) : n(x0, y0, x3, y3);
-  const [n1x, n1y] = Math.hypot(x3 - x2, y3 - y2) > 1e-6 ? n(x2, y2, x3, y3) : n(x0, y0, x3, y3);
-  const a = g.w0, b = g.w1, f = v => v.toFixed(1);
-  return `M${f(x0 + n0x * a)},${f(y0 + n0y * a)}C${f(x1 + n0x * a)},${f(y1 + n0y * a)} ${f(x2 + n1x * b)},${f(y2 + n1y * b)} ${f(x3 + n1x * b)},${f(y3 + n1y * b)}L${f(x3 - n1x * b)},${f(y3 - n1y * b)}C${f(x2 - n1x * b)},${f(y2 - n1y * b)} ${f(x1 - n0x * a)},${f(y1 - n0y * a)} ${f(x0 - n0x * a)},${f(y0 - n0y * a)}Z`;
-}
-const bez = (p, u) => { const v = 1 - u; return [v*v*v*p[0] + 3*v*v*u*p[2] + 3*v*u*u*p[4] + u*u*u*p[6], v*v*v*p[1] + 3*v*v*u*p[3] + 3*v*u*u*p[5] + u*u*u*p[7]]; };
-
-// What a glyph stands for, as a pick and in words.
-function nodeTitle(ctx, id, step){
-  if (ctx.B && step == null) return nodeTitle0(ctx, id, step) + (ctx.B[id] ? ' · paid by payer: ' + PAYERS.filter(p => ctx.B[id][p]).map(p => `${SRC_NAME[p]} ${fmt('paid', ctx.B[id][p].paid)} (${plural(ctx.B[id][p].members, 'member')})`).join(', ') : '');
-  return nodeTitle0(ctx, id, step);
-}
-function nodeTitle0(ctx, id, step){
-  const n = ctx.nodes.find(q => q.id === id), g = ctx.G.nodes[id];
-  if (step != null && ctx.S){ const c = ctx.S.cols[step][id]; return `${n.label}, ${['1st','2nd','3rd','4th','5th'][step]} visit: ${fmtW(ctx.kind, c.w)}${ctx.kind !== 'members' ? ` (${plural(c.members, 'member')})` : ''}`; }
-  return g ? `${n.label}: ${plural(g.members, 'member')}, ${plural(g.visits, 'visit')}, ${fmt('paid', g.paid)} paid. Source values: ${n.values.join(', ')}` : `${n.label}: no visits${n.values.length ? '' : ' (no source values)'}. Source values: ${n.values.join(', ') || 'none'}`;
-}
-function linkTitle(ctx, g){
-  const a = ctx.nodes.find(q => q.id === g.a), b = ctx.nodes.find(q => q.id === g.b), d = g.data;
-  if (g.k != null) return `${a.label} then ${b.label} (${['','2nd','3rd','4th','5th'][g.k]} visit): ${fmtW(ctx.kind, d.w)}`;
-  return `${a.label} then ${b.label}: ${plural(d.members, 'member')}, ${plural(d.moves, 'move')}, ${fmt('paid', d.paid)} paid at the visit it reaches${g.back ? ' (goes back to an earlier column)' : ''}`;
-}
-const pickOf = (ctx, g) => g.p ? {attr: 'care_path', value: `${ctx.attr}|${g.a}>${g.b}${g.k != null ? '@' + g.k : ''}`} : {attr: 'care_node', value: `${ctx.attr}|${g.id}${g.step != null ? '@' + g.step : ''}`};
-// Highlight for the view that made the pick: lit or dim, never filtered.
-function litOf(ctx, g){
-  const F = state.dashFocus; if (!F || !ctx.P.src) return null;
-  const vals = (F.values || [F.value]);
-  if (F.attr === 'flow_member'){ const vs = vals.flatMap(v => (ctx.V.byMember[v] || [])); return g.p ? vs.some((v, i) => i && !v.cut && vs[i - 1].node === g.a && v.node === g.b && (g.k == null || v.i === g.k)) : vs.some(v => v.node === g.id && (g.step == null || v.i === g.step)); }
-  const P = vals.map(parsePick).filter(q => q.attr === ctx.attr), sameStep = (k, q) => q.k == null || k == null || k === q.k;
-  if (F.attr === 'care_node') return g.p ? P.some(q => (g.a === q.a && sameStep(g.k - 1, q)) || (g.b === q.a && sameStep(g.k, q))) : P.some(q => g.id === q.a && sameStep(g.step, q));
-  if (F.attr === 'care_path') return g.p ? P.some(q => g.a === q.a && g.b === q.b && sameStep(g.k, q)) : P.some(q => (g.id === q.a && sameStep(g.step == null ? null : g.step + 1, q)) || (g.id === q.b && sameStep(g.step, q)));
-  return null;
-}
-// ------------------------------------------------------------------ hybrids: a chart inside each node, and a journey strip under the dots
-const PAYERS = ['BB', 'HW', 'EC'];
-// paid (cents) in a few characters, for a value printed inside a card: $205k, $2.7k, $1.2M
-const fmtK = c => { const d = c / 100; return d >= 1e6 ? '$' + (d / 1e6).toFixed(1) + 'M' : d >= 1e4 ? '$' + Math.round(d / 1e3) + 'k' : d >= 1e3 ? '$' + (d / 1e3).toFixed(1) + 'k' : '$' + Math.round(d); };
-const glyphMax = ctx => Math.max(1, ...Object.values(ctx.B || {}).flatMap(n => Object.values(n).map(c => c.paid)));
-// Bars share one scale across every node, so a tall bar in one card means more paid than a short one in another.
-function glyphsSVG(ctx, L){
-  if (ctx.hy !== 'payer' || !ctx.B) return '';
-  const max = glyphMax(ctx);
-  return L.nodes.filter(g => g.card).map(g => {
-    const b = ctx.B[g.id] || {}, padX = 9, padT = 17, padB = 15, iw = g.w - 2 * padX, ih = g.h - padT - padB, bw = iw / PAYERS.length, s = litOf(ctx, g);
-    const x0 = g.x - g.w / 2 + padX, base = g.y + g.h / 2 - padB, top = PAYERS.reduce((a, p) => b[p] && (!a || b[p].paid > b[a].paid) ? p : a, null);
-    const bars = PAYERS.map((p, i) => { const c = b[p], h = c && c.paid > 0 ? Math.max(3, ih * c.paid / max) : 0, x = x0 + i * bw + bw * .14;
-      return `<rect class="fl-gbar" x="${x.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(bw * .72).toFixed(1)}" height="${h.toFixed(1)}" fill="${SRC_COL[p]}" data-payer="${p}" data-paid-cents="${c ? c.paid : 0}"/>` +
-        (p === top ? `<text class="fl-gval" x="${(x + bw * .36).toFixed(1)}" y="${(base - h - 3).toFixed(1)}" text-anchor="middle">${esc(fmtK(c.paid))}</text>` : '') +
-        `<text class="fl-gtick" x="${(x + bw * .36).toFixed(1)}" y="${(base + 11).toFixed(1)}" text-anchor="middle">${p}</text>`; }).join('');
-    return `<g class="fl-glyph${s === null ? '' : s ? ' fl-lit' : ' fl-dim'}" data-for="${esc(g.id)}"><line class="fl-gbase" x1="${x0.toFixed(1)}" x2="${(x0 + iw).toFixed(1)}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}"/>${bars}</g>`;
-  }).join('');
-}
-// The strip: one row per member, each visit a bar on the calendar in its node's colour. Same rows as the dots.
-function stripSVG(ctx, W, T){
-  const sp = C.span(ctx.V); if (!sp) return '';
-  // members who moved first (their rows carry colour), then those who stayed at one node; rows stay big enough to click
-  const ord0 = C.stripOrder(ctx.V, ctx.nodes), mv = ord0.filter(m => ctx.V.byMember[m].length > 1), order = [...mv, ...ord0.filter(m => ctx.V.byMember[m].length < 2)];
-  const n = order.length, rh = n > 45 ? 6 : 9, top = 38, sep = mv.length && mv.length < n ? 16 : 0, H = top + n * rh + sep + 6;
-  const yOf = i => top + i * rh + (i >= mv.length ? sep : 0);
-  const x = t => PAD.l + (t - sp.t0) / Math.max(1, sp.t1 - sp.t0) * (W - PAD.l - PAD.r), col = {}; ctx.nodes.forEach(nd => col[nd.id] = nd.color);
-  const F = state.dashFocus, lit = F && ctx.P.src ? litMembers(ctx, F) : null;
-  const months = []; for (let d = new Date(sp.t0); d.getTime() <= sp.t1; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))){ const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); if (t >= sp.t0) months.push(t); }
-  const axis = months.map(t => `<line class="fl-sgrid" x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${top - 4}" y2="${H - 4}"/><text class="fl-stick" x="${(x(t) + 3).toFixed(1)}" y="${top - 9}">${MON[new Date(t).getUTCMonth()]}</text>${new Date(t).getUTCMonth() ? '' : `<text class="fl-stick yr" x="${(x(t) + 3).toFixed(1)}" y="${top - 23}">${new Date(t).getUTCFullYear()}</text>`}`).join('') +
-    (sep ? `<text class="fl-ssep" x="${PAD.l}" y="${(top + mv.length * rh + 11).toFixed(1)}">${esc(plural(n - mv.length, 'member'))} with one visit (never moved)</text>` : '');
-  const rows = order.map((m, i) => { const y = yOf(i), vs = ctx.V.byMember[m], cls = lit ? (lit.has(m) ? ' fl-lit' : ' fl-dim') : '';
-    return `<g class="fl-srow${cls}" data-cfd="flow_member" data-cfv="${esc(m)}"><rect class="fl-shit" x="${PAD.l - 6}" y="${y}" width="${W - PAD.l - PAD.r + 12}" height="${rh}"/>${vs.map(v => { const a = x(C.t(v.start)), b = Math.max(a + 2, x(C.t(v.end) + C.DAY));
-      return `<rect class="fl-svis" x="${a.toFixed(1)}" y="${(y + .5).toFixed(1)}" width="${(b - a).toFixed(1)}" height="${Math.max(1.5, rh - 1)}" fill="${col[v.node]}" data-node="${esc(v.node)}"/>`; }).join('')}<title>${esc(memberTitle(ctx, m))}</title></g>`; }).join('');
-  const cur = T != null && ctx.F.date ? `<line class="fl-scur" x1="${x(T).toFixed(1)}" x2="${x(T).toFixed(1)}" y1="${top - 4}" y2="${H - 2}"/>` : '';
-  return `<svg class="fl-ssvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Journey strip: ${esc(plural(n, 'member'))}, each visit on the calendar" data-t0="${sp.t0}" data-t1="${sp.t1}" data-w="${W}">${axis}${rows}${cur}</svg>`;
-}
-// Members a pick means, for highlighting the strip (the same sets the cross-filter uses).
-function litMembers(ctx, F){
-  const vals = F.values || [F.value], out = new Set();
-  if (F.attr === 'flow_member') vals.forEach(v => out.add(v));
-  else if (/^care_/.test(F.attr)) vals.forEach(v => FL.memberSet(F.attr, v).forEach(k => out.add(k)));
-  else return null;
-  return out;
-}
+// ------------------------------------------------------------------ the drawing lives in view.js (FlowView), shared with the BI plugins
+// Studio's environment: its formats, payer colours, the dashboard focus, and what a pick means through Studio's key sets.
+const V_ = window.FlowView;
+const STUDIO_ENV = {money: c => fmt('paid', c), payers: ['BB', 'HW', 'EC'], payerColor: p => SRC_COL[p], payerName: p => SRC_NAME[p],
+  focus: () => state.dashFocus, memberSet: (attr, v) => FL.memberSet(attr, v)};
+const {PAD, posOf, bentLink, bandPath, bez, seats, occR, pickOf, fmtK, glyphMax} = V_;
+const PAYERS = STUDIO_ENV.payers;
+const layout = V_.layout, staticSVG = V_.staticSVG, glyphsSVG = V_.glyphsSVG, stripSVG = V_.stripSVG, dotsAt = V_.dotsAt, labelsSVG = V_.labelsSVG;
+const nodeTitle = V_.nodeTitle, linkTitle = V_.linkTitle, memberTitle = V_.memberTitle, litOf = V_.litOf, litMembers = V_.litMembers;
 FL.glyphsSVG = glyphsSVG; FL.stripSVG = stripSVG;
-
-// ------------------------------------------------------------------ the static picture (a flow pinned to the dashboard, the GIF's first frame, tests)
-function staticSVG(ctx, W, H){
-  const L = layout(ctx, W, H);
-  if (ctx.m === 'dots') return dotsStatic(ctx, L, W, H) + (ctx.hy === 'strip' ? `<div class="fl-strip fl-tstrip"><div class="fl-sscroll">${stripSVG(ctx, W, null)}</div></div>` : '');
-  const key = ctx.hy === 'payer' ? `<div class="fl-legend fl-tkey"><span class="small">Bars = paid by payer, one scale (tallest ${esc(fmt('paid', glyphMax(ctx)))}):</span>${PAYERS.map(p => `<span><i style="background:${SRC_COL[p]}"></i>${esc(SRC_NAME[p])}</span>`).join('')}</div>` : '';
-  return wrapSVG(W, H, L, ctx, `<g class="fl-glyphs">${glyphsSVG(ctx, L)}</g>`) + key;
-}
-function wrapSVG(W, H, L, ctx, extra){
-  const cls = g => { const s = litOf(ctx, g); return s === null ? '' : s ? ' dsl-sel fl-lit' : ' dsl-dim fl-dim'; };
-  const ln = L.links.map(g => `<path class="fl-link${g.back ? ' back' : ''}${cls(g)}" d="${bandPath(g)}" fill="${g.fill}" data-cfd="care_path" data-cfv="${esc(pickOf(ctx, g).value)}" data-key="${esc(g.key)}"><title>${esc(linkTitle(ctx, g))}</title></path>`).join('');
-  const nd = L.nodes.map(g => `<rect class="fl-node${g.empty ? ' empty' : ''}${g.ghost ? ' ghost' : ''}${g.card ? ' card' : ''}${cls(g)}" x="${(g.x - g.w / 2).toFixed(1)}" y="${(g.y - g.h / 2).toFixed(1)}" width="${g.w.toFixed(1)}" height="${g.h.toFixed(1)}" rx="${g.rx.toFixed(1)}" fill="${g.fill}" style="--nc:${g.fill}" data-cfd="care_node" data-cfv="${esc(pickOf(ctx, g).value)}" data-key="${esc(g.key)}"><title>${esc(nodeTitle(ctx, g.id, g.step))}</title></rect>`).join('');
-  return `<svg class="fl-svg fl-${L.m}" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(C.MODE_NAME[L.m] || '')} of ${esc(ATTR_NAME[ctx.attr])}">${ln}${nd}${extra}${labelsSVG(L)}</svg>`;
-}
-function labelsSVG(L){
-  return L.heads.map(h => `<text class="fl-head" x="${h.x.toFixed(1)}" y="${h.y.toFixed(1)}" text-anchor="middle">${esc(h.t)}</text>`).join('') +
-    L.labels.map(l => `<text class="fl-lab ${l.cls}" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor}"${l.cls === 'side' ? ' dominant-baseline="middle"' : ''}>${esc(l.t)}${l.s ? `<tspan class="fl-sub" ${l.cls === 'side' ? `x="${l.x.toFixed(1)}" dy="13"` : `x="${l.x.toFixed(1)}" dy="13"`}>${esc(l.s)}</tspan>` : ''}</text>`).join('');
-}
-// Dots at rest: every member where they were last seen at the end of the window (or at FL.T when time is on).
-function seats(n){ const out = []; for (let i = 0; i < n; i++){ const r = 3.5 * Math.sqrt(i + .5), a = i * 2.39996; out.push([r * Math.cos(a), r * Math.sin(a)]); } return out; }
-function dotsAt(ctx, L, T){
-  const span = C.span(ctx.V); if (!span) return {dots: [], occ: {}};
-  const at = T == null || !ctx.F.date ? span.t1 : T, pos = {}; L.nodes.forEach(g => pos[g.id] = g);
-  const occ = {}, dots = [], byKey = new Map();
-  for (const m of Object.keys(ctx.V.byMember)){
-    const w = C.whereAt(ctx.V.byMember[m], at, 6); if (!w) continue;
-    if (w.at){ if (!pos[w.at]) continue; (occ[w.at] = occ[w.at] || []).push(m); const d = {m, at: w.at, visit: w.visit}; dots.push(d); byKey.set(m, d); }
-    else { const a = pos[w.from], b = pos[w.to]; if (!a || !b) continue; const lk = L.links.find(g => g.a === w.from && g.b === w.to); const p = lk ? lk.p : bentLink(a, b, 0, 0);
-      const u = w.u < .5 ? 2 * w.u * w.u : 1 - Math.pow(-2 * w.u + 2, 2) / 2, [x, y] = bez(p, u); dots.push({m, x, y, moving: true, from: w.from, to: w.to, visit: w.visit}); }
-  }
-  for (const [id, ms] of Object.entries(occ)){ const s = seats(ms.length), g = pos[id]; ms.sort().forEach((m, i) => { const d = byKey.get(m); d.x = g.x + s[i][0]; d.y = g.y + s[i][1]; }); }
-  return {dots, occ, at};
-}
-const occR = n => Math.max(18, 3.5 * Math.sqrt(n + .5) + 9);
-function dotsStatic(ctx, L, W, H){
-  const D = dotsAt(ctx, L, ctx.T);
-  L.nodes.forEach(g => { const n = (D.occ[g.id] || []).length, r = occR(n); g.w = g.h = 2 * r; g.rx = r; });
-  L.labels = L.nodes.map(g => ({x: g.x, y: g.y + g.h / 2 + 14, t: ctx.nodes.find(n => n.id === g.id).label, s: plural((D.occ[g.id] || []).length, 'member'), anchor: 'middle', cls: ''}));
-  const lit = ctx.P.src && state.dashFocus && state.dashFocus.attr === 'flow_member' ? new Set(state.dashFocus.values || [state.dashFocus.value]) : null;
-  const dots = D.dots.map(d => `<circle data-dv="1" class="fl-dot${lit ? (lit.has(d.m) ? ' fl-lit' : ' fl-dim') : ''}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="2.7" fill="${SRC_COL[ctx.V.payerOf[d.m]] || '#666'}" data-cfd="flow_member" data-cfv="${esc(d.m)}"><title>${esc(memberTitle(ctx, d.m))}</title></circle>`).join('');
-  return wrapSVG(W, H, L, ctx, `<g class="fl-dots">${dots}</g>`).replace('class="fl-svg', 'class="fl-svg fl-nodes-soft');
-}
-function memberTitle(ctx, m){
-  const vs = ctx.V.byMember[m] || [], nm = id => (ctx.nodes.find(n => n.id === id) || {label: id}).label;
-  return `Member ${m} (${SRC_NAME[ctx.V.payerOf[m]] || ''}): ${vs.map(v => `${nm(v.node)} ${v.start.slice(5).replace('-', '/')}`).join(' → ')}`;
-}
-
 // ------------------------------------------------------------------ the live stage: persistent elements, tweened from frame to frame
 function Stage(svg){ this.svg = svg; this.gL = svgEl('g', {class: 'fl-links'}); this.gN = svgEl('g', {class: 'fl-nodes'}); this.gG = svgEl('g', {class: 'fl-glyphs'}); this.gD = svgEl('g', {class: 'fl-dots'}); this.gT = svgEl('g', {class: 'fl-labels'});
   svg.append(this.gL, this.gN, this.gG, this.gD, this.gT); this.cur = new Map(); this.els = new Map(); this.anim = 0; }
@@ -8695,6 +8890,10 @@ function draw(animate){
   if (FL.hyOff){ const t = `${FL.hyOff} came off: it doesn’t fit ${aAn(C.MODE_NAME[ctx.m] || '')}. ${FL.hyOff === PIECES.g_payer.label ? 'Charts fit in a map, bubbles or a network.' : 'The strip goes with the dots.'}`; say(t); VIEW.hyNote = {t, m: ctx.m}; FL.hyOff = null; noteUI(ctx); }
   FL.last = {mode: ctx.m, visits: ctx.V.nVisits, moves: ctx.V.nMoves, members: Object.keys(ctx.V.byMember).length};
 }
+// A prompt hook: a recipe in the gallery's format (FlowCore.fromRecipe) becomes the board, through the board, so it
+// can be undone and replayed like a person's snaps. Returns {board} or {why, fix} and leaves the board alone then.
+FL.apply = function(recipe){ const r = C.fromRecipe(recipe); if (!r.board) return r; if (state.tab !== 'flows') switchTab('flows'); mount(); VIEW.board.set(r.board); return {board: FL.board, mode: C.mode(FL.board), hybrid: C.hybrid(FL.board)}; };
+FL.recipe = () => C.toRecipe(FL.board);
 FL.draw = draw; FL.compute = compute; FL.layout = layout; FL.staticSVG = staticSVG;
 
 // ------------------------------------------------------------------ dots, live: positions glide toward where the store says each member is
@@ -8974,6 +9173,1789 @@ renderAll = function(){ const r = baseAll.apply(this, arguments); if (state.tab 
 const baseSwitch = switchTab;
 switchTab = function(t){ const r = baseSwitch.apply(this, arguments); document.body.classList.toggle('wide', ['bar', 'trip', 'flow', 'flows'].includes(t)); if (t === 'flows' && VIEW.board) VIEW.board.adopt(FL.board); if (t === 'flows') draw(false); return r; };
 if (/^#flows$/.test(location.hash)) switchTab('flows');
+})();
+
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// FlowLayers: a layered Sankey. The same flow, one layer per period, stacked; the layer in front is drawn in full and
+// every layer behind it still shows how the flow is changing:
+//   ghost years   the other years' bands and bars as outlines on the same frame (solid before the front year, dotted
+//                 after it, fainter the farther away), so a growing band sits inside its future rings and a shrinking
+//                 one inside its past rings
+//   trend badges  each node's eleven values as a sparkline (the front year marked) and its change over the range
+//   change tint   the deck of layers under the chart: every year's card tints its bands blue where that year had more
+//                 than the front year and red where it had less, so the drift reads across the deck at a glance
+//   pulses        stepping to a year flashes the bands that grew and fades the ones that shrank (not under less motion)
+// One scale for every layer and node slots that never move, so a width is comparable across years.
+//
+// Rows are flow rows {year, from, to, quads}: nothing here knows about energy except the node table it is handed.
+// The pure part (model, trend, frame, layoutYear, mode, recipes) runs in node; the drawing makes markup strings and
+// mounts them with DOMParser (no innerHTML), so the BI plugins can take it like FlowView.
+(function(root){
+'use strict';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fq = v => (v >= 10 ? v.toFixed(1) : v.toFixed(2));
+const fmtQ = v => fq(v) + ' quads';
+
+// ------------------------------------------------------------------ the model: one graph per year, and every series
+function model(data){
+  const years = data.years.slice(), nodes = data.nodes.map(n => Object.assign({}, n)), byYear = {};
+  years.forEach(y => byYear[y] = {links: {}, nodes: {}});
+  for (const r of data.rows){
+    const G = byYear[r.year]; if (!G) continue;
+    const key = r.from + '>' + r.to; G.links[key] = {key, a: r.from, b: r.to, w: r.quads, msn: r.msn};
+    const A = G.nodes[r.from] = G.nodes[r.from] || {id: r.from, in: 0, out: 0}, B = G.nodes[r.to] = G.nodes[r.to] || {id: r.to, in: 0, out: 0};
+    A.out += r.quads; B.in += r.quads;
+  }
+  years.forEach(y => Object.values(byYear[y].nodes).forEach(n => n.w = Math.max(n.in, n.out)));
+  const linkKeys = [...new Set(data.rows.map(r => r.from + '>' + r.to))];
+  const series = {}, nodeSeries = {};
+  linkKeys.forEach(k => series[k] = years.map(y => (byYear[y].links[k] || {w: 0}).w));
+  nodes.forEach(n => nodeSeries[n.id] = years.map(y => (byYear[y].nodes[n.id] || {w: 0}).w));
+  return {data, years, nodes, byYear, linkKeys, series, nodeSeries, node: id => nodes.find(n => n.id === id)};
+}
+// The change across a series: first to last, how steady (the share of year-on-year steps going the main way), slope.
+function trend(s){
+  const n = s.length, f = s[0], l = s[n - 1]; let up = 0, down = 0;
+  for (let i = 1; i < n; i++){ if (s[i] > s[i - 1]) up++; else if (s[i] < s[i - 1]) down++; }
+  const xm = (n - 1) / 2, ym = s.reduce((a, b) => a + b, 0) / n; let num = 0, den = 0;
+  s.forEach((v, i) => { num += (i - xm) * (v - ym); den += (i - xm) * (i - xm); });
+  const pct = f ? (l - f) / f : (l ? Infinity : 0), dir = Math.abs(pct) < .03 ? 'flat' : pct > 0 ? 'up' : 'down';
+  return {first: f, last: l, pct, ratio: f ? l / f : null, slope: den ? num / den : 0, steady: n > 1 ? Math.max(up, down) / (n - 1) : 1, up, down, dir};
+}
+// A badge in words and a glyph, so direction is never colour alone.
+// The year the cues compare against: the first year, or the last one when the first is in front.
+const refYear = (M, y) => y === M.years[0] ? M.years[M.years.length - 1] : M.years[0];
+// The biggest movers between the front year and the reference year, in words (the line over the chart), earlier → later.
+function movers(M, y, k){
+  const r = refYear(M, y), i = M.years.indexOf(y), j = M.years.indexOf(r);
+  const list = M.nodes.filter(n => n.col === 0 && n.id !== 'imports').map(n => { const lo = Math.min(i, j), hi = Math.max(i, j), a = M.nodeSeries[n.id][lo], b = M.nodeSeries[n.id][hi]; return {id: n.id, label: n.label, a, b, lr: a > .05 && b > .05 ? Math.log(b / a) : 0}; })
+    .filter(x => Math.abs(x.lr) > Math.log(1.03)).sort((p, q) => Math.abs(q.lr) - Math.abs(p.lr)).slice(0, k || 4);
+  const word = x => { const t = x.b / x.a; return t >= 2 ? t.toFixed(1) + '×' : (t >= 1 ? '+' : '−') + Math.round(Math.abs(t - 1) * 100) + '%'; };
+  return {ref: r, list, text: (y === M.years[0] ? `From ${y} to ${r}: ` : `Since ${r}: `) + list.map(x => `${x.label} ${word(x)}`).join(', ') + '.'};
+}
+function badge(t){
+  if (t.dir === 'flat') return {glyph: '≈', text: 'flat', cls: 'flat'};
+  if (t.dir === 'up') return {glyph: '▲', text: t.ratio >= 2 ? t.ratio.toFixed(1) + '×' : '+' + Math.round(t.pct * 100) + '%', cls: 'up'};
+  return {glyph: '▼', text: '−' + Math.round(-t.pct * 100) + '%', cls: 'down'};
+}
+// Change of one value against the front year's: what a deck card's tint encodes.
+function delta(w, w0){ const d = w0 > 1e-9 ? (w - w0) / w0 : (w > 1e-9 ? 1 : 0); return Math.abs(d) < .03 ? 0 : d; }
+
+// ------------------------------------------------------------------ the frame: one scale and fixed node slots for every layer
+// A node's slot is as tall as its biggest year (or tall enough for its label), so bars grow down from a fixed top and
+// a band's width is comparable across layers. k (px per quad) is the largest scale at which every column fits.
+function frame(M, W, H, o){
+  o = o || {};
+  const top = o.top == null ? 34 : o.top, bottom = H - (o.bottom == null ? 22 : o.bottom), gap = o.gap == null ? 6 : o.gap, minSlot = o.minSlot == null ? 27 : o.minSlot, bw = o.bw || 14;
+  const cols = [0, 1, 2].map(c => M.nodes.filter(n => n.col === c)), max = {};
+  M.nodes.forEach(n => max[n.id] = Math.max(0, ...M.nodeSeries[n.id]));
+  let k = Infinity;
+  for (const c of cols){
+    if (!c.length) continue;
+    const avail = bottom - top - gap * (c.length - 1); let kk = avail / Math.max(1e-9, c.reduce((s, n) => s + max[n.id], 0));
+    for (let it = 0; it < 6; it++){ const big = c.filter(n => max[n.id] * kk >= minSlot), small = c.length - big.length, sum = big.reduce((s, n) => s + max[n.id], 0); if (sum) kk = (avail - small * minSlot) / sum; }
+    k = Math.min(k, kk);
+  }
+  const X = o.X || [Math.round(W * .2), Math.round(W * .5), Math.round(W * .78)], slot = {};
+  cols.forEach((c, ci) => {
+    const hs = c.map(n => Math.max(minSlot, max[n.id] * k)), tot = hs.reduce((a, b) => a + b, 0) + gap * (c.length - 1);
+    let y = top + Math.max(0, (bottom - top - tot) / 2);
+    c.forEach((n, i) => { slot[n.id] = {x: X[ci], y0: y, hs: hs[i], max: max[n.id]}; y += hs[i] + gap; });
+  });
+  return {W, H, k, bw, slot, X, top, bottom};
+}
+// One year on the frame: bars from the top of their slot, bands leaving and arriving in the order of the other end.
+function layoutYear(M, Fr, y){
+  const G = M.byYear[y], k = Fr.k, bw = Fr.bw, nodes = {}, links = [];
+  for (const n of M.nodes){ const s = Fr.slot[n.id], g = G.nodes[n.id], w = g ? g.w : 0; nodes[n.id] = {id: n.id, x: s.x, y: s.y0, h: w > 0 ? Math.max(1.5, w * k) : 0, w}; }
+  const L = Object.values(G.links).filter(l => Fr.slot[l.a] && Fr.slot[l.b]), outO = {}, inO = {};
+  M.nodes.forEach(n => {
+    let o = 0; L.filter(l => l.a === n.id).sort((a, b) => Fr.slot[a.b].y0 - Fr.slot[b.b].y0).forEach(l => { outO[l.key] = o; o += l.w * k; });
+    let i = 0; L.filter(l => l.b === n.id).sort((a, b) => Fr.slot[a.a].y0 - Fr.slot[b.a].y0).forEach(l => { inO[l.key] = i; i += l.w * k; });
+  });
+  for (const l of L){
+    const A = nodes[l.a], B = nodes[l.b], w = Math.max(.6, l.w * k), sy = A.y + outO[l.key] + w / 2, ty = B.y + inO[l.key] + w / 2;
+    const sx = A.x + bw, tx = B.x, mx = sx + (tx - sx) / 2;
+    links.push({key: l.key, a: l.a, b: l.b, w: l.w, hw: w / 2, p: [sx, sy, mx, sy, mx, ty, tx, ty]});
+  }
+  return {year: y, nodes, links};
+}
+function bandPath(p, hw){
+  const f = v => v.toFixed(1), [x0, y0, x1, y1, x2, y2, x3, y3] = p;
+  return `M${f(x0)},${f(y0 - hw)}C${f(x1)},${f(y1 - hw)} ${f(x2)},${f(y2 - hw)} ${f(x3)},${f(y3 - hw)}L${f(x3)},${f(y3 + hw)}C${f(x2)},${f(y2 + hw)} ${f(x1)},${f(y1 + hw)} ${f(x0)},${f(y0 + hw)}Z`;
+}
+// Geometry between two layouts (a step from one year to the next): bands and bars move, nothing pops.
+function tween(A, B, u){
+  const e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, mix = (a, b) => a + (b - a) * e, links = [], nodes = {};
+  const byA = {}; A.links.forEach(l => byA[l.key] = l);
+  for (const l of B.links){ const a = byA[l.key] || Object.assign({}, l, {hw: 0}); links.push(Object.assign({}, l, {hw: mix(a.hw, l.hw), p: l.p.map((v, i) => mix(a.p[i], v))})); }
+  for (const id of Object.keys(B.nodes)){ const a = A.nodes[id] || B.nodes[id], b = B.nodes[id]; nodes[id] = Object.assign({}, b, {y: mix(a.y, b.y), h: mix(a.h, b.h)}); }
+  return {year: B.year, nodes, links};
+}
+
+// ------------------------------------------------------------------ the grammar: pieces on the layers board
+// Draw [nodes] linked by [flows into] sized by [quads] layered by [year] with cues [ghost years, trend badges, change tint]
+const PIECES = {
+  n_energy: {label: 'US energy', rail: 'nodes', teeth: ['node'], tip: 'Nodes: Coal, Natural gas, Solar … then Fossil fuels, Nuclear, Renewables, then the US total (EIA Table 1.3)'},
+  l_flow: {label: 'Flows into', rail: 'links', teeth: ['node'], tip: 'Links: each source flows into its group, each group into the total'},
+  w_quads: {label: 'Quads', rail: 'weight', teeth: ['node'], tip: 'Weight: quadrillion Btu; links become bands as wide as the energy they carry'},
+  t_year: {label: 'Year', rail: 'layer', teeth: ['node', 'link'], tip: 'Layers: one Sankey per year, 2015–2025, stacked; the front one drawn in full'},
+  c_ghost: {label: 'Ghost years', rail: 'cues', teeth: ['layer'], tip: 'Cue: the other years as outlines behind the front one'},
+  c_trend: {label: 'Trend badges', rail: 'cues', teeth: ['layer'], tip: 'Cue: a sparkline and the change since the first year on every node'},
+  c_tint: {label: 'Change tint', rail: 'cues', teeth: ['layer'], tip: 'Cue: the deck of years tinted blue (more than the front year) or red (less)'},
+};
+const MODES = ['nodes', 'network', 'sankey', 'layered'];
+const MODE_NAME = {empty: 'Empty board', nodes: 'Nodes', network: 'Network', sankey: 'Sankey', layered: 'Layered Sankey'};
+const on = (b, r) => ((b || {})[r] || []).length > 0;
+function mode(b){
+  if (!on(b, 'nodes')) return 'empty';
+  if (on(b, 'links') && on(b, 'weight') && on(b, 'layer')) return 'layered';
+  if (on(b, 'links') && on(b, 'weight')) return 'sankey';
+  if (on(b, 'links')) return 'network';
+  return 'nodes';
+}
+const cuesOf = b => mode(b) === 'layered' ? {ghost: (b.cues || []).includes('c_ghost'), trend: (b.cues || []).includes('c_trend'), tint: (b.cues || []).includes('c_tint')} : {ghost: false, trend: false, tint: false};
+// Whether a piece fits, and if not, why and the one change that makes it fit (the board shows both).
+function fit(id, rail, st){
+  const P = PIECES[id];
+  if (rail === 'nodes') return {ok: true, forecast: 'draws the nodes in their columns'};
+  if (!on(st, 'nodes')) return {ok: false, plain: 'Every flow starts from nodes. Snap in US energy first.', why: `${P.label} attaches to nodes, and the board has none.`, clashes: [],
+    fixes: [{label: `Snap in US energy, then ${P.label}`, apply: s => { s.nodes = ['n_energy']; s[rail] = [id]; if (rail === 'layer' || rail === 'cues'){ s.links = ['l_flow']; s.weight = ['w_quads']; if (rail === 'cues') s.layer = ['t_year']; } }}]};
+  if (rail === 'layer' && !(on(st, 'links') && on(st, 'weight'))) return {ok: false, plain: 'A layer is a whole Sankey for one year, so the board needs bands first: links to join the nodes and a weight to make them wide.', why: 'layers need links and a weight', clashes: [],
+    fixes: [{label: 'Snap in Flows into and Quads, then Year', apply: s => { s.links = ['l_flow']; s.weight = ['w_quads']; s.layer = ['t_year']; }}]};
+  if (rail === 'cues' && !on(st, 'layer')) return {ok: false, plain: `${P.label} shows how the other years differ from the one in front, and there is only one year until the board is layered. Snap in Year.`, why: 'a cue needs layers', clashes: [],
+    fixes: [{label: `Snap in Year and ${P.label}`, apply: s => { s.links = ['l_flow']; s.weight = ['w_quads']; s.layer = ['t_year']; s.cues = [...new Set([...(s.cues || []), id])]; }}]};
+  const next = Object.assign({}, st, {[rail]: rail === 'cues' ? [...new Set([...(st.cues || []), id])] : [id]});
+  return {ok: true, forecast: rail === 'cues' ? `adds ${P.label.toLowerCase()}` : `draws ${MODE_NAME[mode(next)].toLowerCase() === 'layered sankey' ? 'a layered Sankey: one layer per year' : 'a ' + MODE_NAME[mode(next)].toLowerCase()}`};
+}
+// Taking a piece out takes out what depends on it.
+function after(st){
+  if (!on(st, 'nodes')){ ['links', 'weight', 'layer', 'cues'].forEach(r => st[r] = []); return; }
+  if (!(on(st, 'links') && on(st, 'weight'))) st.layer = [];
+  if (!on(st, 'layer')) st.cues = [];
+}
+// Recipes in the gallery's shared format (semantic-layer/ux/hybrids/README.md), with the words it lacks listed.
+const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads'", "layers: {by: 'year'} (one Sankey per year, stacked)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change)"];
+const CUE_ID = {ghost: 'c_ghost', trend: 'c_trend', tint: 'c_tint'};
+function toRecipe(b){
+  const m = mode(b); if (m === 'empty') return null;
+  const r = {nodes: {by: 'energy'}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' ? 'band' : m === 'network' ? 'line' : 'bar'}};
+  if (on(b, 'weight')) r.size = 'quads';
+  if (m === 'layered'){ r.layers = {by: 'year'}; r.cues = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); }
+  return r;
+}
+function fromRecipe(r){
+  if (!r || !r.nodes || r.nodes.by !== 'energy') return {why: 'Layered flows have node rows for US energy (EIA).', fix: {path: 'nodes.by', value: 'energy'}};
+  const b = {nodes: ['n_energy'], links: [], weight: [], layer: [], cues: []}, mark = (r.draw || {}).mark;
+  if (r.links){ if (r.links.via !== 'flow') return {why: 'Energy links are flow rows: from a source into its group, from a group into the total.', fix: {path: 'links.via', value: 'flow'}}; b.links = ['l_flow']; }
+  if (r.size){ if (r.size !== 'quads') return {why: `Energy is sized in quads (quadrillion Btu), not ${r.size}.`, fix: {path: 'size', value: 'quads'}}; b.weight = ['w_quads']; }
+  if ((mark === 'band' || r.layers) && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'flow'}}};
+  if (mark === 'band' && !b.weight.length) b.weight = ['w_quads'];
+  if (r.layers){ if (r.layers.by !== 'year') return {why: `The EIA rows are annual: layers go by year, not ${r.layers.by}.`, fix: {path: 'layers.by', value: 'year'}}; b.weight = ['w_quads']; b.layer = ['t_year']; }
+  for (const c of r.cues || []){
+    if (!CUE_ID[c]) return {why: `The cues are ghost, trend and tint, not ${c}.`, fix: {path: 'cues', value: ['ghost', 'trend', 'tint']}};
+    if (!b.layer.length) return {why: 'A cue shows how the other layers differ from the front one, so it needs layers.', fix: {path: 'layers', value: {by: 'year'}}};
+    b.cues.push(CUE_ID[c]);
+  }
+  return {board: b};
+}
+
+// ------------------------------------------------------------------ drawing
+// change has its own pair, teal for more and orange for less, used by no fuel, so a tint never reads as a category
+const DIV = {up: '#0e9f9a', down: '#ef6c00', flat: '#aab0b8'};
+function spark(s, x, y, w, h, at){
+  const lo = Math.min(...s), hi = Math.max(...s), sx = i => x + i * w / (s.length - 1), sy = v => y + h - (hi > lo ? (v - lo) / (hi - lo) : .5) * h;
+  return `<g class="lx-spark"><path d="${s.map((v, i) => (i ? 'L' : 'M') + sx(i).toFixed(1) + ',' + sy(v).toFixed(1)).join('')}"/><circle cx="${sx(at).toFixed(1)}" cy="${sy(s[at]).toFixed(1)}" r="2.4"/></g>`;
+}
+function linkTitle(M, l, y){
+  const a = M.node(l.a), b = M.node(l.b), s = M.series[l.key], t = trend(s), bd = badge(t);
+  return `${a.label} → ${b.label}, ${y}: ${fmtQ(l.w)}. ${M.years[0]}–${M.years[M.years.length - 1]}: ${fq(t.first)} → ${fq(t.last)} (${bd.glyph} ${bd.text})${l.key.startsWith('imports') ? '. ' + a.note : ''}`;
+}
+function nodeTitle(M, id, y){
+  const n = M.node(id), s = M.nodeSeries[id], i = M.years.indexOf(y), t = trend(s), bd = badge(t);
+  return `${n.label}, ${y}: ${fmtQ(s[i])}. ${M.years.map((yy, j) => yy + ' ' + fq(s[j])).join(' · ')}. Change ${M.years[0]}–${M.years[M.years.length - 1]}: ${bd.glyph} ${bd.text}${n.note ? '. ' + n.note : ''}`;
+}
+// The stage: the front layer, the cues for the layers behind, and the labels. m is the board's mode.
+function stageSVG(M, Fr, y, m, cues, o){
+  o = o || {};
+  const yi = M.years.indexOf(y), Ly = layoutYear(M, Fr, y), col = id => M.node(id).color, out = [];
+  out.push(`<text class="lx-yearmark" x="${Fr.W - 18}" y="${Fr.H - 18}" text-anchor="end" aria-hidden="true">${m === 'layered' ? y : ''}</text>`);
+  if (cues.ghost){
+    const g = [];
+    M.years.forEach((yy, j) => {
+      if (yy === y) return;
+      // each other year is a faint fill (they pile up where years agree, so the spread of a band is the change) and an
+      // outline; the reference year (the first, or the last when the first is in front) gets a stronger outline
+      const L = layoutYear(M, Fr, yy), d = Math.abs(j - yi), op = Math.max(.2, .75 - d * .06), fut = j > yi, ref = yy === refYear(M, y);
+      L.links.forEach(l => g.push(`<path class="lx-ghost${fut ? ' fut' : ''}${ref ? ' ref' : ''}" d="${bandPath(l.p, l.hw)}" fill="${col(l.a)}" stroke="${col(l.a)}" stroke-opacity="${(ref ? .95 : op).toFixed(2)}" data-year="${yy}"/>`));
+      Object.values(L.nodes).forEach(n => n.h && g.push(`<rect class="lx-ghost${fut ? ' fut' : ''}" x="${n.x}" y="${n.y.toFixed(1)}" width="${Fr.bw}" height="${n.h.toFixed(1)}" stroke="${col(n.id)}" stroke-opacity="${op.toFixed(2)}"/>`));
+    });
+    out.push(`<g class="lx-ghosts" aria-hidden="true">${g.join('')}</g>`);
+  }
+  if (m !== 'nodes'){
+    out.push('<g class="lx-links">' + Ly.links.map(l => m === 'network'
+      ? `<path class="lx-line" d="M${l.p[0].toFixed(1)},${(Ly.nodes[l.a].y + 8).toFixed(1)}C${l.p[2].toFixed(1)},${(Ly.nodes[l.a].y + 8).toFixed(1)} ${l.p[4].toFixed(1)},${(Ly.nodes[l.b].y + 8).toFixed(1)} ${l.p[6].toFixed(1)},${(Ly.nodes[l.b].y + 8).toFixed(1)}" stroke="${col(l.a)}" data-key="${esc(l.key)}"><title>${esc(M.node(l.a).label + ' → ' + M.node(l.b).label)}</title></path>`
+      : `<path class="lx-band" d="${bandPath(l.p, l.hw)}" fill="${col(l.a)}" data-key="${esc(l.key)}" tabindex="-1"><title>${esc(linkTitle(M, l, y))}</title></path>`).join('') + '</g>');
+  }
+  out.push('<g class="lx-nodes">' + M.nodes.map(n => { const g = Ly.nodes[n.id], h = m === 'nodes' || m === 'network' ? 16 : g.h;
+    return h ? `<rect class="lx-node" x="${g.x}" y="${g.y.toFixed(1)}" width="${Fr.bw}" height="${h.toFixed(1)}" rx="2" fill="${n.color}" data-node="${esc(n.id)}"><title>${esc(nodeTitle(M, n.id, y))}</title></rect>` : ''; }).join('') + '</g>');
+  // labels: sources on the left, groups beside their bar, the total on the right; value in quads; badge + sparkline
+  const lab = [];
+  M.nodes.forEach(n => {
+    const g = Ly.nodes[n.id], s = Fr.slot[n.id], left = n.col === 0, x = left ? g.x - 8 : g.x + Fr.bw + 8, cy = s.y0 + Math.min(12, Math.max(9, (m === 'sankey' || m === 'layered' ? g.h : 16) / 2));
+    const val = m === 'sankey' || m === 'layered' ? fmtQ(g.w) : '';
+    lab.push(`<text class="lx-lab${left ? ' l' : ''}" x="${x}" y="${cy.toFixed(1)}" text-anchor="${left ? 'end' : 'start'}">${esc(n.label)}${val ? `<tspan class="lx-val" x="${x}" dy="13">${esc(val)}</tspan>` : ''}</text>`);
+    if (cues.trend && val){
+      // the badge and sparkline sit on the value line, beyond the value: left of it for sources, right of it otherwise
+      const bd = badge(trend(M.nodeSeries[n.id])), vy = cy + 13, sw = 38, vw = 64;
+      const sx = left ? x - vw - sw - 4 : x + vw + 4, tx = left ? sx - 6 : n.col === 1 ? x + vw + 8 : sx + sw + 6;
+      const mid = n.col === 1;   // the groups sit among the bands: a badge, no sparkline
+      lab.push(`<g class="lx-badge ${bd.cls}">${mid ? '' : spark(M.nodeSeries[n.id], sx, vy - 9, sw, 10, yi)}<text x="${tx}" y="${vy.toFixed(1)}" text-anchor="${left ? 'end' : 'start'}"><tspan class="g" fill="${DIV[bd.cls]}">${bd.glyph}</tspan> ${esc(bd.text)}</text></g>`);
+    }
+  });
+  out.push(`<g class="lx-labels">${lab.join('')}</g>`);
+  const heads = ['Sources', 'Groups', 'Total'];
+  out.push(heads.map((h, i) => `<text class="lx-head" x="${Fr.X[i] + Fr.bw / 2}" y="16" text-anchor="middle">${h}</text>`).join(''));
+  return `<svg class="lx-svg lx-${m}" viewBox="0 0 ${Fr.W} ${Fr.H}" width="100%" role="img" aria-label="${esc(MODE_NAME[m])} of US primary energy${m === 'layered' ? ', ' + y + ' in front' : ''}">${out.join('')}</svg>`;
+}
+// The deck: every layer as a card. Behind the front year, a card's bands are tinted by change against it.
+function deckHTML(M, y, cues){
+  const Fr = frame(M, 132, 76, {top: 4, bottom: 4, gap: 2, minSlot: 2, bw: 4, X: [14, 62, 110]}), F0 = M.byYear[y];
+  return `<div class="lx-deck" role="listbox" aria-label="Layers: one per year" aria-orientation="horizontal">${M.years.map(yy => {
+    const L = layoutYear(M, Fr, yy), front = yy === y;
+    const bands = L.links.map(l => { const d = delta(l.w, (F0.links[l.key] || {w: 0}).w), tint = cues.tint && !front;
+      const fill = tint ? (d > 0 ? DIV.up : d < 0 ? DIV.down : DIV.flat) : M.node(l.a).color, op = tint ? (d ? .35 + .6 * Math.min(1, Math.abs(d) / .5) : .35) : .55;
+      return `<path d="${bandPath(l.p, Math.max(.6, l.hw))}" fill="${fill}" fill-opacity="${op.toFixed(2)}"/>`; }).join('');
+    const bars = Object.values(L.nodes).map(n => n.h ? `<rect x="${n.x}" y="${n.y.toFixed(1)}" width="4" height="${Math.max(1, n.h).toFixed(1)}" fill="${M.node(n.id).color}"/>` : '').join('');
+    const tot = (M.byYear[yy].nodes.total || {w: 0}).w;
+    return `<button type="button" class="lx-card${front ? ' on' : ''}" role="option" aria-selected="${front}" data-year="${yy}" title="${yy}: ${fmtQ(tot)} in all${cues.tint && !front ? ` · tint = change against ${y}` : ''}"><svg viewBox="0 0 132 76" aria-hidden="true">${bands}${bars}</svg><b>${yy}</b></button>`;
+  }).join('')}</div>`;
+}
+function legendHTML(M, y, m, cues){
+  if (m !== 'layered') return `<p class="lx-legend">${m === 'sankey' ? `One year (${y}). Snap in <b>Year</b> to stack every year as a layer.` : m === 'empty' ? 'Snap in US energy to start.' : 'Snap in a weight and the links become bands.'}</p>`;
+  const fy = `<b class="lx-fy">${y}</b>`, r = refYear(M, y);
+  const parts = [`<span>${fy} in front: bands as wide as the energy they carry, one scale for every year (1 quad = 10¹⁵ Btu)</span>`];
+  if (cues.ghost) parts.push(`<span><i class="sw ghost"></i>shadows and outlines = the other years (dotted after the front year); <i class="sw ghost ref"></i><b class="lx-ry">${r}</b> outlined bold</span>`);
+  if (cues.trend) parts.push(`<span><b style="color:${DIV.up}">▲</b> grew · <b style="color:${DIV.down}">▼</b> shrank · ≈ flat (within 3%), ${M.years[0]} to ${M.years[M.years.length - 1]}; the sparkline's dot is the year in front</span>`);
+  if (cues.tint) parts.push(`<span>Deck: <i class="sw" style="background:${DIV.up}"></i>more than ${fy} · <i class="sw" style="background:${DIV.down}"></i>less · <i class="sw" style="background:${DIV.flat}"></i>within 3%</span>`);
+  return `<p class="lx-legend">${parts.join('')}</p>`;
+}
+function mountMarkup(el, markup){
+  while (el.firstChild) el.removeChild(el.firstChild);
+  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>${markup}</body></html>`, 'text/html');
+  [...doc.body.childNodes].forEach(n => el.appendChild(el.ownerDocument.importNode(n, true)));
+}
+const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(root.FEEL && root.FEEL.on && !root.FEEL.on('tile_pulse', null));
+
+// view(el, data, {board, year, width, height, onYear}) -> controller. Draws into el; the caller keeps the board.
+function view(el, data, o){
+  o = o || {};
+  const M = model(data), C = {M, year: o.year || M.years[M.years.length - 1], board: o.board || {nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: ['t_year'], cues: ['c_ghost', 'c_trend', 'c_tint']}, playing: false, timer: 0, raf: 0};
+  const size = () => { const W = Math.max(640, Math.round(o.width || el.clientWidth || 960)); return {W, H: o.height || Math.round(Math.min(560, Math.max(460, W * .5)))}; };
+  function render(){
+    // a redraw replaces the markup: keep keyboard focus where it was (the wrap, or the card in front)
+    const doc = el.ownerDocument, act = doc && doc.activeElement, had = act && el.contains(act), onCard = had && act.closest('.lx-card'), onBtn = had && act.dataset && act.dataset.lx;
+    const {W, H} = size(), m = mode(C.board), cues = cuesOf(C.board);
+    C.Fr = frame(M, W, H, {X: [Math.round(W * (cues.trend ? .27 : .2)), Math.round(W * .55), Math.round(W * (cues.trend ? .79 : .8))]});
+    if (m !== 'layered') C.year = M.years[M.years.length - 1];
+    const head = `<div class="lx-top"><div class="lx-title"><b>US primary energy</b> <span>by source, ${m === 'layered' ? `${M.years[0]}–${M.years[M.years.length - 1]}, one layer per year` : C.year}</span></div>` +
+      (m === 'layered' ? `<p class="lx-say" aria-hidden="true">${esc(movers(M, C.year).text)}</p>` : '') + (m === 'layered' ? `<div class="lx-ctl"><button type="button" data-lx="prev" aria-label="Earlier year">◀</button><button type="button" data-lx="play" aria-pressed="${C.playing}">${C.playing ? '❚❚ Pause' : '▶ Play the years'}</button><button type="button" data-lx="next" aria-label="Later year">▶</button></div>` : '') + '</div>';
+    mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)} Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).</p><div class="dsl-sr" aria-live="polite"></div></div>`);
+    C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
+    if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
+  }
+  function say(t){ const l = el.querySelector('.dsl-sr'); if (l){ l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } C.said = t; }
+  // Step to a year: the bands glide from the old layout to the new; then the cues redraw for the new front year.
+  function select(y, why){
+    if (C.m !== 'layered' || !M.byYear[y] || y === C.year) return C;
+    const A = C.L, from = C.year; C.year = y;
+    const B = layoutYear(M, C.Fr, y), F0 = M.byYear[from], F1 = M.byYear[y];
+    const moved = Object.values(F1.links).map(l => ({key: l.key, d: l.w - (F0.links[l.key] || {w: 0}).w})).filter(x => Math.abs(x.d) > 1e-6).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+    const grew = moved.filter(x => x.d > 0).map(x => x.key), shrank = moved.filter(x => x.d < 0).map(x => x.key);
+    const big = moved.slice(0, 4), top = big[0] ? `${M.node(big[0].key.split('>')[0]).label} ${big[0].d > 0 ? '+' : '−'}${fq(Math.abs(big[0].d))}` : 'no change';
+    say(`${y} in front. Biggest change from ${from}: ${top} quads.`);
+    labelsTo(y);
+    const done = () => { cancelAnimationFrame(C.raf); C.raf = 0; render(); pulse(grew, shrank, big); if (o.onYear) o.onYear(y, why); };
+    if (reduced() || !A){ done(); return C; }
+    const svg = el.querySelector('.lx-svg');   // the ghosts stay up while the front layer glides: they are the cue
+    const paths = {}; svg && svg.querySelectorAll('.lx-band').forEach(p => paths[p.dataset.key] = p);
+    const bars = {}; svg && svg.querySelectorAll('.lx-node').forEach(r => bars[r.dataset.node] = r);
+    const t0 = performance.now(), dur = 520;
+    const step = now => { const u = Math.min(1, (now - t0) / dur), T = tween(A, B, u);
+      T.links.forEach(l => paths[l.key] && paths[l.key].setAttribute('d', bandPath(l.p, l.hw)));
+      Object.values(T.nodes).forEach(n => { const r = bars[n.id]; if (r){ r.setAttribute('y', n.y.toFixed(1)); r.setAttribute('height', Math.max(0, n.h).toFixed(1)); } });
+      if (u < 1) C.raf = requestAnimationFrame(step); else done(); };
+    cancelAnimationFrame(C.raf); C.raf = requestAnimationFrame(step);
+    return C;
+  }
+  // every label that names the front year changes the moment the step starts, so the caption, the deck and the watermark agree
+  function labelsTo(y){
+    el.querySelectorAll('.lx-card').forEach(c => { const on = +c.dataset.year === y; c.classList.toggle('on', on); c.setAttribute('aria-selected', String(on)); });
+    el.querySelectorAll('.lx-fy').forEach(b => b.textContent = y);
+    el.querySelectorAll('.lx-ry').forEach(b => b.textContent = refYear(M, y));
+    const s1 = el.querySelector('.lx-say'); if (s1) s1.textContent = movers(M, y).text;
+    const ym = el.querySelector('.lx-yearmark'); if (ym) ym.textContent = y;
+  }
+  // grew: a brief glow; shrank: a brief fade. The biggest movers also sound, through the game-feel layer if it is there.
+  function pulse(grew, shrank, big){
+    const svg = el.querySelector('.lx-svg'); if (!svg) return;
+    const F = root.FEEL, wrap = el.querySelector('.lx-wrap');
+    if (F && F.play) F.play('morph', {el: wrap});
+    big.forEach((x, i) => { const p = svg.querySelector(`.lx-band[data-key="${x.key}"]`); if (F && F.play && p) F.play(x.d > 0 ? 'note' : 'drop', {el: p, i, delay: i * .06}); });
+    if (reduced()) return;
+    grew.forEach(k => { const p = svg.querySelector(`.lx-band[data-key="${k}"]`); p && p.classList.add('lx-grew'); });
+    shrank.forEach(k => { const p = svg.querySelector(`.lx-band[data-key="${k}"]`); p && p.classList.add('lx-shrank'); });
+  }
+  function play(){
+    if (C.m !== 'layered') return C;
+    if (C.playing){ stop(); return C; }
+    C.playing = true; if (C.year === M.years[M.years.length - 1]) { C.year = M.years[0]; render(); }
+    const tick = () => { const i = M.years.indexOf(C.year); if (i >= M.years.length - 1){ stop(); return; } select(M.years[i + 1], 'play'); C.timer = setTimeout(tick, reduced() ? 900 : 1300); };
+    render(); C.timer = setTimeout(tick, 500); return C;
+  }
+  function stop(){ clearTimeout(C.timer); C.timer = 0; if (C.playing){ C.playing = false; render(); } return C; }
+  const stepBy = d => { const i = M.years.indexOf(C.year), j = Math.max(0, Math.min(M.years.length - 1, i + d)); stop(); select(M.years[j], 'key'); };
+  if (!el.__lx){
+    el.__lx = true;
+    el.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-year],[data-lx]'); if (!c || !el.__lxC) return; const K = el.__lxC;
+      if (c.dataset.lx === 'play') K.play(); else if (c.dataset.lx === 'prev') K.stepBy(-1); else if (c.dataset.lx === 'next') K.stepBy(1); else if (c.dataset.year){ K.stop(); K.select(+c.dataset.year, 'click'); } });
+    el.addEventListener('keydown', e => { const K = el.__lxC; if (!K || K.m !== 'layered') return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); K.stepBy(e.key === 'ArrowLeft' ? -1 : 1); }
+      else if (e.key === 'Home' || e.key === 'End'){ e.preventDefault(); K.stop(); K.select(K.M.years[e.key === 'Home' ? 0 : K.M.years.length - 1], 'key'); }
+      else if (e.key === ' ' && e.target.closest('.lx-wrap') && !e.target.closest('button')){ e.preventDefault(); K.play(); } });
+  }
+  Object.assign(C, {render, select, play, stop, stepBy, setBoard: b => { stop(); C.board = JSON.parse(JSON.stringify(b)); render(); return C; }, recipe: () => toRecipe(C.board)});
+  el.__lxC = C;
+  render();
+  return C;
+}
+
+const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
+if (typeof module !== 'undefined' && module.exports) module.exports = FlowLayers;
+root.FlowLayers = FlowLayers;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// Layered flows: real US energy rows (flow/energy/build_energy.py from EIA MER Table 1.3)
+window.FLOW_ENERGY={
+ "title": "US primary energy consumption by source, 2015-2025",
+ "unit": "quadrillion Btu (quads)",
+ "source": "US Energy Information Administration, Monthly Energy Review (October 2026), Table 1.3 Primary Energy Consumption by Source",
+ "source_url": "https://www.eia.gov/totalenergy/data/browser/index.php?tbl=T01.03",
+ "csv_url": "https://www.eia.gov/totalenergy/data/browser/csv.php?tbl=T01.03",
+ "sha256": "cdd863a7954933ba441d0946c6a06a32a91b6c193390eb65f53b46903179ed0e",
+ "licence": "US federal government work, public domain (https://www.eia.gov/about/copyrights_reuse.php)",
+ "note": "2025 is EIA's first annual figure and may be revised. Biomass includes biofuels; petroleum excludes them, as EIA reports it.",
+ "years": [
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "nodes": [
+  {
+   "id": "solar",
+   "label": "Solar",
+   "col": 0,
+   "color": "#d6a600",
+   "msn": "SOTCBUS"
+  },
+  {
+   "id": "wind",
+   "label": "Wind",
+   "col": 0,
+   "color": "#6a4ce2",
+   "msn": "WYTCBUS"
+  },
+  {
+   "id": "hydro",
+   "label": "Hydro",
+   "col": 0,
+   "color": "#1f8fbf",
+   "msn": "HVTCBUS"
+  },
+  {
+   "id": "geo",
+   "label": "Geothermal",
+   "col": 0,
+   "color": "#b65c3a",
+   "msn": "GETCBUS"
+  },
+  {
+   "id": "bio",
+   "label": "Biomass",
+   "col": 0,
+   "color": "#2f8a3a",
+   "msn": "BMTCBUS"
+  },
+  {
+   "id": "nuclear",
+   "label": "Nuclear",
+   "col": 0,
+   "color": "#d64545",
+   "msn": "NUETBUS"
+  },
+  {
+   "id": "gas",
+   "label": "Natural gas",
+   "col": 0,
+   "color": "#257de0",
+   "msn": "NNTCBUS"
+  },
+  {
+   "id": "coal",
+   "label": "Coal",
+   "col": 0,
+   "color": "#55595f",
+   "msn": "CLTCBUS"
+  },
+  {
+   "id": "oil",
+   "label": "Petroleum",
+   "col": 0,
+   "color": "#8a5a2b",
+   "msn": "PMTCBUS"
+  },
+  {
+   "id": "imports",
+   "label": "Net imports",
+   "col": 0,
+   "color": "#9aa0a6",
+   "msn": null,
+   "note": "What the total holds beyond the sources drawn: net imports of electricity and coal coke (EIA Table 1.3 footnotes)"
+  },
+  {
+   "id": "renew",
+   "label": "Renewables",
+   "col": 1,
+   "color": "#1f9e74",
+   "msn": "RETCBUS"
+  },
+  {
+   "id": "nuke",
+   "label": "Nuclear power",
+   "col": 1,
+   "color": "#d64545",
+   "msn": "NUETBUS"
+  },
+  {
+   "id": "fossil",
+   "label": "Fossil fuels",
+   "col": 1,
+   "color": "#5d5f66",
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "id": "total",
+   "label": "US primary energy",
+   "col": 2,
+   "color": "#3b3f46",
+   "msn": "TETCBUS"
+  }
+ ],
+ "rows": [
+  {
+   "year": 2015,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.196551,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.650732,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.849861,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117811,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.008496,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.336886,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2015,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 28.191095,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 15.54887,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.368127,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "renew",
+   "to": "total",
+   "quads": 6.823451,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.336886,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2015,
+   "from": "fossil",
+   "to": "total",
+   "quads": 79.108092,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2015,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.209699,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2016,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.252434,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.774499,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.913775,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117498,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.053445,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.426753,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2016,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 28.400352,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 14.225905,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.711903,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.111651,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.426753,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2016,
+   "from": "fossil",
+   "to": "total",
+   "quads": 78.33816,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2016,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.207766,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2017,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.331366,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.867681,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 1.024736,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117842,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.035305,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.418968,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2017,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 28.048685,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 13.837465,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.043156,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.37693,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.418968,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2017,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.929306,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2017,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.163546,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2018,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.38751,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "wind",
+   "to": "renew",
+   "quads": 0.930341,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.998092,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.11798,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.096018,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.438068,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2018,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 31.162834,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 13.251532,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.89182,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.529941,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.438068,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2018,
+   "from": "fossil",
+   "to": "total",
+   "quads": 81.306186,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2018,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.126031,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2019,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.434742,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.009551,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.982225,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.116293,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.047849,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.451852,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2019,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 32.263692,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 11.315595,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.866381,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.59066,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.451852,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2019,
+   "from": "fossil",
+   "to": "total",
+   "quads": 80.445668,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2019,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.112097,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2020,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.516361,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.153045,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.973355,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.117716,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.535061,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.251075,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2020,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 31.669385,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 9.181109,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 32.331134,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.295536,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.251075,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2020,
+   "from": "fossil",
+   "to": "total",
+   "quads": 73.181628,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2020,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.148497,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2021,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.636353,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.290407,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.858407,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.118007,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.752753,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.130913,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2021,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 31.711113,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 10.548526,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.242737,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "renew",
+   "to": "total",
+   "quads": 7.655928,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.130913,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2021,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.502376,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2021,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.085375,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2022,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.783967,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.481823,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.869339,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.118389,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.979625,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.06102,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2022,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 33.378622,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 9.887939,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.31863,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.233143,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.06102,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2022,
+   "from": "fossil",
+   "to": "total",
+   "quads": 78.585191,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2022,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.084789,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2023,
+   "from": "solar",
+   "to": "renew",
+   "quads": 0.907162,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.436934,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.835948,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.119346,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.020887,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.098974,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2023,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 33.675905,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 8.170788,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.44823,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.320277,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.098974,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2023,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.294923,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2023,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.032066,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2024,
+   "from": "solar",
+   "to": "renew",
+   "quads": 1.137933,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.541898,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.828761,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.116069,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "bio",
+   "to": "renew",
+   "quads": 5.101241,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.165019,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2024,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 34.179341,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 7.912213,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 35.58994,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.725902,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.165019,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2024,
+   "from": "fossil",
+   "to": "total",
+   "quads": 77.681494,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2024,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.009922,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  },
+  {
+   "year": 2025,
+   "from": "solar",
+   "to": "renew",
+   "quads": 1.437607,
+   "msn": "SOTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "wind",
+   "to": "renew",
+   "quads": 1.584501,
+   "msn": "WYTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "hydro",
+   "to": "renew",
+   "quads": 0.842843,
+   "msn": "HVTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "geo",
+   "to": "renew",
+   "quads": 0.116962,
+   "msn": "GETCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "bio",
+   "to": "renew",
+   "quads": 4.853097,
+   "msn": "BMTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "nuclear",
+   "to": "nuke",
+   "quads": 8.195465,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2025,
+   "from": "gas",
+   "to": "fossil",
+   "quads": 34.623877,
+   "msn": "NNTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "coal",
+   "to": "fossil",
+   "quads": 8.670671,
+   "msn": "CLTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "oil",
+   "to": "fossil",
+   "quads": 36.115218,
+   "msn": "PMTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "renew",
+   "to": "total",
+   "quads": 8.835011,
+   "msn": "RETCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "nuke",
+   "to": "total",
+   "quads": 8.195465,
+   "msn": "NUETBUS"
+  },
+  {
+   "year": 2025,
+   "from": "fossil",
+   "to": "total",
+   "quads": 79.409766,
+   "msn": "CLTCBUS+NNTCBUS+PMTCBUS"
+  },
+  {
+   "year": 2025,
+   "from": "imports",
+   "to": "total",
+   "quads": 0.025474,
+   "msn": "TETCBUS-RETCBUS-NUETBUS-(CLTCBUS+NNTCBUS+PMTCBUS)"
+  }
+ ],
+ "checks": [
+  {
+   "year": 2015,
+   "check": "renew sources = group total",
+   "parts": 6.823451,
+   "total": 6.823451
+  },
+  {
+   "year": 2015,
+   "check": "fossil sources = group total",
+   "parts": 79.108092,
+   "total": 79.090311
+  },
+  {
+   "year": 2015,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.478128,
+   "total": 94.478128
+  },
+  {
+   "year": 2016,
+   "check": "renew sources = group total",
+   "parts": 7.111651,
+   "total": 7.111651
+  },
+  {
+   "year": 2016,
+   "check": "fossil sources = group total",
+   "parts": 78.33816,
+   "total": 78.31902
+  },
+  {
+   "year": 2016,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.08433,
+   "total": 94.08433
+  },
+  {
+   "year": 2017,
+   "check": "renew sources = group total",
+   "parts": 7.37693,
+   "total": 7.37693
+  },
+  {
+   "year": 2017,
+   "check": "fossil sources = group total",
+   "parts": 77.929306,
+   "total": 77.900709
+  },
+  {
+   "year": 2017,
+   "check": "bands into the total = TETCBUS",
+   "parts": 93.88875,
+   "total": 93.88875
+  },
+  {
+   "year": 2018,
+   "check": "renew sources = group total",
+   "parts": 7.529941,
+   "total": 7.529941
+  },
+  {
+   "year": 2018,
+   "check": "fossil sources = group total",
+   "parts": 81.306186,
+   "total": 81.280532
+  },
+  {
+   "year": 2018,
+   "check": "bands into the total = TETCBUS",
+   "parts": 97.400226,
+   "total": 97.400226
+  },
+  {
+   "year": 2019,
+   "check": "renew sources = group total",
+   "parts": 7.59066,
+   "total": 7.59066
+  },
+  {
+   "year": 2019,
+   "check": "fossil sources = group total",
+   "parts": 80.445668,
+   "total": 80.424546
+  },
+  {
+   "year": 2019,
+   "check": "bands into the total = TETCBUS",
+   "parts": 96.600277,
+   "total": 96.600277
+  },
+  {
+   "year": 2020,
+   "check": "renew sources = group total",
+   "parts": 7.295538,
+   "total": 7.295536
+  },
+  {
+   "year": 2020,
+   "check": "fossil sources = group total",
+   "parts": 73.181628,
+   "total": 73.168689
+  },
+  {
+   "year": 2020,
+   "check": "bands into the total = TETCBUS",
+   "parts": 88.876736,
+   "total": 88.876736
+  },
+  {
+   "year": 2021,
+   "check": "renew sources = group total",
+   "parts": 7.655927,
+   "total": 7.655928
+  },
+  {
+   "year": 2021,
+   "check": "fossil sources = group total",
+   "parts": 77.502376,
+   "total": 77.45362
+  },
+  {
+   "year": 2021,
+   "check": "bands into the total = TETCBUS",
+   "parts": 93.374592,
+   "total": 93.374592
+  },
+  {
+   "year": 2022,
+   "check": "renew sources = group total",
+   "parts": 8.233143,
+   "total": 8.233143
+  },
+  {
+   "year": 2022,
+   "check": "fossil sources = group total",
+   "parts": 78.585191,
+   "total": 78.529365
+  },
+  {
+   "year": 2022,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.964143,
+   "total": 94.964143
+  },
+  {
+   "year": 2023,
+   "check": "renew sources = group total",
+   "parts": 8.320277,
+   "total": 8.320277
+  },
+  {
+   "year": 2023,
+   "check": "fossil sources = group total",
+   "parts": 77.294923,
+   "total": 77.262487
+  },
+  {
+   "year": 2023,
+   "check": "bands into the total = TETCBUS",
+   "parts": 93.74624,
+   "total": 93.74624
+  },
+  {
+   "year": 2024,
+   "check": "renew sources = group total",
+   "parts": 8.725902,
+   "total": 8.725902
+  },
+  {
+   "year": 2024,
+   "check": "fossil sources = group total",
+   "parts": 77.681494,
+   "total": 77.644271
+  },
+  {
+   "year": 2024,
+   "check": "bands into the total = TETCBUS",
+   "parts": 94.582337,
+   "total": 94.582337
+  },
+  {
+   "year": 2025,
+   "check": "renew sources = group total",
+   "parts": 8.83501,
+   "total": 8.835011
+  },
+  {
+   "year": 2025,
+   "check": "fossil sources = group total",
+   "parts": 79.409766,
+   "total": 79.393074
+  },
+  {
+   "year": 2025,
+   "check": "bands into the total = TETCBUS",
+   "parts": 96.465716,
+   "total": 96.465716
+  }
+ ]
+}
+;
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Layered flows inside Studio's Flows tab: a second board under the care flows, built from the same snap pieces, that
+// draws real US energy data (EIA, window.FLOW_ENERGY, embedded by embed.py) as one Sankey layer per year.
+// FlowLayers (layers.js) does the grammar and the drawing; this file only wires the board, the tab and the prompt hook:
+//   FLOWS.apply({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'quads', layers: {by: 'year'}, cues: [...]})
+// builds it through the board (undoable, replayable), the same way a care-flow recipe does.
+(function(){
+'use strict';
+const L = window.FlowLayers, FL = window.FLOWS, DATA = window.FLOW_ENERGY;
+if (!L || !FL || !DATA) return;
+const HUE = {nodes: '#4b3fd1', links: '#2a86c7', weight: '#c2410c', layer: '#7a4fb0', cues: '#b4236b'};
+const PIECES = {}; Object.entries(L.PIECES).forEach(([id, p]) => PIECES[id] = Object.assign({hue: HUE[p.rail]}, p));
+const FULL = {nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: ['t_year'], cues: ['c_ghost', 'c_trend', 'c_tint']};
+FL.layersBoard = FL.layersBoard || JSON.parse(JSON.stringify(FULL));
+const V = {};
+const SENT = {
+  empty: () => 'Snap in US energy to start.',
+  nodes: () => 'US energy alone is its nodes: sources, then the three groups EIA reports, then the US total.',
+  network: () => '+ Flows into = a network: each source into its group, each group into the total. Add Quads and the links become bands.',
+  sankey: () => '+ Quads = a Sankey for one year. Snap in Year and every year from 2015 to 2025 becomes a layer.',
+  layered: b => `+ Year = a layered Sankey: eleven years stacked, the front one in full.${(b.cues || []).length ? '' : ' Add cues so the layers behind show how the flow changes.'}`,
+};
+function mountLayers(){
+  const wrap = document.querySelector('#flowsmount .fl-wrap'); if (!wrap) return false;
+  if (V.host && wrap.contains(V.host)) return true;
+  const sec = document.createElement('section'); sec.className = 'fl-layers'; sec.id = 'fllayers';
+  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>
+    <h2>Layered flows <span class="fl-tag">real data · US EIA</span></h2>
+    <p class="fl-lede">One Sankey per year, stacked like cards. The year in front is drawn in full; the years behind it show the drift: <b>ghost outlines</b>, <b>trend badges</b> and a <b>tinted deck</b>. Coal shrinks, solar and wind grow, and every width is on one scale. Arrow keys or the deck change the year.</p>
+    <div class="fl-lmain"><div><div class="fl-lboard"></div><p class="fl-lnote" aria-live="polite"></p></div><div class="fl-lstage"></div></div></body></html>`, 'text/html');
+  [...doc.body.childNodes].forEach(n => sec.appendChild(document.importNode(n, true)));
+  wrap.appendChild(sec);
+  // a way down from the top of the tab
+  const acts = wrap.querySelector('.fl-acts');
+  if (acts && !acts.querySelector('[data-fllayers]')){ const b = document.createElement('button'); b.className = 'chipbtn'; b.dataset.fllayers = '1'; b.title = 'Real US energy data, one Sankey layer per year'; b.textContent = '⧉ Layered energy flows'; b.addEventListener('click', () => sec.scrollIntoView({block: 'start', behavior: 'smooth'})); acts.prepend(b); }
+  V.host = sec;
+  // the header says "Invented data" for the whole page; while this board is on screen, it says what is true here instead
+  const pill = document.querySelector('header .draft, .draft');
+  if (pill && 'IntersectionObserver' in window){
+    const orig = {t: pill.textContent, title: pill.title};
+    const set = real => { pill.textContent = real ? 'Real data · US EIA' : orig.t; pill.title = real ? 'This board draws real data: US Energy Information Administration, Monthly Energy Review Table 1.3 (public domain). Everything else in Studio is invented.' : orig.title; pill.classList.toggle('real', real); };
+    V.io = new IntersectionObserver(es => es.forEach(e => set(e.isIntersecting && e.intersectionRatio > .25 && state.tab === 'flows')), {threshold: [0, .25, .5]});
+    V.io.observe(sec); V.pill = set;
+  }
+  V.K = L.view(sec.querySelector('.fl-lstage'), DATA, {board: FL.layersBoard, onYear: y => { FL.layersYear = y; }});
+  V.board = SnapKit.board(sec.querySelector('.fl-lboard'), {
+    name: 'Layered flow board', slots: [{id: 'node', label: 'nodes'}, {id: 'link', label: 'bands'}, {id: 'layer', label: 'layers'}], keyLabel: 'Teeth: what a piece needs',
+    rails: [{id: 'nodes', kw: 'Draw', what: 'nodes', kind: 'socket', max: 1, empty: 'what are the nodes?'},
+      {id: 'links', kw: 'linked by', what: 'links', kind: 'tab', max: 1, empty: 'add links for a network'},
+      {id: 'weight', kw: 'sized by', what: 'weight', kind: 'tab', max: 1, empty: 'a weight makes bands'},
+      {id: 'layer', kw: 'layered by', what: 'a layer per period', kind: 'tab', max: 1, empty: 'stack a Sankey per year'},
+      {id: 'cues', kw: 'with cues', what: 'how the layers behind show change', kind: 'tab', max: 3, empty: 'ghosts, badges, tint'}],
+    pieces: PIECES, tray: Object.keys(PIECES), state: FL.layersBoard, fit: L.fit, after: st => L.after(st), trayLabel: 'Fields',
+    toothWords: {tab: 'needs', socket: 'gives'},
+    tooth: (id, slot, st) => { if (!(PIECES[id].teeth || []).includes(slot)) return ''; const ok = slot === 'node' ? (st.nodes || []).length : slot === 'link' ? (st.links || []).length && (st.weight || []).length : (st.layer || []).length; return ok ? 'lock' : 'clash'; },
+    onChange: (st, ev) => {
+      if (ev.type === 'snap' || ev.type === 'fix'){ const was = JSON.stringify(st); L.after(st); if (JSON.stringify(st) !== was && V.board) V.board.render(); }
+      FL.layersBoard = JSON.parse(JSON.stringify(st)); draw(); },
+    replayPause: 800,
+  });
+  draw();
+  return true;
+}
+function draw(){
+  if (!V.K) return;
+  V.K.setBoard(FL.layersBoard);
+  const m = L.mode(FL.layersBoard), n = V.host.querySelector('.fl-lnote');
+  if (n) n.textContent = SENT[m](FL.layersBoard);
+  FL.layersLast = {mode: m, cues: L.cuesOf(FL.layersBoard), year: V.K.year};
+}
+// The prompt hook: an energy recipe builds the layered board; any other recipe goes to the care-flow board as before.
+const baseApply = FL.apply;
+FL.apply = function(recipe){
+  if (!(recipe && recipe.nodes && recipe.nodes.by === 'energy')) return baseApply.apply(this, [recipe]);
+  const r = L.fromRecipe(recipe); if (!r.board) return r;
+  if (state.tab !== 'flows') switchTab('flows');
+  mountLayers(); V.board.set(r.board);
+  V.host.scrollIntoView({block: 'start'});
+  return {board: FL.layersBoard, mode: L.mode(FL.layersBoard)};
+};
+FL.layersRecipe = () => L.toRecipe(FL.layersBoard);
+FL.layers = () => V;
+const baseSwitch = switchTab;
+switchTab = function(t){ const r = baseSwitch.apply(this, [t]); if (t === 'flows') mountLayers(); else if (V.pill) V.pill(false); return r; };
+// #layers opens the Flows tab at this board; Studio settles its own first tab on load, so ask after that
+const landing = typeof LANDING_HASH === 'string' ? LANDING_HASH : location.hash;   // app.html reads it before init() rewrites the hash
+if (/^#layers$/.test(landing)){ switchTab('flows'); if (V.host) V.host.scrollIntoView({block: 'start'}); }
+else if (state.tab === 'flows') mountLayers();
 })();
 </script>
 <script>// DERPYBase hybrid kit: shared helpers for network + chart hybrids drawn from rows.
@@ -11888,11 +13870,14 @@ HYBRIDS.push({
   const FLOW_SETTING = /\b(?:care|site of care|places of care) settings?\b|\bsettings of care\b/;
   const FLOW_VIEW = /\b(bubbles?|networks?|dots?|sankey|alluvial|map)\b/;
   const FLOW_SKIP = /\b(zip3?|zip ?codes?|cross ?tabs?|pivot|matrix|kpis?|heat ?maps?|histograms?|box ?plots?|per member|pmpm)\b/;
-  const FLOW_DEFAULTS = {map: 'a map', bubbles: 'bubbles', network: 'a network', sankey: 'a Sankey', alluvial: 'an alluvial chart', dots: 'moving dots'};
+  // Energy (the layered board's real EIA rows): "US energy over time", "layered sankey of coal and solar", "energy flows by year"
+  const FLOW_ENERGY = /\b(energy|coal|solar|wind power|fossil fuels?|renewables?|fuels?|eia|quads?|petroleum|natural gas)\b|\blayered sankey\b/;
+  const FLOW_DEFAULTS = {layered: 'a layered Sankey', map: 'a map', bubbles: 'bubbles', network: 'a network', sankey: 'a Sankey', alluvial: 'an alluvial chart', dots: 'moving dots'};
   function flowsHook(ask, ctx) {
     const FL = root.FLOWS;
     if (!FL || typeof FL.apply !== 'function') return null;   // studio-launch has no Flows tab: everything else works as it does today
     const q = norm(ask);
+    if (has(q, FLOW_ENERGY) && !has(q, FLOW_SKIP)) return energyPlan(ask, q);
     const move = has(q, FLOW_MOVE), setting = has(q, FLOW_SETTING) || (has(q, /\bsettings?\b/) && has(q, FLOW_VIEW));
     if (!move && !setting) return null;
     if (has(q, FLOW_SKIP)) return null;
@@ -11922,6 +13907,17 @@ HYBRIDS.push({
     return {title: `${FLOW_DEFAULTS[mode][0].toUpperCase()}${FLOW_DEFAULTS[mode].slice(1)} of ${nodeName}`, tiles: [], preface: notes, flows: {ask, mode, recipe}};
   }
 
+  // US energy goes to the layered board: every year a layer with all three cues, unless the ask wants one year ("2025",
+  // "a sankey" with no time word) or names cues ("ghost", "trend"/"badges", "tint"/"deck").
+  function energyPlan(ask, q) {
+    const once = has(q, /\bsankey\b/) && !has(q, /\b(layer(?:ed|s)?|over time|by year|years?|change[sd]?|trend|drift|decade|since)\b/);
+    const cues = ['ghost', 'trend', 'tint'].filter(c => has(q, {ghost: /\bghosts?\b/, trend: /\b(trend|badges?|sparklines?)\b/, tint: /\b(tint|deck|cards?)\b/}[c]));
+    const recipe = Object.assign({nodes: {by: 'energy'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'quads'},
+      once ? {} : {layers: {by: 'year'}, cues: cues.length ? cues : ['ghost', 'trend', 'tint']});
+    const notes = [`“${ask.trim()}” is about US energy, which the Flows tab draws from real EIA data (Monthly Energy Review Table 1.3, 2015–2025). Read as ${once ? 'a Sankey of one year' : 'a layered Sankey, one layer per year'}.`];
+    if (!once && !cues.length) notes.push('All three cues are on: ghost years, trend badges and the tinted deck. Name one (“ghost”, “trend”, “tint”) for just that.');
+    return {title: once ? 'A Sankey of US energy' : 'A layered Sankey of US energy', tiles: [], preface: notes, flows: {ask, mode: once ? 'sankey' : 'layered', recipe}};
+  }
   // What the AI box does with a plan that carries flows: draw the recipe through FLOWS.apply (the same board a person snaps
   // pieces onto, so it can be undone), and say in Studio's log what was drawn, or why it can't be. A refusal is shown with
   // its why and its fix, and nothing is drawn over it.

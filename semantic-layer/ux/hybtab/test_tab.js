@@ -156,7 +156,8 @@ const setCutoff = async (p, c) => { await p.selectOption('#cutoff', c); await p.
     await p.goto(url + '#hybrids'); await p.waitForTimeout(1300);
     const c = await p.evaluate(() => { const a = getComputedStyle(document.querySelector('#hybstudio')).backgroundColor, v = getComputedStyle(document.body).backgroundColor, t = getComputedStyle(document.querySelector('#hybstudio .hs-title')).color; return {panel: a, body: v, ink: t}; });
     // the workbench's panel must be the page's own --panel (white here), not a dark light-dark() value on a light page
-    ok(c.panel === 'rgb(255, 255, 255)' && c.body === 'rgb(246, 245, 242)', `dark scheme: the tab keeps Studio's colours (panel ${c.panel}, page ${c.body})`);
+    // the page is Studio's light default, or the light lilac tint the feel layer gives the Hybrids tab (feel/surfaces.csv)
+    ok(c.panel === 'rgb(255, 255, 255)' && (c.body === 'rgb(246, 245, 242)' || c.body === 'rgb(239, 234, 250)'), `dark scheme: the tab keeps Studio's colours (panel ${c.panel}, page ${c.body})`);
     ok(errs.length === 0, `dark ${tag}: no page errors`);
     if (shots) await p.screenshot({path: `${shots}/hybrids-${tag}-dark.png`, fullPage: w < 500});
     await ctx.close();

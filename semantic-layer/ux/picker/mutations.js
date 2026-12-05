@@ -24,7 +24,8 @@ const M = [
   ['Escape does not close the picker', "if (e.key === 'Escape' && !$('#cmdk.on')){", 'if (false){'],
   ['the pick step ignores prefers-reduced-motion', "const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst ids", 'const reduced = () => false;\nconst ids'],
   ['the tick pulse plays under reduced motion', '  .pkrow.pk-pulse,.pkgrp.pk-pulse>.pkgh,.pkrow.pk-shake,.pickhead .pkcap.on{animation:none}', '  .pkrow.pk-shake{animation:none}'],
-  ['the mute is not remembered', "  store.set('derpy-snap-sound', on ? 'on' : 'off');\n  const sb", '  const sb'],
+  // with the feel layer on the page FEEL.setSound remembers the mute too, so the break has to take both ways of saving it away
+  ['the mute is not remembered', "  if (window.FEEL && FEEL.setSound) FEEL.setSound(on);\n  if (window.SNAP) SNAP.sound = on;\n  store.set('derpy-snap-sound', on ? 'on' : 'off');\n  const sb", "  if (window.FEEL) FEEL.sound = on;\n  if (window.SNAP) SNAP.sound = on;\n  const sb"],
   ['a sound plays without its caption', 'const cap = CAP; if (cap){', 'const cap = CAP; if (false){'],
   ['the AI build skips the pick step', 'if (ids.length) await PICKER.rehearse(ids, {wait: sleep, keep: !replay', 'if (false) await PICKER.rehearse(ids, {wait: sleep, keep: !replay'],
   ['the snap replay skips the pick step', 'if (window.PICKER) await PICKER.rehearse([...saved.vals', 'if (false) await PICKER.rehearse([...saved.vals'],

@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 28 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 29 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [Starship theme](#the-starship-theme-sounds-made-by-mouth)
+[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-the-flow-chart-as-an-instrument)
 
 ## Slicers and click to cross-filter
 
@@ -308,11 +308,11 @@ Read more: [DERPYBase Studio, second example: a level-up advisor for a tabletop 
 
 > **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/studio-feel.gif" width="720" alt="With sound on, a Payer slicer sends a line and a rising note to each of the four tiles, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.">
+<img src="../images/studio-feel.gif" width="720" alt="With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.">
 
-**With sound on, a Payer slicer sends a line and a rising note to each of the four tiles, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.**
+**With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.**
 
-Every action in Studio answers the way a good game does: a filter is drawn travelling to the tiles it reaches, a refusal looks and sounds like one, flow bands stream the way members go, and each sound has a caption. Sound is off until you press the header button, and Less motion stops everything that moves. The full session with its soundtrack is docs/videos/studio-feel-session.mp4.
+Every action in Studio answers the way a good game does: a filter is drawn travelling to the tiles it reaches, a refusal looks and sounds like one, flow bands stream the way members go, and each sound has a caption. Each area of Studio and each chart on a dashboard has its own colour, set by rows. Sound is off until you press the header button, and Less motion stops everything that moves. The full session with its soundtrack is docs/videos/studio-feel-session.mp4.
 
 Built with: Studio: the Dashboard tab, with Sound on.
 
@@ -322,29 +322,43 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio](../../semantic-
 
 > **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/studio-themes.gif" width="720" alt="The Feel menu steps through all fourteen themes on one dashboard, from Boardroom and Paper to Amber, Starship, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.">
+<img src="../images/studio-themes.gif" width="720" alt="The Feel menu steps through all fifteen themes on one dashboard, from Boardroom and Paper to Amber, 8-bit, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.">
 
-**The Feel menu steps through all fourteen themes on one dashboard, from Boardroom and Paper to Amber, Starship, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.**
+**The Feel menu steps through all fifteen themes on one dashboard, from Boardroom and Paper to Amber, 8-bit, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.**
 
-A theme is a row that names a look, a sound pack and a motion set, so adding one is adding rows. Six are professional, including High contrast and a Quiet one with no sound or motion; eight are for fun. A single chart can take its own theme from its ♪ menu. Every theme passes the same contrast audit in the tests. With sound: docs/videos/studio-feel-themes.mp4.
+A theme is a row that names a look, a sound pack and a motion set, so adding one is adding rows. Six are professional, including High contrast and a Quiet one with no sound or motion; nine are for fun. A single chart can take its own theme from its ♪ menu. Every theme passes the same contrast audit in the tests. With sound: docs/videos/studio-feel-themes.mp4.
 
 Built with: Studio: the Feel menu in the header.
 
 Read more: [Feel: sound, motion and themes for DERPYBase Studio: Themes are rows](../../semantic-layer/ux/feel/README.md#themes-are-rows) · added 2026-12-05
 
-## The Starship theme, sounds made by mouth
+## The 8-bit theme, with a small voice doing the sounds
 
 > **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/studio-feel-starship.gif" width="720" alt="The same dashboard as a starship console: a slicer, a cross-filter and a refusal, each answered by a synthesised voice going &quot;doo&quot;, &quot;wooo-eee-ooo&quot; and &quot;nuh-uh&quot;.">
+<img src="../images/studio-feel-8bit.gif" width="720" alt="The same dashboard as a dark 8-bit console: a slicer, a cross-filter and a refusal, each answered by a small synthesised voice going &quot;zoooom&quot;, &quot;pew&quot;, &quot;la la la&quot; and &quot;uh-oh&quot;.">
 
-**The same dashboard as a starship console: a slicer, a cross-filter and a refusal, each answered by a synthesised voice going "doo", "wooo-eee-ooo" and "nuh-uh".**
+**The same dashboard as a dark 8-bit console: a slicer, a cross-filter and a refusal, each answered by a small synthesised voice going "zoooom", "pew", "la la la" and "uh-oh".**
 
-Starship is an original console look whose sound pack is a small voice synthesiser doing the noises itself, as a person would. Nothing is sampled and nothing is borrowed from a show. It is one of the fun themes; the default stays calm. The full session with its soundtrack is docs/videos/studio-feel-starship.mp4.
+8-bit is an original dark console look whose sound pack is a small voice synthesiser that does every noise itself: pew, zoooom, vwoo, whee, ta-da, uh-oh. Nothing is sampled and it is nobody's recorded voice. It is one of the fun themes; the default stays calm. The full session with its soundtrack is docs/videos/studio-feel-8bit.mp4.
 
-Built with: Studio: Feel menu, Starship.
+Built with: Studio: Feel menu, 8-bit.
 
 Read more: [Feel: sound, motion and themes for DERPYBase Studio: Sound](../../semantic-layer/ux/feel/README.md#sound) · added 2026-12-05
+
+## Music toy: the flow chart as an instrument
+
+> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/studio-music-toy.gif" width="720" alt="Three payers are selected one by one and each adds a longer jingle, then in Flows every dot rings a bell as it reaches a care setting, and picking a node adds a second bell to each note.">
+
+**Three payers are selected one by one and each adds a longer jingle, then in Flows every dot rings a bell as it reaches a care setting, and picking a node adds a second bell to each note.**
+
+The Music toy theme turns what is already on screen into sound: a dot that reaches a node rings that node's note, and each thing selected adds bells. Every note comes from one pentatonic scale, so whatever plays together is in key. It is for fun, it follows mute, and with Less motion the bells stay and the flashes go. With sound: docs/videos/studio-feel-toy.mp4.
+
+Built with: Studio: Feel menu, Music toy, then Flows as dots.
+
+Read more: [Feel: sound, motion and themes for DERPYBase Studio: Themes are rows](../../semantic-layer/ux/feel/README.md#themes-are-rows) · added 2026-12-05
 
 ---
 

@@ -39,19 +39,19 @@ HYBRIDS.push({
     const RI = S.runs(F, tag, false), RT = S.runs(F, tag, true);
     const col = R => k => (R.key.find(e => e.k === k) || {color: S.MUTE}).color;
     const LANES = ['about', 'word', 'value', 'from', 'true from', 'learned', 'approved?'], HOT = {source: 3, origin: 0, time: 5, approval: 6};
-    const NAMES = {tower: ['Intake', 'The gate', 'The tall table', 'Reports'], bags: ['Unpacked bags', 'Security', 'The carousel', 'Reports read tags'], cards: ['Cards', 'The desk', 'One drawer', 'Layouts']}[scene];
-    const unit = per === 1 ? 'Each mark is one row.' : `Each ${scene === 'bags' ? 'bag' : scene === 'cards' ? 'card' : 'block'} is about ${int(per)} rows.`;
+    const NAMES = {tower: ['Intake', 'The gate', 'The tall table', 'Reports'], bags: ['Unpacked bags', 'Security', 'The carousel', 'Reports read tags'], cards: ['Cards', 'The desk', 'One drawer', 'Layouts']}[scene], SHORT = {tower: ['Intake', 'Gate', 'Tall table', 'Reports'], bags: ['Bags', 'Security', 'Carousel', 'Reports'], cards: ['Cards', 'Desk', 'Drawer', 'Layouts']}[scene];
+    const unit = per === 1 ? 'Each mark is one row.' : `Each ${scene === 'bags' ? 'bag' : scene === 'cards' ? 'card' : 'block'} holds up to ${int(per)} rows of one kind: ${S.cellNote(RI, per, nst >= 3 ? RT : null)}.`;
     const reports = [
       {t: 'Back to a wide table', s: 'Wide table', lane: 'about, word, value', n: `${F.dictKeys} words`, b: `the ${F.dictKeys} dictionary words become the columns`},
       {t: 'What did we know then?', s: 'Known then', lane: 'learned', n: `${int(F.known[F.known.length - 1].claims)} claims`, b: F.known.map(k => `${int(k.claims)} by ${k.asOf}`).join(' · ')},
-      {t: 'Approved facts only', s: 'Approved', lane: 'approved?', n: `${int(F.admitted)} rows`, b: `${int(F.admitted)} admitted · ${F.holdsGate} held rows left out`},
+      {t: 'Approved facts only', s: 'Approved', lane: 'approved?', n: F.approvals ? `${int(F.approvals.approved)} rows` : 'no split', b: S.approvedLine(F)},   // the store's own split, as tall_table_bridge.py counts it
       {t: 'Trace a number home', s: 'Trace home', lane: 'from', n: `${F.nBatches} batches`, b: `every row names its batch and source row: ${F.nBatches} batches, ${F.files} files`},
       {t: 'What does each word mean?', s: 'Word meanings', lane: 'word', n: `${F.dictRows} rows`, b: `the ${F.dictRows} dictionary rows become a ${F.wiki}-page wiki`},
     ];
     const caption = [`${int(F.intake)} intake rows, every one the same shape`, `${int(F.intake)} rows reach the gate; ${int(F.admitted)} are admitted and gain their tags`,
       `${int(F.intake)} intake rows become ${int(F.tall)} tall rows, all with the same columns`, `${int(F.intake)} intake rows become ${int(F.tall)} tall rows, and every report reads one column of them`][nst - 1];
     let prog = 1, cancel = null;
-    const svg = K.stage(el, (svg, W, H) => {
+    const svg = K.stage(el, (svg, W, H0) => {
       const narrow = W < 640, m = 12, gap = narrow ? 12 : 22, px = narrow ? 10.5 : 12;
       const cap = S.wrap(caption, W - 2 * m - 92, 12.5), hy = 18 + cap.length * 16 + 12, wideTable = !narrow && nst >= 3;
       const y0 = hy + (wideTable ? 62 : 30);
@@ -59,14 +59,18 @@ HYBRIDS.push({
       const items = RI.key.map(e => ({e, w: 22 + `${e.label} ${int(e.n)}`.length * 6.1}));
       const kr = []; { let row = [], used = 0; for (const it of items) { if (used + it.w > W - 2 * m && row.length) { kr.push(row); row = []; used = 0; } row.push(it); used += it.w; } if (row.length) kr.push(row); }
       const note = narrow && nst >= 3 && scene === 'tower' ? S.wrap('Table columns: ' + LANES.join(', '), W - 2 * m, 10) : [];
-      const keyH = 22 + (tag === 'none' ? 0 : kr.length * 17) + note.length * 13 + 4, yB = H - keyH - 6, hh = Math.max(80, yB - y0);
+      const keyLines = S.wrap((tag === 'none' ? 'Colour is off. ' : `Colour: ${S.tagLabel[tag]}. `) + unit, W - 2 * m, 11), keyH = 8 + keyLines.length * 14 + (tag === 'none' ? 0 : kr.length * 17) + note.length * 13 + 4;
+      // a narrow drawing grows until the five report cards (and the key under them) fit, instead of squeezing them
+      const h0 = el.__h0 || (el.__h0 = H0), H = narrow ? Math.max(h0, y0 + (nst >= 4 ? 5 * 60 : 150) + keyH + 12) : h0;
+      if (narrow) el.style.height = H + 'px'; else if (el.__h0) el.style.height = h0 + 'px';
+      const yB = H - keyH - 6, hh = Math.max(80, yB - y0);
       // column widths: the stages that are in, shares of the width
       const base = narrow ? [64, 76, 124, 118] : [150, 170, 400, 320], inc = base.slice(0, nst), avail = W - 2 * m - gap * (nst - 1), k = Math.min(avail / inc.reduce((a, b) => a + b, 0), nst === 1 ? 1.6 : 1.5);
       const wd = inc.map(b => b * k); let x = m; const X = wd.map(w => { const v = x; x += w + gap; return v; });
       let s = `<defs><clipPath id="${uid}i"><rect class="ci" x="0" y="0" width="${W}" height="${H}"/></clipPath><clipPath id="${uid}t"><rect class="ct" x="0" y="0" width="${W}" height="${H}"/></clipPath>`;
       s += `<pattern id="${uid}h" width="8" height="${per === 1 ? 2 : Math.max(3, hh / Math.ceil(F.tall / per) * 0 + 6)}" patternUnits="userSpaceOnUse"><rect width="8" height="${per === 1 ? .7 : 1.2}" fill="var(--panel)" opacity=".75"/></pattern></defs>`;
       cap.forEach((l, i) => { s += S.text(K, m, 18 + i * 16, l, {px: 12.5, w: 700, c: 'var(--ink)'}); });
-      const head = (i, name, sub) => { s += S.text(K, X[i], hy + 4, name, {px: narrow ? 12 : 13.5, w: 750, c: 'var(--ink)'}); S.wrap(sub, wd[i], 10.5).slice(0, 2).forEach((l, j) => { s += S.text(K, X[i], hy + 18 + j * 12, l, {px: 10.5, w: 500, c: 'var(--muted)'}); }); };
+      const head = (i, name, sub) => { name = narrow ? SHORT[i] : name; s += S.text(K, X[i], hy + 4, name, {px: narrow ? 12 : 13.5, w: 750, c: 'var(--ink)'}); S.wrap(sub, wd[i], 10.5).slice(0, 2).forEach((l, j) => { s += S.text(K, X[i], hy + 18 + j * 12, l, {px: 10.5, w: 500, c: 'var(--muted)'}); }); };
       const panel = (xx, w, extra) => `<rect x="${xx}" y="${y0}" width="${w}" height="${hh}" rx="${scene === 'bags' && extra ? Math.min(w / 2, 40) : 8}" fill="var(--line2)" stroke="${extra === 'ink' ? 'var(--ink)' : 'var(--line)'}" stroke-width="${extra === 'ink' ? 1.8 : 1}"/>`;
       // units for the bags and the cards: one glyph per block of rows
       const glyphs = (R, xx, w, pad) => {
@@ -80,6 +84,7 @@ HYBRIDS.push({
         return g.map(u => `<rect x="${(u.x + .6).toFixed(1)}" y="${(u.y + .6).toFixed(1)}" width="${Math.max(1, u.w - 1.2).toFixed(1)}" height="${Math.max(1, u.h - 1.2).toFixed(1)}" rx="1" fill="${colorOf(u.cell.k)}"/>`).join('');
       };
       const stack = (R, xx, w) => scene !== 'tower' ? glyphs(R, xx, w, scene === 'bags' ? w * .1 + 5 : 6)
+        : tag === 'none' && per > 1 ? blocks(R, xx + 5, y0 + 5, w - 10, hh - 10, () => S.MUTE)
         : tag === 'none' ? `<rect x="${xx + 5}" y="${y0 + 5}" width="${w - 10}" height="${hh - 10}" fill="${S.MUTE}" opacity=".55"/><rect x="${xx + 5}" y="${y0 + 5}" width="${w - 10}" height="${hh - 10}" fill="url(#${uid}h)"/>`
         : per === 1 ? S.mosaic(R, xx + 5, y0 + 5, w - 10, hh - 10, col(R)).svg : blocks(R, xx + 5, y0 + 5, w - 10, hh - 10, col(R));
       // 1. intake
@@ -110,6 +115,7 @@ HYBRIDS.push({
           LANES.forEach((n, i) => {
             const lx = tx + 5 + i * (lw + 2);
             if (i === hot) s += per === 1 ? S.mosaic(RT, lx, y0 + 5, lw, hh - 10, col(RT)).svg : blocks(RT, lx, y0 + 5, lw, hh - 10, col(RT));
+            else if (tag === 'none' && per > 1) s += `<g opacity=".6">${blocks(RT, lx, y0 + 5, lw, hh - 10, () => i < 3 ? '#8f8f9c' : '#b6b4be')}</g>`;
             else s += `<rect x="${lx}" y="${y0 + 5}" width="${lw}" height="${hh - 10}" fill="${i < 3 ? '#8f8f9c' : '#b6b4be'}" opacity="${hot == null ? .55 : .4}"/><rect x="${lx}" y="${y0 + 5}" width="${lw}" height="${hh - 10}" fill="url(#${uid}h)"/>`;
             if (!narrow) { const hi = i % 2 === 1; names += (hi ? `<line x1="${(lx + lw / 2).toFixed(1)}" x2="${(lx + lw / 2).toFixed(1)}" y1="${y0 - 19}" y2="${y0 - 2}" stroke="var(--line)"/>` : '') + S.text(K, lx + lw / 2, y0 - (hi ? 22 : 8), n, {px: 9.5, w: i === hot ? 800 : 650, c: i === hot ? 'var(--accent)' : 'var(--ink2)', a: 'middle'}); }   // alternate rows, so neighbours never overlap down to 640 px
           });
@@ -138,10 +144,10 @@ HYBRIDS.push({
         s += '</g>';
       }
       // the key
-      let ky = yB + 18;
-      s += S.text(K, m, ky, tag === 'none' ? 'Colour is off. ' + unit : (`Colour: ${S.tagLabel[tag]}. ` + unit), {px: 11, w: 650, c: 'var(--ink2)'}); ky += 4;
+      let ky = yB + 14;
+      keyLines.forEach((l, i) => { s += S.text(K, m, ky + i * 14, l, {px: 11, w: 650, c: 'var(--ink2)'}); }); ky += (keyLines.length - 1) * 14 + 4;
       if (tag !== 'none') for (const row of kr) { ky += 17; let kx = m; for (const it of row) { s += `<rect x="${kx}" y="${ky - 9}" width="9" height="9" rx="2" fill="${it.e.color}"/>` + S.text(K, kx + 14, ky, `${it.e.label} ${int(it.e.n)}`, {px: 10.5, w: 500, c: 'var(--ink2)'}); kx += it.w; } }
-      note.forEach(l => { ky += 13; s += S.text(K, m, ky + (tag === 'none' ? 13 : 0), l, {px: 10, w: 500, c: 'var(--muted)'}); });
+      note.forEach(l => { ky += 13; s += S.text(K, m, ky, l, {px: 10, w: 500, c: 'var(--muted)'}); });
       K.mount(svg, s);
       svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${NAMES[0]} to ${NAMES[nst - 1]}: ${caption}. ${unit}`);
       svg._geo = {y0, hh};

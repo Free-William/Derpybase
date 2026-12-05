@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node viz/mutations.js)
+# exit 0
+91/91 mutations caught
+

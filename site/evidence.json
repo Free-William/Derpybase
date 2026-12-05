@@ -1,1 +1,362 @@
-{"commit":"95cbcf0preview","date":"2026-12-04","figures":[{"value":264,"label":"browser and engine checks, each with a known-bad case"},{"value":"88/88","label":"deliberate breaks caught by the tests"},{"value":"—","label":"kernel, BI export and page-builder tests"},{"value":3,"label":"native runs in Power BI and Tableau Desktop, every checked value matching"}],"not_yet":["All of the data is invented. No real health plan's data has been through Studio.","No outside person has used it cold yet; AI stand-ins have.","Another model family has reviewed parts of the kernel and the exports, not yet the whole Studio page.","Performance is measured on a store of about 22,000 rows, not on a warehouse."],"runs":[]}
+{
+ "commit": "4ef9e9f81390d66a23ce9404dace001f94dac09a",
+ "date": "2026-12-05",
+ "tools": {
+  "node": "v22.23.5",
+  "python": "3.13.18",
+  "chromium": "158.0.8127.36"
+ },
+ "figures": [
+  {
+   "value": 1468,
+   "label": "browser and engine checks run"
+  },
+  {
+   "value": "399/399",
+   "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"
+  },
+  {
+   "value": 96,
+   "label": "kernel, BI export and page-builder tests run (skipped ones not counted)"
+  },
+  {
+   "value": 2,
+   "label": "passing runs in Power BI and Tableau Desktop, every checked value matching, after a first run found two faults that were fixed"
+  }
+ ],
+ "facts": {
+  "desktop_runs": {
+   "value": 2,
+   "label": "passing runs in Power BI and Tableau Desktop, every checked value matching, after a first run found two faults that were fixed",
+   "source": "STATUS.md: BEAST-Claude on another machine, Habitat 449 (Power BI Desktop 2.160, Tableau Desktop 2026.2) and 450 (Tableau 2026.3); run 447 found the two faults, fixed in c077eea"
+  }
+ },
+ "not_yet": [
+  "All of the data is invented. No real health plan's data has been through Studio.",
+  "No outside person has used it cold yet; AI stand-ins have.",
+  "Another model family has reviewed parts of the kernel and the exports, not yet the whole Studio page.",
+  "Performance is measured on a store of about 22,000 rows, not on a warehouse."
+ ],
+ "runs": [
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node viz/test_viz.js",
+   "last_line": "192 checks, 0 failed",
+   "passed": 192,
+   "of": 192,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-viz-test-viz-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node viz/test_studio_page.js studio.html",
+   "last_line": "304 checks, 0 failed",
+   "passed": 304,
+   "of": 304,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-studio-html.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/test_snap.js",
+   "last_line": "71/71 snap checks passed",
+   "passed": 71,
+   "of": 71,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-test-snap-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/test_links.js",
+   "last_line": "43/43 link checks passed",
+   "passed": 43,
+   "of": 43,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-test-links-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/test_pull.js",
+   "last_line": "37/37 pull checks passed",
+   "passed": 37,
+   "of": 37,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-test-pull-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/test_kit.js",
+   "last_line": "73/73 checks passed",
+   "passed": 73,
+   "of": 73,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-test-kit-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node dash/test_dash.js",
+   "last_line": "99/99 dashboard checks passed",
+   "passed": 99,
+   "of": 99,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-dash-test-dash-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node dash/test_first_open.js",
+   "last_line": "17/17 first-open checks passed",
+   "passed": 17,
+   "of": 17,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-dash-test-first-open-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node viz/test_restricted.js",
+   "last_line": "26/26 restricted-field checks passed",
+   "passed": 26,
+   "of": 26,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-viz-test-restricted-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/test_core.js",
+   "last_line": "96/96 checks passed",
+   "passed": 96,
+   "of": 96,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-test-core-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/test_flow.js",
+   "last_line": "113/113 checks passed",
+   "passed": 113,
+   "of": 113,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-test-flow-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/test_view.js",
+   "last_line": "18/18 checks passed",
+   "passed": 18,
+   "of": 18,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-test-view-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/test_layers.js",
+   "last_line": "60/60 checks passed",
+   "passed": 60,
+   "of": 60,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-test-layers-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/test_loops.js",
+   "last_line": "37/37 checks passed",
+   "passed": 37,
+   "of": 37,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-test-loops-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node hybtab/test_tab.js",
+   "last_line": "40/40 hybrids tab checks passed",
+   "passed": 40,
+   "of": 40,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-hybtab-test-tab-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node plan/test_routes.js",
+   "last_line": "175/175 route checks passed",
+   "passed": 175,
+   "of": 175,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-plan-test-routes-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node picker/test_picker.js",
+   "last_line": "67/67 picker checks passed",
+   "passed": 67,
+   "of": 67,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-picker-test-picker-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node viz/mutations.js",
+   "last_line": "91/91 mutations caught",
+   "passed": 91,
+   "of": 91,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-viz-mutations-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/mutations.js",
+   "last_line": "16/16 snap mutations caught",
+   "passed": 16,
+   "of": 16,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-mutations-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/mutations_links.js",
+   "last_line": "17/17 link mutations caught",
+   "passed": 17,
+   "of": 17,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-mutations-links-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/mutations_pull.js",
+   "last_line": "19/19 pull mutations caught",
+   "passed": 19,
+   "of": 19,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-mutations-pull-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node snap/mutations_kit.js",
+   "last_line": "32/32 mutations caught",
+   "passed": 32,
+   "of": 32,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-snap-mutations-kit-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node dash/mutations.js",
+   "last_line": "33/33 dashboard mutations caught",
+   "passed": 33,
+   "of": 33,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-dash-mutations-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node viz/mutations_restricted.js",
+   "last_line": "13/13 restricted-field mutations caught",
+   "passed": 13,
+   "of": 13,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-viz-mutations-restricted-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node viz/mutations_page.js",
+   "last_line": "16/16 page mutations caught",
+   "passed": 16,
+   "of": 16,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-viz-mutations-page-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/mutations.js",
+   "last_line": "56/56 mutations caught",
+   "passed": 56,
+   "of": 56,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-mutations-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/mutations_layers.js",
+   "last_line": "31/31 mutations caught",
+   "passed": 31,
+   "of": 31,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-mutations-layers-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node flow/mutations_loops.js",
+   "last_line": "23/23 loop mutations caught",
+   "passed": 23,
+   "of": 23,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-mutations-loops-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node plan/mutations.js",
+   "last_line": "30/30 mutations caught by a failing check",
+   "passed": 30,
+   "of": 30,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-plan-mutations-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node picker/mutations.js",
+   "last_line": "22/22 picker mutations caught",
+   "passed": 22,
+   "of": 22,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-picker-mutations-js.log"
+  },
+  {
+   "kind": "tests",
+   "cwd": "kernel",
+   "cmd": "python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex",
+   "last_line": "Ran 60 tests in 21.711s",
+   "passed": 56,
+   "of": 56,
+   "exit": 0,
+   "log": "site/evidence/kernel-test-bi-flex.log"
+  },
+  {
+   "kind": "tests",
+   "cwd": "semantic-layer/ux",
+   "cmd": "python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel",
+   "last_line": "Ran 40 tests in 1093.863s",
+   "passed": 40,
+   "of": 40,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-test-studio-feel.log"
+  }
+ ]
+}

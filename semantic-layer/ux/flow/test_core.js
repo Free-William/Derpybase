@@ -122,5 +122,59 @@ check(`span covers every visit (${m})`, (() => { const s = C.span(V0); return Ob
   check('recipe: a Sankey of charts is fixed into a network of charts', (() => { const o = outs[3]; return o.fixed && o.fixed.board && C.mode(o.fixed.board) === 'network' && C.hybrid(o.fixed.board) === 'payer'; })());
 }
 
+
+// ---------------------------------------------------------------- journeys: a clock, colour, size, KPIs and a finale on the nodes
+{
+  const fs = require('fs'), data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'journeys', 'journeys.json'), 'utf8'));
+  const J = C.JOURNEY, tz = C.preset('triage');
+  // the triage preset is the scenario's own zones: every zone a patient's path visits is a node row, and each node row is visited by someone
+  const used = new Set(); data.items.forEach(it => it.path.forEach(p => used.add(p[0])));
+  check('triage preset: node rows = the zones the journeys data visits', tz.length === used.size && tz.every(z => used.has(z.id) && z.values[0] === z.id && z.x > 0 && z.x < 1 && z.y > 0 && z.y < 1), [tz.map(z => z.id), [...used]]);
+  check('triage preset: not a care-setting node set (no claim value maps into it)', !rows.some(r => tz.some(z => z.values.includes(r.bill_kind))));
+  const B = o => Object.assign({nodes: [], links: [], weight: [], order: [], follow: [], as: [], clock: [], colour: [], sizeby: [], show: []}, o);
+  check('a clock on nodes draws journeys', C.mode(B({nodes: ['n_setting'], clock: ['c_aligned']})) === 'journeys' && C.mode(B({nodes: ['n_specialty'], clock: ['c_week']})) === 'journeys');
+  check('triage zones alone draw journeys, on the first-contact clock', C.mode(B({nodes: ['n_triage']})) === 'journeys' && C.fields(B({nodes: ['n_triage']})).clock === 'aligned');
+  check('a clock without nodes draws nothing; colour without a clock does not make journeys', C.mode(B({clock: ['c_week']})) === 'empty' && C.mode(B({nodes: ['n_setting'], colour: ['k_payer']})) === 'map');
+  check('fields reads every journey piece', (f => f.clock === 'week' && f.colour === 'esi' && f.sizeby === 'cost' && f.kpis && f.finale)(C.fields(B({nodes: ['n_triage'], clock: ['c_week'], colour: ['k_esi'], sizeby: ['s_cost'], show: ['p_kpis', 'x_finale']}))));
+  check('journeys is a mode button, and its recipe draws journeys on either source', C.MODES.includes('journeys') && ['n_setting', 'n_specialty', 'n_triage'].every(n => C.mode(B(C.recipe('journeys', B({nodes: [n]})))) === 'journeys'));
+  check('the journeys recipe keeps a colour the source carries and swaps one it lacks', C.recipe('journeys', B({nodes: ['n_triage'], clock: ['c_week'], colour: ['k_esi']})).colour[0] === 'k_esi' && C.recipe('journeys', B({nodes: ['n_setting'], clock: ['c_week'], colour: ['k_esi']})).colour[0] === 'k_payer' && C.recipe('journeys', B({nodes: ['n_setting'], clock: ['c_week']})).clock[0] === 'c_week');
+  check('any other mode’s recipe leaves the triage zones for the care settings (they only draw journeys)', C.MODES.filter(m => m !== 'journeys').every(m => C.recipe(m, B({nodes: ['n_triage']})).nodes[0] === 'n_setting'));
+  // recipes: every journeys board the sources can draw round-trips through toRecipe and fromRecipe
+  const jb = [];
+  for (const nodes of ['n_setting', 'n_specialty', 'n_triage']) for (const clock of ['c_aligned', 'c_week']) {
+    const S = J.SUPPORT[C.journeySource({nodes: [nodes]})];
+    for (const colour of S.colour) for (const size of S.size) for (const show of [[], ['p_kpis'], ['x_finale'], ['p_kpis', 'x_finale']])
+      jb.push(B({nodes: [nodes], clock: [clock], colour: [Object.keys(J.colour).find(k => J.colour[k] === colour)], sizeby: [Object.keys(J.size).find(k => J.size[k] === size)], show})); }
+  const bad = jb.filter(b => { const back = C.fromRecipe(C.toRecipe(b)); return !back.board || JSON.stringify(['nodes', 'clock', 'colour', 'sizeby', 'show'].map(r => back.board[r])) !== JSON.stringify(['nodes', 'clock', 'colour', 'sizeby', 'show'].map(r => b[r])); });
+  check(`journeys recipe: toRecipe then fromRecipe gives the same board (${jb.length} boards)`, !bad.length && jb.length > 100, bad.slice(0, 2));
+  check('journeys recipe uses the new words', (r => r.draw.mark === 'journey' && r.window.by === 'week' && r.encode.color === 'esi' && r.nodes.by === 'triage' && r.with.length === 2)(C.toRecipe(B({nodes: ['n_triage'], clock: ['c_week'], colour: ['k_esi'], sizeby: ['s_cost'], show: ['p_kpis', 'x_finale']}))) && C.RECIPE_NEEDS.some(x => /journey/.test(x)));
+  // known-bad: what a source can't draw is refused with a reason and a fix that makes it fit
+  const set2 = (o, p, v) => { const c = JSON.parse(JSON.stringify(o)), ks = p.split('.'); let t = c; ks.slice(0, -1).forEach(k => t = t[k] = t[k] || {}); t[ks[ks.length - 1]] = v; return c; };
+  const J0 = {nodes: {by: 'kind'}, draw: {mark: 'journey'}, window: {by: 'week'}, encode: {color: 'payer', size: 'cost'}};
+  const unfit = [set2(J0, 'encode.color', 'esi'), set2(J0, 'nodes.by', 'triage') && set2(set2(J0, 'nodes.by', 'triage'), 'encode.size', 'visits'), set2(J0, 'encode.color', 'tint'), set2(J0, 'window.by', 'hour'), set2(J0, 'links', {via: 'member', seq: 'next'}),
+    set2(J0, 'order', 'visit'), set2(J0, 'size', 'paid'), set2(J0, 'with', [{chart: 'bars'}]), {nodes: {by: 'triage'}, draw: {mark: 'dot'}}, set2(J0, 'nodes.by', 'provider')];
+  const outs = unfit.map(r => { const a = C.fromRecipe(r); return {r, a, fixed: a.fix ? C.fromRecipe(set2(r, a.fix.path, a.fix.value)) : null}; });
+  check('journeys recipe: every unfit recipe is refused with a plain reason', outs.every(o => !o.a.board && o.a.why && o.a.why.length > 20), outs.map(o => o.a));
+  check('journeys recipe: each refusal’s fix makes it fit', outs.every(o => o.fixed && o.fixed.board && C.mode(o.fixed.board) === 'journeys'), outs.filter(o => !(o.fixed && o.fixed.board)).map(o => [o.a, o.fixed]));
+  // the words: an ask becomes a recipe the grammar accepts
+  const ask = 'patients moving through ER triage over a week, coloured by acuity', rr = C.recipeFromWords(ask), fr = C.fromRecipe(rr);
+  check('wordsFor lists the journeys words, and only the modes’ own', C.wordsFor('journeys').some(w => w.path === 'encode.color' && w.value === 'esi') && !C.wordsFor('sankey').some(w => w.path.startsWith('encode')) && C.wordsFor().length > C.wordsFor('journeys').length && C.wordsFor('journeys').every(w => w.modes.includes('journeys')));
+  check('"patients moving through ER triage over a week, coloured by acuity" becomes a triage journeys recipe', rr && rr.nodes.by === 'triage' && rr.draw.mark === 'journey' && rr.window.by === 'week' && rr.encode.color === 'esi' && fr.board && C.mode(fr.board) === 'journeys' && fr.board.clock[0] === 'c_week' && fr.board.colour[0] === 'k_esi', [rr, fr]);
+  const rr2 = C.recipeFromWords('journeys through care settings coloured by payer, with a heat strip'), fr2 = C.fromRecipe(rr2);
+  check('the same words on claims give a claims journeys recipe', fr2.board && fr2.board.nodes[0] === 'n_setting' && fr2.board.colour[0] === 'k_payer' && fr2.board.show.includes('x_finale'), [rr2, fr2]);
+  check('known-bad: an ask with no colour word sets no colour', !('encode' in C.recipeFromWords('patients moving through ER triage over a week')));
+  check('the other modes’ asks are untouched', (r => r && r.size === 'paid' && !r.encode && !r.draw)(C.recipeFromWords('care settings by paid')));
+  // claims as journey items: the same visits, as paths
+  for (const attr of ['bill_kind', 'specialty']){
+    const nodes = C.preset(attr), V = C.visits(rows, nodes, attr), JI = C.journeyItems(V), sp = C.span(V);
+    check(`${attr} journeys: one item per member, a path entry per visit (after "unseen")`, JI.items.length === Object.keys(V.byMember).length && JI.items.every(it => it.path[0][0] === 'unseen' && it.path.length === V.byMember[it.id].length + 1 && it.path.slice(1).every((p, i) => p[0] === V.byMember[it.id][i].node)));
+    check(`${attr} journeys: path times are minutes since the member’s first visit, in order`, JI.items.every(it => it.path[1][1] === 0 && it.path.every((p, i) => !i || p[1] >= it.path[i - 1][1])));
+    check(`${attr} journeys: paid so far ends at the members’ paid, and sums to the store’s`, JI.items.every(it => Math.abs(it.s.allowed[it.s.allowed.length - 1][1] - V.byMember[it.id].reduce((s, v) => s + v.paid, 0) / 100) < 1e-6) && Math.abs(JI.items.reduce((s, it) => s + it.a.paid_total, 0) - live.reduce((s, r) => s + r.paid, 0) / 100) < 1e-6);
+    check(`${attr} journeys: paid and visits never go backwards in time or in amount`, JI.items.every(it => ['allowed', 'visits'].every(k => it.s[k].every((p, i) => !i || (p[0] >= it.s[k][i - 1][0] && p[1] >= it.s[k][i - 1][1])))));
+    check(`${attr} journeys: the calendar start puts every member on their first claim’s date; the horizons cover everything`, JI.items.every(it => Math.round(sp.t0 / 60000 + it.start) * 60000 === C.t(V.byMember[it.id][0].start)) && JI.items.every(it => it.path[it.path.length - 1][1] < JI.horizon && it.start + it.path[it.path.length - 1][1] < JI.wallHorizon));
+  }
+  check('journeys: nothing in view is an empty result, not a zero', (e => e.items.length === 0 && e.span === null)(C.journeyItems(C.visits([], C.preset('bill_kind'), 'bill_kind'))));
+}
+
 console.log(`${n - failed.length}/${n} checks passed`);
 process.exit(failed.length ? 1 : 0);

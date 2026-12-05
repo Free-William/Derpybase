@@ -1,0 +1,1571 @@
+{
+ "row-app-service-desk": {
+  "page": "apps/rowapp/packs/service-desk/out/app.html",
+  "steps": [
+   [
+    "click",
+    {
+     "text": "Build it in front of me"
+    }
+   ],
+   [
+    "wait",
+    21000
+   ]
+  ]
+ },
+ "evidence-ladder": {
+  "page": "project/views/ladder.html",
+  "steps": [
+   [
+    "click",
+    {
+     "text": "Build it in front of me"
+    }
+   ],
+   [
+    "until",
+    "/Build it/.test([...document.querySelectorAll('button')].map(b=>b.textContent).join(' '))",
+    60000
+   ],
+   [
+    "wait",
+    800
+   ]
+  ]
+ },
+ "campaign-studio": {
+  "page": "semantic-layer/campaign/studio-campaign.html",
+  "steps": [
+   [
+    "click",
+    {
+     "text": "Build it in front of me"
+    }
+   ],
+   [
+    "wait",
+    34000
+   ]
+  ]
+ },
+ "core-line": {
+  "page": "tools/core-line/map.html",
+  "branch": "core-module-line",
+  "h": 900,
+  "setup": "(()=>{const st=document.createElement('style');st.textContent='.card,.studio,.wsbox,.find,.key,#links{transition:opacity .6s, transform .6s}.hid{opacity:0!important;transform:translateY(10px)}';document.head.appendChild(st);document.querySelectorAll('.card,.studio,.wsbox,.find,.key,#links').forEach(e=>e.classList.add('hid'));window.show=(q,gap)=>{[...document.querySelectorAll(q)].forEach((e,i)=>setTimeout(()=>e.classList.remove('hid'),i*(gap||0)))}})()",
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "eval",
+    "show('.studio');show('.col.core .card',220)"
+   ],
+   [
+    "wait",
+    2200
+   ],
+   [
+    "eval",
+    "show('.col.pack .card',220)"
+   ],
+   [
+    "wait",
+    2000
+   ],
+   [
+    "eval",
+    "show('.col.adapter .card',180)"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "eval",
+    "show('#links');show('.key')"
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "eval",
+    "show('.wsbox,.find')"
+   ],
+   [
+    "scroll",
+    1340,
+    2600
+   ],
+   [
+    "wait",
+    2600
+   ]
+  ],
+  "hold": 2500,
+  "colours": 64
+ },
+ "switchboard": {
+  "page": "modules/fleet/out/switchboard.html",
+  "branch": "vm-fleet",
+  "h": 800,
+  "steps": [
+   [
+    "click",
+    "#play"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "(()=>{const t=document.querySelector('#t');return +t.value>=+t.max})()",
+    40000
+   ],
+   [
+    "wait",
+    1200
+   ]
+  ]
+ },
+ "switchboard-boxes": {
+  "page": "modules/fleet/out/switchboard.html",
+  "branch": "vm-fleet",
+  "h": 800,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2')].find(e=>/^Two boxes/.test(e.textContent.trim()));setInterval(()=>{const y=h.getBoundingClientRect().top+scrollY-14;if(Math.abs(scrollY-y)>1)scrollTo(0,y)},30)})()",
+  "steps": [
+   [
+    "eval",
+    "document.querySelector('#play').click()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "(()=>{const t=document.querySelector('#t');return +t.value>=+t.max})()",
+    40000
+   ],
+   [
+    "wait",
+    1200
+   ]
+  ]
+ },
+ "fleet": {
+  "page": "modules/fleet/out/switchboard.html",
+  "branch": "vm-fleet",
+  "h": 800,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2')].find(e=>/^The fleet/.test(e.textContent.trim()));setInterval(()=>{const y=h.getBoundingClientRect().top+scrollY-14;if(Math.abs(scrollY-y)>1)scrollTo(0,y)},30)})()",
+  "steps": [
+   [
+    "eval",
+    "document.querySelector('#play').click()"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "eval",
+    "(()=>{const t=document.querySelector('#t');t.value=Math.round(t.max*0.9);t.dispatchEvent(new Event('input',{bubbles:true}))})()"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "(()=>{const t=document.querySelector('#t');return +t.value>=+t.max})()",
+    40000
+   ],
+   [
+    "wait",
+    1500
+   ]
+  ],
+  "colours": 96,
+  "trim": 19.5
+ },
+ "hybrids-build": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "doctors linked by shared diagnoses, claims against paid"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but linked by shared providers"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "row-app-rules": {
+  "page": "apps/rowapp/packs/prior-auth/out/app.html",
+  "steps": [
+   [
+    "click",
+    {
+     "text": "Rules, drawn"
+    }
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "click",
+    {
+     "text": "Every change"
+    }
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "click",
+    {
+     "text": "Build it in front of me"
+    }
+   ],
+   [
+    "wait",
+    12000
+   ]
+  ]
+ },
+ "dossier": {
+  "page": "modules/dossier/sample/out/app.html",
+  "steps": [
+   [
+    "slide",
+    "input[type=range]",
+    1,
+    0.05,
+    400
+   ],
+   [
+    "wait",
+    600
+   ],
+   [
+    "slide",
+    "input[type=range]",
+    0.05,
+    1,
+    7000
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "click",
+    {
+     "text": "Skills map"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "click",
+    {
+     "text": "Tailored resume"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "click",
+    {
+     "text": "Blueprint for an idea"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ]
+  ]
+ },
+ "data-in-and-out": {
+  "page": "modules/data-io/io.html",
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    {
+     "text": "as of delivery 1"
+    }
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    {
+     "text": "now"
+    }
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    {
+     "text": "Licences"
+    }
+   ],
+   [
+    "wait",
+    4000
+   ],
+   [
+    "click",
+    {
+     "text": "The whole road"
+    }
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ]
+ },
+ "hybrids-build-loom": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "h": 860,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Handoff loom",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ]
+ },
+ "hybrids-build-corona": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "h": 860,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Corona of diagnoses",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ]
+ },
+ "hybrids-build-knockout": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "h": 860,
+  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "until",
+    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
+    40000
+   ],
+   [
+    "wait",
+    2000
+   ]
+  ],
+  "w": 1200,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Knock a provider out",
+     "in": ".hs-forms button, .hs-form, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ]
+ },
+ "derpy-home": {
+  "page": "$DERPY_HOME_URL",
+  "h": 800,
+  "settle": 2500,
+  "steps": [
+   [
+    "wait",
+    1200
+   ],
+   [
+    "click",
+    "#cNext"
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "click",
+    "#cNext"
+   ],
+   [
+    "wait",
+    1800
+   ],
+   [
+    "scroll",
+    1290,
+    1400
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    {
+     "text": "members.csv",
+     "in": "button, a, .chip, span"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "eval",
+    "(()=>{const x=document.querySelector('#logClose');if(x)x.click()})()"
+   ],
+   [
+    "scroll",
+    1600,
+    800
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    "#approveLoad"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "scroll",
+    1760,
+    600
+   ],
+   [
+    "click",
+    "#approveLoad"
+   ],
+   [
+    "wait",
+    5500
+   ]
+  ],
+  "colours": 80,
+  "fps": 8,
+  "width": 800,
+  "pre": [
+   [
+    "click",
+    "#cNext"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    "#cNext"
+   ],
+   [
+    "wait",
+    500
+   ]
+  ]
+ },
+ "same-total": {
+  "page": "docs/images/src/same_total_visual.html",
+  "w": 1200,
+  "h": 675,
+  "settle": 100,
+  "lead": 0,
+  "steps": [
+   [
+    "until",
+    "window.__done===true",
+    30000
+   ]
+  ],
+  "hold": 3000,
+  "width": 960,
+  "colours": 96
+ },
+ "derpy-in-a-box": {
+  "page": "docs/images/src/box_visual.html",
+  "w": 1200,
+  "h": 675,
+  "settle": 100,
+  "lead": 0,
+  "steps": [
+   [
+    "until",
+    "window.__done===true",
+    30000
+   ]
+  ],
+  "hold": 2500,
+  "width": 960,
+  "colours": 128
+ },
+ "hybrids-tour": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "h": 800,
+  "setup": "scrollTo(0,640)",
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "scroll",
+    1280,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    1920,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    2560,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    3200,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    3840,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    4480,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    5120,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    5760,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "scroll",
+    6400,
+    1100
+   ],
+   [
+    "wait",
+    700
+   ]
+  ],
+  "fps": 6,
+  "width": 720,
+  "colours": 64,
+  "hold": 1500
+ },
+ "build-tower": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Tall-table tower",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "stack intake rows into tags coloured by source"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but drawn as baggage tags"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-hourglass": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Architecture hourglass",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "the hourglass from sources to reports, width showing fields"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but running top to bottom"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-tall-to-star": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Tall to star",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "fold the tall rows up to the star, centred on claims"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but one big table"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-hybrid-layer": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Hybrid layer",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "run the hybrid layer up to the semi-join"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but 65+ or heart failure, with no maturity guard"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-pivot": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Tall and wide: pivot and unpivot",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "unpivot one row per claim version, every column"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but turned sideways"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-same-total": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Same total, different people",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "crosstab of the five customers, drill into Birch under Sales"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but customers across"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-many-worlds": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Many worlds",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "the messy spreadsheet as the shared table, up to its rows"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but only the held rows"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "studio-picker": {
+  "page": "semantic-layer/ux/studio.html",
+  "w": 1220,
+  "h": 760,
+  "settle": 1500,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Build",
+     "in": "header [role=tab], header button, nav button, .tabs button, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    700,
+    500
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    "#pkopen"
+   ],
+   [
+    "wait",
+    1400
+   ],
+   [
+    "type",
+    "#q",
+    "nights"
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "key",
+    "Enter"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "click",
+    "#q"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "type",
+    "#q",
+    "age"
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "key",
+    "Enter"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "click",
+    "#q"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    "#pickhead [data-pklens=\"tables\"]"
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    "#pickhead [data-pklens=\"folders\"]"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "click",
+    "#pkdone"
+   ],
+   [
+    "wait",
+    2200
+   ]
+  ],
+  "width": 900,
+  "fps": 10,
+  "colours": 96
+ },
+ "flows-journeys": {
+  "page": "semantic-layer/ux/studio.html",
+  "w": 1280,
+  "h": 800,
+  "settle": 1500,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Flows",
+     "in": "header [role=tab], header button, nav button, .tabs button, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const w=document.getElementById('welcome');w&&w.remove();document.querySelector('[data-flmode=\"map\"]').click()})()"
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    900,
+    700
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    "[data-flmode=\"dots\"]"
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "click",
+    "[data-flmode=\"journeys\"]"
+   ],
+   [
+    "wait",
+    13000
+   ]
+  ],
+  "width": 900,
+  "fps": 10,
+  "colours": 128
+ }
+}

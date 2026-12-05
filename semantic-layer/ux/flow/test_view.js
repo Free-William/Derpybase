@@ -26,15 +26,18 @@ const BOARDS = {
   sankey: {nodes: ['n_setting'], links: ['l_next'], weight: ['w_members']}, alluvial: {nodes: ['n_setting'], links: ['l_next'], weight: ['w_visits'], order: ['o_visit']},
   dots: {nodes: ['n_specialty'], links: ['l_next'], follow: ['f_member', 'f_date']}, charts: {nodes: ['n_setting'], links: ['l_next'], as: ['g_payer']},
   strip: {nodes: ['n_setting'], links: ['l_next'], follow: ['f_member', 'f_date'], as: ['g_strip']},
+  // a journeys board draws here as its still frame: the same picture Studio draws for the dots on the same nodes
+  journeys: {nodes: ['n_setting'], clock: ['c_week'], colour: ['k_payer'], sizeby: ['s_cost'], show: ['p_kpis']},
 };
+const AS_STUDIO = {journeys: {nodes: ['n_setting'], links: ['l_next'], follow: ['f_member', 'f_date']}};
 (async () => {
   const b = await chromium.launch();
   // Studio's own pictures for the same boards, unfiltered, at the same size and date
   const sp = await b.newPage(); await sp.goto('file://' + path.resolve(PAGE) + '#flows'); await sp.waitForFunction(() => window.FLOWS && document.querySelector('.fl-mode'));
-  const studio = await sp.evaluate(B => { const out = {}; state.dashFocus = null;
-    for (const [k, board] of Object.entries(B)){ const ctx = FLOWS.compute(board, 'z', {T: Date.UTC(2024, 9, 1)}); out[k] = {svg: FLOWS.staticSVG(ctx, 900, 500), mode: ctx.m, hy: ctx.hy}; }
+  const studio = await sp.evaluate(({B, AS}) => { const out = {}; state.dashFocus = null;
+    for (const [k, board] of Object.entries(B)){ const ctx = FLOWS.compute(AS[k] || board, 'z', {T: Date.UTC(2024, 9, 1)}); out[k] = {svg: FLOWS.staticSVG(ctx, 900, 500), mode: ctx.m, hy: ctx.hy}; }
     out.members = {node: [...FLOWS.memberSet('care_node', 'bill_kind|ed')].sort(), path: [...FLOWS.memberSet('care_path', 'bill_kind|office>ed')].sort()};
-    out.names = {BB: SRC_NAME.BB, HW: SRC_NAME.HW, EC: SRC_NAME.EC}; out.cols = {BB: SRC_COL.BB, HW: SRC_COL.HW, EC: SRC_COL.EC}; return out; }, BOARDS);
+    out.names = {BB: SRC_NAME.BB, HW: SRC_NAME.HW, EC: SRC_NAME.EC}; out.cols = {BB: SRC_COL.BB, HW: SRC_COL.HW, EC: SRC_COL.EC}; return out; }, {B: BOARDS, AS: AS_STUDIO});
   await sp.close();
   // a blank page: core.js + view.js, nothing else
   const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -56,6 +59,7 @@ const BOARDS = {
     if (norm(got[k].svg) !== norm(want)){ const a = norm(got[k].svg), w = norm(want), i = [...a].findIndex((c, j) => c !== w[j]); console.log(k, "\n got:", a.slice(i - 120, i + 120), "\n want:", w.slice(i - 120, i + 120)); }
     check(`${k}: FlowView draws Studio’s picture (${studio[k].mode}${studio[k].hy ? ' + ' + studio[k].hy : ''})`, norm(got[k].svg) === norm(want), {len: [got[k].svg.length, want.length], at: [...norm(got[k].svg)].findIndex((c, i) => c !== norm(want)[i])});
   }
+  check('a journeys board is reported as journeys, and drawn as its still frame (dots)', got.journeys.r.mode === 'journeys' && got.journeys.r.members === 152 && /fl-dot/.test(got.journeys.svg));
   check('draw reports the mode and hybrid', got.dots.r.mode === 'dots' && got.charts.r.hybrid === 'payer' && got.strip.r.hybrid === 'strip' && got.sankey.r.members === 152, [got.dots.r, got.charts.r]);
   check('a node pick hands back exactly the members Studio means', got.picks[0] && got.picks[0].attr === 'care_node' && JSON.stringify(got.picks[0].members) === JSON.stringify(studio.members.node) && got.picks[0].members.length < 152, got.picks[0] && got.picks[0].members.length);
   check('a band pick hands back exactly the members who made that move', got.picks[1] && JSON.stringify(got.picks[1].members) === JSON.stringify(studio.members.path) && got.picks[1].members.length < got.picks[0].members.length, got.picks[1] && got.picks[1].members.length);

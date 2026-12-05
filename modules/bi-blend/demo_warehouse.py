@@ -36,7 +36,9 @@ SCHEMA = "heronwood"
 # Studio table -> (warehouse table, {Studio column: warehouse column}, primary key)
 MAP = {
     "Payer": ("dim_payer", {"payer": "payer_code", "payer_name": "payer_name"}, ["payer_code"]),
-    "Calendar": ("dim_month", {"month": "month_key", "year": "cal_year", "maturity": "maturity"}, ["month_key"]),
+    "Calendar": ("dim_month", {"month": "month_key", "year": "cal_year", "maturity": "maturity", "date": "month_start"}, ["month_key"]),
+    "Plan": ("dim_plan", {"plan": "plan_code"}, ["plan_code"]),
+    "Age band": ("dim_age_band", {"age_band": "age_band"}, ["age_band"]),
     "Member": ("dim_member", {"member_key": "member_id", "sex": "sex"}, ["member_id"]),
     "Provider": ("dim_provider", {"provider": "provider_name", "specialty": "specialty"}, ["provider_name"]),
     "Member month": ("fct_member_month", {"member_key": "member_id", "payer": "payer_code", "month": "month_key", "plan": "plan_code",
@@ -80,6 +82,8 @@ def warehouse_ir(ir=None):
     for t in ir["tables"]:
         wt, cmap, _pk = MAP[t["name"]]
         t["caption"] = t["name"]
+        if t.get("date_key"):
+            t["date_key"] = cmap[t["date_key"]]
         for c in t["columns"]:
             c["name"] = c["source_column"] = cmap[c["name"]]
         for r in t.get("rows") or []:
@@ -115,7 +119,7 @@ def warehouse_sql(wir, dialect="postgres"):
     """CREATE, COMMENT and INSERT statements for the warehouse. Postgres puts it in schema heronwood."""
     pre = SCHEMA + "." if dialect == "postgres" else ""
     out = ["DROP SCHEMA IF EXISTS %s CASCADE;" % SCHEMA, "CREATE SCHEMA %s;" % SCHEMA] if dialect == "postgres" else []
-    order = ["dim_payer", "dim_month", "dim_member", "dim_provider", "fct_member_month", "fct_claim", "held_chain"]
+    order = ["dim_payer", "dim_month", "dim_member", "dim_provider", "dim_plan", "dim_age_band", "fct_member_month", "fct_claim", "held_chain"]
     by = {t["name"]: t for t in wir["tables"]}
     for tn in order:
         t = by[tn]

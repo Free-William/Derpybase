@@ -1,0 +1,17 @@
+key,value
+id,dossier
+version,0.1.0
+kind,pack
+title,Your dossier
+for,"Applications, skills, a timeline and a resume per posting, all from your own rows, kept on this computer"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,"sample/out/app.html|Your dossier|Job hunt and beyond"
+command,"python modules/dossier/dossier.py new --example"
+tests,"python modules/dossier/test_dossier.py"
+status_design,proposed
+status_source,first pass
+status_run,"65 checks in a cloud container, including in the browser; no real user yet"

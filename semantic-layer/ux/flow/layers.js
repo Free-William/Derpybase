@@ -332,6 +332,12 @@ function view(el, data, o){
     mountMarkup(el, `<div class="lx-wrap" tabindex="0" aria-label="Layered flows. Left and right arrows change the year in front.">${head}<div class="lx-stage">${m === 'empty' ? '' : stageSVG(M, C.Fr, C.year, m, cues)}</div>${legendHTML(M, C.year, m, cues)}${m === 'layered' ? deckHTML(M, C.year, cues) : ''}<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.licence.split(' (')[0])}. ${esc(data.note)}${data.heads ? '' : ' Net imports = the total minus the sources drawn (EIA footnotes: electricity and coal coke).'}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
     C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
     if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
+    deckToFront();
+  }
+  // on a narrow screen the deck scrolls: keep the front year's card in view (the deck only, never the page)
+  function deckToFront(){
+    const dk = el.querySelector('.lx-deck'), oc = dk && dk.querySelector('.lx-card.on');
+    if (oc && dk.scrollWidth > dk.clientWidth + 1){ const r = oc.getBoundingClientRect(), d = dk.getBoundingClientRect(); if (r.left < d.left || r.right > d.right) dk.scrollLeft += (r.left + r.width / 2) - (d.left + d.width / 2); }
   }
   function say(t){ const l = el.querySelector('.dsl-sr'); if (l){ l.textContent = ''; setTimeout(() => (l.textContent = t), 30); } C.said = t; }
   // Step to a year: the bands glide from the old layout to the new; then the cues redraw for the new front year.
@@ -361,6 +367,7 @@ function view(el, data, o){
   function labelsTo(y){
     el.querySelectorAll('.lx-card').forEach(c => { const on = +c.dataset.year === y; c.classList.toggle('on', on); c.setAttribute('aria-selected', String(on)); });
     el.querySelectorAll('.lx-fy').forEach(b => b.textContent = y);
+    deckToFront();
     el.querySelectorAll('.lx-ry').forEach(b => b.textContent = refYear(M, y));
     const s1 = el.querySelector('.lx-say'); if (s1) s1.textContent = movers(M, y).text;
     const ym = el.querySelector('.lx-yearmark'); if (ym) ym.textContent = y;

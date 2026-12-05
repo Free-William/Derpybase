@@ -1,0 +1,45 @@
+kind,name,label,expr
+issue,risk,Risk,out('concerns')
+issue,test,Raised from test,out('raised_from')
+issue,is_open,Open,"iff(status != 'Closed', 'open', '')"
+issue,overdue,Overdue,"iff(status != 'Closed' and due != '' and days(due, today()) > 0, 'overdue', '')"
+issue,days_late,Days late,"iff(overdue != '', days(due, today()), '')"
+issue,comments,Comments,incoming('on')
+test,control,Control,out('tests')
+test,control_owner,Control owner,"get(control, 'owner')"
+test,issues_raised,Issues raised,incoming('raised_from')
+test,exception_rate,Exception rate %,"iff(sample_size != '' and exceptions_found != '' and num(sample_size) > 0, num(exceptions_found) * 100 / num(sample_size), '')"
+test,overdue,Overdue,"iff(status != 'Completed' and due != '' and days(due, today()) > 0, 'overdue', '')"
+control,tests,Tests,incoming('tests')
+control,tests_passed,Passing tests,"count_in('tests', 'result', 'Pass')"
+control,tests_open,Open tests,"count_in('tests', 'status', 'Planned') + count_in('tests', 'status', 'In progress')"
+control,gap,Gap,"iff(effectiveness == 'Ineffective' or effectiveness == 'Partially effective', 'gap', '')"
+control,comments,Comments,incoming('on')
+requirement,mapped,Mapped controls,incoming('satisfies')
+requirement,effective,Effective controls,"count_in('satisfies', 'effectiveness', 'Effective')"
+requirement,gaps,Controls with gaps,"count_in('satisfies', 'gap', 'gap')"
+requirement,coverage,Coverage,"iff(mapped == 0, 'Not covered', iff(effective == mapped, 'Covered', 'Partial'))"
+risk,unit,Business unit,out('in_unit')
+risk,inherent,Inherent score,"iff(likelihood != '' and impact != '', num(likelihood) * num(impact), '')"
+risk,residual,Residual score,"iff(res_likelihood != '' and res_impact != '', num(res_likelihood) * num(res_impact), '')"
+risk,inherent_rating,Inherent rating,"iff(inherent == '', '', iff(inherent >= param('critical_score'), 'Critical', iff(inherent >= param('high_score'), 'High', iff(inherent >= param('medium_score'), 'Medium', 'Low'))))"
+risk,rating,Residual rating,"iff(residual == '', '', iff(residual >= param('critical_score'), 'Critical', iff(residual >= param('high_score'), 'High', iff(residual >= param('medium_score'), 'Medium', 'Low'))))"
+risk,controls,Controls,incoming('mitigates')
+risk,controls_effective,Effective controls,"count_in('mitigates', 'effectiveness', 'Effective')"
+risk,controls_failing,Ineffective controls,"count_in('mitigates', 'effectiveness', 'Ineffective')"
+risk,open_issues,Open issues,"count_in('concerns', 'is_open', 'open')"
+risk,above_appetite,Above appetite,"iff(residual != '' and residual > param('appetite'), 'above', '')"
+risk,review_late,Review overdue,"iff(review_due != '' and status != 'Closed' and days(review_due, today()) > 0, 'late', '')"
+risk,comments,Comments,incoming('on')
+waiver,policy,Policy,out('against')
+waiver,days_left,Days left,"iff(expires == '', '', days(today(), expires))"
+waiver,expired,Expired,"iff(status == 'Approved' and days_left != '' and days_left < 0, 'expired', '')"
+waiver,shown_status,Status shown,"iff(expired != '', 'Expired', status)"
+waiver,extended_flag,Extended exception,"iff(exception_type == 'Extended', 'EXTENDED', '')"
+policy,waivers,Exceptions,incoming('against')
+policy,active_waivers,Active exceptions,"count_in('against', 'status', 'Approved') - count_in('against', 'expired', 'expired')"
+policy,review_late,Review overdue,"iff(status == 'Approved' and next_review != '' and days(next_review, today()) > 0, 'late', '')"
+policy,comments,Comments,incoming('on')
+unit,risks,Risks,"count_in('in_unit', 'kind', 'risk')"
+issue,control,Control,out('found_on')
+control,issues,Issues found on this control,incoming('found_on')

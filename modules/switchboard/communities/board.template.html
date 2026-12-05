@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The guild board: who works in each community</title>
+<style>
+:root{--bg:#f7f3ec;--card:#fff;--ink:#1f1a14;--soft:#6b6155;--line:#e6dccd;--accent:#0369a1;--ok:#15803d;--warn:#b45309;--c:#ea580c;--ease:cubic-bezier(.2,.9,.3,1.2)}
+@media (prefers-color-scheme:dark){:root{--bg:#16130f;--card:#211c17;--ink:#f3ece2;--soft:#b3a796;--line:#3a3128;--accent:#7dd3fc;--ok:#4ade80;--warn:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--accent)}
+header{padding:18px 24px 6px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:22px;margin:0}
+.sub{color:var(--soft)}
+.tools{margin-left:auto;display:flex;gap:8px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer;transition:transform .12s var(--ease),box-shadow .12s,border-color .12s}
+button:hover{transform:translateY(-2px);box-shadow:0 4px 12px #0002;border-color:var(--c)}
+button:active{transform:translateY(1px) scale(.97);box-shadow:none}
+button:focus-visible,.card:focus-visible,.step:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav{display:flex;gap:10px;padding:8px 24px 14px;overflow-x:auto}
+.tab{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:10px 8px 8px;border-radius:14px}
+.tab svg{width:52px;height:52px;transition:transform .25s var(--ease)}
+.tab:hover svg{transform:rotate(-6deg) scale(1.08)}
+.tab[aria-selected=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.tab b{font-size:14px}.tab small{color:var(--soft)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:0 24px 24px}
+@media (max-width:960px){main{grid-template-columns:minmax(0,1fr)}}@media (max-width:560px){main,header,nav,.keys{padding-left:12px;padding-right:12px}.hero{flex-wrap:wrap}.hero svg{width:64px;height:64px}}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+h2{margin:0 0 4px;font-size:20px}h3{margin:0 0 10px;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:var(--soft)}
+.hero{display:flex;gap:16px;align-items:center}
+.hero svg{width:88px;height:88px;flex:none}
+.track{position:relative;display:flex;gap:0;align-items:stretch;overflow-x:auto;padding:6px 2px 10px}
+.step{position:relative;flex:1 0 120px;min-width:120px;padding:10px 10px 10px 12px;margin-right:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;transition:transform .15s var(--ease),border-color .15s}
+.step:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;width:18px;height:2px;background:linear-gradient(90deg,var(--c) 0 40%,transparent 40%) 0 0/12px 2px repeat-x;animation:flow 1.2s linear infinite}
+@keyframes flow{to{background-position:12px 0}}
+.step:hover{transform:translateY(-2px)}
+.step[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset}
+.step .n{font-size:12px;color:var(--soft)}.step b{display:block;text-transform:capitalize}
+.step.lit{animation:lit .5s var(--ease)}
+@keyframes lit{50%{transform:scale(1.06)}}
+.detail{margin-top:8px;padding:10px 12px;border-left:4px solid var(--c);background:var(--bg);border-radius:0 10px 10px 0}
+.detail .bad{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{position:relative;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);transition:transform .15s var(--ease),opacity .2s,box-shadow .15s;outline:none}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 16px #0002}
+.card.dim{opacity:.55}
+.card.hit{box-shadow:0 0 0 2px var(--c) inset;transform:translateY(-3px)}
+.card .who{font-weight:600}.card .behind{font:12px ui-monospace,monospace;color:var(--soft)}
+.card .role{font-size:13px;margin-top:4px}
+.badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.badge.local{border-color:var(--ok);color:var(--ok)}.badge.premium{border-color:var(--accent);color:var(--accent)}
+.badge.play{border-color:var(--warn);color:var(--warn)}.badge.new{background:var(--c);color:#fff;border-color:var(--c)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.mix{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.mix span{display:block;height:100%}
+.legend{font-size:12px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 12px}
+.self li{margin-bottom:8px}.self li b{display:block}
+.meter{height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--c);transition:width .6s var(--ease)}
+.comp{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.comp .ico{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700}
+.comp small{color:var(--soft);display:block}
+#log{position:fixed;left:12px;bottom:12px;max-width:360px;font-size:12px;color:var(--soft);pointer-events:none}
+#log div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin-top:4px;animation:fade 2.4s forwards}
+@keyframes fade{0%{opacity:0;transform:translateY(6px)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
+.keys{font-size:12px;color:var(--soft);padding:0 24px 18px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;font-size:11px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>The guild board</h1>
+  <span class="sub">Who works in each community, what each is best at, and how the craft goes. Drawn from <code>communities/rows/</code>.</span>
+  <div class="tools"><button id="snd" aria-pressed="false" title="Sound (M)">♪ Sound off</button></div>
+</header>
+<nav id="tabs" role="tablist" aria-label="Communities"></nav>
+<main>
+  <div>
+    <section id="hero"></section>
+    <section><h3>The craft, step by step</h3><div class="track" id="track"></div><div id="detail"></div></section>
+    <section><h3>Who works here</h3><div class="mix" id="mix" aria-hidden="true"></div><div class="legend" id="legend"></div><div class="grid" id="grid" style="margin-top:10px"></div></section>
+  </div>
+  <aside>
+    <section class="self"><h3>The Self leans in</h3><ul id="self" style="padding-left:18px;margin:0"></ul></section>
+    <section><h3>Companions (modules carried in the Self)</h3><div id="space"></div><div id="comps"></div></section>
+  </aside>
+</main>
+<div class="keys"><kbd>1</kbd>–<kbd>6</kbd> community · <kbd>←</kbd><kbd>→</kbd> step · <kbd>M</kbd> sound · every sound shows here as a caption</div>
+<div id="log" aria-live="polite"></div>
+<script>
+const DATA = /*DATA*/null;
+const TEAM = "https://github.com/Free-William/Derpybase#the-communities";
+const META = {
+  hearth:{self:"Ember",place:"Hearth",arch:"The heart: keeps everyone's memory warm and notices who's gone quiet"},
+  kite:{self:"Skye",place:"Kite",arch:"The artist: draws it first, then draws it well"},
+  lantern:{self:"Wick",place:"Lantern",arch:"The scholar: finds the source, checks the sum, tidies the joins"},
+  orchard:{self:"Bramble",place:"Orchard",arch:"The strategist: sees three moves ahead and plants the next step"},
+  workshop:{self:"Rivet",place:"Workshop",arch:"The tester: breaks it kindly, so nobody else does by accident"},
+  green:{self:"Chorus",place:"The Green",arch:"The square: where everyone meets and the story gets told"}};
+const MAKER_COL = ["#2563eb","#db2777","#16a34a","#ea580c","#7c3aed","#0891b2","#ca8a04","#dc2626","#4b5563","#059669","#9333ea","#0d9488","#c2410c","#4f46e5","#be123c","#65a30d","#0284c7","#a21caf","#b45309","#475569","#15803d","#e11d48"];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+const DARK = matchMedia("(prefers-color-scheme: dark)").matches;
+const col = c => DARK ? c.dark : c.light;
+const crest = (svg, label) => `<svg viewBox="0 0 64 64" role="img" aria-label="${esc(label)}">${svg}</svg>`;
+let cur = 0, step = -1, sound = false, ac = null;
+const makers = [...new Set(DATA.communities.flatMap(c => c.roster.map(r => r.maker)))];
+const mcol = m => MAKER_COL[makers.indexOf(m) % MAKER_COL.length];
+
+// sound: one pentatonic scale so overlapping sounds harmonise; muted by default, remembered, captioned
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+try { sound = localStorage.getItem("guild-sound") === "on"; } catch (e) {}
+function caption(t){ const d=document.createElement("div"); d.textContent=(sound?"♪ ":"")+t; $("log").appendChild(d); setTimeout(()=>d.remove(),2500); }
+function tone(i, len=.12, type="triangle", cap=""){
+  if (cap) caption(cap);
+  if (!sound) return;
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(), g=ac.createGain(); o.type=type; o.frequency.value=SCALE[i%SCALE.length];
+  g.gain.setValueAtTime(.0001,ac.currentTime); g.gain.exponentialRampToValueAtTime(.08,ac.currentTime+.01); g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+len);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+len+.02);
+}
+function setSound(on){ sound=on; try{localStorage.setItem("guild-sound",on?"on":"off")}catch(e){}
+  $("snd").textContent = on ? "♪ Sound on" : "♪ Sound off"; $("snd").setAttribute("aria-pressed", on); if(on) tone(2,.15,"sine","sound on"); }
+$("snd").onclick = () => setSound(!sound);
+
+function tabs(){
+  $("tabs").innerHTML = DATA.communities.map((c,i)=>{const m=META[c.id];
+    return `<button class="tab" role="tab" aria-selected="${i===cur}" style="--c:${col(c)}" data-i="${i}">${crest(c.crest, m.self+" crest")}<b>${m.self}</b><small>${m.place}</small></button>`}).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+}
+function pick(i){ cur=i; step=-1; document.documentElement.style.setProperty("--c", col(DATA.communities[i])); tone(i,.18,"sine","open "+META[DATA.communities[i].id].self); draw(); }
+function draw(){
+  tabs();
+  const c = DATA.communities[cur], m = META[c.id];
+  const res = c.roster.filter(r=>r.kind==="resident"), free = c.roster.filter(r=>r.kind!=="resident");
+  const mk = [...new Set(res.map(r=>r.maker))];
+  $("hero").innerHTML = `<div class="hero">${crest(c.crest, m.self+" crest")}<div><h2><a href="${TEAM}">${m.self}</a> <span class="sub">· ${m.place}</span></h2><div>${esc(m.arch)}</div>
+    <div class="sub" style="margin-top:4px">${res.length} residents from ${mk.length} makers · ${free.length} cloud free agents · ${c.companions.length} companions</div></div></div>`;
+  $("track").innerHTML = c.workflow.map((w,j)=>`<div class="step" role="button" tabindex="0" aria-pressed="${j===step}" data-j="${j}"><span class="n">step ${w.step}</span><b>${esc(w.stage)}</b><span style="font-size:13px">${esc(w.what.slice(0,70))}${w.what.length>70?"…":""}</span></div>`).join("");
+  $("track").querySelectorAll(".step").forEach(s=>{ s.onclick=()=>pickStep(+s.dataset.j); s.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pickStep(+s.dataset.j)}}; });
+  const w = c.workflow[step];
+  $("detail").innerHTML = w ? `<div class="detail"><b>${esc(w.what)}</b><div>Check: ${esc(w.check)}</div><div class="bad">Must refuse: ${esc(w.known_bad)}</div></div>` : `<div class="sub">Pick a step to see who does it and what it must refuse.</div>`;
+  const counts = {}; res.forEach(r=>counts[r.maker]=(counts[r.maker]||0)+1);
+  $("mix").innerHTML = Object.entries(counts).map(([k,v])=>`<span title="${esc(k)}: ${v}" style="width:${100*v/res.length}%;background:${mcol(k)}"></span>`).join("");
+  $("legend").innerHTML = Object.entries(counts).map(([k,v])=>`<span><i class="dot" style="background:${mcol(k)}"></i>${esc(k)} ${v}</span>`).join("");
+  const comps = c.companions.filter(x=>x.stage);
+  $("grid").innerHTML = c.roster.map(r=>{
+    const hit = w && r.stage===w.stage;
+    return `<div class="card ${w?(hit?"hit":"dim"):""}" tabindex="0"><div class="who"><i class="dot" style="background:${mcol(r.maker)}"></i>${esc(r.name)}</div>
+    <div class="behind">${esc(r.behind)} · ${esc(r.maker)}</div><div class="role">${esc(r.role)}</div>
+    <div class="badges"><span class="badge ${r.tier==="premium"?"premium":"local"}">${r.tier==="premium"?"premium (cloud)":"local"}</span><span class="badge">${esc(r.stage)}</span>
+    ${r.lane==="play"?'<span class="badge play" title="licence keeps its output out of anything we ship">play only</span>':""}
+    ${r.change!=="kept"?`<span class="badge new">${esc(r.change)}</span>`:""}${r.status==="to-install"?'<span class="badge">to install</span>':""}</div></div>`}).join("")
+    + comps.filter(x=>w && x.stage===w.stage).map(x=>`<div class="card hit"><div class="who">${esc(x.name)}</div><div class="behind">${esc(x.creature)} · companion</div><div class="role">${esc(x.what)}</div></div>`).join("");
+  $("self").innerHTML = c.self.map(s=>`<li><b>${esc(s.key.replace(/-/g," "))}</b>${esc(s.title)}</li>`).join("");
+  const used = c.companions.reduce((a,x)=>a+(x.travels==="travels whole"?x.bytes:0),0);
+  $("space").innerHTML = `<div class="sub">Self space: ${(used/1048576).toFixed(2)} MB of ${(DATA.space/1048576).toFixed(0)} MB used by companions that travel whole</div><div class="meter"><i style="width:${Math.max(1,100*used/DATA.space)}%"></i></div>`;
+  $("comps").innerHTML = c.companions.map(x=>`<div class="comp"><div class="ico" aria-hidden="true">${esc(x.name[0])}</div><div><b>${esc(x.name)}</b>, the ${esc(x.creature)}${x.change!=="kept"?` <span class="badge new">${esc(x.change)}</span>`:""}
+     <small>${esc(x.what)}</small><small>${x.module?`<code>${esc(x.module)}</code> · ${esc(x.kind)} · `:""}${esc(x.travels)}</small></div></div>`).join("");
+}
+function pickStep(j){ const c=DATA.communities[cur]; step = (step===j)?-1:j; if(step>=0) tone(j,.12,"triangle","step "+c.workflow[j].stage); draw();
+  const el=$("track").querySelector(`[data-j="${j}"]`); if(el){el.classList.add("lit"); el.focus({preventScroll:true});} }
+document.addEventListener("keydown", e=>{
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  if (/^[1-6]$/.test(e.key)) pick(+e.key-1);
+  else if (e.key==="ArrowRight"||e.key==="ArrowLeft"){ const n=DATA.communities[cur].workflow.length; pickStep(((step<0?(e.key==="ArrowRight"?-1:0):step)+(e.key==="ArrowRight"?1:-1)+n)%n); }
+  else if (e.key.toLowerCase()==="m") setSound(!sound);
+});
+setSound(sound); pick(1);
+</script>
+</body>
+</html>

@@ -234,7 +234,8 @@ function swatch(t){ const l = LOOK[t.look] || {'f-bg': '#f6f5f2', 'f-panel': '#f
 function menuHTML(){
   const T = THEME[FEEL.theme], pack = FEEL.pack || T.sound_pack, os = osCalm(), set = SET[T.motion_set] || {};
   const th = t => `<label class="feel-th${t.theme === FEEL.theme ? ' on' : ''}"><input type="radio" name="feeltheme" value="${escH(t.theme)}"${t.theme === FEEL.theme ? ' checked' : ''}><span><b>${swatch(t)}${escH(t.name)}</b><small>${escH(t.description)}</small></span></label>`;
-  const themes = `<div class="feel-kind">Professional</div>${ROWS.themes.filter(t => t.kind !== 'fun').map(th).join('')}<div class="feel-kind">Fun</div>${ROWS.themes.filter(t => t.kind === 'fun').map(th).join('')}`;
+  const fun = ROWS.themes.filter(t => t.kind === 'fun'); // the professional themes lead; the fun ones are one line until asked for
+  const themes = `<div class="feel-kind">Professional</div>${ROWS.themes.filter(t => t.kind !== 'fun').map(th).join('')}<details class="feel-fun"${FEEL.funOpen || T.kind === 'fun' ? ' open' : ''}><summary>Fun themes <small>${fun.length} more, from ${escH(fun[0].name)} to ${escH(fun[fun.length - 1].name)}</small></summary>${fun.map(th).join('')}</details>`;
   const packs = Object.keys(PACK).map(k => `<option value="${escH(k)}"${k === pack ? ' selected' : ''}>${escH(k[0].toUpperCase() + k.slice(1))}${k === T.sound_pack ? ' (theme)' : ''}</option>`).join('');
   const tricks = ROWS.tricks.map(t => { const on = t.trick in FEEL.tricks ? FEEL.tricks[t.trick] : (t.trick in set ? set[t.trick] : true), dis = !SOUND_TRICK[t.trick] && FEEL.calm();
     return `<label class="feel-tr" title="${escH(t.what)}"><input type="checkbox" data-feeltrick="${escH(t.trick)}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${escH(t.label)}</span></label>`; }).join('');
@@ -281,7 +282,7 @@ function mountCtl(){
   // the menu is a dialog: Tab stays inside it until it is closed
   pop.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const fs = $$('input,select,button,summary', pop).filter(x => !x.disabled && x.offsetParent && (x.type !== 'radio' || x.checked)); if (!fs.length) return;
     const k = fs.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === fs.length - 1){ e.preventDefault(); fs[e.shiftKey ? fs.length - 1 : 0].focus(); } });
-  pop.addEventListener('toggle', e => { if (e.target.matches('details')) FEEL.moreOpen = e.target.open; }, true);
+  pop.addEventListener('toggle', e => { if (e.target.matches('details.feel-fun')) FEEL.funOpen = e.target.open; else if (e.target.matches('details')) FEEL.moreOpen = e.target.open; }, true);
   liveEl(); paintCtl();
 }
 // ------------------------------------------------------------------ a tile's own theme, and "hear this chart"

@@ -1,0 +1,8 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All issues,table,issue,,,,key,
+mine,Assigned to me,table,issue,,,assignee == me(),key,
+bugs,Open bugs,table,issue,,,issue_type == 'Bug' and status != 'Done' and status != 'Cancelled',priority,
+overdue,Overdue,table,issue,,,overdue != '',due,
+review,In review,table,issue,,,status == 'In Review',key,
+signoff,Awaiting sign-off,table,issue,,,unsigned != '',key,
+unestimated,Unestimated stories,table,issue,,,issue_type == 'Story' and points == '',key,

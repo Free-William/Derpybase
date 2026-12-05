@@ -648,7 +648,7 @@ cv.addEventListener('pointermove', e => {
 });
 cv.addEventListener('pointerleave', () => tip.classList.remove('on'));
 $('#recnote').textContent = 'Draft. Invented data. Left of the dashed line: one real run of the reference kernel. Right: Studio’s prototype model. Neither is the flagship build; dots show the flow, not one per fact.';
-$('#note').innerHTML = `Every count is read from two drafts by <code>architecture_bridge.py</code>: the left half from one real reference-kernel run on the frozen stage-A inputs (${D.sources.input}; also behind <a href="pipeline.html">pipeline.html</a>), the right half from Studio's draft model (<a href="studio.html">studio.html</a>). The data is invented. Neither is the flagship build. Dots show the flow, not one dot per fact. Hover any part for its numbers; ← → move between steps.`;
+$('#note').innerHTML = `Every count is read from two drafts by <code>architecture_bridge.py</code>: the left half from one real reference-kernel run on the frozen stage-A inputs (${D.sources.input}; also behind <a href="pipeline.html">pipeline.html</a>), the right half from Studio's draft model (<a href="studio.html">studio.html</a>). The data is invented. Neither is the flagship build. Dots show the flow, not one dot per fact. Hover any part for its numbers; ← → move between steps. Each part, in pieces you can snap: <a href="explain.html">how it works</a>.`;
 
 $('#note').addEventListener('click', e => { if (e.target.tagName !== 'A') $('#note').classList.toggle('open'); });
 window.addEventListener('resize', () => { resize(); render(curT); });

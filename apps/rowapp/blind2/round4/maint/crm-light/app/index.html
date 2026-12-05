@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidewater CRM (sample data)</title>
+<style>
+:root{--ink:#1d2433;--mute:#667085;--line:#e3e7ee;--brand:#0b6e7f;--bg:#f5f7fa;--bad:#b42318;--good:#067647}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);display:flex;min-height:100vh}
+nav{width:200px;background:#0f2b36;color:#cfe3ea;padding:16px 0;flex:none}
+nav .brand{font-weight:700;color:#fff;padding:0 18px 16px;font-size:16px}
+nav a{display:block;padding:9px 18px;color:#cfe3ea;text-decoration:none}
+nav a.on,nav a:hover{background:#17404d;color:#fff}
+main{flex:1;padding:24px 28px;min-width:0}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:24px 0 8px}
+.sub{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.grow{flex:1}
+input,select{font:inherit;padding:7px 9px;border:1px solid #cfd6e0;border-radius:6px;background:#fff}
+button{font:inherit;padding:7px 12px;border:0;border-radius:6px;background:var(--brand);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid #cfd6e0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:#f9fafb;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+.right{text-align:right;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}
+.kpi span{display:block;color:var(--mute);font-size:12px}
+.kpi b{font-size:22px}
+.stage{display:grid;grid-template-columns:200px 1fr 110px;gap:10px;align-items:center;margin:6px 0}
+.track{background:#e8edf3;border-radius:4px;height:14px;overflow:hidden}
+.fill{background:var(--brand);height:100%}
+.overdue{color:var(--bad);font-weight:600}
+tr.done td{color:var(--mute);text-decoration:line-through}
+.flash{padding:10px 12px;border-radius:6px;margin:0 0 12px;background:#e6f4ea;color:var(--good)}
+.flash.bad{background:#fdecea;color:var(--bad)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;background:#eef2f6;font-size:12px}
+.modal-wrap{position:fixed;inset:0;background:rgba(15,43,54,.45);display:flex;align-items:center;justify-content:center}
+.modal-wrap[hidden]{display:none}
+#modal{background:#fff;border-radius:10px;padding:20px;width:min(480px,92vw);max-height:90vh;overflow:auto}
+#modal label{display:block;margin:10px 0;font-weight:600;font-size:13px}
+#modal label input,#modal label select{display:block;width:100%;margin-top:4px;font-weight:400}
+#modal label.inline{display:flex;gap:8px;align-items:center}
+#modal label.inline input{width:auto;margin:0}
+.err{color:var(--bad);margin-top:8px;font-size:13px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+dl.facts{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:0}
+dl.facts dt{color:var(--mute)}
+dl.facts dd{margin:0}
+.empty{color:var(--mute);padding:14px;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">Tidewater CRM</div>
+  <div style="padding:0 18px 12px"><label style="font-size:11px;color:#9fb8c1">Working as<select id="who" aria-label="Working as" style="width:100%;margin-top:2px"></select></label></div>
+  <a href="#/home" data-v="home">Home</a>
+  <a href="#/accounts" data-v="accounts">Accounts</a>
+  <a href="#/contacts" data-v="contacts">Contacts</a>
+  <a href="#/leads" data-v="leads">Leads</a>
+  <a href="#/opps" data-v="opps">Opportunities</a>
+  <a href="#/quotes" data-v="quotes">Quotes</a>
+  <a href="#/tasks" data-v="tasks">Tasks</a>
+  <a href="#/reports" data-v="reports">Reports</a>
+  <a href="#/imports" data-v="imports">Imports</a>
+  <a href="#/settings" data-v="settings">Settings</a>
+  <a href="#/home" id="reset" style="margin-top:24px;font-size:12px;color:#9fb8c1">Reset sample data</a>
+</nav>
+<main id="main"></main>
+<div class="modal-wrap" id="modalWrap" hidden><div id="modal" role="dialog" aria-modal="true"></div></div>
+<script>
+(function(){
+'use strict';
+var KEY = 'tidewater-crm-v1';
+var STAGES = [['Prospecting',10],['Discovery',20],['Solution Design',40],['Proposal',60],['Negotiation',80],['Closed Won',100],['Closed Lost',0]];
+var LEGACY_STAGE_MAP = {'Qualify':'Discovery','Qualification':'Discovery','Develop':'Solution Design','Propose':'Proposal','Proposal':'Proposal'};
+var LEGACY_PROB = {'Prospecting':10,'Qualify':25,'Qualification':25,'Develop':40,'Propose':50,'Proposal':50,'Negotiation':75,'Closed Won':100,'Closed Lost':0};
+var STAGE_PROB = {};
+STAGES.forEach(function(s){ STAGE_PROB[s[0]] = s[1]; });
+var STAGE_NAMES = STAGES.map(function(s){ return s[0]; });
+var OPEN = ['Prospecting','Discovery','Solution Design','Proposal','Negotiation'];
+var INDUSTRIES = ['Food & Beverage','Professional Services','Logistics','Healthcare','Manufacturing','Technology','Retail','Other'];
+var DEFAULT_POLICY = [{effective: '0001-01-01', mgr: 15, vp: null, note: 'Original rule'}, {effective: '2027-04-01', mgr: 10, vp: 25, note: 'CFO pricing policy: manager above 10%, Regional VP above 25%'}];
+var SOURCES = ['Web','Referral','Trade show','Partner','Cold outreach','Retail Expo'];
+var SOURCE_CODES = {'EXPO-RETAIL':'Retail Expo'};
+var TEAMS = ['North America','EMEA','APAC'];
+var COUNTRIES = {
+  'united kingdom':['United Kingdom','EMEA'], 'uk':['United Kingdom','EMEA'], 'gb':['United Kingdom','EMEA'], 'great britain':['United Kingdom','EMEA'], 'england':['United Kingdom','EMEA'],
+  'ireland':['Ireland','EMEA'], 'italy':['Italy','EMEA'], 'italia':['Italy','EMEA'], 'germany':['Germany','EMEA'], 'deutschland':['Germany','EMEA'],
+  'spain':['Spain','EMEA'], 'espana':['Spain','EMEA'], 'españa':['Spain','EMEA'], 'france':['France','EMEA'], 'netherlands':['Netherlands','EMEA'],
+  'united states':['United States','North America'], 'usa':['United States','North America'], 'us':['United States','North America'], 'united states of america':['United States','North America'],
+  'canada':['Canada','North America'], 'singapore':['Singapore','APAC'], 'australia':['Australia','APAC'], 'japan':['Japan','APAC'], 'india':['India','APAC']
+};
+var LEAD_STATUSES = ['New','Working','Qualified','Converted','Disqualified'];
+var PRIORITIES = ['Low','Normal','High'];
+var TASK_STATUSES = ['Open','Done'];
+var DEFAULTS = { opps: {stage:'Prospecting', businessUnit:'Commercial'}, leads: {status:'New'}, tasks: {status:'Open', priority:'Normal'} };
+
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var money = function(n){ return '$' + Number(n || 0).toLocaleString('en-US', {maximumFractionDigits: 0}); };
+var today = function(){ return (S && S.settings && S.settings.demoDate) || new Date().toISOString().slice(0, 10); };
+var nowIso = function(){ var n = new Date().toISOString(); return (S && S.settings && S.settings.demoDate) ? S.settings.demoDate + n.slice(10) : n; };
+var addDays = function(d, n){ var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+var uidN = 0;
+var uid = function(p){ return p + Date.now().toString(36) + (uidN++); };
+var fullName = function(r){ return [r.firstName, r.lastName].filter(Boolean).join(' '); };
+
+function seedUsers(){
+  var u = function(id, name, role, territory, managerId){ return {id: id, name: name, role: role, territory: territory, managerId: managerId || ''}; };
+  return [
+    u('u-ops', 'Sam Ortega', 'salesops', ''), u('u-fin', 'Fran Whitfield', 'finance', ''), u('u-cro', 'Chris Rowan', 'cro', ''),
+    u('u-vp-na', 'Vera Nolan', 'vp', 'North America', 'u-cro'), u('u-vp-emea', 'Viktor Hale', 'vp', 'EMEA', 'u-cro'), u('u-vp-apac', 'Vikram Rao', 'vp', 'APAC', 'u-cro'),
+    u('u-mgr-na', 'Maya Brandt', 'manager', 'North America', 'u-vp-na'), u('u-mgr-emea', 'Marco Delgado', 'manager', 'EMEA', 'u-vp-emea'), u('u-mgr-apac', 'Mei Lin', 'manager', 'APAC', 'u-vp-apac'),
+    u('u-legal', 'Lena Hartmann', 'legal', ''),
+    u('u-rep-na', 'Riley Quinn', 'rep', 'North America', 'u-mgr-na'), u('u-rep-emea', 'Ruth Adeyemi', 'rep', 'EMEA', 'u-mgr-emea'), u('u-rep-apac', 'Ravi Menon', 'rep', 'APAC', 'u-mgr-apac')
+  ];
+}
+var ROLES = {legal:'Legal reviewer', rep:'Sales rep', manager:'Sales manager', vp:'Regional VP', cro:'CRO', salesops:'Sales Operations', finance:'Finance'};
+function seed(){
+  return {
+    accounts: [
+      {id:'a1', territory:'North America', name:'Bramblewood Foods', industry:'Food & Beverage', city:'Portland', phone:'555-0101', website:'bramblewood.example', annualRevenue:48000000},
+      {id:'a2', territory:'North America', name:'Lark & Vale Architects', industry:'Professional Services', city:'Boston', phone:'555-0142', website:'larkvale.example', annualRevenue:12500000},
+      {id:'a3', territory:'North America', name:'Corvid Freight Partners', industry:'Logistics', city:'Memphis', phone:'555-0177', website:'corvidfreight.example', annualRevenue:93000000},
+      {id:'a4', territory:'North America', name:'Summit Ridge Dental', industry:'Healthcare', city:'Denver', phone:'555-0119', website:'summitridgedental.example', annualRevenue:6400000},
+      {id:'a5', territory:'North America', name:'Halcyon Print Works', industry:'Manufacturing', city:'Columbus', phone:'555-0163', website:'halcyonprint.example', annualRevenue:22000000}
+    ],
+    contacts: [
+      {id:'c1', firstName:'Mira', lastName:'Solano', email:'mira.solano@bramblewood.example', phone:'555-0102', title:'Procurement Lead', accountId:'a1'},
+      {id:'c2', firstName:'Devon', lastName:'Okafor', email:'devon.okafor@larkvale.example', phone:'555-0143', title:'Managing Partner', accountId:'a2'},
+      {id:'c3', firstName:'Imani', lastName:'Brandt', email:'imani.brandt@corvidfreight.example', phone:'', title:'VP Operations', accountId:'a3'},
+      {id:'c4', firstName:'Felix', lastName:'Ng', email:'felix.ng@corvidfreight.example', phone:'', title:'IT Director', accountId:'a3'},
+      {id:'c5', firstName:'Rosa', lastName:'Lindqvist', email:'rosa.l@summitridgedental.example', phone:'', title:'Office Manager', accountId:'a4'},
+      {id:'c6', firstName:'Owen', lastName:'Mbeki', email:'owen.mbeki@halcyonprint.example', phone:'555-0164', title:'Plant Manager', accountId:'a5'}
+    ],
+    leads: [
+      {id:'l1', firstName:'Sana', lastName:'Whitcombe', company:'Pinecrest Bakery Co', email:'sana@pinecrest.example', source:'Trade show', status:'New'},
+      {id:'l2', firstName:'Hugo', lastName:'Dalca', company:'Northfield Clinics', email:'hugo.dalca@northfield.example', source:'Web', status:'Working'},
+      {id:'l3', firstName:'Lena', lastName:'Park', company:'Cobalt Fleet Services', email:'lena@cobaltfleet.example', source:'Referral', status:'Qualified'},
+      {id:'l4', firstName:'Jonah', lastName:'Ferris', company:'Bramblewood Foods', email:'jonah.ferris@bramblewood.example', source:'Partner', status:'Working'}
+    ],
+    opps: [
+      {id:'o1', name:'Bramblewood - Warehouse Scheduling', accountId:'a1', stage:'Proposal', amount:185000, closeDate:'2027-01-22'},
+      {id:'o2', name:'Lark & Vale - Studio Website', accountId:'a2', stage:'Negotiation', amount:64000, closeDate:'2026-12-18'},
+      {id:'o3', name:'Corvid - Fleet Telematics', accountId:'a3', stage:'Discovery', amount:410000, closeDate:'2027-03-31'},
+      {id:'o4', name:'Summit Ridge - Patient Portal', accountId:'a4', stage:'Closed Won', amount:38000, closeDate:'2026-11-14'},
+      {id:'o5', name:'Halcyon - Press Upgrade', accountId:'a5', stage:'Prospecting', amount:120000, closeDate:'2027-02-10'},
+      {id:'o6', name:'Corvid - Dock Sensors', accountId:'a3', stage:'Closed Lost', amount:52000, closeDate:'2026-10-30'},
+      {id:'o7', name:'Bramblewood - Cold Chain Audit', accountId:'a1', stage:'Negotiation', amount:27500, closeDate:'2026-12-30'},
+      {id:'o8', name:'Lark & Vale - Office Fit-out', accountId:'a2', stage:'Prospecting', amount:15000, closeDate:'2027-04-15'}
+    ],
+    imports: [],
+    history: [],
+    schema: 3,
+    users: seedUsers(),
+    session: {userId: 'u-ops'},
+    settings: {demoDate: '', policy: DEFAULT_POLICY.map(function(p){ return Object.assign({}, p); })},
+    quotes: [],
+    exceptions: [],
+    fastTracks: [],
+    conflicts: [],
+    enrichRuns: [],
+    tasks: [
+      {id:'t1', subject:'Send revised SOW to Mira', dueDate:'2026-12-01', priority:'High', status:'Open', accountId:'a1'},
+      {id:'t2', subject:'Call Devon about signature', dueDate:'2026-12-08', priority:'Normal', status:'Open', accountId:'a2'},
+      {id:'t3', subject:'Demo fleet dashboard to Imani', dueDate:'2026-12-15', priority:'High', status:'Open', accountId:'a3'},
+      {id:'t4', subject:'Send onboarding checklist', dueDate:'2026-11-25', priority:'Low', status:'Done', accountId:'a4'},
+      {id:'t5', subject:'Qualify press budget with Owen', dueDate:'2026-11-28', priority:'Normal', status:'Open', accountId:'a5'},
+      {id:'t6', subject:'Follow up with Sana after trade show', dueDate:'2026-12-10', priority:'Normal', status:'Open', accountId:''}
+    ]
+  };
+}
+
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var d = JSON.parse(raw); if (d && d.accounts) { d = migrate(d); localStorage.setItem(KEY, JSON.stringify(d)); return d; } }
+  } catch (e) {}
+  var s = seed();
+  localStorage.setItem(KEY, JSON.stringify(s));
+  return s;
+}
+function migrate(d){
+  if (!d.imports) d.imports = [];
+  if (!d.users) d.users = seedUsers();
+  seedUsers().forEach(function(u){ if (!d.users.some(function(x){ return x.id === u.id; })) d.users.push(u); });
+  d.opps.forEach(function(o){ if (o.businessUnit === undefined) o.businessUnit = 'Commercial'; });
+  if (!d.session) d.session = {userId: 'u-ops'};
+  if (!d.settings) d.settings = {demoDate: ''};
+  if (!d.settings.policy) d.settings.policy = DEFAULT_POLICY.map(function(p){ return Object.assign({}, p); });
+  if (!d.quotes) d.quotes = [];
+  if (!d.exceptions) d.exceptions = [];
+  if (!d.fastTracks) d.fastTracks = [];
+  if (!d.conflicts) d.conflicts = [];
+  if (!d.enrichRuns) d.enrichRuns = [];
+  var NA_CITIES = ['portland','boston','memphis','denver','columbus'];
+  d.accounts.forEach(function(a){
+    if (a.territory === undefined) a.territory = NA_CITIES.indexOf(String(a.city || '').toLowerCase()) >= 0 ? 'North America' : '';
+  });
+  d.leads.forEach(function(l){ if (l.team === undefined) l.team = ''; });
+  if (!d.history) d.history = [];
+  if ((d.schema || 1) < 2) {
+    /* T5: five stages become seven. Original stage kept on the record and in the history. */
+    var at = new Date().toISOString();
+    d.opps.forEach(function(o){
+      var hasOverride = typeof o.probability === 'number' && o.probability !== LEGACY_PROB[o.stage];
+      var newStage = LEGACY_STAGE_MAP[o.stage] || o.stage;
+      o.probOverride = hasOverride ? o.probability : '';
+      delete o.probability;
+      if (o.createdAt === undefined) o.createdAt = '';
+      var ev = function(f, a, b, note){ d.history.push({id: 'hm' + d.history.length + Math.random().toString(36).slice(2, 6), objType: 'opps', objId: o.id, at: at, by: 'System migration', field: f, old: a, new: b, note: note}); };
+      ev('closeDate', '', o.closeDate, 'History starts here: first recorded value');
+      ev('amount', '', o.amount, 'History starts here: first recorded value');
+      ev('accountId', '', o.accountId, 'History starts here: first recorded value');
+      if (newStage !== o.stage) {
+        o.legacyStage = o.stage;
+        ev('stage', o.stage, newStage, 'Stage model changed from 5 to 7 stages: ' + o.stage + ' is now ' + newStage);
+      } else ev('stage', '', o.stage, 'History starts here: first recorded value');
+      if (hasOverride) ev('probOverride', '', o.probOverride, 'Rep override kept through the stage change');
+      o.stage = newStage;
+    });
+    d.schema = 2;
+  }
+  if ((d.schema || 1) < 3) {
+    /* T11: split the old shared Region field into Sales Territory and Booking Entity */
+    var users = d.users, byName = function(n){ return users.filter(function(u){ return u.name === n; })[0] || null; };
+    var terrNames = TEAMS, acctTerr = function(id){ var a = d.accounts.filter(function(x){ return x.id === id; })[0]; return a ? a.territory || '' : ''; };
+    var countryOf = function(v){ var k = String(v || '').trim().toLowerCase(); return COUNTRIES[k] ? COUNTRIES[k][0] : ''; };
+    d.opps.forEach(function(o){
+      if (o.region === undefined || o.region === null || String(o.region).trim() === '') return;
+      var val = String(o.region).trim(), evs = d.history.filter(function(h){ return h.objType === 'opps' && h.objId === o.id && h.field === 'region'; });
+      var last = evs[evs.length - 1], who = last ? byName(last.by) : null, role = who ? who.role : '';
+      var isTerr = terrNames.indexOf(val) >= 0, ctry = countryOf(val);
+      o.legacyRegion = val;
+      var assign = '', reason = '';
+      if (role === 'finance' && ctry) assign = 'booking';
+      else if (role === 'salesops' && isTerr) assign = 'territory';
+      else {
+        if (!last) reason = 'No change history, so it is unknown which team set the value.';
+        else if (!who) reason = 'Last set by "' + last.by + '", who is not a known Finance or Sales Operations user.';
+        else if (role === 'finance' && isTerr) reason = 'Finance set it, but the value is a sales territory, not a country.';
+        else if (role === 'salesops' && ctry) reason = 'Sales Operations set it, but the value is a country, not a sales territory.';
+        else reason = 'Last set by ' + who.name + ' (' + role + '), which is neither Finance nor Sales Operations.';
+        if (!isTerr && !ctry) reason += ' The value "' + val + '" is not a known territory or country.';
+        else assign = isTerr ? 'territory' : 'booking';
+      }
+      if (assign === 'booking') { o.bookingEntity = ctry; }
+      if (assign === 'territory' && val !== acctTerr(o.accountId)) o.salesTerritory = val;
+      if (assign) {
+        d.history.push({id: 'hr' + d.history.length, objType: 'opps', objId: o.id, at: new Date().toISOString(), by: 'System migration', field: assign === 'booking' ? 'bookingEntity' : 'salesTerritory', old: '', new: assign === 'booking' ? ctry : val, note: 'From retired Region field' + (reason ? ' (best guess)' : '')});
+      }
+      if (reason) o.regionReview = {status: 'open', reason: reason, proposed: assign, lastBy: last ? last.by : '', lastByRole: role};
+    });
+    d.schema = 3;
+  }
+  return d;
+}
+var S = load();
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+var FLASH = null; // {msg, bad, hash}: shown while the hash it was set on is still current
+function flash(msg, bad){ FLASH = {msg: msg, bad: !!bad, hash: location.hash}; route(); }
+function flashHtml(){
+  if (!FLASH) return '';
+  if (FLASH.hash !== location.hash) { FLASH = null; return ''; }
+  return '<div class="flash ' + (FLASH.bad ? 'bad' : '') + '" role="status">' + esc(FLASH.msg) + '</div>';
+}
+
+/* ---- quotes and approvals ---- */
+function userById(id){ return S.users.find(function(u){ return u.id === id; }) || null; }
+function userName(id){ var u = userById(id); return u ? u.name : '-'; }
+function curUser(){ return userById(S.session.userId) || S.users[0]; }
+/* ---- territory access ---- */
+function accountOf(id){ return S.accounts.find(function(a){ return a.id === id; }) || null; }
+function oppById(id){ return S.opps.find(function(o){ return o.id === id; }) || null; }
+function terrOfAccountId(id){ var a = accountOf(id); return a ? a.territory || '' : null; }
+function visibleTo(u, obj, r){
+  if (u.role === 'salesops' || u.role === 'cro') return true;
+  if (u.role === 'finance') return obj === 'opps' && r.stage === 'Closed Won';
+  if (u.role === 'legal') return obj === 'opps' && r.businessUnit === 'Public Sector';
+  var t;
+  if (obj === 'accounts') return !!r.territory && r.territory === u.territory;
+  if (obj === 'contacts') { t = terrOfAccountId(r.accountId); return t === null ? true : t === u.territory; }
+  if (obj === 'opps') { t = terrOfAccountId(r.accountId); return t === u.territory; }
+  if (obj === 'quotes') { var o = oppById(r.oppId); return !!o && visibleTo(u, 'opps', o); }
+  if (obj === 'tasks') { t = terrOfAccountId(r.accountId); return t === null ? true : t === u.territory; }
+  if (obj === 'leads') return r.team ? r.team === u.territory : true;
+  return true;
+}
+function visible(obj, r){ return visibleTo(curUser(), obj, r); }
+function visibleRows(obj){ return S[obj].filter(function(r){ return visible(obj, r); }); }
+function canEdit(obj, r){
+  var u = curUser();
+  if (u.role === 'finance' || u.role === 'cro' || u.role === 'legal') return false;
+  return visibleTo(u, obj, r);
+}
+function canCreate(obj){ var u = curUser(); return u.role !== 'finance' && u.role !== 'cro' && u.role !== 'legal'; }
+var NAV_ROLES = {accounts:['rep','manager','vp','cro','salesops'], contacts:['rep','manager','vp','cro','salesops'], leads:['rep','manager','vp','cro','salesops'],
+  quotes:['rep','manager','vp','cro','salesops'], tasks:['rep','manager','vp','cro','salesops'], imports:['cro','salesops'], settings:['salesops']};
+function navAllowed(v){ return !NAV_ROLES[v] || NAV_ROLES[v].indexOf(curUser().role) >= 0; }
+function denied(){ $('#main').innerHTML = '<h1>No access</h1><p class="empty" id="no-access">You do not have access to this record or page as ' + esc(curUser().name) + '.</p>'; }
+function legalApproved(o){ return !!(o && o.legalReview && o.legalReview.decision === 'Approved'); }
+function openLegal(id){
+  var o = oppById(id);
+  if (!o || curUser().role !== 'legal' || o.businessUnit !== 'Public Sector') return flash('Only a legal reviewer can record a legal review on a Public Sector opportunity.', true);
+  openModal('<form id="lform" novalidate><h2 style="margin-top:0">Legal review: ' + esc(o.name) + '</h2>' +
+    '<label>Decision<select name="decision"><option>Approved</option><option>Rejected</option></select></label>' +
+    '<label>Comment<textarea name="comment" rows="3" style="width:100%"></textarea></label><div class="err" id="lerr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Record</button></div></form>');
+  $('#lform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var dec = $('#lform [name=decision]').value, com = $('#lform [name=comment]').value.trim();
+    if (!com) { $('#lerr').textContent = 'A comment is required.'; return; }
+    o.legalReview = {decision: dec, by: curUser().id, byName: curUser().name, at: nowIso(), comment: com};
+    logChange('opps', o.id, 'legalReview', '', dec, com);
+    save(); closeModal(); flash('Legal review recorded.');
+  });
+}
+var COUNTRY_LIST = (function(){ var seen = {}, out = []; Object.keys(COUNTRIES).forEach(function(k){ var c = COUNTRIES[k][0]; if (!seen[c]) { seen[c] = 1; out.push(c); } }); return out.sort(); })();
+function oppTerritory(o){ return o.salesTerritory || terrOfAccountId(o.accountId) || 'Unassigned'; }
+function openBooking(id){
+  var o = oppById(id);
+  if (!o || curUser().role !== 'finance' || !visible('opps', o)) return flash('Only Finance can change the booking entity.', true);
+  openModal('<form id="bform" novalidate><h2 style="margin-top:0">Booking entity: ' + esc(o.name) + '</h2><p class="sub">Country of the legal entity that will book the revenue.</p>' +
+    '<label>Booking entity<select name="be"><option value="">-</option>' + COUNTRY_LIST.map(function(c){ return '<option' + (o.bookingEntity === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Save</button></div></form>');
+  $('#bform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var v = $('#bform [name=be]').value, old = o.bookingEntity || '';
+    if (v !== old) { o.bookingEntity = v; logChange('opps', o.id, 'bookingEntity', old, v, ''); }
+    save(); closeModal(); flash('Booking entity saved.');
+  });
+}
+function resolveRegion(id, how){
+  var o = oppById(id), u = curUser();
+  if (!o || !o.regionReview || o.regionReview.status !== 'open') return;
+  if (how === 'territory' && u.role !== 'salesops') return flash('Only Sales Operations can set the Sales Territory.', true);
+  if (how === 'booking' && u.role !== 'finance') return flash('Only Finance can set the Booking Entity.', true);
+  if (u.role !== 'salesops' && u.role !== 'finance') return flash('Only Sales Operations or Finance can resolve this.', true);
+  var val = o.legacyRegion || '';
+  if (how === 'territory') { if (TEAMS.indexOf(val) < 0) return flash('"' + val + '" is not a territory name; choose another action.', true); if (val !== terrOfAccountId(o.accountId)) { logChange('opps', o.id, 'salesTerritory', o.salesTerritory || '', val, 'From retired Region field'); o.salesTerritory = val; } }
+  if (how === 'booking') { var nc = normCountry(val); if (nc) val = nc[0]; logChange('opps', o.id, 'bookingEntity', o.bookingEntity || '', val, 'From retired Region field'); o.bookingEntity = val; }
+  o.regionReview.status = 'resolved'; o.regionReview.resolution = how; o.regionReview.resolvedBy = u.name; o.regionReview.resolvedAt = nowIso();
+  logChange('opps', o.id, 'regionReview', 'open', 'resolved: ' + how, 'Resolved by ' + u.name);
+  save(); flash('Review item resolved.');
+}
+function regionReviewReport(){
+  var u = curUser();
+  if (u.role !== 'salesops' && u.role !== 'finance') return denied();
+  var rows = S.opps.filter(function(o){ return o.regionReview && o.regionReview.status === 'open'; }).map(function(o){
+    var r = o.regionReview;
+    return '<tr data-opp="' + esc(o.id) + '"><td>' + esc(o.name) + '</td><td>' + esc(o.legacyRegion) + '</td><td>' + esc(r.lastBy || 'unknown') + (r.lastByRole ? ' (' + esc(r.lastByRole) + ')' : '') + '</td><td>' + esc(r.reason) + '</td><td>' +
+      (u.role === 'salesops' ? '<button class="ghost" data-act="rr-territory" data-id="' + esc(o.id) + '">Set as Sales Territory</button> ' : '<button class="ghost" data-act="rr-booking" data-id="' + esc(o.id) + '">Set as Booking Entity</button> ') +
+      '<button class="ghost" data-act="rr-none" data-id="' + esc(o.id) + '">Neither (dismiss)</button></td></tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">Nothing to review.</td></tr>';
+  $('#main').innerHTML = flashHtml() + '<h1>Region review</h1><p class="sub">Opportunities whose old Region value could not be assigned with confidence. The original value and its history are kept on each record.</p>' +
+    '<table id="region-review"><thead><tr><th>Opportunity</th><th>Old Region value</th><th>Last set by</th><th>Why it needs review</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+function groupedReport(kind){
+  var key = kind === 'commission' ? 'Sales Territory' : 'Booking Entity';
+  var val = function(o){ return kind === 'commission' ? oppTerritory(o) : (o.bookingEntity || 'Not set'); };
+  var incl = repState.open;
+  var rows = visibleRows('opps').filter(function(o){ return o.stage === 'Closed Won' || (incl && CLOSED.indexOf(o.stage) < 0); });
+  var g = {};
+  rows.forEach(function(o){ var k = val(o); g[k] = g[k] || {n: 0, t: 0}; g[k].n++; g[k].t += Number(o.amount || 0); });
+  var sum = Object.keys(g).sort().map(function(k){ return '<tr data-group="' + esc(k) + '"><td>' + esc(k) + '</td><td class="n">' + g[k].n + '</td><td class="right amt">' + money(g[k].t) + '</td></tr>'; }).join('') || '<tr><td colspan="3" class="empty">No opportunities.</td></tr>';
+  var list = rows.map(function(o){ return '<tr data-opp="' + esc(o.id) + '"><td><a href="#/opps/' + esc(o.id) + '">' + esc(o.name) + '</a></td><td>' + esc(oppTerritory(o)) + '</td><td>' + esc(o.bookingEntity || 'Not set') + '</td><td>' + esc(o.stage) + '</td><td class="right">' + money(o.amount) + '</td></tr>'; }).join('');
+  $('#main').innerHTML = '<h1>' + (kind === 'commission' ? 'Commission report' : 'Revenue report') + '</h1><p class="sub">Grouped by ' + key + '. Closed Won opportunities' + (incl ? ' and open pipeline' : '') + '.</p>' +
+    '<div class="bar"><label><input type="checkbox" id="grp-open"' + (incl ? ' checked' : '') + ' data-kind="' + kind + '"> include open pipeline</label></div>' +
+    '<table id="grp-summary"><thead><tr><th>' + key + '</th><th>Count</th><th>Total amount</th></tr></thead><tbody>' + sum + '</tbody></table>' +
+    '<h2>Opportunities</h2><table id="grp-opps"><thead><tr><th>Opportunity</th><th>Sales Territory</th><th>Booking Entity</th><th>Stage</th><th>Amount</th></tr></thead><tbody>' + list + '</tbody></table>';
+}
+function oppProb(o){
+  if (o.probOverride !== '' && o.probOverride != null && Number.isFinite(Number(o.probOverride))) return Number(o.probOverride);
+  return STAGE_PROB[o.stage] || 0;
+}
+var LOSS_REASONS = ['Price','Competitor','No Decision','Product Gap','Timing'];
+var CLOSED = ['Closed Won','Closed Lost'];
+var ENRICH_FIELDS = ['title', 'phone', 'mobile'];
+var FIELD_LABEL = {email:'Email', title:'Title', phone:'Phone', mobile:'Mobile', region:'Region (retired)', bookingEntity:'Booking entity', salesTerritory:'Sales Territory', regionReview:'Region review', businessUnit:'Business unit', awardReference:'Contract award reference', legalReview:'Legal review', territory:'Territory', poNumber:'PO number', lossReason:'Loss reason', competitor:'Competitor', reopen:'Reopened', stage:'Stage', amount:'Amount', closeDate:'Close date', probOverride:'Probability override', accountId:'Account', probability:'Probability (default)'};
+var CORE = ['stage', 'amount', 'closeDate', 'accountId'];
+var TRACKED = ['stage', 'amount', 'closeDate', 'probOverride', 'accountId', 'poNumber', 'lossReason', 'competitor', 'businessUnit', 'awardReference'];
+function logChange(objType, objId, field, oldV, newV, note, by, at){
+  S.history.push({id: uid('h'), objType: objType, objId: objId, at: at || nowIso(), by: by || curUser().name, field: field, old: oldV == null ? '' : oldV, new: newV == null ? '' : newV, note: note || ''});
+}
+function trackOpp(o, before, isNew){
+  TRACKED.forEach(function(f){
+    var a = before[f] == null ? '' : before[f], b = o[f] == null ? '' : o[f];
+    if (isNew ? (b !== '' || CORE.indexOf(f) >= 0) : String(a) !== String(b)) logChange('opps', o.id, f, isNew ? '' : a, b, isNew ? 'Created' : '');
+  });
+}
+function oppName(id){ var o = S.opps.find(function(x){ return x.id === id; }); return o ? o.name : '-'; }
+function netOf(q){ return Math.round(Number(q.listPrice || 0) * (1 - Number(q.discount || 0) / 100) * 100) / 100; }
+function qEvent(q, text){ q.events.push({at: nowIso(), by: curUser().name, text: text}); }
+function policyFor(date){
+  var best = null;
+  S.settings.policy.slice().sort(function(a, b){ return a.effective < b.effective ? -1 : 1; }).forEach(function(p){ if (p.effective <= date) best = p; });
+  return best || S.settings.policy[0];
+}
+function exceptionById(id){ return S.exceptions.find(function(e){ return e.id === id; }) || null; }
+function exceptionFor(q){
+  var opp = oppById(q.oppId), d = Number(q.discount || 0), date = q.pricedAt || today();
+  if (!opp) return null;
+  return S.exceptions.find(function(e){
+    return e.accountId === opp.accountId && !e.revokedAt && e.startDate <= date && date <= e.endDate && d <= Number(e.maxDiscount);
+  }) || null;
+}
+function chainFor(q){
+  var d = Number(q.discount || 0), p = policyFor(q.pricedAt || today()), levels = [];
+  if (d > p.mgr) levels.push('manager');
+  if (p.vp != null && d > p.vp) {
+    var ex = q.exceptionId === undefined ? exceptionFor(q) : exceptionById(q.exceptionId);
+    if (!(ex && d <= Number(ex.maxDiscount))) levels.push('vp');
+  }
+  return levels;
+}
+function approverFor(q, level){
+  var u = userById(q.ownerId), hops = 0;
+  if (!u) return null;
+  var mgr = userById(u.managerId);
+  if (level === 'manager') return mgr;
+  while (u && hops++ < 6) {
+    u = userById(u.managerId);
+    if (u && u.role === 'vp') {
+      if (mgr && u.id === mgr.id) return userById(u.managerId);
+      return u;
+    }
+  }
+  return null;
+}
+function nextLevel(q){
+  var chain = chainFor(q);
+  for (var i = 0; i < chain.length; i++) {
+    if (!q.approvals.some(function(a){ return a.level === chain[i] && a.decision === 'Approved'; })) return chain[i];
+  }
+  return null;
+}
+function reprice(q, isNew){
+  if (q.approvals.length) {
+    q.superseded.push({at: nowIso(), by: curUser().name, reason: 'Price or discount changed', approvals: q.approvals});
+    q.approvals = [];
+  }
+  q.pricedAt = today();
+  delete q.fastTrackId;
+  delete q.exceptionId;
+  var ex = exceptionFor(q);
+  var normal = chainFor(Object.assign({}, q, {exceptionId: ''}));
+  q.exceptionId = ex && normal.indexOf('vp') >= 0 ? ex.id : '';
+  var chain = chainFor(q);
+  if (q.exceptionId) qEvent(q, 'Pricing exception applied: ' + ex.reference + ' (VP step waived).');
+  q.status = chain.length ? 'Awaiting approval' : 'Draft';
+  qEvent(q, chain.length ? 'Approval required (' + chain.join(' then ') + ').' : 'No approval required.');
+}
+function canDecide(q){
+  var cur = curUser();
+  if (q.status !== 'Awaiting approval') return false;
+  var lvl = nextLevel(q);
+  if (!lvl || cur.id === q.ownerId) return false;
+  var ap = approverFor(q, lvl);
+  return !!ap && ap.id === cur.id;
+}
+function isWeekend(d){ var w = new Date(d + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6; }
+function fastWindowDays(date){
+  var d = quarterBounds(date).end, out = [];
+  while (out.length < 2) { while (isWeekend(d)) d = addDays(d, -1); out.unshift(d); d = addDays(d, -1); }
+  return out;
+}
+function inFastWindow(date){ return fastWindowDays(date).indexOf(date) >= 0; }
+function addBusinessDays(d, n){ while (n > 0) { d = addDays(d, 1); if (!isWeekend(d)) n--; } return d; }
+function canFast(q){
+  var cur = curUser();
+  return cur.role === 'cro' && q.status === 'Awaiting approval' && !!nextLevel(q) && cur.id !== q.ownerId && inFastWindow(today());
+}
+function fastApprove(q, comment){
+  if (!canFast(q)) return 'Quarter-end fast-track is only available to the CRO on the last two business days of a quarter.';
+  var cur = curUser(), at = nowIso(), qb = quarterBounds(today()), lvl;
+  while ((lvl = nextLevel(q))) q.approvals.push({level: lvl, approverId: cur.id, approverName: cur.name, decision: 'Approved', comment: comment || 'Quarter-end fast-track', at: at, fastTrack: true});
+  var ft = {id: uid('ft'), quoteId: q.id, quoteName: q.name, ownerId: q.ownerId, discount: Number(q.discount || 0), amount: netOf(q), by: cur.id, byName: cur.name, at: at,
+    quarter: 'Q' + qb.q + ' ' + qb.year, quarterEnd: qb.end, reviewDue: addBusinessDays(qb.end, 10), status: 'Pending', reviewBy: '', reviewAt: '', reviewComment: ''};
+  S.fastTracks.push(ft);
+  q.fastTrackId = ft.id;
+  q.status = 'Approved';
+  qEvent(q, 'Quarter-end fast-track: CRO approved the whole chain in one step. Finance review due ' + ft.reviewDue + '.');
+  save();
+  return '';
+}
+function canSend(q){ return (q.status === 'Approved') || (q.status === 'Draft' && chainFor(q).length === 0); }
+function decide(q, decision, comment){
+  if (!canDecide(q)) return 'You cannot decide this quote now.';
+  if (decision === 'Rejected' && !comment) return 'A comment is required when rejecting.';
+  var lvl = nextLevel(q), cur = curUser();
+  q.approvals.push({level: lvl, approverId: cur.id, approverName: cur.name, decision: decision, comment: comment, at: nowIso()});
+  qEvent(q, decision + ' at ' + lvl + ' step.');
+  if (decision === 'Rejected') q.status = 'Rejected';
+  else q.status = nextLevel(q) ? 'Awaiting approval' : 'Approved';
+  save();
+  return '';
+}
+function levelLabel(l){ return l === 'vp' ? 'Regional VP' : 'Sales manager'; }
+function quoteDetail(id){
+  var q = S.quotes.find(function(x){ return x.id === id; });
+  if (!q) { $('#main').innerHTML = '<h1>Not found</h1><p class="empty">No quote with that id.</p>'; return; }
+  if (!visible('quotes', q)) return denied();
+  var chain = chainFor(q);
+  var steps = chain.map(function(l){
+    var a = q.approvals.filter(function(x){ return x.level === l; }).slice(-1)[0];
+    var ap = approverFor(q, l);
+    return '<tr><td>' + esc(levelLabel(l)) + '</td><td>' + esc(a ? a.approverName : (ap ? ap.name + ' (expected)' : 'no approver found')) + '</td><td>' + esc(a ? a.decision : 'Pending') + '</td><td>' + esc(a ? a.comment : '') + '</td><td>' + esc(a ? a.at.slice(0, 16).replace('T', ' ') : '') + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">No approval needed at this discount.</td></tr>';
+  var extraRows = q.approvals.filter(function(x){ return chain.indexOf(x.level) < 0; }).map(function(a){
+    return '<tr><td>' + esc(a.level) + '</td><td>' + esc(a.approverName) + '</td><td>' + esc(a.decision) + '</td><td>' + esc(a.comment) + '</td><td>' + esc(a.at.slice(0, 16).replace('T', ' ')) + '</td></tr>';
+  }).join('');
+  var btns = '';
+  if (canDecide(q) || canFast(q)) btns += '<button data-act="decide" data-id="' + esc(q.id) + '">Review and decide</button> ';
+  if (canSend(q)) btns += '<button data-act="qsend" data-id="' + esc(q.id) + '">Mark as sent</button> ';
+  if (canSend(q) || q.status === 'Sent' || q.status === 'Accepted') btns += '<button class="ghost" data-act="qdoc" data-id="' + esc(q.id) + '">Generate customer document</button> ';
+  if (q.status === 'Sent') btns += '<button class="ghost" data-act="qaccept" data-id="' + esc(q.id) + '">Mark accepted by customer</button> ';
+  btns += '<button class="ghost" data-act="edit" data-obj="quotes" data-id="' + esc(q.id) + '">Edit</button>';
+  var ftr = q.fastTrackId ? S.fastTracks.filter(function(f){ return f.id === q.fastTrackId; })[0] : null;
+  var ftBanner = ftr ? '<div class="flash" id="q-fasttrack"><b>Quarter-end fast-track</b>: approved in one step by ' + esc(ftr.byName) + ' (CRO) on ' + esc(ftr.at.slice(0, 10)) + ' at ' + esc(ftr.at.slice(11, 16)) + ' UTC. Finance review due ' + esc(ftr.reviewDue) + ': ' + esc(ftr.status) + '.</div>' : '';
+  var blocked = (q.status === 'Awaiting approval' || q.status === 'Rejected') ? '<div class="flash bad" id="q-blocked">This quote cannot be sent or turned into a customer document until it is approved.</div>' : '';
+  $('#main').innerHTML = flashHtml() + '<h1>' + esc(q.name) + '</h1><p class="sub">Quote &middot; <span class="pill" id="q-status">' + esc(q.status) + '</span></p>' + ftBanner + blocked +
+    '<div class="bar">' + btns + '</div>' +
+    '<dl class="facts" id="facts"><dt>Opportunity</dt><dd><a href="#/opps/' + esc(q.oppId) + '">' + esc(oppName(q.oppId)) + '</a></dd><dt>Owner</dt><dd>' + esc(userName(q.ownerId)) + '</dd>' +
+    '<dt>Price before discount</dt><dd>' + money(q.listPrice) + '</dd><dt>Overall discount</dt><dd id="q-discount">' + esc(q.discount || 0) + '%</dd><dt>Net price (deal size)</dt><dd>' + money(netOf(q)) + '</dd>' +
+    '<dt>Reason</dt><dd>' + esc(q.reason || '-') + '</dd>' + exceptionFacts(q) + '<dt>Pricing rule in force</dt><dd id="q-rule">Rule effective ' + esc(policyFor(q.pricedAt || today()).effective.replace('0001-01-01', 'from the start')) + ' (priced ' + esc(q.pricedAt || '') + ')</dd></dl>' +
+    '<h2>Approval</h2><table id="q-approvals"><thead><tr><th>Step</th><th>Approver</th><th>Decision</th><th>Comment</th><th>Date</th></tr></thead><tbody>' + steps + extraRows + '</tbody></table>' +
+    (q.superseded.length ? '<h2>Earlier approvals (superseded by a price change)</h2><table id="q-superseded"><tbody>' + q.superseded.map(function(sp){
+      return sp.approvals.map(function(a){ return '<tr><td>' + esc(a.level) + '</td><td>' + esc(a.approverName) + '</td><td>' + esc(a.decision) + '</td><td>' + esc(a.comment) + '</td><td>' + esc(a.at.slice(0, 16).replace('T', ' ')) + '</td><td>superseded ' + esc(sp.at.slice(0, 10)) + '</td></tr>'; }).join('');
+    }).join('') + '</tbody></table>' : '') +
+    '<h2>History</h2><table id="q-events"><tbody>' + q.events.slice().reverse().map(function(e){ return '<tr><td>' + esc(e.at.slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(e.by) + '</td><td>' + esc(e.text) + '</td></tr>'; }).join('') + '</tbody></table>';
+}
+function exceptionFacts(q){
+  var ex = q.exceptionId ? exceptionById(q.exceptionId) : null;
+  if (!ex) return '';
+  return '<dt>Pricing exception</dt><dd id="q-exception"><span class="pill">Special arrangement</span> ' + esc(ex.reference) + ' &middot; up to ' + esc(ex.maxDiscount) + '% without VP approval &middot; authorised by ' + esc(userName(ex.authorisedBy)) + ' on ' + esc(ex.authorisedAt.slice(0, 10)) + ' &middot; expires ' + esc(ex.endDate) + '</dd>';
+}
+function openDecision(id){
+  var q = S.quotes.find(function(x){ return x.id === id; });
+  if (!q || !(canDecide(q) || canFast(q))) return flash('You cannot decide this quote now.', true);
+  var lvl = nextLevel(q);
+  var fastOk = canFast(q), normalOk = canDecide(q);
+  openModal('<form id="dform" novalidate><h2 style="margin-top:0">Decide: ' + esc(q.name) + '</h2><dl class="facts"><dt>Step</dt><dd>' + esc(levelLabel(lvl)) + '</dd><dt>Owner</dt><dd>' + esc(userName(q.ownerId)) + '</dd>' +
+    '<dt>Discount</dt><dd>' + esc(q.discount) + '%</dd><dt>Deal size</dt><dd>' + money(netOf(q)) + ' (list ' + money(q.listPrice) + ')</dd><dt>Rep reason</dt><dd>' + esc(q.reason || '-') + '</dd></dl>' +
+    '<label>Comment<textarea name="comment" rows="3" style="width:100%"></textarea></label><div class="err" id="derr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button>' + (normalOk ? '<button type="button" class="ghost" id="dreject">Reject</button><button type="button" id="dapprove">Approve</button>' : '') +
+    (fastOk ? '<button type="button" id="dfast" title="Approves every remaining step now; Finance reviews it after quarter-end">Fast-track approve (CRO)</button>' : '') + '</div></form>');
+  var go = function(dec){
+    var err = decide(q, dec, $('#dform [name=comment]').value.trim());
+    if (err) { $('#derr').textContent = err; return; }
+    closeModal();
+    flash('Quote ' + (dec === 'Approved' ? 'approved' : 'rejected') + '.');
+  };
+  if (normalOk) {
+    $('#dapprove').addEventListener('click', function(){ go('Approved'); });
+    $('#dreject').addEventListener('click', function(){ go('Rejected'); });
+  }
+  if (fastOk) $('#dfast').addEventListener('click', function(){
+    var err = fastApprove(q, $('#dform [name=comment]').value.trim());
+    if (err) { $('#derr').textContent = err; return; }
+    closeModal(); flash('Quote approved by quarter-end fast-track.');
+  });
+}
+function quoteAction(act, id){
+  var q = S.quotes.find(function(x){ return x.id === id; });
+  if (!q) return;
+  if (act === 'qsend') {
+    if (!canSend(q)) return flash('This quote needs approval before it can be sent.', true);
+    q.status = 'Sent'; q.sentAt = nowIso(); qEvent(q, 'Marked as sent.'); save(); return flash('Quote marked as sent.');
+  }
+  if (act === 'qdoc') {
+    if (!(canSend(q) || q.status === 'Sent' || q.status === 'Accepted')) return flash('This quote needs approval before a customer document can be generated.', true);
+    q.docAt = nowIso(); qEvent(q, 'Customer document generated.'); save();
+    var opp = S.opps.find(function(o){ return o.id === q.oppId; }) || {};
+    var acc = S.accounts.find(function(a){ return a.id === opp.accountId; }) || {};
+    openModal('<div id="custdoc"><h2 style="margin-top:0">Quotation</h2><p>Prepared for <b>' + esc(acc.name || '') + '</b><br>' + esc(q.name) + '<br>Date ' + esc(today()) + '</p>' +
+      '<table><tbody><tr><td>List price</td><td class="right">' + money(q.listPrice) + '</td></tr><tr><td>Discount</td><td class="right">' + esc(q.discount || 0) + '%</td></tr><tr><td><b>Total</b></td><td class="right"><b>' + money(netOf(q)) + '</b></td></tr></tbody></table>' +
+      '<div class="actions"><button type="button" class="ghost" id="mcancel">Close</button></div></div>');
+    return;
+  }
+  if (act === 'qaccept') {
+    if (q.status !== 'Sent') return;
+    q.status = 'Accepted'; q.acceptedAt = nowIso(); qEvent(q, 'Accepted by customer.'); save(); return flash('Quote marked as accepted.');
+  }
+}
+
+function labelOf(obj, r){
+  if (obj === 'contacts' || obj === 'leads') return fullName(r);
+  if (obj === 'tasks') return r.subject;
+  if (obj === 'opps') return r.name;
+  return r.name;
+}
+function link(r){ return '<a href="#/accounts/' + esc(r.id) + '">' + esc(r.name) + '</a>'; }
+function refLink(id){
+  var a = S.accounts.find(function(x){ return x.id === id; });
+  if (a && !visible('accounts', a)) return esc(a.name);
+  return a ? '<a href="#/accounts/' + esc(a.id) + '">' + esc(a.name) + '</a>' : '<span class="sub">-</span>';
+}
+function isOverdue(t){ return t.status === 'Open' && !!t.dueDate && t.dueDate < today(); }
+function dueCell(t){ return isOverdue(t) ? '<span class="overdue">' + esc(t.dueDate) + ' (overdue)</span>' : esc(t.dueDate); }
+
+var OBJ = {
+  accounts: {
+    label: 'Accounts', one: 'Account',
+    fields: [
+      {k:'name', label:'Account name', req:true},
+      {k:'territory', label:'Territory', type:'select', options:TEAMS, req:true, blank:true},
+      {k:'industry', label:'Industry', type:'select', options:INDUSTRIES},
+      {k:'city', label:'City'},
+      {k:'phone', label:'Phone'},
+      {k:'website', label:'Website'},
+      {k:'annualRevenue', label:'Annual revenue', type:'number'}
+    ],
+    head: ['Account', 'Territory', 'Industry', 'City', 'Annual revenue'],
+    cells: function(r){ return [link(r), esc(r.territory || 'Unassigned'), esc(r.industry), esc(r.city), money(r.annualRevenue)]; },
+    save: function(rec, d){
+      var a = rec || {id: uid('a')};
+      var before = rec ? rec.territory : '';
+      Object.assign(a, d);
+      if (!rec) S.accounts.push(a);
+      if (!rec || before !== a.territory) logChange('accounts', a.id, 'territory', before, a.territory, rec ? 'Territory changed' : 'Created');
+    },
+    check: function(d, rec){
+      var u = curUser(), errs = [];
+      if (u.role !== 'salesops' && ['rep','manager','vp'].indexOf(u.role) >= 0) {
+        if (!rec && d.territory !== u.territory) errs.push('You can only create accounts in your own territory (' + u.territory + ').');
+        if (rec && d.territory !== rec.territory) errs.push('Only Sales Operations can move an account to another territory.');
+      }
+      return errs;
+    }
+  },
+  contacts: {
+    label: 'Contacts', one: 'Contact',
+    fields: [
+      {k:'firstName', label:'First name', req:true},
+      {k:'lastName', label:'Last name', req:true},
+      {k:'email', label:'Email', type:'email'},
+      {k:'phone', label:'Phone'},
+      {k:'mobile', label:'Mobile'},
+      {k:'title', label:'Title'},
+      {k:'accountId', label:'Account', type:'ref', ref:'accounts'}
+    ],
+    save: function(rec, d){
+      var c = rec || {id: uid('c'), source: {}};
+      if (!c.source) c.source = {};
+      var before = Object.assign({}, c);
+      Object.assign(c, d);
+      if (!rec) S.contacts.push(c);
+      ENRICH_FIELDS.concat(['email']).forEach(function(f){
+        var a = before[f] == null ? '' : before[f], b = c[f] == null ? '' : c[f];
+        if (String(a) !== String(b)) {
+          logChange('contacts', c.id, f, a, b, rec ? 'Edited by hand' : 'Entered by hand');
+          c.source[f] = {source: 'manual', by: curUser().name, at: nowIso()};
+        }
+      });
+    },
+    head: ['Name', 'Title', 'Email', 'Phone', 'Account'],
+    cells: function(r){ return ['<a href="#/contacts/' + esc(r.id) + '">' + esc(fullName(r)) + '</a>', esc(r.title), esc(r.email), esc(r.phone), refLink(r.accountId)]; }
+  },
+  leads: {
+    label: 'Leads', one: 'Lead',
+    fields: [
+      {k:'firstName', label:'First name', req:true},
+      {k:'lastName', label:'Last name', req:true},
+      {k:'company', label:'Company', req:true},
+      {k:'email', label:'Email', type:'email'},
+      {k:'phone', label:'Phone'},
+      {k:'mobile', label:'Mobile'},
+      {k:'title', label:'Title'},
+      {k:'notes', label:'Notes'},
+      {k:'source', label:'Source', type:'select', options:SOURCES},
+      {k:'country', label:'Country'},
+      {k:'annualRevenue', label:'Annual revenue (USD)', type:'number'},
+      {k:'team', label:'Team', type:'select', options:TEAMS},
+      {k:'status', label:'Status', type:'select', options:LEAD_STATUSES.filter(function(s){ return s !== 'Converted'; })}
+    ],
+    head: ['Name', 'Company', 'Source', 'Country', 'Team', 'Revenue', 'Status'],
+    cells: function(r){ return ['<a href="#/leads/' + esc(r.id) + '">' + esc(fullName(r)) + '</a>', esc(r.company), esc(r.source), esc(r.country), esc(r.team), r.annualRevenue === '' || r.annualRevenue == null ? '' : money(r.annualRevenue), '<span class="pill">' + esc(r.status) + '</span>']; },
+    filter: {k:'status', label:'Status', options:LEAD_STATUSES}
+  },
+  opps: {
+    label: 'Opportunities', one: 'Opportunity',
+    fields: [
+      {k:'name', label:'Opportunity name', req:true},
+      {k:'accountId', label:'Account', type:'ref', ref:'accounts', req:true},
+      {k:'stage', label:'Stage', type:'select', options:STAGE_NAMES, req:true},
+      {k:'amount', label:'Amount', type:'number', req:true},
+      {k:'probOverride', label:'Probability override % (blank = stage default)', type:'number'},
+      {k:'businessUnit', label:'Business unit', type:'select', options:['Commercial', 'Public Sector'], req:true},
+      {k:'poNumber', label:'Customer PO number'},
+      {k:'awardReference', label:'Contract award reference (Public Sector)'},
+      {k:'lossReason', label:'Loss reason (needed for Closed Lost)', type:'select', options:LOSS_REASONS},
+      {k:'competitor', label:'Competitor (needed when reason is Competitor)'},
+      {k:'closeDate', label:'Close date', type:'date', req:true}
+    ],
+    head: ['Opportunity', 'Account', 'Stage', 'Amount', 'Prob.', 'Close date'],
+    cells: function(r){ return ['<a href="#/opps/' + esc(r.id) + '">' + esc(r.name) + '</a>', refLink(r.accountId), '<span class="pill">' + esc(r.stage) + '</span>', money(r.amount), oppProb(r) + '%', esc(r.closeDate)]; },
+    filter: {k:'stage', label:'Stage', options:STAGE_NAMES},
+    check: function(d, rec){
+      var errs = [], cur = curUser();
+      if (d.probOverride !== '' && Number(d.probOverride) > 100) errs.push('Probability override % cannot be more than 100.');
+      var from = rec ? rec.stage : '';
+      if (from && CLOSED.indexOf(from) >= 0 && d.stage !== from) {
+        if (cur.role !== 'salesops') errs.push('Only Sales Operations can reopen or change a closed opportunity.');
+        return errs;
+      }
+      var isPS = d.businessUnit === 'Public Sector';
+      var idx = function(st){ return STAGE_NAMES.indexOf(st); };
+      if (isPS && d.stage !== from && idx(d.stage) >= idx('Proposal') && idx(d.stage) <= idx('Closed Won') && !legalApproved(rec)) {
+        errs.push('Public Sector opportunities need an approved legal review before moving to ' + d.stage + '.');
+      }
+      if (d.stage === 'Closed Won' && from !== 'Closed Won') {
+        var missing = [];
+        if (isPS) { if (!d.awardReference) missing.push('a contract award reference'); }
+        else if (!d.poNumber) missing.push('a customer PO number');
+        var oid = rec ? rec.id : null;
+        if (!oid || !S.quotes.some(function(q){ return q.oppId === oid && q.status === 'Accepted'; })) missing.push('an accepted quote attached to this opportunity');
+        if (missing.length) errs.push('Cannot mark Closed Won: missing ' + missing.join(' and ') + '.');
+      }
+      if (d.stage === 'Closed Lost' && from !== 'Closed Lost') {
+        if (!d.lossReason) errs.push('Cannot mark Closed Lost without a loss reason (' + LOSS_REASONS.join(', ') + ').');
+        else if (d.lossReason === 'Competitor' && !d.competitor) errs.push('Cannot mark Closed Lost with reason Competitor without naming the competitor.');
+      }
+      return errs;
+    },
+    save: function(rec, d){
+      var o = rec || {id: uid('o'), createdAt: nowIso()};
+      var before = Object.assign({}, o);
+      Object.assign(o, d);
+      if (!rec) S.opps.push(o);
+      trackOpp(o, before, !rec);
+      if (rec && CLOSED.indexOf(before.stage) >= 0 && CLOSED.indexOf(o.stage) < 0) logChange('opps', o.id, 'reopen', before.stage, o.stage, 'Reopened by ' + curUser().name);
+    }
+  },
+  quotes: {
+    label: 'Quotes', one: 'Quote',
+    fields: [
+      {k:'name', label:'Quote name', req:true},
+      {k:'oppId', label:'Opportunity', type:'ref', ref:'opps', req:true},
+      {k:'listPrice', label:'Price before discount', type:'number', req:true},
+      {k:'discount', label:'Overall discount %', type:'number'},
+      {k:'reason', label:'Reason for discount'},
+      {k:'ownerId', label:'Quote owner', type:'ref', ref:'users', req:true}
+    ],
+    head: ['Quote', 'Opportunity', 'Owner', 'Price', 'Discount', 'Net', 'Status'],
+    cells: function(r){ return ['<a href="#/quotes/' + esc(r.id) + '">' + esc(r.name) + '</a>', esc(oppName(r.oppId)), esc(userName(r.ownerId)), money(r.listPrice), esc(r.discount || 0) + '%', money(netOf(r)), '<span class="pill">' + esc(r.status) + '</span>' + (r.fastTrackId ? ' <span class="pill">Quarter-end fast-track</span>' : '')]; },
+    filter: {k:'status', label:'Status', options:['Draft','Awaiting approval','Approved','Rejected','Sent','Accepted']},
+    check: function(d, rec){
+      var errs = [], cur = curUser();
+      if (Number(d.discount || 0) > 100) errs.push('Overall discount % cannot be more than 100.');
+      if (cur.role === 'finance') errs.push('Finance cannot create or change quotes.');
+      if (cur.role === 'rep' && d.ownerId !== cur.id) errs.push('You can only own your own quotes.');
+      var tmp = Object.assign({}, rec || {}, d, {discount: Number(d.discount || 0), pricedAt: today()});
+      delete tmp.exceptionId;
+      if (chainFor(tmp).length && !d.reason) errs.push('A reason is required for a discount that needs approval.');
+      return errs;
+    },
+    save: function(rec, d){
+      var q = rec || {id: uid('q'), approvals: [], superseded: [], events: [], createdAt: nowIso(), status: 'Draft'};
+      var changed = !rec || Number(q.listPrice) !== d.listPrice || Number(q.discount || 0) !== Number(d.discount || 0);
+      Object.assign(q, d);
+      q.discount = Number(d.discount || 0);
+      if (!rec) { S.quotes.push(q); qEvent(q, 'Quote created at ' + q.discount + '% discount.'); }
+      else qEvent(q, 'Quote edited.');
+      if (changed) reprice(q, !rec);
+    }
+  },
+  tasks: {
+    label: 'Tasks', one: 'Task',
+    fields: [
+      {k:'subject', label:'Subject', req:true},
+      {k:'dueDate', label:'Due date', type:'date', req:true},
+      {k:'priority', label:'Priority', type:'select', options:PRIORITIES},
+      {k:'status', label:'Status', type:'select', options:TASK_STATUSES},
+      {k:'accountId', label:'Related account', type:'ref', ref:'accounts'}
+    ],
+    head: ['', 'Subject', 'Due', 'Priority', 'Account'],
+    cells: function(r){ return ['<input type="checkbox" data-act="toggle" data-id="' + esc(r.id) + '"' + (r.status === 'Done' ? ' checked' : '') + ' aria-label="Mark done">', esc(r.subject), dueCell(r), esc(r.priority), refLink(r.accountId)]; },
+    rowClass: function(r){ return r.status === 'Done' ? 'done' : ''; },
+    filter: {k:'status', label:'Status', options:TASK_STATUSES}
+  }
+};
+
+function actionsHtml(obj, r){
+  var h = '';
+  if (!canEdit(obj, r)) return '';
+  if (obj === 'leads' && r.status !== 'Converted') h += '<button class="ghost" data-act="convert" data-id="' + esc(r.id) + '">Convert</button> ';
+  h += '<button class="ghost" data-act="edit" data-obj="' + obj + '" data-id="' + esc(r.id) + '">Edit</button> ';
+  h += '<button class="ghost" data-act="del" data-obj="' + obj + '" data-id="' + esc(r.id) + '">Delete</button>';
+  return h;
+}
+
+function tableHtml(obj, rows, emptyText){
+  var cfg = OBJ[obj];
+  var body = rows.length ? rows.map(function(r){
+    return '<tr data-r="' + esc(r.id) + '" class="' + (cfg.rowClass ? cfg.rowClass(r) : '') + '">' +
+      cfg.cells(r).map(function(c){ return '<td>' + c + '</td>'; }).join('') +
+      '<td class="right">' + actionsHtml(obj, r) + '</td></tr>';
+  }).join('') : '<tr><td colspan="' + (cfg.head.length + 1) + '" class="empty">' + esc(emptyText) + '</td></tr>';
+  return '<table><thead><tr>' + cfg.head.map(function(h){ return '<th>' + esc(h) + '</th>'; }).join('') +
+    '<th></th></tr></thead><tbody>' + body + '</tbody></table>';
+}
+
+function route(){
+  var parts = (location.hash || '#/home').replace(/^#\/?/, '').split('/').filter(Boolean);
+  var a = parts[0], b = parts[1];
+  $$('nav a[data-v]').forEach(function(x){ x.classList.toggle('on', x.dataset.v === (a || 'home')); x.hidden = !navAllowed(x.dataset.v); });
+  if (a && !navAllowed(a)) return denied();
+  if (!a || a === 'home') return home();
+  if (a === 'accounts' && b) return detail(b);
+  if (a === 'imports') return b ? importReport(b) : importList();
+  if (a === 'conflicts') return conflictsView();
+  if (a === 'enrichment' && b) return enrichReport(b);
+  if (a === 'quotes' && b) return quoteDetail(b);
+  if (a === 'settings') return settingsView();
+  if (a === 'reports') return reportsView(b);
+  if (OBJ[a] && b && a !== 'tasks') return recordDetail(a, b);
+  if (OBJ[a]) return list(a);
+  return home();
+}
+
+/* ---- reports ---- */
+function quarterBounds(d){
+  var y = Number(d.slice(0, 4)), m = Number(d.slice(5, 7)) - 1, q = Math.floor(m / 3);
+  var endM = q * 3 + 2, last = new Date(Date.UTC(y, endM + 1, 0)).getUTCDate();
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  return {q: q + 1, year: y, start: y + '-' + pad(q * 3 + 1) + '-01', end: y + '-' + pad(endM + 1) + '-' + pad(last)};
+}
+function histFor(type, id, field){
+  return S.history.filter(function(h){ return h.objType === type && h.objId === id && h.field === field; });
+}
+function valueAsOf(type, rec, field, date){
+  var evs = histFor(type, rec.id, field), last = null;
+  evs.forEach(function(e){ if (e.at.slice(0, 10) <= date) last = e; });
+  if (last) return {v: last.new, est: false};
+  if (evs.length) return {v: evs[0].old !== '' ? evs[0].old : evs[0].new, est: evs[0].old === ''};
+  return {v: rec[field], est: true};
+}
+function oppAsOf(o, date){
+  if (o.createdAt && o.createdAt.slice(0, 10) > date) return null;
+  var st = valueAsOf('opps', o, 'stage', date), am = valueAsOf('opps', o, 'amount', date), cd = valueAsOf('opps', o, 'closeDate', date), ac = valueAsOf('opps', o, 'accountId', date);
+  var acct = accountOf(ac.v), terr = '';
+  if (acct) terr = valueAsOf('accounts', acct, 'territory', date).v || '';
+  return {opp: o, stage: st.v, amount: Number(am.v || 0), closeDate: cd.v, accountId: ac.v, territory: terr || 'Unassigned', estimated: st.est || am.est || cd.est};
+}
+var repState = {asOf: '', closed: false, from: '', to: '', open: false};
+function reportsView(sub){
+  if (sub === 'pipeline') return pipelineReport();
+  if (sub === 'exceptions') return exceptionsReport();
+  if (sub === 'commission' || sub === 'revenue') return groupedReport(sub);
+  if (sub === 'region-review') return regionReviewReport();
+  if (sub === 'fasttrack') return fastTrackReport();
+  var links = [['pipeline', 'Pipeline as of a date, by territory and stage, with comparison'], ['exceptions', 'Pricing exceptions (active and expired)'], ['commission', 'Commission report (by Sales Territory)'], ['revenue', 'Revenue report (by Booking Entity)'], ['fasttrack', 'Quarter-end fast-track quotes and Finance review']];
+  if (curUser().role === 'salesops' || curUser().role === 'finance') links.push(['region-review', 'Region review list']);
+  $('#main').innerHTML = '<h1>Reports</h1><ul id="report-links">' + links.map(function(l){ return '<li><a href="#/reports/' + l[0] + '">' + esc(l[1]) + '</a></li>'; }).join('') + '</ul>';
+}
+function fastTrackReport(){
+  var u = curUser();
+  if (['finance', 'salesops', 'cro'].indexOf(u.role) < 0) return denied();
+  var t = today(), byQ = {};
+  S.fastTracks.forEach(function(f){ (byQ[f.quarterEnd + '|' + f.quarter] = byQ[f.quarterEnd + '|' + f.quarter] || []).push(f); });
+  var sections = Object.keys(byQ).sort().reverse().map(function(k){
+    var fs = byQ[k], total = fs.reduce(function(a, f){ return a + f.amount; }, 0);
+    return '<h2>' + esc(k.split('|')[1]) + ' <span class="sub">(' + fs.length + ' quote(s), ' + money(total) + ')</span></h2><table class="ft-table" data-quarter="' + esc(k.split('|')[1]) + '"><thead><tr><th>Quote</th><th>Owner</th><th>Discount</th><th>Amount</th><th>CRO approval</th><th>Finance review due</th><th>Finance outcome</th><th></th></tr></thead><tbody>' +
+      fs.map(function(f){
+        var overdue = f.status === 'Pending' && f.reviewDue < t;
+        return '<tr data-ft="' + esc(f.id) + '"><td>' + esc(f.quoteName) + '</td><td>' + esc(userName(f.ownerId)) + '</td><td>' + esc(f.discount) + '%</td><td class="right">' + money(f.amount) + '</td><td>' + esc(f.byName) + '<br><span class="sub">' + esc(f.at.slice(0, 10)) + '</span></td><td>' + esc(f.reviewDue) + (overdue ? ' <span class="overdue">(overdue)</span>' : '') + '</td><td>' +
+          esc(f.status) + (f.status !== 'Pending' ? '<br><span class="sub">' + esc(f.reviewBy) + ', ' + esc(f.reviewAt.slice(0, 10)) + ': ' + esc(f.reviewComment) + '</span>' : '') + '</td><td>' +
+          (u.role === 'finance' ? '<button class="ghost" data-act="ftreview" data-id="' + esc(f.id) + '">' + (f.status === 'Pending' ? 'Record review' : 'Change review') + '</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }).join('') || '<p class="empty">No quotes have been fast-tracked.</p>';
+  var pending = S.fastTracks.filter(function(f){ return f.status === 'Pending'; }).length;
+  $('#main').innerHTML = flashHtml() + '<h1>Quarter-end fast-track</h1><p class="sub">On the last two business days of a quarter the CRO can approve a discounted quote in one step. Finance must review each one within 10 business days after quarter-end. Awaiting review: <b id="ft-pending">' + pending + '</b>.</p>' + sections;
+}
+function openFtReview(id){
+  var f = S.fastTracks.filter(function(x){ return x.id === id; })[0];
+  if (!f || curUser().role !== 'finance') return flash('Only Finance can record this review.', true);
+  openModal('<form id="fform" novalidate><h2 style="margin-top:0">Review: ' + esc(f.quoteName) + '</h2><p class="sub">' + esc(f.discount) + '% discount, ' + money(f.amount) + ', fast-tracked by ' + esc(f.byName) + '.</p>' +
+    '<label>Outcome<select name="outcome"><option>Accepted</option><option>Queried</option></select></label><label>Comment<textarea name="comment" rows="3" style="width:100%"></textarea></label><div class="err" id="ferr2" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Record</button></div></form>');
+  $('#fform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var o = $('#fform [name=outcome]').value, c = $('#fform [name=comment]').value.trim();
+    if (o === 'Queried' && !c) { $('#ferr2').textContent = 'A comment is required when queried.'; return; }
+    f.status = o; f.reviewComment = c; f.reviewBy = curUser().name; f.reviewAt = nowIso();
+    var q = S.quotes.filter(function(x){ return x.id === f.quoteId; })[0];
+    if (q) qEvent(q, 'Finance review of fast-track: ' + o + (c ? ' (' + c + ')' : ''));
+    save(); closeModal(); flash('Review recorded.');
+  });
+}
+function exceptionStatus(e){
+  if (e.revokedAt) return 'Revoked';
+  var t = today();
+  return t < e.startDate ? 'Upcoming' : t > e.endDate ? 'Expired' : 'Active';
+}
+function exceptionsReport(){
+  var u = curUser();
+  var all = S.exceptions.filter(function(e){ var a = accountOf(e.accountId); return u.role === 'finance' || (a && visible('accounts', a)); });
+  var rows = all.map(function(e){
+    var used = S.quotes.filter(function(q){ return q.exceptionId === e.id; });
+    var qs = used.map(function(q){ return (visible('quotes', q) ? '<a href="#/quotes/' + esc(q.id) + '">' + esc(q.name) + '</a>' : esc(q.name)) + ' (' + esc(q.discount) + '%, ' + esc(q.status) + ')'; }).join('<br>') || '<span class="sub">none yet</span>';
+    return '<tr data-ex="' + esc(e.id) + '"><td>' + esc((accountOf(e.accountId) || {}).name || '') + '</td><td>' + esc(e.maxDiscount) + '%</td><td>' + esc(userName(e.authorisedBy)) + '<br><span class="sub">' + esc(e.authorisedAt.slice(0, 10)) + '</span></td><td>' + esc(e.startDate) + ' to ' + esc(e.endDate) + '</td><td><span class="pill">' + exceptionStatus(e) + '</span></td><td>' + esc(e.reference) + '</td><td>' + qs + '</td></tr>';
+  }).join('') || '<tr><td colspan="7" class="empty">No pricing exceptions.</td></tr>';
+  $('#main').innerHTML = flashHtml() + '<h1>Pricing exceptions</h1><p class="sub">Quotes priced under a special arrangement skip the Regional VP step up to the stated limit and dates. The manager step still applies.</p>' +
+    (u.role === 'salesops' ? '<div class="bar"><button data-act="newex">New pricing exception</button></div>' : '') +
+    '<table id="exceptions"><thead><tr><th>Account</th><th>Limit</th><th>Authorised by</th><th>Valid</th><th>Status</th><th>Reference</th><th>Quotes that used it</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+function openException(){
+  openModal('<form id="xform" novalidate><h2 style="margin-top:0">New pricing exception</h2>' +
+    '<label>Account<select name="accountId"><option value="">-</option>' + S.accounts.map(function(a){ return '<option value="' + esc(a.id) + '">' + esc(a.name) + '</option>'; }).join('') + '</select></label>' +
+    '<label>Maximum discount % without VP approval<input name="maxDiscount" type="number" step="any"></label>' +
+    '<label>Authorised by<select name="authorisedBy">' + S.users.filter(function(x){ return x.role === 'cro'; }).map(function(x){ return '<option value="' + esc(x.id) + '">' + esc(x.name + ' (' + ROLES[x.role] + ')') + '</option>'; }).join('') + '</select></label>' +
+    '<label>Valid from<input name="startDate" type="date" value="' + esc(today()) + '"></label><label>Valid until (inclusive)<input name="endDate" type="date"></label>' +
+    '<label>Reference or reason<input name="reference"></label><div class="err" id="xerr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Save</button></div></form>');
+  $('#xform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var g = function(n){ return $('#xform [name=' + n + ']').value.trim(); };
+    var errs = [];
+    if (!g('accountId')) errs.push('Account is required.');
+    var lim = Number(g('maxDiscount'));
+    if (!g('maxDiscount') || !(lim > 0 && lim <= 100)) errs.push('Maximum discount must be between 0 and 100.');
+    if (!g('startDate') || !g('endDate')) errs.push('Start and end dates are required.'); else if (g('endDate') < g('startDate')) errs.push('End date must not be before the start date.');
+    if (!g('reference')) errs.push('A reference or reason is required.');
+    if (errs.length) { $('#xerr').innerHTML = errs.map(esc).join('<br>'); return; }
+    S.exceptions.push({id: uid('x'), accountId: g('accountId'), maxDiscount: lim, authorisedBy: g('authorisedBy'), authorisedAt: nowIso(), startDate: g('startDate'), endDate: g('endDate'), reference: g('reference'), recordedBy: curUser().id});
+    save(); closeModal(); flash('Pricing exception saved.');
+  });
+}
+function pipelineReport(){
+  if (!repState.asOf) repState.asOf = today();
+  if (!repState.from) repState.from = repState.asOf;
+  if (!repState.to) repState.to = today();
+  var snap = function(date){
+    return visibleRows('opps').map(function(o){ return oppAsOf(o, date); }).filter(function(x){ return x && (repState.closed || CLOSED.indexOf(x.stage) < 0); });
+  };
+  var rows = snap(repState.asOf), groups = {};
+  rows.forEach(function(x){
+    var k = x.territory + '||' + x.stage;
+    groups[k] = groups[k] || {territory: x.territory, stage: x.stage, n: 0, total: 0};
+    groups[k].n++; groups[k].total += x.amount;
+  });
+  var order = STAGE_NAMES;
+  var gl = Object.keys(groups).map(function(k){ return groups[k]; }).sort(function(a, b){
+    if (a.territory !== b.territory) return a.territory < b.territory ? -1 : 1;
+    var ia = order.indexOf(a.stage), ib = order.indexOf(b.stage);
+    return (ia < 0 ? -1 : ia) - (ib < 0 ? -1 : ib);
+  });
+  var totalN = rows.length, totalA = rows.reduce(function(t, x){ return t + x.amount; }, 0);
+  var sumRows = gl.map(function(g){ return '<tr data-territory="' + esc(g.territory) + '" data-stage="' + esc(g.stage) + '"><td>' + esc(g.territory) + '</td><td>' + esc(g.stage) + (STAGE_PROB[g.stage] === undefined ? ' <span class="sub">(stage name before the 7-stage change)</span>' : '') + '</td><td class="n">' + g.n + '</td><td class="right amt">' + money(g.total) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="empty">No opportunities for this date.</td></tr>';
+  var listRows = rows.map(function(x){
+    return '<tr data-opp="' + esc(x.opp.id) + '"><td><a href="#/opps/' + esc(x.opp.id) + '">' + esc(x.opp.name) + '</a></td><td>' + esc(x.territory) + '</td><td>' + esc(x.stage) + '</td><td class="right amt">' + money(x.amount) + '</td><td>' + esc(x.closeDate) + '</td><td>' + (x.estimated ? 'earliest recorded value (no earlier history)' : '') + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="empty">None.</td></tr>';
+  // comparison
+  var A = {}, B = {};
+  snap(repState.from).forEach(function(x){ A[x.opp.id] = x; });
+  snap(repState.to).forEach(function(x){ B[x.opp.id] = x; });
+  var qb = quarterBounds(repState.from);
+  var cmp = [];
+  Object.keys(A).forEach(function(id){
+    var a = A[id], b = B[id], why = [];
+    if (!b) return;
+    if (a.closeDate >= qb.start && a.closeDate <= qb.end && b.closeDate > qb.end) why.push('Close date moved out of Q' + qb.q + ' ' + qb.year);
+    if (b.amount < a.amount) why.push('Amount dropped');
+    if (why.length) cmp.push({a: a, b: b, why: why.join('; ')});
+  });
+  var cmpRows = cmp.map(function(c){
+    return '<tr data-opp="' + esc(c.a.opp.id) + '"><td><a href="#/opps/' + esc(c.a.opp.id) + '">' + esc(c.a.opp.name) + '</a></td><td>' + esc(c.a.closeDate) + ' &rarr; ' + esc(c.b.closeDate) + '</td><td>' + money(c.a.amount) + ' &rarr; ' + money(c.b.amount) + '</td><td>' + esc(c.a.stage) + ' &rarr; ' + esc(c.b.stage) + '</td><td>' + esc(c.why) + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">Nothing slipped between these dates.</td></tr>';
+  var firstHist = S.history.length ? S.history[0].at.slice(0, 10) : '';
+  $('#main').innerHTML = '<h1>Pipeline as of a date</h1><p class="sub">Rebuilt from the recorded change history. Changes made before the history began (' + esc(firstHist || 'n/a') + ') cannot be reconstructed; such values are marked.</p>' +
+    '<div class="bar"><label>As of <input type="date" id="asof" value="' + esc(repState.asOf) + '"></label><label><input type="checkbox" id="asof-closed"' + (repState.closed ? ' checked' : '') + '> include closed stages</label><button id="asof-run">Run</button></div>' +
+    '<h2>By territory and stage</h2><table id="rep-summary"><thead><tr><th>Territory</th><th>Stage</th><th>Count</th><th>Total amount</th></tr></thead><tbody>' + sumRows +
+    '<tr id="rep-total"><td><b>Total</b></td><td></td><td class="n"><b>' + totalN + '</b></td><td class="right amt"><b>' + money(totalA) + '</b></td></tr></tbody></table>' +
+    '<h2>Opportunities on that date</h2><table id="rep-opps"><thead><tr><th>Opportunity</th><th>Territory</th><th>Stage</th><th>Amount</th><th>Close date</th><th>Note</th></tr></thead><tbody>' + listRows + '</tbody></table>' +
+    '<h2>Compare two dates</h2><div class="bar"><label>From <input type="date" id="cmp-from" value="' + esc(repState.from) + '"></label><label>To <input type="date" id="cmp-to" value="' + esc(repState.to) + '"></label><button id="cmp-run">Compare</button></div>' +
+    '<p class="sub">Lists opportunities whose close date moved out of the quarter of the "from" date (' + esc(qb.start) + ' to ' + esc(qb.end) + '), or whose amount dropped.</p>' +
+    '<table id="rep-compare"><thead><tr><th>Opportunity</th><th>Close date</th><th>Amount</th><th>Stage</th><th>Why</th></tr></thead><tbody>' + cmpRows + '</tbody></table>';
+}
+function settingsView(){
+  $('#main').innerHTML = flashHtml() + '<h1>Settings</h1><p class="sub">Demo clock: set a date to see how the app behaves on that day. Leave blank to use the real date.</p>' +
+    '<div class="bar"><input id="demo-date" type="date" value="' + esc(S.settings.demoDate || '') + '" aria-label="Demo date"><button id="demo-save">Save</button></div>' +
+    '<p class="sub">Today in the app: <b id="app-today">' + esc(today()) + '</b></p>' +
+    '<h2>Discount approval policy</h2><table id="policy"><thead><tr><th>Effective from</th><th>Manager approval above</th><th>Regional VP approval above</th><th>Note</th></tr></thead><tbody>' +
+    S.settings.policy.map(function(p, i){
+      return '<tr><td>' + (i === 0 ? esc(p.effective) : '<input type="date" id="pol-eff-' + i + '" value="' + esc(p.effective) + '">') + '</td><td>' + p.mgr + '%</td><td>' + (p.vp == null ? 'never' : p.vp + '%') + '</td><td>' + esc(p.note || '') + '</td></tr>';
+    }).join('') + '</tbody></table><div class="bar"><button id="pol-save">Save effective dates</button></div>' +
+    '<p class="sub">A quote follows the rule in force on the day its price or discount was last set. Quotes approved under an earlier rule stay approved until their price or discount is edited.</p>';
+}
+function home(){
+  var vopps = visibleRows('opps'), vtasks = visibleRows('tasks'), vleads = visibleRows('leads');
+  var open = vopps.filter(function(o){ return OPEN.indexOf(o.stage) >= 0; });
+  var sum = function(xs){ return xs.reduce(function(s, x){ return s + Number(x.amount || 0); }, 0); };
+  var openAmt = sum(open);
+  var weighted = open.reduce(function(s, o){ return s + Number(o.amount || 0) * oppProb(o) / 100; }, 0);
+  var won = sum(vopps.filter(function(o){ return o.stage === 'Closed Won'; }));
+  var overdue = vtasks.filter(isOverdue).length;
+  var openLeads = vleads.filter(function(l){ return l.status !== 'Converted' && l.status !== 'Disqualified'; }).length;
+  var perStage = OPEN.map(function(s){ return sum(open.filter(function(o){ return o.stage === s; })); });
+  var max = Math.max.apply(null, [1].concat(perStage));
+  var bars = OPEN.map(function(s, i){
+    var n = open.filter(function(o){ return o.stage === s; }).length;
+    return '<div class="stage" data-stage="' + esc(s) + '"><span>' + esc(s) + ' <span class="sub">(' + n + ')</span></span>' +
+      '<div class="track"><div class="fill" style="width:' + (perStage[i] / max * 100).toFixed(1) + '%"></div></div><span>' + money(perStage[i]) + '</span></div>';
+  }).join('');
+  var upcoming = vtasks.filter(function(t){ return t.status === 'Open'; })
+    .sort(function(a, b){ return a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : 0; }).slice(0, 6);
+  $('#main').innerHTML = flashHtml() +
+    '<h1>Home</h1><p class="sub">Sample data for an invented company. Today is ' + today() + '.</p>' +
+    '<div class="kpis">' +
+      '<div class="kpi"><span>Open pipeline</span><b id="kpi-open">' + money(openAmt) + '</b></div>' +
+      '<div class="kpi"><span>Weighted pipeline</span><b id="kpi-weighted">' + money(weighted) + '</b></div>' +
+      '<div class="kpi"><span>Closed won</span><b id="kpi-won">' + money(won) + '</b></div>' +
+      '<div class="kpi"><span>Overdue tasks</span><b id="kpi-overdue">' + overdue + '</b></div>' +
+      '<div class="kpi"><span>Open leads</span><b id="kpi-leads">' + openLeads + '</b></div>' +
+      '<div class="kpi"><span>Quotes awaiting my approval</span><b id="kpi-approvals">' + visibleRows('quotes').filter(function(q){ return canDecide(q) || canFast(q); }).length + '</b></div>' +
+    '</div>' +
+    '<h2>Pipeline by stage</h2><div id="pipeline">' + bars + '</div>' +
+    '<h2>Next open tasks</h2>' + (upcoming.length ? tableHtml('tasks', upcoming, '') : '<p class="empty">No open tasks.</p>');
+}
+
+var listState = {};
+function list(obj){
+  var cfg = OBJ[obj];
+  var ls = listState[obj] = listState[obj] || {q:'', f:''};
+  var vis = visibleRows(obj);
+  var rows = vis.slice();
+  if (cfg.filter && ls.f) rows = rows.filter(function(r){ return r[cfg.filter.k] === ls.f; });
+  if (ls.q) {
+    var q = ls.q.toLowerCase();
+    rows = rows.filter(function(r){
+      return cfg.cells(r).map(function(c){ var d = document.createElement('div'); d.innerHTML = c; return d.textContent; }).join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  var filterHtml = cfg.filter ? '<select id="flt" aria-label="' + esc(cfg.filter.label) + '"><option value="">Any ' + esc(cfg.filter.label.toLowerCase()) + '</option>' +
+    cfg.filter.options.map(function(o){ return '<option value="' + esc(o) + '"' + (ls.f === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>' : '';
+  $('#main').innerHTML = flashHtml() +
+    '<h1>' + esc(cfg.label) + '</h1><p class="sub">' + vis.length + ' total</p>' +
+    '<div class="bar"><input id="q" type="search" placeholder="Search ' + esc(cfg.label.toLowerCase()) + '" value="' + esc(ls.q) + '" aria-label="Search">' +
+    filterHtml + '<span class="grow"></span>' + (obj === 'leads' && canCreate(obj) ? '<button class="ghost" data-act="import">Import leads (CSV)</button>' : '') + (obj === 'contacts' ? '<a href="#/conflicts" id="to-conflicts">Enrichment conflicts (' + openConflicts().length + ')</a> ' + (curUser().role === 'salesops' ? '<button class="ghost" data-act="enrich">Load enrichment file</button>' : '') : '') + (canCreate(obj) ? '<button data-act="new" data-obj="' + obj + '">New ' + esc(cfg.one.toLowerCase()) + '</button>' : '') + '</div>' +
+    tableHtml(obj, rows, 'No ' + cfg.label.toLowerCase() + ' match.');
+}
+
+function detail(id){
+  var a = S.accounts.find(function(x){ return x.id === id; });
+  if (!a) { $('#main').innerHTML = '<h1>Not found</h1><p class="empty">No account with that id.</p>'; return; }
+  if (!visible('accounts', a)) return denied();
+  var cons = visibleRows('contacts').filter(function(c){ return c.accountId === id; });
+  var opps = visibleRows('opps').filter(function(o){ return o.accountId === id; });
+  var tasks = visibleRows('tasks').filter(function(t){ return t.accountId === id; });
+  var openOpp = opps.filter(function(o){ return OPEN.indexOf(o.stage) >= 0; }).reduce(function(s, o){ return s + Number(o.amount || 0); }, 0);
+  $('#main').innerHTML = flashHtml() +
+    '<h1>' + esc(a.name) + '</h1><p class="sub">' + esc(a.industry || 'No industry') + ' &middot; ' + esc(a.city || 'No city') + '</p>' +
+    '<div class="bar">' + (canEdit('accounts', a) ? '<button class="ghost" data-act="edit" data-obj="accounts" data-id="' + esc(a.id) + '">Edit account</button>' : '') + '</div>' +
+    '<dl class="facts"><dt>Territory</dt><dd id="acc-territory">' + esc(a.territory || 'Unassigned') + '</dd><dt>Phone</dt><dd>' + esc(a.phone || '-') + '</dd><dt>Website</dt><dd>' + esc(a.website || '-') + '</dd>' +
+    '<dt>Annual revenue</dt><dd>' + (a.annualRevenue === '' || a.annualRevenue == null ? '-' : money(a.annualRevenue)) + '</dd>' +
+    '<dt>Open pipeline</dt><dd id="acc-open">' + money(openOpp) + '</dd></dl>' +
+    '<h2>Contacts (' + cons.length + ')</h2><div class="bar">' + (canEdit('accounts', a) ? '<button data-act="new" data-obj="contacts" data-acc="' + esc(a.id) + '">New contact</button>' : '') + '</div>' +
+    tableHtml('contacts', cons, 'No contacts yet.') +
+    '<h2>Opportunities (' + opps.length + ')</h2><div class="bar">' + (canEdit('accounts', a) ? '<button data-act="new" data-obj="opps" data-acc="' + esc(a.id) + '">New opportunity</button>' : '') + '</div>' +
+    tableHtml('opps', opps, 'No opportunities yet.') +
+    '<h2>Tasks (' + tasks.length + ')</h2>' +
+    tableHtml('tasks', tasks, 'No tasks yet.');
+}
+
+function leadOriginHtml(leadId){
+  var l = S.leads.find(function(x){ return x.id === leadId; });
+  if (!l) return '';
+  var labels = {};
+  OBJ.leads.fields.forEach(function(f){ labels[f.k] = f.label; });
+  var skip = {id:1, convertedAccountId:1, convertedContactId:1, convertedOppId:1};
+  var rows = Object.keys(l).filter(function(k){ return !skip[k] && l[k] !== '' && l[k] != null; }).map(function(k){
+    var v = k === 'annualRevenue' ? money(l[k]) : l[k];
+    return '<dt>' + esc(labels[k] || k) + '</dt><dd>' + esc(v) + '</dd>';
+  }).join('');
+  return '<h2>Captured on the original lead</h2><dl class="facts" id="lead-origin">' + rows + '</dl>';
+}
+function recordDetail(obj, id){
+  var cfg = OBJ[obj];
+  var r = S[obj].find(function(x){ return x.id === id; });
+  if (!r) { $('#main').innerHTML = '<h1>Not found</h1><p class="empty">No ' + esc(cfg.one.toLowerCase()) + ' with that id.</p>'; return; }
+  if (!visible(obj, r)) return denied();
+  var facts = cfg.fields.map(function(f){
+    var v = r[f.k];
+    if (f.type === 'ref') v = (S[f.ref].find(function(x){ return x.id === v; }) || {}).name || '';
+    if (f.type === 'number' && v !== '' && v != null) v = /amount|revenue|price/i.test(f.k) ? money(v) : v;
+    return '<dt>' + esc(f.label) + '</dt><dd>' + esc(v === '' || v == null ? '-' : v) + '</dd>';
+  }).join('');
+  var extra = r.leadId ? leadOriginHtml(r.leadId) : '';
+  if (obj === 'contacts') {
+    extra += '<h2>Where each value came from</h2><table id="provenance"><thead><tr><th>Field</th><th>Value</th><th>Source</th></tr></thead><tbody>' + ENRICH_FIELDS.concat(['email']).map(function(f){
+      var sc = (r.source || {})[f];
+      return '<tr data-field="' + f + '"><td>' + esc(FIELD_LABEL[f]) + '</td><td>' + esc(r[f] || '-') + '</td><td>' + (sc ? esc(sc.source) + (sc.by ? ' (' + esc(sc.by) + ', ' + esc(sc.at.slice(0, 10)) + ')' : '') : '<span class="sub">origin not recorded (entered before source tracking)</span>') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    var ch = S.history.filter(function(h){ return h.objType === 'contacts' && h.objId === r.id; });
+    extra += '<h2>History</h2><table id="contact-history"><thead><tr><th>When</th><th>Who</th><th>Field</th><th>From</th><th>To</th><th>Note</th></tr></thead><tbody>' + (ch.slice().reverse().map(function(h){ return '<tr><td>' + esc(h.at.slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(h.by) + '</td><td>' + esc(FIELD_LABEL[h.field] || h.field) + '</td><td>' + esc(h.old) + '</td><td>' + esc(h.new) + '</td><td>' + esc(h.note) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="empty">No recorded changes.</td></tr>') + '</tbody></table>';
+  }
+  if (obj === 'opps') {
+    facts += '<dt>Sales Territory</dt><dd id="opp-territory">' + esc(oppTerritory(r)) + '</dd><dt>Booking Entity</dt><dd id="opp-booking">' + esc(r.bookingEntity || 'Not set') + '</dd>';
+    if (r.legacyRegion) facts += '<dt>Region (retired field, original value)</dt><dd id="opp-region">' + esc(r.legacyRegion) + '</dd>';
+    if (r.regionReview && r.regionReview.status === 'open') facts += '<dt>Needs review</dt><dd>Old Region value could not be assigned with confidence: ' + esc(r.regionReview.reason) + '</dd>';
+    if (curUser().role === 'finance' && visible('opps', r)) extra += '<div class="bar"><button data-act="booking" data-id="' + esc(r.id) + '">Edit booking entity</button></div>';
+    facts += '<dt>Probability (effective)</dt><dd id="opp-prob">' + oppProb(r) + '%</dd>';
+    if (r.businessUnit === 'Public Sector') {
+      var lr = r.legalReview;
+      facts += '<dt>Legal review</dt><dd id="legal-status">' + (lr ? esc(lr.decision) + ' by ' + esc(lr.byName) + ' on ' + esc(lr.at.slice(0, 10)) + ' (' + esc(lr.comment) + ')' : 'Not yet reviewed') + '</dd>';
+      if (curUser().role === 'legal') extra += '<div class="bar"><button data-act="legal" data-id="' + esc(r.id) + '">Record legal review</button></div>';
+    }
+    if (r.legacyStage) facts += '<dt>Stage before the 7-stage change</dt><dd>' + esc(r.legacyStage) + '</dd>';
+    var hist = S.history.filter(function(h){ return h.objType === 'opps' && h.objId === r.id; });
+    extra += '<h2>History</h2><table id="opp-history"><thead><tr><th>When</th><th>Who</th><th>Field</th><th>From</th><th>To</th><th>Note</th></tr></thead><tbody>' +
+      (hist.slice().reverse().map(function(h){ return '<tr><td>' + esc(h.at.slice(0, 16).replace('T', ' ')) + '</td><td>' + esc(h.by) + '</td><td>' + esc(FIELD_LABEL[h.field] || h.field) + '</td><td>' + esc(h.old) + '</td><td>' + esc(h.new) + '</td><td>' + esc(h.note) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="empty">No recorded changes.</td></tr>') + '</tbody></table>';
+  }
+  if (obj === 'opps' && curUser().role !== 'finance') extra += '<h2>Quotes</h2><div class="bar">' + (canCreate('quotes') ? '<button data-act="new" data-obj="quotes" data-opp="' + esc(r.id) + '">New quote</button>' : '') + '</div>' + tableHtml('quotes', visibleRows('quotes').filter(function(q){ return q.oppId === r.id; }), 'No quotes yet.');
+  $('#main').innerHTML = flashHtml() + '<h1>' + esc(labelOf(obj, r)) + '</h1><p class="sub">' + esc(cfg.one) + '</p>' +
+    '<div class="bar">' + (canEdit(obj, r) ? '<button class="ghost" data-act="edit" data-obj="' + obj + '" data-id="' + esc(r.id) + '">Edit</button>' : '') + '</div>' +
+    '<dl class="facts" id="facts">' + facts + '</dl>' + extra;
+}
+
+/* ---- records: create, edit, delete ---- */
+function openModal(html){
+  $('#modal').innerHTML = html;
+  $('#modalWrap').hidden = false;
+  var first = $('#modal input:not([type=checkbox]), #modal select');
+  if (first) first.focus();
+}
+function closeModal(){ $('#modalWrap').hidden = true; $('#modal').innerHTML = ''; }
+
+function validate(obj, d, rec){
+  var errs = [];
+  OBJ[obj].fields.forEach(function(f){
+    var v = d[f.k];
+    var empty = v === '' || v == null || (typeof v === 'number' && Number.isNaN(v));
+    if (empty) { if (f.req) errs.push(f.label + ' is required.'); return; }
+    if (f.type === 'number' && (!Number.isFinite(v) || v < 0)) errs.push(f.label + ' must be zero or more.');
+    if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) errs.push(f.label + ' must look like name@example.com.');
+    if (f.type === 'date' && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v + 'T00:00:00Z')))) errs.push(f.label + ' must be a valid date.');
+    if (f.type === 'ref' && !S[f.ref].some(function(r){ return r.id === v; })) errs.push(f.label + ' must point to an existing record.');
+    else if (f.type === 'ref' && f.ref !== 'users' && !(rec && rec[f.k] === v) && !visible(f.ref, S[f.ref].find(function(r){ return r.id === v; }))) errs.push(f.label + ' is outside your territory.');
+  });
+  if (obj === 'leads' && d.status === 'Converted' && !(rec && rec.convertedAccountId)) errs.push('Use Convert to mark a lead as converted.');
+  return errs;
+}
+
+function openForm(obj, id, prefill){
+  var cfg = OBJ[obj];
+  var rec = id ? S[obj].find(function(r){ return r.id === id; }) : null;
+  if (id && !rec) return flash('Record not found.', true);
+  if (rec ? !canEdit(obj, rec) : !canCreate(obj)) return flash('You do not have permission to ' + (rec ? 'edit' : 'create') + ' this.', true);
+  var vals = Object.assign({}, rec ? {} : (DEFAULTS[obj] || {}), rec || prefill || {});
+  if (obj === 'quotes' && !rec && !vals.ownerId) vals.ownerId = curUser().id;
+  if (obj === 'accounts' && !rec && !vals.territory && curUser().territory) vals.territory = curUser().territory;
+  var inp = function(f){
+    var v = vals[f.k] == null ? '' : vals[f.k];
+    var lab = esc(f.label) + (f.req ? ' *' : '');
+    if (f.type === 'select') return '<label>' + lab + '<select name="' + f.k + '">' + (f.req && !f.blank ? '' : '<option value="">-</option>') +
+      f.options.map(function(o){ return '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>';
+    if (f.type === 'ref') return '<label>' + lab + '<select name="' + f.k + '"><option value="">-</option>' +
+      S[f.ref].filter(function(r){ return r.id === v || visible(f.ref, r); }).map(function(r){ return '<option value="' + esc(r.id) + '"' + (r.id === v ? ' selected' : '') + '>' + esc(labelOf(f.ref, r)) + '</option>'; }).join('') + '</select></label>';
+    var type = f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : 'text';
+    return '<label>' + lab + '<input name="' + f.k + '" type="' + type + '" value="' + esc(v) + '"' + (f.type === 'number' ? ' step="any"' : '') + '></label>';
+  };
+  openModal('<form id="rform" novalidate><h2 style="margin-top:0">' + (rec ? 'Edit' : 'New') + ' ' + esc(cfg.one) + '</h2>' +
+    cfg.fields.map(inp).join('') +
+    '<div class="err" id="ferr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Save</button></div></form>');
+  $('#rform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var data = {};
+    cfg.fields.forEach(function(f){
+      var raw = $('#rform [name="' + f.k + '"]').value.trim();
+      data[f.k] = f.type === 'number' ? (raw === '' ? '' : Number(raw)) : raw;
+    });
+    var errs = validate(obj, data, rec);
+    if (cfg.check) errs = errs.concat(cfg.check(data, rec));
+    if (errs.length) { $('#ferr').innerHTML = errs.map(esc).join('<br>'); return; }
+    if (cfg.save) cfg.save(rec, data);
+    else if (rec) Object.assign(rec, data);
+    else S[obj].push(Object.assign({id: uid(obj.charAt(0))}, data));
+    save();
+    closeModal();
+    flash(cfg.one + ' saved.');
+  });
+}
+
+function remove(obj, id){
+  var rec = S[obj].find(function(r){ return r.id === id; });
+  if (!rec) return;
+  if (!canEdit(obj, rec)) return flash('You do not have permission to delete this.', true);
+  if (obj === 'quotes' && (rec.status === 'Sent' || rec.status === 'Accepted')) return flash('Cannot delete a quote that has been sent.', true);
+  if (obj === 'accounts') {
+    var c = S.contacts.filter(function(x){ return x.accountId === id; }).length;
+    var o = S.opps.filter(function(x){ return x.accountId === id; }).length;
+    if (c || o) return flash('Cannot delete ' + rec.name + ': it has ' + c + ' contact(s) and ' + o + ' opportunit' + (o === 1 ? 'y' : 'ies') + '. Remove or reassign them first.', true);
+    S.tasks.forEach(function(t){ if (t.accountId === id) t.accountId = ''; });
+  }
+  S[obj] = S[obj].filter(function(r){ return r.id !== id; });
+  save();
+  flash(OBJ[obj].one + ' deleted.');
+}
+
+function toggleTask(id, checked){
+  var t = S.tasks.find(function(x){ return x.id === id; });
+  if (!t || !canEdit('tasks', t)) return route();
+  t.status = checked ? 'Done' : 'Open';
+  save();
+  route();
+}
+
+/* ---- lead conversion ---- */
+function findAccountByName(name){
+  var n = String(name || '').trim().toLowerCase();
+  return S.accounts.find(function(a){ return a.name.trim().toLowerCase() === n; }) || null;
+}
+function openConvert(id){
+  var l = S.leads.find(function(x){ return x.id === id; });
+  if (!l || l.status === 'Converted' || !canEdit('leads', l)) return;
+  var match = findAccountByName(l.company);
+  if (match && !visible('accounts', match)) return flash('An account named ' + match.name + ' already exists in another territory. Ask Sales Operations to convert this lead.', true);
+  openModal('<form id="cform" novalidate><h2 style="margin-top:0">Convert lead</h2>' +
+    '<p>' + esc(fullName(l)) + ' at <b>' + esc(l.company) + '</b></p>' +
+    '<p class="sub" id="cmatch">' + (match ? 'Will link to existing account <b>' + esc(match.name) + '</b>.' : 'Will create a new account <b>' + esc(l.company) + '</b>.') + '</p>' +
+    '<label class="inline"><input type="checkbox" name="mkopp" checked> Create an opportunity</label>' +
+    '<label>Opportunity name<input name="oname" value="' + esc(l.company + ' - New business') + '"></label>' +
+    '<label>Amount<input name="oamount" type="number" min="0" step="any" value="0"></label>' +
+    '<div class="err" id="cerr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Convert lead</button></div></form>');
+  $('#cform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var mk = $('#cform [name=mkopp]').checked;
+    var oname = $('#cform [name=oname]').value.trim();
+    var raw = $('#cform [name=oamount]').value.trim();
+    var amount = raw === '' ? NaN : Number(raw);
+    var errs = [];
+    if (mk && !oname) errs.push('Opportunity name is required.');
+    if (mk && (!Number.isFinite(amount) || amount < 0)) errs.push('Amount must be zero or more.');
+    if (errs.length) { $('#cerr').innerHTML = errs.map(esc).join('<br>'); return; }
+    var acc = match;
+    if (!acc) {
+      acc = {id: uid('a'), name: l.company, industry: '', city: '', phone: '', website: '', annualRevenue: l.annualRevenue === undefined ? '' : l.annualRevenue, territory: l.team || curUser().territory || ''};
+      S.accounts.push(acc);
+    }
+    var contact = {id: uid('c'), firstName: l.firstName, lastName: l.lastName, email: l.email || '', phone: l.phone || '', mobile: l.mobile || '', title: l.title || '', accountId: acc.id, leadId: l.id};
+    contact.source = {};
+    ENRICH_FIELDS.forEach(function(f){ if (contact[f]) contact.source[f] = {source: 'lead conversion', by: curUser().name, at: nowIso()}; });
+    S.contacts.push(contact);
+    l.convertedContactId = contact.id;
+    if (mk) {
+      var opp = {id: uid('o'), name: oname, accountId: acc.id, stage: 'Prospecting', amount: amount, closeDate: addDays(today(), 90), leadId: l.id};
+      opp.createdAt = nowIso(); opp.probOverride = '';
+      S.opps.push(opp);
+      trackOpp(opp, {}, true);
+      l.convertedOppId = opp.id;
+    }
+    l.status = 'Converted';
+    l.convertedAccountId = acc.id;
+    save();
+    closeModal();
+    location.hash = '#/accounts/' + acc.id;
+    flash('Lead converted.');
+  });
+}
+
+/* ---- lead import (CSV) ---- */
+function parseCsv(text){
+  text = String(text || '').replace(/^\uFEFF/, '');
+  var rows = [], row = [], cur = '', q = false, i = 0, c;
+  for (; i < text.length; i++) {
+    c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; rows.push(row); row = []; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){ return x.trim() !== ''; }); });
+}
+function normCountry(raw){
+  var k = String(raw || '').trim().toLowerCase();
+  if (!k) return null;
+  return COUNTRIES[k] || COUNTRIES[k.normalize('NFD').replace(/[\u0300-\u036f]/g, '')] || null;
+}
+function normPhone(raw, country){
+  var p = String(raw || '').trim();
+  if (!p || /^(n\/?a|none|-|tbc)$/i.test(p)) return '';
+  if (country === 'United Kingdom' && /^0\d/.test(p)) p = '+44 ' + p.replace(/^0/, '');
+  return p;
+}
+function normCompany(n){ return String(n || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function importLeads(text, filename){
+  var rows = parseCsv(text);
+  var rep = {id: uid('imp'), at: new Date().toISOString(), by: 'user', file: filename || 'pasted text', rows: [], error: ''};
+  if (!rows.length) { rep.error = 'The file is empty.'; S.imports.push(rep); save(); return rep; }
+  var head = rows[0].map(function(h){ return h.trim().toLowerCase(); });
+  var need = ['first_name', 'last_name', 'company', 'email', 'lead_source'];
+  var miss = need.filter(function(n){ return head.indexOf(n) < 0; });
+  if (miss.length) { rep.error = 'Missing column(s): ' + miss.join(', ') + '. Nothing was loaded.'; S.imports.push(rep); save(); return rep; }
+  var seen = {};
+  rows.slice(1).forEach(function(cells, i){
+    var r = {}; head.forEach(function(h, j){ r[h] = (cells[j] || '').trim(); });
+    var out = {line: i + 2, raw: r, outcome: '', reason: '', warnings: [], leadId: ''};
+    rep.rows.push(out);
+    var rej = function(why){ out.outcome = 'rejected'; out.reason = why; };
+    var problems = [];
+    if (!r.first_name) problems.push('first name is blank');
+    if (!r.last_name) problems.push('last name is blank');
+    if (!r.company) problems.push('company is blank');
+    var source = SOURCE_CODES[r.lead_source.toUpperCase()] || SOURCES.filter(function(x){ return x.toLowerCase() === r.lead_source.toLowerCase(); })[0];
+    if (!r.lead_source) problems.push('lead source is blank'); else if (!source) problems.push('unknown lead source "' + r.lead_source + '"');
+    if (r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) problems.push('email "' + r.email + '" is not valid');
+    var rev = '';
+    if (r.annual_revenue_usd) {
+      rev = Number(r.annual_revenue_usd.replace(/[,\s$]/g, ''));
+      if (!Number.isFinite(rev) || rev < 0) { problems.push('annual revenue "' + r.annual_revenue_usd + '" is not a number'); rev = ''; }
+    }
+    if (problems.length) return rej(problems.join('; '));
+    var cn = normCountry(r.country), country = cn ? cn[0] : r.country, team = cn ? cn[1] : '';
+    if (r.country && !cn) out.warnings.push('country "' + r.country + '" not recognised; kept as typed and no team assigned');
+    if (!r.country) out.warnings.push('no country; no team assigned');
+    var phone = normPhone(r.phone, country);
+    if (r.phone && !phone) out.warnings.push('phone "' + r.phone + '" ignored');
+    var email = r.email.toLowerCase();
+    if (email) {
+      if (seen[email]) { out.outcome = 'duplicate'; out.reason = 'Same email as line ' + seen[email] + ' in this file; loaded once.'; return; }
+      seen[email] = out.line;
+      var el = S.leads.find(function(l){ return (l.email || '').toLowerCase() === email; });
+      if (el) { out.outcome = 'duplicate'; out.reason = 'A lead with this email already exists (' + fullName(el) + ', ' + el.company + '); nothing changed.'; out.leadId = el.id; return; }
+      var ec = S.contacts.find(function(c){ return (c.email || '').toLowerCase() === email; });
+      if (ec) {
+        var ea = S.accounts.find(function(a){ return a.id === ec.accountId; });
+        if (!ea || normCompany(ea.name) !== normCompany(r.company)) {
+          out.outcome = 'review'; out.reason = 'Matches existing contact ' + fullName(ec) + ' at ' + (ea ? ea.name : 'no account') + ', but the file says ' + r.company + '. Not loaded; a person should review.'; return;
+        }
+        out.outcome = 'duplicate'; out.reason = 'Already a contact at the same company; nothing changed.'; return;
+      }
+    }
+    var lead = {id: uid('l'), firstName: r.first_name, lastName: r.last_name, company: r.company, email: r.email, phone: phone, mobile: '', title: '',
+      notes: r.notes, source: source, country: country, annualRevenue: rev, team: team, status: 'New', importId: rep.id};
+    S.leads.push(lead);
+    out.outcome = 'loaded'; out.leadId = lead.id;
+  });
+  S.imports.push(rep);
+  save();
+  return rep;
+}
+function openImport(){
+  openModal('<form id="iform" novalidate><h2 style="margin-top:0">Import leads from CSV</h2>' +
+    '<p class="sub">Columns: first_name, last_name, company, email, phone, lead_source, country, annual_revenue_usd, notes. Existing leads and contacts are never overwritten.</p>' +
+    '<label>CSV file<input type="file" name="file" accept=".csv,text/csv"></label>' +
+    '<label>or paste CSV text<textarea name="text" rows="8" style="width:100%;font:12px monospace"></textarea></label>' +
+    '<div class="err" id="ierr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Import</button></div></form>');
+  $('#iform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var f = $('#iform [name=file]').files[0], txt = $('#iform [name=text]').value;
+    var done = function(t, name){
+      if (!t.trim()) { $('#ierr').textContent = 'Choose a file or paste CSV text.'; return; }
+      var rep = importLeads(t, name);
+      closeModal();
+      location.hash = '#/imports/' + rep.id;
+    };
+    if (f) { var fr = new FileReader(); fr.onload = function(){ done(String(fr.result), f.name); }; fr.readAsText(f); }
+    else done(txt, '');
+  });
+}
+/* ---- enrichment feed ---- */
+function openConflicts(){ return S.conflicts.filter(function(c){ var ct = S.contacts.filter(function(x){ return x.id === c.contactId; })[0]; return c.status === 'open' && ct && visible('contacts', ct); }); }
+function digits(v){ return String(v || '').replace(/[^0-9+]/g, ''); }
+function sameValue(f, a, b){ return f === 'title' ? String(a).trim().toLowerCase() === String(b).trim().toLowerCase() : digits(a) === digits(b); }
+function enrichContacts(text, filename){
+  var rows = parseCsv(text);
+  var run = {id: uid('enr'), at: nowIso(), by: curUser().name, file: filename || 'pasted text', rows: [], error: ''};
+  S.enrichRuns.push(run);
+  if (!rows.length) { run.error = 'The file is empty.'; save(); return run; }
+  var head = rows[0].map(function(h){ return h.trim().toLowerCase(); });
+  if (head.indexOf('email') < 0 && !(head.indexOf('first_name') >= 0 && head.indexOf('last_name') >= 0)) { run.error = 'The file needs an email column (or first_name and last_name). Nothing was loaded.'; save(); return run; }
+  rows.slice(1).forEach(function(cells, i){
+    var r = {}; head.forEach(function(h, j){ r[h] = (cells[j] || '').trim(); });
+    var out = {line: i + 2, who: r.email || [r.first_name, r.last_name].join(' ').trim(), outcome: '', detail: []};
+    run.rows.push(out);
+    var c = null;
+    if (r.email) c = S.contacts.filter(function(x){ return (x.email || '').toLowerCase() === r.email.toLowerCase(); })[0] || null;
+    if (!c && r.first_name && r.last_name) {
+      var m = S.contacts.filter(function(x){ return x.firstName.toLowerCase() === r.first_name.toLowerCase() && x.lastName.toLowerCase() === r.last_name.toLowerCase(); });
+      if (m.length === 1) c = m[0]; else if (m.length > 1) { out.outcome = 'unmatched'; out.detail.push('More than one contact has this name and no email matched.'); return; }
+    }
+    if (!c) { out.outcome = 'unmatched'; out.detail.push('No matching contact; nothing created.'); return; }
+    out.contactId = c.id;
+    if (!c.source) c.source = {};
+    var changed = 0, agreed = 0, conflicted = 0, skipped = 0;
+    ENRICH_FIELDS.forEach(function(f){
+      var v = r[f];
+      if (!v) return;
+      var cur = c[f] || '';
+      if (cur === '') {
+        c[f] = v; c.source[f] = {source: 'enrichment feed', by: run.file, at: run.at};
+        logChange('contacts', c.id, f, '', v, 'Filled from enrichment file ' + run.file, 'Enrichment feed', run.at);
+        changed++; out.detail.push(FIELD_LABEL[f] + ' filled: ' + v);
+      } else if (sameValue(f, cur, v)) { agreed++; }
+      else {
+        var sc = c.source[f], human = !sc || sc.source !== 'enrichment feed';
+        if (!human) {
+          logChange('contacts', c.id, f, cur, v, 'Updated from enrichment file ' + run.file + ' (previous value also came from the feed)', 'Enrichment feed', run.at);
+          c[f] = v; c.source[f] = {source: 'enrichment feed', by: run.file, at: run.at}; changed++; out.detail.push(FIELD_LABEL[f] + ' updated: ' + cur + ' to ' + v);
+        } else {
+          var dup = S.conflicts.filter(function(x){ return x.contactId === c.id && x.field === f && sameValue(f, x.feedValue, v) && (x.status === 'open' || (x.choice === 'keep' && sameValue(f, x.storedValue, cur))); })[0];
+          if (dup) { skipped++; out.detail.push(FIELD_LABEL[f] + ': already ' + (dup.status === 'open' ? 'listed for review' : 'decided (kept ' + dup.storedValue + ')') + '.'); }
+          else {
+            S.conflicts.push({id: uid('cf'), contactId: c.id, field: f, storedValue: cur, storedSource: sc ? {source: sc.source, by: sc.by || '', at: sc.at || ''} : {source: 'entered before source tracking', by: '', at: ''},
+              feedValue: v, feedSource: {file: run.file, runId: run.id, at: run.at}, status: 'open', createdAt: run.at});
+            conflicted++; out.detail.push(FIELD_LABEL[f] + ': feed says "' + v + '" but "' + cur + '" is kept; listed for review.');
+          }
+        }
+      }
+    });
+    out.outcome = conflicted ? 'conflict' : changed ? 'loaded' : skipped ? 'conflict' : 'unchanged';
+    if (!out.detail.length) out.detail.push(agreed ? 'Agrees with stored values.' : 'Nothing to load.');
+  });
+  save();
+  return run;
+}
+function openEnrich(){
+  openModal('<form id="eform" novalidate><h2 style="margin-top:0">Load enrichment file</h2><p class="sub">Columns: email (or first_name and last_name), title, phone, mobile. Values a person has entered are never overwritten; disagreements go to the conflicts list.</p>' +
+    '<label>CSV file<input type="file" name="file" accept=".csv,text/csv"></label><label>or paste CSV text<textarea name="text" rows="6" style="width:100%;font:12px monospace"></textarea></label><div class="err" id="eerr" role="alert"></div>' +
+    '<div class="actions"><button type="button" class="ghost" id="mcancel">Cancel</button><button type="submit">Load</button></div></form>');
+  $('#eform').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var f = $('#eform [name=file]').files[0], txt = $('#eform [name=text]').value;
+    var done = function(t, name){
+      if (!t.trim()) { $('#eerr').textContent = 'Choose a file or paste CSV text.'; return; }
+      var run = enrichContacts(t, name);
+      closeModal(); location.hash = '#/enrichment/' + run.id;
+    };
+    if (f) { var fr = new FileReader(); fr.onload = function(){ done(String(fr.result), f.name); }; fr.readAsText(f); } else done(txt, '');
+  });
+}
+function enrichReport(id){
+  var r = S.enrichRuns.filter(function(x){ return x.id === id; })[0];
+  if (!r) { $('#main').innerHTML = '<h1>Not found</h1>'; return; }
+  $('#main').innerHTML = '<h1>Enrichment file report</h1><p class="sub">' + esc(r.file) + ' &middot; ' + esc(r.at.slice(0, 16).replace('T', ' ')) + ' UTC &middot; loaded by ' + esc(r.by) + '</p>' + (r.error ? '<div class="flash bad">' + esc(r.error) + '</div>' : '') +
+    '<p><a href="#/conflicts">Open the conflicts list</a></p><table id="enrich-rows"><thead><tr><th>Line</th><th>Contact</th><th>Result</th><th>Detail</th></tr></thead><tbody>' + r.rows.map(function(x){ return '<tr><td>' + x.line + '</td><td>' + esc(x.who) + '</td><td>' + esc(x.outcome) + '</td><td>' + esc(x.detail.join(' ')) + '</td></tr>'; }).join('') + '</tbody></table>';
+}
+function srcText(sc){ return esc(sc.source) + (sc.by ? ', ' + esc(sc.by) : '') + (sc.at ? ', ' + esc(sc.at.slice(0, 10)) : ''); }
+function conflictsView(){
+  var open = openConflicts();
+  var done = S.conflicts.filter(function(c){ var ct = S.contacts.filter(function(x){ return x.id === c.contactId; })[0]; return c.status === 'resolved' && ct && visible('contacts', ct); });
+  var row = function(c, isOpen){
+    var ct = S.contacts.filter(function(x){ return x.id === c.contactId; })[0];
+    return '<tr data-cf="' + esc(c.id) + '"><td><a href="#/contacts/' + esc(ct.id) + '">' + esc(fullName(ct)) + '</a></td><td>' + esc(FIELD_LABEL[c.field]) + '</td><td class="cur"><b>' + esc(c.storedValue) + '</b><br><span class="sub">' + srcText(c.storedSource) + '</span></td><td class="feed"><b>' + esc(c.feedValue) + '</b><br><span class="sub">enrichment file ' + esc(c.feedSource.file) + ', ' + esc(c.feedSource.at.slice(0, 10)) + '</span></td><td>' +
+      (isOpen ? (canEdit('contacts', ct) ? '<button class="ghost" data-act="cf-keep" data-id="' + esc(c.id) + '">Keep current value</button> <button class="ghost" data-act="cf-feed" data-id="' + esc(c.id) + '">Use feed value</button>' : '<span class="sub">read only</span>') : esc(c.choice === 'feed' ? 'Used feed value' : 'Kept current value') + '<br><span class="sub">' + esc(c.resolvedBy) + ', ' + esc(c.resolvedAt.slice(0, 16).replace('T', ' ')) + '</span>') + '</td></tr>';
+  };
+  var head = '<thead><tr><th>Contact</th><th>Field</th><th>Value held (and where from)</th><th>Value in the feed</th><th></th></tr></thead>';
+  $('#main').innerHTML = flashHtml() + '<h1>Enrichment conflicts</h1><p class="sub">The feed disagreed with a value a person entered. Nothing was overwritten. Choose which value is right.</p>' +
+    '<table id="conflicts">' + head + '<tbody>' + (open.map(function(c){ return row(c, true); }).join('') || '<tr><td colspan="5" class="empty">Nothing waiting for a decision.</td></tr>') + '</tbody></table>' +
+    '<h2>Decided</h2><table id="conflicts-done">' + head + '<tbody>' + (done.map(function(c){ return row(c, false); }).join('') || '<tr><td colspan="5" class="empty">None yet.</td></tr>') + '</tbody></table>';
+}
+function resolveConflict(id, useFeed){
+  var c = S.conflicts.filter(function(x){ return x.id === id; })[0];
+  var ct = c && S.contacts.filter(function(x){ return x.id === c.contactId; })[0];
+  if (!c || c.status !== 'open' || !ct || !canEdit('contacts', ct)) return flash('You cannot resolve this item.', true);
+  var u = curUser(), at = nowIso();
+  if (useFeed) {
+    logChange('contacts', ct.id, c.field, ct[c.field] || '', c.feedValue, 'Feed value chosen by ' + u.name + ' (conflict resolution)');
+    ct[c.field] = c.feedValue;
+  } else logChange('contacts', ct.id, c.field, ct[c.field] || '', ct[c.field] || '', 'Current value kept by ' + u.name + '; feed value "' + c.feedValue + '" declined');
+  if (!ct.source) ct.source = {};
+  ct.source[c.field] = {source: 'decision', by: u.name, at: at};
+  c.status = 'resolved'; c.choice = useFeed ? 'feed' : 'keep'; c.resolvedBy = u.name; c.resolvedAt = at;
+  save(); flash('Decision recorded.');
+}
+function importList(){
+  var rows = S.imports.slice().reverse().map(function(r){
+    var n = function(o){ return r.rows.filter(function(x){ return x.outcome === o; }).length; };
+    return '<tr><td><a href="#/imports/' + esc(r.id) + '">' + esc(r.at.slice(0, 19).replace('T', ' ')) + '</a></td><td>' + esc(r.file) + '</td><td>' + n('loaded') + '</td><td>' + n('duplicate') + '</td><td>' + n('review') + '</td><td>' + n('rejected') + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="empty">No imports yet.</td></tr>';
+  $('#main').innerHTML = '<h1>Imports</h1><p class="sub">Lead imports and what happened to each row.</p><table id="imports"><thead><tr><th>When</th><th>File</th><th>Loaded</th><th>Duplicates</th><th>For review</th><th>Rejected</th></tr></thead><tbody>' + rows + '</tbody></table>';
+}
+function importReport(id){
+  var r = S.imports.find(function(x){ return x.id === id; });
+  if (!r) { $('#main').innerHTML = '<h1>Not found</h1>'; return; }
+  var sect = function(o, title, hint){
+    var xs = r.rows.filter(function(x){ return x.outcome === o; });
+    return '<h2>' + title + ' (' + xs.length + ')</h2>' + (hint ? '<p class="sub">' + hint + '</p>' : '') + '<table id="imp-' + o + '"><thead><tr><th>Line</th><th>Name</th><th>Company</th><th>Email</th><th>Reason / notes</th></tr></thead><tbody>' +
+      (xs.map(function(x){
+        var name = esc([x.raw.first_name, x.raw.last_name].filter(Boolean).join(' ') || '(blank)');
+        if (x.leadId && o === 'loaded') name = '<a href="#/leads/' + esc(x.leadId) + '">' + name + '</a>';
+        return '<tr><td>' + x.line + '</td><td>' + name + '</td><td>' + esc(x.raw.company) + '</td><td>' + esc(x.raw.email) + '</td><td>' + esc(x.reason || x.warnings.join('; ')) + (x.reason && x.warnings.length ? ' (' + esc(x.warnings.join('; ')) + ')' : '') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="empty">None.</td></tr>') + '</tbody></table>';
+  };
+  var back = r.rows.filter(function(x){ return x.outcome === 'rejected' || x.outcome === 'review'; });
+  var cols = ['first_name','last_name','company','email','phone','lead_source','country','annual_revenue_usd','notes'];
+  var csv = ['outcome,reason,' + cols.join(',')].concat(back.map(function(x){
+    return [x.outcome, x.reason].concat(cols.map(function(c){ return x.raw[c] || ''; })).map(function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+  })).join('\n');
+  $('#main').innerHTML = flashHtml() + '<h1>Import report</h1><p class="sub">' + esc(r.file) + ' &middot; ' + esc(r.at.slice(0, 19).replace('T', ' ')) + ' UTC</p>' +
+    (r.error ? '<div class="flash bad">' + esc(r.error) + '</div>' : '') +
+    (back.length ? '<p><a id="dl-back" download="import-returned-rows.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent(csv) + '">Download rows returned to you (CSV)</a></p>' : '') +
+    sect('loaded', 'Loaded as leads') + sect('review', 'Needs review by a person', 'These look like people already in the CRM; nothing was changed.') +
+    sect('duplicate', 'Duplicates skipped') + sect('rejected', 'Rejected rows', 'These could not be loaded.');
+}
+
+/* ---- events ---- */
+document.addEventListener('click', function(e){
+  if (e.target.id === 'mcancel' || e.target.id === 'modalWrap') return closeModal();
+  var t = e.target.closest('[data-act]');
+  if (!t || t.dataset.act === 'toggle') return;
+  var act = t.dataset.act;
+  if (act === 'new') return openForm(t.dataset.obj, null, t.dataset.acc ? {accountId: t.dataset.acc} : t.dataset.opp ? {oppId: t.dataset.opp} : {});
+  if (act === 'edit') return openForm(t.dataset.obj, t.dataset.id);
+  if (act === 'del') return remove(t.dataset.obj, t.dataset.id);
+  if (act === 'convert') return openConvert(t.dataset.id);
+  if (act === 'import') return openImport();
+  if (act === 'enrich') return openEnrich();
+  if (act === 'cf-keep' || act === 'cf-feed') return resolveConflict(t.dataset.id, act === 'cf-feed');
+  if (act === 'newex') return openException();
+  if (act === 'legal') return openLegal(t.dataset.id);
+  if (act === 'booking') return openBooking(t.dataset.id);
+  if (act === 'ftreview') return openFtReview(t.dataset.id);
+  if (act === 'rr-territory') return resolveRegion(t.dataset.id, 'territory');
+  if (act === 'rr-booking') return resolveRegion(t.dataset.id, 'booking');
+  if (act === 'rr-none') return resolveRegion(t.dataset.id, 'none');
+  if (act === 'decide') return openDecision(t.dataset.id);
+  if (act === 'qsend' || act === 'qdoc' || act === 'qaccept') return quoteAction(act, t.dataset.id);
+});
+document.addEventListener('change', function(e){
+  if (e.target.dataset && e.target.dataset.act === 'toggle') return toggleTask(e.target.dataset.id, e.target.checked);
+  if (e.target.id === 'flt') {
+    var obj = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    listState[obj].f = e.target.value;
+    list(obj);
+  }
+});
+document.addEventListener('input', function(e){
+  if (e.target.id !== 'q') return;
+  var obj = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+  listState[obj].q = e.target.value;
+  list(obj);
+  var q = $('#q');
+  q.focus();
+  q.setSelectionRange(q.value.length, q.value.length);
+});
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#modalWrap').hidden) closeModal(); });
+function renderWho(){
+  $('#who').innerHTML = S.users.map(function(u){ return '<option value="' + esc(u.id) + '"' + (u.id === S.session.userId ? ' selected' : '') + '>' + esc(u.name + ' (' + ROLES[u.role] + ')') + '</option>'; }).join('');
+}
+document.addEventListener('change', function(e){
+  if (e.target.id === 'who') { S.session.userId = e.target.value; save(); route(); }
+});
+document.addEventListener('click', function(e){
+  if (e.target.id === 'grp-open') { repState.open = e.target.checked; return groupedReport(e.target.dataset.kind); }
+  if (e.target.id === 'asof-run') { repState.asOf = $('#asof').value || today(); repState.closed = $('#asof-closed').checked; return pipelineReport(); }
+  if (e.target.id === 'cmp-run') { repState.from = $('#cmp-from').value || repState.asOf; repState.to = $('#cmp-to').value || today(); return pipelineReport(); }
+  if (e.target.id === 'pol-save') {
+    S.settings.policy.forEach(function(p, i){ var el = $('#pol-eff-' + i); if (el && el.value) p.effective = el.value; });
+    save(); flash('Policy dates saved.'); return;
+  }
+  if (e.target.id === 'demo-save') { S.settings.demoDate = $('#demo-date').value; save(); flash('Demo date saved.'); }
+});
+$('#reset').addEventListener('click', function(e){
+  e.preventDefault();
+  S = seed();
+  save();
+  renderWho();
+  location.hash = '#/home';
+  flash('Sample data reset.');
+});
+window.addEventListener('hashchange', route);
+window.tidewater = { inFastWindow: inFastWindow, addBusinessDays: addBusinessDays, state: function(){ return S; }, today: today, save: save, route: route, decide: function(id, dec, c){ var q = S.quotes.filter(function(x){ return x.id === id; })[0]; return q ? decide(q, dec, c) : 'no quote'; }, fastApprove: function(id){ var q = S.quotes.filter(function(x){ return x.id === id; })[0]; return q ? fastApprove(q, '') : 'no quote'; } };
+renderWho();
+route();
+})();
+</script>
+</body>
+</html>

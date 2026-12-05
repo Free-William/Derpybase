@@ -1,0 +1,24 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,person|project|issue|sprint|comment,,admin
+name,Display name or issue summary,text,,,,reporter
+key,Project key or issue key,text,,,,admin
+role,Person's role on the team,code,,Engineer|QA engineer|Designer|Product owner|Engineering manager,,admin
+email,Work email,text,,,,admin
+issue_type,Kind of issue,code,,Story|Bug|Task|Epic,,reporter
+status,Where a record stands in its workflow,code,,To Do|In Progress|In Review|Done|Cancelled|Planned|Active|Closed,,assignee
+priority,How urgent the issue is,code,,Highest|High|Medium|Low|Lowest,,product owner
+component,Part of the product the issue touches,code,,Web app|Mobile app|API|Billing|Infrastructure|Design system,no component yet,reporter
+points,Story-point estimate,integer,points,,not estimated,assignee
+assignee,Person doing the work (a person entity id),text,,,unassigned,engineering manager
+reviewer,Person reviewing the work (a person entity id),text,,,no reviewer yet,assignee
+reporter,Person who reported the issue (a person entity id),text,,,,reporter
+description,What the issue is about,text,,,no description,reporter
+labels,Free labels separated by semicolons,text,,,no labels,reporter
+due,Date the issue is due,date,,,no due date,product owner
+resolution_note,Why an issue was closed without doing it or reopened,text,,,no note,assignee
+signed_off_by,Product owner who accepted the finished issue (a person entity id),text,,,not signed off,product owner
+goal,Sprint goal,text,,,no goal,product owner
+start,First day of the sprint,date,,,,product owner
+end,Last day of the sprint,date,,,,product owner
+body,Comment text,text,,,,anyone
+lead,Project lead (a person entity id),text,,,no lead,admin

@@ -1,0 +1,36 @@
+field,raw,canonical
+lead_source,EXPO-RETAIL,Retail Expo
+lead_source,Retail Expo,Retail Expo
+lead_source,Web,Web
+lead_source,Partner,Partner
+lead_source,Referral,Referral
+lead_source,Outbound,Outbound
+lead_source,Event,Event
+country,UK,United Kingdom
+country,U.K.,United Kingdom
+country,GB,United Kingdom
+country,United Kingdom,United Kingdom
+country,España,Spain
+country,Spain,Spain
+country,US,United States
+country,USA,United States
+country,United States,United States
+country,Italy,Italy
+country,Germany,Germany
+country,Ireland,Ireland
+country,Singapore,Singapore
+country,Canada,Canada
+country,France,France
+country,Australia,Australia
+country,Japan,Japan
+territory,United Kingdom,EMEA
+territory,Spain,EMEA
+territory,Italy,EMEA
+territory,Germany,EMEA
+territory,Ireland,EMEA
+territory,France,EMEA
+territory,United States,North America
+territory,Canada,North America
+territory,Singapore,APAC
+territory,Australia,APAC
+territory,Japan,APAC

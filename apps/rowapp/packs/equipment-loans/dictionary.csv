@@ -1,0 +1,18 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,loan|borrower|item|steward,,desk lead
+name,Display name,text,,,,desk lead
+status,Where a loan stands,code,,Requested|Approved|Out|Returned|Overdue|Declined|Cancelled,,steward
+loan_term,How long the borrower asked to keep the item,code,,Day|Week|Month,,borrower
+requested_at,When the request arrived (ISO date and time),text,,,,borrower
+approved_at,When the loan was approved (ISO date and time),text,,,not approved,steward
+approved_by,Steward who approved the loan (a steward entity id),text,,,not approved,steward
+out_on,The day the item left the desk,date,,,not out yet,steward
+due_on,The day the item is due back,date,,,not out yet,steward
+returned_on,The day the item came back,date,,,not returned,steward
+condition,The item's condition on return,code,,Good|Worn|Damaged|Missing parts,not returned,steward
+decline_reason,Why a request was declined,code,,Not available|Over the borrower's limit|Not for loan,not declined,steward
+role,A steward's role at the desk,code,,Desk lead|Desk assistant,,desk lead
+email,Borrower's email address,text,,,,directory
+team,Borrower's team,code,,Studio|Workshop|Field|Office,,directory
+value,Replacement value of an item,decimal,EUR,,,inventory
+category,Item category,code,,Laptop|Camera|Power tool|Hand tool|AV,,inventory

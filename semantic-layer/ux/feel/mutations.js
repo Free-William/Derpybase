@@ -34,6 +34,7 @@ const M = [
   ['the level slider does nothing', "FEEL.note(p.voice, {f: p.hz}, r.velocity * T.level[r.player], inMs / 1000);", "FEEL.note(p.voice, {f: p.hz}, r.velocity, inMs / 1000);"],
   ['dots travel with less motion on', "if (FEEL.calm()) f = Math.floor(f);", ""],
   ['the toy makes the header inert too', "!keep.includes(el) && !/^feel/.test(el.id)", "!/^feel/.test(el.id)"],
+  ['the fun themes are always spread open', "FEEL.funOpen || T.kind === 'fun' ? ' open' : ''", "' open'"],
   ['the toy plays the wrong tempo', "const stepMs = () => 60000 / T.bpm / 4;", "const stepMs = () => 60000 / T.bpm / 3;"],
   ['the soft filter is bypassed', "lp.frequency.value = MUTE_HZ;", "lp.frequency.value = 20000;"],
   ['the default volume is loud', "isNaN(+v) ? .12 : Math.max", "isNaN(+v) ? .5 : Math.max"],

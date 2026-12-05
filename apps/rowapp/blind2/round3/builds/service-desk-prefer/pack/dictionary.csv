@@ -1,0 +1,47 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of record this is,code,,incident|request|change|problem|kb|ci|person|group|comment,,service desk
+name,Short description or display name,text,,,,service desk
+number,Ticket or article number,text,,,,service desk
+status,Where a record stands in its workflow,code,,New|In progress|On hold|Resolved|Closed|Cancelled|Awaiting approval|Approved|Rejected|Draft|Scheduled|Implementing|Review|Rolled back|Investigating|Known error|Published|Retired|In service|Maintenance,,service desk
+impact,"How many people or services are affected (1 high, 3 low)",code,,1|2|3,,service desk
+urgency,"How fast it must be fixed (1 high, 3 low)",code,,1|2|3,,service desk
+category,Area of IT the record belongs to,code,,Network|Hardware|Software|Access|Email|Security|Database|General,,service desk
+description,Longer description,text,,,no description,requester
+requester,Person who raised or is affected by the record,text,,,internal record,service desk
+assigned_to,Staff member working on it,text,,,unassigned,resolver group
+assignment_group,Team that owns the work,text,,,unassigned,resolver group
+opened_at,"When the record was opened (local, YYYY-MM-DDTHH:MM)",text,,,,service desk
+resolved_at,When the work was finished,text,,,not resolved,resolver group
+hold_reason,Why the clock is paused,code,,Awaiting customer|Awaiting vendor|Awaiting change|Awaiting parts,not on hold,resolver group
+resolution_code,How it was resolved,code,,Fixed|Workaround|No fault found|Duplicate|User error|Fulfilled|Withdrawn,not resolved,resolver group
+resolution_notes,What was done,text,,,no notes yet,resolver group
+reopen_reason,Why a resolved record went back to work,text,,,never reopened,service desk
+closed_by,Staff member who closed the record,text,,,not closed,service desk
+approval_required,Whether a manager must approve before work starts,code,,yes|no,,service desk
+approved_by,Who approved it,text,,,not approved,approver
+due,Promised date,date,,,no due date,service desk
+contact_type,How the record arrived,code,,Phone|Email|Portal|Walk-up|Monitoring,,service desk
+change_type,"Standard, Normal or Emergency change",code,,Standard|Normal|Emergency,,change manager
+risk,Risk of making the change,code,,Low|Medium|High,,change manager
+plan,Implementation plan,text,,,no plan yet,change owner
+backout_plan,How to undo the change,text,,,no back-out plan yet,change owner
+planned_start,Start of the change window,date,,,not scheduled,change owner
+planned_end,End of the change window,date,,,not scheduled,change owner
+implementer,Who carries the change out,text,,,not named,change owner
+close_code,Outcome of the change,code,,Successful|Successful with issues|Failed,not closed,change owner
+close_notes,Notes on the outcome,text,,,none yet,change owner
+root_cause,Underlying cause of a problem,text,,,unknown,problem owner
+workaround,A way to avoid the problem meanwhile,text,,,none yet,problem owner
+permanent_fix,The change that removes the cause,text,,,none yet,problem owner
+body,Article text or comment text,text,,,empty,author
+author,Who wrote the article,text,,,,author
+reviewed_by,Second person who reviewed the article,text,,,not reviewed,author
+created_by,Who wrote the comment,text,,,,author
+visibility,Who may see a comment,code,,Public|Internal,,author
+role,Job role,code,,Employee|Service desk agent|Resolver|Manager|Change manager,,HR roster
+team,Assignment group the person belongs to,text,,,not in a team,HR roster
+email,Work e-mail,text,,,,HR roster
+location,Office or site,text,,,,HR roster
+ci_type,Kind of configuration item,code,,Server|Network|Application|Database|Printer|Laptop,,cmdb
+criticality,Business criticality of a configuration item,code,,Tier 1|Tier 2|Tier 3,,cmdb
+owner,Person accountable for the configuration item,text,,,,cmdb

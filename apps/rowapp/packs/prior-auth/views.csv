@@ -1,9 +1,0 @@
-id,label,kind,entity_kind,group_by,columns,filter,sort,extra
-queue,Review queue,board,request,status,service|urgency|age_h|clock|criteria_met,status != 'Withdrawn',,
-requests,All requests,table,request,,member|service|provider|urgency|status|requested_units|approved_units|cut|age_h|limit_h|clock|decided_by|denial_reason,,-age_h,
-late,Turnaround by urgency,bars,request,urgency,,clock == 'late',,
-open,Open requests over time,trend,request,,,open != '',,
-outcomes,Outcomes,bars,request,status,,,,
-reasons,Denial and cut reasons,bars,request,denial_reason,,denial_reason != '',,
-services,Services,table,service,,name|code|category|requests|denied,,-requests,
-reviewers,Reviewers,table,reviewer,,name|credential,,name,

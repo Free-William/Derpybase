@@ -1,0 +1,87 @@
+
+== b015ffe Day 1: the app as built
+
+ .gitignore |   4 +
+ NOTES.md   |  64 ++++++++
+ index.html | 511 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ test.js    | 175 +++++++++++++++++++++
+ 4 files changed, 754 insertions(+)
+
+== 4c0b991 T1: carry phone, mobile, title and all lead data through conversion
+
+ index.html | 52 ++++++++++++++++++++++++++++++++++++++++++++++------
+ test.js    | 39 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 85 insertions(+), 6 deletions(-)
+
+== 3cad074 T2: CSV lead import with dedupe, review list and rejected-row report
+
+ index.html | 165 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ test.js    |  57 +++++++++++++++++++++
+ 2 files changed, 217 insertions(+), 5 deletions(-)
+
+== 3acb12d T3: quote approval for discounts over 15% with users, roles and approver decisions
+
+ index.html | 218 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ test.js    |  57 +++++++++++++++-
+ 2 files changed, 271 insertions(+), 4 deletions(-)
+
+== 5537925 T4: territory-based visibility and edit rights by role
+
+ index.html | 119 ++++++++++++++++++++++++++++++++++++++++++++-----------------
+ test.js    |  73 ++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 159 insertions(+), 33 deletions(-)
+
+== d4b48ff T5: seven-stage opportunity model with migration and change history
+
+ index.html | 79 +++++++++++++++++++++++++++++++++++++++++++++++++++++++-------
+ test.js    | 58 ++++++++++++++++++++++++++++++++++++++++++---
+ 2 files changed, 126 insertions(+), 11 deletions(-)
+
+== 245e65e T6: PO and accepted quote for Closed Won, loss reasons, Sales Ops reopen
+
+ index.html | 36 ++++++++++++++++++++++++++++++------
+ test.js    | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 77 insertions(+), 6 deletions(-)
+
+== 32a84de T7: dated approval policy, 10% manager threshold, VP above 25%, no self approval
+
+ index.html | 29 ++++++++++++++++++++++++-----
+ test.js    | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 73 insertions(+), 5 deletions(-)
+
+== a05f246 T8: as-of pipeline report and date comparison from change history
+
+ index.html | 93 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ test.js    | 46 +++++++++++++++++++++++++++++++
+ 2 files changed, 138 insertions(+), 1 deletion(-)
+
+== 83b32ba T9: dated pricing exceptions that waive the VP step, with Finance visibility
+
+ index.html | 71 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++---
+ test.js    | 52 +++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 120 insertions(+), 3 deletions(-)
+
+== 37570f7 T10: Public Sector business unit with award reference and legal review gate
+
+ index.html | 49 ++++++++++++++++++++++++++++++++++++++++++-------
+ test.js    | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 91 insertions(+), 7 deletions(-)
+
+== df1280c T11: separate Sales Territory and Booking Entity with migration and review list
+
+ index.html | 106 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++---
+ test.js    |  63 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 165 insertions(+), 4 deletions(-)
+
+== 1d98b78 T12: CRO quarter-end fast-track with Finance review list and report
+
+ index.html | 95 +++++++++++++++++++++++++++++++++++++++++++++++++++++++-------
+ test.js    | 54 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 139 insertions(+), 10 deletions(-)
+
+== 251a1a3 T13: enrichment feed conflicts instead of overwriting hand-entered contact values
+
+ NOTES.md   |  11 ++++-
+ index.html | 142 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ test.js    |  51 ++++++++++++++++++++++
+ 3 files changed, 201 insertions(+), 3 deletions(-)

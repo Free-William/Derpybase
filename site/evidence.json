@@ -1,5 +1,5 @@
 {
- "commit": "4ef9e9f81390d66a23ce9404dace001f94dac09a",
+ "commit": "e959e6274a88e72ce04ebaa285df4f8c8b05ffae",
  "date": "2026-12-05",
  "tools": {
   "node": "v22.23.5",
@@ -8,11 +8,11 @@
  },
  "figures": [
   {
-   "value": 1468,
+   "value": 1502,
    "label": "browser and engine checks run"
   },
   {
-   "value": "399/399",
+   "value": "417/417",
    "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"
   },
   {
@@ -52,9 +52,9 @@
    "kind": "checks",
    "cwd": "semantic-layer/ux",
    "cmd": "node viz/test_studio_page.js studio.html",
-   "last_line": "304 checks, 0 failed",
-   "passed": 304,
-   "of": 304,
+   "last_line": "318 checks, 0 failed",
+   "passed": 318,
+   "of": 318,
    "exit": 0,
    "log": "site/evidence/semantic-layer-ux-studio-html.log"
   },
@@ -181,10 +181,20 @@
   {
    "kind": "checks",
    "cwd": "semantic-layer/ux",
+   "cmd": "node flow/test_mobile.js",
+   "last_line": "18/18 phone checks passed",
+   "passed": 18,
+   "of": 18,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-test-mobile-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
    "cmd": "node hybtab/test_tab.js",
-   "last_line": "40/40 hybrids tab checks passed",
-   "passed": 40,
-   "of": 40,
+   "last_line": "42/42 hybrids tab checks passed",
+   "passed": 42,
+   "of": 42,
    "exit": 0,
    "log": "site/evidence/semantic-layer-ux-hybtab-test-tab-js.log"
   },
@@ -282,9 +292,9 @@
    "kind": "mutations",
    "cwd": "semantic-layer/ux",
    "cmd": "node viz/mutations_page.js",
-   "last_line": "16/16 page mutations caught",
-   "passed": 16,
-   "of": 16,
+   "last_line": "20/20 page mutations caught",
+   "passed": 20,
+   "of": 20,
    "exit": 0,
    "log": "site/evidence/semantic-layer-ux-viz-mutations-page-js.log"
   },
@@ -321,6 +331,16 @@
   {
    "kind": "mutations",
    "cwd": "semantic-layer/ux",
+   "cmd": "node flow/mutations_mobile.js",
+   "last_line": "14/14 phone mutations caught",
+   "passed": 14,
+   "of": 14,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-flow-mutations-mobile-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
    "cmd": "node plan/mutations.js",
    "last_line": "30/30 mutations caught by a failing check",
    "passed": 30,
@@ -342,7 +362,7 @@
    "kind": "tests",
    "cwd": "kernel",
    "cmd": "python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex",
-   "last_line": "Ran 60 tests in 21.711s",
+   "last_line": "Ran 60 tests in 21.176s",
    "passed": 56,
    "of": 56,
    "exit": 0,
@@ -352,7 +372,7 @@
    "kind": "tests",
    "cwd": "semantic-layer/ux",
    "cmd": "python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel",
-   "last_line": "Ran 40 tests in 1093.863s",
+   "last_line": "Ran 40 tests in 1123.256s",
    "passed": 40,
    "of": 40,
    "exit": 0,

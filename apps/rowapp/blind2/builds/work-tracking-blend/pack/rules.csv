@@ -1,0 +1,28 @@
+attr,from,to,requires,message,mode
+status,(new),To Do,kind == 'issue',a new issue starts in To Do,
+status,(new),Planned,kind == 'sprint',a new sprint starts as Planned,
+status,*,*,sprint_closed == '',the issue's sprint is closed; move it to an open sprint first,guard
+status,To Do,In Progress,,,
+status,To Do,In Progress,assignee != '',assign someone before starting work,guard
+status,To Do,In Progress,issue_type == 'Bug' or issue_type == 'Task' or points != '',estimate a story or epic before starting it,guard
+status,In Progress,To Do,,,
+status,In Progress,In Review,,,
+status,In Progress,In Review,reviewer != '' and reviewer != assignee,pick a reviewer who is not the assignee,guard
+status,In Review,In Progress,,,
+status,In Review,Done,,,
+status,In Review,Done,reviewer != assignee,the assignee can't approve their own review,guard
+status,In Review,Done,issue_type != 'Epic' or children_open == 0,an epic can only be done when all its issues are done,guard
+status,Done,In Progress,resolution_note != '',reopening a done issue needs a note,
+status,To Do,Cancelled,resolution_note != '',closing without doing it needs a note,
+status,In Progress,Cancelled,resolution_note != '',closing without doing it needs a note,
+status,Cancelled,To Do,,,
+status,Planned,Active,,,
+status,Planned,Active,issue_count > 0,a sprint needs at least one issue to start,guard
+status,Planned,Active,"get(project, 'active_sprints') <= 1",only one sprint can be active at a time,guard
+status,Active,Closed,,,
+status,Active,Closed,open_count == 0,move or finish every open issue before closing the sprint,guard
+points,*,*,points == '' or num(points) <= param('max_points'),split anything bigger than the maximum estimate,
+signed_off_by,(new),*,signed_off_by == '' or status == 'Done',only a done issue can be signed off,
+signed_off_by,*,*,signed_off_by == '' or status == 'Done',only a done issue can be signed off,
+signed_off_by,*,*,"signed_off_by == '' or get(signed_off_by, 'role') == 'Product owner'",only a product owner can sign off,guard
+signed_off_by,(new),*,"signed_off_by == '' or get(signed_off_by, 'role') == 'Product owner'",only a product owner can sign off,guard

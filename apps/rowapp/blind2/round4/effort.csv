@@ -1,0 +1,16 @@
+build,model,tool_calls,output_tokens,wall_minutes
+service-desk-plain,opus-5.5,70,202656,34
+service-desk-told,opus-5.5,86,224484,34
+service-desk-blend,opus-5.5,102,302065,44
+service-desk-prefer,opus-5.5,92,286592,44
+service-desk-light,opus-5.5,75,184615,32
+crm-plain,sonnet-5.5,83,268571,46
+crm-told,sonnet-5.5,76,315311,45
+crm-blend,sonnet-5.5,81,318625,37
+crm-prefer,sonnet-5.5,93,315850,43
+crm-light,sonnet-5.5,77,315260,37
+grc-plain,haiku-5.5,112,398277,61
+grc-told,haiku-5.5,114,546020,42
+grc-blend,haiku-5.5,92,277106,24
+grc-prefer,haiku-5.5,98,208646,47
+grc-light,haiku-5.5,155,335434,41

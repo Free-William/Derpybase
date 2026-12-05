@@ -25,9 +25,9 @@ example:service-desk,where,apps/rowapp/packs/service-desk
 example:finance-close,name,Finance close
 example:finance-close,text,"Month-end tasks, balances that must tie, and who may sign what."
 example:finance-close,where,apps/rowapp/packs/finance-close
-example:prior-auth,name,Prior authorization
-example:prior-auth,text,"Requests on a deadline, where an AI checker may suggest but never decide."
-example:prior-auth,where,apps/rowapp/packs/prior-auth
+example:equipment-loans,name,Equipment loans
+example:equipment-loans,text,"Loans with due dates, where a reminder bot may suggest but never decide."
+example:equipment-loans,where,apps/rowapp/packs/equipment-loans
 example:data-catalog,name,Data catalog
 example:data-catalog,text,"Datasets, columns, lineage and a glossary, with certification rules."
 example:data-catalog,where,apps/rowapp/packs/data-catalog
@@ -115,19 +115,19 @@ edge:example:finance-close:has:trait:history,from,example:finance-close
 edge:example:finance-close:has:trait:history,kind,has
 edge:example:finance-close:has:trait:history,to,trait:history
 edge:example:finance-close:has:trait:history,rule,what the example is made of
-example:prior-auth,kind,example
-edge:example:prior-auth:has:trait:states,from,example:prior-auth
-edge:example:prior-auth:has:trait:states,kind,has
-edge:example:prior-auth:has:trait:states,to,trait:states
-edge:example:prior-auth:has:trait:states,rule,what the example is made of
-edge:example:prior-auth:has:trait:dates,from,example:prior-auth
-edge:example:prior-auth:has:trait:dates,kind,has
-edge:example:prior-auth:has:trait:dates,to,trait:dates
-edge:example:prior-auth:has:trait:dates,rule,what the example is made of
-edge:example:prior-auth:has:trait:suggestions,from,example:prior-auth
-edge:example:prior-auth:has:trait:suggestions,kind,has
-edge:example:prior-auth:has:trait:suggestions,to,trait:suggestions
-edge:example:prior-auth:has:trait:suggestions,rule,what the example is made of
+example:equipment-loans,kind,example
+edge:example:equipment-loans:has:trait:states,from,example:equipment-loans
+edge:example:equipment-loans:has:trait:states,kind,has
+edge:example:equipment-loans:has:trait:states,to,trait:states
+edge:example:equipment-loans:has:trait:states,rule,what the example is made of
+edge:example:equipment-loans:has:trait:dates,from,example:equipment-loans
+edge:example:equipment-loans:has:trait:dates,kind,has
+edge:example:equipment-loans:has:trait:dates,to,trait:dates
+edge:example:equipment-loans:has:trait:dates,rule,what the example is made of
+edge:example:equipment-loans:has:trait:suggestions,from,example:equipment-loans
+edge:example:equipment-loans:has:trait:suggestions,kind,has
+edge:example:equipment-loans:has:trait:suggestions,to,trait:suggestions
+edge:example:equipment-loans:has:trait:suggestions,rule,what the example is made of
 example:data-catalog,kind,example
 edge:example:data-catalog:has:trait:links,from,example:data-catalog
 edge:example:data-catalog:has:trait:links,kind,has

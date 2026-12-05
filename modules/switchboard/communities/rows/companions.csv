@@ -1,0 +1,20 @@
+community,id,name,creature,stage,module,what,change,manifest_in
+hearth,rummage,Rummage Fernsby,library ferret,recall,,Fetches the passages that share the most words with a question,kept,
+hearth,bellwether,Bellwether Tock,reminder clock,notice,modules/switchboard,"Rings once, kindly, when a claim has gone quiet (the switchboard's claim_state)",new,
+hearth,biddy,Biddy Dossett,scrapbook badger,,modules/dossier,"Keeps life stories: résumés, histories and skill maps drawn from rows (the dossier module)",new,PR 62
+hearth,relay,Relay Ashby,torch-bearing hare,,modules/handover,"Passes the torch: when one agent's tokens run low, it hands the work to another (the handover module)",new,
+kite,smudge,Smudge Pebbleworth,painting magpie,,,Paints simple pictures and remembers exactly what it painted,kept,
+kite,pinny,Pinny Corkwell,portfolio jay,sign,modules/pinboard,"Keeps the portfolio: every piece with its brief, maker, seed, licence and critique, and refuses to sign a piece whose licence can't ship",new,
+kite,swatch,Swatch Hartley,colour-blind chameleon,finish,modules/swatch,"Checks every palette: text contrast against WCAG, and whether colour-blind eyes can still tell the homes apart",new,
+lantern,tally,Tally Burrowmint,counting hedgehog,check,,"Keeps the counts: exact sums, counts and the play share for everyone",kept,
+lantern,knotwise,Knotwise,knot-untangling owl,check,,Solves small puzzles by trying every arrangement (moved in from Mend),moved,
+lantern,ferry,Ferry Inwick,river otter,,modules/data-io,"Carries data in and out: Parquet, Excel, dlt and Postgres (the data-io module)",new,PR 62
+lantern,primm,Primm Labelwright,tidy wren-mouse,,modules/bi-improve,"Tidies a Tableau semantic layer: names, folders, descriptions (the bi-improve module)",new,PR 62
+orchard,almanac,Almanac Sprout,seed-counting mole,forecast,modules/almanac,"Keeps the forecast ledger: every dated prediction with its odds, scored when it comes true or doesn't",new,
+orchard,grafton,Grafton Blend,grafting gardener-beetle,,modules/bi-blend,"Grafts facts from several tables onto one tree in Tableau, on your own database (the bi-blend module)",new,PR 62
+workshop,puddle,Puddle Clockwhirl,rule-keeping newt,break,,Keeps a tiny world's rules and shows what happens when you change one,kept,
+workshop,hammer,Hammer Boxley,box-building beaver,,modules/fleet,"Builds Linux boxes from rows, and Derpy in a box (the fleet module, in review)",new,PR 60
+green,peep,Peep,the Hatchling,,,The Listener seat; runs a resident's short code in a sealed sandbox,kept,
+green,thimble,Thimble Quillcount,syllable-counting cricket,tell,,"Checks a poem's form for the storyteller (moved from Orchard: a poem is the Green's, not a plan's)",moved,
+green,nell,Bellringer Nell,town-crier robin,gather,modules/switchboard,"Rings the square's bell: the switchboard itself, where every message and claim is posted",new,
+green,moss,Moss Ledgerleaf,lichen tortoise,,modules/green,"Keeps the green ledger: energy and water per task, and the savings from local-first work",new,

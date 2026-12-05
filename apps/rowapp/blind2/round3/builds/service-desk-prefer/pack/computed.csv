@@ -1,0 +1,42 @@
+kind,name,label,expr
+incident,is_open,Open,"iff(status == 'Resolved' or status == 'Closed' or status == 'Cancelled', 0, 1)"
+request,is_open,Open,"iff(status == 'Resolved' or status == 'Closed' or status == 'Cancelled' or status == 'Rejected', 0, 1)"
+change,is_open,Open,"iff(status == 'Closed' or status == 'Cancelled' or status == 'Rolled back', 0, 1)"
+problem,is_open,Open,"iff(status == 'Resolved' or status == 'Closed', 0, 1)"
+incident,pscore,Priority score,num(impact) + num(urgency)
+incident,priority,Priority,"iff(pscore <= 2, 'P1', iff(pscore == 3, 'P2', iff(pscore == 4, 'P3', 'P4')))"
+incident,sla_hours,SLA hours,"iff(priority == 'P1', param('sla_p1'), iff(priority == 'P2', param('sla_p2'), iff(priority == 'P3', param('sla_p3'), param('sla_p4'))))"
+incident,age_hours,Age (hours),"iff(is_open == 1, hours(opened_at, today()), hours(opened_at, coalesce(resolved_at, today())))"
+incident,sla_state,SLA,"iff(status == 'On hold', 'Paused', iff(age_hours > sla_hours, 'Breached', iff(is_open == 1 and age_hours > sla_hours * 0.75, 'At risk', iff(is_open == 1, 'On track', 'Met'))))"
+incident,unassigned,Unassigned,"iff(is_open == 1 and assigned_to == '', 1, 0)"
+incident,problem,Problem,out('child_of')
+request,overdue,Overdue,"iff(is_open == 1 and due != '' and days(due, today()) > 0, 'Overdue', '')"
+request,unassigned,Unassigned,"iff(is_open == 1 and status != 'Awaiting approval' and assigned_to == '', 1, 0)"
+incident,ci,Configuration item,out('affects')
+incident,ci_name,Configuration item,"get(ci, 'name')"
+incident,ci_tier,Tier,"get(ci, 'criticality')"
+request,ci,Configuration item,out('affects')
+request,ci_name,Configuration item,"get(ci, 'name')"
+request,ci_tier,Tier,"get(ci, 'criticality')"
+change,ci,Configuration item,out('affects')
+change,ci_name,Configuration item,"get(ci, 'name')"
+change,ci_tier,Tier,"get(ci, 'criticality')"
+incident,requester_name,Requester,"get(requester, 'name')"
+incident,assignee_name,Assigned to,"get(assigned_to, 'name')"
+incident,group_name,Group,"get(assignment_group, 'name')"
+request,requester_name,Requester,"get(requester, 'name')"
+request,assignee_name,Assigned to,"get(assigned_to, 'name')"
+request,group_name,Group,"get(assignment_group, 'name')"
+change,requester_name,Requester,"get(requester, 'name')"
+change,assignee_name,Assigned to,"get(assigned_to, 'name')"
+change,group_name,Group,"get(assignment_group, 'name')"
+problem,requester_name,Requester,"get(requester, 'name')"
+problem,assignee_name,Assigned to,"get(assigned_to, 'name')"
+problem,group_name,Group,"get(assignment_group, 'name')"
+change,window_days,Window (days),"iff(planned_start != '' and planned_end != '', days(planned_start, planned_end) + 1, 0)"
+problem,linked,Linked incidents,incoming('child_of')
+problem,linked_open,Open linked incidents,"sum_in('child_of', 'is_open')"
+ci,open_tickets,Open tickets,"sum_in('affects', 'is_open')"
+ci,ticket_count,All tickets,incoming('affects')
+ci,owner_name,Owner,"get(owner, 'name')"
+kb,author_name,Author,"get(author, 'name')"

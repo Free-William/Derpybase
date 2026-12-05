@@ -1,0 +1,159 @@
+{
+  "dataRoles": [
+    {
+      "name": "member",
+      "displayName": "Member",
+      "kind": "Grouping"
+    },
+    {
+      "name": "date",
+      "displayName": "Service date",
+      "kind": "Grouping"
+    },
+    {
+      "name": "paid",
+      "displayName": "Paid",
+      "kind": "Measure"
+    },
+    {
+      "name": "keys",
+      "displayName": "Keys (provider, practice, specialty, payer, diagnosis, bill kind, claim id, held, status)",
+      "kind": "Grouping"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "member": {
+            "max": 1
+          },
+          "date": {
+            "max": 1
+          },
+          "paid": {
+            "max": 1
+          }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "member"
+              }
+            },
+            {
+              "for": {
+                "in": "date"
+              }
+            },
+            {
+              "for": {
+                "in": "paid"
+              }
+            },
+            {
+              "for": {
+                "in": "keys"
+              }
+            }
+          ],
+          "dataReductionAlgorithm": {
+            "window": {
+              "count": 30000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "privileges": [],
+  "objects": {
+    "view": {
+      "properties": {
+        "card": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "skye-loom",
+                "displayName": "Handoff loom"
+              },
+              {
+                "value": "skye-corona",
+                "displayName": "Corona of diagnoses"
+              },
+              {
+                "value": "ember-er-handoff",
+                "displayName": "Seen next after the ER"
+              },
+              {
+                "value": "ember-patient-threads",
+                "displayName": "Patient threads"
+              },
+              {
+                "value": "bramble-payer-exit",
+                "displayName": "Payer exit test"
+              },
+              {
+                "value": "bramble-hub-fragility",
+                "displayName": "Take the hubs out"
+              },
+              {
+                "value": "rivet-knockout",
+                "displayName": "Knock a provider out"
+              },
+              {
+                "value": "opus-scatter-net",
+                "displayName": "Scatter that keeps its links"
+              },
+              {
+                "value": "wick-code-twins",
+                "displayName": "Codes that share patients"
+              },
+              {
+                "value": "opus-bars-open",
+                "displayName": "Bars that open into their network"
+              },
+              {
+                "value": "flow-map",
+                "displayName": "Flow: where care happens (map)"
+              },
+              {
+                "value": "flow-bubbles",
+                "displayName": "Flow: members at each setting (bubbles)"
+              },
+              {
+                "value": "flow-network",
+                "displayName": "Flow: who moves where (network)"
+              },
+              {
+                "value": "flow-sankey",
+                "displayName": "Flow: moves as bands (Sankey)"
+              },
+              {
+                "value": "flow-alluvial",
+                "displayName": "Flow: 1st, 2nd, 3rd visit (alluvial)"
+              },
+              {
+                "value": "flow-dots",
+                "displayName": "Flow: each member as a dot (dots)"
+              },
+              {
+                "value": "flow-cards",
+                "displayName": "Flow: nodes drawn as paid-by-payer charts"
+              },
+              {
+                "value": "flow-strip",
+                "displayName": "Flow: dots with a journey strip"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true
+}

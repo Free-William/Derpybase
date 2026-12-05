@@ -136,7 +136,10 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await p.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches && document.body.classList.contains('feel-calm')), 'less motion answers every module’s reduced-motion question');
   ok(await p.evaluate(() => FEEL.lastWave && FEEL.lastWave.hits === 3 && FEEL.log.some(e => e.name === 'wave')), 'less motion keeps the sound cues (they are not motion)');
   await p.keyboard.press('Escape'); await p.evaluate(() => { switchTab('flows'); }); await p.waitForTimeout(1300);
-  ok(await p.evaluate(() => document.querySelectorAll('.feel-stream').length === 0), 'less motion: no flow streams');
+  await (await p.$('.fl-nodes rect.fl-node[data-node]')).click(); await p.waitForTimeout(1400);
+  const LM = await p.evaluate(() => ({lit: document.querySelectorAll('.fl-canvas path.fl-link.fl-lit').length, streams: document.querySelectorAll('.feel-stream').length}));
+  await p.evaluate(() => FLOWS.clear()); await p.waitForTimeout(300);
+  ok(LM.lit > 0 && LM.streams === 0, 'less motion: no flow streams, even on the bands a picked node lights', LM);
   await p.evaluate(() => FEEL.setLess(false));
   ok(p.errs.length === 0, 'no page errors', p.errs);
   await p.context().close();

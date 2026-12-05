@@ -15,8 +15,8 @@ page=page.replace('<script>/*SNAPJS*/</script>','<script>'+'\n'.join(open(os.pat
 page=page.replace('/*DASHCSS*/',open(os.path.join('dash','dash.css')).read())
 page=page.replace('<script>/*DASHJS*/</script>','<script>'+open(os.path.join('dash','dash.js')).read().replace('</script','<\\/script')+'</script>')
 # Flows: flow charts built from nodes (flow/core.js is the grammar, flow/flow.js the tab; SnapKit draws the board).
-page=page.replace('/*FLOWCSS*/',''.join(open(f).read() for f in (os.path.join('snap','kit.css'), os.path.join('flow','flow.css'))))
-page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).read() for f in (os.path.join('snap','kit.js'), os.path.join('flow','core.js'), os.path.join('flow','view.js'), os.path.join('flow','flow.js'))).replace('</script','<\\/script')+'</script>')
+page=page.replace('/*FLOWCSS*/',''.join(open(f).read() for f in (os.path.join('snap','kit.css'), os.path.join('flow','flow.css'), os.path.join('flow','layers.css'))))
+page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).read() for f in (os.path.join('snap','kit.js'), os.path.join('flow','core.js'), os.path.join('flow','view.js'), os.path.join('flow','flow.js'), os.path.join('flow','layers.js'))).replace('</script','<\\/script')+'\n// Layered flows: real US energy rows (flow/energy/build_energy.py from EIA MER Table 1.3)\nwindow.FLOW_ENERGY='+open(os.path.join('flow','energy','energy_rows.json')).read().replace('</','<\\/')+';\n'+open(os.path.join('flow','layers_tab.js')).read().replace('</script','<\\/script')+'</script>')
 page=page.replace('<script>/*CYTOSCAPE*/</script>','<script>'+open(os.path.join('viz','vendor','cytoscape-3.35.0.min.js')).read().replace('</script','<\\/script')+'</script>')
 # The kernel's two-clock counts (claim versions known per service month at each cutoff, from believed()), so the
 # "belief over time" chart can check itself against the kernel in the page.

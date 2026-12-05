@@ -1,0 +1,7 @@
+from_table,from_column,to_table,to_column,kind,meaning
+pokemon,species_id,species,species_id,many-to-one,every form belongs to one species
+species,evolves_from,species,species_id,many-to-one (self),"evolution link; a graph, not a tree level"
+pokemon,type_1,type_efficacy,defender,many-to-many,defence: product over type_1 and type_2
+pokemon,type_2,type_efficacy,defender,many-to-many,defence: product over type_1 and type_2
+pokemon,type_1,type_efficacy,attacker,many-to-many,offence: best of type_1 and type_2
+coverage,from_species_id,species,species_id,many-to-one,lines that continue past the dataset

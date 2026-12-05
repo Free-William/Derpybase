@@ -1,0 +1,19 @@
+kind,name,label,expr
+opp,account,Account,out('at')
+opp,account_name,Account name,"get(account, 'name')"
+opp,owner_name,Owner,"get(owner, 'name')"
+opp,open,Open,"iff(status == 'Closed won' or status == 'Closed lost', 'no', 'yes')"
+opp,probability,Probability (%),"iff(status == 'Prospecting', 10, iff(status == 'Qualification', 25, iff(status == 'Needs analysis', 40, iff(status == 'Proposal', 60, iff(status == 'Negotiation', 80, iff(status == 'Closed won', 100, 0))))))"
+opp,weighted,Weighted value,num(amount) * probability / 100
+opp,overdue,Past close date,"iff(open == 'yes' and close_date != '' and days(close_date, today()) > 0, 'overdue', '')"
+opp,activities,Activities,incoming('about')
+opp,days_to_close,Days to close,"iff(close_date == '', '', days(today(), close_date))"
+account,open_pipeline,Open pipeline,"sum_in('at', 'amount', 'open', 'yes')"
+account,won_value,Won value,"sum_in('at', 'amount', 'status', 'Closed won')"
+account,opp_count,Opportunities,incoming('at')
+account,contact_count,Contacts,incoming('works_at')
+lead,owner_name,Owner,"get(owner, 'name')"
+activity,regarding,Regarding,out('about')
+activity,regarding_name,Regarding name,"get(regarding, 'name')"
+activity,overdue,Overdue,"iff(status == 'Planned' and activity_date != '' and days(activity_date, today()) > 0, 'overdue', '')"
+activity,owner_name,Owner,"get(owner, 'name')"

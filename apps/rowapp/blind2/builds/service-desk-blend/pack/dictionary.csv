@@ -1,0 +1,50 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner,on_conflict
+kind,What sort of record this is,code,,person|incident|request|change|ci|comment|kb,,service desk lead,hold
+name,Display name,text,,,,service desk lead,hold
+short_description,One-line summary of the ticket,text,,,,agent,update
+description,Longer detail,text,,,no further detail,agent,update
+status,Where a record stands in its workflow,code,,New|In progress|On hold|Resolved|Closed|Requested|Pending approval|Fulfilling|Fulfilled|Declined|Draft|Pending CAB|CAB approved|Implementing|Completed|Rejected,,agent,update
+category,Kind of problem or item,code,,Hardware|Software|Network|Access|Email|Security|Other,,agent,hold
+channel,How the ticket arrived,code,,Phone|Portal|Email|Chat|Walk-up|Monitoring,,agent,hold
+impact,How many people or services are affected,code,,High|Medium|Low,,agent,hold
+urgency,How soon it must be fixed,code,,High|Medium|Low,,agent,hold
+caller,Person who reported it (a person id),text,,,,agent,update
+assigned_to,Person working it (a person id),text,,,unassigned,service desk lead,update
+assignment_group,Team that owns it,code,,Service Desk|Network|Infrastructure|Applications|Security,unassigned,service desk lead,update
+opened_at,When the ticket was opened (YYYY-MM-DDTHH:MM),text,,,,agent,hold
+resolved_at,When it was resolved,text,,,not resolved,agent,update
+resolved_by,Person who resolved it (a person id),text,,,not resolved,agent,update
+closed_by,Person who closed it (a person id),text,,,not closed,agent,update
+resolution_code,How it was resolved,code,,Fixed|Workaround|Duplicate|User error|No fault found|Cancelled by caller,not resolved,agent,update
+resolution_notes,What was done,text,,,no resolution yet,agent,update
+cause,Root cause note,text,,,cause not recorded,agent,update
+hold_reason,Why work is paused,text,,,not on hold,agent,update
+reopen_reason,Why a resolved ticket was reopened,text,,,not reopened,agent,update
+item,Catalog item requested,code,,New laptop|Software install|VPN access|Shared drive access|Mailbox access|Headset|Onboarding bundle,,agent,hold
+requested_for,Person the request is for (a person id),text,,,,agent,hold
+cost,Cost of the request,decimal,USD,,no cost,agent,hold
+approved_by,Person who approved (a person id),text,,,not approved,manager,update
+fulfilled_by,Person who fulfilled the request (a person id),text,,,not fulfilled,agent,update
+change_type,Kind of change,code,,Standard|Normal|Emergency,,change manager,update
+risk,Assessed risk of the change,code,,High|Medium|Low,not assessed,change manager,update
+window_start,Start of the change window (YYYY-MM-DDTHH:MM),text,,,not scheduled,engineer,update
+window_end,End of the change window (YYYY-MM-DDTHH:MM),text,,,not scheduled,engineer,update
+implementation_plan,Steps to make the change,text,,,no plan yet,engineer,update
+backout_plan,Steps to undo the change,text,,,no plan yet,engineer,update
+requested_by,Person who asked for the change (a person id),text,,,,engineer,update
+cab_secondary,Second approver for a high-risk change (a person id),text,,,no second approver,manager,update
+implementer,Engineer carrying out the change (a person id),text,,,not assigned,engineer,update
+outcome,How the change turned out,code,,Successful|Successful with issues|Failed|Rolled back,not completed,engineer,update
+ci_class,Class of configuration item,code,,Server|Laptop|Network device|Application|Database|Printer,,infrastructure,hold
+ci_status,Operational state of the item,code,,Operational|Degraded|Maintenance|Retired,,infrastructure,hold
+environment,Where the item runs,code,,Production|Staging|Development,,infrastructure,hold
+os,Operating system or version,text,,,unknown,infrastructure,hold
+ip_address,Network address,text,,,no address,infrastructure,hold
+support_group,Team that supports the item,code,,Service Desk|Network|Infrastructure|Applications|Security,,infrastructure,hold
+location,Where the item is,text,,,,infrastructure,hold
+role,Person's role,code,,Employee|Service agent|Engineer|Service desk lead|Change manager|Manager,,service desk lead,hold
+email,Work email,text,,,,service desk lead,hold
+department,Department,text,,,,service desk lead,hold
+body,Comment or article text,text,,,,agent,update
+created_by,Person who wrote it (a person id),text,,,,agent,update
+kb_status,Publication state of a knowledge article,code,,Draft|Published|Retired,,service desk lead,update

@@ -1,0 +1,242 @@
+{
+ "method": "Analogy (sourced early-stage histories of semantic-layer/BI/catalogue products, mapped per work package) + Monte Carlo risk simulation (200k trials; triangular per-package effort, log-normal estimation error, Pareto alpha=2.3 fat tail; calibrated to McKinsey/Oxford 2012, Flyvbjerg et al. 2022, Standish CHAOS 2020). Priced to the spec's stated maturity (prototype/demo); production hardening excluded. Conventional human teams; AI-assisted development not modelled.",
+ "total_person_months": {
+  "low": 124,
+  "likely": 219,
+  "high": 417
+ },
+ "calendar_months": {
+  "low": 12,
+  "likely": 18,
+  "high": 30
+ },
+ "team_size_peak": 14,
+ "cost_usd_by_vendor": {
+  "offshore": {
+   "low": 700000,
+   "likely": 2000000,
+   "high": 5300000,
+   "note": "scaled from rate guides with assumed 1.2-1.6x effort multiplier; not researched in depth"
+  },
+  "nearshore": {
+   "low": 1200000,
+   "likely": 2900000,
+   "high": 6900000,
+   "note": "scaled from rate guides with assumed 1.1-1.3x effort multiplier; not researched in depth"
+  },
+  "boutique": {
+   "low": 3000000,
+   "likely": 6100000,
+   "high": 13300000
+  },
+  "big4_si": {
+   "low": 6000000,
+   "likely": 13700000,
+   "high": 34700000
+  },
+  "startup_inhouse": {
+   "low": 2100000,
+   "likely": 4200000,
+   "high": 8800000
+  }
+ },
+ "monte_carlo": {
+  "headline_vendor": "boutique",
+  "p10_usd": 5090000.0,
+  "p50_usd": 7840000.0,
+  "p90_usd": 13000000.0,
+  "p10_months": 15.6,
+  "p50_months": 20.7,
+  "p90_months": 28.3,
+  "p_on_time_on_budget": 0.281,
+  "on_time_on_budget_definition": "full scope, cost and duration each within +10% of the likely quote (219 PM, 18 months)",
+  "effort_pm": {
+   "p10": 183.0,
+   "p50": 280.0,
+   "p90": 462.0,
+   "p99": 823.0
+  },
+  "calibration": {
+   "median_overrun_factor": 1.28,
+   "mean_overrun_factor": 1.42,
+   "p_overrun_gt_50pct": 0.329,
+   "p_overrun_gt_200pct": 0.0254
+  },
+  "p_on_budget_only": 0.328,
+  "p_on_time_only": 0.424,
+  "by_vendor": {
+   "offshore": {
+    "likely_quote_usd": 1960000.0,
+    "p10_usd": 1580000.0,
+    "p50_usd": 2500000.0,
+    "p90_usd": 4210000.0,
+    "p_on_time_on_budget_full_scope": 0.278
+   },
+   "nearshore": {
+    "likely_quote_usd": 2890000.0,
+    "p10_usd": 2350000.0,
+    "p50_usd": 3650000.0,
+    "p90_usd": 6070000.0,
+    "p_on_time_on_budget_full_scope": 0.288
+   },
+   "boutique": {
+    "likely_quote_usd": 6130000.0,
+    "p10_usd": 5090000.0,
+    "p50_usd": 7840000.0,
+    "p90_usd": 13000000.0,
+    "p_on_time_on_budget_full_scope": 0.281
+   },
+   "big4_si": {
+    "likely_quote_usd": 13670000.0,
+    "p10_usd": 11510000.0,
+    "p50_usd": 17890000.0,
+    "p90_usd": 29890000.0,
+    "p_on_time_on_budget_full_scope": 0.264
+   },
+   "startup_inhouse": {
+    "likely_quote_usd": 4160000.0,
+    "p10_usd": 3460000.0,
+    "p50_usd": 5320000.0,
+    "p90_usd": 8800000.0,
+    "p_on_time_on_budget_full_scope": 0.281
+   }
+  },
+  "script": "/home/user/costest/mc/mc.py"
+ },
+ "production_hardening_separate": {
+  "commercial_core_only_person_months": {
+   "low": 150,
+   "high": 300
+  },
+  "commercial_core_boutique_usd": {
+   "low": 4000000,
+   "high": 9000000
+  },
+  "all_packages_person_months": {
+   "low": 350,
+   "high": 700
+  },
+  "basis": "judgment, not sourced"
+ },
+ "commercial_core_only": {
+  "work_packages": [
+   "WP1",
+   "WP2",
+   "WP3",
+   "WP7",
+   "WP8",
+   "WP10",
+   "WP11"
+  ],
+  "person_months_likely_before_overhead": 87
+ },
+ "analogues": [
+  {
+   "name": "Looker (LookML)",
+   "what": "semantic modelling language + BI front end; first code Aug 2011, $2M seed summer 2012 with customers, 20 companies by Mar 2013",
+   "team": "~4 (inferred from source)",
+   "months": 12,
+   "url": "https://review.firstround.com/the-inside-story-of-how-this-startup-turned-a-216-word-pitch-email-into-a-2-6-billion-acquisition/"
+  },
+  {
+   "name": "Lightdash",
+   "what": "open-source BI on dbt; OSS work from May 2021 to public emergence Oct 2022; $8.4M seed total",
+   "team": null,
+   "months": 18,
+   "url": "https://www.datanami.com/2022/10/06/lightdash-emerges-to-fix-the-data-analyst-workflow/"
+  },
+  {
+   "name": "Transform (MetricFlow)",
+   "what": "metrics store; $4.5M seed + $20M Series A; small beta at stealth exit June 2021",
+   "team": "3 founders; headcount not stated",
+   "months": null,
+   "url": "https://techcrunch.com/2021/06/17/transform-metrics/"
+  },
+  {
+   "name": "Cube",
+   "what": "semantic layer/data API built inside Statsbot (founded 2016); $6.2M seed Sept 2020",
+   "team": null,
+   "months": null,
+   "url": "https://techcrunch.com/2020/09/29/cube-js-raises-6-5m-for-its-open-source-data-platform/"
+  },
+  {
+   "name": "Omni",
+   "what": "BI + semantic model by ex-Looker team; started early 2022, 5 development partners at Aug 2022 launch; $26.9M raised",
+   "team": "~16",
+   "months": 7,
+   "url": "https://techcrunch.com/2022/08/16/omni-looks-to-take-on-looker-with-its-cloud-powered-bi-platform/"
+  },
+  {
+   "name": "Evidence",
+   "what": "code-first BI; $2.1M seed Sept 2023, ~2,000 stars, cloud invite-only",
+   "team": null,
+   "months": null,
+   "url": "https://evidence.dev/blog/fundraise-and-cloud"
+  },
+  {
+   "name": "Malloy",
+   "what": "semantic modelling language at Google; first commit Aug 2021, still experimental May 2022",
+   "team": null,
+   "months": 9,
+   "url": "https://www.bigdatawire.com/2022/05/03/looker-founder-helps-create-new-data-exploration-language-malloy"
+  },
+  {
+   "name": "Apache Superset",
+   "what": "BI front end; began as one engineer's hackathon project at Airbnb; Apache Incubator 2017",
+   "team": "1 at origin",
+   "months": null,
+   "url": "https://en.wikipedia.org/wiki/Apache_Superset"
+  },
+  {
+   "name": "Metabase",
+   "what": "BI front end; first version built by one CTO inside Expa",
+   "team": "1 at origin",
+   "months": null,
+   "url": "https://expa.com/news/the-making-of-metabase"
+  },
+  {
+   "name": "DataHub (from WhereHows)",
+   "what": "data catalogue; WhereHows OSS 2016, DataHub OSS Feb 2020",
+   "team": null,
+   "months": 48,
+   "url": "https://engineering.linkedin.com/blog/2020/open-sourcing-datahub--linkedins-metadata-search-and-discovery-p"
+  },
+  {
+   "name": "Amundsen",
+   "what": "data catalogue at Lyft, public 2019; no team or duration found",
+   "team": null,
+   "months": null,
+   "url": "https://neo4j.com/blog/live-from-lyft/"
+  },
+  {
+   "name": "Power BI custom visual (Tallan package)",
+   "what": "one custom visual with source, sold as a fixed 2-week implementation",
+   "team": null,
+   "months": 0.5,
+   "url": "https://marketplace.microsoft.com/it-it/product/tallan.tallan-custom-power-bi-visualization?country=US"
+  }
+ ],
+ "sources": [
+  "https://review.firstround.com/the-inside-story-of-how-this-startup-turned-a-216-word-pitch-email-into-a-2-6-billion-acquisition/",
+  "https://techcrunch.com/2013/03/06/looker-takes-2m-from-first-round-and-pivotnorth-to-build-a-sequel-to-sql-for-business-intelligence",
+  "https://www.datanami.com/2022/10/06/lightdash-emerges-to-fix-the-data-analyst-workflow/",
+  "https://techcrunch.com/2021/06/17/transform-metrics/",
+  "https://techcrunch.com/2020/09/29/cube-js-raises-6-5m-for-its-open-source-data-platform/",
+  "https://techcrunch.com/2022/08/16/omni-looks-to-take-on-looker-with-its-cloud-powered-bi-platform/",
+  "https://evidence.dev/blog/fundraise-and-cloud",
+  "https://www.bigdatawire.com/2022/05/03/looker-founder-helps-create-new-data-exploration-language-malloy",
+  "https://en.wikipedia.org/wiki/Apache_Superset",
+  "https://expa.com/news/the-making-of-metabase",
+  "https://engineering.linkedin.com/blog/2020/open-sourcing-datahub--linkedins-metadata-search-and-discovery-p",
+  "https://neo4j.com/blog/live-from-lyft/",
+  "https://marketplace.microsoft.com/it-it/product/tallan.tallan-custom-power-bi-visualization?country=US",
+  "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+  "https://www.fullstack.com/blog/software-development-price-guide-hourly-rate-comparison",
+  "https://www.accelerance.com/blog/2026-outsourcing-rate-trends-asia-europe-latam",
+  "https://unanswered.io/guide/big-4-consulting-hourly-rates",
+  "https://www.saastr.com/the-state-of-seed-today-10-key-learnings-from-cartas-latest-data",
+  "https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/delivering-large-scale-it-projects-on-time-on-budget-and-on-value",
+  "https://arxiv.org/abs/2210.01573",
+  "https://opencommons.org/CHAOS_Report_on_IT_Project_Outcomes"
+ ]
+}

@@ -1,0 +1,71 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,person|unit|risk|control|test|issue|policy|requirement|comment|exception,,grc admin
+name,Display name or title,text,,,,grc admin
+role,Person's role,code,,Chief risk officer|Chief compliance officer|Chief information security officer|Risk manager|Control owner|Internal auditor|Audit manager|Compliance analyst,,grc admin
+email,Work email,text,,,,grc admin
+description,What the record is about,text,,,no description yet,risk manager
+category,Risk category,code,,Operational|Technology|Compliance|Financial|Third party|Strategic,,risk manager
+owner,Accountable person (a person entity id),text,,,unassigned,risk manager
+status,Where a record stands in its workflow,code,,Identified|Assessed|Treatment planned|Monitored|Accepted|Closed|Draft|Active|Retired|Planned|In progress|Completed|Reviewed|Open|Remediating|Validation|In review|Approved|Submitted|Owner approved|Rejected|Expired,,risk manager
+inh_likelihood,Inherent likelihood (1 rare to 5 almost certain),integer,,,not rated,risk manager
+inh_impact,Inherent impact (1 minor to 5 severe),integer,,,not rated,risk manager
+res_likelihood,Residual likelihood after controls (1-5),integer,,,not rated,risk manager
+res_impact,Residual impact after controls (1-5),integer,,,not rated,risk manager
+treatment,Chosen risk response,code,,Mitigate|Accept|Transfer|Avoid,no treatment chosen,risk manager
+acceptance_reason,Why the residual risk is accepted,text,,,not accepted,risk manager
+accepted_by,Person who accepted the risk (a person entity id),text,,,not accepted,risk manager
+closure_reason,Why the record was closed,text,,,not closed,risk manager
+next_review,Date of the next scheduled review,date,,,no review scheduled,risk manager
+control_type,How the control acts,code,,Preventive|Detective|Corrective,,control owner
+automation,Whether the control runs by hand or in a system,code,,Manual|Automated|IT-dependent manual,,control owner
+frequency,How often the control operates,code,,Per event|Daily|Weekly|Monthly|Quarterly|Semi-annual|Annual,,control owner
+key_control,Whether the control is a key control,code,,Yes|No,,control owner
+tester,Person testing the control (a person entity id),text,,,unassigned,audit manager
+reviewer,Person reviewing the test (a person entity id),text,,,not reviewed,audit manager
+result,Test conclusion,code,,Pass|Fail,not concluded,audit manager
+test_date,Date the test was performed,date,,,not performed,audit manager
+sample_size,Number of items sampled,integer,,,not sampled,audit manager
+exceptions_found,Number of sample items that failed,integer,,,not sampled,audit manager
+period,Period the test covers,text,,,,audit manager
+severity,How serious the issue is,code,,Critical|High|Medium|Low,,audit manager
+due,Date remediation is due,date,,,no due date,audit manager
+plan,Remediation plan,text,,,no plan,control owner
+evidence,Evidence that remediation is done,text,,,no evidence,control owner
+validator,Person who validated the fix (a person entity id),text,,,not validated,audit manager
+opened,Date the issue was raised,date,,,,audit manager
+author,Person who wrote the policy (a person entity id),text,,,,compliance
+approver,Person who approved the policy (a person entity id),text,,,not approved,compliance
+version,Policy version,text,,,,compliance
+body,Text of a policy or comment,text,,,,compliance
+review_due,Date the policy must be reviewed again,date,,,no review date,compliance
+framework,Regulation or standard a requirement comes from,code,,SOX ITGC|Data protection|Customs compliance,,compliance
+ref,Requirement reference,text,,,,compliance
+framework_ref,Framework reference the control maps to (set up by compliance),code,,ISO27001-A.5.18|ISO27001-A.5.16|ISO27001-A.8.2|ISO27001-A.8.32|ISO27001-A.8.13|ISO27001-A.8.8|SOX-FIN-04|SOX-FIN-07|GDPR-ART5-1E,no framework reference,compliance
+last_tested,Date the control was last tested,date,,,never tested,audit manager
+finding,What the tester found when a test failed,text,,,no finding recorded,audit manager
+compliance_review,Set when the linked test was later corrected to Pass: compliance closes or keeps the issue,text,,,not flagged,compliance
+justification,Business justification for a policy exception,text,,,no justification,compliance
+compensating,Compensating controls that reduce the risk while the exception runs,text,,,no compensating controls,compliance
+expiry,Date the policy exception ends,date,,,no expiry,compliance
+requester,Person who asked for the exception (a person entity id),text,,,unassigned,compliance
+owner_approver,Policy owner who approved the exception (a person entity id),text,,,not approved,compliance
+ciso_approver,Chief information security officer who approved the exception (a person entity id),text,,,not approved,compliance
+decision_reason,Why an exception was rejected,text,,,no decision yet,compliance
+classification,How much harm the policy's breach could do,code,,Critical|High|Medium|Low,not classified,compliance
+board_approver,Committee that approved an extended exception beyond the normal term,text,,,not a board decision,compliance
+board_approved_on,Date the committee approved the extended exception,date,,,not a board decision,compliance
+board_minutes,Reference to the committee minutes that approved it,text,,,no minutes reference,compliance
+conditions,Conditions attached to an exception,text,,,no conditions,compliance
+board_ref,Board-approved exception reference; EX-MF is the only extended exception allowed,code,,EX-MF,not a board exception,compliance
+tag,Regulatory tag on a control,code,,SOX,untagged,compliance
+reviewed_on,Date the independent reviewer signed off a test,date,,,not signed off,audit manager
+reviewer_comment,Reviewer's comment when a test is sent back,text,,,no comment,audit manager
+audit_scope,Whether the control is in this year's audit scope (separate from its lifecycle status),code,,Yes|No,not set for this year,internal audit
+close_reason,How an issue was closed,code,,Validated|Asset Decommissioned,not closed,audit manager
+decom_evidence,Evidence that the asset was decommissioned,text,,,no decommission evidence,audit manager
+decom_approver,Compliance lead who approved a decommission closure (a person entity id),text,,,not approved,audit manager
+committee_decision,Risk committee decision on a decommission closure,code,,Accepted|Reopen,not reviewed by committee,risk manager
+committee_comment,Risk committee comment on a decommission closure,text,,,no comment,risk manager
+owner_decision,Decision on a disagreement between a hand entry and the HR feed,code,,keep|feed,no decision,compliance
+owner_decided_by,Person who decided an owner disagreement (a person entity id),text,,,no decision,compliance
+owner_decided_on,Date an owner disagreement was decided,date,,,no decision,compliance

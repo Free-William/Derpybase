@@ -1,0 +1,43 @@
+table,key,a,b
+subcategory,Hardware|Laptop,Hardware,Laptop
+subcategory,Hardware|Desktop,Hardware,Desktop
+subcategory,Hardware|Printer,Hardware,Printer
+subcategory,Hardware|Peripheral,Hardware,Peripheral
+subcategory,Hardware|Server,Hardware,Server
+subcategory,Hardware|General,Hardware,General
+subcategory,Software|Application,Software,Application
+subcategory,Software|Email,Software,Email
+subcategory,Software|Operating system,Software,Operating system
+subcategory,Software|General,Software,General
+subcategory,Network|VPN,Network,VPN
+subcategory,Network|Wi-Fi,Network,Wi-Fi
+subcategory,Network|Connectivity,Network,Connectivity
+subcategory,Network|General,Network,General
+subcategory,Access|Password,Access,Password
+subcategory,Access|Account,Access,Account
+subcategory,Access|Permissions,Access,Permissions
+subcategory,Access|General,Access,General
+subcategory,Other|Security,Other,Security
+subcategory,Other|General,Other,General
+legacy_category,Hardware,Hardware,General
+legacy_category,Software,Software,General
+legacy_category,Network,Network,General
+legacy_category,Access,Access,General
+legacy_category,Other,Other,General
+legacy_category,Email,Software,Email
+legacy_category,Security,Other,Security
+legacy_category,Printer,Hardware,Printer
+legacy_category,Laptop Broken,Hardware,Laptop
+legacy_category,Password Reset,Access,Password
+legacy_category,Desktop,Hardware,Desktop
+legacy_category,PC Hardware,Hardware,Desktop
+close_code,Fixed,review,
+close_code,User error,review,
+close_code,Workaround,method,Workaround applied
+close_code,Duplicate,method,Duplicate
+close_code,No fault found,method,No fault found
+close_code,Cancelled by caller,method,Cancelled by caller
+close_code,Rebooted,method,Rebooted
+close_code,Reinstalled software,method,Reinstalled software
+close_code,Faulty patch,cause,Faulty patch
+close_code,Capacity,cause,Capacity

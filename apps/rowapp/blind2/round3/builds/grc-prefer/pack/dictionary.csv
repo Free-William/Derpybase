@@ -1,0 +1,43 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,person|unit|risk|control|test|issue|policy|waiver|requirement|comment,,risk office
+name,Display name or title,text,,,,risk office
+ref,Reference code shown in lists,text,,,,risk office
+role,Person's GRC role,code,,Chief risk officer|Risk manager|Compliance officer|Internal auditor|Control owner|Business owner,,risk office
+email,Work email,text,,,,risk office
+department,Department or business unit name,text,,,,risk office
+description,Longer description,text,,,no description,owner
+category,Risk category,code,,Strategic|Operational|Financial|Compliance|Technology|Third party,,risk office
+likelihood,Inherent likelihood (1 rare to 5 almost certain),integer,,,not assessed,risk owner
+impact,Inherent impact (1 minor to 5 severe),integer,,,not assessed,risk owner
+res_likelihood,Residual likelihood after controls (1-5),integer,,,not assessed,risk owner
+res_impact,Residual impact after controls (1-5),integer,,,not assessed,risk owner
+treatment,How the risk is being treated,code,,Mitigate|Accept|Transfer|Avoid,not decided,risk owner
+acceptance_reason,Why the residual risk is being accepted,text,,,no acceptance rationale,risk owner
+owner,Person accountable (a person entity id),text,,,unassigned,risk office
+approver,Person who approved (a person entity id),text,,,not approved,risk office
+status,Where a record stands in its workflow,code,,Identified|Assessed|Treatment|Mitigated|Accepted|Closed|Draft|Active|Retired|Planned|In progress|Completed|Open|Remediation|Pending validation|In review|Approved|Requested|Denied,,owner
+review_due,Next scheduled review date,date,,,no review scheduled,risk office
+control_type,Nature of the control,code,,Preventive|Detective|Corrective,,control owner
+automation,Whether the control runs automatically,code,,Manual|Automated|IT-dependent manual,,control owner
+frequency,How often the control operates,code,,Continuous|Daily|Weekly|Monthly|Quarterly|Annual,,control owner
+effectiveness,Latest tested design and operating effectiveness,code,,Not tested|Effective|Partially effective|Ineffective,,internal audit
+tester,Person testing the control (a person entity id),text,,,unassigned,internal audit
+due,Due date,date,,,no due date,owner
+result,Outcome of a control test,code,,Pass|Pass with exceptions|Fail,not concluded,internal audit
+sample_size,Number of items sampled,integer,,,not sampled,internal audit
+exceptions_found,Number of sampled items that failed,integer,,,not counted,internal audit
+notes,Working notes,text,,,no notes,owner
+severity,Issue severity,code,,Critical|High|Medium|Low,,internal audit
+action_plan,Remediation plan agreed with the owner,text,,,no plan yet,issue owner
+closure_evidence,Evidence that remediation is complete,text,,,no evidence,issue owner
+validator,Person validating remediation (a person entity id),text,,,not validated,internal audit
+source_type,Where an issue came from,code,,Control test|Internal audit|Regulator|Self-identified|Incident,,internal audit
+version,Policy version label,text,,,,policy owner
+next_review,Date the policy must next be reviewed,date,,,no review date,policy owner
+justification,Why a policy exception is needed,text,,,no justification,requester
+compensating,Compensating control for a policy exception,text,,,none described,requester
+expires,Date a policy exception ends,date,,,no expiry,requester
+requested_by,Person requesting (a person entity id),text,,,,requester
+framework,Compliance framework the requirement belongs to,code,,CRF Privacy Standard|CRF Information Security Baseline|Consumer Lending Conduct Code|Operational Resilience Rulebook,,compliance
+body,Comment text,text,,,,anyone
+created_by,Person who created the record (a person entity id),text,,,,anyone

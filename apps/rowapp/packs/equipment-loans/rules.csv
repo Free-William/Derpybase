@@ -1,0 +1,8 @@
+attr,from,to,requires,message
+status,Requested,Approved,"approved_by != '' and approved_at != '' and (num(get(out('for_item'), 'value')) <= 1000 or get(approved_by, 'role') == 'Desk lead')",an approval records who and when; items worth over 1000 need a desk lead
+status,Requested,Declined,decline_reason != '',a decline needs a reason
+status,Approved,Out,out_on != '' and due_on != '',a check-out records the day and the due date
+status,Out,Overdue,,
+status,Out,Returned,returned_on != '' and condition != '',a return records the day and the item's condition
+status,Overdue,Returned,returned_on != '' and condition != '',a return records the day and the item's condition
+status,*,Cancelled,,

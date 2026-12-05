@@ -1,0 +1,18 @@
+let n=0;
+const rk=(o)=>{const id='risk:r'+(++n);tx(mk(id,{kind:'risk',name:'P',category:'Operational',likelihood:2,impact:2,res_likelihood:1,res_impact:1,status:'Identified',owner:'person:sofia',treatment:'Accept',...o}));tx(mk(id,{status:'Assessed'}));tx(mk(id,{status:'Treatment'}));return id};
+CK('D1 no owner->Assessed',tx(mk((()=>{const id='risk:no';tx(mk(id,{kind:'risk',name:'P',likelihood:2,impact:2,status:'Identified'}));return id})(),{status:'Assessed'})));
+const acc=(label,o,ro)=>{const id=rk(ro||{});CK('D1 '+label,tx(mk(id,{status:'Accepted',...o})));return id};
+acc('accept by owner',{approver:'person:sofia',acceptance_reason:'r'});
+acc('accept no approver',{acceptance_reason:'r'});
+acc('accept no reason',{approver:'person:helena'});
+acc('accept by control owner maya',{approver:'person:maya',acceptance_reason:'r'});
+acc('accept by risk manager owen low',{approver:'person:owen',acceptance_reason:'r'});
+const hi={likelihood:5,impact:5,res_likelihood:5,res_impact:5};
+acc('high accept by risk manager',{approver:'person:owen',acceptance_reason:'r'},hi);
+acc('high accept by CRO',{approver:'person:helena',acceptance_reason:'r'},hi);
+const a=acc('mid CRO',{approver:'person:helena',acceptance_reason:'r'});
+CK('D1 close accepted',tx(mk(a,{status:'Closed'})));
+const b=rk({});CK('D1 close from Treatment',tx(mk(b,{status:'Closed'})));
+const c=acc('owner edit',{approver:'person:helena',acceptance_reason:'r'});
+CK('D1 edit owner to approver after',tx(mk(c,{owner:'person:helena'})));
+CK('D1 blank reason after',tx(mk(c,{acceptance_reason:''})));

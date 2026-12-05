@@ -1,0 +1,17 @@
+community,key,title,holding_type,link
+hearth,memory-method,"The memory method: one note per subject, typed, described, linked",ritual,modules/switchboard/README.md
+hearth,how-we-work,"How the team works, and its independence rule",memory,docs/03-how-we-work.md
+hearth,kind-reminder,A kind reminder when a claim goes quiet,ritual,
+kite,village,The isometric village renderer,software,modules/switchboard/page.html
+kite,palette,The homes' colours,data,modules/switchboard/switchboard.py
+kite,motion,The flex-recording kit,tool,docs/26-every-row.md
+lantern,receipts,"Receipts: hash the raw download, never a rendered read",software,coordination/ledger.py
+lantern,status,What's built and who checked it,data,STATUS.md
+lantern,connectors,The registry of outside tools and their licences,data,modules/data-io/connectors.csv
+lantern,label-sweep,The label sweep: no crooked names,ritual,
+orchard,starters,"The starters, one doorway each",software,starters/README.md
+orchard,roadmap,"The BI roadmap, one tool at a time",memory,docs/19-bi-modules.md
+workshop,mutations,Mutation scripts: every check has a known-bad input,software,kernel/mutations.py
+workshop,testing,The test kits and cold-start runs,data,testing/cold-start/README.md
+green,story,The story so far,memory,docs/22-the-story-so-far.md
+green,open-bench,"The open bench: anyone may sit, the Listener may pass",ritual,

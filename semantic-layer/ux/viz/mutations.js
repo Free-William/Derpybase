@@ -91,17 +91,27 @@ const M = [
   ['map drills a restricted area', "k: c && !restricted ? c.k : null, m, cls: 'dv-tile'", "k: c ? c.k : null, m, cls: 'dv-tile'"],
   ['map suppresses without member counts', "c.pop == null)) return `${nameOf(F, d)} is restricted, and this source", "false)) return `${nameOf(F, d)} is restricted, and this source"],
   ['restricted read by any view', "if (rdims.length && S.mark !== 'crosstab' && S.mark !== 'map') return", "if (false) return"],
+  // incomplete periods and partial points (each has a check in test_viz.js section 21)
+  ['incomplete band not hatched', "if (incIdx.length) {", "if (false) {"],
+  ['bar: no hatch on incomplete or immature', "if (inc || st === 'immature') g += `<rect", "if (false) g += `<rect"],
+  ['line: not dashed through incomplete', "const inc = !mature(F, xd, JSON.parse(b.xk)[xs.length - 1]) || b.st === 'immature' || (b.c && b.c.inc);", "const inc = false;"],
+  ['rolling window over an incomplete period not flagged', "else if (inc) { x.st[m] = 'immature'; x.note = 'the window includes an incomplete period'; }", "else if (false) {}"],
+  ['scatter tooltip drops partial', ".concat(partial ? ['⏸ partial: held chains not counted'] : [])", ""],
+  // the native-support table is pinned level by level
+  ['NATIVE: hierarchy blocks claimed native', "tree: N('drawn', 'drawn'", "tree: N('native', 'native'"],
+  ['NATIVE: result states claimed native', "states: N('drawn', 'drawn'", "states: N('native', 'native'"],
   ['the map prints its total over hidden areas again (complementary rule)', "if (rdims.length) F = DV.suppress(F, {complementary: false});", "if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});"],
   ['CSV says every period is complete', "return (F.periodOf && F.periodOf(c, own)) || own; };", "return 'yes'; };"],
 ];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'viz-mut-'));
-let caught = 0; const survived = [], stale = [];
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally(), stale = [];
 M.forEach(([name, from, to], i) => {
   if (!SRC.includes(from)) { stale.push(name); return; }
   const f = path.join(tmp, `viz-${i}.js`); fs.writeFileSync(f, SRC.replace(from, to));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_viz.js')], {env: Object.assign({}, process.env, {VIZ_JS: f}), encoding: 'utf8'});
-  if (r.status !== 0) caught++; else survived.push(name);
+  const v = T.add(name, r); if (v !== 'caught') console.log(v.toUpperCase().padEnd(8), name, why(r));
 });
 fs.rmSync(tmp, {recursive: true, force: true});
-console.log(`${caught}/${M.length} mutations caught` + (survived.length ? `; survived: ${survived.join('; ')}` : '') + (stale.length ? `; no longer apply: ${stale.join('; ')}` : ''));
-process.exit(survived.length || stale.length ? 1 : 0);
+console.log(T.line('mutations', M.length) + (stale.length ? `; no longer apply: ${stale.join('; ')}` : ''));
+process.exit(T.ok(M.length) && !stale.length ? 0 : 1);

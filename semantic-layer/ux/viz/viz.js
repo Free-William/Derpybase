@@ -228,8 +228,8 @@
       box: N('native', 'extension', ['row_level'], {tableau: 'box plot from Show Me', powerbi: 'no built-in box plot; AppSource custom visuals only'}),
       hist: N('native', 'native', ['row_level'], {tableau: 'bins on a bar mark', powerbi: 'bin group on a column chart'}),
       treemap: N('native', 'native', ['rows'], {tableau: 'square mark (treemap)', powerbi: 'treemap'}),
-      waterfall: N('native', 'native', ['rows'], {tableau: 'Gantt bars on a running total', powerbi: 'waterfall chart'}),
-      pie: N('native', 'native', ['rows'], {tableau: 'pie mark (donut by dual axis)', powerbi: 'donut chart'}),
+      waterfall: N('extension', 'native', ['rows'], {tableau: 'no waterfall mark: a workaround of Gantt bars sized by a running total table calculation', powerbi: 'waterfall chart'}),
+      pie: N('extension', 'native', ['rows'], {tableau: 'the pie mark is built in; a donut is a workaround of two pies on a dual axis with a blank one on top', powerbi: 'donut chart'}),
       tree: N('drawn', 'drawn', ['rows'], {tableau: 'no hierarchy-block chart', powerbi: 'the decomposition tree is a different view'}),
       sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension", powerbi: 'AppSource Sankey custom visual'}),
       graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
@@ -256,7 +256,7 @@
       ghost: N('drawn', 'drawn', ['rows', 'prior_cutoff'], {tableau: 'no prior-cutoff overlay', powerbi: 'no prior-cutoff overlay'}),
       nest: N('native', 'native', ['rows'], {tableau: 'nested headers', powerbi: 'hierarchical axis'}),
       facet: N('native', 'native', ['rows'], {tableau: 'panes on rows or columns', powerbi: 'small multiples'}),
-      top_n: N('native', 'native', ['rows'], {tableau: 'top N filter', powerbi: 'top N filter'}),
+      top_n: N('extension', 'extension', ['rows'], {tableau: 'the top N filter drops the rest; an Other bucket needs a set and a calculated field that folds the rest into it', powerbi: 'the Top N filter drops the rest; an Other bucket needs a calculated table or a DAX measure over a disconnected member list'}),
       labels: N('native', 'native', ['rows'], {tableau: 'mark labels', powerbi: 'data labels'}),
       replay: N('drawn', 'drawn', ['rows'], {tableau: 'no recorded replay', powerbi: 'no recorded replay'}),
       suppress: N('drawn', 'drawn', ['rows'], {tableau: 'no built-in small-cell suppression; a calculated field can blank small cells, and complementary suppression is left to the author', powerbi: 'no built-in small-cell suppression; a measure can blank small cells, and complementary suppression is left to the author'}),
@@ -279,6 +279,23 @@
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };
+  // a plain-words name for every entry (the landing page's table prints these)
+  DV.NATIVE_LABELS = {
+    table: 'Table', line: 'Line', area: 'Area', bar: 'Bars', combo: 'Combo (two axes)', point: 'Scatter and bubble', heat: 'Heatmap', kpi: 'KPI cards',
+    box: 'Box and strip', hist: 'Histogram', treemap: 'Treemap', waterfall: 'Waterfall', pie: 'Donut', tree: 'Tree blocks', sankey: 'Sankey',
+    graph: 'Network', crosstab: 'Crosstab (matrix)', map: 'Filled map', belief: 'Belief over time',
+    pct_total: 'Percent of total', running: 'Running total', pop: 'Change vs previous', pop_pct: '% change vs previous', sply: 'Same period last year',
+    ytd: 'Year to date', rolling3: 'Rolling 3 periods', rolling12: 'Rolling 12 periods', rank: 'Rank',
+    ref_avg: 'Average line', ref_median: 'Median line', ref_target: 'Target line', ref_iqr: 'Middle-half band', ghost: 'Ghost at a prior cutoff',
+    nest: 'Nested axis', facet: 'Small multiples', top_n: 'Top N with Other', labels: 'Data labels', replay: 'Replay the build',
+    suppress: 'Small-cell suppression', slicer: 'Slicers', slicer_range: 'Range slicer on a date', cross_filter: 'Click a chart to cross-filter',
+    cross_highlight: 'Cross-highlight', slicer_reach: "Says when a slicer can't reach a tile, and why",
+    flow_map: 'Flows: nodes on a map', flow_bubbles: 'Flows: bubbles sized by a measure', flow_network: 'Flows: network of links',
+    flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots',
+    flow_nodes: 'Flows: merge nodes by dragging', flow_hy_payer: 'Flows: a chart inside each node', flow_hy_strip: 'Flows: journey strip beside the dots',
+    states: 'Result states on every mark',
+  };
+  Object.values(DV.NATIVE).forEach(g => Object.entries(g).forEach(([id, e]) => { e.label = DV.NATIVE_LABELS[id] || id; }));
   // {level, note, needs} for one item and tool; target 'advanced' allows everything
   DV.native = (kind, id, tool) => { const e = (DV.NATIVE[kind] || {})[id]; return e ? {level: e[tool], note: e.note[tool], needs: e.needs} : {level: 'drawn', note: 'not in the native-support table', needs: ['rows']}; };
   DV.allowed = (kind, id, target) => !target || target === 'advanced' || DV.native(kind, id, target).level === 'native';

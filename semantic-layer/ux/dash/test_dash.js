@@ -248,7 +248,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 7. slicers survive re-renders, a trip to Build and a tile replay
   await p.evaluate(() => { state.slicers = []; DASH.addSlicer('payer', {values: ['HW']}); });
   const kept = await table(0);
-  await p.evaluate(() => { switchTab('build'); renderAll(); switchTab('dash'); renderDash(); });
+  const trip = await p.evaluate(() => { const f0 = JSON.stringify(state.filters), out = {};
+    try { switchTab('build'); renderAll(); out.ok = true; } catch (e) { out.err = String(e.message || e).slice(0, 120); }
+    out.same = JSON.stringify(state.filters) === f0;
+    try { switchTab('dash'); renderDash(); } catch (e) { out.err2 = String(e.message || e).slice(0, 120); }
+    return out; });
+  check('a trip to Build with a slicer on leaves the Build filters as they were, and renders', trip.ok && trip.same && !trip.err2, trip);
   check('the slicer survives re-renders and a trip to Build', same(await table(0), kept) && same(kept, store));
   check('the Build tab is not filtered by a dashboard slicer', same(await build({rows: ['year'], vals: ['paid', 'mm_any', 'pmpm']}), base0));
   await p.evaluate(() => { state.dash = []; seedDash(); state.dash.forEach((t, i) => t.id = 2000 + i); AG.speed = 8; switchTab('dash'); });
@@ -311,6 +316,24 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const cb0 = await badges(0), cb1 = await badges(1);
   check('Month 2024-01 to 2024-12 leaves a CUT-2024-YE tile untouched: no “Filtered by” badge', !cb0.some(x => x.cls === 'yes'), cb0);
   check('known-bad: the same range filters a CUT-FINAL tile', cb1.some(x => x.cls === 'yes' && /Month/.test(x.text)), cb1);
+
+  // 9. the calm first screen: a tile's provenance line waits for hover or focus; the filter badges never hide
+  await p.evaluate(() => switchTab('dash')); await p.mouse.move(2, 2); await p.waitForTimeout(500);
+  const calm = await p.evaluate(() => { const t = document.querySelector('#tiles .tile[data-ti="1"]'), m = t.querySelector(':scope > .meta'), y = t.querySelector('.dsl-badge.yes');
+    const vis = e => !!e && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > .9 && e.getBoundingClientRect().height > 0;
+    return {metaHidden: !!m && +getComputedStyle(m).opacity < .1, chipInTabOrder: !!m && m.querySelector('.rchip').tabIndex >= 0 && getComputedStyle(m).display !== 'none', badge: vis(y)}; });
+  check('a tile\'s provenance line is hidden until hover or focus, and its receipt chip stays in the tab order', calm.metaHidden && calm.chipInTabOrder, calm);
+  check('the "Filtered by" badge stays visible without hover', calm.badge, calm);
+  await p.focus('#tiles .tile[data-ti="1"] .rchip'); await p.waitForTimeout(450);
+  const shown = await p.evaluate(() => +getComputedStyle(document.querySelector('#tiles .tile[data-ti="1"] > .meta')).opacity);
+  check('keyboard focus on the receipt chip shows the provenance line', shown > .9, shown);
+  await p.evaluate(() => document.activeElement.blur());
+  // 10. no chart label renders under 11px: it is enlarged when it fits, hidden when it doesn't (never shrunk)
+  await p.waitForTimeout(400);
+  const tiny = await p.evaluate(() => [...document.querySelectorAll('#v-dash svg text')].filter(t => t.getAttribute('visibility') !== 'hidden' && t.textContent.trim() && t.getBoundingClientRect().width > 0)
+    .map(t => { const m = t.getCTM(); return [t.textContent.trim().slice(0, 24), +(parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.a, m.b) : 1)).toFixed(2)]; }).filter(x => x[1] < 10.95));
+  const anyLabels = await p.evaluate(() => [...document.querySelectorAll('#v-dash svg text')].filter(t => t.getAttribute('visibility') !== 'hidden' && t.textContent.trim()).length);
+  check('no visible chart label on the dashboard renders under 11px, and labels are still drawn', !tiny.length && anyLabels > 20, {tiny: tiny.slice(0, 6), anyLabels});
 
   check('no page errors', errs.length === 0, errs);
   await b.close();

@@ -27,15 +27,16 @@ const M = [
   ['a linked piece can sit on the board without its parameter', "if (need.length) state.links = [...state.links, ...new Set(need)];", ""],
   ['a wire goes missing', "consumers(p).forEach(id => {", "consumers(p).slice(1).forEach(id => {"],
 ];
-let caught = 0;
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally();
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'linkmut-'));
 for (const [name, a, b] of M) {
   if (!src.includes(a)) { console.log('MISSING anchor for mutation:', name); process.exitCode = 1; continue; }
   const f = path.join(dir, 'm.html'); fs.writeFileSync(f, src.replace(a, b));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_links.js'), f], {encoding: 'utf8', timeout: 300000});
-  const ok = r.status !== 0; caught += ok;
-  console.log(ok ? 'caught  ' : 'SURVIVED', name, ok ? '' : r.stdout.slice(-300));
+  const v = T.add(name, r);
+  console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, why(r));
 }
 fs.rmSync(dir, {recursive: true, force: true});
-console.log(`${caught}/${M.length} link mutations caught`);
-if (caught !== M.length) process.exitCode = 1;
+console.log(T.line('link mutations', M.length));
+if (!T.ok(M.length)) process.exitCode = 1;

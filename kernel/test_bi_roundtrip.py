@@ -525,7 +525,7 @@ class LaunchReview(unittest.TestCase):
         note = b.witness(self.ir, [("paid", "Payer.payer")])["note"]
         self.assertNotIn("Not yet compared", note)
         self.assertIn(b.OPENED_EXPORT, note)
-        self.assertIn("Habitat 449", note)
+        self.assertIn("checked by hand", note); self.assertNotIn("Habitat", note); self.assertNotIn("Claude", note)   # no internal names on screen
         self.assertIn("kernel tests only", note)
 
 

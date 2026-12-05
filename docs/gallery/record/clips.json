@@ -1383,5 +1383,132 @@
     5200
    ]
   ]
+ },
+ "studio-picker": {
+  "page": "semantic-layer/ux/studio.html",
+  "w": 1220,
+  "h": 760,
+  "settle": 1500,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Build",
+     "in": "header [role=tab], header button, nav button, .tabs button, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    700,
+    500
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    "#pkopen"
+   ],
+   [
+    "wait",
+    1400
+   ],
+   [
+    "type",
+    "#q",
+    "nights"
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "key",
+    "Enter"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "click",
+    "#q"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "type",
+    "#q",
+    "age"
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "key",
+    "Enter"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "click",
+    "#q"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    "#pickhead [data-pklens=\"tables\"]"
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    "#pickhead [data-pklens=\"folders\"]"
+   ],
+   [
+    "wait",
+    1000
+   ],
+   [
+    "click",
+    "#pkdone"
+   ],
+   [
+    "wait",
+    2200
+   ]
+  ],
+  "width": 900,
+  "fps": 10,
+  "colours": 96
  }
 }

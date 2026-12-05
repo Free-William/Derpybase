@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), {spawnSync
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const page = fs.readFileSync(PAGE, 'utf8'), lp = fs.readFileSync(path.join(__dirname, 'loops.js'), 'utf8'), lj = fs.readFileSync(path.join(__dirname, 'layers.js'), 'utf8');
 const M = [
-  ['heat bands get a scale of their own', 'const route = {}, W8 = l => Math.max(1.5, l.w * k);', "const route = {}, W8 = l => Math.max(1.5, l.w * k * (l.carrier === 'heat' ? 1.2 : 1));"],
+  ['heat bands get a scale of their own', 'const route = {}, W8 = l => Math.max(3, l.w * k);', "const route = {}, W8 = l => Math.max(3, l.w * k * (l.carrier === 'heat' ? 1.2 : 1));"],
   ['the lanes stack in the wrong order', 'lane[l.key] = base + acc + 14 + W8(l) / 2; acc += W8(l) + 16;', 'lane[l.key] = base + 60 - acc + W8(l) / 2; acc += W8(l) + 16;'],
   ['losses leave from the bottom of a step', "const kindRank = t => t.kind === 'loss' ? 0 : t.lane === 'main' ? 1 : 2;", "const kindRank = t => t.kind === 'loss' ? 3 : t.lane === 'main' ? 1 : 2;"],
   ['nothing is marked as going back', "back: !!(M.loops && sb.kind === 'hub'", "back: !!(false && sb.kind === 'hub'"],

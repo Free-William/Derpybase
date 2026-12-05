@@ -1,16 +1,16 @@
 # The story so far
 
-![The story so far, in nine parts. It opens on three tiers of things made of data (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and prior auth, finance close. A log-scale chart compares lines of code: row apps of about 50 lines of CSV beside plain-prompt builds of about a thousand and open-source products of a hundred thousand to over a million. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 39 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, each with how it was checked. A chapter on rigor shows 246 of 246 deliberate breaks caught across six suites, 125 review findings fixed, 300 hard kills with no broken store, numbers that agree to the cent, and 435 lines against 891. It ends on the mistakes the checks caught.](images/story-so-far.gif)
+![The story so far, in nine parts. It opens on three tiers of things made of data (apps almost entirely made of rows, a little code made better by the rows, and blending with what people already run) and the first targets: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, finance close. A log-scale chart compares lines of code: row apps of about 50 lines of CSV beside plain-prompt builds of about a thousand and open-source products of a hundred thousand to over a million. Then six weeks drawn to scale, zooming into play, the pattern and the Studio sprint, where 39 real pull requests drop onto an hour-by-hour axis. Eighteen tiles show what December 2 alone built, each with how it was checked. A chapter on rigor shows 246 of 246 deliberate breaks caught across six suites, 125 review findings fixed, 300 hard kills with no broken store, numbers that agree to the cent, and 435 lines against 891. It ends on the mistakes the checks caught.](images/story-so-far.gif)
 
 *Dates are UTC. The pull request dots are the real opening times of PRs 1 to 39. Source: [`story_visual.html`](images/src/story_visual.html).*
 
-**DERPYBase is a Universal Data Curation System, and curated rows reach well past reports.** When something is made of data, most of it can be rows: the rules, the history, the audit trail and the replay of any past moment come with the store. The code that's left is mostly the screens, and the rows make those better too. That is why the work below went fast, and why it stayed tight. The first targets are the places Will has done the work by hand for years: BI and Tableau, data pipelines and semantic layers, healthcare claims, PMPM and prior authorisation, and finance close.
+**DERPYBase is a Universal Data Curation System, and curated rows reach well past reports.** When something is made of data, most of it can be rows: the rules, the history, the audit trail and the replay of any past moment come with the store. The code that's left is mostly the screens, and the rows make those better too. That is why the work below went fast, and why it stayed tight. The first targets are the places Will has done the work by hand for years: BI and Tableau, data pipelines and semantic layers, healthcare claims and PMPM, and finance close.
 
 ## Three tiers of "made of data"
 
 | Tier | What it means | The evidence so far |
 |---|---|---|
-| **Almost all rows** | The app is a pack of rows on a shared engine. Rules, history, audit and time travel come free; each new app costs a pack, not a rewrite. | Six apps (work tracking, CRM, service desk, finance close, prior authorisation, data catalogue), each about 50 lines of CSV on one shared engine: 318 lines of Python and a 279-line page (non-blank lines). Browser and Python agree on all 1,290 computed values. |
+| **Almost all rows** | The app is a pack of rows on a shared engine. Rules, history, audit and time travel come free; each new app costs a pack, not a rewrite. | Six apps (work tracking, CRM, service desk, finance close, equipment loans, data catalogue), each about 50 lines of CSV on one shared engine: 318 lines of Python and a 279-line page (non-blank lines). Browser and Python agree on all 1,242 computed values. |
 | **A little code, made better by the rows** | The screens are code, and every number, hold and lineage wire under them comes from the store. | Studio, the whole road from file to dashboard, and Patient journeys. |
 | **Blend with what people already run** | Add what the incumbent tool lacks, until switching is the easy choice. | T1 puts our semantic layer on your Postgres; T1b improves your existing Tableau data source in place. A blend test built a finance-close app on the row engine in 435 lines that held 8 of 8 rules; a plain "make an app like this" build held 5 in 891 (the blend agent had seen the rules' source pack). |
 
@@ -25,7 +25,6 @@ The rules, history and audit trail that other products write as code, DERPYBase 
 | **Work tracking** | 57 lines of CSV; 1,148 with the shared engine and kernel | 1,332 | Plane: 326,147 |
 | **CRM** | 55 lines of CSV; 1,146 with engine and kernel | | Twenty: 1,341,710 |
 | **Finance close** | 52 lines of CSV; 1,143 with engine and kernel; 435 of app code with its own screens (the blend build) | 891 | ERPNext's accounting module: 91,655 |
-| **Prior authorisation** | 51 lines of CSV; 1,142 with engine and kernel | 1,222 | |
 | **Data catalogue** | 43 lines of CSV; 1,134 with engine and kernel | 1,415 | DataHub: 1,358,826 |
 | **BI and semantic layer** | 12,074 for Studio, the semantic layer, the Power BI and Tableau round trip, the whole road and the kernel | | Superset: 784,068. Metabase: 1,116,833 |
 | **Semantic layer engine alone** | 1,833 | | Cube's core packages: 59,606 |
@@ -61,7 +60,7 @@ Speed only counts if the work holds. Every piece below is built to be broken on 
 | Tableau T1c | 43 of 43 | 11 | 54 tests; every sheet matched to the cent in Tableau Desktop |
 | Data in and out | 63 of 63 | 24 | tests refuse any tool its licence doesn't allow |
 | Coordination as rows | 27 of 27 | all fixed | 8 racing processes: 32 claims, 32 distinct numbers |
-| Apps made of rows | | 8, including a script-injection hole and a way past the rules gate | 81 checks; 1,290 values agree between browser and Python |
+| Apps made of rows | | 8, including a script-injection hole and a way past the rules gate | 81 checks; every computed value agrees between browser and Python (1,242 today) |
 | Every architecture from one table | a known-bad case per architecture | 7, including drill-down showing claims to an audience that couldn't read them | 19 tests, 136 checks |
 | Caveats pay-off | 28 of 28 kernel mutations, now a script | 18 | all eleven starters blind-run |
 | Installer | | 30 | real installs on macOS, Ubuntu and Windows; licence scan of 61 packages, 0 refused |
@@ -127,7 +126,7 @@ Between 05:00 on 2 December and 05:00 on 3 December (UTC), PRs 12 to 39 opened. 
 | **Every architecture from one tall table:** tall, star, snowflake, one big table, graph and time series, plus candidate spec text | PR 23, 24 | yes |
 | **Tableau modules T1, T1b and T1c:** our semantic layer on your Postgres, your Tableau data source improved in place, several facts so PMPM travels. All three opened natively, every sheet to the cent (Habitat 480) | PR 25 to 27 | yes |
 | **The Saltmarrow scale kit:** 329 equivalence passes at 10,000 rows; 992,506 rows loaded in about nine seconds, and an honest stop on the query that hung | Habitat 474 to 482 | in the Habitat |
-| **Apps made of rows:** one engine, six first-pass apps (work tracking, service desk, data catalogue, CRM, prior authorisation, finance close), plain-prompt baselines and a blend test | PR 28; PR 37 | yes |
+| **Apps made of rows:** one engine, six first-pass apps (work tracking, service desk, data catalogue, CRM, equipment loans, finance close), plain-prompt baselines and a blend test | PR 28; PR 37 | yes |
 | **Data in and out:** import and export modules that wrap existing tools, each allowed by its licence | PR 29 | yes |
 | **A cold-start kit** for outside testers, and **Studio for newcomers:** plan from the words typed, X-ray your own model file, open with a starter dashboard | PR 30, 35 | yes |
 | **Coordination as rows:** claimed numbers, desk leases, receipts, and the steward's queue handed on (Habitat 483) | PR 31 | yes |

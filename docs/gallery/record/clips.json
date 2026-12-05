@@ -271,7 +271,7 @@
   ]
  },
  "row-app-rules": {
-  "page": "apps/rowapp/packs/prior-auth/out/app.html",
+  "page": "apps/rowapp/packs/equipment-loans/out/app.html",
   "steps": [
    [
     "click",

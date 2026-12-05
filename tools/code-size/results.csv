@@ -8,8 +8,7 @@ finance close,rowapp finance-close pack,derpybase rows,52,CSV app definition,app
 finance close,blend build (row engine plus screens),derpybase blend,435,app code as reported,PR 37
 finance close,plain-prompt build,plain prompt,891,as reported,PR 37
 finance close,ERPNext accounting module,open source,91655,erpnext/accounts,frappe/erpnext@8e29835
-prior authorisation,rowapp prior-auth pack,derpybase rows,51,CSV app definition,apps/rowapp/packs/prior-auth
-prior authorisation,plain-prompt build,plain prompt,1222,as reported,PR 37
+equipment loans,rowapp equipment-loans pack,derpybase rows,51,CSV app definition,apps/rowapp/packs/equipment-loans
 data catalogue,rowapp data-catalog pack,derpybase rows,43,CSV app definition,apps/rowapp/packs/data-catalog
 data catalogue,plain-prompt build,plain prompt,1415,as reported,PR 37
 data catalogue,DataHub,open source,1358826,whole repository,datahub-project/datahub@fdb9f4f4

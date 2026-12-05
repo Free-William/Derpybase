@@ -493,7 +493,7 @@ function modesHTML(ctx){
   return C.MODES.map(id => {
     const lvl = tool === 'advanced' ? null : DViz.native('feature', 'flow_' + id, tool);
     return `<button type="button" class="fl-mode${m === id ? ' on' : ''}" data-flmode="${id}" aria-pressed="${m === id}" title="${esc(modeRecipe[id].map(r => words[r]).join(' + '))}${lvl ? ` · ${DViz.TOOLS[tool]}: ${lvl.level === 'native' ? 'built in' : lvl.level === 'extension' ? 'add-on' : 'drawn by DERPYBase'}` : ''}">
-      <svg viewBox="0 0 48 36" aria-hidden="true">${ICON[id]}</svg><b>${C.MODE_NAME[id]}</b><span>${modeRecipe[id].map(r => `<i class="${(r === 'member' ? F.member : r === 'date' ? F.date : r === 'nodes' ? !!F.nodes : r === 'weight' ? !!F.weight : F[r]) ? 'on' : ''}">${esc(r === 'nodes' ? 'nodes' : r === 'member' ? 'member' : r)}</i>`).join('+')}</span>${lvl ? `<em class="lvl ${lvl.level}">${lvl.level === 'native' ? 'built in' : lvl.level === 'extension' ? 'add-on' : 'drawn by us'}</em>` : ''}</button>`;
+      <svg viewBox="0 0 48 36" aria-hidden="true">${ICON[id]}</svg><b>${C.MODE_NAME[id]}</b><span>${modeRecipe[id].map(r => `<i class="${(r === 'member' ? F.member : r === 'date' ? F.date : r === 'nodes' ? !!F.nodes : r === 'weight' ? !!F.weight : F[r]) ? 'on' : ''}">${esc(r === 'nodes' ? 'nodes' : r === 'member' ? 'member' : r)}</i>`).join('<wbr>+')}</span>${lvl ? `<em class="lvl ${lvl.level}">${lvl.level === 'native' ? 'built in' : lvl.level === 'extension' ? 'add-on' : 'drawn by us'}</em>` : ''}</button>`;
   }).join('');
 }
 const SENT = {

@@ -130,6 +130,8 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
   const dash = await p.evaluate(() => { const spec = FLOWS.pin(); switchTab('dash'); const i = state.dash.indexOf(spec), el = document.querySelector(`#tiles .tile[data-ti="${i}"]`);
     return {i, id: spec.id, svg: !!el.querySelector('.fl-tilebox svg'), bands: el.querySelectorAll('path.fl-link').length}; });
   check('pin puts the flow on the dashboard as a tile', dash.svg && dash.bands > 0, dash);
+  const fmeta = await p.evaluate(i => document.querySelector(`#tiles .tile[data-ti="${i}"] .meta`).textContent, dash.i);
+  check('the pinned flow names its export level in words for both tools, never "undefined"', /Power BI: (needs an add-on visual|drawn only by DERPYBase|direct equivalent)/.test(fmeta) && !/undefined/.test(fmeta), fmeta);
   const dpick = await p.evaluate(i => { const el = document.querySelector(`#tiles .tile[data-ti="${i}"] rect[data-cfv="bill_kind|inpt"]`); el.dispatchEvent(new MouseEvent('click', {bubbles: true}));
     const F = state.dashFocus, others = [...document.querySelectorAll('#tiles .tile')].filter(t => +t.dataset.ti !== i).map(t => t.textContent.includes('Flow node')), src = document.querySelector(`#tiles .tile[data-ti="${i}"]`).classList.contains('dsl-src'); return {F, others, src}; }, dash.i);
   check('a node in the pinned flow cross-filters the other tiles', dpick.F && dpick.F.src === dash.id && dpick.others.every(Boolean), dpick);
@@ -138,9 +140,13 @@ const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); conso
     const el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const r = {meta: el.querySelector('.meta').textContent, badge: el.textContent.includes('Cross-filtered')}; DASH.clear(); return r; }, dash.i);
   check('a payer bar on the dashboard filters the pinned flow', dfil.badge && /\d+ members/.test(dfil.meta) && !/152 members/.test(dfil.meta), dfil);
   const sl = await p.evaluate(i => { DASH.addSlicer('payer', {values: ['HW']}); const el = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const m1 = el.querySelector('.meta').textContent;
-    DASH.removeSlicer('payer'); DASH.addSlicer('dual', {values: ['multiple payers']}); const el2 = document.querySelector(`#tiles .tile[data-ti="${i}"]`); const r = {m1, badge2: el2.textContent.includes('Not filtered by Coverage overlap'), m2: el2.querySelector('.meta').textContent}; DASH.removeSlicer('dual'); return r; }, dash.i);
+    DASH.removeSlicer('payer');
+    // a slicer the flow can't use must be refused; if applying it throws, that is a failed check, not a crashed suite
+    try { DASH.addSlicer('dual', {values: ['multiple payers']}); const el2 = document.querySelector(`#tiles .tile[data-ti="${i}"]`); return {m1, badge2: el2.textContent.includes('Not filtered by Coverage overlap'), m2: el2.querySelector('.meta').textContent}; }
+    catch (e) { return {m1, err: String(e.message || e).slice(0, 120)}; }
+    finally { try { DASH.removeSlicer('dual'); } catch (e) {} } }, dash.i);
   check('a Payer slicer reaches the pinned flow', !/152 members/.test(sl.m1), sl);
-  check('a slicer claims don’t carry is refused with a badge, numbers unchanged', sl.badge2 && /152 members/.test(sl.m2), sl);
+  check('a slicer claims don’t carry is refused with a badge, numbers unchanged', !sl.err && sl.badge2 && /152 members/.test(sl.m2), sl);
   const edit = await p.evaluate(i => { document.querySelector(`#tiles .tile[data-ti="${i}"] [data-tedit]`).click(); return {tab: state.tab, mode: FLOWS.last.mode}; }, dash.i);
   check('Edit on a pinned flow opens it in Flows', edit.tab === 'flows' && edit.mode === 'sankey', edit);
 

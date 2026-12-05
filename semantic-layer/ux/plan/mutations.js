@@ -22,13 +22,14 @@ const MUT = [
   ['the map note about small cells is dropped', "'ZIP3 is restricted: an area with fewer than 11 members is suppressed (hatched, never zero), and the map hides more areas, smallest first, until no total gives one back. No area can be drilled.'", "'A map.'"],
 ];
 let caught = 0, lived = [];
+const {verdict} = require('../mut_verdict.js');
 for (const [name, from, to] of MUT) {
   if (!src.includes(from)) { console.log('BAD MUTATION (text not found):', name); process.exit(2); }
   const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'routes-mut-')), 'routes.js');
   fs.writeFileSync(f, src.replace(from, to));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_routes.js'), page], {env: Object.assign({}, process.env, {ROUTES_SRC: f}), encoding: 'utf8', timeout: 240000});
   const out = (r.stdout || '') + (r.stderr || '');
-  const failed = r.status === 1 && /FAIL/.test(out);
+  const failed = verdict(r) === 'caught';   // the shared rule (../mut_verdict.js): non-zero exit AND a FAIL line
   const how = failed ? 'caught by: ' + (out.split('\n').find(l => l.startsWith('FAIL')) || '').slice(5, 110) : r.status === 0 ? 'LIVED (every check passed)' : `not counted (exit ${r.status}${r.signal ? ', ' + r.signal : ''}: a crash or timeout is not a catch)`;
   console.log(`${failed ? 'caught' : 'LIVED '}  ${name}\n         ${how}`);
   if (failed) caught++; else lived.push(name);

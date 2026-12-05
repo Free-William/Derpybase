@@ -260,7 +260,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
       const P = agentPlan('PMPM for Medicare Advantage in 2024, top 5 specialties'); out.ai = {rows: P.tiles[0].rows, vals: P.tiles[0].vals, topN: P.tiles[0].topN, said: P.preface.some(x => /uses PMPM contribution \(all-member denominator\) instead/.test(x))};
       // 9 and 11: the BI tab reads what the export wrote, and says which export Desktop opened
       switchTab('trip'); const t = document.getElementById('trip').textContent; out.bi = {visuals: new RegExp(`${BIX.contents.powerbi.visuals} visuals on ${BIX.contents.powerbi.pages} pages`).test(t), noCsv: BIX.contents.powerbi.csv === 0 && /no CSV files/.test(t),
-        four: /four visuals/.test(t), stale: /aren't re-opened yet/.test(t), opened: t.includes(BIX.opened_export) && /Habitat 449/.test(t) && /kernel tests only/.test(t), contribRow: /PMPM contribution \(all-member denominator\)/.test(document.querySelector('#trip table.wit').textContent)};
+        four: /four visuals/.test(t), stale: /aren't re-opened yet/.test(t), opened: t.includes(BIX.opened_export) && /checked by hand/.test(t) && !/Habitat|BEAST-Claude|DERPY-Claude/.test(t) && /kernel tests only/.test(t), contribRow: /PMPM contribution \(all-member denominator\)/.test(document.querySelector('#trip table.wit').textContent)};
       switchTab('build');
     } finally { state.cutoff = cut; Object.assign(state, save); state.vz.tool = 'advanced'; renderBuild(); }
     return out; });

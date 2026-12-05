@@ -1,0 +1,467 @@
+{
+ "note": "Computed by the demo warehouse (SQLite) with plain SQL; invented data.",
+ "rows": [
+  {
+   "Payer": "BB",
+   "Service month": "2024-01",
+   "Paid amount (settled)": 6651.1,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-02",
+   "Paid amount (settled)": 5172.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-03",
+   "Paid amount (settled)": 21157.7,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-04",
+   "Paid amount (settled)": 9373.6,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-05",
+   "Paid amount (settled)": 1749.6,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-06",
+   "Paid amount (settled)": 13920.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-07",
+   "Paid amount (settled)": 5704.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-08",
+   "Paid amount (settled)": 1852.8,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-09",
+   "Paid amount (settled)": 19862.8,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-10",
+   "Paid amount (settled)": 26542.0,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-11",
+   "Paid amount (settled)": 15442.7,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2024-12",
+   "Paid amount (settled)": 5340.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-01",
+   "Paid amount (settled)": 3660.5,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-02",
+   "Paid amount (settled)": 3042.1,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-03",
+   "Paid amount (settled)": 5724.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-04",
+   "Paid amount (settled)": 2095.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-05",
+   "Paid amount (settled)": 984.8,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-06",
+   "Paid amount (settled)": 1303.2,
+   "Paid amount (settled) state": "partial",
+   "Paid amount (settled) held": 1
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-07",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-08",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-09",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "BB",
+   "Service month": "2025-10",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-01",
+   "Paid amount (settled)": 1556,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-02",
+   "Paid amount (settled)": 1898,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-03",
+   "Paid amount (settled)": 6550.6,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-04",
+   "Paid amount (settled)": 1584.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-05",
+   "Paid amount (settled)": 1937,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-06",
+   "Paid amount (settled)": 2658,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-07",
+   "Paid amount (settled)": 1679,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-08",
+   "Paid amount (settled)": 3786.7,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-09",
+   "Paid amount (settled)": 143448,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-10",
+   "Paid amount (settled)": 1838,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-11",
+   "Paid amount (settled)": 1515.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2024-12",
+   "Paid amount (settled)": 62063.7,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-01",
+   "Paid amount (settled)": 3310,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-02",
+   "Paid amount (settled)": 6820.7,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-03",
+   "Paid amount (settled)": 2583,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-04",
+   "Paid amount (settled)": 1382,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-05",
+   "Paid amount (settled)": 1697,
+   "Paid amount (settled) state": "partial",
+   "Paid amount (settled) held": 1
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-06",
+   "Paid amount (settled)": 1340.4,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-07",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-08",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-09",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "EC",
+   "Service month": "2025-10",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-01",
+   "Paid amount (settled)": 1490.4,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-02",
+   "Paid amount (settled)": 24640.7,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-03",
+   "Paid amount (settled)": 4781.8,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-04",
+   "Paid amount (settled)": 14967.9,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-05",
+   "Paid amount (settled)": 20266.0,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-06",
+   "Paid amount (settled)": 3035.1,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-07",
+   "Paid amount (settled)": 18569.6,
+   "Paid amount (settled) state": "partial",
+   "Paid amount (settled) held": 1
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-08",
+   "Paid amount (settled)": 16022.3,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-09",
+   "Paid amount (settled)": 17902.0,
+   "Paid amount (settled) state": "partial",
+   "Paid amount (settled) held": 1
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-10",
+   "Paid amount (settled)": 23358.4,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-11",
+   "Paid amount (settled)": 48112.67,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2024-12",
+   "Paid amount (settled)": 5718.5,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-01",
+   "Paid amount (settled)": 37963.2,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-02",
+   "Paid amount (settled)": 18820.5,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-03",
+   "Paid amount (settled)": 34490.0,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-04",
+   "Paid amount (settled)": 1560.0,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-05",
+   "Paid amount (settled)": 2774.9,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-06",
+   "Paid amount (settled)": 11716.5,
+   "Paid amount (settled) state": "confirmed",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-07",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-08",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-09",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  },
+  {
+   "Payer": "HW",
+   "Service month": "2025-10",
+   "Paid amount (settled)": null,
+   "Paid amount (settled) state": "no eligible result",
+   "Paid amount (settled) held": 0
+  }
+ ]
+}

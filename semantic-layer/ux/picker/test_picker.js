@@ -136,6 +136,15 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('/ while picking focuses the layer search, not the palette', sl.focus === 'q' && !sl.cmd, sl);
   const onlyMeas = await p.evaluate(() => [...document.querySelectorAll('#tree .pkrow')].every(r => r.dataset.role === 'measure'));
   check('the Measures filter shows only measures', onlyMeas);
+  await p.fill('#q', 'zzqx'); await p.dispatchEvent('#q', 'input');
+  const em = await p.evaluate(() => { const e = document.querySelector('#tree .pkempty'); return e && {text: e.textContent, clear: !!e.querySelector('[data-pkclearq]'), whole: !!e.querySelector('[data-pkwhole]')}; });
+  check('a search with no match says so, suggests a meaning, and offers to clear it and drop the filters', em && /No field in the layer matches “zzqx” with these filters/.test(em.text) && /Try a meaning/.test(em.text) && em.clear && em.whole, em);
+  await p.click('#tree [data-pkwhole]');
+  const wh = await p.evaluate(() => ({role: document.querySelector('#pickhead .pkbtn[data-pkrole="all"]').classList.contains('on') || document.querySelector('#pickhead .pkbtn[data-pkrole="all"]').getAttribute('aria-pressed'), whole: !!document.querySelector('#tree [data-pkwhole]'), clear: !!document.querySelector('#tree [data-pkclearq]'), open: PICKER.isOpen}));
+  check('"Show the whole layer" drops the filters and keeps the search and the picker', wh.open && !wh.whole && wh.clear, wh);
+  await p.focus('#q'); await p.keyboard.press('Escape');
+  const escq = await p.evaluate(() => ({open: PICKER.isOpen, q: document.getElementById('q').value, rows: document.querySelectorAll('#tree .pkrow').length, msg: PICKER.last}));
+  check('the first Escape clears the search and keeps the picker open', escq.open && escq.q === '' && escq.rows > 0 && /Search cleared/.test(escq.msg), escq);
   await p.click('#pickhead .pkbtn[data-pkrole="all"]');
   await p.keyboard.press('Escape');
   const esc1 = await p.evaluate(() => ({open: PICKER.isOpen, body: document.body.classList.contains('picking'), msg: PICKER.last}));

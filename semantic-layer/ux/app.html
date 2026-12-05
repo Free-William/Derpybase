@@ -205,8 +205,9 @@ td.na{color:#c3c3ca;text-align:center!important}
 .mapwrap{padding:14px 16px 40px}
 .maptools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
-/* the model map never shrinks its boxes past readable: below 1000 px it keeps its size and scrolls sideways inside the tab */
-svg.graph{min-width:1000px}
+/* the model map never shrinks its boxes past readable: below 920 px it keeps its size and scrolls sideways inside the tab
+   (920 fits the tab at a 1280 px window, so a laptop sees the whole map with no sideways scroll) */
+svg.graph{min-width:920px}
 #mapbody{overflow-x:auto}
 .gnode{cursor:pointer}
 .gnode text{font-size:12px;fill:var(--ink)}
@@ -455,6 +456,10 @@ body.drawer .main{grid-template-columns:310px 1fr 390px}
 /* The field-page drawer shares space like a game's side panel: it never makes the page beside it unreadable.
    Wide tabs hide the folder column, so the page keeps every pixel the drawer does not take (it used to land in the 310 px folder slot). */
 body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}
+/* the field-page switcher shows only where the field list is hidden (wide tabs) */
+.wikipick{display:none;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin:0 36px 10px 0}
+body.wide .wikipick{display:flex}
+.wikipick select{flex:1;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 /* the header button shows at a glance whether the drawer is open */
 body.drawer #drawerbtn{background:#3a3a4c;box-shadow:inset 0 -2px 0 var(--accent)}
 .main>.center{min-width:0}
@@ -2823,7 +2828,10 @@ function renderWiki(){
   const ent = ENT[f.entity] || {};
   const lin = RELS.filter(r => r.to===f.entity && ['derivation','intake','identity'].includes(r.kind));
   const status = f.status!=='built' ? `<span class="pill rj">${({deprecated:'retired', not_built:'designed, not built', exploration:'exploration only'})[f.status]}</span>` : '';
-  $('#wiki').innerHTML = `<div class="wiki">
+  // wide tabs hide the field list, so the page carries its own way to another field: every project piece, by role
+  const pickable = FIELDS.filter(g => g.id === f.id || !window.PICKER || PICKER.inSet(g.id));
+  const wpick = `<label class="wikipick">Field page for <select id="wikipick" aria-label="Show the field page for">${['measure','dimension','attribute','filter'].map(r => { const g = pickable.filter(x => x.role === r); return g.length ? `<optgroup label="${({measure:'Measures',dimension:'Dimensions',attribute:'Attributes',filter:'Filters'})[r]}">${g.map(x => `<option value="${x.id}"${x.id===f.id?' selected':''}>${esc(x.caption || x.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>`;
+  $('#wiki').innerHTML = `<div class="wiki">${wpick}
     <div class="small">Field page · generated from the dictionary, never typed</div>
     ${f.description ? `<div class="ctx demo" style="margin-top:6px">${esc(f.description)}<span class="cf">Advanced description · display override, proposed</span></div>` : ''}
     <h2><span class="role r-${f.role}">${ROLE_CH[f.role]}</span>${esc(f.name)}</h2>
@@ -2884,13 +2892,17 @@ function usedEntities(){ const s = new Set(); [...state.rows, ...state.vals, ...
 // a box's second line (grain · form) is cut to the 150 px box with an ellipsis; the whole line is in the box's tooltip
 function fitGrain(E){ const t = E.grain + (E.form ? ' · ' + E.form.replace('_',' ') : ''); return t.length > 25 ? t.slice(0,24).trimEnd() + '…' : t; }
 function renderGraph(){
-  const W = 1120, H = 570, used = $('#onlyused').checked ? usedEntities() : null;
+  const W = 1100, H = 570, used = $('#onlyused').checked ? usedEntities() : null;
   let s = `<svg class="graph${used?' dim':''}" viewBox="0 0 ${W} ${H}" id="gsvg"><defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#f2f2f2"/></pattern></defs>`;
   // lanes
   // lanes: each payer's name sits at the foot of its lane, below its boxes, so no box covers it
   [['BB',30,150],['HW',185,132],['EC',340,150]].forEach(([p,y,h]) => s += `<rect x="12" y="${y}" width="190" height="${h}" rx="12" fill="${({BB:'#e3eff8',HW:'#e0f4ee',EC:'#fbf0db'})[p]}"/><text x="22" y="${y+h-9}" font-size="11" font-weight="700" fill="${SRC_COL[p]}">${SRC_NAME[p]}</text>`);
   s += `<text x="470" y="20" font-size="11" fill="#999" text-anchor="middle">STORE (through the gate)</text><text x="930" y="20" font-size="11" fill="#999" text-anchor="middle">CONFORMED DIMENSIONS</text>`;
   const relMax = Math.max(1, ...RELS.map(r => relStats(r)?.rows || 0)), placed = Object.values(GPOS).map(([x,y]) => [x, y, 75, 20]);
+  // every line, sampled, so a join's small chart lands where the fewest other lines cross it
+  const curve = r => { const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return null; const x1 = a[0]+75, x2 = b[0]-75, [sx, ex] = x1 < x2 ? [x1, x2] : [a[0]-75, b[0]+75];
+    return t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, a[1] + (b[1]-a[1])*(3*t*t*u + t*t*t)]; }; };
+  const samples = RELS.map(r => { const c = curve(r); return c ? Array.from({length: 41}, (_, i) => c(i/40)) : []; });
   RELS.forEach(r => {
     const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return;
     const hi = !used || (used.has(r.from) && used.has(r.to));
@@ -2904,7 +2916,9 @@ function renderGraph(){
     if (st){ // put the glyph on its own line, at the first spot along it that is clear of boxes and of other glyphs
       const at = t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, y1 + (y2-y1)*(3*t*t*u + t*t*t)]; };
       const clear = ([x,y]) => !placed.some(([px,py,pw,ph]) => Math.abs(px-x) < pw+31 && Math.abs(py-y) < ph+11);
-      const [gx, gy] = [.5,.4,.6,.3,.7,.22,.78,.15,.85].map(at).find(clear) || at(.5), bm = Math.max(...st.bins);
+      const ri = RELS.indexOf(r), crossings = ([x,y]) => samples.reduce((n, pts, j) => n + (j === ri ? 0 : pts.filter(([qx,qy]) => Math.abs(qx-x) < 33 && Math.abs(qy-y) < 12).length), 0);
+      const spots = [.5,.4,.6,.3,.7,.22,.78,.15,.85,.35,.65,.45,.55].map(at).filter(clear);
+      const [gx, gy] = spots.length ? spots.reduce((b, p) => crossings(p) < crossings(b) ? p : b) : at(.5), bm = Math.max(...st.bins);
       placed.push([gx, gy, 29, 9]);
       s += `<g class="relg" transform="translate(${(gx-29).toFixed(1)},${(gy-9).toFixed(1)})"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}${r.role?' ('+r.role+')':''}${measured}${st.keys>=10?'\nBars: how many keys fan out to few rows (left) or many (right).':''}`)}</title><rect class="bg" width="58" height="18" rx="5"/>${st.keys<10 ? '' : st.bins.map((n,i) => n ? `<rect x="${4+i*3.2}" y="${(15-Math.max(1.5,11*n/bm)).toFixed(1)}" width="2.4" height="${Math.max(1.5,11*n/bm).toFixed(1)}" fill="${col}"/>` : '').join('')}<text x="${st.keys<10?8:33}" y="12.5">${st.keys<10?'~'+st.med+'/key':'~'+st.med}</text>${st.missing ? `<circle cx="53" cy="5" r="2.5" fill="var(--held)"/>` : ''}</g>`; }
     if (r.cardinality==='1:N'){ const d = ex > sx ? -1 : 1; s += `<path d="M${ex+d*10},${y2-5} L${ex},${y2} L${ex+d*10},${y2+5}" stroke="${col}" fill="none" stroke-width="1.3"/><path d="M${sx-d*7},${y1-5} L${sx-d*7},${y1+5}" stroke="${col}" stroke-width="1.5"/>`; }
@@ -3513,6 +3527,7 @@ function init(){
   document.addEventListener('input', e => { if (!e.target.matches('[data-s3depth]')) return; const el = e.target.closest('.s3d'); el.dataset.depth = e.target.value; if (el.closest('#vizbox')) state.s3depth = +e.target.value; s3dLayout(el); });
   // drawer
   $('#drawerbtn').onclick = () => openDrawer(!state.drawer);
+  $('#wiki').addEventListener('change', e => { if (e.target.id === 'wikipick'){ state.sel = e.target.value; renderWiki(); const n = $('#wikipick'); n && n.focus(); } });
   $('#drawerx').onclick = () => openDrawer(false);
   // tooltips
   tree.addEventListener('mouseover', e => { const o = e.target.closest('.obj'); if (!o || o.dataset.id===TIP.id && $('#tip').classList.contains('on')) return; clearTimeout(TIP.t); TIP.t = setTimeout(() => showTip(o), state.tab==='dash' ? 1200 : 280); });
@@ -3555,6 +3570,10 @@ function init(){
   $('#pin').onclick = () => pin();
   $('#askbtn').onclick = () => runAgent($('#askq').value);
   $('#askq').addEventListener('keydown', e => { if (e.key==='Enter') runAgent($('#askq').value); });
+  // the ask box keeps its hint whole: the longest wording that fits the box's width (the drawer or a narrow window shrinks it)
+  { const q = $('#askq'), H = [q.placeholder, 'Ask for a dashboard, e.g. "cost for Medicare Advantage"', 'Ask the AI for a dashboard…', 'Ask the AI…'], cv = document.createElement('canvas').getContext('2d');
+    const fit = () => { const w = q.clientWidth - 24; if (w <= 0) return; const cs = getComputedStyle(q); cv.font = `${cs.fontSize} ${cs.fontFamily}`; q.placeholder = H.find(h => cv.measureText(h).width <= w) || H[H.length - 1]; };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(q); fit(); }
   $('#dashfocus').addEventListener('click', e => { if (e.target.closest('[data-cfclear]')){ state.dashFocus = null; renderDash(); } });
   $('#tiles').addEventListener('click', e => { const rp = e.target.closest('[data-treplay]');
     if (rp){ const t = state.dash[+rp.dataset.treplay]; runAgent('replay', {title:'Replay: ' + t.title, steps:t.steps}); return; }

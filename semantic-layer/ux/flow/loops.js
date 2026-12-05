@@ -196,6 +196,27 @@ function stageSVG(M, P, cues, o){
       lab.push(`<text class="lp-lab" x="${x.toFixed(1)}" y="${(g.ly != null ? g.ly : g.y + Math.max(8, g.h / 2) - 1).toFixed(1)}">${esc(n.label)}<tspan class="lp-val" x="${x.toFixed(1)}" dy="14">${esc(fm(n.in))}</tspan></text>`);
     }
   }
+  // labels must not sit on another band or a box (a value may sit on its own band, haloed): every band run and box is a
+  // rectangle to keep clear of, and a label that lands on one tries nearby spots (the other side of a drop, a step
+  // along its run) before it gives up
+  const keep = [], box = (x, y, anc, t, fs) => { const w = t.length * (fs || 11) * .56, x0 = anc === 'end' ? x - w : anc === 'middle' ? x - w / 2 : x; return [x0 - 2, y - (fs || 11) * .8, x0 + w + 2, y + 3]; };
+  const hit = (r, s) => Math.max(0, Math.min(r[2], s[2]) - Math.max(r[0], s[0])) * Math.max(0, Math.min(r[3], s[3]) - Math.max(r[1], s[1]));
+  const clash = (r, skip) => keep.reduce((a, k) => a + (k.own === skip ? 0 : hit(r, k.r)), 0);
+  if (mark === 'band'){
+    for (const b of P.bands) for (let i = 1; i < b.pts.length; i++){ const [ax, ay] = b.pts[i - 1], [bx, by] = b.pts[i], h = b.sw / 2 + 1;
+      keep.push({own: b.key, r: [Math.min(ax, bx) - h, Math.min(ay, by) - h, Math.max(ax, bx) + h, Math.max(ay, by) + h]}); }
+    for (const n of M.nodes){ const g = P.G[n.id]; if (!g.bar) continue;
+      keep.push({own: n.id, r: g.hub ? [g.x - 6, g.y, g.x + g.len + 6, g.y + P.hubT] : [g.x, g.y - 6, g.x + P.bw, g.y + g.h + 6]}); }
+  }
+  const place = (x, y, anc, t, own, flip) => {
+    const tries = [[0, 0, anc]];
+    for (const d of [8, 16, 24, 32, 44]) tries.push([0, -d, anc], [0, d, anc]);
+    if (flip) for (const d of [0, -12, 12, -24, 24]) tries.push([flip.dx, d, flip.anc]);
+    for (const d of [30, 60]) tries.push([-d, 0, anc], [d, 0, anc]);
+    let best = null;
+    for (const [dx, dy, a] of tries){ const r = box(x + dx, y + dy, a, t), c = clash(r, own); if (!best || c < best.c) best = {x: x + dx, y: y + dy, a, r, c}; if (!c) break; }
+    keep.push({own: 'label', r: best.r}); return best;
+  };
   // the band values: inside a wide band on the line; beside the last run of a lane or a drop into the hub
   for (const b of mark === 'band' ? P.bands : []){
     const tb = M.node(b.b), sb = M.node(b.a);
@@ -207,13 +228,22 @@ function stageSVG(M, P, cues, o){
     else if (b.lane){ const p = b.pts[0], q = b.pts[1]; x = Math.max(p[0] + 60, q[0] - 70); y = p[1] - b.sw / 2 - 3; }
     else if (n === 2){ x = sb.kind === 'source' ? b.pts[0][0] * .35 + b.pts[1][0] * .65 : (b.pts[0][0] + b.pts[1][0]) / 2; y = b.pts[0][1] + (inside ? 4 : -(b.sw / 2) - 4); }
     else { const p = b.pts[n - 2], q = b.pts[n - 1]; x = (p[0] + q[0]) / 2; y = q[1] + (inside ? 4 : -(b.sw / 2) - 4); }
+    if (!(inside && !b.lane && tb.kind !== 'hub')){ const pl = place(x, y, anc, t, b.key, tb.kind === 'hub' ? {dx: b.sw + 8, anc: 'start'} : null); x = pl.x; y = pl.y; anc = pl.a; }
     lab.push(`<text class="lp-bv" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" data-key="${esc(b.key)}">${esc(t)}</text>`);
   }
   // what the loop is, said on the chart: inside the widest loop with loops, a banner without
   if (mark === 'band'){
     const big = P.bands.filter(b => b.back).sort((a, b) => b.w - a.w)[0];
-    if (M.loops && big){ const xl = big.pts[3][0], xr = big.pts[1][0], yy = (P.yMain + P.G[M.nodes.find(n => n.kind === 'hub').id].y) / 2 + 34;
-      lab.push(`<text class="lp-call" x="${((xl + xr) / 2 - 40).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle">↺ Loop<tspan x="${((xl + xr) / 2 - 40).toFixed(1)}" dy="15">recovered heat goes back</tspan><tspan x="${((xl + xr) / 2 - 40).toFixed(1)}" dy="14">to drying and gasification</tspan></text>`); }
+    if (M.loops && big){ const xl = big.pts[3][0], xr = big.pts[1][0], y0 = (P.yMain + P.G[M.nodes.find(n => n.kind === 'hub').id].y) / 2 + 34;
+      // the note sits inside the widest loop, clear of the bands and the values: three lines, about 150 px wide
+      let cx = (xl + xr) / 2 - 40, yy, best = null;
+      // when the loop is too tight for it, it moves out to the left of the lanes, still level with the loop
+      const minX = Math.min(...P.bands.filter(b => b.back).flatMap(b => b.pts.map(q => q[0]))), spots = [];
+      for (const dx of [0, -20, -40, 20, -60]) for (const dy of [0, 12, -12, 24]) spots.push([cx + dx, y0 + dy]);
+      if (minX - 170 > 0) for (const dy of [0, 24, 48]) spots.push([minX - 92, y0 + dy]);
+      for (const [sx, sy] of spots){ const r = [sx - 76, sy - 12, sx + 76, sy + 32], c = clash(r); if (!best || c < best.c) best = {c, x: sx, y: sy}; if (!c) break; }
+      cx = best.x; yy = best.y;
+      lab.push(`<text class="lp-call" x="${cx.toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle">↺ Loop<tspan x="${cx.toFixed(1)}" dy="15">recovered heat goes back</tspan><tspan x="${cx.toFixed(1)}" dy="14">to drying and gasification</tspan></text>`); }
     if (!M.loops) lab.push(`<text class="lp-call" x="16" y="${(P.top - 44).toFixed(1)}" text-anchor="start">No loops: the steam network is drawn twice</text>`);
   }
   out.push(`<g class="lp-labels">${lab.join('')}</g>`);
@@ -238,7 +268,7 @@ function view(el, data, o){
   const C = {data, loops: o.loops !== false, mark: o.mark || 'band', cues: Object.assign({flow: true, balance: true}, o.cues || {}), focus: null};
   function render(grow){
     const doc = el.ownerDocument, act = doc && doc.activeElement, had = act && el.contains(act) && act.dataset && act.dataset.node;
-    const W = Math.max(720, Math.round(o.width || el.clientWidth || 1000)), H = o.height || Math.round(Math.min(520, Math.max(420, W * .46)));
+    const W = Math.max(960, Math.round(o.width || el.clientWidth || 1000)), H = o.height || Math.round(Math.min(520, Math.max(420, W * .46)));
     const M = model(data, {loops: C.loops}), P = layout(M, W, H), st = story(M);
     C.M = M; C.P = P; C.story = st;
     mountMarkup(el, `<div class="lp-wrap" aria-label="Energy flows through a wood-to-gas plant. Tab to a step to read its balance."><div class="lx-top"><div class="lx-title"><b>Wood to gas</b> <span>energy through one plant, per MJ of wood</span></div><p class="lx-say">${esc(st.text)}</p></div>` +

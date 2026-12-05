@@ -104,5 +104,23 @@ check(`span covers every visit (${m})`, (() => { const s = C.span(V0); return Ob
   check('hybrid(board) is null when the hybrid doesn’t fit the mode', C.hybrid({nodes: ['n_setting'], links: ['l_next'], weight: ['w_paid'], as: ['g_payer']}) === null && C.hybrid({nodes: ['n_setting'], links: ['l_next'], as: ['g_payer']}) === 'payer');
 }
 
+// ---------------------------------------------------------------- recipes: a flow in the gallery's shared format
+{
+  const set = (o, path, v) => { const c = JSON.parse(JSON.stringify(o)), ks = path.split('.'); let t = c; ks.slice(0, -1).forEach(k => t = t[k] = t[k] || {}); t[ks[ks.length - 1]] = v; return c; };
+  const boards = [];
+  for (const nodes of [['n_setting'], ['n_specialty']]) for (const links of [[], ['l_next']]) for (const weight of [[], ['w_members'], ['w_visits'], ['w_paid']]) for (const extra of [{}, {order: ['o_visit']}, {follow: ['f_member']}, {follow: ['f_member', 'f_date']}, {as: ['g_payer']}, {follow: ['f_member', 'f_date'], as: ['g_strip']}]){
+    const b = Object.assign({nodes, links, weight}, extra); if (b.order && !links.length) continue; if (b.follow) b.weight = []; boards.push(b); }
+  const sig = b => [C.mode(b), C.hybrid(b), C.fields(b).attr, C.mode(b) === 'dots' ? C.fields(b).date : null, ['bubbles', 'sankey', 'alluvial'].includes(C.mode(b)) ? C.fields(b).weight || 'members' : null].join('|');
+  const bad = boards.filter(b => { const back = C.fromRecipe(C.toRecipe(b)); return !back.board || sig(back.board) !== sig(b); });
+  check(`recipe: toRecipe then fromRecipe draws the same flow (${boards.length} boards)`, !bad.length, bad.slice(0, 3));
+  // known-bad: a recipe the grammar can't draw is refused with a reason and a fix that makes it fit
+  const refused = [{nodes: {by: 'provider'}}, {nodes: {by: 'kind'}, draw: {mark: 'band'}}, {nodes: {by: 'kind'}, order: 'visit'}, {nodes: {by: 'kind'}, links: {via: 'member', seq: 'next'}, draw: {mark: 'band'}, with: [{chart: 'bars', by: 'payer', of: 'paid', join: 'inside'}]},
+    {nodes: {by: 'kind'}, links: {via: 'member', seq: 'next'}, with: [{chart: 'strip', join: 'path'}]}, {nodes: {by: 'kind'}, links: {via: 'provider'}}, {nodes: {by: 'kind'}, size: 'links'}];
+  const outs = refused.map(r => { const a = C.fromRecipe(r); return {r, a, fixed: a.fix ? C.fromRecipe(set(r, a.fix.path, a.fix.value)) : null}; });
+  check('recipe: every unfit recipe is refused with a plain reason', outs.every(o => !o.a.board && o.a.why && o.a.why.length > 20), outs.map(o => o.a));
+  check('recipe: each refusal’s fix makes the recipe fit (or names the next fix)', outs.every(o => o.fixed && (o.fixed.board || (o.fixed.fix && C.fromRecipe(set(set(o.r, o.a.fix.path, o.a.fix.value), o.fixed.fix.path, o.fixed.fix.value)).board))), outs.map(o => [o.a.fix, o.fixed]));
+  check('recipe: a Sankey of charts is fixed into a network of charts', (() => { const o = outs[3]; return o.fixed && o.fixed.board && C.mode(o.fixed.board) === 'network' && C.hybrid(o.fixed.board) === 'payer'; })());
+}
+
 console.log(`${n - failed.length}/${n} checks passed`);
 process.exit(failed.length ? 1 : 0);

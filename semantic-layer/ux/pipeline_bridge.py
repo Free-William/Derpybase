@@ -585,6 +585,7 @@ def build_page(data):
     """pipeline.html = Studio's own stylesheet and helpers (read from app.html, not copied) + the pipeline app."""
     app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
     css = app[app.index("<style>") + 7: app.index("</style>")]
+    css = re.sub(r"/\*[A-Z]+CSS\*/\n?", "", css)  # Studio's module-sheet placeholders are filled by studio_bridge only
     js = app[app.index("<script>", app.index('id="bi-export"')) + 8: app.rindex("</script>")]
     kit = []
     # Studio's own chart and helper functions, reused as written (not copied into this repo twice): the Sankey, the

@@ -1,0 +1,39 @@
+kind,name,label,expr
+incident,requester_name,Requester,"get(requester, 'name')"
+incident,assignee_name,Assignee,"get(assignee, 'name')"
+incident,group_name,Group,"get(assignment_group, 'name')"
+incident,ci,Configuration item,out('affects')
+incident,ci_name,Config item,"get(ci, 'name')"
+incident,problem,Problem,out('linked_problem')
+incident,iscore,Impact score,"iff(impact == 'High', 1, iff(impact == 'Medium', 2, 3))"
+incident,uscore,Urgency score,"iff(urgency == 'High', 1, iff(urgency == 'Medium', 2, 3))"
+incident,pscore,Priority score,iscore + uscore
+incident,priority,Priority,"iff(pscore <= 2, 'P1', iff(pscore == 3, 'P2', iff(pscore == 4, 'P3', 'P4')))"
+incident,target_h,Resolve target (h),"iff(priority == 'P1', param('sla_p1'), iff(priority == 'P2', param('sla_p2'), iff(priority == 'P3', param('sla_p3'), param('sla_p4'))))"
+incident,elapsed_h,Elapsed (h),"hours(opened_at, coalesce(resolved_at, today()))"
+incident,sla,SLA,"iff(status == 'Canceled', '', iff(status == 'On hold', 'paused', iff(elapsed_h > target_h, 'breached', iff(status == 'Resolved' or status == 'Closed', 'met', iff(elapsed_h > target_h * 0.75, 'at risk', 'ok')))))"
+incident,open_flag,Open,"iff(status == 'Resolved' or status == 'Closed' or status == 'Canceled', '', 'open')"
+incident,comments,Comments,incoming('on')
+request,requester_name,Requested by,"get(requester, 'name')"
+request,assignee_name,Fulfiller,"get(assignee, 'name')"
+request,group_name,Group,"get(assignment_group, 'name')"
+request,approver_role,Approver role,"get(approver, 'role')"
+request,needs_approval,Needs approval,"iff(num(cost) > param('auto_approve'), 'yes', '')"
+request,open_flag,Open,"iff(status == 'Closed' or status == 'Canceled' or status == 'Rejected', '', 'open')"
+request,comments,Comments,incoming('on')
+change,requester_name,Requested by,"get(requester, 'name')"
+change,assignee_name,Implementer,"get(assignee, 'name')"
+change,group_name,Group,"get(assignment_group, 'name')"
+change,approver_role,Approver role,"get(approver, 'role')"
+change,ci,Configuration item,out('for_ci')
+change,ci_name,Config item,"get(ci, 'name')"
+change,ci_crit,Item criticality,"get(ci, 'criticality')"
+change,open_flag,Open,"iff(status == 'Closed' or status == 'Canceled', '', 'open')"
+change,comments,Comments,incoming('on')
+problem,assignee_name,Owner,"get(assignee, 'name')"
+problem,group_name,Group,"get(assignment_group, 'name')"
+problem,incidents,Linked incidents,incoming('linked_problem')
+problem,open_flag,Open,"iff(status == 'Closed', '', 'open')"
+problem,comments,Comments,incoming('on')
+ci,open_incidents,Open incidents,"count_in('affects', 'open_flag', 'open')"
+ci,group_name,Group,"get(owner_group, 'name')"

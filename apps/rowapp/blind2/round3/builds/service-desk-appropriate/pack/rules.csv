@@ -1,0 +1,33 @@
+attr,from,to,requires,message,mode
+status,(new),New,kind == 'incident' or kind == 'request',a new incident or request starts as New,
+status,(new),Draft,kind == 'change',a new change starts as Draft,
+status,New,In progress,kind == 'incident' or kind == 'request',only incidents and requests move this way,
+status,New,In progress,assignee != '',assign someone before work starts,guard
+status,New,In progress,cost <= param('approval_limit') or approver != '',a request over the approval limit needs an approver first,guard
+status,New,Rejected,kind == 'request',only a request can be rejected from New,
+status,In progress,On hold,kind == 'incident' or kind == 'request',only incidents and requests go on hold,
+status,In progress,On hold,hold_reason != '',say why work is on hold,guard
+status,On hold,In progress,kind == 'incident' or kind == 'request',only incidents and requests resume,
+status,In progress,Resolved,kind == 'incident',only an incident is resolved (a request is fulfilled),
+status,In progress,Resolved,resolution_notes != '',add resolution notes before resolving,guard
+status,In progress,Resolved,priority != 'P1' or cause != '',a P1 needs its root cause recorded before it is resolved,guard
+status,In progress,Fulfilled,kind == 'request',only a request is fulfilled,
+status,In progress,Fulfilled,resolution_notes != '',say what was delivered before fulfilling,guard
+status,In progress,Rejected,kind == 'request',only a request can be rejected,
+status,Resolved,Closed,kind == 'incident',only an incident is closed from Resolved,
+status,Resolved,In progress,kind == 'incident',only an incident can be reopened,
+status,Fulfilled,Closed,kind == 'request',only a request is closed from Fulfilled,
+status,Draft,Submitted,kind == 'change',only a change is submitted,
+status,Draft,Submitted,backout_plan != '' and risk != '',a change needs a risk rating and a backout plan to be submitted,guard
+status,Submitted,Draft,kind == 'change',only a change is returned to draft,
+status,Submitted,Rejected,kind == 'change',only a change is rejected here,
+status,Submitted,Approved,kind == 'change',only a change is approved,
+status,Submitted,Approved,approver != '' and approver != requested_by,a change cannot be approved by its requester,guard
+status,Submitted,Approved,"risk != 'High' or get(approver, 'role') == 'Change Manager'",a High risk change must be approved by a Change Manager,guard
+status,Approved,Scheduled,kind == 'change',only a change is scheduled,
+status,Approved,Scheduled,window_start != '',pick a change window first,guard
+status,Scheduled,Implementing,kind == 'change',only a change is implemented,
+status,Scheduled,Implementing,ci_live_p1 == 0,change freeze: a P1 incident is open on the affected CI,guard
+status,Implementing,Completed,kind == 'change',only a change is completed,
+status,Implementing,Completed,resolution_notes != '',record the implementation result,guard
+status,Implementing,Failed,kind == 'change',only a change fails,

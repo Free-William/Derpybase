@@ -16,5 +16,9 @@ caught   Tableau native offers PMPM charts 10: Tableau native draws no chart of 
 caught   the AI box drops Specialty instead of using the contribution measure 5: the AI box uses the contribution measure for PMPM by specialty, says so, and keeps top 5 {"rows":[],"vals":
 caught   the BI tab says four visuals and CSV again 9: the BI tab counts the visuals and pages written and says the rows are embedded; no "four visuals" {"visuals
 caught   the BI tab hides which export Desktop opened 11: the BI tab names the export Desktop opened and that later changes are kernel-tested only; the contribution
-16/16 page mutations caught
+caught   a wide tab lands in the folder column when the drawer opens drawer open at 1280: the flows tab keeps 560 px or more beside the field page, with no sideways page scroll {"
+caught   the five BI steps stay in one row of 150 px cards beside the drawer drawer open at 1280: the five Power BI · Tableau step cards are 200 px or wider, or stacked {"center":890,"rig
+caught   the three eras stay side by side beside the drawer drawer open at 1280: the three Raising the bar era cards are 260 px or wider, or stacked {"center":890,"right"
+caught   under 1260 px the drawer shrinks the page instead of floating over it drawer open at 1100: the drawer floats over the page instead of shrinking it under 560 px {"center":400,"right
+20/20 page mutations caught
 

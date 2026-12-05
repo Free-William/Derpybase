@@ -160,15 +160,26 @@ class Postgres:
             netloc = urllib.parse.quote(user, safe="") + "@" + netloc
         # the password never goes on a command line or into a written URL: it travels in PGPASSWORD only
         self._libpq = urllib.parse.urlunsplit((u.scheme, netloc, u.path, urllib.parse.urlencode(q, doseq=True), ""))
-        self.driver = None
+        self.driver, self._con = None, None
         try:
             import psycopg  # noqa: F401  (optional)
             self.driver = "psycopg"
-            self.con = psycopg.connect(self._libpq, password=pw, options="-c default_transaction_read_only=on", autocommit=True)
         except ImportError:
             if not shutil.which("psql"):
                 raise RuntimeError("Postgres needs psycopg or the psql command line")
             self.driver = "psql"
+
+    @property
+    def con(self):
+        """Opened on first use, so building the adapter never touches the network (same as the psql path)."""
+        if self._con is None:
+            import psycopg
+            try:
+                self._con = psycopg.connect(self._libpq, password=self._password,
+                                            options="-c default_transaction_read_only=on", autocommit=True, connect_timeout=10)
+            except psycopg.Error as e:
+                raise RuntimeError(str(e).strip().splitlines()[0] if str(e).strip() else "connection failed") from None
+        return self._con
 
     def _env(self):
         env = dict(os.environ, PGOPTIONS="-c default_transaction_read_only=on", PGCONNECT_TIMEOUT="10")
@@ -178,12 +189,16 @@ class Postgres:
 
     def _run(self, sql):
         if self.driver == "psycopg":
-            with self.con.cursor() as cur:
-                cur.execute(sql)
-                if cur.description is None:
-                    return []
-                cols = [d.name for d in cur.description]
-                return [dict(zip(cols, r)) for r in cur.fetchall()]
+            import psycopg
+            try:
+                with self.con.cursor() as cur:
+                    cur.execute(sql)
+                    if cur.description is None:
+                        return []
+                    cols = [d.name for d in cur.description]
+                    return [dict(zip(cols, r)) for r in cur.fetchall()]
+            except psycopg.Error as e:   # one error type for callers, whichever driver ran
+                raise RuntimeError(str(e).strip().splitlines()[0] if str(e).strip() else "query failed") from None
         p = subprocess.run(["psql", "-X", "-q", "--csv", "-v", "ON_ERROR_STOP=1", "-d", self._libpq, "-c", sql],
                            capture_output=True, text=True, env=self._env())
         if p.returncode:

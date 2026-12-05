@@ -1,0 +1,21 @@
+key,value
+id,switchboard
+version,0.1.0
+kind,pack
+title,Switchboard
+for,"The team's messages, work, claims, memories and Selves as rows, shared between boxes as signed batches on one folder"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,demo-night/switchboard.html|Switchboard|preview
+command,python modules/switchboard/switchboard.py --bus BUS fold
+tests,python modules/switchboard/test_switchboard.py
+status_design,proposed
+status_source,first pass
+status_run,"in review (PR 56); its own tests and mutations pass in a cloud container"
+companion_name,Bellringer Nell
+companion_creature,town-crier robin
+companion_home,green
+audience,user

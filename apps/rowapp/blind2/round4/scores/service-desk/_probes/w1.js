@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file:///home/user/score4/service-desk/W/app/out/app.html');
+const C=(rows,who,at)=>p.evaluate(([rows,who,at])=>{const S=window.servicedesk;const r=S.core.commit(rows,{source:'probe',me:who||'person:camille',at});S.setTime&&S.setTime(null);return {held:r.held.map(h=>h.why),refused:r.refused}},[rows,who,at]);
+const st=(id,a)=>p.evaluate(([id,a])=>(window.rowappState().ents[id]||{})[a],[id,a]);
+const R=(id,o)=>Object.entries(o).map(([attr,value])=>({entity:id,attr,value}));
+const show=async(n,f)=>{try{console.log(n,JSON.stringify(await f()))}catch(e){console.log(n,'ERR',e.message)}};
+await show('D4 New->Closed',()=>C(R('incident:INC0010419',{status:'Closed',closed_by:'person:camille'})));
+await show('D4 closed->In progress',()=>C(R('incident:INC0010401',{status:'In progress'})));
+await show('D4 resolved->inprog no reason',()=>C(R('incident:INC0010407',{status:'In progress'})));
+await show('D2 resolve no notes',()=>C(R('incident:INC0010410',{status:'Resolved',resolution_method:'Rebooted',resolved_by:'person:nia'})));
+await show('D2 close resolved w/o closer',()=>C(R('incident:INC0010407',{status:'Closed'})));
+await show('D5 set priority P1 on INC0010419',()=>C(R('incident:INC0010419',{priority:'P1'})));
+console.log(' prio now',await st('incident:INC0010419','priority'));
+await show('D5 hold In progress no reason',()=>C(R('incident:INC0010410',{status:'On hold'})));
+await show('D5 hold from New',()=>C(R('incident:INC0010419',{status:'On hold',hold_reason:'x',hold_type:'Awaiting Caller'})));
+await show('D5 hold bogus type',()=>C(R('incident:INC0010414',{status:'On hold',hold_reason:'x',hold_type:'Lunch'})));
+await show('D3 CHG0030012 past window implement',()=>C(R('change:CHG0030012',{window_start:'2026-11-01T09:00',window_end:'2026-11-02T09:00',implementer:'person:ravi',status:'Implementing'}),'person:ravi'));
+console.log(' status',await st('change:CHG0030012','status'));
+await show('D1 CHG0030015 pending cab approve by requester', async()=>{const rq=await st('change:CHG0030015','requested_by');return [rq,await C(R('change:CHG0030015',{approved_by:rq,status:'CAB approved'}))]});
+await show('D1 CHG0030014 draft->Implementing (normal)',()=>C(R('change:CHG0030014',{status:'Implementing',implementer:'person:ravi'})));
+await show('D6 REQ0020104 pending->Fulfilling by none',()=>C(R('request:REQ0020104',{status:'Fulfilling'})));
+await show('D6 REQ0020107 declined->Fulfilling',()=>C(R('request:REQ0020107',{status:'Fulfilling'})));
+await show('D6 REQ0020103 requested->Fulfilling',()=>C(R('request:REQ0020103',{status:'Fulfilling'})));
+await b.close()})()

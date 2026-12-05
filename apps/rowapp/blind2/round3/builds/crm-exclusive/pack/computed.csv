@@ -1,0 +1,19 @@
+kind,name,label,expr
+case,account,Account,out('case_of')
+case,is_open,Open,"iff(status == 'Resolved' or status == 'Closed', '', 'yes')"
+case,sla_flag,Escalate,"iff(is_open == 'yes' and (priority == 'Critical' or priority == 'High'), 'escalate', '')"
+opportunity,account,Account,out('opp_of')
+opportunity,is_open,Open,"iff(stage == 'Closed Won' or stage == 'Closed Lost', '', 'yes')"
+opportunity,prob,Probability %,"iff(stage == 'Prospecting', param('prob_prospecting'), iff(stage == 'Qualification', param('prob_qualification'), iff(stage == 'Proposal', param('prob_proposal'), iff(stage == 'Negotiation', param('prob_negotiation'), iff(stage == 'Closed Won', 100, 0)))))"
+opportunity,weighted,Weighted amount,"num(amount) * prob / 100"
+opportunity,overdue,Overdue,"iff(is_open == 'yes' and close_date != '' and days(close_date, today()) > 0, 'overdue', '')"
+opportunity,discount_flag,Needs discount approval,"iff(discount_pct != '' and num(discount_pct) > param('discount_limit') and approved_by == '', 'needs approval', '')"
+opportunity,forecast,Forecast,"iff(is_open != 'yes', 'closed', iff(prob >= 75, 'commit', iff(prob >= 50, 'best case', 'pipeline')))"
+account,contacts,Contacts,"count_in('works_at')"
+account,open_cases,Open cases,"count_in('case_of', 'is_open', 'yes')"
+account,open_pipeline,Open pipeline,"sum_in('opp_of', 'amount', 'is_open', 'yes')"
+account,weighted,Weighted pipeline,"sum_in('opp_of', 'weighted', 'is_open', 'yes')"
+account,won_total,Won,"sum_in('opp_of', 'amount', 'stage', 'Closed Won')"
+activity,regarding,Regarding,out('about')
+activity,is_open,Open,"iff(status == 'Open', 'yes', '')"
+activity,overdue,Overdue,"iff(status == 'Open' and due != '' and days(due, today()) > 0, 'overdue', '')"

@@ -1,0 +1,52 @@
+attr,from,to,requires,message,mode
+status,(new),New,kind == 'incident',a new incident starts as New,
+status,(new),Requested,kind == 'request',a new request starts as Requested,
+status,(new),Draft,kind == 'change',a new change starts as Draft,
+status,(new),Draft,kind == 'kb',,
+status,New,Resolved,,,
+status,New,Resolved,resolution_code != '',choose a resolution code first,guard
+status,New,Resolved,resolution_notes != '',write resolution notes first,guard
+status,New,Resolved,resolved_by != '',say who resolved it,guard
+status,New,Resolved,priority != 'P1' or cause != '',a P1 needs a root-cause note before it is resolved,guard
+status,In progress,Resolved,,,
+status,In progress,Resolved,resolution_code != '',choose a resolution code first,guard
+status,In progress,Resolved,resolution_notes != '',write resolution notes first,guard
+status,In progress,Resolved,resolved_by != '',say who resolved it,guard
+status,In progress,Resolved,priority != 'P1' or cause != '',a P1 needs a root-cause note before it is resolved,guard
+status,New,In progress,,,
+status,New,In progress,assigned_to != '',assign it to someone first,guard
+status,New,In progress,"get(assigned_to, 'role') != 'Employee'",only service staff can work an incident,guard
+status,In progress,On hold,,,
+status,In progress,On hold,hold_reason != '',say why it is on hold,guard
+status,On hold,In progress,,,
+status,Resolved,Closed,,,
+status,Resolved,Closed,"closed_by != '' and (closed_by == caller or get(closed_by, 'role') == 'Service desk lead')",only the caller or a service desk lead can close it,guard
+status,Resolved,In progress,,,
+status,Resolved,In progress,reopen_reason != '',reopening needs a reason,guard
+status,Requested,Pending approval,,,
+status,Requested,Pending approval,requested_for != '',say who the request is for,guard
+status,Pending approval,Fulfilling,,,
+status,Pending approval,Fulfilling,approved_by != '' and approved_by != requested_for,a request cannot be approved by the person it is for,guard
+status,Pending approval,Fulfilling,"get(approved_by, 'role') == 'Manager' or get(approved_by, 'role') == 'Service desk lead'",only a manager or the service desk lead can approve a request,guard
+status,Pending approval,Fulfilling,"num(cost) <= param('manager_limit') or get(approved_by, 'role') == 'Manager'",a request over the limit needs a manager,guard
+status,Pending approval,Declined,,,
+status,Fulfilling,Fulfilled,,,
+status,Fulfilling,Fulfilled,fulfilled_by != '',say who fulfilled it,guard
+status,Draft,Pending CAB,,,
+status,Draft,Pending CAB,implementation_plan != '' and backout_plan != '',a change needs an implementation plan and a backout plan,guard
+status,Draft,Pending CAB,window_start != '' and window_end != '',schedule the change window first,guard
+status,Draft,Pending CAB,window_end > window_start,the change window must end after it starts,guard
+status,Draft,Pending CAB,risk != '',assess the risk first,guard
+status,Pending CAB,CAB approved,,,
+status,Pending CAB,CAB approved,approved_by != '' and approved_by != requested_by,a change cannot be approved by the person who requested it,guard
+status,Pending CAB,CAB approved,"get(approved_by, 'role') == 'Change manager'",only a change manager can approve a change,guard
+status,Pending CAB,CAB approved,"risk != 'High' or (cab_secondary != '' and cab_secondary != approved_by and cab_secondary != requested_by and get(cab_secondary, 'role') == 'Manager')",a high-risk change needs a second approval from a manager,guard
+status,Pending CAB,Rejected,,,
+status,Pending CAB,Draft,,,
+status,Rejected,Draft,,,
+status,CAB approved,Pending CAB,,,
+status,CAB approved,Implementing,,,
+status,CAB approved,Implementing,"implementer != '' and get(implementer, 'role') == 'Engineer'",an engineer must be assigned to implement it,guard
+status,CAB approved,Implementing,window_start <= today(),the change window has not opened yet,guard
+status,Implementing,Completed,,,
+status,Implementing,Completed,outcome != '',record the outcome first,guard

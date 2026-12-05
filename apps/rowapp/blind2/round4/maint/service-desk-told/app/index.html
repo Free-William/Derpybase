@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fernwick Service Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#1d2733;background:#f2f4f7}
+header{background:#1f3a4d;color:#fff;padding:8px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}nav button{background:none;border:0;color:#cfe3f0;padding:6px 10px;cursor:pointer;font-size:14px}
+nav button.on{color:#fff;border-bottom:2px solid #62d2a2}.badge{background:#d9534f;color:#fff;border-radius:9px;padding:0 6px;font-size:12px}
+.bar{background:#fff;border-bottom:1px solid #d5dbe1;padding:6px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.asof-banner{background:#fff3cd;border-bottom:1px solid #e0c36a;padding:6px 16px;font-weight:600}
+main{padding:16px;max-width:1200px;margin:auto}table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid #d5dbe1;padding:5px 8px;text-align:left;vertical-align:top}th{background:#e8edf2}
+tr.row{cursor:pointer}tr.row:hover{background:#eef6fb}button,select,input,textarea{font:inherit}
+button.p{background:#2d6e8e;color:#fff;border:0;padding:5px 12px;border-radius:3px;cursor:pointer}button.p:disabled{opacity:.4}
+.card{background:#fff;border:1px solid #d5dbe1;padding:12px;margin:12px 0}.src{color:#4a5b6b;font-size:12px}
+.msg{background:#e3f4ea;border:1px solid #8fcca8;padding:6px 10px;margin:8px 0}.msg.bad{background:#fdeaea;border-color:#e0908f}
+.changed{background:#fff3cd}.tag{display:inline-block;padding:0 6px;border-radius:3px;background:#dde5ec;font-size:12px}
+.tag.conflict{background:#ffd9a8}.tag.invalid{background:#f6b8b8}textarea{width:100%;height:220px;font-family:monospace}
+</style></head><body>
+<header><h1>Fernwick Service Desk</h1><nav id="nav"></nav>
+<span style="margin-left:auto">Acting as <select id="user"></select></span></header>
+<div class="bar">View as of: <input type="datetime-local" step="1" id="asof"> <button id="asofGo" data-act="asof-apply">Show</button>
+<button id="asofNow" data-act="asof-clear">Back to now</button></div>
+<div id="banner"></div><main id="main"></main>
+<script>
+"use strict";
+const USERS=['Marisol Quenby','Taddeo Orvik','Priya Lanterman','Jonas Whitlock-Ade','Ilse Brannigan','Kofi Ansel-Reyes','Rhys Calloway','Ana Ferreira'];
+// Staff directory: roles drive who may approve what.
+const PEOPLE={
+ 'Marisol Quenby':{roles:['agent','teamlead'],group:'Service Desk',location:'UK',manager:'Ilse Brannigan'},
+ 'Taddeo Orvik':{roles:['agent','teamlead','emergency'],group:'Network Ops',location:'UK',manager:'Ilse Brannigan'},
+ 'Priya Lanterman':{roles:['agent'],group:'Service Desk',location:'DE',manager:'Marisol Quenby'},
+ 'Jonas Whitlock-Ade':{roles:['agent','cab'],group:'Database Admins',location:'SG',manager:'Taddeo Orvik'},
+ 'Ilse Brannigan':{roles:['agent','teamlead','cab','admin','emergency'],group:'Field Support',location:'UK',manager:null},
+ 'Kofi Ansel-Reyes':{roles:['agent'],group:'Messaging Team',location:'UK',manager:'Taddeo Orvik'},
+ // managed-service partner staff: see and work only Partner Desktop tickets
+ 'Rhys Calloway':{roles:['partner'],group:'Partner Desktop',location:'UK',manager:null,company:'Partner'},
+ 'Ana Ferreira':{roles:['partner'],group:'Partner Desktop',location:'UK',manager:null,company:'Partner'},
+ // executives (requesters/approvers, not desk agents)
+ 'Dana Whitfield':{roles:['employee'],title:'Interim CFO',location:'UK',manager:null,designatedApprover:'Morwenna Achterberg'},
+ 'Morwenna Achterberg':{roles:['employee'],title:'CEO',location:'UK',manager:null},
+ 'Oskar Feldmann':{roles:['employee'],title:'CIO',location:'UK',manager:null}};
+const PARTNER_GROUP='Partner Desktop';const isPartner=u=>hasRole(u,'partner');
+const hasRole=(u,r)=>!!(PEOPLE[u]&&PEOPLE[u].roles.includes(r));
+const GROUPS=['Service Desk','Network Ops','Database Admins','Field Support','Messaging Team','Partner Desktop','Access Management'];
+// Two-level categorisation (T5). LEGACY_CATEGORY maps old single-level values to the new pair.
+const CATS={Hardware:['Laptop','Desktop','Printer','Peripheral','Mobile Device','Server','General'],Software:['Application','Operating System','Email','Database','Install Request','General'],
+ Network:['Connectivity','VPN','Wi-Fi','Firewall','General'],Access:['Password','Account Lockout','Permissions','New Account','General'],Other:['General enquiry','Other']};
+const LEGACY_CATEGORY={'Laptop Broken':['Hardware','Laptop'],'Password Reset':['Access','Password'],'Desktop':['Hardware','Desktop'],'PC Hardware':['Hardware','Desktop'],
+ 'Hardware':['Hardware','General'],'Software':['Software','General'],'Network':['Network','General'],'Access':['Access','General'],'Email':['Software','Email'],'Database':['Software','Database']};
+// T11: "Close Code" split into how it was fixed vs why it happened. Old close_code values are classified on read and kept for reference.
+const RESOLUTION_METHODS=['Rebooted','Reinstalled software','Reset password','Replaced hardware','Configuration change','Applied workaround','User advice / training','No fault found','Other'];
+const ROOT_CAUSES=['Faulty patch','Capacity','Hardware failure','Software defect','Configuration error','Network outage','Vendor / third party','User error','Unknown'];
+const CLOSE_CODE_SYNONYMS={'reboot':'Rebooted','restarted':'Rebooted','reinstalled':'Reinstalled software','reinstall':'Reinstalled software','password reset':'Reset password','bad patch':'Faulty patch','capacity issue':'Capacity'};
+const SCHEMA={
+ incident:{label:'Incident',idRe:/^INC\d{7}$/,idHint:'INC + 7 digits',prefix:'INC',pad:7,cols:['short_description','status','priority','assignment_group','assigned_to'],fields:{
+  short_description:{max:160},status:{list:['New','In Progress','On Hold','Resolved','Closed'],workflow:true},priority:{list:['P1','P2','P3','P4']},
+  category:{list:Object.keys(CATS)},subcategory:{list:[...new Set(Object.values(CATS).flat())]},ci:{ref:'ci'},legacy_category:{max:80,readonly:true},assignment_group:{list:GROUPS},assigned_to:{list:USERS},caller:{list:Object.keys(PEOPLE)},
+  hold_reason:{list:['Awaiting Caller','Awaiting Vendor','Awaiting Change','Awaiting Problem'],workflow:true},
+  resolution_method:{list:RESOLUTION_METHODS},root_cause:{list:ROOT_CAUSES},problem:{max:12,re:/^PRB\d{7}$/,reHint:'PRB + 7 digits'},close_code:{max:80,readonly:true}}},
+ change:{label:'Change',idRe:/^CHG\d{7}$/,idHint:'CHG + 7 digits',prefix:'CHG',pad:7,cols:['short_description','state','type','risk'],fields:{
+  short_description:{max:160},state:{list:['Draft','Assess','Authorize','Scheduled','Implement','Review','Closed','Cancelled'],workflow:true},
+  type:{list:['Standard','Normal','Emergency']},risk:{list:['Low','Moderate','High']},ci:{ref:'ci'},assignment_group:{list:GROUPS},requested_by:{list:USERS}}},
+ request:{label:'Request',idRe:/^REQ\d{7}$/,idHint:'REQ + 7 digits',prefix:'REQ',pad:7,cols:['short_description','catalog_item','status','requested_for','assignment_group'],fields:{
+  short_description:{max:160},catalog_item:{list:['Application Access','Hardware Request','Software Install','General Request']},application:{max:80},
+  requested_by:{list:Object.keys(PEOPLE)},requested_for:{list:Object.keys(PEOPLE)},
+  status:{list:['Submitted','Awaiting Manager Approval','Approved','In Fulfilment','Fulfilled','Closed - Rejected','Cancelled'],workflow:true},
+  assignment_group:{list:GROUPS},assigned_to:{list:USERS},ci:{ref:'ci'}}},
+ ci:{label:'CMDB CI',idRe:/^CI-\d{4}$/,idHint:'CI- + 4 digits',prefix:'CI-',pad:4,cols:['name','class','status','location'],fields:{
+  name:{max:80},class:{list:['Server','Laptop','Network Gear','Database','Application','Workstation']},status:{list:['Operational','In Use','In Stock','Maintenance','Retired']},
+  location:{list:['London','Dublin','Manchester','Leeds','Frankfurt','Singapore','New York','LON1','NYC2','SIN1','FRA1']},owner:{list:USERS},
+  asset_tag:{max:20,re:/^A-\d{5}$/,reHint:'A- + 5 digits'},serial_number:{max:40},criticality:{list:['High','Medium','Low']},owner_email:{max:120,re:/^[^@\s]+@[^@\s]+\.[^@\s]+$/,reHint:'an email address'}}}
+};
+// ---------- engine: append-only log, state is a pure replay of it ----------
+let LOG=[],SEQ=0,STATE=emptyState();
+function emptyState(){return{records:{},facts:{},holds:{},signoffs:[],wf:{},notes:[],exceptions:{}}}
+const fkey=(e,i,f)=>e+'|'+i+'|'+f, skey=s=>s.kind+':'+s.name;
+function apply(s,e){
+ if(e.k==='set'){const rk=e.ent+'|'+e.id;s.records[rk]=s.records[rk]||{ent:e.ent,id:e.id,createdAt:e.t};
+  const f=s.facts[fkey(e.ent,e.id,e.field)]=s.facts[fkey(e.ent,e.id,e.field)]||{ent:e.ent,id:e.id,field:e.field,history:[]};
+  f.value=e.value;f.sources=[{source:e.source,at:e.t}];f.history.push({value:e.value,source:e.source,at:e.t,resolvedBy:e.resolvedBy||null});}
+ else if(e.k==='corroborate'){s.facts[fkey(e.ent,e.id,e.field)].sources.push({source:e.source,at:e.t});}
+ else if(e.k==='hold'){s.holds[e.hid]=Object.assign({},e,{status:'open'});}
+ else if(e.k==='resolve'){const h=s.holds[e.hid];h.status='resolved';h.resolution={action:e.action,by:e.by,at:e.t,value:e.value};}
+ else if(e.k==='signoff'){s.signoffs.push(e);}
+ else if(e.k==='notify'){s.notes.push(e);}
+ else if(e.k==='exception'){s.exceptions[e.xid]=Object.assign({},e);}
+ else if(e.k==='wf'){(s.wf[e.ent+'|'+e.id]=s.wf[e.ent+'|'+e.id]||[]).push(e);}
+}
+function replay(asOf){const s=emptyState();for(const e of LOG)if(e.t<=asOf)apply(s,e);return s}
+// Clock: everything time-based reads NOW(); tests may shift it with SD.setClock().
+let CLOCK_OFFSET=0;const NOW=()=>Date.now()+CLOCK_OFFSET;
+// Tamper evidence: each new event carries a hash chained to the previous one (events from before T8 have none).
+function cyrb53(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+const evHash=(prev,e)=>{const c=Object.assign({},e);delete c.hash;return cyrb53((prev||'')+JSON.stringify(c))};
+function verifyLog(log){log=log||LOG;let prev=null,started=false;for(let i=0;i<log.length;i++){const e=log[i];
+  if(i>0&&e.seq<=log[i-1].seq)return{ok:false,at:e.seq,reason:'events out of order'};
+  if(!e.hash){if(started)return{ok:false,at:e.seq,reason:'missing integrity hash'};continue}
+  started=true;if(evHash(prev,e)!==e.hash)return{ok:false,at:e.seq,reason:'event altered or removed'};prev=e.hash}
+ return{ok:true,hashed:log.filter(e=>e.hash).length,total:log.length}}
+function emit(e,at){const last=LOG.length?LOG[LOG.length-1].t:0;e.t=Math.max(at==null?NOW():at,last+1);e.seq=++SEQ;
+ const prevH=(LOG.slice().reverse().find(x=>x.hash)||{}).hash||null;e.hash=evHash(prevH,e);LOG.push(e);apply(STATE,e);persist();return e}
+function persist(){try{localStorage.setItem('sd_log_v1',JSON.stringify(LOG))}catch(x){}}
+function validate(ent,id,field,value){
+ const sc=SCHEMA[ent];if(!sc)return'Unknown record type "'+ent+'"';
+ if(typeof id!=='string'||!sc.idRe.test(id))return'Record id "'+id+'" does not match the declared code ('+sc.idHint+')';
+ const f=sc.fields[field];if(!f)return'Field "'+field+'" is not declared for '+sc.label;
+ if(typeof value!=='string')return'Value must be text, got '+typeof value;
+ if(f.list)return f.list.includes(value)?null:'"'+value+'" is not in the declared list for '+field+' ('+f.list.join(', ')+')';
+ if(!value.trim())return'Value for '+field+' is empty';
+ if(f.max&&value.length>f.max)return'Value for '+field+' exceeds '+f.max+' characters';
+ if(f.re&&!f.re.test(value))return'Value for '+field+' must be '+f.reHint;
+ if(f.ref&&!STATE.records[f.ref+'|'+value])return'"'+value+'" is not an existing '+SCHEMA[f.ref].label;
+ return null}
+// Single write path. Never overwrites a differing value from another source; never stores an undeclared value.
+function ingest(ent,id,field,value,source,at){
+ const bad=validate(ent,id,field,value);
+ const base={ent,id,field,value,source};
+ if(bad){const dupI=Object.values(STATE.holds).find(x=>x.status==='open'&&x.kind==='invalid'&&x.ent===ent&&x.id===id&&x.field===field&&x.value===value);if(dupI)return{status:'already-held',hid:dupI.hid,reason:dupI.reason};
+  const hid='H'+(SEQ+1);emit(Object.assign({k:'hold',kind:'invalid',hid,reason:bad},base),at);return{status:'held-invalid',hid,reason:bad}}
+ const dup=Object.values(STATE.holds).find(x=>x.status==='open'&&x.ent===ent&&x.id===id&&x.field===field&&x.value===value);
+ if(dup)return{status:'already-held',hid:dup.hid,reason:dup.reason};
+ const cur=STATE.facts[fkey(ent,id,field)];
+ if(!cur){emit(Object.assign({k:'set'},base),at);return{status:'stored'}}
+ if(cur.value===value){if(!cur.sources.some(x=>skey(x.source)===skey(source)))emit(Object.assign({k:'corroborate'},base),at);return{status:'corroborated'}}
+ const wfField=SCHEMA[ent].fields[field].workflow&&source.kind==='person'&&cur.sources.every(x=>x.source.kind==='person');
+ // T13: a person's deliberate correction overrides a value that only came from a feed/automation; feeds never override a person (see below).
+ const personOverMachine=source.kind==='person'&&cur.sources.every(x=>x.source.kind!=='person');
+ if(personOverMachine){emit(Object.assign({k:'set',overrides:{value:cur.value,sources:cur.sources}},base),at);return{status:'updated'}}
+ // A feed value a person already rejected ("keep current") for this same stored value is not raised again.
+ if(source.kind!=='person'){const prev=Object.values(STATE.holds).find(x=>x.status==='resolved'&&x.kind==='conflict'&&x.resolution.action==='keep'&&x.ent===ent&&x.id===id&&x.field===field&&x.value===value&&skey(x.source)===skey(source)&&x.against&&x.against.value===cur.value);
+  if(prev)return{status:'previously-decided',hid:prev.hid,reason:'Same value was rejected by '+prev.resolution.by+' at '+fshow(prev.resolution.at)+'; kept "'+cur.value+'"'}}
+ if(wfField||cur.sources.every(x=>skey(x.source)===skey(source))){emit(Object.assign({k:'set'},base),at);return{status:'updated'}}
+ const hid='H'+(SEQ+1);
+ const reason='Conflicts with "'+cur.value+'" from '+cur.sources.map(x=>x.source.name).join(', ');
+ emit(Object.assign({k:'hold',kind:'conflict',hid,reason,against:{value:cur.value,sources:cur.sources}},base),at);
+ return{status:'held-conflict',hid,reason}}
+function resolve(hid,action,by,value){
+ const h=STATE.holds[hid];if(!h||h.status!=='open')return{error:'No such open hold'};
+ if(action==='accept'&&h.kind==='conflict'){emit({k:'set',ent:h.ent,id:h.id,field:h.field,value:h.value,source:h.source,resolvedBy:by});emit({k:'resolve',hid,action,by,value:h.value});return{ok:true}}
+ if(action==='keep'||action==='discard'){emit({k:'resolve',hid,action,by,value:null});return{ok:true}}
+ if(action==='manual'){const bad=validate(h.ent,h.id,h.field,value);if(bad)return{error:bad};
+  emit({k:'set',ent:h.ent,id:h.id,field:h.field,value,source:{kind:'person',name:by},resolvedBy:by});emit({k:'resolve',hid,action,by,value});return{ok:true}}
+ return{error:'Bad action'}}
+function signoff(ent,id,by,label,at){
+ if(!STATE.records[ent+'|'+id])return{error:'No such record'};const snap={};
+ for(const f in SCHEMA[ent].fields){const x=STATE.facts[fkey(ent,id,f)];if(x)snap[f]={value:x.value,source:x.sources[0].source,at:x.history[x.history.length-1].at}}
+ emit({k:'signoff',ent,id,by,label:label||'Approved',snap},at);return{ok:true}}
+function postSignoffChanges(st,so){const rows=[];
+ for(const f in SCHEMA[so.ent].fields){const x=st.facts[fkey(so.ent,so.id,f)];if(!x)continue;
+  const ch=x.history.filter(h=>h.at>so.t);if(ch.length)rows.push({field:f,signed:so.snap[f]?so.snap[f].value:null,now:x.value,changes:ch})}
+ return rows}
+function nextId(ent,st){const sc=SCHEMA[ent];let n=0;for(const k in st.records){const r=st.records[k];if(r.ent===ent)n=Math.max(n,parseInt(r.id.slice(sc.prefix.length),10)||0)}
+ return sc.prefix+String(n+1).padStart(sc.pad,'0')}
+// ---------- business calendars and SLA ----------
+const HOLIDAYS={
+ // Germany: nationwide public holidays only (regional ones, e.g. Bavaria, are not included)
+ DE:['2026-01-01','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-10-03','2026-12-25','2026-12-26','2027-01-01','2027-03-26','2027-03-29','2027-05-01','2027-05-06','2027-05-17','2027-10-03','2027-12-25','2027-12-26'],
+ // Singapore: gazetted holidays incl. observed Mondays (2027 dates for lunar/Islamic holidays are provisional - confirm with MOM list)
+ SG:['2026-01-01','2026-02-17','2026-02-18','2026-03-21','2026-04-03','2026-05-01','2026-05-27','2026-06-01','2026-08-10','2026-11-09','2026-12-25','2027-01-01','2027-02-06','2027-02-08','2027-03-10','2027-03-26','2027-05-01','2027-05-17','2027-05-20','2027-08-09','2027-10-28','2027-12-25'],
+ UK:['2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28','2027-01-01','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28']};
+const CALENDARS={UK:{id:'UK',label:'UK office hours 08:00-18:00 (UK bank holidays)',tz:'Europe/London',start:8,end:18,holidays:HOLIDAYS.UK},
+ DE:{id:'DE',label:'Germany office hours 07:00-17:00 (German public holidays)',tz:'Europe/Berlin',start:7,end:17,holidays:HOLIDAYS.DE},
+ SG:{id:'SG',label:'Singapore office hours 09:00-18:00 (Singapore public holidays)',tz:'Asia/Singapore',start:9,end:18,holidays:HOLIDAYS.SG},
+ '24x7':{id:'24x7',label:'24x7 (around the clock)',always:true}};
+const _fmtCache={};
+function tzOff(ms,tz){const f=_fmtCache[tz]=_fmtCache[tz]||new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const p={};for(const x of f.formatToParts(ms))p[x.type]=x.value;return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(ms/1000)*1000}
+function localToUtc(y,m,d,hh,tz){const g=Date.UTC(y,m,d,hh);let t=g-tzOff(g,tz);return g-tzOff(t,tz)}
+// business windows [start,end] (UTC ms) for each local working day, starting at the local day containing fromMs
+function* bizWindows(cal,fromMs){const l=new Date(fromMs+tzOff(fromMs,cal.tz));let y=l.getUTCFullYear(),m=l.getUTCMonth(),d=l.getUTCDate();
+ for(let i=0;i<4000;i++){const day=new Date(Date.UTC(y,m,d+i)),wd=day.getUTCDay(),iso=day.toISOString().slice(0,10);
+  if(wd===0||wd===6||cal.holidays.includes(iso))continue;
+  yield[localToUtc(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate(),cal.start,cal.tz),localToUtc(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate(),cal.end,cal.tz)]}}
+function bizBetween(a,b,cal){if(b<=a)return 0;if(cal.always)return b-a;let t=0;for(const[s,e]of bizWindows(cal,a)){if(s>=b)break;t+=Math.max(0,Math.min(e,b)-Math.max(s,a))}return t}
+function addBiz(a,ms,cal){if(cal.always)return a+ms;let left=ms;for(const[s,e]of bizWindows(cal,a)){if(e<=a)continue;const st=Math.max(s,a);if(e-st>=left)return st+left;left-=e-st}return Infinity}
+const HOUR=3600000;
+// resolution targets: P1 runs 24x7, the rest in business hours of the incident's calendar
+const SLA_TARGETS={P1:{hours:8,clock:'24x7'},P2:{hours:10},P3:{hours:30},P4:{hours:50}};
+const PAUSE_REASONS=['Awaiting Caller'];// only waiting on the caller stops the clock
+const STOP_STATUSES=['Resolved','Closed'];
+function fieldTimeline(st,ent,id,fields){const ev=[];for(const f of fields){const x=st.facts[fkey(ent,id,f)];if(x)for(const y of x.history)ev.push({at:y.at,field:f,value:y.value})}return ev.sort((a,b)=>a.at-b.at)}
+// The caller's location decides the calendar (not the agent's); P1 always runs 24x7. Unknown/no caller: UK.
+function personCalendar(name){const p=PEOPLE[name];return(p&&CALENDARS[p.location])||CALENDARS.UK}
+function incCalendar(st,id,prio){if(SLA_TARGETS[prio]&&SLA_TARGETS[prio].clock==='24x7')return CALENDARS['24x7'];return personCalendar(val(st,'incident',id,'caller'))}
+// Dated policy changes. The policy in force when the incident took its current priority applies, so open incidents are not judged retroactively.
+const SLA_POLICY_CHANGES=[{prio:'P1',from:Date.parse('2027-03-01T00:00:00Z'),hours:4,name:'P1 4h policy (CIO sign-off, effective 1 Mar 2027)'}];
+const RESPONSE_TARGETS={P1:15*60000};
+function prioSince(st,id){const f=st.facts[fkey('incident',id,'priority')];if(!f)return null;let t=f.history[f.history.length-1].at;
+ for(let i=f.history.length-1;i>=0&&f.history[i].value===f.value;i--)t=f.history[i].at;return t}
+function incTarget(st,id,prio){const t=SLA_TARGETS[prio];if(!t)return null;const since=prioSince(st,id);
+ const ch=SLA_POLICY_CHANGES.filter(c=>c.prio===prio&&since>=c.from).sort((a,b)=>b.from-a.from)[0];
+ return ch?{hours:ch.hours,policy:ch.name}:{hours:t.hours,policy:'Standard'}}
+// Resolution SLA for an incident as known in state st, evaluated at time now.
+function slaOf(st,id,now){const rec=st.records['incident|'+id];if(!rec)return null;now=now==null?NOW():now;
+ const pf=st.facts[fkey('incident',id,'priority')];const prio=pf&&pf.value;const tgt=incTarget(st,id,prio);if(!tgt)return{state:'No SLA',reason:'No valid priority',pauses:[]};
+ const cal=incCalendar(st,id,prio),target=tgt.hours*HOUR;
+ const ev=fieldTimeline(st,'incident',id,['status','hold_reason']).filter(e=>e.at<=now);
+ let status=null,reason=null,mode='running',since=rec.createdAt;const segs=[],pauses=[];
+ const modeOf=()=>STOP_STATUSES.includes(status)?'stopped':(status==='On Hold'&&PAUSE_REASONS.includes(reason))?'paused':'running';
+ for(const e of ev){if(e.field==='status')status=e.value;else reason=e.value;const m=modeOf();
+  if(m!==mode){segs.push({mode,from:since,to:e.at});since=e.at;mode=m}}
+ segs.push({mode,from:since,to:now});
+ let used=0,breachAt=null,stoppedAt=null;
+ for(const sg of segs){if(sg.mode==='paused')pauses.push({from:sg.from,to:sg===segs[segs.length-1]?null:sg.to});
+  if(sg.mode==='stopped'){stoppedAt=sg.from;continue}else stoppedAt=null;
+  if(sg.mode!=='running')continue;const part=bizBetween(sg.from,sg.to,cal);
+  if(breachAt==null&&used+part>target)breachAt=addBiz(sg.from,target-used,cal);used+=part}
+ const remaining=target-used;let state,due=null;
+ if(mode==='stopped')state=used>target?'Breached':'Met';
+ else if(mode==='paused'){state=remaining<0?'Breached (paused)':'Paused';}
+ else{due=remaining>0?addBiz(now,remaining,cal):breachAt;state=remaining<0?'Breached':'In progress'}
+ let response=null;if(RESPONSE_TARGETS[prio]){const sf=st.facts[fkey('incident',id,'status')];const first=sf&&sf.history.find(x=>x.value!=='New'&&x.at<=now);
+  const rt=RESPONSE_TARGETS[prio],at=first?first.at:null;response={target:rt,due:rec.createdAt+rt,at,state:at!=null?(at-rec.createdAt<=rt?'Met':'Breached'):(now-rec.createdAt>rt?'Breached':'In progress')}}
+ return{prio,target,targetHours:tgt.hours,policy:tgt.policy,calendar:cal,used,remaining,due,state,pauses,stoppedAt,breachAt,response,opened:rec.createdAt}}
+const dur=ms=>{const neg=ms<0;ms=Math.abs(ms);const m=Math.round(ms/60000);return(neg?'-':'')+Math.floor(m/60)+'h '+pad(m%60)+'m'};
+// ---------- record rules (checked before a person's save is written) ----------
+function cur(ent,id,f,changes){return changes&&f in changes?changes[f]:(STATE.facts[fkey(ent,id,f)]||{}).value}
+function ruleCheck(ent,id,changes,user){const errs=[];
+ if(isPartner(user)&&!STATE.records[ent+'|'+id]&&cur(ent,id,'assignment_group',changes)!==PARTNER_GROUP)errs.push('Partner staff can only raise tickets assigned to '+PARTNER_GROUP);
+ if(ent==='incident'&&'status'in changes&&STOP_STATUSES.includes(changes.status)){const co=STATE.records[ent+'|'+id]?closeOf(STATE,id):{};
+  const rm=changes.resolution_method||co.rm,rc=changes.root_cause||co.rc,prb=cur(ent,id,'problem',changes);
+  if(!rm)errs.push('Choose a Resolution Method before resolving or closing');if(prb&&!rc)errs.push('Root Cause is required because this incident is linked to problem '+prb)}
+ if(ent==='incident'){const status=cur(ent,id,'status',changes);
+  const isNew=!STATE.records[ent+'|'+id];
+  if(isNew||'category'in changes||'subcategory'in changes){const c=isNew||'category'in changes?changes.category:catOf(STATE,id).cat,sc=('subcategory'in changes)?changes.subcategory:(catOf(STATE,id).cat===c?catOf(STATE,id).sub:'');
+   if(!c||!sc)errs.push('Category and Subcategory are both required');else if(CATS[c]&&!CATS[c].includes(sc))errs.push('"'+sc+'" is not a subcategory of '+c+' ('+CATS[c].join(', ')+')')}
+  if('status'in changes&&status==='On Hold'&&!cur(ent,id,'hold_reason',changes))errs.push('Choose an on-hold reason when putting an incident On Hold')}
+ if(ent==='request'&&'status'in changes&&STATE.records[ent+'|'+id]&&APPROVAL_ITEMS.includes(cur(ent,id,'catalog_item',changes))){
+  const a=requestApproval(STATE,id);if(!['Approved','Approved by exception','Not required'].includes(a.status)&&changes.status!=='Cancelled')errs.push('Fulfilment cannot start: this request is '+a.status+(a.approver?' (approver: '+a.approver+')':''))}
+ if(ent==='change'){const st=cur(ent,id,'state',changes),type=cur(ent,id,'type',changes);
+  if('state'in changes&&['Scheduled','Implement'].includes(st)&&type==='Normal'){const a=changeApproval(STATE,id);
+   if(a.status!=='Approved')errs.push('This Normal change cannot move to '+st+' until it is approved (approval status: '+a.status+(changeNeedsCab(STATE,id)?'; CAB approval required for a High-criticality CI':'')+')')}
+  if('state'in changes&&type==='Emergency'){const a=changeApproval(STATE,id);
+   if(['Scheduled','Implement'].includes(st)&&!a.emergency)errs.push('Record the emergency approver before moving this Emergency change to '+st);
+   if(st==='Closed'&&STATE.records[ent+'|'+id]&&!a.pir)errs.push('This Emergency change cannot be closed until CAB records its post-implementation review')}}
+ return errs}
+// A person's save: rule checks first, then every field goes through ingest().
+function update(ent,id,changes,user){
+ if(!canEdit(ent,id,user)||(!STATE.records[ent+'|'+id]&&!canCreate(ent,user)))return{errors:['Access refused: '+user+' may not change this '+(SCHEMA[ent]?SCHEMA[ent].label:ent)],results:[]};
+ const errs=ruleCheck(ent,id,changes,user);if(errs.length)return{errors:errs,results:[]};
+ if(ent==='incident'&&'subcategory'in changes&&STATE.records[ent+'|'+id]){const c=catOf(STATE,id);if(c.orig&&!STATE.facts[fkey(ent,id,'legacy_category')])changes=Object.assign({legacy_category:c.orig},changes)}
+ const isNew=!STATE.records[ent+'|'+id];if(ent==='request'&&isNew)changes=Object.assign({requested_by:user,status:'Submitted'},changes);
+ const src={kind:'person',name:user},results=[];for(const f in changes)results.push(Object.assign({label:f},ingest(ent,id,f,changes[f],src)));
+ if(ent==='request'&&isNew&&STATE.records[ent+'|'+id])requestCreated(id,user);
+ return{errors:[],results}}
+// ---------- categories ----------
+// Category/subcategory as they should be read today. Old single-level values are mapped, never rewritten; the original stays visible.
+function catOf(st,id){const cf=st.facts[fkey('incident',id,'category')],sf=st.facts[fkey('incident',id,'subcategory')],lf=st.facts[fkey('incident',id,'legacy_category')];
+ if(!cf)return{cat:null,sub:null,orig:lf?lf.value:null};
+ if(CATS[cf.value]&&sf&&CATS[cf.value].includes(sf.value))return{cat:cf.value,sub:sf.value,orig:lf?lf.value:null};
+ const m=LEGACY_CATEGORY[cf.value];if(m)return{cat:m[0],sub:m[1],orig:cf.value,mapped:true};
+ return{cat:'Unmapped',sub:cf.value,orig:cf.value,unmapped:true}}
+// ---------- resolution method / root cause (T11) ----------
+function classifyCloseCode(v){if(!v)return null;const t=v.trim(),l=t.toLowerCase();
+ const rm=RESOLUTION_METHODS.find(x=>x.toLowerCase()===l)||(RESOLUTION_METHODS.includes(CLOSE_CODE_SYNONYMS[l])?CLOSE_CODE_SYNONYMS[l]:null);
+ const rc=ROOT_CAUSES.find(x=>x.toLowerCase()===l)||(ROOT_CAUSES.includes(CLOSE_CODE_SYNONYMS[l])?CLOSE_CODE_SYNONYMS[l]:null);
+ if(rm&&!rc)return{field:'resolution_method',value:rm};if(rc&&!rm)return{field:'root_cause',value:rc};return null}
+function closeOf(st,id){const rmF=val(st,'incident',id,'resolution_method'),rcF=val(st,'incident',id,'root_cause'),orig=val(st,'incident',id,'close_code');
+ const c=classifyCloseCode(orig);const rm=rmF||(c&&c.field==='resolution_method'?c.value:null),rc=rcF||(c&&c.field==='root_cause'?c.value:null);
+ return{rm,rc,orig:orig||null,needsReview:!!orig&&!c&&!rmF&&!rcF,derived:{rm:!rmF&&!!rm,rc:!rcF&&!!rc}}}
+// ---------- change approvals ----------
+const val=(st,ent,id,f)=>(st.facts[fkey(ent,id,f)]||{}).value;
+function changeNeedsCab(st,id){const ci=val(st,'change',id,'ci');return val(st,'change',id,'type')==='Normal'&&!!ci&&val(st,'ci',ci,'criticality')==='High'}
+function changeApproval(st,id){const evs=st.wf['change|'+id]||[];let status='Not submitted',question=null;
+ for(const e of evs){switch(e.action){
+  case'submit':status='Awaiting team lead';question=null;break;
+  case'tl-approve':status=e.needsCab?'Awaiting CAB':'Approved';break;
+  case'tl-reject':case'cab-reject':status='Rejected';break;
+  case'cab-approve':status='Approved';break;
+  case'cab-question':status='Returned with question';question=e.comment;break;
+  case'resubmit':status='Awaiting CAB';question=null;break
+  case'emergency-authorise':status='Emergency authorised';break}}
+ const em=evs.find(e=>e.action==='emergency-authorise')||null,pir=evs.filter(e=>e.action==='pir').pop()||null;
+ return{status,question,steps:evs,emergency:em,pir}}
+// Emergency changes: implementation time and post-implementation review deadline (2 UK business days)
+function changeImplAt(st,id){const f=st.facts[fkey('change',id,'state')];const x=f&&f.history.find(y=>y.value==='Implement');return x?x.at:null}
+function pirInfo(st,id,now){now=now==null?NOW():now;if(val(st,'change',id,'type')!=='Emergency')return null;const a=changeApproval(st,id),impl=changeImplAt(st,id);
+ if(!impl)return{impl:null,due:null,state:'Not implemented',emergency:a.emergency,pir:a.pir};const due=addBiz(impl,2*BIZ_DAY_HOURS(CALENDARS.UK)*HOUR,CALENDARS.UK);
+ return{impl,due,emergency:a.emergency,pir:a.pir,state:a.pir?'Reviewed':now>due?'Review overdue':'Post-implementation review due'}}
+const WF_LABEL={'emergency-authorise':'Emergency approver authorised',pir:'CAB post-implementation review',submit:'Submitted for approval','tl-approve':'Team lead approved','tl-reject':'Team lead rejected','cab-approve':'CAB approved','cab-reject':'CAB rejected','cab-question':'CAB sent back with question',resubmit:'Resubmitted to CAB'};
+function changeAction(id,action,by,comment,opts){const st=STATE;if(!st.records['change|'+id])return{error:'No such change'};if(!canApprove(by))return{error:'Access refused: '+by+' cannot act on changes'};
+ const a=changeApproval(st,id),req=val(st,'change',id,'requested_by');const need=(cond,msg)=>cond?null:msg;
+ const err=({
+  submit:()=>need(a.status==='Not submitted','Already submitted ('+a.status+')')||need(val(st,'change',id,'type')!=='Standard','Standard changes are pre-approved'),
+  'tl-approve':()=>need(a.status==='Awaiting team lead','Not awaiting team lead approval')||need(hasRole(by,'teamlead'),by+' is not a team lead')||need(by!==req,'You cannot approve your own change'),
+  'tl-reject':()=>need(a.status==='Awaiting team lead','Not awaiting team lead approval')||need(hasRole(by,'teamlead'),by+' is not a team lead')||need(comment,'Give a reason for rejecting'),
+  'cab-approve':()=>need(a.status==='Awaiting CAB','Not awaiting CAB')||need(hasRole(by,'cab'),by+' is not a CAB member')||need(by!==req,'You cannot approve your own change'),
+  'cab-reject':()=>need(a.status==='Awaiting CAB','Not awaiting CAB')||need(hasRole(by,'cab'),by+' is not a CAB member')||need(comment,'Give a reason for rejecting'),
+  'cab-question':()=>need(a.status==='Awaiting CAB','Not awaiting CAB')||need(hasRole(by,'cab'),by+' is not a CAB member')||need(comment,'Write the question for the requester'),
+  resubmit:()=>need(a.status==='Returned with question','Not returned with a question')||need(!req||by===req,'Only the requester ('+req+') can resubmit'),
+  'emergency-authorise':()=>need(val(st,'change',id,'type')==='Emergency','Only Emergency changes use the emergency path')||need(!a.emergency,'Emergency authorisation already recorded')||
+   need(opts&&hasRole(opts.approver,'emergency'),'Name an on-call emergency approver ('+Object.keys(PEOPLE).filter(p=>hasRole(p,'emergency')).join(', ')+')')||need(opts&&opts.method,'Say how it was authorised (e.g. Phone)'),
+  pir:()=>need(val(st,'change',id,'type')==='Emergency','Only Emergency changes have a post-implementation review')||need(changeImplAt(st,id),'The change has not been implemented yet')||need(!a.pir,'Review already recorded')||
+   need(hasRole(by,'cab'),by+' is not a CAB member')||need(opts&&['Justified','Not justified'].includes(opts.outcome),'Choose Justified or Not justified')||need((comment||'').trim(),'A review comment is required')
+ }[action]||(()=>'Unknown action'))();
+ if(err)return{error:err};
+ const e={k:'wf',ent:'change',id,action,by,comment:comment||''};if(action==='tl-approve')e.needsCab=changeNeedsCab(st,id);
+ if(action==='emergency-authorise'){e.approver=opts.approver;e.method=opts.method}if(action==='pir')e.outcome=opts.outcome;emit(e);
+ if(action==='tl-reject'||action==='cab-reject')emit({k:'set',ent:'change',id,field:'state',value:'Cancelled',source:{kind:'person',name:by},via:'approval'});
+ return{ok:true,status:changeApproval(STATE,id).status}}
+// ---------- service request approvals (T7) ----------
+const APPROVAL_ITEMS=['Application Access'];
+function lineManagerFor(person){const p=PEOPLE[person];return p?p.manager||p.designatedApprover||null:null}
+function requestApprover(st,id){const forP=val(st,'request',id,'requested_for')||val(st,'request',id,'requested_by'),p=PEOPLE[forP]||{};
+ return{person:forP,approver:lineManagerFor(forP),basis:p.manager?'line manager of '+forP:p.designatedApprover?'designated approver for '+forP+' (no line manager)':'no line manager on record for '+forP}}
+// ---------- approval exceptions (T9) ----------
+const DAY=86400000;
+function ukMidnight(iso){const[y,m,d]=iso.split('-').map(Number);return localToUtc(y,m-1,d,0,'Europe/London')}
+function addException(o,by){if(!hasRole(by,'admin'))return{error:'Only an administrator can record an approval exception'};
+ if(!PEOPLE[o.person])return{error:'Unknown person'};if(!(o.reason||'').trim())return{error:'A reason is required'};if(!PEOPLE[o.authorisedBy])return{error:'Name who authorised the exception'};
+ if(!/^\d{4}-\d\d-\d\d$/.test(o.startDate||''))return{error:'Start date required'};const days=+o.days||30;if(days<1||days>90)return{error:'Exceptions can last 1 to 90 days'};
+ const start=ukMidnight(o.startDate),end=start+days*DAY;
+ const xid='EXC'+String(Object.keys(STATE.exceptions).length+1).padStart(4,'0');
+ emit({k:'exception',xid,person:o.person,scope:'Application Access',rule:'Skip line manager approval',reason:o.reason,authorisedBy:o.authorisedBy,start,end,enteredBy:by});return{ok:true,xid}}
+function activeException(st,person,at){return Object.values(st.exceptions).find(x=>x.person===person&&at>=x.start&&at<x.end)||null}
+function exceptionState(x,now){return now<x.start?'Not yet active':now>=x.end?'Expired':'Active'}
+function requestApproval(st,id){const evs=st.wf['request|'+id]||[];let a={status:'Not required',approver:null,steps:evs,reason:null};
+ for(const e of evs){if(e.action==='approval-requested')a=Object.assign(a,{status:'Awaiting Manager Approval',approver:e.approver,basis:e.basis,requestedAt:e.t});
+  if(e.action==='exempted')a=Object.assign(a,{status:'Approved by exception',exception:{xid:e.xid,authorisedBy:e.authorisedBy,enteredBy:e.enteredBy,end:e.exceptionEnd}});
+  if(e.action==='approve')a.status='Approved';if(e.action==='reject'){a.status='Rejected';a.reason=e.comment}}
+ a.notes=st.notes.filter(n=>n.ent==='request'&&n.id===id);a.reminded=a.notes.some(n=>n.kind==='reminder');return a}
+function notify(ent,id,to,kind,text){emit({k:'notify',ent,id,to,kind,text})}
+// called after a request is created
+function requestCreated(id,by){const st=STATE;if(!APPROVAL_ITEMS.includes(val(st,'request',id,'catalog_item')))return;
+ const r=requestApprover(st,id),x=activeException(st,r.person,NOW());
+ if(x){emit({k:'wf',ent:'request',id,action:'exempted',by,xid:x.xid,authorisedBy:x.authorisedBy,enteredBy:x.enteredBy,exceptionEnd:x.end,comment:'Exception '+x.xid+': '+x.reason});
+  emit({k:'set',ent:'request',id,field:'status',value:'Approved',source:{kind:'person',name:by},via:'exception '+x.xid});
+  notify('request',id,val(st,'request',id,'assignment_group')||'Access Management','exempted','Manager approval skipped under exception '+x.xid+' (authorised by '+x.authorisedBy+') - ready for fulfilment');return}
+ emit({k:'wf',ent:'request',id,action:'approval-requested',by,approver:r.approver,basis:r.basis});
+ emit({k:'set',ent:'request',id,field:'status',value:'Awaiting Manager Approval',source:{kind:'person',name:by},via:'approval'});
+ if(r.approver)notify('request',id,r.approver,'approval','Please approve or reject '+id+' ('+(val(st,'request',id,'application')||'application access')+' for '+r.person+')');
+ else notify('request',id,'Service desk administrators','no-approver','No approver found for '+r.person+' - an administrator must arrange approval')}
+function requestAction(id,action,by,reason){const st=STATE,a=requestApproval(st,id);if(!st.records['request|'+id])return{error:'No such request'};
+ if(a.status!=='Awaiting Manager Approval')return{error:'This request is not awaiting approval ('+a.status+')'};
+ if(by!==a.approver)return{error:'Only the approver ('+(a.approver||'none assigned')+') can decide this request'};
+ if(action==='reject'&&!(reason||'').trim())return{error:'Give a reason for the rejection'};
+ if(!['approve','reject'].includes(action))return{error:'Bad action'};
+ emit({k:'wf',ent:'request',id,action,by,comment:reason||''});
+ const req=val(st,'request',id,'requested_by'),forP=val(st,'request',id,'requested_for');
+ if(action==='approve'){emit({k:'set',ent:'request',id,field:'status',value:'Approved',source:{kind:'person',name:by},via:'approval'});
+  notify('request',id,val(st,'request',id,'assignment_group')||'Access Management','approved','Approved by '+by+' - ready for fulfilment')}
+ else{emit({k:'set',ent:'request',id,field:'status',value:'Closed - Rejected',source:{kind:'person',name:by},via:'approval'});
+  for(const to of new Set([req,forP].filter(Boolean)))notify('request',id,to,'rejected','Your request '+id+' was rejected by '+by+': '+reason)}
+ return{ok:true,status:requestApproval(STATE,id).status}}
+const BIZ_DAY_HOURS=cal=>(cal.end-cal.start);
+function reminderCalendar(st,id){return personCalendar(requestApproval(st,id).approver)}
+function runReminders(now){now=now==null?NOW():now;let n=0;
+ for(const r of Object.values(STATE.records).filter(r=>r.ent==='request')){const a=requestApproval(STATE,r.id);if(a.status!=='Awaiting Manager Approval'||!a.approver||a.reminded)continue;
+  const cal=reminderCalendar(STATE,r.id),due=addBiz(a.requestedAt,3*BIZ_DAY_HOURS(cal)*HOUR,cal);
+  if(now>=due){notify('request',r.id,a.approver,'reminder','Reminder: '+r.id+' has waited 3 business days for your approval');n++}}
+ return n}
+// ---------- CMDB spreadsheet load ----------
+function parseCsv(text){const rows=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];
+ if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f!==''||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()!==''))}
+const CMDB_COLS=['asset_tag','name','ci_class','status','owner_email','location','serial_number','criticality'];
+const CMDB_MAP={ci_class:'class'};
+function canon(field,v){const l=SCHEMA.ci.fields[field].list;if(!l)return v;const m=l.find(x=>x.toLowerCase()===v.toLowerCase());return m||null}
+function findCi(tag,name){const cis=Object.values(STATE.records).filter(r=>r.ent==='ci');const val=(id,f)=>(STATE.facts[fkey('ci',id,f)]||{}).value;
+ let m=cis.find(r=>tag&&val(r.id,'asset_tag')===tag);if(m)return m.id;
+ m=cis.find(r=>name&&(val(r.id,'name')||'').toLowerCase()===name.toLowerCase()&&(!val(r.id,'asset_tag')||val(r.id,'asset_tag')===tag));return m?m.id:null}
+function loadCmdbCsv(text,sourceName){const res={created:[],updated:[],unchanged:[],conflicts:[],rejected:[],duplicates:[],warnings:[]};
+ const rows=parseCsv(text);if(!rows.length){res.rejected.push({row:0,reason:'The file is empty'});return res}
+ const hdr=rows[0].map(x=>x.trim().toLowerCase());const miss=CMDB_COLS.filter(c=>!hdr.includes(c));
+ if(miss.length){res.rejected.push({row:1,reason:'Missing column(s): '+miss.join(', ')});return res}
+ const src={kind:'import',name:sourceName||'Asset spreadsheet'},seen={};
+ rows.slice(1).forEach((cells,i)=>{const rowNo=i+2,raw={};hdr.forEach((c,j)=>raw[c]=(cells[j]||'').trim());const tag=raw.asset_tag,label=tag||('row '+rowNo);
+  const reasons=[],vals={};
+  if(!tag)reasons.push('Asset tag is blank');else if(!/^A-\d{5}$/.test(tag))reasons.push('Asset tag "'+tag+'" is not in the form A-12345');
+  if(!raw.name)reasons.push('Name is blank');
+  for(const c of CMDB_COLS){const f=CMDB_MAP[c]||c,v=raw[c];if(!v)continue;
+   if(SCHEMA.ci.fields[f].list){const cv=canon(f,v);if(!cv)reasons.push('Unknown '+(c==='ci_class'?'class':c)+' "'+v+'" (allowed: '+SCHEMA.ci.fields[f].list.filter(x=>!/^[A-Z]{3}\d$/.test(x)).join(', ')+')');else vals[f]=cv}
+   else{const bad=validate('ci','CI-0000',f,v);if(bad)reasons.push(bad);else vals[f]=v}}
+  if(!raw.ci_class&&!reasons.length)reasons.push('Class is blank');if(!raw.status&&!reasons.length)reasons.push('Status is blank');
+  if(reasons.length){res.rejected.push({row:rowNo,asset_tag:tag,name:raw.name,reason:reasons.join('; ')});return}
+  const sig=JSON.stringify(vals);
+  if(seen[tag]){if(seen[tag].sig===sig)res.duplicates.push({row:rowNo,asset_tag:tag,reason:'Same as row '+seen[tag].row+' - loaded once'});
+   else res.rejected.push({row:rowNo,asset_tag:tag,name:raw.name,reason:'Asset tag already used by row '+seen[tag].row+' with different values'});return}
+  seen[tag]={row:rowNo,sig};
+  if(!raw.criticality)res.warnings.push({row:rowNo,asset_tag:tag,reason:'Criticality is blank - loaded without one'});
+  if(!raw.owner_email)res.warnings.push({row:rowNo,asset_tag:tag,reason:'Owner email is blank'});
+  let id=findCi(tag,raw.name);const isNew=!id;if(isNew)id=nextId('ci',STATE);let changed=false;
+  for(const f in vals){const r=ingest('ci',id,f,vals[f],src);
+   if(r.status==='stored'||r.status==='updated')changed=true;
+   if(r.status==='previously-decided')res.warnings.push({row:rowNo,asset_tag:tag,reason:f+': feed says "'+vals[f]+'" but '+r.reason});
+   if(r.status==='held-conflict'||r.status==='already-held'){const cf=STATE.facts[fkey('ci',id,f)]||{sources:[]};res.conflicts.push({row:rowNo,ci:id,name:raw.name,field:f,current:cf.value,current_source:cf.sources.map(z=>z.source.name+' ('+z.source.kind+')').join(', '),incoming:vals[f],incoming_source:src.name+' (import)',hid:r.hid})}}
+  (isNew?res.created:changed?res.updated:res.unchanged).push({row:rowNo,ci:id,asset_tag:tag,name:raw.name})});
+ return res}
+// ---------- seed (goes through ingest like everything else) ----------
+function seed(){
+ const H=3600000,base=Date.now()-6*86400000;let t=base;const at=()=>(t+=37*60000);
+ const P=n=>({kind:'person',name:n}),A={kind:'automation',name:'Tarn Watch monitoring'},I={kind:'import',name:'Legacy ticket export 2026-11'};
+ const put=(ent,id,o,src)=>{for(const f in o)ingest(ent,id,f,o[f],src,at())};
+ put('ci','CI-0100',{name:'SRV-DB-01',class:'Server',status:'In Use',location:'London',criticality:'High',owner:'Jonas Whitlock-Ade'},P('Ilse Brannigan'));
+ put('ci','CI-0101',{name:'mail-gw-01',class:'Server',status:'Operational',location:'LON1',owner:'Kofi Ansel-Reyes'},I);
+ put('ci','CI-0102',{name:'core-sw-nyc2',class:'Network Gear',status:'Operational',location:'NYC2',owner:'Taddeo Orvik'},I);
+ put('ci','CI-0103',{name:'ledger-db-02',class:'Database',status:'Maintenance',location:'FRA1',owner:'Jonas Whitlock-Ade'},I);
+ put('ci','CI-0104',{name:'old-print-srv',class:'Server',status:'Decommissioned',location:'LDN1',owner:'Ilse Brannigan'},I);
+ put('incident','INC0010001',{short_description:'Outbound email delayed for Finance',status:'In Progress',priority:'P2',category:'Software',subcategory:'Email',assignment_group:'Messaging Team',assigned_to:'Kofi Ansel-Reyes',caller:'Priya Lanterman'},P('Marisol Quenby'));
+ put('incident','INC0010002',{short_description:'VPN drops every 20 minutes in Singapore office',status:'New',priority:'P3',category:'Network',subcategory:'VPN',assignment_group:'Network Ops',caller:'Jonas Whitlock-Ade'},A);
+ put('incident','INC0010003',{short_description:'Ledger database slow at month end',status:'On Hold',priority:'P3',category:'Software',subcategory:'Database',assignment_group:'Database Admins'},A);
+ put('incident','INC0010003',{priority:'P2',status:'Pending Vendor'},I);
+ put('incident','INC0010004',{short_description:'Replace cracked laptop screen',status:'Resolved',priority:'P4',category:'Hardwre',assignment_group:'Field Support',assigned_to:'Ilse Brannigan'},I);
+ put('incident','INC0010005',{short_description:'Cannot reset password',status:'New',priority:'P0',category:'Access',subcategory:'Password',assignment_group:'Service Desk'},P('Marisol Quenby'));
+ put('incident','INC00100',{short_description:'Record with a malformed id',status:'New'},I);
+ put('change','CHG0000101',{short_description:'Patch mail gateway to 4.2',state:'Authorize',type:'Normal',risk:'Moderate',assignment_group:'Messaging Team',requested_by:'Kofi Ansel-Reyes'},P('Kofi Ansel-Reyes'));
+ put('change','CHG0000102',{short_description:'Core switch firmware upgrade NYC2',state:'Scheduled',type:'Normal',risk:'Low',assignment_group:'Network Ops',requested_by:'Taddeo Orvik'},P('Taddeo Orvik'));
+ signoff('change','CHG0000102','Ilse Brannigan','CAB approval',at());
+ put('change','CHG0000102',{risk:'High',state:'Implement'},P('Taddeo Orvik'));
+ put('change','CHG0000103',{short_description:'Retire print server',state:'Draft',type:'Standard',risk:'Severe'},P('Ilse Brannigan'));
+}
+function init(){let ok=false;try{const s=localStorage.getItem('sd_log_v1');if(s){const l=JSON.parse(s);if(Array.isArray(l)&&l.length){LOG=l;SEQ=l.reduce((m,e)=>Math.max(m,e.seq),0);STATE=replay(Infinity);ok=true}}}catch(x){}
+ if(!ok){LOG=[];SEQ=0;STATE=emptyState();seed()}}
+function resetAll(){try{localStorage.removeItem('sd_log_v1')}catch(x){}LOG=[];SEQ=0;STATE=emptyState();seed();S.asOf=null;render()}
+// ---------- UI ----------
+const S={view:'incident',rec:null,asOf:null,user:USERS[0],msg:null,creating:null,q:''};
+// access hooks (refined by later rules)
+const TICKET_ENTS=['incident','request'];
+function visible(st,ent,id,user){user=user||S.user;if(!isPartner(user))return true;
+ if(TICKET_ENTS.includes(ent))return val(st,ent,id,'assignment_group')===PARTNER_GROUP;
+ if(ent==='ci')return Object.values(st.records).some(r=>TICKET_ENTS.includes(r.ent)&&val(st,r.ent,r.id,'ci')===id&&val(st,r.ent,r.id,'assignment_group')===PARTNER_GROUP);
+ return false}
+function canCreate(ent,user){user=user||S.user;return!isPartner(user)||TICKET_ENTS.includes(ent)}
+function canEdit(ent,id,user){user=user||S.user;return!isPartner(user)||(TICKET_ENTS.includes(ent)&&(!STATE.records[ent+'|'+id]||visible(STATE,ent,id,user)))}
+const NAV=[['incident','Incidents'],['request','Requests'],['change','Changes'],['ci','CMDB'],['held','Held'],['import','Import / Automation'],['report','Reports'],['review','Needs review'],['exceptions','Exceptions'],['log','Audit log']];
+function viewAllowed(v,user){user=user||S.user;if(v==='exceptions')return hasRole(user,'admin');return!isPartner(user)||['incident','request','ci'].includes(v)}
+const h=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function fmt(ms){const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+const fshow=ms=>fmt(ms).replace('T',' ');
+const view=()=>S.asOf==null?STATE:replay(S.asOf);
+const srcTxt=s=>h(s.name)+' <span class="tag">'+h(s.kind)+'</span>';
+function render(){
+ const st=view(),open=Object.values(STATE.holds).filter(x=>x.status==='open').length;
+ if(!viewAllowed(S.view)&&!S.rec){S.view='incident';S.creating=null}
+ document.getElementById('nav').innerHTML=NAV.filter(([v])=>viewAllowed(v)).map(([v,l])=>[v,v==='held'?l+(open?' <span class="badge" id="heldCount">'+open+'</span>':''):l])
+  .map(([v,l])=>'<button data-act="nav" data-view="'+v+'" class="'+(S.view===v?'on':'')+'">'+l+'</button>').join('');
+ document.getElementById('banner').innerHTML=S.asOf==null?'':'<div class="asof-banner" id="asofBanner">Read-only: showing the desk as it was known at '+h(fshow(S.asOf))+'</div>';
+ document.getElementById('user').innerHTML=Object.keys(PEOPLE).map(u=>'<option'+(u===S.user?' selected':'')+'>'+h(u)+'</option>').join('');
+ const m=document.getElementById('main');let out='';
+ if(S.msg)out+='<div class="msg '+(S.msg.bad?'bad':'')+'" id="msg">'+S.msg.html+'</div>';
+ if(S.view==='held')out+=pageHeld(st);else if(S.view==='import')out+=pageImport();else if(S.view==='log')out+=pageLog();else if(S.view==='report')out+=pageReports(st);else if(S.view==='review')out+=pageReview(st);else if(S.view==='exceptions')out+=pageExceptions(st);
+ else if(S.creating)out+=pageNew(S.creating,st);else if(S.rec)out+=pageDetail(S.rec.ent,S.rec.id,st);else out+=pageList(S.view,st);
+ m.innerHTML=out}
+function matchesQ(st,ent,id,q){if(!q)return true;q=q.toLowerCase();if(id.toLowerCase().includes(q))return true;
+ return Object.keys(SCHEMA[ent].fields).some(f=>{const x=st.facts[fkey(ent,id,f)];return x&&String(x.value).toLowerCase().includes(q)})}
+function pageList(ent,st){const sc=SCHEMA[ent];const rows=Object.values(st.records).filter(r=>r.ent===ent&&visible(st,ent,r.id)&&matchesQ(st,ent,r.id,S.q)).sort((a,b)=>a.id<b.id?-1:1);
+ return '<h2>'+sc.label+'s</h2>'+(S.asOf==null&&canCreate(ent)?'<button class="p" data-act="new" data-ent="'+ent+'" id="newBtn">New '+sc.label+'</button> ':'')+
+ 'Search <input id="q" value="'+h(S.q||'')+'"> <button data-act="search" id="qGo">Search</button>'+
+ '<table id="list"><tr><th>Number</th>'+sc.cols.map(c=>'<th>'+h(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr class="row" data-act="open" data-ent="'+ent+'" data-id="'+h(r.id)+'"><td>'+h(r.id)+'</td>'+
+  sc.cols.map(c=>{const f=st.facts[fkey(ent,r.id,c)];let v=f?f.value:'';if(ent==='incident'&&c==='status'&&v==='On Hold'){const hr=st.facts[fkey(ent,r.id,'hold_reason')];if(hr)v+=' \u2013 '+hr.value}
+   return'<td data-f="'+c+'" title="'+(f?h('from '+f.sources.map(x=>x.source.name).join(', ')+' at '+fshow(f.sources[0].at)):'')+'">'+h(v)+'</td>'}).join('')+'</tr>').join('')+'</table>'}
+function input(ent,field,val,id){const f=SCHEMA[ent].fields[field];
+ if(f.ref){const opts=Object.values(STATE.records).filter(r=>r.ent===f.ref&&visible(STATE,f.ref,r.id)).map(r=>{const nm=STATE.facts[fkey(f.ref,r.id,'name')]||STATE.facts[fkey(f.ref,r.id,'short_description')];return'<option value="'+h(r.id)+'">'+h(nm?nm.value:'')+'</option>'}).join('');
+  const nm=val&&STATE.facts[fkey(f.ref,val,'name')];
+  return'<input data-field="'+field+'" data-orig="'+h(val||'')+'" id="'+id+'" list="dl-'+id+'" size="20" value="'+h(val||'')+'" placeholder="search '+h(SCHEMA[f.ref].label)+'"><datalist id="dl-'+id+'">'+opts+'</datalist> <span class="src">'+h(nm?nm.value:'')+'</span>'}
+ if(ent==='incident'&&field==='subcategory'){const c=S._catForSub;const l=c&&CATS[c]?CATS[c]:[];
+  return'<select data-field="subcategory" data-orig="'+h(val||'')+'" id="'+id+'"><option value=""></option>'+l.map(o=>'<option'+(o===val?' selected':'')+'>'+h(o)+'</option>').join('')+'</select>'}
+ if(f.list)return'<select data-field="'+field+'" data-orig="'+h(val||'')+'" id="'+id+'"><option value=""></option>'+f.list.map(o=>'<option'+(o===val?' selected':'')+'>'+h(o)+'</option>').join('')+'</select>';
+  if(f.readonly)return'<span data-ro="'+field+'">'+h(val||'')+'</span>';
+ return'<input data-field="'+field+'" data-orig="'+h(val||'')+'" id="'+id+'" size="50" value="'+h(val||'')+'">'}
+function pageNew(ent,st){const sc=SCHEMA[ent];S._catForSub='';return'<h2>New '+sc.label+' <span id="newId">'+h(nextId(ent,st))+'</span></h2><div class="card"><table>'+Object.keys(sc.fields).filter(f=>!sc.fields[f].readonly).map(f=>'<tr><th>'+f+'</th><td>'+input(ent,f,'','new-'+f)+'</td></tr>').join('')+'</table><p><button class="p" data-act="create">Create</button> <button data-act="back">Cancel</button></p></div>'}
+function pageDetail(ent,id,st){const sc=SCHEMA[ent];
+ if(!viewAllowed(ent)||(st.records[ent+'|'+id]&&!visible(st,ent,id)))return'<p class="msg bad" id="refused">Access refused: you are not allowed to open '+h(id)+'.</p><button data-act="back">Back</button>';
+ const live=S.asOf==null&&canEdit(ent,id);
+ if(!st.records[ent+'|'+id])return'<p>No such record at this time.</p><button data-act="back">Back</button>';
+ let o='<h2>'+h(id)+'</h2><button data-act="back">Back to list</button><div class="card"><table id="fields"><tr><th>Field</th><th>Value</th><th>Source</th><th>Learned</th></tr>';
+ const co=ent==='incident'?catOf(st,id):null;if(co)S._catForSub=co.cat;const cl=ent==='incident'?closeOf(st,id):null;
+ for(const f in sc.fields){const x=st.facts[fkey(ent,id,f)];let dv=x?x.value:'';
+  if(co&&f==='category')dv=co.cat||'';if(co&&f==='subcategory')dv=co.sub||'';if(co&&f==='legacy_category')dv=co.orig||'';
+  if(cl&&f==='resolution_method'&&cl.derived.rm)dv=cl.rm;if(cl&&f==='root_cause'&&cl.derived.rc)dv=cl.rc;
+  o+='<tr data-field-row="'+f+'"><th>'+(f==='legacy_category'?'original category (before Category/Subcategory)':f==='close_code'?'original close code (for reference)':f)+'</th><td class="val">'+(live?input(ent,f,dv,'f-'+f):h(dv))+'</td><td class="src">'+(x?x.sources.map(s=>srcTxt(s.source)).join('<br>'):'')+'</td><td class="src">'+(x?h(fshow(x.history[x.history.length-1].at)):'')+'</td></tr>'}
+ o+='</table>'+(live?'<p><button class="p" data-act="save" id="saveBtn">Save changes</button> '+(canApprove()?'<button class="p" data-act="signoff" id="signBtn">Sign off / approve as '+h(S.user)+'</button>':'')+'</p>':'')+'</div>';
+ if(ent==='incident')o+=asAtCard(st,id);
+ if(ent==='incident')o+=slaCard(st,id);
+ if(ent==='change')o+=approvalCard(st,id,live);
+ if(ent==='request')o+=requestCard(st,id,live);
+ const sos=st.signoffs.filter(s=>s.ent===ent&&s.id===id);
+ for(const so of sos){const rows=postSignoffChanges(st,so);
+  o+='<div class="card signoff"><b>'+h(so.label)+'</b> by '+h(so.by)+' at '+h(fshow(so.t))+'<table><tr><th>Field</th><th>Signed value</th><th>Value now</th><th>Changed after sign-off</th></tr>'+
+  Object.keys(so.snap).map(f=>{const r=rows.find(x=>x.field===f);return'<tr'+(r?' class="changed" data-changed="'+f+'"':'')+'><td>'+f+'</td><td class="signed">'+h(so.snap[f].value)+'</td><td class="now">'+h(r?r.now:so.snap[f].value)+'</td><td>'+(r?r.changes.map(c=>h(c.value)+' by '+h(c.source.name)+' at '+h(fshow(c.at))).join('<br>'):'')+'</td></tr>'}).join('')+
+  rows.filter(r=>!so.snap[r.field]).map(r=>'<tr class="changed"><td>'+r.field+'</td><td class="signed">(not set)</td><td class="now">'+h(r.now)+'</td><td>added after sign-off</td></tr>').join('')+'</table></div>'}
+ const hs=Object.values(st.holds).filter(x=>x.ent===ent&&x.id===id&&x.status==='open');
+ if(hs.length)o+='<div class="card"><b>Held values (not stored) for this record</b><ul>'+hs.map(x=>'<li>'+h(x.field)+': "'+h(x.value)+'" from '+h(x.source.name)+' - '+h(x.reason)+'</li>').join('')+'</ul></div>';
+ const hist=Object.values(st.facts).filter(x=>x.ent===ent&&x.id===id).flatMap(x=>x.history.map(y=>Object.assign({field:x.field},y))).sort((a,b)=>a.at-b.at);
+ o+='<div class="card"><b>History</b><table>'+hist.map(y=>'<tr><td>'+h(fshow(y.at))+'</td><td>'+y.field+'</td><td>'+h(y.value)+'</td><td>'+h(y.source.name)+(y.resolvedBy?' (resolved by '+h(y.resolvedBy)+')':'')+'</td></tr>').join('')+'</table></div>';
+ return o}
+function approvalCard(st,id,live){const a=changeApproval(st,id),cab=changeNeedsCab(st,id),btn=(act,l)=>'<button data-act="chg" data-action="'+act+'" id="wf-'+act+'">'+l+'</button> ';
+ let b='';if(live&&canApprove()){if(a.status==='Not submitted'&&val(st,'change',id,'type')!=='Standard')b+=btn('submit','Submit for approval');
+  if(a.status==='Awaiting team lead')b+=btn('tl-approve','Approve (team lead)')+btn('tl-reject','Reject (team lead)');
+  if(a.status==='Awaiting CAB')b+=btn('cab-approve','CAB approve')+btn('cab-reject','CAB reject')+btn('cab-question','Send back with question');
+  if(a.status==='Returned with question')b+=btn('resubmit','Resubmit to CAB')}
+ return'<div class="card" id="approvalCard"><b>Approval</b> <span class="tag" id="apprStatus">'+h(a.status)+'</span> '+(cab?'<span class="tag conflict">CAB approval required (High-criticality CI)</span>':'')+
+ (a.question?'<p class="msg bad" id="cabQuestion">Question from CAB: '+h(a.question)+'</p>':'')+
+ (a.steps.length?'<table id="apprSteps"><tr><th>Step</th><th>By</th><th>When</th><th>Comment</th></tr>'+a.steps.map(e=>'<tr><td>'+h(WF_LABEL[e.action]||e.action)+'</td><td>'+h(e.by)+'</td><td>'+h(fshow(e.t))+'</td><td>'+h(e.comment)+'</td></tr>').join('')+'</table>':'')+
+ (b?'<p>Comment / reason <input id="wfComment" size="60"> '+b+'</p>':'')+emergencyHtml(st,id,live)+'</div>'}
+function emergencyHtml(st,id,live){const pi=pirInfo(st,id,S.asOf==null?NOW():S.asOf);if(!pi)return'';const ppl=Object.keys(PEOPLE).filter(p=>hasRole(p,'emergency'));
+ let o='<div id="emergencyBox"><b>Emergency path</b> ';
+ if(pi.emergency)o+='<span class="tag conflict" id="emergencyUsed">Emergency path used</span> authorised by <b>'+h(pi.emergency.approver)+'</b> ('+h(pi.emergency.method)+'), recorded by '+h(pi.emergency.by)+' at '+h(fshow(pi.emergency.t));
+ else if(live&&canApprove())o+='Emergency approver <select id="emApprover">'+ppl.map(p=>'<option>'+h(p)+'</option>').join('')+'</select> via <select id="emMethod"><option>Phone</option><option>In person</option><option>Email</option><option>Chat</option></select> <button data-act="chg-em" id="emRecord">Record emergency authorisation</button>';
+ else o+='not yet authorised';
+ if(pi.impl){o+='<p id="pirStatus" class="'+(pi.state==='Review overdue'?'msg bad':'')+'">'+h(pi.state)+(pi.pir?': <b>'+h(pi.pir.outcome)+'</b> by '+h(pi.pir.by)+' at '+h(fshow(pi.pir.t))+' - '+h(pi.pir.comment):' - deadline <b id="pirDue">'+h(fshow(pi.due))+'</b>')+'</p>';
+  if(!pi.pir&&live&&canApprove())o+='<p>CAB review: <select id="pirOutcome"><option></option><option>Justified</option><option>Not justified</option></select> comment <input id="pirComment" size="50"> <button data-act="chg-pir" id="pirRecord">Record review</button></p>'}
+ return o+'</div>'}
+function requestCard(st,id,live){const a=requestApproval(st,id);
+ let o='<div class="card" id="reqCard"><b>Approval</b> <span class="tag" id="reqStatus">'+h(a.status)+'</span>'+(a.approver!==null&&a.status!=='Not required'?' Approver: <b id="reqApprover">'+h(a.approver||'none - administrator must arrange')+'</b> ('+h(a.basis||'')+')':'');
+ if(a.exception)o+='<p class="msg" id="reqException"><b>EXCEPTION:</b> line manager approval skipped under '+h(a.exception.xid)+', authorised by '+h(a.exception.authorisedBy)+' (recorded by '+h(a.exception.enteredBy)+'). Exception ends '+h(fshow(a.exception.end))+'.</p>';
+ if(a.reason)o+='<p class="msg bad" id="rejectReason">Rejected: '+h(a.reason)+'</p>';
+ if(live&&a.status==='Awaiting Manager Approval'&&S.user===a.approver)o+='<p>Reason <input id="reqReason" size="50"> <button data-act="req" data-action="approve" id="reqApprove">Approve</button> <button data-act="req" data-action="reject" id="reqReject">Reject</button></p>';
+ if(a.steps.length)o+='<table id="reqSteps"><tr><th>Step</th><th>By</th><th>When</th><th>Comment</th></tr>'+a.steps.map(e=>'<tr><td>'+h({'approval-requested':'Approval requested from '+(e.approver||'(nobody)'),approve:'Approved',reject:'Rejected',exempted:'Exempted from manager approval'}[e.action]||e.action)+'</td><td>'+h(e.by)+'</td><td>'+h(fshow(e.t))+'</td><td>'+h(e.comment||'')+'</td></tr>').join('')+'</table>';
+ if(a.notes.length)o+='<b>Notifications sent</b><table id="reqNotes"><tr><th>When</th><th>To</th><th>Type</th><th>Message</th></tr>'+a.notes.map(n=>'<tr><td>'+h(fshow(n.t))+'</td><td>'+h(n.to)+'</td><td>'+h(n.kind)+'</td><td>'+h(n.text)+'</td></tr>').join('')+'</table>';
+ return o+'</div>'}
+function canApprove(user){return!isPartner(user||S.user)}
+function asAtCard(st,id){const s=slaOf(st,id,S.asOf==null?NOW():S.asOf);
+ return'<div class="card" id="asAtCard"><b>'+(S.asOf==null?'Now':'As at '+h(fshow(S.asOf)))+'</b>: priority <b id="atPrio">'+h(val(st,'incident',id,'priority'))+'</b>, status <b id="atStatus">'+h(val(st,'incident',id,'status'))+'</b>, group <b id="atGroup">'+h(val(st,'incident',id,'assignment_group'))+'</b>, SLA due <b id="atDue">'+(s&&s.due?h(fshow(s.due)):s?h(s.state):'-')+'</b>'+
+ '<br>Show this incident as at <input type="datetime-local" step="1" id="incAsof"> <button data-act="inc-asof" id="incAsofGo">Show</button>'+(S.asOf!=null?' <button data-act="asof-clear">Back to now</button>':'')+'<span class="src"> History below is read-only and cannot be edited or deleted.</span></div>'}
+function slaCard(st,id){const s=slaOf(st,id,S.asOf==null?NOW():S.asOf);if(!s)return'';
+ if(!s.calendar)return'<div class="card" id="slaCard"><b>Resolution SLA</b>: '+h(s.state)+' ('+h(s.reason)+')</div>';
+ return'<div class="card" id="slaCard"><b>Resolution SLA</b> <span class="tag" id="slaState">'+h(s.state)+'</span><table>'+
+ '<tr><th>Target</th><td id="slaTarget">'+s.targetHours+'h ('+h(s.prio)+', '+h(s.policy)+')</td></tr><tr><th>Calendar</th><td id="slaCal">'+h(s.calendar.label)+(s.calendar.always?'':' - from caller '+h(val(st,'incident',id,'caller')||'(none, default UK)'))+'</td></tr>'+
+ '<tr><th>Time used</th><td id="slaUsed">'+dur(s.used)+'</td></tr><tr><th>Time remaining</th><td id="slaRemaining">'+dur(s.remaining)+'</td></tr>'+
+ '<tr><th>Due</th><td id="slaDue">'+(s.due?h(fshow(s.due)):s.state.startsWith('Paused')?'(paused)':'-')+'</td></tr>'+
+ (s.response?'<tr><th>Response target</th><td id="slaResp">15m - '+h(s.response.state)+'</td></tr>':'')+'</table>'+
+ (s.pauses.length?'<b>Paused periods (Awaiting Caller)</b><table id="slaPauses"><tr><th>Paused from</th><th>Resumed at</th></tr>'+s.pauses.map(p=>'<tr><td>'+h(fshow(p.from))+'</td><td>'+(p.to?h(fshow(p.to)):'still paused')+'</td></tr>').join('')+'</table>':'')+'</div>'}
+function pageHeld(st){const all=Object.values(st.holds).sort((a,b)=>a.t-b.t),op=all.filter(x=>x.status==='open'),live=S.asOf==null;
+ const row=x=>'<tr data-hid="'+x.hid+'"><td>'+h(x.hid)+'</td><td><span class="tag '+x.kind+'">'+x.kind+'</span></td><td>'+h(SCHEMA[x.ent]?SCHEMA[x.ent].label:x.ent)+' '+h(x.id)+'</td><td>'+h(x.field)+'</td><td class="hv">'+h(x.value)+'</td><td class="cv">'+(x.against?h(x.against.value)+'<br><span class="src">from '+x.against.sources.map(z=>srcTxt(z.source)).join(', ')+'</span>':'')+'</td><td>'+srcTxt(x.source)+'<br><span class="src">'+h(fshow(x.t))+'</span></td><td class="reason">'+h(x.reason)+'</td><td>';
+ let o='<h2>Held for a person to resolve</h2><table id="heldTable"><tr><th>Id</th><th>Kind</th><th>Record</th><th>Field</th><th>Held value</th><th>Current value / source</th><th>Held value from / when</th><th>Reason</th><th>Action</th></tr>';
+ for(const x of op){o+=row(x)+(live?(x.kind==='conflict'?'<button data-act="resolve" data-hid="'+x.hid+'" data-action="keep">Keep current</button> <button data-act="resolve" data-hid="'+x.hid+'" data-action="accept">Accept this</button> ':'<button data-act="resolve" data-hid="'+x.hid+'" data-action="discard">Discard</button> ')+
+  '<br><input id="man-'+x.hid+'" placeholder="other value"> <button data-act="resolve" data-hid="'+x.hid+'" data-action="manual">Set value</button>':'')+'</td></tr>'}
+ o+='</table>'+(op.length?'':'<p>Nothing is held.</p>');
+ const done=all.filter(x=>x.status==='resolved');
+ if(done.length)o+='<h3>Resolved</h3><table>'+done.map(x=>row(x)+h(x.resolution.action)+' by '+h(x.resolution.by)+' at '+h(fshow(x.resolution.at))+(x.resolution.value?' ('+h(x.resolution.value)+')':'')+'</td></tr>').join('')+'</table>';
+ return o}
+const SAMPLE=[{entity:'incident',id:'INC0010002',fields:{priority:'P2',status:'Triaged'}},{entity:'incident',id:'INC0010006',fields:{short_description:'Badge reader offline, lobby',status:'New',priority:'P3',category:'Hardware'}},{entity:'ci',id:'CI-0105',fields:{name:'hr-portal-app',class:'Application',status:'Operational',location:'SIN1'}}];
+function cmdbResultHtml(r){if(!r)return'';const t=(id,title,rows,cols)=>rows.length?'<h4>'+title+' ('+rows.length+')</h4><table id="'+id+'"><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.map(x=>'<tr>'+cols.map(c=>'<td>'+h(x[c])+'</td>').join('')+'</tr>').join('')+'</table>':'';
+ return'<div class="card" id="cmdbResult"><b>Load result</b>'+t('cmdbConflicts','Conflicts - not overwritten, decide on the Held page',r.conflicts,['row','ci','name','field','current','current_source','incoming','incoming_source'])+
+ t('cmdbRejected','Rejected rows - not loaded',r.rejected,['row','asset_tag','name','reason'])+t('cmdbDup','Duplicate rows - skipped',r.duplicates,['row','asset_tag','reason'])+
+ t('cmdbWarn','Warnings - loaded',r.warnings,['row','asset_tag','reason'])+t('cmdbCreated','Created',r.created,['row','ci','asset_tag','name'])+t('cmdbUpdated','Updated',r.updated,['row','ci','asset_tag','name'])+'</div>'}
+function pageImport(){return'<h2>CMDB asset spreadsheet (CSV)</h2><div class="card"><p>Columns: <code>'+CMDB_COLS.join(',')+'</code>. Rows are matched to existing CIs by asset tag, then by name. A value that differs from one already recorded is held as a conflict, never overwritten. Bad rows are rejected with a reason.</p>'+
+ '<p>Source name <input id="cmdbSrc" value="Procurement asset spreadsheet"></p><textarea id="cmdbText" placeholder="paste CSV here"></textarea><p><button class="p" data-act="cmdb-load" id="cmdbGo">Load into CMDB</button></p></div>'+cmdbResultHtml(S.cmdbResult)+
+ '<h2>Import / automation feed</h2><div class="card"><p>Records as JSON: <code>[{"entity","id","fields":{...}}]</code>. Differing values are held, undeclared values are held.</p>'+
+ '<p>Source name <input id="impName" value="Vendor sync batch"> kind <select id="impKind"><option>import</option><option>automation</option></select></p><textarea id="impText">'+h(JSON.stringify(SAMPLE,null,1))+'</textarea>'+
+ '<p><button class="p" data-act="import" id="impGo">Run import</button> <button data-act="reset" id="resetBtn">Reset demo data</button></p></div>'}
+// ---------- reports ----------
+const REPORTS=[];// [id, title, fn(st) -> html]
+REPORTS.push(['bycat','Incidents by category',st=>{const inc=Object.values(st.records).filter(r=>r.ent==='incident');const g={};
+ for(const r of inc){const c=catOf(st,r.id);const k=c.cat||'(not categorised)';g[k]=g[k]||{n:0,subs:{}};g[k].n++;const sk=c.sub||'(none)';g[k].subs[sk]=(g[k].subs[sk]||0)+1}
+ return'<table id="rptByCat"><tr><th>Category</th><th>Incidents</th><th>By subcategory</th></tr>'+Object.keys(g).sort().map(k=>'<tr data-cat="'+h(k)+'"><td>'+h(k)+'</td><td class="n">'+g[k].n+'</td><td>'+Object.entries(g[k].subs).map(([s,n])=>h(s)+': '+n).join(', ')+'</td></tr>').join('')+'</table>'+
+ '<p class="src">Old single-level categories are reported under their mapped Category/Subcategory. "Unmapped" lists old values with no mapping yet.</p>'}]);
+REPORTS.push(['slamonth','SLA compliance by month',st=>{const rows={};
+ for(const r of Object.values(st.records).filter(r=>r.ent==='incident')){const s=slaOf(st,r.id);if(!s||!s.calendar)continue;const d=new Date(s.opened);const m=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1);
+  const k=m+'|'+s.prio+'|'+s.targetHours;const x=rows[k]=rows[k]||{m,prio:s.prio,hours:s.targetHours,policy:s.policy,n:0,met:0,breached:0,open:0};x.n++;
+  if(s.state==='Met')x.met++;else if(s.state.startsWith('Breached'))x.breached++;else x.open++}
+ const months=[...new Set(Object.values(rows).map(x=>x.m))].sort();const sel=S.slaMonth&&months.includes(S.slaMonth)?S.slaMonth:'';
+ return'<p>Month opened <select id="slaMonth" data-act-change="slaMonth"><option value="">All</option>'+months.map(m=>'<option'+(m===sel?' selected':'')+'>'+m+'</option>').join('')+'</select></p><table id="rptSla"><tr><th>Month opened</th><th>Priority</th><th>Measured against</th><th>Incidents</th><th>Met</th><th>Breached</th><th>Open</th><th>% met (closed)</th></tr>'+
+ Object.values(rows).filter(x=>!sel||x.m===sel).sort((a,b)=>(a.m+a.prio)<(b.m+b.prio)?-1:1).map(x=>'<tr data-m="'+x.m+'" data-p="'+x.prio+'"><td>'+x.m+'</td><td>'+x.prio+'</td><td class="tgt">'+x.hours+'h ('+h(x.policy)+')</td><td>'+x.n+'</td><td>'+x.met+'</td><td>'+x.breached+'</td><td>'+x.open+'</td><td>'+(x.met+x.breached?Math.round(100*x.met/(x.met+x.breached))+'%':'-')+'</td></tr>').join('')+'</table>'}]);
+// priority downgrades: every move to a lower priority (higher P number), with who and when, from the append-only history
+function downgrades(st,from,to){const f0=from?new Date(from+'T00:00:00').getTime():NOW()-90*86400000,t0=to?new Date(to+'T23:59:59').getTime():Infinity;const out=[];
+ for(const f of Object.values(st.facts).filter(f=>f.ent==='incident'&&f.field==='priority'))for(let i=1;i<f.history.length;i++){const a=f.history[i-1],b=f.history[i];
+  if(+b.value.slice(1)>+a.value.slice(1)&&b.at>=f0&&b.at<=t0)out.push({id:f.id,at:b.at,by:b.resolvedBy||b.source.name,source:b.source.name+' ('+b.source.kind+')',from:a.value,to:b.value})}
+ return out.sort((a,b)=>a.at-b.at)}
+const csvCell=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+function downgradeCsv(rows){return['incident,changed_at,changed_by,source,old_priority,new_priority'].concat(rows.map(r=>[r.id,fshow(r.at),r.by,r.source,r.from,r.to].map(csvCell).join(','))).join('\n')+'\n'}
+REPORTS.push(['downgrades','Priority downgrades',st=>{const rows=downgrades(st,S.dgFrom,S.dgTo),v=verifyLog();
+ return'<p>From <input type="date" id="dgFrom" value="'+h(S.dgFrom||'')+'"> to <input type="date" id="dgTo" value="'+h(S.dgTo||'')+'"> <button data-act="dg-filter" id="dgGo">Filter</button> (default: last 90 days) <button data-act="export-downgrades" id="dgExport">Export CSV</button></p>'+
+ '<p id="integrity" class="'+(v.ok?'src':'msg bad')+'">History integrity check: '+(v.ok?'OK ('+v.hashed+' of '+v.total+' events hash-chained)':'FAILED at event '+v.at+' - '+h(v.reason))+'</p>'+
+ '<table id="rptDown"><tr><th>Incident</th><th>When</th><th>Changed by</th><th>Source</th><th>From</th><th>To</th></tr>'+rows.map(r=>'<tr data-id="'+h(r.id)+'"><td>'+h(r.id)+'</td><td>'+h(fshow(r.at))+'</td><td>'+h(r.by)+'</td><td>'+h(r.source)+'</td><td>'+r.from+'</td><td>'+r.to+'</td></tr>').join('')+'</table>'}]);
+function countBy(st,key){const g={};for(const r of Object.values(st.records).filter(r=>r.ent==='incident')){const v=closeOf(st,r.id)[key];if(v)g[v]=(g[v]||0)+1}return g}
+const countTable=(id,g,label)=>'<table id="'+id+'"><tr><th>'+label+'</th><th>Incidents</th></tr>'+Object.keys(g).sort().map(k=>'<tr><td>'+h(k)+'</td><td>'+g[k]+'</td></tr>').join('')+'</table>';
+REPORTS.push(['resolution','Resolution methods',st=>countTable('rptRes',countBy(st,'rm'),'Resolution method')+'<p class="src">Includes old close codes that clearly describe a fix. Unclear ones are in Needs review.</p>']);
+REPORTS.push(['rootcause','Root causes',st=>countTable('rptRc',countBy(st,'rc'),'Root cause')+'<p class="src">Includes old close codes that clearly describe a root cause.</p>']);
+function pageReview(st){const rows=Object.values(st.records).filter(r=>r.ent==='incident'&&closeOf(st,r.id).needsReview),live=S.asOf==null&&hasRole(S.user,'teamlead');
+ const opt=(l)=>l.map(x=>'<option>'+h(x)+'</option>').join('');
+ return'<h2>Needs review: old close codes</h2><p>These incidents were closed with a Close Code that is not clearly a resolution method or a root cause. A team lead decides which field it belongs in; the original value is kept.</p><table id="reviewTable"><tr><th>Incident</th><th>Description</th><th>Original close code</th><th>Assign</th></tr>'+
+ rows.map(r=>'<tr data-id="'+r.id+'"><td>'+r.id+'</td><td>'+h(val(st,'incident',r.id,'short_description'))+'</td><td>'+h(val(st,'incident',r.id,'close_code'))+'</td><td>'+(live?'Resolution method <select id="rv-rm-'+r.id+'"><option></option>'+opt(RESOLUTION_METHODS)+'</select> and/or Root cause <select id="rv-rc-'+r.id+'"><option></option>'+opt(ROOT_CAUSES)+'</select> <button data-act="review" data-id="'+r.id+'">Save</button>':'(team lead only)')+'</td></tr>').join('')+'</table>'+(rows.length?'':'<p>Nothing to review.</p>')}
+function emergencyRows(st){return Object.values(st.records).filter(r=>r.ent==='change'&&val(st,'change',r.id,'type')==='Emergency').map(r=>Object.assign({id:r.id,created:r.createdAt},pirInfo(st,r.id,S.asOf==null?NOW():S.asOf)))}
+const emRowHtml=x=>'<tr data-id="'+x.id+'"><td>'+x.id+'</td><td>'+h(x.emergency?x.emergency.approver+' ('+x.emergency.method+')':'-')+'</td><td>'+(x.impl?h(fshow(x.impl)):'-')+'</td><td>'+(x.due?h(fshow(x.due)):'-')+'</td><td>'+(x.pir?h(fshow(x.pir.t)):'-')+'</td><td>'+(x.pir?h(x.pir.outcome+' - '+x.pir.comment):h(x.state))+'</td></tr>';
+const emHead='<tr><th>Change</th><th>Emergency approver</th><th>Implemented</th><th>Review deadline</th><th>Reviewed</th><th>Outcome</th></tr>';
+REPORTS.push(['emoverdue','Overdue emergency reviews',st=>{const rows=emergencyRows(st).filter(x=>x.state==='Review overdue');return'<table id="rptEmOverdue">'+emHead+rows.map(emRowHtml).join('')+'</table>'+(rows.length?'':'<p>None overdue.</p>')}]);
+REPORTS.push(['emergency','Emergency changes',st=>{const f0=S.emFrom?new Date(S.emFrom+'T00:00:00').getTime():-Infinity,t0=S.emTo?new Date(S.emTo+'T23:59:59').getTime():Infinity;
+ const rows=emergencyRows(st).filter(x=>{const d=x.impl||x.created;return d>=f0&&d<=t0});
+ return'<p>Implemented (or raised, if not yet implemented) from <input type="date" id="emFrom" value="'+h(S.emFrom||'')+'"> to <input type="date" id="emTo" value="'+h(S.emTo||'')+'"> <button data-act="em-filter" id="emGo">Filter</button></p><table id="rptEm">'+emHead+rows.map(emRowHtml).join('')+'</table>'}]);
+function pageReports(st){S.report=S.report||REPORTS[0][0];const r=REPORTS.find(x=>x[0]===S.report)||REPORTS[0];
+ return'<h2>Reports</h2><p>'+REPORTS.map(x=>'<button data-act="report" data-r="'+x[0]+'" id="rpt-'+x[0]+'" class="'+(x[0]===r[0]?'p':'')+'">'+h(x[1])+'</button>').join(' ')+'</p><div class="card" id="report"><h3>'+h(r[1])+'</h3>'+r[2](st)+'</div>'}
+function pageExceptions(st){const now=S.asOf==null?NOW():S.asOf,xs=Object.values(st.exceptions).sort((a,b)=>a.start-b.start),ppl=Object.keys(PEOPLE).map(p=>'<option>'+h(p)+'</option>').join('');
+ return'<h2>Approval exceptions</h2><table id="excTable"><tr><th>Id</th><th>Person</th><th>Rule</th><th>Reason</th><th>Authorised by</th><th>Recorded by</th><th>From</th><th>Until</th><th>State</th></tr>'+
+ xs.map(x=>'<tr data-xid="'+x.xid+'"><td>'+x.xid+'</td><td>'+h(x.person)+'</td><td>'+h(x.scope+': '+x.rule)+'</td><td>'+h(x.reason)+'</td><td>'+h(x.authorisedBy)+'</td><td>'+h(x.enteredBy)+' at '+h(fshow(x.t))+'</td><td>'+h(fshow(x.start))+'</td><td>'+h(fshow(x.end))+'</td><td class="xstate">'+exceptionState(x,now)+'</td></tr>').join('')+'</table>'+(xs.length?'':'<p>No exceptions recorded.</p>')+
+ (S.asOf==null?'<div class="card"><b>Record a new exception</b> (Application Access requests skip line manager approval)<p>Person <select id="excPerson">'+ppl+'</select> Authorised by <select id="excBy">'+ppl+'</select></p><p>Start date <input type="date" id="excStart"> Days <input id="excDays" value="30" size="4"></p><p>Reason <input id="excReason" size="80"></p><button class="p" data-act="exc-add" id="excAdd">Record exception</button></div>':'')}
+function pageLog(){return'<h2>Audit log</h2><table id="logTable"><tr><th>#</th><th>Time</th><th>Event</th><th>Record</th><th>Field</th><th>Value</th><th>Source</th></tr>'+
+ LOG.filter(e=>S.asOf==null||e.t<=S.asOf).slice().reverse().map(e=>'<tr><td>'+e.seq+'</td><td>'+h(fshow(e.t))+'</td><td>'+e.k+(e.kind?' ('+e.kind+')':'')+'</td><td>'+h(e.id||e.hid||'')+'</td><td>'+h(e.field||'')+'</td><td>'+h(e.value||'')+'</td><td>'+h(e.source?e.source.name:(e.by||''))+'</td></tr>').join('')+'</table>'}
+function report(rs){const bad=rs.some(r=>r.status.startsWith('held'));
+ S.msg={bad,html:rs.map(r=>h(r.label)+': <b>'+r.status+'</b>'+(r.reason?' - '+h(r.reason):'')).join('<br>')}}
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-act]');if(!a)return;if(S.asOf==null)runReminders();const d=a.dataset,live=S.asOf==null;
+ switch(d.act){
+ case'nav':S.view=d.view;S.rec=null;S.creating=null;S.msg=null;S.q='';break;
+ case'chg-em':{if(!live)return;const r=changeAction(S.rec.id,'emergency-authorise',S.user,'',{approver:document.getElementById('emApprover').value,method:document.getElementById('emMethod').value});S.msg=r.error?{bad:true,html:h(r.error)}:{html:'Emergency authorisation recorded'};break}
+ case'chg-pir':{if(!live)return;const r=changeAction(S.rec.id,'pir',S.user,document.getElementById('pirComment').value,{outcome:document.getElementById('pirOutcome').value});S.msg=r.error?{bad:true,html:h(r.error)}:{html:'Review recorded'};break}
+ case'chg':{if(!live)return;const r=changeAction(S.rec.id,d.action,S.user,(document.getElementById('wfComment')||{}).value);S.msg=r.error?{bad:true,html:h(r.error)}:{html:h(WF_LABEL[d.action])+' - now '+h(r.status)};break}
+ case'report':S.report=d.r;break;
+ case'req':{if(!live)return;const r=requestAction(S.rec.id,d.action,S.user,(document.getElementById('reqReason')||{}).value);S.msg=r.error?{bad:true,html:h(r.error)}:{html:'Request now '+h(r.status)};break}
+ case'inc-asof':{const v=document.getElementById('incAsof').value;if(!v)return;S.asOf=new Date(v).getTime();document.getElementById('asof').value=v;break}
+ case'export-downgrades':{const csv=downgradeCsv(downgrades(STATE,S.dgFrom,S.dgTo));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='priority-downgrades.csv';document.body.appendChild(a);a.click();a.remove();return}
+ case'dg-filter':S.dgFrom=document.getElementById('dgFrom').value;S.dgTo=document.getElementById('dgTo').value;break;
+ case'exc-add':{if(!live)return;const g=i=>document.getElementById(i).value;const r=addException({person:g('excPerson'),authorisedBy:g('excBy'),startDate:g('excStart'),days:g('excDays'),reason:g('excReason')},S.user);
+  S.msg=r.error?{bad:true,html:h(r.error)}:{html:'Exception '+h(r.xid)+' recorded'};break}
+ case'review':{if(!live||!hasRole(S.user,'teamlead'))return;const ch={},rm=document.getElementById('rv-rm-'+d.id).value,rc=document.getElementById('rv-rc-'+d.id).value;if(rm)ch.resolution_method=rm;if(rc)ch.root_cause=rc;
+  if(!rm&&!rc){S.msg={bad:true,html:'Choose a resolution method or a root cause'};break}const r=update('incident',d.id,ch,S.user);S.msg=r.errors.length?{bad:true,html:r.errors.map(h).join('<br>')}:{html:d.id+' classified'};report(r.results);break}
+ case'em-filter':S.emFrom=document.getElementById('emFrom').value;S.emTo=document.getElementById('emTo').value;break;
+ case'search':S.q=document.getElementById('q').value.trim();break;
+ case'cmdb-load':{if(!live)return;const r=loadCmdbCsv(document.getElementById('cmdbText').value,document.getElementById('cmdbSrc').value);S.cmdbResult=r;
+  S.msg={bad:!!(r.rejected.length||r.conflicts.length),html:'CMDB load: '+r.created.length+' created, '+r.updated.length+' updated, '+r.unchanged.length+' unchanged, '+r.conflicts.length+' conflict(s), '+r.rejected.length+' rejected, '+r.duplicates.length+' duplicate row(s)'};break}
+ case'open':S.rec={ent:d.ent,id:d.id};S.msg=null;location.hash=d.ent+'/'+d.id;break;
+ case'back':S.rec=null;S.creating=null;history.replaceState(null,'',location.pathname);break;
+ case'new':S.creating=d.ent;S.msg=null;break;
+ case'create':{if(!live)return;const ent=S.creating,id=nextId(ent,STATE),rs=[];
+  const ch={};for(const f in SCHEMA[ent].fields){const el=document.getElementById('new-'+f);const v=el?el.value:'';if(v!=='')ch[f]=v}
+  const r=update(ent,id,ch,S.user);if(r.errors.length){S.msg={bad:true,html:r.errors.map(h).join('<br>')};render();return}
+  report(r.results);S.creating=null;S.rec={ent,id};break}
+ case'save':{if(!live)return;const{ent,id}=S.rec,rs=[];
+  const ch={};document.querySelectorAll('#fields [data-field]').forEach(el=>{const f=el.dataset.field;if(el.value!==el.dataset.orig&&el.value!=='')ch[f]=el.value});
+  if(ent==='incident'&&'category'in ch&&!('subcategory'in ch)){const sv=(document.getElementById('f-subcategory')||{}).value;if(sv)ch.subcategory=sv}
+  if(!Object.keys(ch).length){S.msg={html:'No changes'};break}
+  const r=update(ent,id,ch,S.user);if(r.errors.length)S.msg={bad:true,html:r.errors.map(h).join('<br>')};else report(r.results);break}
+ case'signoff':if(!live||!canApprove())return;signoff(S.rec.ent,S.rec.id,S.user);S.msg={html:'Signed off by '+h(S.user)};break;
+ case'resolve':{if(!live||isPartner(S.user))return;const r=resolve(d.hid,d.action,S.user,(document.getElementById('man-'+d.hid)||{}).value);S.msg=r.error?{bad:true,html:h(r.error)}:{html:'Resolved '+h(d.hid)};break}
+ case'import':{if(!live)return;let recs;try{recs=JSON.parse(document.getElementById('impText').value)}catch(x){S.msg={bad:true,html:'Not valid JSON'};break}
+  const src={kind:document.getElementById('impKind').value,name:document.getElementById('impName').value||'import'},rs=[];
+  for(const r of recs)for(const f in(r.fields||{}))rs.push(Object.assign({label:r.id+'.'+f},ingest(r.entity,r.id,f,r.fields[f],src)));
+  report(rs);break}
+ case'reset':resetAll();return;
+ case'asof-apply':{const v=document.getElementById('asof').value;if(!v)return;S.asOf=new Date(v).getTime();break}
+ case'asof-clear':S.asOf=null;document.getElementById('asof').value='';break;
+ }render()});
+document.getElementById('user').addEventListener('change',e=>{S.user=e.target.value;render()});
+// subcategory options follow the chosen category
+document.addEventListener('change',e=>{if(e.target.id==='slaMonth'){S.slaMonth=e.target.value;render()}});
+document.addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('select[data-field=category]'))return;
+ const sub=document.getElementById(el.id.replace(/category$/,'subcategory'));if(!sub)return;const l=CATS[el.value]||[];
+ sub.innerHTML='<option value=""></option>'+l.map(o=>'<option>'+h(o)+'</option>').join('')});
+// links: #incident/INC0010001 opens that record (subject to access rules)
+function openFromHash(){const m=/^#(incident|change|ci|request)\/([\w-]+)$/.exec(location.hash);if(m){S.view=m[1];S.rec={ent:m[1],id:m[2]};S.creating=null;S.msg=null;render()}}
+window.addEventListener('hashchange',openFromHash);
+window.SD={pirInfo,closeOf,addException,verifyLog,downgrades,downgradeCsv,requestAction,requestApproval,runReminders,catOf,changeAction,changeApproval,loadCmdbCsv,nextId:e=>nextId(e,STATE),update,slaOf,bizBetween,addBiz,CALENDARS,setClock(ms){CLOCK_OFFSET=ms-Date.now()},now:NOW,ingest,resolve,signoff,validate,get state(){return STATE},get log(){return LOG},replay,setAsOf(ms){S.asOf=ms;render()},render,schema:SCHEMA};
+init();runReminders();render();openFromHash();setInterval(()=>{if(S.asOf==null&&runReminders())render()},60000);
+</script></body></html>

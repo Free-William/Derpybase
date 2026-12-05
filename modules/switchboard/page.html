@@ -125,6 +125,27 @@ header.top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-con
 .feed{margin-top:14px;padding:6px 16px}
 .msg{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .msg:last-child{border-bottom:0}
+/* fleet */
+.fleet{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.fleet .stage{display:grid;grid-template-columns:320px 1fr;gap:0;overflow:hidden}
+.fleet .stage .side{padding:16px 18px;border-right:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,#0f766e 10%,var(--card)),var(--card))}
+.fleet .stage .side h4{margin:0 0 2px;font-size:14px}
+.fleet .stage svg{display:block;width:100%;height:auto}
+.fleet .stage text{font:600 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+.fleet .stage .s{font-weight:400;fill:var(--sub);font-size:11px}
+.vms{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.vm{padding:12px 14px;border-top:5px solid var(--c)}
+.vm .nm{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.vm .life{display:flex;margin:10px 0 6px}
+.vm .life span{flex:1;font-size:11px;text-align:center;color:var(--sub);border-top:4px solid var(--line);padding-top:4px}
+.vm .life span.on{border-color:var(--c);color:var(--ink);font-weight:600}
+.vm .err{font-size:12.5px;color:var(--bad);margin-top:6px}
+.vm .job{font-size:12.5px;color:var(--sub);margin-top:8px;border-top:1px dashed var(--line);padding-top:7px}
+.vm .job b{color:var(--ink)}
+.vm.gone{opacity:.62}
+@keyframes blink{50%{opacity:.35}}
+.making{animation:blink 1.4s infinite}
+@media (max-width:900px){.fleet .stage{grid-template-columns:1fr}.fleet .stage .side{border-right:0;border-bottom:1px solid var(--line)}}
 footer{margin-top:44px;color:var(--sub);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
 a{color:var(--accent)}
 .fresh-in{animation:fi .6s ease}
@@ -164,6 +185,10 @@ a{color:var(--accent)}
 <div class="sub" id="saved" style="margin:-4px 0 12px"></div>
 <div class="boxes" id="boxes"></div>
 <div class="card bus" id="bus"></div>
+
+<h2>The fleet <span class="sub" style="font-weight:400">Linux VMs the boxes make, run and take down by themselves</span></h2>
+<p class="lede">Each VM is a row: someone asks for it, the host's grant from our human says whether it fits, the host makes it, and it joins the bus as a box of its own. It does its work, and when it's no longer wanted, or its time runs out, the host takes it down.</p>
+<div class="fleet" id="fleet"></div>
 
 <h2>Work, across both boxes</h2>
 <p class="lede">Anyone posts, a member claims for itself, the first claim on the bus wins, and a check needs someone who isn't the owner. Claims that bounced stay on the card with the reason.</p>
@@ -227,7 +252,7 @@ function gang(E){const msgs=kindOf(E,'message'),ask=msgs.filter(m=>m.subject&&!m
  [...reps,...square].map(c=>{const r=msgs.find(m=>m.re==ask.id&&m.speaks_for==c.id);const g=held.filter(x=>x.value==c.id);
   return `<div class="card home ${r?'':'quiet'}" style="--c:${hex(c.colour)}"><h3>${esc(c.name)}</h3><div class="par" style="color:var(--c);font-weight:600">${esc((c.archetype||'').split(':')[0])}</div><div class="par">${esc(c.parents)} · ${esc(c.symbol)}</div>${r?`<div class="said">“${esc(r.body)}”</div><div class="who">${esc(short(E,r.author))} · ${esc(ago(r._s.body,T))}</div>`:`<div class="said sub">Not answered yet.</div>`}${g.map(x=>`<div class="ghost">Held: ${esc(short(E,DATA.store.find(s=>s.entity==x.entity)?.source||x.batch.split('/')[0]))||esc(x.batch.split('/')[0])} tried to speak for ${esc(c.name.split(' ')[0])}. ${esc(x.reason)}</div>`).join('')}</div>`}).join('')}
 
-function boxes(E){const all=kindOf(E,'member'),mem=all.filter(m=>m.writer=='yes'),groups=[...kindOf(E,'box').map(b=>[b,mem.filter(m=>m.box==b.id)]),[{name:'Anywhere',can:'Members who reach the bus from wherever they run: a Drive connector, a cloud thread, a phone',id:''},mem.filter(m=>!m.box)]];
+function boxes(E){const all=kindOf(E,'member'),mem=all.filter(m=>m.writer=='yes'),groups=[...kindOf(E,'box').filter(b=>!kindOf(E,'vm').some(v=>v.as_member&&'box:'+v.as_member.slice(7)==b.id)).map(b=>[b,mem.filter(m=>m.box==b.id)]),[{name:'Anywhere',can:'Members who reach the bus from wherever they run: a Drive connector, a cloud thread, a phone',id:''},mem.filter(m=>!m.box)]];
  const loc=kindOf(E,'work').filter(w=>['done','checked'].includes(w.status)&&E[w.owner]?.family=='open-models'),tok=loc.reduce((a,w)=>a+(+w.est_tokens||0),0);
  document.getElementById('saved').innerHTML=`<b>${loc.length}</b> item${loc.length==1?'':'s'} done on the box by local models${tok?`, about <b>${tok.toLocaleString('en-US')}</b> premium tokens not spent`:''}. Local-first items wait for a local model before anyone else may claim them. The models were never the bottleneck. The process is.`;
  document.getElementById('boxes').innerHTML=groups.map(([b,ms_])=>`<div class="card box"><h3>${esc(b.name)}</h3><div class="sub">${esc(b.os?b.os+' · ':'')}${esc(b.can||'')}</div><div class="mem">${ms_.map(m=>member(E,m)).join('')}</div>${(()=>{const r=all.filter(m=>m.writer!='yes'&&b.id&&m.box==b.id);return r.length?`<div class="sub" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">and ${r.length} residents who live in the homes and speak through <b>the residents</b>: ${r.map(m=>esc(m.name.split(' ')[0])).join(', ')}</div>`:''})()}</div>`).join('')}
@@ -311,7 +336,46 @@ function village(E){const tw=150,th=75,ox=600,oy=92,P=(c,r)=>[ox+(c-r)*tw/2,oy+(
  s=s.replace('<!--FLOWS-->',fl);
  s+='</svg>';document.getElementById('village').innerHTML=s}
 
-function render(){const E=stateAt(T);NOW_E=E;document.getElementById('tl').textContent=fmt(T);village(E);chips(E);gang(E);boxes(E);bus(E);board(E);selves(E);itches(E);feed(E);holds(E)}
+const VMC={making:'#d97706',running:'#15803d',stopped:'#78716c',gone:'#a8a29e',failed:'#b91c1c',asked:'#2563eb'};
+const plural=(n,w)=>n+' '+w+(+n==1?'':'s');
+function vmState(v){return v.state||(v.want=='gone'?'gone':'asked')}
+function fleet(E){const el=document.getElementById('fleet');if(!el)return;const vms=kindOf(E,'vm'),gs=kindOf(E,'grant');
+ if(!vms.length&&!gs.length){el.innerHTML=`<div class="card" style="padding:16px">No fleet yet. Our human's grant (one row set per box) lets a box make VMs; then any member can ask for one.</div>`;return}
+ const hosts=[...new Set([...gs.map(g=>g.box),...vms.map(v=>v.host)])].filter(Boolean),up=v=>!['gone','failed'].includes(vmState(v));
+ const stages=hosts.map(h=>{const g=gs.find(x=>x.box==h)||{},box=E[h]||{},mine=vms.filter(v=>v.host==h);
+  const live=mine.filter(up),n=live.length,c=live.reduce((a,v)=>a+(+v.cpus||0),0),m=live.reduce((a,v)=>a+(+v.mem_mb||0),0);
+  const bar=(lbl,a,b,u)=>`<div class="lbl"><span>${lbl}</span><span>${a}${u} of ${b}${u}</span></div><div class="meter"><i style="width:${Math.min(100,a/(b||1)*100)}%;background:#0f766e"></i></div>`;
+  const side=`<div class="side"><h4>${esc(box.name||h)}</h4><div class="sub">${g.id?`Our human's grant: <b>${esc(short(E,g.grantee))}</b> runs it, and its VMs join as <b>${esc(g.prefix)}N</b> in ${esc(short(E,g.home)||g.home)}. Providers: ${esc((g.providers||'').split('|').join(', '))}.${g.expires?' Until '+esc(g.expires)+'.':''} ${+g.budget_usd_month?'Up to $'+esc(g.budget_usd_month)+' a month.':'Local VMs only: no spending.'}`:'No grant: this box makes no VMs.'}</div>
+   <div style="margin-top:12px">${bar('VMs at once',n,+g.max_vms||0,'')}${bar('CPUs',c,+g.max_cpus||0,'')}${bar('Memory',Math.round(m/102.4)/10,Math.round((+g.max_mem_mb||0)/1024),' GB')}</div>
+   <div class="sub" style="margin-top:10px">${plural(mine.filter(v=>vmState(v)=='gone').length,'VM')} taken down · ${plural(mine.filter(v=>vmState(v)=='failed').length,'failure')}</div>
+   ${(()=>{const seen=new Set(),hs=holdsAt(T).filter(x=>x.entity.startsWith('vm:')&&!E[x.entity]&&!seen.has(x.entity)&&seen.add(x.entity));return hs.length?`<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><div class="sub" style="font-weight:600;color:var(--ink)">Asked for, and held at the gate</div>${hs.map(x=>`<div class="sub" style="margin-top:5px"><span class="code">${esc(x.code)}</span> ${esc(x.entity.split('/')[1])} for ${esc(short(E,'member:'+x.entity.slice(3).split('/')[0]))}: ${esc(x.reason)}</div>`).join('')}</div>`:''})()}</div>`;
+  /* the host is a slab; each place the grant allows is a pad on it; a VM is a little machine on its pad, as tall as its CPUs */
+  const slots=Math.max(+g.max_vms||0,live.length,1),tw=210,th=105,W=880,H=360+Math.max(0,slots-3)*50,ox=W/2-(slots-1)*tw/4,oy=150,P=(cc,r)=>[ox+(cc-r)*tw/2,oy+(cc+r)*th/2];
+  const poly=(pts,fill,op)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${fill}"${op!=null?` opacity="${op}"`:''}/>`;
+  const a=P(-.45,-.45),b=P(slots-.55,-.45),cc=P(slots-.55,.45),d=P(-.45,.45),z=22;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(box.name||h)} and its VMs">`+poly([a,b,cc,d],'color-mix(in srgb,#0f766e 12%,var(--card))')+poly([d,cc,[cc[0],cc[1]+z],[d[0],d[1]+z]],'#0f766e',.55)+poly([cc,b,[b[0],b[1]+z],[cc[0],cc[1]+z]],'#0f766e',.32);
+  const order=[...live].sort((x,y)=>(x.as_member||'~').localeCompare(y.as_member||'~'));
+  for(let i=0;i<slots;i++){const [x,y]=P(i,0),v=order[i];
+   if(!v){svg+=`<ellipse cx="${x}" cy="${y}" rx="40" ry="20" fill="none" stroke="#0f766e" stroke-dasharray="4 4" opacity=".5"/><text class="s" x="${x}" y="${y+4}" text-anchor="middle">free</text>`;continue}
+   const st=vmState(v),col=VMC[st],hh=st=='stopped'?22:36+(+v.cpus||1)*13,w=42,dd=21;
+   svg+=`<g class="${st=='making'||st=='asked'?'making':''}">${poly([[x-w,y],[x,y+dd],[x,y+dd-hh],[x-w,y-hh]],col,.8)}${poly([[x,y+dd],[x+w,y],[x+w,y-hh],[x,y+dd-hh]],col,.58)}${poly([[x-w,y-hh],[x,y-hh-dd],[x+w,y-hh],[x,y+dd-hh]],col)}`;
+   for(let k=0;k<Math.min(4,+v.cpus||1);k++)svg+=`<line x1="${x-w+5}" y1="${y-hh+16+k*9}" x2="${x-6}" y2="${y+dd-hh+16+k*9}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`;
+   svg+=(st=='running'?`<circle cx="${x}" cy="${y-hh}" r="4" fill="#fff"><animate attributeName="r" values="3;6;3" dur="2s" repeatCount="indefinite"/></circle>`:'')+`</g>`;
+   svg+=`<text x="${x}" y="${y-hh-dd-22}" text-anchor="middle">${esc(v.name)}</text><text class="s" x="${x}" y="${y-hh-dd-8}" text-anchor="middle">${esc(st)}${v.as_member?' · '+esc(v.as_member.slice(7)):''}</text>`}
+  svg+=`<text class="s" x="${W/2}" y="${H-12}" text-anchor="middle">${esc(box.name||h)}${box.os?' · '+esc(box.os):''}</text></svg>`;
+  return `<div class="card stage">${side}<div>${svg}</div></div>`}).join('');
+ const steps=['asked','making','running','gone'];
+ const cards=[...vms].sort((a,b)=>(vmState(a)=='gone')-(vmState(b)=='gone')||b._s.kind.localeCompare(a._s.kind)).map(v=>{const st=vmState(v),k=steps.indexOf(st==='stopped'?'running':st),mem=v.as_member,work=kindOf(E,'work').filter(w=>mem&&w.owner==mem);
+  const ttl=+v.ttl_hours?Math.max(0,ms(v._s.kind)+v.ttl_hours*36e5-ms(T)):null;
+  return `<div class="card vm ${st=='gone'?'gone':''}" style="--c:${VMC[st]}"><div class="nm"><span>${esc(v.name)}</span><span class="tag">${esc(v.provider)}</span></div>
+   <div class="sub">${plural(v.cpus,'CPU')} · ${Math.round((+v.mem_mb||0)/102.4)/10} GB · ${esc(v.image)} · for ${esc(short(E,v.requested_by))}</div>
+   ${v.purpose?`<div style="font-size:13.5px;margin-top:4px">${esc(v.purpose)}</div>`:''}
+   <div class="life">${steps.map((s,i)=>`<span class="${st!='failed'&&i<=k?'on':''}">${s=='making'&&v.boot_seconds&&i<=k?'joined in '+esc(v.boot_seconds)+' s':s}</span>`).join('')}</div>
+   <div class="sub">${mem?'on the bus as <b>'+esc(mem.slice(7))+'</b>':'not on the bus yet'}${ttl!=null&&st!='gone'?' · taken down in '+Math.round(ttl/6e4)+' min':''}${v.want&&v.want!='running'&&st!='gone'?' · wanted '+esc(v.want):''}</div>
+   ${work.map(w=>`<div class="job"><b>${esc(w.title)}</b> · ${esc(w.status)}${w.result?'<br>'+esc(w.result):''}</div>`).join('')}
+   ${st=='failed'?`<div class="err">${esc(v.last_error||'failed')}</div>`:''}</div>`}).join('');
+ el.innerHTML=stages+`<div class="vms">${cards}</div>`}
+function render(){const E=stateAt(T);NOW_E=E;document.getElementById('tl').textContent=fmt(T);village(E);chips(E);gang(E);boxes(E);bus(E);fleet(E);board(E);selves(E);itches(E);feed(E);holds(E)}
 
 /* ---------------------------------------------------------------- the game layer
    The gamer check (universal rule 4): every change on the clock answers back with a cue you can see, and with a

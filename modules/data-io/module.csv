@@ -1,0 +1,17 @@
+key,value
+id,data-io
+version,0.1.0
+kind,adapter
+title,Data in and out
+for,"Bring data in from Parquet, Excel, dlt, Singer and Postgres, and send it out again, each copy read back and checked"
+needs,duckdb pyarrow openpyxl dlt singer postgres
+python,everything postgres
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,"io.html|Data in and out|Import and export"
+command,"python modules/data-io/bring_in.py --help"
+tests,"python modules/data-io/test_data_io.py"
+status_design,proposed
+status_source,reviewed by fresh-context Claude checkers
+status_run,"65 tests against a live Postgres 16 in a cloud container, 68 of 68 mutations caught"

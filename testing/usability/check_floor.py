@@ -9,15 +9,22 @@ Tableau, in Power BI and in Studio) and the probe's measurements (results/probe.
   DEEPER   Studio has it, but it takes more actions than the shallowest competitor;
   MISSING  a competitor has it and Studio doesn't;
   FAILED   the row's probe failed at one or more window sizes (the measurement beats the row's own claim);
-  OPEN     Studio's depth is not measured yet (not a pass: unproven is not parity).
+  CLAIMED  the row says Studio is at the floor, but no probe measures it yet (the ratchet accepts it; the gate doesn't);
+  OPEN     a depth is not measured yet (not a pass: unproven is not parity).
+
+Probe results are bound to the page they measured (page_sha256); a missing or stale results/probe.json stops the
+check rather than letting old numbers pass.
 
 Modes:
   python check_floor.py            report, then ratchet against baseline.json: exit 1 only if a row that met the
                                    floor no longer does, or a new row is not at the floor. Known gaps don't block.
-  python check_floor.py --gate     the hard gate: exit 1 unless every row MEETS. Use before any parity claim.
+  python check_floor.py --gate     the hard gate: exit 1 unless every row MEETS (CLAIMED and OPEN fail). Use before
+                                   any parity claim.
+  --baseline PATH                  ratchet against this baseline (CI passes master's copy, so a PR can't add its own
+                                   regression); the PR's own baseline.json may only shrink relative to it.
   python check_floor.py --self-test   proves the classifier rejects known-bad rows.
 """
-import csv, json, os, sys
+import csv, hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -32,7 +39,10 @@ def depth(v):
 
 
 def classify(row, probes):
-    comp = [d for d in (depth(row["tableau_depth"]), depth(row["powerbi_depth"])) if isinstance(d, int)]
+    both = (depth(row["tableau_depth"]), depth(row["powerbi_depth"]))
+    if any(isinstance(d, str) for d in both):
+        return "OPEN", "a competitor's depth is not measured yet"
+    comp = [d for d in both if isinstance(d, int)]
     s = depth(row["studio_depth"])
     if not comp:
         return "MEETS", "no competitor has it"
@@ -53,13 +63,22 @@ def classify(row, probes):
         return "MISSING", f"competitor depth {floor}, Studio has none"
     if s > floor:
         return "DEEPER", f"Studio {s} actions, competitor {floor}"
-    return "MEETS", f"Studio {s} <= competitor {floor}"
+    if not probe:
+        return "CLAIMED", f"Studio {s} <= competitor {floor}, as written; no probe measures it yet"
+    return "MEETS", f"Studio {s} <= competitor {floor}, and probe {probe} passes"
 
 
-def load(csv_path, probe_path):
+def load(csv_path, probe_path, allow_stale=False):
     rows = list(csv.DictReader(open(csv_path, newline="", encoding="utf-8")))
-    probes = json.load(open(probe_path))["probes"] if os.path.exists(probe_path) else {}
-    return rows, probes
+    if not os.path.exists(probe_path):
+        sys.exit(f"no probe results at {probe_path}: run node testing/usability/probe_workspace.js first")
+    res = json.load(open(probe_path))
+    page = os.path.join(HERE, "..", "..", res.get("page", ""))
+    now = hashlib.sha256(open(page, "rb").read()).hexdigest() if os.path.exists(page) else None
+    if res.get("page_sha256") != now and not allow_stale:
+        sys.exit(f"probe results are stale: they measured {res.get('page')} at {str(res.get('page_sha256'))[:12]}, "
+                 f"the file is now {str(now)[:12]}. Re-run the probe (or pass --allow-stale to read old numbers).")
+    return rows, res["probes"]
 
 
 def self_test():
@@ -70,7 +89,9 @@ def self_test():
         print(("ok  " if got == want else "BAD ") + f"{want:8} <- {row['feature']}")
         ok &= got == want
     base = dict(tableau_depth="1", powerbi_depth="1", studio_depth="1", probe="", feature="")
-    expect({**base, "feature": "equal depth meets"}, {}, "MEETS")
+    expect({**base, "probe": "P", "feature": "equal depth, probe passes: meets"}, {"P": {"pass": True, "detail": [{}]}}, "MEETS")
+    expect({**base, "feature": "known-bad: equal depth but nothing measures it"}, {}, "CLAIMED")
+    expect({**base, "tableau_depth": "unmeasured", "powerbi_depth": "-", "feature": "known-bad: competitor unmeasured"}, {}, "OPEN")
     expect({**base, "studio_depth": "2", "feature": "known-bad: one action deeper"}, {}, "DEEPER")
     expect({**base, "studio_depth": "missing", "feature": "known-bad: absent"}, {}, "MISSING")
     expect({**base, "studio_depth": "unmeasured", "feature": "known-bad: unmeasured is not a pass"}, {}, "OPEN")
@@ -85,7 +106,7 @@ def self_test():
 def main(argv):
     if "--self-test" in argv:
         return self_test()
-    rows, probes = load(os.path.join(HERE, "parity_floor.csv"), os.path.join(HERE, "results", "probe.json"))
+    rows, probes = load(os.path.join(HERE, "parity_floor.csv"), os.path.join(HERE, "results", "probe.json"), "--allow-stale" in argv)
     out, counts = [], {}
     for r in rows:
         st, why = classify(r, probes)
@@ -93,12 +114,21 @@ def main(argv):
         out.append((r["id"], st, r["feature"], why))
         print(f"{st:8} {r['id']}  {r['feature']}\n         {why}")
     print("\n" + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + f"  ({len(rows)} rows)")
-    not_met = {i for i, st, *_ in out if st != "MEETS"}
+    not_met = {i for i, st, *_ in out if st not in ("MEETS", "CLAIMED")}
     if "--gate" in argv:
+        not_met = {i for i, st, *_ in out if st != "MEETS"}
         print("GATE:", "clean" if not not_met else f"{len(not_met)} rows below the floor; no parity claim may be made")
         return 1 if not_met else 0
-    bpath = os.path.join(HERE, "baseline.json")
+    own = os.path.join(HERE, "baseline.json")
+    bpath = argv[argv.index("--baseline") + 1] if "--baseline" in argv else own
+    if not os.path.exists(bpath) or os.path.getsize(bpath) == 0:
+        bpath = own          # the first PR that adds the floor has no baseline on master yet
     known = set(json.load(open(bpath))["below_floor"]) if os.path.exists(bpath) else set()
+    if bpath != own and os.path.exists(own):
+        grown = sorted(set(json.load(open(own))["below_floor"]) - known)
+        if grown:
+            print("RATCHET: this PR adds known gaps to baseline.json (it may only shrink):", ", ".join(grown))
+            return 1
     regressed = sorted(not_met - known)
     healed = sorted(known - not_met)
     if healed:

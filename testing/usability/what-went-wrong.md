@@ -17,13 +17,14 @@ a secret. The failure was in our process, not in what anyone knows.
 | P2 Height of the drop zones above the view | 45% of the window | 30% | 23% | about three thin strips |
 | P3 Height of the field list | 55% (18 rows) | 60% (22 rows) | 67% (29 rows) | nearly full height |
 | P4 The field pane can collapse | no control | no control | no control | 1 click |
-| P5 Right-click menu on a field, a piece or the chart | none | none | none | 1 click, everywhere |
-| P6 Drag the last field to Rows and see the result | 2 forced scrolls | 1 | 1 | 0 |
+| P5a-c Right-click menu on a field, a piece or a mark | none | none | none | everywhere |
+| P6 Drag the last field to Rows and see the result | 1 forced scroll | 1 | 1 | 0 |
 | P7 Size of the layer under test | 38 fields, 1 layer | same | same | hundreds, several sources |
-| P8 Field search | yes | yes | yes | yes |
+| P8 Typing in field search narrows the list | yes | yes | yes | yes |
 
 To prove the probe isn't simply failing everything, it also runs on `fixture_conventional.html`. That page is laid out
-the way a Tableau author expects, with 320 fields from 2 layers, and it passes all 8 probes at all three sizes.
+the way a Tableau author expects, with 320 fields from 2 layers, and it passes all 10 probes at all three sizes. The
+numbers above are in `results/master-fc609d43.json`.
 
 ## Where it went wrong
 
@@ -62,9 +63,11 @@ These are all in this folder, and the details are in [README.md](README.md):
 
 - **Will's line, as a gate.** "We should never have less functionality or capability than the competition, and the
   features should not be nested more deeply." `parity_floor.csv` maps each authoring feature to where it lives and
-  how many actions it takes from rest, in Tableau, in Power BI and in Studio. `check_floor.py --gate` fails unless
-  every row meets the floor, and an unmeasured row counts as a fail. Until the gate is clean, no surface may claim
-  parity or better. In CI it works as a ratchet: today's 13 known gaps can't grow, and the list can only shrink.
+  how many actions it takes from rest, in Tableau, in Power BI and in Studio. There are 42 rows, covering workspace,
+  menus, navigation, analysis, sheets, files and scale. `check_floor.py --gate` fails unless every row meets the
+  floor, and a row that is unmeasured or only claimed counts as a fail. (The CI ratchet is looser: it lets known
+  gaps stand but blocks new ones.) Until the gate is clean, no surface may claim
+  parity or better. In CI it works as a ratchet: today's 27 known gaps can't grow, and the list can only shrink.
 - **Measured, not looked at.** `probe_workspace.js` measures at three window sizes. A row's probe overrides whatever
   depth the row claims.
 - **A real usability checklist.** `heuristics.csv` holds Nielsen's 10 heuristics, the BI workspace conventions, the

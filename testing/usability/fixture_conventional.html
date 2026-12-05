@@ -21,7 +21,7 @@
 <header>Fixture <button id="panebtn" aria-label="Hide data pane" aria-expanded="true">◀</button></header>
 <div class="app">
  <div id="side">
-  <input type="search" placeholder="Search fields" aria-label="Search fields">
+  <input type="search" id="fsearch" placeholder="Search fields" aria-label="Search fields">
   <div id="pickhead">Project pieces: 320 of 320 · 2 semantic layers</div>
   <div id="tree"></div>
  </div>
@@ -37,7 +37,7 @@
 <script>
 const tree = document.getElementById('tree');
 for (let l = 1; l <= 2; l++) for (let i = 1; i <= 160; i++) {
-  const d = document.createElement('div'); d.draggable = true; d.textContent = `Layer ${l} field ${i}`;
+  const d = document.createElement('div'); d.draggable = true; d.dataset.layer = 'layer' + l; d.textContent = `Layer ${l} field ${i}`;
   d.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', d.textContent)); tree.appendChild(d);
 }
 for (const s of document.querySelectorAll('.shelf')) {
@@ -45,6 +45,7 @@ for (const s of document.querySelectorAll('.shelf')) {
   s.addEventListener('drop', e => { e.preventDefault(); const p = document.createElement('span'); p.draggable = true; p.textContent = e.dataTransfer.getData('text/plain'); s.appendChild(p); });
 }
 document.querySelector('#sh-rows').insertAdjacentHTML('beforeend', '<span draggable="true">Layer 1 field 1</span>');
+document.getElementById('fsearch').addEventListener('input', e => { const q = e.target.value.toLowerCase(); for (const d of tree.children) d.style.display = !q || d.textContent.toLowerCase().includes(q) ? '' : 'none'; });
 document.getElementById('panebtn').onclick = e => { const c = document.body.classList.toggle('collapsed'); e.target.setAttribute('aria-expanded', String(!c)); };
 let menu = null;
 document.addEventListener('contextmenu', e => {
@@ -52,6 +53,7 @@ document.addEventListener('contextmenu', e => {
   e.preventDefault(); if (menu) menu.remove();
   menu = document.createElement('div'); menu.setAttribute('role', 'menu');
   menu.innerHTML = ['Add to Rows', 'Rename', 'Hide', 'Describe'].map(t => `<div role="menuitem" tabindex="-1">${t}</div>`).join('');
+  menu.addEventListener('click', () => { menu.remove(); menu = null; });
   menu.style.left = e.clientX + 'px'; menu.style.top = e.clientY + 'px'; document.body.appendChild(menu);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu) { menu.remove(); menu = null; } });

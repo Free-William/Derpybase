@@ -24,7 +24,16 @@ the floor. `check_floor.py` classifies every row as follows:
 | DEEPER | Studio has it, but it takes more actions |
 | MISSING | a competitor has it and Studio doesn't |
 | FAILED | the probe measured something worse than the row claims |
-| OPEN | not measured yet. This is not a pass: unproven isn't parity |
+| CLAIMED | the row says Studio is at the floor, but no probe measures it yet. The ratchet accepts it; the gate doesn't |
+| OPEN | not measured yet (Studio's depth or a competitor's). This is not a pass: unproven isn't parity |
+
+**How depth is counted:** the number of actions from the tool at rest until the command has run, or until its own
+editor or dialog is open. One action is a click, a drag, a keystroke chord, or typing a query. For example, a
+right-click then a menu command is 2.
+
+Probe results are bound to the page they measured by its SHA-256. A missing or stale `results/probe.json` stops
+`check_floor.py` instead of letting old numbers pass. The snapshot quoted in the report is
+`results/master-fc609d43.json`.
 
 ```
 python testing/usability/check_floor.py --self-test   # the classifier rejects its known-bad rows
@@ -33,15 +42,23 @@ python testing/usability/check_floor.py                # report, plus the ratche
 python testing/usability/check_floor.py --gate         # the hard gate: every row MEETS
 ```
 
-- **The ratchet** runs in CI (`.github/workflows/usability-floor.yml`) on every PR that touches Studio. Known gaps in
-  `baseline.json` don't block, but any new row below the floor does, and so does any row that slips back. Remove an
-  id from the baseline as soon as its row meets the floor, because the list only shrinks.
+- **The ratchet** runs in CI (`.github/workflows/usability-floor.yml`) on every PR that touches Studio. It compares
+  against master's `baseline.json`, so a PR can't add its own regression to the list. Known gaps don't block. A new
+  row below the floor does, and so does a row that slips back. Remove an id as soon as its row meets the floor: the
+  list can only shrink.
 - **The gate** has to be clean before anything (README, landing page, launch post, PR body) says Studio matches or
   beats Tableau or Power BI. While it isn't clean, say what is still below the floor.
 - **Adding a feature** to Studio that Tableau or Power BI also has means adding its row in the same PR.
 
 The probe always runs on `fixture_conventional.html` too. That's a bare workspace laid out the way Tableau authors
-expect, and it must pass all 8 probes. If it doesn't, the probe is wrong, not the page.
+expect, with 320 fields from 2 layers, and it must pass all 10 probes. If it doesn't, the probe is wrong, not the
+page. A passing fixture shows the probe works on one honest layout. It doesn't show a page can't game it. Each probe
+therefore checks effects as well as presence:
+- the pane really disappears and comes back;
+- a menu command closes the menu;
+- a drop changes the page;
+- typing narrows the list;
+- fields are counted from the tree, not from a header.
 
 ## The checklist
 
@@ -67,8 +84,10 @@ The `tasks.csv` tasks are for a reviewer who uses the page, not one who looks at
 
 ## Who owns it
 
-Rivet's workshop holds the floor. One specialist there (rows in `modules/switchboard/communities/rows/`) owns
-`parity_floor.csv`, the probe, the baseline and the task review. Their craft is usability heuristics, Tableau and
+Rivet's workshop holds the floor. **Gemini (Antigravity)** owns it in workshop step 6, "use" (roster in
+`modules/switchboard/communities/rows/`, PR 97). Its browser agent performs the tasks instead of reading
+screenshots, and Google is a different family from the Claude builders. It owns `parity_floor.csv`, the probe, the
+baseline and the task review. The non-LLM companion Ratchet Floorwalker runs `check_floor.py --gate` locally. Their craft is usability heuristics, Tableau and
 Power BI conventions and click depth, and game-UI layout (inventories, HUDs, context menus). The workshop's "look"
 step keeps the gamer check, and a "use" step after it runs this floor. Neither step can pass the other's work.
 

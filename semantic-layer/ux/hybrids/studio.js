@@ -35,6 +35,10 @@
     'skye-loom': 'Lay out {nodes.by} as lanes|, follow {links.via:plain} from one to the next| with at least {links.min} threads between a pair|, draw {draw.ticks}|, side bars of {with.1.of}|, from {window.from} on',
     'scene-tower': 'Stack up to {stage.upto}| coloured by {tag.by}|, showing {scale.per}|, drawn as {scene.as}',
     'scene-hourglass': 'Draw the hourglass: {layers.show}|, its width showing {width.by}|, the gate showing {gate.show}|, running {orient.is}',
+    'scene-star': 'Fold the tall rows up to {fold.upto}|, centred on {centre.fact}|, with {split.out} split out|, joined as {shape.as}',
+    'scene-hybrid': 'Run the hybrid layer up to {run.upto}|, combining 65+ and heart failure with {keys.op}|, with the maturity guard {guard.is}|, PMPM by {view.by}',
+    'scene-same-total': 'Show the two counts up to {figure.upto}|, for {measures.show}|, with customers {layout.is}|, drilling into {drill.cell}',
+    'scene-reshape': 'Run {direction.is}|, one row per {grain.is}|, with columns {cols.set}|, {asof.is}|, with {motion.is}',
     'wick-code-twins': 'Show {nodes.by}| linked by {links.via}| at least {links.min} in common|, sized by {size}|, bars of {with.0.of} beside them|, stray spellings {nodes.merge}',
   };
   function sentenceOf(h) {

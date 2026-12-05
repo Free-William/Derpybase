@@ -68,6 +68,9 @@ BOOT = r"""
 const data = JSON.parse(document.getElementById('hk-rows').textContent);
 const K = HK.init(data);
 K.PIPE = window.PIPE;   // pipeline.json, trimmed: the forms marked data: 'pipeline' read this, not the rows
+K.HD = window.HD;       // record/hybrid-data.js: the real rows behind the hybrid-layer clips (scene-star, scene-hybrid)
+K.TWO = window.TWO;     // starters/two-meanings.md: the five-row sample and its store rows (scene-same-total)
+K.EXPL = window.EXPL;   // explain.html's data: one member's tall rows and claim lines (scene-reshape)
 const esc = K.esc;
 const list = HYBRIDS.slice();
 document.getElementById('hk-count').textContent = list.length;
@@ -131,6 +134,36 @@ def pipe_data():
             'cutoffs': [{'cutoff_id': c['cutoff_id'], 'as_of_utc': c['as_of_utc']} for c in p['cutoffs']], 'arch': arch}
 
 
+def hybrid_data():
+    """record/hybrid-data.js as the object it assigns to window.HD (made by record/extract_hybrid.js from studio.html)."""
+    src = (HERE.parent / 'record' / 'hybrid-data.js').read_text()
+    return json.loads(src[src.index('window.HD = ') + len('window.HD = '):].rstrip().rstrip(';'))
+
+
+def two_meanings():
+    """The five-row sample, the store rows R1 to R14 and the report date, read from starters/two-meanings.md."""
+    import re
+    md = (HERE.parents[2] / 'starters' / 'two-meanings.md').read_text()
+    csv = md.split('customer,last_order,contract_end\n', 1)[1].split('```', 1)[0].strip().splitlines()
+    customers = []
+    for i, line in enumerate(csv, 1):
+        name, lo, ce = line.split(',')
+        customers.append({'row': i, 'name': name, 'last_order': lo, 'contract_end': ce})
+    store = []
+    for line in md.splitlines():
+        if re.match(r'^R\d+\s+\|', line):
+            c = [x.strip() for x in line.split('|')]
+            store.append({'id': c[0], 'thing': c[1], 'attr': c[2], 'value': c[3], 'source': c[4], 'origin': c[5], 'approval': c[6]})
+    return {'customers': customers, 'store': store}
+
+
+def explain_data():
+    """The reshape and shape boards' rows, as explain_bridge.py wrote them into explain.html (const D = {...})."""
+    t = (HERE.parent / 'explain.html').read_text()
+    D, _ = json.JSONDecoder().raw_decode(t, t.index('const D = ') + len('const D = '))
+    return {'payers': D['payers'], 'store_rows': D['store_rows'], 'kernel': D['kernel'], 'reshape': D['reshape'], 'shape': D['shape']}
+
+
 def main(out=None):
     out = Path(out) if out else HERE / 'gallery.html'
     entries = sorted((HERE / 'entries').glob('*.js'))
@@ -143,6 +176,9 @@ def main(out=None):
     bench_js = safe((HERE / 'plan.js').read_text()) + '\n' + safe((HERE / 'studio.js').read_text())
     tab_css = (HERE / 'tab.css').read_text()
     pipe = safe(json.dumps(pipe_data(), separators=(',', ':')))
+    hd = safe(json.dumps(hybrid_data(), separators=(',', ':')))
+    two = safe(json.dumps(two_meanings(), separators=(',', ':')))
+    expl = safe(json.dumps(explain_data(), separators=(',', ':')))
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hybrids gallery</title>
@@ -151,7 +187,7 @@ def main(out=None):
 <header class="top"><b>DERPYBase Studio</b><small>Network and chart hybrids</small><span class="tag">Invented data</span></header>
 <div class="wrap">
 <div class="intro"><h1>Network and chart hybrids, one from each of us</h1>
-<p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, ten drawn from the same 785 claim rows and two scenes drawn from the pipeline's own counts. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
+<p class="lede"><span id="hk-count"></span> hybrids, each made independently by a different agent and model, ten drawn from the same 785 claim rows and six scenes drawn from the repo's own pipeline counts, clips and figures. Every card carries its recipe in one shared format and the sentence you'd type to get it, so Studio's pieces, or an AI driving them, can build it again.</p></div>
 <section class="bench" id="build" aria-labelledby="build-h"><h2 id="build-h">Build one yourself</h2>
 <p>Pick a form, then click any piece of its sentence to change it, or describe the view you want and watch the pieces snap in. A piece that won’t fit says why and offers the fix.</p>
 <div id="hk-studio"></div></section>
@@ -161,6 +197,7 @@ def main(out=None):
 </div>
 <script type="application/json" id="hk-rows">{rows}</script>
 <script>window.PIPE = {pipe};</script>
+<script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl};</script>
 <script>{kit}</script>
 {js}
 <script>{bench_js}</script>

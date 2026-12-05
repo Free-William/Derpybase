@@ -32,6 +32,23 @@ def ratio(a, b):
 
 
 class Rows(unittest.TestCase):
+    def test_the_music_toys_notes_are_rows_that_fit(self):
+        pads = {r["pad"]: r for r in rows("toy_pads")}
+        pats = {r["pattern"]: r for r in rows("toy_patterns")}
+        self.assertGreaterEqual(len(pats), 4)
+        seen = set()
+        for n in rows("toy_notes"):
+            self.assertIn(n["pad"], pads, n)
+            self.assertEqual(pads[n["pad"]]["player"], n["player"], n)
+            self.assertIn(n["pattern"], pats, n)
+            self.assertTrue(0 <= int(n["step"]) < int(pats[n["pattern"]]["steps"]), n)
+            self.assertTrue(0 < float(n["velocity"]) <= 1, n)
+            key = (n["pattern"], n["player"], n["step"])  # a player is at one pad at a step: that is what makes it a flow
+            self.assertNotIn(key, seen, n)
+            seen.add(key)
+        for p in pats:
+            self.assertTrue(any(k[0] == p for k in seen), p)
+
     def test_themes_point_at_rows_that_exist(self):
         looks = {r["look"] for r in rows("looks")}
         packs = {r["pack"] for r in rows("sound_packs")}
@@ -131,6 +148,8 @@ class Feel(unittest.TestCase):
         page = open(self.page, encoding="utf-8").read()
         self.assertIn(open(os.path.join(FEEL, "feel.js"), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
         self.assertIn(open(os.path.join(FEEL, "looks.css"), encoding="utf-8").read(), page, "studio.html is stale: run embed.py")
+        for name in ("toy.js", "toy.css"):
+            self.assertIn(open(os.path.join(FEEL, name), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
         for other in (("dash", "dash.css"), ("flow", "flow.css"), ("snap", "snap.css"), ("viz", "viz.css")):
             self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
         self.assertLess(page.index("window.FEEL_ROWS="), page.rindex("</script>"))

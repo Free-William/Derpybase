@@ -43,6 +43,15 @@ M = [
  ("blend.py", '            shared = set.intersection(*(_reach(part, f) for f in fs)) - fs', '            shared = set.union(*(_reach(part, f) for f in fs)) - fs'),
  ("blend.py", '                if "_shared" not in m:\n                    continue', '                if False:\n                    continue'),
  ("blend.py", '                os.remove(os.path.join(out, name))', '                pass'),
+ # what CMS's real files turned up (real_cms/)
+ ("blend.py", '        if cap.lower() in taken:', '        if False:'),
+ ("blend.py", '    for rank, it, f in sorted(fields, key=lambda x: x[0]):', '    for rank, it, f in fields[::-1]:'),
+ ("blend.py", '    words = [SPELL.get(w.lower(), w) for w in n.replace("_", " ").split()]', '    words = n.replace("_", " ").split()'),
+ ("blend.py", 'words = [w.upper() if re.fullmatch(', 'words = [w.lower() if re.fullmatch('),
+ ("blend.py", 'hours|minutes|payment|payments|discharges|admissions|visits)', 'hours|minutes)'),
+ ("blend.py", '    if bad:\n        raise ValueError("nothing added:', '    if False:\n        raise ValueError("nothing added:'),
+ ("blend.py", "                v = json.loads(v)\n            except ValueError:\n                bad.append(", "                v = json.loads(v)\n            except KeyError:\n                bad.append("),
+ ("blend.py", ' or a.startswith("_"):\n            bad.append(', ':\n            bad.append('),
 ]
 caught = 0
 for f, old, new in M:

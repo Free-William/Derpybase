@@ -1,0 +1,225 @@
+{
+ "database": {
+  "kind": "postgres",
+  "server": "localhost",
+  "port": 55432,
+  "dbname": "warehouse",
+  "schema": "cms",
+  "sslmode": ""
+ },
+ "tables": [
+  {
+   "name": "dim_drg",
+   "comment": null,
+   "columns": [
+    {
+     "name": "drg_code",
+     "native": "text",
+     "datatype": "string",
+     "nullable": false,
+     "comment": null
+    },
+    {
+     "name": "drg_desc",
+     "native": "text",
+     "datatype": "string",
+     "nullable": false,
+     "comment": null
+    }
+   ],
+   "primary_key": [
+    "drg_code"
+   ],
+   "foreign_keys": []
+  },
+  {
+   "name": "dim_hospital",
+   "comment": null,
+   "columns": [
+    {
+     "name": "ccn",
+     "native": "text",
+     "datatype": "string",
+     "nullable": false,
+     "comment": "CMS Certification Number, six characters, leading zeros kept."
+    },
+    {
+     "name": "hospital_name",
+     "native": "text",
+     "datatype": "string",
+     "nullable": false,
+     "comment": null
+    },
+    {
+     "name": "city",
+     "native": "text",
+     "datatype": "string",
+     "nullable": true,
+     "comment": null
+    },
+    {
+     "name": "state",
+     "native": "text",
+     "datatype": "string",
+     "nullable": true,
+     "comment": null
+    },
+    {
+     "name": "zip5",
+     "native": "text",
+     "datatype": "string",
+     "nullable": true,
+     "comment": null
+    },
+    {
+     "name": "ruca_code",
+     "native": "text",
+     "datatype": "string",
+     "nullable": true,
+     "comment": "Rural-Urban Commuting Area code of the hospital's ZIP."
+    },
+    {
+     "name": "ruca_desc",
+     "native": "text",
+     "datatype": "string",
+     "nullable": true,
+     "comment": null
+    }
+   ],
+   "primary_key": [
+    "ccn"
+   ],
+   "foreign_keys": []
+  },
+  {
+   "name": "dim_year",
+   "comment": null,
+   "columns": [
+    {
+     "name": "data_year",
+     "native": "integer",
+     "datatype": "int64",
+     "nullable": false,
+     "comment": null
+    }
+   ],
+   "primary_key": [
+    "data_year"
+   ],
+   "foreign_keys": []
+  },
+  {
+   "name": "fct_inpatient",
+   "comment": "CMS Medicare Inpatient Hospitals by Provider and Service: one row per hospital, MS-DRG and year. Original Medicare (fee-for-service) only. CMS leaves out any hospital and DRG with fewer than 11 discharges.",
+   "columns": [
+    {
+     "name": "ccn",
+     "native": "text",
+     "datatype": "string",
+     "nullable": false,
+     "comment": null
+    },
+    {
+     "name": "drg_code",
+     "native": "text",
+     "datatype": "string",
+     "nullable": false,
+     "comment": null
+    },
+    {
+     "name": "data_year",
+     "native": "integer",
+     "datatype": "int64",
+     "nullable": false,
+     "comment": null
+    },
+    {
+     "name": "total_discharges",
+     "native": "integer",
+     "datatype": "int64",
+     "nullable": false,
+     "comment": "CMS Tot_Dschrgs."
+    },
+    {
+     "name": "avg_covered_charge",
+     "native": "numeric(14,2)",
+     "datatype": "decimal",
+     "nullable": false,
+     "comment": "CMS Avg_Submtd_Cvrd_Chrg: the hospital's average charge for the DRG. A list price, not what was paid."
+    },
+    {
+     "name": "avg_total_payment",
+     "native": "numeric(14,2)",
+     "datatype": "decimal",
+     "nullable": false,
+     "comment": "CMS Avg_Tot_Pymt_Amt: average paid to the hospital from all payers, patient share included."
+    },
+    {
+     "name": "avg_medicare_payment",
+     "native": "numeric(14,2)",
+     "datatype": "decimal",
+     "nullable": false,
+     "comment": "CMS Avg_Mdcr_Pymt_Amt: average Medicare paid."
+    },
+    {
+     "name": "covered_charges",
+     "native": "numeric(18,2)",
+     "datatype": "decimal",
+     "nullable": false,
+     "comment": "Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges."
+    },
+    {
+     "name": "total_payments",
+     "native": "numeric(18,2)",
+     "datatype": "decimal",
+     "nullable": false,
+     "comment": "Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line."
+    },
+    {
+     "name": "medicare_payments",
+     "native": "numeric(18,2)",
+     "datatype": "decimal",
+     "nullable": false,
+     "comment": "Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line."
+    }
+   ],
+   "primary_key": [
+    "ccn",
+    "drg_code",
+    "data_year"
+   ],
+   "foreign_keys": [
+    {
+     "columns": [
+      "ccn"
+     ],
+     "ref_table": "dim_hospital",
+     "ref_columns": [
+      "ccn"
+     ],
+     "name": "fct_inpatient_ccn_fkey"
+    },
+    {
+     "columns": [
+      "data_year"
+     ],
+     "ref_table": "dim_year",
+     "ref_columns": [
+      "data_year"
+     ],
+     "name": "fct_inpatient_data_year_fkey"
+    },
+    {
+     "columns": [
+      "drg_code"
+     ],
+     "ref_table": "dim_drg",
+     "ref_columns": [
+      "drg_code"
+     ],
+     "name": "fct_inpatient_drg_code_fkey"
+    }
+   ]
+  }
+ ]
+}

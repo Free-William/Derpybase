@@ -56,7 +56,10 @@ POLICY_DECLARED = "P-DB-DECLARED: what the database's owners declared (comments,
 # Column names that say "this number isn't additive": a sum of them is refused, not drawn.
 NON_ADDITIVE = re.compile(r"(^|_)(rate|ratio|pct|percent|percentage|avg|average|mean|median|share|per|score|index|balance)(_|$)", re.I)
 ADDITIVE = re.compile(r"(^|_)(amt|amount|paid|cost|billed|allowed|charge|charges|count|cnt|qty|quantity|units|days|"
-                      r"months|mm|revenue|sales|total|hours|minutes)(_|$)", re.I)
+                      r"months|mm|revenue|sales|total|hours|minutes|payment|payments|discharges|admissions|visits)(_|$)", re.I)
+# Words a caption keeps in capitals, and short forms it spells out ("drg_desc" reads "DRG description", not "Drg desc").
+ABBR = {"id", "drg", "ccn", "ruca", "npi", "icd", "cpt", "hcpcs", "ndc", "zip", "fips", "dob", "pmpm", "icu", "usd", "url", "sku"}
+SPELL = {"desc": "description", "descr": "description", "amt": "amount", "qty": "quantity", "cnt": "count", "nbr": "number", "num": "number"}
 
 
 def now():
@@ -125,7 +128,11 @@ def usable(r, include_proposed):
 def _caption(name):
     n = re.sub(r"^(fct|fact|dim|d|f|stg|vw)_", "", name)
     n = re.sub(r"_(id|key|code)$", "", n) if not n.endswith(("_id", "_key", "_code")) or "_" in n[:-3] else n
-    return n.replace("_", " ").strip().capitalize() or name
+    words = [SPELL.get(w.lower(), w) for w in n.replace("_", " ").split()]
+    words = [w.upper() if re.fullmatch(r"(%s)\d*" % "|".join(sorted(ABBR)), w, re.I) else w.lower() for w in words]
+    if words and not words[0].isupper():
+        words[0] = words[0].capitalize()
+    return " ".join(words) or name
 
 
 def facts_rows(cat, learned_at=None):
@@ -550,6 +557,24 @@ def build_ir(rows, cat, include_proposed=False):
         fk = next((c for c in by_table[p[0]]["columns"] if c["name"] == p[1]), None)
         if fk is not None and val("column:%s.%s" % (p[0], p[1]), "hidden") is None:
             fk["hidden"] = True
+    # One caption, one field: Tableau lists a data source's fields in one pane, so "Total payments" the column and
+    # "Total payments" the measure can't both carry the name. Measures keep theirs, then visible columns, then hidden
+    # ones; the loser says which table it's from, or that it's the column.
+    taken, rep["recaptioned"] = set(), []
+    fields = [(0, it, m) for it in ir["tables"] for m in it["measures"]]
+    fields += [(2 if c.get("hidden") else 1, it, c) for it in ir["tables"] for c in it["columns"]]
+    for rank, it, f in sorted(fields, key=lambda x: x[0]):
+        cap = f.get("caption")
+        if not cap:           # not described yet: Tableau shows the database name and tells same-named columns apart itself
+            continue
+        if cap.lower() in taken:
+            was = cap
+            for cap in ["%s (%s)" % (was, it["name"]), "%s (column)" % was] + ["%s (%s %d)" % (was, it["name"], i) for i in range(2, 99)]:
+                if cap.lower() not in taken:
+                    break
+            f["caption"] = cap
+            rep["recaptioned"].append({"field": "%s.%s" % (it["source"]["db_table"], f["name"]), "from": was, "to": cap})
+        taken.add(cap.lower())
     remapped_subjects = {"column:%s.%s" % k for k in old_to_new}
     for s, attrs in cur.items():          # held subjects the database no longer has never reached a loop above
         if is_held(attrs) and s not in remapped_subjects:
@@ -940,7 +965,8 @@ def blend_receipt(ir, rep, parts, multi_fact=False):
     r["items"] = items
     r["counts"] = {k: sum(1 for i in items if i["status"] == k) for k in ("native", "fallback", "blocked")}
     r["blend"] = {"live_connection": True, "several_facts": bool(multi_fact), "parts": parts, "bare_columns": rep["bare"], "proposed_left_out": len(rep["proposed"]),
-                  "held": len(rep["held"]), "refused": len(rep["refused"]), "rows_used": rep["used"]}
+                  "held": len(rep["held"]), "refused": len(rep["refused"]), "rows_used": rep["used"],
+                  "recaptioned": rep.get("recaptioned", [])}
     r["tested"] = ("Written by %s. Checked by tools/bi-check/tableau_shape_check.py, not yet opened in Tableau Desktop "
                    "against a live database." % VERSION)
     return r
@@ -994,6 +1020,30 @@ def approve(path, subject, attr=None, who="person"):
             m = re.match(r"type changed from (\w+) to (\w+)$", r["note"]) if a == "_state" else None
             if m:      # accepting a held type change accepts the new type, or the next drift check would hold it again
                 new.append(row(subject, "datatype", m.group(2), "catalog", "approved", "new type accepted by %s" % who))
+    write_rows(new, path, append=True)
+    return new
+
+
+def add_rows(path, rows_csv, who="person"):
+    """A person's own rows (subject, attr, value), appended as approved: the way to type a measure, a caption or a
+    drill path without editing metadata.csv by hand. All of it is checked before any of it is written."""
+    with open(rows_csv, newline="", encoding="utf-8-sig") as f:
+        typed = list(csv.DictReader(f))
+    new, bad = [], []
+    for i, r in enumerate(typed, 2):
+        s, a, v = (r.get("subject") or "").strip(), (r.get("attr") or "").strip(), r.get("value")
+        if not re.match(r"(table|column|measure|relationship|hierarchy):.", s) or not a or v in (None, "") or a.startswith("_"):
+            bad.append("line %d: needs a subject (table:, column:, measure:, relationship: or hierarchy:), an attr and a value" % i)
+            continue
+        if a in JSON_ATTRS or a.startswith("derpy."):
+            try:
+                v = json.loads(v)
+            except ValueError:
+                bad.append("line %d: %s of %s isn't valid JSON: %s" % (i, a, s, v))
+                continue
+        new.append(row(s, a, v, who, note="typed by %s" % who))
+    if bad:
+        raise ValueError("nothing added:\n" + "\n".join(bad))
     write_rows(new, path, append=True)
     return new
 
@@ -1093,6 +1143,10 @@ def main(argv=None):
     ap.add_argument("metadata")
     ap.add_argument("subject")
     ap.add_argument("attr", nargs="?")
+    ad = sp.add_parser("add", help="append a person's rows from a CSV of subject, attr, value")
+    ad.add_argument("metadata")
+    ad.add_argument("rows")
+    ad.add_argument("--who", default="person")
     pb = sp.add_parser("publish")
     pb.add_argument("url")
     pb.add_argument("metadata")
@@ -1111,6 +1165,11 @@ def main(argv=None):
     elif a.cmd == "approve":
         for r in approve(a.metadata, a.subject, a.attr):
             print("approved %s %s" % (r["subject"], r["attr"]))
+    elif a.cmd == "add":
+        try:
+            print("added %d rows as %s" % (len(add_rows(a.metadata, a.rows, a.who)), a.who))
+        except ValueError as e:
+            sys.exit(str(e))
     else:
         cmd_publish(a)
 

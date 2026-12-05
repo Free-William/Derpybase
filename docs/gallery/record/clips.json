@@ -193,30 +193,82 @@
   "trim": 19.5
  },
  "hybrids-build": {
-  "page": "semantic-layer/ux/hybrids/out/gallery.html",
+  "page": "semantic-layer/ux/hybrids/gallery.html",
   "branch": "hybrids-gallery",
-  "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
-  "steps": [
-   [
-    "click",
-    ".hs-how"
-   ],
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
    [
     "wait",
-    1000
+    800
    ],
    [
-    "until",
-    "/Show me how/.test(document.querySelector('.hs-how').textContent)",
-    40000
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
    ],
    [
-    "wait",
-    2000
+    "move",
+    1100,
+    820
    ]
   ],
-  "w": 1200
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "doctors linked by shared diagnoses, claims against paid"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but linked by shared providers"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
  },
  "row-app-rules": {
   "page": "apps/rowapp/packs/prior-auth/out/app.html",
@@ -361,7 +413,7 @@
   ]
  },
  "hybrids-build-loom": {
-  "page": "semantic-layer/ux/hybrids/out/gallery.html",
+  "page": "semantic-layer/ux/hybrids/gallery.html",
   "branch": "hybrids-gallery",
   "h": 860,
   "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
@@ -409,7 +461,7 @@
   ]
  },
  "hybrids-build-corona": {
-  "page": "semantic-layer/ux/hybrids/out/gallery.html",
+  "page": "semantic-layer/ux/hybrids/gallery.html",
   "branch": "hybrids-gallery",
   "h": 860,
   "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
@@ -457,7 +509,7 @@
   ]
  },
  "hybrids-build-knockout": {
-  "page": "semantic-layer/ux/hybrids/out/gallery.html",
+  "page": "semantic-layer/ux/hybrids/gallery.html",
   "branch": "hybrids-gallery",
   "h": 860,
   "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
@@ -641,7 +693,7 @@
   "colours": 128
  },
  "hybrids-tour": {
-  "page": "semantic-layer/ux/hybrids/out/gallery.html",
+  "page": "semantic-layer/ux/hybrids/gallery.html",
   "branch": "hybrids-gallery",
   "h": 800,
   "setup": "scrollTo(0,640)",
@@ -736,5 +788,515 @@
   "width": 720,
   "colours": 64,
   "hold": 1500
+ },
+ "build-tower": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Tall-table tower",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "stack intake rows into tags coloured by source"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but drawn as baggage tags"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-hourglass": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Architecture hourglass",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "the hourglass from sources to reports, width showing fields"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but running top to bottom"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-tall-to-star": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Tall to star",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "fold the tall rows up to the star, centred on claims"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but one big table"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-hybrid-layer": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Hybrid layer",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "run the hybrid layer up to the semi-join"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but 65+ or heart failure, with no maturity guard"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-pivot": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Tall and wide: pivot and unpivot",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "unpivot one row per claim version, every column"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but turned sideways"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
+ },
+ "build-same-total": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "branch": "hybrids-gallery",
+  "w": 1200,
+  "h": 900,
+  "setup": "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Same total, different people",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-ask');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    820
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "crosstab of the five customers, drill into Birch under Sales"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    4200
+   ],
+   [
+    "click",
+    ".hs-ask"
+   ],
+   [
+    "key",
+    "Control+A"
+   ],
+   [
+    "key",
+    "Backspace"
+   ],
+   [
+    "wait",
+    250
+   ],
+   [
+    "type",
+    ".hs-ask",
+    "same but customers across"
+   ],
+   [
+    "wait",
+    300
+   ],
+   [
+    "click",
+    ".hs-go"
+   ],
+   [
+    "wait",
+    5200
+   ]
+  ]
  }
 }

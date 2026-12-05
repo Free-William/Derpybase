@@ -20,7 +20,12 @@ page=page.replace('<script>/*FLOWJS*/</script>','<script>'+'\n'.join(open(f).rea
 # The piece picker: the whole semantic layer, searched and ticked down to a project set that Build's field list, snap
 # pieces and command palette offer (picker/picker.js runs after snap, dash and flow, and uses the page's globals).
 page=page.replace('/*PICKERCSS*/',open(os.path.join('picker','picker.css')).read())
+page=page.replace('<script>/*LAYERSJS*/</script>','<script>'+open(os.path.join('dock','layers.js')).read().replace('</script','<\\/script')+'</script>')
 page=page.replace('<script>/*PICKERJS*/</script>','<script>'+open(os.path.join('picker','picker.js')).read().replace('</script','<\\/script')+'</script>')
+# Dock: Build shaped like Tableau and Power BI (a Data panel that resizes, tucks and pops out; drop zones as rows across
+# the top; sticky folder headings) and right-click menus on every object (dock/dock.js runs after the picker).
+page=page.replace('/*DOCKCSS*/',open(os.path.join('dock','dock.css')).read())
+page=page.replace('<script>/*DOCKJS*/</script>','<script>'+open(os.path.join('dock','dock.js')).read().replace('</script','<\\/script')+'</script>')
 # Hybrids: network and chart hybrids built from pieces or a typed prompt (hybrids/ is the kit, the forms and the workbench;
 # hybtab/tab.js mounts it on Studio's own rows). Each form is its own <script>, as in the gallery, so one that fails to
 # parse leaves the others working. The .hk-tip rule is the gallery's tooltip style, which kit.js's K.tip needs.

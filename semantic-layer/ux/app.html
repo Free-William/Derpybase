@@ -451,8 +451,8 @@ table.res td.n:hover{background:#f4f3ff}
 .toast.on{opacity:1}
 
 /* layout: folders left, wide canvas, field pages in a drawer */
-.main{grid-template-columns:310px 1fr 0}
-body.drawer .main{grid-template-columns:310px 1fr 390px}
+.main{grid-template-columns:var(--dockcol,310px) 1fr 0}
+body.drawer .main{grid-template-columns:var(--dockcol,310px) 1fr 390px}
 /* The field-page drawer shares space like a game's side panel: it never makes the page beside it unreadable.
    Wide tabs hide the folder column, so the page keeps every pixel the drawer does not take (it used to land in the 310 px folder slot). */
 body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}
@@ -466,7 +466,7 @@ body.drawer #drawerbtn{background:#3a3a4c;box-shadow:inset 0 -2px 0 var(--accent
 /* Under 1260 px the folders, the page and the drawer cannot all fit with the page at 560 px or more, so the drawer floats over the page's right edge instead. */
 @media (min-width:821px) and (max-width:1259px){
   .main{position:relative}
-  body.drawer .main{grid-template-columns:310px minmax(0,1fr) 0}
+  body.drawer .main{grid-template-columns:var(--dockcol,310px) minmax(0,1fr) 0}
   body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 0}
   body.drawer .right{position:absolute;top:0;right:0;bottom:0;width:390px;z-index:40;overflow:auto;background:var(--panel);box-shadow:-14px 0 34px rgba(20,20,40,.18)}}
 .right{display:none;position:relative}
@@ -701,6 +701,7 @@ td:has(>.stpart){white-space:nowrap}
 /*DASHCSS*/
 /*FLOWCSS*/
 /*PICKERCSS*/
+/*DOCKCSS*/
 /*HYBCSS*/
 /*FEELCSS*/
 </style>
@@ -927,7 +928,7 @@ const state = {
   lens:'folders', sort:'curated', q:'',
   enc:{shade:true, weight:true, holds:true, fade:true, use:true, stakes:true},
   rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'],
-  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{},
+  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], vfil:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{},
   vz:{calc:'', ref:[], target:'', layout:'color', topN:0, sort:'', scale:'shared', tool:'advanced'}, vzTable:false, vzReplay:false
 };
 
@@ -1035,6 +1036,11 @@ function whyNot(dimId, measId){
 }
 
 // ------------------------------------------------------------ query engine (Q steps mirror plan())
+// keep only / exclude (right-click a mark): value filters on a dimension, applied to every fact that carries it
+function vfilRows(fact, rows){
+  for (const v of (state.vfil || [])){ const D = DIM[v.d] && DIM[v.d][fact]; if (!D) continue; const S = new Set(v.vals.map(String)); rows = rows.filter(r => S.has(String(D[1](r))) === !!v.keep); }
+  return rows;
+}
 function runQuery(){
   const dims = state.rows.filter(id => DIM[id]);
   const meas = state.vals.filter(id => MEAS[id] && !['deprecated','not_built'].includes(FB[id].status));
@@ -1043,12 +1049,14 @@ function runQuery(){
   const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
+  (state.vfil || []).filter(v => DIM[v.d]).forEach(v => steps.push(`${v.keep ? 'Keep only' : 'Exclude'} ${FB[v.d].name} = ${v.vals.join(', ')} (a value filter on the only shelf)`));
   if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${kCount(KS.size)} member keys, semi-joined into every fact that carries member_key`);
   steps.push(`Knowledge clock: loads learned by ${M.cutoffs[state.cutoff].as_of_utc.slice(0,10)} (${state.cutoff}), service window ${M.cutoffs[state.cutoff].window.join(' to ')}`);
   for (const fact of facts){
     let rows = factRows(fact), n0 = rows.length;
     for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
     if (KS && fact!=='intake') rows = rows.filter(r => KS.has(r.member_key));
+    rows = vfilRows(fact, rows);
     const okDims = dims.filter(d => DIM[d][fact]);
     steps.push(`${fact}: ${n0} rows, ${rows.length} after filters, grouped by ${okDims.map(d=>FB[d].name).join(', ') || 'nothing'}`);
     for (const r of rows){
@@ -1070,6 +1078,7 @@ function runQuery(){
     let rows = factRows(fact), n0 = rows.length;
     for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
     if (KS) rows = rows.filter(r => KS.has(r.member_key));
+    rows = vfilRows(fact, rows);
     const keep = dims.map((d, i) => DIM[d][fact] ? i : -1).filter(i => i >= 0), drop = dims.filter(d => !DIM[d][fact]);
     const g = {}; let tot = 0;
     for (const r of rows){ const sk = JSON.stringify(keep.map(i => DIM[dims[i]][fact][1](r))), v = MEAS[b].f(r); g[sk] = (g[sk]||0) + v; tot += v; }
@@ -1656,7 +1665,7 @@ function objHTML(f, depth){
   const hc = holdCount(f.id), c = compat(f), w = weight(f);
   const cls = ['obj', 'w'+w, 'st-'+(f.status==='built' ? f.approval : f.status), hc?'has-holds':'', !c.ok?'faded':'', state.sel===f.id?'sel':''].join(' ');
   const title = [f.meaning, !c.ok ? '\n\nFaded: ' + c.why : ''].join('');
-  return `<div class="${cls}" style="--d:${depth}" data-id="${f.id}" draggable="true" data-why="${esc(c.ok ? '' : c.why)}">
+  return `<div class="${cls}" style="--d:${depth}" data-id="${f.id}" tabindex="0" draggable="true" data-why="${esc(c.ok ? '' : c.why)}">
     <span class="sb">${stripeHTML(f)}</span>
     <span class="role r-${f.role}">${ROLE_CH[f.role]}</span>
     <span class="nm">${esc(f.caption || f.name)}</span>${lyrHTML(f.id)}
@@ -1724,7 +1733,7 @@ function addToCanvas(id){
 }
 // ------------------------------------------------------------ undo / redo: every canvas change is a snapshot
 const HIST = {stack:[], i:-1, restoring:false};
-const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset','vz'];
+const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset','vz','vfil'];
 function snapshot(){
   if (HIST.restoring) return;
   const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]])));
@@ -2047,7 +2056,7 @@ function renderViz(Q, Q2){
   $('#reswrap').style.display = state.viz==='table' ? '' : 'none';
   if (state.viz==='table'){ $('#vizbox').innerHTML = ''; return; }
   const boxW = Math.max(560, Math.min(1400, ($('#vizbox').clientWidth || $('#reswrap').clientWidth || 900) - 28));
-  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay, width: boxW, height: Math.round(Math.min(420, Math.max(300, boxW * .4))), labels: !!vz.labels});
+  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay, width: boxW, height: (h => window.DOCK && DOCK.chartH ? DOCK.chartH(h) : h)(Math.round(Math.min(420, Math.max(300, boxW * .4)))), labels: !!vz.labels});
   state.vzReplay = false;
   window.__lastViz = res;
   const dvView = !!VIZ_DV[state.viz] || state.viz==='belief';
@@ -3633,7 +3642,7 @@ function init(){
   $$('#pmode button').forEach(b => b.onclick = () => { state.preview = b.dataset.p; $$('#pmode button').forEach(x=>x.classList.toggle('on', x===b)); $('#effort').disabled = state.preview==='live'; effLbl(); renderBuild(); });
   $('#effort').oninput = e => { state.effort = +e.target.value; effLbl(); renderBuild(); };
   effLbl();
-  $('#clear').onclick = () => { state.rows = []; state.vals = []; state.filters = []; renderAll(); };
+  $('#clear').onclick = () => { state.rows = []; state.vals = []; state.filters = []; state.vfil = []; renderAll(); };
   $('#wiki').addEventListener('click', e => {
     const g = e.target.closest('[data-goto]'); if (g){ state.sel = g.dataset.goto; renderTree(); renderWiki(); return; }
     const s = e.target.closest('[data-studio]'); if (s){ const f = FB[s.dataset.studio]; $('#fname').value = f.name + ' (copy)'; $('#fmean').value = f.meaning; $('#expr').value = f.formula; switchTab('studio'); return; }
@@ -3751,7 +3760,9 @@ function fitSvgLabels(root){
 <script>/*SNAPJS*/</script>
 <script>/*DASHJS*/</script>
 <script>/*FLOWJS*/</script>
+<script>/*LAYERSJS*/</script>
 <script>/*PICKERJS*/</script>
+<script>/*DOCKJS*/</script>
 <script>/*HYBJS*/</script>
 <script>/*ROUTESJS*/</script>
 <script>/*FEELJS*/</script>

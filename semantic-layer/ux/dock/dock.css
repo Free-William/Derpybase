@@ -1,0 +1,199 @@
+/* SPDX-License-Identifier: Apache-2.0
+   DERPYBase Studio · Dock: Build shaped like Tableau and Power BI.
+   - The Data panel (the field list) on the left can be resized, tucked into a 40 px rail, and popped out over the page
+     from that rail, so every object is one click away whatever the page is scrolled to.
+   - The drop zones run as tight rows across the top of the Build frame (Show · by · only · as · with), and stay in view
+     while the chart under them scrolls, as long as they leave the chart most of the frame.
+   - Long lists stay readable: folder headings stick while their objects scroll, and every folder folds.
+   - Right-click (or Shift+F10) on an object opens its menu. */
+
+/* ---------- the Data panel: width, tuck, pop-out ---------- */
+body{--dockw:310px;--dockcol:var(--dockw)}
+body.dtuck{--dockcol:40px}
+.main{position:relative}
+.left{position:relative}
+.dgrip{position:absolute;top:0;right:0;width:7px;bottom:0;cursor:col-resize;z-index:6;background:none;border:0;padding:0}
+.dgrip::after{content:'';position:absolute;top:0;bottom:0;right:0;width:2px;background:transparent;transition:background .12s}
+.dgrip:hover::after,.dgrip:focus-visible::after,body.dresizing .dgrip::after{background:var(--accent)}
+.dgrip:focus-visible{outline:none}
+body.dresizing,body.dresizing *{cursor:col-resize!important;user-select:none!important}
+/* the rail: shown only while tucked */
+.drail{display:none}
+body.dtuck .left>*:not(.drail){display:none}
+body.dtuck .left{overflow:visible}
+body.dtuck .drail{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;height:100%;box-sizing:border-box}
+.drail button{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;min-height:30px;padding:6px 0;color:var(--ink);font-size:12px;cursor:pointer}
+.drail button:hover,.drail button:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px var(--accent-soft,#e8e6fb)}
+.drail .dlabel{writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 0;font-weight:600;letter-spacing:.04em}
+.drail .dcount{font-size:10.5px;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg)}
+/* popped out over the page from the rail */
+body.dtuck.dpop .left{overflow:hidden}
+body.dtuck.dpop .left>*:not(.drail){display:revert}
+body.dtuck.dpop .left>.treehead{display:flex}
+body.dtuck.dpop .left>.treebody{display:block}
+body.dtuck.dpop .left>.legend:not(.on){display:none}
+body.dtuck.dpop .drail{display:none}
+body.dtuck.dpop .main>.center{grid-column:2}
+body.dtuck.dpop .main>.right{grid-column:3}
+body.dtuck.dpop .left{position:absolute;top:0;left:0;bottom:0;width:var(--dockw);z-index:70;box-shadow:14px 0 34px rgba(20,20,40,.2);display:flex;flex-direction:column;animation:dpop .16s ease-out}
+@keyframes dpop{from{transform:translateX(-14px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){body.dtuck.dpop .left{animation:none}}
+
+/* ---------- the Data panel's own bar: count, fold all, tuck ---------- */
+.dbar{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);padding:0 2px}
+.dbar .dn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbar button{border:1px solid transparent;background:none;border-radius:6px;padding:3px 6px;font-size:11.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.dbar button:hover,.dbar button:focus-visible{border-color:var(--line);background:#fff;outline:none}
+.dbar button.dpin{font-size:13px;padding:2px 7px}
+/* a tighter head, so the objects start higher up (the list gets 70% or more of the window, as in Tableau and Power BI) */
+.treehead{padding:6px 10px 5px;gap:4px}
+.treehead input[type=search]{padding:4px 8px}
+#lens button{padding:2px 2px;font-size:11.5px}
+.treehead .dopts{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:11.5px}
+.treehead .dopts #sort{flex:0 1 auto;background:none;padding:0;gap:0}
+.treehead .dopts #sort button{flex:0 0 auto;white-space:nowrap;font-size:11.5px;padding:1px 5px;border-radius:5px;background:none;box-shadow:none;color:var(--muted)}
+.treehead .dopts #sort button.on{color:var(--ink);background:#fff;box-shadow:0 0 0 1px var(--line)}
+.treehead .viewopts,.treehead .legendbtn{font-size:11.5px}
+.treehead .viewopts[open]{flex-basis:100%}
+.treehead .legendbtn{padding:0;border:0;background:none;color:var(--accent);cursor:pointer}
+/* the project count is one line: count, meter, button */
+.pickhead:not(.open){padding:5px 10px}
+.pickhead:not(.open) .pkline{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:8px}
+.pickhead:not(.open) .pktitle{font-size:12px}
+.pickhead:not(.open)>.pkmeter{display:none}
+.pickhead:not(.open) .pkline .pkmeter{margin:0;width:auto;display:block}
+.pickhead:not(.open) .pkline .pkbtn{padding:3px 9px;font-size:12px}
+.pickhead:not(.open) .pksub{display:none}
+/* folder headings stick while their objects scroll past, nested ones under their parents */
+.treebody .folder>.fh{position:sticky;top:calc(var(--d) * 25px);z-index:calc(5 - var(--d));background:var(--panel);min-height:25px;box-sizing:border-box}
+.treebody .folder>.fh:hover{background:#f6f5f2}
+/* hundreds of objects: rows off screen skip layout and paint */
+.treebody .obj{content-visibility:auto;contain-intrinsic-size:auto 26px}
+
+/* ---------- Build: thin drop zones across the top, the chart fills the rest of the window ---------- */
+/* Show and by run the full width (Tableau's Columns and Rows); only, as, with and what it joins share one strip
+   (Filters, Marks, Parameters). Teeth, refusals and "fits next" all stay; the strips are just thinner. */
+body.snap #buildpane>.shelves{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"vals vals vals vals" "rows rows rows rows" "filt as with plate";gap:0;padding:0;overflow:visible}
+body.snap #buildpane>.shelves>.shelf,body.snap #buildpane>.shelves>.snapwith{flex-direction:row;align-items:center;gap:8px;padding:3px 10px;border:0;border-radius:0;min-height:36px;box-sizing:border-box;min-width:0}
+body.snap #buildpane>.shelves>.shelf[data-shelf="vals"]{grid-area:vals;border-bottom:1px solid var(--line);padding-bottom:3px}
+body.snap #buildpane>.shelves>.shelf[data-shelf="rows"]{grid-area:rows;border-bottom:1px solid var(--line)}
+body.snap #buildpane>.shelves>.shelf[data-shelf="filters"]{grid-area:filt}
+body.snap #buildpane>.shelves>.snapas{grid-area:as;border-left:1px solid var(--line)}
+body.snap #buildpane>.shelves>.snapwith{grid-area:with;display:flex;border-left:1px solid var(--line)}
+body.snap #buildpane>.shelves>.snapplate{grid-area:plate;flex-direction:column;justify-content:center;gap:0;padding:2px 10px;border:0;border-left:1px solid var(--line);margin:0;min-width:0;font-size:11px}
+body.snap #buildpane>.shelves>.snapplate .ph{display:none}
+body.snap #buildpane>.shelves>.snapplate .pr{margin:0;line-height:1.25}
+body.snap #buildpane>.shelves .shelf h4,body.snap #buildpane>.shelves .snapwith h4{flex:0 0 auto;width:auto;min-width:34px;flex-direction:column;align-items:flex-start;gap:0;margin:0;line-height:1.15}
+body.snap #buildpane>.shelves .shelf[data-shelf="vals"] h4,body.snap #buildpane>.shelves .shelf[data-shelf="rows"] h4{width:64px;flex-basis:64px}
+body.snap #buildpane>.shelves .shelf h4 .cl,body.snap #buildpane>.shelves .snapwith h4 .cl{display:none}
+body.snap #buildpane>.shelves .shelf h4 .kw,body.snap #buildpane>.shelves .snapwith h4 .kw{font-size:13.5px}
+body.snap #buildpane>.shelves .shelf>.chips,body.snap #buildpane>.shelves .snapwith>.chips{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:28px}
+/* thinner pieces: same teeth, less padding */
+body.snap #buildpane>.shelves .chip{padding-top:3px;padding-bottom:3px}
+body.snap #buildpane>.shelves .vpiece{padding:2px 8px;min-height:0}
+body.snap #buildpane>.shelves .vpiece svg,body.snap #buildpane>.shelves .vpiece .th{max-height:18px}
+body.snap #buildpane>.shelves #sh-rows{align-items:center}
+/* in view while the chart scrolls (dock.js turns this on only while the zones leave the chart most of the frame) */
+body.snap #buildpane>.shelves.dstick{position:sticky;top:0;z-index:20;box-shadow:0 6px 14px -10px rgba(20,20,40,.35)}
+#buildpane>.bar{margin-bottom:6px;row-gap:4px;gap:4px 6px}
+#buildpane>.bar .chipbtn,#buildpane>.bar select,#buildpane>.bar .seg button{padding-top:3px;padding-bottom:3px}
+#buildpane>.keyset{margin-top:5px;padding-top:2px;padding-bottom:2px}
+/* the chart chooser is one line beside the target switch, like a ribbon */
+#buildpane>.vizbar{display:flex;align-items:center;gap:8px;margin:5px 0 4px}
+#buildpane>.vizbar>.vtool{flex:0 0 auto;padding:0}
+#buildpane>.vizbar>.vpick{flex:1 1 auto;min-width:0}
+#buildpane>.vizbar:has(.vpick.compact) .vtoolwhy{display:none}
+#buildpane>.vizbar>.why:empty{display:none}
+#buildpane>.vizbar>.why{flex-basis:100%}
+#buildpane>.vizbar:has(.vpick:not(.compact)){flex-wrap:wrap}
+#buildpane>.vizbar:has(.vpick:not(.compact))>.vpick{flex-basis:100%}
+/* the chart takes the rest of the window: dock.js sets its height so the whole view is on screen at rest */
+#buildpane>.vizbox.on.dfit{overflow:auto;box-sizing:border-box}
+/* full-screen view: the chart alone, Esc or the button brings everything back */
+body.dfull .pane.left,body.dfull header,body.dfull #tabs,body.dfull #buildpane>:not(.vizbox):not(#wires):not(.pop){display:none!important}
+body.dfull .main{grid-template-columns:0 1fr 0!important;height:100vh}
+body.dfull .app{grid-template-rows:0 1fr}
+body.dfull #buildpane{max-width:none}
+.dfullbtn{margin-left:auto}
+
+/* ---------- right-click menus ---------- */
+.ctxmenu{position:fixed;z-index:300;min-width:200px;max-width:300px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(20,20,40,.22);padding:5px;font-size:13px;color:var(--ink)}
+.ctxmenu[hidden]{display:none}
+.ctxmenu .ch{padding:5px 9px 6px;font-size:11.5px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctxmenu .ch b{color:var(--ink);font-weight:600}
+.ctxmenu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:6px 9px;font:inherit;color:inherit;cursor:pointer}
+.ctxmenu button .ic{width:16px;text-align:center;color:var(--muted)}
+.ctxmenu button .kb{margin-left:auto;font-size:11px;color:var(--muted)}
+.ctxmenu button:hover,.ctxmenu button:focus{background:var(--accent-soft,#ecebfb);outline:none}
+.ctxmenu button[aria-disabled="true"]{color:var(--muted);cursor:default}
+.ctxmenu button[aria-disabled="true"]:hover,.ctxmenu button[aria-disabled="true"]:focus{background:#f4f4f6}
+.ctxmenu .sep{height:1px;background:var(--line);margin:4px 2px}
+.ctxmenu .why{font-size:11px;color:var(--muted);padding:0 9px 4px 33px;margin-top:-3px}
+@media (max-width:820px){body.dtuck .drail{display:none}}
+#buildpane{max-width:2200px}
+
+/* ---------- a laptop-sized Build: one-line toolbar, thinner strips, a taller field list ---------- */
+/* the closed picker head is one line: "38 of 338 · 5 layers", its meter, Choose pieces */
+.pickhead:not(.open) .pkl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pickhead:not(.open) .pktitle{white-space:nowrap}
+.pickhead:not(.open) .pklyr{color:var(--muted);font-weight:400}
+.pickhead:not(.open) .pkmsg,.pickhead:not(.open) .pkcap{display:none}
+/* View options and the legend become small icon buttons on the sort row */
+.treehead .dopts{flex-wrap:nowrap}
+.treehead .viewopts:not([open]){flex:0 0 auto}
+.treehead .viewopts:not([open])>summary{font-size:0;list-style:none;cursor:pointer;padding:1px 5px;border-radius:5px;color:var(--muted)}
+.treehead .viewopts:not([open])>summary::-webkit-details-marker{display:none}
+.treehead .viewopts:not([open])>summary::before{content:"⚙ View" / "";font-size:11.5px}
+.treehead .viewopts:not([open])>summary:hover{color:var(--ink);background:#fff}
+.treehead .dopts .legendbtn{font-size:0;flex:0 0 auto;margin-left:auto}
+.treehead .dopts .legendbtn::before{content:"?" / "";font-size:11px;font-weight:700;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--line);color:var(--muted);background:#fff}
+.treehead .dsrch{display:flex;gap:6px;align-items:center}
+.treehead .dsrch input[type=search]{flex:1 1 auto;min-width:0}
+.treehead .dsrch select{flex:0 0 96px;width:96px;font-size:11.5px;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+/* the toolbar keeps to one line: long labels shorten (the full name stays the button's name and tooltip) */
+#buildpane{container-type:inline-size;container-name:build}
+@container build (max-width:1320px){
+  #buildpane>.bar{flex-wrap:nowrap;gap:5px;overflow:hidden}
+  #buildpane>.bar>*{flex:0 0 auto}
+  #buildpane>.bar [data-short]{font-size:0}
+  #buildpane>.bar [data-short]::before{content:attr(data-short) / "";font-size:12.5px}
+  #buildpane>.bar #snapreplay[aria-pressed="true"]::before{content:"■ Stop" / ""}
+  #buildpane>.bar .sp{display:none}
+  #buildpane>.bar #route{flex:1 1 150px;min-width:120px;overflow:hidden}
+  #buildpane>.bar #routetxt{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #buildpane>.bar #compare{max-width:108px}
+  #buildpane>.bar .preview{gap:4px;padding:0 4px}
+  #buildpane>.bar #pmode button{padding-left:7px;padding-right:7px}
+  #buildpane>.bar #effort{width:54px}
+  #buildpane>.bar #effortlbl{display:none}
+  #buildpane>.bar .snaptools{gap:4px}
+}
+/* "fits next" suggestions sit on the same line as the pieces; the teeth tuck under the chip */
+body.snap #buildpane>.shelves .snapnext .lab{display:none}
+body.snap #buildpane>.shelves .snapnext button{padding:2px 7px}
+@container build (max-width:1320px){
+  body.snap #buildpane>.shelves .snapnext button{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+/* the full-screen button on the chart's own bar */
+.dfullbtn[aria-pressed="true"]{background:var(--ink);color:#fff}
+body.dfull .vizbox{margin:0;border-radius:0;height:100vh!important}
+/* hidden fields (right-click > Hide): gone from the list until "Show hidden" */
+#tree .obj.dhid{display:none}
+body.dshowhid #tree .obj.dhid{display:flex;opacity:.55}
+#tree .folder.dempty{display:none}
+#tree .obj .dren{font:inherit;width:100%;min-width:0;padding:1px 4px;border:1px solid var(--accent);border-radius:4px}
+.dbar .dhidn{border:0;background:none;color:var(--accent);cursor:pointer;font-size:11.5px;padding:0}
+/* keep only / exclude: value filters ride on the "only" shelf like Tableau's filter pills */
+body.snap #buildpane>.shelves .chip.dvf,.shelves .chip.dvf{border-style:dashed;gap:4px}
+.ctxmenu .chk{max-height:240px;overflow:auto;margin:2px 0}
+.ctxmenu .chk label{display:flex;gap:6px;align-items:center;padding:3px 9px;font-size:12.5px;cursor:pointer}
+.ctxmenu .chk label:hover{background:#f4f4f6}
+#tree .obj.dlay{display:none!important}
+/* thinner pieces: the colour stripe is as tall as the label, not the old two-line chip */
+body.snap #buildpane>.shelves .chip .cb{height:20px}
+body.snap #buildpane>.shelves .chip{padding-top:2px;padding-bottom:2px}
+/* each strip stays one line; more pieces than fit scroll sideways inside the strip, as a long Tableau shelf does */
+body.snap #buildpane>.shelves .shelf>.chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;scrollbar-width:thin;padding-top:9px;margin-top:-6px}
+body.snap #buildpane>.shelves .shelf>.chips>*{flex:0 0 auto}
+body.snap #buildpane>.shelves .chip{height:30px}
+body.snap #buildpane>.shelves .chips .gap{height:30px}

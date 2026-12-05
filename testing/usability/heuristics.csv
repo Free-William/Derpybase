@@ -1,0 +1,22 @@
+id,source,heuristic,pass_test_for_a_bi_workspace,checked_by
+H01,Nielsen 1,Visibility of system status,"After every drop, filter or undo, the view and a status line change within 100 ms; a long query shows progress",T03 + gamer check
+H02,Nielsen 2,Match between system and the real world,"Words a Tableau or Power BI author already knows (Rows, Columns, Filters, Values, Legend) are offered beside our own; native modes use only theirs",review + parity_floor
+H03,Nielsen 3,User control and freedom,"Undo and redo by Ctrl+Z / Ctrl+Y on every authoring action; Esc closes any menu or drag; a piece can be dragged off a zone",T05
+H04,Nielsen 4,Consistency and standards,"Platform conventions hold: right-click opens a menu on fields, pieces and marks; double-click adds; Delete removes; F2 renames",P5a-c + parity_floor C01-C04
+H05,Nielsen 5,Error prevention,A drop that can't work is refused before it lands and says why (snap teeth already do this),existing snap suites
+H06,Nielsen 6,Recognition rather than recall,"Field list, drop zones and the view are all on screen at once; nothing the author is using scrolls out of sight",P1 P2 P3 P6
+H07,Nielsen 7,Flexibility and efficiency of use,"Every frequent action has a short path for experts: keyboard, double-click, right-click menu; nothing frequent is deeper than in Tableau or Power BI",parity_floor (depth) + T04
+H08,Nielsen 8,Aesthetic and minimalist design,"Drop zones take no more than a fifth of the window height; teaching text can be dismissed and stays dismissed; options live in menus, not as rows of buttons",P2 + review
+H09,Nielsen 9,"Help users recognise, diagnose and recover from errors","Every refusal says what, why and offers the fix as one action",existing snap suites
+H10,Nielsen 10,Help and documentation,"Hover any field for its meaning; a ? on each zone; a first-run hint that never returns once dismissed",review
+B01,BI convention,The three-region workspace,"Field pane (full height, collapsible), drop zones (thin, beside or above the view), view (the rest). Rearranging is allowed; dropping a region is not",P1 P2 P3 P4
+B02,BI convention,Real estate is the author's,"Every pane can be collapsed, resized or popped out; the view can go full screen; the layout is remembered",P4 + review
+B03,BI convention,Context menus everywhere you can point,"Field, piece on a zone, mark, axis, legend, tab: each has a right-click menu with its commands and their shortcuts",P5a-c + T04
+B04,BI convention,Scale is the normal case,"With 300+ fields from 2+ layers: search narrows as you type, folders collapse, collapse-all exists, the source or layer is one click to switch, and nothing slows below 100 ms per keystroke",P7 + T01 T02
+B05,BI convention,Many sheets,Tabs for sheets or pages; duplicate a sheet in one action,review
+G01,Game UI,Every action answers,"Hover, press and drop each get feedback (visual, optional sound with caption)",gamer check (feel/README)
+G02,Game UI,The inventory problem is solved,"Games with hundreds of items (Diablo, Path of Exile, Factorio) give filter chips, search, sort and a pinned hotbar. The field pane must offer the same at 300+ fields, and favourites can be pinned",T01 + review
+G03,Game UI,HUD discipline,"The thing you are working on (the view) owns the centre of the screen; tools sit at the edges and shrink or hide; nothing makes you scroll away from the play area",P1 P6
+G04,Game UI,Accessibility settings,"Reduced motion, contrast audit, captions, remappable or documented keys",existing feel suites
+A01,WCAG 2.2,Keyboard and focus,"Every command in a context menu is also reachable by keyboard (Shift+F10 or the menu key opens the same menu)",T04
+A02,WCAG 2.2,Target size and contrast,"Targets at least 24 px, text contrast 4.5:1 in every theme",existing FEEL.audit

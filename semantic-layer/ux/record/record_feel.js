@@ -54,7 +54,7 @@ async function dashboard(cap, o = {}){
   await gutter(cap); await cap.click(await hwBar(p), {scroll: false, dy: 6}); await cap.wait(2600);
   // a specialty block: member months don't carry Specialty, so two tiles refuse, and say so
   await gutter(cap); const blk = await p.$('#tiles .tile[data-ti="1"] [data-cfd="specialty"]'), kb = await blk.boundingBox();
-  await cap.click(blk, {scroll: false, dx: kb.width * .4, dy: kb.height * .5}); await cap.wait(1500);
+  await cap.click(blk, {scroll: false, dx: kb.width - 8, dy: kb.height * .5}); // clear of the block's label await cap.wait(1500);
   const badge = await p.$('#tiles .tile[data-ti="0"] [data-dslnot="cf"]'); if (badge){ await cap.glide(badge, {scroll: false}); await cap.wait(2200); }
   await p.keyboard.press('Escape'); await cap.wait(1300);
   // remove the slicer, then listen to a chart

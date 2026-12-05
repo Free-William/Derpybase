@@ -51,7 +51,8 @@ const M = [
   ['members who moved keeps everyone', 'if (movers){ for (const [mm, vs]', 'if (false){ for (const [mm, vs]'],
   ['a slicer the claims lack is applied anyway', "if (r.ok){ out.filters.push(fid(s.dim));", "if (true){ out.filters.push(fid(s.dim));"],
 ];
-let caught = 0; const missed = [];
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally(), missed = [];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'flowmut-'));
 for (const [name, from, to] of M){
   const k = src.split(from).length - 1;
@@ -59,10 +60,10 @@ for (const [name, from, to] of M){
   const f = path.join(tmp, 'studio.html'); fs.writeFileSync(f, src.replace(from, to));
   let r = spawnSync(process.execPath, [path.join(__dirname, 'test_flow.js'), f], {encoding: 'utf8', timeout: 300000});
   // a rule that lives in core.js is also checked by test_core.js on the store (node, no browser)
-  if (r.status === 0 && core.includes(from)){ const cf = path.join(tmp, 'core.js'); fs.writeFileSync(cf, core.replace(from, to)); r = spawnSync(process.execPath, [path.join(__dirname, 'test_core.js')], {encoding: 'utf8', env: Object.assign({}, process.env, {FLOW_CORE: cf})}); }
-  const ok = r.status !== 0; ok ? caught++ : missed.push(name);
-  console.log(`${ok ? 'caught' : 'MISSED'}  ${name}${ok ? '  (' + ((r.stdout.match(/^FAIL .*/m) || ['ERROR'])[0].slice(5, 90)) + ')' : ''}`);
+  if (verdict(r) !== 'caught' && core.includes(from)){ const cf = path.join(tmp, 'core.js'); fs.writeFileSync(cf, core.replace(from, to)); r = spawnSync(process.execPath, [path.join(__dirname, 'test_core.js')], {encoding: 'utf8', env: Object.assign({}, process.env, {FLOW_CORE: cf})}); }
+  const v = T.add(name, r);
+  console.log(`${v === 'caught' ? 'caught' : v === 'survived' ? 'MISSED' : 'NOT CAUGHT (' + v + ')'}  ${name}  (${why(r)})`);
 }
 fs.rmSync(tmp, {recursive: true, force: true});
-console.log(`${caught}/${M.length} mutations caught`);
-process.exit(missed.length ? 1 : 0);
+console.log(T.line('mutations', M.length) + (missed.length ? `; skipped: ${missed.join('; ')}` : ''));
+process.exit(T.ok(M.length) && !missed.length ? 0 : 1);

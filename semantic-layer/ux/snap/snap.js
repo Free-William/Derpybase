@@ -60,6 +60,15 @@ function plainWhy(m, d, facts){
   return `${nameOf(m)} is counted from ${(facts||[]).map(f => FNAME[f]).join(' and ')}, and those rows don't record a ${nameOf(d).toLowerCase()}. Putting them together would repeat the same numbers on every ${nameOf(d).toLowerCase()}, so Studio won't.`;
 }
 SNAP.fit = fit; SNAP.teethOf = teethOf;
+// The second fix for a ratio refused by a claim-only dimension (PMPM by Specialty): the same ratio with ALL member
+// months in scope as its denominator, a separately named measure (allDenFor in the page). Returns the measures to
+// swap, or null when the refusal has no such fix.
+function allDenSwap(id, F){
+  if (typeof allDenFor!=='function' || !F || !F.clashes) return null;
+  const isM = !!MEAS[id], ms = isM ? [id] : F.clashes.filter(m => MEAS[m]), dims = isM ? state.rows : [...state.rows, id];
+  return ms.length && ms.every(m => allDenFor(m, dims)) ? ms : null;
+}
+SNAP.allDenSwap = allDenSwap;
 
 // ------------------------------------------------------------ drawing: teeth on each piece, the plate, the chart piece
 function keySVG(id){
@@ -140,7 +149,7 @@ function renderAs(fresh){
 // "fits next": a short, honest list of pieces that would snap in now, from the dictionary's own pairings and references
 function nextFor(sh){
   const on = new Set([...state.rows, ...state.vals, ...state.filters]);
-  const ok = id => !on.has(id) && FB[id] && FB[id].status==='built' && FB[id].approval==='approved' && FB[id].sensitivity!=='restricted' && home(id)===sh && fit(id).ok;
+  const ok = id => !on.has(id) && FB[id] && inProject(id) && FB[id].status==='built' && FB[id].approval==='approved' && FB[id].sensitivity!=='restricted' && home(id)===sh && fit(id).ok;
   const byRefs = (a, b) => (REFS[b]||0) - (REFS[a]||0);
   if (sh==='rows'){
     if (state.rows.length >= 3 || !state.vals.length) return [];
@@ -286,6 +295,9 @@ function refuse(id, F, x, y){
   const pop = document.createElement('div'); pop.className = 'snappop'; pop.setAttribute('role', 'alertdialog'); pop.setAttribute('aria-label', 'This piece won’t fit');
   const acts = [];
   if (F.clashes) acts.push(`<button class="go" data-snapswap="${id}">Swap: take out ${esc(F.clashes.map(nameOf).join(', '))}, snap in ${esc(nameOf(id))}</button>`);
+  const ad = allDenSwap(id, F);
+  if (ad){ const d = MEAS[id] ? F.clashes[0] : id, alts = ad.map(m => allDenFor(m, MEAS[id] ? state.rows : [...state.rows, id]));
+    acts.push(`<button class="go" data-snapallden="${id}" title="Builds ${esc(alts.map(nameOf).join(', '))}: each ${esc(nameOf(d).toLowerCase())}'s numerator over every member's member months. A contribution to the overall figure, not a rate for that ${esc(nameOf(d).toLowerCase())}'s members.">Use all member months as the denominator: ${esc(alts.map(nameOf).join(', '))}</button>`); }
   if (F.swapTo && FB[F.swapTo]) acts.push(`<button class="go" data-snapuse="${F.swapTo}">Use ${esc(nameOf(F.swapTo))} instead</button>`);
   if (F.alt && FB[F.alt]) acts.push(`<button class="go" data-snapuse="${F.alt}">Use ${esc(nameOf(F.alt))} instead</button>`);
   acts.push('<button data-snapclose>Leave it out</button>');
@@ -341,6 +353,10 @@ $('#buildpane').addEventListener('click', e => {
   const v = e.target.closest('[data-snapviz]'); if (v){ $('#vizbar').scrollIntoView({block:'nearest', behavior: reduced() ? 'auto' : 'smooth'}); const c = $(`#vizbar .vcard[data-viz="${v.dataset.snapviz}"]`); c && (c.classList.remove('flash'), void c.offsetWidth, c.classList.add('flash')); return; }
   const t = e.target.closest('[data-snapviz-try]'); if (t){ snapViz(t.dataset.snapvizTry, 0, 0); return; }
   const sw = e.target.closest('[data-snapswap]'); if (sw){ const id = sw.dataset.snapswap, F = fit(id); (F.clashes||[]).forEach(c => { const s = home(c); state[s] = state[s].filter(x => x!==c); }); closePop(false); const F2 = fit(id); if (F2.ok && !F2.dup) snapIn(id, null); else if (!F2.ok) refuse(id, F2, innerWidth/2, 200); else renderAll(); return; }
+  const al = e.target.closest('[data-snapallden]'); if (al){ const id = al.dataset.snapallden, F = fit(id), ms = allDenSwap(id, F) || []; closePop(false);
+    if (MEAS[id]){ const alt = allDenFor(id, state.rows), F2 = alt ? fit(alt) : {ok:false, why:'No all-member denominator for this measure.'}; if (F2.ok && !F2.dup) snapIn(alt, null); else if (!F2.ok) refuse(alt || id, F2, innerWidth/2, 200); else renderAll(); }
+    else { const dims = [...state.rows, id]; state.vals = state.vals.map(m => ms.includes(m) ? allDenFor(m, dims) : m); snapIn(id, null); }
+    return; }
   const so = e.target.closest('[data-snapout]'); if (so){ const ids = so.dataset.snapout.split(','); state.rows = state.rows.filter(x => !ids.includes(x)); renderAll(); say(`${ids.map(nameOf).join(', ')} taken out. ${sentence()}`); return; }
   const hb = e.target.closest('[data-snaphelp]'); if (hb){ SNAP.help = !SNAP.help; renderPlate(false); const b = $('[data-snaphelp]'); b && b.focus(); return; }
   const u = e.target.closest('[data-snapuse]'); if (u){ closePop(false); const F = fit(u.dataset.snapuse); if (F.ok) snapIn(u.dataset.snapuse, null); else refuse(u.dataset.snapuse, F, innerWidth/2, 200); return; }
@@ -415,6 +431,9 @@ async function replay(){
   const X = SNAP.extras || [], xs = X.map(x => x.save()); // other piece kinds (parameters) replay after the sentence's rails
   board.classList.add('busy'); board.setAttribute('aria-busy', 'true'); HIST.restoring = true; // the replay is one step for undo, not one per piece
   try {
+    // the pieces come from the project set: show them found and ticked in the picker first (borrowed while the board is empty)
+    if (window.PICKER) await PICKER.rehearse([...saved.vals, ...saved.rows, ...saved.filters].filter(id => FB[id]), {wait, keep: false, stopped: () => SNAP.stop});
+    if (SNAP.stop) throw new Error('stopped');
     state.rows = []; state.vals = []; state.filters = []; state.viz = 'table'; X.forEach(x => x.clear()); renderAll(); say('Building the sentence from empty.');
     await wait(450);
     for (const [sh, ids] of [['vals', saved.vals], ['rows', saved.rows], ['filters', saved.filters]]){
@@ -427,6 +446,7 @@ async function replay(){
     say(`Done. ${sentence()}`);
   } catch (err) { Object.assign(state, saved); X.forEach((x, i) => x.restore(xs[i])); renderAll(); say(`Stopped. ${sentence()}`); }
   finally {
+    window.PICKER && PICKER.release();
     HIST.restoring = false; board.classList.remove('busy'); board.removeAttribute('aria-busy');
     SNAP.busy = false; SNAP.stop = false; btn && (btn.textContent = '\u25b6 Snap it together', btn.setAttribute('aria-pressed', 'false')); renderBuild();
   }

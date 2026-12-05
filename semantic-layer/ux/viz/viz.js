@@ -228,14 +228,14 @@
       box: N('native', 'extension', ['row_level'], {tableau: 'box plot from Show Me', powerbi: 'no built-in box plot; AppSource custom visuals only'}),
       hist: N('native', 'native', ['row_level'], {tableau: 'bins on a bar mark', powerbi: 'bin group on a column chart'}),
       treemap: N('native', 'native', ['rows'], {tableau: 'square mark (treemap)', powerbi: 'treemap'}),
-      waterfall: N('native', 'native', ['rows'], {tableau: 'Gantt bars on a running total', powerbi: 'waterfall chart'}),
-      pie: N('native', 'native', ['rows'], {tableau: 'pie mark (donut by dual axis)', powerbi: 'donut chart'}),
+      waterfall: N('extension', 'native', ['rows'], {tableau: 'no waterfall mark: a workaround of Gantt bars sized by a running total table calculation', powerbi: 'waterfall chart'}),
+      pie: N('extension', 'native', ['rows'], {tableau: 'the pie mark is built in; a donut is a workaround of two pies on a dual axis with a blank one on top', powerbi: 'donut chart'}),
       tree: N('drawn', 'drawn', ['rows'], {tableau: 'no hierarchy-block chart', powerbi: 'the decomposition tree is a different view'}),
       sankey: N('extension', 'extension', ['rows'], {tableau: "Tableau's Sankey viz extension", powerbi: 'AppSource Sankey custom visual'}),
       graph: N('drawn', 'drawn', ['rows'], {tableau: 'no node-link layout', powerbi: 'no built-in network visual'}),
       crosstab: N('native', 'native', ['rows'], {tableau: 'text table (crosstab) with Analysis > Totals; a ratio total is recomputed only when the measure is an aggregate calculation such as SUM([Paid]) / SUM([Member months]); refused totals and suppressed cells are drawn by DERPYBase', powerbi: 'matrix visual with row and column subtotals; a DIVIDE(SUM(...), SUM(...)) measure is recomputed at each total; refused totals and suppressed cells are drawn by DERPYBase'}),
-      map: N('native', 'native', ['rows', 'geometry'], {tableau: 'filled map; ZIP3 is not a built-in geographic role, so it needs a spatial file of ZIP3 shapes joined to the data', powerbi: 'filled map (Bing; Microsoft lists the Bing map visuals as scheduled for deprecation, replaced by Azure Maps) cannot geocode ZIP3; the shape map takes a custom TopoJSON but is still a preview feature (checked 2026-12-04)'}),
-      belief: N('native', 'native', ['rows', 'cutoffs'], {tableau: 'a line coloured by cutoff, once DERPYBase supplies the values at every cutoff', powerbi: 'a line with the cutoff as its legend, from DERPYBase values'}),
+      map: N('extension', 'extension', ['rows', 'geometry'], {tableau: 'filled map; ZIP3 is not a built-in geographic role, so it needs a spatial file of ZIP3 shapes joined to the data', powerbi: 'filled map (Bing; Microsoft lists the Bing map visuals as scheduled for deprecation, replaced by Azure Maps) cannot geocode ZIP3; the shape map takes a custom TopoJSON but is still a preview feature (checked 2026-12-04)'}),
+      belief: N('extension', 'extension', ['rows', 'cutoffs'], {tableau: 'the line coloured by cutoff is built in, but the value at every cutoff has to come from an extra file DERPYBase computes', powerbi: 'the line with the cutoff as its legend is built in, but the value at every cutoff has to come from an extra file DERPYBase computes'}),
     },
     calc: {
       pct_total: N('native', 'native', ['rows'], {tableau: 'quick table calculation: percent of total', powerbi: 'show value as percent of grand total'}),
@@ -256,7 +256,7 @@
       ghost: N('drawn', 'drawn', ['rows', 'prior_cutoff'], {tableau: 'no prior-cutoff overlay', powerbi: 'no prior-cutoff overlay'}),
       nest: N('native', 'native', ['rows'], {tableau: 'nested headers', powerbi: 'hierarchical axis'}),
       facet: N('native', 'native', ['rows'], {tableau: 'panes on rows or columns', powerbi: 'small multiples'}),
-      top_n: N('native', 'native', ['rows'], {tableau: 'top N filter', powerbi: 'top N filter'}),
+      top_n: N('extension', 'extension', ['rows'], {tableau: 'the top N filter drops the rest; an Other bucket needs a set and a calculated field that folds the rest into it', powerbi: 'the Top N filter drops the rest; an Other bucket needs a calculated table or a DAX measure over a disconnected member list'}),
       labels: N('native', 'native', ['rows'], {tableau: 'mark labels', powerbi: 'data labels'}),
       replay: N('drawn', 'drawn', ['rows'], {tableau: 'no recorded replay', powerbi: 'no recorded replay'}),
       suppress: N('drawn', 'drawn', ['rows'], {tableau: 'no built-in small-cell suppression; a calculated field can blank small cells, and complementary suppression is left to the author', powerbi: 'no built-in small-cell suppression; a measure can blank small cells, and complementary suppression is left to the author'}),
@@ -280,6 +280,23 @@
       states: N('drawn', 'drawn', ['rows', 'holds'], {tableau: 'can colour or shape by a state field; the badge, the off-axis ring and the held count are drawn', powerbi: 'can colour by a state field; the badge, the off-axis ring and the held count are drawn'}),
     },
   };
+  // a plain-words name for every entry (the landing page's table prints these)
+  DV.NATIVE_LABELS = {
+    table: 'Table', line: 'Line', area: 'Area', bar: 'Bars', combo: 'Combo (two axes)', point: 'Scatter and bubble', heat: 'Heatmap', kpi: 'KPI cards',
+    box: 'Box and strip', hist: 'Histogram', treemap: 'Treemap', waterfall: 'Waterfall', pie: 'Donut', tree: 'Tree blocks', sankey: 'Sankey',
+    graph: 'Network', crosstab: 'Crosstab (matrix)', map: 'Filled map', belief: 'Belief over time',
+    pct_total: 'Percent of total', running: 'Running total', pop: 'Change vs previous', pop_pct: '% change vs previous', sply: 'Same period last year',
+    ytd: 'Year to date', rolling3: 'Rolling 3 periods', rolling12: 'Rolling 12 periods', rank: 'Rank',
+    ref_avg: 'Average line', ref_median: 'Median line', ref_target: 'Target line', ref_iqr: 'Middle-half band', ghost: 'Ghost at a prior cutoff',
+    nest: 'Nested axis', facet: 'Small multiples', top_n: 'Top N with Other', labels: 'Data labels', replay: 'Replay the build',
+    suppress: 'Small-cell suppression', slicer: 'Slicers', slicer_range: 'Range slicer on a date', cross_filter: 'Click a chart to cross-filter',
+    cross_highlight: 'Cross-highlight', slicer_reach: "Says when a slicer can't reach a tile, and why",
+    flow_map: 'Flows: nodes on a map', flow_bubbles: 'Flows: bubbles sized by a measure', flow_network: 'Flows: network of links',
+    flow_sankey: 'Flows: Sankey bands', flow_alluvial: 'Flows: alluvial steps', flow_dots: 'Flows: members as travelling dots',
+    flow_nodes: 'Flows: merge nodes by dragging', flow_hy_payer: 'Flows: a chart inside each node', flow_hy_strip: 'Flows: journey strip beside the dots',
+    states: 'Result states on every mark',
+  };
+  Object.values(DV.NATIVE).forEach(g => Object.entries(g).forEach(([id, e]) => { e.label = DV.NATIVE_LABELS[id] || id; }));
   // {level, note, needs} for one item and tool; target 'advanced' allows everything
   DV.native = (kind, id, tool) => { const e = (DV.NATIVE[kind] || {})[id]; return e ? {level: e[tool], note: e.note[tool], needs: e.needs} : {level: 'drawn', note: 'not in the native-support table', needs: ['rows']}; };
   DV.allowed = (kind, id, target) => !target || target === 'advanced' || DV.native(kind, id, target).level === 'native';
@@ -327,7 +344,7 @@
         G.cells.forEach(x => { if (!hasVal(x.st[m])) return; const key = scope === 'x' ? String(x.kv[along]) : '*'; tot[key] = (tot[key] || 0) + x.v[m]; });
         const anyPartial = {}; G.cells.forEach(x => { if (x.st[m] === 'partial') anyPartial[scope === 'x' ? String(x.kv[along]) : '*'] = true; });
         G.cells.forEach(x => { if (!hasVal(x.st[m])) return; const key = scope === 'x' ? String(x.kv[along]) : '*'; x.v[m] = tot[key] ? x.v[m] / tot[key] : null; if (x.v[m] == null) x.st[m] = 'none'; else if (anyPartial[key] && x.st[m] !== 'partial') { x.st[m] = 'partial'; x.note = 'a share of a partial total'; } });
-        Object.assign(f, {name: `${orig.name} · % of total${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => (100 * v).toFixed(1) + '%', additive: true, ratio: false, unit: '%', derived: op});
+        Object.assign(f, {name: `${orig.name} · % of total${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => (100 * v).toFixed(1) + '%', additive: true, ratio: false, unit: '%', exp: {mul: 100, dp: 2, unit: 'percent'}, derived: op});
       } else if (op === 'running' || op === 'pop' || op === 'pop_pct') {
         const groups = {};
         G.cells.forEach(x => { (groups[groupKey(x, along)] = groups[groupKey(x, along)] || {})[String(x.kv[along])] = x; });
@@ -359,7 +376,7 @@
         });
         if (op === 'running') Object.assign(f, {name: `${orig.name} · running total`, derived: op, cumulative: true});
         if (op === 'pop') Object.assign(f, {name: `${orig.name} · change vs previous ${nameOf(F, along).toLowerCase()}`, derived: op, additive: false, signed: true});
-        if (op === 'pop_pct') Object.assign(f, {name: `${orig.name} · % change vs previous ${nameOf(F, along).toLowerCase()}`, fmt: v => (v >= 0 ? '+' : '') + (100 * v).toFixed(1) + '%', derived: op, additive: false, ratio: false, signed: true, unit: '%'});
+        if (op === 'pop_pct') Object.assign(f, {name: `${orig.name} · % change vs previous ${nameOf(F, along).toLowerCase()}`, fmt: v => (v >= 0 ? '+' : '') + (100 * v).toFixed(1) + '%', derived: op, additive: false, ratio: false, signed: true, unit: '%', exp: {mul: 100, dp: 2, unit: 'percent'}});
       } else if (op === 'ytd' || op === 'rolling3' || op === 'rolling12' || op === 'sply') {
         const N = op === 'rolling3' ? 3 : 12, groups = {};
         G.cells.forEach(x => { (groups[groupKey(x, along)] = groups[groupKey(x, along)] || {})[String(x.kv[along])] = x; });
@@ -395,7 +412,7 @@
         const scope = R.color && along ? 'x' : 'all', groups = {};
         G.cells.forEach(x => { if (hasVal(x.st[m])) (groups[scope === 'x' ? String(x.kv[along]) : '*'] = groups[scope === 'x' ? String(x.kv[along]) : '*'] || []).push(x); });
         Object.values(groups).forEach(g => { g.sort((a, b) => b.base[m] - a.base[m]); let rank = 0, last = null; g.forEach((x, i) => { if (x.base[m] !== last) rank = i + 1; last = x.base[m]; x.v[m] = rank; }); });
-        Object.assign(f, {name: `${orig.name} · rank${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => '#' + v, additive: false, ratio: false, derived: op, rank: true});
+        Object.assign(f, {name: `${orig.name} · rank${scope === 'x' ? ' within each ' + nameOf(F, along).toLowerCase() : ''}`, fmt: v => '#' + v, additive: false, ratio: false, derived: op, rank: true, exp: {dp: 0, unit: 'rank'}});
       }
     }
     G.calcApplied = op;
@@ -432,9 +449,10 @@
   // A field marked restricted (Studio: ZIP3) is read only by the crosstab and the map, and only after this runs. A cell
   // with a value and fewer than k members behind it (c.pop) is suppressed: its value, numerator, denominator, held count
   // and member count are removed, and it can't be drilled. k defaults to 11, the CMS cell-size rule (no cell of 1 to 10).
-  // With complementary: true (the map, which shows a total), more cells are suppressed, smallest first, until the hidden
-  // cells are at least two and hold at least k members together, so the total minus the visible areas reveals no single
-  // area and no small group. Without it (the crosstab), any total that contains a suppressed cell is refused instead.
+  // With complementary: true, more cells are suppressed, smallest first, until the hidden cells are at least two and hold
+  // at least k members together, so a total minus the visible areas reveals no single area and no small group; it still
+  // reveals the hidden block's sum, so no view uses it to show a total. Every view (Table, Crosstab, Map) suppresses
+  // without it, and any total that contains a suppressed cell is withheld instead.
   DV.SUPPRESS_K = 11;
   function restrictedIn(F) { return F.dims.filter(d => fld(F, d).restricted); }
   function kOf(F, d) { const s = fld(F, d).suppress; return s ? (typeof s === 'object' && s.k) || DV.SUPPRESS_K : 0; }
@@ -479,10 +497,13 @@
     out.held = src.reduce((a, c) => a + (+c.held[m] || 0), 0); out.inc = src.some(c => incOf(F, c));
     const partial = out.held > 0 || src.some(c => c.st[m] === 'partial');
     if (f.ratio) {
-      let A = null, B = null;
+      // a denominator shared by several cells (parts[4], its group key: an all-member denominator not split by a
+      // dimension it doesn't carry) is counted once per group, so the total is the overall ratio, not N times it
+      let A = null, B = null; const denSeen = new Set();
       for (const c of src) { const p = c.parts && c.parts[m];
         if (!p) { if (hasVal(c.st[m])) return no(`${nameOf(F, m)} is a ratio of sums, and a cell in this total carries no numerator and denominator; a ratio total is never a sum or an average of ratios`); continue; }
-        if (p[0] != null) A = (A || 0) + p[0]; if (p[1] != null) B = (B || 0) + p[1]; }
+        if (p[0] != null) A = (A || 0) + p[0];
+        if (p[1] != null && !(p[4] != null && denSeen.has(p[4]))) { if (p[4] != null) denSeen.add(p[4]); B = (B || 0) + p[1]; } }
       if (A == null || !B) return out;
       let k = f.scale; if (k == null) { const c = src.find(x => hasVal(x.st[m]) && x.parts[m] && x.parts[m][0] && x.parts[m][1]); k = c ? c.v[m] * c.parts[m][1] / c.parts[m][0] : 1; }
       return Object.assign(out, {v: k * A / B, parts: [A, B], st: partial ? 'partial' : 'ok'});
@@ -589,6 +610,9 @@
     const i = ctx.marks.push(mk) - 1;
     return ` data-dv="${i}" role="graphics-symbol" aria-label="${esc(mk.aria || mk.lines.join(', '))}"${mk.cf ? ` data-cfd="${esc(mk.cf[0])}" data-cfv="${esc(mk.cf[1])}"` : ''}${ctx.anim ? ` class="dv-in ${mk.cls || ''}" style="--d:${Math.round(mk.delay || 0)}ms"` : mk.cls ? ` class="${mk.cls}"` : ''}`;
   }
+  // a ratio's numerator or denominator in words and display units ("Paid amount (settled) $18,570"), never raw storage units
+  const partTxt = (F, m, i, v) => { const p = (fld(F, m).partsOf || [])[i]; if (v == null) return (p ? p.name + ' ' : '') + 'none'; return p ? `${p.name} ${p.fmt ? p.fmt(v) : expV(p.exp, v)}` : String(+(+v).toFixed(2)); };
+  DV.partTxt = partTxt;
   function stateLine(F, m, c) {
     const st = c.st[m], out = [];
     if (st === 'partial') out.push(`⏸ partial: ${c.held[m] ? c.held[m] + ' held chain(s) not counted' : 'held chains not counted'}`);
@@ -599,7 +623,7 @@
     if (st === 'suppressed') out.push(c.sup === 'complementary' ? 'suppressed to protect a smaller area: with it shown, a hidden cell could be worked out from the total (complementary suppression)' : `suppressed: fewer than ${c.supK || DV.SUPPRESS_K} members, so the value is not shown (small-cell rule)`);
     if (c.note && st !== 'none') out.push(c.note);
     if (c.note && st === 'none' && c.note !== 'no eligible result') out.push(c.note);
-    const p = c.parts && c.parts[m]; if (p && p[0] != null) out.push(`= ${p[2] || ''}${p[0]} ÷ ${p[3] || ''}${p[1]}, each summed first`);
+    const p = c.parts && c.parts[m]; if (p && p[0] != null) out.push(`= ${p[2] || partTxt(F, m, 0, p[0])} ÷ ${p[3] || partTxt(F, m, 1, p[1])}, each summed first`);
     return out;
   }
 
@@ -1003,7 +1027,7 @@
         if (g.absent) lines.push('no eligible result (not a zero): no fact has this combination');
         if (st === 'partial') lines.push(`⏸ partial: ${g.held ? g.held + ' held chain(s) not counted' : 'held chains not counted'}`);
         if (st === 'unknown') lines.push(g.why);
-        if (hasVal(st) && g.parts) lines.push(`= ${g.parts[0]} ÷ ${g.parts[1]}: numerators and denominators summed first, then divided`);
+        if (hasVal(st) && g.parts) lines.push(`= ${partTxt(F, m, 0, g.parts[0])} ÷ ${partTxt(F, m, 1, g.parts[1])}: numerators and denominators summed first, then divided`);
         else if (hasVal(st) && tot) lines.push('sum of the cells that have a value');
       }
       if (g.inc) lines.push('includes an incomplete period');
@@ -1083,7 +1107,7 @@
     const sx = box.x + mw + 20, sw = side; let y = box.y + 14;
     const tot = aggregate(F, F.cells, [d], m);
     g += T(sx, y, 'All areas', {c: 'dv-t dv-axname'}); y += 22;
-    if (hasVal(tot.st)) { g += `<text x="${r1(sx)}" y="${r1(y)}" class="dv-t" style="font-size:20px;font-weight:700;fill:#1c1c21"${markAttrs(ctx, {lines: [`All areas · ${nameOf(F, m)}: ${fmtOf(F, m, tot.v)}`, tot.parts ? `= ${tot.parts[0]} ÷ ${tot.parts[1]}: numerators and denominators summed first, then divided` : 'sum of the areas with a value', ...(tot.st === 'partial' ? [`⏸ partial: ${tot.held} held chain(s) not counted`] : []), ...(F.suppression && F.suppression.primary ? ['includes the suppressed areas, which are protected by complementary suppression'] : [])], k: null, m, cls: 'dv-tot'})}>${esc(fmtOf(F, m, tot.v))}</text>`; if (tot.st === 'partial') g += badge(sx + 8 + 11 * fmtOf(F, m, tot.v).length, y - 7); y += 16; }
+    if (hasVal(tot.st)) { g += `<text x="${r1(sx)}" y="${r1(y)}" class="dv-t" style="font-size:20px;font-weight:700;fill:#1c1c21"${markAttrs(ctx, {lines: [`All areas · ${nameOf(F, m)}: ${fmtOf(F, m, tot.v)}`, tot.parts ? `= ${partTxt(F, m, 0, tot.parts[0])} ÷ ${partTxt(F, m, 1, tot.parts[1])}: numerators and denominators summed first, then divided` : 'sum of the areas with a value', ...(tot.st === 'partial' ? [`⏸ partial: ${tot.held} held chain(s) not counted`] : []), ...(F.suppression && F.suppression.primary ? ['includes the suppressed areas, which are protected by complementary suppression'] : [])], k: null, m, cls: 'dv-tot'})}>${esc(fmtOf(F, m, tot.v))}</text>`; if (tot.st === 'partial') g += badge(sx + 8 + 11 * fmtOf(F, m, tot.v).length, y - 7); y += 16; }
     else { g += T(sx, y, tot.st === 'refused' ? 'withheld' : DV.STATES[tot.st] || tot.st, {c: 'dv-t', fs: 14, w: 600, fill: '#6a6458'}); y += 15; wrap((tot.why || '').replace(/^withheld: /, ''), 40).forEach(l => { g += T(sx, y, l, {c: 'dv-t dv-note'}); y += 12; }); }
     g += T(sx, y, nameOf(F, m), {c: 'dv-t dv-ax'}); y += 24;
     if (off.length) {
@@ -1095,7 +1119,7 @@
     }
     const sup = F.suppression;
     const note = [`Tiles are ${nameOf(F, d)} areas placed on a hex grid near each area's centre (the mean of its ZIP Code Tabulation Area centres, moved up to ${Math.ceil(Math.max(...G.tiles.map(t => t.moved)))} km to fit); they are not ${nameOf(F, d)} boundaries. State and county lines: US Census Bureau, via us-atlas.`,
-      sup && (sup.primary || sup.complementary) ? `${nameOf(F, d)} is restricted: ${sup.primary} area${sup.primary === 1 ? '' : 's'} with fewer than ${sup.k} ${sup.unit} ${sup.primary === 1 ? 'is' : 'are'} suppressed${sup.complementary ? `, and ${sup.complementary} more ${sup.complementary === 1 ? 'is' : 'are'} hidden so the suppressed ones can't be worked out from the total (complementary suppression)` : ''}.` : restricted ? `${nameOf(F, d)} is restricted: areas with fewer than ${kOf(F, d)} members would be suppressed; none are here.` : ''].filter(Boolean).join(' ');
+      sup && (sup.primary || sup.complementary) ? `${nameOf(F, d)} is restricted: ${sup.primary} area${sup.primary === 1 ? '' : 's'} with fewer than ${sup.k} ${sup.unit} ${sup.primary === 1 ? 'is' : 'are'} suppressed${sup.complementary ? `, and ${sup.complementary} more ${sup.complementary === 1 ? 'is' : 'are'} hidden so the suppressed ones can't be worked out from the total (complementary suppression)` : ', and the total of all areas is withheld, so they can\'t be worked out by subtraction'}.` : restricted ? `${nameOf(F, d)} is restricted: areas with fewer than ${kOf(F, d)} members would be suppressed; none are here.` : ''].filter(Boolean).join(' ');
     const legend = `<span class="dv-ramp"><i style="background:linear-gradient(90deg,${seqP(0)},${seqP(.5)},${seqP(1)})"></i>${esc(vals.length ? `${fld(F, m).axisFmt ? fld(F, m).axisFmt(lo) : fmtOf(F, m, lo)} → ${fld(F, m).axisFmt ? fld(F, m).axisFmt(hi) : fmtOf(F, m, hi)}` : 'no values')} ${esc(nameOf(F, m))}</span><span class="dv-cue"><i class="dv-sw dv-sw-n"></i>no member in this area</span>`;
     return {svg: g, legend, note: esc(note)};
   }
@@ -1147,7 +1171,10 @@
     if (S.topN) F = DV.topN(F, S);
     const R = DV.resolve(F, S); R.mark = S.mark;
     const why = mark.check(F, R); if (why) return {refused: `${mark.label}: ${why}.`.replace(/\.\.$/, '.'), marks: []};
-    if (rdims.length) F = DV.suppress(F, {complementary: S.mark === 'map'});
+    // one rule for every view that reads a restricted dimension (Table, Crosstab, Map): small cells are suppressed and
+    // any total that contains one is withheld, so the hidden block can't be worked out by subtraction (practitioner
+    // review 2026-12-04: the map printed "All areas 2,646" beside 2,153 visible, giving the suppressed 493 away)
+    if (rdims.length) F = DV.suppress(F, {complementary: false});
     if (ctx.ghost && S.calc && S.calc.op) { const gc = DV.calc(ctx.ghost, S); ctx.ghost = gc.refused ? null : gc; }
     if (ctx.ghost && F.topKeep) { const {d, keep} = F.topKeep; ctx.ghost = Object.assign({}, ctx.ghost, {cells: ctx.ghost.cells.filter(c => keep.has(String(c.kv[d])) || keep.has(c.kv[d]))}); }
     const W = ctx.width || 800, mini = ctx.mini;
@@ -1262,11 +1289,31 @@
 
   // ------------------------------------------------------------------ exports
   const csvQ = s => { if (typeof s !== 'number') { s = String(s ?? ''); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; } else s = String(s); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  // Values leave in display units, never storage units: a field may declare exp = {div, mul, dp, unit} (money stored
+  // in cents carries div:100, dp:2, unit:'USD'), and a ratio declares partsOf = [{name, exp}, {name, exp}] for its
+  // numerator and denominator. Dimension members leave as their display names (field.label), with a code column
+  // beside them when a name differs from its code.
+  const expV = (e, v) => { if (v == null || v === '' || Number.isNaN(+v)) return ''; e = e || {}; const x = +v * (e.mul || 1) / (e.div || 1); return e.dp == null ? +x.toFixed(6) : x.toFixed(e.dp); };
+  const expH = (name, e) => name + (e && e.unit ? ', ' + e.unit : '');
+  DV.expValue = (F, m, v) => expV(fld(F, m).exp, v);
+  // 'Period complete': no when the cell's own period is still filling; a frame may say more with F.periodOf(c, own),
+  // e.g. 'partial' for a figure over several months when any month in its scope is immature (Studio: all-period PMPM).
+  const periodOf = (F, c) => { const own = F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'; return (F.periodOf && F.periodOf(c, own)) || own; };
+  DV.periodOf = periodOf;
   DV.csv = function (F, R, meta = {}) {
     const ms = (R && R.y) || F.meas;
-    const head = [...F.dims.map(d => nameOf(F, d)), ...ms.flatMap(m => [nameOf(F, m), nameOf(F, m) + ' state', nameOf(F, m) + ' held chains', ...(F.cells.some(c => c.parts[m]) ? [nameOf(F, m) + ' numerator', nameOf(F, m) + ' denominator'] : [])]), 'Period complete'];
+    const labOf = (d, v) => { const f = fld(F, d); return meta.lab ? meta.lab(d, v) : f.label ? f.label(v) : v; };
+    const coded = F.dims.filter(d => F.cells.some(c => String(labOf(d, c.kv[d])) !== String(c.kv[d])));
+    const hasParts = m => !fld(F, m).derived && F.cells.some(c => c.parts[m] && c.parts[m][0] !== undefined);
+    const pOf = (m, i) => (fld(F, m).partsOf || [])[i] || {};
+    const head = [...F.dims.flatMap(d => coded.includes(d) ? [nameOf(F, d), nameOf(F, d) + ' code'] : [nameOf(F, d)]),
+      ...ms.flatMap(m => [expH(nameOf(F, m), fld(F, m).exp), nameOf(F, m) + ' state', nameOf(F, m) + ' held chains',
+        ...(hasParts(m) ? [0, 1].map(i => `${nameOf(F, m)} ${i ? 'denominator' : 'numerator'}${pOf(m, i).name ? ': ' + expH(pOf(m, i).name, pOf(m, i).exp) : ''}`) : [])]), 'Period complete'];
     const lines = [head.map(csvQ).join(',')];
-    F.cells.forEach(c => lines.push([...F.dims.map(d => c.kv[d]), ...ms.flatMap(m => [hasVal(c.st[m]) ? +(+c.v[m]).toFixed(6) : '', c.st[m], c.held[m] || 0, ...(F.cells.some(x => x.parts[m]) ? [c.parts[m] ? c.parts[m][0] : '', c.parts[m] ? c.parts[m][1] : ''] : [])]), F.dims.every(d => mature(F, d, c.kv[d])) && !c.inc ? 'yes' : 'no'].map(csvQ).join(',')));
+    F.cells.forEach(c => lines.push([...F.dims.flatMap(d => coded.includes(d) ? [labOf(d, c.kv[d]), c.kv[d]] : [c.kv[d]]),
+      ...ms.flatMap(m => [hasVal(c.st[m]) ? expV(fld(F, m).exp, c.v[m]) : '', c.st[m], c.held[m] || 0,
+        ...(hasParts(m) ? [0, 1].map(i => c.parts[m] ? expV(pOf(m, i).exp, c.parts[m][i]) : '') : [])]),
+      periodOf(F, c)].map(csvQ).join(',')));
     const foot = meta.receipt ? ['', '# ' + meta.receipt.replace(/\n/g, ' ')] : [];
     return lines.concat(foot).join('\n') + '\n';
   };

@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Pelican CRM</title>
+<style>
+:root { --brand:#1d4e89; --bg:#f4f6f9; --card:#fff; --text:#1c2430; --muted:#6b7689; --line:#dde2ea; --good:#2e7d4f; --bad:#b3261e; }
+* { box-sizing: border-box; }
+body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--text); }
+header { background:var(--brand); color:#fff; display:flex; align-items:center; gap:12px 24px; padding:6px 24px; min-height:56px; flex-wrap:wrap; position:sticky; top:0; z-index:5; }
+header h1 { font-size:18px; margin:0; font-weight:700; white-space:nowrap; }
+nav { display:flex; gap:4px; flex:1; flex-wrap:wrap; }
+nav a { color:#dbe7f5; text-decoration:none; padding:8px 12px; border-radius:6px; }
+nav a:hover, nav a.active { background:rgba(255,255,255,.16); color:#fff; }
+main { max-width:1100px; margin:24px auto; padding:0 16px; }
+h2 { font-size:22px; margin:0 0 4px; }
+.sub { color:var(--muted); margin:0 0 16px; }
+.toolbar { display:flex; gap:12px; align-items:center; margin:16px 0; flex-wrap:wrap; }
+.toolbar input[type=search] { flex:1; min-width:220px; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; color:var(--text); }
+button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+button.danger { color:var(--bad); }
+button:disabled { opacity:.5; cursor:default; }
+header button { background:transparent; border-color:rgba(255,255,255,.5); color:#fff; }
+table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); }
+textarea { padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
+th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+th { background:#eef2f7; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+td.num, th.num { text-align:right; }
+td.actions { white-space:nowrap; text-align:right; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+.kpi { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px; }
+.kpi .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+.kpi .value { font-size:24px; font-weight:700; margin-top:4px; }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:20px; }
+.panel h3 { margin:0 0 12px; font-size:15px; }
+.stage-row { display:grid; grid-template-columns:190px 1fr 110px; gap:10px; align-items:center; margin:8px 0; }
+.bar { background:#e9eef5; border-radius:4px; height:12px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--brand); }
+.overdue { color:var(--bad); font-weight:600; }
+.tag { display:inline-block; padding:2px 8px; border-radius:10px; background:#e3f3ea; color:var(--good); font-size:12px; }
+.empty { text-align:center; color:var(--muted); padding:24px; background:var(--card); border:1px solid var(--line); }
+ul.upcoming { margin:0; padding-left:18px; }
+#modal { position:fixed; inset:0; background:rgba(15,23,35,.45); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+#modal[hidden] { display:none; }
+.dialog { max-height:92vh; overflow:auto; background:#fff; border-radius:10px; width:min(480px,100%); padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+.dialog h3 { margin:0 0 12px; }
+.field { display:flex; flex-direction:column; margin-bottom:12px; }
+.field label { font-size:12px; color:var(--muted); margin-bottom:4px; font-weight:600; }
+.field input, .field select { padding:8px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; }
+.field input.invalid, .field select.invalid { border-color:var(--bad); }
+.err { color:var(--bad); font-size:12px; margin-top:3px; min-height:0; }
+#toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); padding:10px 16px; border-radius:8px; color:#fff; z-index:20; max-width:80vw; }
+#toast.bad { background:var(--bad); } #toast.good { background:var(--good); } #toast[hidden] { display:none; }
+header select, header input[type=date] { font:inherit; max-width:230px; }
+.dialog.wide { width:min(640px,100%); max-height:90vh; overflow:auto; }
+.dialog table th { width:38%; }
+.form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pelican CRM</h1>
+  <nav id="nav" aria-label="Main">
+    <a href="#/dashboard" data-route="dashboard">Dashboard</a>
+    <a href="#/accounts" data-route="accounts">Accounts</a>
+    <a href="#/contacts" data-route="contacts">Contacts</a>
+    <a href="#/opportunities" data-route="opportunities">Opportunities</a>
+    <a href="#/leads" data-route="leads">Leads</a>
+    <a href="#/tasks" data-route="tasks">Tasks</a>
+    <a href="#/quotes" data-route="quotes">Quotes</a>
+    <a href="#/approvals" data-route="approvals">Approvals</a>
+    <a href="#/policy" data-route="policy">Pricing policy</a>
+    <a href="#/pipeline" data-route="pipeline">Pipeline report</a>
+    <a href="#/enrichment" data-route="enrichment">Enrichment feed</a>
+    <a href="#/exceptions" data-route="exceptions">Pricing exceptions</a>
+    <a href="#/fasttrack" data-route="fasttrack">Fast-track review</a>
+    <a href="#/reports" data-route="reports">Reports</a>
+    <a href="#/regionreview" data-route="regionreview">Region review</a>
+  </nav>
+  <span id="hdr-user"></span>
+  <button type="button" data-action="reset" data-testid="reset">Reset sample data</button>
+</header>
+<main id="main"></main>
+<div id="modal" hidden></div>
+<script>
+(function () {
+  'use strict';
+
+  const KEY = 'pelican-crm-v1';
+  const STAGES = ['Prospecting', 'Discovery', 'Solution Design', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
+  const OPEN_STAGES = ['Prospecting', 'Discovery', 'Solution Design', 'Proposal', 'Negotiation'];
+  const BUSINESS_UNITS = ['Commercial', 'Public Sector'];
+  const LEGAL_GATED = ['Proposal', 'Negotiation', 'Closed Won'];
+  const LOSS_REASONS = ['Price', 'Competitor', 'No Decision', 'Product Gap', 'Timing'];
+  const STAGE_PROB = { 'Prospecting': 10, 'Discovery': 20, 'Solution Design': 40, 'Proposal': 60, 'Negotiation': 80, 'Closed Won': 100, 'Closed Lost': 0 };
+  // Old (5-stage / original) stage names -> new stage. Qualify/Develop/Propose are the names used in the change request;
+  // the app as built used Qualification. Prospecting, Proposal and Negotiation keep their names.
+  const STAGE_MAP = { 'Qualify': 'Discovery', 'Qualification': 'Discovery', 'Develop': 'Solution Design', 'Propose': 'Proposal' };
+  const INDUSTRIES = ['Manufacturing', 'Healthcare', 'Retail', 'Software', 'Logistics', 'Finance'];
+  const LEAD_STATUSES = ['New', 'Working', 'Qualified', 'Converted', 'Unqualified'];
+  const LEAD_SOURCES = ['Web', 'Referral', 'Trade Show', 'Partner', 'Cold Call', 'Retail Expo'];
+  // Codes used by marketing exports -> CRM lead source
+  const SOURCE_CODES = { 'EXPO-RETAIL': 'Retail Expo' };
+  const TERRITORIES = ['North America', 'EMEA', 'APAC'];
+  const COUNTRIES = {
+    'United Kingdom': { terr: 'EMEA', dial: '44', alias: ['uk', 'gb', 'great britain', 'england', 'scotland', 'wales', 'u.k.'] },
+    'Italy': { terr: 'EMEA', dial: '39', alias: ['italia'] },
+    'Germany': { terr: 'EMEA', dial: '49', alias: ['deutschland'] },
+    'Ireland': { terr: 'EMEA', dial: '353', alias: ['eire'] },
+    'Spain': { terr: 'EMEA', dial: '34', alias: ['españa', 'espana'] },
+    'France': { terr: 'EMEA', dial: '33', alias: [] },
+    'Netherlands': { terr: 'EMEA', dial: '31', alias: ['holland'] },
+    'United States': { terr: 'North America', dial: '1', alias: ['us', 'usa', 'u.s.', 'u.s.a.', 'united states of america'] },
+    'Canada': { terr: 'North America', dial: '1', alias: [] },
+    'Singapore': { terr: 'APAC', dial: '65', alias: ['sg'] },
+    'Australia': { terr: 'APAC', dial: '61', alias: [] },
+    'Japan': { terr: 'APAC', dial: '81', alias: [] },
+    'India': { terr: 'APAC', dial: '91', alias: [] }
+  };
+  const COLLECTIONS = ['accounts', 'contacts', 'opportunities', 'leads', 'tasks', 'quotes', 'exceptions'];
+  const BASE_COLLECTIONS = ['accounts', 'contacts', 'opportunities', 'leads', 'tasks'];
+  const PAGES = {}; // non-entity pages: key -> { title, render() }
+
+  const ENTITIES = {
+    accounts: {
+      label: 'Account', plural: 'Accounts', prefix: 'acc', sort: 'name',
+      fields: [
+        { key: 'name', label: 'Name', type: 'text', required: true, maxLength: 120 },
+        { key: 'industry', label: 'Industry', type: 'select', options: INDUSTRIES },
+        { key: 'city', label: 'City', type: 'text' },
+        { key: 'employees', label: 'Employees', type: 'number', min: 0, integer: true, format: 'count' },
+        { key: 'territory', label: 'Territory', type: 'select', options: TERRITORIES, required: true, default: () => (me().territory === 'All' ? '' : me().territory) }
+      ],
+      columns: ['name', 'industry', 'city', 'employees', 'territory']
+    },
+    contacts: {
+      label: 'Contact', plural: 'Contacts', prefix: 'con', sort: 'lastName',
+      fields: [
+        { key: 'firstName', label: 'First name', type: 'text', required: true },
+        { key: 'lastName', label: 'Last name', type: 'text', required: true },
+        { key: 'email', label: 'Email', type: 'email' },
+        { key: 'phone', label: 'Phone', type: 'text' },
+        { key: 'mobile', label: 'Mobile', type: 'text' },
+        { key: 'title', label: 'Title', type: 'text' },
+        { key: 'accountId', label: 'Account', type: 'ref', ref: 'accounts' }
+      ],
+      columns: ['lastName', 'firstName', 'email', 'phone', 'mobile', 'title', 'accountId']
+    },
+    opportunities: {
+      label: 'Opportunity', plural: 'Opportunities', prefix: 'opp', sort: 'closeDate',
+      fields: [
+        { key: 'name', label: 'Name', type: 'text', required: true },
+        { key: 'accountId', label: 'Account', type: 'ref', ref: 'accounts', required: true },
+        { key: 'amount', label: 'Amount (USD)', type: 'number', min: 0, required: true, format: 'money' },
+        { key: 'stage', label: 'Stage', type: 'select', options: STAGES, required: true, inline: true },
+        { key: 'salesTerritory', label: 'Sales Territory', type: 'text', readonly: true, computed: (o) => territoryOf('opportunities', o) },
+        { key: 'bookingEntity', label: 'Booking Entity (legal entity country)', type: 'text', editableBy: (o) => canEditBooking(o) },
+        { key: 'probability', label: 'Win probability %', type: 'number', min: 0, max: 100, format: 'pct' },
+        { key: 'businessUnit', label: 'Business unit', type: 'select', options: BUSINESS_UNITS, required: true, default: 'Commercial' },
+        { key: 'poNumber', label: 'Customer PO number', type: 'text' },
+        { key: 'awardReference', label: 'Contract award reference (Public Sector)', type: 'text' },
+        { key: 'lossReason', label: 'Loss reason', type: 'select', options: LOSS_REASONS },
+        { key: 'competitor', label: 'Competitor', type: 'text' },
+        { key: 'closeDate', label: 'Close date', type: 'date', required: true }
+      ],
+      columns: ['name', 'accountId', 'salesTerritory', 'bookingEntity', 'amount', 'stage', 'probability', 'closeDate'],
+      validate: (values, existing) => oppValidate(values, existing),
+      afterSave: (row, before) => oppSaved(row, before),
+      detailExtra: (row) => oppDetail(row)
+    },
+    leads: {
+      label: 'Lead', plural: 'Leads', prefix: 'lead', sort: 'lastName',
+      fields: [
+        { key: 'firstName', label: 'First name', type: 'text', required: true },
+        { key: 'lastName', label: 'Last name', type: 'text', required: true },
+        { key: 'company', label: 'Company', type: 'text' },
+        { key: 'email', label: 'Email', type: 'email' },
+        { key: 'phone', label: 'Phone', type: 'text' },
+        { key: 'mobile', label: 'Mobile', type: 'text' },
+        { key: 'title', label: 'Title', type: 'text' },
+        { key: 'notes', label: 'Notes', type: 'text' },
+        { key: 'country', label: 'Country', type: 'text' },
+        { key: 'annualRevenue', label: 'Annual revenue (USD)', type: 'number', min: 0, format: 'money' },
+        { key: 'team', label: 'Team', type: 'select', options: TERRITORIES },
+        { key: 'source', label: 'Source', type: 'select', options: LEAD_SOURCES },
+        { key: 'status', label: 'Status', type: 'select', options: LEAD_STATUSES, required: true, inline: true }
+      ],
+      columns: ['lastName', 'firstName', 'company', 'email', 'country', 'annualRevenue', 'team', 'source', 'status']
+    },
+    tasks: {
+      label: 'Task', plural: 'Tasks', prefix: 'task', sort: 'dueDate',
+      fields: [
+        { key: 'subject', label: 'Subject', type: 'text', required: true },
+        { key: 'dueDate', label: 'Due date', type: 'date', required: true },
+        { key: 'done', label: 'Done', type: 'checkbox' },
+        { key: 'accountId', label: 'Account', type: 'ref', ref: 'accounts' }
+      ],
+      columns: ['done', 'subject', 'dueDate', 'accountId']
+    }
+  };
+
+  ENTITIES.contacts.afterSave = (row, before) => contactSaved(row, before);
+  ENTITIES.contacts.detailExtra = (row) => contactSources(row);
+  ENTITIES.exceptions = {
+    label: 'Pricing exception', plural: 'Pricing exceptions', prefix: 'exc', sort: 'expiresOn',
+    fields: [
+      { key: 'accountName', label: 'Account name', type: 'text', required: true },
+      { key: 'maxDiscount', label: 'Discount limit %', type: 'number', min: 0, max: 100, required: true },
+      { key: 'startsOn', label: 'Starts on', type: 'date' },
+      { key: 'expiresOn', label: 'Expires on (inclusive)', type: 'date', required: true },
+      { key: 'authorisedBy', label: 'Authorised by', type: 'ref', ref: 'users', required: true, refFilter: (u) => ['cro', 'vp'].includes(u.role) },
+      { key: 'authorisedOn', label: 'Authorised on', type: 'date', required: true, default: () => todayIso() },
+      { key: 'note', label: 'Basis / reference', type: 'text' }
+    ],
+    columns: ['accountName', 'maxDiscount', 'expiresOn', 'authorisedBy']
+  };
+  ENTITIES.quotes = {
+    label: 'Quote', plural: 'Quotes', prefix: 'quo', sort: 'number',
+    fields: [
+      { key: 'number', label: 'Number', type: 'text', readonly: true },
+      { key: 'name', label: 'Name', type: 'text', required: true },
+      { key: 'accountId', label: 'Account', type: 'ref', ref: 'accounts', required: true },
+      { key: 'ownerId', label: 'Sales rep (owner)', type: 'ref', ref: 'users', required: true, default: () => state.currentUserId, refFilter: (u) => ['rep', 'manager', 'vp'].includes(u.role) },
+      { key: 'opportunityId', label: 'Opportunity', type: 'ref', ref: 'opportunities' },
+      { key: 'price', label: 'List price (USD)', type: 'number', min: 0, required: true, format: 'money' },
+      { key: 'discountPct', label: 'Discount %', type: 'number', min: 0, max: 100, required: true, default: 0 },
+      { key: 'reason', label: 'Reason for discount', type: 'text' },
+      { key: 'approvalRequested', label: 'Ask for manager approval even if not required', type: 'checkbox' },
+      { key: 'status', label: 'Status', type: 'text', readonly: true }
+    ],
+    columns: ['number', 'name', 'accountId', 'ownerId', 'price', 'discountPct', 'status'],
+    afterSave: (row, before) => quoteSaved(row, before),
+    rowActions: (row) => quoteActions(row),
+    detailExtra: (row) => quoteDetail(row)
+  };
+  const ROUTES = () => ['dashboard'].concat(COLLECTIONS, Object.keys(PAGES));
+  const ui = { query: {} };
+
+  // ---------- helpers ----------
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = (n) => '$' + Number(n || 0).toLocaleString('en-US');
+  const pad = (n) => String(n).padStart(2, '0');
+  const isoDay = (offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  };
+  // The system date can be overridden (Sales Ops only, header) so date-driven policy can be checked; stored outside the data.
+  const CLOCK_KEY = 'pelican-crm-clock';
+  const clockOverride = () => { try { return localStorage.getItem(CLOCK_KEY) || ''; } catch (e) { return ''; } };
+  const todayIso = () => clockOverride() || isoDay(0);
+  const nowIso = () => { const c = clockOverride(); const t = new Date().toISOString(); return c ? c + t.slice(10) : t; };
+  const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const newId = (prefix) => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const sum = (arr, key) => arr.reduce((s, x) => s + (Number(x[key]) || 0), 0);
+  const slug = (s) => s.toLowerCase().replace(/\s+/g, '-');
+  const kpi = (testid, label, value) => `<div class="kpi" data-testid="${testid}"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div></div>`;
+
+  // ---------- data ----------
+  // Discount policy versions. The version in force on the date of evaluation applies.
+  // Pricing exceptions are matched on account name so they work whether or not the account exists yet.
+  function seedExceptions() {
+    return [{ id: 'exc-northwind', accountName: 'Northwind Grocers', maxDiscount: 40, startsOn: '', expiresOn: '2027-06-30',
+      authorisedBy: 'u-cora', authorisedOn: isoDay(0), note: 'Strategic pilot agreed by the CRO: up to 40% with sales manager approval only' }];
+  }
+
+  function seedPolicies() {
+    return [
+      { effective: '0000-01-01', managerAbove: 15, vpAbove: null, note: 'Original rule: manager approval above 15%' },
+      { effective: '2027-04-01', managerAbove: 10, vpAbove: 25, note: 'CFO pricing policy: manager above 10%, Regional VP above 25% after the manager' }
+    ];
+  }
+
+  function seedUsers() {
+    return [
+      { id: 'u-sam', name: 'Sam Ops', role: 'salesops', territory: 'All' },
+      { id: 'u-cora', name: 'Cora CRO', role: 'cro', territory: 'All' },
+      { id: 'u-vic', name: 'Vic VP North America', role: 'vp', territory: 'North America', managerId: 'u-cora' },
+      { id: 'u-vera', name: 'Vera VP EMEA', role: 'vp', territory: 'EMEA', managerId: 'u-cora' },
+      { id: 'u-vinh', name: 'Vinh VP APAC', role: 'vp', territory: 'APAC', managerId: 'u-cora' },
+      { id: 'u-mark', name: 'Mark Manager NA', role: 'manager', territory: 'North America', managerId: 'u-vic' },
+      { id: 'u-mia', name: 'Mia Manager EMEA', role: 'manager', territory: 'EMEA', managerId: 'u-vera' },
+      { id: 'u-max', name: 'Max Manager APAC', role: 'manager', territory: 'APAC', managerId: 'u-vinh' },
+      { id: 'u-nate', name: 'Nate Rep NA', role: 'rep', territory: 'North America', managerId: 'u-mark' },
+      { id: 'u-rita', name: 'Rita Rep EMEA', role: 'rep', territory: 'EMEA', managerId: 'u-mia' },
+      { id: 'u-aiko', name: 'Aiko Rep APAC', role: 'rep', territory: 'APAC', managerId: 'u-max' },
+      { id: 'u-finn', name: 'Finn Finance', role: 'finance', territory: 'All' },
+      { id: 'u-lena', name: 'Lena Legal', role: 'legal', territory: 'All' }
+    ];
+  }
+
+  function seedData() {
+    return {
+      users: seedUsers(), currentUserId: 'u-sam', quotes: [], policies: seedPolicies(), exceptions: seedExceptions(), counters: {}, migrations: { stages7: 'seed' },
+      accounts: [
+        { id: 'acc-1', name: 'Larkspur Tooling Ltd', industry: 'Manufacturing', city: 'Dayton', employees: 340, territory: 'North America' },
+        { id: 'acc-2', name: 'Kestrel Medical Group', industry: 'Healthcare', city: 'Boise', employees: 1200, territory: 'North America' },
+        { id: 'acc-3', name: 'Maple Row Outfitters', industry: 'Retail', city: 'Asheville', employees: 85, territory: 'North America' },
+        { id: 'acc-4', name: 'Ironbridge Logistics', industry: 'Logistics', city: 'Memphis', employees: 610, territory: 'North America' },
+        { id: 'acc-5', name: 'Tidewater Software Labs', industry: 'Software', city: 'Norfolk', employees: 145, territory: 'North America' }
+      ],
+      contacts: [
+        { id: 'con-1', accountId: 'acc-1', firstName: 'Elena', lastName: 'Marsh', email: 'elena.marsh@larkspur.example', title: 'Procurement Lead' },
+        { id: 'con-2', accountId: 'acc-2', firstName: 'Tomasz', lastName: 'Okafor', email: 't.okafor@kestrel.example', title: 'Operations Director' },
+        { id: 'con-3', accountId: 'acc-3', firstName: 'Priya', lastName: 'Raman', email: 'priya@maplerow.example', title: 'Owner' },
+        { id: 'con-4', accountId: 'acc-4', firstName: 'Daniel', lastName: 'Ferreira', email: 'daniel.f@ironbridge.example', title: 'VP Sales' },
+        { id: 'con-5', accountId: 'acc-5', firstName: 'Hannah', lastName: 'Lindqvist', email: 'hannah@tidewater.example', title: 'CTO' }
+      ],
+      opportunities: [
+        { id: 'opp-1', accountId: 'acc-1', name: 'Fleet tooling refresh', amount: 48000, stage: 'Proposal', probability: 60, closeDate: isoDay(21) },
+        { id: 'opp-2', accountId: 'acc-2', name: 'Clinic scheduling rollout', amount: 125000, stage: 'Negotiation', probability: 80, closeDate: isoDay(14) },
+        { id: 'opp-3', accountId: 'acc-3', name: 'Point-of-sale upgrade', amount: 18500, stage: 'Prospecting', probability: 10, closeDate: isoDay(45) },
+        { id: 'opp-4', accountId: 'acc-4', name: 'Route planning licences', amount: 76000, stage: 'Discovery', probability: 20, closeDate: isoDay(60) },
+        { id: 'opp-5', accountId: 'acc-5', name: 'Analytics add-on', amount: 32000, stage: 'Closed Won', probability: 100, closeDate: isoDay(-10) },
+        { id: 'opp-6', accountId: 'acc-2', name: 'Patient portal pilot', amount: 22000, stage: 'Closed Lost', probability: 0, closeDate: isoDay(-25) }
+      ],
+      leads: [
+        { id: 'lead-1', firstName: 'Omar', lastName: 'Haddad', company: 'Cedar Point Dental', email: 'omar@cedarpoint.example', source: 'Web', status: 'New' },
+        { id: 'lead-2', firstName: 'Grace', lastName: 'Nakamura', company: 'Brightline Freight', email: 'grace@brightline.example', source: 'Trade Show', status: 'Working' },
+        { id: 'lead-3', firstName: 'Lukas', lastName: 'Brandt', company: 'Oakhaven Bakeries', email: 'lukas@oakhaven.example', source: 'Referral', status: 'Qualified' }
+      ],
+      tasks: [
+        { id: 'task-1', subject: 'Send revised proposal', dueDate: isoDay(2), done: false, accountId: 'acc-1' },
+        { id: 'task-2', subject: 'Call about contract redlines', dueDate: isoDay(-1), done: false, accountId: 'acc-2' },
+        { id: 'task-3', subject: 'Intro call with Cedar Point', dueDate: isoDay(0), done: false, accountId: null },
+        { id: 'task-4', subject: 'Send onboarding checklist', dueDate: isoDay(-5), done: true, accountId: 'acc-5' }
+      ]
+    };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (BASE_COLLECTIONS.every((k) => Array.isArray(s[k]))) {
+          COLLECTIONS.forEach((k) => { if (!Array.isArray(s[k])) s[k] = []; });
+          return s;
+        }
+      }
+    } catch (e) { /* unreadable storage: fall back to sample data */ }
+    return seedData();
+  }
+
+  function save() {
+    if (state.oppLedger) snapshotOpps();
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in memory */ }
+  }
+
+  // Backfill: contacts created from converted leads before T1 lost phone/title; recover from the retained lead by email.
+  function migrate(s) {
+    if (!s.users) { s.users = seedUsers(); s.currentUserId = 'u-sam'; }
+    if (!s.quotes) s.quotes = [];
+    if (!s.policies) s.policies = seedPolicies();
+    if (!s.exceptions) s.exceptions = seedExceptions();
+    if (!s.counters) s.counters = {};
+    if (!s.enrichConflicts) s.enrichConflicts = [];
+    if (!(s.migrations && s.migrations.region)) { s.migrations = s.migrations || {}; s.migrations.region = nowIso(); s.__runRegion = true; }
+    s.opportunities.forEach((o) => { if (!o.businessUnit) o.businessUnit = 'Commercial'; });
+    // T8: history ledger of pipeline-relevant fields. Records that already exist get a baseline entry now: their earlier
+    // history was never captured, so for dates before this moment they show their earliest known values.
+    if (!s.oppLedger) {
+      s.oppLedger = {};
+      s.opportunities.forEach((o) => { s.oppLedger[o.id] = { baseline: true, createdAt: null, deletedAt: null, versions: [oppVersion(o, s)] }; });
+    }
+    s.migrations = s.migrations || {};
+    // T5: 5 -> 7 stages. Runs once. Keeps closed status and dates, keeps any probability a rep had set, and
+    // records the rename in each opportunity's history so a manager can follow it.
+    if (!s.migrations.stages7) {
+      s.opportunities.forEach((o) => {
+        const old = o.stage;
+        const hadProb = o.probability != null && o.probability !== '';
+        const nw = STAGE_MAP[old] || old;
+        o.stageHistory = o.stageHistory || [];
+        if (nw !== old) {
+          o.legacyStage = old;
+          o.stage = nw;
+          o.stageHistory.push({ type: 'migration', from: old, to: nw, at: nowIso(), by: 'System migration', note: 'Stage renamed in the move from 5 to 7 sales stages (' + old + ' became ' + nw + ')' });
+        }
+        if (hadProb) { o.probability = Number(o.probability); o.probabilityOverridden = true; }
+        else { o.probability = STAGE_PROB[o.stage] != null ? STAGE_PROB[o.stage] : 0; o.probabilityOverridden = false; }
+      });
+      s.migrations.stages7 = nowIso();
+    }
+    // T4: every account needs a territory. Existing accounts have none; default to North America and flag for Sales Ops to confirm.
+    s.accounts.forEach((a) => { if (!a.territory) { a.territory = 'North America'; a.territoryInferred = true; } });
+    s.leads.forEach((l) => {
+      if (l.status !== 'Converted' || !l.email) return;
+      const c = s.contacts.find((x) => !x.fromLead && x.email && x.email.toLowerCase() === l.email.toLowerCase());
+      if (!c) return;
+      ['phone', 'mobile', 'title'].forEach((k) => { if (!c[k] && l[k]) c[k] = l[k]; });
+      c.fromLead = Object.assign({}, l); delete c.fromLead.status;
+    });
+    return s;
+  }
+
+  let state = migrate(load());
+
+  const findRow = (key, id) => state[key].find((r) => r.id === id);
+  const refName = (id) => { const a = id && state.accounts.find((x) => x.id === id); return a ? a.name : ''; };
+  const userName = (id) => { const u = state.users && state.users.find((x) => x.id === id); return u ? u.name : ''; };
+  const recordLabel = (key, r) => (key === 'accounts' || key === 'opportunities') ? r.name : (key === 'tasks' ? r.subject : `${r.firstName} ${r.lastName}`);
+
+  function displayValue(f, row) {
+    if (f.computed) return f.computed(row) || '';
+    if (f.key === 'status' && row.approval && row.approval.fastTrack && row.status === 'Approved') return 'Approved (Quarter-end fast-track)';
+    const v = row[f.key];
+    if (f.type === 'ref') return f.ref === 'users' ? userName(v) : f.ref === 'opportunities' ? ((state.opportunities.find((x) => x.id === v) || {}).name || '') : refName(v);
+    if (f.type === 'checkbox') return v ? 'Yes' : 'No';
+    if (v === null || v === undefined || v === '') return '';
+    if (f.format === 'money') return money(v);
+    if (f.format === 'pct') return v + '%';
+    if (f.format === 'count') return Number(v).toLocaleString('en-US');
+    return String(v);
+  }
+
+  // ---------- dashboard ----------
+  function renderDashboard() {
+    const today = todayIso();
+    const opps = visibleRows('opportunities');
+    const openOpps = opps.filter((o) => OPEN_STAGES.includes(o.stage));
+    const won = opps.filter((o) => o.stage === 'Closed Won');
+    const lost = opps.filter((o) => o.stage === 'Closed Lost');
+    const rate = won.length + lost.length ? Math.round((won.length / (won.length + lost.length)) * 100) : 0;
+    const openTasks = visibleRows('tasks').filter((t) => !t.done).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    const overdue = openTasks.filter((t) => t.dueDate < today).length;
+    const stageRows = STAGES.map((s) => {
+      const items = opps.filter((o) => o.stage === s);
+      return { stage: s, count: items.length, total: sum(items, 'amount') };
+    });
+    const maxTotal = Math.max(1, ...stageRows.map((r) => r.total));
+    const upcoming = openTasks.slice(0, 5).map((t) =>
+      `<li data-testid="upcoming-task"><span class="${t.dueDate < today ? 'overdue' : ''}">${esc(t.dueDate)}</span> &mdash; ${esc(t.subject)}</li>`).join('');
+    return `
+      <h2>Dashboard</h2>
+      <p class="sub">Snapshot as of ${esc(today)}</p>
+      <div class="kpis">
+        ${kpi('kpi-pipeline', 'Open pipeline', money(sum(openOpps, 'amount')))}
+        ${kpi('kpi-weighted', 'Weighted pipeline', money(Math.round(openOpps.reduce((t, o) => t + (Number(o.amount) || 0) * (Number(o.probability) || 0) / 100, 0))))}
+        ${kpi('kpi-won', 'Closed won', money(sum(won, 'amount')))}
+        ${kpi('kpi-winrate', 'Win rate', rate + '%')}
+        ${kpi('kpi-open-tasks', 'Open tasks', openTasks.length)}
+        ${kpi('kpi-overdue', 'Overdue tasks', overdue)}
+        ${kpi('kpi-accounts', 'Accounts', visibleRows('accounts').length)}
+      </div>
+      <div class="panel">
+        <h3>Pipeline by stage</h3>
+        ${stageRows.map((r) => `
+          <div class="stage-row" data-testid="stage-${slug(r.stage)}">
+            <span>${esc(r.stage)} (${r.count})</span>
+            <div class="bar"><span style="width:${(r.total / maxTotal * 100).toFixed(1)}%"></span></div>
+            <span style="text-align:right">${money(r.total)}</span>
+          </div>`).join('')}
+      </div>
+      <div class="panel">
+        <h3>Upcoming open tasks</h3>
+        ${openTasks.length ? `<ul class="upcoming">${upcoming}</ul>` : '<p class="sub">No open tasks.</p>'}
+      </div>`;
+  }
+
+  // ---------- entity lists ----------
+  function renderEntityPage(key) {
+    const ent = ENTITIES[key];
+    let extra = '';
+    if (key === 'accounts' && me().role === 'salesops') {
+      const n = state.accounts.filter((a) => a.territoryInferred).length;
+      if (n) extra = `<p class="sub" data-testid="territory-review">${n} account(s) were given the default territory (North America) when territories were introduced. Open each and Save to confirm its territory.</p>`;
+    }
+    if (key === 'opportunities') {
+      const open = visibleRows('opportunities').filter((o) => OPEN_STAGES.includes(o.stage));
+      extra = `<p class="sub" data-testid="opp-summary">Open pipeline: ${money(sum(open, 'amount'))} across ${open.length} open opportunities</p>`;
+    }
+    return `
+      <h2>${esc(ent.plural)}</h2>
+      ${extra}
+      <div class="toolbar">
+        <input type="search" data-search="${key}" data-testid="search" placeholder="Search ${esc(ent.plural.toLowerCase())}" aria-label="Search ${esc(ent.plural)}" value="${esc(ui.query[key] || '')}">
+        ${key === 'leads' && canCreate('leads') ? '<button type="button" data-action="import" data-testid="import-leads">Import leads</button>' : ''}
+        ${canCreate(key) ? `<button type="button" class="primary" data-action="new" data-entity="${key}" data-testid="new-${key}">New ${esc(ent.label)}</button>` : ''}
+      </div>
+      ${key === 'leads' ? importReportHtml((state.importReports || []).slice(-1)[0]) : ''}
+      <div id="list"></div>`;
+  }
+
+  function inlineSelect(key, row, f) {
+    return `<select data-action="inline" data-entity="${key}" data-id="${row.id}" data-field="${f.key}" aria-label="${esc(f.label)}">` +
+      f.options.map((o) => `<option value="${esc(o)}" ${o === row[f.key] ? 'selected' : ''}>${esc(o)}</option>`).join('') +
+      '</select>';
+  }
+
+  function rowHtml(key, row) {
+    const ent = ENTITIES[key];
+    const cells = ent.columns.map((c) => {
+      const f = ent.fields.find((x) => x.key === c);
+      if (f.type === 'checkbox') {
+        return `<td><input type="checkbox" data-action="toggle" data-entity="${key}" data-id="${row.id}" data-field="${f.key}" ${row[f.key] ? 'checked' : ''} ${canEdit(key, row) ? '' : 'disabled'} aria-label="${esc(f.label)}"></td>`;
+      }
+      if (f.inline) return `<td>${canEdit(key, row) ? inlineSelect(key, row, f) : esc(row[f.key])}</td>`;
+      const overdue = key === 'tasks' && f.key === 'dueDate' && !row.done && row.dueDate < todayIso();
+      const cls = [f.format ? 'num' : '', overdue ? 'overdue' : ''].filter(Boolean).join(' ');
+      return `<td class="${cls}">${esc(displayValue(f, row))}</td>`;
+    }).join('');
+    const convert = key === 'leads' && canCreate('accounts')
+      ? (row.status === 'Converted'
+        ? '<span class="tag">Converted</span> '
+        : `<button type="button" data-action="convert" data-entity="leads" data-id="${row.id}">Convert</button> `)
+      : '';
+    const more = (ent.rowActions ? ent.rowActions(row) : '') + (key === 'opportunities' && me().role === 'finance' ? `<button type="button" data-action="booking" data-id="${row.id}" data-testid="edit-booking">Edit booking entity</button> ` : '');
+    return `<tr data-id="${row.id}">${cells}<td class="actions">${convert}${more}` +
+      `<button type="button" data-action="view" data-entity="${key}" data-id="${row.id}">View</button> ` +
+      (canEdit(key, row) ? `<button type="button" data-action="edit" data-entity="${key}" data-id="${row.id}">Edit</button> ` +
+      `<button type="button" class="danger" data-action="delete" data-entity="${key}" data-id="${row.id}">Delete</button>` : '') + '</td></tr>';
+  }
+
+  function renderList(key) {
+    const list = $('#list');
+    if (!list) return;
+    const ent = ENTITIES[key];
+    const q = (ui.query[key] || '').trim().toLowerCase();
+    const rows = visibleRows(key)
+      .filter((r) => !q || ent.fields.some((f) => displayValue(f, r).toLowerCase().includes(q)))
+      .sort((a, b) => String(a[ent.sort] || '').localeCompare(String(b[ent.sort] || '')));
+    if (!rows.length) {
+      list.innerHTML = `<div class="empty" data-testid="empty">No ${esc(ent.plural.toLowerCase())} match.</div>`;
+      return;
+    }
+    const head = ent.columns.map((c) => {
+      const f = ent.fields.find((x) => x.key === c);
+      return `<th class="${f.format ? 'num' : ''}">${esc(f.label)}</th>`;
+    }).join('');
+    list.innerHTML = `<table data-testid="table-${key}"><thead><tr>${head}<th></th></tr></thead>` +
+      `<tbody>${rows.map((r) => rowHtml(key, r)).join('')}</tbody></table>` +
+      `<p class="sub" data-testid="count-${key}">${rows.length} of ${visibleRows(key).length} shown</p>`;
+  }
+
+  // ---------- forms ----------
+  function fieldControl(f, val, fid) {
+    const attrs = `id="${fid}" name="${f.key}" data-testid="field-${f.key}"`;
+    if (f.type === 'checkbox') return `<input type="checkbox" ${attrs} ${val ? 'checked' : ''}>`;
+    if (f.type === 'select' || f.type === 'ref') {
+      const options = f.type === 'ref'
+        ? (f.refFilter ? state[f.ref].filter(f.refFilter) : (f.ref === 'users' ? state[f.ref] : visibleRows(f.ref))).slice().sort((a, b) => a.name.localeCompare(b.name)).map((r) => [r.id, r.name])
+        : f.options.map((o) => [o, o]);
+      const blank = f.required ? '' : '<option value="">— none —</option>';
+      const opts = blank + options.map(([v, l]) => `<option value="${esc(v)}" ${v === (val ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('');
+      return `<select ${attrs}>${opts}</select>`;
+    }
+    const extra = f.type === 'number' ? ' step="any"' + (f.min != null ? ` min="${f.min}"` : '') : '';
+    return `<input type="${f.type}" ${attrs} value="${esc(val ?? '')}"${extra}>`;
+  }
+
+  function openForm(key, id) {
+    const ent = ENTITIES[key];
+    const row = id ? findRow(key, id) : null;
+    if (id && !row) return;
+    if (row ? !canEdit(key, row) : !canCreate(key)) { toast('You do not have permission to ' + (row ? 'edit this record.' : 'create this record.'), true); return; }
+    const fields = ent.fields.filter((f) => !f.readonly).map((f) => {
+      const fid = `f-${f.key}`;
+      const val = row ? row[f.key] : (typeof f.default === 'function' ? f.default() : f.default);
+      return `<div class="field"><label for="${fid}">${esc(f.label)}${f.required ? ' *' : ''}</label>` +
+        `${f.editableBy && !f.editableBy(row) ? fieldControl(f, val, fid).replace(/^<(input|select)/, '<$1 disabled') : fieldControl(f, val, fid)}<div class="err" data-error="${f.key}"></div></div>`;
+    }).join('');
+    const modal = $('#modal');
+    modal.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" data-testid="modal">
+      <h3 id="dlg-title">${row ? 'Edit' : 'New'} ${esc(ent.label)}</h3>
+      <form id="rec-form" novalidate data-entity="${key}" data-id="${row ? row.id : ''}" data-testid="record-form">
+        ${fields}
+        <div class="form-actions">
+          <button type="button" data-action="close-modal" data-testid="cancel">Cancel</button>
+          <button type="submit" class="primary" data-testid="save">Save</button>
+        </div>
+      </form></div>`;
+    modal.hidden = false;
+    const first = modal.querySelector('input, select');
+    if (first) first.focus();
+  }
+
+  function closeModal() {
+    const modal = $('#modal');
+    modal.hidden = true;
+    modal.innerHTML = '';
+  }
+
+  function validateField(f, v) {
+    const empty = v === '' || v === null || v === undefined;
+    if (f.type !== 'checkbox' && f.required && empty) return `${f.label} is required`;
+    if (empty || f.type === 'checkbox') return null;
+    if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter a valid email address';
+    if (f.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'Enter a valid date';
+    if (f.type === 'number') {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return 'Enter a number';
+      if (f.min != null && n < f.min) return `${f.label} must be at least ${f.min}`;
+      if (f.max != null && n > f.max) return `${f.label} must be at most ${f.max}`;
+      if (f.integer && !Number.isInteger(n)) return `${f.label} must be a whole number`;
+    }
+    if (f.maxLength && v.length > f.maxLength) return `${f.label} must be ${f.maxLength} characters or fewer`;
+    if (f.type === 'select' && !f.options.includes(v)) return 'Choose a valid option';
+    if (f.type === 'ref' && !(state[f.ref] || []).some((r) => r.id === v)) return 'Choose an existing record';
+    return null;
+  }
+
+  function submitForm(form) {
+    const key = form.dataset.entity;
+    const id = form.dataset.id;
+    const ent = ENTITIES[key];
+    const errors = {};
+    const values = {};
+    ent.fields.filter((f) => !f.readonly).forEach((f) => {
+      const el = form.querySelector(`[name="${f.key}"]`);
+      let raw = f.type === 'checkbox' ? el.checked : el.value;
+      if (typeof raw === 'string') raw = raw.trim();
+      const err = validateField(f, raw);
+      if (err) errors[f.key] = err;
+      if (f.type === 'checkbox') values[f.key] = !!raw;
+      else if (f.type === 'number') values[f.key] = raw === '' ? null : Number(raw);
+      else if (f.type === 'ref') values[f.key] = raw || null;
+      else values[f.key] = raw;
+    });
+    if (key === 'accounts' && !errors.name) {
+      const dup = state.accounts.some((a) => a.id !== id && a.name.toLowerCase() === values.name.toLowerCase());
+      if (dup) errors.name = 'An account with this name already exists';
+    }
+    if (key === 'accounts' && !errors.territory) {
+      const prior = id ? findRow('accounts', id) : null;
+      if (me().role !== 'salesops' && values.territory !== (prior ? prior.territory : me().territory)) errors.territory = 'Only Sales Operations can set or change an account territory';
+    }
+    if (id ? !canEdit(key, findRow(key, id)) : !canCreate(key)) { toast('You do not have permission to save this record.', true); return; }
+    if (ent.validate) Object.assign(errors, ent.validate(values, id ? findRow(key, id) : null, errors));
+    form.querySelectorAll('[data-error]').forEach((div) => {
+      const k = div.dataset.error;
+      div.textContent = errors[k] || '';
+      const input = form.querySelector(`[name="${k}"]`);
+      if (input) input.classList.toggle('invalid', !!errors[k]);
+    });
+    if (Object.keys(errors).length) {
+      const firstBad = form.querySelector('.invalid');
+      if (firstBad) firstBad.focus();
+      return;
+    }
+    let row = id ? findRow(key, id) : null;
+    const before = row ? Object.assign({}, row) : null;
+    if (row) Object.assign(row, values);
+    else { row = Object.assign({ id: newId(ent.prefix) }, values); state[key].push(row); }
+    if (key === 'accounts' && me().role === 'salesops') delete row.territoryInferred;
+    if (ent.afterSave) ent.afterSave(row, before);
+    save();
+    closeModal();
+    render();
+  }
+
+  // ---------- actions ----------
+  function deleteRecord(key, id) {
+    const row = findRow(key, id);
+    if (!row) return;
+    if (!canEdit(key, row)) { toast('You do not have permission to delete this record.', true); return; }
+    let extra = '';
+    if (key === 'accounts') {
+      const c = state.contacts.filter((x) => x.accountId === id).length;
+      const o = state.opportunities.filter((x) => x.accountId === id).length;
+      if (c || o) extra = `\n\nThis also deletes ${c} contact(s) and ${o} opportunit${o === 1 ? 'y' : 'ies'}.`;
+    }
+    if (!confirm(`Delete ${ENTITIES[key].label.toLowerCase()} "${recordLabel(key, row)}"?${extra}`)) return;
+    if (key === 'accounts') {
+      state.contacts = state.contacts.filter((x) => x.accountId !== id);
+      state.opportunities = state.opportunities.filter((x) => x.accountId !== id);
+      state.tasks.forEach((t) => { if (t.accountId === id) t.accountId = null; });
+    }
+    state[key] = state[key].filter((r) => r.id !== id);
+    save();
+    render();
+  }
+
+  // Everything on the lead is carried over: fields with a matching contact field are copied to it,
+  // and a full snapshot of the lead (incl. fields with no contact equivalent) is kept on the contact and opportunity.
+  function convertLead(id) {
+    const lead = findRow('leads', id);
+    if (!lead || lead.status === 'Converted') return null;
+    const company = (lead.company || '').trim();
+    let account = company ? state.accounts.find((a) => a.name.toLowerCase() === company.toLowerCase()) : null;
+    if (account && !perm('accounts', account).edit) { toast('"' + company + '" is an existing account outside your territory. Ask Sales Operations to convert this lead.', true); return null; }
+    if (company && !account) {
+      const u = me();
+      account = { id: newId('acc'), name: company, industry: '', city: '', employees: null,
+        territory: u.territory !== 'All' ? u.territory : (lead.team || 'North America') };
+      state.accounts.push(account);
+    }
+    const snapshot = Object.assign({}, lead);
+    delete snapshot.status;
+    const contact = { id: newId('con'), accountId: account ? account.id : null, fromLead: snapshot };
+    ENTITIES.contacts.fields.forEach((f) => {
+      if (f.key !== 'accountId' && lead[f.key] !== undefined) contact[f.key] = lead[f.key] == null ? '' : lead[f.key];
+    });
+    state.contacts.push(contact);
+    let opp = null;
+    if (account) {
+      opp = { id: newId('opp'), accountId: account.id, name: (company || lead.lastName) + ' - new opportunity', amount: 0,
+        stage: STAGES[0], closeDate: isoDay(30), fromLead: snapshot, contactId: contact.id };
+      state.opportunities.push(opp);
+    }
+    lead.status = 'Converted';
+    lead.convertedContactId = contact.id;
+    save();
+    render();
+    return { contact, account, opp };
+  }
+
+  function leadDetailHtml(snap) {
+    if (!snap) return '';
+    const labels = {};
+    ENTITIES.leads.fields.forEach((f) => { labels[f.key] = f.label; });
+    const rows = Object.keys(snap).filter((k) => k !== 'id' && k !== 'convertedContactId' && snap[k] !== '' && snap[k] != null)
+      .map((k) => `<tr><th>${esc(labels[k] || k)}</th><td>${esc(snap[k])}</td></tr>`).join('');
+    return `<h4>Original lead details</h4><table data-testid="lead-snapshot">${rows}</table>`;
+  }
+
+  function openDetail(key, id) {
+    const ent = ENTITIES[key];
+    const row = findRow(key, id);
+    if (!row) return;
+    if (!perm(key, row).view) { toast('Access denied.', true); return; }
+    const extra = ent.detailExtra ? ent.detailExtra(row) : '';
+    const rows = ent.fields.map((f) => `<tr><th>${esc(f.label)}</th><td data-detail="${f.key}">${esc(displayValue(f, row))}</td></tr>`).join('');
+    const modal = $('#modal');
+    modal.innerHTML = `<div class="dialog wide" role="dialog" aria-modal="true" data-testid="detail">
+      <h3>${esc(ent.label)}: ${esc(recordLabel(key, row))}</h3>
+      <table>${rows}</table>${leadDetailHtml(row.fromLead)}${extra}
+      <div class="form-actions"><button type="button" data-action="close-modal" data-testid="close-detail">Close</button></div></div>`;
+    modal.hidden = false;
+  }
+
+
+  // ---------- lead import (T2) ----------
+  function parseCsv(text) {
+    const rows = []; let row = [], cur = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(cur); cur = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+      else cur += c;
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter((r) => r.some((x) => x.trim() !== ''));
+  }
+
+  function normCountry(raw) {
+    const v = (raw || '').trim().toLowerCase();
+    if (!v) return '';
+    for (const name of Object.keys(COUNTRIES)) if (name.toLowerCase() === v || COUNTRIES[name].alias.includes(v)) return name;
+    return null;
+  }
+
+  function normPhone(raw, country) {
+    let v = (raw || '').trim();
+    if (v.replace(/\D/g, '').length < 6) return '';
+    if (v.startsWith('+')) return v.replace(/\s+/g, ' ');
+    const info = COUNTRIES[country];
+    if (info && v.startsWith('0')) return '+' + info.dial + ' ' + v.slice(1).trim();
+    return v;
+  }
+
+  // Imports lead rows. Never overwrites existing data: matches on email (case-insensitive) against leads and contacts.
+  function importLeads(csvText, opts) {
+    const rows = parseCsv(csvText);
+    const report = { id: newId('imp'), at: new Date().toISOString(), file: (opts && opts.name) || 'pasted CSV',
+      loaded: [], duplicates: [], rejected: [], review: [] };
+    if (!rows.length) { report.rejected.push({ line: 0, row: '', reason: 'File is empty' }); return report; }
+    const head = rows[0].map((h) => h.trim().toLowerCase());
+    const idx = (n) => head.indexOf(n);
+    ['first_name', 'last_name', 'company', 'email', 'lead_source'].forEach((n) => {
+      if (idx(n) < 0) report.rejected.push({ line: 1, row: rows[0].join(','), reason: 'Missing column: ' + n });
+    });
+    if (report.rejected.length) return report;
+    const seen = new Set();
+    rows.slice(1).forEach((r, i) => {
+      const line = i + 2;
+      const g = (n) => (idx(n) >= 0 && r[idx(n)] != null ? r[idx(n)].trim() : '');
+      const raw = r.join(',');
+      const reject = (reason) => report.rejected.push({ line, row: raw, reason });
+      const first = g('first_name'), last = g('last_name'), company = g('company'), email = g('email');
+      if (!last) return reject('Last name is blank');
+      if (!first) return reject('First name is blank');
+      if (!company) return reject('Company is blank');
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reject('Invalid email address');
+      const codeRaw = g('lead_source');
+      const source = SOURCE_CODES[codeRaw.toUpperCase()] || LEAD_SOURCES.find((x) => x.toLowerCase() === codeRaw.toLowerCase());
+      if (!source) return reject('Unknown lead source "' + codeRaw + '"');
+      const country = normCountry(g('country'));
+      if (country === null) return reject('Unknown country "' + g('country') + '"');
+      const revRaw = g('annual_revenue_usd').replace(/[,\s$]/g, '');
+      if (revRaw !== '' && !(Number(revRaw) >= 0)) return reject('Annual revenue is not a number: "' + g('annual_revenue_usd') + '"');
+      const key = email.toLowerCase();
+      if (key) {
+        if (seen.has(key)) { report.duplicates.push({ line, row: raw, reason: 'Same email appears earlier in this file' }); return; }
+        const lead = state.leads.find((l) => (l.email || '').toLowerCase() === key);
+        if (lead) { report.duplicates.push({ line, row: raw, reason: 'Already a lead (' + lead.firstName + ' ' + lead.lastName + ', ' + lead.company + '); existing record left unchanged' }); seen.add(key); return; }
+        const con = state.contacts.find((c) => (c.email || '').toLowerCase() === key);
+        if (con) {
+          const acc = refName(con.accountId);
+          if (acc.toLowerCase() === company.toLowerCase()) report.duplicates.push({ line, row: raw, reason: 'Already a contact at ' + acc + '; existing record left unchanged' });
+          else report.review.push({ line, row: raw, reason: 'Matches existing contact ' + con.firstName + ' ' + con.lastName + ' at ' + (acc || 'no account') + ', not ' + company + '. Not loaded; a person should review.' });
+          seen.add(key); return;
+        }
+        seen.add(key);
+      }
+      const lead = { id: newId('lead'), firstName: first, lastName: last, company, email, phone: normPhone(g('phone'), country), mobile: '', title: '',
+        notes: g('notes'), country: country || '', annualRevenue: revRaw === '' ? null : Number(revRaw),
+        team: country ? COUNTRIES[country].terr : '', source, status: 'New', importId: report.id };
+      state.leads.push(lead);
+      report.loaded.push({ line, row: raw, leadId: lead.id });
+    });
+    state.importReports = (state.importReports || []).concat(report).slice(-20);
+    save();
+    return report;
+  }
+
+  function importReportHtml(rep) {
+    if (!rep) return '';
+    const tbl = (title, id, items) => items.length ? `<h4>${title} (${items.length})</h4><table data-testid="${id}"><thead><tr><th>Line</th><th>Row</th><th>Reason</th></tr></thead><tbody>${
+      items.map((x) => `<tr><td>${x.line}</td><td>${esc(x.row)}</td><td>${esc(x.reason)}</td></tr>`).join('')}</tbody></table>` : '';
+    return `<div class="panel" data-testid="import-report"><h3>Last import: ${esc(rep.file)} (${esc(rep.at.slice(0, 16).replace('T', ' '))} UTC)</h3>
+      <p data-testid="import-summary">${rep.loaded.length} loaded, ${rep.duplicates.length} skipped as duplicates, ${rep.review.length} for review, ${rep.rejected.length} rejected.</p>
+      ${tbl('Rejected rows', 'rejected-rows', rep.rejected)}${tbl('Needs review (not loaded)', 'review-rows', rep.review)}${tbl('Skipped duplicates', 'duplicate-rows', rep.duplicates)}</div>`;
+  }
+
+  function openImport() {
+    const modal = $('#modal');
+    modal.innerHTML = `<div class="dialog wide" role="dialog" aria-modal="true" data-testid="import-dialog">
+      <h3>Import leads from CSV</h3>
+      <p class="sub">Columns: first_name, last_name, company, email, phone, lead_source, country, annual_revenue_usd, notes. Existing leads and contacts are matched by email and never overwritten.</p>
+      <div class="field"><label for="imp-file">CSV file</label><input type="file" id="imp-file" accept=".csv,text/csv" data-testid="import-file"></div>
+      <div class="field"><label for="imp-text">or paste CSV</label><textarea id="imp-text" rows="8" data-testid="import-text" style="font:12px monospace"></textarea></div>
+      <div class="form-actions"><button type="button" data-action="close-modal">Cancel</button><button type="button" class="primary" data-action="run-import" data-testid="run-import">Import</button></div></div>`;
+    modal.hidden = false;
+  }
+
+  async function runImport() {
+    const f = $('#imp-file').files[0];
+    const text = f ? await f.text() : $('#imp-text').value;
+    importLeads(text, { name: f ? f.name : 'pasted CSV' });
+    closeModal();
+    render();
+  }
+
+
+  // ---------- users and permissions ----------
+  const ROLE_LABEL = { rep: 'Sales Rep', manager: 'Sales Manager', vp: 'Regional VP', cro: 'CRO', salesops: 'Sales Operations', finance: 'Finance', legal: 'Legal' };
+  const me = () => state.users.find((u) => u.id === state.currentUserId) || state.users[0];
+  const userById = (id) => state.users.find((u) => u.id === id);
+  const ancestors = (u) => { const out = []; let c = u; while (c && c.managerId && out.length < 6) { c = userById(c.managerId); if (c) out.push(c); } return out; };
+
+  function toast(msg, bad) {
+    let el = $('#toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'alert'); el.setAttribute('data-testid', 'toast'); document.body.appendChild(el); }
+    el.textContent = msg; el.className = bad ? 'bad' : 'good'; el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 8000);
+  }
+
+  function renderHeaderUser() {
+    const el = $('#hdr-user');
+    if (!el) return;
+    const u = me();
+    el.innerHTML = `<label style="font-size:12px">Signed in as <select data-action="switch-user" data-testid="user-switch" aria-label="Current user">${
+      state.users.map((x) => `<option value="${x.id}" ${x.id === u.id ? 'selected' : ''}>${esc(x.name)} (${esc(ROLE_LABEL[x.role])})</option>`).join('')}</select></label>` +
+      (u.role === 'salesops' ? ` <label style="font-size:12px">System date <input type="date" data-action="set-clock" data-testid="clock" value="${esc(clockOverride())}"></label>` : '');
+  }
+
+
+  // ---------- territory security (T4) ----------
+  function territoryOf(key, row) {
+    if (key === 'accounts') return row.territory;
+    if (key === 'contacts' || key === 'opportunities' || key === 'quotes' || key === 'tasks') {
+      const a = state.accounts.find((x) => x.id === row.accountId);
+      return a ? a.territory : (key === 'tasks' ? null : '');
+    }
+    return null;
+  }
+  function perm(key, row, user) {
+    const u = user || me();
+    const none = { view: false, edit: false }, all = { view: true, edit: true }, ro = { view: true, edit: false };
+    if (key === 'exceptions') return u.role === 'salesops' || u.role === 'cro' ? all : (u.role === 'finance' ? ro : none);
+    switch (u.role) {
+      case 'salesops': return all;
+      case 'finance': return key === 'opportunities' && row.stage === 'Closed Won' ? ro : none;
+      case 'legal': return key === 'opportunities' ? ro : none;
+      case 'cro': return ['accounts', 'contacts', 'opportunities', 'quotes'].includes(key) ? ro : all;
+      default: {
+        const t = territoryOf(key, row);
+        if (t === null) return all;
+        return t && t === u.territory ? all : none;
+      }
+    }
+  }
+  const canEdit = (key, row) => perm(key, row).edit;
+  const visibleRows = (key) => state[key].filter((r) => perm(key, r).view);
+  function canList(key) {
+    const r = me().role;
+    if (r === 'finance' || r === 'legal') return key === 'opportunities';
+    return true;
+  }
+  function canCreate(key) {
+    const r = me().role;
+    if (r === 'finance' || r === 'legal') return false;
+    if (r === 'cro') return !['accounts', 'contacts', 'opportunities', 'quotes'].includes(key);
+    return true;
+  }
+
+
+  // ---------- opportunity stages, probability and history (T5) ----------
+  function logStage(o, from, to, note) {
+    (o.stageHistory = o.stageHistory || []).push({ type: 'change', from, to, at: nowIso(), by: state.currentUserId, note: note || '' });
+  }
+  function applyProbability(o, typed) {
+    const def = STAGE_PROB[o.stage];
+    if (typed === null || typed === undefined || typed === '' || Number(typed) === def) { o.probability = def; o.probabilityOverridden = false; }
+    else { o.probability = Number(typed); o.probabilityOverridden = true; }
+  }
+  function oppSaved(o, before) {
+    if ((before ? (before.bookingEntity || '') : '') !== (o.bookingEntity || '')) logField(o, 'bookingEntity', before ? before.bookingEntity : '', o.bookingEntity);
+    if (before && before.businessUnit && before.businessUnit !== o.businessUnit) {
+      (o.stageHistory = o.stageHistory || []).push({ type: 'bu', from: before.businessUnit, to: o.businessUnit, at: nowIso(), by: state.currentUserId, note: 'Business unit changed; ' + o.businessUnit + ' rules apply from now on' });
+    }
+    if (before && before.stage !== o.stage) {
+      logStage(o, before.stage, o.stage);
+      if (isClosed(before.stage)) {
+        const last = o.stageHistory[o.stageHistory.length - 1];
+        last.type = 'reopen'; last.note = 'Reopened by ' + userName(state.currentUserId) + ' (was ' + before.stage + ')';
+        (o.reopens = o.reopens || []).push({ by: state.currentUserId, at: nowIso(), from: before.stage, to: o.stage });
+      }
+    }
+    if (!before) { o.stageHistory = [{ type: 'change', from: '', to: o.stage, at: nowIso(), by: state.currentUserId, note: 'Created' }]; }
+    // a probability typed on the form counts as an override unless it equals the stage default
+    if (!before) applyProbability(o, o.probability);
+    else if (before.stage !== o.stage && o.probability === before.probability) applyProbability(o, o.probabilityOverridden ? o.probability : null);
+    else applyProbability(o, o.probability);
+  }
+  function changeStage(o, to) {
+    const from = o.stage;
+    if (from === to) return;
+    o.stage = to;
+    logStage(o, from, to);
+    if (!o.probabilityOverridden) o.probability = STAGE_PROB[to];
+  }
+  function oppDetail(o) {
+    const rows = (o.stageHistory || []).map((h) => `<tr><td>${esc((h.at || '').slice(0, 10))}</td><td>${esc(h.type === 'migration' ? 'Migration' : h.type === 'reopen' ? 'Reopen' : h.type === 'bu' ? 'Business unit' : h.type === 'legal' ? 'Legal review' : 'Change')}</td><td>${esc(h.from || '(new)')}</td><td>${esc(h.to)}</td><td>${esc(h.by === 'System migration' ? h.by : userName(h.by) || h.by || '')}</td><td>${esc(h.note || '')}</td></tr>`).join('');
+    return `<h4>Stage history</h4>${rows ? `<table data-testid="stage-history"><thead><tr><th>Date</th><th>Type</th><th>From</th><th>To</th><th>By</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="sub">No history recorded.</p>'}` +
+      (o.region ? `<p class="sub" data-testid="legacy-region">Original Region value (kept): ${esc(o.region)}</p>` : '') +
+      ((o.fieldLog || []).length ? `<h4>Field changes</h4><table data-testid="field-log"><thead><tr><th>Date</th><th>Field</th><th>From</th><th>To</th><th>By</th><th>Note</th></tr></thead><tbody>${o.fieldLog.map((l) => `<tr><td>${esc((l.at || '').slice(0, 10))}</td><td>${esc(l.field)}</td><td>${esc(l.from)}</td><td>${esc(l.to)}</td><td>${esc(userName(l.by) || l.by)}</td><td>${esc(l.note || '')}</td></tr>`).join('')}</tbody></table>` : '') +
+      ((o.regionHistory || []).length ? `<h4>Original Region history</h4><table data-testid="region-history"><tbody>${o.regionHistory.map((h) => `<tr><td>${esc((h.at || '').slice(0, 10))}</td><td>${esc(h.value)}</td><td>${esc(userName(h.by) || h.by || '')} ${esc(h.byRole || '')}</td></tr>`).join('')}</tbody></table>` : '') +
+      (o.legacyStage ? `<p class="sub">Original stage before the 7-stage change: ${esc(o.legacyStage)}</p>` : '') + (typeof oppExtra === 'function' ? oppExtra(o) : '');
+  }
+
+
+  // ---------- closing rules (T6) ----------
+  const isClosed = (stage) => stage === 'Closed Won' || stage === 'Closed Lost';
+  const hasAcceptedQuote = (oppId) => !!oppId && state.quotes.some((q) => q.opportunityId === oppId && q.status === 'Accepted');
+
+  // Rules apply when the stage changes (or a record is created closed). Opportunities already closed before this
+  // change are not re-validated unless someone moves their stage.
+  function stageProblems(existing, v) {
+    const from = existing ? existing.stage : null;
+    const to = v.stage;
+    const out = [];
+    if (from === to) return out;
+    if (from && isClosed(from) && me().role !== 'salesops') {
+      out.push('Only Sales Operations can reopen a closed opportunity.');
+      return out;
+    }
+    const ps = v.businessUnit === 'Public Sector';
+    if (ps && LEGAL_GATED.includes(to) && !(existing && existing.legalReview && existing.legalReview.status === 'Approved')) {
+      out.push('Public Sector opportunities need a recorded legal review approval before moving to ' + to + '.');
+      return out;
+    }
+    if (to === 'Closed Won') {
+      const miss = [];
+      if (ps) { if (!String(v.awardReference || '').trim()) miss.push('a contract award reference'); }
+      else if (!String(v.poNumber || '').trim()) miss.push('a customer PO number');
+      if (!hasAcceptedQuote(existing && existing.id)) miss.push('an accepted quote linked to this opportunity');
+      if (miss.length) out.push('Cannot mark Closed Won: missing ' + miss.join(' and ') + '.');
+    }
+    if (to === 'Closed Lost') {
+      if (!v.lossReason) out.push('Cannot mark Closed Lost: choose a loss reason (' + LOSS_REASONS.join(', ') + ').');
+      else if (v.lossReason === 'Competitor' && !String(v.competitor || '').trim()) out.push('Cannot mark Closed Lost: name the competitor.');
+    }
+    return out;
+  }
+  function oppValidate(values, existing) {
+    const p = stageProblems(existing, values);
+    const e = p.length ? { stage: p.join(' ') } : {};
+    const oldBE = existing ? (existing.bookingEntity || '') : '';
+    if ((values.bookingEntity || '') !== oldBE && !canEditBooking(existing)) e.bookingEntity = 'Only Finance can change the Booking Entity';
+    return e;
+  }
+  // Stage change outside the form (inline select, API)
+  function tryStage(id, to) {
+    const o = findRow('opportunities', id);
+    const p = stageProblems(o, Object.assign({}, o, { stage: to }));
+    if (p.length) { toast(p.join(' '), true); return { ok: false, problems: p }; }
+    const reopening = isClosed(o.stage) && o.stage !== to;
+    const from = o.stage;
+    changeStage(o, to);
+    if (reopening) {
+      const last = o.stageHistory[o.stageHistory.length - 1];
+      last.type = 'reopen'; last.note = 'Reopened by ' + userName(state.currentUserId) + ' (was ' + from + ')';
+      (o.reopens = o.reopens || []).push({ by: state.currentUserId, at: nowIso(), from, to });
+    }
+    save(); render();
+    return { ok: true };
+  }
+
+
+  // ---------- point-in-time pipeline (T8) ----------
+  function oppVersion(o, st) {
+    const a = (st || state).accounts.find((x) => x.id === o.accountId);
+    return { at: nowIso(), name: o.name, accountId: o.accountId, territory: a ? a.territory : '', stage: o.stage,
+      amount: Number(o.amount) || 0, closeDate: o.closeDate, probability: o.probability };
+  }
+  const VKEYS = ['name', 'accountId', 'territory', 'stage', 'amount', 'closeDate', 'probability'];
+  // Called on every save: appends a version whenever a tracked field changed, so history is complete however the change was made.
+  function snapshotOpps() {
+    const L = state.oppLedger;
+    const ids = new Set();
+    state.opportunities.forEach((o) => {
+      ids.add(o.id);
+      const v = oppVersion(o);
+      let e = L[o.id];
+      if (!e) { L[o.id] = { baseline: false, createdAt: nowIso(), deletedAt: null, versions: [v] }; return; }
+      if (e.deletedAt) e.deletedAt = null;
+      const last = e.versions[e.versions.length - 1];
+      if (VKEYS.some((k) => last[k] !== v[k])) { v.by = state.currentUserId; e.versions.push(v); }
+    });
+    Object.keys(L).forEach((id) => { if (!ids.has(id) && !L[id].deletedAt) L[id].deletedAt = nowIso(); });
+  }
+  const day = (iso) => (iso || '').slice(0, 10);
+  // The opportunities as they stood at the end of `date` (YYYY-MM-DD).
+  function pipelineAsOf(date) {
+    const out = [];
+    Object.keys(state.oppLedger || {}).forEach((id) => {
+      const e = state.oppLedger[id];
+      if (e.createdAt && day(e.createdAt) > date) return;
+      if (e.deletedAt && day(e.deletedAt) <= date) return;
+      let v = null;
+      e.versions.forEach((x) => { if (day(x.at) <= date) v = x; });
+      if (!v) { if (!e.baseline) return; v = e.versions[0]; }
+      out.push(Object.assign({ id, estimated: !!e.baseline && day(e.versions[0].at) > date }, v));
+    });
+    return out;
+  }
+  function snapVisible(v) {
+    const u = me();
+    if (u.role === 'salesops' || u.role === 'cro' || u.role === 'legal') return true;
+    if (u.role === 'finance') return v.stage === 'Closed Won';
+    return v.territory === u.territory;
+  }
+  const quarterOf = (d) => d.slice(0, 4) + '-Q' + (Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1);
+  ui.pipe = { asOf: '', compare: '', closed: false };
+  function pipelineRows(date, closed) {
+    return pipelineAsOf(date).filter(snapVisible).filter((v) => closed || OPEN_STAGES.includes(v.stage));
+  }
+  function compareRows(from, to) {
+    const A = pipelineRows(from, false), B = {};
+    pipelineAsOf(to).forEach((v) => { B[v.id] = v; });
+    const out = [];
+    A.forEach((a) => {
+      const b = B[a.id];
+      const why = [];
+      if (!b) why.push('No longer exists');
+      else {
+        if (b.closeDate > a.closeDate && quarterOf(b.closeDate) !== quarterOf(a.closeDate)) why.push(`Close date moved out of ${quarterOf(a.closeDate)} (${a.closeDate} to ${b.closeDate})`);
+        if (b.amount < a.amount) why.push(`Amount dropped (${money(a.amount)} to ${money(b.amount)})`);
+        if (b.stage === 'Closed Lost') why.push('Closed Lost');
+      }
+      if (why.length) out.push({ a, b, why });
+    });
+    return out;
+  }
+  PAGES.pipeline = { title: 'Pipeline as of a date', render() {
+    const today = todayIso();
+    const asOf = ui.pipe.asOf || today, cmp = ui.pipe.compare;
+    const rows = pipelineRows(asOf, ui.pipe.closed);
+    const groups = {};
+    rows.forEach((v) => { const k = (v.territory || 'Unassigned') + '|' + v.stage; (groups[k] = groups[k] || { t: v.territory || 'Unassigned', s: v.stage, n: 0, sum: 0 }); groups[k].n++; groups[k].sum += v.amount; });
+    const gl = Object.values(groups).sort((a, b) => a.t.localeCompare(b.t) || STAGES.indexOf(a.s) - STAGES.indexOf(b.s));
+    const tot = rows.reduce((t, v) => t + v.amount, 0);
+    const est = rows.filter((v) => v.estimated).length;
+    let html = `<p class="sub">Shows each opportunity as recorded at the end of the chosen date. History is captured from the moment this feature was introduced; for earlier dates, opportunities that already existed show their earliest recorded values.</p>
+      <div class="toolbar"><label>As of <input type="date" data-action="pipe-input" data-k="asOf" data-testid="pipe-asof" value="${esc(asOf)}"></label>
+      <label>Compare with <input type="date" data-action="pipe-input" data-k="compare" data-testid="pipe-compare" value="${esc(cmp)}"></label>
+      <label><input type="checkbox" data-action="pipe-input" data-k="closed" data-testid="pipe-closed" ${ui.pipe.closed ? 'checked' : ''}> include closed stages</label></div>
+      <div class="panel"><h3>By territory and stage, as of ${esc(asOf)}</h3>
+      ${gl.length ? `<table data-testid="pipe-groups"><thead><tr><th>Territory</th><th>Stage</th><th class="num">Count</th><th class="num">Total amount</th></tr></thead><tbody>${gl.map((g) => `<tr><td>${esc(g.t)}</td><td>${esc(g.s)}</td><td class="num">${g.n}</td><td class="num">${money(g.sum)}</td></tr>`).join('')}
+      <tr><th colspan="2">Total</th><th class="num" data-testid="pipe-total-count">${rows.length}</th><th class="num" data-testid="pipe-total-amount">${money(tot)}</th></tr></tbody></table>` : '<p class="sub" data-testid="pipe-empty">No opportunities on that date.</p>'}
+      ${est ? `<p class="sub">${est} opportunity(ies) predate history capture; their values are the earliest recorded.</p>` : ''}</div>
+      <div class="panel"><h3>Opportunities included</h3>${rows.length ? `<table data-testid="pipe-list"><thead><tr><th>Name</th><th>Territory</th><th>Stage</th><th>Close date</th><th class="num">Amount</th></tr></thead><tbody>${
+        rows.sort((a, b) => a.name.localeCompare(b.name)).map((v) => `<tr data-id="${v.id}"><td>${esc(v.name)}</td><td>${esc(v.territory)}</td><td>${esc(v.stage)}</td><td>${esc(v.closeDate)}</td><td class="num">${money(v.amount)}</td></tr>`).join('')}</tbody></table>` : '<p class="sub">None.</p>'}</div>`;
+    if (cmp) {
+      const diffs = compareRows(asOf <= cmp ? asOf : cmp, asOf <= cmp ? cmp : asOf);
+      html += `<div class="panel"><h3>What slipped between ${esc(asOf <= cmp ? asOf : cmp)} and ${esc(asOf <= cmp ? cmp : asOf)}</h3>${diffs.length ? `<table data-testid="pipe-compare-list"><thead><tr><th>Opportunity</th><th>Territory</th><th>Why</th></tr></thead><tbody>${
+        diffs.map((d) => `<tr><td>${esc(d.a.name)}</td><td>${esc(d.a.territory)}</td><td>${esc(d.why.join('; '))}</td></tr>`).join('')}</tbody></table>` : '<p class="sub" data-testid="pipe-compare-empty">Nothing slipped.</p>'}</div>`;
+    }
+    return html;
+  } };
+
+
+  // ---------- Public Sector legal review (T10) ----------
+  function legalReview(id, decision, comment) {
+    const o = findRow('opportunities', id);
+    if (!o) return { ok: false };
+    if (me().role !== 'legal') { toast('Only a legal reviewer can record a legal review.', true); return { ok: false }; }
+    if (o.businessUnit !== 'Public Sector') { toast('Legal review applies to Public Sector opportunities only.', true); return { ok: false }; }
+    if (decision === 'Rejected' && !String(comment || '').trim()) { toast('A comment is required when rejecting.', true); return { ok: false }; }
+    o.legalReview = { status: decision, by: state.currentUserId, at: nowIso(), comment: String(comment || '').trim() };
+    (o.stageHistory = o.stageHistory || []).push({ type: 'legal', from: '', to: decision, at: nowIso(), by: state.currentUserId, note: 'Legal review ' + decision.toLowerCase() + (comment ? ': ' + comment : '') });
+    save(); render();
+    return { ok: true };
+  }
+  function oppExtra(o) {
+    let h = '';
+    if (o.businessUnit === 'Public Sector') {
+      const r = o.legalReview;
+      h += `<h4>Legal review</h4><p data-testid="legal-status">${r ? `${esc(r.status)} by ${esc(userName(r.by))} on ${esc(r.at.slice(0, 10))}${r.comment ? ': ' + esc(r.comment) : ''}` : 'Not yet reviewed'}</p>`;
+      if (me().role === 'legal') h += `<div class="field"><input type="text" data-legal-comment placeholder="Comment" aria-label="Legal comment"></div><button type="button" class="primary" data-action="legal-approve" data-id="${o.id}" data-testid="legal-approve">Approve</button> <button type="button" class="danger" data-action="legal-reject" data-id="${o.id}">Reject</button>`;
+    }
+    return h;
+  }
+
+
+  // ---------- Sales Territory vs Booking Entity (T11) ----------
+  // Sales Territory is derived from the account, so it can never disagree with it. Booking Entity is set by Finance.
+  const canEditBooking = (o) => me().role === 'salesops' || (me().role === 'finance' && (!o || perm('opportunities', o).view));
+  function logField(o, field, from, to, extra) {
+    (o.fieldLog = o.fieldLog || []).push(Object.assign({ field, from: from || '', to: to || '', by: state.currentUserId, at: nowIso() }, extra || {}));
+  }
+  const isTerritoryName = (v) => TERRITORIES.some((t) => t.toLowerCase() === String(v).trim().toLowerCase());
+  function classifyLegacyRegion(o) {
+    const v = String(o.region || '').trim();
+    const hist = Array.isArray(o.regionHistory) ? o.regionHistory : [];
+    const last = hist[hist.length - 1];
+    const lastUser = last && (last.byRole || (userById(last.by) || {}).role);
+    const country = normCountry(v);
+    const acc = state.accounts.find((a) => a.id === o.accountId);
+    if (lastUser === 'finance' && country) return { bookingEntity: country };
+    if (lastUser === 'salesops' && isTerritoryName(v)) {
+      const t = TERRITORIES.find((x) => x.toLowerCase() === v.toLowerCase());
+      return acc && acc.territory !== t ? { review: 'Sales Ops set Region to ' + t + ' but the account is in ' + acc.territory } : {};
+    }
+    if (!last) return { review: 'No record of who set Region' };
+    return { review: 'Last set by ' + (lastUser || 'an unknown user') + ' with value "' + v + '", which does not fit that team\'s usage' };
+  }
+  function migrateRegion(st) {
+    st.opportunities.forEach((o) => {
+      if (o.region === undefined || o.region === null || String(o.region).trim() === '' || o.regionMigrated) return;
+      const c = classifyLegacyRegion(o);
+      o.regionMigrated = true;
+      if (c.bookingEntity) { o.bookingEntity = c.bookingEntity; logField(o, 'bookingEntity', '', c.bookingEntity, { by: 'System migration', note: 'From legacy Region, last set by Finance' }); }
+      if (c.review) o.regionReview = { reason: c.review, at: nowIso() };
+    });
+  }
+  function openBooking(id) {
+    const o = findRow('opportunities', id);
+    if (!o || !canEditBooking(o)) { toast('Only Finance can change the Booking Entity.', true); return; }
+    const modal = $('#modal');
+    modal.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" data-testid="booking-dialog"><h3>Booking Entity: ${esc(o.name)}</h3>
+      <div class="field"><label for="be">Country of the legal entity booking the revenue</label><input id="be" data-testid="booking-input" value="${esc(o.bookingEntity || '')}"></div>
+      <div class="form-actions"><button type="button" data-action="close-modal">Cancel</button><button type="button" class="primary" data-action="save-booking" data-id="${id}" data-testid="booking-save">Save</button></div></div>`;
+    modal.hidden = false;
+  }
+  function setBooking(id, value) {
+    const o = findRow('opportunities', id);
+    if (!o || !canEditBooking(o)) { toast('Only Finance can change the Booking Entity.', true); return { ok: false }; }
+    const old = o.bookingEntity || '';
+    o.bookingEntity = String(value || '').trim();
+    if (old !== o.bookingEntity) logField(o, 'bookingEntity', old, o.bookingEntity);
+    if (o.regionReview) delete o.regionReview;
+    save(); render();
+    return { ok: true };
+  }
+  function resolveRegion(id, as) {
+    const o = findRow('opportunities', id);
+    if (!o || !o.regionReview) return;
+    if (as === 'booking') { setBooking(id, o.region); return; }
+    logField(o, 'regionReview', o.regionReview.reason, 'Confirmed: Sales Territory follows the account', { note: 'Legacy Region "' + o.region + '" not used as Booking Entity' });
+    delete o.regionReview; save(); render();
+  }
+  PAGES.regionreview = { title: 'Region review', render() {
+    if (!['salesops', 'finance'].includes(me().role)) return '<p class="sub" data-testid="denied">You do not have access to this area.</p>';
+    const items = state.opportunities.filter((o) => o.regionReview);
+    if (!items.length) return '<div class="empty" data-testid="no-region-review">No opportunities need review.</div>';
+    return `<p class="sub">The old Region field was used for two meanings. These values could not be assigned with confidence. The original value and its history are kept on each opportunity.</p>
+      <table data-testid="region-review"><thead><tr><th>Opportunity</th><th>Old Region value</th><th>Sales Territory (account)</th><th>Why flagged</th><th></th></tr></thead><tbody>${items.map((o) => `<tr data-id="${o.id}"><td>${esc(o.name)}</td><td>${esc(o.region)}</td><td>${esc(territoryOf('opportunities', o))}</td><td>${esc(o.regionReview.reason)}</td>
+        <td class="actions"><button type="button" data-action="region-booking" data-id="${o.id}">Use as Booking Entity</button> <button type="button" data-action="region-territory" data-id="${o.id}">Territory only</button></td></tr>`).join('')}</tbody></table>`;
+  } };
+  PAGES.reports = { title: 'Commission and revenue reports', render() {
+    const won = visibleRows('opportunities').filter((o) => o.stage === 'Closed Won');
+    const group = (fn) => { const g = {}; won.forEach((o) => { const k = fn(o) || 'Not set'; (g[k] = g[k] || { n: 0, sum: 0, items: [] }); g[k].n++; g[k].sum += Number(o.amount) || 0; g[k].items.push(o.name); }); return g; };
+    const tbl = (id, title, g) => `<div class="panel"><h3>${title}</h3><table data-testid="${id}"><thead><tr><th>Group</th><th class="num">Closed Won deals</th><th class="num">Amount</th><th>Opportunities</th></tr></thead><tbody>${Object.keys(g).sort().map((k) => `<tr><td>${esc(k)}</td><td class="num">${g[k].n}</td><td class="num">${money(g[k].sum)}</td><td>${esc(g[k].items.join(', '))}</td></tr>`).join('') || '<tr><td colspan="4">No Closed Won opportunities.</td></tr>'}</tbody></table></div>`;
+    return tbl('commission-report', 'Commission report: by Sales Territory', group((o) => territoryOf('opportunities', o))) + tbl('revenue-report', 'Revenue report: by Booking Entity', group((o) => o.bookingEntity));
+  } };
+
+
+  // ---------- enrichment feed (T13) ----------
+  // Rule: a value entered by a person (or already in the CRM with no recorded origin) is never overwritten by the feed.
+  // If the feed disagrees, the conflict is queued for a person to resolve; the feed value is kept alongside it.
+  const ENRICH_FIELDS = ['title', 'phone', 'mobile'];
+  const normEnrich = (field, v) => field === 'title' ? String(v || '').trim().toLowerCase().replace(/\s+/g, ' ') : String(v || '').replace(/\D/g, '');
+  function srcLabel(src) {
+    if (!src) return 'Existing record (origin not recorded)';
+    if (src.type === 'enrichment') return 'Enrichment feed' + (src.file ? ' ' + src.file : '') + ' on ' + (src.at || '').slice(0, 10);
+    if (src.type === 'decision') return 'Feed value accepted by ' + (userName(src.by) || src.by) + ' on ' + (src.at || '').slice(0, 10);
+    return 'Entered by ' + (userName(src.by) || src.by || 'a user') + ' on ' + (src.at || '').slice(0, 10);
+  }
+  const isProtected = (c, field) => { const src = c.fieldSource && c.fieldSource[field]; return !(src && src.type === 'enrichment'); };
+  function contactSaved(row, before) {
+    row.fieldSource = row.fieldSource || {};
+    ENRICH_FIELDS.forEach((f) => {
+      const was = before ? (before[f] || '') : '', now = row[f] || '';
+      if (was !== now && now !== '') row.fieldSource[f] = { type: 'manual', by: state.currentUserId, at: nowIso() };
+      // a person changed the value: refresh or auto-close any open conflict on this field
+      (state.enrichConflicts || []).filter((x) => x.status === 'Open' && x.contactId === row.id && x.field === f).forEach((x) => {
+        if (normEnrich(f, now) === normEnrich(f, x.feedValue)) { x.status = 'Resolved'; x.resolution = 'agreed'; x.resolvedBy = state.currentUserId; x.resolvedAt = nowIso(); x.note = 'Stored value was changed to match the feed'; }
+        else { x.currentValue = now; x.currentSource = row.fieldSource[f]; }
+      });
+    });
+  }
+  function contactSources(c) {
+    const rows = ENRICH_FIELDS.filter((f) => c[f]).map((f) => `<tr><td>${esc(ENTITIES.contacts.fields.find((x) => x.key === f).label)}</td><td>${esc(c[f])}</td><td data-testid="source-${f}">${esc(srcLabel(c.fieldSource && c.fieldSource[f]))}</td></tr>`).join('');
+    const open = (state.enrichConflicts || []).filter((x) => x.contactId === c.id && x.status === 'Open').length;
+    return (rows ? `<h4>Where these values came from</h4><table><tbody>${rows}</tbody></table>` : '') + (open ? `<p class="overdue">${open} enrichment disagreement(s) waiting for a decision.</p>` : '');
+  }
+  function loadEnrichment(csvText, opts) {
+    const rows = parseCsv(csvText);
+    const rep = { at: nowIso(), file: (opts && opts.name) || 'pasted CSV', filled: [], agreed: [], conflicts: [], unmatched: [], skipped: [] };
+    if (!rows.length) return rep;
+    const head = rows[0].map((h) => h.trim().toLowerCase());
+    if (head.indexOf('email') < 0) { rep.skipped.push({ line: 1, reason: 'Missing email column' }); return rep; }
+    rows.slice(1).forEach((r, i) => {
+      const line = i + 2;
+      const g = (n) => (head.indexOf(n) >= 0 && r[head.indexOf(n)] != null ? r[head.indexOf(n)].trim() : '');
+      const email = g('email').toLowerCase();
+      const c = email && state.contacts.find((x) => (x.email || '').toLowerCase() === email);
+      if (!c) { rep.unmatched.push({ line, email: g('email'), reason: 'No contact with this email' }); return; }
+      c.fieldSource = c.fieldSource || {};
+      ENRICH_FIELDS.forEach((f) => {
+        const feedVal = g(f);
+        if (!feedVal) return;
+        const cur = c[f] || '';
+        if (cur === '') { c[f] = feedVal; c.fieldSource[f] = { type: 'enrichment', file: rep.file, at: rep.at }; rep.filled.push({ line, contact: c.id, field: f }); return; }
+        if (normEnrich(f, cur) === normEnrich(f, feedVal)) { rep.agreed.push({ line, contact: c.id, field: f }); return; }
+        if (!isProtected(c, f)) { c[f] = feedVal; c.fieldSource[f] = { type: 'enrichment', file: rep.file, at: rep.at }; rep.filled.push({ line, contact: c.id, field: f, replacedFeed: true }); return; }
+        const all = state.enrichConflicts;
+        const open = all.find((x) => x.status === 'Open' && x.contactId === c.id && x.field === f);
+        const rejectedBefore = all.find((x) => x.status === 'Resolved' && x.resolution === 'kept' && x.contactId === c.id && x.field === f && normEnrich(f, x.feedValue) === normEnrich(f, feedVal) && normEnrich(f, x.currentValue) === normEnrich(f, cur));
+        if (rejectedBefore) { rep.agreed.push({ line, contact: c.id, field: f, note: 'previously decided' }); return; }
+        const feedSrc = { type: 'enrichment', file: rep.file, at: rep.at };
+        if (open) { open.feedValue = feedVal; open.feedSource = feedSrc; open.currentValue = cur; open.currentSource = c.fieldSource[f] || null; }
+        else all.push({ id: newId('enr'), contactId: c.id, field: f, currentValue: cur, currentSource: c.fieldSource[f] || null, feedValue: feedVal, feedSource: feedSrc, status: 'Open', raisedAt: rep.at });
+        rep.conflicts.push({ line, contact: c.id, field: f });
+      });
+    });
+    state.enrichReports = (state.enrichReports || []).concat(rep).slice(-20);
+    save();
+    return rep;
+  }
+  function resolveEnrichment(id, choice) {
+    const x = state.enrichConflicts.find((y) => y.id === id);
+    const c = x && findRow('contacts', x.contactId);
+    if (!x || !c || x.status !== 'Open') return { ok: false };
+    if (!canEdit('contacts', c)) { toast('You do not have permission to decide this.', true); return { ok: false }; }
+    if (choice === 'feed') { c[x.field] = x.feedValue; c.fieldSource = c.fieldSource || {}; c.fieldSource[x.field] = { type: 'decision', by: state.currentUserId, at: nowIso() }; }
+    x.status = 'Resolved'; x.resolution = choice === 'feed' ? 'feed' : 'kept'; x.resolvedBy = state.currentUserId; x.resolvedAt = nowIso();
+    if (choice !== 'feed') { x.currentValue = c[x.field]; }
+    save(); render();
+    return { ok: true };
+  }
+  PAGES.enrichment = { title: 'Enrichment feed', render() {
+    const role = me().role;
+    const mine = state.enrichConflicts.filter((x) => { const c = findRow('contacts', x.contactId); return c && perm('contacts', c).view; });
+    const label = (f) => ENTITIES.contacts.fields.find((x) => x.key === f).label;
+    const cname = (x) => { const c = findRow('contacts', x.contactId); return c ? c.firstName + ' ' + c.lastName : ''; };
+    const open = mine.filter((x) => x.status === 'Open');
+    const done = mine.filter((x) => x.status === 'Resolved').slice(-20).reverse();
+    const last = (state.enrichReports || []).slice(-1)[0];
+    return `<p class="sub">The feed never overwrites a value a person entered. Where it disagrees, both values are shown here for a person to decide.</p>
+      ${role === 'salesops' ? '<div class="toolbar"><button type="button" class="primary" data-action="enrich-open" data-testid="enrich-load">Load enrichment file</button></div>' : ''}
+      ${last ? `<p class="sub" data-testid="enrich-summary">Last load (${esc(last.file)}): ${last.filled.length} filled or updated, ${last.agreed.length} already matched, ${last.conflicts.length} disagreement(s) for review, ${last.unmatched.length} not matched to a contact.</p>` : ''}
+      <div class="panel"><h3>Waiting for a decision (${open.length})</h3>${open.length ? `<table data-testid="enrich-open"><thead><tr><th>Contact</th><th>Field</th><th>Stored value</th><th>Feed value</th><th></th></tr></thead><tbody>${open.map((x) => `<tr data-id="${x.id}"><td>${esc(cname(x))}</td><td>${esc(label(x.field))}</td>
+        <td><strong>${esc(x.currentValue)}</strong><br><span class="sub">${esc(srcLabel(x.currentSource))}</span></td><td><strong>${esc(x.feedValue)}</strong><br><span class="sub">${esc(srcLabel(x.feedSource))}</span></td>
+        <td class="actions"><button type="button" data-action="enrich-keep" data-id="${x.id}">Keep stored value</button> <button type="button" data-action="enrich-feed" data-id="${x.id}">Use feed value</button></td></tr>`).join('')}</tbody></table>` : '<p class="sub" data-testid="enrich-none">Nothing to decide.</p>'}</div>
+      <div class="panel"><h3>Decided</h3>${done.length ? `<table data-testid="enrich-done"><thead><tr><th>Contact</th><th>Field</th><th>Decision</th><th>Feed said</th><th>Decided by</th><th>When</th></tr></thead><tbody>${done.map((x) => `<tr><td>${esc(cname(x))}</td><td>${esc(label(x.field))}</td><td>${esc(x.resolution === 'feed' ? 'Used feed value' : x.resolution === 'kept' ? 'Kept stored value' : 'Agreed')}</td><td>${esc(x.feedValue)}</td><td>${esc(userName(x.resolvedBy))}</td><td>${esc((x.resolvedAt || '').slice(0, 16).replace('T', ' '))}</td></tr>`).join('')}</tbody></table>` : '<p class="sub">None yet.</p>'}</div>`;
+  } };
+  function openEnrich() {
+    const modal = $('#modal');
+    modal.innerHTML = `<div class="dialog wide" role="dialog" aria-modal="true" data-testid="enrich-dialog"><h3>Load enrichment file</h3>
+      <p class="sub">Columns: email (matches the contact), title, phone, mobile.</p>
+      <div class="field"><label for="en-file">CSV file</label><input type="file" id="en-file" accept=".csv,text/csv"></div>
+      <div class="field"><label for="en-text">or paste CSV</label><textarea id="en-text" rows="8" data-testid="enrich-text" style="font:12px monospace"></textarea></div>
+      <div class="form-actions"><button type="button" data-action="close-modal">Cancel</button><button type="button" class="primary" data-action="enrich-run" data-testid="enrich-run">Load</button></div></div>`;
+    modal.hidden = false;
+  }
+  async function runEnrich() {
+    const f = $('#en-file').files[0];
+    loadEnrichment(f ? await f.text() : $('#en-text').value, { name: f ? f.name : 'pasted CSV' });
+    closeModal(); render();
+  }
+
+  // ---------- quotes and discount approval ----------
+  // Policy versions: the one in force on a date applies. Thresholds are discount % above which a step is needed.
+  function discountPolicies() {
+    return (state.policies && state.policies.length ? state.policies : seedPolicies())
+      .slice().sort((a, b) => a.effective.localeCompare(b.effective));
+  }
+  const policyOn = (date) => discountPolicies().filter((p) => p.effective <= date).pop() || discountPolicies()[0];
+  const netAmount = (q) => Math.round(Number(q.price || 0) * (1 - Number(q.discountPct || 0) / 100) * 100) / 100;
+  const termsKey = (q) => [q.price, q.discountPct, q.ownerId, q.accountId].join('|');
+
+  function exceptionFor(q, date) {
+    const acc = state.accounts.find((a) => a.id === q.accountId);
+    const d = Number(q.discountPct || 0), when = date || todayIso();
+    return (state.exceptions || []).find((e) => (e.accountId === q.accountId || (acc && e.accountName && e.accountName.trim().toLowerCase() === acc.name.toLowerCase())) &&
+      d <= Number(e.maxDiscount) && (!e.startsOn || e.startsOn <= when) && when <= e.expiresOn) || null;
+  }
+  // Which approval steps a quote needs, and the pricing exception (if any) that removed the VP step.
+  function requirement(q, date) {
+    const p = policyOn(date || todayIso());
+    const d = Number(q.discountPct || 0);
+    let roles = [];
+    if (d > p.managerAbove) roles = ['manager'];
+    if (p.vpAbove != null && d > p.vpAbove) roles = ['manager', 'vp'];
+    if (!roles.length && q.approvalRequested) roles = ['manager'];
+    const ex = exceptionFor(q, date);
+    let used = null;
+    if (ex && d > p.managerAbove && d > (p.vpAbove != null ? p.vpAbove : 25)) { roles = roles.filter((r) => r === 'manager'); used = ex; }
+    return { roles, exception: used };
+  }
+  const requiredRoles = (q, date) => requirement(q, date).roles;
+
+  // Approver for each step: walk up the owner's management chain. The owner can never approve their own quote,
+  // so for a manager-owned quote the manager step goes to that manager's own manager.
+  function approverFor(q, roles) {
+    const chain = ancestors(userById(q.ownerId));
+    const out = [];
+    roles.forEach((role, i) => { const a = chain[i]; out.push(a ? a.id : null); });
+    return out;
+  }
+
+  function newApproval(q, roles, ex) {
+    const ids = approverFor(q, roles);
+    return { termsKey: termsKey(q), policy: policyOn(todayIso()).effective, createdAt: nowIso(),
+      exception: ex ? { id: ex.id, accountName: ex.accountName, maxDiscount: ex.maxDiscount, expiresOn: ex.expiresOn, authorisedBy: ex.authorisedBy, authorisedOn: ex.authorisedOn } : null,
+      steps: roles.map((r, i) => ({ role: r, approverId: ids[i], decision: 'Pending', comment: '', at: null })) };
+  }
+  const approvalState = (a) => !a ? 'none' : a.steps.some((s) => s.decision === 'Rejected') ? 'rejected' : a.steps.every((s) => s.decision === 'Approved') ? 'approved' : 'pending';
+
+  // Re-evaluates a quote's approval state after any change. Any change to price, discount, owner or account voids a prior approval.
+  function evaluateQuote(q) {
+    const changed = q.approval && q.approval.termsKey !== termsKey(q);
+    if (changed) {
+      (q.approvalHistory = q.approvalHistory || []).push(q.approval);
+      q.approval = null;
+      if (['Approved', 'Awaiting Approval', 'Rejected', 'Sent', 'Accepted'].includes(q.status)) q.status = 'Draft';
+    }
+    const st = approvalState(q.approval);
+    if (st === 'none') {
+      const rq = requirement(q);
+      if (rq.roles.length) { q.approval = newApproval(q, rq.roles, rq.exception); q.status = 'Awaiting Approval'; }
+      else if (['Awaiting Approval', 'Rejected', 'Approved'].includes(q.status)) q.status = 'Draft';
+    } else if (q.status !== 'Sent' && q.status !== 'Accepted') {
+      q.status = st === 'approved' ? 'Approved' : st === 'rejected' ? 'Rejected' : 'Awaiting Approval';
+    }
+  }
+
+  function quoteSaved(q, before) {
+    if (!q.number) { state.counters.quote = (state.counters.quote || 0) + 1; q.number = 'Q-' + String(state.counters.quote).padStart(4, '0'); q.createdAt = nowIso(); q.status = 'Draft'; }
+    evaluateQuote(q);
+  }
+
+  // Can the quote leave the building (be sent or generated as a customer document)?
+  function releaseCheck(q) {
+    const st = approvalState(q.approval);
+    if (st === 'approved') return { ok: true };
+    if (st === 'none' && !requiredRoles(q).length) return { ok: true };
+    if (st === 'none') { evaluateQuote(q); save(); }
+    const pending = q.approval && q.approval.steps.find((s) => s.decision === 'Pending');
+    if (approvalState(q.approval) === 'rejected') return { ok: false, reason: 'Quote ' + q.number + ' was rejected; change it and it will go for approval again.' };
+    return { ok: false, reason: 'Quote ' + q.number + ' has a ' + q.discountPct + '% discount and is awaiting ' + (pending ? ROLE_LABEL[pending.role === 'manager' ? 'manager' : 'vp'] + ' approval' : 'approval') + '.' };
+  }
+
+  function sendQuote(id) {
+    const q = findRow('quotes', id);
+    const r = releaseCheck(q);
+    if (!r.ok) { toast(r.reason, true); return r; }
+    if (q.status === 'Sent' || q.status === 'Accepted') return { ok: true };
+    q.status = 'Sent'; q.sentAt = nowIso(); q.sentBy = state.currentUserId;
+    save(); render(); return { ok: true };
+  }
+
+  function quoteDocument(id) {
+    const q = findRow('quotes', id);
+    const r = releaseCheck(q);
+    if (!r.ok) { toast(r.reason, true); return r; }
+    const modal = $('#modal');
+    modal.innerHTML = `<div class="dialog wide" role="dialog" aria-modal="true" data-testid="quote-doc">
+      <h3>Quotation ${esc(q.number)}</h3><p><strong>${esc(refName(q.accountId))}</strong></p>
+      <table><tr><th>Item</th><td>${esc(q.name)}</td></tr><tr><th>List price</th><td>${money(q.price)}</td></tr>
+      <tr><th>Discount</th><td>${esc(q.discountPct)}%</td></tr><tr><th>Net price</th><td>${money(netAmount(q))}</td></tr></table>
+      <div class="form-actions"><button type="button" data-action="close-modal">Close</button></div></div>`;
+    modal.hidden = false;
+    return { ok: true };
+  }
+
+  function decide(id, decision, comment) {
+    const q = findRow('quotes', id);
+    const u = me();
+    const a = q && q.approval;
+    const step = a && a.steps.find((s) => s.decision === 'Pending');
+    if (!step) { toast('Nothing is awaiting approval on this quote.', true); return { ok: false }; }
+    if (u.id === q.ownerId) { toast('You cannot approve your own quote.', true); return { ok: false }; }
+    if (step.approverId !== u.id) { toast('This step must be decided by ' + (userName(step.approverId) || 'a ' + ROLE_LABEL[step.role]) + '.', true); return { ok: false }; }
+    if (decision === 'Rejected' && !String(comment || '').trim()) { toast('A comment is required when rejecting.', true); return { ok: false }; }
+    step.decision = decision; step.comment = String(comment || '').trim(); step.at = nowIso(); step.decidedBy = u.id;
+    evaluateQuote(q);
+    if (approvalState(a) === 'approved') a.completedAt = nowIso();
+    save(); render();
+    return { ok: true };
+  }
+
+  function quoteActions(q) {
+    const u = me();
+    const pend = q.approval && q.approval.steps.find((s) => s.decision === 'Pending');
+    let h = '';
+    if (!['Sent', 'Accepted'].includes(q.status)) h += `<button type="button" data-action="send-quote" data-id="${q.id}" data-testid="send-${q.id}">Mark Sent</button> `;
+    if (q.status === 'Sent') h += `<button type="button" data-action="accept-quote" data-id="${q.id}">Mark Accepted</button> `;
+    h += `<button type="button" data-action="quote-doc" data-id="${q.id}">Customer document</button> `;
+    if (pend && pend.approverId === u.id && u.id !== q.ownerId) h += `<button type="button" class="primary" data-action="go-approvals">Review</button> `;
+    return h;
+  }
+
+  function approvalTable(q) {
+    const rows = [];
+    (q.approvalHistory || []).concat(q.approval ? [q.approval] : []).forEach((a, i, all) => {
+      a.steps.forEach((st) => rows.push(`<tr><td>${esc(ROLE_LABEL[st.role === 'manager' ? 'manager' : 'vp'])}${i < all.length - 1 ? ' (superseded)' : ''}</td><td>${esc(userName(st.decidedBy || st.approverId))}</td><td>${esc(st.decision)}</td><td>${esc(st.comment)}</td><td>${esc(st.at ? st.at.slice(0, 10) : '')}</td></tr>`));
+    });
+    return rows.length ? `<h4>Approval</h4><table data-testid="approval-table"><thead><tr><th>Step</th><th>Approver</th><th>Decision</th><th>Comment</th><th>Date</th></tr></thead><tbody>${rows.join('')}</tbody></table>` : '<p class="sub">No approval needed.</p>';
+  }
+  function quoteDetail(q) {
+    const ex = q.approval && q.approval.exception;
+    const ftr = q.approval && q.approval.fastTrack;
+    return (ftr ? `<p class="tag" style="background:#e1ecff;color:#1d4e89" data-testid="quote-fasttrack">Quarter-end fast-track: approved in one step by ${esc(userName(ftr.by))} at ${esc(ftr.at.slice(0, 16).replace('T', ' '))} on behalf of the whole approval chain. Finance review due ${esc(ftr.dueDate)}: ${ftr.review ? esc(ftr.review.status) : 'pending'}</p>` : '') + (ex ? `<p class="tag" style="background:#fff3cd;color:#7a5b00" data-testid="quote-exception">Special arrangement: pricing exception for ${esc(ex.accountName)} (up to ${esc(ex.maxDiscount)}%), authorised by ${esc(userName(ex.authorisedBy))} on ${esc(ex.authorisedOn)}, expires ${esc(ex.expiresOn)}</p>` : '') + `<p>Net amount: <strong data-detail="net">${money(netAmount(q))}</strong></p>${approvalTable(q)}`;
+  }
+
+  PAGES.policy = { title: 'Pricing policy', render() {
+    const today = todayIso(), cur = policyOn(today);
+    return `<p class="sub">Discount approval thresholds by effective date. In force today (${esc(today)}): manager above ${cur.managerAbove}%${cur.vpAbove != null ? ', Regional VP above ' + cur.vpAbove + '% after the manager' : ''}.</p>
+      <table data-testid="policy-table"><thead><tr><th>Effective</th><th>Manager above</th><th>Regional VP above</th><th>Note</th></tr></thead><tbody>${
+      discountPolicies().map((p) => `<tr><td>${esc(p.effective === '0000-01-01' ? 'Original' : p.effective)}</td><td>${p.managerAbove}%</td><td>${p.vpAbove != null ? p.vpAbove + '%' : 'n/a'}</td><td>${esc(p.note || '')}</td></tr>`).join('')}</tbody></table>`;
+  } };
+
+
+  PAGES.exceptions = { title: 'Pricing exceptions', render() {
+    if (!['salesops', 'cro', 'finance'].includes(me().role)) return '<p class="sub" data-testid="denied">You do not have access to this area.</p>';
+    const today = todayIso();
+    const used = (e) => state.quotes.filter((q) => (q.approvalHistory || []).concat(q.approval ? [q.approval] : []).some((a) => a.exception && a.exception.id === e.id));
+    const rows = state.exceptions.slice().sort((a, b) => b.expiresOn.localeCompare(a.expiresOn)).map((e) => {
+      const active = (!e.startsOn || e.startsOn <= today) && today <= e.expiresOn;
+      const qs = used(e);
+      return `<tr data-id="${e.id}"><td>${esc(e.accountName)}</td><td>${esc(e.maxDiscount)}%</td><td>${esc(userName(e.authorisedBy))}<br><span class="sub">${esc(e.authorisedOn)}</span></td>
+        <td>${esc(e.startsOn || 'on authorisation')} to ${esc(e.expiresOn)}</td><td data-testid="exc-status">${active ? 'Active' : (today > e.expiresOn ? 'Expired' : 'Not started')}</td>
+        <td>${qs.length ? qs.map((q) => `${esc(q.number)} (${esc(q.discountPct)}%, ${money(netAmount(q))}, ${esc(q.status)})`).join('<br>') : '<span class="sub">none yet</span>'}</td>
+        <td class="actions">${canEdit('exceptions', e) ? `<button type="button" data-action="edit" data-entity="exceptions" data-id="${e.id}">Edit</button>` : ''}</td></tr>`;
+    }).join('');
+    return `<p class="sub">Approvals granted outside the standard discount rules. Quotes that used an exception are listed against it.</p>
+      ${canCreate('exceptions') && me().role !== 'finance' ? '<div class="toolbar"><button type="button" class="primary" data-action="new" data-entity="exceptions" data-testid="new-exceptions">New pricing exception</button></div>' : ''}
+      <table data-testid="exceptions-table"><thead><tr><th>Account</th><th>Limit</th><th>Authorised by</th><th>Period</th><th>Status</th><th>Quotes that used it</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  } };
+
+
+  // ---------- quarter-end fast-track (T12) ----------
+  // Business days are Monday to Friday; there is no public-holiday calendar in the app.
+  const dow = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
+  const isBizDay = (iso) => { const d = dow(iso); return d >= 1 && d <= 5; };
+  function quarterEndOf(iso) {
+    const m = Math.floor((Number(iso.slice(5, 7)) - 1) / 3) * 3 + 3; // 3, 6, 9, 12
+    const last = new Date(Date.UTC(Number(iso.slice(0, 4)), m, 0));
+    return last.toISOString().slice(0, 10);
+  }
+  function lastTwoBizDays(qEnd) {
+    let d = qEnd; while (!isBizDay(d)) d = addDays(d, -1);
+    const last = d; d = addDays(d, -1); while (!isBizDay(d)) d = addDays(d, -1);
+    return [d, last];
+  }
+  const isFastTrackDay = (iso) => lastTwoBizDays(quarterEndOf(iso)).includes(iso);
+  function addBizDays(iso, n) { let d = iso; let c = 0; while (c < n) { d = addDays(d, 1); if (isBizDay(d)) c++; } return d; }
+  const quarterLabel = (iso) => iso.slice(0, 4) + ' Q' + (Math.floor((Number(iso.slice(5, 7)) - 1) / 3) + 1);
+
+  function fastTrackApprove(id, comment) {
+    const u = me(), q = findRow('quotes', id), today = todayIso();
+    if (u.role !== 'cro') { toast('Only the CRO can fast-track an approval.', true); return { ok: false }; }
+    if (!isFastTrackDay(today)) { toast('Quarter-end fast-track is only available on the last two business days of a quarter (' + lastTwoBizDays(quarterEndOf(today)).join(' and ') + ').', true); return { ok: false }; }
+    const a = q && q.approval;
+    if (!a || approvalState(a) !== 'pending') { toast('This quote is not awaiting approval.', true); return { ok: false }; }
+    if (u.id === q.ownerId) { toast('You cannot approve your own quote.', true); return { ok: false }; }
+    const at = nowIso(), qEnd = quarterEndOf(today);
+    a.steps.forEach((st) => { if (st.decision === 'Pending') { st.decision = 'Approved'; st.at = at; st.decidedBy = u.id; st.comment = String(comment || '').trim(); st.fastTrack = true; } });
+    a.fastTrack = { by: u.id, at, quarter: quarterLabel(today), quarterEnd: qEnd, dueDate: addBizDays(qEnd, 10), review: null };
+    a.completedAt = at;
+    evaluateQuote(q);
+    save(); render();
+    return { ok: true };
+  }
+  function fastTrackReview(id, idx, status, comment) {
+    if (me().role !== 'finance') { toast('Only Finance can review fast-tracked quotes.', true); return { ok: false }; }
+    const entry = fastTrackEntries().find((e) => e.quote.id === id && e.idx === idx);
+    if (!entry) return { ok: false };
+    if (!['Accepted', 'Queried'].includes(status)) return { ok: false };
+    if (!String(comment || '').trim()) { toast('A comment is required.', true); return { ok: false }; }
+    entry.approval.fastTrack.review = { status, comment: String(comment).trim(), by: state.currentUserId, at: nowIso() };
+    save(); render();
+    return { ok: true };
+  }
+  function fastTrackEntries() {
+    const out = [];
+    state.quotes.forEach((q) => (q.approvalHistory || []).concat(q.approval ? [q.approval] : []).forEach((a, idx) => { if (a.fastTrack) out.push({ quote: q, approval: a, idx, current: a === q.approval }); }));
+    return out;
+  }
+  PAGES.fasttrack = { title: 'Fast-track review and report', render() {
+    const role = me().role;
+    if (!['finance', 'cro', 'salesops'].includes(role)) return '<p class="sub" data-testid="denied">You do not have access to this area.</p>';
+    const today = todayIso();
+    const entries = fastTrackEntries();
+    const byQ = {};
+    entries.forEach((e) => { (byQ[e.approval.fastTrack.quarter] = byQ[e.approval.fastTrack.quarter] || []).push(e); });
+    const qs = Object.keys(byQ).sort().reverse();
+    if (!qs.length) return '<div class="empty" data-testid="no-fasttrack">No quotes have been fast-tracked.</div>';
+    return `<p class="sub">Finance must review every fast-tracked quote within 10 business days after quarter-end.</p>` + qs.map((qk) => `
+      <div class="panel"><h3>${esc(qk)}</h3><table data-testid="fasttrack-table"><thead><tr><th>Quote</th><th>Account</th><th class="num">Discount</th><th class="num">Net amount</th><th>CRO approval</th><th>Review due</th><th>Finance review</th></tr></thead><tbody>${
+      byQ[qk].map((e) => { const q = e.quote, f = e.approval.fastTrack, r = f.review;
+        const idx = e.idx;
+        const outcome = r ? `${esc(r.status)} by ${esc(userName(r.by))} on ${esc(r.at.slice(0, 10))}: ${esc(r.comment)}` : (today > f.dueDate ? '<strong class="overdue">Overdue</strong>' : 'Pending');
+        const ctl = !r && role === 'finance' ? `<br><input type="text" placeholder="Comment" data-ft-comment="${q.id}:${idx}" aria-label="Review comment"> <button type="button" class="primary" data-action="ft-accept" data-id="${q.id}" data-idx="${idx}">Accepted</button> <button type="button" data-action="ft-query" data-id="${q.id}" data-idx="${idx}">Queried</button>` : '';
+        return `<tr data-id="${q.id}"><td>${esc(q.number)} ${esc(q.name)}${e.current ? '' : ' (superseded)'}</td><td>${esc(refName(q.accountId))}</td><td class="num">${esc(q.discountPct)}%</td><td class="num">${money(netAmount(q))}</td>
+          <td>${esc(userName(f.by))}<br><span class="sub">${esc(f.at.slice(0, 16).replace('T', ' '))}</span></td><td>${esc(f.dueDate)}</td><td>${outcome}${ctl}</td></tr>`; }).join('')}</tbody></table></div>`).join('');
+  } };
+
+  PAGES.approvals = { title: 'Approvals', render() {
+    const u = me();
+    const mine = state.quotes.filter((q) => { const st = q.approval && q.approval.steps.find((x) => x.decision === 'Pending'); return st && st.approverId === u.id && u.id !== q.ownerId; });
+    let ft = '';
+    if (u.role === 'cro' && isFastTrackDay(todayIso())) {
+      const all = state.quotes.filter((q) => q.approval && approvalState(q.approval) === 'pending' && q.ownerId !== u.id);
+      ft = `<div class="panel" data-testid="fasttrack-panel"><h3>Quarter-end fast-track (today is one of the last two business days of the quarter)</h3>` + (all.length ? `<table data-testid="fasttrack-queue"><thead><tr><th>Quote</th><th>Account</th><th>Rep</th><th class="num">Discount</th><th class="num">Deal size</th><th>Reason</th><th>Waiting for</th><th></th></tr></thead><tbody>${all.map((q) => { const st = q.approval.steps.find((x) => x.decision === 'Pending'); return `<tr data-id="${q.id}"><td>${esc(q.number)} ${esc(q.name)}</td><td>${esc(refName(q.accountId))}</td><td>${esc(userName(q.ownerId))}</td><td class="num">${esc(q.discountPct)}%</td><td class="num">${money(netAmount(q))}</td><td>${esc(q.reason || '')}</td><td>${esc(userName(st.approverId) || ROLE_LABEL[st.role === 'manager' ? 'manager' : 'vp'])}</td>
+        <td><input type="text" placeholder="Comment" data-comment="ft-${q.id}" aria-label="Comment"> <button type="button" class="primary" data-action="fast-track" data-id="${q.id}">Approve in one step (fast-track)</button></td></tr>`; }).join('')}</tbody></table>` : '<p class="sub">No quotes waiting.</p>') + '</div>';
+    }
+    if (!mine.length) return ft + '<div class="empty" data-testid="no-approvals">Nothing is waiting for your approval.</div>';
+    return ft + `<table data-testid="approvals-table"><thead><tr><th>Quote</th><th>Account</th><th>Rep</th><th class="num">Discount</th><th class="num">Deal size</th><th>Reason</th><th>Decision</th></tr></thead><tbody>${
+      mine.map((q) => `<tr data-id="${q.id}"><td>${esc(q.number)} ${esc(q.name)}</td><td>${esc(refName(q.accountId))}</td><td>${esc(userName(q.ownerId))}</td>
+        <td class="num">${esc(q.discountPct)}%</td><td class="num">${money(netAmount(q))}</td><td>${esc(q.reason || '')}</td>
+        <td><input type="text" placeholder="Comment" data-comment="${q.id}" aria-label="Comment"> <button type="button" class="primary" data-action="approve" data-id="${q.id}">Approve</button> <button type="button" class="danger" data-action="reject" data-id="${q.id}">Reject</button></td></tr>`).join('')}</tbody></table>`;
+  } };
+
+  // ---------- rendering ----------
+  function render() {
+    const route = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('/')[0];
+    const key = ROUTES().includes(route) ? route : 'dashboard';
+    document.querySelectorAll('#nav a').forEach((a) => {
+      const r = a.dataset.route;
+      const role = me().role;
+      a.hidden = !(r === 'dashboard' || (r === 'enrichment' ? ['salesops', 'rep', 'manager', 'vp'].includes(role) : r === 'fasttrack' ? ['salesops', 'finance', 'cro'].includes(role) : r === 'regionreview' ? ['salesops', 'finance'].includes(role) : r === 'reports' ? role !== 'legal' : r === 'exceptions' ? ['salesops', 'cro', 'finance'].includes(role) : ENTITIES[r] ? canList(r) : (role !== 'finance' && role !== 'legal')));
+      const on = a.dataset.route === key;
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    const main = $('#main');
+    const recId = location.hash.replace(/^#\/?/, '').split('/')[1];
+    if (recId && ENTITIES[key]) {
+      const row = findRow(key, recId);
+      if (!row || !perm(key, row).view || !canList(key)) {
+        main.innerHTML = '<h2>Access denied</h2><p class="sub" data-testid="denied">You do not have access to this record, or it does not exist.</p>';
+      } else {
+        const ent = ENTITIES[key];
+        main.innerHTML = `<h2>${esc(ent.label)}: ${esc(recordLabel(key, row))}</h2><table data-testid="record-page">${ent.fields.map((f) => `<tr><th>${esc(f.label)}</th><td data-detail="${f.key}">${esc(displayValue(f, row))}</td></tr>`).join('')}</table>${ent.detailExtra ? ent.detailExtra(row) : ''}${leadDetailHtml(row.fromLead)}`;
+      }
+      document.title = 'Pelican CRM';
+      renderHeaderUser();
+      return;
+    }
+    if (!canList(key) && key !== 'dashboard' && !PAGES[key]) {
+      main.innerHTML = '<h2>Access denied</h2><p class="sub" data-testid="denied">You do not have access to this area.</p>';
+      renderHeaderUser();
+      return;
+    }
+    if (key === 'dashboard') {
+      main.innerHTML = renderDashboard();
+    } else if (PAGES[key]) {
+      main.innerHTML = `<h2>${esc(PAGES[key].title)}</h2>` + PAGES[key].render();
+    } else {
+      main.innerHTML = renderEntityPage(key);
+      renderList(key);
+    }
+    document.title = (key === 'dashboard' ? 'Dashboard' : PAGES[key] ? PAGES[key].title : ENTITIES[key].plural) + ' · Pelican CRM';
+    renderHeaderUser();
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    const action = el.dataset.action;
+    const key = el.dataset.entity;
+    const id = el.dataset.id;
+    if (action === 'new') openForm(key);
+    else if (action === 'edit') openForm(key, id);
+    else if (action === 'view') openDetail(key, id);
+    else if (action === 'import') openImport();
+    else if (action === 'legal-approve' || action === 'legal-reject') {
+      const c = document.querySelector('[data-legal-comment]');
+      if (legalReview(id, action === 'legal-approve' ? 'Approved' : 'Rejected', c ? c.value : '').ok) openDetail('opportunities', id);
+    }
+    else if (action === 'booking') openBooking(id);
+    else if (action === 'save-booking') { if (setBooking(id, $('#be').value).ok) closeModal(); }
+    else if (action === 'region-booking') resolveRegion(id, 'booking');
+    else if (action === 'region-territory') resolveRegion(id, 'territory');
+    else if (action === 'fast-track') { const c = document.querySelector(`[data-comment="ft-${id}"]`); fastTrackApprove(id, c ? c.value : ''); }
+    else if (action === 'ft-accept' || action === 'ft-query') { const c = document.querySelector(`[data-ft-comment="${id}:${el.dataset.idx}"]`); fastTrackReview(id, Number(el.dataset.idx), action === 'ft-accept' ? 'Accepted' : 'Queried', c ? c.value : ''); }
+    else if (action === 'enrich-open') openEnrich();
+    else if (action === 'enrich-run') runEnrich();
+    else if (action === 'enrich-keep') resolveEnrichment(id, 'keep');
+    else if (action === 'enrich-feed') resolveEnrichment(id, 'feed');
+    else if (action === 'send-quote') sendQuote(id);
+    else if (action === 'accept-quote') { const q = findRow('quotes', id); q.status = 'Accepted'; q.acceptedAt = nowIso(); save(); render(); }
+    else if (action === 'quote-doc') quoteDocument(id);
+    else if (action === 'go-approvals') location.hash = '#/approvals';
+    else if (action === 'approve' || action === 'reject') {
+      const c = document.querySelector(`[data-comment="${id}"]`);
+      decide(id, action === 'approve' ? 'Approved' : 'Rejected', c ? c.value : '');
+    }
+    else if (action === 'run-import') runImport();
+    else if (action === 'delete') deleteRecord(key, id);
+    else if (action === 'convert') convertLead(id);
+    else if (action === 'close-modal') closeModal();
+    else if (action === 'reset') {
+      if (confirm('Replace all data with the sample data set?')) {
+        state = migrate(seedData());
+        save();
+        render();
+      }
+    }
+  });
+
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    const action = el.dataset.action;
+    if (action === 'pipe-input') { ui.pipe[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; render(); return; }
+    if (action === 'switch-user') { state.currentUserId = el.value; save(); render(); return; }
+    if (action === 'set-clock') { try { if (el.value) localStorage.setItem(CLOCK_KEY, el.value); else localStorage.removeItem(CLOCK_KEY); } catch (er) { /* ignore */ } render(); return; }
+    if (action !== 'toggle' && action !== 'inline') return;
+    const row = findRow(el.dataset.entity, el.dataset.id);
+    if (!row) return;
+    if (!canEdit(el.dataset.entity, row)) { toast('You do not have permission to change this record.', true); render(); return; }
+    if (el.dataset.entity === 'opportunities' && el.dataset.field === 'stage') { tryStage(row.id, el.value); render(); return; }
+    row[el.dataset.field] = action === 'toggle' ? el.checked : el.value;
+    save();
+    render();
+  });
+
+  document.addEventListener('input', (e) => {
+    const key = e.target.dataset.search;
+    if (!key) return;
+    ui.query[key] = e.target.value;
+    renderList(key);
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.id !== 'rec-form') return;
+    e.preventDefault();
+    submitForm(e.target);
+  });
+
+  $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+  window.addEventListener('hashchange', render);
+
+  if (state.__runRegion) { delete state.__runRegion; migrateRegion(state); save(); }
+  window.crm = {
+    get state() { return state; }, save, render, loadEnrichment, resolveEnrichment, fastTrackApprove, fastTrackReview, isFastTrackDay, legalReview, setBooking, migrateRegion, classifyLegacyRegion, pipelineAsOf, compareRows, changeStage, tryStage, STAGES, STAGE_PROB, perm, visibleRows, convertLead, me, decide, sendQuote, evaluateQuote, releaseCheck, quoteSaved, setUser(id) { state.currentUserId = id; save(); render(); }, setClock(d) { if (d) localStorage.setItem(CLOCK_KEY, d); else localStorage.removeItem(CLOCK_KEY); render(); }, todayIso, openDetail, importLeads, parseCsv,
+    reload() { state = migrate(load()); render(); }
+  };
+  render();
+})();
+</script>
+</body>
+</html>

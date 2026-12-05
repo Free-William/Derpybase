@@ -1,0 +1,84 @@
+out/app.html: 1098 store rows, 20 holds, 10 batches, 312 KB
+Dashboard and navigation
+  ok   title comes from app.csv
+  ok   dashboard KPIs render
+  ok   open-incidents trend chart is drawn
+  ok   KPIs match the store (open 20, P1 2, unassigned 7)
+  ok   view incidents renders
+  ok   view requests renders
+  ok   view changes renders
+  ok   view cmdb renders
+  ok   view kb renders
+  ok   view exceptions renders
+  ok   view audit renders
+  ok   view rules renders
+  ok   view dashboard renders
+  ok   browser and Python agree on all 384 computed values
+  ok   priority is computed from impact and urgency
+  ok   build-time holds (20) are listed: 20
+  ok   held reasons are readable
+Incident list, saved views, search, sort
+  ok   all 35 incidents listed
+  ok   saved view "Open P1" (a views.csv filter) shows 2
+  ok   SLA breached view shows 8
+  ok   search narrows by text
+  ok   empty search shows a message
+  ok   sorting by number puts INC0001001 first: INC0001001
+Incident lifecycle with gate holds (P1 outage)
+  ok   workspace shows the P1 priority
+  ok   starting work with nobody assigned is held
+  ok   verdict box shows the hold
+  ok   assigned to Mei and started in one change
+  ok   on hold needs a reason
+  ok   put on hold; the SLA clock pauses
+  ok   resumed
+  ok   resolving without notes is held
+  ok   a P1 also needs a root cause
+  ok   held notes did not leak into the store (one change is one unit)
+  ok   resolved once notes and cause are present
+  ok   work note added and shown
+  ok   closed
+  ok   a closed ticket offers no transitions
+  ok   history records who made each change
+  ok   dashboard KPIs updated after closing the P1
+New incident
+  ok   empty form is rejected
+  ok   new incident is New, P1 and linked to its CI: inc:1036
+  ok   CI health turns Critical and lists the linked ticket
+Service requests
+  ok   a 2600 USD request cannot start without an approver
+  ok   starts once Henrik is the approver REQ0002001 to In progress - saved at 2026-12-04 20:32
+  ok   fulfilling needs delivery notes
+  ok   fulfilled
+Change management
+  ok   self-approval is held
+  ok   High risk change needs a Change Manager
+  ok   Grace (Change Manager) can approve
+  ok   draft change offers Submit
+  ok   submitting without a backout plan is held
+  ok   submitted with a backout plan
+  ok   scheduling needs a window
+  ok   scheduled with a window
+  ok   workspace flags the live P1 on the CI
+  ok   change freeze holds implementation while a P1 is open on the CI
+  ok   P1 resolved
+  ok   freeze lifts once the P1 is resolved
+  ok   completing needs a result
+  ok   change completed
+History, time travel and persistence
+  ok   held attempts from this session were recorded (20 to 36) and nothing bypassed the gate
+  ok   time travel shows a banner
+  ok   earlier recorded time shows a different open count (14 vs 20)
+  ok   past workspace opens read-only
+  ok   no actions offered in the past
+  ok   back to live
+  ok   changes are refused while viewing the past
+  ok   page changes persist across reload (replayed through the gate)
+  ok   audit trail lists page changes with source
+  ok   audit filter works
+  ok   acting person persists
+  ok   rules view shows rules.csv messages
+  ok   no page errors: 
+
+73 passed, 0 failed
+exit 0

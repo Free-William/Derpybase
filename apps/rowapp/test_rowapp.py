@@ -25,7 +25,7 @@ PLANTED = {   # pack -> {(code, attr)} that must appear among its holds
     "crm": {("HOLD-TRANSITION", "stage"), ("HOLD-CONFLICT", "email"), ("HOLD-UNKNOWN-CODE", "stage")},
     "service-desk": {("HOLD-TRANSITION", "status"), ("HOLD-UNKNOWN-CODE", "priority"), ("HOLD-CONFLICT", "assignee")},
     "finance-close": {("HOLD-TRANSITION", "status"), ("HOLD-UNKNOWN-CODE", "account_type")},
-    "prior-auth": {("HOLD-TRANSITION", "status"), ("HOLD-CONFLICT", "dob"), ("HOLD-UNKNOWN-CODE", "urgency")},
+    "equipment-loans": {("HOLD-TRANSITION", "status"), ("HOLD-CONFLICT", "email"), ("HOLD-UNKNOWN-CODE", "loan_term")},
     "data-catalog": {("HOLD-TRANSITION", "cert"), ("HOLD-UNKNOWN-CODE", "sensitivity"), ("HOLD-CONFLICT", "data_type")},
 }
 REASONS = {   # a planted rule must be held for its own reason, not by accident
@@ -33,7 +33,7 @@ REASONS = {   # a planted rule must be held for its own reason, not by accident
                       "set the resolved date in the same change"],
     "crm": ["say why it was lost", "size the deal before sending a proposal"],
     "finance-close": ["balances must tie", "can't be approved by the person who drafted it", "the reviewer can't be the preparer"],
-    "prior-auth": ["only a physician reviewer can deny", "an approval records units"],
+    "equipment-loans": ["items worth over 1000 need a desk lead", "a return records the day and the item's condition"],
     "data-catalog": ["certified data needs an owner", "no rule allows cert from 'Draft' to 'Certified'"],
 }
 fails = []
@@ -95,7 +95,7 @@ BAD = {   # (entity, attr, value, expected code) proposals the page's gate must 
     "data-catalog": [("dataset:raw_orders", "cert", "Certified", "HOLD-TRANSITION")],
     "crm": [("opportunity:O010", "stage", "Won", "HOLD-UNKNOWN-CODE")],
     "finance-close": [("account:2200", "account_type", "Tax", "HOLD-UNKNOWN-CODE")],
-    "prior-auth": [("request:PA-0003", "urgency", "Urgent", "HOLD-UNKNOWN-CODE"), ("request:PA-0003", "nickname", "x", "REFUSED")],
+    "equipment-loans": [("loan:EL-0003", "loan_term", "Fortnight", "HOLD-UNKNOWN-CODE"), ("loan:EL-0003", "nickname", "x", "REFUSED")],
 }
 
 for pack in sorted(PLANTED):

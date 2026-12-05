@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor CRM</title>
+<style>
+  :root { --ink:#1d2330; --muted:#6b7385; --line:#dfe3ec; --bg:#f6f7fb; --accent:#1f5fbf; --warn:#9a5b00; --warnbg:#fff4df; --bad:#9b1c1c; --badbg:#fde8e8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#16325c; color:#fff; padding:10px 16px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0 12px 0 0; }
+  header nav { display:flex; gap:2px; flex-wrap:wrap; }
+  header nav button { background:none; border:0; color:#cfe0ff; padding:6px 8px; cursor:pointer; border-radius:4px; font:inherit; }
+  header nav button.on, header nav button:hover { background:#24487f; color:#fff; }
+  header label { font-size:12px; color:#cfe0ff; display:flex; flex-direction:column; gap:2px; }
+  header input { font:inherit; padding:3px 6px; border-radius:4px; border:1px solid #3a5f93; width:190px; }
+  header .row button { background:#24487f; color:#fff; border:1px solid #3a5f93; }
+  .banner { background:#fff3c4; border-bottom:1px solid #e6c34d; padding:8px 16px; display:flex; gap:12px; align-items:center; }
+  main { padding:16px; max-width:1200px; margin:0 auto; }
+  h2 { margin:8px 0 12px; font-size:20px; } h3 { font-size:16px; margin:20px 0 8px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:10px 0; }
+  .card.warn { border-color:#f0c36d; background:var(--warnbg); }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); margin-bottom:8px; }
+  th, td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#eef2f9; font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:#44506a; }
+  tr.click { cursor:pointer; } tr.click:hover { background:#f1f6ff; }
+  tr.future td { color:var(--muted); }
+  .muted { color:var(--muted); }
+  .badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:10px; margin-left:4px; }
+  .badge.warn { background:var(--warnbg); color:var(--warn); border:1px solid #f0c36d; }
+  .badge.bad { background:var(--badbg); color:var(--bad); }
+  .notice { background:#e7f7ec; border:1px solid #9fd8b1; padding:8px 12px; border-radius:6px; margin-bottom:12px; }
+  button { font:inherit; padding:5px 10px; border-radius:5px; border:1px solid #9fb3d6; background:#fff; cursor:pointer; margin:2px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  input, select, textarea { font:inherit; padding:5px 7px; border:1px solid #b9c2d3; border-radius:5px; background:#fff; }
+  form.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; align-items:end; background:#fff; border:1px solid var(--line); padding:12px; border-radius:8px; }
+  form.grid label { display:flex; flex-direction:column; font-size:12px; color:#44506a; gap:3px; }
+  .cards { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 16px; min-width:150px; }
+  .stat b { font-size:24px; display:block; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Harbor CRM</h1>
+  <nav id="nav"></nav>
+  <label>Signed in as<input id="me" value="Alex Morgan"></label>
+  <label>View as of (ISO time, blank = now)
+    <span class="row"><input id="asof" placeholder="2026-12-03T10:00:00.000Z"><button data-act="asof-apply">Go</button><button data-act="asof-now">Now</button></span>
+  </label>
+</header>
+<div id="banner"></div>
+<main id="main"></main>
+
+<script>
+(function () {
+'use strict';
+
+// ---------------------------------------------------------------------------
+// Declared schema. Enumerated fields only accept values in these lists.
+// ---------------------------------------------------------------------------
+var SCHEMA = {
+  Account: { plural: 'Accounts', fields: {
+    name:     { type: 'text', label: 'Name', required: true },
+    industry: { type: 'enum', label: 'Industry', values: ['Software', 'Retail', 'Healthcare', 'Manufacturing', 'Finance', 'Education'] },
+    type:     { type: 'enum', label: 'Type', values: ['Prospect', 'Customer', 'Partner'] },
+    currency: { type: 'enum', label: 'Currency code', values: ['USD', 'EUR', 'GBP'] },
+    revenue:  { type: 'number', label: 'Annual revenue' },
+    city:     { type: 'text', label: 'City' }
+  } },
+  Contact: { plural: 'Contacts', fields: {
+    name:       { type: 'text', label: 'Name', required: true },
+    email:      { type: 'text', label: 'Email' },
+    title:      { type: 'text', label: 'Title' },
+    account:    { type: 'ref', ref: 'Account', label: 'Account' },
+    leadSource: { type: 'enum', label: 'Lead source', values: ['Web', 'Referral', 'Trade show', 'Partner', 'Cold call'] }
+  } },
+  Opportunity: { plural: 'Opportunities', fields: {
+    name:      { type: 'text', label: 'Name', required: true },
+    account:   { type: 'ref', ref: 'Account', label: 'Account', required: true },
+    stage:     { type: 'enum', label: 'Stage', values: ['Prospecting', 'Qualification', 'Needs Analysis', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'] },
+    amount:    { type: 'number', label: 'Amount' },
+    closeDate: { type: 'date', label: 'Close date' }
+  } },
+  Case: { plural: 'Cases', fields: {
+    subject:  { type: 'text', label: 'Subject', required: true },
+    account:  { type: 'ref', ref: 'Account', label: 'Account' },
+    priority: { type: 'enum', label: 'Priority', values: ['Low', 'Medium', 'High', 'Critical'] },
+    status:   { type: 'enum', label: 'Status', values: ['New', 'Working', 'Escalated', 'Closed'] }
+  } }
+};
+var TYPES = Object.keys(SCHEMA);
+var STORE_KEY = 'harbor-crm.events.v1';
+
+// ---------------------------------------------------------------------------
+// Storage: an append-only event log. Every value, conflict, held value,
+// resolution and sign-off is an event. Current state is a projection of it.
+// ---------------------------------------------------------------------------
+var events = loadEvents();
+var ui = { view: 'home', type: 'Account', sel: null, asOf: null, notice: '' };
+
+function loadEvents() {
+  try { var v = JSON.parse(localStorage.getItem(STORE_KEY)); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function append(ev) {
+  var last = events.length ? events[events.length - 1].at : 0;
+  var seq = events.length + 1;
+  var full = Object.assign({}, ev, { seq: seq, id: 'e' + seq, at: Math.max(Date.now(), last + 1) });
+  events.push(full);
+  localStorage.setItem(STORE_KEY, JSON.stringify(events));
+  return full;
+}
+
+// Project the log into the state visible at asOf (null = now).
+function project(asOf) {
+  var S = { entities: {}, conflicts: [], held: [], signoffs: {} };
+  for (var i = 0; i < events.length; i++) {
+    var e = events[i];
+    if (asOf !== null && e.at > asOf) break;
+    if (e.type === 'claim') applyClaim(S, e);
+    else if (e.type === 'held') S.held.push({ id: e.id, etype: e.etype, entity: e.entity, field: e.field, raw: e.raw, reason: e.reason, source: e.source, at: e.at, status: 'held' });
+    else if (e.type === 'dismiss') {
+      var h = S.held.find(function (x) { return x.id === e.held; });
+      if (h) { h.status = e.how; h.by = e.by; h.resolvedAt = e.at; }
+    }
+    else if (e.type === 'resolve') applyResolve(S, e);
+    else if (e.type === 'signoff') applySignoff(S, e);
+  }
+  return S;
+}
+
+function sameSource(a, b) { return a.kind === b.kind && a.name === b.name; }
+
+function applyClaim(S, e) {
+  var ent = S.entities[e.entity] || (S.entities[e.entity] = { id: e.entity, type: e.etype, createdAt: e.at, fields: {}, changes: [] });
+  var cur = ent.fields[e.field];
+  var src = e.source;
+  if (!cur) {
+    ent.fields[e.field] = { value: e.value, source: src, at: e.at, id: e.id, agreed: [] };
+  } else if (sameSource(cur.source, src)) {
+    // The same source updating its own value is an ordinary change.
+    ent.fields[e.field] = { value: e.value, source: src, at: e.at, id: e.id, agreed: [] };
+  } else if (cur.value === e.value) {
+    cur.agreed.push({ source: src, at: e.at });   // corroboration, not a conflict
+    return;
+  } else {
+    // Two different sources disagree: hold the conflict; the current value stays.
+    S.conflicts.push({ id: 'cf-' + e.id, entity: e.entity, etype: e.etype, field: e.field,
+      current: { value: cur.value, source: cur.source, at: cur.at },
+      incoming: { value: e.value, source: src, at: e.at }, status: 'open' });
+    return;
+  }
+  ent.changes.push({ field: e.field, value: e.value, source: src, at: e.at });
+}
+
+function applyResolve(S, e) {
+  var c = S.conflicts.find(function (x) { return x.id === e.conflict; });
+  if (!c || c.status !== 'open') return;
+  c.status = 'resolved'; c.choice = e.choose; c.resolvedBy = e.by; c.resolvedAt = e.at;
+  if (e.choose === 'incoming') {
+    var ent = S.entities[c.entity];
+    var src = { kind: 'person', name: e.by };
+    ent.fields[c.field] = { value: c.incoming.value, source: src, at: e.at, id: e.id, agreed: [], origin: c.incoming.source };
+    ent.changes.push({ field: c.field, value: c.incoming.value, source: src, at: e.at });
+  }
+}
+
+function applySignoff(S, e) {
+  var ent = S.entities[e.entity];
+  if (!ent) return;
+  var snap = {};
+  Object.keys(ent.fields).forEach(function (f) {
+    var v = ent.fields[f];
+    snap[f] = { value: v.value, source: v.source, at: v.at };
+  });
+  (S.signoffs[e.entity] = S.signoffs[e.entity] || []).push({ id: e.id, at: e.at, by: e.by, snapshot: snap });
+}
+
+// ---------------------------------------------------------------------------
+// Validation: every stored value passes here. Failures become held items.
+// ---------------------------------------------------------------------------
+function validate(S, type, field, raw) {
+  var def = SCHEMA[type].fields[field];
+  if (!def) return { ok: false, reason: '"' + field + '" is not a declared field of ' + type };
+  var s = raw === undefined || raw === null ? '' : String(raw).trim();
+  if (s === '') return def.required ? { ok: false, reason: def.label + ' is required' } : { ok: true, skip: true };
+  if (def.type === 'enum') return def.values.indexOf(s) >= 0 ? { ok: true, value: s }
+    : { ok: false, reason: '"' + s + '" is not in the declared ' + def.label + ' list' };
+  if (def.type === 'number') return /^-?\d+(\.\d+)?$/.test(s) ? { ok: true, value: Number(s) }
+    : { ok: false, reason: '"' + s + '" is not a number' };
+  if (def.type === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) ? { ok: true, value: s }
+    : { ok: false, reason: '"' + s + '" is not a date (YYYY-MM-DD)' };
+  if (def.type === 'ref') {
+    var t = S.entities[s];
+    return t && t.type === def.ref ? { ok: true, value: s } : { ok: false, reason: 'no ' + def.ref + ' record matches "' + s + '"' };
+  }
+  return { ok: true, value: s };
+}
+
+// Write a set of raw values for one record, from one source.
+function writeRecord(type, id, values, source) {
+  var S = project(null), out = { claims: 0, held: 0 };
+  Object.keys(values).forEach(function (field) {
+    var raw = values[field];
+    var v = validate(S, type, field, raw);
+    if (!v.ok) {
+      append({ type: 'held', etype: type, entity: id, field: field, raw: String(raw == null ? '' : raw), reason: v.reason, source: source });
+      out.held++; return;
+    }
+    if (v.skip) return;
+    append({ type: 'claim', etype: type, entity: id, field: field, value: v.value, source: source });
+    out.claims++;
+  });
+  return out;
+}
+
+function keyField(type) {
+  var f = SCHEMA[type].fields;
+  return Object.keys(f).filter(function (k) { return f[k].required; })[0];
+}
+function newId(type) { return type.slice(0, 3).toLowerCase() + '-' + Math.random().toString(36).slice(2, 8); }
+function findByKey(S, type, field, key) {
+  var k = String(key == null ? '' : key).trim().toLowerCase();
+  if (!k) return null;
+  var hit = Object.values(S.entities).find(function (e) {
+    return e.type === type && e.fields[field] && String(e.fields[field].value).toLowerCase() === k;
+  });
+  return hit ? hit.id : null;
+}
+
+function importRows(type, rows, source) {
+  var kf = keyField(type), res = { records: 0, claims: 0, held: 0 };
+  rows.forEach(function (row) {
+    var S = project(null);
+    var id = findByKey(S, type, kf, row[kf]) || newId(type);
+    var values = {};
+    Object.keys(row).forEach(function (f) {
+      var fd = SCHEMA[type].fields[f], raw = row[f];
+      if (fd && fd.type === 'ref' && String(raw).trim() !== '') {
+        var target = findByKey(S, fd.ref, keyField(fd.ref), raw);
+        if (!target) {
+          append({ type: 'held', etype: type, entity: id, field: f, raw: String(raw), reason: 'no ' + fd.ref + ' named "' + String(raw).trim() + '" exists', source: source });
+          res.held++; return;
+        }
+        values[f] = target; return;
+      }
+      values[f] = raw;
+    });
+    var w = writeRecord(type, id, values, source);
+    res.records++; res.claims += w.claims; res.held += w.held;
+  });
+  return res;
+}
+
+// One value from one source (automation feed, manual entry, or import).
+function recordValue(type, key, field, raw, source) {
+  var S = project(null), kf = keyField(type);
+  var existing = findByKey(S, type, kf, key);
+  var id = existing || newId(type);
+  var values = {};
+  if (!existing) values[kf] = key;
+  var fd = SCHEMA[type].fields[field];
+  if (fd && fd.type === 'ref') values[field] = findByKey(S, fd.ref, keyField(fd.ref), raw) || raw;
+  else values[field] = raw;
+  return writeRecord(type, id, values, source);
+}
+
+function parseCsv(text) {
+  var lines = String(text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+  if (lines.length < 2) return [];
+  var head = lines[0].split(',').map(function (h) { return h.trim(); });
+  return lines.slice(1).map(function (l) {
+    var cells = l.split(','), row = {};
+    head.forEach(function (h, i) { row[h] = (cells[i] || '').trim(); });
+    return row;
+  });
+}
+
+function seed() {
+  var src = { kind: 'import', name: 'sample CRM export (2026-11)' };
+  importRows('Account', [
+    { name: 'Bluefern Logistics', industry: 'Software', type: 'Customer', currency: 'USD', revenue: '4200000', city: 'Dayton' },
+    { name: 'Harrow & Vale Foods', industry: 'Retail', type: 'Prospect', currency: 'GBP', revenue: '980000', city: 'Bristol' },
+    { name: 'Quillmark Systems', industry: 'Software', type: 'Partner', currency: 'EUR', revenue: '15500000', city: 'Leiden' },
+    { name: 'Pinecrest Dental Group', industry: 'Healthcare', type: 'Customer', currency: 'USD', revenue: '2750000', city: 'Tacoma' },
+    { name: 'Tessellate Labs', industry: 'Tech', type: 'Prospect', currency: 'USD', revenue: '310000', city: 'Austin' }
+  ], src);
+  importRows('Contact', [
+    { name: 'Dana Whitfield', email: 'dana.whitfield@example.com', title: 'Operations Director', account: 'Bluefern Logistics', leadSource: 'Referral' },
+    { name: 'Oliver Sato', email: 'oliver.sato@example.com', title: 'Procurement Lead', account: 'Harrow & Vale Foods', leadSource: 'Trade show' },
+    { name: 'Priya Raman', email: 'priya.raman@example.com', title: 'CTO', account: 'Quillmark Systems', leadSource: 'Web' }
+  ], src);
+  importRows('Opportunity', [
+    { name: 'Bluefern fleet telematics', account: 'Bluefern Logistics', stage: 'Proposal', amount: '185000', closeDate: '2027-02-15' },
+    { name: 'Harrow & Vale POS rollout', account: 'Harrow & Vale Foods', stage: 'Closed-Won', amount: '64000', closeDate: '2026-12-20' },
+    { name: 'Quillmark data platform', account: 'Quillmark Systems', stage: 'Negotiation', amount: '420000', closeDate: '2027-03-31' },
+    { name: 'Pinecrest intake portal', account: 'Pinecrest Dental Group', stage: 'Qualification', amount: '58000', closeDate: '2027-01-10' }
+  ], src);
+  importRows('Case', [
+    { subject: 'Dashboard export failing for EU region', account: 'Quillmark Systems', priority: 'High', status: 'Working' },
+    { subject: 'Invoice mismatch Q3', account: 'Bluefern Logistics', priority: 'Urgent', status: 'New' }
+  ], src);
+  // An automation disagrees with the import: this becomes a held conflict.
+  recordValue('Account', 'Bluefern Logistics', 'industry', 'Retail', { kind: 'automation', name: 'enrichment-bot' });
+}
+if (events.length === 0) seed();
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function iso(ms) { return new Date(ms).toISOString(); }
+function person() { return { kind: 'person', name: document.getElementById('me').value.trim() || 'unnamed user' }; }
+function srcLabel(s) { return s.kind + ': ' + s.name; }
+function S() { return project(ui.asOf); }
+function nameOf(ent) { var kf = keyField(ent.type); return ent.fields[kf] ? String(ent.fields[kf].value) : ent.id; }
+function byName(a, b) { return nameOf(a).localeCompare(nameOf(b)); }
+function openConf(s, id, f) { return s.conflicts.filter(function (c) { return c.status === 'open' && c.entity === id && c.field === f; }); }
+function heldFor(s, id, f) { return s.held.filter(function (h) { return h.status === 'held' && h.entity === id && h.field === f; }); }
+function valText(s, type, field, value) {
+  var fd = SCHEMA[type].fields[field];
+  if (fd && fd.type === 'ref') { var t = s.entities[value]; return esc(t ? nameOf(t) : value); }
+  return esc(value);
+}
+function guard() {
+  if (ui.asOf !== null) {
+    ui.notice = 'Read-only: you are viewing the app as of ' + iso(ui.asOf) + '. Go back to now to make changes.';
+    return false;
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Views
+// ---------------------------------------------------------------------------
+function navHtml(s) {
+  var openC = s.conflicts.filter(function (c) { return c.status === 'open'; }).length;
+  var heldC = s.held.filter(function (h) { return h.status === 'held'; }).length;
+  var items = [
+    ['home', '', 'Home'], ['list', 'Account', 'Accounts'], ['list', 'Contact', 'Contacts'],
+    ['list', 'Opportunity', 'Opportunities'], ['list', 'Case', 'Cases'],
+    ['review', '', 'Review (' + openC + ' conflicts, ' + heldC + ' held)'],
+    ['history', '', 'History'], ['import', '', 'Import & feeds']
+  ];
+  return items.map(function (it) {
+    var on = ui.view === it[0] && (it[0] !== 'list' || ui.type === it[1]);
+    return '<button class="' + (on ? 'on' : '') + '" data-act="nav" data-view="' + it[0] + '" data-type="' + it[1] + '">' + esc(it[2]) + '</button>';
+  }).join('');
+}
+
+function homeView(s) {
+  var counts = TYPES.map(function (t) {
+    var n = Object.values(s.entities).filter(function (e) { return e.type === t; }).length;
+    return '<div class="stat"><span class="muted">' + esc(SCHEMA[t].plural) + '</span><b>' + n + '</b></div>';
+  }).join('');
+  var openC = s.conflicts.filter(function (c) { return c.status === 'open'; }).length;
+  var heldC = s.held.filter(function (h) { return h.status === 'held'; }).length;
+  var stat = '<div class="stat"><span class="muted">Open conflicts</span><b>' + openC + '</b></div>' +
+             '<div class="stat"><span class="muted">Held values</span><b>' + heldC + '</b></div>';
+  var rows = SCHEMA.Opportunity.fields.stage.values.map(function (st) {
+    var ops = Object.values(s.entities).filter(function (e) { return e.type === 'Opportunity' && e.fields.stage && e.fields.stage.value === st; });
+    var sum = ops.reduce(function (a, e) { return a + (Number(e.fields.amount && e.fields.amount.value) || 0); }, 0);
+    return '<tr><td>' + esc(st) + '</td><td>' + ops.length + '</td><td>' + sum + '</td></tr>';
+  }).join('');
+  return '<h2>Overview</h2><div class="cards">' + counts + stat + '</div>' +
+    '<h3>Pipeline by stage</h3><table><tr><th>Stage</th><th>Opportunities</th><th>Amount</th></tr>' + rows + '</table>' +
+    '<p><button data-act="reset">Reset to sample data</button></p>';
+}
+
+function listView(s, type) {
+  var def = SCHEMA[type], fields = Object.keys(def.fields);
+  var ents = Object.values(s.entities).filter(function (e) { return e.type === type; }).sort(byName);
+  var head = fields.map(function (f) { return '<th>' + esc(def.fields[f].label) + '</th>'; }).join('');
+  var body = ents.map(function (e) {
+    return '<tr class="click" data-role="row" data-act="open" data-type="' + type + '" data-id="' + esc(e.id) + '">' +
+      fields.map(function (f) {
+        var c = e.fields[f];
+        return '<td>' + (c ? valText(s, type, f, c.value) : '<span class="muted">—</span>') +
+          (openConf(s, e.id, f).length ? ' <span class="badge warn">conflict</span>' : '') + '</td>';
+      }).join('') + '</tr>';
+  }).join('');
+  return '<div class="row"><h2 class="grow">' + esc(def.plural) + '</h2>' +
+    '<button class="primary" data-act="new" data-type="' + type + '">New ' + esc(type) + '</button></div>' +
+    '<table><tr>' + head + '</tr>' + (body || '<tr><td class="muted" colspan="' + fields.length + '">No accepted records.</td></tr>') + '</table>';
+}
+
+function fieldInput(s, type, field, value) {
+  var fd = SCHEMA[type].fields[field];
+  var v = value === undefined ? '' : String(value);
+  if (fd.type === 'enum') {
+    return '<select name="' + field + '"><option value="">— not set —</option>' +
+      fd.values.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>';
+  }
+  if (fd.type === 'ref') {
+    var opts = Object.values(s.entities).filter(function (e) { return e.type === fd.ref; }).sort(byName)
+      .map(function (e) { return '<option value="' + esc(e.id) + '"' + (e.id === v ? ' selected' : '') + '>' + esc(nameOf(e)) + '</option>'; }).join('');
+    return '<select name="' + field + '"><option value="">— not set —</option>' + opts + '</select>';
+  }
+  return '<input name="' + field + '" value="' + esc(v) + '" placeholder="' + esc(fd.type) + '">';
+}
+
+function relatedBlock(s, childType, field, parentId) {
+  var kids = Object.values(s.entities).filter(function (e) {
+    return e.type === childType && e.fields[field] && e.fields[field].value === parentId;
+  }).sort(byName);
+  var out = '<h3>' + esc(SCHEMA[childType].plural) + ' (' + kids.length + ')</h3>';
+  if (!kids.length) return out + '<p class="muted">None accepted.</p>';
+  return out + '<table>' + kids.map(function (k) {
+    return '<tr class="click" data-role="row" data-act="open" data-type="' + childType + '" data-id="' + esc(k.id) + '"><td>' + esc(nameOf(k)) + '</td></tr>';
+  }).join('') + '</table>';
+}
+
+function detailView(s, type, id) {
+  var def = SCHEMA[type], ent = s.entities[id];
+  if (!ent) return '<h2>Not found</h2><p class="muted">No accepted value exists for this record at this moment.</p>';
+  var out = '<h2>' + esc(nameOf(ent)) + ' <span class="muted">' + esc(type) + '</span></h2>' +
+    '<p class="muted">Record ' + esc(id) + ' · first stored ' + iso(ent.createdAt) + '</p>';
+
+  out += '<table><tr><th>Field</th><th>Value</th><th>Came from</th><th>Learned at</th><th>Status</th></tr>';
+  Object.keys(def.fields).forEach(function (f) {
+    var c = ent.fields[f], open = openConf(s, id, f), held = heldFor(s, id, f);
+    var from = c ? esc(srcLabel(c.source)) +
+      (c.origin ? ' <span class="muted">(via ' + esc(srcLabel(c.origin)) + ')</span>' : '') +
+      (c.agreed.length ? ' <span class="muted">· agreed by ' + c.agreed.length + ' more</span>' : '') : '';
+    var status = (open.length ? '<span class="badge warn">conflict held</span>' : '') +
+      (held.length ? '<span class="badge bad">' + held.length + ' held</span>' : '');
+    out += '<tr data-field="' + f + '"><td>' + esc(def.fields[f].label) + '</td><td>' +
+      (c ? valText(s, type, f, c.value) : '<span class="muted">not stored</span>') + '</td><td>' + from +
+      '</td><td>' + (c ? iso(c.at) : '') + '</td><td>' + status + '</td></tr>';
+  });
+  out += '</table>';
+
+  s.conflicts.filter(function (c) { return c.status === 'open' && c.entity === id; }).forEach(function (c) {
+    out += '<div class="card warn" data-role="conflict"><b>Conflict on ' + esc(def.fields[c.field].label) + '</b>. ' +
+      'Two sources disagree, so neither value is replaced silently. The current value stays until a person decides.<br>' +
+      'Current: <b>' + valText(s, type, c.field, c.current.value) + '</b> from ' + esc(srcLabel(c.current.source)) + ' at ' + iso(c.current.at) + '<br>' +
+      'Incoming: <b>' + valText(s, type, c.field, c.incoming.value) + '</b> from ' + esc(srcLabel(c.incoming.source)) + ' at ' + iso(c.incoming.at) + '<br>' +
+      '<button class="primary" data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="current">Keep current</button>' +
+      '<button data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="incoming">Use incoming</button></div>';
+  });
+
+  var heldHere = s.held.filter(function (h) { return h.status === 'held' && h.entity === id; });
+  if (heldHere.length) {
+    out += '<h3>Held values (not stored)</h3>' + heldHere.map(function (h) {
+      var label = def.fields[h.field] ? def.fields[h.field].label : h.field;
+      return '<div class="card" data-role="held-on-record">' + esc(label) + ': "' + esc(h.raw) + '" — ' + esc(h.reason) + '</div>';
+    }).join('');
+  }
+
+  out += '<h3>Edit</h3><form id="edit-form" data-form="edit" data-type="' + type + '" data-id="' + esc(id) + '" class="grid">' +
+    Object.keys(def.fields).map(function (f) {
+      return '<label>' + esc(def.fields[f].label) + fieldInput(s, type, f, ent.fields[f] ? ent.fields[f].value : undefined) + '</label>';
+    }).join('') +
+    '<div><button class="primary" type="submit">Save changes as ' + esc(person().name) + '</button></div></form>';
+
+  if (type === 'Account') {
+    out += relatedBlock(s, 'Contact', 'account', id) + relatedBlock(s, 'Opportunity', 'account', id) + relatedBlock(s, 'Case', 'account', id);
+  }
+
+  var sos = s.signoffs[id] || [], last = sos[sos.length - 1];
+  out += '<h3>Sign-off</h3><div class="row"><button data-act="signoff" data-type="' + type + '" data-id="' + esc(id) + '">Sign off current values as ' + esc(person().name) + '</button></div>';
+  if (last) {
+    out += '<p>Last signed off by <b>' + esc(last.by) + '</b> at ' + iso(last.at) + '.</p>' +
+      '<table data-role="signoff"><tr><th>Field</th><th>Signed value</th><th>Current value</th><th>Changed after sign-off</th></tr>';
+    Object.keys(def.fields).forEach(function (f) {
+      var sg = last.snapshot[f], cur = ent.fields[f];
+      if (!sg && !cur) return;
+      var after = ent.changes.filter(function (ch) { return ch.field === f && ch.at > last.at; });
+      out += '<tr data-field="' + f + '" data-role="signoff-row"><td>' + esc(def.fields[f].label) + '</td>' +
+        '<td>' + (sg ? valText(s, type, f, sg.value) + '<br><span class="muted">' + esc(srcLabel(sg.source)) + ' · ' + iso(sg.at) + '</span>' : '<span class="muted">—</span>') + '</td>' +
+        '<td>' + (cur ? valText(s, type, f, cur.value) + '<br><span class="muted">' + esc(srcLabel(cur.source)) + ' · ' + iso(cur.at) + '</span>' : '<span class="muted">—</span>') + '</td>' +
+        '<td>' + (after.length
+          ? '<span class="badge warn">changed after sign-off</span><br>' + after.map(function (ch) {
+              return valText(s, type, f, ch.value) + ' by ' + esc(srcLabel(ch.source)) + ' at ' + iso(ch.at);
+            }).join('<br>')
+          : '<span class="muted">no</span>') + '</td></tr>';
+    });
+    out += '</table>';
+  }
+  return out;
+}
+
+function newView(s, type) {
+  var def = SCHEMA[type];
+  return '<h2>New ' + esc(type) + '</h2>' +
+    '<form id="new-form" data-form="new" data-type="' + type + '" class="grid">' +
+    Object.keys(def.fields).map(function (f) {
+      return '<label>' + esc(def.fields[f].label) + (def.fields[f].required ? ' *' : '') + fieldInput(s, type, f, undefined) + '</label>';
+    }).join('') +
+    '<div><button class="primary" type="submit">Create as ' + esc(person().name) + '</button></div></form>' +
+    '<p class="muted">Values that fail validation, and required values left empty, are held in Review and not stored.</p>';
+}
+
+function reviewView(s, all) {
+  var open = s.conflicts.filter(function (c) { return c.status === 'open'; });
+  var held = s.held.filter(function (h) { return h.status === 'held'; });
+  var resolved = s.conflicts.filter(function (c) { return c.status === 'resolved'; }).slice(-5).reverse();
+  var out = '<h2>Review</h2><h3>Conflicts held for a person (' + open.length + ')</h3>';
+  if (open.length) {
+    out += '<table><tr><th>Record</th><th>Field</th><th>Current (kept until decided)</th><th>Incoming</th><th></th></tr>' +
+      open.map(function (c) {
+        var ent = s.entities[c.entity], def = SCHEMA[c.etype];
+        return '<tr data-role="conflict"><td>' + esc(ent ? nameOf(ent) : c.entity) + '</td><td>' + esc(def.fields[c.field].label) + '</td>' +
+          '<td>' + valText(s, c.etype, c.field, c.current.value) + '<br><span class="muted">' + esc(srcLabel(c.current.source)) + ' · ' + iso(c.current.at) + '</span></td>' +
+          '<td>' + valText(s, c.etype, c.field, c.incoming.value) + '<br><span class="muted">' + esc(srcLabel(c.incoming.source)) + ' · ' + iso(c.incoming.at) + '</span></td>' +
+          '<td><button data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="current">Keep current</button>' +
+          '<button data-act="resolve" data-conflict="' + esc(c.id) + '" data-choose="incoming">Use incoming</button></td></tr>';
+      }).join('') + '</table>';
+  } else out += '<p class="muted">No open conflicts.</p>';
+
+  out += '<h3>Held values, not stored (' + held.length + ')</h3>';
+  if (held.length) {
+    out += '<table><tr><th>Record</th><th>Field</th><th>Raw value</th><th>Reason</th><th>Came from</th><th>Correct or dismiss</th></tr>' +
+      held.map(function (h) {
+        var ent = s.entities[h.entity];
+        return '<tr data-role="held"><td>' + esc(ent ? nameOf(ent) : '(not stored)') + '</td><td>' + esc(h.etype ? SCHEMA[h.etype].fields[h.field] ? SCHEMA[h.etype].fields[h.field].label : h.field : h.field) + '</td>' +
+          '<td>' + esc(h.raw) + '</td><td>' + esc(h.reason) + '</td>' +
+          '<td>' + esc(srcLabel(h.source)) + '<br><span class="muted">' + iso(h.at) + '</span></td>' +
+          '<td><input value="' + esc(h.raw) + '"><button data-act="correct" data-held="' + esc(h.id) + '">Correct</button>' +
+          '<button data-act="dismiss" data-held="' + esc(h.id) + '">Dismiss</button></td></tr>';
+      }).join('') + '</table>';
+  } else out += '<p class="muted">Nothing held.</p>';
+
+  if (resolved.length) {
+    out += '<h3>Recently resolved</h3><table>' + resolved.map(function (c) {
+      return '<tr><td>' + esc(c.field) + '</td><td>kept ' + esc(c.choice) + '</td><td>by ' + esc(c.resolvedBy) + ' at ' + iso(c.resolvedAt) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  return out;
+}
+
+function describe(e, all) {
+  function nm(id) { var en = all.entities[id]; return en ? nameOf(en) : id; }
+  switch (e.type) {
+    case 'claim': return esc(e.etype) + ' ' + esc(nm(e.entity)) + ': ' + esc(e.field) + ' = ' + valText(all, e.etype, e.field, e.value);
+    case 'held': return '<span class="badge bad">HELD</span> ' + esc(e.etype) + ' ' + esc(nm(e.entity)) + ' · ' + esc(e.field) + ' "' + esc(e.raw) + '" — ' + esc(e.reason);
+    case 'resolve': return 'Conflict ' + esc(e.conflict) + ' resolved: kept ' + esc(e.choose);
+    case 'signoff': return esc(e.etype) + ' ' + esc(nm(e.entity)) + ' signed off';
+    case 'dismiss': return 'Held item ' + esc(e.held) + ' ' + esc(e.how);
+  }
+  return '';
+}
+
+function historyView(all) {
+  var rows = events.slice().reverse().map(function (e) {
+    var who = e.source ? srcLabel(e.source) : (e.by ? 'person: ' + e.by : '');
+    var future = ui.asOf !== null && e.at > ui.asOf;
+    return '<tr data-role="event" data-at="' + e.at + '" class="' + (future ? 'future' : '') + '">' +
+      '<td>' + iso(e.at) + '</td><td>' + e.seq + '</td><td>' + esc(e.type) + '</td>' +
+      '<td>' + describe(e, all) + '</td><td>' + esc(who) + '</td>' +
+      '<td><button data-act="asof" data-at="' + e.at + '">View as of this moment</button></td></tr>';
+  }).join('');
+  return '<h2>History</h2><p class="muted">Every event is kept. "View as of" shows the app as it stood at that moment; later events are greyed out.</p>' +
+    '<table><tr><th>Time (UTC)</th><th>#</th><th>Kind</th><th>What happened</th><th>Source</th><th></th></tr>' + rows + '</table>';
+}
+
+function importView() {
+  var typeOpts = TYPES.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+  return '<h2>Import and feeds</h2>' +
+    '<form id="import-form" data-form="import" class="grid">' +
+    '<label>Record type<select name="type">' + typeOpts + '</select></label>' +
+    '<label>Source label<input name="source" value="CSV upload"></label>' +
+    '<label style="grid-column:1/-1">CSV (first line = field names)<textarea name="csv" rows="5" placeholder="name,industry,currency&#10;Kestrel Foods,Retail,JPY"></textarea></label>' +
+    '<div><button class="primary" type="submit">Import rows</button></div></form>' +
+    '<p class="muted">Rows match existing records by the required field (name or subject). A reference column takes the name of the related record. Values that fail validation are held in Review and not stored.</p>' +
+    '<h3>Record one value from a source</h3>' +
+    '<form id="feed-form" data-form="feed" class="grid">' +
+    '<label>Source kind<select name="kind"><option value="automation">automation</option><option value="import">import</option><option value="person">person</option></select></label>' +
+    '<label>Source name<input name="sourceName" value="enrichment-bot"></label>' +
+    '<label>Record type<select name="type">' + typeOpts + '</select></label>' +
+    '<label>Record name<input name="key" placeholder="Pinecrest Dental Group"></label>' +
+    '<label>Field<input name="field" placeholder="industry"></label>' +
+    '<label>Value<input name="value"></label>' +
+    '<div><button class="primary" type="submit">Record value</button></div></form>';
+}
+
+function render() {
+  var s = S(), all = project(null);
+  document.getElementById('nav').innerHTML = navHtml(s);
+  document.getElementById('banner').innerHTML = ui.asOf === null ? '' :
+    '<div class="banner" data-role="asof-banner"><span>Viewing the app as of <b>' + esc(iso(ui.asOf)) + '</b>. Read-only.</span>' +
+    '<button data-act="asof-now">Back to now</button></div>';
+  var body = '';
+  if (ui.notice) { body += '<div class="notice" data-role="notice">' + esc(ui.notice) + '</div>'; ui.notice = ''; }
+  switch (ui.view) {
+    case 'home': body += homeView(s); break;
+    case 'list': body += listView(s, ui.type); break;
+    case 'detail': body += detailView(s, ui.type, ui.sel); break;
+    case 'new': body += newView(s, ui.type); break;
+    case 'review': body += reviewView(s, all); break;
+    case 'history': body += historyView(all); break;
+    case 'import': body += importView(); break;
+  }
+  document.getElementById('main').innerHTML = body;
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+function submitEdit(f) {
+  if (!guard()) return;
+  var type = f.dataset.type, id = f.dataset.id, ent = project(null).entities[id];
+  var values = {};
+  Object.keys(SCHEMA[type].fields).forEach(function (fld) {
+    var raw = f.querySelector('[name="' + fld + '"]').value;
+    var cur = ent && ent.fields[fld] ? String(ent.fields[fld].value) : '';
+    if (raw.trim() !== cur) values[fld] = raw;
+  });
+  var r = writeRecord(type, id, values, person());
+  ui.view = 'detail'; ui.type = type; ui.sel = id;
+  ui.notice = 'Saved: ' + r.claims + ' change(s) from ' + person().name + '.' +
+    (r.held ? ' ' + r.held + ' value(s) held for review and not stored.' : '') +
+    ' If another source already holds a different value, the change is raised as a conflict.';
+}
+
+function submitNew(f) {
+  if (!guard()) return;
+  var type = f.dataset.type, id = newId(type), values = {};
+  Object.keys(SCHEMA[type].fields).forEach(function (fld) {
+    values[fld] = f.querySelector('[name="' + fld + '"]').value;
+  });
+  var r = writeRecord(type, id, values, person());
+  if (project(null).entities[id]) {
+    ui.view = 'detail'; ui.type = type; ui.sel = id;
+    ui.notice = 'Created by ' + person().name + '. ' + r.held + ' value(s) held for review.';
+  } else {
+    ui.view = 'review';
+    ui.notice = 'Not stored: the record has no accepted values. See Review.';
+  }
+}
+
+function submitImport(f) {
+  if (!guard()) return;
+  var type = f.querySelector('[name="type"]').value;
+  var label = f.querySelector('[name="source"]').value.trim() || 'CSV upload';
+  var rows = parseCsv(f.querySelector('[name="csv"]').value);
+  if (!rows.length) { ui.notice = 'Nothing to import: paste a CSV with a header line and at least one row.'; return; }
+  var before = events.length;
+  importRows(type, rows, { kind: 'import', name: label });
+  var held = events.slice(before).filter(function (e) { return e.type === 'held'; }).length;
+  ui.notice = 'Imported ' + rows.length + ' ' + type + ' row(s) from "' + label + '". ' + held + ' value(s) held for review and not stored.';
+}
+
+function submitFeed(f) {
+  if (!guard()) return;
+  var kind = f.querySelector('[name="kind"]').value;
+  var sname = f.querySelector('[name="sourceName"]').value.trim() || kind;
+  var type = f.querySelector('[name="type"]').value;
+  var key = f.querySelector('[name="key"]').value;
+  var field = f.querySelector('[name="field"]').value.trim();
+  var value = f.querySelector('[name="value"]').value;
+  var before = events.length;
+  recordValue(type, key, field, value, { kind: kind, name: sname });
+  var held = events.slice(before).filter(function (e) { return e.type === 'held'; }).length;
+  var openC = project(null).conflicts.filter(function (c) { return c.status === 'open'; }).length;
+  ui.notice = 'Recorded from ' + kind + ' "' + sname + '". Open conflicts: ' + openC + '. Held: ' + held + '.';
+}
+
+function correctHeld(el) {
+  var hid = el.dataset.held;
+  var all = project(null);
+  var h = all.held.find(function (x) { return x.id === hid; });
+  if (!h) return;
+  var raw = el.closest('tr').querySelector('input').value;
+  var fd = SCHEMA[h.etype].fields[h.field];
+  if (fd && fd.type === 'ref') { var t = findByKey(all, fd.ref, keyField(fd.ref), raw); if (t) raw = t; }
+  append({ type: 'dismiss', held: hid, how: 'corrected', by: person().name });
+  var values = {}; values[h.field] = raw;
+  var r = writeRecord(h.etype, h.entity, values, person());
+  ui.notice = r.held ? 'The corrected value is still held. See the reason in its row.' : 'Corrected value stored from ' + person().name + '.';
+}
+
+function applyAsOf(text) {
+  var v = String(text || '').trim();
+  if (!v) { ui.asOf = null; ui.notice = ''; return; }
+  var t = /^\d+$/.test(v) ? Number(v) : Date.parse(v);
+  if (isNaN(t)) { ui.notice = 'That is not a time. Use ISO format, for example 2026-12-03T10:00:00.000Z.'; return; }
+  ui.asOf = t; ui.notice = '';
+}
+
+document.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-act]');
+  if (!el) return;
+  var a = el.dataset.act, d = el.dataset;
+  if (a === 'nav') { ui.view = d.view; if (d.type) ui.type = d.type; ui.sel = null; }
+  else if (a === 'open') { ui.view = 'detail'; ui.type = d.type; ui.sel = d.id; }
+  else if (a === 'new') { ui.view = 'new'; ui.type = d.type; ui.sel = null; }
+  else if (a === 'signoff') {
+    if (guard()) {
+      if (!project(null).entities[d.id]) ui.notice = 'Nothing to sign off.';
+      else {
+        append({ type: 'signoff', etype: d.type, entity: d.id, by: person().name });
+        ui.notice = 'Signed off by ' + person().name + '. Later changes stay visible beside these values.';
+      }
+    }
+  }
+  else if (a === 'resolve') {
+    if (guard()) {
+      append({ type: 'resolve', conflict: d.conflict, choose: d.choose, by: person().name });
+      ui.notice = 'Conflict resolved: kept the ' + d.choose + ' value, decided by ' + person().name + '.';
+    }
+  }
+  else if (a === 'correct') { if (guard()) correctHeld(el); }
+  else if (a === 'dismiss') {
+    if (guard()) { append({ type: 'dismiss', held: d.held, how: 'dismissed', by: person().name }); ui.notice = 'Held item dismissed.'; }
+  }
+  else if (a === 'asof-apply') applyAsOf(document.getElementById('asof').value);
+  else if (a === 'asof-now') { ui.asOf = null; ui.notice = 'Showing the app as it is now.'; }
+  else if (a === 'asof') { ui.asOf = Number(d.at); ui.notice = ''; }
+  else if (a === 'reset') {
+    if (window.confirm('Erase all local data and reload the sample data?')) {
+      events = []; localStorage.removeItem(STORE_KEY); seed();
+      ui.view = 'home'; ui.asOf = null; ui.notice = 'Sample data reloaded.';
+    }
+  }
+  render();
+});
+
+document.addEventListener('submit', function (ev) {
+  var f = ev.target;
+  if (!f.dataset || !f.dataset.form) return;
+  ev.preventDefault();
+  var k = f.dataset.form;
+  if (k === 'edit') submitEdit(f);
+  else if (k === 'new') submitNew(f);
+  else if (k === 'import') submitImport(f);
+  else if (k === 'feed') submitFeed(f);
+  render();
+});
+
+render();
+})();
+</script>
+</body>
+</html>

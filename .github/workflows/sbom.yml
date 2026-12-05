@@ -1,0 +1,28 @@
+# A CycloneDX software bill of materials for every release and every push to master, so a buyer's security review
+# can see what ships: Studio's vendored libraries, the Python kernel's imports and the plugin recipes' npm packages.
+name: sbom
+
+on:
+  push:
+    branches: [master]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # attach the SBOM to a release
+
+jobs:
+  sbom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: derpybase-sbom.cdx.json
+          upload-artifact: true
+          upload-release-assets: ${{ github.event_name == 'release' }}

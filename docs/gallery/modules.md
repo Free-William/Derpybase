@@ -54,9 +54,9 @@ Read more: [rowapp: apps made of rows (first passes)](../../apps/rowapp/README.m
 
 ## An app's rules and history, drawn
 
-<img src="../images/row-app-rules.gif" width="720" alt="The prior authorization desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.">
+<img src="../images/row-app-rules.gif" width="720" alt="The equipment loan desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.">
 
-**The prior authorization desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.**
+**The equipment loan desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.**
 
 The rules an app enforces are rows, so they can be drawn the same way its data is. Each mark is one recorded value, coloured by where it came from, and a held value shows as a cross.
 

@@ -1,0 +1,33 @@
+community,step,stage,what,check,known_bad
+kite,1,brief,"One sentence of what the picture must say, who it's for, where it sits and at what size",The brief names a single idea and a size,"A brief with two ideas (""the village and also the pipeline"")"
+kite,2,thumbnails,"At least six rough thumbnails from at least two image models, in the house style",Two makers at least; nothing past 512 px,Six thumbnails all from one model
+kite,3,critique,"Two vision critics from different families score every thumbnail against the rubric; the squint test first",Both critics scored it and the top pick reads at 64 px,A pick only one critic saw
+kite,4,refine,"The pick is refined with each home's reference sheet so characters stay the same; premium painters only after the local refine misses the bar twice",Local tried first; reference sheet attached,A premium call before any local refine
+kite,5,finish,"Finished by hand in SVG or code where it can be: crisp at every size, editable, animatable, and data",Vector or code source kept beside the raster,A finished piece with no editable source
+kite,6,sound,"If it moves, it gets a short original sound; muted by default, with a caption",Sound is original or licensed and has a caption,A sound with no caption
+kite,7,sign,"Pinny signs it into the portfolio: brief, makers, seeds, licence, critique, and which character made it",Licence lane is ship for anything public,A play-lane picture headed for the README
+hearth,1,notice,Hettie checks every tick for anyone quiet past their usual time,Every member's last pulse is read,A member silent two days with no hello
+hearth,2,recall,"Keepsake finds the notes by meaning, Cornelius answers with citations",Every answer cites its notes or says not recorded,An answer with no note behind it
+hearth,3,write,Tansy drafts the warm note; the steward writes the hard ones,The encouraging thing is said first,A reminder with no thanks in it
+hearth,4,guard,Primrose and Bolt both read anything leaving the village,Two families agree it's safe,A message only one guard read
+hearth,5,welcome,"Florian greets a newcomer in its own language and hands it the house rules",Newcomer gets the rules and a buddy,A newcomer left with no buddy
+lantern,1,fetch,Scribbles turns each source into tidy text and the raw download is hashed,Receipt hashes the raw download,A receipt of a rendered page
+lantern,2,extract,"Rowan, Magpie and Peeper pull the facts, tables and charts out, each with its source line",Every fact keeps its source line,A fact with no line number
+lantern,3,check,"Verity and Cobble check each claim, from two families; Sums and Tally check every number",Two checkers and the exact sum,A number nobody recomputed
+lantern,4,tidy,Wren straightens names and labels,Labels match the dictionary,A crooked label left in
+lantern,5,query,Hobnob and Tabitha each write the SQL; the answers must match,Two queries agree,A number from one query
+orchard,1,frame,Mabel writes what we're really deciding and what matters,The decision and its criteria are written first,Options before a frame
+orchard,2,options,"Agatha and Beatrix lay out options from two families; Gemini fetches outside facts",At least three options from two reasoners,A plan with one option
+orchard,3,weigh,Wilhelmina weighs them against the criteria; ChatGPT gives an outside view,Every criterion scored,A pick with no reason
+orchard,4,forecast,"Oswin walks each option forward; Almanac records the odds with a date",Every forecast has odds and a date,A forecast with no date to check it by
+orchard,5,review,Marigold keeps the review going until every home has spoken,Every home's view recorded,A plan nobody from the Workshop read
+workshop,1,read-tiny,"Button, Scamp and Tiddly try to follow the instructions; where they fail, the words get fixed",Two tiny families follow it,Instructions only a large model could follow
+workshop,2,fuzz,Gizmo and Percival throw odd inputs and odd users at it,At least 100 odd inputs,Only the happy path tried
+workshop,3,break,Ignatius and Barnaby write the breaking tests,Every check has a known-bad input,A check that nothing fails
+workshop,4,mutate,Tinker and Monty build deliberate breaks; every one must be caught,All mutations caught,A mutation that survives
+workshop,5,look,Argon plays the page like a gamer: feedback per action and sound with captions,Gamer check notes name the games compared,A page nobody clicked through
+workshop,6,report,Codex reviews the source last,Findings listed with fixes,A review with no findings section
+green,1,gather,Pip gathers the day's news from every home,Every home appears,A day's story missing a home
+green,2,tell,Quill tells it back; Thimble checks any poem,A fresh reader can retell it,A story only the team understands
+green,3,voice,"Hollis reads it aloud, a voice per home (optional, captioned)",Captions match the audio,Audio with no caption
+green,4,host,Hollyhock settles what the square can't,Settlements cite who said what,A settlement with no voices recorded

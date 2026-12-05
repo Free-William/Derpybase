@@ -147,7 +147,7 @@ html,body{margin:0;background:#f6f5f2}
     const BASE = { id: 'map', label: cfg.layoutLabel || 'Map', zones: Z0, groups: cfg.groups, width: cfg.width || 1000, height: cfg.height || 560, narrow: cfg.narrow, captionAt: cfg.captionAt };
     const LAYOUTS = [BASE].concat(cfg.layouts || []);
     const S = {
-      u: -clock.pre, playing: true, speed: 1, color: cfg.defaults.color, size: cfg.defaults.size, focus: 'all', hidden: new Set(),
+      u: -clock.pre, playing: !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches), speed: 1, color: cfg.defaults.color, size: cfg.defaults.size, focus: 'all', hidden: new Set(),
       hover: null, pin: null, hoverZone: null, last: performance.now(), scale: 1, layout: cfg.defaults.layout || 'map', narrow: null,
       query: '', qset: null, finOff: false, clockMode: 'aligned',
     };

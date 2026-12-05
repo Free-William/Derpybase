@@ -9,7 +9,8 @@
   let seq = 0, pick = null;
   async function table(ws) {
     const reader = await ws.getSummaryDataReaderAsync(undefined, {ignoreSelection: true});
-    try { return await reader.getAllPagesAsync(); } finally { await reader.releaseAsync(); }
+    // an empty sheet has no pages, and Desktop throws on reading page 0 of 0 (BEAST-Claude 535): hand over no rows
+    try { return reader.totalRowCount ? await reader.getAllPagesAsync() : {columns: reader.columns || [], data: []}; } finally { await reader.releaseAsync(); }
   }
   async function draw(n) {
     const ws = tableau.extensions.worksheetContent.worksheet;

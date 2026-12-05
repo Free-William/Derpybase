@@ -5,10 +5,12 @@
 
   python bi_demo.py export-studio OUT [--model studio-model.json] [--cutoff CUT-FINAL] [--audience internal]
                     [--tableau-target 2025.1|2026.1|2026.3] [--tableau-flavor modern|flagged] [--data-folder DIR]
+                    [--tableau-split per-fact|multi-fact]
       Studio's model -> OUT/powerbi (a .pbip project with a report page, plus model.bim) and OUT/tableau (.twb, one
       .tds and .tdsx per fact), compatibility receipts (receipt-*.md/json) and witness.json (reference results to
       compare once the files are opened). --model takes the studio-model.json Studio's export tab downloads, so
-      edits made in the browser (names, folders) are compiled too.
+      edits made in the browser (names, folders) are compiled too. --tableau-split multi-fact (opt-in, Tableau
+      2024.2.1+) writes ONE Tableau data source with every fact, so PMPM and claims per 1,000 travel, guarded.
   python bi_demo.py import FILE OUT
       A .bim, TMDL folder, .tds, .twb or .tdsx -> OUT/inventory.md (recognized / opaque / unresolved), OUT/ir.json,
       the gathering pack (OUT/gather/), and the model compiled to the OTHER tool with its receipt.
@@ -41,7 +43,9 @@ DASH = {"pages": [{"name": "Studio dashboard", "visuals": [
     {"type": "table", "title": "Paid, its result state and PMPM by payer", "category": ["Payer.payer"], "values": ["paid", "paid state", "pmpm"]},
     {"type": "card", "title": "Held claim chains", "values": ["held_chains"]}]}]}
 WITNESS = [("paid", "Payer.payer"), ("pmpm", "Payer.payer"), ("mm_any", "Payer.payer"), ("claim_events", "Calendar.year"), ("held_chains", "Payer.payer"),
-           ("paid", "Provider.provider")]   # NW-4: holds aren't placed by provider, so the state must read "unknown"
+           ("paid", "Provider.provider"),   # NW-4: holds aren't placed by provider, so the state must read "unknown"
+           ("pmpm_allmm", "Payer.payer"),   # the contribution keeps payer: by Payer it equals PMPM (Heronwood /827, not /2,646)
+           ("pmpm", "Plan.plan"), ("pmpm", "Age band.age_band")]   # conformed: PMPM splits by plan and age band, never BLANK
 
 
 def studio_model(path=STUDIO):
@@ -58,7 +62,7 @@ def receipt_md(r):
             else "Data: %s" % r["pbi_data"] if r.get("pbi_data") else ""), "",
            "| Native | Presentation fallback | Blocked |", "|---|---|---|",
            "| %(native)d | %(fallback)d | %(blocked)d |" % r["counts"], "", r["tested"], "",
-           "Evidence ladder (BEAST-Claude 413): " + " → ".join("%s (%s)" % (e["rung"], e["status"]) for e in r.get("evidence", [])), ""]
+           "Evidence ladder: " + " → ".join("%s (%s)" % (e["rung"], e["status"]) for e in r.get("evidence", [])), ""]
     for status, title in (("blocked", "Blocked (left out of the file)"), ("fallback", "Presentation fallback"), ("native", "Native")):
         rows = [i for i in r["items"] if i["status"] == status]
         if rows:
@@ -114,6 +118,24 @@ def export_all(ir, out, report=None, witness_requests=(), tableau_target=None, f
     return recs
 
 
+def contents(folder):
+    """What an export folder actually holds, counted from the files written (the BI tab's sentence reads this)."""
+    pages, visuals, csvs, sheets, sources = 0, 0, 0, 0, 0
+    for root, _dirs, files in os.walk(folder):
+        for fn in files:
+            if fn == "page.json":
+                pages += 1
+            elif fn == "visual.json":
+                visuals += 1
+            elif fn.endswith(".csv"):
+                csvs += 1
+            elif fn.endswith(".tds"):
+                sources += 1
+            elif fn.endswith(".twb"):
+                sheets += len(re.findall(r"<worksheet ", open(os.path.join(root, fn), encoding="utf-8").read()))
+    return {"pages": pages, "visuals": visuals, "csv": csvs, "sheets": sheets, "data_sources": sources}
+
+
 def _zip_dir(folder):
     buf = io.BytesIO()
     # Entries carry the declared zip date and a fixed order, so the same export packs to the same bytes
@@ -156,20 +178,26 @@ def studio_payload(model, tmp):
     tables = [{"name": t["name"], "rows": len(t.get("rows") or []), "columns": len(b.visible_columns(ir, t)),
                "measures": [b.caption(m) for m in t.get("measures", [])]} for t in ir["tables"]]
     return {"by": b.VERSION, "cutoff": "CUT-FINAL", "receipts": recs, "tables": tables,
+            "contents": {"powerbi": contents(os.path.join(tmp, "studio", "powerbi")), "tableau": contents(os.path.join(tmp, "studio", "tableau"))},
+            "opened": b.OPENED, "opened_export": b.OPENED_EXPORT,
             "relationships": len(ir["relationships"]), "holds": len(ir["holds"]),
             "tableau_parts": [p["name"] for p in b.tableau_split(ir)],
             "witness": b.witness(ir, WITNESS), "imports": imports, "flex": flex,
             "files": {"powerbi.zip": base64.b64encode(pbi).decode(), "tableau.zip": base64.b64encode(tab).decode(),
                       "gathering-pack.zip": base64.b64encode(gather).decode()},
             "sizes": {"powerbi.zip": len(pbi), "tableau.zip": len(tab), "gathering-pack.zip": len(gather)},
-            "validated": ["Power BI Desktop 2.160 (BEAST-Claude 449): the fixture and the Studio model open; every value matches the witness; "
+            "validated": ["Power BI Desktop 2.160, checked by hand on a separate Windows machine (the export as of commit " + b.OPENED_EXPORT + "): the fixture and the Studio model open; every value matches the witness; "
                           "all six state measures read as expected, including 21 of 21 providers 'unknown'",
-                          "Tableau Desktop 2026.2 (BEAST-Claude 449) and 2026.3 (DERPY-Claude 450): the fixture and Studio workbooks open with no "
+                          "Tableau Desktop 2026.2 and 2026.3, checked by hand on two separate machines, the same export: the fixture and Studio workbooks open with no "
                           "error, each table shows its own fields, and all five sheets match the witness",
                           "TMDL and .bim loaded and validated by Microsoft's Tabular Object Model (19.84.1); PBIP and PBIR valid against Microsoft's schemas"],
-            "not_tested": ["The Sankey flex (Power BI's picture measure, Tableau's polygon workbook) not yet opened in either Desktop",
-                           "Power BI's first refresh of a fresh copy failed once with a Calendar cyclic-reference error, then refreshed cleanly (BEAST-Claude 449); not yet explained",
-                           "Audience, interaction and edits-come-home checks (NW-5 to NW-8) not run in either tool"]}
+            "not_tested": ["Everything changed in the export since commit " + b.OPENED_EXPORT + " is checked by the kernel tests only, not in "
+                           "Desktop: the PMPM chasm guard and contribution measure (2026-12-04), and the launch fixes of 2026-12-04 (the "
+                           "contribution denominator that keeps payer and period, conformed Plan and Age band, the Calendar date table, real zeros)",
+                           "The Sankey flex: in Desktop, Power BI's picture drew and Tableau's sheet stayed blank; both fixed in "
+                           "code on 2026-12-03, not yet re-opened",
+                           "Power BI's first refresh of a fresh copy failed once with a Calendar cyclic-reference error, then refreshed cleanly; not yet explained",
+                           "Audience, interaction and edits-come-home checks not run in either tool"]}
 
 
 def embed(studio_html):
@@ -197,6 +225,8 @@ def main(argv):
     if cmd == "export-studio":
         model = studio_model(opt("--model", STUDIO))
         ir = b.ir_from_studio(model, cutoff=opt("--cutoff", "CUT-FINAL"), audience=opt("--audience", "internal"))
+        if opt("--tableau-split"):
+            ir = b.with_split(ir, opt("--tableau-split"))
         recs = export_all(ir, args[0], report=DASH, witness_requests=WITNESS, tableau_target=opt("--tableau-target"),
                           flavor=opt("--tableau-flavor", "modern"), data_folder=opt("--data-folder"), flex="--no-flex" not in args)
     elif cmd == "import":

@@ -585,6 +585,7 @@ def build_page(data):
     """pipeline.html = Studio's own stylesheet and helpers (read from app.html, not copied) + the pipeline app."""
     app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
     css = app[app.index("<style>") + 7: app.index("</style>")]
+    css = re.sub(r"/\*[A-Z]+CSS\*/\n?", "", css)  # Studio's module-sheet placeholders are filled by studio_bridge only
     js = app[app.index("<script>", app.index('id="bi-export"')) + 8: app.rindex("</script>")]
     kit = []
     # Studio's own chart and helper functions, reused as written (not copied into this repo twice): the Sankey, the
@@ -598,6 +599,10 @@ def build_page(data):
     kit.append(studio_const(js, "S3ARM"))
     page = open(os.path.join(HERE, "pipeline_app.html"), encoding="utf-8").read()
     page = page.replace("/*STUDIO_CSS*/", css).replace("/*STUDIO_KIT*/", "\n".join(kit))
+    # Snap pieces: Studio's own snap.css and the shared kit (snap/kit.js), so Curate's choices snap like Build's fields.
+    rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()  # noqa: E731
+    page = (page.replace("/*SNAPCSS*/", rd("snap", "snap.css")).replace("/*KITCSS*/", rd("snap", "kit.css"))
+            .replace("<script>/*KITJS*/</script>", "<script>" + rd("snap", "kit.js").replace("</script", "<\\/script") + "</script>"))
     page = page.replace("/*PIPELINE*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     open(os.path.join(HERE, "pipeline.html"), "w", encoding="utf-8").write(page)
 

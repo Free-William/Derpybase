@@ -153,7 +153,9 @@ T.start = start; T.stop = stop;
 function fit(){ const h = $('header'); host.style.top = (h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0) + 'px'; }
 function open(){
   if (!host) build(); if (T.open) return; T.open = true; host.hidden = false; fit(); redraw();
-  inerted = [...document.body.children].filter(el => el !== host && el.tagName !== 'HEADER' && !/^feel/.test(el.id) && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName) && !el.inert); inerted.forEach(el => { el.inert = true; });
+  // everything but the header (its Sound and Feel buttons still work) and this layer's own pieces goes inert
+  const keep = []; for (let h = $('header'); h && h !== document.body; h = h.parentElement) keep.push(h);
+  inerted = (keep.length ? keep : [host]).flatMap(k => [...(k.parentElement || document.body).children]).filter(el => el !== host && !keep.includes(el) && !/^feel/.test(el.id) && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName) && !el.inert); inerted.forEach(el => { el.inert = true; });
   document.body.classList.add('feel-toy-open'); btn(); $('[data-toyplay]', host).focus(); say('Music toy open. Play starts the beat; each cell is a note.');
 }
 function close(){ if (!T.open) return; stop(); T.open = false; host.hidden = true; inerted.forEach(el => { el.inert = false; }); inerted = []; document.body.classList.remove('feel-toy-open'); btn(); const b = $('#feeltoybtn'); if (b && b.offsetParent) b.focus(); }

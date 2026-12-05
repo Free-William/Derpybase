@@ -4580,7 +4580,7 @@ relationships:
   - prior_version
   to_columns:
   - entity
-  cardinality: OneToOne
+  cardinality: ManyToOne
   ai_context:
     instructions: an adjustment or reversal names the version it changes. prior_version names the hwclm
   nonportable_extensions:
@@ -4783,7 +4783,7 @@ nonportable_extensions:
           witness: passed
       row_count: 521
       rows_sha256: 7911d272cca4b477a926206e54b3f4ea5bf61be4eb08362a18ce241c8f2d043d
-      receipt_sha256: 2a563c9e0fb1d0e9f5050881665053c6bdf61342f98446e08baf7f70068115b7
+      receipt_sha256: 2942db1c8371bf8dd023aec142706fef2472dbd47a4d117b112e02ddb2ccba55
       objects:
         model: 2fb03a0185b463eaee6022485ff5aa8f6452201e63f3eccec97326d6a426f7c7
         hwclm.adj_type: dee53ae88b221848046f638725abcdb5d1136e6508b6e784efa4b686d23766a5

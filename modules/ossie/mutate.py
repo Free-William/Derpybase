@@ -14,6 +14,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 
 MUTATIONS = [
+    ("trust a declared one-to-one", "            if dup:\n                card = \"ManyToOne\"", "            if False:\n                card = \"ManyToOne\""),
+    ("never declare the unique key", "                fd.setdefault(\"unique_keys\", []).append([fcol])", "                pass"),
+    ("compare ignores cardinality", "        if (x.get(\"cardinality\") or \"ManyToOne\") != (y.get(\"cardinality\") or \"ManyToOne\"):", "        if False:"),
+    ("roundtrip writes an own file anyway", "        if not docs and (_ours(load(a.file)) or {}).get(\"generated_from\"):", "        if False:"),
     ("compare key columns as a set", "        px = list(zip(x.get(\"from_columns\") or [], x.get(\"to_columns\") or []))\n        py = list(zip(y.get(\"from_columns\") or [], y.get(\"to_columns\") or []))",
      "        px = sorted(x.get(\"to_columns\") or [])\n        py = sorted(y.get(\"to_columns\") or [])"),
     ("drop the attribute filter on tall", "FILTER (WHERE attr = %s AND kind = %s)\" % (sql, _q(src), _q(kind))",

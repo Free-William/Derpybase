@@ -54,6 +54,23 @@ def rt(doc):
     return json.loads(json.dumps(doc))
 
 
+ONE_SIDES = {"ManyToOne": ("to",), "OneToMany": ("from",), "OneToOne": ("from", "to")}
+
+
+def key_coverage_warnings(doc):
+    """Our own reading of Ossie's reference rule (spec: a relationship's one side covers a declared key of its dataset);
+    written here from the rule, not copied from Apache's validator."""
+    ds = {d["name"]: d for d in doc["datasets"]}
+    out = []
+    for r in doc.get("relationships") or []:
+        for side in ONE_SIDES[r.get("cardinality") or "ManyToOne"]:
+            d = ds[r[side]]
+            keys = [set(x) for x in [d.get("primary_key")] + list(d.get("unique_keys") or []) if x]
+            if keys and not any(kk <= set(r[side + "_columns"]) for kk in keys):
+                out.append("%s: %s_columns %s cover no key of %s" % (r["name"], side, r[side + "_columns"], r[side]))
+    return out
+
+
 class Export(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -409,9 +426,40 @@ class ApacheModels(unittest.TestCase):
         diffs = ob.compare_docs(doc, swapped)
         self.assertEqual(len(diffs), 1)
         self.assertIn("line_order column pairs", diffs[0])
+        many = json.loads(json.dumps(doc))
+        many["relationships"][0]["cardinality"] = "ManyToMany"
+        self.assertEqual(ob.compare_docs(doc, many), ["relationship line_order cardinality None became ManyToMany"])
         dropped = json.loads(json.dumps(doc))
         dropped["datasets"][0]["fields"].pop()
         self.assertIn("dataset lines field region only in first", ob.compare_docs(doc, dropped))
+
+    def test_one_to_one_is_declared_only_when_the_data_holds_it(self):   # BEAST 540, Codex 1099
+        conn, d = ob.demo_store()
+        doc, rec = ob.export(conn, d.LATER_AT, "internal", name="hw")
+        rel = next(r for r in doc["relationships"] if r["name"] == "join_hwclm_prior")
+        hw = next(x for x in doc["datasets"] if x["name"] == "hwclm")
+        # the planted repeated reversal (two versions name one prior) breaks one-to-one: say so, send ManyToOne
+        self.assertEqual(rel["cardinality"], "ManyToOne")
+        self.assertNotIn(["prior_version"], hw.get("unique_keys") or [])
+        line = [i for i in rec["items"] if i["item"] == "edge:join-hwclm-prior"]
+        self.assertEqual([i["status"] for i in line], ["fallback"])
+        self.assertIn("repeats", line[0]["detail"])
+        self.assertEqual(key_coverage_warnings(doc), [])
+        # control: take the repeat away and the declaration holds, with the key it needs
+        conn.execute("DELETE FROM star_fact_hwclm WHERE rowid = (SELECT MAX(rowid) FROM star_fact_hwclm WHERE prior_version = "
+                     "(SELECT prior_version FROM star_fact_hwclm WHERE prior_version IS NOT NULL GROUP BY 1 HAVING COUNT(*) > 1))")
+        doc2, rec2 = ob.export(conn, d.LATER_AT, "internal", name="hw")
+        rel2 = next(r for r in doc2["relationships"] if r["name"] == "join_hwclm_prior")
+        hw2 = next(x for x in doc2["datasets"] if x["name"] == "hwclm")
+        self.assertEqual(rel2["cardinality"], "OneToOne")
+        self.assertIn(["prior_version"], hw2.get("unique_keys") or [])
+        self.assertEqual(key_coverage_warnings(doc2), [])
+        if HAVE_JSONSCHEMA:
+            self.assertEqual(ob.check_schema(doc2), [])
+        # and the rule itself bites: a one-to-one with no key on its from side is reported
+        bad = rt(doc2)
+        next(x for x in bad["datasets"] if x["name"] == "hwclm").pop("unique_keys")
+        self.assertEqual(len(key_coverage_warnings(bad)), 1)
 
     def test_import_reads_source_columns_and_fields_apart(self):   # R7, R8
         doc = {"version": ob.OSSIE_VERSION, "name": "m", "datasets": [{"name": "o", "source": "s.o", "primary_key": ["id"], "fields": [
@@ -476,6 +524,49 @@ class ApacheModels(unittest.TestCase):
             self.assertTrue(rec.get("refused"))
         rows, rec = ob.import_doc(copy.deepcopy(base))   # control: the good one goes through
         self.assertTrue(rows)
+
+
+class CommandLine(unittest.TestCase):   # BEAST 540: the roundtrip command, through its real entry point
+    def run_cli(self, *args):
+        import io
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = ob.main(list(args))
+        return code, buf.getvalue()
+
+    def test_roundtrip_of_a_derpybase_file_refuses_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "back.yaml")
+            code, text = self.run_cli("roundtrip", os.path.join(HERE, "examples", "heronwood_claims.yaml"), out)
+            self.assertEqual(code, 2)
+            self.assertFalse(os.path.exists(out))   # no partial output
+            msg = json.loads(text)
+            self.assertEqual(msg["refused"], "roundtrip")
+            self.assertIsNone(msg["wrote"])
+            self.assertEqual(msg["receipt"][0]["status"], "native")
+            self.assertIn("restored exactly", msg["receipt"][0]["detail"])
+
+    def test_roundtrip_of_a_foreign_model_writes_it_back(self):
+        if not HAVE_YAML:
+            self.skipTest("PyYAML not installed")
+        src = os.path.join(HERE, "fixtures", "apache", "tpcds_semantic_model.yaml")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "back.yaml")
+            code, _ = self.run_cli("roundtrip", src, out)
+            self.assertEqual(code, 0)
+            self.assertEqual(ob.compare_docs(ob.load(src), ob.load(out)), [])
+            self.assertEqual(rt(ob.load(out)), rt(ob.load(src)))
+
+    def test_roundtrip_refuses_a_broken_file_without_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = os.path.join(tmp, "bad.json")
+            with open(bad, "w") as f:
+                json.dump({"version": ob.OSSIE_VERSION, "name": "x", "datasets": [{"name": "a"}, {"name": "a"}]}, f)
+            out = os.path.join(tmp, "back.yaml")
+            code, _ = self.run_cli("roundtrip", bad, out)
+            self.assertEqual(code, 2)
+            self.assertFalse(os.path.exists(out))
 
 
 if __name__ == "__main__":

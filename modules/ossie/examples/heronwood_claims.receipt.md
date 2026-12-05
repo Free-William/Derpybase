@@ -2,7 +2,7 @@
 
 ossie_bridge v0.1 (draft), Apache Ossie 0.3.0.dev0.
 
-Counts: blocked 3, fallback 7, native 34, withheld 1
+Counts: blocked 3, fallback 8, native 33, withheld 1
 
 | Item | Kind | Status | Detail |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Counts: blocked 3, fallback 7, native 34, withheld 1
 | specialty | field | native | specialty on provider |
 | zip3 | field | native | zip3 on member |
 | edge:join-hwclm-member | relationship | native | hwclm.dim_sk -> member.dim_sk (ManyToOne) |
-| edge:join-hwclm-prior | relationship | native | hwclm.prior_version -> hwclm.entity (OneToOne) |
+| edge:join-hwclm-prior | relationship | fallback | hwclm.prior_version -> hwclm.entity (ManyToOne): declared one-to-one, but 1 value of hwclm.prior_version repeats at this cutoff (the rows stay visible, and held where the kernel holds them); sent as ManyToOne |
 | edge:join-hwclm-provider | relationship | native | hwclm.provider_key -> provider.entity (ManyToOne) |
 | edge:join-provider-practice | relationship | native | provider.practice_key -> practice.entity (ManyToOne) |
 | holds | dataset | fallback | 1 open hold(s) travel as a dataset and in each held field's description; an Ossie consumer won't mark its answers partial on its own |

@@ -2,6 +2,8 @@
 
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
+**If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
+
 **If you can read only a few files,** ask for [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), which holds every document including the full spec, or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md), which holds the core. Both are generated from the repository's files and list a digest for each source. The CSV data isn't in them.
 
 ## What DERPYBase is

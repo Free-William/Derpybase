@@ -1,0 +1,7 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+all,All risks,table,risk,,,,ref,
+mine,Owned by me,table,risk,,,owner == me(),ref,
+over,Over appetite,table,risk,,,over_appetite != '',ref,
+attention,Needs attention,table,risk,,,attention != '',ref,
+cyber,Cyber,table,risk,,,category == 'Cyber',ref,
+unassessed,Not yet assessed,table,risk,,,status == 'Identified',ref,

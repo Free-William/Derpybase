@@ -1,0 +1,76 @@
+attr,from,to,requires,message,mode
+status,(new),New,kind == 'incident',a new incident starts as New,
+status,(new),New,kind == 'request',a new request starts as New,
+status,(new),Draft,kind == 'change',a new change starts as Draft,
+status,(new),Investigating,kind == 'problem',a new problem starts as Investigating,
+status,(new),Draft,kind == 'kb',a new kb starts as Draft,
+status,(new),In service,kind == 'ci',a new ci starts as In service,
+status,New,In progress,kind == 'incident' or kind == 'request',,
+status,New,Cancelled,kind == 'incident' or kind == 'request',,
+status,New,Awaiting approval,kind == 'request',,
+status,Awaiting approval,Approved,kind == 'request',,
+status,Awaiting approval,Rejected,kind == 'request',,
+status,Rejected,Closed,kind == 'request',,
+status,Approved,In progress,kind == 'request',,
+status,In progress,On hold,kind == 'incident' or kind == 'request',,
+status,On hold,In progress,kind == 'incident' or kind == 'request',,
+status,In progress,Resolved,kind == 'incident' or kind == 'request',,
+status,In progress,Cancelled,kind == 'incident' or kind == 'request',,
+status,Resolved,In progress,kind == 'incident' or kind == 'request',,
+status,Resolved,Closed,kind == 'incident' or kind == 'request' or kind == 'problem',,
+status,Draft,Awaiting approval,kind == 'change',,
+status,Awaiting approval,Draft,kind == 'change',,
+status,Awaiting approval,Scheduled,kind == 'change',,
+status,Scheduled,Implementing,kind == 'change',,
+status,Scheduled,Cancelled,kind == 'change',,
+status,Draft,Cancelled,kind == 'change',,
+status,Implementing,Review,kind == 'change',,
+status,Implementing,Rolled back,kind == 'change',,
+status,Review,Closed,kind == 'change',,
+status,Investigating,Known error,kind == 'problem',,
+status,Known error,Resolved,kind == 'problem',,
+status,Investigating,Resolved,kind == 'problem',,
+status,Resolved,Investigating,kind == 'problem',,
+status,Draft,Published,kind == 'kb',,
+status,Published,Retired,kind == 'kb',,
+status,Published,Draft,kind == 'kb',,
+status,In service,Maintenance,kind == 'ci',,
+status,Maintenance,In service,kind == 'ci',,
+status,In service,Retired,kind == 'ci',,
+status,Maintenance,Retired,kind == 'ci',,
+status,New,In progress,(kind != 'incident' and kind != 'request') or (assigned_to != '' and assignment_group != ''),assign an agent and a group before work starts,guard
+status,New,In progress,kind != 'request' or approval_required != 'yes',this request needs a manager's approval first,guard
+status,New,Awaiting approval,approval_required == 'yes',only requests flagged as needing approval go to approval,guard
+status,Awaiting approval,Approved,approved_by != '' and approved_by != requester,"an approver is needed, and it can't be the requester",guard
+status,Awaiting approval,Approved,"get(approved_by, 'role') == 'Manager' or get(approved_by, 'role') == 'Change manager'",only a manager can approve a request,guard
+status,In progress,On hold,hold_reason != '',say why it is on hold,guard
+status,In progress,Resolved,resolution_code != '' and resolution_notes != '',record a resolution code and resolution notes,guard
+status,In progress,Resolved,kind != 'incident' or priority != 'P1' or problem != '',a P1 incident must be linked to a problem record before it is resolved,guard
+status,Resolved,In progress,reopen_reason != '',reopening needs a reason,guard
+status,Resolved,Closed,"closed_by != '' and get(closed_by, 'role') != 'Employee'",someone on staff has to close it,guard
+status,Resolved,Closed,"kind != 'incident' or get(closed_by, 'team') == 'group:service-desk' or get(closed_by, 'role') == 'Manager'",only the service desk or a manager closes incidents,guard
+status,Draft,Awaiting approval,kind != 'change' or (change_type != '' and risk != '' and plan != '' and backout_plan != '' and planned_start != '' and planned_end != ''),"a change needs a type, risk, plan, back-out plan and a window",guard
+status,Draft,Awaiting approval,"kind != 'change' or days(planned_start, planned_end) >= 0",the window ends before it starts,guard
+status,Draft,Awaiting approval,kind != 'change' or ci != '',name the affected configuration item,guard
+status,Draft,Awaiting approval,kind != 'change' or change_type != 'Standard' or risk == 'Low',a standard change must be low risk,guard
+status,Awaiting approval,Scheduled,approved_by != '' and approved_by != requester,"an approver is needed, and it can't be the requester",guard
+status,Awaiting approval,Scheduled,"get(approved_by, 'role') == 'Change manager' or (get(approved_by, 'role') == 'Manager' and risk != 'High')",a high-risk change needs the change manager,guard
+status,Awaiting approval,Scheduled,"ci_tier != 'Tier 1' or get(approved_by, 'role') == 'Change manager'",a change to a Tier 1 service needs the change manager,guard
+status,Scheduled,Implementing,implementer != '',name the implementer first,guard
+status,Scheduled,Implementing,"change_type == 'Emergency' or days(planned_start, today()) >= 0",the change window has not opened yet,guard
+status,Implementing,Rolled back,close_notes != '',say why it was rolled back,guard
+status,Review,Closed,close_code != '',record how the change went,guard
+status,Investigating,Known error,root_cause != '' and workaround != '',a known error needs a root cause and a workaround,guard
+status,Known error,Resolved,permanent_fix != '' and linked_open == 0,"needs a permanent fix, and every linked incident must be resolved",guard
+status,Investigating,Resolved,root_cause != '' and permanent_fix != '' and linked_open == 0,"needs a root cause, a permanent fix, and every linked incident resolved",guard
+status,Draft,Published,kind != 'kb' or (body != '' and reviewed_by != '' and reviewed_by != author),a second person must review the article before it is published,guard
+status,In service,Retired,open_tickets == 0,close the tickets that affect it before retiring it,guard
+status,Maintenance,Retired,open_tickets == 0,close the tickets that affect it before retiring it,guard
+assigned_to,*,*,,,
+assigned_to,*,*,is_open == 1,a closed ticket can't be reassigned,guard
+assigned_to,*,*,"assigned_to == '' or get(assigned_to, 'role') != 'Employee'",an employee can't be assigned work,guard
+assigned_to,*,*,"assigned_to == '' or assignment_group == '' or get(assigned_to, 'team') == assignment_group",the assignee must belong to the assignment group,guard
+impact,*,*,,,
+impact,*,*,is_open == 1,a closed ticket can't be re-prioritised,guard
+urgency,*,*,,,
+urgency,*,*,is_open == 1,a closed ticket can't be re-prioritised,guard

@@ -1,0 +1,13 @@
+first_name,last_name,company,email,phone,lead_source,country,annual_revenue_usd,notes
+Hannah,Brooks,Northwind Grocers,hannah.brooks@northwind.example,+44 20 7946 0011,EXPO-RETAIL,United Kingdom,12000000,Wants demo in Q1
+Omar,Haddad,Bluewater Retail,omar.h@bluewater.example,020 7946 0012,EXPO-RETAIL,UK,8500000,
+Lucia,Ferrari,Casa Moda SpA,l.ferrari@casamoda.example,+39 02 1234 5678,EXPO-RETAIL,Italy,"4,200,000",Italian speaking rep please
+Peter,,Greenleaf Stores,peter@greenleaf.example,+44 161 555 0100,EXPO-RETAIL,United Kingdom,3000000,
+Aisha,Khan,,aisha.khan@gmail.example,07700 900123,EXPO-RETAIL,United Kingdom,,Student
+Daniel,Weber,Kaufhaus Weber GmbH,d.weber@kaufhaus-weber.example,+49 30 901820,EVT-NRF,Germany,22000000,
+Hannah,Brooks,Northwind Grocers,HANNAH.BROOKS@northwind.example,+44 20 7946 0011,EXPO-RETAIL,United Kingdom,12000000,Scanned twice
+Grace,Lee,Acme Corporation,grace.lee@acme.example,+1 415 555 0199,EXPO-RETAIL,United States,50000000,Says she is VP Ops now
+Tom,O'Neill,Shamrock Foods,tom.oneill@shamrock.example,+353 1 555 0144,EXPO-RETAIL,Ireland,9000000,
+Mei,Chen,Lotus Home,mei.chen@lotushome.example,+65 6555 0101,EXPO-RETAIL,Singapore,15000000,
+Carlos,Ruiz,Mercado Sol,carlos@mercadosol.example,+34 91 555 0177,EXPO-RETAIL,España,6000000,
+Ben,Taylor,Taylor & Sons,ben@taylorandsons.example,n/a,EXPO-RETAIL,United Kingdom,1500000,

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DERPYBase Studio</title>
+<meta name="description" content="A semantic layer and dashboard builder where every number keeps its meaning, its joins and its gaps, and exports to native Power BI and Tableau files.">
+<meta property="og:title" content="DERPYBase Studio">
+<meta property="og:description" content="Build dashboards from pieces that only fit when the numbers are right. Export native Power BI and Tableau files.">
+<meta property="og:image" content="images/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* VOICE work, launch: a product page for BI practitioners, data engineers, designers and skeptics
+   IDEA Studio's own header and canvas: the page is drawn in the product's palette, and the product is the picture
+   PICTURE the hero clip of Studio itself, large, in a dark band like Studio's header
+   COLOUR Studio ink #16161c band, white below, Studio accent #4b3fd1, payer colours only inside charts
+   TYPE system UI (Inter where installed), heavy display weight, 16px body
+   LAYOUT laptop: title and actions across the top of the dark band, clip full width beneath; phone: title, clip, actions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111116);--ink:light-dark(#16161c,#ececf1);--ink2:light-dark(#45454d,#b9b9c4);--line:light-dark(#e4e2dc,#2b2b35);--soft:light-dark(#f6f5f2,#1a1a21);--accent:light-dark(#4b3fd1,#9d94ff);--band:#16161c;--bandink:#f2f2f5;--held:#b4372b;--ok:light-dark(#1d7a4f,#5fd39b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+img,video{max-width:100%;display:block}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav.top{padding:14px max(5vw,16px);background:var(--band);color:var(--bandink)}
+nav.top .wrap{display:flex;align-items:center;gap:18px}
+nav.top b{font-weight:700;letter-spacing:.2px}
+nav.top .sp{flex:1}
+nav.top a{color:#c9c9d6;text-decoration:none;font-size:15px}
+nav.top a:hover{color:#fff}
+.hero{background:var(--band);color:var(--bandink);padding-top:clamp(20px,3vw,40px)}
+.hero .head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.hero p.lede{font-size:clamp(17px,1.5vw,19px);color:#c9c9d6;margin:0 0 18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.codelink{margin:12px 0 0;font-size:15px}.codelink a{color:#c9c9d6}.codelink a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:9px;font-weight:600;text-decoration:none;font-size:16px}
+.btn.primary{background:#4b3fd1;color:#fff}
+.btn.primary:hover{background:#5a4fe0}
+.btn.ghost{border:1px solid #3a3a48;color:#f2f2f5}
+.btn.ghost:hover{border-color:#6a6a7c}
+.shot{margin-top:clamp(24px,3vw,40px);border-radius:12px 12px 0 0;overflow:hidden;border:1px solid #2c2c38;border-bottom:0;background:#0d0d11;box-shadow:0 -1px 0 #2c2c38}
+.shot video,.shot img{width:100%;height:auto}
+.cap{font-size:14px;color:var(--ink2);margin:10px 0 0}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px;font-weight:800}
+h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+.lead2{font-size:18px;color:var(--ink2);max-width:62ch;margin:0 0 28px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.5vw,32px)}
+.three figure{margin:0}
+.three img{border:1px solid var(--line);border-radius:10px;aspect-ratio:16/10;object-fit:cover;object-position:top left;width:100%;background:var(--soft);margin-bottom:16px}
+.three p{margin:6px 0 0;color:var(--ink2)}
+.soft{background:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--soft);position:sticky;top:0}
+td.lv{white-space:nowrap;font-weight:600}
+.lv-native{color:var(--ok)}
+.lv-extension{color:light-dark(#8a5a00,#e0a640)}
+.lv-drawn{color:var(--accent)}
+tr.grp td{background:var(--soft);font-weight:700;font-size:13.5px;color:var(--ink2)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 24px}
+.figs div{background:var(--bg);padding:16px 18px}
+.figs b{display:block;font-size:clamp(28px,3vw,38px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.figs span{font-size:14px;color:var(--ink2)}
+ul.plain{padding-left:20px;margin:0}
+ul.plain li{margin:0 0 8px}
+pre{overflow-x:auto;white-space:pre;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cta{background:var(--band);color:var(--bandink);text-align:left}
+.cta p{color:#c9c9d6;max-width:60ch}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--ink2);border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.hero .head,.split{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px}nav.top .hide-sm{display:none}nav.top .wrap{gap:14px}td.lv{white-space:normal}}
+.cmp:not(.all) tr.same{display:none}
+.cmpbtn{margin:12px 0 0;font:inherit;font-size:15px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+@media(prefers-reduced-motion:reduce){.shot video{display:none}.shot .still{display:block}}
+.shot .still{display:none}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><div class="wrap">
+  <b>DERPYBase Studio</b><span class="sp"></span>
+  <a href="#pieces" class="hide-sm">What's different</a>
+  <a href="#targets" class="hide-sm">Power BI and Tableau</a>
+  <a href="#checked">How it's checked</a>
+  <a href="https://github.com/Free-William/Derpybase">GitHub</a>
+</div></nav>
+
+<header class="hero band" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="head">
+      <h1>Build dashboards from pieces that only fit when the numbers are right.</h1>
+      <div>
+        <p class="lede">DERPYBase Studio is a semantic layer and dashboard builder. Define a measure once, and it carries its meaning, its joins and its gaps into every chart, and as far as each tool allows into native Power BI and Tableau files, with a receipt for what didn't make it.</p>
+        <div class="acts">
+          <a class="btn primary" href="studio.html">Open Studio in your browser</a>
+          <a class="btn ghost" href="studio.html#build">Snap a view together</a>
+        </div>
+        <p class="codelink"><a href="https://github.com/Free-William/Derpybase">Read the code on GitHub</a></p>
+      </div>
+    </div>
+    <div class="shot">
+      <!--HERO-->
+    </div>
+  </div>
+</header>
+
+<section class="band" id="pieces">
+  <div class="wrap">
+    <h2>Three things Studio makes explicit that BI tools leave to the author</h2>
+    <p class="lead2">Studio covers the everyday chart catalogue of Tableau and Power BI to set the bar. Not yet: LOD expressions, the decomposition tree, gauges and funnels. These three are why it exists.</p>
+    <div class="three">
+      <figure>
+        <img src="images/card-snap.png" alt="PMPM won't snap in beside Specialty: member months don't record a specialty, so Studio refuses and offers a swap, or PMPM contribution over all member months." loading="lazy">
+        <h3>Pieces that only fit when the join is right</h3>
+        <p>Each measure's teeth are the facts it reads, and each dimension's sockets are the facts it reaches, both taken from the join graph. A piece that would fan out or chasm-trap a total doesn't snap in. Studio says why and offers the piece that does fit.</p>
+      </figure>
+      <figure>
+        <img src="images/card-states.png" alt="A crosstab of paid amount and PMPM by payer and year: incomplete periods are hatched, totals with held claims left out carry a pause badge, and the PMPM total is re-divided, not summed." loading="lazy">
+        <h3>Every number says how sure it is</h3>
+        <p>A month with no eligible fact is a hollow ring under the axis, not a zero; a month with members and no claims is a real $0. A total with held claims left out carries a ⏸ badge and the count. An unfinished period is hatched, and a ratio's total is re-divided, never summed. The export panel says which of these states each tool keeps, changes or loses.</p>
+      </figure>
+      <figure>
+        <img src="images/card-export.png" alt="The Power BI export card: a .pbip project with a receipt of 59 items, 34 native, 25 written as fallbacks and none blocked, each fallback named." loading="lazy">
+        <h3>One model, three targets</h3>
+        <p>Pick Advanced, Tableau native or Power BI native. Studio greys anything the target can't build and names what it would take. Exports are real .pbip and .twb files. An earlier version opened in Power BI Desktop and Tableau Desktop with every checked value matching; changes since are checked by the kernel tests until the next Desktop run. Ratios such as PMPM go into Power BI as measures; for Tableau they need the multi-fact module, not the plain export.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="targets">
+  <div class="wrap split">
+    <div>
+      <h2>Built for people who already know Tableau and Power BI</h2>
+      <p>The table is generated from the same list Studio's picker reads, so it can't drift from what Studio's own picker offers. The Tableau and Power BI levels are our reading of each tool, with a note on every cell. <b class="lv-native">Built in</b> means the tool does it out of the box. <b class="lv-extension">Add-on or extra file</b> means an official viz extension, an AppSource visual, or a file the tool can't make itself, such as ZIP3 shapes. <b class="lv-drawn">Drawn by us</b> means only DERPYBase draws it. Hover a cell for how that tool would build it.</p>
+      <p>Switch Studio to a native target and it shows what a Tableau or Power BI developer could build from the export, as our estimate, and greys the rest. Switch to Advanced to keep the extras: the network view, belief over time, replay, and the result states on every mark.</p>
+      <p>If your company already runs Tableau, a module puts the semantic layer on your own Postgres and publishes a live data source, so Tableau's security and sharing stay where they are. For Power BI, Studio writes a .pbip project you open in Desktop and publish as usual.</p>
+    </div>
+    <div>
+      <div class="scroll cmp" id="cmp">
+        <!--NATIVE-->
+      </div>
+      <button type="button" class="cmpbtn" aria-controls="cmp" aria-expanded="false" onclick="var c=document.getElementById('cmp'),on=c.classList.toggle('all');this.setAttribute('aria-expanded',on);this.textContent=on?'Show only where they differ':this.dataset.all">Show all</button>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap split">
+    <div>
+      <h2>For data engineers: it's all rows underneath</h2>
+      <p>Studio is one piece of <a href="https://github.com/Free-William/Derpybase">DERPYBase</a>, a Universal Data Curation System for People and AIs. Every fact, definition, join and decision is a row in one tall table, with where it came from, when it was true, when it was learned and who approved it. Stars, snowflakes, one big table, graphs and time series are all generated from it, so Studio can mix a tall entity-attribute side with a regular star and still know which totals are safe.</p>
+      <p>Joins on the model map are measured on their rows. Odd values are held at the gate with a reason, not guessed. The page carries two clocks, so you can ask what the numbers were believed to be on any date.</p>
+      <p><a href="pipeline.html">Walk the whole road</a> from a dropped file to the dashboard, or <a href="explain.html">see how it works in pieces</a>.</p>
+    </div>
+    <figure style="margin:0">
+      <img src="images/tall-table-tower.gif" alt="One spreadsheet row tips over into tall rows of which claim, which word and what value, collects tags at the gate, and lands in one tall table that every report reads." loading="lazy" style="border:1px solid var(--line);border-radius:10px">
+      <figcaption class="cap">One row of the invented test data, followed through a real run of the reference kernel.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band soft" id="checked">
+  <div class="wrap">
+    <h2>Built fast, and checked like it wasn't</h2>
+    <p class="lead2">Studio was built by a team of AI agents in about a week, which is exactly why the evidence sits next to every claim. Each rule has a deliberate break that a test must catch: the page's and engine's rules are broken on purpose, one at a time, and the suite has to fail. The breaks are chosen by the team, so read them as a floor, not a proof.</p>
+    <!--EVIDENCE-->
+    <div class="split" style="margin-top:8px">
+      <div>
+        <h3>How the work is checked</h3>
+        <ul class="plain">
+          <li>Each change is read by fresh reviewers who didn't write it: one starting from scratch, one who knows the history, and, for the kernel and the exports, one from another model family. Studio's page is out for that review now.</li>
+          <li>Numbers in the page are computed live from the store and checked against the reference kernel, not typed in.</li>
+          <li>Exports were opened in Power BI Desktop and Tableau Desktop on a separate machine. The first run found two faults; after the fix, two runs matched every checked value.</li>
+          <li><a href="https://github.com/Free-William/Derpybase/blob/master/STATUS.md">STATUS.md</a> says how far each piece has got and who checked it.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What isn't done yet</h3>
+        <!--NOTYET-->
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <h2>Try it now. It's one HTML file.</h2>
+    <p>Studio runs entirely in your browser on an invented health plan's data: three payers, their members and claims. Nothing is uploaded. Open it here, or run it from the repository:</p>
+    <pre style="background:#0d0d11;border-color:#2c2c38;color:#e6e6ee">git clone https://github.com/Free-William/Derpybase
+cd Derpybase/semantic-layer/ux
+python3 studio_bridge.py   # rebuilds studio.html from the store, about 4 seconds
+open studio.html</pre>
+    <div class="acts" style="margin-top:18px"><a class="btn primary" href="studio.html">Open Studio</a><a class="btn ghost" href="https://github.com/Free-William/Derpybase/blob/master/docs/24-studio-in-depth.md">Studio in depth</a></div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>DERPYBase, by Team DERPY. Code under Apache-2.0. All data on this site is invented.</span><span><a href="https://github.com/Free-William/Derpybase">github.com/Free-William/Derpybase</a></span></div></footer>
+</body>
+</html>

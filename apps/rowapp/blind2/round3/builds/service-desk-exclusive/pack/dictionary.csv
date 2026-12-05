@@ -1,0 +1,45 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,person|group|ci|incident|request|change|problem|kb|comment,,service desk manager
+name,Display name,text,,,,service desk manager
+email,Contact email,text,,,,service desk manager
+role,Person's role,code,,Requester|Agent|Group lead|Change manager|Manager|Service desk manager,,service desk manager
+group,Assignment group a person belongs to (a group entity id),text,,,not in a group,service desk manager
+department,Department,text,,,,service desk manager
+ci_type,Kind of configuration item,code,,Server|Network|Application|Database|Laptop|Printer,,cmdb owner
+env,Environment,code,,Production|Staging|Development|Office,,cmdb owner
+criticality,Business criticality of the configuration item,code,,High|Medium|Low,,cmdb owner
+health,Operational health of the configuration item,code,,Operational|Degraded|Down|Retired,,cmdb owner
+owner_group,Group that supports the item (a group entity id),text,,,,cmdb owner
+short_desc,One-line summary,text,,,,agent
+description,Full description,text,,,,agent
+category,Category of the issue or request,code,,Network|Hardware|Software|Access|Email|Database|Facilities,,agent
+channel,How it reached the desk,code,,Phone|Portal|Email|Walk-up|Monitoring,,agent
+impact,How many people or services are affected,code,,High|Medium|Low,,agent
+urgency,How soon it must be dealt with,code,,High|Medium|Low,,agent
+status,Where a record stands in its workflow,code,,New|In progress|On hold|Resolved|Closed|Canceled|Awaiting approval|Approved|Rejected|Fulfilled|Assess|Authorize|Scheduled|Implement|Review|Investigating|Known error,agent
+requester,Person who raised it (a person entity id),text,,,,agent
+assignment_group,Group working it (a group entity id),text,,,unassigned,agent
+assignee,Person working it (a person entity id),text,,,unassigned,agent
+opened_at,When it was opened (UTC),text,,,,agent
+resolved_at,When it was resolved (UTC),text,,,not resolved,agent
+hold_reason,Why the clock is waiting,code,,Awaiting customer|Awaiting vendor|Awaiting change,no hold,agent
+resolution_code,How it was resolved,code,,Fixed|Workaround|Duplicate|User error|No fault found,not resolved,agent
+resolution_notes,What was done,text,,,not resolved,agent
+cause,Cause recorded for a high-priority incident,text,,,no cause recorded,agent
+confirmed,Requester confirmed the resolution,code,,Yes|No,not confirmed,agent
+item,Catalog item requested,text,,,,agent
+cost,Cost of the request in USD,decimal,USD,,,agent
+approver,Person approving (a person entity id),text,,,not approved,manager
+fulfilled_at,When the request was fulfilled,text,,,not fulfilled,agent
+change_type,Kind of change,code,,Standard|Normal|Emergency,,change manager
+risk,Assessed risk of the change,code,,Low|Medium|High,not assessed,change manager
+backout_plan,How to undo the change,text,,,no backout plan,change manager
+planned_start,Planned start date,date,,,not scheduled,change manager
+planned_end,Planned end date,date,,,not scheduled,change manager
+outcome,Result after implementation,code,,Successful|Failed|Rolled back,not implemented,change manager
+root_cause,Root cause of a problem,text,,,not known,agent
+workaround,Workaround while the problem stays open,text,,,no workaround,agent
+kb_state,Publication state of a knowledge article,code,,Draft|Published|Retired,,service desk manager
+body,Text of an article or comment,text,,,,agent
+author,Person who wrote it (a person entity id),text,,,,agent
+visibility,Who can read a comment,code,,Public|Work note,,agent

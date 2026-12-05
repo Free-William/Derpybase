@@ -32,8 +32,11 @@ class Rows(unittest.TestCase):
             self.assertIn(want, probs)
 
     def test_in_review_rows_say_so_on_both_pages(self):
+        front = {r['id'] for r in g.front_rows(ROWS)}   # the README shows the best once the grid is full
+        self.assertTrue(any(g.pr_of(r) and r['id'] in front for r in ROWS))
         for r in (r for r in ROWS if g.pr_of(r)):
-            self.assertIn(f'{r["title"]} (in review, PR {g.pr_of(r)})'.replace("'", "'"), g.readme_block(ROWS).replace('&quot;', '"'))
+            if r['id'] in front:
+                self.assertIn(f'{r["title"]} (in review, PR {g.pr_of(r)})'.replace("'", "'"), g.readme_block(ROWS).replace('&quot;', '"'))
             self.assertIn(f'(in review, <a href="{g.REPO}/pull/{g.pr_of(r)}">PR {g.pr_of(r)}</a>)', PAGE)
             self.assertIn(f'**In review, [PR {g.pr_of(r)}]', PAGES[g.AREA_FILE[r['area']]])
         # known-bad: the same row marked on master gets no note

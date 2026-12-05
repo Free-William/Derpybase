@@ -1,0 +1,139 @@
+/* HStudio workbench (studio.js). Everything is scoped under .hstudio and coloured from Studio's CSS variables
+   (--bg --panel --ink --ink2 --muted --line --line2 --accent --accent-soft --held), with fallbacks so it also
+   mounts on a page that sets none. The pieces copy Studio's snap.css: 40px pieces, a colour bar, the same tooth path,
+   a snap-in ring, a shake on a clash, and a refusal with the fix one click away. */
+.hstudio{--hs-tab:light-dark(#e4e4ee,#3a3a4c);--hs-notch:light-dark(#cfcfdd,#12121a);--hs-chip:light-dark(#f6f6f9,#25252e);--hs-chipline:light-dark(#d9d9e2,#3a3a46);--hs-tooth:light-dark(#55556a,#a9a9b8);--hs-ok:#009E73;
+  position:relative;display:grid;gap:12px;background:var(--panel,#fff);color:var(--ink,#1c1c21);border:1px solid var(--line,#e4e2dc);border-radius:14px;padding:14px;font-size:14px;line-height:1.45}
+.hstudio *{box-sizing:border-box;min-width:0}
+.hstudio button,.hstudio input{font:inherit;color:inherit}
+.hstudio .hs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the form picker: a row of small pictures with names */
+.hstudio .hs-forms{display:flex;flex-wrap:wrap;gap:6px}
+.hstudio .hs-tab{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#e4e2dc);background:var(--bg,#f6f5f2);border-radius:10px;padding:4px 10px 4px 6px;font-size:13px;cursor:pointer;color:var(--ink2,#45454d);transition:border-color .12s,background .12s,transform .12s;white-space:nowrap}
+.hstudio .hs-tab:hover{border-color:var(--accent,#4b3fd1);transform:translateY(-1px)}
+.hstudio .hs-tab:focus-visible,.hstudio .hs-piece:focus-visible,.hstudio .hs-btn:focus-visible,.hstudio .hs-menu li:focus-visible,.hstudio .hs-q:focus-visible{outline:2px solid var(--accent,#4b3fd1);outline-offset:2px}
+.hstudio .hs-tab[aria-selected="true"]{border-color:var(--accent,#4b3fd1);background:var(--accent-soft,#eeecff);color:var(--accent,#4b3fd1);font-weight:600}
+.hstudio .hs-glyph{flex:none;color:var(--accent,#4b3fd1);opacity:.85}
+.hstudio .hs-tab[aria-selected="true"] .hs-glyph{opacity:1}
+.hstudio .hs-soon{font-size:11px;color:var(--muted,#686871);font-weight:400;border:1px dashed var(--line,#e4e2dc);border-radius:999px;padding:0 6px}
+
+/* the prompt box */
+.hstudio .hs-ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative}
+.hstudio .hs-askicon{position:absolute;left:12px;top:10px;color:var(--accent,#4b3fd1);font-size:14px;pointer-events:none}
+.hstudio .hs-q{flex:1 1 280px;height:42px;border:1px solid var(--line,#e4e2dc);border-radius:10px;background:var(--bg,#f6f5f2);padding:0 12px 0 32px;font-size:15px}
+.hstudio .hs-q::placeholder{color:var(--muted,#686871)}
+.hstudio .hs-btn{height:42px;border:1px solid var(--line,#e4e2dc);background:var(--panel,#fff);border-radius:10px;padding:0 14px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink,#1c1c21)}
+.hstudio .hs-btn:hover{border-color:var(--accent,#4b3fd1)}
+.hstudio .hs-btn:disabled{opacity:.7;cursor:default}
+.hstudio .hs-go{background:var(--accent,#4b3fd1);border-color:var(--accent,#4b3fd1);color:var(--panel,#fff)}
+.hstudio .hs-small{height:30px;padding:0 10px;font-size:12.5px;font-weight:500}
+.hstudio .hs-hint{margin:-6px 0 0;font-size:12.5px;color:var(--muted,#686871)}
+
+/* the board: a calm dotted table the pieces sit on */
+.hstudio .hs-board{position:relative;border:1px solid var(--line,#e4e2dc);border-radius:12px;padding:10px 14px 16px;background-color:var(--panel,#fff);background-image:radial-gradient(var(--line,#e4e2dc) 1px,transparent 1.2px);background-size:16px 16px}
+.hstudio .hs-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.hstudio .hs-title{margin:0;font-size:16px;letter-spacing:-.01em;background:var(--panel,#fff);padding-right:6px}
+.hstudio .hs-tools{margin-left:auto;display:flex;gap:6px}
+.hstudio .hs-sentence{display:flex;flex-wrap:wrap;align-items:center;gap:12px 3px;font-size:16.5px;color:var(--ink,#1c1c21);min-height:52px;padding:4px 0 2px}
+.hstudio .hs-word{background:var(--panel,#fff);border-radius:3px;padding:0 1px;line-height:1.3}
+.hstudio .hs-pair{display:inline-flex;align-items:center;white-space:nowrap}
+.hstudio .hs-word.hs-punct{margin-left:1px;padding:0}
+.hstudio .hs-piece + .hs-word,.hstudio .hs-pair + .hs-word,.hstudio .hs-word + .hs-piece,.hstudio .hs-word + .hs-pair{margin-left:3px}
+.hstudio .hs-say{margin:2px 0 0;max-height:0;overflow:hidden;font-size:13.5px;color:var(--accent,#4b3fd1);background:var(--accent-soft,#eeecff);border-radius:8px;padding:0 10px;transition:max-height .2s,padding .2s;width:fit-content;max-width:100%}
+.hstudio .hs-say.on{max-height:80px;padding:6px 10px}
+.hstudio .hs-coming{margin:4px 0;color:var(--ink2,#45454d);background:var(--panel,#fff)}
+
+/* a piece */
+.hstudio .hs-piece{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 9px 0 0;margin:2px 0 9px;border-radius:8px;background:var(--hs-chip);border:1px solid var(--hs-chipline);box-shadow:0 1px 0 var(--hs-chipline);cursor:pointer;white-space:nowrap;font-size:14.5px;font-weight:600;color:var(--ink,#1c1c21);transition:transform .12s,box-shadow .12s;overflow:visible;min-width:78px;max-width:100%}
+.hstudio .hs-piece:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(30,30,60,.14),0 1px 0 var(--hs-chipline)}
+.hstudio .hs-piece[aria-expanded="true"]{border-color:var(--accent,#4b3fd1);box-shadow:0 0 0 3px var(--accent-soft,#eeecff)}
+.hstudio .hs-cb{align-self:stretch;width:5px;border-radius:7px 0 0 7px;flex:none}
+.hstudio .hs-pv{overflow:hidden;text-overflow:ellipsis;padding-left:3px}
+.hstudio .hs-caret{font-size:11px;color:var(--muted,#686871);margin-left:auto}
+.hstudio .hs-teeth{position:absolute;left:14px;width:74px;height:9px;pointer-events:none;overflow:visible}
+.hstudio .hs-piece[data-kind="meas"] .hs-teeth{bottom:-9px}
+.hstudio .hs-piece[data-kind="dim"] .hs-teeth{top:0}
+.hstudio .hs-teeth .t.need{fill:var(--hs-tab);stroke:var(--hs-tooth);stroke-width:1.4}
+.hstudio .hs-teeth .s.reach{fill:var(--hs-notch);stroke:none}
+.hstudio .hs-teeth .clash{fill:var(--held,#b4372b);stroke:var(--held,#b4372b)}
+.hstudio .hs-teeth .s.reach.clash{stroke:none}
+.hstudio .hs-piece.hs-ghost{border-style:dashed;background:var(--panel,#fff);box-shadow:none;color:var(--muted,#686871)}
+.hstudio .hs-piece.hs-ghost .hs-cb{opacity:.25}
+.hstudio .hs-piece.hs-snapin{animation:hsSnapIn .38s cubic-bezier(.2,1.6,.4,1)}
+.hstudio .hs-piece.hs-snapin::after{content:"";position:absolute;inset:-4px;border-radius:11px;border:2px solid var(--accent,#4b3fd1);animation:hsRing .5s ease-out forwards;pointer-events:none}
+.hstudio .hs-piece.hs-clash{animation:hsShake .42s ease 2;border-color:var(--held,#b4372b)}
+
+/* a piece's options */
+.hstudio .hs-menu{position:absolute;z-index:30;min-width:200px;max-width:min(340px,calc(100% - 12px));background:var(--panel,#fff);border:1px solid var(--line,#e4e2dc);border-radius:10px;box-shadow:0 12px 30px rgba(20,20,50,.2);padding:6px;animation:hsPop .16s ease}
+.hstudio .hs-menuhd{font-size:11px;color:var(--muted,#686871);text-transform:uppercase;letter-spacing:.4px;padding:2px 8px 4px}
+.hstudio .hs-menu ul{list-style:none;margin:0;padding:0}
+.hstudio .hs-menu li{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:14px}
+.hstudio .hs-menu li:hover,.hstudio .hs-menu li:focus{background:var(--accent-soft,#eeecff);outline:none}
+.hstudio .hs-menu li[aria-selected="true"]{font-weight:600;color:var(--accent,#4b3fd1)}
+.hstudio .hs-menu .hs-ol{flex:1}
+.hstudio .hs-menu li.hs-locked{color:var(--muted,#686871)}
+.hstudio .hs-lock{font-size:11px;color:var(--held,#b4372b);border:1px solid currentColor;border-radius:999px;padding:0 6px;white-space:nowrap}
+.hstudio .hs-tick{color:var(--accent,#4b3fd1)}
+
+/* a refusal: the board is unchanged, the reason is said, the fix is one button */
+.hstudio .hs-refuse{margin-top:8px;max-width:620px;background:var(--panel,#fff);border:1px solid color-mix(in srgb,var(--held,#b4372b) 45%,transparent);border-left:4px solid var(--held,#b4372b);border-radius:10px;padding:9px 12px;box-shadow:0 8px 22px rgba(30,30,60,.12);animation:hsSnapIn .3s ease}
+.hstudio .hs-refuse[hidden]{display:none}
+.hstudio .hs-refuse b{display:block}
+.hstudio .hs-refuse p{margin:2px 0 8px;color:var(--ink2,#45454d)}
+.hstudio .hs-acts{display:flex;gap:6px;flex-wrap:wrap}
+.hstudio .hs-acts .hs-btn{height:32px;font-size:13px}
+.hstudio .hs-fix{background:var(--accent,#4b3fd1);border-color:var(--accent,#4b3fd1);color:var(--panel,#fff)}
+
+/* drawing beside the narration and the recipe */
+.hstudio .hs-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+@media(max-width:980px){.hstudio .hs-main{grid-template-columns:minmax(0,1fr)}}
+.hstudio .hs-draw{position:relative;border:1px solid var(--line2,#efede8);border-radius:10px;overflow:hidden;background:var(--panel,#fff)}
+.hstudio .hs-canvas{position:relative;animation:hsFade .3s ease}
+.hstudio .hs-err{color:var(--held,#b4372b);font:12px ui-monospace,monospace;padding:12px;white-space:pre-wrap}
+.hstudio .hs-side{display:grid;gap:10px}
+.hstudio .hs-narr{border:1px solid var(--line,#e4e2dc);border-radius:10px;padding:8px 10px;background:var(--bg,#f6f5f2)}
+.hstudio .hs-narr h4{margin:0 0 4px;font-size:13px;color:var(--ink,#1c1c21)}
+.hstudio .hs-steps{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}
+.hstudio .hs-steps li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line,#e4e2dc);font-size:13px;color:var(--ink2,#45454d)}
+.hstudio .hs-steps li:first-child{border-top:0}
+.hstudio .hs-steps .hs-n{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--panel,#fff);border:1px solid var(--line,#e4e2dc);color:var(--muted,#686871)}
+.hstudio .hs-steps li.hs-now{color:var(--ink,#1c1c21);animation:hsFade .25s ease}
+.hstudio .hs-steps li.hs-now .hs-n{background:var(--accent,#4b3fd1);border-color:var(--accent,#4b3fd1);color:var(--panel,#fff)}
+.hstudio .hs-steps li.hs-done .hs-n{color:var(--accent,#4b3fd1)}
+.hstudio .hs-steps li.hs-note .hs-n{font-style:italic}
+.hstudio .hs-recipe{font-size:13px;color:var(--ink2,#45454d)}
+.hstudio .hs-recipe summary{cursor:pointer;color:var(--muted,#686871)}
+.hstudio .hs-json{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--line2,#efede8);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:6px 0 0;color:var(--ink,#1c1c21);max-height:320px}
+.hstudio.hs-busy .hs-sentence,.hstudio.hs-busy .hs-forms,.hstudio.hs-busy .hs-tools{pointer-events:none}
+.hstudio.hs-busy .hs-board{box-shadow:inset 0 0 0 2px var(--accent-soft,#eeecff)}
+.hstudio .hs-fly{position:fixed;z-index:60;pointer-events:none;font-size:13.5px;font-weight:600;background:var(--hs-chip);border:1px solid var(--accent,#4b3fd1);border-radius:8px;padding:8px 11px;box-shadow:0 8px 22px rgba(40,30,120,.22);transition:left .3s cubic-bezier(.3,.7,.3,1),top .3s cubic-bezier(.3,.7,.3,1)}
+/* the drawings' own text, as the gallery styles it, so the workbench looks right on any page */
+.hstudio svg text{font-size:12px;fill:var(--ink2,#45454d);paint-order:stroke;stroke:var(--panel,#fff);stroke-width:3px;stroke-linejoin:round}
+.hstudio .hs-teeth path{paint-order:normal}
+
+/* the way back from a card, the arrival flash, and the key to the teeth */
+.hstudio .hs-back{font-size:13px;color:var(--accent,#4b3fd1);font-weight:600;text-decoration:none;border:1px solid var(--line,#e4e2dc);border-radius:8px;padding:3px 9px;background:var(--panel,#fff)}
+.hstudio .hs-back:hover{border-color:var(--accent,#4b3fd1)}
+.hstudio .hs-back[hidden]{display:none}
+.hstudio .hs-board.hs-flash{animation:hsFlash 1.1s ease-out}
+.hstudio .hs-key{margin:2px 0 0;font-size:11.5px;color:var(--muted,#686871);background:var(--panel,#fff);width:fit-content;max-width:100%;padding:0 4px;border-radius:3px}
+.hstudio .hs-menu li.hs-nofix{opacity:.6;cursor:not-allowed}
+.hstudio .hs-menu li.hs-nofix:hover{background:none}
+@keyframes hsFlash{0%{box-shadow:0 0 0 0 var(--accent,#4b3fd1),0 0 0 6px var(--accent-soft,#eeecff)}100%{box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}}
+@media(max-width:640px){
+  .hstudio{padding:10px;gap:10px}
+  .hstudio .hs-forms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .hstudio .hs-tab{white-space:normal;text-align:left;line-height:1.2;min-height:40px;padding:4px 8px 4px 6px}
+  .hstudio .hs-tab .hs-soon{display:none}
+  .hstudio .hs-sentence{font-size:15px;gap:10px 3px}
+  .hstudio .hs-piece{font-size:13.5px}
+  .hstudio .hs-btn{padding:0 11px}
+  .hstudio .hs-board{padding:8px 10px 12px}
+}
+@keyframes hsSnapIn{0%{transform:scale(.6) translateY(-8px);opacity:.2}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes hsRing{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes hsShake{0%,100%{transform:none}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes hsPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes hsFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.hstudio *{animation:none!important;transition:none!important}.hstudio .hs-piece.hs-snapin::after{display:none}}

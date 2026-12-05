@@ -1,0 +1,22 @@
+kind,name,label,expr
+incident,ci,Affected item,out('affects')
+incident,impact_n,Impact rank,"iff(impact == 'High', 1, iff(impact == 'Medium', 2, 3))"
+incident,urgency_n,Urgency rank,"iff(urgency == 'High', 1, iff(urgency == 'Medium', 2, 3))"
+incident,priority,Priority,"iff(impact_n + urgency_n <= 2, 'P1', iff(impact_n + urgency_n == 3, 'P2', iff(impact_n + urgency_n == 4, 'P3', 'P4')))"
+incident,sla_hours,SLA target (h),"iff(priority == 'P1', param('sla_p1'), iff(priority == 'P2', param('sla_p2'), iff(priority == 'P3', param('sla_p3'), param('sla_p4'))))"
+incident,age_h,Age (h),"iff(opened_at == '', '', hours(opened_at, today()))"
+incident,elapsed_h,Elapsed (h),"iff(opened_at == '', '', iff(resolved_at != '', hours(opened_at, resolved_at), age_h))"
+incident,sla,SLA,"iff(elapsed_h == '', '', iff(elapsed_h > sla_hours, 'breached', iff(status == 'Resolved' or status == 'Closed', 'met', iff(elapsed_h > sla_hours * 0.75, 'at risk', 'on track'))))"
+incident,amended,Amended after close,"iff(status == 'Closed' and (since('resolution_code') > since('closed_by') or since('resolution_notes') > since('closed_by')), 'amended', '')"
+incident,comments,Comments,incoming('on')
+request,needs_manager,Needs manager,"iff(num(cost) > param('manager_limit'), 'manager', '')"
+request,waiting_h,Waiting for approval (h),"iff(status == 'Pending approval', hours(since('status'), today()), '')"
+request,comments,Comments,incoming('on')
+change,ci,Affected item,out('affects')
+change,amended,Amended after approval,"iff(approved_by != '' and (status == 'CAB approved' or status == 'Implementing' or status == 'Completed') and (since('window_start') > since('approved_by') or since('window_end') > since('approved_by') or since('risk') > since('approved_by') or since('implementation_plan') > since('approved_by') or since('backout_plan') > since('approved_by')), 'amended', '')"
+change,window_open,Window open,"iff(window_start != '' and window_start <= today() and window_end >= today(), 'open', '')"
+change,comments,Comments,incoming('on')
+ci,open_incidents,Open incidents,"count_in('affects', 'status', 'New') + count_in('affects', 'status', 'In progress') + count_in('affects', 'status', 'On hold')"
+ci,incidents_total,All incidents,"count_in('affects', 'kind', 'incident')"
+ci,changes_active,Active changes,"count_in('affects', 'status', 'Pending CAB') + count_in('affects', 'status', 'CAB approved') + count_in('affects', 'status', 'Implementing')"
+ci,health,Health,"iff(ci_status == 'Retired', 'retired', iff(open_incidents >= 3, 'at risk', iff(open_incidents > 0, 'watch', 'healthy')))"

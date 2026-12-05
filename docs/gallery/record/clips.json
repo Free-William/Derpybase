@@ -1510,5 +1510,62 @@
   "width": 900,
   "fps": 10,
   "colours": 96
+ },
+ "flows-journeys": {
+  "page": "semantic-layer/ux/studio.html",
+  "w": 1280,
+  "h": 800,
+  "settle": 1500,
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Flows",
+     "in": "header [role=tab], header button, nav button, .tabs button, button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const w=document.getElementById('welcome');w&&w.remove();document.querySelector('[data-flmode=\"map\"]').click()})()"
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "move",
+    900,
+    700
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    "[data-flmode=\"dots\"]"
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "click",
+    "[data-flmode=\"journeys\"]"
+   ],
+   [
+    "wait",
+    13000
+   ]
+  ],
+  "width": 900,
+  "fps": 10,
+  "colours": 128
  }
 }

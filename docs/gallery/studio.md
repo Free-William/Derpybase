@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 32 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 33 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
+[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
 
 ## Game feel: a filter you can watch and hear
 
@@ -224,7 +224,7 @@ Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../2
 
 Patient journeys is a Studio viz type: one dot per person, moving through a process map. Colour, size and filters come from the semantic layer, so status, acuity, payer or cost so far can drive the dots.
 
-Built with: Its own Studio page today; the Flows tab draws the same moving dots from nodes.
+Built with: Its own Studio page. The Flows tab's Journeys mode draws the same moving dots from pieces..
 
 Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-patient-journeys.md) · added 2026-12-02
 
@@ -236,7 +236,7 @@ Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-pati
 
 1,414 patients from one week, each followed for 30 days. Dashed loops count the patients who came back after an early step-down, KPI tiles track census, beds, returns and allowed cost, and the week ends on two heat strips, hour by hour.
 
-Built with: Its own Studio page today; the Flows tab draws the same moving dots from nodes.
+Built with: Its own Studio page. The Flows tab's Journeys mode draws the same moving dots from pieces..
 
 Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-patient-journeys.md) · added 2026-12-02
 
@@ -248,7 +248,7 @@ Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-pati
 
 On a narrow screen the map flows top to bottom, and the swim-lane layout is hidden because it can't be read at that size. The recorders step a paused page frame by frame, so every run gives the same clip.
 
-Built with: Its own Studio page today; the Flows tab draws the same moving dots from nodes.
+Built with: Its own Studio page. The Flows tab's Journeys mode draws the same moving dots from pieces..
 
 Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-patient-journeys.md) · added 2026-12-02
 
@@ -263,6 +263,18 @@ The Flows tab draws where members go between care settings: a person edits one t
 Built with: Studio: the Flows tab.
 
 Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-04
+
+## Patient journeys, as a Flows mode
+
+<img src="../images/flows-journeys.gif" width="720" alt="On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far.">
+
+**On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far.**
+
+Patient journeys began as a page of its own. It is now a mode of the Flows tab, drawn by the same moving-dots engine from the pieces on the board: nodes, a clock and a colour.
+
+Built with: Studio: the Flows tab, Journeys mode.
+
+Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2026-12-05
 
 ## Flows hybrids: nodes drawn as charts
 

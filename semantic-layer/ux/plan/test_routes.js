@@ -29,6 +29,19 @@ const MUSTNOT = [
   'premiums by payer', 'crosstab of premiums by payer', 'heatmap of revenue by payer and month', 'kpi for profit', 'histogram of margins',
   'crosstab of paid by foo and payer', 'weekly crosstab of paid by payer', 'top 5 specialty crosstab of paid', 'map of paid by quarter',
 ];
+// asks that must go to the Flows tab, by mode (a stub window.FLOWS stands in for the tab, so this holds with or without flow/)
+const FLOWMUST = {
+  sankey: ['show patient flow as a sankey', 'sankey of flow between care settings', 'sankey of where patients go next'],
+  alluvial: ['alluvial of care settings over time', 'alluvial chart of patient journeys', 'alluvial of flow between care settings'],
+  dots: ['dots moving between settings', 'show patient journeys as dots', 'dots of patients moving between care settings'],
+  bubbles: ['bubbles of settings sized by paid', 'bubbles of care settings', 'bubbles of care settings sized by claims'],
+  map: ['map of where patients go', 'map of care settings', 'map of the care settings patients move between'],
+  network: ['network of care settings', 'network of where patients go next', 'network of patient flow between care settings'],
+};
+// asks the Flows hook must leave alone: the existing routes and agentPlan keep them
+const FLOWNOT = ['crosstab of paid by payer and specialty', 'crosstab of paid by care setting and payer', 'map of paid by zip', 'claims by zip3', 'cost per member by payer', 'sankey over time', 'sankey of paid by payer',
+  'sankey of cost over time', 'heatmap of paid by care setting and payer', 'where are our members', 'where do high cost members get care', 'bubbles', 'network of providers', 'kpi cost'];
+const flowMode = r => r.links ? (r.draw.mark === 'unit' ? 'dots' : r.order ? 'alluvial' : r.size ? 'sankey' : 'network') : (r.draw.mark === 'unit' ? 'dots' : r.size ? 'bubbles' : 'map');
 const j = x => (x && x[0] ? x[0].join() : '');
 const VIZ_OF = {crosstab: 'crosstab', map: 'map', kpi: 'kpi', heat: 'heat', box: 'box', hist: 'hist'};
 
@@ -142,6 +155,72 @@ const summary = (p, ask) => p.evaluate(a => { const r = PLANROUTES.route(a); ret
   }
 
   } catch (e) { ok(false, 'the typed-ask checks stopped on an error: ' + String(e && e.message || e).split('\n')[0].slice(0, 200)); }   // a fault in the router is a failed check, not a crash
+
+  // ---------------------------------------------------------------- 4. Flows tab: a stub window.FLOWS records apply() (the real tab is not needed)
+  try {
+  await p.evaluate(() => {
+    window.__real = window.FLOWS; window.__fl = {calls: [], refuse: null};
+    const modeOf = r => r.links ? (r.draw.mark === 'unit' ? 'dots' : r.order ? 'alluvial' : r.size ? 'sankey' : 'network') : (r.draw.mark === 'unit' ? 'dots' : r.size ? 'bubbles' : 'map');
+    window.FLOWS = {apply(r) { __fl.calls.push(r); return __fl.refuse || {board: {}, mode: modeOf(r), hybrid: null}; }};
+  });
+  const fsum = a => p.evaluate(a => { const r = PLANROUTES.route(a); return r && {tiles: r.tiles.length, hybrid: !!r.hybrid, flows: r.flows ? {mode: r.flows.mode, recipe: r.flows.recipe} : null, preface: r.preface}; }, a);
+  for (const [mode, asks] of Object.entries(FLOWMUST)) {
+    ok(asks.length >= 3, `flows ${mode}: at least 3 asks are checked`);
+    for (const a of asks) { const f = await fsum(a); ok(f && f.flows && f.flows.mode === mode && f.tiles === 0 && !f.hybrid, `"${a}" routes to Flows as ${mode} (got ${f ? (f.flows ? f.flows.mode : f.hybrid ? 'hybrid' : 'chart') : 'null'})`); }
+  }
+  for (const a of FLOWNOT) { const f = await fsum(a); ok(!f || !f.flows, `"${a}" is not taken by Flows`); }
+  let f = await fsum('bubbles of settings sized by paid');
+  ok(f && f.flows.recipe.size === 'paid' && f.flows.recipe.nodes.by === 'kind' && !f.flows.recipe.links, 'bubbles: sized by paid over care settings, with no links');
+  f = await fsum('sankey of patient flow between specialty groups');
+  ok(f && f.flows.recipe.nodes.by === 'specialty' && f.flows.recipe.draw.mark === 'band', 'a specialty ask uses specialty nodes');
+  f = await fsum('dots of patient flow instead of a sankey');
+  ok(f && f.flows.mode === 'dots', 'when two views are named, dots win over a Sankey');
+  f = await fsum('alluvial of patient flow, not a sankey');
+  ok(f && f.flows.mode === 'alluvial', 'when two views are named, alluvial wins over a Sankey');
+  f = await fsum('dots moving between settings');
+  ok(f && f.flows.recipe.window && f.flows.recipe.window.by === 'day', 'moving dots run on the calendar');
+  f = await fsum('patient flow');
+  ok(f && f.flows.mode === 'sankey' && f.preface.some(x => /didn’t name a view/.test(x)), 'patient flow alone starts as a Sankey and says it chose that');
+  f = await fsum('map of care settings sized by paid');
+  ok(f && f.flows.mode === 'bubbles' && f.preface.some(x => /A map has no size/.test(x)), 'a map "sized by" becomes bubbles, and says so');
+  f = await fsum('show patient flow as a sankey over time');
+  ok(f && f.flows.mode === 'sankey' && f.preface.some(x => /no time axis/.test(x)), 'a Sankey over time with a movement word is Flows, with a note on time');
+  // existing hybrids and routes still win where they own the ask
+  for (const [a, form] of Object.entries(HYB)) { const h = await fsum(a); ok(h && h.hybrid && !h.flows, `"${a}" is still a hybrid with the Flows hook present`); }
+  for (const route of Object.keys(MUST)) { const a = MUST[route][0], h = await fsum(a); ok(h && !h.flows && h.tiles === 1, `"${a}" is still the ${route} route with the Flows hook present`); }
+  // guard: with no Flows tab the hook returns null, and the same asks go where they went before
+  const g = await p.evaluate(() => { const keep = window.FLOWS; delete window.FLOWS; try { return {hook: ['show patient flow as a sankey', 'network of care settings', 'dots moving between settings'].map(a => PLANROUTES.hooks.flows(a, {})), routed: PLANROUTES.route('show patient flow as a sankey')}; } finally { window.FLOWS = keep; } });
+  ok(g.hook.every(x => x === null), 'guard: with window.FLOWS absent the hook returns null');
+  ok(!g.routed || !g.routed.flows, 'guard: with window.FLOWS absent no ask is routed to Flows');
+  // typed: each mode's ask reaches FLOWS.apply once, the log narrates it, and no dashboard tile is added
+  const typedF = async ask => {
+    await p.evaluate(() => { __fl.calls.length = 0; AG.speed = 8; });
+    const n0 = await p.evaluate(() => state.dash.length);
+    await p.fill('#askq', ask); await p.click('#askbtn');
+    await p.waitForFunction(() => !AG.running, null, {timeout: 30000}); await p.waitForTimeout(300);
+    return p.evaluate(n0 => ({calls: __fl.calls.length, mode: __fl.calls[0] && (r => r.links ? (r.draw.mark === 'unit' ? 'dots' : r.order ? 'alluvial' : r.size ? 'sankey' : 'network') : (r.draw.mark === 'unit' ? 'dots' : r.size ? 'bubbles' : 'map'))(__fl.calls[0]), added: state.dash.length - n0, log: document.getElementById('agentlog').innerText}), n0);
+  };
+  await p.click('#tabs button[data-tab="dash"]');
+  for (const [mode, asks] of Object.entries(FLOWMUST)) {
+    const r = await typedF(asks[0]);
+    ok(r.calls === 1 && r.mode === mode && r.added === 0, `typing "${asks[0]}" calls FLOWS.apply once with a ${mode} recipe, no tile added (calls ${r.calls}, ${r.mode}, ${r.added} tiles)`);
+    ok(/Flows tab/.test(r.log) && /Drew/.test(r.log) && /how patients move|care settings/.test(r.log), `${mode}: the log narrates the Flows route`);
+  }
+  let r = await typedF('cost per member by payer');
+  ok(r.calls === 0 && r.added === 1, 'a typed ask Flows does not own never reaches FLOWS.apply');
+  r = await typedF('sankey over time');
+  ok(r.calls === 0, 'a typed "sankey over time" is left to agentPlan, not Flows');
+  // a refusal from FLOWS.apply is shown with its why and its fix, and nothing is claimed as drawn
+  await p.evaluate(() => { __fl.refuse = {why: 'A chart fits inside a node that is a place, not a flow bar.', fix: {path: 'draw.mark', value: 'card'}}; });
+  r = await typedF('show patient flow as a sankey');
+  ok(r.calls === 1 && /A chart fits inside a node that is a place/.test(r.log), 'a refusal: the log shows the why');
+  ok(/draw\.mark/.test(r.log) && /card/.test(r.log), 'a refusal: the log shows the fix');
+  ok(/can.t draw this/.test(r.log) && !/Drew/.test(r.log), 'a refusal: the log never says it drew');
+  await p.evaluate(() => { __fl.refuse = null; window.FLOWS.apply = () => { throw new Error('boom'); }; });
+  r = await typedF('network of care settings');
+  ok(/boom/.test(r.log) && !/Drew/.test(r.log), 'an error inside FLOWS.apply is shown, not swallowed');
+  } catch (e) { ok(false, 'the Flows checks stopped on an error: ' + String(e && e.message || e).split('\n')[0].slice(0, 200)); }
+  await p.evaluate(() => { if (window.__real) window.FLOWS = window.__real; else delete window.FLOWS; });
   ok(errs.length === 0, `no page errors (${errs.join('; ').slice(0, 300)})`);
   await b.close();
   console.log(`${pass}/${pass + fail} route checks passed`); process.exit(fail ? 1 : 0);

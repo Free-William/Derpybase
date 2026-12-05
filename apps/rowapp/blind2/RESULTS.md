@@ -2,7 +2,7 @@
 
 **3 December 2026.** Ten blind builds on four targets, each scored by a model that didn't build it, against checks written by a third agent that knew nothing about DERPYBase. The protocol, checks and briefs were [pushed before any builder started](SCORING.md) (commit `59001fc`, 19:42 UTC). Round 1 is in [`../baseline/RESULTS.md`](../baseline/RESULTS.md).
 
-> **Round 4 is in [`round4/RESULTS.md`](round4/RESULTS.md).** It scored the builds on "day 90", after fresh maintainers worked 13 change tickets each. Every arm landed nearly all tickets with Opus or Sonnet maintaining. The engine builds kept the most domain rules, and the guarantees held where built in. Haiku struggled with the engine builds: it landed 6 to 9 tickets on them, against 12 on the plain app.
+> **Round 4 is in [`round4/RESULTS.md`](round4/RESULTS.md).** It scored the builds on "day 90", after fresh maintainers worked 13 change tickets each. Every arm landed nearly all tickets with Opus or Sonnet maintaining. The engine builds kept the most domain rules, and the guarantees held where built in. Haiku landed 6 to 9 tickets on the engine builds against 12 on the plain app, but the plain app's tickets sat on a broken audit trail and missing separation of duties.
 >
 > **Round 3 is in [`round3/RESULTS.md`](round3/RESULTS.md).** It gave a normal prompt plus "use DERPYBase" in four wordings. "Prefer it" was enough to get about three times the plain prompt's domain rules. A light "it's there if useful" was used by Opus but skipped by Sonnet and Haiku. Builds that weren't told the guarantees got 3 of 4, because the engine still doesn't hold cross-batch conflicts on its own.
 

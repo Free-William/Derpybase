@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 26 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 27 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Layered energy Sankey](#layered-sankey-of-real-us-energy) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
+[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Layered energy Sankey](#layered-sankey-of-real-us-energy) · [Energy flow with loops](#energy-flow-with-loops) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
 
 ## Slicers and click to cross-filter
 
@@ -217,6 +217,18 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 Real data from the US Energy Information Administration (Monthly Energy Review Table 1.3), one Sankey per year on one scale with node slots that never move, so widths compare across years. The year in front is drawn in full; the other years stay visible as cues, and a line over the chart names the biggest movers. It is built from snap pieces or a typed ask.
 
 Built with: Studio: the Flows tab, layered board.
+
+Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
+
+## Energy flow with loops
+
+<img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.">
+
+**A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.**
+
+Published figures from a PSI/EPFL energy-flow diagram of a wood-to-synthetic-natural-gas process, per MJ of wood: heat lost at each step rises off the line, and the steam network sends heat and electricity back to earlier steps. Every step balances within the published rounding, and the test checks it. Built from snap pieces or a typed ask.
+
+Built with: Studio: the Flows tab, energy flow board.
 
 Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
 

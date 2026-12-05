@@ -238,7 +238,46 @@ function toCSV(nodes, attr){
   return ['source_field,source_value,node,x,y,hidden', ...nodes.flatMap(n => n.values.map(v => [attr, v, n.label, n.x.toFixed(3), n.y.toFixed(3), n.hidden ? 1 : 0].map(q).join(',')))].join('\n') + '\n';
 }
 
-const FlowCore = {HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
+// ------------------------------------------------------------------ recipes: a flow in the gallery's shared recipe format
+// (semantic-layer/ux/hybrids/README.md: nodes, links, place, draw, size, with, window). New words the format lacks are
+// listed in RECIPE_NEEDS: links.seq 'next', order 'visit', place.layout 'map' | 'columns', with.join 'inside'.
+const SIZE_OF = {members: 'patients', visits: 'claims', paid: 'paid'}, WEIGHT_OF = {patients: 'members', claims: 'visits', paid: 'paid'};
+const RECIPE_NEEDS = ["links.seq: 'next' (a member's next visit at another node)", "order: 'visit' (columns by visit number)", "place.layout: 'map' (the node rows' x, y) and 'columns' (Sankey, alluvial)", "with.join: 'inside' (a chart drawn inside each node)"];
+function toRecipe(board){
+  const F = fields(board), m = mode(board); if (m === 'empty') return null;
+  const r = {nodes: {by: F.attr === 'specialty' ? 'specialty' : 'kind'}, links: F.links ? {via: 'member', seq: 'next'} : null,
+    place: {layout: m === 'sankey' || m === 'alluvial' ? 'columns' : 'map'},
+    draw: {mark: m === 'dots' ? 'unit' : m === 'sankey' || m === 'alluvial' ? 'band' : F.as === 'payer' && hybridOK('payer', m) ? 'card' : 'dot'}};
+  if (F.weight) r.size = SIZE_OF[F.weight];
+  if (F.order && F.links) r.order = 'visit';
+  if (F.member && F.date) r.window = {by: 'day'};
+  const hy = hybrid(board);
+  if (hy === 'payer') r.with = [{chart: 'bars', by: 'payer', of: 'paid', join: 'inside'}];
+  if (hy === 'strip') r.with = [{chart: 'strip', join: 'path'}];
+  return r;
+}
+// The board a recipe asks for, or {why, fix} when the Flows grammar can't draw it (fix: one change that makes it fit).
+function fromRecipe(r){
+  if (!r || !r.nodes) return {why: 'A flow starts from nodes: say what they are (nodes.by).', fix: {path: 'nodes.by', value: 'kind'}};
+  const by = r.nodes.by; if (by !== 'kind' && by !== 'specialty') return {why: `Flows have node rows for care setting (kind) and specialty, not ${by}.`, fix: {path: 'nodes.by', value: 'kind'}};
+  const b = {nodes: [by === 'specialty' ? 'n_specialty' : 'n_setting'], links: [], weight: [], order: [], follow: [], as: []};
+  const mark = (r.draw || {}).mark || 'dot';
+  if (r.links){ if (r.links.via !== 'member') return {why: 'Flow links follow a member from one visit to the next.', fix: {path: 'links.via', value: 'member'}}; b.links = ['l_next']; }
+  if (r.size){ const w = WEIGHT_OF[r.size]; if (!w) return {why: `A flow can be sized by patients, claims or paid, not ${r.size}.`, fix: {path: 'size', value: 'patients'}}; b.weight = ['w_' + w]; }
+  if (mark === 'band' && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'member', seq: 'next'}}};
+  if (mark === 'band' && !b.weight.length) b.weight = ['w_members'];
+  if (r.order === 'visit'){ if (!r.links) return {why: 'Visit order needs links to join one visit to the next.', fix: {path: 'links', value: {via: 'member', seq: 'next'}}}; b.order = ['o_visit']; if (!b.weight.length) b.weight = ['w_members']; }
+  if (mark === 'unit'){ if (b.order.length) return {why: 'Dots follow the calendar; visit order lines members up by visit number. Pick one.', fix: {path: 'order', value: null}}; b.follow = r.window ? ['f_member', 'f_date'] : ['f_member']; b.weight = []; }
+  for (const w of r.with || []){
+    if (w.chart === 'bars' && w.by === 'payer'){ b.as = ['g_payer']; if (!hybridOK('payer', mode(b))) return {why: 'A chart fits inside a node that is a place (map, bubbles, network), not a flow bar or a crowd of dots.', fix: {path: 'draw.mark', value: 'card'}}; }
+    else if (w.chart === 'strip'){ b.as = ['g_strip']; if (!hybridOK('strip', mode(b))) return {why: 'The journey strip has a row per member, so it goes with the dots.', fix: {path: 'draw.mark', value: 'unit'}}; }
+    else return {why: `Flows draw bars by payer inside nodes, or a journey strip; not ${w.chart}${w.by ? ' by ' + w.by : ''}.`, fix: {path: 'with', value: []}};
+  }
+  if (mark === 'card' && !b.as.length){ b.as = ['g_payer']; if (b.links.length && b.weight.length) b.weight = []; }
+  return {board: b};
+}
+
+const FlowCore = {toRecipe, fromRecipe, RECIPE_NEEDS, HYBRID_NAME, hybridOK, hybrid, breakdown, stripOrder, RANK, membersAtStep, membersOnStep, PRESETS, preset, MODES, MODE_NAME, fields, mode, recipe, visits, graph, steps, membersAt, membersOn, whereAt, span, merge, split, moveValue, toCSV, valueOf, prettify, DAY, t};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowCore;
 root.FlowCore = FlowCore;
 })(typeof window !== 'undefined' ? window : globalThis);

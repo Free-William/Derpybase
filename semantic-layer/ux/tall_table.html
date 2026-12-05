@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DERPYBase · how it works: the tall table (draft)</title>
+<title>DERPYBase · how it works: the tall table</title>
 <!-- SPDX-License-Identifier: Apache-2.0 · DERPYBase, by Team DERPY. Built by tall_table_bridge.py; edit tall_table_app.html, not tall_table.html. -->
 <style>
 :root{
@@ -58,7 +58,7 @@ body.rec .ctrl, body.rec .note{display:none} body.rec #recnote{display:block}
 <div id="app">
   <header>
     <div class="cap">
-      <div class="kicker"><b>DERPYBase</b> how it works · the tall table · draft <span id="chapno"></span></div>
+      <div class="kicker"><b>DERPYBase</b> how it works · the tall table <span id="chapno"></span></div>
       <div id="title"></div>
       <div id="sub"></div>
     </div>
@@ -761,7 +761,7 @@ document.addEventListener('keydown', e => {
   if (['1', '2', '3'].includes(e.key)) setScene(['tower', 'bags', 'cards'][+e.key - 1]);
 });
 $('#note').innerHTML = `Every row, count and value is read from one real run of the reference kernel (${D.kernel}) on the invented stage-A inputs by <code>tall_table_bridge.py</code>; the example is row ${H.source_row} of <code>${H.file}</code>. Not the flagship build. Little marks show the flow, not one per row. ← → steps · 1 2 3 metaphors.`;
-$('#recnote').textContent = `Draft. Invented data. Real rows from one run of the reference kernel (not the flagship build). Example: ${H.file}, row ${H.source_row}.`;
+$('#recnote').textContent = `Invented data. Real rows from one run of the reference kernel (not the flagship build). Example: ${H.file}, row ${H.source_row}.`;
 initDest(); initLayouts();
 window.addEventListener('resize', () => { resize(); render(curT); });
 resize();

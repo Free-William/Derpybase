@@ -11,7 +11,7 @@
 .dsl-open .v{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .dsl-chip:not(.on) .dsl-open .v{font-weight:500;color:var(--ink2)}
 .dsl-chip.on .dsl-open .k{color:var(--accent)}
-.dsl-open .car{color:var(--muted);font-size:10px}
+.dsl-open .car{color:var(--muted);font-size:11px}
 .dsl-x{border:0;border-left:1px solid var(--line);background:none;color:var(--muted);padding:0 8px;font-size:14px;line-height:1;cursor:pointer;border-radius:0 7px 7px 0}
 .dsl-chip.on .dsl-x{border-left-color:#d6d1fb}
 .dsl-x:hover{color:var(--held)}
@@ -133,3 +133,16 @@
   .dsl-bar{flex-wrap:wrap}
   .tile h5{padding-right:0;margin-top:26px}
 }
+
+/* The first screen is charts. A tile's provenance line (receipt chip, cutoff, holds, export targets) waits for hover or
+   keyboard focus and then lies over the field chips, wrapped in full, so nothing below it moves. It stays in the tab
+   order: focusing the receipt chip shows it. The "Filtered by" and "Not cross-filtered" badges stay visible. */
+.tile .meta.dsl-meta{position:absolute;left:10px;right:10px;z-index:3;margin:0;padding:3px 8px;background:#fff;border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 6px 18px rgba(0,0,0,.08);white-space:normal;flex-wrap:wrap;row-gap:2px;line-height:18px;overflow:visible;opacity:0;transition:opacity .15s ease .15s}
+.tile .meta.dsl-meta .dsl-mrest{white-space:normal;overflow:visible}
+.tile .meta.dsl-meta .rchip{max-width:100%}
+.tile:hover>.meta.dsl-meta,.tile:focus-within>.meta.dsl-meta{opacity:1}
+.tile:not(:hover):not(:focus-within)>.meta.dsl-meta{pointer-events:none}
+.tile:not(:hover):not(:focus-within) .dsl-badge.part{display:none}
+@media (prefers-reduced-motion: reduce){.tile .meta.dsl-meta{transition:none}}
+

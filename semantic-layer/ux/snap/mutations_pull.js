@@ -19,7 +19,7 @@ const M = [
   ['ghosts land in the wrong rail', "const rail = $(`.shelf[data-shelf=\"${SNAP.home(a.id)}\"] .chips`);", "const rail = $(`.shelf[data-shelf=\"filters\"] .chips`);"],
   ['lines during the replay', "clearPull(); clearTimeout(PULL.keep); if (!SNAP.on || SNAP.busy) return;", "clearPull(); clearTimeout(PULL.keep); if (!SNAP.on) return;"],
   ['"only these" narrows by the wrong attribute', "{op: same ? 'OR' : 'AND', attr:d.tallonly, value:d.v}", "{op: same ? 'OR' : 'AND', attr:'payer', value:d.v}"],
-  ['the drawer drops keyboard focus', "if (keepFocus){ const f = $(keepFocus); f && f.focus(); }", ""],
+  ['the drawer drops keyboard focus', "if (keepFocus){ const f = $(keepFocus); f && f.focus(); }", "if (keepFocus){ }"],   // keeps the else branch valid: an empty replacement was a syntax error, caught only as a crash
   ['roll-ups flattened in the drawer', "+ (KIDS[a] || []).map(k => row(k, depth + 1)).join('');", "+ (KIDS[a] || []).map(k => row(k, depth)).join('');"],
   ['a cancelled drag still throws lines', "if (id && PULL.dropped && onBoard().has(id))", "if (id && onBoard().has(id))"],
   ['a piece that won\'t fit still pulls', "if (!PULL.fromBoard && !SNAP.fit(id).ok){ clearPull(); return; }", ""],
@@ -29,15 +29,16 @@ const M = [
   ['Member ranked by coverage, not spread', "if (SP[a] && SP[a].x >= 1.2)", "if (false)"],
   ['the drawer\'s wrap drops Member\'s focus', "else if (act && act!==document.activeElement", "else if (false && act"],
 ];
-let caught = 0;
+const {verdict, why, tally} = require('../mut_verdict.js');
+const T = tally();
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pullmut-'));
 for (const [name, a, b] of M) {
   if (!src.includes(a)) { console.log('MISSING anchor for mutation:', name); process.exitCode = 1; continue; }
   const f = path.join(dir, 'm.html'); fs.writeFileSync(f, src.replace(a, b));
   const r = spawnSync(process.execPath, [path.join(__dirname, 'test_pull.js'), f], {encoding: 'utf8', timeout: 300000});
-  const ok = r.status !== 0; caught += ok;
-  console.log(ok ? 'caught  ' : 'SURVIVED', name, ok ? '' : r.stdout.slice(-300));
+  const v = T.add(name, r);
+  console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, why(r));
 }
 fs.rmSync(dir, {recursive: true, force: true});
-console.log(`${caught}/${M.length} pull mutations caught`);
-if (caught !== M.length) process.exitCode = 1;
+console.log(T.line('pull mutations', M.length));
+if (!T.ok(M.length)) process.exitCode = 1;

@@ -1,0 +1,20 @@
+$ (cd semantic-layer/ux && node viz/mutations_page.js)
+# exit 0
+caught   the AI box drops a year silently AI box: "PMPM by payer for Medicare Advantage in 2024" uses or names every content word ["2024"]
+caught   the AI box ignores predefined filters named by their members AI box: Medicare Advantage applies the predefined "Medicare Advantage only" filter []
+caught   the AI box reads "top 5" and does nothing AI box: "top 5 providers by allowed amount in 2024" uses or names every content word ["top","5"]
+caught   the AI box swallows a scripted-only word AI box: a payer with no filter, a scripted-only word and a year outside the window are each named, not dropped
+caught   the step log calls every bar chart stacked AI box: a ratio is never called stacked; grouped bars are named as drawn, an additive measure stacks {"pm":"Sh
+caught   the page exports money in cents CSV: the PMPM equals the on-screen PMPM to the cent (known-bad: 100 times too big) {"head":"Payer,Payer code,M
+caught   every tile says fallback for result states again tile export line: plain words, never the bare "PBI fallback · Tableau fallback" "⛁ stitch(member_month, claim_
+caught   the tile receipt calls a cross-fact ratio native in Tableau tile export line: plain words, never the bare "PBI fallback · Tableau fallback" "⛁ stitch(member_month, claim_
+caught   the table total of the contribution measure reads the split denominator 4: the table total of the contribution measure is the overall PMPM, as the crosstab grand total {"tot":"","gra
+caught   members with no claims read "no eligible result" again the real store has months with members but no claims, and they are a real 0 with a denominator {"c":{"none":54
+caught   the CSV calls all-period PMPM complete 6: all-period PMPM with months still filling exports "Period complete: partial"; mature-only exports yes {"tot
+caught   the "needs Month" warning fires on a valid period PMPM 9: a valid period PMPM gets no "needs Month" warning; known-bad: the pairing is still in the dictionary {"tot"
+caught   Tableau native offers PMPM charts 10: Tableau native draws no chart of PMPM and names the T1c module; Power BI native and a one-fact measure sti
+caught   the AI box drops Specialty instead of using the contribution measure 5: the AI box uses the contribution measure for PMPM by specialty, says so, and keeps top 5 {"rows":[],"vals":
+caught   the BI tab says four visuals and CSV again 9: the BI tab counts the visuals and pages written and says the rows are embedded; no "four visuals" {"visuals
+caught   the BI tab hides which export Desktop opened 11: the BI tab names the export Desktop opened and that later changes are kernel-tested only; the contribution
+16/16 page mutations caught
+

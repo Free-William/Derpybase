@@ -40,7 +40,7 @@ def live_like_bus():
     bus = sb.FolderBus(d, clock=c)
     sb.publish(bus, "will", sb.genesis_rows("2026-12-04"), written_at=c.at(0))
     w1 = sb.post_work(bus, "cloud", "Handover dry run: read the kit and fix one gap", community="community:lantern",
-                      needs="for chatgpt or gemini only", written_at=c.at(1))
+                      needs="for chatgpt or gemini only", tier="premium", written_at=c.at(1))
     w2 = sb.post_work(bus, "cloud", "Rerun the T6 kit", needs_box="box:beast", written_at=c.at(2))
     w3 = sb.post_work(bus, "cloud", "Make a gallery card", mode="play", needs="never claimed", written_at=c.at(3))
     sb.change(bus, "chatgpt", w1, [("owner", "member:chatgpt"), ("status", "claimed")], written_at=c.at(4))
@@ -103,6 +103,33 @@ class Budget(unittest.TestCase):
 
     def test_handoff_near_window_cap(self):
         self.assertEqual(ho.advise(self.a(window_used="88", window_resets=sb.utc(T0 + 3 * 3600)), T0)[0], "HANDOFF")
+
+    def test_weekly_only_meter_budgets_from_the_week(self):
+        # Codex 1073: some meters show only the weekly window; no verdict may rest on the unseen short window
+        now = T0
+        a = {"window_used": "unavailable", "week_used": "9", "week_resets": sb.utc(now + 2 * 86400),
+             "reported_at": sb.utc(now - 60)}
+        self.assertEqual(ho.advise(a, now)[0], "SPEND")            # 9% used, 71% of the week gone
+        self.assertIn("unavailable", ho.advise(a, now)[1])
+        a["week_used"] = "70"
+        self.assertEqual(ho.advise(a, now)[0], "STEADY")
+        a["week_used"] = "92"
+        self.assertEqual(ho.advise(a, now)[0], "HANDOFF")
+        self.assertIn("week", ho.advise(a, now)[1])
+        a["week_used"] = "95"; a["week_resets"] = sb.utc(now + 6.9 * 86400)
+        self.assertEqual(ho.advise(a, now)[0], "HANDOFF")
+        a["week_used"] = "40"
+        self.assertEqual(ho.advise(a, now)[0], "SLOW")
+        self.assertGreater(ho.headroom({"week_used": "20"}, now), 0)
+        self.assertEqual(ho.headroom({}, now), -1)
+
+    def test_weekly_only_report_round_trips_unchanged(self):
+        body = ho.allowance_body(window_used="unavailable", week_used="9", week_resets="2026-12-11T21:56:00Z")
+        back = ho.parse_allowance(body)
+        self.assertEqual(back["week_used"], "9")
+        self.assertEqual(back["week_resets"], "2026-12-11T21:56:00Z")
+        self.assertEqual(back["window_used"], "unavailable")
+        self.assertNotIn("window_resets", back)
 
     def test_handoff_near_week_cap(self):
         v = ho.advise(self.a(window_used="10", window_resets=sb.utc(T0 + 3 * 3600), week_used="93",
@@ -235,6 +262,42 @@ class Kit(unittest.TestCase):
             f.write("extra,extra,,,,\n")
         c = json.loads(ho.build(self.memcsv, self.d, self.out, generated_at="x")["manifest.json"])
         self.assertNotEqual(b["sources"]["memory.csv"], c["sources"]["memory.csv"])
+
+    def test_no_bus_means_status_unavailable_not_nothing_open(self):
+        # BEAST-Claude 525 and Codex 1073: a kit built without the bus must not say "nothing open"
+        files = ho.kit_files([], ho.empty_view(T0), [], [])
+        self.assertIn("Work status unavailable", files["START-HERE.md"])
+        self.assertNotIn("nothing open", files["START-HERE.md"])
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        v["work"] = [e for e in v["work"] if e.get("status") != "open"]
+        self.assertIn("nothing open", ho.kit_files([], v, [], [])["START-HERE.md"])
+
+    def test_start_here_says_what_to_do_while_a_claim_settles(self):
+        sh = ho.kit_files([], ho.empty_view(T0), [], [])["START-HERE.md"]
+        for words in ("While your claim settles", "Prepare the change locally", "don't push", "--to member:",
+                      "ALL-IN-ONE.md", "outside effects"):
+            self.assertIn(words, sh)
+
+    def test_a_settling_claim_names_the_writer_it_waits_on(self):
+        # 525: Codex claimed two minutes after cloud wrote, so the claim waits on cloud's next file
+        w4 = sb.post_work(self.bus, "cloud", "Fix one gap", tier="premium", written_at=self.c.at(9))
+        sb.change(self.bus, "codex", w4, [("owner", "member:codex"), ("status", "claimed")], written_at=self.c.at(10))
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, sb.current(f)[w4]), "settling")
+        waits = [w for w, _ in v["waits"][w4]]
+        self.assertIn("cloud", waits)
+        self.assertNotIn("codex", waits)                       # never waits on the claimant itself
+        self.assertNotIn("will", waits)                        # nor on our human, who has no loop
+        self.assertIn("cloud (last wrote", ho.inbox(v, "codex"))
+        self.assertIn("cloud (last wrote", ho.kit_files([], v, [], [])["STATE.md"])
+        for i, w in enumerate(waits):
+            sb.say(self.bus, w, "seen", written_at=self.c.at(11 + i))
+        v = ho.bus_view(sb.fold(self.bus.entries()))
+        self.assertNotIn(w4, v["waits"])
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, sb.current(f)[w4]), "settled")
+        self.assertNotIn("waits on", ho.inbox(v, "codex"))
 
     def test_build_without_a_bus_says_where_live_state_comes_from(self):
         files = ho.build(self.memcsv, None, self.out)

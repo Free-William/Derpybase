@@ -701,7 +701,11 @@ function step(dir){
 }
 function csvOf(rows){ const head = ['id', 'name', 'species_id', 'form_kind', 'type_1', 'type_2', ...STAT_KEYS, 'total', 'height_m', 'weight_kg', 'generation', 'source_row'];
   return head.join(',') + '\n' + rows.map(p => [p.id, p.name, p.sid, p.kind, T[p.t1], p.t2 >= 0 ? T[p.t2] : '', ...p.s, p.total, p.h, p.w, p.gen || '', p.row].join(',')).join('\n') + '\n'; }
-function download(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); say('Downloaded ' + name + '.'); }
+// Inside the claude.ai viewer, files go through its downloads capability (plain links are blocked there); elsewhere a link.
+let DL = null; if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { DL = d; }, () => {});
+function download(name, text){ if (DL){ DL.save({filename:name, data:text}).then(() => say('Saved ' + name + '.'), () => say('Download declined.')); return; }
+  if (window.claude){ copy(text, name + ' (as text; downloads are off in this viewer)'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type:'text/csv'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); say('Downloaded ' + name + '.'); }
 function copy(text, what){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => say(what + ' copied.'), () => say('Copy blocked by the browser; use ⬇ CSV instead.')); }
 function say(t){ const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); }
 function drawAll(){ drawCard(); drawCompareBar(); drawRadar(); drawLegend(); drawStrips(); drawEvo(); drawMatch(); drawTwins(); drawAtlas(); document.title = sel().disp + ' · Field Guide (unofficial)'; }

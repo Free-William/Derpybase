@@ -1,0 +1,28 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of record this is,code,,account|contact|lead|opportunity|case|activity|user,,admin
+name,Display name,text,,,unnamed,admin
+industry,Industry of an account,code,,Retail|Logistics|Healthcare|Software|Finance|Manufacturing,industry not recorded,admin
+tier,Account tier,code,,Strategic|Growth|SMB,no tier,admin
+city,City of an account,text,,,no city,admin
+lifecycle,Where an account stands with us,code,,Prospect|Customer|Churned,,admin
+owner,User who owns the record (a user entity id),text,,,unassigned,admin
+title,Job title of a contact,text,,,no title,admin
+email,Email address of a contact or lead,text,,,no email,admin
+company,Company named on a lead,text,,,no company,admin
+lead_source,How a lead came in,code,,Web|Referral|Trade show|Outbound,source not recorded,admin
+status,Where a lead / case / activity stands,code,,New|Working|Qualified|Converted|Disqualified|Open|Waiting|Resolved|Closed|Done,,admin
+stage,Where an opportunity stands in the sales process,code,,Prospecting|Qualification|Proposal|Negotiation|Closed Won|Closed Lost,,admin
+amount,Deal value in USD,decimal,USD,,,admin
+close_date,Expected close date of an opportunity,date,,,no close date,admin
+next_step,Next step agreed with the customer,text,,,no next step,admin
+discount_pct,Discount offered in percent,integer,,,no discount,admin
+contract_signed,Whether the customer has signed the contract,code,,Yes|No,not signed,admin
+approved_by,User who approved a discount (a user entity id),text,,,no approver,admin
+loss_reason,Why an opportunity was lost,code,,Price|Competitor|No budget|No decision|Timing,no loss reason,admin
+priority,Priority of a case,code,,Low|Medium|High|Critical,,admin
+subject,Short subject of a case or activity,text,,,,admin
+resolution,How a case was resolved,text,,,no resolution yet,admin
+description,Notes on a record,text,,,no notes,admin
+activity_type,Kind of activity,code,,Call|Email|Meeting|Task,,admin
+due,Due date of an activity,date,,,no due date,admin
+role,Role of a user,code,,Account executive|Sales manager|Support agent,,admin

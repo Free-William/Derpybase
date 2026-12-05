@@ -1,0 +1,34 @@
+kind,name,label,expr
+test,control,Control,out('tests')
+test,control_name,Control name,"get(control, 'name')"
+test,control_owner,Control owner,"get(control, 'owner')"
+test,issues,Issues raised,incoming('found_in')
+test,signed_changed,Changed after sign-off,"iff(status == 'Reviewed' and changed_after('status') > 0, 'changed', '')"
+control,tests,Tests,incoming('tests')
+control,tests_signed,Tests signed off,"count_in('tests', 'status', 'Reviewed')"
+control,fails,Failed tests,"count_in('tests', 'result', 'Fail')"
+control,partials,Partial tests,"count_in('tests', 'result', 'Partial')"
+control,effectiveness,Effectiveness,"iff(fails > 0, 'Ineffective', iff(tests_signed == 0, 'Not tested', iff(partials > 0, 'Needs improvement', 'Effective')))"
+control,open_issues,Open issues,"incoming('concerns') - count_in('concerns', 'status', 'Closed')"
+risk,inherent,Inherent score,num(likelihood) * num(impact)
+risk,residual,Residual score,"iff(residual_likelihood != '' and residual_impact != '', num(residual_likelihood) * num(residual_impact), '')"
+risk,rating,Inherent rating,"iff(inherent >= param('critical'), 'Critical', iff(inherent >= param('high'), 'High', iff(inherent >= param('medium'), 'Medium', 'Low')))"
+risk,residual_rating,Residual rating,"iff(residual == '', '', iff(residual >= param('critical'), 'Critical', iff(residual >= param('high'), 'High', iff(residual >= param('medium'), 'Medium', 'Low'))))"
+risk,controls,Mitigating controls,incoming('mitigates')
+risk,controls_effective,Effective controls,"count_in('mitigates', 'effectiveness', 'Effective')"
+risk,controls_ineffective,Ineffective controls,"count_in('mitigates', 'effectiveness', 'Ineffective')"
+risk,exposure,Current exposure,"iff(residual == '', inherent, residual)"
+risk,above_appetite,Above appetite,"iff(exposure > param('appetite') and status != 'Accepted', 'above', '')"
+risk,signed_changed,Changed after sign-off,"iff(status == 'Accepted' and changed_after('status') > 0, 'changed', '')"
+issue,test,Found in test,out('found_in')
+issue,control,Control,out('concerns')
+issue,age,Age (days),"iff(raised_on == '', '', days(raised_on, today()))"
+issue,overdue,Overdue,"iff(status != 'Closed' and due != '' and days(due, today()) > 0, 'overdue', '')"
+issue,signed_changed,Changed after sign-off,"iff(status == 'Closed' and changed_after('status') > 0, 'changed', '')"
+policy,review_overdue,Review overdue,"iff(status == 'Published' and next_review != '' and days(next_review, today()) > 0, 'overdue', '')"
+policy,signed_changed,Changed after sign-off,"iff(status == 'Published' and changed_after('status') > 0, 'changed', '')"
+exception,shown_status,Shown status,"iff(status == 'Approved' and days(today(), expiry) < 0, 'Expired', status)"
+exception,reminder,Expiry reminder,"iff(status == 'Approved' and days(today(), expiry) >= 0 and days(today(), expiry) <= 30, 'raised for requester and policy owner (in app; no e-mail sent)', '')"
+exception,extended,Extended exception,"iff(extended_scope != '', 'EXTENDED', '')"
+test,pending_review,Review status,"iff(status == 'Completed' and get(control, 'sox') == 'Yes' and get(control, 'business_unit') == 'US', 'Pending review', '')"
+issue,decommission_review,Committee review,"iff(closure_type == 'Asset Decommissioned' and status == 'Closed', iff(committee_review == '', 'Awaiting review', committee_review), '')"

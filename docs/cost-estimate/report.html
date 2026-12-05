@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a vendor would quote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a costed bid laid next to the receipts, newspaper graphics-desk calm
+   IDEA a vendor's quote sheet clipped to a time card: the long bar of the bid, the short stub of what happened
+   PICTURE two clocks at true scale: 18-22 month vendor schedules vs our 48-day and 5-day clocks, drawn on one axis
+   COLOUR oxford blue band, white panels, magenta for our result, grey for the vendor quotes
+   TYPE Red Hat Display 700/900 + Red Hat Text
+   LAYOUT laptop: title band, clocks full width, figures row; phone: stacked, clocks turn into rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#eef1fa);--mut:light-dark(#5a6382,#a3abc6);--rule:light-dark(#dfe3ee,#1f2a4d);--band:#0b1f4b;--bandink:#ffffff;--mag:light-dark(#d0105a,#ff4f93);--ven:light-dark(#9aa3bd,#5d6890);--venlt:light-dark(#e6e9f2,#17213f);--panel:light-dark(#f6f7fb,#0d1834);--ok:light-dark(#127a4a,#4fd39a);--close:light-dark(#9a6200,#f2b84b);--gap:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);font-weight:900}
+h2{font-size:clamp(24px,2.8vw,32px);font-weight:700;margin-bottom:10px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top p{color:#c9d3f0;font-size:17px}
+.top .lede{max-width:62ch;margin-top:14px}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:14px;background:var(--bg)}
+.nav a{flex:none;text-decoration:none;color:var(--mut);padding:8px 0}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font:14px "Red Hat Text",sans-serif;fill:var(--ink)}
+.clockcard{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px 18px 8px;margin-top:22px}
+.clockhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.btn{font:500 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;transition:transform .12s ease,background .2s}
+.btn:hover{background:var(--venlt)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.btn[aria-pressed=true]{border-color:var(--mag)}
+.top .cap{font-size:13px;color:var(--mut);min-height:1.4em}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-top:22px}
+.figs div{background:var(--bg);color:var(--ink);padding:14px 16px}
+.figs b{display:block;font:900 clamp(24px,3vw,34px)/1.05 "Red Hat Display",sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mut)}
+.us b{color:var(--mag)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;font-size:14px;color:var(--mut)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--venlt)}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;border:1.5px solid currentColor}
+.can_do{color:var(--ok)}.close{color:var(--close)}.gap{color:var(--gap)}
+.knock li{margin-bottom:10px;max-width:75ch}
+.quote{border-left:3px solid var(--mag);padding:4px 0 4px 14px;margin:0 0 16px}
+.quote p{margin:0 0 4px}
+.quote small{color:var(--mut);font-size:13px}
+.lagrow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.lagbar{position:relative;height:16px;background:var(--venlt);border-radius:8px}
+.lagbar i{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--mag);transform-origin:left;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.lagrow small{display:block;color:var(--mut);font-size:13px}
+.lagrow .n{font-weight:700;white-space:nowrap;text-align:right}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+footer{border-top:1px solid var(--rule)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none;max-width:45%}.lagrow{grid-template-columns:minmax(0,1fr) 4.5em}.lagbar{grid-column:1/-1;order:3}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>A vendor would quote $6&ndash;10M and about 20 months for what we built in 11 days</h1>
+<p class="lede">Three blind estimators priced a neutral spec of DERPYBase (20 work packages, priced at its real maturity: working prototypes and first passes, nothing production-grade). They never saw the repo, the dates or who built it. The spec work began on 24 November; 11 days later all of it exists. DERPYBase is still free.</p>
+<div class="clockcard">
+<div class="clockhead"><h3>Their clocks and ours, one axis, true scale</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="play">Run the clocks</button><button class="btn" id="snd" aria-pressed="false">Sound off</button></div></div>
+<div class="fig" id="clockfig" style="min-height:270px"><svg id="clocks" role="img" aria-label="Vendor schedules of 18 to 22 months next to our 11-day and 5-day clocks"></svg></div>
+<p class="cap" id="cap" aria-live="polite"></p>
+</div>
+<div class="figs">
+<div><b>$6.1&ndash;9.5M</b><span>US boutique, likely quote across the three estimators</span></div>
+<div><b>18&ndash;22 mo</b><span>calendar, peak team of 14&ndash;20</span></div>
+<div><b>219&ndash;320</b><span>person-months (18&ndash;27 person-years)</span></div>
+<div><b>15&ndash;28%</b><span>chance a vendor delivers full scope on time</span></div>
+<div class="us"><b>11 days</b><span>since the spec work began, 24 Nov; 443 commits, 73 PRs</span></div>
+<div class="us"><b>50&ndash;60x</b><span>faster in calendar time than the vendor estimates</span></div>
+</div>
+</div>
+</header>
+<nav class="nav" aria-label="Sections"><a href="#spread">The spread</a><a href="#odds">How it would go</a><a href="#reqs">Requirement lines</a><a href="#receipts">Receipts</a><a href="#knock">What a skeptic should knock</a><a href="#opps">Opportunities</a><a href="#honest">Honest assessments</a><a href="#lag">Realization lag</a><a href="#method">Method</a></nav>
+
+<section class="band" id="spread"><div class="wrap">
+<h2>Every estimator lands in the same band; vendor type moves the price 8x</h2>
+<p>Each dot is one estimator's likely quote; the line runs from its low to its high case. The scale is logarithmic so offshore and Big-4 fit on one chart. Estimators used different methods and models on purpose: bottom-up per package (Opus), parametric COCOMO II plus a public-sector bid baseline (Sonnet), and company analogues with a Monte Carlo (Fable).</p>
+<div class="fig" style="min-height:380px"><svg id="spreadsvg" role="img" aria-label="Cost ranges by vendor type and estimator"></svg></div>
+<div class="scroll"><table class="stack" id="spreadtbl"></table></div>
+<p class="small mut">Government-style bid baseline (labor categories at GSA-like rates, Sonnet): $8.1M / $12.9M / $24M. As Will guessed, it lands where everyone's generic answer lands, so it is shown only as a baseline.</p>
+</div></section>
+
+<section class="band" id="odds" style="background:var(--panel)"><div class="wrap cols">
+<div>
+<h2>Most projects this size come in late, over, or cut</h2>
+<p>The estimators agree on the shape: the likely outcome is <b>challenged</b>. The core (kernel, semantic layer, Studio, Tableau and Power BI) gets delivered; breadth (hybrids, themes and sound, plugins, VM fleet, media) gets cut or slips.</p>
+<ul>
+<li>Standish CHAOS: about 10&ndash;11% of large projects succeed outright; roughly 31% across all sizes (2020).</li>
+<li>McKinsey and Oxford (5,400 large IT projects): on average 45% over budget, 7% over time, 56% less value than planned; 17% go so badly they threaten the company.</li>
+<li>Flyvbjerg (2022): IT overruns have fat tails, so the average hides the black swans.</li>
+</ul>
+<p class="small mut">The often-quoted &ldquo;70&ndash;80% of BI projects fail&rdquo; is attributed to Gartner but weakly sourced; the estimators flagged it and did not lean on it.</p>
+</div>
+<div class="panel">
+<h3>Expected cost after typical overruns (US boutique)</h3>
+<div id="oddsbars"></div>
+<h3 style="margin-top:18px">Monte Carlo, 200k runs (Fable)</h3>
+<table><thead><tr><th></th><th class="n">P10</th><th class="n">P50</th><th class="n">P90</th></tr></thead><tbody>
+<tr><td>Cost</td><td class="n">$5.1M</td><td class="n">$7.8M</td><td class="n">$13.0M</td></tr>
+<tr><td>Months</td><td class="n">15.6</td><td class="n">20.7</td><td class="n">28.3</td></tr>
+</tbody></table>
+<p class="small mut" style="margin-top:10px">Full scope, on time and on budget (each within 10%): 28%. Bottom-up estimator: 15%. Parametric: 20%, and 8% for on time and on budget together.</p>
+</div>
+</div></section>
+
+<section class="band" id="reqs"><div class="wrap">
+<h2>It maps line for line onto the requirements a business would write</h2>
+<p>Will's framing, and the SE/AE agent's ranking: the requirement lines buyers actually put in an RFP, what DERPYBase has for each, and whether we can do it today. Ranked by value &times; fit &times; how easily we can prove it.</p>
+<div class="scroll"><table class="stack" id="reqtbl"></table></div>
+</div></section>
+
+<section class="band" id="receipts" style="background:var(--panel)"><div class="wrap">
+<h2>Receipts: dated, counted, linkable</h2>
+<div class="cols">
+<div>
+<h3>Commits per day (UTC), master plus open branches</h3>
+<div class="fig" style="min-height:260px"><svg id="daysvg" role="img" aria-label="Commits per day"></svg></div>
+<p class="small mut">443 unique commits; 367 carry a co-author line (Opus 331, Fable 34, other Claude 5); 58 authored by Will. 73 PRs: 37 merged, 15 open drafts, 21 closed unmerged. Source: GitHub REST API, pulled 5 Dec 00:39 UTC.</p>
+</div>
+<div>
+<h3>Rigor receipts</h3>
+<div class="scroll"><table id="rigtbl"><thead><tr><th>Claim</th><th class="n">Count</th><th>Where</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="knock"><div class="wrap cols">
+<div>
+<h2>What a skeptic should knock, before they do</h2>
+<ol class="knock">
+<li><b>Which clock?</b> The project clock starts 24 Nov, when the DERPYBase spec work began (the eight core rules). Before mid-September Will used AI only for documentation and research; mid-September to 24 Nov was his first time using AI as a developer, starting from zero, on top of twenty years of BI work. Compare that time to a vendor team's onboarding and upskilling, which the estimates leave out too: they assume a team that is already trained. The 5.1-day repo clock flatters us and isn't used for ratios.</li>
+<li><b>The spec was written from a finished system.</b> Unknowns were already solved. A vendor would pay for discovery we did along the way.</li>
+<li><b>Reviews are self-reported.</b> GitHub shows 0 formal reviews and 0 inline comments across 73 PRs; the 125 fixed review findings live in PR bodies and STATUS.md. Most checkers were Claude.</li>
+<li><b>Nothing is production-grade.</b> Invented data, about 22,000 rows at most, no logins or multi-user model, plugins run only in mock hosts, Power BI modules not opened in Desktop.</li>
+<li><b>Line counts are a proxy.</b> Dense code, stacked branches and generated pages make any size figure &plusmn;5&ndash;25%.</li>
+<li><b>Some rates were recalled, not read.</b> The parametric estimator's search returned no page text; treat its rates as &plusmn;25%.</li>
+<li><b>Breadth isn't value.</b> About half the effort sits in packages a BI startup wouldn't fund early. The commercial core alone prices at about $3M at a boutique, $2M in-house.</li>
+<li><b>Our own cost isn't measured.</b> One human plus AI subscriptions and two home computers; compute is only ledgered from 4 Dec (the green ledger).</li>
+</ol>
+</div>
+<div class="panel">
+<h3>So what survives?</h3>
+<p>Even the cheapest vendor quotes about 18 months and $2M+ for scope that exists here now, at its real maturity, with tests and deliberate-break checks a vendor would usually skip (the analogue estimator adds 25&ndash;35% for that discipline alone).</p>
+<p>Calendar ratio: 18&ndash;22 months against 11 days is about <b>50&ndash;60x</b>. The 5.1-day repo burst would give over 100x; we don't use it.</p>
+<p class="mut small">Not claimed: market value, production readiness, or that a vendor would have built the same thing.</p>
+</div>
+</div></section>
+
+<section class="band" id="opps" style="background:var(--panel)"><div class="wrap">
+<h2>Where the value is: a free governance layer that writes native Tableau and Power BI</h2>
+<div class="cols">
+<div class="panel" style="background:var(--bg)"><h3>Partnerships worth a call</h3><ul id="partners"></ul>
+<h3>Demos to build next</h3><ul id="demos"></ul></div>
+<div class="panel" style="background:var(--bg)"><h3>Five gaps that block most deals</h3><ol id="gaps"></ol>
+<p class="small mut">Also: NSF PESOSE open-source ecosystem grant, $300k&ndash;$1.5M, next deadline 2 Mar 2027 (needs a US organisation).</p></div>
+</div>
+</div></section>
+
+<section class="band" id="honest"><div class="wrap">
+<h2>Honest assessments, in each builder's own words</h2>
+<p>Each active thread was asked what it built, where it beats typical AI-assisted data work, where it doesn't, and what a skeptic would rightly knock. Codex, Antigravity and BEAST-Claude are running the same blind estimate on the team bus (due Sun 6 Dec, 18:00 UTC).</p>
+<div class="cols" id="quotes"></div>
+<div class="panel" style="margin-top:12px">
+<h3>The team, together</h3>
+<p>Above typical: claims are checked by deliberate breaks, results open in the real tools, caveats get fixed instead of written, and status words stay exact. Typical or weaker: almost all of it is one model family grading itself, on synthetic data, with no outside user yet. The thread that wrote this page is Claude too.</p>
+</div>
+</div></section>
+
+<section class="band" id="lag" style="background:var(--panel)"><div class="wrap">
+<h2>Realization lag: how long the obvious took</h2>
+<p>When the evidence first existed, and when someone finally said it out loud. Built from dates in the docs, PRs and project chat. Day-level where the source only gives a day.</p>
+<div id="lagrows"></div>
+<p class="small mut" style="margin-top:12px">Proposed as a light row type, <code>insight:&lt;id&gt;</code> with <code>evidence_at</code>, <code>named_at</code>, <code>named_by</code> and the evidence links, so the next one gets logged the day it lands.</p>
+</div></section>
+
+<section class="band" id="method"><div class="wrap cols">
+<div>
+<h2>Method</h2>
+<ol>
+<li>A scoping agent read master plus 12 open branches and wrote a neutral RFP-style spec: no product name, no AI, no dates, maturity graded per package from STATUS.md (spec sha256 4711d2ee&hellip;).</li>
+<li>Three fresh-context estimators on different models read only that spec and priced it with sourced rate cards and benchmarks.</li>
+<li>An SE/AE agent ranked buyer requirement lines against the spec and the repo.</li>
+<li>A receipts agent pulled PRs, commits and rigor counts through the GitHub API.</li>
+<li>Threads wrote their own assessments; this page shows the spread rather than averaging it away.</li>
+</ol>
+</div>
+<div><h3>Sources the estimators cited</h3><ul class="small" id="srcs"></ul></div>
+</div></section>
+<footer class="band small mut"><div class="wrap">Full estimates, spec and receipts: <code>docs/cost-estimate/</code> in the repository (draft PR). Every dollar figure is an estimate of a conventional human team; none is a quote.</div></footer>
+
+<script>
+{
+const V=[["Offshore","offshore"],["Nearshore","nearshore"],["Startup in-house","startup_inhouse"],["US boutique","boutique"],["Big-4 / large SI","big4_si"]];
+const E=[
+{k:"Bottom-up (Opus)",c:"var(--ink)",d:{offshore:[1.30,2.43,4.76],nearshore:[1.66,3.07,5.92],boutique:[3.87,7.31,13.91],big4_si:[7.92,15.12,30.08],startup_inhouse:[3.42,6.04,11.09]}},
+{k:"Parametric (Sonnet)",c:"var(--ven)",d:{offshore:[1.2,2.2,5.9],nearshore:[2.0,3.7,10.0],boutique:[6.5,9.5,23.1],big4_si:[10.4,18.3,46.9],startup_inhouse:[4.7,7.7,17.6]}},
+{k:"Analogues (Fable)",c:"var(--mag)",d:{offshore:[0.7,2.0,5.3],nearshore:[1.2,2.9,6.9],boutique:[3.0,6.1,13.3],big4_si:[6.0,13.7,34.7],startup_inhouse:[2.1,4.2,8.8]}}];
+const REQ=[
+["Single governed metrics across Tableau and Power BI","BI centres of excellence running both","close","Power BI side not yet opened in Desktop; no Fabric publish"],
+["Audit and improve existing Tableau data sources; lint calculations","Tableau shops facing price rises","can_do","Most proven module, opened in Tableau Desktop"],
+["Tableau to Power BI migration (model and calculation checks)","Migration consultancies and their clients","close","Checks model and calcs, does not convert dashboards"],
+["Lineage and provenance for every reported number","Regulated reporting, audit","can_do","Only for data that passes through the store"],
+["Governed data for AI agents (no invented metrics, no wrong joins)","Teams putting agents on warehouse data","close","Needs an agent-callable server, about 2&ndash;4 weeks"],
+["Data-quality hold queue with human approval","Data stewards","can_do","One person, one machine"],
+["What we believed and reported at the time (as-of, restatements)","Finance, payers, regulators","can_do","Rare differentiator"],
+["Claims analytics (PMPM, payer reporting)","Health plans","close","Demo kit only; would fail a HIPAA review"],
+["Semantic model on an open standard (Apache Ossie)","Vendor-neutral buyers","gap","Converter, about 2&ndash;4 weeks"],
+["Offline or air-gapped analytics","Public sector, defence","can_do","Works offline; cannot pass accreditation"]];
+const RIG=[["Deliberate breaks caught, six suites","246/246","README, doc 22"],["Fresh-review findings fixed","125","README, doc 22"],["Kernel mutations caught","43/43","STATUS, PR 32"],["Kernel hard kills, store intact","300","STATUS, PR 32"],["Kernel source reviews by Codex","4 rounds","STATUS"],["Data-io tests on live Postgres 16","65","STATUS, PR 40"],["Data-io mutations caught","68/68","STATUS"],["Row-app checks","122","STATUS, PR 46"],["Installer tests, CI on 3 OSes","34","STATUS, PR 33"],["Studio launch browser and engine checks","~1,300","PR 58"],["Python test functions on master","417","clone count"],["Exports opened in Power BI and Tableau Desktop, values matching","3 versions","STATUS, Habitat 447&ndash;480"]];
+const DAYS=[["29 Nov",14],["30 Nov",46],["1 Dec",40],["2 Dec",37],["3 Dec",156],["4 Dec",142],["5 Dec",8]];
+const LAG=[
+["Games are the low bar for data tools","Sound: &ldquo;we should've thought about sound before now&rdquo;","21 Nov (game jam, rule U1)","4 Dec",13.9],
+["Report Workshop: requirements and SQL to a semantic layer","&ldquo;Everything we did maps to business requirements&rdquo;","27 Nov","5 Dec 00:30",8.0],
+["One tall table runs intake, store and AI memory","Apps made of rows (PR 28)","26 Nov","3 Dec 03:21",6.9],
+["&ldquo;This is going to be an amazing flex&rdquo;","First priced, blind, with receipts (this page)","30 Nov 17:10","5 Dec 00:22",4.3],
+["&ldquo;We should track realization lag&rdquo;","First lag chart","5 Dec 00:31","5 Dec, same hour",0.05]];
+const Q=[
+["Studio launch","Three fresh reviews found real faults and every one was fixed or reworded within hours.","Volume over depth: nine branches merged in one evening means no human has read most of this code."],
+["Handover","Generated from the same rows the work runs on; a test fails if the startup file drifts.","No ChatGPT, Codex or Gemini agent has used it yet. Until one takes over cold, it's a design, not a result."],
+["Fleet and Derpy in a box","Every claim is backed by a real machine run, on two operating systems in CI.","A lot of machinery for one human and a handful of agents; it proves the plumbing, not the need."],
+["Network and chart hybrids","Every number is recomputed independently, and every offered fix for a refusal is tested to fit.","A planner that passes its own paraphrase tests has mostly been tested by the agent that wrote it; 52 paraphrases is not real users."],
+["Flows","Every claim has a check that has been seen to fail; the energy flow fails its build unless the bands add up to EIA's totals.","Checks written by the same model family as the code; no Tableau or Power BI expert has compared it side by side."],
+["Game feel","Refusals are as audible and visible as successes; reduced motion and captions are real switches, and every theme gets a contrast audit.","Nobody has listened to the sounds yet; 14 themes days before launch is polish on a product no outside user has tried."],
+["README and gallery","Every picture is recorded from the running page, and the gallery is rows so it can't drift.","A wall of moving thumbnails proves breadth and polish, not that any feature survives real data."]];
+const PART=["Apache Ossie (open semantic standard): contribute a converter, become a free reference implementation","A Tableau-to-Power BI migration consultancy (e.g. MAQ Software, WinWire): real customer workbooks fix our lack of real-world proof","dltHub: its loader is already wrapped in data-in-and-out"];
+const DEM=["One number, two tools, one receipt: the same metric in Tableau and Power BI, checks matching","The governed agent refuses: an agent over DERPYBase vs plain AI-written SQL, scored on the sealed answer key","Claims metrics kit on synthetic data, with row-level data stripped from published pages"];
+const GAPS=["No logins, permissions or multi-user editing","No real-world proof: invented data, no users, mocked plugin hosts, no benchmark results","No warehouse scale or query pushdown","Can't read or write dbt, LookML or Ossie definitions; no Power BI service publish","No agent API, unsigned installers, no SBOM for security reviews"];
+const SRC=["https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/delivering-large-scale-it-projects-on-time-on-budget-and-on-value","https://arxiv.org/abs/2210.01573","https://opencommons.org/CHAOS_Report_on_IT_Project_Outcomes","https://people.eecs.ku.edu/~saiedian/Teaching/811/Papers/Proj-Success-Failure/standish-2013-report.pdf","https://www.construx.com/wp-content/uploads/2019/02/CxWhitePaper_ConeOfUncertainty.pdf","https://clutch.co/developers/pricing","https://www.fullstack.com/blog/software-development-price-guide-hourly-rate-comparison","https://www.accelerance.com/blog/2026-outsourcing-rate-trends-asia-europe-latam","https://unanswered.io/guide/big-4-consulting-hourly-rates","https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm","https://buy.gsa.gov/pricing/assets/documents/user-guides/CALC%2B%20User%20Guide%20for%20Labor%20Ceiling%20Rates.pdf","https://techcrunch.com/2013/03/06/looker-takes-2m-from-first-round-and-pivotnorth-to-build-a-sequel-to-sql-for-business-intelligence","https://techcrunch.com/2022/08/16/omni-looks-to-take-on-looker-with-its-cloud-powered-bi-platform/","https://www.datanami.com/2022/10/06/lightdash-emerges-to-fix-the-data-analyst-workflow/","https://www.saastr.com/the-state-of-seed-today-10-key-learnings-from-cartas-latest-data"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,a)=>`<text x="${x}" y="${y}" ${a||""}>${t}</text>`;
+
+/* sound: off by default, remembered, each sound captioned */
+let snd=false,ac=null;try{snd=localStorage.getItem("vq-snd")==="1"}catch(e){}
+const sb=$("snd");const setS=()=>{sb.textContent=snd?"Sound on":"Sound off";sb.setAttribute("aria-pressed",snd)};setS();
+sb.addEventListener("click",()=>{snd=!snd;setS();try{localStorage.setItem("vq-snd",snd?"1":"0")}catch(e){}});
+const beep=(f,d,cap)=>{if(cap)$("cap").textContent=cap;if(!snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.08,ac.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+
+/* clocks */
+const CL=[["Vendor, analogue estimate","18 months",548,"ven"],["Vendor, bottom-up estimate","22 months",670,"ven"],["Vendor, parametric estimate","20 months",608,"ven"],["Ours, since spec work began","11 days",11,"mag"],["Ours, first repo commit to now","5.1 days",5.1,"mag"]];
+let prog=1;
+const cs=$("clocks");
+const drawClocks=()=>{const W=cs.clientWidth,H=cs.clientHeight;const narrow=W<560;const lw=narrow?0:230,top=narrow?8:10,rh=(H-top-24)/CL.length,bh=Math.min(18,rh*.36),x0=lw+(narrow?18:8),x1=W-70,max=700;let s="";
+for(let m=0;m<=24;m+=6){const x=x0+(x1-x0)*m*30.4/max;s+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${H-22}" stroke="var(--rule)"/>`+T(x,H-6,m+" mo",`text-anchor="middle" style="font-size:12px;fill:var(--mut)"`)}
+CL.forEach((c,i)=>{const yb=top+i*rh+(narrow?rh*.55:rh*.5);const w=Math.max(3,(x1-x0)*c[2]/max*prog);const col=c[3]=="mag"?"var(--mag)":"var(--ven)";
+s+=narrow?T(x0,yb-bh/2-6,c[0],`style="font-size:13px"`):T(lw,yb+5,c[0],`text-anchor="end"`);
+s+=`<rect x="${x0}" y="${yb-bh/2}" width="${w}" height="${bh}" rx="${bh/2}" fill="${col}"/>`;
+s+=T(x0+w+8,yb+5,c[1],`style="font-weight:700;fill:${col}"`)});
+cs.innerHTML=s};
+const roC=new ResizeObserver(drawClocks);roC.observe(cs);
+const run=()=>{if(reduce){prog=1;drawClocks();beep(660,.2,"Clocks shown at full length (reduced motion).");return}const t0=performance.now(),dur=2600;let ticked=0;beep(440,.12,"Running: every bar grows at the same speed. Sound: a tick per six months.");
+const f=t=>{prog=Math.min(1,(t-t0)/dur);drawClocks();const mo=Math.floor(prog*700/30.4/6);if(mo>ticked){ticked=mo;beep(520+mo*40,.08)}if(prog<1)requestAnimationFrame(f);else beep(880,.25,"Done. Ours finished at the first tick; the vendor bars ran to 18-22 months.")};requestAnimationFrame(f)};
+$("play").addEventListener("click",run);
+$("cap").textContent="Bars are drawn to one time axis. Run the clocks to watch them grow at the same speed.";
+
+/* spread */
+const ss=$("spreadsvg");
+const drawSpread=()=>{const W=ss.clientWidth,H=ss.clientHeight;const narrow=W<560;const lw=narrow?92:150,x0=lw+10,x1=W-20,top=34,bot=30;const lo=Math.log10(.5),hi=Math.log10(50);const X=v=>x0+(x1-x0)*(Math.log10(v)-lo)/(hi-lo);const rh=(H-top-bot)/V.length;let s="";
+[0.5,1,2,5,10,20,50].forEach(v=>{s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${top-6}" y2="${H-bot}" stroke="var(--rule)"/>`+T(X(v),H-10,"$"+v+"M",`text-anchor="middle" style="font-size:12px;fill:var(--mut)"`)});
+E.forEach((e,j)=>{const lx=narrow?8+j*((W-16)/3):x0+j*170;s+=`<circle cx="${lx+6}" cy="14" r="6" fill="${e.c}"/>`+T(lx+16,19,narrow?e.k.split(" ")[0]:e.k,`style="font-size:13px"`)});
+V.forEach((v,i)=>{const yc=top+i*rh+rh/2;s+=T(lw,yc+5,narrow?v[0].replace("Startup in-house","Startup").replace("Big-4 / large SI","Big-4/SI"):v[0],`text-anchor="end" style="font-weight:700"`);
+E.forEach((e,j)=>{const r=e.d[v[1]],y=yc+(j-1)*Math.min(12,rh*.25);s+=`<line x1="${X(r[0])}" x2="${X(r[2])}" y1="${y}" y2="${y}" stroke="${e.c}" stroke-width="2.5" stroke-linecap="round" opacity=".7"><title>${e.k}: $${r[0]}M low, $${r[1]}M likely, $${r[2]}M high</title></line><circle cx="${X(r[1])}" cy="${y}" r="5.5" fill="${e.c}"><title>${e.k}: $${r[1]}M likely</title></circle>`})});
+ss.innerHTML=s};
+const roS=new ResizeObserver(drawSpread);roS.observe(ss);
+$("spreadtbl").innerHTML=`<thead><tr><th>Vendor type</th>${E.map(e=>`<th class="n">${e.k}</th>`).join("")}</tr></thead><tbody>`+V.map(v=>`<tr><td data-l="Vendor"><b>${v[0]}</b></td>${E.map(e=>{const r=e.d[v[1]];return`<td class="n" data-l="${e.k}">$${r[1]}M <span class="mut">(${r[0]}&ndash;${r[2]})</span></td>`}).join("")}</tr>`).join("")+"</tbody>";
+
+/* odds bars */
+const OB=[["Analogues, P50",7.84],["Bottom-up, +35%",9.87],["Parametric, +45%",13.7]];
+$("oddsbars").innerHTML=OB.map(o=>`<div style="display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:8px 0"><span class="small">${o[0]}</span><div style="background:var(--venlt);height:14px;border-radius:7px"><div style="width:${o[1]/14*100}%;height:100%;background:var(--ven);border-radius:7px"></div></div><b class="n" style="text-align:right">$${o[1]}M</b></div>`).join("");
+
+/* requirements */
+const VL={can_do:"Can do now",close:"Close",gap:"Gap"};
+$("reqtbl").innerHTML="<thead><tr><th>#</th><th>Requirement line</th><th>Buyer</th><th>Verdict</th><th>Note</th></tr></thead><tbody>"+REQ.map((r,i)=>`<tr><td data-l="Rank">${i+1}</td><td data-l="Requirement"><b>${r[0]}</b></td><td data-l="Buyer">${r[1]}</td><td data-l="Verdict"><span class="chip ${r[2]}">${VL[r[2]]}</span></td><td data-l="Note">${r[3]}</td></tr>`).join("")+"</tbody>";
+
+/* receipts */
+$("rigtbl").querySelector("tbody").innerHTML=RIG.map(r=>`<tr><td>${r[0]}</td><td class="n"><b>${r[1]}</b></td><td class="mut small">${r[2]}</td></tr>`).join("");
+const ds=$("daysvg");
+const drawDays=()=>{const W=ds.clientWidth,H=ds.clientHeight,top=22,bot=28,max=160,bw=(W-10)/DAYS.length;let s="";
+DAYS.forEach((d,i)=>{const h=(H-top-bot)*d[1]/max,x=5+i*bw+bw*.18,w=bw*.64;s+=`<rect x="${x}" y="${H-bot-h}" width="${w}" height="${h}" rx="3" fill="${d[1]>100?"var(--mag)":"var(--ven)"}"><title>${d[0]}: ${d[1]} commits</title></rect>`+T(x+w/2,H-bot-h-6,d[1],`text-anchor="middle" style="font-weight:700;font-size:13px"`)+T(x+w/2,H-8,W<420?d[0].split(" ")[0]:d[0],`text-anchor="middle" style="font-size:12px;fill:var(--mut)"`)});ds.innerHTML=s};
+const roD=new ResizeObserver(drawDays);roD.observe(ds);
+
+/* opportunities */
+$("partners").innerHTML=PART.map(p=>`<li>${p}</li>`).join("");
+$("demos").innerHTML=DEM.map(p=>`<li>${p}</li>`).join("");
+$("gaps").innerHTML=GAPS.map(p=>`<li>${p}</li>`).join("");
+
+/* honest */
+$("quotes").innerHTML=Q.map(q=>`<div><div class="quote"><p><b>${q[0]}</b></p><p>Above typical: ${q[1]}</p><p>The knock: ${q[2]}</p><small>From the thread's own assessment file</small></div></div>`).join("");
+
+/* lag */
+$("lagrows").innerHTML=LAG.map(l=>`<div class="lagrow"><div><b>${l[1]}</b><small>Evidence: ${l[0]} (${l[2]}). Said: ${l[3]}.</small></div><div class="lagbar"><i style="left:0;width:100%;transform:scaleX(${reduce?l[4]/14:0})" data-s="${l[4]/14}"></i></div><div class="n">${l[4]<.5?"~1 hour":l[4]+" days"}</div></div>`).join("");
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll("i").forEach(b=>b.style.transform=`scaleX(${Math.max(.01,b.dataset.s)})`);io.unobserve(e.target)}})});
+io.observe($("lagrows"));
+
+$("srcs").innerHTML=SRC.map(u=>`<li><a href="${esc(u)}">${esc(u.replace(/^https?:\/\/(www\.)?/,"").slice(0,70))}</a></li>`).join("");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+piece,title,brief,character,makers,critics,scores,source,destination
+crest-hearth,Ember's crest,"A fire in a hearth arch: warm, safe, readable at 24 px",kite,cloud,,,modules/switchboard/communities/communities.py#CREST,public
+crest-kite,Skye's crest,"A kite with its tail mid-flick: quick, light, readable at 24 px",kite,cloud,,,modules/switchboard/communities/communities.py#CREST,public
+crest-lantern,Wick's crest,"A lantern with one flame: steady, readable at 24 px",kite,cloud,,,modules/switchboard/communities/communities.py#CREST,public
+crest-orchard,Bramble's crest,"An apple with a leaf: growth, readable at 24 px",kite,cloud,,,modules/switchboard/communities/communities.py#CREST,public
+crest-workshop,Rivet's crest,"A wrench at work: kind breaking, readable at 24 px",kite,cloud,,,modules/switchboard/communities/communities.py#CREST,public
+crest-green,The Green's crest,"Three linked circles in three golds: everyone at once, readable at 24 px",kite,cloud,,,modules/switchboard/communities/communities.py#CREST,public

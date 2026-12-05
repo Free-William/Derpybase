@@ -1,0 +1,14 @@
+control_id,control_name,framework_ref,owner_email,frequency,control_type,status,last_tested
+AC-01,User access review,ISO27001-A.5.18,it-security@corp.example,Annual,Detective,Active,2026-03-15
+AC-02,Joiner/mover/leaver process,ISO27001-A.5.16,hr-ops@corp.example,Quarterly,Preventive,Active,2026-06-30
+AC-03,Privileged access approval,ISO27001-A.8.2,,Quarterly,Preventive,Active,2026-05-01
+CM-01,Change approval before deployment,ISO27001-A.8.32,change-mgr@corp.example,Monthly,Preventive,Active,2026-07-31
+CM-02,Emergency change retrospective review,ISO27001-A.8.32,change-mgr@corp.example,Monthly,Detective,Active,
+BC-01,Backup restoration test,ISO27001-A.8.13,infra@corp.example,Semi-annual,Detective,Active,15/04/2026
+BC-02,DR plan exercise,NIST-CSF-RC.RP.9,infra@corp.example,Annual,Corrective,Active,2025-11-20
+FN-01,Three-way invoice match,SOX-FIN-04,ap-lead@corp.example,Monthly,Preventive,Active,2026-08-31
+FN-02,Journal entry review,SOX-FIN-07,controller@corp.example,Monthly,Detective,Retired,2026-01-31
+AC-02,Joiner/mover/leaver process,ISO27001-A.5.16,hr-ops@corp.example,Quarterly,Preventive,Active,2026-06-30
+VM-01,Critical patch within 14 days,ISO27001-A.8.8,secops@corp.example,Continuous,Preventive,Active,2026-09-01
+VM-02,Quarterly external pen test,ISO27001-A.8.8,secops@corp.example,quarterly,Detective,Active,2026-07-10
+DP-01,Data retention schedule applied,GDPR-ART5-1E,dpo@corp.example,Annual,Preventive,Draft,2026-02-28

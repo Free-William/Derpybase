@@ -1,4 +1,4 @@
 $ (cd semantic-layer/ux && node hybtab/test_tab.js)
 # exit 0
-40/40 hybrids tab checks passed
+42/42 hybrids tab checks passed
 

@@ -126,6 +126,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   const clk = await p.evaluate(() => { state.drawer = false; document.body.classList.remove('drawer'); const el = document.querySelector('#vizbox rect[data-dv]'); el.dispatchEvent(new MouseEvent('click', {bubbles: true})); return {drawer: document.body.classList.contains('drawer'), cfd: !!document.querySelector('#vizbox [data-cfd]')}; });
   check('a mouse click on a bar opens the rows behind it', clk.drawer, clk);
   await p.evaluate(() => openDrawer(false));
+  await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); // openDrawer redraws Build on the next frame
   const size = await p.evaluate(() => { const s = document.querySelector('#vizbox svg.dv-svg'); return {vb: s.viewBox.baseVal.width, px: s.getBoundingClientRect().width}; });
   check('the chart is drawn at its real width, so type stays at its set size', Math.abs(size.vb - size.px) / size.px < 0.08, size);
   const svgx = await p.evaluate(() => { let got = null; const save = download; download = (n, t) => { got = String(t); }; try { vizExport('svg'); } finally { download = save; } const d = new DOMParser().parseFromString(got || '', 'image/svg+xml'); return {ok: !!got && !d.querySelector('parsererror'), nb: /&nbsp;/.test(got || '')}; });
@@ -272,6 +273,38 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('5: the AI box uses the contribution measure for PMPM by specialty, says so, and keeps top 5', lr.ai.rows.join() === 'specialty' && lr.ai.vals.join() === 'pmpm_allmm' && lr.ai.topN === 5 && lr.ai.said, lr.ai);
   check('9: the BI tab counts the visuals and pages written and says the rows are embedded; no "four visuals"', lr.bi.visuals && lr.bi.noCsv && !lr.bi.four, lr.bi);
   check('11: the BI tab names the export Desktop opened and that later changes are kernel-tested only; the contribution has a witness row', lr.bi.opened && !lr.bi.stale && lr.bi.contribRow, lr.bi);
+  // 10. the field-page drawer never squeezes the page beside it (2026-12-05: Raising the bar and Power BI · Tableau
+  // wrapped one word per line in a 310 px column). At 1280x800 with the drawer open, every tab keeps at least 560 px,
+  // the five step cards are 200 px or wider and the three era cards 260 px or wider (or stacked one per row), and nothing scrolls sideways.
+  // At 1100 px the drawer floats over the page instead of taking its width.
+  {
+    const q = await b.newPage({viewport: {width: 1280, height: 800}}); q.on('pageerror', e => errs.push(e.message));
+    await q.goto('file://' + path.resolve(PAGE) + '#build'); await q.waitForFunction(() => typeof switchTab === 'function');
+    const look = () => q.evaluate(() => {
+      const c = document.querySelector('.pane.center').getBoundingClientRect(), r = document.querySelector('.pane.right').getBoundingClientRect();
+      const cards = sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent).map(e => { const b = e.getBoundingClientRect(); return {w: Math.round(b.width), l: Math.round(b.left), t: Math.round(b.top)}; });
+      const ok = (cs, min) => cs.length > 0 && (cs.every(x => x.w >= min) || new Set(cs.map(x => x.l)).size === 1);
+      const steps = cards('#trip .flow > div'), eras = cards('#barpage .trio > .era');
+      return {center: Math.round(c.width), right: Math.round(r.width), overlap: Math.round(c.right - r.left), hscroll: document.documentElement.scrollWidth > innerWidth + 1,
+        // an era card holds a field tree and a table, so it needs 260 px
+        steps: steps.length ? ok(steps, 200) : null, eras: eras.length ? ok(eras, 260) : null, stepW: steps.map(x => x.w), eraW: eras.map(x => x.w)};
+    });
+    const res = {};
+    for (const t of ['build', 'map', 'dash', 'flows', 'hybrids', 'studio', 'bar', 'trip', 'flow']) {
+      await q.evaluate(t => { switchTab(t); openDrawer(true); }, t); await q.waitForTimeout(500); res[t] = await look();
+      check(`drawer open at 1280: the ${t} tab keeps 560 px or more beside the field page, with no sideways page scroll`, res[t].center >= 560 && res[t].right >= 380 && !res[t].hscroll, res[t]);
+    }
+    check('drawer open at 1280: the five Power BI · Tableau step cards are 200 px or wider, or stacked', res.trip.steps === true, res.trip);
+    check('drawer open at 1280: the three Raising the bar era cards are 260 px or wider, or stacked', res.bar.eras === true, res.bar);
+    await q.evaluate(() => openDrawer(false)); await q.waitForTimeout(100);
+    const shut = await look(); await q.evaluate(() => switchTab('trip')); await q.waitForTimeout(100); const shutTrip = await look();
+    check('drawer closed: the wide tabs get the whole width and the steps sit in one row', shutTrip.center === 1280 && shutTrip.steps === true && shutTrip.stepW.length === 5 && shutTrip.stepW.every(w => w >= 160), shutTrip);
+    await q.setViewportSize({width: 1100, height: 760}); await q.evaluate(() => { switchTab('build'); openDrawer(true); }); await q.waitForTimeout(500);
+    const narrow = await look();
+    check('drawer open at 1100: the drawer floats over the page instead of shrinking it under 560 px', narrow.center >= 560 && narrow.right >= 380 && !narrow.hscroll, narrow);
+    check('the Field pages button shows whether the drawer is open', await q.evaluate(() => { const b = document.getElementById('drawerbtn'), on = b.getAttribute('aria-pressed'); openDrawer(false); return on === 'true' && b.getAttribute('aria-pressed') === 'false'; }));
+    await q.close();
+  }
   // 9. optional: axe-core on the chart area
   if (process.env.AXE_JS && fs.existsSync(process.env.AXE_JS)) {
     await set({rows: ['payer', 'month'], vals: ['paid'], filters: [], viz: 'bars'});

@@ -49,7 +49,7 @@ body[data-feel-look=arcade]{background-image:linear-gradient(rgba(255,63,164,.10
 [data-feel-look=boardroom] .tile,.tile[data-feel-look=boardroom]{border-color:var(--f-line)}
 [data-feel-look] .dsl-badge.cf,[data-feel-look] .dsl-chip.on,[data-feel-look] .dsl-badge.src{background:var(--f-accent-soft);color:var(--f-ink);border-color:var(--f-accent)}
 [data-feel-dark]{--held:#ff9a8f;--held-soft:#4a1f1b;--prop:#f0b860;--ok:#6fdca6;--BBs:#12324a;--HWs:#0f3a2e;--ECs:#3d2c08;--RFs:#3f1f30}
-[data-feel-light]{--held:#b4372b;--held-soft:#fbe9e7;--prop:#8a5a00;--ok:#1d7a4f;--BBs:#e3eff8;--HWs:#e0f4ee;--ECs:#fbf0db;--RFs:#f8e9f1}
+[data-feel-light]{--held:#b4372b;--held-soft:#fbe9e7;--prop:#8a5a00;--ok:#186e47;--BBs:#e3eff8;--HWs:#e0f4ee;--ECs:#fbf0db;--RFs:#f8e9f1}
 
 /* what the second sheet can't reach: a gradient behind a chosen button, and the paper-coloured outline that keeps chart labels readable over marks */
 [data-feel-look] .fl-mode.on{background:var(--f-panel)}

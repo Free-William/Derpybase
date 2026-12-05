@@ -1,0 +1,86 @@
+
+== d8a8787 Day 1: the app as built
+
+ .gitignore |   4 +
+ NOTES.md   |  46 +++++
+ index.html | 554 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ test.js    | 241 +++++++++++++++++++++++++++
+ 4 files changed, 845 insertions(+)
+
+== 39891d2 T1: lead conversion carries phone, mobile, title and all lead fields to contact and opportunity
+
+ index.html | 75 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++------
+ test.js    | 51 +++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 118 insertions(+), 8 deletions(-)
+
+== d0b7ecd T2: Retail Expo lead import with validation, de-duplication, normalisation and reject/review reports
+
+ index.html | 148 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ test.js    |  44 ++++++++++++++++++
+ 2 files changed, 189 insertions(+), 3 deletions(-)
+
+== 6093f7c T3: quotes with discount approval above 15% by the rep's sales manager; users, roles and approvals queue
+
+ index.html | 272 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++----
+ test.js    |  80 +++++++++++++++++-
+ 2 files changed, 334 insertions(+), 18 deletions(-)
+
+== 4b5185c T4: territory-based visibility and edit rights for accounts, contacts, opportunities, quotes; role scopes for Sales Ops, managers, Finance
+
+ index.html | 136 ++++++++++++++++++++++++++++++++++++++++++++++++-------------
+ test.js    |  85 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 193 insertions(+), 28 deletions(-)
+
+== f0ae595 T5: seven opportunity stages with default probabilities, one-off migration of existing opportunities, stage history
+
+ index.html | 84 +++++++++++++++++++++++++++++++++++++++++++++++++++++---------
+ test.js    | 54 ++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 126 insertions(+), 12 deletions(-)
+
+== 06a279a T6: Closed Won needs PO and accepted quote, Closed Lost needs a reason, only Sales Ops can reopen
+
+ index.html | 73 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----
+ test.js    | 57 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 125 insertions(+), 5 deletions(-)
+
+== 55d2b33 T7: discount policy versions (10% manager, 25% VP from 1 April 2027), no self-approval, escalation up the chain
+
+ index.html | 22 +++++++++++++--
+ test.js    | 91 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 110 insertions(+), 3 deletions(-)
+
+== 7547cb3 T8: point-in-time pipeline report by territory and stage with comparison of slipped opportunities
+
+ index.html | 106 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ test.js    |  51 +++++++++++++++++++++++++++++
+ 2 files changed, 155 insertions(+), 2 deletions(-)
+
+== 3474d32 T9: pricing exceptions (Northwind 40% pilot to 30 June 2027) with manager-only approval and finance visibility
+
+ index.html | 72 ++++++++++++++++++++++++++++++++++++++++++++++++++++++--------
+ test.js    | 51 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 114 insertions(+), 9 deletions(-)
+
+== f08a924 T10: Public Sector business unit with award reference and legal review gate
+
+ index.html | 47 ++++++++++++++++++++++++++++++++++++++++++++---
+ test.js    | 53 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 97 insertions(+), 3 deletions(-)
+
+== 89062ea T11: separate Sales Territory (derived from account) and Booking Entity (Finance), legacy Region migration with review list, commission and revenue reports
+
+ index.html | 105 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++-----
+ test.js    |  64 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 162 insertions(+), 7 deletions(-)
+
+== 2da6bf7 T12: CRO quarter-end fast-track approval with Finance review list and per-quarter report
+
+ index.html | 89 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++----
+ test.js    | 64 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 148 insertions(+), 5 deletions(-)
+
+== fb9b4be T13: enrichment feed never overwrites hand-entered contact values; disagreements queued for a person to resolve
+
+ index.html | 118 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ test.js    |  62 ++++++++++++++++++++++++++++++++
+ 2 files changed, 178 insertions(+), 2 deletions(-)

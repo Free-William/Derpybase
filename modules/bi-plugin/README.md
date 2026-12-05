@@ -138,8 +138,8 @@ dates.
 `mutations_flows.js` makes 16 deliberate breaks, and all 16 are caught.
 
 Limits:
-- The visual isn't lint-clean yet: 11 errors, all in the hybrid cards, which set `innerHTML`. The hybrids thread is
-  moving them to `K.mount`. The flows code is clean. The certification audit already passes, with no network calls.
+- The pipeline scenes from the gallery (`scene-*`) aren't in the plugins. They draw the pipeline's own facts, not rows a
+  view can hand over.
 - The dots show one day as a still frame. They don't play over time inside the tools yet.
 - The selection calls have run against mocks only. Whether a Tableau dashboard action or Power BI cross-filtering
   follows them is the real-tool run (Habitat 513).

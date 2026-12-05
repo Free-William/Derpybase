@@ -144,7 +144,7 @@ async function powerbi(browser, ids) {
 }
 
 (async () => {
-  const ids = JSON.parse(fs.readFileSync(path.join(HYB, 'order.json'), 'utf8'));
+  const ids = JSON.parse(fs.readFileSync(path.join(HYB, 'order.json'), 'utf8')).filter(id => !id.startsWith('scene-'));   // pipeline scenes draw pipeline facts, not claim rows
   const browser = await chromium.launch();
   try { await tableau(browser, ids); await powerbi(browser, ids); } finally { await browser.close(); }
   console.log(`${n - failed.length}/${n} hybrid checks passed`);

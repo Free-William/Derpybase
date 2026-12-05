@@ -9,13 +9,18 @@ ai_context:
     joins the results on shared dimensions. Every value in `tall` is approved; proposed definitions aren''t offered.'
 datasets:
 - name: tall
-  source: SELECT stmt_id, entity, substr(entity, 1, instr(entity, ':') - 1) AS kind, attr, value, valid_from, valid_to, origin,
-    source, learned_at FROM current WHERE approval = 'approved' AND learned_at <= '2025-11-01T00:00:00Z' AND entity NOT LIKE
-    'surface:%' AND entity NOT LIKE 'proposal:%'
+  source: SELECT stmt_id, entity, kind, attr, value, valid_from, valid_to, origin, source AS source_name, learned_at FROM
+    (SELECT *, substr(entity, 1, instr(entity, ':') - 1) AS kind FROM store WHERE approval = 'approved' AND learned_at <=
+    '2025-11-01T00:00:00Z' AND (superseded_at IS NULL OR superseded_at > '2025-11-01T00:00:00Z')) AS s WHERE ((kind = 'hwclm'
+    AND attr IN ('adj_type', 'bill_kind', 'claim_form', 'encounter_flag', 'hw_claim_id', 'member_key', 'paid_date', 'paid_delta',
+    'prior_version', 'provider_key', 'service_from')) OR (kind = 'member' AND attr IN ('plan_code', 'sex', 'zip3')) OR (kind
+    = 'practice' AND attr IN ('practice_name')) OR (kind = 'provider' AND attr IN ('practice_key', 'provider_kind', 'provider_name',
+    'specialty')))
   primary_key:
   - stmt_id
   description: 'The tall table every other dataset here is generated from: one row per approved fact, with where it came from.
-    Filter on attr and kind to read one attribute; group by attr, origin or source to see the store itself.'
+    Filter on attr and kind to read one attribute; group by attr, origin or source_name to see the store itself. Facts are
+    as known at the cutoff; only attributes this audience may read are here.'
   fields:
   - name: stmt_id
     expression:
@@ -63,9 +68,9 @@ datasets:
     description: observed, inferred, inherited or supplied
     dimension:
       is_time: false
-  - name: source
+  - name: source_name
     expression:
-      sql: source
+      sql: source_name
     datatype: String
     description: source file or rule
     dimension:
@@ -80,7 +85,7 @@ datasets:
     expression:
       sql: COUNT(*)
     datatype: Integer
-    description: approved facts; group by attr, origin or source for a picture of the store
+    description: approved facts; group by attr, origin or source_name for a picture of the store
   - name: entity_count
     expression:
       sql: COUNT(DISTINCT entity)
@@ -91,9 +96,10 @@ datasets:
     datatype: Integer
     expression:
       sql: COUNT(DISTINCT source.value) FILTER (WHERE attr = 'hw_claim_id' AND kind = 'hwclm')
-    description: 'The same measure read straight off the tall table: number of distinct Heronwood claims with at least one
-      version Unit: claims. Caveat: Don''t split by Paid month: a claim''s versions can be paid in different months, so the
-      months add up to more than the distinct count.'
+    description: 'The same measure read straight off the tall table, for totals and attribute filters. To group by another
+      kind''s attribute, use hwclm.claim_count: it follows the joins and validity spans the planner uses. number of distinct
+      Heronwood claims with at least one version Unit: claims. Caveat: Don''t split by Paid month: a claim''s versions can
+      be paid in different months, so the months add up to more than the distinct count.'
     nonportable_extensions:
     - vendor_name: DERPYBASE
       data:
@@ -103,8 +109,9 @@ datasets:
     datatype: Integer
     expression:
       sql: COUNT(DISTINCT source.value) FILTER (WHERE attr = 'member_key' AND kind = 'hwclm')
-    description: 'The same measure read straight off the tall table: number of distinct members with at least one claim version
-      Unit: members.'
+    description: 'The same measure read straight off the tall table, for totals and attribute filters. To group by another
+      kind''s attribute, use hwclm.claimant_count: it follows the joins and validity spans the planner uses. number of distinct
+      members with at least one claim version Unit: members.'
     nonportable_extensions:
     - vendor_name: DERPYBASE
       data:
@@ -114,17 +121,38 @@ datasets:
     datatype: Decimal
     expression:
       sql: SUM(CAST(source.value AS DECIMAL)) FILTER (WHERE attr = 'paid_delta' AND kind = 'hwclm')
-    description: 'The same measure read straight off the tall table: Settled paid amount: the signed sum of paid_delta over
-      every version of a claim (Heronwood''s delta fold, F-A2) Unit: USD. What breaks: Summing paid_delta is right for Heronwood
-      only, because it sends deltas (F-A2). Bluebonnet replaces versions (F-A1) and East Calder voids and rebills (F-A3);
-      the same sum would double count there. This demo loads Heronwood only. What breaks: This demo uses the header''s paid_delta
-      and doesn''t apply R-HDR-LINE (header and line totals must agree). The flagship store holds versions where they differ.
-      Caveat: Capitated encounters (Encounter type CAP) are $0 paid by design. Keep them in visit counts; leave them out of
-      cost-per-visit denominators.'
+    description: 'The same measure read straight off the tall table, for totals and attribute filters. To group by another
+      kind''s attribute, use hwclm.paid_amount: it follows the joins and validity spans the planner uses. Settled paid amount:
+      the signed sum of paid_delta over every version of a claim (Heronwood''s delta fold, F-A2) Unit: USD. What breaks: Summing
+      paid_delta is right for Heronwood only, because it sends deltas (F-A2). Bluebonnet replaces versions (F-A1) and East
+      Calder voids and rebills (F-A3); the same sum would double count there. This demo loads Heronwood only. What breaks:
+      This demo uses the header''s paid_delta and doesn''t apply R-HDR-LINE (header and line totals must agree). The flagship
+      store holds versions where they differ. Caveat: Capitated encounters (Encounter type CAP) are $0 paid by design. Keep
+      them in visit counts; leave them out of cost-per-visit denominators.'
     nonportable_extensions:
     - vendor_name: DERPYBASE
       data:
         copy_of: paid_amount
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: tall
+      objects:
+      - attr
+      - claim_count
+      - claimant_count
+      - entity
+      - entity_count
+      - fact_count
+      - kind
+      - learned_at
+      - origin
+      - paid_amount
+      - source_name
+      - stmt_id
+      - valid_from
+      - valid_to
+      - value
 - name: hwclm
   source: star_fact_hwclm
   primary_key:
@@ -2722,6 +2750,20 @@ datasets:
     data:
       surface: star
       kind: hwclm
+      objects:
+      - adj_type
+      - bill_kind
+      - claim_count
+      - claim_form
+      - claimant_count
+      - dim_sk
+      - encounter_flag
+      - entity
+      - paid_amount
+      - paid_month
+      - prior_version
+      - provider_key
+      - service_month
 - name: member
   source: star_dim_member
   primary_key:
@@ -3172,6 +3214,14 @@ datasets:
     data:
       surface: star
       kind: member
+      objects:
+      - dim_sk
+      - entity
+      - plan_code
+      - sex
+      - valid_from
+      - valid_to
+      - zip3
 - name: practice
   source: sf_practice
   primary_key:
@@ -3324,6 +3374,9 @@ datasets:
     data:
       surface: snowflake
       kind: practice
+      objects:
+      - entity
+      - practice_name
 - name: provider
   source: sf_provider
   primary_key:
@@ -3875,6 +3928,12 @@ datasets:
     data:
       surface: snowflake
       kind: provider
+      objects:
+      - entity
+      - practice_key
+      - provider_kind
+      - provider_name
+      - specialty
 - name: member_month
   source: ts_member
   primary_key:
@@ -3886,6 +3945,17 @@ datasets:
       sql: entity
     datatype: String
     description: the entity (kind:id)
+    nonportable_extensions:
+    - vendor_name: DERPYBASE
+      data:
+        helper: true
+  - name: month
+    expression:
+      sql: month
+    datatype: String
+    dimension:
+      is_time: true
+    description: calendar month (YYYY-MM)
     nonportable_extensions:
     - vendor_name: DERPYBASE
       data:
@@ -4351,9 +4421,21 @@ datasets:
     data:
       surface: timeseries
       kind: member_month
+      objects:
+      - coverage_month
+      - entity
+      - member_months
+      - month
+      - plan_code
+      - sex
+      - zip3
 - name: holds
-  source: SELECT hold_id, entity, substr(entity, 1, instr(entity, ':') - 1) AS kind, attr, value, code, reason, source, origin,
-    held_at FROM holds WHERE held_at <= '2025-11-01T00:00:00Z' AND (released_at IS NULL OR released_at > '2025-11-01T00:00:00Z')
+  source: SELECT hold_id, entity, kind, attr, value, code, reason, source AS source_name, origin, held_at FROM (SELECT *,
+    substr(entity, 1, instr(entity, ':') - 1) AS kind FROM holds WHERE held_at <= '2025-11-01T00:00:00Z' AND (released_at
+    IS NULL OR released_at > '2025-11-01T00:00:00Z')) AS h WHERE ((kind = 'hwclm' AND attr IN ('adj_type', 'bill_kind', 'claim_form',
+    'encounter_flag', 'hw_claim_id', 'member_key', 'paid_date', 'paid_delta', 'prior_version', 'provider_key', 'service_from'))
+    OR (kind = 'member' AND attr IN ('plan_code', 'sex', 'zip3')) OR (kind = 'practice' AND attr IN ('practice_name')) OR
+    (kind = 'provider' AND attr IN ('practice_key', 'provider_kind', 'provider_name', 'specialty')))
   primary_key:
   - hold_id
   description: 'Values held, not guessed, as of 2025-11-01T00:00:00Z: each with its code, reason and evidence. A field with
@@ -4393,9 +4475,9 @@ datasets:
     expression:
       sql: reason
     datatype: String
-  - name: source
+  - name: source_name
     expression:
-      sql: source
+      sql: source_name
     datatype: String
   - name: origin
     expression:
@@ -4411,6 +4493,22 @@ datasets:
       sql: COUNT(*)
     datatype: Integer
     description: open holds
+  nonportable_extensions:
+  - vendor_name: DERPYBASE
+    data:
+      surface: holds
+      objects:
+      - attr
+      - code
+      - entity
+      - held_at
+      - hold_id
+      - kind
+      - open_holds
+      - origin
+      - reason
+      - source_name
+      - value
 relationships:
 - name: join_hwclm_member
   from: hwclm
@@ -4668,13 +4766,9 @@ nonportable_extensions:
       known_at: '2025-11-01T00:00:00Z'
       audience: internal
       data_revision: 4212
-      definition_revision: 4223
+      definition_revision: 4226
       spec: DERPYBase spec 18.8 (emitter with a loss contract)
       surfaces:
-        intake:
-          form: intake
-          built_at: live
-          witness: passed
         snowflake:
           form: snowflake
           built_at: '4212'
@@ -4683,46 +4777,41 @@ nonportable_extensions:
           form: star
           built_at: '4212'
           witness: passed
-        tall:
-          form: tall
-          built_at: live
-          witness: passed
         timeseries_member:
           form: timeseries
           built_at: '4212'
           witness: passed
-        wide_view:
-          form: wide_view
-          built_at: live
-          witness: passed
-      row_count: 533
-      rows_sha256: 5b45a2a3e12ffbde0c2b87f3660ea90d5b6fc5447f9628afce0b11680e083741
-      receipt_sha256: 5173f628095c24ba332ce9e3c4fdd4f19586923f56c127dab12f75c4096f50d9
+      row_count: 521
+      rows_sha256: 7911d272cca4b477a926206e54b3f4ea5bf61be4eb08362a18ce241c8f2d043d
+      receipt_sha256: 2a563c9e0fb1d0e9f5050881665053c6bdf61342f98446e08baf7f70068115b7
+      objects:
+        model: 2fb03a0185b463eaee6022485ff5aa8f6452201e63f3eccec97326d6a426f7c7
+        hwclm.adj_type: dee53ae88b221848046f638725abcdb5d1136e6508b6e784efa4b686d23766a5
+        hwclm.bill_kind: 1ccb5b9d6d6ed3d75f74e05b4250f5a80ac783f488754ef93c3d97626f9d18d9
+        hwclm.claim_form: 59c158075531a62f6ced217d1c9fcab3625f73c5322cc62ee7e86671e21dd722
+        hwclm.encounter_flag: e54a601bf719d6eac283ca077736521048724bee76b3ec4f704f15061cd2ea0d
+        hwclm.paid_month: a74a83dfb15e68df4cbe5c71008dbb303da12406b25147dee353ae45268b83ef
+        hwclm.prior_version: 26f8c519416ebc968f465888ddb99e676253e8bf779868a04d21c5f2bcf03913
+        hwclm.provider_key: 84ea14fc764527d484e147214482ee7cb8562d5de97b5a778973b54ba356f7a6
+        hwclm.service_month: 80d105ed61b6831f59a3b7cd8edcd1ef4883e8a774d88a274ee3014d36e2196f
+        hwclm.claim_count: e3a6634e30525df7aa6e3ff44e11576f4017c015dc90a19695a0b803d2ded2fd
+        hwclm.claimant_count: 7e77be881bfef0e4dfce2c658d51194618b4d782664c4abc8c41b7a66bfb0eab
+        hwclm.paid_amount: 7ff9dd8d36c7d3caa1524f961867ac64d76b8cdf9a78ab175a97d9f188a33387
+        member.plan_code: e632fa459ebab1f815a6f201f7f3f5254937f58cb8bc88b6fad6b0d5d0aed81a
+        member.sex: 5303808fd369b65d145b5dc28635c6c27f30a8d5809b1c9063e175bd5d8cf530
+        member.zip3: c0dbd69016e984cbfb01ef862d5ebdf44c5373d2e9b968b8b3fc15fff84e9d3c
+        practice.practice_name: 64f857e242b8fdaeae973ecce31d7eefb07f2cd0a0b1ab0aa8556e1f5c8ae440
+        provider.practice_key: 942060f95f7424482c03cb7b62d69e48468a07c6c01f5b6cbe183f0b4596b53b
+        provider.provider_kind: 906825c10cd5267291953395440f1ba90d6fe7ef78777c9c8b41a70664caea92
+        provider.provider_name: 71b86f447023fdc2f2d4d94334575550f5e6b86a02b68f82d613f6320d5d8d07
+        provider.specialty: 53b5c445788dfd6dca5b74e21e581daadd7b59a9204453e055059c0e8907208c
+        member_month.coverage_month: 2f9e9145711aab8a20b0f8682cfe032d551a8274a40132afd2998d0cc6e66c73
+        member_month.member_months: 4871971cb5c0cb01d4ae085aac913a15dbcde8528581c6ec3560878a53dff257
+        rel:join_hwclm_member: 2326373888e48b3370106eed23de8ff1d59f8615a0f278945ff6555cd142119c
+        rel:join_hwclm_prior: 58b3c977b6cacc92f27371814d43aae6b690377d19b4ae0035494291be5cd4d0
+        rel:join_hwclm_provider: a4fc4284849fd73898a77e82989ce1440065e8532050b18183a2b546b43cba90
+        rel:join_provider_practice: 058272069e3efd715bf4b3012953704ecfdcd0f5e8b5fcab191850416b857de8
     rows:
-    - - term:birth_date
-      - meaning
-      - member's date of birth
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:birth_date
-      - owner
-      - claims analytics (invented)
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:birth_date
-      - type
-      - date
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
     - - term:hw_claim_id
       - meaning
       - Heronwood's claim number, shared by every version of one claim
@@ -4764,30 +4853,6 @@ nonportable_extensions:
       - supplied
       - semantic-model
     - - term:member_key
-      - type
-      - text
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:npi
-      - meaning
-      - provider's National Provider Identifier (synthetic in the frozen inputs)
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:npi
-      - owner
-      - claims analytics (invented)
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:npi
       - type
       - text
       - null
@@ -4918,54 +4983,6 @@ nonportable_extensions:
     - - term:service_from
       - type
       - date
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:tin
-      - meaning
-      - provider's taxpayer identification number (synthetic)
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:tin
-      - owner
-      - claims analytics (invented)
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:tin
-      - type
-      - text
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:zip
-      - meaning
-      - member's ZIP code as recorded by the payer
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:zip
-      - owner
-      - claims analytics (invented)
-      - null
-      - null
-      - approved
-      - supplied
-      - semantic-model
-    - - term:zip
-      - type
-      - text
       - null
       - null
       - approved

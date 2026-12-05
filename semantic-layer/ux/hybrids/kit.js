@@ -5,13 +5,14 @@
   const K = {};
   K.init = function (data) {
     const D = K.D = data;
-    K.months = D.months; K.NM = D.months.length;
-    K.kindG = D.dict.bill_kind.map(n => KGRP[n] ?? 5);
+    K.months = D.months; K.NM = D.months.length; K.NP = D.dict.payer.length;
+    K.kindG = D.dict.bill_kind.map(n => own(KGRP, n) ? KGRP[n] : 5);
     K.R = D.rows.map((a, i) => ({i, p:a[0], pr:a[1], sp:a[2], m:a[3], py:a[4], mo:a[5], day:a[6], paid:a[7], dx:a[8], k:a[9], held:a[10]}));
     K.R.forEach(r => { r.kg = K.kindG[r.k]; r.ch = chapter(D.dict.dx[r.dx]); });
     K.chapters = [...new Set(K.R.map(r => r.ch))];
     return K;
   };
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   K.mLab = i => { const [y, m] = K.months[i].split('-'); return MON[m - 1] + ' ' + y; };
   K.esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -20,15 +21,58 @@
   K.int = v => Math.round(v).toLocaleString('en-US');
   K.PCOL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00'};
   K.PNAME = {BB:'Bluebonnet', HW:'Heronwood', EC:'East Calder'};
-  K.payCol = i => i < 0 ? 'var(--muted)' : K.PCOL[K.D.dict.payer[i]];
-  K.payName = i => i < 0 ? 'none (held only)' : K.PNAME[K.D.dict.payer[i]];
+  K.payCol = i => i < 0 ? 'var(--muted)' : own(K.PCOL, K.D.dict.payer[i]) ? K.PCOL[K.D.dict.payer[i]] : K.CAT[i % K.CAT.length];
+  K.payName = i => i < 0 ? 'none (held only)' : own(K.PNAME, K.D.dict.payer[i]) ? K.PNAME[K.D.dict.payer[i]] : String(K.D.dict.payer[i]);
+  K.payers = () => K.D.dict.payer.map((_, i) => i);
+  // Mount SVG or HTML markup through DOMParser, never by assigning markup to an element (Power BI certification lint rejects that).
+  K.mount = (el, markup) => {
+    const svg = el.namespaceURI === 'http://www.w3.org/2000/svg';
+    const doc = new DOMParser().parseFromString(svg ? `<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>` : `<!DOCTYPE html><body>${markup}`, svg ? 'image/svg+xml' : 'text/html');
+    const src = svg ? doc.documentElement : doc.body;
+    el.replaceChildren(...[...src.childNodes].map(n => document.importNode(n, true)));
+    return el;
+  };
+  // Build the rows.json shape from plain objects keyed by role (for hosts such as Tableau or Power BI).
+  // {provider, practice, specialty, member, payer, service_date, paid, dx, dxdesc, bill_kind, held}; missing -> '(not given)'.
+  K.fromRows = function (objs) {
+    const NG = '(not given)', dict = {}, idx = {}, cols = ['provider','practice','specialty','member_key','payer','dx','bill_kind'];
+    cols.forEach(c => { dict[c] = []; idx[c] = new Map(); });
+    const id = (c, v) => { v = v == null || v === '' ? NG : String(v); let i = idx[c].get(v); if (i == null) { i = dict[c].length; dict[c].push(v); idx[c].set(v, i); } return i; };
+    // Dates: Y-M-D (1 or 2 digit parts) and M/D/YYYY are read as written, with no time zone shift. A Date object or another
+    // string form is read in local time. Anything that still fails gives null and the row is dropped (counted in K.D.dropped).
+    const ymd = (y, m, d) => { y = +y; m = +m; d = +d; const t = new Date(y, m - 1, d); return m >= 1 && m <= 12 && d >= 1 && t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d ? y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0') : null; };
+    const iso = v => {
+      if (v == null || v === '') return null;
+      if (v instanceof Date || typeof v === 'number') { const d = new Date(v); return isNaN(d) ? null : ymd(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+      const t = String(v).trim(); let m;
+      if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|[T\s])/.exec(t))) return ymd(m[1], m[2], m[3]);
+      if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:$|\s)/.exec(t))) return ymd(m[3], m[1], m[2]);
+      const d = new Date(t); return isNaN(d) ? null : ymd(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    };
+    const num = v => { if (typeof v === 'number') return isFinite(v) ? v : 0; let t = String(v == null ? '' : v).trim(); const neg = /^\(.*\)$/.test(t) || /^[-\u2212]/.test(t.replace(/^[($\s]+/, '')); t = t.replace(/[^0-9.]/g, ''); const x = parseFloat(t); return isNaN(x) ? 0 : neg ? -x : x; };
+    const heldOf = v => typeof v === 'number' ? v !== 0 : typeof v === 'boolean' ? v : /^(1|true|yes|y)$/i.test(String(v == null ? '' : v).trim());
+    const all = objs.map(o => ({o, ds: iso(o.service_date)})), good = all.filter(a => a.ds), badDate = all.length - good.length;
+    const ok = good.map(a => a.ds).sort();
+    const months = [];
+    if (ok.length) { let [y, m] = ok[0].slice(0, 7).split('-').map(Number); const end = ok[ok.length - 1].slice(0, 7);
+      for (;;) { const k = y + '-' + String(m).padStart(2, '0'); months.push(k); if (k >= end) break; if (++m > 12) { m = 1; y++; } } }
+    const mIdx = new Map(months.map((k, i) => [k, i]));
+    const dxdesc = [];
+    const rows = good.map(({o, ds}) => {
+      const dx = id('dx', o.dx); if (dxdesc[dx] == null) dxdesc[dx] = o.dxdesc ? String(o.dxdesc) : '';
+      return [id('provider', o.provider), id('practice', o.practice), id('specialty', o.specialty), id('member_key', o.member), id('payer', o.payer),
+        mIdx.get(ds.slice(0, 7)), +ds.slice(8, 10), num(o.paid), dx, id('bill_kind', o.bill_kind), heldOf(o.held) ? 1 : 0];
+    });
+    return K.init({months: months.length ? months : ['1970-01'], dict, dxdesc, rows, dropped: {badDate}});
+  };
   const KGRP = {OFFICE:0, OUTPT:1, ED:2, 'ED-PROF':2, INPT:3, 'INPT-PROF':3, SNF:4, 'SNF-PROF':4};
   K.kindG = [];
   K.KNAMES = ['Office','Outpatient','ER','Inpatient','Nursing facility','Other'];
   K.KCOL = ['#4b3fd1','#56B4E9','#D55E00','#6b4e9b','#8f8f9c','#c3c3cc'];
   K.CAT = ['#4b3fd1','#56B4E9','#E69F00','#009E73','#CC79A7','#0072B2','#D55E00','#8f8f9c','#6b4e9b','#2f8f5b','#b4372b','#F0E442'];
   const CH = {E:'Endocrine', F:'Mental health', I:'Circulatory', N:'Kidney', Z:'Checkups', H:'Ear and eye', J:'Respiratory', K:'Digestive', M:'Musculoskeletal', R:'Symptoms', O:'Pregnancy', P:'Newborn', S:'Injury', G:'Nervous system', L:'Skin', C:'Cancer', D:'Blood'};
-  const chapter = code => CH[code[0].toUpperCase()] || code[0].toUpperCase();
+  // A code that does not start with a letter (a number, or the '(not given)' placeholder) is chapter 'Other'.
+  const chapter = code => { const c = String(code == null ? '' : code).trim().charAt(0).toUpperCase(); return /^[A-Z]$/.test(c) ? (own(CH, c) ? CH[c] : c) : 'Other'; };
   K.reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---- keys a node or a link can be built on. name(id) gives a label.
@@ -53,7 +97,7 @@
     for (const r of rows) {
       if (r.mo < from || r.mo > to || (s.filter && !s.filter(r))) continue;
       const id = r[col]; let n = nodes.get(id);
-      if (!n) { n = {id, key:s.node + ':' + id, name:N.name(id), cl:0, held:0, paid:0, mem:new Set(), rows:[], py:[0, 0, 0], kind:[0, 0, 0, 0, 0, 0], mon:new Array(K.NM).fill(0), deg:0, nb:new Map()}; nodes.set(id, n); }
+      if (!n) { n = {id, key:s.node + ':' + id, name:N.name(id), cl:0, held:0, paid:0, mem:new Set(), rows:[], py:new Array(K.NP).fill(0), kind:[0, 0, 0, 0, 0, 0], mon:new Array(K.NM).fill(0), deg:0, nb:new Map()}; nodes.set(id, n); }
       n.rows.push(r); n.mem.add(r.m);
       if (r.held) n.held++; else { n.cl++; n.paid += r.paid; n.py[r.py] += r.paid; n.kind[r.kg] += r.paid; n.mon[r.mo] += r.paid; }
       if (V) { const v = r[V]; let set = byVia.get(v); if (!set) byVia.set(v, set = new Set()); set.add(id); }
@@ -65,6 +109,20 @@
     for (const n of nodes.values()) n.mainPy = n.paid > 0 ? n.py.indexOf(Math.max(...n.py)) : -1; // -1: only held chains
     return {nodes:[...nodes.values()].sort((a, b) => b.paid - a.paid), links, spec:s};
   };
+
+  // ---- recipes: read and change a slot by its path ('nodes.by', 'place.x', 'with.0.by')
+  K.get = (o, path) => path.split('.').reduce((v, k) => v == null ? v : v[k], o);
+  K.set = (o, path, val) => { const c = JSON.parse(JSON.stringify(o)), ks = path.split('.'); let t = c; ks.slice(0, -1).forEach((k, i) => { if (t[k] == null) t[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; t = t[k]; }); t[ks[ks.length - 1]] = val; return c; };
+  // measures a recipe can name, read off a relate() node
+  K.MEAS = {
+    paid: {label:'Paid', f:n => n.paid, fmt:v => K.usd(v), log:1},
+    patients: {label:'Patients', f:n => n.mem.size, fmt:v => K.int(v), log:1},
+    claims: {label:'Claims', f:n => n.cl + n.held, fmt:v => K.int(v), log:1},
+    avg: {label:'Paid per claim', f:n => n.cl ? n.paid / n.cl : 0, fmt:v => K.usd(v), log:1},
+    links: {label:'Links', f:n => n.deg, fmt:v => K.int(v), log:0},
+    held: {label:'Held chains', f:n => n.held, fmt:v => K.int(v), log:0},
+  };
+  K.label = v => (K.KEYS[v] && K.KEYS[v].many) || (K.MEAS[v] && K.MEAS[v].label) || String(v);
 
   // ---- layout and drawing helpers
   K.seeded = s => () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -119,7 +177,7 @@
       s += `<path d="M${p(r, a0)}A${r} ${r} 0 ${L} 1 ${p(r, a1)}L${p(ri, a1)}A${ri} ${ri} 0 ${L} 0 ${p(ri, a0)}Z" fill="${cols[i]}" stroke="var(--panel)" stroke-width=".8"/>`; a0 = a1; });
     return s;
   };
-  K.payRing = (x, y, r, n) => K.donut(x, y, r, n.py, [0, 1, 2].map(K.payCol));
+  K.payRing = (x, y, r, n) => K.donut(x, y, r, n.py, K.payers().map(K.payCol));
   K.spark = (x, y, w, h, vals, stroke = 'var(--ink2)') => { const mx = Math.max(1e-9, ...vals); return `<polyline points="${vals.map((v, i) => (x + i / (vals.length - 1) * w).toFixed(1) + ',' + (y + h - v / mx * h).toFixed(1)).join(' ')}" fill="none" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>`; };
   // stage(el, draw): makes an <svg> filling el, calls draw(svg, W, H) now and on resize. Returns the svg.
   K.stage = function (el, draw) {
@@ -130,7 +188,7 @@
   };
   // tooltip shared by every entry
   let tip = null;
-  K.tip = function (e, html) { if (!tip) { tip = document.createElement('div'); tip.className = 'hk-tip'; document.body.appendChild(tip); } tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; };
+  K.tip = function (e, html) { if (!tip) { tip = document.createElement('div'); tip.className = 'hk-tip'; document.body.appendChild(tip); } K.mount(tip, html); tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; };
   K.hideTip = () => { if (tip) tip.style.display = 'none'; };
   root.HK = K; root.HYBRIDS = root.HYBRIDS || [];
 })(typeof window !== 'undefined' ? window : globalThis);

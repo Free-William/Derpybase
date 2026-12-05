@@ -277,6 +277,20 @@ class Work(unittest.TestCase):
         self.assertEqual(sb.claim_state(f, state(f, self.any)), "settled")
         self.assertEqual(state(f, self.any)["owner"], "member:codex")
 
+    def test_a_claim_only_its_own_box_could_make_settles_at_once(self):
+        wid = sb.post_work(self.bus, "will", "on the sandbox", "box:sandbox", written_at=self.c.at(2.5))
+        self.claim("steward", wid, 3)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, wid)["owner"], "member:steward")
+        self.assertEqual(sb.claim_state(f, state(f, wid)), "settled")   # the steward is the sandbox's only writer
+        self.claim("codex", self.any, 4)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(sb.claim_state(f, state(f, self.any)), "settling")   # anyone could have claimed this one
+        self.claim("beast-claude", self.beast, 5)
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.beast)["owner"], "member:beast-claude")
+        self.assertEqual(sb.claim_state(f, state(f, self.beast)), "settling")   # the residents share BEAST
+
     def test_our_human_never_holds_a_claim_up(self):
         sb.say(self.bus, "will", "back in an hour", written_at=self.c.at(2.5))
         self.claim("codex", self.any, 3)
@@ -716,6 +730,27 @@ class Convergence(unittest.TestCase):
             json.dump([{"name": e["name"], "id": e["id"], "createdTime": sb.utc(e["at"])} for e in es], fh)
         f = sb.fold(sb.ListingBus(p, d).entries())
         self.assertEqual(sorted(r["state"] for r in f.ledger[-2:]), ["listed", "waiting"])
+
+
+    def test_a_file_written_here_folds_before_it_is_listed_and_lands_in_the_same_place(self):
+        d = tempfile.mkdtemp(prefix="sb-")
+        bus, c = new_bus()
+        sb.say(bus, "codex", "one", community="community:green", written_at=c.at(1))
+        es = bus.entries()
+        for e in es:
+            shutil.copy(os.path.join(bus.path, e["name"]), d)
+        p = os.path.join(d, "l.json")
+        with open(p, "w") as fh:
+            json.dump([{"name": e["name"], "id": e["id"], "createdTime": sb.utc(e["at"])} for e in es], fh)
+        lb = sb.ListingBus(p, d)
+        sb.say(lb, "codex", "two, not pushed yet", community="community:green", written_at=c.at(2))
+        ents = lb.entries()
+        local = [e["name"] for e in ents if e.get("local")]
+        self.assertEqual([n.split(".")[:2] for n in local], [["codex", "000002"]])
+        here = sb.fold(ents)
+        self.assertEqual(here.ledger[-1]["state"], "admitted")
+        shutil.copy(os.path.join(d, local[0]), bus.path)   # pushed: the folder bus gets the same store
+        self.assertEqual(sb.fold(bus.entries()).digest, here.digest)
 
 
 class Loop(unittest.TestCase):

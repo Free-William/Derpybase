@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. -->
+<!-- DERPYBase charts inside a Tableau worksheet (viz extension, DRAFT). Tableau's data and security layers decide
+     which rows arrive; the extension only draws them. The URL is a local test server: point it at wherever your
+     site hosts dist/ (HTTPS, and on your site's allow list). -->
+<manifest manifest-version="0.1" xmlns="http://www.tableau.com/xml/extension_manifest">
+  <worksheet-extension id="com.derpybase.viz.states" extension-version="0.1.0">
+    <default-locale>en_US</default-locale>
+    <name resource-id="name"/>
+    <description>DERPYBase chart with result states: partial, no eligible result and confirmed zero drawn apart</description>
+    <author name="Team DERPY" website="https://github.com/Free-William/Derpybase"/>
+    <min-api-version>1.12</min-api-version>
+    <source-location>
+      <url>http://localhost:8765/index.html</url>
+    </source-location>
+    <encoding id="x">
+      <display-name resource-id="x">Axis</display-name>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="1"/>
+    </encoding>
+    <encoding id="y">
+      <display-name resource-id="y">Values</display-name>
+      <role-spec><role-type>continuous-measure</role-type></role-spec>
+      <fields max-count="2"/>
+    </encoding>
+    <encoding id="color">
+      <display-name resource-id="color">Series</display-name>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="1"/>
+    </encoding>
+  </worksheet-extension>
+  <resources>
+    <resource id="name"><text locale="en_US">DERPYBase states</text></resource>
+    <resource id="x"><text locale="en_US">Axis</text></resource>
+    <resource id="y"><text locale="en_US">Values</text></resource>
+    <resource id="color"><text locale="en_US">Series</text></resource>
+  </resources>
+</manifest>

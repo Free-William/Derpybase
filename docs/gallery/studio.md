@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 23 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 25 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
+[Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Time-layered Sankey](#time-layered-sankey) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor)
 
 ## Slicers and click to cross-filter
 
@@ -138,7 +138,7 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 The tall side and the star hold the same facts in two shapes. Transposing gives one row per member with a column per attribute, which joins to the facts on the member key; the semantic layer then names each column and marks what a measure needs, such as PMPM needing Month or Year.
 
-Built with: An explainer page, drawn from the Studio sample.
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
@@ -150,7 +150,7 @@ Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../2
 
 The tall side finds who, and the star counts how much. Conditions on attributes combine cheaply on tall rows, and the resulting key set is semi-joined into the facts, where measures are computed as usual.
 
-Built with: An explainer page, drawn from the Studio sample.
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
@@ -222,11 +222,11 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 > **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/hybrids-build.gif" width="720" alt="The bench rebuilds &quot;Scatter that keeps its links&quot; in front of you: providers as nodes, links by shared patients, placed by links across and paid up, drawn as payer rings. Each piece snaps into the sentence and the picture follows.">
+<img src="../images/hybrids-build.gif" width="720" alt="Someone types &quot;doctors linked by shared diagnoses, claims against paid&quot; and the pieces snap in one by one as the scatter redraws. Then &quot;same but linked by shared providers&quot; is refused with the reason, and the bench offers shared patients instead.">
 
-**The bench rebuilds "Scatter that keeps its links" in front of you: providers as nodes, links by shared patients, placed by links across and paid up, drawn as payer rings. Each piece snaps into the sentence and the picture follows.**
+**Someone types "doctors linked by shared diagnoses, claims against paid" and the pieces snap in one by one as the scatter redraws. Then "same but linked by shared providers" is refused with the reason, and the bench offers shared patients instead.**
 
-Every hybrid is a sentence of pieces over the same 785 claim rows, so any of them can be rebuilt by picking pieces, or by typing the view you want. The plan comes from your words in the page, with no language model, and a piece that won't fit says why and offers the fix.
+The words are planned in the page, with no language model. Each step says which word set which piece, and a piece that will not fit says why and offers the fix.
 
 Built with: The hybrids bench: pieces, or a typed sentence.
 
@@ -287,6 +287,34 @@ Ten hybrids, each built independently by a different Claude agent (Haiku, Sonnet
 Built with: The hybrids bench: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
+
+## Tall to star, built from a sentence
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/build-tall-to-star.gif" width="720" alt="&quot;Fold the tall rows up to the star, centred on claims&quot; joins a member table to 32 claims worth $65,229; &quot;same but one big table&quot; copies every member column onto each claim row, with the same total.">
+
+**"Fold the tall rows up to the star, centred on claims" joins a member table to 32 claims worth $65,229; "same but one big table" copies every member column onto each claim row, with the same total.**
+
+The fold from tall rows to a star or to one big table is a form on the hybrids bench, so the join's shape is a piece anyone can swap.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
+
+## The hybrid layer, built from a sentence
+
+> **In review, [PR 63](https://github.com/Free-William/Derpybase/pull/63).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/build-hybrid-layer.gif" width="720" alt="&quot;Run the hybrid layer up to the semi-join&quot; lights 8 member keys that are 65+ and have heart failure; &quot;same but 65+ or heart failure, with no maturity guard&quot; widens the set to 58 and the bench says what switching the guard off lets in.">
+
+**"Run the hybrid layer up to the semi-join" lights 8 member keys that are 65+ and have heart failure; "same but 65+ or heart failure, with no maturity guard" widens the set to 58 and the bench says what switching the guard off lets in.**
+
+Who is in the set and how much they cost are separate steps, and each is a piece: where the run stops, AND or OR, and the maturity guard. The bench explains a piece it had to move.
+
+Built with: The hybrids bench: pieces, or a typed sentence.
+
+Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
 ## Campaign Studio builds a level-up advisor
 

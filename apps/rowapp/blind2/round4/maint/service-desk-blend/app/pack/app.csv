@@ -1,0 +1,17 @@
+key,value
+title,Beacon Service Desk
+subtitle,IT service management for Quillfeather Logistics (invented company)
+entity_name,Quillfeather Logistics Ltd.
+accent,#2a5bd7
+today,2026-12-03T17:00
+sla_p1,4
+sla_p1_before,8
+sla_p1_effective,2026-03-01
+sla_p2,8
+sla_p3,24
+sla_p4,72
+manager_limit,1000
+pause_attr,status
+pause_value,On hold
+pause_reason_attr,hold_type
+pause_reasons,Awaiting Caller

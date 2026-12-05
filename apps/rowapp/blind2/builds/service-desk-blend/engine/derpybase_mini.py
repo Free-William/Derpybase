@@ -1,0 +1,638 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""derpybase_mini v0.3.3: a small reference kernel for the DERPYBase pattern.
+
+What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
+one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
+audience filtering, and no performance work. Status: owner-run in the team's sandbox; source-reviewed by Codex
+(v0.1 in commons 890, v0.2 in 894, v0.3 in 927); v0.3.1 answers 927's three edges; v0.3.2 closes three stated limits
+(a file store, a calendar date check, no backdated admissions); v0.3.3 makes the file store durable under real
+kills and concurrent writers (D1: one write lock per operation, synchronous=FULL, all-or-nothing staging; see
+durability.py). v0.3.1 to v0.3.3 await review.
+
+What it implements (spec references in brackets), and the limits of each claim:
+  C1  One door: values reach the store only through admit(); approvals go through approve(), which records a
+      decision first. Both run as one atomic unit each.
+  C3  The dictionary is the gate: a value enters only if its attribute has an approved term with a meaning and a
+      supported type. The dictionary is itself data ('term:<attr>' rows) admitted through the same gate.
+  C5  Relationships are things: a link is an 'edge:' entity with from, kind, to and rule rows; why() lists them.
+  C6  Replace and archive: a new value, or the same value with a changed interval or provenance, supersedes the
+      current row, which is kept. Within one admission unit, rows of a key are taken in a declared authority order
+      (policy-approved first, then by source); a later agreeing row is recorded as corroboration, with its own
+      evidence, and never changes the stored row's approval.
+  C7  All or nothing: one admit() call is one admission unit (a SQLite savepoint). A refusal rolls back every
+      write of that unit (store rows, dictionary rows, holds, outcomes, the batch marker); its receipt survives.
+  C8  One meaning per key: a different meaning under an existing key is refused; a new key is accepted.
+  Origin and approval on every row; approved_by names the policy or decision. The DEFAULT policy approves
+      observed and supplied rows and leaves inferred rows proposed; a named policy may differ, and says so.
+  Holds: undecidable values are held with a named code and their full evidence (source, origin, interval).
+      retry_holds() needs a recorded decision whose subject names a scope; it retries only open holds in that
+      scope held no later than the decision, and releases a hold only if that hold's own retried row was admitted.
+      Releases and carries run inside the admission unit, before its commit receipt.
+  Clocks: recorded time (learned_at) and valid time (valid_from/valid_to). believed() answers "what did we know
+      at recorded time T about valid date D?". admit() refuses a recorded time earlier than the latest admission.
+  Storage: connect() opens a store in memory or in a SQLite file; each operation is one transaction under SQLite's
+      write lock (BEGIN IMMEDIATE, synchronous=FULL), so a file store keeps every committed unit across a restart or a
+      killed process and nothing from an interrupted one, and several processes can write one file in turn.
+  Receipts: every admission attempt (including refusals and empty batches) writes numbered steps; attempts are
+      kept separately, never overwritten. A success receipt is written only after all of the unit's work.
+  Spin-off: wiki_pages() renders the dictionary and relationships as Markdown (an invented-data demonstration;
+      it does no audience filtering).
+"""
+import contextlib
+import datetime
+import hashlib
+import json
+import re
+import sqlite3
+
+ORIGINS = ("observed", "inferred", "inherited", "supplied", "origin not recorded")
+TYPES = ("text", "integer", "decimal", "date", "code")
+SEED_TERM_ATTRS = ("meaning", "type", "unit", "allowed", "blank_meaning", "owner", "grain", "period_anchor")
+SEED_HASH = hashlib.sha256(json.dumps(SEED_TERM_ATTRS).encode()).hexdigest()
+DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "supplied")}
+STORE_VERSION = 1   # PRAGMA user_version of a file store with this schema
+BUSY_MS = 10000     # how long a writer waits for another process's unit to finish before giving up
+DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z", re.ASCII)
+
+SCHEMA = """
+CREATE TABLE intake (row_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL,
+  entity TEXT NOT NULL, attr TEXT NOT NULL, value TEXT, source TEXT NOT NULL, origin TEXT NOT NULL,
+  valid_from TEXT, valid_to TEXT, UNIQUE (batch_id, source_row, entity, attr));
+CREATE TABLE store (stmt_id INTEGER PRIMARY KEY, entity TEXT NOT NULL, attr TEXT NOT NULL, value TEXT,
+  source TEXT NOT NULL,
+  origin TEXT NOT NULL CHECK (origin IN ('observed','inferred','inherited','supplied','origin not recorded')),
+  approval TEXT NOT NULL CHECK (approval IN ('proposed','approved','rejected')), approved_by TEXT,
+  valid_from TEXT, valid_to TEXT, learned_at TEXT NOT NULL, superseded_at TEXT, superseded_by INTEGER,
+  came_from TEXT NOT NULL, admitted_in TEXT NOT NULL);
+CREATE TABLE holds (hold_id INTEGER PRIMARY KEY, batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT,
+  attr TEXT, value TEXT, source TEXT, origin TEXT, valid_from TEXT, valid_to TEXT, code TEXT NOT NULL,
+  reason TEXT NOT NULL, held_at TEXT NOT NULL, released_by TEXT, released_at TEXT, carried_to INTEGER);
+CREATE TABLE outcomes (batch_id TEXT NOT NULL, source_row TEXT NOT NULL, entity TEXT NOT NULL, attr TEXT NOT NULL,
+  outcome TEXT NOT NULL, ref INTEGER, value TEXT, source TEXT, origin TEXT,
+  PRIMARY KEY (batch_id, source_row, entity, attr));
+CREATE TABLE decisions (decision_id TEXT PRIMARY KEY, subject TEXT NOT NULL, choice TEXT NOT NULL,
+  reason TEXT NOT NULL, decided_by TEXT NOT NULL, decided_at TEXT NOT NULL);
+CREATE TABLE receipts (run_id TEXT NOT NULL, attempt INTEGER NOT NULL, step INTEGER NOT NULL, name TEXT NOT NULL,
+  read TEXT, wrote TEXT, check_name TEXT, result TEXT NOT NULL, detail TEXT, PRIMARY KEY (run_id, attempt, step));
+CREATE TABLE admitted_batches (batch_id TEXT PRIMARY KEY, run_id TEXT NOT NULL, learned_at TEXT NOT NULL,
+  input_hash TEXT NOT NULL, policy TEXT NOT NULL);
+CREATE VIEW current AS SELECT * FROM store WHERE superseded_at IS NULL;
+CREATE VIEW dictionary AS
+  SELECT substr(entity, 6) AS attr,
+    MAX(CASE WHEN attr='meaning' THEN value END) AS meaning,
+    MAX(CASE WHEN attr='type' THEN value END) AS type,
+    MAX(CASE WHEN attr='unit' THEN value END) AS unit,
+    MAX(CASE WHEN attr='allowed' THEN value END) AS allowed,
+    MAX(CASE WHEN attr='blank_meaning' THEN value END) AS blank_meaning,
+    MAX(CASE WHEN attr='owner' THEN value END) AS owner,
+    MAX(CASE WHEN attr='grain' THEN value END) AS grain,
+    MAX(CASE WHEN attr='period_anchor' THEN value END) AS period_anchor,
+    CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'
+         WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval
+  FROM current WHERE entity LIKE 'term:%' GROUP BY entity;
+CREATE VIEW relationships AS
+  SELECT entity AS edge,
+    MAX(CASE WHEN attr='from' THEN value END) AS from_entity,
+    MAX(CASE WHEN attr='kind' THEN value END) AS kind,
+    MAX(CASE WHEN attr='to' THEN value END) AS to_entity,
+    MAX(CASE WHEN attr='rule' THEN value END) AS rule,
+    CASE WHEN SUM(approval <> 'approved') = 0 THEN 'approved'
+         WHEN SUM(approval = 'rejected') > 0 THEN 'rejected' ELSE 'proposed' END AS approval,
+    MAX(origin) AS origin
+  FROM current WHERE entity LIKE 'edge:%' GROUP BY entity;
+"""
+
+
+class Refusal(Exception):
+    """The whole unit was refused; nothing it would have written remains (C7)."""
+    def __init__(self, reasons):
+        super().__init__("; ".join(reasons))
+        self.reasons = reasons
+
+
+def connect(path=":memory:"):
+    """Open a store: a new, empty one in memory by default, or a SQLite file at `path`, created if it's new and
+    reopened as it was if not. Each admission unit and approval is one SQLite transaction, so after a crash or
+    restart a file store holds every committed unit and nothing from an interrupted one."""
+    conn = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)
+    conn.execute("PRAGMA busy_timeout = %d" % BUSY_MS)
+    conn.execute("PRAGMA synchronous = FULL")   # a committed unit is on disk before commit returns (D1)
+    if conn.execute("PRAGMA user_version").fetchone()[0] == STORE_VERSION:
+        return conn
+    conn.execute("BEGIN IMMEDIATE")   # several processes may create the same new file at once: one wins, the rest reopen
+    version = conn.execute("PRAGMA user_version").fetchone()[0]
+    if version == STORE_VERSION:
+        conn.execute("COMMIT")
+        return conn
+    if version != 0 or conn.execute("SELECT 1 FROM sqlite_master").fetchone():
+        conn.execute("ROLLBACK")
+        conn.close()
+        raise Refusal(["%s is not a derpybase_mini store (schema version %d)" % (path, version)])
+    try:   # all or nothing
+        for statement in SCHEMA.split(";"):
+            if statement.strip():
+                conn.execute(statement)
+        conn.execute("PRAGMA user_version = %d" % STORE_VERSION)
+        conn.execute("COMMIT")
+    except BaseException:
+        conn.execute("ROLLBACK")
+        conn.close()
+        raise
+    return conn
+
+
+@contextlib.contextmanager
+def _writer(conn):
+    """One write lock for a whole operation (D1). Outside a caller's transaction, take SQLite's write lock up front
+    (BEGIN IMMEDIATE), so the recorded-time check and the unit it guards can't interleave with another process's
+    writes; a second writer waits up to BUSY_MS instead of failing. An ordinary error (a Refusal, or a finalize
+    failure) commits what the operation chose to keep: its savepoint already rolled the unit back, and its refusal
+    receipt stays. Anything else (KeyboardInterrupt, SystemExit) rolls the whole operation back. Inside a caller's
+    transaction, the caller owns commit and rollback."""
+    if conn.in_transaction:
+        yield
+        return
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        yield
+    except Exception:
+        if conn.in_transaction:
+            conn.execute("COMMIT")
+        raise
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    if conn.in_transaction:
+        conn.execute("COMMIT")
+
+
+def stage(conn, batch_id, rows):
+    """Put rows into intake (unvalidated: shape is not trust). Re-staging an identical row is a no-op; staging
+    DIFFERENT content under an existing (batch, source_row, entity, attr) key is refused, so a retry can't quietly
+    change its input. rows: dicts with source_row, entity, attr, value, source, origin, valid_from, valid_to.
+    All rows of one call are staged together or not at all."""
+    with _writer(conn):
+        conn.execute("SAVEPOINT staging")
+        try:
+            _stage_rows(conn, batch_id, rows)
+            conn.execute("RELEASE staging")
+        except Exception:
+            conn.execute("ROLLBACK TO staging")
+            conn.execute("RELEASE staging")
+            raise
+
+
+def _stage_rows(conn, batch_id, rows):
+    for r in rows:
+        rec = (batch_id, r["source_row"], r["entity"], r["attr"], r.get("value"), r["source"],
+               r.get("origin") or "origin not recorded", r.get("valid_from"), r.get("valid_to"))
+        old = conn.execute("SELECT value, source, origin, valid_from, valid_to FROM intake WHERE batch_id=? AND source_row=?"
+                           " AND entity=? AND attr=?", rec[:4]).fetchone()
+        if old is None:
+            conn.execute("INSERT INTO intake (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to)"
+                         " VALUES (?,?,?,?,?,?,?,?,?)", rec)
+        elif tuple(old) != rec[4:]:
+            raise Refusal(["%s/%s: different content staged under an existing key; use a new batch" % (batch_id, r["source_row"])])
+
+
+def _term(conn, attr):
+    cur = conn.execute("SELECT * FROM dictionary WHERE attr = ?", (attr,))
+    row = cur.fetchone()
+    return dict(zip([d[0] for d in cur.description], row)) if row else None
+
+
+def _type_ok(typ, value):
+    if typ not in TYPES:
+        return False   # an unsupported type never validates anything
+    if typ in ("text", "code"):
+        return True
+    s = value.strip()
+    if typ == "integer":
+        return s.lstrip("-").isdigit()
+    if typ == "decimal":
+        return s.count(".") <= 1 and s.replace(".", "", 1).lstrip("-").isdigit()
+    if typ == "date":   # YYYY-MM-DD, and a real calendar day (31 February is refused)
+        if not DATE_RE.fullmatch(s):
+            return False
+        parts = s.split("-")
+        try:
+            datetime.date(int(parts[0]), int(parts[1]), int(parts[2]))
+        except ValueError:
+            return False
+        return True
+    return False
+
+
+def _latest_time(conn):
+    """The latest recorded time anywhere in the store: admissions, approvals, supersessions and decisions."""
+    return conn.execute("SELECT MAX(t) FROM (SELECT MAX(learned_at) AS t FROM store UNION ALL SELECT MAX(superseded_at)"
+                        " FROM store UNION ALL SELECT MAX(decided_at) FROM decisions UNION ALL SELECT MAX(learned_at)"
+                        " FROM admitted_batches)").fetchone()[0]
+
+
+def _time_problem(conn, at):
+    """Why recorded time `at` can't be used, or None. Times are compared as text, so a store keeps one UTC shape
+    (YYYY-MM-DDTHH:MMZ, or with seconds), and a new time may not be earlier than anything already recorded."""
+    if not isinstance(at, str) or not TIME_RE.fullmatch(at):
+        return "recorded time %r isn't a UTC time of the form YYYY-MM-DDTHH:MMZ (or with seconds)" % (at,)
+    latest = _latest_time(conn)
+    if latest is None:
+        return None
+    if len(latest) != len(at):
+        return "recorded time %s doesn't match the store's shape (%s); one store keeps one shape" % (at, latest)
+    if at < latest:
+        return ("recorded time %s is earlier than the latest recorded time (%s); a backdated write would rewrite what"
+                " we believed" % (at, latest))
+    return None
+
+
+def _receipts(conn, run_id, steps):
+    attempt = conn.execute("SELECT IFNULL(MAX(attempt), 0) + 1 FROM receipts WHERE run_id = ?", (run_id,)).fetchone()[0]
+    conn.executemany("INSERT INTO receipts VALUES (?,?,?,?,?,?,?,?,?)",
+                     [(run_id, attempt, i + 1) + s for i, s in enumerate(steps)])
+    return attempt
+
+
+def _input_hash(rows, policy):
+    return hashlib.sha256(json.dumps([list(r[1:]) for r in rows] + [policy["name"], sorted(policy["auto_approve"])],
+                                     default=str).encode()).hexdigest()
+
+
+def admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
+    """The gate: admit one batch as one admission unit, under one write lock (see _admit and _writer)."""
+    with _writer(conn):
+        return _admit(conn, batch_id, learned_at, policy, run_id, finalize)
+
+
+def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
+    """The gate: admit one batch from intake as ONE admission unit (C1, C3, C7).
+
+    Refuses the whole unit (raising Refusal; nothing from the unit remains except its receipt) on: an empty batch,
+    an undefined attribute or one whose term is unapproved, lacks a meaning or type, or names an unsupported type;
+    a value of the wrong type; a dictionary row outside the seed; a different meaning under an existing key (C8);
+    a repeated batch ID whose input or policy differs from the first admission.
+    Holds (not refuses) a blank with no declared meaning, a code outside its declared domain, and every row of a key
+    on which two sources disagree within the batch. Replaces and archives existing values (C6). Rows of one key are
+    taken in the declared authority order (see _authority), so input order never decides which source is stored.
+    `finalize(conn)`, if given, runs inside the unit after the gates and before the commit receipt; if it fails, the
+    whole unit is refused and its receipt records the failure (retry_holds uses this for releases and carries)."""
+    policy = policy or DEFAULT_POLICY
+    run_id = run_id or "run:" + batch_id
+    rows = conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
+                        " WHERE batch_id = ? ORDER BY row_id", (batch_id,)).fetchall()
+    ihash = _input_hash(rows, policy)
+    steps = []
+
+    def step(name, read, wrote, check, result, detail=""):
+        steps.append((name, read, wrote, check, result, detail))
+
+    prior = conn.execute("SELECT input_hash FROM admitted_batches WHERE batch_id = ?", (batch_id,)).fetchone()
+    if prior:
+        same = prior[0] == ihash
+        step("check prior admission", "admitted_batches", "", "a retry must match its first input and policy",
+             "pass" if same else "fail", "identical retry: nothing to do" if same else "input or policy changed")
+        _receipts(conn, run_id, steps)
+        if not same:
+            raise Refusal(["batch %s was already admitted with different input or policy; use a new batch" % batch_id])
+        return {"run_id": run_id, "admitted": 0, "held": 0, "note": "already admitted (identical retry)"}
+    problem = _time_problem(conn, learned_at)
+    if problem:   # receipts name this step only when it fails
+        step("check recorded time", "store, decisions", "", "one UTC shape; recorded time never moves backwards", "fail", problem)
+        _receipts(conn, run_id, steps)
+        raise Refusal([problem])
+    step("read intake", "intake[%s]" % batch_id, "", "batch is not empty", "pass" if rows else "fail", "%d rows" % len(rows))
+    if not rows:
+        _receipts(conn, run_id, steps)
+        raise Refusal(["batch %s has no rows" % batch_id])
+
+    conn.execute("SAVEPOINT unit")
+    try:
+        refusals, admitted, held = [], 0, 0
+        ordered = sorted(rows, key=_authority(policy))
+        term_rows = [r for r in ordered if r[2].startswith("term:")]
+        data_rows = [r for r in ordered if not r[2].startswith("term:")]
+        # 1. Dictionary rows first, so data in the same unit can use them (C3 still applies to them).
+        for (_rid, srow, ent, attr, value, source, origin, vf, vt) in term_rows:
+            if attr not in SEED_TERM_ATTRS:
+                refusals.append("%s: '%s' is not a dictionary attribute (seed %s)" % (srow, attr, SEED_HASH[:12]))
+                continue
+            if attr == "type" and value not in TYPES:
+                refusals.append("%s: '%s' is not a supported type %s" % (srow, value, TYPES))
+                continue
+            if attr == "meaning":
+                existing = _term(conn, ent[5:])
+                if existing and existing["meaning"] and existing["meaning"] != value:
+                    refusals.append("%s: key '%s' already means '%s'; a different meaning needs a different key (C8)"
+                                    % (srow, ent[5:], existing["meaning"]))
+                    continue
+            admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        step("admit dictionary rows", "intake term:*", "store term:*", "seed attributes; supported types; one meaning per key (C8)",
+             "fail" if refusals else "pass", "; ".join(refusals))
+        # 2. Data rows. Keys on which sources disagree in this batch are held in full: no winner by arrival order.
+        by_key = {}
+        for r in data_rows:
+            by_key.setdefault((r[2], r[3], r[7]), set()).add(r[4])
+        conflicted = {k for k, vals in by_key.items() if len(vals) > 1}
+        bad_interval = set()
+        for (_rid, srow, ent, attr, value, source, origin, vf, vt) in data_rows:
+            ev = (source, origin, vf, vt)
+            if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
+                admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+                continue
+            term = _term(conn, attr)
+            if term is None or not term["meaning"] or not term["type"]:
+                refusals.append("%s: attribute '%s' has no complete dictionary entry (meaning and type) (C3)" % (srow, attr))
+                continue
+            if term["approval"] != "approved":
+                refusals.append("%s: attribute '%s' is only %s in the dictionary (C3)" % (srow, attr, term["approval"]))
+                continue
+            if term["type"] not in TYPES:
+                refusals.append("%s: attribute '%s' declares an unsupported type '%s'" % (srow, attr, term["type"]))
+                continue
+            bad = [d for d in (vf, vt) if d is not None and not _type_ok("date", d)]
+            if bad:
+                if srow not in bad_interval:   # one reason per source row, naming the first attribute it reached
+                    bad_interval.add(srow)
+                    refusals.append("%s: valid interval %r on '%s' isn't a calendar date (YYYY-MM-DD); reported once"
+                                    " per source row" % (srow, bad[0], attr))
+                continue
+            if (ent, attr, vf) in conflicted:
+                held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
+                              "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)
+                continue
+            if value is None or value.strip() == "":
+                if term["blank_meaning"]:
+                    value = None   # a declared blank: admitted; its meaning lives in the dictionary
+                else:
+                    held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-BLANK",
+                                  "blank with no declared meaning for '%s'" % attr, learned_at)
+                    continue
+            elif not _type_ok(term["type"], value):
+                refusals.append("%s: '%s' is not a valid %s for '%s'" % (srow, value, term["type"], attr))
+                continue
+            if value is not None and term["type"] == "code" and term["allowed"]:
+                if value not in [a.strip() for a in term["allowed"].split("|")]:
+                    held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-UNKNOWN-CODE",
+                                  "'%s' is outside the declared domain of '%s'" % (value, attr), learned_at)
+                    continue
+            admitted += _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, run_id)
+        step("gate data rows", "intake data", "store, holds", "complete approved term; type; domain; conflicts held",
+             "fail" if refusals else "pass", "; ".join(refusals))
+        if refusals:
+            raise Refusal(refusals)
+        conn.execute("INSERT INTO admitted_batches VALUES (?,?,?,?,?)", (batch_id, run_id, learned_at, ihash, policy["name"]))
+        if finalize:
+            try:
+                fin = finalize(conn)
+            except Exception as e:
+                step("finalize", "outcomes", "holds", "follow-up work succeeds inside the unit", "fail", str(e)[:200])
+                raise
+            step("finalize", "outcomes", "holds", "follow-up work succeeds inside the unit", "pass", fin)
+        commit = ("commit admission unit", "", "store", "all or nothing", "pass", "%d admitted, %d held" % (admitted, held))
+        # the success receipt is part of the unit, written after all its work; the commit step lives only in that
+        # receipt, so if writing it fails, the refusal receipt below never claims a commit (Codex 927.1)
+        _receipts(conn, run_id, steps + [commit])
+        conn.execute("RELEASE unit")
+    except Exception as e:
+        conn.execute("ROLLBACK TO unit")
+        conn.execute("RELEASE unit")
+        step("refuse admission unit", "", "", "nothing from the unit remains", "pass", "rolled back: %s" % str(e)[:200])
+        _receipts(conn, run_id, steps)   # the refusal receipt survives the rollback
+        raise
+    return {"run_id": run_id, "admitted": admitted, "held": held}
+
+
+def _outcome(conn, batch_id, srow, ent, attr, outcome, ref, value, source, origin):
+    """Every row's fate, with its own evidence, so both sides of a corroboration stay readable without intake."""
+    conn.execute("INSERT INTO outcomes VALUES (?,?,?,?,?,?,?,?,?)", (batch_id, srow, ent, attr, outcome, ref, value, source, origin))
+
+
+def _authority(policy):
+    """The declared authority order for rows of one key within one unit: rows the policy approves come before rows it
+    leaves proposed, then by source, origin and source row. The first is stored; agreeing rows after it corroborate.
+    Input order never decides which source is stored, and corroboration never changes anyone's approval."""
+    def key(r):
+        _rid, srow, ent, attr, value, source, origin, vf, vt = r
+        return (ent, attr, vf or "", 0 if origin in policy["auto_approve"] else 1, source, origin, srow)
+    return key
+
+
+def _write(conn, batch_id, srow, ent, attr, value, source, origin, policy, vf, vt, learned_at, came_from):
+    approved = origin in policy["auto_approve"]
+    old = conn.execute("SELECT stmt_id, value, valid_to, source, origin, admitted_in FROM current WHERE entity=? AND attr=?"
+                       " AND IFNULL(valid_from,'')=IFNULL(?,'')", (ent, attr, vf)).fetchone()
+    if old and (old[1], old[2], old[3], old[4]) == (value, vt, source, origin):
+        _outcome(conn, batch_id, srow, ent, attr, "unchanged", old[0], value, source, origin)
+        return 0   # nothing material changed
+    restated = old and conn.execute("SELECT 1 FROM outcomes WHERE batch_id=? AND ref=? AND outcome='unchanged'",
+                                    (batch_id, old[0])).fetchone()
+    if old and (old[5] == batch_id or restated) and (old[1], old[2]) == (value, vt):
+        # admitted in this unit, or restated unchanged in this unit (Codex 927.3): the winner stays, this is evidence
+        _outcome(conn, batch_id, srow, ent, attr, "corroborated", old[0], value, source, origin)
+        return 0   # a second source agrees within this same admission unit: corroboration, not a new version
+    cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
+                       " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (ent, attr, value, source, origin, "approved" if approved else "proposed",
+                        policy["name"] if approved else None, vf, vt, learned_at, came_from, batch_id))
+    if old:   # C6: replace and archive (a changed value, interval or provenance)
+        conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (learned_at, cur.lastrowid, old[0]))
+    _outcome(conn, batch_id, srow, ent, attr, "admitted", cur.lastrowid, value, source, origin)
+    return 1
+
+
+def _hold(conn, batch_id, srow, ent, attr, value, ev, code, reason, at):
+    source, origin, vf, vt = ev
+    cur = conn.execute("INSERT INTO holds (batch_id, source_row, entity, attr, value, source, origin, valid_from, valid_to,"
+                       " code, reason, held_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                       (batch_id, srow, ent, attr, value, source, origin, vf, vt, code, reason, at))
+    _outcome(conn, batch_id, srow, ent, attr, "held", cur.lastrowid, value, source, origin)
+    return 1
+
+
+def decide(conn, decision_id, subject, choice, reason, decided_by, decided_at):
+    """Record a decision as a row. Decisions are never edits: what they change goes through the gate or approve().
+    Its time follows the same rule as an admission's: one UTC shape, never earlier than anything already recorded."""
+    with _writer(conn):
+        problem = _time_problem(conn, decided_at)
+        if problem:
+            raise Refusal([problem])
+        conn.execute("INSERT INTO decisions VALUES (?,?,?,?,?,?)", (decision_id, subject, choice, reason, decided_by, decided_at))
+
+
+def approve(conn, entity, decided_by, decision_id, at, attr=None):
+    """Approve proposed rows as one atomic unit, under one write lock (see _approve and _writer)."""
+    with _writer(conn):
+        return _approve(conn, entity, decided_by, decision_id, at, attr)
+
+
+def _approve(conn, entity, decided_by, decision_id, at, attr=None):
+    """Approve proposed rows (all of an entity's, or one attribute's) as ONE atomic unit: record the decision, then
+    replace each proposed row with an approved copy bound to that decision (C6). Refuses if nothing is proposed or
+    the decision ID is already used. The proposed rows stay in history."""
+    q = "SELECT stmt_id, attr, value, source, origin, valid_from, valid_to FROM current WHERE entity=? AND approval='proposed'"
+    args = (entity,) if not attr else (entity, attr)
+    if attr:
+        q += " AND attr=?"
+    conn.execute("SAVEPOINT approval")
+    try:
+        rows = conn.execute(q, args).fetchall()
+        if not rows:
+            raise Refusal(["nothing proposed for %s%s" % (entity, "." + attr if attr else "")])
+        if conn.execute("SELECT 1 FROM decisions WHERE decision_id=?", (decision_id,)).fetchone():
+            raise Refusal(["decision %s already exists" % decision_id])
+        decide(conn, decision_id, entity + ("." + attr if attr else ""), "approve", "approved by %s" % decided_by, decided_by, at)
+        for (sid, a, value, source, origin, vf, vt) in rows:
+            cur = conn.execute("INSERT INTO store (entity, attr, value, source, origin, approval, approved_by, valid_from, valid_to,"
+                               " learned_at, came_from, admitted_in) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                               (entity, a, value, source, origin, "approved", decision_id, vf, vt, at, decision_id, decision_id))
+            conn.execute("UPDATE store SET superseded_at=?, superseded_by=? WHERE stmt_id=?", (at, cur.lastrowid, sid))
+        conn.execute("RELEASE approval")
+    except Exception:
+        conn.execute("ROLLBACK TO approval")
+        conn.execute("RELEASE approval")
+        raise
+
+
+def _decision_scope(subject):
+    """Which holds a decision may release, read from its subject: 'term:<attr>' (holds on that attribute) or
+    'holds:<id>,<id>' (those holds). Any other subject names no hold scope."""
+    if subject.startswith("term:") and len(subject) > 5:
+        return ("attr", subject[5:])
+    if subject.startswith("holds:"):
+        ids = [s.strip() for s in subject[6:].split(",")]
+        if ids and all(i.isdigit() for i in ids):
+            return ("holds", {int(i) for i in ids})
+    return None
+
+
+def _in_scope(scope, hold_id, attr):
+    return attr == scope[1] if scope[0] == "attr" else hold_id in scope[1]
+
+
+def retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=("HOLD-UNKNOWN-CODE", "HOLD-BLANK")):
+    """Retry the holds a decision covers, staging and admitting them under one write lock (see _retry_holds)."""
+    with _writer(conn):
+        return _retry_holds(conn, new_batch_id, learned_at, decision_id, policy, codes)
+
+
+def _retry_holds(conn, new_batch_id, learned_at, decision_id, policy=None, codes=("HOLD-UNKNOWN-CODE", "HOLD-BLANK")):
+    """After a recorded decision (for example, a code added to a domain through the gate), re-stage the open holds
+    that decision covers and admit them as a new batch, with their ORIGINAL source, origin and valid interval.
+
+    The decision is bound to its holds: its subject must name a scope ('term:<attr>' or 'holds:<id>,...', see
+    _decision_scope), and only open holds of the given codes, inside that scope, held no later than the decision, are
+    retried. A decision that covers none is refused. A hold is released only if THAT hold's retried row was admitted
+    (or corroborated an admission in the same retry); a row held again carries its hold forward (carried_to points at
+    the new, open hold); a row stored unchanged keeps its hold open. Releases and carries run inside the admission
+    unit, before its commit receipt, so a failure there refuses the whole retry and its receipt says so. The kernel
+    checks the decision's scope and time, not whether its reasoning justifies the release: that is the gate's job, and
+    a released row has passed it. Conflicts (HOLD-CONFLICT) need a decision about which source wins, not a retry."""
+    dec = conn.execute("SELECT subject, decided_at FROM decisions WHERE decision_id=?", (decision_id,)).fetchone()
+    if not dec:
+        raise Refusal(["decision %s is not recorded; record it before retrying holds" % decision_id])
+    if learned_at < dec[1]:
+        raise Refusal(["retry at %s is earlier than decision %s (decided %s); a release cannot precede its decision"
+                       % (learned_at, decision_id, dec[1])])
+    problem = _time_problem(conn, learned_at)
+    if problem:
+        raise Refusal([problem])   # before staging anything
+    scope = _decision_scope(dec[0])
+    if scope is None:
+        raise Refusal(["decision %s has subject %r, which names no hold scope ('term:<attr>' or 'holds:<id>,...')"
+                       % (decision_id, dec[0])])
+    marks = ",".join("?" * len(codes))
+    held = conn.execute("SELECT hold_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM holds"
+                        " WHERE released_by IS NULL AND carried_to IS NULL AND held_at <= ? AND code IN (%s)" % marks,
+                        (dec[1],) + tuple(codes)).fetchall()
+    eligible = [h for h in held if _in_scope(scope, h[0], h[3])]
+    if not eligible:
+        raise Refusal(["decision %s (%s) covers no open holds of %s held by %s" % (decision_id, dec[0], "/".join(codes), dec[1])])
+    stage(conn, new_batch_id, [{"source_row": "retry-of-hold-%d" % h, "entity": e, "attr": a, "value": v, "source": s,
+                                "origin": o, "valid_from": vf, "valid_to": vt} for (h, sr, e, a, v, s, o, vf, vt) in eligible])
+    counts = {"released": 0, "carried": 0}
+
+    def finalize(c):
+        for (h, sr, e, a, v, s, o, vf, vt) in eligible:
+            out = c.execute("SELECT outcome, ref FROM outcomes WHERE batch_id=? AND source_row=? AND entity=? AND attr=?",
+                            (new_batch_id, "retry-of-hold-%d" % h, e, a)).fetchone()
+            if out and out[0] in ("admitted", "corroborated"):
+                c.execute("UPDATE holds SET released_by=?, released_at=? WHERE hold_id=?", (decision_id, learned_at, h))
+                counts["released"] += 1
+            elif out and out[0] == "held":
+                c.execute("UPDATE holds SET carried_to=? WHERE hold_id=?", (out[1], h))
+                counts["carried"] += 1
+        return "%d released by %s, %d carried forward" % (counts["released"], decision_id, counts["carried"])
+
+    result = admit(conn, new_batch_id, learned_at, policy, finalize=finalize)
+    result["released"] = counts["released"]
+    return result
+
+
+def believed(conn, recorded_at, valid_on=None):
+    """Two clocks: rows the store believed at recorded time `recorded_at` (learned by then, not yet superseded by
+    then), optionally restricted to facts valid on date `valid_on` (rows without an interval count as always valid)."""
+    q = ("SELECT entity, attr, value, approval, origin, valid_from, valid_to, learned_at FROM store WHERE learned_at <= ?"
+         " AND (superseded_at IS NULL OR superseded_at > ?)")
+    args = [recorded_at, recorded_at]
+    if valid_on:
+        q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to >= ?)"
+        args += [valid_on, valid_on]
+    return conn.execute(q + " ORDER BY entity, attr, valid_from", args).fetchall()
+
+
+def as_of(conn, recorded_at):
+    """A recorded-time view only (what we knew at `recorded_at`, across all valid times). See believed()."""
+    return [r[:5] + (r[7],) for r in believed(conn, recorded_at)]
+
+
+def values(conn, require_approved=False):
+    """The values view. A spin-off that needs approved values refuses proposed ones (habit 11)."""
+    rows = conn.execute("SELECT entity, attr, value, approval, origin FROM current WHERE entity NOT LIKE 'term:%'"
+                        " AND entity NOT LIKE 'edge:%' ORDER BY entity, attr").fetchall()
+    if require_approved:
+        pending = [r for r in rows if r[3] != "approved"]
+        if pending:
+            raise Refusal(["%s.%s is %s, and this spin-off needs approved values" % (r[0], r[1], r[3]) for r in pending])
+    return rows
+
+
+def why(conn, entity):
+    """Every link into or out of an entity, with the rule that made it and its approval."""
+    return conn.execute("SELECT edge, from_entity, kind, to_entity, rule, approval, origin FROM relationships"
+                        " WHERE from_entity = ? OR to_entity = ? ORDER BY edge", (entity, entity)).fetchall()
+
+
+def receipts(conn, run_id, attempt=None):
+    """Receipt steps for a run: the latest attempt by default."""
+    if attempt is None:
+        attempt = conn.execute("SELECT MAX(attempt) FROM receipts WHERE run_id=?", (run_id,)).fetchone()[0]
+    return conn.execute("SELECT step, name, check_name, result, detail FROM receipts WHERE run_id=? AND attempt=? ORDER BY step",
+                        (run_id, attempt)).fetchall()
+
+
+def wiki_pages(conn):
+    """A generated spin-off: one Markdown page per dictionary term, plus an index, never hand-written. Proposed terms
+    carry a visible badge; each page lists the links that touch it. An invented-data demonstration: it does no
+    audience filtering (the proposed local.wiki module must filter before building any page)."""
+    pages = {}
+    edges = conn.execute("SELECT from_entity, kind, to_entity, rule, approval FROM relationships").fetchall()
+    for t in conn.execute("SELECT attr, meaning, type, unit, allowed, blank_meaning, owner, grain, period_anchor, approval"
+                          " FROM dictionary ORDER BY attr").fetchall():
+        attr, meaning, typ, unit, allowed, blank, owner, grain, anchor, approval = t
+        badge = "" if approval == "approved" else " **[%s]**" % approval
+        lines = ["# %s%s" % (attr, badge), "", meaning or "_no meaning recorded_", "", "| Property | Value |", "|---|---|"]
+        for k, v in (("type", typ), ("unit", unit), ("allowed values", allowed), ("blank means", blank),
+                     ("owner", owner), ("grain", grain), ("period anchor", anchor)):
+            if v:
+                lines.append("| %s | %s |" % (k, v))
+        links = [e for e in edges if e[0] == "term:" + attr or e[2] == "term:" + attr]
+        if links:
+            lines += ["", "## What links here", ""]
+            for f, k, to, rule, appr in links:
+                lines.append("- %s **%s** %s (rule: %s; %s)" % (f, k, to, rule, appr))
+        pages["%s.md" % attr] = "\n".join(lines) + "\n"
+    pages["index.md"] = "\n".join(["# Dictionary", ""] + ["- [%s](%s)" % (p[:-3], p) for p in sorted(pages)]) + "\n"
+    return pages

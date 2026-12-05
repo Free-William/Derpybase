@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node flow/test_mobile.js)
+# exit 0
+18/18 phone checks passed
+

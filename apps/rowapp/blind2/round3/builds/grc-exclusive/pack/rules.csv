@@ -1,0 +1,62 @@
+attr,from,to,requires,message,mode
+status,(new),Identified,kind == 'risk',a new risk starts as Identified,
+status,(new),Planned,kind == 'test',a new control test starts as Planned,
+status,(new),Open,kind == 'issue',a new issue starts as Open,
+status,(new),Draft,kind == 'policy',a new policy starts as Draft,
+status,(new),Requested,kind == 'exception',a new policy exception starts as Requested,
+status,(new),Active,kind == 'requirement' or kind == 'control',a new requirement or control starts as Active,
+status,Identified,Assessed,,,
+status,Identified,Assessed,owner != '',assign a risk owner first,guard
+status,Identified,Assessed,likelihood != '' and impact != '' and res_likelihood != '' and res_impact != '',score inherent and residual likelihood and impact first,guard
+status,Identified,Assessed,residual <= inherent,residual risk can't be higher than inherent risk,guard
+status,Assessed,Monitored,,,
+status,Assessed,Monitored,treatment != '',choose a treatment first,guard
+status,Assessed,Monitored,treatment != 'Mitigate' or controls > 0,a risk treated by mitigation needs at least one linked control,guard
+status,Assessed,Monitored,treatment != 'Accept' or (acceptor != '' and acceptor != owner and accept_until != ''),an accepted risk needs an acceptor other than the owner and an end date,guard
+status,Assessed,Monitored,"treatment != 'Accept' or residual <= param('appetite') or get(acceptor, 'role') == 'Chief Risk Officer'",only the Chief Risk Officer can accept a risk above appetite,guard
+status,Monitored,Assessed,,,
+status,Monitored,Closed,,,
+status,Monitored,Closed,treatment == 'Avoid' or residual <= param('appetite'),"a risk above appetite can't be closed,  avoid it or reduce it first",guard
+status,Closed,Identified,,,
+status,Planned,In progress,,,
+status,Planned,In progress,tester != '',assign a tester first,guard
+status,Planned,In progress,tester != control_owner,the tester must be independent of the control owner,guard
+status,Planned,In progress,"get(tester, 'role') == 'Internal Auditor' or get(tester, 'role') == 'Compliance Officer'",only internal audit or compliance can test controls,guard
+status,In progress,Passed,,,
+status,In progress,Passed,evidence != '' and conclusion != '',attach evidence and write a conclusion first,guard
+status,In progress,Passed,num(sample_size) >= param('min_sample'),the sample is below the minimum sample size,guard
+status,In progress,Passed,exceptions_found != '' and num(exceptions_found) == 0,a test with sample exceptions can't pass,guard
+status,In progress,Failed,,,
+status,In progress,Failed,conclusion != '',write a conclusion first,guard
+status,In progress,Failed,issues > 0,a failed test must raise an issue,guard
+status,Open,In remediation,,,
+status,Open,In remediation,owner != '' and plan != '' and due != '',"an issue needs an owner, a plan and a due date before remediation starts",guard
+status,In remediation,Pending validation,,,
+status,In remediation,Pending validation,remediation_note != '',describe what was remediated first,guard
+status,Pending validation,In remediation,,,
+status,Pending validation,Closed,,,
+status,Pending validation,Closed,validator != '' and validator != owner,the validator must be independent of the issue owner,guard
+status,Pending validation,Closed,"get(validator, 'role') == 'Internal Auditor' or get(validator, 'role') == 'Compliance Officer'",only internal audit or compliance can validate remediation,guard
+status,Open,Risk accepted,,,
+status,In remediation,Risk accepted,,,
+status,*,Risk accepted,severity != 'Critical',"a critical issue can't be risk-accepted; it must be remediated",guard
+status,*,Risk accepted,"get(acceptor, 'role') == 'Chief Risk Officer' and acceptor != owner",only the Chief Risk Officer can accept an issue and not as its owner,guard
+status,Draft,In review,,,
+status,Draft,In review,description != '' and owner != '',a policy needs a description and an owner before review,guard
+status,In review,Draft,,,
+status,In review,Approved,,,
+status,In review,Approved,approver != '' and approver != author,the approver can't be the author,guard
+status,In review,Approved,"get(approver, 'role') == 'Compliance Officer' or get(approver, 'role') == 'Chief Risk Officer'",only the Compliance Officer or Chief Risk Officer can approve a policy,guard
+status,In review,Approved,"effective != '' and next_review != '' and days(effective, next_review) <= param('review_max_days')",set an effective date and a next review no more than a year later,guard
+status,Approved,Draft,,,
+status,Approved,Retired,,,
+status,Approved,Retired,exceptions_active == 0,a policy with granted exceptions can't be retired,guard
+status,Requested,Granted,,,
+status,Requested,Granted,justification != '' and expires != '',an exception needs a justification and an expiry date,guard
+status,Requested,Granted,approver != '' and approver != requester,the approver can't be the requester,guard
+status,Requested,Granted,"get(approver, 'role') == 'Compliance Officer' or get(approver, 'role') == 'Chief Risk Officer'",only the Compliance Officer or Chief Risk Officer can grant an exception,guard
+status,Requested,Granted,"days(today(), expires) <= param('exception_max_days')",an exception can be granted for at most the maximum exception length,guard
+status,Requested,Denied,,,
+status,Requested,Denied,approver != '',record who denied the exception,guard
+status,Granted,Expired,,,
+status,Active,Retired,kind == 'control',,

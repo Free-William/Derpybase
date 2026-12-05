@@ -1,0 +1,35 @@
+kind,name,label,expr
+opp,account,Account,out('at')
+opp,account_name,Account name,"get(account, 'name')"
+opp,owner_name,Owner,"get(owner, 'name')"
+opp,open,Open,"iff(status == 'Closed won' or status == 'Closed lost', 'no', 'yes')"
+opp,probability,Probability (%),"iff(probability_override != '', num(probability_override), iff(status == 'Prospecting', 10, iff(status == 'Discovery', 20, iff(status == 'Solution Design', 40, iff(status == 'Proposal', 60, iff(status == 'Negotiation', 80, iff(status == 'Closed won', 100, iff(status == 'Qualification', 25, iff(status == 'Needs analysis', 40, 0)))))))))"
+opp,weighted,Weighted value,num(amount) * probability / 100
+opp,overdue,Past close date,"iff(open == 'yes' and close_date != '' and days(close_date, today()) > 0, 'overdue', '')"
+opp,activities,Activities,incoming('about')
+opp,days_to_close,Days to close,"iff(close_date == '', '', days(today(), close_date))"
+account,open_pipeline,Open pipeline,"sum_in('at', 'amount', 'open', 'yes')"
+account,won_value,Won value,"sum_in('at', 'amount', 'status', 'Closed won')"
+account,opp_count,Opportunities,incoming('at')
+account,contact_count,Contacts,incoming('works_at')
+lead,owner_name,Owner,"get(owner, 'name')"
+activity,regarding,Regarding,out('about')
+activity,regarding_name,Regarding name,"get(regarding, 'name')"
+activity,overdue,Overdue,"iff(status == 'Planned' and activity_date != '' and days(activity_date, today()) > 0, 'overdue', '')"
+activity,owner_name,Owner,"get(owner, 'name')"
+contact,account,Account,out('works_at')
+contact,account_name,Account name,"get(account, 'name')"
+quote,owner_name,Owner,"get(owner, 'name')"
+quote,opp,Opportunity,out('for')
+quote,opp_name,Opportunity name,"get(opp, 'name')"
+quote,exc_ok,Pricing exception applies,"iff(exception != '' and num(quote_discount) <= num(exception_limit) and created <= exception_until, 'yes', 'no')"
+quote,level,Approval levels needed,"iff(num(quote_discount) > iff(today() >= '2027-04-01', param('mgr_limit_new'), param('mgr_limit')), iff(today() >= '2027-04-01' and num(quote_discount) > param('vp_limit_new') and exc_ok != 'yes', 2, 1), 0)"
+quote,manager_approver,Manager who must approve,"get(owner, 'manager')"
+quote,approval_ok,Approval in place,"iff(level == 0, 'yes', iff(num(approved_discount) == num(quote_discount) and num(approved_amount) == num(amount), iff(mgr_status == 'Approved' and (level < 2 or vp_status == 'Approved' or fast_track != ''), 'yes', iff(mgr_status == 'Approved' and mgr_date < '2027-04-01' and status != 'Awaiting approval', 'yes', 'no')), 'no'))"
+exception,account_name,Account,"get(exc_account, 'name')"
+exception,authoriser_name,Authorised by,"get(exc_by, 'name')"
+exception,state,State,"iff(exc_until >= today(), 'active', 'expired')"
+exception,quote_count,Quotes that used it,"count_in('under')"
+opp,sales_territory,Sales Territory,"get(account, 'region')"
+discrepancy,contact_name,Contact,"get(dsc_contact, 'name')"
+discrepancy,decider_name,Decided by,"get(dsc_by, 'name')"

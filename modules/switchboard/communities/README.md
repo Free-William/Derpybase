@@ -1,0 +1,123 @@
+# Communities: who works in each Self, and how its craft goes
+
+Each of the five communities and the Green has a roster of agents that suit its character and its craft. The roster mixes model makers and keeps local models first. Each Self also keeps a rubric, some house memory and a bar that says how outsiders will judge whether it's good at its job. Everything is rows, checked by `communities.py`, and turned into one switchboard batch that our human can publish.
+
+**Open the [guild board](board.html)** (generated from the rows): pick a community, then pick a step of its craft to light up whoever does it.
+
+| File | What it holds |
+|---|---|
+| `rows/roster.csv` | Who works in each community: model, maker, local or premium, which step they do, why they're the best at it, licence, and whether their output may **ship** or stays in **play** |
+| `rows/workflow.csv` | Each community's craft step by step, with the check each step must pass and the case it must refuse |
+| `rows/self.csv` | The parts of each Self that lean into its specialty: rubric, house memory, the bar |
+| `rows/companions.csv` | Non-LLM companions. A companion that has a module *is* that module, carried in its Self |
+| `rows/custom-models.csv` | Small models of our own where off-the-shelf ones fall short: gap, cheapest method, data and provenance, the bar to beat, how each explains itself |
+| `rows/portfolio.csv` | Skye's portfolio. The first six pieces are the crests on the board, waiting for their critics |
+| `communities.py` | `check`, `space`, `batch`, `page` |
+| `test_communities.py`, `mutate.py` | 38 tests; 28 deliberate breaks, all caught |
+
+## Who works where
+
+There are 49 residents in the communities and 18 newcomers still visiting, so 67 local models out of our human's ceiling of 80. Every representative community has residents from at least three makers (rule C3), so no single maker's habits become the Self's habits. Every step of every craft has a local doer, and premium agents come in only after the local models have had their turn (C5).
+
+| Community | Residents (makers) | What changed |
+|---|---|---|
+| [Ember](../../../README.md#the-communities) · Hearth | 7 (Mistral, Google, Cohere, Nomic, Meta) | Added a second safety keeper from another family (Sergeant Bolt) and a citation-first recall pair (Cornelius plus a new embedding model, Keepsake). Florian welcomes newcomers in their own language |
+| [Skye](../../../README.md#the-communities) · Kite | 11 (Alibaba, Black Forest Labs, OpenBMB, LLaVA, ACE Studio, OpenMOSS, Google) | **Now actually paints.** Three open image models (thumbnails, refining with reference images, posters with lettering), one top open painter for play only, two critics from different families plus an AI-tell spotter, a music model, a sound-effect model, and a local vector finisher. ChatGPT (GPT-Image) and Argon (Gemini, first for SVG) finish only when the local refine misses the bar twice |
+| [Wick](../../../README.md#the-communities) · Lantern | 10 (Alibaba, NuMind, Jina, IBM, Bespoke, Ai2, Mistral, Microsoft, MotherDuck, Defog) | Two claim checkers from two families, two SQL writers whose answers must agree, a fact extractor and a web-to-text reader woken from rest. Peeper (a chart and document reader) moved here from Kite |
+| [Bramble](../../../README.md#the-communities) · Orchard | 6 (DeepSeek, Mistral, Deep Cogito, Perplexity, IBM, Google) | A framer, a second reasoner from another family and a judge who weighs the options. Plans now end in dated forecasts that Almanac scores |
+| [Rivet](../../../README.md#the-communities) · Workshop | 11 (Google, Meta, DeepSeek, Alibaba, Nous, OpenAI, Mistral, Microsoft, IBM) | **Tiny readers:** if 1B models from two families can follow the instructions, they're clear. A role-player for confused users, a screenshot reader for the gamer check, and a report drafter so Codex reviews instead of transcribing |
+| [Chorus](../../../README.md#the-communities) · The Green | 4 | Added a small open voice (Kokoro, 82M) to read the story aloud, one voice per home, always with captions |
+
+Eight of the residents are new and still **to install** on BEAST. The rest are already on the box.
+
+**Licences decide what ships.** Each resident's output is marked `ship` or `play` (C8). Fennick (FLUX 3 Klein), Verity, Cornelius, Scribbles, Wilhelmina, Mabel and Monty run on licences that keep their output out of anything we publish, so they work in play and as checkers. Licences were read from the model cards on 2026-12-05. Recheck them before anything ships.
+
+## Skye's bar: seen as a good artist, not just a fast one
+
+The art plan follows how illustrators work: brief, thumbnails, critique, refine, finish, sound, sign (`rows/workflow.csv`). Four things are meant to get the art past "it's AI":
+
+1. **A house style** (flat isometric shapes, two or three values, paper grain, the homes' colours) and **a reference sheet for each home**, fed into every refine. That way the characters look the same in every picture and people learn to recognise Skye's work.
+2. **Two critics from different families**, plus an AI-tell spotter, score every thumbnail against **Skye's rubric** (one idea; reads at 64 px; three values; no mangled hands, garbled letters or plastic sheen; an editable source).
+3. **Finished as vectors or code** where it can be: crisp at every size, editable, animatable, and kept as data.
+4. **Pinny signs a piece only when it passes.** Pinny is a new companion (`modules/pinboard`). It refuses to sign a piece that has fewer than two critics, critics from only one maker, a median score under 3 of 5, a play-licence maker on a public piece, or no editable source.
+
+**The bar** (in `self.csv`): in blind pairs judged by people outside the team, a finished Skye piece beats a frontier model's single shot from the same brief at least half the time.
+
+The first six pieces are the crests on the board. A cloud Claude drew them by hand in SVG, which covers only the finish step. Pinny won't sign them until two critics on BEAST have scored them. That refusal is the system working as intended.
+
+## Our own small models, where off-the-shelf ones fall short
+
+Where a community's off-the-shelf models can't be customised enough, we train small models of our own (`rows/custom-models.csv`). Every one is the cheapest fix that could work: a LoRA, a fine-tuned embedding model, a small scoring head, or no training at all.
+
+| Community | Gap | Cheapest fix | Starts when |
+|---|---|---|---|
+| Skye | Open painters don't know our house style or the homes' characters | A style and character LoRA on Lindy, trained only on Skye's signed ship-lane pieces and the reference sheets | 20 pieces are signed |
+| Skye | The critics score the rubric, not taste | A small preference head on image embeddings, fitted on outsiders' blind picks | The first bake-off |
+| Ember | General embeddings mix up our words (pack, Self, holding) | A contrastive fine-tune of Keepsake on question-to-note pairs | Keepsake is installed |
+| Wick | Checkers don't know the row contract | A LoRA on Cobble, trained on claims from our stores with planted errors of kinds we've recorded | Now |
+| Rivet | General coders write breaks the tests already catch | A LoRA on Tinker, trained on every mutate.py break and whether it survived | Now |
+| Bramble | Reasoners are overconfident | No new model: a calibration curve fitted to the Almanac's resolved forecasts | 20 forecasts have resolved |
+| Chorus | One voice reads every home | No training: blend Hollis's existing voices, one per home | Hollis is installed |
+
+**How each one keeps the community able to explain itself.** Rule C12 refuses a custom model unless it states:
+- its **data**, and where every example comes from (**provenance** rows: source row, licence, who made it);
+- the **bar** it must beat on a held-out set (the community's own bar, against its base model);
+- **how it explains its outputs**: it signs what it touched, cites the row or rule it used, and writes a score beside a person's or critic's score, never in place of it.
+
+The base model stays installed, so a custom model that slips can be switched off without losing the step.
+
+Training compute goes through Green Derpy's gate for a new model (`modules/green/rows/gate.csv`, M1 to M8): a recorded gap, process fixes tried first, the smallest model that could work, an energy cap, a clean site and payback. M8 is our human's sign-off. Odd experiments, such as a community trained on a differently curated dataset, go in as forks with `--fork-of` and an outcome of `kept` or `data`, so a failed idea is still recorded.
+
+## The fork: a companion is a module carried in a Self
+
+Our human spotted the overlap: a non-LLM companion, the software a Self keeps, and a DERPYBase module are the same kind of thing. The team tried that idea a few levels deep.
+
+**Level 1: a companion is a module plus a character.** A companion's manifest is an ordinary `module.csv` (the core line's CM-6) with four optional keys: `companion_name`, `companion_creature`, `companion_home` and `audience`. The core-line checker ignores keys it doesn't know, so the manifest stays valid. Three new companions are built this way, each a tested standard-library pack:
+- **Swatch Hartley** (`modules/swatch`) checks WCAG contrast and whether colour-blind eyes can tell every pair of colours apart.
+- **Almanac Sprout** (`modules/almanac`) keeps the forecast ledger and scores it with the Brier score.
+- **Pinny Corkwell** (`modules/pinboard`) keeps the portfolio and signs pieces into it.
+
+**Level 2: every module gets a keeper.** The existing modules now live in a Self as companions:
+- dossier is Biddy (Ember),
+- handover is Relay (Ember),
+- data-io is Ferry (Wick),
+- bi-improve is Primm (Wick),
+- bi-blend is Grafton (Bramble),
+- fleet is Hammer (Rivet),
+- switchboard is Nell (the Green),
+- green is Moss (the Green).
+
+When a Self is shared, its modules go with it. `module.csv` was added for green and switchboard so that they could be carried.
+
+**Level 3: how a companion travels** (`communities.py space`):
+- A **pack** that fits in what's left of its Self's space travels **whole**. Its files ride along as the Self's software. A Self's space grows like a member's store, from 10 MB to 100 MB over a year.
+- An **adapter** travels as a **recipe**: only its manifest goes. The DERPYBase it lands in shows the capability diff before installing anything (CM-7).
+- A pack too big for the space also travels as a recipe.
+- Today the three new companions, handover, switchboard and green travel whole. The four whose manifests are in PR 62, and fleet (PR 60), travel as recipes until those land.
+
+**What the core-line checker taught us.** The first draft named the companions' module folders in `communities.py`. The checker read that as the switchboard *depending* on bi-blend, data-io and the rest (R2, R6). It isn't a dependency: a Self that carries an adapter as a recipe doesn't use it. The fix was to keep module paths in rows only, which the checker treats as data. The same thing happens in `switchboard.py`, whose Lantern specialty links to `modules/data-io/connectors.csv` in code. The checker now flags it as switchboard depending on data-io.
+
+**Proposed amendment to the core line** (for whoever folds PR 62):
+- A Self may name modules by manifest. Naming isn't depending: the install that receives the Self decides what to add.
+- A workshop tool may travel as a companion to another *team* (`audience: team`), but is never installed for a user.
+
+Still open: a companion that's only a *slice* of a module (Bellwether is just the switchboard's quiet-claim check) carries the whole module for now.
+
+## What Swatch found on its first run, and the fix
+
+The homes' own palette had two problems:
+- **Colour blindness.** Hearth orange, Lantern amber and the Green's gold became nearly the same colour for deuteranopes (CIE76 distances of 1.5 to 3.4, where 12 is needed). Orange and amber were also close for protanopes.
+- **Contrast.** Kite blue and the Green's gold fell under 3:1 on white.
+
+**Fixed** (`rows/palette.csv`) with the nearest palette that passes every check:
+- **Light pages:** Hearth `#9a3412` (a deeper rust), Kite `#0284c7`, Green `#a16207`.
+- **Dark pages:** Hearth `#c2410c`, Kite `#0ea5e9`, Green `#eab308`.
+- Lantern, Orchard and Workshop are unchanged.
+
+A test checks the palette on both themes for typical, protan, deutan and tritan vision. The guild board already uses it. On the live bus, the new colours ride in the batch, because the homes' colours were declared at genesis.
+
+## Putting it on the bus
+
+`python communities.py batch out.csv` writes 772 rows: resident homes and roles, workflow steps, Self holdings and companions. It uses only attributes the switchboard pack already knows. A test folds it on a fresh bus behind genesis with **nothing held**, and the Kite Self then exports with its rubric and companions. The batch changes membership, so **only our human publishes it**, as `will`: `switchboard.py --bus BUS --as will` with these rows. The test also checks that the same rows from a member are held.
+
+Installing the eight new models on BEAST is a work item for BEAST-Claude.

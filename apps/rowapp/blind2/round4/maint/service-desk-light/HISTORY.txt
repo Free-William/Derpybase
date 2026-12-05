@@ -1,0 +1,92 @@
+
+== aba59a5 Day 1: the app as built
+
+ .gitignore |   4 ++
+ NOTES.md   |   5 +++
+ index.html | 133 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ test.js    |  28 +++++++++++++
+ 4 files changed, 170 insertions(+)
+
+== 94416d5 T1: pause resolution SLA only while On Hold - Awaiting Caller; record hold periods
+
+ NOTES.md        |  2 +-
+ index.html      | 44 ++++++++++++++++++++++++++++++++++++--------
+ tickets.test.js | 37 +++++++++++++++++++++++++++++++++++++
+ 3 files changed, 74 insertions(+), 9 deletions(-)
+
+== fb8e2c6 T2: CMDB asset CSV loader with validation, rejects, duplicate handling and conflicts; link CIs to tickets
+
+ index.html      | 74 +++++++++++++++++++++++++++++++++++++++++++++++++++++----
+ test.js         |  2 +-
+ tickets.test.js | 36 ++++++++++++++++++++++++++++
+ 3 files changed, 106 insertions(+), 6 deletions(-)
+
+== 0ce7d2f T3: change approval workflow with team lead and CAB approval for Normal changes to High-criticality CIs
+
+ index.html      | 89 ++++++++++++++++++++++++++++++++++++++++++++++++++-------
+ tickets.test.js | 28 ++++++++++++++++++
+ 2 files changed, 106 insertions(+), 11 deletions(-)
+
+== f6d0e65 T4: partner role limited to Partner Desktop incidents/requests, no changes, read-only CMDB; ticket links
+
+ index.html      | 46 ++++++++++++++++++++++++++++------------------
+ tickets.test.js | 19 +++++++++++++++++++
+ 2 files changed, 47 insertions(+), 18 deletions(-)
+
+== 83aeaf3 T5: two-level category/subcategory with legacy value mapping and incidents-by-category report
+
+ index.html      | 36 +++++++++++++++++++++++++++++++-----
+ test.js         |  2 +-
+ tickets.test.js | 15 ++++++++++++++-
+ 3 files changed, 46 insertions(+), 7 deletions(-)
+
+== 58bbc69 T6: dated SLA policies - P1 4h resolution from 1 March 2026, 8h before; SLA compliance report
+
+ index.html      | 19 ++++++++++++++++---
+ tickets.test.js | 13 +++++++++++++
+ 2 files changed, 29 insertions(+), 3 deletions(-)
+
+== ea78c7a T7: line manager approval for Application Access requests, on-behalf routing, rejection reason, 3-business-day reminders
+
+ index.html      | 50 +++++++++++++++++++++++++++++++++++++++++++-------
+ tickets.test.js | 22 ++++++++++++++++++++++
+ 2 files changed, 65 insertions(+), 7 deletions(-)
+
+== 7084a8f T8: append-only field history, as-at view, priority downgrade report with CSV export
+
+ index.html      | 43 +++++++++++++++++++++++++++++++++++--------
+ tickets.test.js | 20 ++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 8 deletions(-)
+
+== f81ba0e T9: time-boxed approval exception for Dana Whitfield with audit trail and admin exceptions list
+
+ index.html      | 28 ++++++++++++++++++++++------
+ tickets.test.js | 15 +++++++++++++++
+ 2 files changed, 37 insertions(+), 6 deletions(-)
+
+== 2980a30 T10: SLA business-hours calendars per caller country (UK/DE/SG) with public holidays; P1 24x7
+
+ index.html      | 29 ++++++++++++++++++++++++++---
+ test.js         |  2 +-
+ tickets.test.js | 22 ++++++++++++++++++++--
+ 3 files changed, 47 insertions(+), 6 deletions(-)
+
+== 9dc2179 T11: split Close Code into Resolution Method and Root Cause, legacy migration with review list, separate reports
+
+ index.html      | 34 ++++++++++++++++++++++++++++++----
+ test.js         |  2 +-
+ tickets.test.js | 18 ++++++++++++++++++
+ 3 files changed, 49 insertions(+), 5 deletions(-)
+
+== f48a5fd T12: emergency change path with named emergency approver, CAB post-implementation review deadline, overdue list and report
+
+ index.html      | 44 ++++++++++++++++++++++++++++++++++----------
+ tickets.test.js | 26 ++++++++++++++++++++++++++
+ 2 files changed, 60 insertions(+), 10 deletions(-)
+
+== e7599b0 T13: hand-entered CI values win over the asset feed; disagreements queued with sources; decisions recorded and remembered
+
+ NOTES.md        |  3 +++
+ index.html      | 29 +++++++++++++++++++++++++----
+ tickets.test.js | 31 +++++++++++++++++++++++++++++++
+ 3 files changed, 59 insertions(+), 4 deletions(-)

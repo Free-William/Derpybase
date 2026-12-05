@@ -1,0 +1,514 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Helmsman Service Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#f3f5f7;color:#1c2630;display:flex;height:100vh}
+nav{width:190px;background:#1f3a4d;color:#fff;padding:12px 0;flex:none}nav h1{font-size:16px;margin:0 14px 14px}
+nav a{display:block;padding:9px 14px;color:#cfe0ea;cursor:pointer}nav a.on{background:#2f5873;color:#fff}
+main{flex:1;overflow:auto;padding:16px}h2{margin:0 0 12px}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:7px 9px;border-bottom:1px solid #e3e8ec;text-align:left}
+th{background:#e9eef2;font-size:12px;text-transform:uppercase}tr.row{cursor:pointer}tr.row:hover{background:#f0f7fb}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}.card{background:#fff;padding:12px 18px;border-radius:6px;min-width:130px;box-shadow:0 1px 2px #0002}
+.card b{font-size:26px;display:block}.badge{padding:2px 7px;border-radius:9px;font-size:12px;color:#fff;background:#789}
+.p1{background:#c0392b}.p2{background:#e67e22}.p3{background:#d4ac0d}.p4{background:#5d8aa8}.breach{color:#c0392b;font-weight:600}
+.bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}input,select,textarea,button{font:inherit;padding:6px 8px;border:1px solid #b9c4cc;border-radius:4px}
+button{background:#2f6f9a;color:#fff;border-color:#2f6f9a;cursor:pointer}button.sec{background:#fff;color:#2f6f9a}
+.panel{background:#fff;padding:14px;border-radius:6px;margin-bottom:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:#567}label>*{display:block;width:100%;margin-top:3px}
+.note{border-left:3px solid #9bb;padding:4px 8px;margin:6px 0;background:#f8fafb}.note.work{border-color:#e67e22}
+.err{color:#c0392b}
+</style></head><body>
+<nav><h1>Helmsman ITSM</h1>
+<a data-v="dash" class="on">Dashboard</a><a data-v="list">Tickets</a><a data-v="new">New ticket</a><a data-v="kb">Knowledge base</a><a data-v="cmdb">Config items</a><a data-v="changes">Changes</a><a data-v="reports">Reports</a><a data-v="exceptions">Approval exceptions</a>
+<div style="padding:14px;font-size:12px;color:#cfe0ea">Signed in as<select id="who" style="width:100%"></select></div>
+<div id="clock" style="padding:14px;font-size:12px;color:#cfe0ea">Clock: <span id="clk"></span><br><button class="sec" id="adv1h">+1h</button> <button class="sec" id="adv1d">+1 day</button></div></nav>
+<main id="main"></main>
+<script>
+const NOW=Date.parse('2026-03-10T09:00:00Z');
+let now=NOW; // simulated clock (advance with the nav clock buttons or window.app.advance)
+const GROUPS=['Service Desk','Network Ops','Database Team','Field Support','Security','Partner Desktop'];
+const AGENTS=['Priya Nair','Tomas Weber','Lena Okafor','Marco Silva','Hana Kobayashi','Dev Raman'];
+const STATES=['New','In Progress','On Hold','Resolved','Closed'];
+// People and roles (T3+). me = the signed-in user (switch in the nav).
+const USERS=[
+ {name:'Priya Nair',roles:['agent'],group:'Service Desk'},{name:'Tomas Weber',roles:['agent','teamlead','emergency'],group:'Network Ops'},
+ {name:'Lena Okafor',roles:['agent','teamlead','emergency'],group:'Database Team'},{name:'Marco Silva',roles:['agent'],group:'Field Support'},
+ {name:'Hana Kobayashi',roles:['agent','teamlead'],group:'Security'},{name:'Dev Raman',roles:['agent'],group:'Service Desk'},
+ {name:'Alex Brook',roles:['partner'],group:'Partner Desktop'},{name:'Jo Carver',roles:['partner'],group:'Partner Desktop'},
+ {name:'Owen Hart',roles:['manager'],location:'UK'},{name:'Nadia Rossi',roles:['manager'],location:'UK'},
+ {name:'Marta Quill',roles:['employee'],manager:'Owen Hart'},{name:'Oskar Lind',roles:['employee'],manager:'Owen Hart'},{name:'Ingrid Falk',roles:['employee'],manager:'Nadia Rossi'},
+ {name:'Jonas Brandt',roles:['employee'],manager:'Nadia Rossi'},{name:'Sana Iqbal',roles:['employee'],manager:'Nadia Rossi'},{name:'Ruth Maddox',roles:['employee'],manager:'Owen Hart'},
+ {name:'Felix Moreau',roles:['employee'],manager:'Owen Hart'},{name:'Alma Reyes',roles:['employee'],manager:'Nadia Rossi'},{name:'Kofi Mensah',roles:['employee'],manager:'Owen Hart'},
+ {name:'Elin Voss',roles:['employee'],manager:'Nadia Rossi'},
+ {name:'Klaus Becker',roles:['employee'],location:'DE',manager:'Nadia Rossi'},{name:'Wei Ling Tan',roles:['employee'],location:'SG',manager:'Nadia Rossi'},{name:'Hannah Price',roles:['employee'],location:'UK',manager:'Owen Hart'},
+ {name:'Dana Whitfield',roles:['employee'],title:'Interim CFO',manager:'',designatedApprover:'Office of the CEO'},{name:'Office of the CEO',roles:['manager'],title:'CEO'},
+ {name:'Morgan Ellis',roles:['agent','admin'],group:'Service Desk'},
+ {name:'Grace Achterberg',roles:['agent','cab'],group:'Change Board'},{name:'Ravi Menon',roles:['agent','cab'],group:'Change Board'}];
+let me='Priya Nair';
+const user=n=>USERS.find(u=>u.name.toLowerCase()===String(n||me).toLowerCase())||{name:n,roles:[]};
+const hasRole=r=>user().roles.includes(r);
+// T4: partner (managed-service) users only see incidents/requests assigned to Partner Desktop; no changes, no CMDB edits
+const isPartner=()=>hasRole('partner');
+const canSee=t=>!isPartner()||(t.group==='Partner Desktop'&&t.type!=='Change');
+const vis=()=>tickets.filter(canSee);
+const can=a=>!isPartner()||!['changes','approve','editCI','importCI'].includes(a);
+// Change management (T3)
+const CHG_STATES=['New','Awaiting Approval','Awaiting CAB','More Info Required','Approved','Scheduled','Implement','Review','Closed','Rejected'];
+const CHG_TYPES=['Normal','Standard','Emergency'];
+const ciCrit=t=>{const c=findCI(t.ci);return c?c.criticality:''};
+const needsCAB=t=>t.changeType==='Normal'&&ciCrit(t)==='High';
+const SLA_H={1:4,2:8,3:24,4:72};
+const PRIO={'1-1':1,'1-2':2,'1-3':3,'2-1':2,'2-2':3,'2-3':4,'3-1':3,'3-2':4,'3-3':4};
+const prio=(i,u)=>PRIO[i+'-'+u];
+const H=3600e3;
+const seed=[
+['Email not syncing on mobile','Incident',2,2,'Service Desk','Priya Nair','In Progress','Marta Quill',30],
+['VPN drops every 10 minutes','Incident',2,1,'Network Ops','Tomas Weber','In Progress','Oskar Lind',50],
+['Payroll database timeouts','Incident',1,1,'Database Team','Lena Okafor','In Progress','Ingrid Falk',3],
+['New laptop for contractor','Request',3,3,'Field Support','Marco Silva','New','Jonas Brandt',20],
+['Access to finance share','Request',3,2,'Service Desk','','New','Sana Iqbal',5],
+['Printer on floor 3 jammed','Incident',3,3,'Field Support','Marco Silva','On Hold','Ruth Maddox',60],
+['Phishing email reported','Incident',2,1,'Security','Hana Kobayashi','Resolved','Felix Moreau',26],
+['Upgrade core switch firmware','Change',2,3,'Network Ops','Tomas Weber','New','Change Board',10],
+['Password reset','Request',3,3,'Service Desk','Dev Raman','Closed','Alma Reyes',100],
+['Wi-Fi weak in meeting room B','Incident',3,2,'Network Ops','','New','Kofi Mensah',2],
+['Database index maintenance','Change',3,3,'Database Team','Lena Okafor','In Progress','Change Board',40],
+['Monitor flickering','Incident',3,3,'Field Support','','New','Elin Voss',70]];
+const KB=[
+['KB0001','Reset a forgotten password','Use the self-service portal at the sign-in page. If locked out for more than 30 minutes, contact the Service Desk.'],
+['KB0002','Connect to the VPN','Install the Helmsman client, sign in with your directory account and approve the prompt on your phone. If it drops, switch to UDP mode.'],
+['KB0003','Configure mobile email','Add an Exchange-type account, enter your work address and accept the device policy.'],
+['KB0004','Report a phishing message','Use the Report button in your mail client; never forward the message.'],
+['KB0005','Request new hardware','Submit a Request ticket with manager approval attached. Standard lead time is 5 working days.']];
+// CMDB (T2): CIs are objects; src records where each field value came from ('hand' = entered by a person, 'feed' = asset import)
+const CI_FIELDS=['name','cls','status','group','owner','location','asset_tag','serial','criticality'];
+const CI=[
+['srv-pay-db01','Database server','Production','Database Team','Ingrid Falk'],['sw-core-01','Network switch','Production','Network Ops','Oskar Lind'],
+['vpn-gw-02','VPN gateway','Production','Network Ops','Oskar Lind'],['mail-edge-01','Mail relay','Production','Service Desk','Marta Quill'],
+['prn-f3-07','Printer','Office','Field Support','Ruth Maddox'],['lap-4471','Laptop','In stock','Field Support',''],
+// entered by hand at go-live (T2 setup)
+['SRV-DB-01','Server','In Use','Database Team','','London']];
+function mkCI(o,source){const c={name:'',cls:'',status:'',group:'',owner:'',location:'',asset_tag:'',serial:'',criticality:'',src:{},...o};
+ CI_FIELDS.forEach(f=>{if(c[f])c.src[f]=c.src[f]||source});return c;}
+const CI_CLASSES=['Server','Laptop','Desktop','Database server','Network switch','VPN gateway','Mail relay','Printer'];
+const CI_STATUSES=['In Use','In Stock','In Repair','Retired','Production','Office'];
+const LOCATIONS=['London','Dublin','Manchester','Leeds','Frankfurt','Singapore'];
+const CRITICALITY=['High','Medium','Low'];
+let tickets=[],kb=KB.map(x=>x.slice()),cmdb=CI.map(([name,cls,status,group,owner,location])=>mkCI({name,cls,status,group,owner,location:location||''},'hand')),ciConflicts=[],lastImport=null,seq=1000,filt={q:'',state:'',prio:'',group:''},sel=null;
+function mk(t,type,i,u,g,a,s,caller,age,desc){const id='INC';const p=prio(i,u);const n=++seq;
+ const pre=type==='Incident'?'INC':type==='Request'?'REQ':'CHG';
+ return {id:pre+String(n).padStart(7,'0'),title:t,type,impact:i,urgency:u,priority:p,group:g,assignee:a,state:s,caller,
+  opened:now-age*H,resolvedAt:(s==='Resolved'||s==='Closed')?now-(age-2)*H:null,desc:desc||t,notes:[{kind:'comment',by:caller,at:now-age*H,text:'Ticket opened.'}]};}
+seed.forEach(r=>tickets.push(mk(...r)));
+// existing changes: Normal type, linked CIs; the legacy 'In Progress' change was already being implemented
+tickets.filter(t=>t.type==='Change').forEach(t=>{t.changeType='Normal';t.approvals=[];t.ci=t.group==='Network Ops'?'sw-core-01':'srv-pay-db01';if(t.state==='In Progress')t.state='Implement';});
+// --- SLA engine (T1) ---
+// Only "Awaiting Caller" holds pause the resolution clock; other hold reasons keep it running.
+const HOLD_REASONS=['Awaiting Caller','Awaiting Vendor','Awaiting Change','Awaiting Parts'];
+const PAUSING_REASONS=['Awaiting Caller'];
+const CAL24={name:'24x7',add:(t0,ms)=>t0+ms,between:(a,b)=>Math.max(0,b-a)};
+const calFor=t=>{if(t.priority===1)return CAL_P1;const c=callerCountry(t);return c?CALENDARS[c]:{...CALENDARS.UK,name:CALENDARS.UK.name+' – default, caller location unknown'};};
+// T6: SLA policy is versioned. P1 resolution was 8h until 2026-03-01, 4h from then. The policy in force when the incident
+// became its current priority applies (opened date, or the date it was raised to that priority); P2-P4 unchanged.
+const SLA_POLICIES=[{from:-Infinity,name:'Original policy',h:{1:8,2:8,3:24,4:72}},{from:Date.parse('2026-03-01T00:00:00Z'),name:'P1 4h policy (from 1 Mar 2026)',h:{1:4,2:8,3:24,4:72}}];
+const policyAt=ms=>SLA_POLICIES.filter(p=>ms>=p.from).at(-1);
+const prioSince=t=>t.prioAt||t.opened;
+const targetH=t=>policyAt(prioSince(t)).h[t.priority];
+const pauses=t=>(t.holds||[]).filter(h=>PAUSING_REASONS.includes(h.reason));
+function pausedMs(t,cal,upTo){const lim=upTo!=null?upTo:(t.resolvedAt||now);
+ return pauses(t).reduce((s,h)=>s+cal.between(h.start,Math.min(h.end==null?lim:h.end,lim)),0);}
+function dueAt(t,at){const cal=calFor(t);return cal.add(t.opened,targetH(t)*H+pausedMs(t,cal,at));}
+const isPaused=t=>t.state==='On Hold'&&(t.holds||[]).some(h=>h.end==null&&PAUSING_REASONS.includes(h.reason));
+function slaInfo(t){const end=t.resolvedAt||now;const cal=calFor(t);const due=dueAt(t);const left=cal.between(end,due)-cal.between(due,end);
+ if(t.resolvedAt)return left<0?{txt:'Breached',b:true}:{txt:'Met',b:false};
+ if(isPaused(t))return{txt:'Paused ('+Math.floor(left/H)+'h left)',b:false,left};
+ if(left<0)return{txt:'Breached by '+Math.ceil(-left/H)+'h',b:true,left};return{txt:Math.floor(left/H)+'h left',b:false,left};}
+const slaLeft=t=>slaInfo(t).left;
+function startHold(t,reason){t.holds=t.holds||[];t.holds.push({reason,start:now,end:null});}
+function endHold(t){(t.holds||[]).forEach(h=>{if(h.end==null)h.end=now});}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=ms=>new Date(ms).toISOString().slice(0,16).replace('T',' ');
+const $=s=>document.querySelector(s),M=()=>$('#main');
+function view(v){if(location.hash)history.replaceState(null,'',location.pathname);document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));sel=null;({dash,list,new:newForm,kb:kbView,cmdb:cmdbView,changes:changesView,reports:reportsView,exceptions:exceptionsView})[v]();}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>view(a.dataset.v));
+function dash(){const open=vis().filter(t=>!['Resolved','Closed'].includes(t.state));
+ const br=vis().filter(t=>slaInfo(t).b).length,un=open.filter(t=>!t.assignee).length;
+ const byP=[1,2,3,4].map(p=>`<tr><td><span class="badge p${p}">P${p}</span></td><td>${open.filter(t=>t.priority===p).length}</td></tr>`).join('');
+ const byG=GROUPS.map(g=>`<tr><td>${g}</td><td>${open.filter(t=>t.group===g).length}</td></tr>`).join('');
+ M().innerHTML=`<h2>Dashboard</h2><div class="cards"><div class="card"><b id="c-open">${open.length}</b>Open tickets</div>
+ <div class="card"><b id="c-breach">${br}</b>SLA breaches</div><div class="card"><b id="c-unas">${un}</b>Unassigned</div>
+ <div class="card"><b>${vis().filter(t=>t.state==='Resolved').length}</b>Awaiting closure</div></div>
+ <div class="grid"><div><h3>Open by priority</h3><table>${byP}</table></div><div><h3>Open by group</h3><table>${byG}</table></div></div>`;}
+function opts(a,cur,blank){return (blank!==undefined?`<option value="">${blank}</option>`:'')+a.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');}
+function list(){const f=filt;const rows=vis().filter(t=>(!f.q||(t.id+t.title+t.caller).toLowerCase().includes(f.q.toLowerCase()))&&(!f.state||t.state===f.state)&&(!f.prio||t.priority==f.prio)&&(!f.group||t.group===f.group))
+ .sort((a,b)=>a.priority-b.priority||a.opened-b.opened);
+ M().innerHTML=`<h2>Tickets</h2><div class="bar"><input id="q" placeholder="Search" value="${esc(f.q)}"><select id="fs">${opts([...STATES,'Awaiting Manager Approval',...CHG_STATES.filter(x=>!STATES.includes(x))],f.state,'All states')}</select>
+ <select id="fp"><option value="">All priorities</option>${[1,2,3,4].map(p=>`<option value="${p}"${f.prio==p?' selected':''}>P${p}</option>`).join('')}</select>
+ <select id="fg">${opts(GROUPS,f.group,'All groups')}</select></div>
+ <table id="tt"><tr><th>Number</th><th>Title</th><th>Type</th><th>Pri</th><th>State</th><th>Group</th><th>Assignee</th><th>SLA</th></tr>
+ ${rows.map(t=>{const s=slaInfo(t);return `<tr class="row" data-id="${t.id}"><td>${t.id}</td><td>${esc(t.title)}</td><td>${t.type}</td><td><span class="badge p${t.priority}">P${t.priority}</span></td><td>${t.state}</td><td>${t.group}</td><td>${esc(t.assignee||'—')}</td><td class="${s.b?'breach':''}">${s.txt}</td></tr>`}).join('')}</table><p>${rows.length} ticket(s)</p>`;
+ const bind=(id,k)=>{$(id).oninput=e=>{filt[k]=e.target.value;const p=e.target.selectionStart;list();if(k==='q'){$('#q').focus();$('#q').setSelectionRange(p,p)}}};
+ bind('#q','q');bind('#fs','state');bind('#fp','prio');bind('#fg','group');
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>detail(r.dataset.id));}
+// valid transitions
+const NEXT={New:['In Progress','On Hold','Resolved'],'In Progress':['On Hold','Resolved'],'On Hold':['In Progress'],Resolved:['In Progress','Closed'],Closed:[]};
+function detail(id,msg){const t=tickets.find(x=>x.id===id);
+ if(!t||!canSee(t)){sel=null;M().innerHTML=`<h2>Access denied</h2><p class="err" id="denied">${t?'You do not have access to '+esc(id)+'.':'No record '+esc(id)+'.'}</p>`;return}
+ if(!t.history)track(t);sel=id;if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);const s=slaInfo(t);
+ M().innerHTML=`<p><a href="#" id="back">&larr; All tickets</a></p><h2>${t.id}: ${esc(t.title)}</h2>${msg?`<p class="err" id="msg">${msg}</p>`:''}
+ <div class="panel grid"><div>Type: <b>${t.type}</b></div><div>Priority: <span class="badge p${t.priority}" id="d-prio">P${t.priority}</span></div>
+ <div>State: <b id="d-state">${t.state}</b>${isEmergency(t)&&t.state==='Review'&&!t.pir?' <span class="badge p1" id="d-pirdue">Post-implementation review due</span>':''}</div><div>SLA: <span class="${s.b?'breach':''}" id="d-sla">${s.txt}</span> (due ${fmt(dueAt(t))})</div>
+ ${t.state==='On Hold'?`<div>On-hold reason: <b id="d-hold">${esc(((t.holds||[]).find(h=>h.end==null)||{}).reason||'not recorded')}</b></div><div></div>`:''}
+ <label>Caller<input id="e-caller" list="people" value="${esc(t.caller)}"></label><datalist id="people">${USERS.map(u=>`<option>${esc(u.name)}</option>`).join('')}</datalist><div>Opened: ${fmt(t.opened)}</div>
+ <label>Impact<select id="e-imp">${[1,2,3].map(n=>`<option${n===t.impact?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Urgency<select id="e-urg">${[1,2,3].map(n=>`<option${n===t.urgency?' selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Assignment group<select id="e-grp">${opts(GROUPS,t.group)}</select></label>
+ <label>Assigned to<select id="e-asg">${opts(AGENTS,t.assignee,'(unassigned)')}</select></label>
+  ${catSelects('e',t.category,t.subcategory)}${t.legacyCategory?`<div id="d-oldcat">Original category (old single list): <b>${esc(t.legacyCategory)}</b></div><div></div>`:''}
+ <label>Configuration item<input id="e-ci" list="ci-list" value="${esc(t.ci||'')}" placeholder="Search CI name or asset tag"></label><div id="d-ci">${t.ci?'Linked CI: <b>'+esc(t.ci)+'</b>':''}</div></div>
+ <datalist id="ci-list">${cmdb.map(c=>`<option value="${esc(c.name)}">${esc(c.asset_tag)} ${esc(c.cls)}</option>`).join('')}</datalist>
+ <div class="panel" id="sla-panel"><h3>SLA</h3><div>Resolution target: ${targetH(t)}h · calendar: <b id="d-cal">${esc(calFor(t).name)}</b> · due <b id="d-due">${fmt(dueAt(t))}</b></div>
+ ${(t.holds||[]).length?`<table id="holds"><tr><th>On hold</th><th>From</th><th>To</th><th>SLA clock</th></tr>${t.holds.map(h=>`<tr><td>${esc(h.reason)}</td><td>${fmt(h.start)}</td><td>${h.end==null?'(ongoing)':fmt(h.end)}</td><td>${PAUSING_REASONS.includes(h.reason)?'Paused':'Running'}</td></tr>`).join('')}</table>`:'<small>No on-hold periods.</small>'}</div>
+ ${t.type==='Change'?emergencyPanel(t)+changePanel(t):''}${mgrPanel(t)}${t.type==='Incident'?resPanel(t)+asAtPanel(t):''}
+ <div class="panel"><p>${esc(t.desc)}</p><div class="bar">${(t.type==='Change'||t.state==='Awaiting Manager Approval'?[]:NEXT[t.state]).map(n=>`<button data-st="${n}">${n==='Resolved'?'Resolve':n==='Closed'?'Close':n==='In Progress'?(t.state==='New'?'Start work':'Reopen / resume'):'Put on hold'}</button>`).join('')}
+ ${t.type!=='Change'&&NEXT[t.state]&&NEXT[t.state].includes('On Hold')?`<select id="e-hold">${opts(HOLD_REASONS,'','-- on-hold reason --')}</select>`:''}
+ <button class="sec" id="assign-me">Assign to me (${esc(me)})</button></div></div>
+ <div class="panel"><h3>Activity</h3><div id="notes">${t.notes.map(n=>`<div class="note ${n.kind}"><small>${fmt(n.at)} · ${esc(n.by)} · ${n.kind==='work'?'Work note':'Comment'}</small><br>${esc(n.text)}</div>`).join('')}</div>
+ <textarea id="nt" rows="2" style="width:100%" placeholder="Add a note"></textarea><div class="bar"><button id="addc">Add comment</button><button class="sec" id="addw">Add work note</button></div></div>
+ <div class="panel"><h3>Suggested knowledge</h3>${kb.filter(k=>t.title.toLowerCase().split(/\W+/).some(w=>w.length>3&&(k[1]+k[2]).toLowerCase().includes(w))).map(k=>`<div><b>${k[0]}</b> ${esc(k[1])}</div>`).join('')||'<i>None</i>'}</div>`;
+ $('#back').onclick=e=>{e.preventDefault();view('list')};
+ const reprio=()=>{t.impact=+$('#e-imp').value;t.urgency=+$('#e-urg').value;const np=prio(t.impact,t.urgency);if(np!==t.priority)t.prioAt=now;t.priority=np;note(t,'work','Impact/urgency set to '+t.impact+'/'+t.urgency+' → P'+t.priority);detail(id)};
+ $('#e-imp').onchange=reprio;$('#e-urg').onchange=reprio;
+ $('#e-grp').onchange=e=>{t.group=e.target.value;note(t,'work','Group changed to '+t.group);detail(id)};
+ $('#e-asg').onchange=e=>{t.assignee=e.target.value;if(t.assignee&&t.state==='New'&&t.type!=='Change')t.state='In Progress';note(t,'work','Assigned to '+(t.assignee||'nobody'));detail(id)};
+ bindCat('e',(c,s)=>{if(!c||!s)return;t.category=c;t.subcategory=s;note(t,'work','Category set to '+c+' / '+s);detail(id)});
+ $('#e-caller').onchange=e=>{const v=e.target.value.trim();if(!v)return detail(id,'Caller is required.');t.caller=v;note(t,'work','Caller changed to '+v+'; SLA calendar: '+calFor(t).name);detail(id)};
+ $('#e-ci').onchange=e=>{const v=e.target.value.trim();const c=findCI(v);
+  if(v&&!c)return detail(id,'No configuration item "'+esc(v)+'" in the CMDB.');t.ci=c?c.name:'';note(t,'work','Configuration item set to '+(t.ci||'none'));detail(id)};
+ $('#assign-me').onclick=()=>{t.assignee=me;if(t.state==='New'&&t.type!=='Change')t.state='In Progress';note(t,'work','Assigned to '+me);detail(id)};
+ if(t.type==='Change')bindChange(t);bindMgr(t);if(t.type==='Incident'){bindAsAt(t);bindRes(t);}
+ document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const n=b.dataset.st;
+  if(n==='Resolved'&&!t.assignee)return detail(id,'Assign the ticket before resolving it.');
+  if(n==='Resolved'&&!t.notes.some(x=>x.kind==='comment'&&x.by===me))return detail(id,'Add a resolution comment before resolving.');
+  if(n==='Resolved'||n==='Closed'){const m=resolveCheck(t);if(m)return detail(id,m);}
+  if(t.state==='Awaiting Manager Approval')return detail(id,'Waiting for manager approval: fulfilment cannot start yet.');
+  if(n==='In Progress'&&!t.assignee)return detail(id,'Assign the ticket before starting work.');
+  let hr='';if(n==='On Hold'){hr=$('#e-hold').value;if(!hr)return detail(id,'Choose an on-hold reason.');}
+  if(t.state==='On Hold')endHold(t);if(n==='On Hold')startHold(t,hr);
+  t.state=n;if(n==='Resolved')t.resolvedAt=now;if(n==='In Progress')t.resolvedAt=null;note(t,'work','State changed to '+n+(hr?' ('+hr+')':''));detail(id)});
+ const add=k=>()=>{const v=$('#nt').value.trim();if(!v)return detail(id,'Note cannot be empty.');note(t,k,v,me);detail(id)};
+ $('#addc').onclick=add('comment');$('#addw').onclick=add('work');}
+function noteX(){}
+// --- Categories (T5): two levels. Legacy single-level values are mapped; the original value is kept on the record.
+const CATS={Hardware:['Laptop','Desktop','Monitor','Printer','Peripheral','Server'],Software:['Application','Email','Operating system','Licence'],
+ Network:['VPN','Wi-Fi','LAN','Firewall'],Access:['Password','Account','Permissions'],Other:['General']};
+// Old single "Category" value -> [Category, Subcategory]. Only the values the business has confirmed so far; add the rest here.
+const LEGACY_CAT_MAP={'Laptop Broken':['Hardware','Laptop'],'Password Reset':['Access','Password'],'Desktop':['Hardware','Desktop'],'PC Hardware':['Hardware','Desktop']};
+function migrateCategory(t){if(t.legacyCategory===undefined&&typeof t.category==='string'&&!t.subcategory&&!CATS[t.category]){t.legacyCategory=t.category;t.category='';}
+ if(t.legacyCategory&&!t.category){const m=LEGACY_CAT_MAP[t.legacyCategory]||LEGACY_CAT_MAP[Object.keys(LEGACY_CAT_MAP).find(k=>k.toLowerCase()===t.legacyCategory.toLowerCase())];
+  if(m){t.category=m[0];t.subcategory=m[1];}}}
+const catBucket=t=>t.category?t.category:t.legacyCategory?'Unmapped old value: '+t.legacyCategory:'Not categorised (none recorded)';
+function catSelects(pre,cat,sub){return `<label>Category<select id="${pre}-cat">${opts(Object.keys(CATS),cat,'-- choose --')}</select></label>
+ <label>Subcategory<select id="${pre}-sub">${cat&&CATS[cat]?opts(CATS[cat],sub,'-- choose --'):'<option value="">-- choose a category first --</option>'}</select></label>`;}
+function bindCat(pre,onSub){$('#'+pre+'-cat').onchange=e=>{const c=e.target.value;$('#'+pre+'-sub').innerHTML=c?opts(CATS[c],'','-- choose --'):'<option value="">-- choose a category first --</option>';if(onSub)onSub(c,'')};
+ if(onSub)$('#'+pre+'-sub').onchange=e=>onSub($('#'+pre+'-cat').value,e.target.value);}
+function reportsView(){const inc=vis().filter(t=>t.type==='Incident');const g={};inc.forEach(t=>{const k=catBucket(t);g[k]=g[k]||{};const s=t.subcategory||'—';g[k][s]=(g[k][s]||0)+1});
+ M().innerHTML=`<h2>Reports</h2><div class="panel"><h3>Incidents by category</h3><table id="rep-cat"><tr><th>Category</th><th>Subcategory</th><th>Incidents</th></tr>
+ ${Object.keys(g).sort().map(k=>Object.keys(g[k]).sort().map(s=>`<tr><td>${esc(k)}</td><td>${esc(s)}</td><td>${g[k][s]}</td></tr>`).join('')).join('')}</table></div>`+moreReports();bindReports();}
+let moreReports=()=>slaReport()+downgradeReport()+closeCodeReports(),bindReports=()=>{bindCloseCodeReview();['from','to'].forEach(k=>$('#dg-'+k).onchange=e=>{window['_dg'+k[0].toUpperCase()+k.slice(1)]=e.target.value;reportsView()});$('#rep-month').onchange=e=>{window._repMonth=e.target.value;reportsView()}};
+// T6: SLA compliance by month opened; each incident is measured against the target that applied to it
+function slaReport(){const m=window._repMonth||new Date(now).toISOString().slice(0,7);
+ const inc=vis().filter(t=>t.type==='Incident'&&new Date(t.opened).toISOString().slice(0,7)===m);
+ const rows=[1,2,3,4].map(p=>{const a=inc.filter(t=>t.priority===p);const tg=[...new Set(a.map(targetH))];const br=a.filter(t=>slaInfo(t).b).length;
+  return `<tr><td>P${p}</td><td>${tg.length?tg.map(h=>h+'h').join(' / '):'—'}</td><td>${a.length}</td><td>${a.length-br}</td><td>${br}</td><td>${a.length?Math.round(100*(a.length-br)/a.length)+'%':'—'}</td></tr>`}).join('');
+ return `<div class="panel"><h3>SLA compliance (resolution)</h3><label style="width:200px">Month opened<input type="month" id="rep-month" value="${m}"></label>
+ <table id="rep-sla"><tr><th>Priority</th><th>Target</th><th>Incidents</th><th>Met / on track</th><th>Breached</th><th>Compliance</th></tr>${rows}</table>
+ <table id="rep-sla-p1"><tr><th>P1 incident</th><th>Opened</th><th>Target</th><th>Due</th><th>Result</th></tr>${inc.filter(t=>t.priority===1).map(t=>`<tr><td>${t.id}</td><td>${fmt(t.opened)}</td><td>${targetH(t)}h</td><td>${fmt(dueAt(t))}</td><td>${slaInfo(t).txt}</td></tr>`).join('')}</table></div>`;}
+
+// --- Manager approval for Application Access requests (T7) ---
+const CATALOGUE=['General','Application Access','Hardware','Software'];
+const UK_HOLIDAYS=['2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28'];
+const isBizDay=(ms,hol)=>{const d=new Date(ms);const w=d.getUTCDay();return w!==0&&w!==6&&!(hol||UK_HOLIDAYS).includes(d.toISOString().slice(0,10))};
+function addBizDays(ms,n,hol){let d=ms,k=0;while(k<n){d+=24*H;if(isBizDay(d,hol))k++;}return d;}
+const managerOf=n=>{const u=user(n)||{};return u.manager||u.designatedApprover||'';};
+// T9: approval exceptions. Time-boxed, per person, with who authorised it. Window is [start, end).
+const DAY=24*H;
+const EXCEPTIONS=[{id:'EXC-0001',person:'Dana Whitfield',rule:'Application Access: line manager approval',reason:'Interim CFO reports to the board and has no line manager in the system. Requests go straight to fulfilment for 30 days from her start date; afterwards the CEO approves.',
+ approvedBy:'CIO (written approval)',recordedBy:'Morgan Ellis',start:Date.parse('2026-03-16T00:00:00Z'),end:Date.parse('2026-03-16T00:00:00Z')+30*DAY}];
+const activeException=(person,at)=>EXCEPTIONS.find(e=>e.person.toLowerCase()===String(person).toLowerCase()&&e.rule.startsWith('Application Access')&&at>=e.start&&at<e.end);
+function exceptionsView(){if(!hasRole('admin')){M().innerHTML='<h2>Approval exceptions</h2><p class="err" id="denied">Administrators only.</p>';return}
+ const st=e=>now<e.start?'Not yet active':now<e.end?'Active':'Expired';
+ M().innerHTML=`<h2>Approval exceptions</h2><table id="exc"><tr><th>ID</th><th>Person</th><th>Rule waived</th><th>Reason</th><th>Approved by</th><th>Recorded by</th><th>From</th><th>Until (exclusive)</th><th>Status</th><th>Requests exempted</th></tr>
+ ${EXCEPTIONS.map(e=>`<tr><td>${e.id}</td><td>${esc(e.person)}</td><td>${esc(e.rule)}</td><td>${esc(e.reason)}</td><td>${esc(e.approvedBy)}</td><td>${esc(e.recordedBy)}</td><td>${fmt(e.start).slice(0,10)}</td><td>${fmt(e.end).slice(0,10)}</td><td>${st(e)}</td><td>${tickets.filter(t=>t.approval&&t.approval.exception===e.id).map(t=>t.id).join(', ')||'—'}</td></tr>`).join('')}</table>`;}
+const needsMgrApproval=t=>t.type==='Request'&&t.item==='Application Access';
+function routeApproval(t){t.requestedFor=t.requestedFor||t.caller;
+ const ex=activeException(t.requestedFor,now);
+ if(ex){t.approval={exempt:true,exception:ex.id,approvedBy:ex.approvedBy,exEnd:ex.end,approver:'',requestedAt:now,decision:'Exempted',by:ex.approvedBy,at:now,reason:'',reminders:[]};t.state='New';
+  note(t,'work',`Manager approval exempted under ${ex.id} (${ex.rule}), authorised by ${ex.approvedBy}; exception ends ${fmt(ex.end).slice(0,10)}. Sent straight to fulfilment.`);return;}
+ const approver=managerOf(t.requestedFor);
+ t.approval={approver,requestedAt:now,decision:null,by:null,at:null,reason:'',reminders:[]};t.state='Awaiting Manager Approval';
+ note(t,'work',approver?`Awaiting approval from ${approver} (line manager of ${t.requestedFor})`:`No line manager recorded for ${t.requestedFor}: approver must be set by an administrator`);}
+function mgrPanel(t){const a=t.approval;if(!a)return '';
+ if(a.exempt)return `<div class="panel" id="mgr-panel"><h3>Manager approval</h3><p id="d-exempt"><span class="badge p2">Exception</span> Exempted from manager approval under <b>${a.exception}</b>, authorised by <b>${esc(a.approvedBy)}</b>. Exception ends <b>${fmt(a.exEnd).slice(0,10)}</b>.</p></div>`;const mine=t.state==='Awaiting Manager Approval'&&a.approver&&me===a.approver;
+ return `<div class="panel" id="mgr-panel"><h3>Manager approval</h3><div>Requested for: <b>${esc(t.requestedFor)}</b> · Approver: <b id="d-approver">${esc(a.approver||'(none recorded)')}</b></div>
+ <div>Status: <b id="d-appr">${a.decision?esc(a.decision)+' by '+esc(a.by)+' at '+fmt(a.at)+(a.reason?' – '+esc(a.reason):''):'Awaiting Manager Approval since '+fmt(a.requestedAt)}</b></div>
+ ${a.reminders.length?`<div id="d-rem">Reminders sent: ${a.reminders.map(r=>`${fmt(r.at)} to ${esc(r.to)}`).join('; ')}</div>`:''}
+ ${mine?`<div class="bar"><input id="mg-reason" placeholder="Reason" style="flex:1"><button data-mg="Approved">Approve</button><button data-mg="Rejected" class="sec">Reject</button></div>`:''}</div>`;}
+function bindMgr(t){document.querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const d=b.dataset.mg,r=$('#mg-reason').value.trim();
+ if(d==='Rejected'&&!r)return detail(t.id,'Give the requester a reason for the rejection.');
+ Object.assign(t.approval,{decision:d,by:me,at:now,reason:r});
+ if(d==='Approved'){t.state='New';note(t,'work',`Approved by ${me}${r?': '+r:''}. Ready for fulfilment.`);}
+ else{t.state='Closed';t.resolvedAt=now;note(t,'comment',`Your request was rejected by ${me}. Reason: ${r}`,me);}
+ detail(t.id);});}
+// runs whenever the clock moves: manager reminders every 3 business days
+function remindersTick(){tickets.forEach(t=>{const a=t.approval;if(!a||t.state!=='Awaiting Manager Approval'||!a.approver)return;
+ const last=a.reminders.length?a.reminders.at(-1).at:a.requestedAt;const dueR=addBizDays(last,3);
+ if(now>=dueR){a.reminders.push({at:now,to:a.approver});note(t,'work',`Reminder sent to ${a.approver}: approval outstanding for 3 business days`);}});}
+
+// --- Field history (T8). Append-only, entries frozen; no UI can edit or delete them.
+// History recording began at AUDIT_START: records opened earlier get a baseline entry of their values at that moment.
+const AUDIT_START=NOW;
+const TRACKED=['priority','state','group','assignee','caller','ci'];
+function track(t,initial){if(!t.history){Object.defineProperty(t,'history',{value:[],enumerable:true});
+  const base=t.opened<AUDIT_START&&!initial;TRACKED.forEach(f=>t.history.push(Object.freeze({at:base?t.opened:t.opened,by:base?'System (audit baseline at '+fmt(AUDIT_START)+')':t.caller,field:f,from:null,to:t[f]??'',baseline:base})));
+  t._last=Object.fromEntries(TRACKED.map(f=>[f,t[f]??'']));return;}
+ TRACKED.forEach(f=>{const v=t[f]??'';if(v!==t._last[f]){t.history.push(Object.freeze({at:now,by:me,field:f,from:t._last[f],to:v}));t._last[f]=v;}});}
+function asAt(t,T){const c={...t};TRACKED.forEach(f=>{const h=t.history.filter(x=>x.field===f&&x.at<=T);c[f]=h.length?h.at(-1).to:undefined});
+ const ph=t.history.filter(x=>x.field==='priority'&&!x.baseline&&x.from!==null&&x.at<=T);c.prioAt=ph.length?ph.at(-1).at:t.opened;
+ c.holds=(t.holds||[]).filter(h=>h.start<=T).map(h=>({...h,end:h.end!=null&&h.end<=T?h.end:null}));
+ c.resolvedAt=t.resolvedAt&&t.resolvedAt<=T?t.resolvedAt:null;
+ return {priority:c.priority,state:c.state,group:c.group,assignee:c.assignee,due:c.priority?dueAt(c,T):null,beforeAudit:T<AUDIT_START&&t.opened<AUDIT_START};}
+function asAtPanel(t){return `<div class="panel" id="asat-panel"><h3>As at a past date</h3><div class="bar"><input type="datetime-local" id="asat" value="${new Date(now).toISOString().slice(0,16)}"><button class="sec" id="asat-go">Show (UTC)</button></div><div id="asat-res"></div>
+ <details><summary>Field history (${t.history.length} entries, read only)</summary><table id="hist"><tr><th>When</th><th>Who</th><th>Field</th><th>From</th><th>To</th></tr>${t.history.map(h=>`<tr><td>${fmt(h.at)}</td><td>${esc(h.by)}</td><td>${h.field}</td><td>${h.from==null?'':esc(h.from)}</td><td>${esc(h.to)}</td></tr>`).join('')}</table></details></div>`;}
+function bindAsAt(t){$('#asat-go').onclick=()=>{const T=Date.parse($('#asat').value+':00Z');if(isNaN(T))return;
+ if(T<t.opened){$('#asat-res').innerHTML='<p>The incident did not exist yet at that time.</p>';return}
+ const s=asAt(t,T);$('#asat-res').innerHTML=`<table id="asat-tab"><tr><th>At</th><th>Priority</th><th>Status</th><th>Assignment group</th><th>SLA due</th></tr><tr><td>${fmt(T)}</td><td>P${s.priority}</td><td>${esc(s.state)}</td><td>${esc(s.group)}</td><td>${s.due?fmt(s.due):'—'}</td></tr></table>${s.beforeAudit?`<p class="err">History recording started ${fmt(AUDIT_START)}. Values before then are the values recorded at that time, not proven values at ${fmt(T)}.</p>`:''}`;};}
+// downgrade report (priority number increased = lowered priority)
+function downgrades(from,to){const out=[];tickets.forEach(t=>t.type==='Incident'&&canSee(t)&&(t.history||[]).forEach(h=>{if(h.field==='priority'&&h.from!=null&&!h.baseline&&+h.to>+h.from&&h.at>=from&&h.at<=to)out.push({id:t.id,title:t.title,...h})}));return out.sort((a,b)=>a.at-b.at);}
+function downgradeReport(){const f=window._dgFrom||new Date(now-90*24*H).toISOString().slice(0,10),to=window._dgTo||new Date(now).toISOString().slice(0,10);
+ const rows=downgrades(Date.parse(f+'T00:00:00Z'),Date.parse(to+'T23:59:59Z'));
+ const csv=[['Incident','Title','Changed at (UTC)','Changed by','From','To'],...rows.map(r=>[r.id,r.title,fmt(r.at),r.by,'P'+r.from,'P'+r.to])].map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ return `<div class="panel"><h3>Priority downgrades</h3><div class="bar"><label>From<input type="date" id="dg-from" value="${f}"></label><label>To<input type="date" id="dg-to" value="${to}"></label>
+ <a id="dg-csv" download="priority-downgrades-${f}-to-${to}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(csv)}"><button class="sec" type="button">Export CSV</button></a></div>
+ <table id="rep-dg"><tr><th>Incident</th><th>Title</th><th>When</th><th>Who</th><th>From</th><th>To</th></tr>${rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.title)}</td><td>${fmt(r.at)}</td><td>${esc(r.by)}</td><td>P${r.from}</td><td>P${r.to}</td></tr>`).join('')}</table><p>${rows.length} downgrade(s)</p></div>`;}
+
+// --- Business-hours calendars (T10). P2-P4 SLAs run in the caller's office hours (local time, local public holidays); P1 is 24x7.
+const _fmts={};
+function tzOffset(tz,ms){const f=_fmts[tz]||(_fmts[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+ const g={};f.formatToParts(new Date(ms)).forEach(p=>g[p.type]=p.value);return Date.UTC(+g.year,+g.month-1,+g.day,+g.hour%24,+g.minute,+g.second)-Math.floor(ms/1000)*1000;}
+function localToUtc(tz,y,m,d,h){const guess=Date.UTC(y,m,d,h);let r=guess-tzOffset(tz,guess);const o2=tzOffset(tz,r);if(guess-o2!==r)r=guess-o2;return r;}
+function bizCal(name,tz,open,close,holidays){
+ const windows=function*(from){const l=new Date(from+tzOffset(tz,from));let y=l.getUTCFullYear(),m=l.getUTCMonth(),d=l.getUTCDate()-1;
+  for(let i=0;i<800;i++,d++){const day=new Date(Date.UTC(y,m,d));const w=day.getUTCDay();if(w===0||w===6||holidays.includes(day.toISOString().slice(0,10)))continue;
+   yield [localToUtc(tz,y,m,d,open),localToUtc(tz,y,m,d,close)];}};
+ return {name,tz,open,close,holidays,
+  between(a,b){if(b<=a)return 0;let s=0;for(const [o,c] of windows(a)){if(o>=b)break;s+=Math.max(0,Math.min(c,b)-Math.max(o,a));}return s;},
+  add(start,ms){for(const [o,c] of windows(start)){const s=Math.max(o,start);if(s>=c)continue;if(ms<=c-s)return s+ms;ms-=c-s;}return NaN;}};}
+const HOLIDAYS={UK:UK_HOLIDAYS,
+ DE:['2026-01-01','2026-04-03','2026-04-06','2026-05-01','2026-05-14','2026-05-25','2026-10-03','2026-12-25','2026-12-26'],
+ SG:['2026-01-01','2026-02-17','2026-02-18','2026-03-21','2026-04-03','2026-05-01','2026-05-27','2026-06-01','2026-08-10','2026-11-09','2026-12-25']};
+const CALENDARS={UK:bizCal('UK office hours 08:00-18:00 (Europe/London, UK bank holidays)','Europe/London',8,18,HOLIDAYS.UK),
+ DE:bizCal('Germany office hours 07:00-17:00 (Europe/Berlin, German public holidays)','Europe/Berlin',7,17,HOLIDAYS.DE),
+ SG:bizCal('Singapore office hours 09:00-18:00 (Asia/Singapore, Singapore public holidays)','Asia/Singapore',9,18,HOLIDAYS.SG)};
+const CAL_P1={...CAL24,name:'24x7 (P1)'};
+const callerCountry=t=>{const u=USERS.find(x=>x.name.toLowerCase()===String(t.caller||'').toLowerCase());return u&&CALENDARS[u.location]?u.location:null};
+
+// --- Resolution Method and Root Cause (T11), replacing the overloaded legacy "Close Code"
+const RES_METHODS=['Rebooted','Reinstalled software','Replaced hardware','Configuration changed','Password reset','User advised','Workaround applied','No fault found'];
+const ROOT_CAUSES=['Faulty patch','Capacity','Hardware failure','Software defect','Configuration error','User error','Third-party outage','Unknown'];
+function migrateCloseCode(t){if(!t.closeCode||t.originalCloseCode!==undefined)return;t.originalCloseCode=t.closeCode;
+ const r=canon(RES_METHODS,t.closeCode),c=canon(ROOT_CAUSES,t.closeCode);
+ if(r&&!c)t.resolutionMethod=t.resolutionMethod||r;else if(c&&!r)t.rootCause=t.rootCause||c;else t.closeCodeReview={status:'Needs review'};}
+function resolveCheck(t){if(t.type!=='Incident')return '';if(!t.resolutionMethod)return 'Choose a Resolution Method before resolving or closing.';
+ if(t.problem&&!t.rootCause)return 'Root Cause is required because this incident is linked to problem '+t.problem+'.';return '';}
+function resPanel(t){return `<div class="panel" id="res-panel"><h3>Resolution</h3><div class="grid">
+ <label>Resolution Method (required to resolve)<select id="e-res">${opts(RES_METHODS,t.resolutionMethod,'-- choose --')}</select></label>
+ <label>Root Cause ${t.problem?'(required: linked to a problem)':'(optional)'}<select id="e-rc">${opts(ROOT_CAUSES,t.rootCause,'-- none --')}</select></label>
+ <label>Linked problem<input id="e-prb" value="${esc(t.problem||'')}" placeholder="PRB number"></label>
+ ${t.originalCloseCode!==undefined?`<div id="d-oldcc">Original Close Code (for reference): <b>${esc(t.originalCloseCode)}</b>${t.closeCodeReview?` · ${esc(t.closeCodeReview.status)}${t.closeCodeReview.by?' by '+esc(t.closeCodeReview.by)+' '+fmt(t.closeCodeReview.at):''}`:''}</div>`:''}</div></div>`;}
+function bindRes(t){const set=(f,lbl)=>e=>{t[f]=e.target.value.trim();note(t,'work',lbl+' set to '+(t[f]||'none'));detail(t.id)};
+ $('#e-res').onchange=set('resolutionMethod','Resolution Method');$('#e-rc').onchange=set('rootCause','Root Cause');$('#e-prb').onchange=set('problem','Linked problem');}
+function closeCodeReports(){const inc=vis().filter(t=>t.type==='Incident');const cnt=(f,list)=>list.map(v=>[v,inc.filter(t=>t[f]===v).length]).filter(x=>x[1]);
+ const tab=(id,h,rows)=>`<table id="${id}"><tr><th>${h}</th><th>Incidents</th></tr>${rows.map(([v,n])=>`<tr><td>${esc(v)}</td><td>${n}</td></tr>`).join('')||'<tr><td colspan="2"><i>None</i></td></tr>'}</table>`;
+ const rev=inc.filter(t=>t.closeCodeReview&&t.closeCodeReview.status==='Needs review');const lead=hasRole('teamlead');
+ return `<div class="panel grid"><div><h3>Resolution report</h3>${tab('rep-res','Resolution Method',cnt('resolutionMethod',RES_METHODS))}</div><div><h3>Root cause report</h3>${tab('rep-rc','Root Cause',cnt('rootCause',ROOT_CAUSES))}</div></div>
+ <div class="panel"><h3>Close codes needing review (${rev.length})</h3>${lead?'':'<small>Team leads can assign these.</small>'}<table id="cc-review"><tr><th>Incident</th><th>Title</th><th>Original Close Code</th>${lead?'<th>Assign as</th>':''}</tr>
+ ${rev.map(t=>`<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${esc(t.originalCloseCode)}</td>${lead?`<td><select data-ccr="${t.id}"><option value="">-- choose --</option><optgroup label="Resolution Method">${RES_METHODS.map(v=>`<option value="res:${v}">${v}</option>`).join('')}</optgroup><optgroup label="Root Cause">${ROOT_CAUSES.map(v=>`<option value="rc:${v}">${v}</option>`).join('')}</optgroup></select></td>`:''}</tr>`).join('')}</table></div>`;}
+function bindCloseCodeReview(){document.querySelectorAll('[data-ccr]').forEach(s=>s.onchange=()=>{const t=tickets.find(x=>x.id===s.dataset.ccr);const [k,v]=s.value.split(':');if(!v)return;
+ if(k==='res')t.resolutionMethod=v;else t.rootCause=v;t.closeCodeReview={status:'Reviewed',by:me,at:now,as:(k==='res'?'Resolution Method':'Root Cause')+' = '+v};
+ note(t,'work',`Legacy Close Code "${t.originalCloseCode}" reviewed: ${t.closeCodeReview.as}`,me);reportsView();});}
+
+function note(t,kind,text,by){t.notes.push({kind,by:by||'System',at:now,text});if(t.history)track(t);}
+function approval(t,step,decision,comment){t.approvals.push({step,decision,by:me,at:now,comment:comment||''});note(t,'work',`${step}: ${decision} by ${me}${comment?' – '+comment:''}`);}
+function cabApprovedSinceLastSubmit(t){const a=t.approvals;let ok=false;a.forEach(x=>{if(x.step==='CAB')ok=x.decision==='Approved';});return ok;}
+function canSchedule(t){if(!t.approvals.some(x=>x.step==='Team lead'&&x.decision==='Approved'))return 'Team lead approval is required before scheduling.';
+ if(needsCAB(t)&&!cabApprovedSinceLastSubmit(t))return 'CAB approval is required: Normal change to a High-criticality CI.';return '';}
+function changeButtons(t){if(!can('approve'))return '';const b=(a,l,c)=>`<button data-ca="${a}"${c?' class="sec"':''}>${l}</button>`;const out=[];
+ const s=t.state;
+ if((s==='New'||s==='More Info Required')&&!isEmergency(t))out.push(b('submit',s==='New'?'Submit for approval':'Resubmit'));
+ if(s==='Awaiting Approval'&&hasRole('teamlead')&&me!==t.requester)out.push(b('tl-approve','Approve (team lead)'),b('tl-reject','Reject',1));
+ if(s==='Awaiting CAB'&&hasRole('cab'))out.push(b('cab-approve','CAB approve'),b('cab-reject','CAB reject',1),b('cab-info','Send back with question',1));
+ if(s==='Approved')out.push(b('schedule','Schedule'));if(s==='Approved'&&isEmergency(t))out.push(b('implement','Start implementation (emergency)'));
+ if(s==='Scheduled')out.push(b('implement','Start implementation'));
+ if(s==='Implement')out.push(b('review','Implementation complete'));
+ if(s==='Review')out.push(b('close','Close change'));
+ return out.join('');}
+function changePanel(t){const q=[...t.approvals].reverse().find(x=>x.decision==='More info requested');
+ return `<div class="panel" id="chg-panel"><h3>Change approval</h3><div class="grid"><div>Change type: <b id="d-ctype">${esc(t.changeType)}</b></div>
+ <div>CI criticality: <b>${esc(ciCrit(t)||'—')}</b> ${needsCAB(t)?'<span class="badge p2" id="d-cab">CAB approval required</span>':''}</div></div>
+ ${t.state==='More Info Required'&&q?`<p class="note work" id="d-question"><b>Question from CAB (${esc(q.by)}, ${fmt(q.at)}):</b> ${esc(q.comment)}</p>`:''}
+ <div class="bar">${changeButtons(t)}<input id="ca-comment" placeholder="Comment / reason / question" style="flex:1"></div>
+ <table id="approvals"><tr><th>Step</th><th>Decision</th><th>By</th><th>When</th><th>Comment</th></tr>${t.approvals.map(a=>`<tr><td>${a.step}</td><td>${a.decision}</td><td>${esc(a.by)}</td><td>${fmt(a.at)}</td><td>${esc(a.comment)}</td></tr>`).join('')||'<tr><td colspan="5"><i>No approvals yet</i></td></tr>'}</table></div>`;}
+function bindChange(t){document.querySelectorAll('[data-ca]').forEach(btn=>btn.onclick=()=>{const a=btn.dataset.ca,c=$('#ca-comment').value.trim();const go=st=>{t.state=st;note(t,'work','State changed to '+st);};
+ const err=m=>detail(t.id,m);
+ if(a==='submit'){t.requester=t.requester||me;const tl=t.approvals.some(x=>x.step==='Team lead'&&x.decision==='Approved');
+  approval(t,'Requester',t.state==='New'?'Submitted':'Resubmitted',c);go(tl&&needsCAB(t)?'Awaiting CAB':tl?'Approved':'Awaiting Approval');}
+ else if(a==='tl-approve'){approval(t,'Team lead','Approved',c);go(needsCAB(t)?'Awaiting CAB':'Approved');}
+ else if(a==='tl-reject'){if(!c)return err('Give a reason for rejecting.');approval(t,'Team lead','Rejected',c);go('Rejected');}
+ else if(a==='cab-approve'){approval(t,'CAB','Approved',c);go('Approved');}
+ else if(a==='cab-reject'){if(!c)return err('Give a reason for rejecting.');approval(t,'CAB','Rejected',c);go('Rejected');}
+ else if(a==='cab-info'){if(!c)return err('Type the question for the requester.');approval(t,'CAB','More info requested',c);go('More Info Required');}
+ else if(a==='schedule'){const m=canSchedule(t);if(m)return err(m);go('Scheduled');}
+ else if(a==='implement'){if(isEmergency(t)?!t.emergency:t.state!=='Scheduled')return err('Not authorised for implementation.');go('Implement');}
+ else if(a==='em-auth'){const ap=$('#em-appr').value,mt=$('#em-method').value;if(!ap)return err('Name the emergency approver.');
+  t.requester=t.requester||me;t.emergency={approver:ap,method:mt,at:now,recordedBy:me};t.approvals.push({step:'Emergency approver',decision:'Authorised ('+mt+')',by:ap,at:now,comment:'Recorded by '+me});
+  note(t,'work',`Emergency authorisation by ${ap} (${mt}), recorded by ${me}`);go('Approved');}
+ else if(a==='pir'){const o=$('#pir-out').value,cm=$('#pir-comment').value.trim();if(!o||!cm)return err('Choose a review outcome and enter a comment.');
+  t.pir={outcome:o,comment:cm,by:me,at:now};t.approvals.push({step:'CAB post-implementation review',decision:o,by:me,at:now,comment:cm});note(t,'work',`Post-implementation review: ${o} – ${cm} (${me})`);}
+ else if(a==='review'){t.implementedAt=now;if(isEmergency(t))t.pirDue=addBizDays(now,2);go('Review');}
+ else if(a==='close'){if(isEmergency(t)&&!t.pir)return err('A CAB post-implementation review (Justified / Not justified, with comment) is required before closing.');t.resolvedAt=now;go('Closed');}
+ detail(t.id);});}
+// --- Emergency change path (T12): on-call emergency approver authorises (can be by phone); CAB reviews within 2 business days of implementation
+const isEmergency=t=>t.type==='Change'&&t.changeType==='Emergency';
+const EMERG_APPROVERS=()=>USERS.filter(u=>u.roles.includes('emergency')).map(u=>u.name);
+const pirOverdue=t=>isEmergency(t)&&t.pirDue&&!t.pir&&now>t.pirDue;
+function emergencyPanel(t){if(!isEmergency(t))return '';const e=t.emergency;const cab=hasRole('cab')&&can('approve');
+ return `<div class="panel" id="em-panel"><h3>Emergency change <span class="badge p1">Emergency path</span></h3>
+ ${e?`<div id="d-emerg">Authorised by <b>${esc(e.approver)}</b> (${esc(e.method)}) at ${fmt(e.at)}, recorded by ${esc(e.recordedBy)}. CAB approval not required before implementation.</div>`:
+ ['New','More Info Required'].includes(t.state)&&can('approve')?`<div class="bar"><select id="em-appr">${opts(EMERG_APPROVERS(),'','-- emergency approver --')}</select><select id="em-method">${opts(['Phone','In person','Email','Chat'],'Phone')}</select><button data-ca="em-auth">Record emergency authorisation</button></div>`:''}
+ ${t.pirDue?`<div id="d-pir" class="${pirOverdue(t)?'breach':''}">${t.pir?`Post-implementation review: <b>${esc(t.pir.outcome)}</b> – ${esc(t.pir.comment)} (${esc(t.pir.by)}, ${fmt(t.pir.at)})`:`Post-implementation review due by <b>${fmt(t.pirDue)}</b>${pirOverdue(t)?' – OVERDUE':''}`}</div>`:''}
+ ${t.pirDue&&!t.pir&&cab?`<div class="bar"><select id="pir-out">${opts(['Justified','Not justified'],'','-- review outcome --')}</select><input id="pir-comment" placeholder="CAB comment (required)" style="flex:1"><button data-ca="pir">Record review</button></div>`:''}</div>`;}
+function emergencyReport(){const f=window._emFrom||new Date(now-90*24*H).toISOString().slice(0,10),to=window._emTo||new Date(now).toISOString().slice(0,10);
+ const a=Date.parse(f+'T00:00:00Z'),b=Date.parse(to+'T23:59:59Z');const em=tickets.filter(isEmergency);
+ const rows=em.filter(t=>{const d=t.implementedAt||(t.emergency&&t.emergency.at)||t.opened;return d>=a&&d<=b});
+ return `<div class="panel"><h3>Overdue post-implementation reviews</h3><table id="pir-overdue"><tr><th>Change</th><th>Title</th><th>Implemented</th><th>Review due</th></tr>${em.filter(pirOverdue).map(t=>`<tr class="row breach" data-id="${t.id}"><td>${t.id}</td><td>${esc(t.title)}</td><td>${fmt(t.implementedAt)}</td><td>${fmt(t.pirDue)}</td></tr>`).join('')}</table></div>
+ <div class="panel"><h3>Emergency changes report</h3><div class="bar"><label>From<input type="date" id="em-from" value="${f}"></label><label>To<input type="date" id="em-to" value="${to}"></label></div>
+ <table id="em-rep"><tr><th>Change</th><th>Title</th><th>CI</th><th>Emergency approver</th><th>Method</th><th>Implemented</th><th>Review due</th><th>Reviewed</th><th>Outcome</th></tr>
+ ${rows.map(t=>`<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${esc(t.ci||'—')}</td><td>${esc(t.emergency?t.emergency.approver:'(not recorded)')}</td><td>${esc(t.emergency?t.emergency.method:'')}</td><td>${t.implementedAt?fmt(t.implementedAt):'—'}</td><td>${t.pirDue?fmt(t.pirDue):'—'}</td><td>${t.pir?fmt(t.pir.at):'—'}</td><td>${t.pir?esc(t.pir.outcome):pirOverdue(t)?'<b class="breach">Overdue</b>':'Pending'}</td></tr>`).join('')}</table></div>`;}
+
+function changesView(){if(!can('changes')){M().innerHTML='<h2>Changes</h2><p class="err" id="denied">You do not have access to Changes.</p>';return}const rows=tickets.filter(t=>t.type==='Change');
+ M().innerHTML=`<h2>Changes</h2><table id="chg-list"><tr><th>Number</th><th>Title</th><th>Type</th><th>CI</th><th>State</th><th>Requester</th></tr>
+ ${rows.map(t=>`<tr class="row" data-id="${t.id}"><td>${t.id}</td><td>${esc(t.title)}</td><td>${esc(t.changeType)}</td><td>${esc(t.ci||'—')}</td><td>${t.state}</td><td>${esc(t.requester||t.caller)}</td></tr>`).join('')}</table>
+ <p>Awaiting CAB: <b id="cab-count">${rows.filter(t=>t.state==='Awaiting CAB').length}</b></p>${emergencyReport()}`;
+ ['From','To'].forEach(k=>$('#em-'+k.toLowerCase()).onchange=e=>{window['_em'+k]=e.target.value;changesView()});
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>detail(r.dataset.id));}
+
+function newForm(){M().innerHTML=`<h2>New ticket</h2><div class="panel grid"><label>Caller<input id="n-caller"></label><label>Type<select id="n-type"><option>Incident</option><option>Request</option>${can('changes')?'<option>Change</option>':''}</select></label>
+ <label>Short description<input id="n-title"></label><label>Assignment group<select id="n-grp">${isPartner()?opts(['Partner Desktop'],'Partner Desktop'):opts(GROUPS,'Service Desk')}</select></label>
+ <label>Impact (1 high - 3 low)<select id="n-imp"><option>1</option><option>2</option><option selected>3</option></select></label>
+ <label>Urgency (1 high - 3 low)<select id="n-urg"><option>1</option><option>2</option><option selected>3</option></select></label>
+ ${catSelects('n','','')}<small style="grid-column:span 2;color:#567">Category and subcategory are required for incidents.</small>
+ <label>Catalogue item (requests only)<select id="n-item">${opts(CATALOGUE,'General')}</select></label>
+ <label>Requested for (if on behalf of someone else)<input id="n-for" list="people" placeholder="Leave blank if for the caller"></label>
+ <datalist id="people">${USERS.map(u=>`<option>${esc(u.name)}</option>`).join('')}</datalist>
+ <label>Change type (changes only)<select id="n-ctype">${opts(CHG_TYPES,'Normal')}</select></label>
+ <label>Configuration item<input id="n-ci" list="n-ci-list" placeholder="Search CI name or asset tag"></label>
+ <datalist id="n-ci-list">${cmdb.map(c=>`<option value="${esc(c.name)}">${esc(c.asset_tag)} ${esc(c.cls)}</option>`).join('')}</datalist>
+ <label style="grid-column:span 2">Description<textarea id="n-desc" rows="3"></textarea></label></div><p class="err" id="n-err"></p><button id="n-save">Submit</button>`;
+ $('#n-save').onclick=()=>{const c=$('#n-caller').value.trim(),ti=$('#n-title').value.trim();
+  if(!c||!ti){$('#n-err').textContent='Caller and short description are required.';return}
+  const ncat=$('#n-cat').value,nsub=$('#n-sub').value;if($('#n-type').value==='Incident'&&(!ncat||!nsub)){$('#n-err').textContent='Category and subcategory are required.';return}
+  const civ=$('#n-ci').value.trim(),cio=findCI(civ);if(civ&&!cio){$('#n-err').textContent='No configuration item "'+civ+'" in the CMDB.';return}
+  const t=mk(ti,$('#n-type').value,+$('#n-imp').value,+$('#n-urg').value,$('#n-grp').value,'','New',c,0,$('#n-desc').value.trim()||ti);
+  track(t,true);if(cio)t.ci=cio.name;if(ncat){t.category=ncat;t.subcategory=nsub;}if(t.type==='Change'){t.changeType=$('#n-ctype').value;t.approvals=[];}
+  if(t.type==='Request'){t.item=$('#n-item').value;t.requestedFor=$('#n-for').value.trim()||c;if(needsMgrApproval(t))routeApproval(t);}
+  track(t);tickets.push(t);filt={q:'',state:'',prio:'',group:''};detail(t.id)};bindCat('n');}
+function kbView(){M().innerHTML=`<h2>Knowledge base</h2><div class="bar"><input id="kq" placeholder="Search articles"></div><div id="kl"></div>`;
+ const r=()=>{const q=$('#kq').value.toLowerCase();$('#kl').innerHTML=kb.filter(k=>(k[1]+k[2]).toLowerCase().includes(q)).map(k=>`<div class="panel"><b>${k[0]}</b> ${esc(k[1])}<br>${esc(k[2])}</div>`).join('')||'<p>No articles.</p>'};$('#kq').oninput=r;r()}
+const findCI=v=>{v=String(v||'').trim().toLowerCase();return v?cmdb.find(x=>x.name.toLowerCase()===v||(x.asset_tag&&x.asset_tag.toLowerCase()===v)):null};
+function cmdbView(){const q=(window._cq||'').toLowerCase();const mine=new Set(vis().map(t=>t.ci).filter(Boolean));
+ const rows=cmdb.filter(c=>(!isPartner()||mine.has(c.name))&&(!q||CI_FIELDS.some(f=>String(c[f]).toLowerCase().includes(q))));
+ M().innerHTML=`<h2>Configuration items</h2><div class="bar"><input id="cq" placeholder="Search CIs (name, asset tag, serial...)" value="${esc(window._cq||'')}"></div>
+ <table id="ct"><tr><th>Name</th><th>Asset tag</th><th>Class</th><th>Status</th><th>Location</th><th>Criticality</th><th>Support group</th><th>Owner</th><th>Open tickets</th></tr>
+ ${rows.map(c=>`<tr class="ci" data-ci="${esc(c.name)}"><td>${esc(c.name)}</td><td>${esc(c.asset_tag||'—')}</td><td>${esc(c.cls)}</td><td>${esc(c.status)}</td><td>${esc(c.location||'—')}</td><td>${esc(c.criticality||'—')}</td><td>${esc(c.group||'—')}</td><td>${esc(c.owner||'—')}</td><td>${tickets.filter(t=>!['Resolved','Closed'].includes(t.state)&&(t.ci===c.name||(!t.ci&&c.group&&t.group===c.group))).length}</td></tr>`).join('')}</table>
+ ${!can('importCI')?'<p id="ci-ro"><i>Read only: you can view CIs linked to your tickets.</i></p>':`<div class="panel" id="imp"><h3>Load assets from spreadsheet (CSV)</h3><small>Columns: ${IMPORT_COLS.join(', ')}. Existing values are never overwritten silently: differences are listed as conflicts. Problem rows are rejected with a reason.</small>
+ <textarea id="imp-csv" rows="6" style="width:100%"></textarea><button id="imp-run">Load</button><div id="imp-res">${lastImport?importReport(lastImport):''}</div></div>`}
+ ${can('editCI')?conflictPanel():''}${ciEditPanel(findCI(window._ciEdit))}`;
+ $('#cq').oninput=e=>{window._cq=e.target.value;const p=e.target.selectionStart;cmdbView();$('#cq').focus();$('#cq').setSelectionRange(p,p)};
+ document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{resolveConflict(+b.dataset.cf,b.dataset.ch);cmdbView()});
+ if(can('editCI'))document.querySelectorAll('tr.ci').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>{window._ciEdit=r.dataset.ci;cmdbView()}});
+ if($('#ce-save')){const c=findCI(window._ciEdit);$('#ce-cancel').onclick=()=>{window._ciEdit=null;cmdbView()};
+  $('#ce-save').onclick=()=>{CI_EDIT.forEach(f=>{const v=$('#ce-'+f).value.trim();if(v!==c[f]){c[f]=v;setSrc(c,f,'hand');}});window._ciEdit=null;cmdbView()};}
+ if($('#imp-run'))$('#imp-run').onclick=()=>{lastImport=importAssets($('#imp-csv').value,'Asset spreadsheet');cmdbView()};}
+// --- Asset import (T2) ---
+const IMPORT_COLS=['asset_tag','name','ci_class','status','owner_email','location','serial_number','criticality'];
+function parseCSV(txt){return txt.split(/\r?\n/).filter(l=>l.trim()).map(l=>{const out=[];let cur='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===','&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())})}
+const canon=(list,v)=>list.find(x=>x.toLowerCase()===String(v).trim().toLowerCase());
+function importAssets(txt,source){const res={source,at:now,created:[],updated:[],unchanged:[],duplicates:[],conflicts:[],rejected:[]};
+ const rows=parseCSV(txt);if(!rows.length){res.rejected.push({line:0,tag:'',reason:'File is empty'});return res}
+ const hdr=rows[0].map(h=>h.toLowerCase());const miss=IMPORT_COLS.filter(c=>!hdr.includes(c));
+ if(miss.length){res.rejected.push({line:1,tag:'',reason:'Missing column(s): '+miss.join(', ')+'. Nothing was loaded.'});return res}
+ const seen={};
+ rows.slice(1).forEach((r,i)=>{const line=i+2;const o={};hdr.forEach((h,j)=>o[h]=r[j]||'');const tag=o.asset_tag;
+  const rej=reason=>res.rejected.push({line,tag,name:o.name,reason});
+  if(!tag)return rej('Asset tag is blank');
+  const key=JSON.stringify(IMPORT_COLS.map(c=>(o[c]||'').toLowerCase()));
+  if(seen[tag]){if(seen[tag]===key)return res.duplicates.push({line,tag,reason:'Exact duplicate of an earlier row in this file; loaded once'});return rej('Asset tag appears earlier in this file with different values')}
+  seen[tag]=key;
+  if(!o.name)return rej('Name is blank');
+  const v={name:o.name,asset_tag:tag,serial:o.serial_number,owner:o.owner_email,cls:canon(CI_CLASSES,o.ci_class),status:canon(CI_STATUSES,o.status),location:canon(LOCATIONS,o.location),criticality:canon(CRITICALITY,o.criticality)};
+  if(!v.cls)return rej(`Unknown CI class "${o.ci_class}" (allowed: ${CI_CLASSES.join(', ')})`);
+  if(!v.status)return rej(`Unknown status "${o.status}" (allowed: ${CI_STATUSES.join(', ')})`);
+  if(!o.location)return rej('Location is blank');if(!v.location)return rej(`Unknown location "${o.location}"`);
+  if(!o.criticality)return rej('Criticality is blank');if(!v.criticality)return rej(`Unknown criticality "${o.criticality}"`);
+  if(v.owner&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.owner))return rej(`Owner email "${v.owner}" is not a valid address`);
+  let c=cmdb.find(x=>x.asset_tag===tag);
+  if(!c){const byName=cmdb.find(x=>x.name.toLowerCase()===v.name.toLowerCase());
+   if(byName&&byName.asset_tag)return rej(`Name ${v.name} already belongs to CI with asset tag ${byName.asset_tag}`);c=byName;}
+  if(!c){cmdb.push(mkCI(v,'feed'));return res.created.push({line,tag,name:v.name})}
+  const changed=[];
+  Object.entries(v).forEach(([f,val])=>{if(!val||c[f]===val)return;
+   const r=ciIncoming(c,f,val,source);if(r==='set')changed.push(f);else if(r)res.conflicts.push(r);else res.kept=(res.kept||0)+1});
+  (changed.length?res.updated:res.unchanged).push({line,tag,name:c.name,fields:changed});});
+ return res;}
+// decide what to do with an incoming feed value that differs from the stored one
+// T13: the feed only overwrites values that came from the feed. A value a person entered (src 'hand') is never replaced silently:
+// the disagreement is queued for a person to decide. A decision to keep the hand value is remembered for that same feed value.
+const srcLabel=(c,f)=>{const s=c.src[f],i=(c.srcInfo||{})[f];return s==='hand'?'entered by hand'+(i?` by ${i.by} at ${fmt(i.at)}`:' (at go-live)'):s==='feed'?'asset feed'+(i?` (${fmt(i.at)})`:''):s==='decision'?`decided by ${i.by} at ${fmt(i.at)}`:'unknown'};
+function setSrc(c,f,src,by){c.src[f]=src;c.srcInfo=c.srcInfo||{};c.srcInfo[f]={by:by||me,at:now};}
+function ciIncoming(c,f,val,source){
+ if(!c[f]||c.src[f]==='feed'){c[f]=val;setSrc(c,f,'feed',source);return 'set'}
+ const ex=ciConflicts.find(x=>!x.resolved&&x.ci===c.name&&x.field===f);
+ if(ex){ex.incoming=val;ex.at=now;return ex}
+ const kept=ciConflicts.find(x=>x.resolved&&x.resolved.choice==='current'&&x.ci===c.name&&x.field===f&&x.current===c[f]&&x.incoming===val);
+ if(kept)return null;// already decided: keep the hand value against this feed value
+ const x={id:ciConflicts.length+1,ci:c.name,field:f,current:c[f],currentSrc:srcLabel(c,f),incoming:val,source,at:now,resolved:null};ciConflicts.push(x);return x;}
+function resolveConflict(id,choice){const x=ciConflicts.find(y=>y.id===id);const c=findCI(x.ci);if(!x||x.resolved||!can('editCI'))return;
+ const val=choice==='incoming'?x.incoming:x.current;c[x.field]=val;setSrc(c,x.field,'decision');x.resolved={choice,value:val,by:me,at:now};}
+function conflictPanel(){const open=ciConflicts.filter(x=>!x.resolved),done=ciConflicts.filter(x=>x.resolved);if(!ciConflicts.length)return '';
+ return `<div class="panel"><h3>CMDB conflicts to decide (${open.length})</h3><table id="ci-conf"><tr><th>CI</th><th>Field</th><th>CMDB value</th><th>Feed value</th><th>Raised</th><th>Decide</th></tr>
+ ${open.map(x=>`<tr><td>${esc(x.ci)}</td><td>${x.field}</td><td><b>${esc(x.current)}</b><br><small>${esc(x.currentSrc)}</small></td><td><b>${esc(x.incoming)}</b><br><small>${esc(x.source)}</small></td><td>${fmt(x.at)}</td>
+ <td><button class="sec" data-cf="${x.id}" data-ch="current">Keep ${esc(x.current)}</button> <button class="sec" data-cf="${x.id}" data-ch="incoming">Use ${esc(x.incoming)}</button></td></tr>`).join('')}</table>
+ ${done.length?`<h4>Decided</h4><table id="ci-conf-done"><tr><th>CI</th><th>Field</th><th>CMDB value</th><th>Feed value</th><th>Chosen</th><th>By</th><th>When</th></tr>${done.map(x=>`<tr><td>${esc(x.ci)}</td><td>${x.field}</td><td>${esc(x.current)}</td><td>${esc(x.incoming)}</td><td>${esc(x.resolved.value)}</td><td>${esc(x.resolved.by)}</td><td>${fmt(x.resolved.at)}</td></tr>`).join('')}</table>`:''}</div>`;}
+const CI_EDIT=['location','owner','status','criticality','group'];
+function ciEditPanel(c){if(!c||!can('editCI'))return '';const sel=(f,l)=>`<label>${f}<select id="ce-${f}">${opts(l,c[f],'')}</select><small>${esc(srcLabel(c,f))}</small></label>`;
+ return `<div class="panel" id="ci-edit"><h3>Edit ${esc(c.name)}</h3><div class="grid">${sel('location',LOCATIONS)}<label>owner<input id="ce-owner" value="${esc(c.owner)}"><small>${esc(srcLabel(c,'owner'))}</small></label>
+ ${sel('status',CI_STATUSES)}${sel('criticality',CRITICALITY)}${sel('group',GROUPS)}</div><button id="ce-save">Save</button> <button class="sec" id="ce-cancel">Close</button></div>`;}
+function importReport(r){const li=(a,f)=>a.map(x=>`<li>${f(x)}</li>`).join('');
+ return `<p id="imp-sum">Created ${r.created.length}, updated ${r.updated.length}, unchanged ${r.unchanged.length}, duplicates skipped ${r.duplicates.length}, conflicts ${r.conflicts.length}, rejected ${r.rejected.length}</p>
+ ${r.conflicts.length?`<b>Conflicts (not overwritten, need a decision)</b><ul id="imp-conf">${li(r.conflicts,x=>`${esc(x.ci)} ${x.field}: CMDB has "${esc(x.current)}", file has "${esc(x.incoming)}"`)}</ul>`:''}
+ ${r.rejected.length?`<b>Rejected rows (not loaded)</b><ul id="imp-rej">${li(r.rejected,x=>`Line ${x.line} ${esc(x.tag)} ${esc(x.name||'')}: ${esc(x.reason)}`)}</ul>`:''}
+ ${r.duplicates.length?`<b>Duplicates</b><ul>${li(r.duplicates,x=>`Line ${x.line} ${esc(x.tag)}: ${x.reason}`)}</ul>`:''}`;}
+// simulated clock: lets users/testers see timers move without waiting
+const cur=()=>{const a=document.querySelector('nav a.on');return a?a.dataset.v:'dash'};
+function advance(h){now+=h*H;onTick();$('#clk').textContent=fmt(now);if(sel)detail(sel);else view(cur());}
+function onTick(){remindersTick();}
+$('#who').innerHTML=USERS.map(u=>`<option${u.name===me?' selected':''}>${esc(u.name)}</option>`).join('');
+$('#who').onchange=e=>{me=e.target.value;onUser();view('dash')};
+function onUser(){document.querySelector('nav a[data-v=exceptions]').style.display=hasRole('admin')?'':'none';document.querySelector('nav a[data-v=changes]').style.display=can('changes')?'':'none';}
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!==sel)detail(id)});
+$('#adv1h').onclick=()=>advance(1);$('#adv1d').onclick=()=>advance(24);$('#clk').textContent=fmt(now);
+window.app={get now(){return now},set now(v){now=v;$('#clk').textContent=fmt(now)},advance,tickets:()=>tickets,migrate,login:n=>{me=n;$('#who').value=n;onUser();view('dash')},detail,view};
+// data migrations run on load over all records (idempotent)
+function migrate(){tickets.forEach(t=>{migrateCategory(t);migrateCloseCode(t);if(!t.history)track(t);});}
+migrate();
+onUser();if(location.hash.length>1)detail(location.hash.slice(1));else view('dash');
+</script></body></html>

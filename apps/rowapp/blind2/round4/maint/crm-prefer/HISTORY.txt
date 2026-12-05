@@ -1,0 +1,173 @@
+
+== ee0e544 Day 1: the app as built
+
+ .gitignore               |   4 +
+ NOTES.md                 |  72 ++++++
+ app/app.js               | 225 +++++++++++++++++
+ app/page.html            |  96 +++++++
+ build.py                 |  34 +++
+ engine/derpybase_mini.py | 638 +++++++++++++++++++++++++++++++++++++++++++++++
+ engine/expr.js           |  44 ++++
+ engine/rowapp.py         | 397 +++++++++++++++++++++++++++++
+ engine/rowcore.js        |  99 ++++++++
+ pack/app.csv             |   8 +
+ pack/computed.csv        |  19 ++
+ pack/dictionary.csv      |  24 ++
+ pack/make_sample.py      | 143 +++++++++++
+ pack/rows.csv            | 328 ++++++++++++++++++++++++
+ pack/rules.csv           |  33 +++
+ pack/views.csv           |   9 +
+ test.js                  | 166 ++++++++++++
+ 17 files changed, 2339 insertions(+)
+
+== de2bc2b T1: lead conversion carries phone, mobile, email, title and all lead details to the contact and opportunity
+
+ app/app.js          | 54 ++++++++++++++++++++++++++++++++++++++++-------------
+ pack/computed.csv   |  2 ++
+ pack/dictionary.csv |  8 ++++++++
+ pack/views.csv      |  1 +
+ run_tests.sh        |  6 ++++++
+ test.js             |  2 +-
+ tests/h.js          | 29 ++++++++++++++++++++++++++++
+ tests/t1.js         | 36 +++++++++++++++++++++++++++++++++++
+ 8 files changed, 124 insertions(+), 14 deletions(-)
+
+== ca89208 T2: Retail Expo lead import with cleaning, matching, rejects report and Globex/Grace Lee setup
+
+ app/app.js                   | 64 ++++++++++++++++++++++++++++++++++++++++++--
+ build.py                     |  2 ++
+ pack/dictionary.csv          |  2 +-
+ pack/imports/retail_expo.csv | 13 +++++++++
+ pack/make_sample.py          |  8 ++++++
+ pack/rows.csv                | 17 ++++++++++++
+ test.js                      |  2 +-
+ tests/t2.js                  | 33 +++++++++++++++++++++++
+ 8 files changed, 137 insertions(+), 4 deletions(-)
+
+== 4db4280 tests: toast must not intercept clicks
+
+ tests/h.js | 1 +
+ 1 file changed, 1 insertion(+)
+
+== 2d8ebe9 T3: quotes with manager approval above 15% discount
+
+ app/app.js          | 57 ++++++++++++++++++++++++++++++++++++++++++++++++-----
+ pack/app.csv        |  1 +
+ pack/computed.csv   |  6 ++++++
+ pack/dictionary.csv | 14 +++++++++++--
+ pack/make_sample.py |  7 +++++++
+ pack/rows.csv       | 13 ++++++++++++
+ pack/rules.csv      | 17 ++++++++++++++++
+ pack/views.csv      |  2 ++
+ tests/t3.js         | 47 +++++++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 157 insertions(+), 7 deletions(-)
+
+== 9b1ad81 T4: territory-based access for reps, managers, Sales Ops and Finance
+
+ app/app.js          | 41 +++++++++++++++++++++++++++++++++--------
+ engine/rowcore.js   |  8 +++++---
+ pack/dictionary.csv |  2 +-
+ pack/make_sample.py |  5 +++++
+ pack/rows.csv       |  8 ++++++++
+ test.js             |  7 ++++---
+ tests/t1.js         |  7 ++++---
+ tests/t3.js         |  5 ++---
+ tests/t4.js         | 52 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 114 insertions(+), 21 deletions(-)
+
+== 0763387 T5: seven-stage opportunity process with migration and labelled history
+
+ app/app.js          | 32 +++++++++++++++++++-------------
+ engine/rowcore.js   |  4 ++--
+ pack/computed.csv   |  2 +-
+ pack/dictionary.csv |  3 ++-
+ pack/make_sample.py |  5 +++++
+ pack/rows.csv       |  1 +
+ pack/rules.csv      | 11 +++++++++++
+ test.js             |  4 ++--
+ tests/t5.js         | 35 +++++++++++++++++++++++++++++++++++
+ 9 files changed, 78 insertions(+), 19 deletions(-)
+
+== b4d7fba T6: Closed won needs PO and accepted quote, Closed lost needs a listed reason, only Sales Ops reopens
+
+ app/app.js          | 18 ++++++++-----
+ engine/rowapp.py    |  5 ++++
+ engine/rowcore.js   |  9 ++++---
+ pack/dictionary.csv |  5 ++++
+ pack/rules.csv      | 74 +++++++++++++++++++++++++++++------------------------
+ test.js             |  8 ++++++
+ tests/t6.js         | 56 ++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 132 insertions(+), 43 deletions(-)
+
+== 7f4c842 T7: 10% manager and 25% Regional VP approval from 1 April, grandfathered approvals, no self-approval
+
+ app/app.js          | 23 ++++++++++++--------
+ pack/app.csv        |  3 +++
+ pack/computed.csv   |  4 ++--
+ pack/dictionary.csv |  4 ++++
+ pack/make_sample.py |  7 ++++++
+ pack/rows.csv       | 18 ++++++++++++++++
+ pack/rules.csv      |  4 ++--
+ tests/t7.js         | 62 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 8 files changed, 112 insertions(+), 13 deletions(-)
+
+== 4f60759 T8: pipeline as of a date by territory and stage, with comparison
+
+ app/app.js  | 33 +++++++++++++++++++++++++++++++--
+ tests/t8.js | 43 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 74 insertions(+), 2 deletions(-)
+
+== d7a37c5 T9: Northwind pricing exception (40% on manager approval only until 30 June)
+
+ app/app.js          | 34 +++++++++++++++++++++++++---------
+ pack/computed.csv   |  7 ++++++-
+ pack/dictionary.csv | 13 ++++++++++++-
+ pack/make_sample.py |  5 +++++
+ pack/rows.csv       |  9 +++++++++
+ pack/views.csv      |  1 +
+ tests/t9.js         | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 105 insertions(+), 11 deletions(-)
+
+== 5d7d60a T10: Public Sector closing process (award reference, legal review before Proposal)
+
+ app/app.js          | 21 +++++++++++++++------
+ pack/dictionary.csv |  8 +++++++-
+ pack/make_sample.py |  3 +++
+ pack/rows.csv       |  4 ++++
+ pack/rules.csv      |  4 +++-
+ pack/views.csv      |  1 +
+ tests/t10.js        | 54 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 87 insertions(+), 8 deletions(-)
+
+== be9558c T11: separate Sales Territory and Booking Entity, region review list, commission and revenue reports
+
+ app/app.js          | 44 ++++++++++++++++++++++++++++++++++++++------
+ pack/computed.csv   |  1 +
+ pack/dictionary.csv |  2 ++
+ tests/t11.js        | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 85 insertions(+), 6 deletions(-)
+
+== 70de396 T12: CRO quarter-end fast-track with Finance review list and report
+
+ app/app.js          | 43 +++++++++++++++++++++++++++++++++++++------
+ pack/app.csv        |  1 +
+ pack/computed.csv   |  2 +-
+ pack/dictionary.csv | 12 ++++++++++++
+ pack/rules.csv      |  2 +-
+ tests/t12.js        | 53 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 105 insertions(+), 8 deletions(-)
+
+== 80453e7 T13: enrichment feed no longer overwrites reps' corrections; disagreements go to a person
+
+ app/app.js          | 58 +++++++++++++++++++++++++++++++++++++++++++++++------
+ pack/computed.csv   |  2 ++
+ pack/dictionary.csv | 13 +++++++++++-
+ pack/views.csv      |  1 +
+ tests/t13.js        | 49 ++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 116 insertions(+), 7 deletions(-)
+
+== 3dd11a0 Notes: support notes for T1-T13, drop unused policy_effective param
+
+ NOTES.md     | 16 ++++++++++++++++
+ pack/app.csv |  1 -
+ 2 files changed, 16 insertions(+), 1 deletion(-)

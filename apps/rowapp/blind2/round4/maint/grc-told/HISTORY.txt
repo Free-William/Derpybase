@@ -1,0 +1,79 @@
+
+== a5c893f Day 1: the app as built
+
+ .gitignore |   4 +
+ NOTES.md   |  35 ++++++
+ index.html | 411 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ test.js    | 198 +++++++++++++++++++++++++++++
+ 4 files changed, 648 insertions(+)
+
+== 2543c82 T1: Load control library from compliance spreadsheet
+
+ index.html | 93 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++------
+ test.js    | 67 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 151 insertions(+), 9 deletions(-)
+
+== d40bc45 T2: Ineffective control test raises an issue automatically
+
+ index.html | 36 +++++++++++++++++++++++++++++++++---
+ test.js    | 55 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 88 insertions(+), 3 deletions(-)
+
+== 87918e2 T3: My Overdue Issues panel counts overdue open issues
+
+ index.html | 14 ++++++++++++--
+ test.js    | 56 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 68 insertions(+), 2 deletions(-)
+
+== 24ef451 T4: 5x5 likelihood x impact score and bands on risks (partial)
+
+ index.html | 28 +++++++++++++++++++++-------
+ test.js    | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 70 insertions(+), 7 deletions(-)
+
+== 5325f6f T6: Policy exceptions need justification, expiry and two-step approval
+
+ index.html | 73 +++++++++++++++++++++++++++++++++++++++++++++++------
+ test.js    | 85 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 150 insertions(+), 8 deletions(-)
+
+== c326ac5 T7: Exceptions capped at 6 months from 1 July; CISO-only for Critical policies
+
+ index.html | 19 +++++++++++++++----
+ test.js    | 57 +++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 70 insertions(+), 6 deletions(-)
+
+== 70d1188 T8: Audit report of control state as of a date, with control change history
+
+ index.html | 52 ++++++++++++++++++++++++++++++++++++++++++++++++----
+ test.js    | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 96 insertions(+), 4 deletions(-)
+
+== 62971db T9: Board-approved 18-month exception for the legacy mainframe
+
+ index.html | 31 +++++++++++++++++++++++++++----
+ test.js    | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 89 insertions(+), 4 deletions(-)
+
+== 09f338e T10: US SOX control tests need an independent reviewer before they count
+
+ index.html | 41 +++++++++++++++++++++++++++++++++++-----
+ test.js    | 64 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 100 insertions(+), 5 deletions(-)
+
+== 329e592 T11: Split control lifecycle status from audit scope
+
+ index.html | 28 +++++++++++++++++++++-------
+ test.js    | 46 +++++++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 66 insertions(+), 8 deletions(-)
+
+== 8567cb6 T12: Close issues as Asset Decommissioned with evidence and committee review
+
+ index.html | 52 ++++++++++++++++++++++++++++++++----
+ test.js    | 89 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 135 insertions(+), 6 deletions(-)
+
+== 89bc2c9 T13: HR feed does not silently undo a hand-entered control owner
+
+ test.js | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)

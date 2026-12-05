@@ -1,8 +1,10 @@
 id,label,kind,entity_kind,group_by,columns,filter,sort,extra
-close,Close board,board,recon,status,name|preparer|difference|ties|late,,,
-recons,Reconciliations,table,recon,,name|account|gl_balance|sub_balance|posted_adj|difference|ties|preparer|reviewer|approver|status|due,,name,
+close,Close board (November),board,recon,status,name|preparer|difference|ties|late,period == 'period:2026-11',,
+recons,Reconciliations,table,recon,,name|account|company|period|risk|gl_balance|sub_balance|posted_adj|difference|ties|preparer|reviewer|approver|status|due,,name,
 journals,Journals,table,journal,,memo|recon|amount|status|created_by|approver,,memo,
 jboard,Journal approvals,board,journal,status,memo|amount|created_by,,,
-progress,Approved reconciliations over time,trend,recon,,,status == 'Approved',,
+progress,Approved November reconciliations over time,trend,recon,,,status == 'Approved' and period == 'period:2026-11',,
 off,Unexplained differences,bars,recon,status,,ties == 'off',,measure=difference
 periods,Periods,table,period,,name|recons|approved|complete,,name,
+byrisk,Open reconciliations by risk,bars,recon,risk,,status != 'Approved',,
+bycompany,Open reconciliations by company,bars,recon,company,,status != 'Approved',,

@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node plan/test_routes.js)
+# exit 0
+175/175 route checks passed
+

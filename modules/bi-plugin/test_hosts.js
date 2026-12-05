@@ -45,7 +45,7 @@ const TABLEAU_MOCK = `(() => {
   const ws = {
     getVisualSpecificationAsync: async () => S.spec,
     getSummaryDataReaderAsync: async () => { if (S.fail) throw new Error(S.fail);
-      return {getAllPagesAsync: async () => S.table, releaseAsync: async () => { S.released++; }}; },
+      return {totalRowCount: (S.table.data || []).length, columns: S.table.columns, getAllPagesAsync: async () => { if (!(S.table.data || []).length) throw new Error('invalid-parameter: 0 is invalid value for range: [0..0]'); return S.table; }, releaseAsync: async () => { S.released++; }}; },
     addEventListener: (t, f) => { (S.handlers[t] = S.handlers[t] || []).push(f); return () => {}; },
   };
   window.tableau = {TableauEventType: {SummaryDataChanged: 'summary-data-changed'},
@@ -58,6 +58,19 @@ function tTable(rows, withStates = true) {
   return {columns: cols.map((fieldName, index) => ({fieldName, index})),
     data: rows.map(r => [r['Service month'], r.Payer, r[M]].concat(withStates ? [r[M + ' state'], r[M + ' held']] : []).map((v, i) => ({value: v == null ? '%null%' : String(v), nativeValue: v, formattedValue: i === 2 && v != null ? '$' + v.toLocaleString('en-US') : String(v)})))};
 }
+
+// Tableau Desktop's manifest content model (its own error text, FD722608, BEAST-Claude 535): this order, author with an
+// email, and an icon. Desktop refuses the .trex outright otherwise, which no mock host would show.
+function manifestOk(file) {
+  const x = fs.readFileSync(file, 'utf8'), body = (/<worksheet-extension[^>]*>([\s\S]*?)<\/worksheet-extension>/.exec(x) || [])[1] || '';
+  const tags = [...body.matchAll(/^\s{4}<([a-z-]+)/gm)].map(m => m[1]);
+  const order = ['default-locale', 'name', 'description', 'author', 'min-api-version', 'source-location', 'icon', 'permissions', 'context-menu', 'disable-sorting-ui', 'encoding'];
+  const idx = tags.map(t => order.indexOf(t));
+  return idx.every((v, i) => v >= 0 && (i === 0 || v >= idx[i - 1])) && ['default-locale', 'name', 'description', 'author', 'min-api-version', 'source-location', 'icon'].every(t => tags.includes(t))
+    && /<author[^>]*\semail="[^"]+"/.test(x) && /<icon>[A-Za-z0-9+\/=]{100,}<\/icon>/.test(x);
+}
+for (const f of [path.join(__dirname, 'tableau', 'derpy-states.trex'), path.join(__dirname, 'recipes', 'tableau', 'derpy-hybrids.trex')])
+  check(`Tableau manifest ${path.basename(f)} follows Desktop's content model (author email, icon, order)`, manifestOk(f));
 
 async function tableau(browser) {
   const dist = path.join(__dirname, 'tableau', 'dist');
@@ -89,6 +102,12 @@ async function tableau(browser) {
   await page.waitForFunction(() => document.body.dataset.drawn);
   d = await drawn(page);
   check('Tableau: redraws with exactly the rows the host now allows', d.marks === one.length && sameAsSql(d.cells, one));
+
+  // an empty sheet (no fields placed yet): Desktop has no page 0 to read, so the extension must not ask for one (535)
+  await page.evaluate(t => { window.__host.table = t; delete document.body.dataset.drawn; window.__host.handlers['summary-data-changed'].forEach(f => f()); }, tTable([]));
+  await page.waitForTimeout(400);
+  const emptyText = await page.evaluate(() => document.body.innerText);
+  check('Tableau: an empty sheet never shows a range error', !/invalid-parameter|Could not draw/.test(emptyText));
 
   // known-bad: the state field left off the worksheet
   await page.evaluate(t => { window.__host.table = t; delete document.body.dataset.drawn; window.__host.handlers['summary-data-changed'].forEach(f => f()); }, tTable(FIX, false));

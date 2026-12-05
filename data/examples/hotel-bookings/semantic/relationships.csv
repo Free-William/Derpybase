@@ -1,0 +1,8 @@
+from_table,from_field,to_table,to_field,cardinality,meaning
+fact_booking,hotel_id,dim_hotel,hotel_id,many-to-one,the hotel booked
+fact_booking,arrival_date,dim_date,date,many-to-one,arrival day (the main date)
+fact_booking,status_date,dim_date,date,many-to-one,day of the last status (a second role of the calendar)
+fact_booking,meal_code,dim_meal,meal_code,many-to-one,meal package
+fact_booking,market_segment,dim_market_segment,market_segment,many-to-one,segment
+fact_booking,distribution_channel,dim_channel,distribution_channel,many-to-one,channel
+fact_booking,country_code,dim_country,country_code,many-to-one,guest's country

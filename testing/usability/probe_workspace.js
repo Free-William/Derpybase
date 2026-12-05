@@ -187,6 +187,174 @@ function verdict(id, pass, detail) {
     verdict('P8-field-search', search.found && search.rows_after > 0 && search.rows_after < search.rows_before, {size, ...search});
     await p.close();
   }
+
+  // ---- Task probes (P9 on): one authoring command each, at 1440x900, on a fresh page. Each one performs the
+  // command the way an author would (keyboard, right-click menu, or one visible control) and checks its effect,
+  // so the row's depth is the number of actions the probe actually took. Missing hooks fail; nothing is skipped.
+  // These are Studio's own commands, so the generic fixture doesn't carry them; master before the dock work is
+  // their known-bad twin (it must fail them).
+  const fresh = async () => {
+    const p = await b.newPage({viewport: {width: 1440, height: 900}});
+    await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForTimeout(1800);
+    await p.evaluate(() => { const g = [...document.querySelectorAll('#welcome button')].find(x => /got it/i.test(x.textContent)); if (g) g.click(); if (window.PICKER && PICKER.all) PICKER.all(); });
+    await p.waitForTimeout(300); return p;
+  };
+  const vis = 'e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden" && getComputedStyle(e).display !== "none"';
+  // Right-click an element, then choose the menu item whose text matches; returns whether both steps happened.
+  const menuCmd = async (p, sel, itemRe, pick) => {
+    const h = await p.evaluateHandle(([s, f, pk]) => { const all = [...document.querySelectorAll(s)].filter(eval(f)); return (pk === 'last' ? all[all.length - 1] : all.find(e => { const b = e.getBoundingClientRect(); return b.width >= 6 && b.height >= 6; })) || null; }, [sel, vis, pick || 'first']);
+    if (!(await h.evaluate(e => !!e))) return {target: false};
+    await h.evaluate(e => e.scrollIntoView({block: 'center'})); await p.waitForTimeout(120);
+    const bx = await h.evaluate(e => { const b = e.getBoundingClientRect(); return {x: b.x + Math.min(12, b.width / 2), y: b.y + Math.min(8, b.height / 2)}; });
+    await p.mouse.click(bx.x, bx.y, {button: 'right'}); await p.waitForTimeout(200);
+    const item = await p.evaluateHandle(([re, f]) => { const r = new RegExp(re, 'i');
+      return [...document.querySelectorAll('[role=menu] [role^=menuitem]')].filter(eval(f)).find(i => r.test(i.textContent)) || null; }, [itemRe.source, vis]);
+    if (!(await item.evaluate(e => !!e))) { await p.keyboard.press('Escape'); return {target: true, item: false}; }
+    const label = await item.evaluate(e => e.textContent.trim().slice(0, 40));
+    await item.evaluate(e => e.click()); await p.waitForTimeout(300);
+    return {target: true, item: label};
+  };
+  const task = async (id, depth, fn) => {
+    const p = await fresh(); let out;
+    try { out = await fn(p); } catch (e) { out = {pass: false, error: String(e).split('\n')[0]}; }
+    verdict(id, out.pass, {size: '1440x900', actions: depth, ...out}); await p.close();
+  };
+  const sh = p => p.evaluate(() => [...document.querySelectorAll('#sh-vals, #sh-rows, #sh-filters')].map(s => [...s.querySelectorAll('.chip,[draggable=true]')].map(c => c.getAttribute('data-id') || c.textContent.trim()).join(',')).join('|'));
+  const vizSig = p => p.evaluate(() => { const v = document.getElementById('vizbox'); return v ? v.innerHTML.length + ':' + v.innerHTML.slice(0, 3000) : ''; });
+  // Double-click fields not yet on the board (skipping locked ones) until one lands; a refusal is a fair answer for
+  // a field that doesn't fit, so up to five are tried.
+  const dblAdd = async p => {
+    const a = await sh(p);
+    const ids = await p.evaluate(() => { const on = new Set([...document.querySelectorAll('#sh-vals .chip, #sh-rows .chip, #sh-filters .chip')].map(c => c.getAttribute('data-id')));
+      return [...document.querySelectorAll('#tree .obj[data-id]')].filter(o => !on.has(o.getAttribute('data-id')) && !/🔒/.test(o.textContent) && !o.classList.contains('dhid')).slice(0, 5).map(o => o.getAttribute('data-id')); });
+    for (const id of ids) { await p.dblclick(`#tree .obj[data-id="${id}"]`).catch(() => {}); await p.waitForTimeout(350); if ((await sh(p)) !== a) return {before: a, field: id, tried: ids.indexOf(id) + 1}; }
+    return {before: a, field: null, tried: ids.length};
+  };
+
+  await task('P9-rename-f2', 1, async p => {
+    const id = await p.evaluate(() => { const o = document.querySelector('#tree .obj[data-id]'); if (!o) return null; o.setAttribute('tabindex', o.getAttribute('tabindex') || '0'); o.focus(); return o.getAttribute('data-id'); });
+    if (!id) return {pass: false, field: null};
+    await p.keyboard.press('F2'); await p.waitForTimeout(200);
+    const inp = await p.$('input.dren'); if (!inp) return {pass: false, editor: false};
+    await inp.fill('Probe renamed'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+    const nm = await p.evaluate(i => { const o = document.querySelector(`#tree .obj[data-id="${i}"]`); const n = o && o.querySelector('.nm'); return n ? n.textContent.trim() : null; }, id);
+    return {pass: nm === 'Probe renamed', editor: true, name_after: nm};
+  });
+  await task('P10-hide-field', 2, async p => {
+    const id = await p.evaluate(() => { const o = [...document.querySelectorAll('#tree .obj[data-id]')].pop(); return o && o.getAttribute('data-id'); });
+    const m = await menuCmd(p, `#tree .obj[data-id="${id}"]`, /^\s*hide\b/);
+    const st = await p.evaluate(([i, f]) => { const o = document.querySelector(`#tree .obj[data-id="${i}"]`); return {hidden: !!o && (o.classList.contains('dhid') || !eval(f)(o)), count: (document.querySelector('#dbar .dhidn') || {}).textContent || ''}; }, [id, vis]);
+    return {pass: !!m.item && st.hidden && /1/.test(st.count), ...m, ...st};
+  });
+  await task('P11-new-calc-from-field', 2, async p => {
+    const name = await p.evaluate(() => { const o = document.querySelector('#tree .obj[data-id] .nm'); return o && o.textContent.trim(); });
+    const m = await menuCmd(p, '#tree .obj[data-id]', /new calc/);
+    const expr = await p.evaluate(() => { const e = document.getElementById('expr'); return e ? (e.value || e.textContent) : null; });
+    return {pass: !!m.item && !!expr && !!name && expr.includes('[' + name + ']'), ...m, expr: expr && expr.slice(0, 60)};
+  });
+  await task('P12-switch-layer', 2, async p => {
+    const r = await p.evaluate(async f => {
+      const s = document.getElementById('dlayer'); if (!s) return {switcher: false};
+      const shown = () => [...document.querySelectorAll('#tree .obj')].filter(eval(f)).map(o => o.getAttribute('data-id')).join(',');
+      const opts = [...s.options].map(o => o.value); const a = shown();
+      s.value = opts[opts.length - 1]; s.dispatchEvent(new Event('change', {bubbles: true})); await new Promise(r => setTimeout(r, 300));
+      return {switcher: true, options: opts.length, changed: shown() !== a};
+    }, vis);
+    return {pass: !!r.switcher && r.options >= 2 && r.changed, ...r};
+  });
+  await task('P13-swap', 1, async p => {
+    const a = await sh(p); const btn = await p.$('#vizbox [data-dswap]'); if (!btn) return {pass: false, control: false};
+    await btn.click(); await p.waitForTimeout(300); const b2 = await sh(p);
+    await btn.click(); await p.waitForTimeout(300); const c = await sh(p);
+    return {pass: b2 !== a && c === a, changed: b2 !== a, back: c === a};
+  });
+  await task('P14-tooltip-editor', 1, async p => {
+    const btn = await p.$('#vizbox [data-dtipbtn]'); if (!btn) return {pass: false, control: false};
+    await btn.click(); await p.waitForTimeout(250);
+    const d = await p.evaluate(f => { const e = document.getElementById('dtip'); return {dialog: !!e && e.getAttribute('role') === 'dialog' && eval(f)(e)}; }, vis);
+    return {pass: d.dialog, ...d};
+  });
+  await task('P15-new-sheet', 1, async p => {
+    const n0 = await p.evaluate(() => document.querySelectorAll('#dsheets [role=tab]').length);
+    const btn = await p.$('#dsheets [data-dnewsheet]'); if (!btn) return {pass: false, control: false};
+    await btn.click(); await p.waitForTimeout(300);
+    const n1 = await p.evaluate(() => document.querySelectorAll('#dsheets [role=tab]').length);
+    return {pass: n1 === n0 + 1, tabs_before: n0, tabs_after: n1};
+  });
+  await task('P16-duplicate-sheet', 2, async p => {
+    const n0 = await p.evaluate(() => document.querySelectorAll('#dsheets [role=tab]').length);
+    const m = await menuCmd(p, '#dsheets [role=tab]', /duplicate/);
+    const n1 = await p.evaluate(() => document.querySelectorAll('#dsheets [role=tab]').length);
+    return {pass: !!m.item && n1 === n0 + 1, ...m, tabs_before: n0, tabs_after: n1};
+  });
+  await task('P17-save-ctrl-s', 1, async p => {
+    await p.evaluate(() => localStorage.removeItem('derpy-dock-workbook'));
+    const before = await sh(p);
+    await p.click('#vizbox', {position: {x: 5, y: 5}}).catch(() => {});
+    await p.keyboard.press('Control+s'); await p.waitForTimeout(300);
+    const saved = await p.evaluate(() => !!localStorage.getItem('derpy-dock-workbook'));
+    await p.reload(); await p.waitForTimeout(1800);
+    const after = await sh(p);
+    return {pass: saved && after === before, saved, board_back_after_reload: after === before};
+  });
+  await task('P18-keep-only-from-mark', 2, async p => {
+    const m = await menuCmd(p, '#vizbox svg rect, #vizbox svg path, #vizbox svg circle', /keep only/);
+    const n = await p.evaluate(() => document.querySelectorAll('#sh-filters .chip.dvf').length);
+    return {pass: !!m.item && n > 0, ...m, filter_pills: n};
+  });
+  await task('P19-aggregation', 2, async p => {
+    const m = await menuCmd(p, '#sh-vals .chip', /average/);
+    const n = await p.evaluate(() => document.querySelectorAll('#sh-vals .chip .dagg, #sh-vals .dagg').length);
+    return {pass: !!m.item && n > 0, ...m, badges: n};
+  });
+  await task('P20-filter-control', 2, async p => {
+    const m = await menuCmd(p, '#sh-rows .chip, #sh-filters .chip', /filter control/);
+    const n = await p.evaluate(() => document.querySelectorAll('#vizbox .dslicers [data-dsl]').length);
+    return {pass: !!m.item && n > 0, ...m, controls: n};
+  });
+  await task('P21-group-values', 2, async p => {
+    const m = await menuCmd(p, '#tree .obj[data-id]', /group values/);
+    const ok = await p.evaluate(f => [...document.querySelectorAll('[role=menu] input, .ctxmenu .dmin, .ctxmenu input')].some(eval(f)), vis);
+    return {pass: !!m.item && ok, ...m, editor_open: ok};
+  });
+  await task('P22-move-to-folder', 2, async p => {
+    const m = await menuCmd(p, '#tree .obj[data-id]', /folder/);
+    const ok = await p.evaluate(f => [...document.querySelectorAll('[role=menu] input, .ctxmenu .dmin, .ctxmenu input')].some(eval(f)), vis);
+    return {pass: !!m.item && ok, ...m, editor_open: ok};
+  });
+  await task('P23-full-screen', 1, async p => {
+    const btn = await p.$('#vizbox [data-dfull]'); if (!btn) return {pass: false, control: false};
+    const w0 = await p.evaluate(() => document.getElementById('vizbox').getBoundingClientRect().width);
+    await btn.click(); await p.waitForTimeout(300);
+    const s = await p.evaluate(() => ({on: document.body.classList.contains('dfull'), w: document.getElementById('vizbox').getBoundingClientRect().width}));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+    const off = await p.evaluate(() => !document.body.classList.contains('dfull'));
+    return {pass: s.on && s.w > w0 + 100 && off, full: s.on, width_gained: Math.round(s.w - w0), esc_exits: off};
+  });
+  await task('P24-undo-keyboard', 1, async p => {
+    const d = await dblAdd(p); if (!d.field) return {pass: false, could_change_board: false};
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(300);
+    const undone = (await sh(p)) === d.before;
+    return {pass: undone, change: 'double-click ' + d.field, undone};
+  });
+  await task('P25-double-click-adds', 1, async p => {
+    const d = await dblAdd(p);
+    return {pass: !!d.field, field: d.field, fields_tried: d.tried};
+  });
+  await task('P26-change-chart-type', 1, async p => {
+    const a = await vizSig(p);
+    const ok = await p.evaluate(() => { const bs = [...document.querySelectorAll('#vizbar button')].filter(b => b.getClientRects().length && !b.disabled && b.getAttribute('aria-pressed') !== 'true' && /^\s*(table|line|area|heatmap|scatter)\b/i.test(b.textContent) && !/native/i.test(b.textContent));
+      if (!bs.length) return false; bs[0].click(); return bs[0].textContent.trim().slice(0, 20); });
+    await p.waitForTimeout(400);
+    return {pass: !!ok && (await vizSig(p)) !== a, clicked: ok};
+  });
+  await task('P27-tile-cross-filter', 1, async p => {
+    await p.evaluate(() => { if (typeof switchTab === 'function') switchTab('dash'); }); await p.waitForTimeout(600);
+    const mark = await p.$('#tiles .tile [data-dv]'); if (!mark) return {pass: false, mark: false};
+    await mark.click({force: true}); await p.waitForTimeout(300);
+    const f = await p.evaluate(() => typeof state !== 'undefined' && !!state.dashFocus);
+    return {pass: f, focus_set: f};
+  });
   await b.close();
   fs.mkdirSync(path.dirname(OUT), {recursive: true});
   fs.writeFileSync(OUT, JSON.stringify(results, null, 1) + '\n');

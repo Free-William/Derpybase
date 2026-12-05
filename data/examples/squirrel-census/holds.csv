@@ -1,0 +1,15 @@
+table,key,field,value,code,reason
+fact_sighting,S0002,squirrel_tag,37E-PM-1006-03,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S0520,squirrel_tag,7D-PM-1010-01,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S1459,age,?,HOLD-UNKNOWN-CODE,age recorded as ?
+fact_sighting,S1540,squirrel_tag,40B-AM-1019-06,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S2107,squirrel_tag,4C-PM-1010-05,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S2168,squirrel_tag,40B-AM-1019-06,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S2235,squirrel_tag,7D-PM-1010-01,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S2272,squirrel_tag,37E-PM-1006-03,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S2533,squirrel_tag,1F-AM-1010-04,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S2594,age,?,HOLD-UNKNOWN-CODE,age recorded as ?
+fact_sighting,S2614,squirrel_tag,1F-AM-1010-04,HOLD-CONFLICT,the same tag is on 2 sightings with different details
+fact_sighting,S2693,age,?,HOLD-UNKNOWN-CODE,age recorded as ?
+fact_sighting,S2777,age,?,HOLD-UNKNOWN-CODE,age recorded as ?
+fact_sighting,S2889,squirrel_tag,4C-PM-1010-05,HOLD-CONFLICT,the same tag is on 2 sightings with different details

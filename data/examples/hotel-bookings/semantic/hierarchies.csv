@@ -1,0 +1,11 @@
+hierarchy,level,table,field
+Calendar,1,dim_date,year
+Calendar,2,dim_date,quarter
+Calendar,3,dim_date,month
+Calendar,4,dim_date,iso_week
+Calendar,5,dim_date,date
+Sales route,1,fact_booking,distribution_channel
+Sales route,2,fact_booking,market_segment
+Sales route,3,fact_booking,agent_id
+Room,1,fact_booking,reserved_room_type
+Room,2,fact_booking,assigned_room_type

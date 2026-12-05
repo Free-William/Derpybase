@@ -126,7 +126,7 @@
 
   $('#go-connect').onclick = async function () {
     if (S.connected) return;
-    this.disabled = true; pipe(true); rail(0, 0);
+    this.disabled = true; this.classList.remove('call'); pipe(true); rail(0, 0);
     const tfs = $$('#tpane .tf'), beam = $('#beam'), box = $('#tpane').getBoundingClientRect();
     const cards = $$('#cards .fc');
     for (let i = 0; i < tfs.length; i++) {
@@ -142,7 +142,7 @@
     $('#model').innerHTML = modelSVG() + `<div class="muted" style="font-size:12.5px;max-width:420px">${D.source.tables.length} tables and ${D.source.relationships.length} relationships, read from the data source itself. ${F.filter(f => f.kind === 'calc').length} calculations are kept verbatim, never rewritten.</div>`;
     S.connected = true; rail(1, 0); pipe(false);
     xp(this, `+${F.length} fields`); toast(`Connected: ${F.length} fields, every Tableau name kept`);
-    $('#go-gather').disabled = false;
+    $('#go-gather').disabled = false; $('#go-gather').classList.add('call');
     this.textContent = 'Connected ✓';
   };
 
@@ -159,7 +159,7 @@
   gstats(false);
   $('#go-gather').onclick = async function () {
     if (S.gathered || !S.connected) return;
-    this.disabled = true;
+    this.disabled = true; this.classList.remove('call');
     const cards = $$('#cards .fc');
     for (let i = 0; i < F.length; i++) {
       const el = cards[i], f = F[i];
@@ -176,6 +176,9 @@
     xp(this, `+${D.gather.profile_rows} rows`); toast('Gathered: every card now draws what is in its field');
     this.textContent = 'Gathered ✓';
     pickViz(S.viz, true);
+    await wait(500);
+    document.getElementById('build').scrollIntoView({behavior: still() ? 'auto' : 'smooth', block: 'start'});
+    $$('#tiers .vz').forEach((b, i) => setTimeout(() => b.classList.add('pulse'), still() ? 0 : i * 25));
   };
 
   // ------------------------------------------------------------------ the rows every picture draws
@@ -189,7 +192,8 @@
     C.forEach(r => {
       const kv = dims.map(d => DIM[d](r)), k = JSON.stringify(kv);
       if (!out.has(k)) out.set(k, Object.assign(Object.fromEntries(dims.map((d, i) => [d, kv[i]])), {paid: 0, claims: 0, mem: new Set(), held: 0, vals: []}));
-      const o = out.get(k); o.paid += +r.paid_amt || 0; o.claims += +r.claim_count || 0; o.mem.add(r.member_id); o.held += r.held ? 1 : 0; o.vals.push(+r.paid_amt || 0);
+      const o = out.get(k); if (r.held) { o.held++; return; }
+      o.paid += +r.paid_amt || 0; o.claims += +r.claim_count || 0; o.mem.add(r.member_id); o.vals.push(+r.paid_amt || 0);
     });
     let rows = [...out.values()].map(o => Object.assign(o, {members: o.mem.size, st: {paid: o.held ? 'partial' : 'confirmed', claims: o.held ? 'partial' : 'confirmed'}, hd: {paid: o.held, claims: o.held}}));
     if (fill && dims.includes('month') && dims.length === 2) {         // a payer with no claims in a month: no eligible result, never zero
@@ -206,7 +210,7 @@
     meas.forEach(m => fields[m] = {name: MNAME[m], additive: m !== 'members', fmt: m === 'paid' ? money : v => NF.format(v), axisFmt: m === 'paid' ? v => DV.compact(v, '$') : undefined});
     const Fr = DV.fromRows(rows, {dims, meas, fields, stateCol: 'st', heldCol: 'hd'});
     // a box plot asks for every claim's value behind one value of the first dimension (DViz: rowsOf(measure, value))
-    Fr.rowsOf = (m, v) => C.filter(r => v == null || String(DIM[dims[0]](r)) === String(v)).map(r => +r[m === 'claims' ? 'claim_count' : 'paid_amt'] || 0);
+    Fr.rowsOf = (m, v) => C.filter(r => !r.held && (v == null || String(DIM[dims[0]](r)) === String(v))).map(r => +r[m === 'claims' ? 'claim_count' : 'paid_amt'] || 0);
     return Fr;
   }
   const CHART = {   // a chart viz or a native sheet: the frame it reads and the spec it draws
@@ -220,8 +224,8 @@
     waterfall: () => [frame(['payer'], ['paid']), {mark: 'waterfall', x: 'payer', y: ['paid']}],
     s_bar: () => CHART.bar(), s_line: () => CHART.line(), s_area: () => CHART.area(), s_heat: () => CHART.heat(), s_tree: () => CHART.treemap(), s_point: () => CHART.point(),
     s_table: () => [frame(['bill_kind'], ['members']), {mark: 'crosstab', x: 'bill_kind', y: ['members']}],
-    s_prov: () => [frame(['provider'], ['paid']), {mark: 'bar', x: 'provider', y: ['paid'], sort: 'value'}],
-    s_dx: () => [frame(['dx'], ['paid']), {mark: 'bar', x: 'dx', y: ['paid'], sort: 'value', topN: {n: 12, other: true}}],
+    s_prov: () => [frame(['provider'], ['paid']), {mark: 'bar', x: 'provider', y: ['paid']}],
+    s_dx: () => [frame(['dx'], ['paid']), {mark: 'bar', x: 'dx', y: ['paid']}],
     s_claims: () => [frame(['month'], ['claims']), {mark: 'line', x: 'month', y: ['claims']}],
     s_fall: () => CHART.waterfall(),
   };
@@ -265,10 +269,10 @@
   function tiers() {
     const vs = D.vizzes.filter(v => S.fam === 'all' || v.family === S.fam);
     $('#tiers').innerHTML = TIER.map(([k, n]) => { const xs = vs.filter(v => tierOf(v) === k);
-      return `<div class="tier"><h4>${n}<span>${xs.length}</span></h4><div class="vs">${xs.map(v => `<button class="vz ${v.id === S.viz ? 'on' : ''}" data-v="${esc(v.id)}" aria-pressed="${v.id === S.viz}">
-        <span class="t">${esc(v.title)}</span><span class="bd">${badge(v, 'tableau')}${badge(v, 'powerbi')}<i style="border-color:var(--f-line);color:var(--f-muted)">${esc(v.family)}</i></span></button>`).join('') || '<span class="muted" style="font-size:12px">none here</span>'}</div></div>`; }).join('');
+      return `<div class="tier ${xs.length ? '' : 'empty'}"><h4>${n}<span>${xs.length}</span></h4><div class="vs">${xs.map(v => `<button class="vz ${v.id === S.viz ? 'on' : ''}" data-v="${esc(v.id)}" aria-pressed="${v.id === S.viz}">
+        <span class="t">${esc(v.title)}</span><span class="bd">${badge(v, 'tableau')}${badge(v, 'powerbi')}<i style="border-color:var(--f-line);color:var(--f-muted)">${esc(v.family)}</i></span></button>`).join('') || '<span class="muted" style="font-size:12px">none</span>'}</div></div>`; }).join('');
     // a column's width follows how many cards it holds, so a full tier gets room and an empty one stays narrow
-    $('#tiers').style.gridTemplateColumns = TIER.map(([k]) => { const n = vs.filter(v => tierOf(v) === k).length; return `minmax(0,${Math.max(.7, Math.ceil(n / 4) * .75)}fr)`; }).join(' ');
+    $('#tiers').style.gridTemplateColumns = TIER.map(([k]) => { const n = vs.filter(v => tierOf(v) === k).length; return n ? `minmax(0,${Math.max(.8, Math.ceil(n / 4) * .75)}fr)` : 'minmax(0,.45fr)'; }).join(' ');
     $$('#tiers .vz').forEach(b => b.onclick = () => { pickViz(b.dataset.v); xp(b, 'equipped'); });
   }
   tiers();
@@ -280,8 +284,9 @@
     const fate = t => { const l = level(v, t); return `<span class="chip lv-${l}" style="background:transparent">${esc(DV.TOOLS[t])}: ${l}</span><span>${esc(noteOf(v, t) || '')}</span>`; };
     $('#pwhy').innerHTML = `<h3>${esc(v.title)}</h3><div class="muted" style="font-size:12px;margin-bottom:8px">${esc({chart: "Studio's chart engine", hybrid: "the hybrids gallery's own code", flow: "the Flows tab's own drawing"}[v.family])}, from ${NF.format(C.length)} claim rows.</div>
       <div class="fate">${fate('tableau')}${fate('powerbi')}</div>
-      <p style="font-size:12.5px;margin:10px 0 0">Below, the same picture leaves three ways.</p>`;
-    if (S.step < 3 && S.gathered) rail(3, .3);
+      <button class="btn go3" id="go3">See it leave three ways ▾</button>`;
+    $('#go3').onclick = () => { document.getElementById('out').scrollIntoView({behavior: still() ? 'auto' : 'smooth', block: 'start'}); if (S.gathered) rail(3, 1); };
+    if (S.gathered) rail(quiet ? 2 : 3, quiet ? .5 : .3);
     lanes(quiet);
   }
 
@@ -305,25 +310,26 @@
     h += asItself ? `<div class="verdict same"><span class="ic">✓</span>Draws as itself: a native ${esc(noteOf(v, t))}</div>`
       : `<div class="verdict becomes"><span class="ic">↘</span>Becomes “${esc(sheet.title)}”, a native ${esc(sheet.mark === 'table' ? 'text table' : sheet.mark === 'heat' ? 'highlight table' : sheet.mark)}</div>`;
     h += `<div class="paper"><div class="stage" id="lane1"></div></div><div class="rc"><h4>What you get</h4><ul>
-      ${li('k', '✓', `Our semantic layer under it: ${improved} fields re-captioned, described and filed, <b>every original field name kept</b>, so the team's workbooks keep working`)}
+      ${li('k', '✓', `Our semantic layer under it: ${improved} fields re-captioned, described and filed, <b>every original field and calculation name kept</b>${D.improved.names_kept ? '' : ' (CHECK FAILED)'}, so the team's workbooks keep working`)}
       ${li('k', '✓', asItself ? `The chart, as ${T}'s own ${esc(noteOf(v, t))}` : `The sheet “${esc(sheet.title)}”, ready in the file below`)}
       ${asItself ? '' : li('x', '✗', `Lost: ${esc(v.loses || 'what makes it more than the plain chart')}`)}
       ${nativeNotInFile ? li('a', '≈', `${T} draws a ${esc(noteOf(v, t))} itself; this file doesn't write one yet, so the sheet holds the nearest chart and you change the mark there`) : ''}
       ${lv === 'extension' && !asItself ? li('a', '≈', `${T} draws the real thing only through an extension: ${esc(noteOf(v, t))}`) : ''}
-      ${li('i', 'i', 'Nothing to install or host. Your admins approve nothing new.')}</ul></div>
+      ${li('i', 'i', 'Nothing to install or host. Your admins approve nothing new. The file\'s rows are a snapshot; point it at your warehouse to refresh.')}</ul></div>
       <div class="dls">${dl('Claims (Heronwood) - our semantic layer.tds', 'Our layer (.tds)')}${dl(file, t === 'tableau' ? 'Workbook (.twbx)' : 'Power BI project')}</div></div>`;
     // lane 2
     h += laneHTML(2, '2 · Every visualization', 'All of ours, limits stated', `The full picture, and an honest receipt of what ${T} can carry of it.`);
     h += `<div class="verdict ${asItself ? 'same' : 'becomes'}"><span class="ic">${asItself ? '✓' : '!'}</span>${asItself ? `Travels whole: ${T} draws it natively` : `Travels as a frozen picture plus the nearest native sheet`}</div>`;
     h += `<div class="paper"><div class="stage" id="lane2"></div></div><div class="rc"><h4>The receipt for ${esc(T)}</h4><ul>
       ${li('k', '✓', `Kept: ${esc(v.keeps)}`)}
-      ${asItself ? li('k', '✓', 'Kept: filters, tooltips and refresh, because the file holds the native chart') : li('a', '≈', `In the file: “${esc(sheet.title)}” as a native sheet, live and filterable`)}
+      ${asItself ? li('k', '✓', `Kept: a native chart, so ${T}'s own filters, tooltips and formatting work on it`) : li('a', '≈', `In the file: “${esc(sheet.title)}” as a native sheet you can filter and restyle`)}
       ${asItself ? '' : li('a', '≈', 'The full picture as an image (SVG) to place on a dashboard: it looks right, but it doesn\'t refresh, filter or answer clicks')}
       ${asItself || !v.loses ? '' : li('x', '✗', `Lost when live: ${esc(v.loses)}`)}
+      ${li('i', 'i', `The file carries a snapshot of the demo rows; point it at your warehouse to refresh`)}
       ${lv === 'extension' ? li('a', '+', `Or install ${T}'s extension: ${esc(noteOf(v, t))}`) : ''}</ul></div>
       <div class="dls"><button class="dl" id="svgdl">Picture (.svg)</button>${dl(file, t === 'tableau' ? 'Workbook (.twbx)' : 'Power BI project')}</div></div>`;
     // lane 3
-    const plug = v.plugin === 'hybrids' ? (t === 'tableau' ? 'DERPYBase hybrids - Tableau viz extension.zip' : 'DERPYBase hybrids - Power BI visual.pbiviz') : (t === 'tableau' ? 'DERPYBase hybrids - Tableau viz extension.zip' : 'DERPYBase states - Power BI visual.pbiviz');
+    const plug = `DERPYBase ${v.plugin === 'hybrids' ? 'hybrids' : 'states'} - ${t === 'tableau' ? 'Tableau viz extension.zip' : 'Power BI visual.pbiviz'}`;
     h += laneHTML(3, '3 · Our suite, inside the tool', 'The real thing, on their data', `Build in Studio; our plugin draws it inside ${T}, after ${T}'s own filters and row-level security.`);
     h += `<div class="verdict live"><span class="ic">◆</span>Runs live inside ${T}, drawn by the plugin</div>
       <div class="host ${t}"><div class="hb"><i></i>${t === 'tableau' ? 'Tableau · Sheet 1 · DERPYBase extension' : 'Power BI · Report · DERPYBase visual'}<span>${esc(D.source.name)}</span></div>
@@ -332,7 +338,7 @@
       <div class="rc"><h4>What it takes</h4><ul>
       ${li('k', '✓', `Drawn by the same code as Studio, from the rows ${T} hands it: its data model, its security, its viewers`)}
       ${v.family === 'flow' ? li('k', '✓', `A click on a node or band selects those members in ${T}, so the dashboard's other sheets can follow`) : ''}
-      ${v.family === 'chart' && v.id !== 'box' ? li('k', '✓', `Result states drawn: partial badges where claims are held${CHART[v.engine]()[1].mark === 'line' ? ', rings where a month has no eligible result' : ''}`) : ''}
+      ${v.family === 'chart' && v.id !== 'box' ? li('k', '✓', `Result states drawn: partial badges where claims wait in the warehouse's held chains (${C.filter(r => r.held).length} here)${CHART[v.engine]()[1].mark === 'line' ? ', rings where a month has no eligible result' : ''}`) : ''}
       ${t === 'tableau' ? li('a', '≈', 'Your Tableau admin adds the page\'s HTTPS address to each site\'s safe list (localhost works for a trial)')
         : li('a', '≈', 'A tenant admin adds it as an organizational visual. Org visuals don\'t export to PowerPoint or email subscriptions, and Report Server is out')}
       ${v.id === 'box' ? li('x', '✗', 'The plugin reads summary rows; a box plot needs every claim\'s value, so the plugin says so instead of drawing it') : ''}</ul></div>
@@ -349,7 +355,6 @@
     const ls = $$('.lane'), items = $$('.rc li');
     requestAnimationFrame(() => { ls.forEach(l => l.classList.add('in')); });
     items.forEach((x, i) => setTimeout(() => x.classList.add('in'), still() ? 0 : 260 + i * 70));
-    if (!quiet && S.gathered) rail(3, 1);
   }
   function lane3(el, v, t) {
     if (v.family !== 'chart') return drawCard(el, v.engine);
@@ -370,6 +375,7 @@
     `The data source was read by T1b and gathered with the round trip's pack: ${D.gather.statements} read-only statements, ${D.gather.profile_rows} profile rows`,
     'Lane 1\'s data source is T1b\'s write-back: only captions, descriptions, folders and order change; every field name, calculation and relationship is kept (T1b refuses anything else)',
     'The Power BI project passes Microsoft\'s published PBIR schemas; the workbook\'s sheets add no new errors to the round trip\'s Tableau writer, whose files Desktop has opened',
+    '“Draws as itself” is checked against both files: the mark or visual type, and every encoding or role the picture uses',
     'Lanes 2 and 3 draw with the same code: the gallery entries, FlowView and the plugin entry points, which match Studio markup for markup in mocked Tableau and Power BI hosts (bi-plugin tests)'].map(x => `<li>${esc(x)}</li>`).join('');
   $('#notyet').innerHTML = [
     'Opening these exact files in Tableau Desktop and Power BI Desktop: the sheets with marks and the Power BI visuals beyond bars, lines, tables and cards are new. That run is booked for Sunday on the Windows box',

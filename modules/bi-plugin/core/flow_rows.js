@@ -14,9 +14,10 @@
   const cal = d => (d.getUTCHours() || d.getUTCMinutes() || d.getUTCSeconds() || d.getUTCMilliseconds())
     ? [d.getFullYear(), d.getMonth() + 1, d.getDate()] : [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()];
   const day = v => { if (v instanceof Date && !isNaN(v)) { const [y, m, d] = cal(v); return `${y}-${pad(m)}-${pad(d)}`; }
-    const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$|^(\d{4})-(\d{2})-(\d{2})[T ]/.exec(String(v).trim()); if (!m) return null;
-    return m[4] ? `${m[4]}-${m[5]}-${m[6]}` : `${m[1]}-${m[2]}-${m[3] || '01'}`; };
-  const monthOnly = v => !(v instanceof Date) && /^\d{4}-\d{2}$/.test(String(v == null ? '' : v).trim());
+    // a day (anything may follow it, as before), or a bare month, read as its 1st
+    const t = String(v).trim(), m = /^(\d{4})-(0[1-9]|1[0-2])-(\d{2})(?!\d)/.exec(t) || /^(\d{4})-(0[1-9]|1[0-2])()$/.exec(t);
+    return m ? `${m[1]}-${m[2]}-${m[3] || '01'}` : null; };
+  const monthOnly = v => !(v instanceof Date) && /^\d{4}-(0[1-9]|1[0-2])$/.test(String(v == null ? '' : v).trim());
   const heldOf = v => !isNull(v) && (typeof v === 'number' ? !!v : ['1', 'true', 'yes', 'held', 'partial'].includes(String(v).trim().toLowerCase()));
 
   // the flow cards a person can pick: each is the smallest board for one view, the Flows tab's own recipe

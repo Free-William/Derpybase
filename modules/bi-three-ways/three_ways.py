@@ -17,6 +17,7 @@ the round trip's gathering pack (kernel/bi_roundtrip.py) gathers the profile, an
   python three_ways.py build OUT_DIR     data.json + downloads/ (workbook, Power BI project, improved data source)
 """
 import csv
+import glob
 import io
 import json
 import os
@@ -109,7 +110,12 @@ SELECT c.chain_id, c.member_id, c.svc_month, c.paid_amt, c.provider_name, p.spec
        c.dx_code, c.bill_kind, c.claim_status, c.claim_count, CASE WHEN h.chain_id IS NULL THEN 0 ELSE 1 END AS held
 FROM fct_claim c LEFT JOIN dim_provider p ON p.provider_name = c.provider_name
 LEFT JOIN dim_payer y ON y.payer_code = c.payer_code LEFT JOIN held_chain h ON h.chain_id = c.chain_id
-ORDER BY c.chain_id
+UNION ALL
+-- held chains never reach fct_claim: they wait in held_chain, so a total over the fact rows is partial where they sit
+SELECT h.chain_id, NULL, h.svc_month, h.held_amt, h.provider_name, p.specialty, h.payer_code, y.payer_name,
+       NULL, NULL, 'held', 0, 1
+FROM held_chain h LEFT JOIN dim_provider p ON p.provider_name = h.provider_name LEFT JOIN dim_payer y ON y.payer_code = h.payer_code
+ORDER BY 1
 """
 
 
@@ -247,6 +253,51 @@ PBI_MEASURES = {"sum:paid_amt": ("Paid", "sum(fct_claim.paid_amt)", "currency"),
                 "countd:member_id": ("Members", "count_distinct(fct_claim.member_id)", None)}
 
 
+def pbi_roles(ir, s):
+    """A sheet's shelves as Power BI roles: the axis dimension is Category, the plotted measure Y, and what Tableau puts on
+    colour becomes Series (Columns in a matrix); a scatter's second measure is X. Detail is the scatter's Category."""
+    ism = lambda k: s.get(k) and ":" in s[k]
+    isd = lambda k: s.get(k) and ":" not in s[k]
+    mark = s["mark"]
+    if mark == "point":       # Tableau: cols = X measure, rows = Y measure, detail = one mark per member
+        return {"category": [_pbi_dim(ir, s["detail"])], "values": [PBI_MEASURES[s["rows"]][0]],
+                "extra": {"X": [(PBI_MEASURES[s["cols"]][0], False)]}}
+    if mark == "treemap":
+        return {"category": [_pbi_dim(ir, s["color"])], "values": [PBI_MEASURES[s["size"]][0]], "extra": {}}
+    if mark == "heat":        # rows x cols, coloured and labelled by the measure
+        return {"category": [_pbi_dim(ir, s["rows"])], "values": [PBI_MEASURES[s["text"]][0]],
+                "extra": {"Columns": [(_pbi_dim(ir, s["cols"]), True)]}}
+    mea = next(s[k] for k in ("cols", "rows", "size", "text", "wedge") if ism(k))
+    dim = next(s[k] for k in ("rows", "cols", "detail") if isd(k))
+    extra = {"Series": [(_pbi_dim(ir, s["color"]), True)]} if isd("color") else {}
+    return {"category": [_pbi_dim(ir, dim)], "values": [PBI_MEASURES[mea][0]], "extra": extra}
+
+
+def _add_roles(ir, out, extra_roles):
+    """The round trip's report writer fills Category and Y; the other roles go into each visual's query here."""
+    for f in glob.glob(os.path.join(out, "*.Report", "definition", "pages", "*", "visuals", "*", "visual.json")):
+        j = json.load(open(f))
+        try:
+            title = j["visual"]["visualContainerObjects"]["title"][0]["properties"]["text"]["expr"]["Literal"]["Value"][1:-1].replace("''", "'")
+        except (KeyError, IndexError):
+            continue
+        for role, fields in extra_roles.get(title, {}).items():
+            j["visual"]["query"]["queryState"][role] = {"projections": [b._proj(ir, fld, iscat) for fld, iscat in fields]}
+        json.dump(j, open(f, "w"), indent=2)
+
+
+def keep_calc_names(twb, tds_path, ir):
+    """The round trip names a calculation after its table and caption; the team's workbooks refer to the name the
+    .tds gave it, so the workbook puts those names back."""
+    root = ET.parse(tds_path).getroot()
+    orig = {c.get("caption"): c.get("name").strip("[]") for c in root.iter("column") if c.find("calculation") is not None and c.get("caption")}
+    for t in ir["tables"]:
+        for m in t.get("measures", []):
+            if m["name"] in orig:
+                twb = twb.replace(b.tableau_measure_name(ir, t["name"], m["name"]), orig[m["name"]])
+    return twb, orig
+
+
 def native_pbip(ir, sheets, out):
     """The same model as a Power BI project, one report page holding one native visual per sheet. Power BI visuals
     read measures, so the three aggregations the sheets use become explicit measures (Tableau aggregates on the
@@ -267,12 +318,13 @@ def native_pbip(ir, sheets, out):
     b._VISUAL.update(extra)
     try:
         visuals = []
+        extra_roles = {}
         for i, s in enumerate(sheets):
-            mea = next(s[k] for k in ("cols", "rows", "size", "text", "wedge", "color") if s.get(k) and ":" in s[k])
-            dim = next(s[k] for k in ("rows", "cols", "detail", "color") if s.get(k) and ":" not in s[k])
-            visuals.append({"type": PBI_VISUAL[s["mark"]], "title": s["title"], "category": [_pbi_dim(ir, dim)], "values": [PBI_MEASURES[mea][0]],
-                            "x": 20 + (i % 3) * 420, "y": 20 + (i // 3) * 300, "w": 400, "h": 280})
+            visuals.append(dict(pbi_roles(ir, s), type=PBI_VISUAL[s["mark"]], title=s["title"],
+                                x=20 + (i % 3) * 420, y=20 + (i // 3) * 300, w=400, h=280))
+            extra_roles[s["title"]] = pbi_roles(ir, s)["extra"]
         b.write_pbip(ir, out, report={"pages": [{"name": "Native visuals", "visuals": visuals}]})
+        _add_roles(ir, out, extra_roles)
     finally:
         b._VISUAL.clear()
         b._VISUAL.update(saved)
@@ -298,6 +350,12 @@ def _zip_dir(folder, path):
 
 
 # ------------------------------------------------------------------------------------------- build
+
+def names_kept(before, after):
+    """Every column name of the team's .tds is still a column name of ours (T1b changes captions, never names)."""
+    names = lambda p: {c.get("name") for c in ET.parse(p).getroot().iter("column")}
+    return names(before) <= names(after)
+
 
 def build(out):
     tmp = tempfile.mkdtemp(prefix="three-ways-")
@@ -356,6 +414,7 @@ def build(out):
     shutil.copy(dest, os.path.join(dl, "Claims (Heronwood) - our semantic layer.tds"))
     iir = with_rows(b.import_tableau(dest), db_path)
     twb = native_workbook(iir, [s for s in SHEETS if s["tools"] in ("both", "tableau")])
+    twb, calcs = keep_calc_names(twb, dest, iir)
     base = "DERPYBase native sheets - open me in Tableau"
     with zipfile.ZipFile(os.path.join(dl, base + ".twbx"), "w", zipfile.ZIP_DEFLATED) as z:
         b._zip_add(z, base + ".twb", twb)
@@ -368,14 +427,16 @@ def build(out):
                       (os.path.join(ROOT, "modules", "bi-plugin", "powerbi", "dist"), "DERPYBase states - Power BI visual.pbiviz")):
         f = sorted(x for x in os.listdir(src) if x.endswith(".pbiviz"))[-1]
         shutil.copy(os.path.join(src, f), os.path.join(dl, name))
-    tdist = os.path.join(ROOT, "modules", "bi-plugin", "recipes", "tableau", "dist")
-    if os.path.isdir(tdist):
-        _zip_dir(tdist, os.path.join(dl, "DERPYBase hybrids - Tableau viz extension.zip"))
+    for sub, name in ((("recipes", "tableau", "dist"), "DERPYBase hybrids - Tableau viz extension.zip"),
+                      (("tableau", "dist"), "DERPYBase states - Tableau viz extension.zip")):
+        tdist = os.path.join(ROOT, "modules", "bi-plugin", *sub)
+        if os.path.isdir(tdist):
+            _zip_dir(tdist, os.path.join(dl, name))
     files = sorted(os.listdir(dl))
     data = {"by": VERSION, "source": {"file": SOURCE, "name": inv["name"], "fields": fields, "tables": inv["tables"],
                                       "relationships": inv["relationships"], "issues": kinds, "drills": inv["drills"]},
             "gather": {"statements": nstat, "profile_rows": len(prof), "dialect": "sqlite (the demo warehouse; the pack is ANSI SQL)"},
-            "proposals": props, "improved": {"changed": len([c for c in rep["changed"] if c["field"] != "(data pane)"]), "names_kept": True},
+            "proposals": props, "improved": {"changed": len([c for c in rep["changed"] if c["field"] != "(data pane)"]), "names_kept": names_kept(tds, dest), "calcs_kept": sorted(calcs.values())},
             "claims": claims(db_path), "vizzes": VIZZES, "sheets": SHEETS,
             "downloads": [{"file": f, "bytes": os.path.getsize(os.path.join(dl, f))} for f in files]}
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as f:

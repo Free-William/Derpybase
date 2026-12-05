@@ -17,6 +17,9 @@ const M = [
   ['gather counters stop short', 'app', `\${n ? D.gather.statements : 0}`, `\${n ? D.gather.statements - 1 : 0}`],
   ['a caption proposal shown without the old name', 'app', '${esc(nc)} <s>${esc(was)}</s>', '${esc(nc)}'],
   ['a download link to a file that is not there', 'app', 'href="downloads/${encodeURIComponent(file)}"', 'href="download/${encodeURIComponent(file)}"'],
+  ['held claims dropped instead of marked partial', 'app', 'if (r.held) { o.held++; return; }', 'if (r.held) { return; }'],
+  ['Power BI loses the colour encoding (one line, not one per payer)', 'py', 'extra = {"Series": [(_pbi_dim(ir, s["color"]), True)]} if isd("color") else {}', 'extra = {}'],
+  ['the workbook renames the team\'s calculations', 'py', 'twb, calcs = keep_calc_names(twb, dest, iir)', 'calcs = keep_calc_names(twb, dest, iir)[1]'],
   ['the theme rows ignored', 'app', `root.style.setProperty('--' + v, val)`, `void v`],
 ];
 
@@ -25,16 +28,25 @@ const M = [
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-mut-'));
   let caught = 0;
   for (const [name, where, from, to] of M) {
-    const src = where === 'app' ? path.join(HERE, 'app.js') : FLOW_ROWS;
+    const src = where === 'app' ? path.join(HERE, 'app.js') : where === 'py' ? path.join(HERE, 'three_ways.py') : FLOW_ROWS;
     const text = fs.readFileSync(src, 'utf8');
     const n = text.split(from).length - 1;
     if (n !== 1) { console.log(`STALE   ${name}: anchor found ${n} times`); continue; }
-    const bad = path.join(tmp, path.basename(src));
-    fs.writeFileSync(bad, text.replace(from, to));
+    let fails, dir = out;
     const html = path.join(tmp, 'page.html');
-    execFileSync('python3', [path.join(HERE, 'make_page.py'), out], {env: Object.assign({}, process.env,
-      {TW_DEST: html, [where === 'app' ? 'TW_SRC_APP' : 'TW_SRC_FLOWROWS']: bad})});
-    const {fails} = await run(out, html);
+    if (where === 'py') {
+      // the builder finds its neighbours from its own path, so it is broken in place for one build and put back
+      dir = path.join(tmp, 'out');
+      try { fs.writeFileSync(src, text.replace(from, to)); execFileSync('python3', [src, 'build', dir], {stdio: 'ignore'}); }
+      finally { fs.writeFileSync(src, text); }
+      execFileSync('python3', [path.join(HERE, 'make_page.py'), dir], {env: Object.assign({}, process.env, {TW_DEST: html})});
+    } else {
+      const bad = path.join(tmp, path.basename(src));
+      fs.writeFileSync(bad, text.replace(from, to));
+      execFileSync('python3', [path.join(HERE, 'make_page.py'), out], {env: Object.assign({}, process.env,
+        {TW_DEST: html, [where === 'app' ? 'TW_SRC_APP' : 'TW_SRC_FLOWROWS']: bad})});
+    }
+    ({fails} = await run(dir, html));
     if (fails.length) { caught++; console.log(`caught  ${name}  (${fails[0].slice(0, 90)})`); }
     else console.log(`MISSED  ${name}`);
   }

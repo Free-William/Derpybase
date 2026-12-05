@@ -28,6 +28,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="88" height="55" alt="ZIP3 map with small-cell suppression" title="ZIP3 map with small-cell suppression"></a>
 <a href="docs/gallery/studio.md#the-ai-builds-a-dashboard-from-words"><img src="docs/gallery/thumbs/ai-builds-a-dashboard.gif" width="88" height="55" alt="The AI builds a dashboard from words" title="The AI builds a dashboard from words"></a>
 <a href="docs/gallery/studio.md#snap-pieces"><img src="docs/gallery/thumbs/snap-pieces.gif" width="88" height="55" alt="Snap pieces" title="Snap pieces"></a>
+<a href="docs/gallery/studio.md#choose-your-pieces-from-the-whole-semantic-layer"><img src="docs/gallery/thumbs/studio-picker.gif" width="88" height="55" alt="Choose your pieces from the whole semantic layer" title="Choose your pieces from the whole semantic layer"></a>
 <a href="docs/gallery/studio.md#parameters-and-hierarchy-stacks"><img src="docs/gallery/thumbs/parameters-and-stacks.gif" width="88" height="55" alt="Parameters and hierarchy stacks" title="Parameters and hierarchy stacks"></a>
 <a href="docs/gallery/studio.md#pull-lines-and-members-attributes"><img src="docs/gallery/thumbs/pull-lines.gif" width="88" height="55" alt="Pull lines and Member's attributes" title="Pull lines and Member's attributes"></a>
 <a href="docs/gallery/studio.md#hover-links"><img src="docs/gallery/thumbs/hover-links.gif" width="88" height="55" alt="Hover links" title="Hover links"></a>
@@ -38,12 +39,12 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="88" height="55" alt="Patient journeys: the calendar week" title="Patient journeys: the calendar week"></a>
 <a href="docs/gallery/studio.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="88" height="55" alt="The Flows tab" title="The Flows tab"></a>
 <a href="docs/gallery/studio.md#flows-hybrids-nodes-drawn-as-charts"><img src="docs/gallery/thumbs/flow-hybrids.gif" width="88" height="55" alt="Flows hybrids: nodes drawn as charts" title="Flows hybrids: nodes drawn as charts"></a>
-<a href="docs/gallery/studio.md#layered-sankey-of-real-us-energy"><img src="docs/gallery/thumbs/flow-layers.gif" width="88" height="55" alt="Layered Sankey of real US energy" title="Layered Sankey of real US energy"></a>
 <a href="docs/gallery/studio.md#a-hybrid-chart-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build.gif" width="88" height="55" alt="A hybrid chart, built piece by piece" title="A hybrid chart, built piece by piece"></a>
 <a href="docs/gallery/studio.md#handoff-loom-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-loom.gif" width="88" height="55" alt="Handoff loom, built piece by piece" title="Handoff loom, built piece by piece"></a>
 <a href="docs/gallery/studio.md#ten-network-and-chart-hybrids"><img src="docs/gallery/thumbs/hybrids-tour.gif" width="88" height="55" alt="Ten network and chart hybrids" title="Ten network and chart hybrids"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
+<a href="docs/gallery/studio.md#layered-sankey-of-real-us-energy"><img src="docs/gallery/thumbs/flow-layers.gif" width="88" height="55" alt="Layered Sankey of real US energy" title="Layered Sankey of real US energy"></a>
 <a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="88" height="55" alt="See what survives, before you export" title="See what survives, before you export"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="88" height="55" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
@@ -75,7 +76,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 50 of 62. <a href="docs/gallery/README.md">Browse the whole gallery: all 62 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 51 of 63. <a href="docs/gallery/README.md">Browse the whole gallery: all 63 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -159,7 +160,7 @@ All of it is rows in the switchboard, which is in review in [PR 56](https://gith
 
 ## Built in front of you
 
-**The charts here come out of the tools in this repository, and 19 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into six kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Seven of the 60 are still hand-written: Patient journeys and four illustrations. They are named as such.
+**The charts here come out of the tools in this repository, and 19 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into six kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Seven of the 61 are still hand-written: Patient journeys and four illustrations. They are named as such.
 
 ![Someone types "doctors linked by shared diagnoses, claims against paid" into the hybrids bench and the pieces snap in one by one as the scatter redraws. A second sentence asks for a link that cannot work, and the bench says why and offers the fix.](docs/images/hybrids-build.gif)
 

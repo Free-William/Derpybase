@@ -158,7 +158,7 @@ field('held_amount', 'Held amount (diagnostic)', 'measure', 'claim_held', grain=
 field('claim_status', 'Claim status', 'dimension', 'claim_event', datatype='code', origin='inherited', approval='approved',
       meaning="What the claim's lines count as, conformed across payers: paid, denied, pended, encounter (capitated, $0 by design), noncovered, void.",
       paths=['Utilization / Claims'], came_from='status_domains.csv')
-ctx('claim_status', 'caveat', 'Every payer spells it differently. East Calder sends "Approve" and "Deny", not the "Approved" and "Denied" a draft would assume. An unknown word is admitted unresolved and denied at read, never mapped by guess.', 'status_domains.csv; spec 4.3; BEAST-Claude 369')
+ctx('claim_status', 'caveat', 'Every payer spells it differently. East Calder sends "Approve" and "Deny", not the "Approved" and "Denied" a draft would assume. An unknown word is admitted unresolved and denied at read, never mapped by guess.', 'status_domains.csv; spec 4.3; a field review')
 ctx('claim_status', 'breaks', 'Pended claims carry zero paid and must count as neither paid nor denied.', 'planted case PEND (OCC-017)')
 field('bill_kind', 'Bill kind', 'dimension', 'claim_event', datatype='code', origin='observed', approval='approved',
       meaning='Office, ED, outpatient, observation, inpatient, skilled nursing, and their professional counterparts.', paths=['Utilization / Claims'], came_from='status_domains.csv (bill_kind)')
@@ -184,8 +184,8 @@ ctx('raw_paid', 'caveat', 'This reads the raw intake funnel, which never serves 
 field('paid_latest', 'Paid amount (latest row)', 'measure', 'claim_event', grain='claim chain', additivity='additive', anchor='service month',
       datatype='money', unit='USD', origin='inferred', approval='rejected', status='deprecated', deprecated_by='paid',
       meaning='Retired. Took the latest row of each chain, which is wrong for Heronwood deltas.',
-      paths=['Cost / Paid / Retired'], came_from='freeze decisions: Codex 865 point A')
-ctx('paid_latest', 'caveat', 'Replaced by Paid amount (settled). Codex caught that a delta source makes "the latest version" a change, not a total.', 'docs/03-how-we-work.md (catches table)')
+      paths=['Cost / Paid / Retired'], came_from='freeze decisions, point A')
+ctx('paid_latest', 'caveat', 'Replaced by Paid amount (settled). A review caught that a delta source makes "the latest version" a change, not a total.', 'docs/03-how-we-work.md (catches table)')
 field('stays', 'Stay events', 'measure', 'stay_event', grain='one stay', additivity='additive', anchor='admission month', status='not_built',
       meaning='One stay per hospital or nursing episode, folding interim, facility and professional claims.', formula='COUNT([Stay])',
       paths=['Utilization / Stays'], came_from='R-EVENT-INTERIM, R-EVENT-PROF-IN-STAY')
@@ -205,7 +205,7 @@ field('f_hw', 'Medicare Advantage only', 'filter', 'payer', origin='inferred', a
       meaning='Keeps Heronwood Advantage.', formula='[Payer] = "HW"', paths=['Filters'], came_from='docs/02')
 
 # ------------------------------------------------------------------ pairings
-pair('pmpm', 'needs', 'month', 'A ratio needs a period: PMPM without Month or Year sums every month into one figure.')
+pair('pmpm', 'needs', 'month', 'A ratio needs a period: without Month or Year, PMPM is one figure for the whole window (total paid over total member months), and it takes in service months that are still filling, which understate paid. Add Month or Year, or keep Mature months only.')
 pair('pmpm', 'use_with', 'payer', 'Both inputs carry payer.')
 pair('pmpm', 'use_with', 'f_mature', 'Immature months understate paid.')
 pair('pmpm', 'avoid_with', 'provider', 'Member months have no provider; needs an attribution rule (stage C).')

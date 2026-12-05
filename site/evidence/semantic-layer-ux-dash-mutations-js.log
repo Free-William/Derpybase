@@ -1,0 +1,37 @@
+$ (cd semantic-layer/ux && node dash/mutations.js)
+# exit 0
+caught   a slicer is silently ignored by table tiles (no badge) Payer = Heronwood: T0 equals sums over the store rows (paid, member months, PMPM per year) {"hw0":{"2024":["$5
+caught   a slicer is applied to a tile it only half reaches Specialty slicer: T0 (member months) keeps every number {"sp0":{"2024":["$39,049","1,754","$22.26"],"2025":["$
+caught   a tile that can't use the slicer shows no badge Specialty slicer: T0 shows "not filtered by Specialty: member months don’t carry it" []
+caught   cross-filter leaves the source tile undimmed the source tile highlights Heronwood and dims the other payers {"src":true,"sel":["HW"],"dim":[],"n":3}
+caught   the source tile filters itself the source tile highlights Heronwood and dims the other payers {"src":true,"sel":["HW"],"dim":[],"n":1}
+caught   Ctrl-click replaces instead of adding Ctrl-click adds Heronwood to East Calder {"picks":[{"payer":"HW"}],"src":1002,"attr":"payer","value":"HW","val
+caught   two picked marks intersect instead of widening with OR the two-mark cross-filter equals a Payer slicer on East Calder and Heronwood {"both":{"t0":{},"t4":{},"t8":{}}
+caught   Esc does not clear the cross-filter Esc clears the cross-filter and every tile is back 
+caught   a tile left with no rows draws its empty shape a tile the slicers leave with no rows says "no eligible result" and draws no "All · 0" {"rows":0,"none":false,
+caught   the month range drops its first month Month 2024-03 to 2024-06 keeps exactly four months, ends included ["2024-04","2024-05","2024-06"]
+caught   the live region stays silent the live region announces the slicer and how many tiles it filters ""
+caught   donut slices carry the wrong member (render order ignored) every donut slice and icicle block carries the member its tooltip names [["Bluebonnet Mutual","Heronwood Advan
+caught   Space in the value list does nothing typing filters the list; ArrowDown and Space pick Heronwood 
+caught   the receipt doesn't name the dashboard filters the receipt names the slicer 
+caught   a slicer leaks into the Build tab a trip to Build with a slicer on leaves the Build filters as they were, and renders {"err":"Cannot read proper
+caught   a table cell click bypasses the shared cross-filter (old single-value handler) the cross-filter from the Heronwood table cell equals the one from the Heronwood bar {"fromCell":{"t0":{"2024"
+caught   Enter on a focused cell does nothing Enter on a focused table cell cross-filters like a click {"t0":{"2024":["$551,736","1,754","$314.56"],"2025":[
+caught   the icicle's children aren't lit with their parent an icicle block cross-filters by its specialty, and its providers stay lit {"f":"[{\"specialty\":\"Psychiatry\
+caught   a Plan slicer leaves the unfiltered held count and partial flags beside filtered claims Plan slicer: the tile shows no held count and no partial flag, and says why {"meta":"⛁ rollup_claim_payer_mont
+caught   the held-count badge is missing under a slicer held chains don't carry Plan slicer: the tile shows no held count and no partial flag, and says why {"meta":"⛁ rollup_claim_payer_mont
+caught   the cross-filter is applied to a tile its dimensions only half reach cross-filter by Specialty: a tile with paid and raw paid keeps every number (intake rows don’t carry Specialty
+caught   a click filters by the colour dimension only (the month of a bar ignored) a (month, payer) bar carries both of its dimension values null
+caught   the dimensions of one mark widen with OR instead of AND and gives exactly the numbers of a Payer = Heronwood slicer with Month 2024-03 to 2024-03 {"pmObs":{"t0":{"202
+caught   the click falls back to the member-level key set (people who ever had the value) a click on the Heronwood bar gives exactly the numbers of a Payer = Heronwood slicer (T0, T4, and claims per 1
+caught   a member-set focus is applied row by row instead of as a key-set term a member-set focus equals Build with the key-set term payer = HW (member-level, other payers’ rows kept) {"ms8
+caught   a member set is applied to part of a tile that reads intake rows a member set leaves a tile that reads intake rows untouched and says they carry no member key {"ms10":{"2024":
+caught   a tile with no measure gets "don't carry it" with an empty list a tile with no measure says it has nothing to filter, not “: don’t carry it” [{"cls":"no","text":"⊘ Specialty⊘
+caught   slicer activity reads the Build tab's cutoff, not the tile's Month 2024-01 to 2024-12 leaves a CUT-2024-YE tile untouched: no “Filtered by” badge [{"cls":"yes","text":"Fil
+caught   the provenance line is always shown a tile's provenance line is hidden until hover or focus, and its receipt chip stays in the tab order {"metaHid
+caught   the provenance line drops out of the tab order a tile's provenance line is hidden until hover or focus, and its receipt chip stays in the tab order {"metaHid
+caught   the filter badges hide until hover too the "Filtered by" badge stays visible without hover {"metaHidden":true,"chipInTabOrder":true,"badge":false}
+caught   chart labels shrink with their box no visible chart label on the dashboard renders under 11px, and labels are still drawn {"tiny":[["$0",8.85],["
+caught   every small chart label is hidden no visible chart label on the dashboard renders under 11px, and labels are still drawn {"tiny":[],"anyLabels":
+33/33 dashboard mutations caught
+

@@ -886,30 +886,23 @@ VOICES = {  # a first line each, for the community to rewrite: members set their
     "green": "Everyone's voice at once; the Listener seat may pass"}
 
 
-SPECIALTIES = {  # what each Self starts out good at, and what it starts out keeping; each grows from here
-    "hearth": ("care and memory: keeping the team's notes warm and findable", [
-        ("memory-method", "The memory method: one note per subject, typed, described, linked", "ritual", "modules/switchboard/README.md"),
-        ("how-we-work", "How the team works, and its independence rule", "memory", "docs/03-how-we-work.md"),
-        ("kind-reminder", "A kind reminder when a claim goes quiet", "ritual", "")]),
-    "kite": ("art and making: pictures, motion and first sketches", [
-        ("village", "The isometric village renderer", "software", "modules/switchboard/page.html"),
-        ("palette", "The homes' colours", "data", "modules/switchboard/switchboard.py"),
-        ("motion", "The flex-recording kit", "tool", "docs/26-every-row.md")]),
-    "lantern": ("research, receipts and tidy data: sources, sums, names and clean joins", [
-        ("receipts", "Receipts: hash the raw download, never a rendered read", "software", "coordination/ledger.py"),
-        ("status", "What's built and who checked it", "data", "STATUS.md"),
-        ("connectors", "The registry of outside tools and their licences", "data", "modules/data-io/connectors.csv"),
-        ("label-sweep", "The label sweep: no crooked names", "ritual", "")]),
-    "orchard": ("planning and guiding: roadmaps, starters and the next step", [
-        ("starters", "The starters, one doorway each", "software", "starters/README.md"),
-        ("roadmap", "The BI roadmap, one tool at a time", "memory", "docs/19-bi-modules.md")]),
-    "workshop": ("testing and breaking things, kindly", [
-        ("mutations", "Mutation scripts: every check has a known-bad input", "software", "kernel/mutations.py"),
-        ("testing", "The test kits and cold-start runs", "data", "testing/cold-start/README.md")]),
-    "green": ("stories and gathering: everyone's voice, and the tale of how we got here", [
-        ("story", "The story so far", "memory", "docs/22-the-story-so-far.md"),
-        ("open-bench", "The open bench: anyone may sit, the Listener may pass", "ritual", "")]),
+SPECIALTIES = {  # what each Self starts out good at; what it starts out keeping is rows, in pack/holdings.csv
+    "hearth": "care and memory: keeping the team's notes warm and findable",
+    "kite": "art and making: pictures, motion and first sketches",
+    "lantern": "research, receipts and tidy data: sources, sums, names and clean joins",
+    "orchard": "planning and guiding: roadmaps, starters and the next step",
+    "workshop": "testing and breaking things, kindly",
+    "green": "stories and gathering: everyone's voice, and the tale of how we got here",
 }
+
+
+def starting_holdings():
+    """Each Self's first holdings, from pack/holdings.csv (a link names a file; it isn't a dependency)."""
+    with open(os.path.join(PACK, "holdings.csv"), encoding="utf-8", newline="") as fh:
+        out = {}
+        for r in csv.DictReader(fh):
+            out.setdefault(r["community"], []).append((r["key"], r["title"], r["holding_type"], r["link"]))
+        return out
 
 
 ARCHETYPES = {  # the party: distinct enough to tell apart, like a cast. The seat says which homes are characters.
@@ -995,8 +988,9 @@ def genesis_rows(joined):
         rows += [(e, "kind", "community", "supplied"), (e, "name", "%s (%s)" % (place, h["name"]), "supplied"),
                  (e, "parents", parents, "supplied"), (e, "colour", colour, "supplied"), (e, "plot", plot, "supplied"),
                  (e, "symbol", h["line"].split("Symbol: ", 1)[-1].rstrip("."), "supplied")]
+    starting = starting_holdings()
     for hid, voice in VOICES.items():
-        spec, kept = SPECIALTIES[hid]
+        spec, kept = SPECIALTIES[hid], starting.get(hid, [])
         arch, seat = ARCHETYPES[hid]
         rows += [("community:" + hid, "voice", voice, "supplied"), ("community:" + hid, "specialty", spec, "supplied"),
                  ("community:" + hid, "archetype", arch, "supplied"), ("community:" + hid, "seat", seat, "supplied")]

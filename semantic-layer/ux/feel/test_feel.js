@@ -196,7 +196,11 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(T.n >= 12 && T.pro >= 3 && T.fun >= 6 && T.ids.includes('quiet'), 'a dozen or more themes: at least three professional, and one that is quiet', T);
   await p.click('#feelopen');
   ok(await p.evaluate(() => document.querySelectorAll('#feelmenu input[name=feeltheme]').length === FEEL.rows.themes.length && document.querySelectorAll('#feelmenu [data-feeltrick]').length === FEEL.rows.tricks.length && document.querySelectorAll('#feelmenu [data-feelpack] option').length === new Set(FEEL.rows.sound_packs.map(r => r.pack)).size), 'the Feel menu lists every theme, every interaction and every sound pack from the rows');
+  const FOLD = await p.evaluate(() => { const d = document.querySelector('#feelmenu details.feel-fun'), vis = [...document.querySelectorAll('#feelmenu input[name=feeltheme]')].filter(i => i.closest('label').checkVisibility()).map(i => i.value); return {open: d.open, vis, pro: FEEL.rows.themes.filter(t => t.kind !== 'fun').map(t => t.theme), sum: d.querySelector('summary').textContent}; });
+  ok(!FOLD.open && JSON.stringify(FOLD.vis) === JSON.stringify(FOLD.pro) && /Fun themes/.test(FOLD.sum), 'the menu opens on the professional themes; the fun ones are one line until asked for', FOLD);
+  if (!FOLD.open) await p.click('#feelmenu details.feel-fun summary');
   await p.check('#feelmenu input[name=feeltheme][value=eightbit]'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => { FEEL.funOpen = false; FEEL.openMenu(false); FEEL.openMenu(true); return document.querySelector('#feelmenu details.feel-fun').open; }), 'while a fun theme is on, the menu shows the fun themes so the choice is in view');
   ok(await p.evaluate(() => document.body.dataset.feelLook === 'eightbit' && document.body.dataset.feelDark === '1' && FEEL.packAt(null) === 'mouth' && (JSON.parse(localStorage.getItem('derpy-feel') || '{}')).theme === 'eightbit'), 'picking 8-bit puts its look on the page, its mouth pack on the sounds, and is remembered');
   await p.click('#feelmenu details.feel-more summary'); await p.uncheck('#feelmenu [data-feeltrick=wave_lines]'); await p.evaluate(() => FEEL.openMenu(false));
   await (await hwBar(p)).click(); await p.waitForTimeout(250);

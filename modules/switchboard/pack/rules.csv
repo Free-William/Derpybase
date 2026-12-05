@@ -1,7 +1,7 @@
 attr,from,to,requires,message,mode
 status,(new),open,title != '',a work item starts open and needs a title,
 status,open,claimed,owner != '',claim it for someone,
-status,open,claimed,"needs_box == 'any' or get(owner, 'box') == needs_box",this item has to run on its own box: the claimant's box doesn't match,guard
+status,open,claimed,"needs_box == 'any' or get(owner, 'box') == needs_box or get(get(owner, 'box'), 'vm') == needs_box",this item has to run on its own box: the claimant's box doesn't match,guard
 status,claimed,running,owner != '',,
 status,claimed,open,owner == '' and release_note != '',a release clears the owner and says why,
 status,running,open,owner == '' and release_note != '',a release clears the owner and says why,

@@ -4,7 +4,8 @@
 
 ## The short answer
 
-- **Every arm absorbed the tickets, except where a small model met the engine.** With Opus and Sonnet as maintainers, all five arms landed 12.5 or 13 of 13 tickets. With Haiku maintaining GRC, the single-file plain app landed 12, while the three builds on DERPYBase landed 6 to 9. The Haiku maintainers of those builds stopped early, declined tickets, or left them half-built. **This is the round's main loss.** On the weakest model, the engine's build step and multi-file pack were harder to pick up than one HTML file.
+- **Every arm absorbed the tickets, except where a small model met the engine.** With Opus and Sonnet as maintainers, all five arms landed 12.5 or 13 of 13 tickets. With Haiku maintaining GRC, the single-file plain app landed 12, while the three builds on DERPYBase landed 6 to 9. The Haiku maintainers of those builds stopped early, declined tickets, or left them half-built. **That's a real cost to learn the engine:** on the weakest model, its build step and multi-file pack were harder to pick up than one HTML file.
+- **But the plain app's extra tickets sit on a weaker app.** Its tickets passed their own acceptance tests, while the app around them didn't hold. Its audit trail records every risk, test and correction change as one hard-coded user ("j.analyst"), not the person who made it. A risk can be accepted with no rationale or approver, and a control owner can test their own control. Anyone can create an auto-approved 18-month "legacy mainframe" exception on any policy. It scored 2.5 of 6 domain checks and 2 of 4 guarantees. The engine build it out-ticketed scored 4.5 and 4, with source, time and as-of on every value. See [what the extra tickets were built on](#what-the-extra-tickets-were-built-on).
 - **The engine builds ended day 90 with the most domain rules.** Blend and prefer averaged 4.0 of 6 domain checks, against 3.0 for plain and 2.2 for told. The service desk blend and prefer both reached 5.5 of 6.
 - **The guarantees survived where they were built in.** Told and blend kept 4 of 4 in all three targets. Prefer kept the 3 of 4 it started with: it still lacked the cross-batch conflict hold. Plain and the hand-built light apps stayed at 2 to 2.5.
 - **Rule changes went into rows.** On the four rule and threshold tickets (T6, T7, T9, T10), the engine builds changed mostly rule rows. The hand-built apps changed only code. But total lines changed were not consistently smaller on the engine builds.
@@ -62,6 +63,22 @@ Lines added plus removed, from each maintainer's per-ticket commits ([`measure.p
 - **On GRC, the engine builds' small totals mostly mean less work done,** not cheaper work.
 - **Two engine features were missing, and maintainers added them independently.** The service desk prefer and CRM prefer maintainers each added effective dates to rules ("from 1 July, the cap is 6 months"). The CRM prefer maintainer also found that an unquoted comma in `rules.csv` silently turned a guard into a path. That fragility is a real supportability cost of rules in rows.
 
+## What the extra tickets were built on
+
+We set out to gather data on where this approach pays off, not to win every row. A ticket count alone misses what DERPYBase is for: discipline and long-term data curation. So we also checked whether the hand-built apps' tickets landed by cutting corners that the engine builds didn't cut. From the scorers' own probes:
+
+- **Guarantees built per ticket, for one path only.** In every plain app, the conflict hold built for T13 covered only the feed that T13 named. In the service desk, a second feed silently overwrote the first. In the CRM, every write other than the enrichment feed overwrites. In GRC, seeded owners weren't marked as hand-entered, so the HR feed overwrote them. On the engine builds the gate sits under every path, imports included. That's why blend scored 4 of 4 on G1 to G4 in all three targets, and plain 2 to 2.5.
+- **Rules enforced in one function, not under it.** In the service desk plain app, the screen followed the status workflow, but a direct call took a New incident straight to Closed. Access control was only in the page.
+- **The GRC plain app's audit trail names the wrong person.** Risk history, test corrections and the audit trail all record "j.analyst", whoever acted. Its as-of report (T8) and its corrections ticket passed, but the trail under them isn't trustworthy.
+- **The domain rules that make a GRC tool a GRC tool weren't there.** Separation of duties on testing and a rationale for accepting a risk were missing. The engine builds kept both, from day 1 through day 90.
+
+**How to read the GRC row, then:** Haiku landed more tickets on a single HTML file, which is a real cost-to-learn finding. But the engine builds' smaller ticket count sits on data that stayed curated, and the plain app's larger count sits on data that didn't. Both facts belong in the result. Neither cancels the other.
+
+**The engine builds have weaknesses of their own:**
+- three GRC engine builds froze "today" at their build date;
+- in all three, an approved exception's expiry could be moved with no re-approval;
+- one (prefer) let a feed overwrite a person's value, because its maintainer declined T13.
+
 ## The messy tickets
 
 T9 to T12 were the business-process tickets: a one-off exception, a rule that differs by region, a legacy field used two ways, and an emergency path that skips a step.
@@ -86,7 +103,7 @@ T9 to T12 were the business-process tickets: a one-off exception, a rule that di
 
 ## What this means for the thesis
 
-- **Day 90 doesn't punish hand-built apps the way we expected.** A capable maintainer extended a single-file app as easily as an engine build, and kept its guarantees. The engine builds' lead at day 90 is in the domain rules they keep enforcing on every path, not in tickets landed or lines saved.
+- **Day 90 doesn't punish hand-built apps the way we expected,** if you count tickets. A capable maintainer extended a single-file app about as easily as an engine build. The engine builds' lead at day 90 is in what the tickets were built on: domain rules and guarantees enforced on every path, not just the one a ticket named. Tickets landed and lines saved weren't where the lead showed.
 - **The engine has a learning cost, and a small model pays it.** Haiku did well on one HTML file and poorly on the engine builds. Round 3 found the same friction from the other side: light-mention builders skipped DERPYBase because of the CSV pack and build step. **Making the pack-and-build step cheaper is now the top product finding.** It matters both for adoption and for who can maintain the result.
 - **The engine should carry what every maintainer rebuilt.** That means a real clock: three GRC engine builds read "today" from `app.csv` and froze. It also means effective-dated rules, a cross-batch conflict hold, and a stricter CSV parse that rejects a guard which reads as a path.
 

@@ -1,0 +1,21 @@
+{
+  "visual": {
+    "name": "derpyHybrids",
+    "displayName": "DERPYBase hybrids",
+    "guid": "derpyHybrids4E8B1C7A2D9F4B6E8A3C5D7F9B1E2A4C",
+    "visualClassName": "Visual",
+    "version": "0.1.0.0",
+    "description": "DERPYBase network and chart hybrids, drawn from the claim-level rows the report hands it; no network calls.",
+    "supportUrl": "https://github.com/Free-William/Derpybase",
+    "gitHubUrl": "https://github.com/Free-William/Derpybase"
+  },
+  "apiVersion": "5.11.1",
+  "author": {"name": "Team DERPY", "email": "derpy@example.invalid"},
+  "assets": {"icon": "assets/icon.png"},
+  "externalJS": null,
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": [],
+  "version": "0.1.0.0"
+}

@@ -1,5 +1,5 @@
 key,value
 title,Beacon service desk
-subtitle,"A service desk built from rows: tickets, SLAs, agents and services; the SLA itself is rows, so a policy change replays (invented data, with synthetic depth added so there is enough to explore)"
+subtitle,"A service desk built from rows: tickets, SLAs, agents and services; the SLA itself is rows, so a policy change replays (invented data)"
 accent,#c8371e
 today,2026-11-25

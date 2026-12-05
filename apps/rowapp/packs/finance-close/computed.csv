@@ -8,6 +8,3 @@ journal,recon,Reconciliation,out('adjusts')
 period,recons,Reconciliations,incoming('in_period')
 period,approved,Approved,"count_in('in_period', 'status', 'Approved')"
 period,complete,Complete (%),"iff(recons > 0, approved * 100 / recons, 0)"
-recon,company,Company,"get(account, 'company')"
-recon,risk,Risk,"get(account, 'risk')"
-recon,period,Period,out('in_period')

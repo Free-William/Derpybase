@@ -1,0 +1,20 @@
+cue,caption,when
+tap,,A plain press
+tick,,A slider step
+tab,tab opens,A tab opens
+open,menu opens,A menu or panel opens
+close,menu closes,A menu or panel closes
+toggle,switch,A setting is switched
+snap,piece snaps in,A piece fits and snaps into the sentence
+unsnap,piece comes out,A piece leaves the sentence
+refuse,won't fit,A piece or an action is refused
+bonk,tile can't use that filter,A filter reaches a tile that can't use it
+wave,filter spreads,A slicer or cross-filter changes
+note,tile updated,A tile takes the filter (one note per tile and rising)
+clear,filter cleared,Every filter is cleared
+pin,pinned to the dashboard,A view is pinned
+start,build starts,The AI build or a replay starts
+done,done,The AI build or a replay finishes or a theme is applied
+morph,chart changes shape,The flow chart changes mode
+drop,node dropped,A node is dropped
+mark,,A mark under the pointer (higher for a bigger value)

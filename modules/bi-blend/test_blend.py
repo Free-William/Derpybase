@@ -630,5 +630,142 @@ class PostgresLive(Step5Publish):
         pass
 
 
+
+class RealDataFindings(unittest.TestCase):
+    """What CMS's Medicare inpatient files turned up (real_cms/README.md)."""
+
+    def test_captions_keep_abbreviations_and_spell_short_forms(self):
+        self.assertEqual(blend._caption("drg_desc"), "DRG description")
+        self.assertEqual(blend._caption("ccn"), "CCN")
+        self.assertEqual(blend._caption("zip5"), "ZIP5")
+        self.assertEqual(blend._caption("member_id"), "Member ID")
+        self.assertEqual(blend._caption("paid_amt"), "Paid amount")
+        self.assertEqual(blend._caption("idle_days"), "Idle days")        # "id" inside a word stays put
+
+    def test_payments_and_discharges_read_as_additive(self):
+        for n in ("medicare_payments", "total_discharges", "copay_payment"):
+            self.assertTrue(blend.ADDITIVE.search(n), n)
+        self.assertTrue(blend.NON_ADDITIVE.search("avg_medicare_payment"))   # and the average still wins: checked first
+
+    def _ir(self, extra):
+        cat = {"database": {"kind": "postgres", "dbname": "w", "schema": "s"}, "tables": [
+            {"name": "fct", "primary_key": [], "foreign_keys": [{"name": "fk", "columns": ["k"], "ref_table": "dim", "ref_columns": ["k"]}],
+             "columns": [{"name": "k", "datatype": "string", "native": "text"}, {"name": "pay", "datatype": "real", "native": "numeric"}]},
+            {"name": "dim", "primary_key": ["k"], "foreign_keys": [],
+             "columns": [{"name": "k", "datatype": "string", "native": "text"}]}]}
+        rows = blend.facts_rows(cat) + [blend.row("column:fct.pay", "additivity", "additive", "person"),
+                                         blend.row("column:fct.pay", "summarize", "sum", "person")] + extra
+        return blend.build_ir(rows, cat)
+
+    def test_one_caption_one_field(self):
+        ir, rep = self._ir([blend.row("column:fct.pay", "caption", "Payments", "person"),
+                            blend.row("measure:fct.p", "formula", "sum(fct.pay)", "person"),
+                            blend.row("measure:fct.p", "caption", "Payments", "person"),
+                            blend.row("column:fct.k", "caption", "Key", "person"),
+                            blend.row("column:dim.k", "caption", "Key", "person")])
+        caps = [f.get("caption") for t in ir["tables"] for f in t["columns"] + t["measures"] if f.get("caption")]
+        self.assertEqual(len(caps), len({c.lower() for c in caps}), caps)
+        fct = next(t for t in ir["tables"] if t["source"]["db_table"] == "fct")
+        self.assertEqual(fct["measures"][0]["caption"], "Payments")                       # the measure keeps the name
+        self.assertEqual(next(c for c in fct["columns"] if c["name"] == "pay")["caption"], "Payments (column)")   # same table: "the column"
+        self.assertEqual(next(c for c in fct["columns"] if c["name"] == "k")["caption"], "Key (fct)")   # the hidden key gives way
+        self.assertEqual(len(rep["recaptioned"]), 2)
+        self.assertEqual(blend.blend_receipt(ir, rep, [])["blend"]["recaptioned"], rep["recaptioned"])   # and the receipt says so
+
+    def test_a_formula_follows_a_measure_that_lost_its_caption(self):
+        # "payments" on the fact wins; "Payments" on the dimension is told apart; the ratio that named it must still resolve
+        ir, rep = self._ir([blend.row("measure:fct.p", "formula", "sum(fct.pay)", "person"),
+                            blend.row("measure:fct.p", "caption", "payments", "person"),
+                            blend.row("measure:dim.a", "formula", "count_rows(dim)", "person"),
+                            blend.row("measure:dim.a", "caption", "Payments", "person"),
+                            blend.row("measure:fct.r", "formula", "ratio([Payments], count_rows(fct))", "person")])
+        dim = next(t for t in ir["tables"] if t["source"]["db_table"] == "dim")
+        self.assertEqual(dim["measures"][0]["caption"], "Payments (dim)")
+        r = next(m for t in ir["tables"] for m in t["measures"] if m["name"] == "r")
+        self.assertIn("[Payments (dim)]", r["formula"])
+        tree = blend.b.parse_formula(ir, r["formula"])                     # and it resolves to the measure it always meant
+        self.assertEqual(tree["args"][0]["measure"], "a")
+
+    def test_a_name_nobody_captioned_is_taken_too(self):
+        ir, rep = self._ir([blend.row("measure:fct.p", "formula", "sum(fct.pay)", "person"),
+                            blend.row("measure:fct.p", "caption", "pay", "person")])      # the column shows as "pay" already
+        fct = next(t for t in ir["tables"] if t["source"]["db_table"] == "fct")
+        self.assertNotEqual(fct["measures"][0]["caption"].lower(), "pay")
+        self.assertIsNone(next(c for c in fct["columns"] if c["name"] == "pay").get("caption"))
+
+    def test_a_label_or_an_extreme_is_not_an_amount(self):
+        cat = {"database": {"kind": "postgres", "dbname": "w", "schema": "s"}, "tables": [
+            {"name": "fct_x", "primary_key": [], "foreign_keys": [], "columns": [
+                {"name": n, "datatype": "int64", "native": "int"} for n in
+                ("payment_year", "visits_rank", "max_payment", "admissions_flag", "medicare_payments", "total_discharges")]}]}
+        got = {r["subject"] for r in blend.propose(cat) if r["attr"] == "formula" and r["value"].startswith("sum(")}
+        self.assertEqual(got, {"measure:fct_x.medicare_payments_total", "measure:fct_x.total_discharges_total"})
+
+    def test_add_rows_needs_a_header_and_a_person(self):
+        d = tempfile.mkdtemp()
+        md, typed = os.path.join(d, "metadata.csv"), os.path.join(d, "typed.csv")
+        blend.write_rows([blend.row("table:t", "exists", "yes", "catalog")], md)
+        with open(typed, "w") as f:
+            f.write("measure:t.m,formula,sum(t.x)\n")                     # no header line: not "added 0 rows"
+        with self.assertRaisesRegex(ValueError, "first line"):
+            blend.add_rows(md, typed)
+        with open(typed, "w") as f:
+            f.write("subject,attr,value\ncolumn:t.x,caption,X\n")
+        for who in ("catalog", "db_fk", "inferred", " "):                 # origins DERPYBase writes itself can't be claimed
+            with self.assertRaisesRegex(ValueError, "nothing added"):
+                blend.add_rows(md, typed, who)
+        self.assertEqual(blend.add_rows(md, typed, "dana")[0]["origin"], "dana")
+
+    def test_a_typed_row_never_releases_a_hold(self):
+        cat = {"database": {"kind": "postgres", "dbname": "w", "schema": "s"}, "tables": [
+            {"name": "t", "primary_key": [], "foreign_keys": [], "columns": [{"name": "x", "datatype": "integer", "native": "int"}]}]}
+        d = tempfile.mkdtemp()
+        md, typed = os.path.join(d, "metadata.csv"), os.path.join(d, "typed.csv")
+        blend.write_rows(blend.facts_rows(cat) + [blend.row("column:t.x", "caption", "X", "person")], md)
+        cat["tables"][0]["columns"][0]["datatype"] = "string"              # the database changed under the description
+        blend.write_rows(blend.drift(blend.read_rows(md), cat), md, append=True)
+        self.assertTrue(blend.is_held(blend.current(blend.read_rows(md))["column:t.x"]))
+        with open(typed, "w") as f:
+            f.write("subject,attr,value\ncolumn:t.x,datatype,string\n")
+        with self.assertRaises(ValueError):
+            blend.add_rows(md, typed)
+        with open(typed, "w") as f:
+            f.write("subject,attr,value\ncolumn:t.x,description,Fine now\n")
+        blend.add_rows(md, typed)
+        blend.write_rows(blend.drift(blend.read_rows(md), cat), md, append=True)
+        self.assertTrue(blend.is_held(blend.current(blend.read_rows(md))["column:t.x"]))    # still held: only approve accepts it
+
+    def test_distinct_captions_are_left_alone(self):
+        ir, rep = self._ir([blend.row("column:fct.pay", "caption", "Paid", "person"), blend.row("column:dim.k", "caption", "Key", "person")])
+        self.assertEqual(rep["recaptioned"], [])
+
+    def test_add_rows_checks_everything_before_writing_anything(self):
+        d = tempfile.mkdtemp()
+        md, typed = os.path.join(d, "metadata.csv"), os.path.join(d, "typed.csv")
+        blend.write_rows([blend.row("table:t", "exists", "yes", "catalog")], md)
+        with open(typed, "w") as f:
+            f.write('subject,attr,value\nmeasure:t.m,formula,sum(t.x)\nhierarchy:t.H,levels,"[""a"", ""b""]"\ncolumn:t.x,hidden,true\n')
+        new = blend.add_rows(md, typed)
+        self.assertEqual([r["status"] for r in new], ["approved"] * 3)
+        cur = blend.current(blend.read_rows(md))
+        self.assertEqual(blend.decode("levels", cur["hierarchy:t.H"]["levels"]["value"]), ["a", "b"])
+        self.assertIs(blend.decode("hidden", cur["column:t.x"]["hidden"]["value"]), True)
+        with open(md) as f:
+            before = f.read()
+        for bad in ('measure:t.m2,formula,sum(t.x)\nhierarchy:t.H,levels,[a b]\n', 'thing:t,caption,X\n', 'column:t.x,_state,held\n',
+                    'column:t.x,caption,\n',
+                    'column:t.x,datatype,integer\n',        # what the database states isn't typed: this would release a hold
+                    'column:t.x,exists,yes\n', 'column:t.x,renamed_to,y\n',
+                    'measure:t,formula,sum(t.x)\n', 'hierarchy:t,levels,"[""a""]"\n',   # no name: build_ir would crash on it
+                    'column:t.x,position,abc\n', 'column:t.x,captoin,X\n', 'column:t.x,hidden,"""yes"""\n',
+                    'column:t.x,summarize,total\n', 'table:t,formula,sum(t.x)\n', ''):
+            with open(typed, "w") as f:
+                f.write("subject,attr,value\n" + bad)
+            with self.assertRaisesRegex(ValueError, "nothing added"):
+                blend.add_rows(md, typed)
+            with open(md) as f:
+                self.assertEqual(f.read(), before)
+
+
 if __name__ == "__main__":
     unittest.main()

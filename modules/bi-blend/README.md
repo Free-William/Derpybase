@@ -6,6 +6,8 @@
 
 ![The blend in five scenes: cold start, the semantic layer we hold, the database changing, a person approving the remap, several facts in one data source](../../docs/images/bi-blend-metadata-on-your-database.gif)
 
+**On real data:** [`real_cms/`](real_cms/README.md) runs this module cold on five years of CMS's Medicare inpatient public use files (886,238 lines), and 623 of 623 check numbers match the files themselves to the cent. Not opened in Desktop yet.
+
 Open [`blend.html`](blend.html) to try it: hover any field in the Tableau column to see the rows behind it and the database column it reads, and switch that column between **Tableau** (one level of folders, as Tableau draws them) and **Studio** (folders at any depth). A 1280×760 video: [`docs/videos/bi-blend-metadata-on-your-database.mp4`](../../docs/videos/bi-blend-metadata-on-your-database.mp4).
 
 ## The pipeline
@@ -18,7 +20,7 @@ Open [`blend.html`](blend.html) to try it: hover any field in the Tableau column
 | 4. Drift | `blend.py drift URL metadata.csv` | The live catalog and the rows | Rows appended to `metadata.csv` | A gone or retyped column is held, and every measure that reads it is held too. A rename (one described column gone, one new column of the same type in the same table) is proposed as `renamed_to`; once approved, everything that read the old name reads the new one, under the same Tableau field name. Accepting a type change sticks. Running it twice appends nothing |
 | 5. Publish | `blend.py publish URL metadata.csv OUT --witness paid=dim_payer.payer_code [--tableau-server host:port] [--synthetic] [--several-facts]` | Approved rows | `<model> - open me in Tableau.twb`, one `.tds` per data source part (or one for every fact with `--several-facts`, T1c), `receipt.json`, `review.md`, `witness.json` | Passes Tableau's schema and the shape check. Check numbers are computed **by the database** with plain GROUP BY queries, so whatever Tableau shows can be checked against the source |
 
-A person approves with `blend.py approve metadata.csv SUBJECT [ATTR]`, which appends a row. Nothing in `metadata.csv` is ever overwritten.
+A person approves with `blend.py approve metadata.csv SUBJECT [ATTR]`, which appends a row, and types their own measures, captions and drill paths with `blend.py add metadata.csv rows.csv` (subject, attr, value; all checked before any is written). Nothing in `metadata.csv` is ever overwritten.
 
 ## The hand-off
 

@@ -1,0 +1,627 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<datasource xmlns:user="http://www.tableausoftware.com/xml/user" formatted-name="federated.1384129d371b59629d245122252c" inline="true" source-platform="win" version="18.1" caption="warehouse">
+  <document-format-change-manifest>
+    <ObjectModelEncapsulateLegacy />
+    <ObjectModelTableType />
+    <SchemaViewerObjectModel />
+  </document-format-change-manifest>
+  <connection class="federated">
+    <named-connections>
+      <named-connection caption="localhost" name="postgres.7b7c58abaa9a5daf9cbaef16fa91">
+        <connection authentication="username-password" class="postgres" dbname="warehouse" odbc-native-protocol="" one-time-sql="" port="55432" server="localhost" sslmode="" username="" />
+      </named-connection>
+    </named-connections>
+    <relation type="collection">
+      <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="fct_inpatient" table="[cms].[fct_inpatient]" type="table" />
+      <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="dim_drg" table="[cms].[dim_drg]" type="table" />
+      <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="dim_hospital" table="[cms].[dim_hospital]" type="table" />
+      <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="dim_year" table="[cms].[dim_year]" type="table" />
+    </relation>
+    <cols>
+      <map key="[avg_covered_charge]" value="[fct_inpatient].[avg_covered_charge]" />
+      <map key="[avg_medicare_payment]" value="[fct_inpatient].[avg_medicare_payment]" />
+      <map key="[avg_total_payment]" value="[fct_inpatient].[avg_total_payment]" />
+      <map key="[ccn (dim_hospital)]" value="[dim_hospital].[ccn]" />
+      <map key="[ccn]" value="[fct_inpatient].[ccn]" />
+      <map key="[city]" value="[dim_hospital].[city]" />
+      <map key="[covered_charges]" value="[fct_inpatient].[covered_charges]" />
+      <map key="[data_year (dim_year)]" value="[dim_year].[data_year]" />
+      <map key="[data_year]" value="[fct_inpatient].[data_year]" />
+      <map key="[drg_code (dim_drg)]" value="[dim_drg].[drg_code]" />
+      <map key="[drg_code]" value="[fct_inpatient].[drg_code]" />
+      <map key="[drg_desc]" value="[dim_drg].[drg_desc]" />
+      <map key="[hospital_name]" value="[dim_hospital].[hospital_name]" />
+      <map key="[medicare_payments]" value="[fct_inpatient].[medicare_payments]" />
+      <map key="[ruca_code]" value="[dim_hospital].[ruca_code]" />
+      <map key="[ruca_desc]" value="[dim_hospital].[ruca_desc]" />
+      <map key="[state]" value="[dim_hospital].[state]" />
+      <map key="[total_discharges]" value="[fct_inpatient].[total_discharges]" />
+      <map key="[total_payments]" value="[fct_inpatient].[total_payments]" />
+      <map key="[zip5]" value="[dim_hospital].[zip5]" />
+    </cols>
+    <metadata-records>
+      <metadata-record class="capability">
+        <remote-name />
+        <remote-type>0</remote-type>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias />
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+      </metadata-record>
+      <metadata-record class="capability">
+        <remote-name />
+        <remote-type>0</remote-type>
+        <parent-name>[dim_drg]</parent-name>
+        <remote-alias />
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+      </metadata-record>
+      <metadata-record class="capability">
+        <remote-name />
+        <remote-type>0</remote-type>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias />
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+      </metadata-record>
+      <metadata-record class="capability">
+        <remote-name />
+        <remote-type>0</remote-type>
+        <parent-name>[dim_year]</parent-name>
+        <remote-alias />
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>ccn</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[ccn]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>ccn</remote-alias>
+        <ordinal>0</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>drg_code</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[drg_code]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>drg_code</remote-alias>
+        <ordinal>1</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>data_year</remote-name>
+        <remote-type>3</remote-type>
+        <local-name>[data_year]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>data_year</remote-alias>
+        <ordinal>2</ordinal>
+        <local-type>integer</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>total_discharges</remote-name>
+        <remote-type>3</remote-type>
+        <local-name>[total_discharges]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>total_discharges</remote-alias>
+        <ordinal>3</ordinal>
+        <local-type>integer</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>avg_covered_charge</remote-name>
+        <remote-type>131</remote-type>
+        <local-name>[avg_covered_charge]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>avg_covered_charge</remote-alias>
+        <ordinal>4</ordinal>
+        <local-type>real</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>avg_total_payment</remote-name>
+        <remote-type>131</remote-type>
+        <local-name>[avg_total_payment]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>avg_total_payment</remote-alias>
+        <ordinal>5</ordinal>
+        <local-type>real</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>avg_medicare_payment</remote-name>
+        <remote-type>131</remote-type>
+        <local-name>[avg_medicare_payment]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>avg_medicare_payment</remote-alias>
+        <ordinal>6</ordinal>
+        <local-type>real</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>covered_charges</remote-name>
+        <remote-type>131</remote-type>
+        <local-name>[covered_charges]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>covered_charges</remote-alias>
+        <ordinal>7</ordinal>
+        <local-type>real</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>total_payments</remote-name>
+        <remote-type>131</remote-type>
+        <local-name>[total_payments]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>total_payments</remote-alias>
+        <ordinal>8</ordinal>
+        <local-type>real</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>medicare_payments</remote-name>
+        <remote-type>131</remote-type>
+        <local-name>[medicare_payments]</local-name>
+        <parent-name>[fct_inpatient]</parent-name>
+        <remote-alias>medicare_payments</remote-alias>
+        <ordinal>9</ordinal>
+        <local-type>real</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>drg_code</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[drg_code (dim_drg)]</local-name>
+        <parent-name>[dim_drg]</parent-name>
+        <remote-alias>drg_code</remote-alias>
+        <ordinal>0</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_drg_E1E1131B8EAE5FD283EFED90552DD19B]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>drg_desc</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[drg_desc]</local-name>
+        <parent-name>[dim_drg]</parent-name>
+        <remote-alias>drg_desc</remote-alias>
+        <ordinal>1</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_drg_E1E1131B8EAE5FD283EFED90552DD19B]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>ccn</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[ccn (dim_hospital)]</local-name>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias>ccn</remote-alias>
+        <ordinal>0</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>hospital_name</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[hospital_name]</local-name>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias>hospital_name</remote-alias>
+        <ordinal>1</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>city</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[city]</local-name>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias>city</remote-alias>
+        <ordinal>2</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>state</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[state]</local-name>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias>state</remote-alias>
+        <ordinal>3</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>zip5</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[zip5]</local-name>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias>zip5</remote-alias>
+        <ordinal>4</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>ruca_code</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[ruca_code]</local-name>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias>ruca_code</remote-alias>
+        <ordinal>5</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>ruca_desc</remote-name>
+        <remote-type>129</remote-type>
+        <local-name>[ruca_desc]</local-name>
+        <parent-name>[dim_hospital]</parent-name>
+        <remote-alias>ruca_desc</remote-alias>
+        <ordinal>6</ordinal>
+        <local-type>string</local-type>
+        <aggregation>Count</aggregation>
+        <contains-null>true</contains-null>
+        <collation flag="0" name="LEN_RUS" />
+        <object-id>[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]</object-id>
+      </metadata-record>
+      <metadata-record class="column">
+        <remote-name>data_year</remote-name>
+        <remote-type>3</remote-type>
+        <local-name>[data_year (dim_year)]</local-name>
+        <parent-name>[dim_year]</parent-name>
+        <remote-alias>data_year</remote-alias>
+        <ordinal>0</ordinal>
+        <local-type>integer</local-type>
+        <aggregation>Sum</aggregation>
+        <contains-null>true</contains-null>
+        <object-id>[dim_year_264AFDA34B7354F2995E7B4912F67A95]</object-id>
+      </metadata-record>
+    </metadata-records>
+  </connection>
+  <aliases enabled="yes" />
+  <column caption="DRG" datatype="table" name="[__tableau_internal_object_id__].[dim_drg_E1E1131B8EAE5FD283EFED90552DD19B]" role="measure" type="quantitative" />
+  <column caption="Hospital" datatype="table" name="[__tableau_internal_object_id__].[dim_hospital_425AAB9A6B04569F9090C57CB6C08F79]" role="measure" type="quantitative" />
+  <column caption="Year" datatype="table" name="[__tableau_internal_object_id__].[dim_year_264AFDA34B7354F2995E7B4912F67A95]" role="measure" type="quantitative" />
+  <column caption="Inpatient discharges" datatype="table" name="[__tableau_internal_object_id__].[fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F]" role="measure" type="quantitative" user:derpy="{&quot;table_description&quot;:&quot;Database comment: CMS Medicare Inpatient Hospitals by Provider and Service: one row per hospital, MS-DRG and year. Original Medicare (fee-for-service) only. CMS leaves out any hospital and DRG with fewer than 11 discharges.&quot;}" />
+  <column caption="CCN" datatype="string" name="[ccn]" role="dimension" type="nominal" hidden="true" user:derpy="{}" />
+  <column caption="DRG (Inpatient discharges)" datatype="string" name="[drg_code]" role="dimension" type="nominal" hidden="true" user:derpy="{}" />
+  <column caption="Data year" datatype="integer" name="[data_year]" role="dimension" type="nominal" hidden="true" user:derpy="{}" />
+  <column caption="Total discharges" datatype="integer" name="[total_discharges]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: CMS Tot_Dschrgs.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: CMS Tot_Dschrgs.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Avg covered charge" datatype="real" name="[avg_covered_charge]" role="dimension" type="nominal" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;non-additive&quot;,&quot;description&quot;:&quot;Database comment: CMS Avg_Submtd_Cvrd_Chrg: the hospital's average charge for the DRG. A list price, not what was paid.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: CMS Avg_Submtd_Cvrd_Chrg: the hospital's average charge for the DRG. A list price, not what was paid.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Avg total payment" datatype="real" name="[avg_total_payment]" role="dimension" type="nominal" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;non-additive&quot;,&quot;description&quot;:&quot;Database comment: CMS Avg_Tot_Pymt_Amt: average paid to the hospital from all payers, patient share included.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: CMS Avg_Tot_Pymt_Amt: average paid to the hospital from all payers, patient share included.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Avg medicare payment" datatype="real" name="[avg_medicare_payment]" role="dimension" type="nominal" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;non-additive&quot;,&quot;description&quot;:&quot;Database comment: CMS Avg_Mdcr_Pymt_Amt: average Medicare paid.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: CMS Avg_Mdcr_Pymt_Amt: average Medicare paid.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Covered charges (column)" datatype="real" name="[covered_charges]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: Avg_Submtd_Cvrd_Chrg x Tot_Dschrgs on the same line, so averages can be weighted by discharges.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Total payments (column)" datatype="real" name="[total_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: Avg_Tot_Pymt_Amt x Tot_Dschrgs on the same line.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Medicare payments (column)" datatype="real" name="[medicare_payments]" role="measure" type="quantitative" aggregation="Sum" hidden="true" user:derpy="{&quot;additivity&quot;:&quot;additive&quot;,&quot;description&quot;:&quot;Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: Avg_Mdcr_Pymt_Amt x Tot_Dschrgs on the same line.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Charge per discharge" datatype="real" name="[Calculation_3d964c9ed11c5cd2]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0" user:derpy="{&quot;id&quot;:&quot;charge_per_discharge&quot;,&quot;description&quot;:&quot;Covered charges over discharges. A list price.&quot;,&quot;formula&quot;:&quot;ratio(sum(Inpatient discharges.covered_charges), sum(Inpatient discharges.total_discharges))&quot;,&quot;folder&quot;:&quot;Rates&quot;,&quot;format&quot;:&quot;currency:USD:0&quot;}">
+    <calculation class="tableau" formula="(SUM([covered_charges])) / (SUM([total_discharges]))" />
+    <desc>
+      <formatted-text>
+        <run>Covered charges over discharges. A list price.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Covered charges" datatype="real" name="[Calculation_5625ef9ffc835297]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0" user:derpy="{&quot;id&quot;:&quot;charges&quot;,&quot;description&quot;:&quot;What hospitals billed. A list price: several times what's paid, and not comparable between hospitals.&quot;,&quot;formula&quot;:&quot;sum(Inpatient discharges.covered_charges)&quot;,&quot;folder&quot;:&quot;Dollars&quot;,&quot;format&quot;:&quot;currency:USD:0&quot;}">
+    <calculation class="tableau" formula="SUM([covered_charges])" />
+    <desc>
+      <formatted-text>
+        <run>What hospitals billed. A list price: several times what's paid, and not comparable between hospitals.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Discharges" datatype="integer" name="[Calculation_17ef269239ba52da]" role="measure" type="quantitative" default-format="n#,##0;-#,##0" user:derpy="{&quot;id&quot;:&quot;discharges&quot;,&quot;description&quot;:&quot;Original Medicare inpatient discharges. A hospital and DRG with fewer than 11 in a year isn't in CMS's file, so totals run below all Medicare discharges.&quot;,&quot;formula&quot;:&quot;sum(Inpatient discharges.total_discharges)&quot;,&quot;folder&quot;:&quot;Volume&quot;,&quot;format&quot;:&quot;integer&quot;}">
+    <calculation class="tableau" formula="SUM([total_discharges])" />
+    <desc>
+      <formatted-text>
+        <run>Original Medicare inpatient discharges. A hospital and DRG with fewer than 11 in a year isn't in CMS's file, so totals run below all Medicare discharges.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Hospitals reporting" datatype="integer" name="[Calculation_2aacaec8d0915c6e]" role="measure" type="quantitative" default-format="n#,##0;-#,##0" user:derpy="{&quot;id&quot;:&quot;hospitals&quot;,&quot;description&quot;:&quot;Hospitals with at least one DRG of 11 or more discharges.&quot;,&quot;formula&quot;:&quot;count_distinct(Inpatient discharges.ccn)&quot;,&quot;folder&quot;:&quot;Volume&quot;,&quot;format&quot;:&quot;integer&quot;}">
+    <calculation class="tableau" formula="COUNTD([ccn])" />
+    <desc>
+      <formatted-text>
+        <run>Hospitals with at least one DRG of 11 or more discharges.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Medicare payments" datatype="real" name="[Calculation_68f4cc1455aa5fa0]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0" user:derpy="{&quot;id&quot;:&quot;medicare_paid&quot;,&quot;description&quot;:&quot;What Medicare itself paid: CMS's average Medicare payment times discharges, line by line.&quot;,&quot;formula&quot;:&quot;sum(Inpatient discharges.medicare_payments)&quot;,&quot;folder&quot;:&quot;Dollars&quot;,&quot;format&quot;:&quot;currency:USD:0&quot;}">
+    <calculation class="tableau" formula="SUM([medicare_payments])" />
+    <desc>
+      <formatted-text>
+        <run>What Medicare itself paid: CMS's average Medicare payment times discharges, line by line.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Medicare payment per discharge" datatype="real" name="[Calculation_6f2ac148673b5877]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0" user:derpy="{&quot;id&quot;:&quot;medicare_per_discharge&quot;,&quot;description&quot;:&quot;Medicare payments over discharges.&quot;,&quot;formula&quot;:&quot;ratio(sum(Inpatient discharges.medicare_payments), sum(Inpatient discharges.total_discharges))&quot;,&quot;folder&quot;:&quot;Rates&quot;,&quot;format&quot;:&quot;currency:USD:0&quot;}">
+    <calculation class="tableau" formula="(SUM([medicare_payments])) / (SUM([total_discharges]))" />
+    <desc>
+      <formatted-text>
+        <run>Medicare payments over discharges.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Medicare share of payment" datatype="real" name="[Calculation_74e2e50d314a57bb]" role="measure" type="quantitative" default-format="p0.0%" user:derpy="{&quot;id&quot;:&quot;medicare_share&quot;,&quot;description&quot;:&quot;Medicare payments over total payments. The rest is the patient's share and other payers.&quot;,&quot;formula&quot;:&quot;ratio(sum(Inpatient discharges.medicare_payments), sum(Inpatient discharges.total_payments))&quot;,&quot;folder&quot;:&quot;Rates&quot;,&quot;format&quot;:&quot;percent:1&quot;}">
+    <calculation class="tableau" formula="(SUM([medicare_payments])) / (SUM([total_payments]))" />
+    <desc>
+      <formatted-text>
+        <run>Medicare payments over total payments. The rest is the patient's share and other payers.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Payment per discharge" datatype="real" name="[Calculation_48febd0e5f1b5c0c]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0" user:derpy="{&quot;id&quot;:&quot;pay_per_discharge&quot;,&quot;description&quot;:&quot;Total payments over discharges, so every discharge counts once. Averaging CMS's per-line averages instead overstates it by about 5%. It moves with the mix of DRGs: 2020 and 2021 had fewer, costlier discharges.&quot;,&quot;formula&quot;:&quot;ratio(sum(Inpatient discharges.total_payments), sum(Inpatient discharges.total_discharges))&quot;,&quot;folder&quot;:&quot;Rates&quot;,&quot;format&quot;:&quot;currency:USD:0&quot;}">
+    <calculation class="tableau" formula="(SUM([total_payments])) / (SUM([total_discharges]))" />
+    <desc>
+      <formatted-text>
+        <run>Total payments over discharges, so every discharge counts once. Averaging CMS's per-line averages instead overstates it by about 5%. It moves with the mix of DRGs: 2020 and 2021 had fewer, costlier discharges.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Total payments" datatype="real" name="[Calculation_f09a56f83daa5a0f]" role="measure" type="quantitative" default-format="c&quot;$&quot;#,##0;-&quot;$&quot;#,##0" user:derpy="{&quot;id&quot;:&quot;payments&quot;,&quot;description&quot;:&quot;Paid to hospitals from all payers, the patient's share included: CMS's average total payment times discharges, line by line. Not Medicare's spending, and not a national total: lines under 11 discharges are missing.&quot;,&quot;formula&quot;:&quot;sum(Inpatient discharges.total_payments)&quot;,&quot;folder&quot;:&quot;Dollars&quot;,&quot;format&quot;:&quot;currency:USD:0&quot;}">
+    <calculation class="tableau" formula="SUM([total_payments])" />
+    <desc>
+      <formatted-text>
+        <run>Paid to hospitals from all payers, the patient's share included: CMS's average total payment times discharges, line by line. Not Medicare's spending, and not a national total: lines under 11 discharges are missing.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Lines in CMS's files" datatype="integer" name="[Calculation_ba5b2614ed2b5708]" role="measure" type="quantitative" user:derpy="{&quot;id&quot;:&quot;row_count&quot;,&quot;description&quot;:&quot;One line per hospital, DRG and year. Not a count of stays.&quot;,&quot;formula&quot;:&quot;count_rows(Inpatient discharges)&quot;,&quot;folder&quot;:&quot;Volume&quot;}">
+    <calculation class="tableau" formula="COUNT([ccn])" />
+    <desc>
+      <formatted-text>
+        <run>One line per hospital, DRG and year. Not a count of stays.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="DRG code" datatype="string" name="[drg_code (dim_drg)]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;Medicare Severity Diagnosis Related Group, three characters with leading zeros.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Medicare Severity Diagnosis Related Group, three characters with leading zeros.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="DRG" datatype="string" name="[drg_desc]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;CMS's wording for the DRG, cut off at 88 characters in CMS's file (some end mid-word).&quot;}">
+    <desc>
+      <formatted-text>
+        <run>CMS's wording for the DRG, cut off at 88 characters in CMS's file (some end mid-word).</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Hospital CCN" datatype="string" name="[ccn (dim_hospital)]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;Database comment: CMS Certification Number, six characters, leading zeros kept.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: CMS Certification Number, six characters, leading zeros kept.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Hospital" datatype="string" name="[hospital_name]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;The hospital's name in the most recent year it appears. Names change; the CCN doesn't.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>The hospital's name in the most recent year it appears. Names change; the CCN doesn't.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="City" datatype="string" name="[city]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;City of the hospital.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>City of the hospital.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="State" datatype="string" name="[state]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;Two-letter state of the hospital, not of the patient.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Two-letter state of the hospital, not of the patient.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="ZIP code" datatype="string" name="[zip5]" role="dimension" type="nominal" user:derpy="{}" />
+  <column caption="Rural-urban code" datatype="string" name="[ruca_code]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;Database comment: Rural-Urban Commuting Area code of the hospital's ZIP.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Database comment: Rural-Urban Commuting Area code of the hospital's ZIP.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Rural-urban area" datatype="string" name="[ruca_desc]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;Rural-Urban Commuting Area of the hospital's ZIP, in words, as of the most recent year.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Rural-Urban Commuting Area of the hospital's ZIP, in words, as of the most recent year.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <column caption="Year" datatype="integer" name="[data_year (dim_year)]" role="dimension" type="nominal" user:derpy="{&quot;description&quot;:&quot;Calendar year of discharge. CMS publishes each year about 18 months later.&quot;}">
+    <desc>
+      <formatted-text>
+        <run>Calendar year of discharge. CMS publishes each year about 18 months later.</run>
+      </formatted-text>
+    </desc>
+  </column>
+  <drill-paths>
+    <drill-path name="Where">
+      <field>[state]</field>
+      <field>[city]</field>
+      <field>[hospital_name]</field>
+    </drill-path>
+  </drill-paths>
+  <folders-common>
+    <folder name="Rates">
+      <folder-item name="[Calculation_3d964c9ed11c5cd2]" type="field" />
+      <folder-item name="[Calculation_6f2ac148673b5877]" type="field" />
+      <folder-item name="[Calculation_74e2e50d314a57bb]" type="field" />
+      <folder-item name="[Calculation_48febd0e5f1b5c0c]" type="field" />
+    </folder>
+    <folder name="Dollars">
+      <folder-item name="[Calculation_5625ef9ffc835297]" type="field" />
+      <folder-item name="[Calculation_68f4cc1455aa5fa0]" type="field" />
+      <folder-item name="[Calculation_f09a56f83daa5a0f]" type="field" />
+    </folder>
+    <folder name="Volume">
+      <folder-item name="[Calculation_17ef269239ba52da]" type="field" />
+      <folder-item name="[Calculation_2aacaec8d0915c6e]" type="field" />
+      <folder-item name="[Calculation_ba5b2614ed2b5708]" type="field" />
+    </folder>
+  </folders-common>
+  <layout dim-ordering="ordinal" measure-ordering="ordinal" show-structure="true" />
+  <field-sort-info field-sort-order-type="custom-order" field-sort-order="ascending">
+    <field-sort-custom-order field="[drg_code (dim_drg)]" />
+    <field-sort-custom-order field="[drg_desc]" />
+    <field-sort-custom-order field="[ccn (dim_hospital)]" />
+    <field-sort-custom-order field="[hospital_name]" />
+    <field-sort-custom-order field="[city]" />
+    <field-sort-custom-order field="[state]" />
+    <field-sort-custom-order field="[zip5]" />
+    <field-sort-custom-order field="[ruca_code]" />
+    <field-sort-custom-order field="[ruca_desc]" />
+    <field-sort-custom-order field="[data_year (dim_year)]" />
+    <field-sort-custom-order field="[Calculation_3d964c9ed11c5cd2]" />
+    <field-sort-custom-order field="[Calculation_5625ef9ffc835297]" />
+    <field-sort-custom-order field="[Calculation_17ef269239ba52da]" />
+    <field-sort-custom-order field="[Calculation_2aacaec8d0915c6e]" />
+    <field-sort-custom-order field="[Calculation_68f4cc1455aa5fa0]" />
+    <field-sort-custom-order field="[Calculation_6f2ac148673b5877]" />
+    <field-sort-custom-order field="[Calculation_74e2e50d314a57bb]" />
+    <field-sort-custom-order field="[Calculation_48febd0e5f1b5c0c]" />
+    <field-sort-custom-order field="[Calculation_f09a56f83daa5a0f]" />
+    <field-sort-custom-order field="[Calculation_ba5b2614ed2b5708]" />
+  </field-sort-info>
+  <object-graph>
+    <objects>
+      <object caption="DRG" id="dim_drg_E1E1131B8EAE5FD283EFED90552DD19B">
+        <properties context="">
+          <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="dim_drg" table="[cms].[dim_drg]" type="table" />
+        </properties>
+      </object>
+      <object caption="Hospital" id="dim_hospital_425AAB9A6B04569F9090C57CB6C08F79">
+        <properties context="">
+          <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="dim_hospital" table="[cms].[dim_hospital]" type="table" />
+        </properties>
+      </object>
+      <object caption="Year" id="dim_year_264AFDA34B7354F2995E7B4912F67A95">
+        <properties context="">
+          <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="dim_year" table="[cms].[dim_year]" type="table" />
+        </properties>
+      </object>
+      <object caption="Inpatient discharges" id="fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F">
+        <properties context="">
+          <relation connection="postgres.7b7c58abaa9a5daf9cbaef16fa91" name="fct_inpatient" table="[cms].[fct_inpatient]" type="table" />
+        </properties>
+      </object>
+    </objects>
+    <relationships>
+      <relationship>
+        <expression op="=">
+          <expression op="[ccn]" />
+          <expression op="[ccn (dim_hospital)]" />
+        </expression>
+        <first-end-point object-id="fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F" />
+        <second-end-point object-id="dim_hospital_425AAB9A6B04569F9090C57CB6C08F79" />
+      </relationship>
+      <relationship>
+        <expression op="=">
+          <expression op="[data_year]" />
+          <expression op="[data_year (dim_year)]" />
+        </expression>
+        <first-end-point object-id="fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F" />
+        <second-end-point object-id="dim_year_264AFDA34B7354F2995E7B4912F67A95" />
+      </relationship>
+      <relationship>
+        <expression op="=">
+          <expression op="[drg_code]" />
+          <expression op="[drg_code (dim_drg)]" />
+        </expression>
+        <first-end-point object-id="fct_inpatient_1F82C3E1F90253F4A219A9DAF8E58B0F" />
+        <second-end-point object-id="dim_drg_E1E1131B8EAE5FD283EFED90552DD19B" />
+      </relationship>
+    </relationships>
+  </object-graph>
+</datasource>

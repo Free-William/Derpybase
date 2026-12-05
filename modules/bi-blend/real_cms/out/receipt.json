@@ -1,0 +1,187 @@
+{
+ "target": "tableau",
+ "by": "bi_roundtrip v0.1 (draft)",
+ "audience": "internal",
+ "synthetic": false,
+ "counts": {
+  "native": 24,
+  "fallback": 0,
+  "blocked": 0
+ },
+ "items": [
+  {
+   "item": "Hospital hierarchy Where",
+   "status": "native",
+   "why": "Tableau drill path"
+  },
+  {
+   "item": "Inpatient discharges.[Charge per discharge]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Covered charges]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Discharges]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Hospitals reporting]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Medicare payments]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Medicare payment per discharge]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Medicare share of payment]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Payment per discharge]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Total payments]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.[Lines in CMS's files]",
+   "status": "native",
+   "why": "typed formula compiles to a Tableau calculation"
+  },
+  {
+   "item": "Inpatient discharges.ccn -> Hospital.ccn",
+   "status": "native",
+   "why": "relationship"
+  },
+  {
+   "item": "Inpatient discharges.data_year -> Year.data_year",
+   "status": "native",
+   "why": "relationship"
+  },
+  {
+   "item": "Inpatient discharges.drg_code -> DRG.drg_code",
+   "status": "native",
+   "why": "relationship"
+  },
+  {
+   "item": "column:dim_hospital.ccn",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:dim_hospital.ruca_code",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:fct_inpatient.avg_covered_charge",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:fct_inpatient.avg_medicare_payment",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:fct_inpatient.avg_total_payment",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:fct_inpatient.covered_charges",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:fct_inpatient.medicare_payments",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:fct_inpatient.total_discharges",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "column:fct_inpatient.total_payments",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  },
+  {
+   "item": "table:fct_inpatient",
+   "status": "native",
+   "why": "the database's own comment is kept beside DERPYBase's description"
+  }
+ ],
+ "tested": "Written by bi-blend v0.1 (draft). Checked by tools/bi-check/tableau_shape_check.py, not yet opened in Tableau Desktop against a live database.",
+ "evidence": [
+  {
+   "rung": "valid against the vendor's published schema",
+   "status": "checked"
+  },
+  {
+   "rung": "opens with no dialog",
+   "status": "not yet"
+  },
+  {
+   "rung": "every page draws correctly, numbers match witness.json",
+   "status": "not yet"
+  },
+  {
+   "rung": "the published web view draws correctly",
+   "status": "not yet"
+  }
+ ],
+ "blend": {
+  "live_connection": true,
+  "several_facts": false,
+  "parts": [
+   "warehouse - open me in Tableau.twb",
+   "warehouse.tds"
+  ],
+  "bare_columns": [],
+  "proposed_left_out": 4,
+  "held": 0,
+  "refused": 0,
+  "rows_used": 111,
+  "recaptioned": [
+   {
+    "field": "fct_inpatient.drg_code",
+    "from": "DRG",
+    "to": "DRG (Inpatient discharges)"
+   },
+   {
+    "field": "fct_inpatient.covered_charges",
+    "from": "Covered charges",
+    "to": "Covered charges (column)"
+   },
+   {
+    "field": "fct_inpatient.total_payments",
+    "from": "Total payments",
+    "to": "Total payments (column)"
+   },
+   {
+    "field": "fct_inpatient.medicare_payments",
+    "from": "Medicare payments",
+    "to": "Medicare payments (column)"
+   }
+  ]
+ }
+}

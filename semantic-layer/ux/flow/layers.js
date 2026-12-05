@@ -119,67 +119,108 @@ function tween(A, B, u){
 }
 
 // ------------------------------------------------------------------ the grammar: pieces on the layers board
-// Draw [nodes] linked by [flows into] sized by [quads] layered by [year] with cues [ghost years, trend badges, change tint]
+// Draw [nodes] linked by [flows into] sized by [quads | MJ] layered by [year] looped by [loops back] with cues [...]
+// Two node sets share the board: US energy (eleven years, no flow goes back) and a wood-to-gas plant (one design point,
+// where the steam network sends heat back to earlier steps). Each takes its own weight and its own cues; swapping the
+// nodes swaps them (after() does it), and a piece that belongs to the other set is refused with the swap as its fix.
 const PIECES = {
   n_energy: {label: 'US energy', rail: 'nodes', teeth: ['node'], tip: 'Nodes: Coal, Natural gas, Solar … then Fossil fuels, Nuclear, Renewables, then the US total (EIA Table 1.3)'},
-  l_flow: {label: 'Flows into', rail: 'links', teeth: ['node'], tip: 'Links: each source flows into its group, each group into the total'},
-  w_quads: {label: 'Quads', rail: 'weight', teeth: ['node'], tip: 'Weight: quadrillion Btu; links become bands as wide as the energy they carry'},
-  t_year: {label: 'Year', rail: 'layer', teeth: ['node', 'link'], tip: 'Layers: one Sankey per year, 2015–2025, stacked; the front one drawn in full'},
+  n_plant: {label: 'Wood-to-gas plant', rail: 'nodes', teeth: ['node'], tip: 'Nodes: wood, drying, gasification, methanation, CO2 removal, gas; the steam network; losses and exits (PSI/EPFL published figures)'},
+  l_flow: {label: 'Flows into', rail: 'links', teeth: ['node'], tip: 'Links: each flow row joins its from node to its to node'},
+  w_quads: {label: 'Quads', rail: 'weight', teeth: ['node'], tip: 'Weight: quadrillion Btu (US energy); links become bands as wide as the energy they carry'},
+  w_mj: {label: 'MJ', rail: 'weight', teeth: ['node'], tip: 'Weight: megajoules per MJ of wood (the plant); links become bands as wide as the energy they carry'},
+  t_year: {label: 'Year', rail: 'layer', teeth: ['node', 'link'], tip: 'Layers: one Sankey per year, 2015–2025, stacked; the front one drawn in full (US energy)'},
+  r_loop: {label: 'Loops back', rail: 'loop', teeth: ['node', 'link'], tip: 'Flows that go back to an earlier step (the steam network’s recovered heat) run under the line as loops, so the hub is drawn once'},
   c_ghost: {label: 'Ghost years', rail: 'cues', teeth: ['layer'], tip: 'Cue: the other years as outlines behind the front one'},
   c_trend: {label: 'Trend badges', rail: 'cues', teeth: ['layer'], tip: 'Cue: a sparkline and the change since the first year on every node'},
-  c_tint: {label: 'Change tint', rail: 'cues', teeth: ['layer'], tip: 'Cue: the deck of years tinted blue (more than the front year) or red (less)'},
+  c_tint: {label: 'Change tint', rail: 'cues', teeth: ['layer'], tip: 'Cue: the deck of years tinted teal (more than the front year) or orange (less)'},
+  c_flow: {label: 'Moving flow', rail: 'cues', teeth: ['node', 'link'], tip: 'Cue: dashes run along every band the way the energy goes (the plant; off under less motion)'},
+  c_balance: {label: 'Balance check', rail: 'cues', teeth: ['node', 'link'], tip: 'Cue: under every step, energy in = energy out (the plant, within the published rounding)'},
 };
-const MODES = ['nodes', 'network', 'sankey', 'layered'];
-const MODE_NAME = {empty: 'Empty board', nodes: 'Nodes', network: 'Network', sankey: 'Sankey', layered: 'Layered Sankey'};
+const MODES = ['nodes', 'network', 'sankey', 'layered', 'loop'];
+const MODE_NAME = {empty: 'Empty board', nodes: 'Nodes', network: 'Network', sankey: 'Sankey', layered: 'Layered Sankey', loop: 'Sankey with loops'};
+const PLANT_CUES = ['c_flow', 'c_balance'], YEAR_CUES = ['c_ghost', 'c_trend', 'c_tint'];
 const on = (b, r) => ((b || {})[r] || []).length > 0;
+const sourceOf = b => ((b || {}).nodes || [])[0] === 'n_plant' ? 'plant' : 'energy';
 function mode(b){
   if (!on(b, 'nodes')) return 'empty';
-  if (on(b, 'links') && on(b, 'weight') && on(b, 'layer')) return 'layered';
-  if (on(b, 'links') && on(b, 'weight')) return 'sankey';
+  const bands = on(b, 'links') && on(b, 'weight');
+  if (bands && sourceOf(b) === 'plant' && on(b, 'loop')) return 'loop';
+  if (bands && sourceOf(b) === 'energy' && on(b, 'layer')) return 'layered';
+  if (bands) return 'sankey';
   if (on(b, 'links')) return 'network';
   return 'nodes';
 }
-const cuesOf = b => mode(b) === 'layered' ? {ghost: (b.cues || []).includes('c_ghost'), trend: (b.cues || []).includes('c_trend'), tint: (b.cues || []).includes('c_tint')} : {ghost: false, trend: false, tint: false};
+const cuesOf = b => { const m = mode(b), has = c => ((b || {}).cues || []).includes(c), pl = sourceOf(b) === 'plant' && (m === 'loop' || m === 'sankey');
+  return {ghost: m === 'layered' && has('c_ghost'), trend: m === 'layered' && has('c_trend'), tint: m === 'layered' && has('c_tint'), flow: pl && has('c_flow'), balance: pl && has('c_balance')}; };
+const SWAP = {plant: s => { s.nodes = ['n_plant']; if (on(s, 'weight')) s.weight = ['w_mj']; s.layer = []; s.cues = (s.cues || []).filter(c => PLANT_CUES.includes(c)); },
+  energy: s => { s.nodes = ['n_energy']; if (on(s, 'weight')) s.weight = ['w_quads']; s.loop = []; s.cues = (s.cues || []).filter(c => YEAR_CUES.includes(c)); }};
 // Whether a piece fits, and if not, why and the one change that makes it fit (the board shows both).
 function fit(id, rail, st){
-  const P = PIECES[id];
-  if (rail === 'nodes') return {ok: true, forecast: 'draws the nodes in their columns'};
-  if (!on(st, 'nodes')) return {ok: false, plain: 'Every flow starts from nodes. Snap in US energy first.', why: `${P.label} attaches to nodes, and the board has none.`, clashes: [],
-    fixes: [{label: `Snap in US energy, then ${P.label}`, apply: s => { s.nodes = ['n_energy']; s[rail] = [id]; if (rail === 'layer' || rail === 'cues'){ s.links = ['l_flow']; s.weight = ['w_quads']; if (rail === 'cues') s.layer = ['t_year']; } }}]};
-  if (rail === 'layer' && !(on(st, 'links') && on(st, 'weight'))) return {ok: false, plain: 'A layer is a whole Sankey for one year, so the board needs bands first: links to join the nodes and a weight to make them wide.', why: 'layers need links and a weight', clashes: [],
-    fixes: [{label: 'Snap in Flows into and Quads, then Year', apply: s => { s.links = ['l_flow']; s.weight = ['w_quads']; s.layer = ['t_year']; }}]};
-  if (rail === 'cues' && !on(st, 'layer')) return {ok: false, plain: `${P.label} shows how the other years differ from the one in front, and there is only one year until the board is layered. Snap in Year.`, why: 'a cue needs layers', clashes: [],
-    fixes: [{label: `Snap in Year and ${P.label}`, apply: s => { s.links = ['l_flow']; s.weight = ['w_quads']; s.layer = ['t_year']; s.cues = [...new Set([...(s.cues || []), id])]; }}]};
-  const next = Object.assign({}, st, {[rail]: rail === 'cues' ? [...new Set([...(st.cues || []), id])] : [id]});
-  return {ok: true, forecast: rail === 'cues' ? `adds ${P.label.toLowerCase()}` : `draws ${MODE_NAME[mode(next)].toLowerCase() === 'layered sankey' ? 'a layered Sankey: one layer per year' : 'a ' + MODE_NAME[mode(next)].toLowerCase()}`};
+  const P = PIECES[id], src = sourceOf(st), bands = s => { s.links = ['l_flow']; s.weight = [s.nodes[0] === 'n_plant' ? 'w_mj' : 'w_quads']; };
+  if (rail === 'nodes'){
+    if (!on(st, 'nodes') || st.nodes[0] === id) return {ok: true, forecast: 'draws the nodes in their columns'};
+    return {ok: true, forecast: id === 'n_plant' ? 'swaps to the plant: Quads becomes MJ, and Year and its cues come off (one design point, no years)' : 'swaps to US energy: MJ becomes Quads, and Loops back and the plant cues come off (no flow goes back)'};
+  }
+  if (!on(st, 'nodes')){ const want = id === 'r_loop' || id === 'w_mj' || PLANT_CUES.includes(id) ? 'n_plant' : 'n_energy', nm = PIECES[want].label;
+    return {ok: false, plain: `Every flow starts from nodes. Snap in ${nm} first.`, why: `${P.label} attaches to nodes, and the board has none.`, clashes: [],
+      fixes: [{label: `Snap in ${nm}, then ${P.label}`, apply: s => { s.nodes = [want]; if (rail !== 'links' && rail !== 'weight') bands(s); if (rail === 'cues' && want === 'n_energy') s.layer = ['t_year']; if (rail === 'cues' && want === 'n_plant') s.loop = ['r_loop']; s[rail] = rail === 'cues' ? [id] : [id]; }}]};
+  }
+  // a piece of the other node set: the fix swaps the nodes, which swaps the weight and the cues with them
+  const theirs = id === 'w_mj' || id === 'r_loop' || PLANT_CUES.includes(id) ? 'plant' : id === 'w_quads' || id === 't_year' || YEAR_CUES.includes(id) ? 'energy' : null;
+  if (theirs && theirs !== src){
+    const why = theirs === 'plant' ? (id === 'w_mj' ? 'US energy is measured in quads.' : id === 'r_loop' ? 'In US energy by source no flow goes back: every source flows into its group, every group into the total.' : `${P.label} belongs to the plant.`)
+      : (id === 'w_quads' ? 'The plant is measured in MJ per MJ of wood.' : 'The plant figures are one design point: there are no years to layer.');
+    return {ok: false, plain: `${why} ${theirs === 'plant' ? 'The wood-to-gas plant has' : 'US energy has'} ${P.label}.`, why: `${P.label} is for ${theirs === 'plant' ? 'the plant' : 'US energy'}`, clashes: [],
+      fixes: [{label: `Swap to ${theirs === 'plant' ? 'the wood-to-gas plant' : 'US energy'}, then ${P.label}`, apply: s => { SWAP[theirs](s); if (rail !== 'weight' && rail !== 'links') bands(s); if (rail === 'cues' && theirs === 'energy') s.layer = ['t_year']; if (rail === 'cues' && theirs === 'plant') s.loop = ['r_loop']; s[rail] = rail === 'cues' ? [...new Set([...(s.cues || []), id])] : [id]; }}]};
+  }
+  if ((rail === 'layer' || rail === 'loop') && !(on(st, 'links') && on(st, 'weight'))){ const what = rail === 'layer' ? 'A layer is a whole Sankey for one year' : 'A loop is a band that goes back';
+    return {ok: false, plain: `${what}, so the board needs bands first: links to join the nodes and a weight to make them wide.`, why: `${P.label} needs links and a weight`, clashes: [],
+      fixes: [{label: `Snap in Flows into and ${src === 'plant' ? 'MJ' : 'Quads'}, then ${P.label}`, apply: s => { bands(s); s[rail] = [id]; }}]}; }
+  if (rail === 'cues' && YEAR_CUES.includes(id) && !on(st, 'layer')) return {ok: false, plain: `${P.label} shows how the other years differ from the one in front, and there is only one year until the board is layered. Snap in Year.`, why: 'a cue needs layers', clashes: [],
+    fixes: [{label: `Snap in Year and ${P.label}`, apply: s => { bands(s); s.layer = ['t_year']; s.cues = [...new Set([...(s.cues || []), id])]; }}]};
+  if (rail === 'cues' && PLANT_CUES.includes(id) && !(on(st, 'links') && on(st, 'weight'))) return {ok: false, plain: `${P.label} is drawn on the bands, and there are none yet: snap in Flows into and MJ.`, why: 'a plant cue needs bands', clashes: [],
+    fixes: [{label: `Snap in Flows into, MJ and ${P.label}`, apply: s => { bands(s); s.cues = [...new Set([...(s.cues || []), id])]; }}]};
+  const next = Object.assign({}, st, {[rail]: rail === 'cues' ? [...new Set([...(st.cues || []), id])] : [id]}), m2 = mode(next);
+  return {ok: true, forecast: rail === 'cues' ? `adds ${P.label.toLowerCase()}` : m2 === 'layered' ? 'draws a layered Sankey: one layer per year' : m2 === 'loop' ? 'draws the steam network once, its heat looping back under the line' : `draws a ${MODE_NAME[m2].toLowerCase()}`};
 }
-// Taking a piece out takes out what depends on it.
+// Taking a piece out takes out what depends on it; swapping the nodes swaps what belongs to them.
 function after(st){
-  if (!on(st, 'nodes')){ ['links', 'weight', 'layer', 'cues'].forEach(r => st[r] = []); return; }
-  if (!(on(st, 'links') && on(st, 'weight'))) st.layer = [];
-  if (!on(st, 'layer')) st.cues = [];
+  if (!on(st, 'nodes')){ ['links', 'weight', 'layer', 'loop', 'cues'].forEach(r => st[r] = []); return; }
+  SWAP[sourceOf(st)](st);
+  if (!(on(st, 'links') && on(st, 'weight'))){ st.layer = []; st.loop = []; st.cues = (st.cues || []).filter(() => false); }
+  if (!on(st, 'layer')) st.cues = (st.cues || []).filter(c => !YEAR_CUES.includes(c));
 }
 // Recipes in the gallery's shared format (semantic-layer/ux/hybrids/README.md), with the words it lacks listed.
-const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads'", "layers: {by: 'year'} (one Sankey per year, stacked)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change)"];
-const CUE_ID = {ghost: 'c_ghost', trend: 'c_trend', tint: 'c_tint'};
+const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows) or 'plant' (the wood-to-gas plant's steps, hub, losses and exits)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads' or 'MJ'", "layers: {by: 'year'} (one Sankey per year, stacked)", "loops: true (flows that go back drawn as loops)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change) or ['flow', 'balance'] (the plant)"];
+const CUE_ID = {ghost: 'c_ghost', trend: 'c_trend', tint: 'c_tint', flow: 'c_flow', balance: 'c_balance'};
 function toRecipe(b){
   const m = mode(b); if (m === 'empty') return null;
-  const r = {nodes: {by: 'energy'}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' ? 'band' : m === 'network' ? 'line' : 'bar'}};
-  if (on(b, 'weight')) r.size = 'quads';
+  const pl = sourceOf(b) === 'plant';
+  const r = {nodes: {by: pl ? 'plant' : 'energy'}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'bar'}};
+  if (on(b, 'weight')) r.size = pl ? 'MJ' : 'quads';
   if (m === 'layered'){ r.layers = {by: 'year'}; r.cues = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); }
+  if (pl && (m === 'loop' || m === 'sankey')){ if (m === 'loop') r.loops = true; const c = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); if (c.length) r.cues = c; }
   return r;
 }
 function fromRecipe(r){
-  if (!r || !r.nodes || r.nodes.by !== 'energy') return {why: 'Layered flows have node rows for US energy (EIA).', fix: {path: 'nodes.by', value: 'energy'}};
-  const b = {nodes: ['n_energy'], links: [], weight: [], layer: [], cues: []}, mark = (r.draw || {}).mark;
-  if (r.links){ if (r.links.via !== 'flow') return {why: 'Energy links are flow rows: from a source into its group, from a group into the total.', fix: {path: 'links.via', value: 'flow'}}; b.links = ['l_flow']; }
-  if (r.size){ if (r.size !== 'quads') return {why: `Energy is sized in quads (quadrillion Btu), not ${r.size}.`, fix: {path: 'size', value: 'quads'}}; b.weight = ['w_quads']; }
-  if ((mark === 'band' || r.layers) && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'flow'}}};
-  if (mark === 'band' && !b.weight.length) b.weight = ['w_quads'];
-  if (r.layers){ if (r.layers.by !== 'year') return {why: `The EIA rows are annual: layers go by year, not ${r.layers.by}.`, fix: {path: 'layers.by', value: 'year'}}; b.weight = ['w_quads']; b.layer = ['t_year']; }
+  if (!r || !r.nodes || (r.nodes.by !== 'energy' && r.nodes.by !== 'plant')) return {why: 'Layered flows have node rows for US energy (EIA) and for a wood-to-gas plant.', fix: {path: 'nodes.by', value: 'energy'}};
+  const pl = r.nodes.by === 'plant', unit = pl ? 'MJ' : 'quads';
+  const b = {nodes: [pl ? 'n_plant' : 'n_energy'], links: [], weight: [], layer: [], loop: [], cues: []}, mark = (r.draw || {}).mark;
+  if (r.links){ if (r.links.via !== 'flow') return {why: pl ? 'Plant links are flow rows: from a step to the next, to a loss, to the steam network or back.' : 'Energy links are flow rows: from a source into its group, from a group into the total.', fix: {path: 'links.via', value: 'flow'}}; b.links = ['l_flow']; }
+  if (r.size){ if (String(r.size).toLowerCase() !== unit.toLowerCase()) return {why: pl ? `The plant is sized in MJ per MJ of wood, not ${r.size}.` : `Energy is sized in quads (quadrillion Btu), not ${r.size}.`, fix: {path: 'size', value: unit}}; b.weight = [pl ? 'w_mj' : 'w_quads']; }
+  if ((mark === 'band' || r.layers || r.loops) && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'flow'}}};
+  if ((mark === 'band' || r.loops) && !b.weight.length) b.weight = [pl ? 'w_mj' : 'w_quads'];
+  if (r.layers){
+    if (pl) return {why: 'The plant figures are one design point: there are no years to layer. US energy has eleven.', fix: {path: 'nodes.by', value: 'energy'}};
+    if (r.layers.by !== 'year') return {why: `The EIA rows are annual: layers go by year, not ${r.layers.by}.`, fix: {path: 'layers.by', value: 'year'}}; b.weight = ['w_quads']; b.layer = ['t_year']; }
+  if (r.loops){ if (!pl) return {why: 'In US energy by source no flow goes back, so there is nothing to loop. The wood-to-gas plant loops its steam heat.', fix: {path: 'nodes.by', value: 'plant'}}; b.loop = ['r_loop']; }
   for (const c of r.cues || []){
-    if (!CUE_ID[c]) return {why: `The cues are ghost, trend and tint, not ${c}.`, fix: {path: 'cues', value: ['ghost', 'trend', 'tint']}};
-    if (!b.layer.length) return {why: 'A cue shows how the other layers differ from the front one, so it needs layers.', fix: {path: 'layers', value: {by: 'year'}}};
+    if (!CUE_ID[c]) return {why: `The cues are ghost, trend and tint (US energy) or flow and balance (the plant), not ${c}.`, fix: {path: 'cues', value: pl ? ['flow', 'balance'] : ['ghost', 'trend', 'tint']}};
+    if (pl && !PLANT_CUES.includes(CUE_ID[c])) return {why: `${PIECES[CUE_ID[c]].label} compares years, and the plant has one design point.`, fix: {path: 'cues', value: ['flow', 'balance']}};
+    if (!pl && PLANT_CUES.includes(CUE_ID[c])) return {why: `${PIECES[CUE_ID[c]].label} belongs to the plant.`, fix: {path: 'cues', value: ['ghost', 'trend', 'tint']}};
+    if (!pl && !b.layer.length) return {why: 'A cue shows how the other layers differ from the front one, so it needs layers.', fix: {path: 'layers', value: {by: 'year'}}};
+    if (pl && !b.weight.length) return {why: `${PIECES[CUE_ID[c]].label} is drawn on bands; size them in MJ.`, fix: {path: 'size', value: 'MJ'}};
     b.cues.push(CUE_ID[c]);
   }
   return {board: b};
@@ -289,7 +330,7 @@ function view(el, data, o){
     C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
     if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
   }
-  function say(t){ const l = el.querySelector('.dsl-sr'); if (l){ l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } C.said = t; }
+  function say(t){ const l = el.querySelector('.dsl-sr'); if (l){ l.textContent = ''; setTimeout(() => (l.textContent = t), 30); } C.said = t; }
   // Step to a year: the bands glide from the old layout to the new; then the cues redraw for the new front year.
   function select(y, why){
     if (C.m !== 'layered' || !M.byYear[y] || y === C.year) return C;
@@ -355,7 +396,7 @@ function view(el, data, o){
   return C;
 }
 
-const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
+const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, sourceOf, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowLayers;
 root.FlowLayers = FlowLayers;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1488,8 +1488,31 @@ rect.lx-ghost{fill:none}
 .fl-layers h2{margin:0 0 2px;font-size:18px}
 .fl-layers .fl-lmain{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
 .fl-layers .fl-lnote{min-height:20px;font-size:12.5px;color:var(--ink2,#4a4860);margin:4px 0}
-@media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:1fr}}
+@media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:1fr}.fl-layers .fl-lmain>div:last-child{order:-1}}
 .draft.real{background:#0e9f9a !important;color:#fff !important}
+/* loops (loops.js): an energy-flow Sankey whose recovered heat runs back under the line */
+.lp-wrap{--lx-ink:var(--ink,#1d1b2e);--lx-ink2:var(--ink2,#4a4860);--lx-muted:var(--muted,#6f6c85);--lx-line:var(--line,#e3e1ee);--lx-accent:var(--accent,#4b3fd1);position:relative;color:var(--lx-ink);font-size:13px}
+.lp-svg{display:block;font-family:inherit}
+.lp-band{fill:none;stroke-opacity:.62;stroke-linecap:butt;stroke-linejoin:round;transition:stroke-opacity .15s}
+.lp-band:hover{stroke-opacity:.9}
+.lp-arrow{fill-opacity:.75}
+.lp-dash{fill:none;stroke:#fff;stroke-opacity:.75;stroke-dasharray:2 16;stroke-linecap:round;animation:lp-run 2s linear infinite;pointer-events:none}
+@keyframes lp-run{to{stroke-dashoffset:-36}}
+.lp-node rect{fill:#fff;stroke:var(--lx-ink2);stroke-width:1.4;cursor:pointer}
+.lp-node.hub rect{fill:#3d3a57;stroke:#3d3a57}
+.lp-node:focus{outline:none}.lp-node:focus rect,.lp-node.on rect{stroke:var(--lx-accent);stroke-width:2.6}
+.lp-lab{font-size:12px;font-weight:600;fill:var(--lx-ink);paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.lp-lab.loss{font-weight:500;fill:var(--lx-ink2)}
+.lp-val{font-size:11px;font-weight:500;fill:var(--lx-ink2)}
+.lp-bv{font-size:11px;font-weight:600;fill:var(--lx-ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.lp-call{font-size:12px;font-weight:700;fill:#b3261e;paint-order:stroke;stroke:#fff;stroke-width:3.5px}.lp-call tspan{font-weight:500;font-size:11px;fill:var(--lx-ink2)}
+.lp-stage{overflow-x:auto}.lp-stage .lp-svg{min-width:900px}
+.lp-bal{font-size:10.5px;font-weight:600;fill:#0b7f7b}.lp-bal.bad{fill:#c0392b}
+.lp-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 2px;font-size:12px;color:var(--lx-ink2)}
+.lp-legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.lp-lit .lp-band:not(.on){stroke-opacity:.25}.lp-lit .lp-arrow:not(.on){fill-opacity:.25}.lp-lit .lp-bv:not(.on){opacity:.55}
+.lp-lit .lp-band.on{stroke-opacity:.9}
+@media (prefers-reduced-motion: reduce){.lp-dash{animation:none;display:none}.lp-band{transition:none}}
 
 /* HStudio workbench (studio.js). Everything is scoped under .hstudio and coloured from Studio's CSS variables
    (--bg --panel --ink --ink2 --muted --line --line2 --accent --accent-soft --held), with fallbacks so it also
@@ -9296,67 +9319,108 @@ function tween(A, B, u){
 }
 
 // ------------------------------------------------------------------ the grammar: pieces on the layers board
-// Draw [nodes] linked by [flows into] sized by [quads] layered by [year] with cues [ghost years, trend badges, change tint]
+// Draw [nodes] linked by [flows into] sized by [quads | MJ] layered by [year] looped by [loops back] with cues [...]
+// Two node sets share the board: US energy (eleven years, no flow goes back) and a wood-to-gas plant (one design point,
+// where the steam network sends heat back to earlier steps). Each takes its own weight and its own cues; swapping the
+// nodes swaps them (after() does it), and a piece that belongs to the other set is refused with the swap as its fix.
 const PIECES = {
   n_energy: {label: 'US energy', rail: 'nodes', teeth: ['node'], tip: 'Nodes: Coal, Natural gas, Solar … then Fossil fuels, Nuclear, Renewables, then the US total (EIA Table 1.3)'},
-  l_flow: {label: 'Flows into', rail: 'links', teeth: ['node'], tip: 'Links: each source flows into its group, each group into the total'},
-  w_quads: {label: 'Quads', rail: 'weight', teeth: ['node'], tip: 'Weight: quadrillion Btu; links become bands as wide as the energy they carry'},
-  t_year: {label: 'Year', rail: 'layer', teeth: ['node', 'link'], tip: 'Layers: one Sankey per year, 2015–2025, stacked; the front one drawn in full'},
+  n_plant: {label: 'Wood-to-gas plant', rail: 'nodes', teeth: ['node'], tip: 'Nodes: wood, drying, gasification, methanation, CO2 removal, gas; the steam network; losses and exits (PSI/EPFL published figures)'},
+  l_flow: {label: 'Flows into', rail: 'links', teeth: ['node'], tip: 'Links: each flow row joins its from node to its to node'},
+  w_quads: {label: 'Quads', rail: 'weight', teeth: ['node'], tip: 'Weight: quadrillion Btu (US energy); links become bands as wide as the energy they carry'},
+  w_mj: {label: 'MJ', rail: 'weight', teeth: ['node'], tip: 'Weight: megajoules per MJ of wood (the plant); links become bands as wide as the energy they carry'},
+  t_year: {label: 'Year', rail: 'layer', teeth: ['node', 'link'], tip: 'Layers: one Sankey per year, 2015–2025, stacked; the front one drawn in full (US energy)'},
+  r_loop: {label: 'Loops back', rail: 'loop', teeth: ['node', 'link'], tip: 'Flows that go back to an earlier step (the steam network’s recovered heat) run under the line as loops, so the hub is drawn once'},
   c_ghost: {label: 'Ghost years', rail: 'cues', teeth: ['layer'], tip: 'Cue: the other years as outlines behind the front one'},
   c_trend: {label: 'Trend badges', rail: 'cues', teeth: ['layer'], tip: 'Cue: a sparkline and the change since the first year on every node'},
-  c_tint: {label: 'Change tint', rail: 'cues', teeth: ['layer'], tip: 'Cue: the deck of years tinted blue (more than the front year) or red (less)'},
+  c_tint: {label: 'Change tint', rail: 'cues', teeth: ['layer'], tip: 'Cue: the deck of years tinted teal (more than the front year) or orange (less)'},
+  c_flow: {label: 'Moving flow', rail: 'cues', teeth: ['node', 'link'], tip: 'Cue: dashes run along every band the way the energy goes (the plant; off under less motion)'},
+  c_balance: {label: 'Balance check', rail: 'cues', teeth: ['node', 'link'], tip: 'Cue: under every step, energy in = energy out (the plant, within the published rounding)'},
 };
-const MODES = ['nodes', 'network', 'sankey', 'layered'];
-const MODE_NAME = {empty: 'Empty board', nodes: 'Nodes', network: 'Network', sankey: 'Sankey', layered: 'Layered Sankey'};
+const MODES = ['nodes', 'network', 'sankey', 'layered', 'loop'];
+const MODE_NAME = {empty: 'Empty board', nodes: 'Nodes', network: 'Network', sankey: 'Sankey', layered: 'Layered Sankey', loop: 'Sankey with loops'};
+const PLANT_CUES = ['c_flow', 'c_balance'], YEAR_CUES = ['c_ghost', 'c_trend', 'c_tint'];
 const on = (b, r) => ((b || {})[r] || []).length > 0;
+const sourceOf = b => ((b || {}).nodes || [])[0] === 'n_plant' ? 'plant' : 'energy';
 function mode(b){
   if (!on(b, 'nodes')) return 'empty';
-  if (on(b, 'links') && on(b, 'weight') && on(b, 'layer')) return 'layered';
-  if (on(b, 'links') && on(b, 'weight')) return 'sankey';
+  const bands = on(b, 'links') && on(b, 'weight');
+  if (bands && sourceOf(b) === 'plant' && on(b, 'loop')) return 'loop';
+  if (bands && sourceOf(b) === 'energy' && on(b, 'layer')) return 'layered';
+  if (bands) return 'sankey';
   if (on(b, 'links')) return 'network';
   return 'nodes';
 }
-const cuesOf = b => mode(b) === 'layered' ? {ghost: (b.cues || []).includes('c_ghost'), trend: (b.cues || []).includes('c_trend'), tint: (b.cues || []).includes('c_tint')} : {ghost: false, trend: false, tint: false};
+const cuesOf = b => { const m = mode(b), has = c => ((b || {}).cues || []).includes(c), pl = sourceOf(b) === 'plant' && (m === 'loop' || m === 'sankey');
+  return {ghost: m === 'layered' && has('c_ghost'), trend: m === 'layered' && has('c_trend'), tint: m === 'layered' && has('c_tint'), flow: pl && has('c_flow'), balance: pl && has('c_balance')}; };
+const SWAP = {plant: s => { s.nodes = ['n_plant']; if (on(s, 'weight')) s.weight = ['w_mj']; s.layer = []; s.cues = (s.cues || []).filter(c => PLANT_CUES.includes(c)); },
+  energy: s => { s.nodes = ['n_energy']; if (on(s, 'weight')) s.weight = ['w_quads']; s.loop = []; s.cues = (s.cues || []).filter(c => YEAR_CUES.includes(c)); }};
 // Whether a piece fits, and if not, why and the one change that makes it fit (the board shows both).
 function fit(id, rail, st){
-  const P = PIECES[id];
-  if (rail === 'nodes') return {ok: true, forecast: 'draws the nodes in their columns'};
-  if (!on(st, 'nodes')) return {ok: false, plain: 'Every flow starts from nodes. Snap in US energy first.', why: `${P.label} attaches to nodes, and the board has none.`, clashes: [],
-    fixes: [{label: `Snap in US energy, then ${P.label}`, apply: s => { s.nodes = ['n_energy']; s[rail] = [id]; if (rail === 'layer' || rail === 'cues'){ s.links = ['l_flow']; s.weight = ['w_quads']; if (rail === 'cues') s.layer = ['t_year']; } }}]};
-  if (rail === 'layer' && !(on(st, 'links') && on(st, 'weight'))) return {ok: false, plain: 'A layer is a whole Sankey for one year, so the board needs bands first: links to join the nodes and a weight to make them wide.', why: 'layers need links and a weight', clashes: [],
-    fixes: [{label: 'Snap in Flows into and Quads, then Year', apply: s => { s.links = ['l_flow']; s.weight = ['w_quads']; s.layer = ['t_year']; }}]};
-  if (rail === 'cues' && !on(st, 'layer')) return {ok: false, plain: `${P.label} shows how the other years differ from the one in front, and there is only one year until the board is layered. Snap in Year.`, why: 'a cue needs layers', clashes: [],
-    fixes: [{label: `Snap in Year and ${P.label}`, apply: s => { s.links = ['l_flow']; s.weight = ['w_quads']; s.layer = ['t_year']; s.cues = [...new Set([...(s.cues || []), id])]; }}]};
-  const next = Object.assign({}, st, {[rail]: rail === 'cues' ? [...new Set([...(st.cues || []), id])] : [id]});
-  return {ok: true, forecast: rail === 'cues' ? `adds ${P.label.toLowerCase()}` : `draws ${MODE_NAME[mode(next)].toLowerCase() === 'layered sankey' ? 'a layered Sankey: one layer per year' : 'a ' + MODE_NAME[mode(next)].toLowerCase()}`};
+  const P = PIECES[id], src = sourceOf(st), bands = s => { s.links = ['l_flow']; s.weight = [s.nodes[0] === 'n_plant' ? 'w_mj' : 'w_quads']; };
+  if (rail === 'nodes'){
+    if (!on(st, 'nodes') || st.nodes[0] === id) return {ok: true, forecast: 'draws the nodes in their columns'};
+    return {ok: true, forecast: id === 'n_plant' ? 'swaps to the plant: Quads becomes MJ, and Year and its cues come off (one design point, no years)' : 'swaps to US energy: MJ becomes Quads, and Loops back and the plant cues come off (no flow goes back)'};
+  }
+  if (!on(st, 'nodes')){ const want = id === 'r_loop' || id === 'w_mj' || PLANT_CUES.includes(id) ? 'n_plant' : 'n_energy', nm = PIECES[want].label;
+    return {ok: false, plain: `Every flow starts from nodes. Snap in ${nm} first.`, why: `${P.label} attaches to nodes, and the board has none.`, clashes: [],
+      fixes: [{label: `Snap in ${nm}, then ${P.label}`, apply: s => { s.nodes = [want]; if (rail !== 'links' && rail !== 'weight') bands(s); if (rail === 'cues' && want === 'n_energy') s.layer = ['t_year']; if (rail === 'cues' && want === 'n_plant') s.loop = ['r_loop']; s[rail] = rail === 'cues' ? [id] : [id]; }}]};
+  }
+  // a piece of the other node set: the fix swaps the nodes, which swaps the weight and the cues with them
+  const theirs = id === 'w_mj' || id === 'r_loop' || PLANT_CUES.includes(id) ? 'plant' : id === 'w_quads' || id === 't_year' || YEAR_CUES.includes(id) ? 'energy' : null;
+  if (theirs && theirs !== src){
+    const why = theirs === 'plant' ? (id === 'w_mj' ? 'US energy is measured in quads.' : id === 'r_loop' ? 'In US energy by source no flow goes back: every source flows into its group, every group into the total.' : `${P.label} belongs to the plant.`)
+      : (id === 'w_quads' ? 'The plant is measured in MJ per MJ of wood.' : 'The plant figures are one design point: there are no years to layer.');
+    return {ok: false, plain: `${why} ${theirs === 'plant' ? 'The wood-to-gas plant has' : 'US energy has'} ${P.label}.`, why: `${P.label} is for ${theirs === 'plant' ? 'the plant' : 'US energy'}`, clashes: [],
+      fixes: [{label: `Swap to ${theirs === 'plant' ? 'the wood-to-gas plant' : 'US energy'}, then ${P.label}`, apply: s => { SWAP[theirs](s); if (rail !== 'weight' && rail !== 'links') bands(s); if (rail === 'cues' && theirs === 'energy') s.layer = ['t_year']; if (rail === 'cues' && theirs === 'plant') s.loop = ['r_loop']; s[rail] = rail === 'cues' ? [...new Set([...(s.cues || []), id])] : [id]; }}]};
+  }
+  if ((rail === 'layer' || rail === 'loop') && !(on(st, 'links') && on(st, 'weight'))){ const what = rail === 'layer' ? 'A layer is a whole Sankey for one year' : 'A loop is a band that goes back';
+    return {ok: false, plain: `${what}, so the board needs bands first: links to join the nodes and a weight to make them wide.`, why: `${P.label} needs links and a weight`, clashes: [],
+      fixes: [{label: `Snap in Flows into and ${src === 'plant' ? 'MJ' : 'Quads'}, then ${P.label}`, apply: s => { bands(s); s[rail] = [id]; }}]}; }
+  if (rail === 'cues' && YEAR_CUES.includes(id) && !on(st, 'layer')) return {ok: false, plain: `${P.label} shows how the other years differ from the one in front, and there is only one year until the board is layered. Snap in Year.`, why: 'a cue needs layers', clashes: [],
+    fixes: [{label: `Snap in Year and ${P.label}`, apply: s => { bands(s); s.layer = ['t_year']; s.cues = [...new Set([...(s.cues || []), id])]; }}]};
+  if (rail === 'cues' && PLANT_CUES.includes(id) && !(on(st, 'links') && on(st, 'weight'))) return {ok: false, plain: `${P.label} is drawn on the bands, and there are none yet: snap in Flows into and MJ.`, why: 'a plant cue needs bands', clashes: [],
+    fixes: [{label: `Snap in Flows into, MJ and ${P.label}`, apply: s => { bands(s); s.cues = [...new Set([...(s.cues || []), id])]; }}]};
+  const next = Object.assign({}, st, {[rail]: rail === 'cues' ? [...new Set([...(st.cues || []), id])] : [id]}), m2 = mode(next);
+  return {ok: true, forecast: rail === 'cues' ? `adds ${P.label.toLowerCase()}` : m2 === 'layered' ? 'draws a layered Sankey: one layer per year' : m2 === 'loop' ? 'draws the steam network once, its heat looping back under the line' : `draws a ${MODE_NAME[m2].toLowerCase()}`};
 }
-// Taking a piece out takes out what depends on it.
+// Taking a piece out takes out what depends on it; swapping the nodes swaps what belongs to them.
 function after(st){
-  if (!on(st, 'nodes')){ ['links', 'weight', 'layer', 'cues'].forEach(r => st[r] = []); return; }
-  if (!(on(st, 'links') && on(st, 'weight'))) st.layer = [];
-  if (!on(st, 'layer')) st.cues = [];
+  if (!on(st, 'nodes')){ ['links', 'weight', 'layer', 'loop', 'cues'].forEach(r => st[r] = []); return; }
+  SWAP[sourceOf(st)](st);
+  if (!(on(st, 'links') && on(st, 'weight'))){ st.layer = []; st.loop = []; st.cues = (st.cues || []).filter(() => false); }
+  if (!on(st, 'layer')) st.cues = (st.cues || []).filter(c => !YEAR_CUES.includes(c));
 }
 // Recipes in the gallery's shared format (semantic-layer/ux/hybrids/README.md), with the words it lacks listed.
-const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads'", "layers: {by: 'year'} (one Sankey per year, stacked)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change)"];
-const CUE_ID = {ghost: 'c_ghost', trend: 'c_trend', tint: 'c_tint'};
+const RECIPE_NEEDS = ["nodes.by: 'energy' (EIA sources, groups and the total as node rows) or 'plant' (the wood-to-gas plant's steps, hub, losses and exits)", "links.via: 'flow' (a flow row's from and to)", "size: 'quads' or 'MJ'", "layers: {by: 'year'} (one Sankey per year, stacked)", "loops: true (flows that go back drawn as loops)", "cues: ['ghost', 'trend', 'tint'] (how the layers behind show change) or ['flow', 'balance'] (the plant)"];
+const CUE_ID = {ghost: 'c_ghost', trend: 'c_trend', tint: 'c_tint', flow: 'c_flow', balance: 'c_balance'};
 function toRecipe(b){
   const m = mode(b); if (m === 'empty') return null;
-  const r = {nodes: {by: 'energy'}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' ? 'band' : m === 'network' ? 'line' : 'bar'}};
-  if (on(b, 'weight')) r.size = 'quads';
+  const pl = sourceOf(b) === 'plant';
+  const r = {nodes: {by: pl ? 'plant' : 'energy'}, links: on(b, 'links') ? {via: 'flow'} : null, place: {layout: 'columns'}, draw: {mark: m === 'sankey' || m === 'layered' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'bar'}};
+  if (on(b, 'weight')) r.size = pl ? 'MJ' : 'quads';
   if (m === 'layered'){ r.layers = {by: 'year'}; r.cues = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); }
+  if (pl && (m === 'loop' || m === 'sankey')){ if (m === 'loop') r.loops = true; const c = Object.keys(CUE_ID).filter(c => (b.cues || []).includes(CUE_ID[c])); if (c.length) r.cues = c; }
   return r;
 }
 function fromRecipe(r){
-  if (!r || !r.nodes || r.nodes.by !== 'energy') return {why: 'Layered flows have node rows for US energy (EIA).', fix: {path: 'nodes.by', value: 'energy'}};
-  const b = {nodes: ['n_energy'], links: [], weight: [], layer: [], cues: []}, mark = (r.draw || {}).mark;
-  if (r.links){ if (r.links.via !== 'flow') return {why: 'Energy links are flow rows: from a source into its group, from a group into the total.', fix: {path: 'links.via', value: 'flow'}}; b.links = ['l_flow']; }
-  if (r.size){ if (r.size !== 'quads') return {why: `Energy is sized in quads (quadrillion Btu), not ${r.size}.`, fix: {path: 'size', value: 'quads'}}; b.weight = ['w_quads']; }
-  if ((mark === 'band' || r.layers) && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'flow'}}};
-  if (mark === 'band' && !b.weight.length) b.weight = ['w_quads'];
-  if (r.layers){ if (r.layers.by !== 'year') return {why: `The EIA rows are annual: layers go by year, not ${r.layers.by}.`, fix: {path: 'layers.by', value: 'year'}}; b.weight = ['w_quads']; b.layer = ['t_year']; }
+  if (!r || !r.nodes || (r.nodes.by !== 'energy' && r.nodes.by !== 'plant')) return {why: 'Layered flows have node rows for US energy (EIA) and for a wood-to-gas plant.', fix: {path: 'nodes.by', value: 'energy'}};
+  const pl = r.nodes.by === 'plant', unit = pl ? 'MJ' : 'quads';
+  const b = {nodes: [pl ? 'n_plant' : 'n_energy'], links: [], weight: [], layer: [], loop: [], cues: []}, mark = (r.draw || {}).mark;
+  if (r.links){ if (r.links.via !== 'flow') return {why: pl ? 'Plant links are flow rows: from a step to the next, to a loss, to the steam network or back.' : 'Energy links are flow rows: from a source into its group, from a group into the total.', fix: {path: 'links.via', value: 'flow'}}; b.links = ['l_flow']; }
+  if (r.size){ if (String(r.size).toLowerCase() !== unit.toLowerCase()) return {why: pl ? `The plant is sized in MJ per MJ of wood, not ${r.size}.` : `Energy is sized in quads (quadrillion Btu), not ${r.size}.`, fix: {path: 'size', value: unit}}; b.weight = [pl ? 'w_mj' : 'w_quads']; }
+  if ((mark === 'band' || r.layers || r.loops) && !r.links) return {why: 'Bands are links drawn as wide as their weight; there are no links.', fix: {path: 'links', value: {via: 'flow'}}};
+  if ((mark === 'band' || r.loops) && !b.weight.length) b.weight = [pl ? 'w_mj' : 'w_quads'];
+  if (r.layers){
+    if (pl) return {why: 'The plant figures are one design point: there are no years to layer. US energy has eleven.', fix: {path: 'nodes.by', value: 'energy'}};
+    if (r.layers.by !== 'year') return {why: `The EIA rows are annual: layers go by year, not ${r.layers.by}.`, fix: {path: 'layers.by', value: 'year'}}; b.weight = ['w_quads']; b.layer = ['t_year']; }
+  if (r.loops){ if (!pl) return {why: 'In US energy by source no flow goes back, so there is nothing to loop. The wood-to-gas plant loops its steam heat.', fix: {path: 'nodes.by', value: 'plant'}}; b.loop = ['r_loop']; }
   for (const c of r.cues || []){
-    if (!CUE_ID[c]) return {why: `The cues are ghost, trend and tint, not ${c}.`, fix: {path: 'cues', value: ['ghost', 'trend', 'tint']}};
-    if (!b.layer.length) return {why: 'A cue shows how the other layers differ from the front one, so it needs layers.', fix: {path: 'layers', value: {by: 'year'}}};
+    if (!CUE_ID[c]) return {why: `The cues are ghost, trend and tint (US energy) or flow and balance (the plant), not ${c}.`, fix: {path: 'cues', value: pl ? ['flow', 'balance'] : ['ghost', 'trend', 'tint']}};
+    if (pl && !PLANT_CUES.includes(CUE_ID[c])) return {why: `${PIECES[CUE_ID[c]].label} compares years, and the plant has one design point.`, fix: {path: 'cues', value: ['flow', 'balance']}};
+    if (!pl && PLANT_CUES.includes(CUE_ID[c])) return {why: `${PIECES[CUE_ID[c]].label} belongs to the plant.`, fix: {path: 'cues', value: ['ghost', 'trend', 'tint']}};
+    if (!pl && !b.layer.length) return {why: 'A cue shows how the other layers differ from the front one, so it needs layers.', fix: {path: 'layers', value: {by: 'year'}}};
+    if (pl && !b.weight.length) return {why: `${PIECES[CUE_ID[c]].label} is drawn on bands; size them in MJ.`, fix: {path: 'size', value: 'MJ'}};
     b.cues.push(CUE_ID[c]);
   }
   return {board: b};
@@ -9466,7 +9530,7 @@ function view(el, data, o){
     C.m = m; C.cues = cues; C.L = m === 'empty' ? null : layoutYear(M, C.Fr, C.year);
     if (had){ const t = onCard ? el.querySelector('.lx-card.on') : onBtn ? el.querySelector(`[data-lx="${onBtn}"]`) : el.querySelector('.lx-wrap'); if (t) t.focus({preventScroll: true}); }
   }
-  function say(t){ const l = el.querySelector('.dsl-sr'); if (l){ l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); } C.said = t; }
+  function say(t){ const l = el.querySelector('.dsl-sr'); if (l){ l.textContent = ''; setTimeout(() => (l.textContent = t), 30); } C.said = t; }
   // Step to a year: the bands glide from the old layout to the new; then the cues redraw for the new front year.
   function select(y, why){
     if (C.m !== 'layered' || !M.byYear[y] || y === C.year) return C;
@@ -9532,9 +9596,302 @@ function view(el, data, o){
   return C;
 }
 
-const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
+const FlowLayers = {model, trend, badge, movers, refYear, delta, frame, layoutYear, bandPath, tween, PIECES, MODES, MODE_NAME, mode, sourceOf, cuesOf, fit, after, toRecipe, fromRecipe, RECIPE_NEEDS, stageSVG, deckHTML, legendHTML, view, fmtQ, DIV};
 if (typeof module !== 'undefined' && module.exports) module.exports = FlowLayers;
 root.FlowLayers = FlowLayers;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// FlowLoops: an energy-flow Sankey that can loop. A process runs left to right along one line (wood, drying,
+// gasification, methanation, CO2 removal, gas); every step can lose heat as a side stream that rises off the line, and
+// a hub (the steam network) collects recovered heat and sends heat and electricity back to earlier steps. A flow that
+// goes back is drawn as a loop under the line, so the hub is one node. With loops off, a plain Sankey cannot go back,
+// so the hub is split in two: one copy collecting on the right, one copy supplying on the left (the same trick the care
+// flows use for returns), and the board says so.
+//
+// Bands are colored by what they carry (wood, gas, heat, electricity), are as wide as the energy they carry on one
+// scale, and every step's energy in equals its energy out within the published rounding: balance(M) says by how much.
+// Rows are {from, to, mj, carrier}; nothing here knows about wood except the node table it is handed.
+// The pure part (model, balance, layout) runs in node; the drawing makes markup strings and mounts them with DOMParser
+// (no innerHTML), like FlowLayers and FlowView, so the BI plugins can take it.
+(function(root){
+'use strict';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fm = v => (Math.round(v * 1000) % 10 ? v.toFixed(3) : v.toFixed(2)) + ' MJ', fv = v => fm(v).replace(' MJ', '');
+
+// ------------------------------------------------------------------ the model
+// loops: true keeps the hub as one node; false splits it into a collecting copy (right) and a supplying copy (left).
+function model(data, o){
+  o = o || {};
+  const loops = o.loops !== false, nodes = [], links = [];
+  const hubs = data.nodes.filter(n => n.kind === 'hub').map(n => n.id);
+  for (const n of data.nodes){
+    if (n.kind === 'hub' && !loops){
+      nodes.push(Object.assign({}, n, {id: n.id + '@in', base: n.id, label: n.label + ' (collects)', kind: 'hubsink', col: 5, lane: 'hubsink'}));
+      nodes.push(Object.assign({}, n, {id: n.id + '@out', base: n.id, label: n.label + ' (supplies)', kind: 'hubsrc', col: 0, lane: 'hubsrc'}));
+    } else nodes.push(Object.assign({base: n.id}, n));
+  }
+  data.links.forEach((l, i) => {
+    let a = l.from, b = l.to;
+    if (!loops){ if (hubs.includes(a)) a += '@out'; if (hubs.includes(b)) b += '@in'; }
+    links.push({key: l.from + '>' + l.to + ':' + l.carrier, i, a, b, from: l.from, to: l.to, w: l.mj, carrier: l.carrier});
+  });
+  const byId = {}; nodes.forEach(n => { byId[n.id] = n; n.ins = []; n.outs = []; });
+  links.forEach(l => { byId[l.a].outs.push(l); byId[l.b].ins.push(l); });
+  nodes.forEach(n => { n.in = n.ins.reduce((s, l) => s + l.w, 0); n.out = n.outs.reduce((s, l) => s + l.w, 0); n.w = Math.max(n.in, n.out); });
+  const back = links.filter(l => byId[l.b].col <= byId[l.a].col && byId[l.b].kind !== 'loss');
+  return {data, loops, nodes, links, byId, node: id => byId[id], back, carriers: data.carriers};
+}
+// Each step and hub: in, out and the gap (published figures are rounded, so a small gap is the rounding, not a leak).
+function balance(M){
+  return M.nodes.filter(n => n.kind === 'step' || n.kind === 'hub').map(n => ({id: n.id, label: n.label, in: n.in, out: n.out, gap: n.out - n.in}));
+}
+// What comes out of the line at the end, what is recovered, what is lost: the plant's story in one sentence.
+function story(M){
+  const src = M.nodes.filter(n => n.kind === 'source').reduce((s, n) => s + n.out, 0);
+  const prod = M.nodes.filter(n => n.kind === 'product').reduce((s, n) => s + n.in, 0);
+  const lost = M.nodes.filter(n => n.kind === 'loss').reduce((s, n) => s + n.in, 0);
+  const exits = M.nodes.filter(n => n.kind === 'exit').reduce((s, n) => s + n.in, 0);
+  const hubIn = M.links.filter(l => l.to === 'steam' || (M.byId[l.b].base === 'steam' && M.byId[l.b].kind !== 'hubsrc')).reduce((s, l) => s + l.w, 0);
+  const backIn = M.data.links.filter(l => M.data.nodes.find(n => n.id === l.from).kind === 'hub' && M.data.nodes.find(n => n.id === l.to).kind === 'step').reduce((s, l) => s + l.mj, 0);
+  return {src, prod, lost, exits, hubIn, backIn, eff: prod / src,
+    text: `${Math.round(prod / src * 100)}% of the wood's energy leaves as gas. The steam network recovers ${fm(hubIn)} of heat and sends ${fm(backIn)} back into the steps; ${fm(lost)} is lost.`};
+}
+
+// ------------------------------------------------------------------ the layout
+// Columns 0–5 across; the main line near the top; side losses rise to the top margin. With loops, the hub is a bar under
+// the line: recovered heat drops into its top, and what it sends out leaves its bottom, runs along a lane of its own and
+// rises into the step it feeds. The nearest target takes the shallowest lane and the outermost port, and a deeper lane
+// rises farther out and enters higher, so no two lanes cross. Without loops, the hub's supplying copy starts on the
+// left and its collecting copy ends on the right, with the same lanes.
+function layout(M, W, H, o){
+  o = o || {};
+  const left = o.left || 200, right = o.right || 170, top = o.top || 78, bw = 14, hubT = 20;
+  const X = c => left + c * (W - left - right) / 5;
+  const mainMax = Math.max(...M.nodes.filter(n => n.lane === 'main').map(n => n.w));
+  const k = o.k || (H * .27) / mainMax;
+  const yMain = top + 18, mainBot = yMain + mainMax * k;
+  const G = {}, at = (n, g) => G[n.id] = Object.assign({id: n.id, w: n.w, h: n.w * k}, g);
+  const hubN = M.nodes.find(n => n.kind === 'hub');
+  const yHub = mainBot + Math.max(96, H * .2), gap = 8;
+  const hubLen = hubN ? Math.max(hubN.in * k + (hubN.ins.length - 1) * gap, hubN.out * k + (hubN.outs.length - 1) * gap) : 0;
+  for (const n of M.nodes){
+    if (n.kind === 'step') at(n, {x: X(n.col) - bw / 2, y: yMain, bar: true});
+    else if (n.kind === 'hub') at(n, {x: X(n.col) - hubLen / 2, y: yHub, h: hubT, len: hubLen, bar: true, hub: true});
+    else if (n.kind === 'source') at(n, {x: X(0) - 40, y: yMain});
+    else if (n.kind === 'hubsrc') at(n, {x: X(0) - 40, y: mainBot + 70});
+    else if (n.kind === 'product') at(n, {x: X(5), y: yMain});
+    else if (n.kind === 'loss') at(n, {x: X(n.col), y: top - 26, h: 0});
+    else at(n, {x: X(5), y: 0});   // exits and the collecting copy: placed on their lanes below
+  }
+  const route = {}, W8 = l => Math.max(3, l.w * k);
+  const tx = l => { const t = M.byId[l.b]; return t.kind === 'step' ? G[t.id].x : 1e6; };
+  // the lanes: links from the hub (or its supplying copy) to the steps and exits
+  const laneLinks = M.links.filter(l => { const a = M.byId[l.a]; return a.kind === 'hub' || a.kind === 'hubsrc'; });
+  const lane = {}, port = {};
+  if (hubN && M.loops){
+    const g = G[hubN.id], cx = g.x + g.len / 2, base = g.y + hubT + 18;
+    const L1 = laneLinks.filter(l => tx(l) < cx).sort((a, b) => tx(b) - tx(a)), R1 = laneLinks.filter(l => tx(l) >= cx).sort((a, b) => tx(a) - tx(b) || b.w - a.w);
+    let px = g.x;
+    [...L1, ...R1.slice().reverse()].forEach(l => { port[l.key] = px + W8(l) / 2; px += l.w * k + gap; });
+    [L1, R1].forEach(S => { let acc = 0; S.forEach(l => { lane[l.key] = base + acc + 14 + W8(l) / 2; acc += W8(l) + 16; }); });
+  } else {
+    const src = M.nodes.find(n => n.kind === 'hubsrc');
+    if (src){ let y = G[src.id].y; laneLinks.slice().sort((a, b) => tx(a) - tx(b) || b.w - a.w).forEach(l => { lane[l.key] = y + W8(l) / 2; y += W8(l) + 14; }); G[src.id].h = y - G[src.id].y; }
+  }
+  // exits sit on their lanes; the collecting copy sits under everything
+  M.nodes.filter(n => n.kind === 'exit').forEach(n => { const l = n.ins[0]; G[n.id].y = l && lane[l.key] != null ? lane[l.key] - W8(l) / 2 : mainBot + 30; });
+  const sink = M.nodes.find(n => n.kind === 'hubsink');
+  if (sink){ const low = Math.max(...Object.values(G).map(g => g.y + g.h)); G[sink.id].y = low + 30; }
+  // ports on the steps: outs leave the right edge (losses, the line, then down); ins enter the left edge (the line,
+  // then the lanes, deepest first)
+  const outO = {}, inO = {};
+  const kindRank = t => t.kind === 'loss' ? 0 : t.lane === 'main' ? 1 : 2;
+  for (const n of M.nodes){
+    let o1 = 0; n.outs.slice().sort((a, b) => kindRank(M.byId[a.b]) - kindRank(M.byId[b.b]) || G[a.b].x - G[b.b].x).forEach(l => { outO[l.key] = o1; o1 += l.w * k; });
+    const ik = l => lane[l.key] == null ? [0, M.byId[l.a].col] : [1, -lane[l.key]];
+    let i1 = 0; n.ins.slice().sort((a, b) => { const p = ik(a), q = ik(b); return p[0] - q[0] || p[1] - q[1]; }).forEach(l => { inO[l.key] = i1; i1 += l.w * k; });
+  }
+  // the collecting copy: ins stacked so the band that drops farthest left lies lowest
+  if (sink){ let y = G[sink.id].y; sink.ins.slice().sort((a, b) => G[b.a].x - G[a.a].x).forEach(l => { inO[l.key] = y - G[sink.id].y; y += W8(l) + 6; }); G[sink.id].h = y - G[sink.id].y; }
+  // where a lane rises into its step: the shallowest closest in
+  const rise = {};
+  M.nodes.forEach(n => { let acc = 0; n.ins.filter(l => lane[l.key] != null).sort((a, b) => lane[a.key] - lane[b.key]).forEach(l => { rise[l.key] = G[n.id].x - 12 - acc - W8(l) / 2; acc += W8(l) + 5; }); });
+  // the hub's top ports, left to right by where the heat comes from
+  if (hubN && M.loops){ const g = G[hubN.id]; let px = g.x; hubN.ins.slice().sort((a, b) => G[a.a].x - G[b.a].x).forEach((l, i) => { port[l.key + '^'] = px + W8(l) / 2; px += l.w * k + gap; }); }
+  const bands = M.links.map((l, i) => {
+    const A = G[l.a], B = G[l.b], tb = M.byId[l.b], sb = M.byId[l.a], w = W8(l);
+    const x0 = A.bar ? A.x + bw : A.x, y0 = A.y + (outO[l.key] || 0) + w / 2;
+    let pts, end = 'none';
+    if (tb.kind === 'loss'){ pts = [[x0, y0], [B.x, y0], [B.x, B.y]]; end = 'up'; }
+    else if (tb.kind === 'hub'){
+      const px = port[l.key + '^'], ht = B.y;
+      pts = px > x0 + 14 ? [[x0, y0], [px, y0], [px, ht]] : [[x0, y0], [x0 + 16 + (outO[l.key] - (sb.outs.filter(x => kindRank(M.byId[x.b]) < 2).reduce((s, x) => s + x.w * k, 0))), y0], [x0 + 16, ht - 22], [px, ht - 22], [px, ht]];
+      if (pts.length === 5) pts[2][0] = pts[1][0], pts[3][1] = pts[2][1];
+    } else if (lane[l.key] != null){
+      const ly = lane[l.key], toExit = tb.kind === 'exit', xin = B.x, yin = B.y + (inO[l.key] || 0) + w / 2;
+      const start = sb.kind === 'hub' ? [[port[l.key], A.y + hubT], [port[l.key], ly]] : [[x0, ly]];
+      pts = toExit ? [...start, [X(5), ly]] : [...start, [rise[l.key], ly], [rise[l.key], yin], [xin - 9, yin]];
+      end = toExit ? 'right' : 'in';
+    } else if (tb.kind === 'hubsink'){
+      const ys = B.y + inO[l.key] + w / 2, xd = x0 + 18 + (outO[l.key] - sb.outs.filter(x => kindRank(M.byId[x.b]) < 2).reduce((s, x) => s + x.w * k, 0));
+      pts = [[x0, y0], [xd, y0], [xd, ys], [X(5), ys]]; end = 'right';
+    } else {
+      const x1 = B.x, y1 = B.y + (inO[l.key] || 0) + w / 2;
+      pts = Math.abs(y1 - y0) < .5 ? [[x0, y0], [x1, y1]] : [[x0, y0], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1], [x1, y1]];
+      if (tb.kind === 'product') end = 'right';
+    }
+    return {key: l.key, a: l.a, b: l.b, from: l.from, to: l.to, w: l.w, sw: w, carrier: l.carrier, back: !!(M.loops && sb.kind === 'hub' && tb.kind === 'step' && tb.col <= sb.col), lane: lane[l.key] != null, pts, end};
+  });
+  const bottom = Math.max(...bands.map(b => Math.max(...b.pts.map(p => p[1]))), ...Object.values(G).map(g => g.y + g.h));
+  return {W, H: Math.max(H, bottom + 40), k, bw, hubT, X, G, bands, yMain, yHub, top};
+}
+// A polyline with rounded corners, drawn as a thick stroke: a band can turn down, run back and come up again.
+function roundPath(pts, r){
+  const f = v => v.toFixed(1); let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let i = 1; i < pts.length - 1; i++){
+    const [px, py] = pts[i - 1], [cx, cy] = pts[i], [nx, ny] = pts[i + 1];
+    const l1 = Math.hypot(cx - px, cy - py), l2 = Math.hypot(nx - cx, ny - cy), rr = Math.min(r, l1 / 2, l2 / 2);
+    const ax = cx + (px - cx) / (l1 || 1) * rr, ay = cy + (py - cy) / (l1 || 1) * rr, bx = cx + (nx - cx) / (l2 || 1) * rr, by = cy + (ny - cy) / (l2 || 1) * rr;
+    d += `L${f(ax)},${f(ay)}Q${f(cx)},${f(cy)} ${f(bx)},${f(by)}`;
+  }
+  const z = pts[pts.length - 1]; return d + `L${f(z[0])},${f(z[1])}`;
+}
+function arrow(b){
+  const z = b.pts[b.pts.length - 1], h = b.sw / 2 + 4, L = Math.max(7, Math.min(14, b.sw * .6)), f = v => v.toFixed(1);
+  if (b.end === 'in'){ const h2 = b.sw / 2 + 3; return `M${f(z[0])},${f(z[1] - h2)}L${f(z[0] + 9)},${f(z[1])}L${f(z[0])},${f(z[1] + h2)}Z`; }
+  if (b.end === 'up') return `M${f(z[0] - h)},${f(z[1])}L${f(z[0])},${f(z[1] - L)}L${f(z[0] + h)},${f(z[1])}Z`;
+  return `M${f(z[0])},${f(z[1] - h)}L${f(z[0] + L)},${f(z[1])}L${f(z[0])},${f(z[1] + h)}Z`;
+}
+
+// ------------------------------------------------------------------ drawing
+// cues: {flow: moving dashes along every band, balance: in = out under every step}
+function stageSVG(M, P, cues, o){
+  o = o || {};
+  const mark = o.mark || 'band';
+  if (mark !== 'band') P = Object.assign({}, P, {bands: mark === 'none' ? [] : P.bands.map(b => Object.assign({}, b, {sw: 2}))});
+  if (mark !== 'band') cues = {flow: false, balance: false};
+  const C = M.carriers, out = [], st = story(M), bal = {}; balance(M).forEach(b => bal[b.id] = b);
+  const bandTitle = b => `${C[b.carrier].label}: ${M.node(b.a).label} → ${M.node(b.b).label}, ${fm(b.w)}${b.back ? ' (goes back: a loop)' : ''}`;
+  out.push('<g class="lp-bands">' + P.bands.map(b => `<path class="lp-band${b.back ? ' back' : ''}" d="${roundPath(b.pts, Math.max(8, b.sw / 2 + 6))}" stroke="${C[b.carrier].color}" stroke-width="${b.sw.toFixed(1)}" data-key="${esc(b.key)}" data-a="${esc(b.a)}" data-b="${esc(b.b)}" data-c="${b.carrier}"><title>${esc(bandTitle(b))}</title></path>` +
+    (b.end !== 'none' ? `<path class="lp-arrow" d="${arrow(b)}" fill="${C[b.carrier].color}" data-key="${esc(b.key)}" data-a="${esc(b.a)}" data-b="${esc(b.b)}"/>` : '')).join('') + '</g>');
+  if (cues.flow) out.push('<g class="lp-flow" aria-hidden="true">' + P.bands.map(b => `<path class="lp-dash" d="${roundPath(b.pts, Math.max(8, b.sw / 2 + 6))}" stroke-width="${Math.min(3, Math.max(1, b.sw * .3)).toFixed(1)}" data-key="${esc(b.key)}" style="animation-duration:${(1.6 + 1.2 / Math.max(.15, Math.sqrt(b.w))).toFixed(2)}s"/>`).join('') + '</g>');
+  // steps and the hub: a box per step, focusable; the label under it, its balance under that when the cue is on
+  out.push('<g class="lp-nodes">' + M.nodes.filter(n => P.G[n.id].bar).map(n => { const g = P.G[n.id], b = bal[n.id];
+    const say = `${n.label}: in ${fm(n.in)}, out ${fm(n.out)}${b && Math.abs(b.gap) > 1e-9 ? ` (published rounding: ${b.gap > 0 ? '+' : '−'}${fm(Math.abs(b.gap))})` : ''}`;
+    return `<g class="lp-node ${n.kind}" data-node="${esc(n.id)}" tabindex="0" role="button" aria-label="${esc(say)}">${g.hub ? `<rect x="${(g.x - 6).toFixed(1)}" y="${g.y.toFixed(1)}" width="${(g.len + 12).toFixed(1)}" height="${P.hubT}" rx="3"/>` : `<rect x="${g.x.toFixed(1)}" y="${(g.y - 6).toFixed(1)}" width="${P.bw}" height="${(g.h + 12).toFixed(1)}" rx="3"/>`}<title>${esc(say)}</title></g>`; }).join('') + '</g>');
+  const lab = []; P.lastLab = null;
+  for (const n of M.nodes.slice().sort((a, b) => P.G[a.id].y - P.G[b.id].y)){
+    const g = P.G[n.id];
+    if (g.bar){
+      const b = bal[n.id], hx = g.x + g.len + 14, lx = g.hub ? hx : g.x + P.bw / 2, ly = g.hub ? g.y + 10 : g.y - (cues.balance ? 28 : 14), anc = g.hub ? 'start' : 'middle';
+      lab.push(`<text class="lp-lab" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anc}">${esc(n.label)}</text>`);
+      if (cues.balance && b){ const ok = Math.abs(b.gap) <= .0151;
+        lab.push(`<text class="lp-bal${ok ? ' ok' : ' bad'}" x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="${anc}">in ${fm(b.in).replace(' MJ', '')} = out ${fm(b.out).replace(' MJ', '')} ${ok ? '✓' : '✗'}</text>`); }
+    } else if (n.kind === 'source' || n.kind === 'hubsrc'){
+      lab.push(`<text class="lp-lab" x="${(g.x - 8).toFixed(1)}" y="${(g.y + Math.max(8, g.h / 2) + 4).toFixed(1)}" text-anchor="end">${esc(n.label)}<tspan class="lp-val" x="${(g.x - 8).toFixed(1)}" dy="14">${esc(fm(n.out))}</tspan></text>`);
+    } else if (n.kind === 'loss'){
+      lab.push(`<text class="lp-lab loss" x="${g.x.toFixed(1)}" y="${(g.y - 18).toFixed(1)}" text-anchor="middle">${esc(n.label)}<tspan class="lp-val" x="${g.x.toFixed(1)}" dy="13">${esc(fm(n.in))} heat</tspan></text>`);
+    } else {
+      const x = g.x + 18; if (n.kind === 'exit' || n.kind === 'hubsink'){ g.ly = Math.max(g.y + Math.max(8, g.h / 2) - 1, (P.lastLab || -1e9) + 30); P.lastLab = g.ly; }
+      lab.push(`<text class="lp-lab" x="${x.toFixed(1)}" y="${(g.ly != null ? g.ly : g.y + Math.max(8, g.h / 2) - 1).toFixed(1)}">${esc(n.label)}<tspan class="lp-val" x="${x.toFixed(1)}" dy="14">${esc(fm(n.in))}</tspan></text>`);
+    }
+  }
+  // the band values: inside a wide band on the line; beside the last run of a lane or a drop into the hub
+  for (const b of mark === 'band' ? P.bands : []){
+    const tb = M.node(b.b), sb = M.node(b.a);
+    if (tb.kind === 'loss' || tb.kind === 'product' || tb.kind === 'exit' || tb.kind === 'hubsink') continue;
+    const t = `${M.carriers[b.carrier].label} ${fv(b.w)}`, inside = b.sw >= 15, n = b.pts.length;
+    let x, y, anc = 'middle';
+    if (tb.kind === 'hub'){ const p = b.pts[n - 2], q = b.pts[n - 1]; x = q[0] - b.sw / 2 - 4; y = (p[1] + q[1]) / 2 + 4; anc = 'end'; }
+    else if (b.lane && M.loops){ const p = b.pts[1], q = b.pts[2]; x = (p[0] + q[0]) / 2; y = p[1] - b.sw / 2 - 4; }
+    else if (b.lane){ const p = b.pts[0], q = b.pts[1]; x = Math.max(p[0] + 60, q[0] - 70); y = p[1] - b.sw / 2 - 3; }
+    else if (n === 2){ x = sb.kind === 'source' ? b.pts[0][0] * .35 + b.pts[1][0] * .65 : (b.pts[0][0] + b.pts[1][0]) / 2; y = b.pts[0][1] + (inside ? 4 : -(b.sw / 2) - 4); }
+    else { const p = b.pts[n - 2], q = b.pts[n - 1]; x = (p[0] + q[0]) / 2; y = q[1] + (inside ? 4 : -(b.sw / 2) - 4); }
+    lab.push(`<text class="lp-bv" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" data-key="${esc(b.key)}">${esc(t)}</text>`);
+  }
+  // what the loop is, said on the chart: inside the widest loop with loops, a banner without
+  if (mark === 'band'){
+    const big = P.bands.filter(b => b.back).sort((a, b) => b.w - a.w)[0];
+    if (M.loops && big){ const xl = big.pts[3][0], xr = big.pts[1][0], yy = (P.yMain + P.G[M.nodes.find(n => n.kind === 'hub').id].y) / 2 + 34;
+      lab.push(`<text class="lp-call" x="${((xl + xr) / 2 - 40).toFixed(1)}" y="${yy.toFixed(1)}" text-anchor="middle">↺ Loop<tspan x="${((xl + xr) / 2 - 40).toFixed(1)}" dy="15">recovered heat goes back</tspan><tspan x="${((xl + xr) / 2 - 40).toFixed(1)}" dy="14">to drying and gasification</tspan></text>`); }
+    if (!M.loops) lab.push(`<text class="lp-call" x="16" y="${(P.top - 44).toFixed(1)}" text-anchor="start">No loops: the steam network is drawn twice</text>`);
+  }
+  out.push(`<g class="lp-labels">${lab.join('')}</g>`);
+  return `<svg class="lp-svg${M.loops ? ' loops' : ' unrolled'}" viewBox="0 0 ${P.W} ${P.H.toFixed(0)}" width="100%" role="img" aria-label="${esc(M.data.title)}. ${esc(st.text)}">${out.join('')}</svg>`;
+}
+function legendHTML(M, cues, mark){
+  const C = M.carriers, parts = [`<span>${Object.keys(C).map(c => `<i class="sw" style="background:${C[c].color}"></i>${esc(C[c].label)}`).join(' &nbsp;')} · width = MJ per MJ of wood</span>`];
+  if (mark && mark !== 'band') return `<p class="lp-legend">${parts[0]}<span>${mark === 'none' ? 'the nodes alone: snap in Flows into to join them' : 'links as lines: snap in MJ and they become bands as wide as the energy they carry'}</span></p>`;
+  const more = [M.loops ? 'a band that dips under the line and comes back up is a loop' : 'no loops: a plain Sankey only runs forward', cues.flow ? 'dashes run the way the energy goes' : '', cues.balance ? '✓ = energy in equals energy out (published rounding)' : ''].filter(Boolean);
+  return `<p class="lp-legend">${parts[0]}<span>${more.join(' · ')}</span></p>`;
+}
+function mountMarkup(el, markup){
+  while (el.firstChild) el.removeChild(el.firstChild);
+  const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>${markup}</body></html>`, 'text/html');
+  [...doc.body.childNodes].forEach(n => el.appendChild(el.ownerDocument.importNode(n, true)));
+}
+const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(root.FEEL && root.FEEL.on && !root.FEEL.on('tile_pulse', null));
+
+// view(el, data, {loops, cues: {flow, balance}, width, height}) -> controller
+function view(el, data, o){
+  o = o || {};
+  const C = {data, loops: o.loops !== false, mark: o.mark || 'band', cues: Object.assign({flow: true, balance: true}, o.cues || {}), focus: null};
+  function render(grow){
+    const doc = el.ownerDocument, act = doc && doc.activeElement, had = act && el.contains(act) && act.dataset && act.dataset.node;
+    const W = Math.max(720, Math.round(o.width || el.clientWidth || 1000)), H = o.height || Math.round(Math.min(520, Math.max(420, W * .46)));
+    const M = model(data, {loops: C.loops}), P = layout(M, W, H), st = story(M);
+    C.M = M; C.P = P; C.story = st;
+    mountMarkup(el, `<div class="lp-wrap" aria-label="Energy flows through a wood-to-gas plant. Tab to a step to read its balance."><div class="lx-top"><div class="lx-title"><b>Wood to gas</b> <span>energy through one plant, per MJ of wood</span></div><p class="lx-say">${esc(st.text)}</p></div>` +
+      `<div class="lx-stage lp-stage">${stageSVG(M, P, C.cues, {mark: C.mark})}</div>${legendHTML(M, C.mark === 'band' ? C.cues : {}, C.mark)}` +
+      `<p class="lx-src">Source: <a href="${esc(data.source_url)}" target="_blank" rel="noopener">${esc(data.source)}</a>. ${esc(data.note)}</p><div class="dsl-sr" aria-live="polite"></div></div>`);
+    if (had){ const t = el.querySelector(`.lp-node[data-node="${had}"]`); if (t){ t.focus({preventScroll: true}); light(had); } }
+    if (grow && !reduced()) drawIn();
+    return C;
+  }
+  // a fresh drawing pours in: each band draws from its source, column by column
+  function drawIn(){
+    const P = C.P; el.querySelectorAll('.lp-band').forEach(p => { if (!p.getTotalLength) return; const len = p.getTotalLength(), b = P.bands.find(x => x.key === p.dataset.key), c = C.M.node(b.a).col;
+      p.style.strokeDasharray = len; p.style.strokeDashoffset = len; p.style.transition = 'none';
+      p.getBoundingClientRect();
+      p.style.transition = `stroke-dashoffset .7s ease-out ${(c * .16 + (b.back ? .25 : 0)).toFixed(2)}s`; p.style.strokeDashoffset = '0';
+      p.addEventListener('transitionend', () => { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; p.style.transition = ''; }, {once: true}); });
+    const F = root.FEEL; if (F && F.play) F.play('morph', {el: el.querySelector('.lp-wrap')});
+  }
+  function say(t){ const l = el.querySelector('.dsl-sr'); if (l){ l.textContent = ''; setTimeout(() => { l.textContent = String(t); }, 30); } C.said = t; }
+  // a step in focus lights its bands (in and out) and dims the rest; the live region reads its balance
+  function light(id){
+    C.focus = id || null;
+    const wrap = el.querySelector('.lp-wrap'); if (!wrap) return;
+    wrap.classList.toggle('lp-lit', !!id);
+    el.querySelectorAll('.lp-band,.lp-arrow,.lp-bv').forEach(p => { const b = C.P.bands.find(x => x.key === p.dataset.key); p.classList.toggle('on', !!id && !!b && (b.a === id || b.b === id)); });
+    el.querySelectorAll('.lp-node').forEach(g => g.classList.toggle('on', g.dataset.node === id));
+    if (id){ const n = C.M.node(id); say(`${n.label}: in ${fm(n.in)}, out ${fm(n.out)}. ${n.ins.map(l => `${C.M.carriers[l.carrier].label} ${fm(l.w)} from ${C.M.node(l.a).label}`).join(', ')}; ${n.outs.map(l => `${C.M.carriers[l.carrier].label} ${fm(l.w)} to ${C.M.node(l.b).label}`).join(', ')}.`);
+      const F = root.FEEL, g = el.querySelector(`.lp-node[data-node="${id}"]`); if (F && F.play && g) F.play('note', {el: g, i: Math.min(4, Math.round(n.col)), delay: 0}); }
+  }
+  if (!el.__lp){
+    el.__lp = true;
+    const pick = e => { const g = e.target.closest && e.target.closest('.lp-node'); return g && g.dataset.node; };
+    el.addEventListener('focusin', e => { const id = pick(e); if (id && el.__lpC) el.__lpC.light(id); });
+    el.addEventListener('focusout', e => { if (el.__lpC && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.lp-node'))) el.__lpC.light(null); });
+    el.addEventListener('mouseover', e => { const id = pick(e); if (id && el.__lpC && el.__lpC.focus !== id) el.__lpC.light(id); });
+    el.addEventListener('mouseleave', () => { if (el.__lpC && !(el.ownerDocument.activeElement && el.contains(el.ownerDocument.activeElement))) el.__lpC.light(null); });
+    el.addEventListener('keydown', e => { const K = el.__lpC; if (!K || !(e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return; const id = pick(e); if (!id) return;
+      const steps = [...el.querySelectorAll('.lp-node')].sort((a, b) => K.M.node(a.dataset.node).col - K.M.node(b.dataset.node).col);
+      const i = steps.findIndex(g => g.dataset.node === id), j = Math.max(0, Math.min(steps.length - 1, i + (e.key === 'ArrowLeft' ? -1 : 1)));
+      e.preventDefault(); steps[j].focus(); });
+  }
+  Object.assign(C, {render, light, set: s => { const was = C.loops + C.mark; C.loops = s.loops !== false; C.mark = s.mark || 'band'; C.cues = Object.assign({flow: false, balance: false}, s.cues || {}); return render(was !== C.loops + C.mark || !!s.grow); }});
+  el.__lpC = C;
+  render(!!o.grow);
+  return C;
+}
+
+const FlowLoops = {model, balance, story, layout, roundPath, stageSVG, legendHTML, view, fm};
+if (typeof module !== 'undefined' && module.exports) module.exports = FlowLoops;
+root.FlowLoops = FlowLoops;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // Layered flows: real US energy rows (flow/energy/build_energy.py from EIA MER Table 1.3)
@@ -10866,6 +11223,217 @@ window.FLOW_ENERGY={
  ]
 }
 ;
+// Energy flow with loops: a wood-to-gas plant (PSI/EPFL published figures; flow/energy/wood_to_gas.json)
+window.FLOW_PLANT={
+ "title": "Wood to synthetic natural gas: energy flows through one plant",
+ "unit": "MJ per MJ of wood",
+ "source": "Paul Scherrer Institut (PSI) and EPFL: energy-flow diagram of a wood-to-synthetic-natural-gas (SNG) process",
+ "source_url": "https://www.psi.ch/en/news/psi-stories/producing-synthetic-natural-gas-from-wood",
+ "note": "Values as printed on the published diagram, per 1 MJ of wood at 50% humidity, rounded to 0.01 MJ (electricity to 0.005). Every step balances within that rounding; the test checks it.",
+ "carriers": {
+  "wood": {
+   "label": "Wood",
+   "color": "#8f9426"
+  },
+  "gas": {
+   "label": "Gas",
+   "color": "#f0a01e"
+  },
+  "heat": {
+   "label": "Heat",
+   "color": "#e5483b"
+  },
+  "elec": {
+   "label": "Electricity",
+   "color": "#3a52d6"
+  }
+ },
+ "nodes": [
+  {
+   "id": "wood",
+   "label": "Wood, 50% humidity",
+   "kind": "source",
+   "col": 0,
+   "lane": "main"
+  },
+  {
+   "id": "dry",
+   "label": "Drying",
+   "kind": "step",
+   "col": 1,
+   "lane": "main"
+  },
+  {
+   "id": "gasify",
+   "label": "Gasification",
+   "kind": "step",
+   "col": 2,
+   "lane": "main"
+  },
+  {
+   "id": "methan",
+   "label": "Methanation",
+   "kind": "step",
+   "col": 3,
+   "lane": "main"
+  },
+  {
+   "id": "co2",
+   "label": "CO2 removal",
+   "kind": "step",
+   "col": 4,
+   "lane": "main"
+  },
+  {
+   "id": "sng",
+   "label": "Synthetic natural gas",
+   "kind": "product",
+   "col": 5,
+   "lane": "main"
+  },
+  {
+   "id": "steam",
+   "label": "Steam network",
+   "kind": "hub",
+   "col": 2.5,
+   "lane": "hub"
+  },
+  {
+   "id": "loss_dry",
+   "label": "Lost: drying",
+   "kind": "loss",
+   "col": 1.45,
+   "lane": "top"
+  },
+  {
+   "id": "loss_gasify",
+   "label": "Lost: gasification",
+   "kind": "loss",
+   "col": 2.45,
+   "lane": "top"
+  },
+  {
+   "id": "loss_co2",
+   "label": "Lost: CO2 removal",
+   "kind": "loss",
+   "col": 4.45,
+   "lane": "top"
+  },
+  {
+   "id": "district",
+   "label": "District heating",
+   "kind": "exit",
+   "col": 5,
+   "lane": "low"
+  },
+  {
+   "id": "grid",
+   "label": "Electricity grid",
+   "kind": "exit",
+   "col": 5,
+   "lane": "mid"
+  }
+ ],
+ "links": [
+  {
+   "from": "wood",
+   "to": "dry",
+   "mj": 1.0,
+   "carrier": "wood"
+  },
+  {
+   "from": "dry",
+   "to": "gasify",
+   "mj": 1.11,
+   "carrier": "wood"
+  },
+  {
+   "from": "dry",
+   "to": "loss_dry",
+   "mj": 0.07,
+   "carrier": "heat"
+  },
+  {
+   "from": "gasify",
+   "to": "methan",
+   "mj": 0.83,
+   "carrier": "gas"
+  },
+  {
+   "from": "gasify",
+   "to": "loss_gasify",
+   "mj": 0.1,
+   "carrier": "heat"
+  },
+  {
+   "from": "gasify",
+   "to": "steam",
+   "mj": 0.23,
+   "carrier": "heat"
+  },
+  {
+   "from": "methan",
+   "to": "co2",
+   "mj": 0.72,
+   "carrier": "gas"
+  },
+  {
+   "from": "methan",
+   "to": "steam",
+   "mj": 0.16,
+   "carrier": "heat"
+  },
+  {
+   "from": "co2",
+   "to": "sng",
+   "mj": 0.71,
+   "carrier": "gas"
+  },
+  {
+   "from": "co2",
+   "to": "loss_co2",
+   "mj": 0.01,
+   "carrier": "heat"
+  },
+  {
+   "from": "steam",
+   "to": "dry",
+   "mj": 0.17,
+   "carrier": "heat"
+  },
+  {
+   "from": "steam",
+   "to": "gasify",
+   "mj": 0.05,
+   "carrier": "heat"
+  },
+  {
+   "from": "steam",
+   "to": "dry",
+   "mj": 0.01,
+   "carrier": "elec"
+  },
+  {
+   "from": "steam",
+   "to": "methan",
+   "mj": 0.05,
+   "carrier": "elec"
+  },
+  {
+   "from": "steam",
+   "to": "grid",
+   "mj": 0.015,
+   "carrier": "elec"
+  },
+  {
+   "from": "steam",
+   "to": "district",
+   "mj": 0.1,
+   "carrier": "heat"
+  }
+ ]
+}
+;
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
@@ -10876,19 +11444,26 @@ window.FLOW_ENERGY={
 // builds it through the board (undoable, replayable), the same way a care-flow recipe does.
 (function(){
 'use strict';
-const L = window.FlowLayers, FL = window.FLOWS, DATA = window.FLOW_ENERGY;
+const L = window.FlowLayers, FL = window.FLOWS, DATA = window.FLOW_ENERGY, LP = window.FlowLoops, PLANT = window.FLOW_PLANT;
 if (!L || !FL || !DATA) return;
-const HUE = {nodes: '#4b3fd1', links: '#2a86c7', weight: '#c2410c', layer: '#7a4fb0', cues: '#b4236b'};
-const PIECES = {}; Object.entries(L.PIECES).forEach(([id, p]) => PIECES[id] = Object.assign({hue: HUE[p.rail]}, p));
+const HUE = {nodes: '#4b3fd1', links: '#2a86c7', weight: '#c2410c', layer: '#7a4fb0', loop: '#be185d', cues: '#b4236b'};
+const PIECES = {}; Object.entries(L.PIECES).forEach(([id, p]) => { if (LP && PLANT || !(id === 'n_plant' || id === 'w_mj' || id === 'r_loop' || id === 'c_flow' || id === 'c_balance')) PIECES[id] = Object.assign({hue: HUE[p.rail]}, p); });
+const PLANT_FULL = {nodes: ['n_plant'], links: ['l_flow'], weight: ['w_mj'], layer: [], loop: ['r_loop'], cues: ['c_flow', 'c_balance']};
 const FULL = {nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: ['t_year'], cues: ['c_ghost', 'c_trend', 'c_tint']};
 FL.layersBoard = FL.layersBoard || JSON.parse(JSON.stringify(FULL));
 const V = {};
 const SENT = {
-  empty: () => 'Snap in US energy to start.',
+  empty: () => 'Snap in US energy (eleven years) or the wood-to-gas plant (a loop) to start.',
   nodes: () => 'US energy alone is its nodes: sources, then the three groups EIA reports, then the US total.',
   network: () => '+ Flows into = a network: each source into its group, each group into the total. Add Quads and the links become bands.',
   sankey: () => '+ Quads = a Sankey for one year. Snap in Year and every year from 2015 to 2025 becomes a layer.',
   layered: b => `+ Year = a layered Sankey: eleven years stacked, the front one in full.${(b.cues || []).length ? '' : ' Add cues so the layers behind show how the flow changes.'}`,
+  loop: b => `+ Loops back = the steam network drawn once: heat it recovers runs under the line and back into drying and gasification.${(b.cues || []).length ? '' : ' Add Moving flow or Balance check.'}`,
+};
+const PSENT = {
+  nodes: () => 'The plant alone is its nodes: the steps along the line, the steam network under it, the losses above and the exits on the right.',
+  network: () => '+ Flows into = a network: every flow row a line. Add MJ and the lines become bands.',
+  sankey: () => '+ MJ = a Sankey, but a plain Sankey only runs forward, so the steam network shows twice: collecting on the right, supplying on the left. Snap in Loops back.',
 };
 function mountLayers(){
   const wrap = document.querySelector('#flowsmount .fl-wrap'); if (!wrap) return false;
@@ -10896,8 +11471,9 @@ function mountLayers(){
   const sec = document.createElement('section'); sec.className = 'fl-layers'; sec.id = 'fllayers';
   const doc = new DOMParser().parseFromString(`<!DOCTYPE html><html><body>
     <h2>Layered flows <span class="fl-tag">real data · US EIA</span></h2>
-    <p class="fl-lede">One Sankey per year, stacked like cards. The year in front is drawn in full; the years behind it show the drift: <b>ghost outlines</b>, <b>trend badges</b> and a <b>tinted deck</b>. Coal shrinks, solar and wind grow, and every width is on one scale. Arrow keys or the deck change the year.</p>
-    <div class="fl-lmain"><div><div class="fl-lboard"></div><p class="fl-lnote" aria-live="polite"></p></div><div class="fl-lstage"></div></div></body></html>`, 'text/html');
+    <p class="fl-lede">One Sankey per year, stacked like cards. The year in front is drawn in full; the years behind it show the drift: <b>ghost outlines</b>, <b>trend badges</b> and a <b>tinted deck</b>. Coal shrinks, solar and wind grow, and every width is on one scale. Arrow keys or the deck change the year.${LP && PLANT ? ' Swap the nodes for the <b>wood-to-gas plant</b> and snap in <b>Loops back</b>: its steam network sends recovered heat back to earlier steps.' : ''}</p>
+    ${LP && PLANT ? '<p class="fl-lpre"><button type="button" class="chipbtn" data-lpre="energy">US energy, one layer per year</button> <button type="button" class="chipbtn" data-lpre="plant">Wood-to-gas plant, with loops</button></p>' : ''}
+    <div class="fl-lmain"><div><div class="fl-lboard"></div><p class="fl-lnote" aria-live="polite"></p></div><div><div class="fl-lstage"></div><div class="fl-pstage" hidden></div></div></div></body></html>`, 'text/html');
   [...doc.body.childNodes].forEach(n => sec.appendChild(document.importNode(n, true)));
   wrap.appendChild(sec);
   // a way down from the top of the tab
@@ -10908,7 +11484,10 @@ function mountLayers(){
   const pill = document.querySelector('header .draft, .draft');
   if (pill && 'IntersectionObserver' in window){
     const orig = {t: pill.textContent, title: pill.title};
-    const set = real => { pill.textContent = real ? 'Real data · US EIA' : orig.t; pill.title = real ? 'This board draws real data: US Energy Information Administration, Monthly Energy Review Table 1.3 (public domain). Everything else in Studio is invented.' : orig.title; pill.classList.toggle('real', real); };
+    const set = real => { const pl = real && L.sourceOf(FL.layersBoard) === 'plant';
+      pill.textContent = !real ? orig.t : pl ? 'Published figures · PSI/EPFL' : 'Real data · US EIA';
+      pill.title = !real ? orig.title : pl ? 'This board draws a published energy-flow diagram: Paul Scherrer Institut and EPFL, wood to synthetic natural gas. Everything else in Studio is invented.' : 'This board draws real data: US Energy Information Administration, Monthly Energy Review Table 1.3 (public domain). Everything else in Studio is invented.';
+      pill.classList.toggle('real', real); };
     V.io = new IntersectionObserver(es => es.forEach(e => set(e.isIntersecting && e.intersectionRatio > .25 && state.tab === 'flows')), {threshold: [0, .25, .5]});
     V.io.observe(sec); V.pill = set;
   }
@@ -10919,7 +11498,8 @@ function mountLayers(){
       {id: 'links', kw: 'linked by', what: 'links', kind: 'tab', max: 1, empty: 'add links for a network'},
       {id: 'weight', kw: 'sized by', what: 'weight', kind: 'tab', max: 1, empty: 'a weight makes bands'},
       {id: 'layer', kw: 'layered by', what: 'a layer per period', kind: 'tab', max: 1, empty: 'stack a Sankey per year'},
-      {id: 'cues', kw: 'with cues', what: 'how the layers behind show change', kind: 'tab', max: 3, empty: 'ghosts, badges, tint'}],
+      ...(LP && PLANT ? [{id: 'loop', kw: 'looped by', what: 'flows that go back', kind: 'tab', max: 1, empty: 'run the steam heat back as loops'}] : []),
+      {id: 'cues', kw: 'with cues', what: 'what helps read it', kind: 'tab', max: 3, empty: LP && PLANT ? 'ghosts, badges, tint; or flow, balance' : 'ghosts, badges, tint'}],
     pieces: PIECES, tray: Object.keys(PIECES), state: FL.layersBoard, fit: L.fit, after: st => L.after(st), trayLabel: 'Fields',
     toothWords: {tab: 'needs', socket: 'gives'},
     tooth: (id, slot, st) => { if (!(PIECES[id].teeth || []).includes(slot)) return ''; const ok = slot === 'node' ? (st.nodes || []).length : slot === 'link' ? (st.links || []).length && (st.weight || []).length : (st.layer || []).length; return ok ? 'lock' : 'clash'; },
@@ -10928,20 +11508,28 @@ function mountLayers(){
       FL.layersBoard = JSON.parse(JSON.stringify(st)); draw(); },
     replayPause: 800,
   });
+  sec.querySelectorAll('[data-lpre]').forEach(b => b.addEventListener('click', () => V.board.set(JSON.parse(JSON.stringify(b.dataset.lpre === 'plant' ? PLANT_FULL : FULL)))));
   draw();
   return true;
 }
 function draw(){
   if (!V.K) return;
-  V.K.setBoard(FL.layersBoard);
-  const m = L.mode(FL.layersBoard), n = V.host.querySelector('.fl-lnote');
-  if (n) n.textContent = SENT[m](FL.layersBoard);
-  FL.layersLast = {mode: m, cues: L.cuesOf(FL.layersBoard), year: V.K.year};
+  const B = FL.layersBoard, m = L.mode(B), src = L.sourceOf(B), n = V.host.querySelector('.fl-lnote'), ls = V.host.querySelector('.fl-lstage'), ps = V.host.querySelector('.fl-pstage');
+  const plant = src === 'plant' && LP && PLANT && m !== 'empty';
+  ls.hidden = plant; ps.hidden = !plant;
+  if (plant){
+    const opt = {loops: m === 'loop', mark: m === 'sankey' || m === 'loop' ? 'band' : m === 'network' ? 'line' : 'none', cues: L.cuesOf(B)};
+    if (!V.P) V.P = LP.view(ps, PLANT, Object.assign({grow: true}, opt)); else V.P.set(opt);
+  } else V.K.setBoard(B);
+  if (n) n.textContent = (src === 'plant' && PSENT[m] ? PSENT : SENT)[m](B);
+  const h2 = V.host.querySelector('h2'), tag = h2 && h2.querySelector('.fl-tag'); if (tag){ h2.firstChild.textContent = plant ? 'Energy flow with loops ' : 'Layered flows '; tag.textContent = plant ? 'published figures · PSI/EPFL' : 'real data · US EIA'; }
+  if (V.pill && V.io) V.pill(V.host.getBoundingClientRect().top < innerHeight * .75 && state.tab === 'flows');
+  FL.layersLast = {mode: m, source: src, cues: L.cuesOf(B), year: V.K.year};
 }
 // The prompt hook: an energy recipe builds the layered board; any other recipe goes to the care-flow board as before.
 const baseApply = FL.apply;
 FL.apply = function(recipe){
-  if (!(recipe && recipe.nodes && recipe.nodes.by === 'energy')) return baseApply.apply(this, [recipe]);
+  if (!(recipe && recipe.nodes && (recipe.nodes.by === 'energy' || recipe.nodes.by === 'plant' && LP && PLANT))) return baseApply.apply(this, [recipe]);
   const r = L.fromRecipe(recipe); if (!r.board) return r;
   if (state.tab !== 'flows') switchTab('flows');
   mountLayers(); V.board.set(r.board);
@@ -10950,6 +11538,7 @@ FL.apply = function(recipe){
 };
 FL.layersRecipe = () => L.toRecipe(FL.layersBoard);
 FL.layers = () => V;
+FL.plantPreset = () => JSON.parse(JSON.stringify(PLANT_FULL));
 const baseSwitch = switchTab;
 switchTab = function(t){ const r = baseSwitch.apply(this, [t]); if (t === 'flows') mountLayers(); else if (V.pill) V.pill(false); return r; };
 // #layers opens the Flows tab at this board; Studio settles its own first tab on load, so ask after that
@@ -13872,11 +14461,13 @@ HYBRIDS.push({
   const FLOW_SKIP = /\b(zip3?|zip ?codes?|cross ?tabs?|pivot|matrix|kpis?|heat ?maps?|histograms?|box ?plots?|per member|pmpm)\b/;
   // Energy (the layered board's real EIA rows): "US energy over time", "layered sankey of coal and solar", "energy flows by year"
   const FLOW_ENERGY = /\b(energy|coal|solar|wind power|fossil fuels?|renewables?|fuels?|eia|quads?|petroleum|natural gas)\b|\blayered sankey\b/;
+  const FLOW_PLANT = /\b(steam|gasif\w*|methanation|biomass|wood|sng|synthetic natural gas|district heating|heat recovery|recovered heat)\b/, FLOW_LOOPY = /\b(loops?|looping|looped|recycl\w*|feedback)\b/;
   const FLOW_DEFAULTS = {layered: 'a layered Sankey', map: 'a map', bubbles: 'bubbles', network: 'a network', sankey: 'a Sankey', alluvial: 'an alluvial chart', dots: 'moving dots'};
   function flowsHook(ask, ctx) {
     const FL = root.FLOWS;
     if (!FL || typeof FL.apply !== 'function') return null;   // studio-launch has no Flows tab: everything else works as it does today
     const q = norm(ask);
+    if ((has(q, FLOW_PLANT) || has(q, FLOW_LOOPY) && (has(q, FLOW_ENERGY) || has(q, /\bheat\b/))) && !has(q, FLOW_SKIP) && !has(q, /\b(patients?|members?|care|claims?|visits?)\b/) && root.FLOW_PLANT !== undefined) return plantPlan(ask, q);
     if (has(q, FLOW_ENERGY) && !has(q, FLOW_SKIP)) return energyPlan(ask, q);
     const move = has(q, FLOW_MOVE), setting = has(q, FLOW_SETTING) || (has(q, /\bsettings?\b/) && has(q, FLOW_VIEW));
     if (!move && !setting) return null;
@@ -13917,6 +14508,14 @@ HYBRIDS.push({
     const notes = [`“${ask.trim()}” is about US energy, which the Flows tab draws from real EIA data (Monthly Energy Review Table 1.3, 2015–2025). Read as ${once ? 'a Sankey of one year' : 'a layered Sankey, one layer per year'}.`];
     if (!once && !cues.length) notes.push('All three cues are on: ghost years, trend badges and the tinted deck. Name one (“ghost”, “trend”, “tint”) for just that.');
     return {title: once ? 'A Sankey of US energy' : 'A layered Sankey of US energy', tiles: [], preface: notes, flows: {ask, mode: once ? 'sankey' : 'layered', recipe}};
+  }
+  // An energy flow that loops: the wood-to-gas plant, its steam network drawn once with the heat going back as loops.
+  function plantPlan(ask, q) {
+    const unroll = has(q, /\b(no loops?|without loops?|unroll\w*|plain sankey)\b/);
+    const cues = ['flow', 'balance'].filter(c => has(q, {flow: /\b(moving|animat\w*|dash\w*|direction)\b/, balance: /\b(balance[sd]?|in ?= ?out|check)\b/}[c]));
+    const recipe = Object.assign({nodes: {by: 'plant'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'MJ'}, unroll ? {} : {loops: true}, {cues: cues.length ? cues : ['flow', 'balance']});
+    const notes = [`“${ask.trim()}” reads as an energy flow that loops back, which the Flows tab draws from a published process: a wood-to-gas plant (PSI/EPFL), per MJ of wood. Read as ${unroll ? 'a plain Sankey, so the steam network shows twice' : 'a Sankey with loops: the steam network drawn once, its heat running back under the line'}.`];
+    return {title: unroll ? 'A Sankey of the wood-to-gas plant' : 'An energy flow with loops: wood to gas', tiles: [], preface: notes, flows: {ask, mode: unroll ? 'sankey' : 'loop', recipe}};
   }
   // What the AI box does with a plan that carries flows: draw the recipe through FLOWS.apply (the same board a person snaps
   // pieces onto, so it can be undone), and say in Studio's log what was drawn, or why it can't be. A refusal is shown with

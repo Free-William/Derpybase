@@ -75,7 +75,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="88" height="55" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 50 of 61. <a href="docs/gallery/README.md">Browse the whole gallery: all 61 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 50 of 62. <a href="docs/gallery/README.md">Browse the whole gallery: all 62 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces

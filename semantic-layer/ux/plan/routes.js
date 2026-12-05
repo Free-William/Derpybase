@@ -58,11 +58,13 @@
   const FLOW_SKIP = /\b(zip3?|zip ?codes?|cross ?tabs?|pivot|matrix|kpis?|heat ?maps?|histograms?|box ?plots?|per member|pmpm)\b/;
   // Energy (the layered board's real EIA rows): "US energy over time", "layered sankey of coal and solar", "energy flows by year"
   const FLOW_ENERGY = /\b(energy|coal|solar|wind power|fossil fuels?|renewables?|fuels?|eia|quads?|petroleum|natural gas)\b|\blayered sankey\b/;
+  const FLOW_PLANT = /\b(steam|gasif\w*|methanation|biomass|wood|sng|synthetic natural gas|district heating|heat recovery|recovered heat)\b/, FLOW_LOOPY = /\b(loops?|looping|looped|recycl\w*|feedback)\b/;
   const FLOW_DEFAULTS = {layered: 'a layered Sankey', map: 'a map', bubbles: 'bubbles', network: 'a network', sankey: 'a Sankey', alluvial: 'an alluvial chart', dots: 'moving dots'};
   function flowsHook(ask, ctx) {
     const FL = root.FLOWS;
     if (!FL || typeof FL.apply !== 'function') return null;   // studio-launch has no Flows tab: everything else works as it does today
     const q = norm(ask);
+    if ((has(q, FLOW_PLANT) || has(q, FLOW_LOOPY) && (has(q, FLOW_ENERGY) || has(q, /\bheat\b/))) && !has(q, FLOW_SKIP) && !has(q, /\b(patients?|members?|care|claims?|visits?)\b/) && root.FLOW_PLANT !== undefined) return plantPlan(ask, q);
     if (has(q, FLOW_ENERGY) && !has(q, FLOW_SKIP)) return energyPlan(ask, q);
     const move = has(q, FLOW_MOVE), setting = has(q, FLOW_SETTING) || (has(q, /\bsettings?\b/) && has(q, FLOW_VIEW));
     if (!move && !setting) return null;
@@ -103,6 +105,14 @@
     const notes = [`“${ask.trim()}” is about US energy, which the Flows tab draws from real EIA data (Monthly Energy Review Table 1.3, 2015–2025). Read as ${once ? 'a Sankey of one year' : 'a layered Sankey, one layer per year'}.`];
     if (!once && !cues.length) notes.push('All three cues are on: ghost years, trend badges and the tinted deck. Name one (“ghost”, “trend”, “tint”) for just that.');
     return {title: once ? 'A Sankey of US energy' : 'A layered Sankey of US energy', tiles: [], preface: notes, flows: {ask, mode: once ? 'sankey' : 'layered', recipe}};
+  }
+  // An energy flow that loops: the wood-to-gas plant, its steam network drawn once with the heat going back as loops.
+  function plantPlan(ask, q) {
+    const unroll = has(q, /\b(no loops?|without loops?|unroll\w*|plain sankey)\b/);
+    const cues = ['flow', 'balance'].filter(c => has(q, {flow: /\b(moving|animat\w*|dash\w*|direction)\b/, balance: /\b(balance[sd]?|in ?= ?out|check)\b/}[c]));
+    const recipe = Object.assign({nodes: {by: 'plant'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'MJ'}, unroll ? {} : {loops: true}, {cues: cues.length ? cues : ['flow', 'balance']});
+    const notes = [`“${ask.trim()}” reads as an energy flow that loops back, which the Flows tab draws from a published process: a wood-to-gas plant (PSI/EPFL), per MJ of wood. Read as ${unroll ? 'a plain Sankey, so the steam network shows twice' : 'a Sankey with loops: the steam network drawn once, its heat running back under the line'}.`];
+    return {title: unroll ? 'A Sankey of the wood-to-gas plant' : 'An energy flow with loops: wood to gas', tiles: [], preface: notes, flows: {ask, mode: unroll ? 'sankey' : 'loop', recipe}};
   }
   // What the AI box does with a plan that carries flows: draw the recipe through FLOWS.apply (the same board a person snaps
   // pieces onto, so it can be undone), and say in Studio's log what was drawn, or why it can't be. A refusal is shown with

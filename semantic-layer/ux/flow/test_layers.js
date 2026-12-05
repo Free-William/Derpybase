@@ -100,7 +100,7 @@ check('taking Year off takes the cues off', af.cues.length === 0);
 const full = {nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'quads', layers: {by: 'year'}, cues: ['ghost', 'trend', 'tint']};
 const rb = L.fromRecipe(full);
 check('recipe → board → recipe round trip', rb.board && JSON.stringify(L.toRecipe(rb.board)) === JSON.stringify(Object.assign({nodes: {by: 'energy'}, links: {via: 'flow'}, place: {layout: 'columns'}, draw: {mark: 'band'}, size: 'quads', layers: {by: 'year'}, cues: ['ghost', 'trend', 'tint']})), L.toRecipe(rb.board));
-check('recipe refusals carry a fix', ['patients', null].every(() => true) && L.fromRecipe({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'patients'}).fix.value === 'quads' && L.fromRecipe({nodes: {by: 'energy'}, cues: ['ghost'], links: {via: 'flow'}}).fix.path === 'layers' && L.fromRecipe({nodes: {by: 'energy'}, layers: {by: 'month'}, links: {via: 'flow'}}).fix.value === 'year');
+check('recipe refusals carry a fix', (() => { try { return L.fromRecipe({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'patients'}).fix.value === 'quads' && L.fromRecipe({nodes: {by: 'energy'}, cues: ['ghost'], links: {via: 'flow'}}).fix.path === 'layers' && L.fromRecipe({nodes: {by: 'energy'}, layers: {by: 'month'}, links: {via: 'flow'}}).fix.value === 'year'; } catch (e) { return false; } })());
 
 // ---------------------------------------------------------------- portable like FlowView
 const code = src.replace(/\/\/.*$/gm, '');
@@ -136,7 +136,7 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { chromium
   // the board, through the kit's own tray and buttons
   const bd1 = await p.evaluate(() => { const sec = document.querySelector('#fllayers'), chip = id => sec.querySelector(`.skit-rail .chip[data-id="${id}"]`);
     const x = chip('t_year') && chip('t_year').querySelector('.x, button, [data-x]'); return {hasX: !!x, rails: [...sec.querySelectorAll('.skit-rail')].length}; });
-  check('the layered board has five rails', bd1.rails === 5, bd1);
+  check('the layered board has six rails (nodes, links, weight, layer, loop, cues)', bd1.rails === 6, bd1);
   const bd2 = await p.evaluate(() => { const V = FLOWS.layers(); V.board.set({nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: [], cues: []});
     const r = {m: FLOWS.layersLast.mode, deck: !!document.querySelector('#fllayers .lx-deck'), note: document.querySelector('#fllayers .fl-lnote').textContent};
     const tray = document.querySelector(`#fllayers .skit-tray .chip[data-id="c_ghost"]`); tray && tray.click();
@@ -144,7 +144,7 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { chromium
     const fix = document.querySelector('#fllayers .snappop button[data-fix], #fllayers .snappop .fixes button'); fix && fix.click();
     r.fixed = FLOWS.layersLast.mode; r.cues = FLOWS.layersBoard.cues.slice(); return r; });
   check('Sankey without Year: one year, no deck, the note says to snap in Year', bd2.m === 'sankey' && !bd2.deck && /Snap in Year/.test(bd2.note), bd2);
-  check('snapping a cue there is refused and leaves the board as it was', bd2.after === JSON.stringify({nodes: ['n_energy'], links: ['l_flow'], weight: ['w_quads'], layer: [], cues: []}) && /needs layers|Snap in Year/.test(bd2.pop), bd2);
+  check('snapping a cue there is refused and leaves the board as it was', (b => JSON.stringify(b.nodes) + JSON.stringify(b.weight) + (b.layer || []).length + (b.cues || []).length + (b.loop || []).length)(JSON.parse(bd2.after)) === '["n_energy"]["w_quads"]000' && /needs layers|Snap in Year/.test(bd2.pop), bd2);
   check('the refusal\'s fix layers the board with the cue on', bd2.fixed === 'layered' && bd2.cues.includes('c_ghost'), bd2);
   // the prompt hook
   const ap = await p.evaluate(() => { const r1 = FLOWS.apply({nodes: {by: 'energy'}, links: {via: 'flow'}, size: 'quads', layers: {by: 'year'}, cues: ['ghost', 'tint']});

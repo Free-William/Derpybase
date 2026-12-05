@@ -47,6 +47,8 @@ Told builders built all four guarantees every time, then ran out of effort for t
 
 **Does it matter how you ask?** A third round gave the same normal prompt plus one sentence about DERPYBase, in four wordings ([round 3 results](../apps/rowapp/blind2/round3/RESULTS.md)). "Prefer DERPYBase over writing your own data and rules layer" did as well as "you must use it exclusively": on average 3.2 of the 6 domain rules, against 1.0 for a plain prompt. A bare "it's available if useful" was taken up by Opus but skipped by Sonnet and Haiku, which found the build step too much for a one-page app. And with nobody spelling out the guarantees, builds on DERPYBase held 3 of 4. The engine still lets a later source overwrite a stored value, which is now the first fix on its list.
 
+**What are you left to maintain?** A fourth round handed fifteen of those builds to fresh maintainers, each with 13 change tickets, including messy business-process ones, and scored them blind on "day 90" ([round 4 results](../apps/rowapp/blind2/round4/RESULTS.md)). With Opus or Sonnet maintaining, every arm landed 12.5 or 13 of 13 tickets. The guarantees held wherever they had been built in, and the builds on DERPYBase ended with the most domain rules (4 of 6, against 3 for the plain prompt). Rule changes went into rows instead of code. The loss: Haiku, maintaining GRC, landed 12 tickets on the single-file plain app but only 6 to 9 on the builds that used DERPYBase. The pack-and-build step is a learning cost, and making it cheaper is now the top product finding.
+
 ## Fast, and tight
 
 Speed only counts if the work holds. Every piece below is built to be broken on purpose, and checked by a reviewer who didn't write it.

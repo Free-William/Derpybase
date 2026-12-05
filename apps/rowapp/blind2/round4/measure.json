@@ -1,0 +1,1751 @@
+{
+ "crm-blend": {
+  "T1": {
+   "files": 13,
+   "rules": 65,
+   "data": 74,
+   "code": 138,
+   "tests": 93,
+   "engine": 12,
+   "other": 0
+  },
+  "T2": {
+   "files": 1,
+   "rules": 0,
+   "data": 0,
+   "code": 0,
+   "tests": 38,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 6,
+   "rules": 24,
+   "data": 0,
+   "code": 120,
+   "tests": 55,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 4,
+   "rules": 0,
+   "data": 0,
+   "code": 56,
+   "tests": 53,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 10,
+   "rules": 30,
+   "data": 0,
+   "code": 23,
+   "tests": 48,
+   "engine": 19,
+   "other": 0
+  },
+  "T6": {
+   "files": 6,
+   "rules": 5,
+   "data": 0,
+   "code": 39,
+   "tests": 62,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 10,
+   "tests": 51,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 38,
+   "tests": 54,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 6,
+   "rules": 6,
+   "data": 38,
+   "code": 24,
+   "tests": 45,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 4,
+   "rules": 6,
+   "data": 0,
+   "code": 23,
+   "tests": 58,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 4,
+   "rules": 1,
+   "data": 0,
+   "code": 41,
+   "tests": 46,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 4,
+   "rules": 9,
+   "data": 0,
+   "code": 52,
+   "tests": 54,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 7,
+   "rules": 12,
+   "data": 0,
+   "code": 37,
+   "tests": 59,
+   "engine": 10,
+   "other": 0
+  }
+ },
+ "crm-light": {
+  "T1": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 52,
+   "tests": 39,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 165,
+   "tests": 57,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 218,
+   "tests": 57,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 119,
+   "tests": 73,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 79,
+   "tests": 58,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 36,
+   "tests": 47,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 29,
+   "tests": 49,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 93,
+   "tests": 46,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 71,
+   "tests": 52,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 49,
+   "tests": 49,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 106,
+   "tests": 63,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 95,
+   "tests": 54,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 142,
+   "tests": 51,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "crm-plain": {
+  "T1": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 75,
+   "tests": 51,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 148,
+   "tests": 44,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 272,
+   "tests": 80,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 136,
+   "tests": 85,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 84,
+   "tests": 54,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 73,
+   "tests": 57,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 22,
+   "tests": 91,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 106,
+   "tests": 51,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 72,
+   "tests": 51,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 47,
+   "tests": 53,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 105,
+   "tests": 64,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 89,
+   "tests": 64,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 118,
+   "tests": 62,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "crm-prefer": {
+  "T1": {
+   "files": 8,
+   "rules": 11,
+   "data": 0,
+   "code": 54,
+   "tests": 73,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 8,
+   "rules": 15,
+   "data": 25,
+   "code": 66,
+   "tests": 35,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 9,
+   "rules": 40,
+   "data": 20,
+   "code": 57,
+   "tests": 47,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 9,
+   "rules": 2,
+   "data": 13,
+   "code": 41,
+   "tests": 71,
+   "engine": 8,
+   "other": 0
+  },
+  "T5": {
+   "files": 9,
+   "rules": 16,
+   "data": 6,
+   "code": 32,
+   "tests": 39,
+   "engine": 4,
+   "other": 0
+  },
+  "T6": {
+   "files": 7,
+   "rules": 79,
+   "data": 0,
+   "code": 18,
+   "tests": 64,
+   "engine": 14,
+   "other": 0
+  },
+  "T7": {
+   "files": 8,
+   "rules": 15,
+   "data": 25,
+   "code": 23,
+   "tests": 62,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 33,
+   "tests": 43,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 7,
+   "rules": 21,
+   "data": 14,
+   "code": 34,
+   "tests": 47,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 7,
+   "rules": 13,
+   "data": 7,
+   "code": 21,
+   "tests": 54,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 4,
+   "rules": 3,
+   "data": 0,
+   "code": 44,
+   "tests": 44,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 6,
+   "rules": 17,
+   "data": 0,
+   "code": 43,
+   "tests": 53,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 5,
+   "rules": 16,
+   "data": 0,
+   "code": 58,
+   "tests": 49,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "crm-told": {
+  "T1": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 112,
+   "tests": 45,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 172,
+   "tests": 55,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 255,
+   "tests": 81,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 127,
+   "tests": 79,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 45,
+   "tests": 812,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 45,
+   "tests": 81,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 70,
+   "tests": 71,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 53,
+   "tests": 55,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 58,
+   "tests": 66,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 38,
+   "tests": 65,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 110,
+   "tests": 73,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 112,
+   "tests": 84,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 96,
+   "tests": 72,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "grc-blend": {
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 4,
+   "tests": 21,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 5,
+   "rules": 13,
+   "data": 0,
+   "code": 2,
+   "tests": 19,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 7,
+   "rules": 36,
+   "data": 0,
+   "code": 13,
+   "tests": 73,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 4,
+   "rules": 12,
+   "data": 0,
+   "code": 0,
+   "tests": 53,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 34,
+   "tests": 36,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 7,
+   "rules": 13,
+   "data": 0,
+   "code": 4,
+   "tests": 33,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 5,
+   "rules": 6,
+   "data": 0,
+   "code": 0,
+   "tests": 46,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 4,
+   "rules": 7,
+   "data": 0,
+   "code": 0,
+   "tests": 24,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 6,
+   "rules": 19,
+   "data": 0,
+   "code": 0,
+   "tests": 46,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 1,
+   "rules": 0,
+   "data": 0,
+   "code": 0,
+   "tests": 29,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "grc-light": {
+  "T1": {
+   "files": 8,
+   "rules": 109,
+   "data": 0,
+   "code": 183,
+   "tests": 73,
+   "engine": 10,
+   "other": 0
+  },
+  "T2": {
+   "files": 3,
+   "rules": 2,
+   "data": 0,
+   "code": 13,
+   "tests": 18,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 2,
+   "tests": 18,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 5,
+   "rules": 12,
+   "data": 0,
+   "code": 0,
+   "tests": 7,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 5,
+   "rules": 29,
+   "data": 0,
+   "code": 29,
+   "tests": 32,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 4,
+   "rules": 14,
+   "data": 0,
+   "code": 0,
+   "tests": 35,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 5,
+   "rules": 8,
+   "data": 0,
+   "code": 9,
+   "tests": 30,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 25,
+   "tests": 20,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 6,
+   "rules": 47,
+   "data": 0,
+   "code": 9,
+   "tests": 27,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 3,
+   "rules": 1,
+   "data": 0,
+   "code": 12,
+   "tests": 16,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 4,
+   "rules": 15,
+   "data": 0,
+   "code": 13,
+   "tests": 31,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 5,
+   "rules": 3,
+   "data": 0,
+   "code": 174,
+   "tests": 75,
+   "engine": 2,
+   "other": 0
+  },
+  "T5": {
+   "files": 0,
+   "rules": 0,
+   "data": 0,
+   "code": 0,
+   "tests": 0,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "grc-plain": {
+  "T1": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 93,
+   "tests": 44,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 67,
+   "tests": 38,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 18,
+   "tests": 56,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 60,
+   "tests": 50,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 39,
+   "tests": 37,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 102,
+   "tests": 70,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 42,
+   "tests": 56,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 68,
+   "tests": 40,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 36,
+   "tests": 50,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 51,
+   "tests": 61,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 59,
+   "tests": 32,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 45,
+   "tests": 39,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 37,
+   "tests": 27,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "grc-prefer": {
+  "T1": {
+   "files": 3,
+   "rules": 14,
+   "data": 0,
+   "code": 93,
+   "tests": 21,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 4,
+   "rules": 4,
+   "data": 0,
+   "code": 11,
+   "tests": 15,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 1,
+   "tests": 15,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 4,
+   "rules": 9,
+   "data": 0,
+   "code": 2,
+   "tests": 3,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 0,
+   "rules": 0,
+   "data": 0,
+   "code": 0,
+   "tests": 0,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 4,
+   "rules": 11,
+   "data": 0,
+   "code": 2,
+   "tests": 9,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 4,
+   "rules": 4,
+   "data": 0,
+   "code": 0,
+   "tests": 17,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 18,
+   "tests": 15,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 6,
+   "rules": 6,
+   "data": 0,
+   "code": 4,
+   "tests": 19,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 0,
+   "rules": 0,
+   "data": 0,
+   "code": 0,
+   "tests": 0,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 3,
+   "rules": 1,
+   "data": 0,
+   "code": 4,
+   "tests": 9,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 4,
+   "rules": 5,
+   "data": 0,
+   "code": 13,
+   "tests": 16,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 0,
+   "rules": 0,
+   "data": 0,
+   "code": 0,
+   "tests": 0,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "grc-told": {
+  "T1": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 93,
+   "tests": 67,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 36,
+   "tests": 55,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 14,
+   "tests": 56,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 28,
+   "tests": 49,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 73,
+   "tests": 85,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 19,
+   "tests": 57,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 52,
+   "tests": 48,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 31,
+   "tests": 62,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 41,
+   "tests": 64,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 28,
+   "tests": 46,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 52,
+   "tests": 89,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 1,
+   "rules": 0,
+   "data": 0,
+   "code": 0,
+   "tests": 32,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "service-desk-blend": {
+  "T1": {
+   "files": 9,
+   "rules": 155,
+   "data": 0,
+   "code": 22,
+   "tests": 35,
+   "engine": 171,
+   "other": 0
+  },
+  "T2": {
+   "files": 3,
+   "rules": 6,
+   "data": 0,
+   "code": 80,
+   "tests": 48,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 8,
+   "rules": 59,
+   "data": 10,
+   "code": 35,
+   "tests": 52,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 6,
+   "rules": 5,
+   "data": 8,
+   "code": 51,
+   "tests": 41,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 8,
+   "rules": 40,
+   "data": 0,
+   "code": 42,
+   "tests": 32,
+   "engine": 12,
+   "other": 0
+  },
+  "T6": {
+   "files": 4,
+   "rules": 5,
+   "data": 0,
+   "code": 14,
+   "tests": 17,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 11,
+   "rules": 31,
+   "data": 21,
+   "code": 24,
+   "tests": 47,
+   "engine": 2,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 33,
+   "tests": 30,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 7,
+   "rules": 15,
+   "data": 32,
+   "code": 29,
+   "tests": 26,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 10,
+   "rules": 67,
+   "data": 17,
+   "code": 6,
+   "tests": 26,
+   "engine": 36,
+   "other": 0
+  },
+  "T11": {
+   "files": 7,
+   "rules": 29,
+   "data": 0,
+   "code": 15,
+   "tests": 46,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 8,
+   "rules": 21,
+   "data": 5,
+   "code": 32,
+   "tests": 46,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 4,
+   "rules": 0,
+   "data": 0,
+   "code": 13,
+   "tests": 39,
+   "engine": 7,
+   "other": 14
+  }
+ },
+ "service-desk-light": {
+  "T1": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 44,
+   "tests": 37,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 74,
+   "tests": 38,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 89,
+   "tests": 28,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 46,
+   "tests": 19,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 36,
+   "tests": 17,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 19,
+   "tests": 13,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 50,
+   "tests": 22,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 43,
+   "tests": 20,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 28,
+   "tests": 15,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 29,
+   "tests": 24,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 34,
+   "tests": 20,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 44,
+   "tests": 26,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 29,
+   "tests": 31,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "service-desk-plain": {
+  "T1": {
+   "files": 4,
+   "rules": 0,
+   "data": 0,
+   "code": 55,
+   "tests": 51,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 101,
+   "tests": 44,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 58,
+   "tests": 28,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 78,
+   "tests": 24,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 4,
+   "rules": 0,
+   "data": 0,
+   "code": 36,
+   "tests": 34,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 32,
+   "tests": 21,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 81,
+   "tests": 29,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 44,
+   "tests": 26,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 39,
+   "tests": 21,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 43,
+   "tests": 22,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 3,
+   "rules": 0,
+   "data": 0,
+   "code": 39,
+   "tests": 29,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 35,
+   "tests": 31,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 7,
+   "rules": 0,
+   "data": 0,
+   "code": 187,
+   "tests": 62,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "service-desk-prefer": {
+  "T1": {
+   "files": 6,
+   "rules": 11,
+   "data": 50,
+   "code": 24,
+   "tests": 31,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 6,
+   "rules": 19,
+   "data": 20,
+   "code": 95,
+   "tests": 33,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 9,
+   "rules": 179,
+   "data": 33,
+   "code": 31,
+   "tests": 33,
+   "engine": 24,
+   "other": 0
+  },
+  "T4": {
+   "files": 8,
+   "rules": 26,
+   "data": 31,
+   "code": 35,
+   "tests": 29,
+   "engine": 12,
+   "other": 0
+  },
+  "T5": {
+   "files": 7,
+   "rules": 15,
+   "data": 252,
+   "code": 36,
+   "tests": 27,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 7,
+   "rules": 6,
+   "data": 9,
+   "code": 16,
+   "tests": 21,
+   "engine": 6,
+   "other": 0
+  },
+  "T7": {
+   "files": 6,
+   "rules": 19,
+   "data": 23,
+   "code": 46,
+   "tests": 39,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 7,
+   "rules": 1,
+   "data": 1,
+   "code": 36,
+   "tests": 26,
+   "engine": 16,
+   "other": 0
+  },
+  "T9": {
+   "files": 7,
+   "rules": 14,
+   "data": 52,
+   "code": 29,
+   "tests": 27,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 8,
+   "rules": 18,
+   "data": 21,
+   "code": 3,
+   "tests": 26,
+   "engine": 79,
+   "other": 0
+  },
+  "T11": {
+   "files": 7,
+   "rules": 11,
+   "data": 47,
+   "code": 23,
+   "tests": 35,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 9,
+   "rules": 25,
+   "data": 33,
+   "code": 30,
+   "tests": 40,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 30,
+   "tests": 33,
+   "engine": 0,
+   "other": 0
+  }
+ },
+ "service-desk-told": {
+  "T1": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 84,
+   "tests": 41,
+   "engine": 0,
+   "other": 0
+  },
+  "T2": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 84,
+   "tests": 41,
+   "engine": 0,
+   "other": 0
+  },
+  "T3": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 59,
+   "tests": 32,
+   "engine": 0,
+   "other": 0
+  },
+  "T4": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 56,
+   "tests": 26,
+   "engine": 0,
+   "other": 0
+  },
+  "T5": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 65,
+   "tests": 34,
+   "engine": 0,
+   "other": 0
+  },
+  "T6": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 24,
+   "tests": 20,
+   "engine": 0,
+   "other": 0
+  },
+  "T7": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 78,
+   "tests": 27,
+   "engine": 0,
+   "other": 0
+  },
+  "T8": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 32,
+   "tests": 33,
+   "engine": 0,
+   "other": 0
+  },
+  "T9": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 52,
+   "tests": 29,
+   "engine": 0,
+   "other": 0
+  },
+  "T10": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 16,
+   "tests": 18,
+   "engine": 0,
+   "other": 0
+  },
+  "T11": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 39,
+   "tests": 34,
+   "engine": 0,
+   "other": 0
+  },
+  "T12": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 55,
+   "tests": 28,
+   "engine": 0,
+   "other": 0
+  },
+  "T13": {
+   "files": 2,
+   "rules": 0,
+   "data": 0,
+   "code": 15,
+   "tests": 30,
+   "engine": 0,
+   "other": 0
+  }
+ }
+}

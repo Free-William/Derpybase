@@ -1,0 +1,107 @@
+# Blind blends, round 4: what are we left to maintain on day 90?
+
+**5 December 2026.** Fifteen builds from rounds 2 and 3 (five arms, three targets) each went to a fresh maintainer on a different model from its builder. Each maintainer worked through 13 realistic change tickets, including four messy business-process ones and our own T13. Then a blind scorer on a third model tried each day-90 app against the tickets and against the same domain and guarantee checks as rounds 2 and 3. The protocol, tickets, briefs and predictions were [pushed before any maintainer started](SCORING.md) (commit `6a24860`).
+
+## The short answer
+
+- **Every arm absorbed the tickets, except where a small model met the engine.** With Opus and Sonnet as maintainers, all five arms landed 12.5 or 13 of 13 tickets. With Haiku maintaining GRC, the single-file plain app landed 12, while the three builds on DERPYBase landed 6 to 9. The Haiku maintainers of those builds stopped early, declined tickets, or left them half-built. **This is the round's main loss.** On the weakest model, the engine's build step and multi-file pack were harder to pick up than one HTML file.
+- **The engine builds ended day 90 with the most domain rules.** Blend and prefer averaged 4.0 of 6 domain checks, against 3.0 for plain and 2.2 for told. The service desk blend and prefer both reached 5.5 of 6.
+- **The guarantees survived where they were built in.** Told and blend kept 4 of 4 in all three targets. Prefer kept the 3 of 4 it started with: it still lacked the cross-batch conflict hold. Plain and the hand-built light apps stayed at 2 to 2.5.
+- **Rule changes went into rows.** On the four rule and threshold tickets (T6, T7, T9, T10), the engine builds changed mostly rule rows. The hand-built apps changed only code. But total lines changed were not consistently smaller on the engine builds.
+
+## Scores on day 90
+
+Tk = tickets landed, of 13. D = domain checks, of 6. G = guarantee checks, of 4. The three are reported separately and never added. Every cell, with its evidence, is in [`scores/`](scores/).
+
+| Target (maintainer / scorer) | plain | told | blend | prefer | light |
+|---|---|---|---|---|---|
+| Service desk (Opus / Sonnet) | 12.5 · 3.5 · 2.5 | 13 · 2.5 · 4 | **13 · 5.5 · 4** | 13 · 5.5 · 3 | 12.5 · 4 · 2.5 (hand-built) |
+| CRM (Sonnet / Opus) | 12.5 · 3 · 2 | 12.5 · 2 · 4 | 13 · 2 · 4 | 13 · 2.5 · 3 | 12.5 · 3 · 2 (hand-built) |
+| GRC (Haiku / Sonnet) | **12 · 2.5 · 2** | 8.5 · 2 · 4 | 7 · 4.5 · 4 | 6 · 4 · 3 | 9 · 4.5 · 3 (on DERPYBase) |
+| **Average** | 12.3 · 3.0 · 2.2 | 11.3 · 2.2 · 4.0 | 11.0 · 4.0 · 4.0 | 10.7 · 4.0 · 3.0 | 11.3 · 3.8 · 2.5 |
+
+"Light" means a different thing per target. In round 3, the service desk and CRM light builders didn't use DERPYBase, and the GRC one did.
+
+### Day 1 against day 90
+
+The day-1 scores come from rounds 2 and 3, by different scorers, so treat small moves as noise. Round 3's anchor showed scorers differing by up to 1.5 domain points.
+
+| Arm | Domain, day 1 → day 90 | Guarantees, day 1 → day 90 |
+|---|---|---|
+| plain | 1.0 → 3.0 | 0.5 → 2.2 |
+| told | 0 → 2.2 | 4 → 4.0 |
+| blend | 3.3 → 4.0 | 3.8 → 4.0 |
+| prefer | 3.2 → 4.0 | 3.0 → 3.0 |
+
+Every arm gained domain rules, because the tickets asked for them. The hand-built apps gained the most, from the lowest start. **Nobody's guarantees decayed.** We predicted the told builds would lose theirs as tickets added code paths around them. They didn't.
+
+## Where the changes went
+
+Lines added plus removed, from each maintainer's per-ticket commits ([`measure.py`](measure.py), raw numbers in [`measure.json`](measure.json)). Rules are pack CSVs other than `rows.csv`. Tests are left out of the totals.
+
+| Build | Rules | Data | Code | Engine | Rule tickets T6/T7/T9/T10: rules · code |
+|---|---|---|---|---|---|
+| Service desk, plain | | | 828 | | 0 · 195 |
+| Service desk, told | | | 659 | | 0 · 170 |
+| Service desk, blend | 433 | 93 | 396 | 228 | 118 · 73 |
+| Service desk, prefer | 344 | 572 | 434 | 137 | 57 · 94 |
+| Service desk, light | | | 565 | | 0 · 126 |
+| CRM, plain | | | 1,347 | | 0 · 214 |
+| CRM, told | | | 1,293 | | 0 · 211 |
+| CRM, blend | 158 | 112 | 601 | 41 | 17 · 96 |
+| CRM, prefer | 248 | 110 | 524 | 26 | 128 · 96 |
+| CRM, light | | | 1,254 | | 0 · 185 |
+| GRC, plain | | | 717 | | 0 · 231 |
+| GRC, told | | | 467 | | 0 · 164 |
+| GRC, blend | 106 | | 57 | | 67 · 17 |
+| GRC, prefer | 54 | | 148 | | 21 · 6 |
+| GRC, light | 240 | | 469 | 12 | 98 · 47 |
+
+- **On the CRM, the engine builds changed about half the code of the hand-built ones** (601 and 524 lines, against 1,254 to 1,347), and landed as many tickets.
+- **On the service desk, the totals came out even.** The blend changed 396 lines of code against plain's 828, but added 433 rule lines and 228 engine lines. The prefer build loaded the T5 spreadsheet as 572 lines of data rows.
+- **On GRC, the engine builds' small totals mostly mean less work done,** not cheaper work.
+- **Two engine features were missing, and maintainers added them independently.** The service desk prefer and CRM prefer maintainers each added effective dates to rules ("from 1 July, the cap is 6 months"). The CRM prefer maintainer also found that an unquoted comma in `rules.csv` silently turned a guard into a path. That fragility is a real supportability cost of rules in rows.
+
+## The messy tickets
+
+T9 to T12 were the business-process tickets: a one-off exception, a rule that differs by region, a legacy field used two ways, and an emergency path that skips a step.
+
+- **They landed about as well as the clean ones.** With Opus and Sonnet maintaining, nearly every one scored 1 in every arm.
+- **The one-off exception (T9) beat everyone on GRC: ½ in all five apps.** Each one either let other long exceptions through or didn't schedule the quarterly checks. A one-off is exactly what rules in rows don't express on their own. Every GRC maintainer bolted it on.
+- **The premises often didn't match the app.** Tickets described fields or states some builds didn't have, such as an "Inactive" status in a GRC build that never had one. Maintainers had to decide what the ticket meant. Real tickets are like that too.
+
+## Effort
+
+[`effort.csv`](effort.csv) has tool calls, output tokens and minutes per maintainer. Within each target, the arms used similar effort. Engine builds took somewhat more on the service desk (about 300,000 output tokens against 200,000). They took the same on the CRM, and less on GRC, where they did less.
+
+## Predictions, checked
+
+| Written before maintenance | What happened |
+|---|---|
+| Builds on DERPYBase land at least as many tickets | **Wrong on GRC** (Haiku: 6 to 9 against plain's 12). True on the other two targets, by half a ticket. |
+| More of their changes go into rows, especially T6, T7, T9 and T10 | **Right.** The hand-built apps changed no rows at all. |
+| T13 is easiest where the store tracks source per value | **Mostly wrong.** Every hand-built app also landed T13, in 15 to 190 lines. The GRC prefer maintainer declined T13, and its app silently lets the feed overwrite a person's owner (0). |
+| Told builds' guarantees decay | **Wrong.** All held 4 of 4. |
+| As-of (T8) is nearly free on engine builds, costly on plain | **Wrong.** Every app scored 1 on T8 except the service desk light one (½, history lost on reload). Each took 20 to 110 lines of code. |
+
+## What this means for the thesis
+
+- **Day 90 doesn't punish hand-built apps the way we expected.** A capable maintainer extended a single-file app as easily as an engine build, and kept its guarantees. The engine builds' lead at day 90 is in the domain rules they keep enforcing on every path, not in tickets landed or lines saved.
+- **The engine has a learning cost, and a small model pays it.** Haiku did well on one HTML file and poorly on the engine builds. Round 3 found the same friction from the other side: light-mention builders skipped DERPYBase because of the CSV pack and build step. **Making the pack-and-build step cheaper is now the top product finding.** It matters both for adoption and for who can maintain the result.
+- **The engine should carry what every maintainer rebuilt.** That means a real clock: three GRC engine builds read "today" from `app.csv` and froze. It also means effective-dated rules, a cross-batch conflict hold, and a stricter CSV parse that rejects a guard which reads as a path.
+
+## Limits
+
+- **One maintainer per build, and every agent is Claude.** The Codex and Argon ask from Habitat post 500 still stands.
+- **Model and target are tied together.** Haiku maintained only GRC, so "Haiku struggles with the engine" and "GRC tickets were harder" can't be separated.
+- **The GRC plain maintainer was paused by a rate limit** and resumed later. Its log says about 61 minutes of work.
+- **Day-1 tests against day-90 apps were hard to read.** Many tickets change seed data or behaviour on purpose. For example, the service desk plain app's first day-1 check counts sample tickets. So the regression evidence here is the scorers' probes, not the old suites. The run is reproducible with [`day1_tests.py`](day1_tests.py).
+- **Maintainers' statuses didn't always match the scorers'.** Several plain maintainers reported T8 as partial, and the scorers gave it 1. The table uses the scorers'.
+
+## Where everything is
+
+- [`SCORING.md`](SCORING.md): protocol and predictions, pushed first.
+- [`tickets/`](tickets/): all tickets, word for word.
+- [`briefs/`](briefs/): the maintainer and scorer briefs.
+- [`maint/`](maint/): every day-90 app, with its maintainer's `LOG.md` and its per-ticket commit history in `HISTORY.txt`.
+- [`scores/`](scores/): each scorer's tables with evidence, their probes, and the key from V to Z.

@@ -137,7 +137,7 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { chromium
   check('the energy preset brings the layered years back, and the pill with them', back.m === 'layered' && !back.ls && back.ps && back.pill === 'Real data · US EIA', back);
   const ai = await p.evaluate(() => { const h = PLANROUTES.hooks.flows, r = q => { const x = h(q, {}); return x && x.flows ? x.flows.recipe : null; };
     return {a: r('energy flow with a loop'), b: r('steam network heat recovery sankey without loops'), c: r('show US energy over time'), d: r('patient flow with loops back to the ER')}; });
-  check('the AI box sends loop and process energy asks to the plant (loops unless asked not to), energy over time to the years, care to care', ai.a && ai.a.nodes.by === 'plant' && ai.a.loops === true && ai.b && ai.b.nodes.by === 'plant' && !ai.b.loops && ai.c && ai.c.nodes.by === 'energy' && !(ai.d && ai.d.nodes.by === 'plant'), ai);
+  check('the AI box sends loop and process energy asks to the plant (loops unless asked not to), energy over time to the years, care to care', ai.a && ai.a.nodes.by === 'plant' && ai.a.loops === true && ai.b && ai.b.nodes.by === 'plant' && !ai.b.loops && ai.c && ai.c.nodes.by === 'sectors' && ai.c.layers && !(ai.d && ai.d.nodes.by === 'plant'), ai);
   check('no page errors', !errs.length, errs);
   await b.close(); done();
 })().catch(e => { console.log('FAIL harness', e.message); failed.push('harness'); done(); });

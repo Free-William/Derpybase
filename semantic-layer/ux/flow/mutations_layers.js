@@ -38,6 +38,9 @@ const M = [
   ['the header keeps saying Invented data on the real board', "set(e.isIntersecting && e.intersectionRatio > .25 && state.tab === 'flows')", 'set(false)'],
   ['the AI box sends energy asks to the care board', "    if (has(q, FLOW_ENERGY) && !has(q, FLOW_SKIP)) return energyPlan(ask, q);\n", ''],
   ['the announcement names no change', "say(`${y} in front. Biggest change from ${from}: ${top} quads.`);", 'say(`${y} in front.`);'],
+  ['the board opens on Table 1.3 again', "const FULL = {nodes: [SECT ? 'n_sectors' : 'n_energy'],", "const FULL = {nodes: ['n_energy'],"],
+  ['the sector nodes draw the Table 1.3 rows', "const dataOf = b => L.sourceOf(b) === 'sectors' && SECT ? SECT : DATA;", 'const dataOf = b => DATA;'],
+  ['the AI box always draws energy by source', "|| root.FLOW_SECTORS === undefined;", '|| true;'],
 ];
 const {why, tally} = require('../mut_verdict.js');   // caught only on a failing check: non-zero exit AND a FAIL line
 const T = tally(), missed = [];

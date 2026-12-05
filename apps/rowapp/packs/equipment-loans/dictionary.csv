@@ -16,6 +16,3 @@ email,Borrower's email address,text,,,,directory
 team,Borrower's team,code,,Studio|Workshop|Field|Office,,directory
 value,Replacement value of an item,decimal,EUR,,,inventory
 category,Item category,code,,Laptop|Camera|Power tool|Hand tool|AV,,inventory
-location,Which desk keeps an item (synthetic depth),code,,Main desk|Annex,,inventory
-purchased,When an item was bought (synthetic depth),date,,,not recorded,inventory
-purpose,What the borrower needs the item for (synthetic depth),code,,Project|Event|Training|Field trip|Repair,not given,borrower

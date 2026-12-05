@@ -9,4 +9,3 @@ loan,clock,Due back,"iff(open != '' and days(due_on, today()) > 0, 'late', iff(o
 item,loans,Loans,incoming('for_item')
 item,damaged,Came back damaged,"count_in('for_item', 'condition', 'Damaged')"
 borrower,loans,Loans,incoming('for_borrower')
-loan,category,Category,"get(item, 'category')"

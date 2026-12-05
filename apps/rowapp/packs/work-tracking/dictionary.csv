@@ -18,6 +18,3 @@ goal,What a sprint sets out to achieve,text,,,,product owner
 start,First day of a sprint,date,,,,team lead
 end,Last day of a sprint,date,,,,team lead
 role,What a person does on the team,text,,,,team lead
-team,Which team owns the work (synthetic depth),code,,Lantern|Beacon,,team lead
-customer_impact,How many customers the work touches (synthetic depth),code,,None|Some|Many,not assessed yet,product owner
-hours_logged,Hours logged against an issue so far (synthetic depth),integer,hours,,none logged,assignee

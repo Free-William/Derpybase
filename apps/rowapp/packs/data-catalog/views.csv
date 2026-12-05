@@ -1,10 +1,8 @@
 id,label,kind,entity_kind,group_by,columns,filter,sort,extra
-datasets,Datasets,table,dataset,,name|domain|layer|system|owner|cert|row_count|quality|columns|undocumented|reports|downstream|refreshed|stale,,name,
+datasets,Datasets,table,dataset,,name|domain|system|owner|cert|columns|undocumented|reports|downstream|refreshed|stale,,name,
 cert,Certification,board,dataset,cert,name|owner|undocumented|reports,,,
 lineage,Lineage: what each dataset feeds,tree,dataset,cert,source|reports,,,link=fed_by
-columns,Columns,table,column,,name|dataset|data_type|term|null_pct|sensitivity|description,,dataset,
+columns,Columns,table,column,,name|dataset|data_type|term|sensitivity|description,,dataset,
 glossary,Glossary,tree,term,sensitivity,description,,,link=means
-reports,Reports,table,report,,name|tool|dataset|owner|views_30d,,-views_30d,
+reports,Reports,table,report,,name|tool|dataset|owner,,name,
 gaps,Undocumented columns by domain,bars,dataset,domain,,,,measure=undocumented
-bylayer,Datasets by layer,bars,dataset,layer,,,,
-usage,Report views by tool (30 days),bars,report,tool,,,,measure=views_30d

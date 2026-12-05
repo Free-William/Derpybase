@@ -1,0 +1,4 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+company,Legal entity an account belongs to (synthetic depth),code,,Ledgerline US|Ledgerline UK|Ledgerline Canada,,controller
+risk,How closely an account is watched (synthetic depth),code,,High|Medium|Low,not rated yet,controller
+team,Team that owns an account's reconciliation (synthetic depth),code,,Treasury|Order to cash|Procure to pay|General ledger|Revenue,,controller

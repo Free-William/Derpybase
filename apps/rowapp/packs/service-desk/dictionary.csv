@@ -13,7 +13,3 @@ resolved_at,When it was resolved (ISO date and time),text,,,not resolved,assigne
 resolution,What fixed it,text,,,no resolution yet,assignee
 target_hours,Hours allowed to resolve under the SLA,integer,hours,,,service owner
 team,Which team an agent sits in,text,,,,service desk lead
-site,Where the requester works (synthetic depth),code,,HQ|Riverside|Northgate|Remote,not recorded,intake
-department,Requester's department (synthetic depth),code,,Finance|Sales|Engineering|Operations|People|Legal|Marketing|Support,not recorded,intake
-users_affected,How many people the problem stops (synthetic depth),integer,people,,not assessed,service desk lead
-csat,Requester's satisfaction score after closing (synthetic depth),integer,1 to 5,,no survey answer,requester

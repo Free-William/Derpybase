@@ -112,14 +112,13 @@ if (-not (Has-Box)) {
   $conf = "[automount]`nenabled=false`nmountFsTab=false`n[interop]`nenabled=false`nappendWindowsPath=false`n[user]`ndefault=derpy`n"
   $start = "#!/bin/sh`n# Derpy Home from the installer if it finished, else from the box's own Python (Home is standard library only).`nexport DERPY_NO_BROWSER=1`nif [ -x /usr/bin/ollama ] && ! pgrep -u `"`$(id -u)`" -x ollama >/dev/null; then OLLAMA_HOST=127.0.0.1:11434 nohup /usr/bin/ollama serve > `"`$HOME/ollama.log`" 2>&1 & fi`nif [ -x `"`$HOME/.local/bin/derpy`" ]; then exec `"`$HOME/.local/bin/derpy`" home --no-open; fi`nexec python3 /opt/derpybase-src/derpybase/installer/derpy.py home --no-open`n"
   Sh "id derpy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash derpy; mkdir -p /opt/derpybase-src" | Out-Null
-  Sh "echo $(B64 $conf) | base64 -d > /etc/wsl.conf" | Out-Null
   Sh "echo $(B64 $start) | base64 -d > /usr/local/bin/derpy-start && chmod 755 /usr/local/bin/derpy-start" | Out-Null
   if ($Source) {
     Say "copying DERPYBase from $Source into the box"
     $tgz = Join-Path $BoxHome "src.tgz"
     & tar.exe -czf $tgz --exclude=.git --exclude=__pycache__ --exclude=node_modules -C (Split-Path -Parent (Resolve-Path $Source)) (Split-Path -Leaf (Resolve-Path $Source))
     if ($LASTEXITCODE -ne 0) { throw "tar couldn't pack $Source" }
-    # Windows drives are still mounted until the box restarts with its wsl.conf, so the box reads the archive there
+    # the lockdown (wsl.conf) isn't written yet, so Windows drives are still mounted and the box reads the archive there
     $inbox = (Wsl @("-d", $Name, "-u", "root", "--", "wslpath", "-a", ($tgz -replace "\\", "/"))).Trim()
     Sh ("set -e; mkdir -p /opt/derpybase-src/x; tar -xzf '$inbox' -C /opt/derpybase-src/x; rm -rf /opt/derpybase-src/derpybase; " +
         "mv /opt/derpybase-src/x/* /opt/derpybase-src/derpybase; rmdir /opt/derpybase-src/x; chmod -R a+rX /opt/derpybase-src") | Out-Null
@@ -129,6 +128,8 @@ if (-not (Has-Box)) {
         "u.urlopen('https://codeload.github.com/$Repo/zip/master', timeout=300).read())`"; python3 -m zipfile -e src.zip x; " +
         "mv x/* derpybase; rm -rf x src.zip; chmod -R a+rX /opt/derpybase-src") | Out-Null
   }
+  # the lockdown goes in last: Windows drives stay mounted until the box restarts with it, so the copy above can read them
+  Sh "echo $(B64 $conf) | base64 -d > /etc/wsl.conf" | Out-Null
   # who we are and what we keep to (modules/handover/DERPY.md): the box's AGENTS.md and the residents' standing prompt
   Sh ("F=/opt/derpybase-src/derpybase/modules/handover/DERPY.md; if [ -f `$F ]; then mkdir -p /etc/derpy /home/derpy/DERPYBase && " +
       "cp `$F /etc/derpy/DERPY.md && cp `$F /home/derpy/DERPYBase/AGENTS.md && chown derpy: /home/derpy/DERPYBase /home/derpy/DERPYBase/AGENTS.md; fi") | Out-Null

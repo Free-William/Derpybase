@@ -1379,6 +1379,9 @@ body.snap .skit .chip.skit-nofit .skit-lab::after{content:" 🔒";font-size:11px
 .tile .fl-svg .fl-lab{font-size:11px}
 @media (max-width:1100px){.fl-main{grid-template-columns:1fr}.fl-stagecol{order:-1}.fl-ltiles{grid-template-columns:1fr}.fl-modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.fl-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* phones (400 px pass): the title row stacks so the lede gets the full width, and the drawing keeps a readable size and
+   scrolls sideways inside its card instead of shrinking its labels to a few pixels */
+@media (max-width:640px){.fl-top{flex-direction:column;gap:8px}.fl-top>div:last-child{display:flex;flex-wrap:wrap;gap:6px}.fl-canvas{overflow-x:auto;-webkit-overflow-scrolling:touch}.fl-canvas>.fl-svg{min-width:620px}}
 @media (prefers-reduced-motion:reduce){.fl-svg .fl-labels.now{opacity:1}
 .fl-svg .fl-labels.in{animation:none;opacity:1}.fl-mode{transition:none}}
 .fl-board .skit{padding-bottom:6px}
@@ -1498,7 +1501,9 @@ rect.lx-ghost{fill:none}
 .fl-layers h2{margin:0 0 2px;font-size:18px}
 .fl-layers .fl-lmain{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
 .fl-layers .fl-lnote{min-height:20px;font-size:12.5px;color:var(--ink2,#4a4860);margin:4px 0}
-@media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:1fr}.fl-layers .fl-lmain>div:last-child{order:-1}}
+@media (max-width:980px){.fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}.fl-layers .fl-lmain>div{min-width:0}.fl-layers .fl-lmain>div:last-child{order:-1}}
+/* phones (400 px pass): text wraps to the screen; only the drawing scrolls sideways, at a size its labels can be read */
+@media (max-width:640px){.lx-stage{overflow-x:auto;-webkit-overflow-scrolling:touch}.lx-stage>.lx-svg{min-width:640px}.fl-layers h3,.fl-layers .lx-head{overflow-wrap:anywhere}}
 .draft.real{background:#0e9f9a !important;color:#fff !important}
 /* loops (loops.js): an energy-flow Sankey whose recovered heat runs back under the line */
 .lp-wrap{--lx-ink:var(--ink,#1d1b2e);--lx-ink2:var(--ink2,#4a4860);--lx-muted:var(--muted,#6f6c85);--lx-line:var(--line,#e3e1ee);--lx-accent:var(--accent,#4b3fd1);position:relative;color:var(--lx-ink);font-size:13px}
@@ -17199,6 +17204,7 @@ window.FLOW_PLANT={
 // builds it through the board (undoable, replayable), the same way a care-flow recipe does.
 (function(){
 'use strict';
+const PLEDE = 'One plant, drawn as a Sankey per MJ of wood from the published PSI/EPFL figures. <b>Loops back</b> draws the steam network once, as a band that dips under the line and returns to drying and gasification; <b>moving flow</b> runs dashes the way the energy goes, and the <b>balance check</b> ticks each step where energy in equals energy out. Swap the nodes back to <b>US energy flow</b> for the layered years.';
 const L = window.FlowLayers, FL = window.FLOWS, DATA = window.FLOW_ENERGY, LP = window.FlowLoops, PLANT = window.FLOW_PLANT, SECT = window.FLOW_SECTORS;
 const dataOf = b => L.sourceOf(b) === 'sectors' && SECT ? SECT : DATA;
 if (!L || !FL || !DATA) return;
@@ -17284,6 +17290,8 @@ function draw(){
     if (!V.P) V.P = LP.view(ps, PLANT, Object.assign({grow: true}, opt)); else V.P.set(opt);
   } else { const D = dataOf(B); if (V.K.M.data !== D){ V.K.stop(); V.K = L.view(ls, D, {board: B, onYear: y => { FL.layersYear = y; }}); } else V.K.setBoard(B); }
   if (n) n.textContent = (src === 'plant' && PSENT[m] ? PSENT : src === 'sectors' && SSENT[m] ? SSENT : SENT)[m](B);
+  // the lede follows the board: the layered years, or the one plant with its loop (the 400 px pass found the plant under the years' text)
+  const lede = V.host.querySelector('.fl-lede'); if (lede){ if (V.ledeL == null) V.ledeL = lede.innerHTML; const want = plant ? PLEDE : V.ledeL; if (lede.innerHTML !== want) lede.innerHTML = want; }
   const h2 = V.host.querySelector('h2'), tag = h2 && h2.querySelector('.fl-tag'); if (tag){ h2.firstChild.textContent = plant ? 'Energy flow with loops ' : 'Layered flows '; tag.textContent = plant ? 'published figures · PSI/EPFL' : 'real data · US EIA'; }
   if (V.pill && V.io) V.pill(V.host.getBoundingClientRect().top < innerHeight * .75 && state.tab === 'flows');
   FL.layersLast = {mode: m, source: src, cues: L.cuesOf(B), year: V.K.year};

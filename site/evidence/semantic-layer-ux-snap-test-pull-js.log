@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node snap/test_pull.js)
+# exit 0
+37/37 pull checks passed
+

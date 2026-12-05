@@ -1,0 +1,16 @@
+theme,name,look,sound_pack,motion_set,kind,description
+studio,Studio,,mallets,calm,pro,Soft round notes and clear lines. The default.
+boardroom,Boardroom,boardroom,clicks,subtle,pro,Navy and square. Clicks only and no travelling lines.
+paper,Paper,paper,wood,subtle,pro,Warm paper and a serif face. Short woody knocks.
+night,Night shift,night,low,calm,pro,The default look in the dark with a lower and softer sound.
+contrast,High contrast,contrast,clicks,subtle,pro,Black and white with yellow marks and thick outlines. Clicks only.
+amber,Amber,amber,relay,full,fun,Amber phosphor on black and all rectangles like an old radio. Relay clicks.
+eightbit,8-bit,eightbit,mouth,full,fun,A dark console where a small synthesised voice does every noise itself. Pew. Zoooom. Whee!
+mycelium,Mycelium,mycelium,squish,full,fun,Fungus: soft uneven shapes and damp little sounds.
+greenhouse,Greenhouse,greenhouse,rustle,full,fun,Plants: leaf corners and a rustle of leaves.
+meat,Meat,meat,heart,full,fun,Marbled pinks and a heartbeat under everything.
+fuzzy,Fuzzy,fuzzy,boop,full,fun,Felt and round corners. Everything boops.
+arcade,Arcade,arcade,chips,full,fun,Neon pixels with hard shadows and square-wave chips.
+blueprint,Blueprint,blueprint,pencil,subtle,fun,White lines on drafting blue. Pencil ticks.
+musictoy,Music toy,musictoy,toy,toy,fun,A step mixer whose beats are rows of notes. Each player is a dot that moves from pad to pad as a flow. Always in key.
+quiet,Quiet,,silent,still,pro,No sound and nothing moves. Changes are still marked by colour and badges.

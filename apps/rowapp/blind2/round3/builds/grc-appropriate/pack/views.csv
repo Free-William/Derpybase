@@ -1,0 +1,13 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+r_all,All risks,table,risk,,,,ref,
+r_over,Over appetite,table,risk,,,over_appetite != '',ref,
+r_mine,I own,table,risk,,,owner == me(),ref,
+r_untreated,Not yet treated,table,risk,,,status == 'Identified' or status == 'Assessed',ref,
+c_all,All controls,table,control,,,,ref,
+c_bad,Ineffective,table,control,,,effectiveness == 'Ineffective',ref,
+c_untested,Not tested,table,control,,,effectiveness == 'Not tested',ref,
+c_mine,I own,table,control,,,owner == me(),ref,
+i_all,All issues,table,issue,,,,ref,
+i_open,Open,table,issue,,,status != 'Closed',ref,
+i_overdue,Overdue,table,issue,,,overdue != '',ref,
+i_mine,I own,table,issue,,,owner == me(),ref,

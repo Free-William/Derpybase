@@ -25,7 +25,7 @@ async function open(url, {name, W = 1000, H = 625, settle = 800} = {}){
     fs.writeFileSync(path.join(dir, file), Buffer.from(f.data, 'base64'));
     frames.push({file, t: f.metadata.timestamp});
   });
-  const cap = {page, W, H, errs,
+  const cap = {page, W, H, errs, frames, dir,
     async start(){ on = true; await cdp.send('Page.startScreencast', {format: 'png', everyNthFrame: 1}); await page.waitForTimeout(150); },
     // eased pointer move; ms scales with distance unless given
     async move(x, y, ms){

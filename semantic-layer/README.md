@@ -1,4 +1,4 @@
-# Semantic layer (DRAFT)
+# Semantic layer and DERPYBase Studio
 
 Part two of the semantic-layer work: **DERPYBase Studio**, a working developer interface for a semantic layer. Part one, the architecture and its reference code, is in [`docs/12-the-semantic-layer.md`](../docs/12-the-semantic-layer.md) and [`kernel/semantic_layer.py`](../kernel/semantic_layer.py). The UX design is in [`docs/13-semantic-layer-ux.md`](../docs/13-semantic-layer-ux.md). The **Power BI · Tableau** tab (import, author, export native files with a receipt) is in [`docs/14-studio-bi-roundtrip.md`](../docs/14-studio-bi-roundtrip.md) (draft).
 
@@ -28,6 +28,6 @@ python3 -m unittest test_tall_table_bridge
 
 **How it works: the tall table** (same doc, draft): `tall_table.html` follows one real claim row as it tips over into tall rows, gains tags, lands in the one tall table and gets read by reports, told three ways (a tower of rows, baggage tags, index cards in one drawer).
 
-**Status:** DRAFT, proposed. Built by Claude sessions on 2026-11-30 in a Claude Code cloud container, not the team's sandbox. Not reviewed. The numbers come from a simplified stage-A build, not the flagship build, and haven't been compared with the sealed answer key. The field context was written after its author opened the planted-case list, so it isn't blind.
+**Status:** built and run, on invented data. Studio was first built by Claude sessions on 2026-11-30 and has grown since: the chart engine with Tableau native and Power BI native targets ([`ux/viz/`](ux/viz/README.md)), snap pieces ([`ux/snap/`](ux/snap/README.md)), and dashboard slicers and click-to-cross-filter ([`ux/dash/`](ux/dash/README.md)). Each part has witness checks with known-bad cases and a mutation suite, and fresh-context reviewers read each change; [STATUS.md](../STATUS.md) says which reviews came from another model family. The numbers come from a simplified stage-A build, not the flagship build, and haven't been compared with the sealed answer key. The field context was written after its author opened the planted-case list, so it isn't blind.
 
 **Second example: a tabletop campaign.** [`campaign/`](campaign/README.md) is a level-up advisor on the same pattern: campaign history plus SRD 5.2.1 rules in one semantic layer, an AI that builds the dashboard visibly, and picks that reach the character sheet through the gate. Design: [`docs/25-studio-campaign.md`](../docs/25-studio-campaign.md).

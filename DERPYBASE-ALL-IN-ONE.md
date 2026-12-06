@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-06T00:22Z from commit `67379bb2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-06T01:49Z from commit `e2272b79` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 9212a90b6c3bd6ffdbf32319a022ac8496d1e4144bca0a602deaaaca13d18edb  AGENTS.md
-e0e82a9e083980dd45b5e6742ddfddbd5b1fc4885f7caf74ab6275af81d52942  README.md
+8bdea49471f1ffe288dfc3a0f98c899b611c35790d1c902440fb9e8dc5e471fb  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 75d98ffe1a46053ed74ea1772931bc1dd064cb201788bb9d3388554f4098c2bc  STATUS.md
@@ -402,15 +402,15 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-story-so-far"><img align="right" width="176" height="110" src="docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
 
-**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, and finance close.
+**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,600 lines together); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). Studio as launched, every tab with the semantic layer, kernel and BI export, is about 33,000 lines, against 784,068 for Superset. The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, and finance close.
 
 <br clear="right">
 
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img align="right" width="176" height="110" src="docs/gallery/thumbs/row-app-service-desk.gif" alt="A service desk made of rows fills in as its clock replays three weeks of tickets."></a>
 
-**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: across the whole project, [246 of 246 deliberate breaks were caught](docs/22-the-story-so-far.md#fast-and-tight) in six suites. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and [all 125 are fixed](docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent.
+**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: across the project, [963 of 963 deliberate breaks were caught](docs/22-the-story-so-far.md#fast-and-tight) in fourteen suites, 417 of them in Studio alone. Fresh reviewers who didn't write the code found problems like a script-injection hole, a way past a rules gate, drill-down that showed claims to an audience that couldn't read them and a Power BI re-publish that deleted report pages, and [each was fixed before it landed](docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, Postgres, Studio and Tableau Desktop agree to the cent, and our charts now run inside real Tableau and Power BI Desktop. The checks also missed something: the Build tab passed every one and still fell short on basic usability, so [a usability floor against Tableau and Power BI](docs/22-the-story-so-far.md#the-mistakes-we-kept) is now a gate.
 
-With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit for the kernel's store that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
+With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit for the kernel's store that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)). By 5 December, 103 pull requests in, Studio had launched on `master` with its own site, Power BI and Apache's open semantic standard had joined Tableau, and the blind tests had run four rounds, losses included ([3 December](docs/22-the-story-so-far.md#3-december-power-bi-real-charts-and-a-test-we-lost-on-purpose), [4 and 5 December](docs/22-the-story-so-far.md#4-and-5-december-launch-ready-and-inside-the-real-tools)).
 
 <br clear="right">
 

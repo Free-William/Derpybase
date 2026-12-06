@@ -333,3 +333,7 @@ header > .rw-transport{order:4;flex-basis:100%;gap:8px 10px}
 .rw-keys button{margin-top:10px;padding:5px 16px;border-radius:7px;border:1px solid var(--f-accent,#4b3fd1);background:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);font-weight:700}
 .rw-keys button:focus-visible{outline:2px solid var(--f-ink,#1c1c21);outline-offset:2px}
 @media (max-width:700px){.rw-keys th{white-space:normal}}
+/* the sticky name column also covers the panel's padding to its left and the gap to its right, so no step shows round it */
+.rw-grid .rw-head::before,.rw-grid .rw-head::after{content:"";position:absolute;top:-2px;bottom:-2px;background:inherit}
+.rw-grid .rw-head::before{right:100%;width:14px}
+.rw-grid .rw-head::after{left:100%;width:8px}

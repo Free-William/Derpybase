@@ -1,0 +1,5 @@
+id,name,slots
+grid,Two by two,0 0 .5 .5|.5 0 .5 .5|0 .5 .5 .5|.5 .5 .5 .5
+hero,One big and two,0 0 1 .55|0 .55 .5 .45|.5 .55 .5 .45
+side,One tall and two,0 0 .55 1|.55 0 .45 .5|.55 .5 .45 .5
+row,Three across,0 0 .3334 1|.3334 0 .3333 1|.6667 0 .3333 1

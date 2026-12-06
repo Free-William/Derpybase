@@ -36,7 +36,7 @@ const MELODIC = ['attack', 'release'];
 // A step's dials (notes.csv), each drawn as a lane of bars under the grid. vel is velocity; the others came in round two.
 const STEPD = {
   semi: {label: 'Pitch', lo: -12, hi: 12, step: 1, whole: true, mid: 0, def: '0', fmt: v => (v > 0 ? '+' : '') + v + ' st', tip: 'Pitch: semitones up or down for this step'},
-  gate: {label: 'Gate', lo: .1, hi: 4, step: .05, def: '1', fmt: v => v + (v === 1 ? ' step' : ' steps'), tip: 'Gate: how long the note is held, in steps'},
+  gate: {label: 'Gate', lo: .1, hi: 16, step: .05, def: '1', fmt: v => v + (v === 1 ? ' step' : ' steps'), tip: 'Gate: how long the note is held, in steps'},
   chance: {label: 'Chance', lo: 0, hi: 1, step: .05, def: '1', fmt: v => Math.round(v * 100) + '%', tip: 'Chance: how likely the step is to play each time round'},
   ratchet: {label: 'Ratchet', lo: 1, hi: 4, step: 1, whole: true, def: '1', fmt: v => v === 1 ? 'once' : v + ' hits', tip: 'Ratchet: the step repeats 1 to 4 times inside itself'},
 };
@@ -540,6 +540,8 @@ function act(a, el){
     case 'tap': tap(); return;
     case 'keys': keysSheet(true); return;
     case 'ximport': { const f = $('[data-ximport]'); f && f.click(); return; }
+    case 'xscore': { const f = $('[data-xscore]'); f && f.click(); return; }
+    case 'xmxl': { const x = window.ROWDY_MXL.write(R, songList(), 'Rowdy song'); download('rowdy-song.musicxml', new Blob([x], {type: 'application/vnd.recordare.musicxml+xml'})); say(`Downloaded the song as MusicXML: ${(x.match(/<score-part /g) || []).length} parts, ${songSteps() ? (x.match(/<measure /g) || []).length / Math.max(1, (x.match(/<score-part /g) || []).length) : 0} measures.`); return; }
     case 'xcsv': download('rowdy-song.csv', new Blob([songCSV()], {type: 'text/csv'})); say('Downloaded the song as CSV rows.'); return;
     case 'xedits': download('rowdy-edits.csv', new Blob([editsCSV()], {type: 'text/csv'})); say('Downloaded the edits as CSV rows.'); return;
     case 'xwav': { const was = el.innerHTML; el.disabled = true; el.textContent = 'Rendering…'; wavFile().then(b => { download('rowdy-song.wav', b.blob); say(`Rendered the song to a WAV file, ${b.seconds.toFixed(1)} seconds.`); }).finally(() => { el.disabled = false; el.innerHTML = was; }); return; }
@@ -559,6 +561,7 @@ function wire(){
   document.addEventListener('input', e => { const t = e.target;
     if (t.dataset.mix){ const [id, k] = t.dataset.mix.split('.'); MIX(id)[k] = fmt(+t.value); apply(A); const o = t.nextElementSibling, f = MIXOUT[k]; if (o && f){ o.textContent = f(+t.value); t.setAttribute('aria-valuetext', f(+t.value)); } }
     else if (t.dataset.fx && t.type === 'range'){ const [u, p] = t.dataset.fx.split('.'); setFx(u, p, +t.value); apply(A); paintTransport(); } });
+  const rd0 = $('.rw-receipt'); if (rd0) rd0.addEventListener('click', e => { if (e.target === rd0 || e.target.closest('[data-receiptclose]')) rd0.close ? rd0.close() : rd0.removeAttribute('open'); });
   const kd0 = $('.rw-keys'); if (kd0){ kd0.addEventListener('close', () => { if (keysFrom && keysFrom.isConnected) keysFrom.focus(); keysFrom = null; }); kd0.addEventListener('click', e => { if (e.target === kd0 || e.target.closest('[data-keysclose]')) keysSheet(false); }); }
   document.addEventListener('change', e => { const t = e.target;
     if (t.dataset.mix){ commit(['grid']); }
@@ -572,7 +575,8 @@ function wire(){
     else if (t.matches('[data-secpat]')){ songList()[+t.closest('[data-sec]').dataset.sec].pattern = t.value; commit(['song', 'pats']); }
     else if (t.matches('[data-seclabel]')){ songList()[+t.closest('[data-sec]').dataset.sec].label = t.value.trim().slice(0, 24); commit(['song']); }
     else if (t.matches('[data-load]')) load(t.dataset.load, t.files && t.files[0], t);
-    else if (t.matches('[data-import],[data-ximport]')) importSong(t.files && t.files[0], t); });
+    else if (t.matches('[data-import],[data-ximport]')) importSong(t.files && t.files[0], t);
+    else if (t.matches('[data-xscore]')) importScore(t.files && t.files[0], t); });
   // the Export menu from the keyboard: arrows, Home, End, Space; Escape closes it; ArrowDown on the button opens it
   document.addEventListener('keydown', e => { const t = e.target;
     if (t.matches && t.matches('[data-act="xmenu"]') && e.key === 'ArrowDown'){ e.preventDefault(); xmenu(true); return; }
@@ -845,6 +849,31 @@ function importSong(file, input){ const msg = $('.rw-importmsg'); if (!file) ret
     if (r.bad){ const m = `Not imported: ${r.bad.slice(0, 3).join('; ')}${r.bad.length > 3 ? '…' : ''}`; msg.textContent = m; FEEL.play('refuse'); say(m); toast(m); return; }
     stop(); R = r.T; say(`Imported a song: ${R.notes.length} notes in ${R.patterns.length} patterns.`); commit(); renderAll(); const m = `Imported ${Object.keys(COLS).reduce((a, t) => a + R[t].length, 0)} rows.`; $('.rw-importmsg').textContent = m; toast(m, true); FEEL.play('done'); };
   rd.readAsText(file); }
+// Sheet music (MusicXML, .mxl) or a Standard MIDI File, made into rows by musicxml.js and checked by the same rules as
+// any song; what doesn't fit is held and listed in the receipt sheet. The whole import is one edit, so Undo takes it back.
+async function parseScore(buf, name){ const M = window.ROWDY_MXL; let r;
+  try { const magic = String.fromCharCode(...new Uint8Array(buf.slice(0, 4)));
+    if (magic === 'MThd') r = M.readMidi(buf, R, name);
+    else if (magic.startsWith('PK')) r = M.read(await M.unzipScore(buf), R);
+    else r = M.read(new TextDecoder().decode(buf), R);
+  } catch (e) { r = {bad: [String(e && e.message || e)]}; }
+  if (!r.bad){ const bad = problems(r.T); if (bad.length) r = {bad: bad.map(b => 'the rows it made break a rule: ' + b), T: r.T}; }
+  return r; }
+async function importScore(file, input){ if (!file) return;
+  const r = await parseScore(await file.arrayBuffer(), file.name);
+  if (input) input.value = '';
+  return takeScore(r, file.name); }
+function takeScore(r, name){
+  if (!r.bad){ const bad = problems(r.T); if (bad.length) r = {bad}; }
+  if (r.bad){ const m = `Not imported: ${r.bad.slice(0, 3).join('; ')}${r.bad.length > 3 ? '…' : ''}`; FEEL.play('refuse'); say(m); toast(m); return r; }
+  stop(); R = r.T; S.pattern = R.patterns[0].pattern; S.mode = 'song'; S.from = 0; commit(); renderAll();
+  const sum = `${name || r.title}: ${R.channels.length} channels, ${R.patterns.length} patterns from ${r.played} bars${r.bpm ? `, ${Math.round(r.bpm)} bpm` : ''}. ${r.receipt.length ? r.receipt.length + ' thing' + (r.receipt.length > 1 ? 's' : '') + ' held or changed, listed below.' : 'Nothing held.'}`;
+  const d = $('.rw-receipt'); if (d){ $('.rw-receipt-sum', d).textContent = sum; const L = $('.rw-receipt-list', d); L.textContent = '';
+    if (r.receipt.length){ const tb = document.createElement('table'), hr = tb.insertRow(); ['Bar', 'Part', 'What', 'Why'].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+      r.receipt.slice(0, 200).forEach(x => { const tr = tb.insertRow(); [x.measure, x.part, x.what, x.why].forEach(v => { tr.insertCell().textContent = v; }); }); L.appendChild(tb);
+      if (r.receipt.length > 200){ const p = document.createElement('p'); p.className = 'rw-hint'; p.textContent = `…and ${r.receipt.length - 200} more.`; L.appendChild(p); } }
+    if (d.showModal && !d.open) d.showModal(); else d.setAttribute('open', ''); const c = d.querySelector('[data-receiptclose]'); c && c.focus(); }
+  say(sum); toast(`Imported ${name || r.title}.`, true); FEEL.play('done'); S.lastImport = r; return r; }
 // Inside the Claude artifact viewer a page can't start downloads itself; it asks the viewer's downloads capability
 // instead (window.claude.use), which saves CSV but not WAV or MIDI. Everywhere else, a plain link does it.
 let DL = null;
@@ -883,6 +912,6 @@ function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.ro
   const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }
 
 function init(){ boot(); renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), ringFor: v => Balls.ring(v), cues: () => Balls.cues(), tap, tapDone, history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+window.ROWDY = {importScore, takeScore, parseScore, rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), ringFor: v => Balls.ring(v), cues: () => Balls.cues(), tap, tapDone, history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

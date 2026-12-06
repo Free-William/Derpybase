@@ -337,3 +337,10 @@ header > .rw-transport{order:4;flex-basis:100%;gap:8px 10px}
 .rw-grid .rw-head::before,.rw-grid .rw-head::after{content:"";position:absolute;top:-2px;bottom:-2px;background:inherit}
 .rw-grid .rw-head::before{right:100%;width:14px}
 .rw-grid .rw-head::after{left:100%;width:8px}
+.rw-sheet{max-height:calc(100vh - 40px);overflow:auto;padding:16px 18px;border:1px solid var(--f-line,#e4e2dc);border-radius:12px;background:var(--f-panel,#fff);color:var(--f-ink,#1c1c21);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.rw-sheet::backdrop{background:rgba(10,10,20,.45)}
+.rw-sheet h2{margin:0 0 10px;font-size:16px}
+.rw-receipt{max-width:min(760px,calc(100vw - 24px))}
+.rw-receipt table{border-collapse:collapse;width:100%;font-size:13px}
+.rw-receipt th,.rw-receipt td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--f-line,#e4e2dc);vertical-align:top}
+.rw-receipt-list{max-height:50vh;overflow:auto}

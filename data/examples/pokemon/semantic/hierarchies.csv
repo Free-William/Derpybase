@@ -1,0 +1,4 @@
+id,name,levels
+H1,evolution,chain_id > stage > species_id > id (form)
+H2,generation,species_generation > species_id > id (form)
+H3,type,type_1 > type_2 > id

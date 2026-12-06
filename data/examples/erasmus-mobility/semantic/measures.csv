@@ -1,0 +1,7 @@
+name,label,table,expr,unit,meaning
+participants,Participants,fact_mobility,sum(participants),people,People who travelled (or met nationally)
+mobilities,Mobilities,fact_mobility,count(mobility_id),rows,Published rows (groups)
+transnational_share,Transnational share,fact_mobility,sum(participants) where is_transnational = 1 / sum(participants),share,Participants who crossed a border
+avg_duration,Average length,fact_mobility,sum(duration_days * participants) / sum(participants),days,Days per participant
+fewer_opp_share,Fewer-opportunities share,fact_mobility,sum(participants) where fewer_opportunities = 'Yes' / sum(participants),share,Participants with fewer opportunities
+flow_participants,Participants in a flow,flow_country_year,sum(participants),people,For Sankey and network edges between countries

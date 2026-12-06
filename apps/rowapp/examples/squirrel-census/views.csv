@@ -1,0 +1,9 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+sightings,Sightings,table,sighting,,name|day|shift|hectare|age|primary_fur|highlight_fur|location|height_ft|approaches|runs_from|other_activities,,-day,
+fur,By main fur colour,bars,sighting,primary_fur,,,,
+age,By age,bars,sighting,age,,,,
+northsouth,Sightings by grid row (south to north),bars,sighting,grid_row,,,,
+friendly,Came up to people: by grid row,bars,sighting,grid_row,,approaches == 'yes',,
+up,Above ground: by grid column,bars,sighting,grid_column,,location == 'Above Ground',,
+count,Sightings over the census,trend,sighting,,,,,
+shift,Morning or afternoon,bars,sighting,shift,,,,

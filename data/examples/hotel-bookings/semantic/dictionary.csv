@@ -1,0 +1,53 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+fact_booking,booking_id,One booking (row number in the published file),text,,,key,,(row order)
+fact_booking,hotel_id,Which of the two hotels,code,,H1|H2,dimension,,hotel
+fact_booking,arrival_date,Day the guests were due to arrive,date,,,date,,arrival_date_year + arrival_date_month + arrival_date_day_of_month
+fact_booking,lead_time_days,Days between making the booking and the arrival date,integer,days,,measure,,lead_time
+fact_booking,weekend_nights,Saturday or Sunday nights booked,integer,nights,,measure,,stays_in_weekend_nights
+fact_booking,week_nights,Monday to Friday nights booked,integer,nights,,measure,,stays_in_week_nights
+fact_booking,nights,All nights booked (weekend plus week),integer,nights,,measure,,stays_in_weekend_nights + stays_in_week_nights
+fact_booking,adults,Adults on the booking,integer,people,,measure,,adults
+fact_booking,children,Children on the booking,integer,people,,measure,held: not recorded in the source,children
+fact_booking,babies,Babies on the booking,integer,people,,measure,,babies
+fact_booking,meal_code,Meal package booked,code,,BB|HB|FB|SC|Undefined,dimension,,meal
+fact_booking,country_code,Guest's country of origin (ISO 3166-1 alpha-3; the authors note CN and TMP as recorded),code,,,dimension,not recorded,country
+fact_booking,market_segment,Market segment,code,,Online TA|Offline TA/TO|Groups|Direct|Corporate|Complementary|Aviation,dimension,held: recorded as Undefined,market_segment
+fact_booking,distribution_channel,How the booking reached the hotel,code,,TA/TO|Direct|Corporate|GDS,dimension,held: recorded as Undefined,distribution_channel
+fact_booking,is_repeated_guest,The guest had stayed before,boolean,,0|1,dimension,,is_repeated_guest
+fact_booking,previous_cancellations,The guest's earlier bookings that were canceled,integer,bookings,,measure,,previous_cancellations
+fact_booking,previous_stays,The guest's earlier bookings that were not canceled,integer,bookings,,measure,,previous_bookings_not_canceled
+fact_booking,reserved_room_type,Room type booked (codes anonymised by the authors),code,,A|B|C|D|E|F|G|H|L|P,dimension,,reserved_room_type
+fact_booking,assigned_room_type,Room type given at check-in or later (same codes),code,,A|B|C|D|E|F|G|H|I|K|L|P,dimension,,assigned_room_type
+fact_booking,room_changed,The room given differs from the one booked,boolean,,0|1,dimension,,reserved_room_type != assigned_room_type
+fact_booking,booking_changes,Changes made to the booking before arrival or cancellation,integer,changes,,measure,,booking_changes
+fact_booking,deposit_type,Deposit taken,code,,No Deposit|Non Refund|Refundable,dimension,,deposit_type
+fact_booking,agent_id,Travel agency that made the booking (anonymised ID),code,,,dimension,no agency,agent
+fact_booking,company_id,Company or entity that pays (anonymised ID),code,,,dimension,no company,company
+fact_booking,days_on_waiting_list,Days on the waiting list before confirmation,integer,days,,measure,,days_in_waiting_list
+fact_booking,customer_type,Kind of booking,code,,Transient|Transient-Party|Contract|Group,dimension,,customer_type
+fact_booking,adr_eur,Average daily rate: lodging revenue divided by nights,decimal,EUR,,measure,held: outside a plausible range,adr
+fact_booking,parking_spaces,Car parking spaces asked for,integer,spaces,,measure,,required_car_parking_spaces
+fact_booking,special_requests,Special requests (twin bed or high floor for example),integer,requests,,measure,,total_of_special_requests
+fact_booking,is_canceled,The booking was canceled (no-shows count as not canceled here; see reservation_status),boolean,,0|1,dimension,,is_canceled
+fact_booking,reservation_status,Last status,code,,Check-Out|Canceled|No-Show,dimension,,reservation_status
+fact_booking,status_date,Day the last status was set,date,,,date,,reservation_status_date
+dim_hotel,hotel_id,Hotel key,code,,H1|H2,key,,
+dim_hotel,name,Hotel kind,text,,,attribute,,
+dim_hotel,region,Where it is (the authors give only the region),text,,,attribute,,
+dim_hotel,source_name,The name in the published file,text,,,attribute,,hotel
+dim_meal,meal_code,Meal package key,code,,,key,,meal
+dim_meal,meaning,What the package includes,text,,,attribute,,
+dim_market_segment,market_segment,Segment key,code,,,key,,market_segment
+dim_market_segment,meaning,What the segment means,text,,,attribute,,
+dim_channel,distribution_channel,Channel key,code,,,key,,distribution_channel
+dim_channel,meaning,What the channel means,text,,,attribute,,
+dim_country,country_code,Country key (ISO 3166-1 alpha-3),code,,,key,,country
+dim_country,bookings,Bookings from the country in the whole file,integer,bookings,,attribute,,
+dim_date,date,Calendar day,date,,,key,,
+dim_date,year,Year,integer,,,attribute,,
+dim_date,quarter,Quarter,text,,,attribute,,
+dim_date,month,Month,month,,,attribute,,
+dim_date,iso_week,ISO week,text,,,attribute,,
+dim_date,weekday,Day of the week,code,,Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday,attribute,,
+dim_date,is_weekend,Saturday or Sunday,boolean,,0|1,attribute,,
+dim_date,season,Northern-hemisphere season,code,,Winter|Spring|Summer|Autumn,attribute,,

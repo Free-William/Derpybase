@@ -640,7 +640,7 @@ function newSheet(copyOf){
   WB.sheets.splice(base ? copyOf + 1 : WB.sheets.length, 0, {name, spec});
   useSheet(base ? copyOf + 1 : WB.sheets.length - 1);
 }
-function delSheet(i){ if (WB.sheets.length < 2) return toast('A workbook keeps at least one sheet'); const nm = WB.sheets[i].name; WB.sheets.splice(i, 1); WB.cur = Math.min(WB.cur > i ? WB.cur - 1 : WB.cur, WB.sheets.length - 1); const sp = WB.sheets[WB.cur].spec; SK.forEach(k => { if (k in sp) state[k] = JSON.parse(JSON.stringify(sp[k])); }); renderAll(); paintSheets(); toast(`${nm} deleted (Ctrl+Z won't bring a sheet back; Duplicate first to keep a copy)`); }
+function delSheet(i){ if (WB.sheets.length < 2) return toast('A workbook keeps at least one sheet'); WB.sheets[WB.cur].spec = specNow(); const nm = WB.sheets[i].name; WB.sheets.splice(i, 1); WB.cur = Math.min(WB.cur > i ? WB.cur - 1 : WB.cur, WB.sheets.length - 1); const sp = WB.sheets[WB.cur].spec; SK.forEach(k => { if (k in sp) state[k] = JSON.parse(JSON.stringify(sp[k])); }); renderAll(); paintSheets(); toast(`${nm} deleted (Ctrl+Z won't bring a sheet back; Duplicate first to keep a copy)`); }
 const strip = document.createElement('div'); strip.className = 'dsheets'; strip.id = 'dsheets'; strip.setAttribute('role', 'tablist'); strip.setAttribute('aria-label', 'Sheets');
 function paintSheets(){
   const vb = $('#vizbox'); if (vb && strip.previousElementSibling !== vb) vb.after(strip);

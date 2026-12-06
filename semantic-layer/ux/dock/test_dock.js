@@ -350,6 +350,33 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
     state.rows = ['payer']; renderAll(); return r; });
   check('one press on Sort sorts largest first, then smallest, then natural', so.has && so.s1 === 'desc' && so.desc && so.s2 === 'asc' && so.s3 === '', so);
   check('known-bad: a time axis refuses Sort and says why', so.timed === '' && so.off === 'true' && /time order/.test(so.toast), so);
+  // checker findings on PR 108: each fix has a check that fails without it
+  const sd = await p.evaluate(async () => {
+    DOCK.newSheet(); DOCK.useSheet(0); state.rows = ['specialty']; renderAll(); await new Promise(r => setTimeout(r, 100));
+    const other = DOCK.WB.sheets.length - 1; DOCK.delSheet(other); await new Promise(r => setTimeout(r, 100));
+    return {rows: state.rows.join(','), n: DOCK.WB.sheets.length}; });
+  check('deleting another sheet keeps the unsaved edits on this one', sd.rows === 'specialty', sd);
+  const pt = await p.evaluate(async () => {
+    state.rows = ['payer']; state.vals = ['paid']; state.viz = 'bars'; state.vfil = [{d: 'payer', vals: [String(DOCK.valuesOf('payer')[0])], keep: true}]; renderAll();
+    const spec = pin('checker tile'); state.dash = state.dash.filter(t => t !== spec);
+    const n = sp => withSpec(sp, () => runQuery().rows.length); const r = {saved: !!(spec.vfil || []).length, withF: n(spec)};
+    state.vfil = []; renderAll(); r.cleared = n(spec);
+    // a tile saved before value filters existed reads as having none, whatever Build has
+    const old = Object.assign({}, spec); delete old.vfil; state.vfil = [{d: 'payer', vals: [String(DOCK.valuesOf('payer')[0])], keep: true}]; r.old = n(old); state.vfil = []; renderAll(); r.all = runQuery().rows.length;
+    return r; });
+  check('a pinned tile keeps its keep-only filter after Build clears it', pt.saved && pt.withF === 1 && pt.cleared === 1, pt);
+  check('a tile saved without value filters ignores the ones Build has', pt.old === pt.all && pt.all > 1, pt);
+  const drl = await p.evaluate(async () => {
+    state.rows = ['specialty']; state.vals = ['paid']; state.viz = 'table'; state.vfil = []; renderAll();
+    const Q = window.__lastQ, k = Object.keys(RS(Q, 'paid')).find(x => x !== '__tot') || null;
+    const count = () => { drill(k, 'paid'); const h = [...document.querySelectorAll('#wiki h3')].find(x => /Settled claim chains/.test(x.textContent)); return h ? +h.textContent.replace(/\D+/g, '') : -1; };
+    const all = count(); state.vfil = [{d: 'payer', vals: [String(DOCK.valuesOf('payer')[0])], keep: true}]; renderAll(); const kept = count();
+    state.vfil = []; state.viz = 'bars'; state.rows = ['payer']; renderAll(); return {k: !!k, all, kept}; });
+  check('the rows behind a number honor the keep-only filters', drl.k && drl.all > 0 && drl.kept >= 0 && drl.kept < drl.all, drl);
+  const pa = await p.evaluate(() => [['where does the money go by specialty', 'specialty'], ['who costs the most by specialty', 'specialty'], ['can I trust these numbers by specialty', 'specialty'], ['where does the money go', null], ['data quality by payer', null]]
+    .map(([a, d]) => { const P = agentPlan(a); return {a, d, title: P.title, rows: P.tiles.map(t => t.rows.join(',')).join('|')}; }));
+  check('an everyday ask that names a breakdown keeps it', pa.filter(x => x.d).every(x => x.rows.split('|').every(r => r.includes(x.d))), pa);
+  check('an everyday ask on its own still builds the whole dashboard', pa[3].title === 'cost' && pa[4].title === 'data quality', pa);
   // the chart bar's buttons survive a redraw, so one press and a second press work on the same button
   await p.evaluate(() => { state.rows = ['payer', 'month']; renderAll(); }); const sb = await p.$('#vizbox [data-dswap]'); await p.evaluate(() => { state.viz = 'line'; renderAll(); });
   const sbs = await p.$('#vizbox [data-dswap]'); const same = sb && sbs ? await p.evaluate(([x, y]) => x === y, [sb, sbs]) : false;

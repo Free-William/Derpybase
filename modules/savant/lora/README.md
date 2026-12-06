@@ -20,19 +20,19 @@ python lora/eval_lora.py work/sft_held.jsonl work/run                          #
 python lora/eval_lora.py work/sft_heronwood.jsonl work/run                     # SV-6: real descriptions, unseen domain
 ```
 
-The eval files from SV-5 and SV-6 overwrite each other. Copy `work/run/eval_*.csv` aside between them, or pass a second run folder.
+Each eval writes its own pair of files, named for the model and the eval set (`eval_lora_sft_held.csv`, `eval_lora_sft_heronwood.csv`, ...).
 
 Expected time for SV-3: minutes on a CUDA GPU, a few hours on CPU. `--base` takes any Hugging Face causal model (SmolLM2-360M-Instruct is a smaller try). `run.json` records the base model, its revision, the seed and the training data's SHA-256.
 
 ## What to send back
 
-`work/run/run.json`, `train_log.csv`, `eval_base.csv`, `eval_lora.csv` (one per eval set), and the `eval_rows_*.csv` files: every output beside its truth, so a person can read them.
+`work/run/run.json`, `train_log.csv`, `eval_base_*.csv`, `eval_lora_*.csv` (one per eval set), and the `eval_rows_*.csv` files: every output beside its truth, so a person can read them.
 
 ## What it measures
 
 - **Valid JSON**, and **caption exact / word F1** against the truth (savant v0 on the same held-out set: 0.45 exact, 0.63 F1; on Heronwood 0.42 / 0.69).
 - **Three description checks a reader would make:** one or two sentences; names a money unit when the column is money; says not to add up a column whose truth is an average.
-- **On Heronwood, descriptions are the team's tribal knowledge** ("an assumed watermark, not proof of completeness"). No small model can know that. The question there is whether its draft is a useful start, so a person should read `eval_rows_lora.csv` beside the truth.
+- **On Heronwood, descriptions are the team's tribal knowledge** ("an assumed watermark, not proof of completeness"). No small model can know that. The question there is whether its draft is a useful start, so a person should read `eval_rows_lora_sft_heronwood.csv` beside the truth.
 
 ## Known limits of the data
 

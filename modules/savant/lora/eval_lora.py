@@ -7,7 +7,7 @@
 
 Scores per output: valid JSON; caption exact and word F1 against the truth; and three description checks a reader
 would make: it is one or two sentences, it names a money unit when the column is money, and it says not to add up a
-column whose truth is 'avg'. Writes RUN_DIR/eval_rows.csv (every output) and RUN_DIR/eval.csv (the scores).
+column whose truth is 'avg'. Writes RUN_DIR/eval_rows_<model>_<evalset>.csv (every output) and RUN_DIR/eval_<model>_<evalset>.csv (the scores).
 """
 import argparse
 import csv
@@ -71,7 +71,8 @@ def main(argv=None):
         for k, v in s.items():
             if v is not None:
                 tot.setdefault(k, []).append(v)
-    tag = "base" if x.base_only else "lora"
+    # one file pair per (model, eval set): SV-5 and SV-6 no longer overwrite each other
+    tag = ("base" if x.base_only else "lora") + "_" + os.path.splitext(os.path.basename(x.eval))[0]
     keys = ["subject", "domain", "output", "truth", "json", "caption exact", "caption word F1", "short", "unit",
             "no_add"]
     with open(os.path.join(x.run, "eval_rows_%s.csv" % tag), "w", newline="", encoding="utf-8") as f:

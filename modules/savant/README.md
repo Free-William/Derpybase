@@ -54,7 +54,7 @@ On the team's Heronwood source, bi-improve's own rules already propose most capt
 | [`heronwood.py`](heronwood.py), [`tpcds.py`](tpcds.py), [`ossie_blind.py`](ossie_blind.py) | The out-of-domain sets |
 | [`bridge.py`](bridge.py) | Into bi-improve |
 | [`lora/`](lora/README.md) | The language half: captions and descriptions from a LoRA on a small open model, for BEAST |
-| [`test_savant.py`](test_savant.py), [`mutate.py`](mutate.py) | 14 checks, each with the known-bad input it must reject; 13 of 13 deliberate breaks caught |
+| [`test_savant.py`](test_savant.py), [`mutate.py`](mutate.py) | 15 checks, each with the known-bad input it must reject; 15 of 15 deliberate breaks caught (the runner skips bytecode, so a same-size edit can't hide behind a stale .pyc) |
 
 ## What's next
 

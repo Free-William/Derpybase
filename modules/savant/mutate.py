@@ -21,6 +21,9 @@ M = [
  ("features.py", '                return [word[:j]] + (segment(tail, known) if tail not in known else [tail])', '                return [word]'),
  ("bridge.py", '        if r.get("status") != "proposed" or r.get("origin") != "savant":', '        if False:'),
  ("bridge.py", '        if have.get("value") not in (None, ""):', '        if False:'),
+ ("savant.py", '    pairs = [(a, b) for a, b in zip(vc, vp) if a not in (None, "") and b not in (None, "")]',
+  '    pairs = list(zip(vc, vp))'),
+ ("savant.py", '            rows = con.execute("select %s from %s limit %d"', '            rows = con.execute("select %s from %s order by random() limit %d"'),
  ("evaluate.py", '                    ok = p.get(attr) == a[attr]', '                    ok = attr in p'),
 ]
 caught = 0

@@ -1,0 +1,8 @@
+verb,template,max_hours
+merge-pr,"Merge pull request {target} ({p_method}), at commit {p_commit}, from {box}",24
+delete-branch,"Delete branch {target}, from {box}",24
+push-default,"Push {p_commit} to the default branch of {target}, from {box}",4
+write-as-owner,"Write switchboard batch {target} as you, from {box}",4
+install,"Install {target} on {box}",4
+run-command,"Run this command on {box}: {target}",1
+add-key,"Add another approval key for you on {box}: fingerprint {p_fingerprint}",1

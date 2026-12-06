@@ -1,0 +1,41 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+fact_mobility,mobility_id,One published row: a group travelling from one organisation to another (row number in the published file),text,,,key,,(row order)
+fact_mobility,project_id,Erasmus+ project reference,code,,,dimension,,project_reference
+fact_mobility,academic_year,Academic year the mobility falls in,code,,2014-2015|2015-2016|2016-2017|2017-2018|2018-2019|2019-2020,dimension,,academic_year
+fact_mobility,start_month,Month the mobility began,month,,,date,,mobility_start_month
+fact_mobility,end_month,Month the mobility ended,month,,,date,,mobility_end_month
+fact_mobility,duration_days,Length of the mobility,integer,days,,measure,,mobility_duration
+fact_mobility,activity,Kind of activity,code,,National youth meetings|Transnational youth meetings|Youth Exchanges - Programme Countries,dimension,,activity_mob
+fact_mobility,nationality,Participants' nationality (EU-style two-letter codes: EL is Greece; UK the United Kingdom),code,,,dimension,not recorded (the source has -),participant_nationality
+fact_mobility,gender,Participants' gender as recorded,code,,Female|Male|Undefined,dimension,,participant_gender
+fact_mobility,special_needs,Participants with special needs,code,,Yes|No,dimension,,special_needs
+fact_mobility,fewer_opportunities,Participants with fewer opportunities,code,,Yes|No,dimension,,fewer_opportunities
+fact_mobility,age,Participants' age,integer,years,,measure,held: outside 5 to 90,participant_age
+fact_mobility,sending_org_id,Sending organisation,code,,,dimension,,sending_country_code + sending_city + sending_organization
+fact_mobility,receiving_org_id,Receiving organisation,code,,,dimension,,receiving_country_code + receiving_city + receiving_organization
+fact_mobility,sending_country,Sending country,code,,,dimension,,sending_country_code
+fact_mobility,receiving_country,Receiving country,code,,,dimension,,receiving_country_code
+fact_mobility,is_transnational,Sending and receiving countries differ,boolean,,0|1,dimension,,sending_country_code != receiving_country_code
+fact_mobility,participants,Participants in the group,integer,people,,measure,,participants
+dim_organisation,org_id,Organisation key (a hash of country; city and name as published),code,,,key,,
+dim_organisation,name,Organisation name as published,text,,,attribute,,sending_organization / receiving_organization
+dim_organisation,erasmus_code,Erasmus organisation code,text,,,attribute,none published,sending_organisation_erasmus_code / receiving_organisation_erasmus_code
+dim_organisation,city,City as published (spellings vary; not merged),text,,,attribute,,sending_city / receiving_city
+dim_organisation,country_code,Country,code,,,dimension,,
+dim_organisation,sent,Participants it sent across the whole file,integer,people,,measure,,
+dim_organisation,received,Participants it received across the whole file,integer,people,,measure,,
+dim_project,project_id,Project reference,code,,,key,,project_reference
+dim_project,call_year,Year of the call,integer,,,attribute,,project_reference part 1
+dim_project,round,Call round,integer,,,attribute,,project_reference part 2
+dim_project,national_agency,National agency that funded it,code,,,attribute,,project_reference part 3
+dim_project,agency_country,Country of that agency,code,,,dimension,,project_reference part 3
+dim_project,key_action,Erasmus+ key action (KA347: youth dialogue meetings),code,,,attribute,,project_reference part 4
+dim_country,country_code,Country key,code,,,key,,
+dim_country,name,Country name,text,,,attribute,name not added (outside the programme area),
+dim_country,group,Programme status in 2014-2020,code,,EU member (then)|Programme country outside the EU|Partner country,attribute,,
+flow_country_year,flow_id,Year and country pair,text,,,key,,
+flow_country_year,academic_year,Academic year,code,,2014-2015|2015-2016|2016-2017|2017-2018|2018-2019|2019-2020,dimension,,
+flow_country_year,sending_country,From,code,,,dimension,,
+flow_country_year,receiving_country,To,code,,,dimension,,
+flow_country_year,mobilities,Published rows in the pair,integer,rows,,measure,,
+flow_country_year,participants,Participants in the pair,integer,people,,measure,,

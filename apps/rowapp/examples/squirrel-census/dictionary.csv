@@ -1,0 +1,31 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this entity is,code,,sighting,,census
+name,The census's tag: hectare + shift + date + number,text,,,,census
+hectare,Grid square of the park,text,,,,census
+grid_row,Grid row (1 at the south end to 42 at the north end),integer,,,,census
+grid_column,Grid column (A west to I east),code,,A|B|C|D|E|F|G|H|I,,census
+day,Day of the sighting,date,,,,census
+shift,Morning or late afternoon,code,,AM|PM,,census
+age,Age class,code,,Adult|Juvenile,not recorded,sighter
+primary_fur,Main fur colour,code,,Gray|Cinnamon|Black,not recorded,sighter
+highlight_fur,Highlight colours,text,,,none recorded,sighter
+location,Where the squirrel was when first seen,code,,Ground Plane|Above Ground,not recorded,sighter
+height_ft,How high it was (feet),integer,feet,,on the ground or not measured,sighter
+specific_location,Sighter's note on where,text,,,no note,sighter
+color_notes,Sighter's note on the fur,text,,,no note,sighter
+other_activities,Other activities noted,text,,,none noted,sighter
+running,Seen running,code,,yes,not seen,sighter
+chasing,Seen chasing,code,,yes,not seen,sighter
+climbing,Seen climbing,code,,yes,not seen,sighter
+eating,Seen eating,code,,yes,not seen,sighter
+foraging,Seen foraging,code,,yes,not seen,sighter
+kuks,Heard kukking (a chirpy call),code,,yes,not heard,sighter
+quaas,Heard quaaing (can mean a ground predator),code,,yes,not heard,sighter
+moans,Heard moaning (can mean an air predator),code,,yes,not heard,sighter
+tail_flags,Seen flagging its tail,code,,yes,not seen,sighter
+tail_twitches,Seen twitching its tail,code,,yes,not seen,sighter
+approaches,Came up to people,code,,yes,not seen,sighter
+indifferent,Indifferent to people,code,,yes,not seen,sighter
+runs_from,Ran from people,code,,yes,not seen,sighter
+lat,Latitude where it was seen,decimal,degrees,,,census
+long,Longitude where it was seen,decimal,degrees,,,census

@@ -1,0 +1,10 @@
+unit,param,value,about
+transport,bpm,100,Beats a minute; a step is a sixteenth note
+transport,swing,56,50 is straight; higher delays every second sixteenth
+echo,steps,3,"Echo time in sixteenth steps, so it follows the tempo"
+echo,feedback,0.38,How much of each echo comes back
+echo,tone,0.55,Each repeat gets darker
+reverb,seconds,1.8,How long the room rings
+master,level,0.85,The whole mix
+master,tone,0.62,"One soft low-pass over everything, as in Studio"
+master,limit,-14,"Threshold of the gentle limiter, in dB"

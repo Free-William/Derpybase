@@ -1,2 +1,4 @@
 key,value
 suite,python -W ignore -m unittest test_lint
+skips_ok,1
+needs,DERPY_TWB_XSD set so Tableau's schema check runs too (the one skip without it checks the vendor schema, not our code)

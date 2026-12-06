@@ -9,6 +9,11 @@ In old and new, \\n means a newline and \\\\ a backslash. FOLDER/mutate.csv (key
   suite     the command, run inside the folder's copy (default: python -m unittest; "python" means this interpreter)
   timeout   seconds per run (default 600)
   needs     what a full run wants from the environment, printed first (for example DERPY_PG_URL for Postgres)
+  skips_ok  how many skips are known to be harmless here (a check of an outside vendor's tool, not of our code)
+
+A skipped test can't catch anything, so the unmutated suite must also run with no skips (unittest "skipped=N",
+pytest "N skipped") beyond `skips_ok`: otherwise the run stops with exit 3 and names the skips, because survivors would mean only that
+a service such as Postgres was missing. --allow-skips runs anyway and labels the score PARTIAL.
 
 Every mutant runs in a fresh temporary tree that mirrors the repository: the folders it mutates are real copies, and
 everything else is a symbolic link back to the repository, so modules that import their neighbours still find them.
@@ -24,8 +29,8 @@ Verdicts, strictest first (as in semantic-layer/ux/mut_verdict.js, a crash is ne
   survived  the suite passed: not caught
   stale     `old` isn't in `file` exactly once: the row needs updating
 
-  python tools/mutate/run.py FOLDER [--only TEXT ...] [--suite CMD] [--timeout S]
-Exit 0 only when every mutant is caught (or errors). Standard library only.
+  python tools/mutate/run.py FOLDER [--only TEXT ...] [--suite CMD] [--timeout S] [--allow-skips]
+Exit 0 only when every mutant is caught (or errors) and no test skipped. Standard library only.
 """
 import argparse
 import csv
@@ -37,6 +42,7 @@ import subprocess
 import sys
 import tempfile
 
+SKIPS = re.compile(r"skipped=(\d+)|(\d+) skipped")
 FAILED = re.compile(r"^(FAIL: |FAIL )", re.M)
 ERRORED = re.compile(r"^ERROR: ", re.M)
 RAN = re.compile(r"^Ran (\d+) tests?", re.M)
@@ -71,7 +77,7 @@ def load(path):
 
 def settings(folder):
     p = os.path.join(folder, "mutate.csv")
-    s = {"suite": "python -m unittest", "timeout": "600", "needs": ""}
+    s = {"suite": "python -m unittest", "timeout": "600", "needs": "", "skips_ok": "0"}
     if os.path.exists(p):
         s.update({r["key"]: r["value"] for r in read_rows(p)})
     return s
@@ -176,6 +182,15 @@ def baseline(folder, suite, timeout, root=None):
         return run_suite(os.path.join(tmp, folder_rel), suite, timeout)
 
 
+def skipped(out):
+    """How many tests the suite skipped, from unittest's "skipped=N" or pytest's "N skipped"."""
+    return sum(int(a or b) for a, b in SKIPS.findall(out))
+
+
+def _skip_lines(out):
+    return [ln.strip() for ln in out.splitlines() if re.search(r"\bskipped\b", ln) and not SKIPS.search(ln)][:10]
+
+
 def _why(out):
     m = re.search(r"^(?:FAIL|ERROR):? ?([^\n]*)", out, re.M)
     if m:
@@ -190,6 +205,7 @@ def main(argv=None):
     ap.add_argument("--only", nargs="*", default=[], help="run only mutants whose why or old text contains one of these")
     ap.add_argument("--suite")
     ap.add_argument("--timeout", type=float)
+    ap.add_argument("--allow-skips", action="store_true", help="judge mutants even though some tests skip (PARTIAL)")
     a = ap.parse_args(argv)
     s = settings(a.folder)
     suite, timeout = a.suite or s["suite"], a.timeout or float(s["timeout"])
@@ -202,15 +218,22 @@ def main(argv=None):
     if rc != 0:
         print("the unmutated suite fails, so no mutant can be judged:\n" + out[-2000:])
         return 2
+    skips = max(0, skipped(out) - int(s["skips_ok"]))
+    if skips and not a.allow_skips:
+        print("the unmutated suite skips %d test(s), so survivors would only mean a missing service, not a gap:" % skips)
+        for ln in _skip_lines(out):
+            print("  " + ln)
+        print("set up what `needs` says and run again (the suite with -v names each skip), or pass --allow-skips for a PARTIAL score")
+        return 3
     tally = {}
     for m in rows:
         v, why = run_one(a.folder, m, suite, timeout)
         tally[v] = tally.get(v, 0) + 1
         print("%-8s %-48s %s" % (v.upper(), m["why"][:48], "" if v == "caught" else why), flush=True)
     counted = sum(tally.get(k, 0) for k in COUNTED)
-    print("%d of %d mutants caught" % (counted, len(rows)) +
+    print(("PARTIAL (%d tests skipped): " % skips if skips else "") + "%d of %d mutants caught" % (counted, len(rows)) +
           "".join("; %d %s" % (n, k) for k, n in sorted(tally.items()) if k != "caught"))
-    return 0 if counted == len(rows) else 1
+    return 0 if counted == len(rows) and not skips else 1
 
 
 if __name__ == "__main__":

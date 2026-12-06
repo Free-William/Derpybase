@@ -26,4 +26,4 @@ jobs:
       - name: The checker's tests
         run: python tools/dup-scan/test_check.py && python tools/mutate/test_run.py
       - name: The checker's mutants (every one must be caught)
-        run: python tools/mutate/run.py tools/dup-scan --suite "python test_check.py"
+        run: python tools/mutate/run.py tools/dup-scan

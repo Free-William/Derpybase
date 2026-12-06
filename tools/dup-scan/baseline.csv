@@ -1,0 +1,109 @@
+check,key,count,reason
+F,modules/bi-improve/improve.py::accept,1,Same function body in another file
+F,modules/bi-plugin/test_flows.js::pbivizContent,1,Same function body in another file
+F,modules/bi-plugin/test_hybrids.js::pbivizContent,1,Same function body in another file
+F,modules/pbi-improve/pbi_improve.py::accept,1,Same function body in another file
+F,semantic-layer/campaign/app.html::flyChip,1,Same function body in another file
+F,semantic-layer/ux/app.html::flyChip,1,Same function body in another file
+F,semantic-layer/ux/record/record_pull.js::drag,1,Same function body in another file
+F,semantic-layer/ux/record/record_snap.js::drag,1,Same function body in another file
+P,accent-token::apps/field-guide/shell.html,2,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::docs/drawn/index.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::docs/images/src/box_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::docs/images/src/check_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::docs/images/src/memory_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::docs/images/src/modules_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::docs/images/src/same_total_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::docs/images/src/story_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::installer/home/index.html,3,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/bi-blend/blend_page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/bi-improve/improve_page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/bi-plugin/core/hybrids.css,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/bi-three-ways/page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/data-io/io_page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/green/page.html,2,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/pbi-blend/two_tools_page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/switchboard/communities/board.template.html,2,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/switchboard/page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::project/ladder_page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::semantic-layer/campaign/app.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::semantic-layer/ux/app.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::semantic-layer/ux/architecture_app.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::semantic-layer/ux/tall_table_app.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::site/index.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::site/record/og_card.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::tools/core-line/map.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,audio-engine::apps/field-guide/shell.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::docs/cost-estimate/report.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::modules/green/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::modules/switchboard/communities/board.template.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::modules/switchboard/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::semantic-layer/ux/picker/picker.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::semantic-layer/ux/snap/kit.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::semantic-layer/ux/snap/snap.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,esc-helper::apps/field-guide/shell.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::apps/rowapp/shell.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::docs/cost-estimate/report.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::installer/home/index.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/bi-blend/blend_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/bi-improve/improve_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/bi-three-ways/app.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/data-io/io_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/dossier/home.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/green/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/pbi-blend/two_tools_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/switchboard/communities/board.template.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/switchboard/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::project/ladder_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/campaign/app.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/app.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/feel/toy.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/flow/journeys.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/flow/layers.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/flow/loops.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/flow/view.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/hybrids/entries/_scene-kit.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/hybrids/studio.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/hybtab/tab.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/journeys/dotflow.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/pipeline_app.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/snap/kit.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/viz/viz.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,mutation-runner-inplace::modules/bi-blend/mutate.py,2,Edits the real source file with no try/finally: a killed run leaves a mutated file in the tree
+P,mutation-runner-inplace::modules/bi-improve/mutate.py,2,Edits the real source file with no try/finally: a killed run leaves a mutated file in the tree
+P,mutation-runner-js-loose::modules/bi-plugin/mutations.js,2,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,2,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-js-loose::modules/bi-plugin/mutations_recipes.js,2,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-js-loose::modules/bi-three-ways/mutations.js,4,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-js-loose::semantic-layer/ux/feel/mutations.js,2,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-py::coordination/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/bi-improve/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/bi-lint/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/bi-publish/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/data-io/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/fleet/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/green/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/handover/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/ossie/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/pbi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/pbi-improve/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/switchboard/communities/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/switchboard/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,page-fill::apps/field-guide/build.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::modules/bi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::modules/bi-improve/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::modules/bi-three-ways/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::modules/data-io/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::modules/green/green.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::modules/pbi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::modules/switchboard/communities/communities.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::semantic-layer/campaign/embed.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::semantic-layer/ux/architecture_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::semantic-layer/ux/embed.py,2,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::semantic-layer/ux/explain_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::semantic-layer/ux/pipeline_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::semantic-layer/ux/store_studio.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,page-fill::semantic-layer/ux/tall_table_bridge.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
+P,vendored-deps::modules/bi-plugin/recipes/powerbi/node_modules,1,Installed packages committed to the repository

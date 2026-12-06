@@ -73,6 +73,8 @@ main.wb{display:grid;grid-template-columns:minmax(300px,360px) minmax(220px,260p
 @keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .cond .row1{display:flex;gap:6px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.dsseg button{padding:5px 10px;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.dsseg button[aria-pressed="true"] .badge{background:var(--s1)}
 .seg button{border:0;background:none;padding:3px 8px;font-size:12px;color:var(--ink2)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--s1);font-weight:600}
 .cond select{border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:var(--s1);max-width:170px}
@@ -162,6 +164,7 @@ details.rcpt dt{color:var(--ink3)} details.rcpt dd{margin:0;word-break:break-all
 .lrow .bars .a{top:0;background:var(--key)} .lrow .bars .b{top:8px;background:var(--ghost)}
 .lrow .x{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .klist{max-height:260px;overflow:auto}
+.klist td,.klist th{white-space:nowrap}
 .klist tr{cursor:pointer}
 .klist tr:hover td,.klist tr:focus td{background:var(--s2)}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--s1);font-size:12px;padding:6px 9px;border-radius:7px;z-index:60;max-width:260px;box-shadow:var(--shadow);opacity:0;transition:opacity .1s}
@@ -203,11 +206,12 @@ footer a{color:var(--ink2)}
 <body>
 <header class="top">
   <h1>Narrow, then explore<small>a tall-to-dashboard workbook · DERPYBase</small></h1>
+  <span class="seg dsseg" role="group" aria-label="Data set"><button data-ds="hotels" aria-pressed="true" title="119,390 real bookings at two hotels in Portugal">Hotel bookings <span class="badge star">real</span></button><button data-ds="claims" aria-pressed="false" title="12,000 invented members and their claims; members are the keys, claims the fact">Member claims <span class="badge held">synthetic</span></button></span>
   <span class="sp"></span>
   <div class="menu" id="storymenu"><button class="btn" aria-haspopup="true" aria-expanded="false" id="storybtn">▶ Play a story</button><div class="pop" role="menu" id="storypop"></div></div>
   <button class="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
   <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
-  <button class="btn" id="reset" title="Start again with every booking">Reset</button>
+  <button class="btn" id="reset" title="Start again with every key">Reset</button>
   <button class="btn" id="sound" aria-pressed="false" title="Sound is off until you press this; remembered in this browser">♪ Sound off</button>
   <button class="btn" id="captions" aria-pressed="false" title="A short line names each sound (works with sound off too)">CC</button>
   <button class="btn" id="calm" aria-pressed="false" title="Less motion">Less motion</button>
@@ -219,7 +223,7 @@ footer a{color:var(--ink2)}
   <li><b>The key set.</b> What comes out is a set of booking keys, nothing else: a count, a funnel, the expression in the <code>key_filter</code> grammar, and a file of keys you can take to Power BI, Tableau or SQL.</li>
   <li><b>Explore on the star.</b> The dashboard reads the star's measures only for those keys (a semi-join on the key). Its own clicks cross-filter the star and never change the key set. Its last card lists what the tall side knows about these keys that the star can't show, and any of those can be added back as a condition.</li>
 </ol></details>
-<main class="wb" id="wb"><div class="loading" id="loading">Unpacking 119,390 bookings…</div></main>
+<main class="wb" id="wb"><div class="loading" id="loading">Unpacking the data…</div></main>
 <footer id="foot"></footer>
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="cap" id="cap" aria-hidden="true"></div>
@@ -227,7 +231,8 @@ footer a{color:var(--ink2)}
 <aside class="drawer" id="drawer" aria-label="One booking's tall rows" aria-hidden="true" inert><header><h2 id="dtitle">Booking</h2><span class="sp"></span><button class="btn small" id="dclose" aria-label="Close">✕</button></header><div class="body" id="dbody"></div></aside>
 <div class="sr" id="live" aria-live="polite"></div>
 <script>/*ENGINE*/</script>
-<script id="data" type="application/json">/*DATA*/</script>
+<script id="data-hotels" type="application/json">/*DATA_HOTELS*/</script>
+<script id="data-claims" type="application/json">/*DATA_CLAIMS*/</script>
 <script>
 'use strict';
 const E = window.NarrowEngine;
@@ -236,12 +241,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt = n => n === null || n === undefined || Number.isNaN(n) ? '–' : Math.round(n).toLocaleString('en-US');
 const pct = (x, d) => x === null || x === undefined ? '–' : (100 * x).toFixed(d === undefined ? 1 : d) + '%';
 const eur = (x, d) => x === null || x === undefined ? '–' : '€' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + 'M' : Math.abs(x) >= 1e4 ? (x / 1e3).toFixed(0) + 'k' : x.toFixed(d === undefined ? 0 : d));
-let DS = null, EVERY = null, EVERYD = null;
+let DS = null, EVERY = null;
 
 // ---------------------------------------------------------------- state, undo, URL
 const S = { conds: [], filters: {}, ghost: true, tables: {}, name: '' };
 const hist = { past: [], future: [] };
-function snap(){ return JSON.stringify({conds:S.conds.map(c => ({op:c.op, attr:c.attr, values:c.values})), filters:S.filters}); }
+function snap(){ return JSON.stringify({ds: DS ? DS.set.id : 'hotels', conds:S.conds.map(c => ({op:c.op, attr:c.attr, values:c.values})), filters:S.filters}); }
 function undo(){ if (!hist.past.length) return; hist.future.push(snap()); restore(hist.past.pop()); render('undo'); feel('tap'); }
 function redo(){ if (!hist.future.length) return; hist.past.push(snap()); restore(hist.future.pop()); render('redo'); feel('tap'); }
 function change(fn, why, keepStory){ if (!keepStory) play.token = (play.token || 0) + 1; const before = snap(); fn(); if (snap() !== before){ hist.past.push(before); if (hist.past.length > 100) hist.past.shift(); hist.future = []; } render(why); }
@@ -251,11 +256,11 @@ function clean(o){
     const k = DS.attr[c.attr].values.length, vs = Array.isArray(c.values) ? [...new Set(c.values.map(Number).filter(v => Number.isInteger(v) && v >= 0 && v < k))] : [];
     const ops = i === 0 ? ['and', 'not'] : ['and', 'or', 'not']; return {op: ops.includes(c.op) ? c.op : 'and', attr: c.attr, values: vs};
   });
-  const filters = {}; for (const [d, v] of Object.entries(o.filters && typeof o.filters === 'object' ? o.filters : {})) if (E.STAR_DIMS.includes(d) && Number.isInteger(v) && v >= 0 && v < DS.attr[d].values.length) filters[d] = v;
+  const filters = {}; for (const [d, v] of Object.entries(o.filters && typeof o.filters === 'object' ? o.filters : {})) if (VIEW().dims.includes(d) && Number.isInteger(v) && v >= 0 && v < (DS.attr[d] ? DS.attr[d].values : DS.facts.claim.meta[d].values).length) filters[d] = v;
   return {conds, filters};
 }
 function restore(s){ const o = clean(JSON.parse(s)); S.conds = o.conds; S.filters = o.filters; }
-function fromHash(){ const m = location.hash.match(/#w=([\w-]+)/); if (!m) return false; try { restore(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))); return true; } catch(e){ S.conds = []; S.filters = {}; } return false; }
+function hashState(){ const m = location.hash.match(/#w=([\w-]+)/); if (!m) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))); return o && typeof o === 'object' ? o : null; } catch(e){ return null; } }
 
 // ---------------------------------------------------------------- feel: sound (off by default), captions, motion
 const PREF = (k, d) => { try { const v = localStorage.getItem('narrow.' + k); return v === null ? d : v === '1'; } catch(e){ return d; } };
@@ -292,7 +297,7 @@ function tween(el, to, render){ const from = +(el.dataset.v || 0); el.dataset.v 
 
 // ---------------------------------------------------------------- layout
 function layout(){
-  const tallOnly = DS.attrs.filter(a => !a.star).length;
+  const tallOnly = DS.attrs.filter(a => !a.star).length, PW = DS.n > 50000 ? 400 : 120, PH = Math.ceil(DS.n / PW);
   $('#wb').innerHTML = `
   <svg id="flowsvg" aria-hidden="true"><path class="base" id="fb1"/><path class="base" id="fb2"/><path class="run" id="fr1"/><path class="run" id="fr2"/><path class="run back" id="fr3"/></svg>
   <section class="pane narrow" id="p1" aria-labelledby="h1"><h2 id="h1"><span class="num">1</span>Narrow on the tall side</h2>
@@ -304,8 +309,8 @@ function layout(){
   <section class="pane keys" id="p2" aria-labelledby="h2"><h2 id="h2"><span class="num">2</span>The key set</h2>
     <div class="big" id="kcount" data-v="0">0</div><div id="kpct"></div>
     <div class="funnel" id="funnel" aria-label="Keys after each step"></div>
-    <div class="pix"><canvas id="pix" width="400" height="300" role="img" aria-label="Every booking as a pixel; lit pixels are in the key set"></canvas></div>
-    <div class="pixcap">Every booking is a pixel, in file order (the resort, then the city hotel; each by arrival date). Lit = in the set. Click one to open it.</div>
+    <div class="pix"><canvas id="pix" width="${PW}" height="${PH}" role="img" aria-label="Every ${esc(DS.set.entity)} as a pixel; lit pixels are in the key set"></canvas></div>
+    <div class="pixcap">${esc(VIEW().pixcap)}</div>
     <div class="keyacts">
       <button class="btn" id="dlkeys" title="A CSV of the keys, with the expression on its first line">⇩ Keys (CSV)</button>
       <button class="btn" id="cpdax" title="DAX: filter any Power BI measure to these keys after loading the CSV as a table">Power BI</button>
@@ -315,16 +320,12 @@ function layout(){
     </div>
     <details class="rcpt"><summary>Receipt</summary><dl id="rcpt"></dl></details>
   </section>
-  <section class="pane explore" id="p3" aria-labelledby="h3"><h2 id="h3"><span class="num">3</span>Explore on the star <span class="badge star">semi-join on ${esc(DS.set.entity)}_id</span></h2>
-    <div class="sub">Only the keys from step 2 reach these tiles. Click a bar to cross-filter the star (the key set stays as it is). <label><input type="checkbox" id="ghost" checked> Show everyone as a ghost</label></div>
+  <section class="pane explore" id="p3" aria-labelledby="h3"><h2 id="h3"><span class="num">3</span>Explore on the star <span class="badge star">semi-join on ${esc(DS.set.entity)}_id${DS.facts.claim ? ' → claims' : ''}</span></h2>
+    <div class="sub">${esc(VIEW().explore)} Click a bar to cross-filter the star (the key set stays as it is). <label><input type="checkbox" id="ghost" checked> Show everyone as a ghost</label></div>
     <div class="fbar" id="fbar"></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
-      <div class="card wide" id="c_month"></div>
-      <div class="card" id="c_market_segment"></div>
-      <div class="card" id="c_country"></div>
-      <div class="card" id="c_hotel"></div>
-      <div class="card" id="c_canceled"></div>
+      ${VIEW().cards.map(([id, w]) => `<div class="card${w ? ' ' + w : ''}" id="c_${id}"></div>`).join('')}
       <div class="card wide" id="c_lift"></div>
       <div class="card wide" id="c_list"></div>
     </div>
@@ -381,11 +382,11 @@ function renderKeys(R, why){
   drawPix(R.mask);
   $('#exprtext').textContent = `key_filter(${DS.set.entity}, "${E.exprText(DS, S.conds)}")`;
   $('#rcpt').innerHTML = [
-    ['Data', `${DS.set.title}: ${DS.set.where}`], ['Source file', DS.set.raw], ['sha256', DS.set.raw_sha256],
+    ['Data', `${DS.set.title}: ${DS.set.where}`], ...(DS.set.raw ? [['Source file', DS.set.raw], ['sha256', DS.set.raw_sha256]] : [['Generator', DS.set.generator + ' (seed ' + DS.set.seed + ')']]),
     ['Columns sha256', DS.set.blob_sha256], ['Licence', `${DS.set.licence}. ${DS.set.citation}`],
     ['Expression', E.exprText(DS, S.conds)], ['Steps', [fmt(DS.n), ...R.steps.filter(s => !s.empty).map(s => fmt(s.run))].join(' → ')],
-    ['Star filters', Object.keys(S.filters).length ? Object.entries(S.filters).map(([d, v]) => `${DS.attr[d].label} = ${DS.attr[d].values[v]}`).join('; ') : 'none'],
-    ['Held', 'Held values are values of the attribute "Held (metadata)". The star leaves a held ADR out of revenue and ADR; nothing was guessed.'],
+    ['Star filters', Object.keys(S.filters).length ? Object.entries(S.filters).map(([d, v]) => `${dimLabel(d)} = ${dimValue(d, v)}`).join('; ') : 'none'],
+    ['Held', DS.set.raw ? 'Held values are values of the attribute "Held (metadata)". The star leaves a held ADR out of revenue and ADR; nothing was guessed.' : 'Gaps are values, not guesses: an A1c not on file is "(not recorded)", a member with no PCP group is "(no PCP attributed)". Synthetic data with planted effects.'],
   ].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
 }
 function drawPix(mask){
@@ -401,98 +402,190 @@ function drawPix(mask){
   ctx.putImageData(img, 0, 0); drawPix.per = per;
 }
 
-// ---------------------------------------------------------------- 3: the star
-function bars(id, title, dim, rows, opts){
-  opts = opts || {};
-  const card = $('#c_' + id), selV = S.filters[dim];
-  if (S.tables[id]){
-    card.innerHTML = head(id, title) + `<table><thead><tr><th>${esc(DS.attr[dim].label)}</th><th class="n">Bookings</th><th class="n">Canceled</th><th class="n">Cancel rate</th><th class="n">Room nights</th>${S.ghost ? '<th class="n">Everyone</th>' : ''}</tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.label)}</td><td class="n">${fmt(r.bookings)}</td><td class="n">${fmt(r.canceled)}</td><td class="n">${r.bookings ? pct(r.canceled / r.bookings) : '–'}</td><td class="n">${fmt(r.room_nights)}</td>${S.ghost ? `<td class="n">${fmt(r.ghost)}</td>` : ''}</tr>`).join('')}</tbody></table>`;
-    return;
-  }
-  const W = Math.max(260, card.clientWidth - 22), rh = 22, lw = opts.lw || 118, H = rows.length * rh + 4, max = Math.max(1, ...rows.map(r => Math.max(r.bookings, S.ghost ? r.ghostScaled || 0 : 0)));
-  const x = v => (W - lw - 70) * v / max;
-  card.innerHTML = head(id, title) + legend() + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(title)}">${rows.map((r, i) => {
-    const y = i * rh + 2, kw = x(r.bookings - r.canceled), cw = x(r.canceled), sel = selV === r.v, dim2 = selV !== undefined && selV !== null && !sel;
-    return `<g class="m${sel ? ' sel' : ''}${dim2 ? ' dim' : ''}" tabindex="0" role="button" aria-pressed="${sel}" data-dim="${dim}" data-v="${r.v}" aria-label="${esc(r.label)}: ${fmt(r.bookings)} bookings, ${r.bookings ? pct(r.canceled / r.bookings) : '–'} canceled" data-tip="<b>${esc(r.label)}</b><br>${fmt(r.bookings)} bookings in the set<br>${fmt(r.canceled)} canceled (${r.bookings ? pct(r.canceled / r.bookings) : '–'})${S.ghost ? `<br>Everyone: ${fmt(r.ghost)} (${pct(r.ghostRate)} canceled)` : ''}">
-      <rect class="hit" x="0" y="${y - 1}" width="${W}" height="${rh}" rx="5"/>
-      <text x="${lw - 8}" y="${y + 14}" text-anchor="end">${esc(r.label.length > 18 ? r.label.slice(0, 17) + '…' : r.label)}</text>
-      ${kw > 0 ? `<rect class="kb" x="${lw}" y="${y + 3}" width="${Math.max(0, kw - (cw > 0 ? 1 : 0)).toFixed(1)}" height="14" rx="3"/>` : ''}
-      ${cw > 0 ? `<rect class="cb" x="${(lw + kw + (kw > 0 ? 1 : 0)).toFixed(1)}" y="${y + 3}" width="${Math.max(0.5, cw - (kw > 0 ? 1 : 0)).toFixed(1)}" height="14" rx="3"/>` : ''}
-      ${S.ghost && r.ghostScaled ? `<rect class="gb" x="${lw}" y="${y + 2}" width="${x(r.ghostScaled).toFixed(1)}" height="16" rx="3"/>` : ''}
-      <text class="v" x="${lw + Math.max(kw + cw, S.ghost ? x(r.ghostScaled || 0) : 0) + 6}" y="${y + 14}">${fmt(r.bookings)}</text></g>`;
+// ---------------------------------------------------------------- 3: the star (generic marks; each data set's view below)
+function selOf(dim){ return S.filters[dim]; }
+function head(id, title){ return `<h3>${esc(title)}<span class="sp"></span><button class="tt" data-table="${id}" aria-pressed="${!!S.tables[id]}">${S.tables[id] ? 'Chart' : 'Table'}</button></h3>`; }
+function tableOf(id, title, rows, o){ $('#c_' + id).innerHTML = head(id, title) + `<table><thead><tr>${o.cols.map((c, i) => `<th${i ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${o.cells(r).map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function markAttrs(dim, r, sel, dim2){ return `class="m${sel ? ' sel' : ''}${dim2 ? ' dim' : ''}" tabindex="0" role="button" aria-pressed="${sel}" data-dim="${dim}" data-v="${r.v}" aria-label="${esc(r.aria)}" data-tip="${esc(r.tip)}"`; }
+// rows: {v, label, segs:[{cls, val}], ghost, val (text), aria, tip (html, escaped once more for the attribute)}
+function hbars(id, title, dim, rows, o){
+  if (S.tables[id]) return tableOf(id, title, rows, o.table);
+  const card = $('#c_' + id), selV = selOf(dim);
+  const W = Math.max(260, card.clientWidth - 22), rh = 22, lw = o.lw || 118, H = rows.length * rh + 4;
+  const max = Math.max(1e-9, ...rows.map(r => Math.max(r.segs.reduce((a, s) => a + s.val, 0), S.ghost ? r.ghost || 0 : 0)));
+  const x = v => (W - lw - 74) * v / max;
+  card.innerHTML = head(id, title) + o.legend + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(title)}">${rows.map((r, i) => {
+    const y = i * rh + 2, sel = selV === r.v, dim2 = selV !== undefined && !sel; let x0 = lw;
+    const segs = r.segs.filter(s => s.val > 0).map((s, k, arr) => { const w = x(s.val), gap = k < arr.length - 1 ? 1 : 0, out = `<rect class="${s.cls}" x="${x0.toFixed(1)}" y="${y + 3}" width="${Math.max(.5, w - gap).toFixed(1)}" height="14" rx="3"/>`; x0 += w; return out; }).join('');
+    return `<g ${markAttrs(dim, r, sel, dim2)}><rect class="hit" x="0" y="${y - 1}" width="${W}" height="${rh}" rx="5"/>
+      <text x="${lw - 8}" y="${y + 14}" text-anchor="end">${esc(r.label.length > Math.floor(lw / 6.4) ? r.label.slice(0, Math.floor(lw / 6.4) - 1) + '…' : r.label)}</text>${segs}
+      ${S.ghost && r.ghost ? `<rect class="gb" x="${lw}" y="${y + 2}" width="${x(r.ghost).toFixed(1)}" height="16" rx="3"/>` : ''}
+      <text class="v" x="${(Math.max(x0, S.ghost && r.ghost ? lw + x(r.ghost) : 0) + 6).toFixed(1)}" y="${y + 14}">${esc(r.val)}</text></g>`;
   }).join('')}</svg>`;
 }
-function head(id, title){ return `<h3>${esc(title)}<span class="sp"></span><button class="tt" data-table="${id}" aria-pressed="${!!S.tables[id]}">${S.tables[id] ? 'Chart' : 'Table'}</button></h3>`; }
-function legend(){ return `<div class="legend"><span><i style="background:var(--key)"></i>Kept</span><span><i style="background:var(--canc)"></i>Canceled</span>${S.ghost ? '<span><i style="border:1.5px dashed var(--ghost)"></i>Everyone, scaled to the set</span>' : ''}</div>`; }
-function withGhost(dim, rows, setSize){
-  const g = EVERYD.groups[dim], tot = EVERY.kpi.bookings, scale = setSize / tot;
-  return rows.map(r => ({...r, ghost: g[r.v].bookings, ghostRate: g[r.v].bookings ? g[r.v].canceled / g[r.v].bookings : 0, ghostScaled: g[r.v].bookings * scale}));
-}
-function monthChart(rows, setSize){
-  const card = $('#c_month'), selV = S.filters.arrival_month, id = 'month', title = 'Arrivals by month';
-  rows = withGhost('arrival_month', rows, setSize);
-  if (S.tables[id]){ bars(id, title, 'arrival_month', rows); return; }
-  const W = Math.max(280, card.clientWidth - 22), H = 170, pb = 22, pt = 8, n = rows.length, bw = W / n, max = Math.max(1, ...rows.map(r => Math.max(r.bookings, S.ghost ? r.ghostScaled : 0)));
+function vbars(id, title, dim, rows, o){
+  if (S.tables[id]) return tableOf(id, title, rows, o.table);
+  const card = $('#c_' + id), selV = selOf(dim);
+  const W = Math.max(280, card.clientWidth - 22), H = 170, pb = 22, pt = 8, n = rows.length, bw = W / n;
+  const max = Math.max(1e-9, ...rows.map(r => Math.max(r.segs.reduce((a, s) => a + s.val, 0), S.ghost ? r.ghost || 0 : 0)));
   const y = v => (H - pb - pt) * v / max;
-  const ticks = [0, .5, 1].map(f => max * f);
-  card.innerHTML = head(id, title) + legend() + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${title}"><g class="grid">${ticks.map(t => `<line x1="0" x2="${W}" y1="${(H - pb - y(t)).toFixed(1)}" y2="${(H - pb - y(t)).toFixed(1)}"/>`).join('')}</g>
-    ${rows.map((r, i) => { const x0 = i * bw, kh = y(r.bookings - r.canceled), ch = y(r.canceled), sel = selV === r.v, dim2 = selV !== undefined && selV !== null && !sel;
-      return `<g class="m${sel ? ' sel' : ''}${dim2 ? ' dim' : ''}" tabindex="0" role="button" aria-pressed="${sel}" data-dim="arrival_month" data-v="${r.v}" aria-label="${esc(r.label)}: ${fmt(r.bookings)} bookings" data-tip="<b>${esc(r.label)}</b><br>${fmt(r.bookings)} arrivals in the set, ${fmt(r.canceled)} canceled (${r.bookings ? pct(r.canceled / r.bookings) : '–'})${S.ghost ? `<br>Everyone: ${fmt(r.ghost)}` : ''}">
-        <rect class="hit" x="${x0}" y="0" width="${bw}" height="${H}" rx="4"/>
-        ${kh > 0 ? `<rect class="kb" x="${(x0 + 3).toFixed(1)}" y="${(H - pb - kh).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(0, kh - 1).toFixed(1)}" rx="3"/>` : ''}
-        ${ch > 0 ? `<rect class="cb" x="${(x0 + 3).toFixed(1)}" y="${(H - pb - kh - ch).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(.5, ch - 1).toFixed(1)}" rx="3"/>` : ''}
-        ${S.ghost ? `<rect class="gb" x="${(x0 + 2).toFixed(1)}" y="${(H - pb - y(r.ghostScaled)).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${y(r.ghostScaled).toFixed(1)}" rx="3"/>` : ''}
+  card.innerHTML = head(id, title) + o.legend + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(title)}"><g class="grid">${[0, .5, 1].map(f => `<line x1="0" x2="${W}" y1="${(H - pb - y(max * f)).toFixed(1)}" y2="${(H - pb - y(max * f)).toFixed(1)}"/>`).join('')}</g>
+    ${rows.map((r, i) => { const x0 = i * bw, sel = selV === r.v, dim2 = selV !== undefined && !sel; let base = H - pb;
+      const segs = r.segs.filter(s => s.val > 0).map(s => { const h = y(s.val); base -= h; return `<rect class="${s.cls}" x="${(x0 + 3).toFixed(1)}" y="${base.toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(.5, h - 1).toFixed(1)}" rx="3"/>`; }).join('');
+      return `<g ${markAttrs(dim, r, sel, dim2)}><rect class="hit" x="${x0}" y="0" width="${bw}" height="${H}" rx="4"/>${segs}
+        ${S.ghost && r.ghost ? `<rect class="gb" x="${(x0 + 2).toFixed(1)}" y="${(H - pb - y(r.ghost)).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${y(r.ghost).toFixed(1)}" rx="3"/>` : ''}
         ${(i % (bw >= 36 ? 1 : bw >= 20 ? 2 : 3) === 0 || sel) ? `<text x="${(x0 + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${monLab(r.label)}</text>` : ''}</g>`; }).join('')}</svg>`;
 }
+function legendOf(items, ghostText){ return `<div class="legend">${items.map(([c, t]) => `<span><i style="background:var(${c})"></i>${esc(t)}</span>`).join('')}${S.ghost ? `<span><i style="border:1.5px dashed var(--ghost)"></i>${esc(ghostText)}</span>` : ''}</div>`; }
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function monLab(l){ const [y, m] = l.split('-'); return (m === '01' || m === '07' ? MON[+m - 1] + ' ’' + y.slice(2) : MON[+m - 1]); }
-function renderStar(R, why){
-  const D = E.dashboard(DS, R.mask, S.filters), K = D.kpi, A = EVERY.kpi;
-  const tiles = [
-    ['Bookings', fmt(K.bookings), `${pct(K.bookings / DS.n)} of every booking`],
-    ['Cancellation rate', pct(K.cancel_rate), `everyone <b>${pct(A.cancel_rate)}</b>`],
-    ['Room nights stayed', fmt(K.room_nights), `${fmt(K.guests)} guests`],
-    ['Lodging revenue (est.)', eur(K.revenue), `ADR × nights, kept bookings`],
-    ['ADR', eur(K.adr, 2), `everyone <b>${eur(A.adr, 2)}</b>`],
-    ['Average lead time', K.lead_avg === null ? '–' : K.lead_avg.toFixed(0) + ' days', `everyone <b>${A.lead_avg.toFixed(0)} days</b>`],
-  ];
+function kpiTiles(tiles, why){
   $('#kpis').innerHTML = tiles.map(([l, v, e]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="e">${e}</div></div>`).join('');
   if (why && !F.calm) $$('.kpi').forEach((k, i) => setTimeout(() => { k.classList.add('flash'); setTimeout(() => k.classList.remove('flash'), 380); }, 60 * i));
-  const size = K.bookings || 0, sz = d => E.count(E.starMask(DS, R.mask, S.filters, d));
-  monthChart(D.groups.arrival_month, sz('arrival_month'));
-  bars('market_segment', 'Market segment', 'market_segment', withGhost('market_segment', D.groups.market_segment, sz('market_segment')).filter(r => r.bookings || r.ghost > 50));
-  const cs = sz('country');
-  let cr = withGhost('country', D.groups.country, cs).filter(r => r.bookings).sort((a, b) => b.bookings - a.bookings).slice(0, 10);
-  if (S.filters.country !== undefined && !cr.some(r => r.v === S.filters.country)) cr.push(withGhost('country', D.groups.country, cs)[S.filters.country]);
-  bars('country', 'Top 10 guest countries', 'country', cr, {lw: 118});
-  bars('hotel', 'Hotel', 'hotel', withGhost('hotel', D.groups.hotel, sz('hotel')));
-  bars('canceled', 'Kept or canceled', 'canceled', withGhost('canceled', D.groups.canceled, sz('canceled')));
-  $('#fbar').innerHTML = Object.keys(S.filters).length ? Object.entries(S.filters).map(([d, v]) => `<span class="fchip">${esc(DS.attr[d].label)} = ${esc(DS.attr[d].values[v])}<button data-unf="${d}" aria-label="Remove this star filter">×</button></span>`).join('') + `<button class="btn small" id="clearf">Clear star filters</button>` : `<span style="color:var(--ink3);font-size:12.5px">No star filters. The tiles show every key in the set.</span>`;
-  renderLift(R); renderList(R);
 }
+function dimLabel(d){ return DS.attr[d] ? DS.attr[d].label : DS.facts.claim.meta[d].label; }
+function dimValue(d, v){ return DS.attr[d] ? DS.attr[d].values[v] : DS.facts.claim.meta[d].values[v]; }
+function renderStar(R, why){
+  VIEW().star(R, why);
+  $('#fbar').innerHTML = Object.keys(S.filters).length ? Object.entries(S.filters).map(([d, v]) => `<span class="fchip">${esc(dimLabel(d))} = ${esc(dimValue(d, v))}<button data-unf="${d}" aria-label="Remove this star filter">×</button></span>`).join('') + `<button class="btn small" id="clearf">Clear star filters</button>` : `<span style="color:var(--ink3);font-size:12.5px">No star filters. The tiles show every key in the set.</span>`;
+  renderLift(R); VIEW().list(R);
+}
+
+// ---- hotels: bookings are the keys and the fact's grain
+const HOTELS = {
+  cards: [['month', 'wide'], ['market_segment'], ['country'], ['hotel'], ['canceled']],
+  dims: ['hotel', 'arrival_month', 'market_segment', 'country', 'canceled'],
+  every: () => E.dashboard(DS, null, {}),
+  star(R, why){
+    const D = E.dashboard(DS, R.mask, S.filters), K = D.kpi, A = EVERY.kpi;
+    kpiTiles([
+      ['Bookings', fmt(K.bookings), `${pct(K.bookings / DS.n)} of every booking`],
+      ['Cancellation rate', pct(K.cancel_rate), `everyone <b>${pct(A.cancel_rate)}</b>`],
+      ['Room nights stayed', fmt(K.room_nights), `${fmt(K.guests)} guests`],
+      ['Lodging revenue (est.)', eur(K.revenue), `ADR × nights, kept bookings`],
+      ['ADR', eur(K.adr, 2), `everyone <b>${eur(A.adr, 2)}</b>`],
+      ['Average lead time', K.lead_avg === null ? '–' : K.lead_avg.toFixed(0) + ' days', `everyone <b>${A.lead_avg.toFixed(0)} days</b>`],
+    ], why);
+    const sz = d => E.count(E.starMask(DS, R.mask, S.filters, d));
+    const rows = (d, list) => { const g = EVERY.groups[d], scale = sz(d) / EVERY.kpi.bookings; return list.map(r => { const gr = g[r.v], rate = r.bookings ? pct(r.canceled / r.bookings) : '–';
+      return {...r, segs: [{cls: 'kb', val: r.bookings - r.canceled}, {cls: 'cb', val: r.canceled}], ghost: gr.bookings * scale, everyone: gr.bookings, val: fmt(r.bookings),
+        aria: `${r.label}: ${fmt(r.bookings)} bookings, ${rate} canceled`, tip: `<b>${esc(r.label)}</b><br>${fmt(r.bookings)} bookings in the set<br>${fmt(r.canceled)} canceled (${rate})${S.ghost ? `<br>Everyone: ${fmt(gr.bookings)} (${pct(gr.bookings ? gr.canceled / gr.bookings : 0)} canceled)` : ''}`}; }); };
+    const o = {legend: legendOf([['--key', 'Kept'], ['--canc', 'Canceled']], 'Everyone, scaled to the set'),
+      table: {cols: ['', 'Bookings', 'Canceled', 'Cancel rate', 'Room nights', 'Everyone'], cells: r => [r.label, fmt(r.bookings), fmt(r.canceled), r.bookings ? pct(r.canceled / r.bookings) : '–', fmt(r.room_nights), fmt(r.everyone)]}};
+    vbars('month', 'Arrivals by month', 'arrival_month', rows('arrival_month', D.groups.arrival_month), o);
+    hbars('market_segment', 'Market segment', 'market_segment', rows('market_segment', D.groups.market_segment).filter(r => r.bookings || r.everyone > 50), o);
+    let cr = rows('country', D.groups.country).filter(r => r.bookings).sort((a, b) => b.bookings - a.bookings).slice(0, 10);
+    if (S.filters.country !== undefined && !cr.some(r => r.v === S.filters.country)) cr.push(rows('country', [D.groups.country[S.filters.country]])[0]);
+    hbars('country', 'Top 10 guest countries', 'country', cr, o);
+    hbars('hotel', 'Hotel', 'hotel', rows('hotel', D.groups.hotel), o);
+    hbars('canceled', 'Kept or canceled', 'canceled', rows('canceled', D.groups.canceled), o);
+  },
+  list(R){
+    const m = E.starMask(DS, R.mask, S.filters), total = E.count(m), ks = E.keysIn(m, 60), M = DS.mcol, day0 = new Date(DS.set.day0 + 'T00:00:00Z');
+    const date = d => new Date(day0.getTime() + d * 864e5).toISOString().slice(0, 10), A = (a, i) => esc(DS.attr[a].values[DS.col[a][i]]);
+    $('#c_list').innerHTML = `<h3>Bookings in the set and the star filters <span class="sp"></span><span style="font-weight:400;color:var(--ink2);font-size:12px">first ${fmt(ks.length)} of ${fmt(total)} · click one for all its tall rows</span></h3>
+      <div class="klist"><table><thead><tr><th>Key</th><th>Hotel</th><th>Arrival</th><th class="n">Nights</th><th class="n">ADR</th><th>Status</th><th>Deposit <span class="badge tall">tall</span></th><th>Agency <span class="badge tall">tall</span></th></tr></thead><tbody>
+      ${ks.map(i => `<tr tabindex="0" role="button" aria-label="Open ${E.keyOf(DS, i)}" data-key="${i}"><td>${E.keyOf(DS, i)}</td><td>${A('hotel', i)}</td><td>${date(M.arrival_day[i])}</td><td class="n">${M.nights[i]}</td><td class="n">${M.adr_cents[i] === DS.set.held_adr ? '<span class="badge held">held</span>' : '€' + (M.adr_cents[i] / 100).toFixed(2)}</td><td>${A('status', i)}</td><td>${A('deposit_type', i)}</td><td>${A('agent', i)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  },
+  snippets: {table: 'fact_booking', key: 'booking_id', measure: '[Bookings]'},
+  pixcap: 'Every booking is a pixel, in file order (the resort, then the city hotel; each by arrival date). Lit = in the set. Click one to open it.',
+  explore: 'Bookings are the keys and the fact’s grain, so the semi-join keeps exactly the bookings in the set.',
+  foot: () => `Data: ${esc(DS.set.title)}, ${fmt(DS.n)} real bookings. ${esc(DS.set.where)}. ${esc(DS.set.citation)} Licence ${esc(DS.set.licence)}, by way of TidyTuesday. Held values follow <code>data/examples/hotel-bookings/holds.csv</code>.`,
+  stories: [
+    {id: 'nonref', title: 'The non-refundable puzzle', hint: 'Deposit is a tall-only field. Narrow on it, then look at the star.',
+      conds: [{op: 'and', attr: 'deposit_type', values: ['Non Refund']}]},
+    {id: 'families', title: 'Families who drove', hint: 'Children or babies, and a parking space: three tall-only fields.',
+      conds: [{op: 'and', attr: 'children', values: ['1+']}, {op: 'or', attr: 'babies', values: ['1+']}, {op: 'and', attr: 'parking', values: ['1', '2+']}]},
+    {id: 'waited', title: 'Waited, then came anyway', hint: 'Sat on the waiting list, then checked out.',
+      conds: [{op: 'and', attr: 'waiting_list', values: ['1-30 days', '31-90 days', '91+ days']}, {op: 'and', attr: 'status', values: ['Check-Out']}]},
+    {id: 'loyal', title: 'Loyal and particular', hint: 'Repeat guests with two or more special requests.',
+      conds: [{op: 'and', attr: 'repeated_guest', values: ['yes']}, {op: 'and', attr: 'special_requests', values: ['2', '3+']}]},
+    {id: 'held', title: 'What the gate held', hint: 'Metadata as a value: bookings with any held value.',
+      conds: [{op: 'and', attr: 'held', values: ['ADR out of range', 'No guests', 'Children not recorded', 'Channel undefined', 'Segment undefined']}]},
+  ],
+  line(st, R){ const K = E.dashboard(DS, R.mask, {}).kpi, A = EVERY.kpi;
+    return `${fmt(R.size)} bookings (${pct(R.size / DS.n)}). Canceled: ${pct(K.cancel_rate)} against ${pct(A.cancel_rate)} for everyone. ADR ${eur(K.adr, 2)} against ${eur(A.adr, 2)}; lead time ${K.lead_avg.toFixed(0)} days against ${A.lead_avg.toFixed(0)}.`; },
+};
+
+// ---- claims: members are the keys, claims the fact (another grain); every rate per member month
+const usd = (x, d) => x === null || x === undefined ? '–' : '$' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + 'M' : Math.abs(x) >= 1e4 ? (x / 1e3).toFixed(0) + 'k' : x.toFixed(d === undefined ? 0 : d));
+const CLAIMS = {
+  cards: [['month', 'wide'], ['setting'], ['specialty'], ['payer'], ['age_band']],
+  dims: ['month', 'setting', 'specialty', 'payer', 'age_band'],
+  every: () => E.claimsDashboard(DS, null, {}),
+  star(R, why){
+    const D = E.claimsDashboard(DS, R.mask, S.filters), K = D.kpi, A = EVERY.kpi;
+    kpiTiles([
+      ['Members', fmt(K.members), `${fmt(K.member_months)} member months`],
+      ['Paid PMPM', usd(K.pmpm, 2), `everyone <b>${usd(A.pmpm, 2)}</b>`],
+      ['Paid', usd(K.paid), `${fmt(K.claims)} claims`],
+      ['ER visits per 1,000', fmt(K.er_per_1000), `everyone <b>${fmt(A.er_per_1000)}</b> (per 1,000 member years)`],
+      ['Admits per 1,000', fmt(K.ip_per_1000), `everyone <b>${fmt(A.ip_per_1000)}</b>`],
+      ['Members with a claim', K.members ? pct(K.claimants / K.members) : '–', `everyone <b>${pct(A.claimants / A.members)}</b>`],
+    ], why);
+    const rows = (d, list) => list.map(r => { const gr = EVERY.groups[d][r.v];
+      return {...r, segs: [{cls: 'kb', val: r.pmpm || 0}], ghost: gr.pmpm || 0, val: usd(r.pmpm, r.pmpm !== null && r.pmpm < 100 ? 2 : 0),
+        aria: `${r.label}: ${usd(r.pmpm, 2)} per member month`, tip: `<b>${esc(r.label)}</b><br>${usd(r.pmpm, 2)} PMPM in the set (${usd(r.paid)} over ${fmt(r.mm)} member months, ${fmt(r.claims)} claims)${S.ghost ? `<br>Everyone: ${usd(gr.pmpm, 2)} PMPM` : ''}`}; });
+    const o = {legend: legendOf([['--key', 'Paid per member month, the set']], 'Everyone (same unit)'),
+      table: {cols: ['', 'PMPM', 'Paid', 'Claims', 'Member months', 'Everyone PMPM'], cells: r => [r.label, usd(r.pmpm, 2), usd(r.paid), fmt(r.claims), fmt(r.mm), usd(EVERY.groups[r.dimId][r.v].pmpm, 2)]}};
+    const tag = d => D.groups[d].map(r => ({...r, dimId: d}));
+    vbars('month', 'Paid PMPM by service month', 'month', rows('month', tag('month')), o);
+    hbars('setting', 'PMPM by care setting', 'setting', rows('setting', tag('setting')).filter(r => r.paid || EVERY.groups.setting[r.v].paid), o);
+    hbars('specialty', 'PMPM by specialty', 'specialty', rows('specialty', tag('specialty')).filter(r => r.paid).sort((a, b) => b.paid - a.paid).slice(0, 10), {...o, lw: 128});
+    hbars('payer', 'PMPM by payer', 'payer', rows('payer', tag('payer')), {...o, lw: 136});
+    hbars('age_band', 'PMPM by age band', 'age_band', rows('age_band', tag('age_band')), o);
+  },
+  list(R){
+    const F = DS.facts.claim, rs = E.claimRows(DS, R.mask, S.filters, 60), C = (c, r) => esc(F.meta[c].values[F.col[c][r]]), A = (a, i) => esc(DS.attr[a].values[DS.col[a][i]]);
+    const fl = d => DS.attr[d].values.filter((_, b) => DS.col[d][0] !== undefined).length;
+    const flagsOf = (a, i) => DS.attr[a].values.filter((_, b) => DS.col[a][i] & (1 << b)).map(esc).join(', ') || '–';
+    $('#c_list').innerHTML = `<h3>Claims of the members in the set, under the star filters <span class="sp"></span><span style="font-weight:400;color:var(--ink2);font-size:12px">first ${fmt(rs.length)} · click one for its member’s tall rows</span></h3>
+      <div class="klist"><table><thead><tr><th>Claim</th><th>Member</th><th>Month</th><th>Setting</th><th>Specialty</th><th class="n">Paid</th><th>Payer</th><th>Conditions <span class="badge tall">tall</span></th><th>Care mgmt <span class="badge tall">tall</span></th></tr></thead><tbody>
+      ${rs.map(r => { const i = F.key[r]; return `<tr tabindex="0" role="button" aria-label="Open member ${E.keyOf(DS, i)}" data-key="${i}"><td>C${String(r + 1).padStart(7, '0')}</td><td>${E.keyOf(DS, i)}</td><td>${C('month', r)}</td><td>${C('setting', r)}</td><td>${C('specialty', r)}</td><td class="n">$${fmt(F.col.paid[r])}</td><td>${A('payer', i)}</td><td>${flagsOf('conditions', i)}</td><td>${A('care_mgmt', i)}</td></tr>`; }).join('')}
+      </tbody></table></div>`;
+  },
+  snippets: {table: 'fact_claim', key: 'member_id', measure: '[Paid PMPM]'},
+  pixcap: 'Every member is a pixel, in member ID order. Lit = in the set. Click one to open its tall rows.',
+  explore: 'Members are the keys; claims are the fact. The semi-join keeps every claim of a member in the set, and member months come from each member’s coverage, so every rate is per member month.',
+  foot: () => `Data: ${esc(DS.set.title)}. ${esc(DS.set.citation)} Generated by <code>${esc(DS.set.generator)}</code> with planted effects listed in the module’s README; nothing here describes real people or real plans.`,
+  stories: [
+    {id: 'cm', title: 'Does care management show up?', hint: 'High-risk members enrolled in care management, then the same members without it.',
+      conds: [{op: 'and', attr: 'risk_band', values: ['high', 'very high']}, {op: 'and', attr: 'care_mgmt', values: ['enrolled']}],
+      then: [{op: 'and', attr: 'risk_band', values: ['high', 'very high']}, {op: 'not', attr: 'care_mgmt', values: ['enrolled']}]},
+    {id: 'rides', title: 'The ride problem', hint: 'A transportation barrier from screening: a social-needs field no claims star carries.',
+      conds: [{op: 'and', attr: 'sdoh', values: ['Transportation barrier']}]},
+    {id: 'breath', title: 'Heart and lungs, no care manager', hint: 'CHF or COPD, and not enrolled in care management.',
+      conds: [{op: 'and', attr: 'conditions', values: ['CHF']}, {op: 'or', attr: 'conditions', values: ['COPD']}, {op: 'not', attr: 'care_mgmt', values: ['enrolled']}]},
+    {id: 'a1c', title: 'The A1c we don’t have', hint: 'Diabetes with no A1c on file, or one over 9: a lab field, with a gap shown as a value.',
+      conds: [{op: 'and', attr: 'a1c', values: ['over 9', '(not recorded)']}]},
+    {id: 'unattached', title: 'Nobody’s patient', hint: 'Members with no attributed PCP group.',
+      conds: [{op: 'and', attr: 'pcp_group', values: ['(no PCP attributed)']}]},
+  ],
+  line(st, R){
+    const K = E.claimsDashboard(DS, R.mask, {}).kpi, A = EVERY.kpi;
+    let s = `${fmt(R.size)} members (${pct(R.size / DS.n)}). Paid ${usd(K.pmpm, 2)} PMPM against ${usd(A.pmpm, 2)} for everyone; ER visits ${fmt(K.er_per_1000)} per 1,000 against ${fmt(A.er_per_1000)}; admits ${fmt(K.ip_per_1000)} against ${fmt(A.ip_per_1000)}.`;
+    if (st.then){ const K2 = E.claimsDashboard(DS, E.evaluate(DS, storyConds(st.then)).mask, {}).kpi; s += ` The same risk without care management: ${usd(K2.pmpm, 2)} PMPM, ER ${fmt(K2.er_per_1000)}, admits ${fmt(K2.ip_per_1000)} (key_filter: ${esc(E.exprText(DS, storyConds(st.then)))}).`; }
+    return s + ' Synthetic data with planted effects, so this shows the workbook finding them, not a finding about care.';
+  },
+};
+const VIEWS = {hotels: HOTELS, claims: CLAIMS};
+function VIEW(){ return VIEWS[DS.set.id]; }
 function renderLift(R){
-  const L = E.lift(DS, R.mask, {limit: 8});
+  const L = E.lift(DS, R.mask, {limit: 8, skip: S.conds.filter(c => c.values.length).map(c => c.attr)});
   const card = $('#c_lift');
   const body = !S.conds.some(c => c.values.length) ? `<div class="empty">Narrow the set first. Then this card lists the tall-only values these ${esc(DS.set.entity_plural)} have far more often than everyone, the things a star dashboard can't show.</div>`
-    : !L.length ? `<div class="empty">Nothing on the tall side stands out by more than 1.25× here (with at least 30 ${esc(DS.set.entity_plural)}).</div>`
+    : !L.length ? `<div class="empty">Nothing else on the tall side stands out by more than 1.25× here (with at least 30 ${esc(DS.set.entity_plural)}).</div>`
     : `<div class="lift">${L.map(r => { const a = DS.attr[r.attr]; return `<div class="lrow"><span class="nm"><span class="badge tall">tall only</span> ${esc(a.label)} = <b>${esc(r.label)}</b></span>
-        <span class="bars" data-tip="${pct(r.share)} of the set (${fmt(r.keys)}) against ${pct(r.base)} of everyone"><span class="a" style="width:${(100 * r.share).toFixed(1)}%"></span><span class="b" style="width:${(100 * r.base).toFixed(1)}%"></span></span>
+        <span class="bars" data-tip="${esc(pct(r.share) + ' of the set (' + fmt(r.keys) + ') against ' + pct(r.base) + ' of everyone')}"><span class="a" style="width:${(100 * r.share).toFixed(1)}%"></span><span class="b" style="width:${(100 * r.base).toFixed(1)}%"></span></span>
         <span class="x">${r.lift >= 10 ? r.lift.toFixed(0) : r.lift.toFixed(1)}×</span>
         <button class="btn small" data-back="${r.attr}" data-v="${r.v}" title="Add ${esc(a.label)} = ${esc(r.label)} as a condition">+ narrow</button></div>`; }).join('')}</div>`;
   card.innerHTML = `<h3>What the tall side knows about these keys <span class="badge tall">not in the star</span></h3><div class="legend"><span><i style="background:var(--key)"></i>Share of the set</span><span><i style="background:var(--ghost)"></i>Share of everyone</span><span>× = how many times as common</span></div>` + body;
 }
-function renderList(R){
-  const m = E.starMask(DS, R.mask, S.filters), total = E.count(m), ks = E.keysIn(m, 60), M = DS.mcol, day0 = new Date(DS.set.day0 + 'T00:00:00Z');
-  const date = d => new Date(day0.getTime() + d * 864e5).toISOString().slice(0, 10);
-  $('#c_list').innerHTML = `<h3>${esc(DS.set.entity_plural[0].toUpperCase() + DS.set.entity_plural.slice(1))} in the set and the star filters <span class="sp"></span><span style="font-weight:400;color:var(--ink2);font-size:12px">first ${fmt(ks.length)} of ${fmt(total)} · click one for all its tall rows</span></h3>
-    <div class="klist"><table><thead><tr><th>Key</th><th>Hotel</th><th>Arrival</th><th class="n">Nights</th><th class="n">ADR</th><th>Status</th><th>Deposit <span class="badge tall">tall</span></th><th>Agency <span class="badge tall">tall</span></th></tr></thead><tbody>
-    ${ks.map(i => `<tr tabindex="0" role="button" aria-label="Open ${E.keyOf(DS, i)}" data-key="${i}"><td>${E.keyOf(DS, i)}</td><td>${esc(DS.attr.hotel.values[DS.col.hotel[i]])}</td><td>${date(M.arrival_day[i])}</td><td class="n">${M.nights[i]}</td><td class="n">${M.adr_cents[i] === DS.set.held_adr ? '<span class="badge held">held</span>' : '€' + (M.adr_cents[i] / 100).toFixed(2)}</td><td>${esc(DS.attr.status.values[DS.col.status[i]])}</td><td>${esc(DS.attr.deposit_type.values[DS.col.deposit_type[i]])}</td><td>${esc(DS.attr.agent.values[DS.col.agent[i]])}</td></tr>`).join('')}
-    </tbody></table></div>`;
-}
 function openKey(i){
   const rows = E.rowsOf(DS, i);
   $('#dtitle').textContent = `${E.keyOf(DS, i)}: ${rows.length} tall rows`;
-  $('#dbody').innerHTML = `<p style="color:var(--ink2);font-size:12.5px">One row per attribute value. <span class="badge star">star</span> = also a star column; <span class="badge tall">tall only</span> = only here; <span class="badge held">held</span> = the gate held the source value instead of guessing.</p><table>${rows.map(r => `<tr><td>${esc(r.label)}<div class="src">${esc(r.source)}</div></td><td><b>${esc(r.value)}</b></td><td>${r.held ? '<span class="badge held">held</span> ' : ''}<span class="badge ${r.star ? 'star' : 'tall'}">${r.star ? 'star' : 'tall only'}</span></td></tr>`).join('')}</table>`;
+  $('#dbody').innerHTML = `<p style="color:var(--ink2);font-size:12.5px">One row per attribute value. <span class="badge star">star</span> = also in the star; <span class="badge tall">tall only</span> = only here; <span class="badge held">held</span> = the gate held the source value instead of guessing.</p><table>${rows.map(r => `<tr><td>${esc(r.label)}<div class="src">${esc(r.source)}</div></td><td><b>${esc(r.value)}</b></td><td>${r.held ? '<span class="badge held">held</span> ' : ''}<span class="badge ${r.star ? 'star' : 'tall'}">${r.star ? 'star' : 'tall only'}</span></td></tr>`).join('')}</table>`;
   openKey.from = document.activeElement; const d = $('#drawer'); d.inert = false; d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); $('#dclose').focus(); feel('open');
 }
 
@@ -539,22 +632,10 @@ function render(why){
 }
 
 // ---------------------------------------------------------------- stories (each sentence is computed from the data)
-const STORIES = [
-  {id: 'nonref', title: 'The non-refundable puzzle', hint: 'Deposit is a tall-only field. Narrow on it, then look at the star.',
-    conds: [{op: 'and', attr: 'deposit_type', values: ['Non Refund']}]},
-  {id: 'families', title: 'Families who drove', hint: 'Children or babies, and a parking space: three tall-only fields.',
-    conds: [{op: 'and', attr: 'children', values: ['1+']}, {op: 'or', attr: 'babies', values: ['1+']}, {op: 'and', attr: 'parking', values: ['1', '2+']}]},
-  {id: 'waited', title: 'Waited, then came anyway', hint: 'Sat on the waiting list, then checked out.',
-    conds: [{op: 'and', attr: 'waiting_list', values: ['1-30 days', '31-90 days', '91+ days']}, {op: 'and', attr: 'status', values: ['Check-Out']}]},
-  {id: 'loyal', title: 'Loyal and particular', hint: 'Repeat guests with two or more special requests.',
-    conds: [{op: 'and', attr: 'repeated_guest', values: ['yes']}, {op: 'and', attr: 'special_requests', values: ['2', '3+']}]},
-  {id: 'held', title: 'What the gate held', hint: 'Metadata as a value: bookings with any held value.',
-    conds: [{op: 'and', attr: 'held', values: ['ADR out of range', 'No guests', 'Children not recorded', 'Channel undefined', 'Segment undefined']}]},
-];
-function storyConds(st){ return st.conds.map(c => ({op: c.op, attr: c.attr, values: c.values.map(l => DS.attr[c.attr].values.indexOf(l)).filter(v => v >= 0)})); }
+function storyConds(cs){ return (cs.conds || cs).map(c => ({op: c.op, attr: c.attr, values: c.values.map(l => DS.attr[c.attr].values.indexOf(l)).filter(v => v >= 0)})); }
 function storyLine(st){
-  const R = render.R, D = E.dashboard(DS, R.mask, {}), K = D.kpi, A = EVERY.kpi, L = E.lift(DS, R.mask, {limit: 3}).filter(r => !st.conds.some(c => c.attr === r.attr));
-  let s = `<b>${esc(st.title)}.</b> ${fmt(R.size)} ${DS.set.entity_plural} (${pct(R.size / DS.n)}). Canceled: ${pct(K.cancel_rate)} against ${pct(A.cancel_rate)} for everyone. ADR ${eur(K.adr, 2)} against ${eur(A.adr, 2)}; lead time ${K.lead_avg.toFixed(0)} days against ${A.lead_avg.toFixed(0)}.`;
+  const R = render.R, L = E.lift(DS, R.mask, {limit: 3, skip: st.conds.map(c => c.attr)});
+  let s = `<b>${esc(st.title)}${/[.?!]$/.test(st.title) ? '' : '.'}</b> ` + VIEW().line(st, R);
   if (L.length) s += ` On the tall side, ${esc(DS.attr[L[0].attr].label.toLowerCase())} = ${esc(L[0].label)} is ${L[0].lift.toFixed(1)}× as common as for everyone.`;
   return s;
 }
@@ -583,7 +664,6 @@ function showCopy(text, what){
 }
 const FRAMED = (() => { try { return window.top !== window; } catch(e){ return true; } })();
 function wire(){
-  if (FRAMED){ $('#dlkeys').textContent = '⧉ Copy keys (CSV)'; $('#cplink').remove(); }
   document.addEventListener('click', ev => {
     const t = ev.target.closest('button, g.m, tr[data-key]');
     if (!ev.target.closest('.menu')) closeMenus();
@@ -592,7 +672,8 @@ function wire(){
     const ci = t.closest('.cond') ? +t.closest('.cond').dataset.i : -1;
     if (t.id === 'addbtn' || t.id === 'storybtn'){ const m = t.closest('.menu'), o = !m.classList.contains('open'); closeMenus(); if (o){ if (t.id === 'addbtn'){ const r = t.getBoundingClientRect(), pop = $('#addpop'), below = innerHeight - r.bottom; pop.style.left = r.left + 'px'; if (below > 260){ pop.style.top = (r.bottom + 6) + 'px'; pop.style.bottom = 'auto'; } else { pop.style.top = 'auto'; pop.style.bottom = (innerHeight - r.top + 6) + 'px'; } } m.classList.add('open'); t.setAttribute('aria-expanded', 'true'); const f = m.querySelector('.pop button'); f && f.focus(); feel('tap'); } return; }
     if (t.dataset.add){ closeMenus(); change(() => S.conds.push({op: 'and', attr: t.dataset.add, values: []}), 'init'); feel('add'); setTimeout(() => { const c = $$('.cond'); c.length && c[c.length - 1].querySelector('.chip') && c[c.length - 1].querySelector('.chip').focus(); }, 30); return; }
-    if (t.dataset.story !== undefined){ play(STORIES.find(s => s.id === t.dataset.story)); return; }
+    if (t.dataset.story !== undefined){ play(VIEW().stories.find(s => s.id === t.dataset.story)); return; }
+    if (t.dataset.ds){ if (t.dataset.ds !== DS.set.id){ feel('tap'); useSet(t.dataset.ds, 'init').then(() => refocusSel(`[data-ds="${t.dataset.ds}"]`)); } return; }
     if (t.matches('.chip[data-v]') && ci >= 0){ const v = +t.dataset.v; change(() => { const c = S.conds[ci], k = c.values.indexOf(v); if (k >= 0) c.values.splice(k, 1); else c.values.push(v); }, 'narrow'); refocus(ci, '.chip[data-v="' + v + '"]'); return; }
     if (t.matches('[data-more]') && ci >= 0){ S.conds[ci].more = 1; render('table'); refocus(ci, '.chip[data-v]:nth-child(' + (MAXCHIPS + 1) + ')'); return; }
     if (t.matches('[data-op]') && ci >= 0){ change(() => S.conds[ci].op = t.dataset.op, 'narrow'); refocus(ci, '[data-op="' + t.dataset.op + '"]'); return; }
@@ -616,9 +697,9 @@ function wire(){
     const R = render.R, ex = E.exprText(DS, S.conds);
     if (t.id === 'dlkeys' && FRAMED) return copy(E.keysCSV(DS, R.mask), fmt(R.size) + ' keys (CSV)');
     if (t.id === 'dlkeys'){ const b = new Blob([E.keysCSV(DS, R.mask)], {type: 'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'keyset-' + R.size + '-' + DS.set.entity_plural + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); feel('copy'); toast(fmt(R.size) + ' keys saved as CSV'); return; }
-    if (t.id === 'cpdax') return copy(`// Load the keys CSV as a table named KeySet (one column: ${DS.set.entity}_id), then:\nIn key set :=\nCALCULATE ( [Bookings], TREATAS ( VALUES ( KeySet[${DS.set.entity}_id] ), fact_booking[booking_id] ) )\n// key_filter: ${ex}`, 'Power BI measure');
-    if (t.id === 'cptab') return copy(`Tableau: connect the keys CSV, relate KeySet.${DS.set.entity}_id to fact_booking.booking_id, then right-click booking_id > Create > Set from the related rows (or use it as a context filter).\nkey_filter: ${ex}`, 'Tableau steps');
-    if (t.id === 'cpsql') return copy(`-- key_filter(${DS.set.entity}, "${ex}")\n-- keyset: the keys CSV loaded as a table\nSELECT f.*\nFROM fact_booking f\nWHERE f.booking_id IN (SELECT ${DS.set.entity}_id FROM keyset);`, 'SQL');
+    if (t.id === 'cpdax') return copy(`// Load the keys CSV as a table named KeySet (one column: ${DS.set.entity}_id), then:\nIn key set :=\nCALCULATE ( ${VIEW().snippets.measure}, TREATAS ( VALUES ( KeySet[${DS.set.entity}_id] ), ${VIEW().snippets.table}[${VIEW().snippets.key}] ) )\n// key_filter: ${ex}`, 'Power BI measure');
+    if (t.id === 'cptab') return copy(`Tableau: connect the keys CSV, relate KeySet.${DS.set.entity}_id to ${VIEW().snippets.table}.${VIEW().snippets.key}, then right-click ${VIEW().snippets.key} > Create > Set from the related rows (or use it as a context filter).\nkey_filter: ${ex}`, 'Tableau steps');
+    if (t.id === 'cpsql') return copy(`-- key_filter(${DS.set.entity}, "${ex}")\n-- keyset: the keys CSV loaded as a table\nSELECT f.*\nFROM ${VIEW().snippets.table} f\nWHERE f.${VIEW().snippets.key} IN (SELECT ${DS.set.entity}_id FROM keyset);`, 'SQL');
     if (t.id === 'cplink') return copy(location.href, 'Link');
   });
   document.addEventListener('input', ev => {
@@ -670,17 +751,32 @@ async function unpack(b64){
   const ds = new DecompressionStream('gzip'), out = new Response(new Blob([bin]).stream().pipeThrough(ds));
   return new Uint8Array(await out.arrayBuffer());
 }
+const LOADED = {}, STORE = {};
+async function loadSet(id){
+  if (LOADED[id]) return LOADED[id];
+  const meta = JSON.parse($('#data-' + id).textContent), ds = E.load(meta, await unpack(meta.blob));
+  return LOADED[id] = ds;
+}
+async function useSet(id, why){
+  if (DS){ STORE[DS.set.id] = {conds: S.conds, filters: S.filters, past: hist.past, future: hist.future, tables: S.tables}; }
+  play.token = (play.token || 0) + 1;
+  DS = await loadSet(id); window.DS = DS;
+  const st = STORE[id] || {conds: [], filters: {}, past: [], future: [], tables: {}};
+  S.conds = st.conds; S.filters = st.filters; S.tables = st.tables; hist.past = st.past; hist.future = st.future;
+  EVERY = VIEW().every(); lastSize = null;
+  layout(); renderAddMenu(); $('#story').classList.remove('on');
+  $('#storypop').innerHTML = VIEW().stories.map(s => `<button class="item" role="menuitem" data-story="${s.id}"><b>${esc(s.title)}</b><span>${esc(s.hint)}</span></button>`).join('');
+  $('#foot').innerHTML = VIEW().foot() + ' Page and engine: <code>modules/narrow</code>, Apache-2.0.';
+  $$('[data-ds]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ds === id));
+  if (FRAMED){ $('#dlkeys').textContent = '⧉ Copy keys (CSV)'; const l = $('#cplink'); if (l) l.hidden = true; }
+  render(why || 'init');
+}
 async function boot(){
-  applyFeel();
-  const meta = JSON.parse($('#data').textContent);
-  const bytes = await unpack(meta.blob);
-  DS = E.load(meta, bytes); window.DS = DS;
-  EVERY = E.dashboard(DS, null, {}); EVERYD = EVERY;
-  layout(); renderAddMenu();
-  $('#storypop').innerHTML = STORIES.map(s => `<button class="item" role="menuitem" data-story="${s.id}"><b>${esc(s.title)}</b><span>${esc(s.hint)}</span></button>`).join('');
-  $('#foot').innerHTML = `Data: ${esc(DS.set.title)}, ${fmt(DS.n)} real bookings. ${esc(DS.set.where)}. ${esc(DS.set.citation)} Licence ${esc(DS.set.licence)}, by way of TidyTuesday. Held values follow <code>data/examples/hotel-bookings/holds.csv</code>. Page and engine: <code>modules/narrow</code>, Apache-2.0.`;
-  wire(); fromHash(); render('init');
-  window.NARROW = { S, render, play, STORIES, feel: F, E, ds: () => DS, R: () => render.R, change };
+  applyFeel(); wire();
+  const h = hashState();
+  await useSet(h && VIEWS[h.ds] ? h.ds : 'hotels');
+  if (h) { restore(JSON.stringify(h)); render('init'); }
+  window.NARROW = { S, render, play, stories: () => VIEW().stories, feel: F, E, ds: () => DS, R: () => render.R, change, useSet };
   document.documentElement.dataset.ready = '1';
 }
 boot().catch(e => { $('#wb').innerHTML = `<div class="loading">Could not unpack the data: ${esc(e.message)}. This page needs a browser with DecompressionStream (any current Chrome, Edge, Firefox or Safari).</div>`; console.error(e); });

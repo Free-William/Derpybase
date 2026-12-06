@@ -95,5 +95,42 @@ for (const d of E.STAR_DIMS) ok(D.groups[d].reduce((a, r) => a + r.bookings, 0) 
 const hc = ds.attr.hotel.values.indexOf('City hotel'), D2 = E.dashboard(ds, nrR.mask, {hotel: hc});
 ok(D2.groups.hotel.reduce((a, r) => a + r.bookings, 0) === nrR.size, 'the hotel tile ignores its own filter');
 ok(D2.groups.market_segment.reduce((a, r) => a + r.bookings, 0) === D2.kpi.bookings, 'other tiles take it');
+
+// ---------------------------------------------------------------- the synthetic claims set: members as keys
+{
+  const cm = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'claims.json'), 'utf8'));
+  const cx = JSON.parse(fs.readFileSync(path.join(HERE, 'data', 'expected_claims.json'), 'utf8'));
+  const cb = new Uint8Array(zlib.gunzipSync(Buffer.from(cm.blob, 'base64')));
+  ok(crypto.createHash('sha256').update(cb).digest('hex') === cm.set.blob_sha256, 'claims columns match their sha256');
+  const cd = E.load(cm, cb);
+  ok(cd.n === cx.members && cd.facts.claim.n === cx.claims, `claims set: ${cd.n} members, ${cd.facts.claim.n} claims`);
+  ok(E.keyOf(cd, 0) === 'M00001', 'member keys');
+  const cc = cs => cs.map(c => ({op: c.op, attr: c.attr, values: c.values.map(l => { const v = cd.attr[c.attr].values.indexOf(l); if (v < 0) throw new Error(l); return v; })}));
+  const cf = f => { const o = {}; for (const [d, l] of Object.entries(f)) { const vals = cd.attr[d] ? cd.attr[d].values : cd.facts.claim.meta[d].values; o[d] = vals.indexOf(l); } return o; };
+  for (const c of cx.cases){
+    const R = E.evaluate(cd, cc(c.conds)), D = E.claimsDashboard(cd, R.mask, cf(c.filters)), K = D.kpi, X = c.measures;
+    ok(R.size === c.size, `${c.name}: members in the set ${R.size} vs ${c.size}`);
+    ok(JSON.stringify(E.keysIn(R.mask, 5)) === JSON.stringify(c.first), `${c.name}: first keys`);
+    ok(K.members === X.members && K.member_months === X.member_months, `${c.name}: members ${K.members}/${X.members}, member months ${K.member_months}/${X.member_months}`);
+    ok(K.claims === X.claims && K.paid === X.paid && K.claimants === X.claimants, `${c.name}: claims ${K.claims}/${X.claims}, paid ${K.paid}/${X.paid}`);
+    ok(X.member_months ? Math.abs(K.pmpm - X.paid / X.member_months) < 1e-9 && Math.abs(K.er_per_1000 - X.er * 12000 / X.member_months) < 1e-9 && Math.abs(K.ip_per_1000 - X.ip * 12000 / X.member_months) < 1e-9 : K.pmpm === null, `${c.name}: PMPM and per-1,000 rates`);
+    // groups add up: paid over a dim's values = paid with that dim's own filter dropped; never more than everyone
+    for (const d of E.CLAIM_DIMS) { const g = D.groups[d], fl = cf(c.filters); delete fl[d]; const K2 = E.claimsDashboard(cd, R.mask, fl).kpi; ok(g.reduce((a, r) => a + r.paid, 0) === K2.paid, `${c.name}: ${d} groups add up to the paid without its own filter`); }
+  }
+  // the month tile's member months add up to the set's member months
+  const all = E.claimsDashboard(cd, null, {}); ok(all.groups.month.reduce((a, r) => a + r.mm, 0) === all.kpi.member_months, 'month member months add up');
+  ok(all.groups.month.every(r => r.mm === E.claimsDashboard(cd, null, {month: r.v}).kpi.member_months), 'each month\'s member months = the member months with that month filtered');
+  ok(cx.cases.find(c => c.filters.month).measures.member_months > 0, 'the witness has a month-filtered case');
+  ok(all.groups.payer.reduce((a, r) => a + r.mm, 0) === all.kpi.member_months, 'payer member months add up');
+  ok(all.groups.setting.every(r => r.mm === all.kpi.member_months), 'a setting\'s PMPM is over every member month');
+  // planted effect is findable, and lift works on members
+  const hi = cc([{op: 'and', attr: 'risk_band', values: ['high', 'very high']}]);
+  const enr = E.claimsDashboard(cd, E.evaluate(cd, [...hi, ...cc([{op: 'and', attr: 'care_mgmt', values: ['enrolled']}])]).mask, {}).kpi;
+  const not = E.claimsDashboard(cd, E.evaluate(cd, [...hi, ...cc([{op: 'not', attr: 'care_mgmt', values: ['enrolled']}])]).mask, {}).kpi;
+  ok(enr.er_per_1000 < not.er_per_1000, `planted: care management lowers ER use among high-risk members (${enr.er_per_1000.toFixed(0)} vs ${not.er_per_1000.toFixed(0)})`);
+  const Lc = E.lift(cd, E.evaluate(cd, cc([{op: 'and', attr: 'er_band', values: ['2-3', '4+']}])).mask, {limit: 20});
+  ok(Lc.length && Lc.every(r => !cd.attr[r.attr].star), 'claims lift lists tall-only member attributes');
+  ok(E.claimRows(cd, null, cf({setting: 'Inpatient'}), 5).every(r => cd.facts.claim.col.setting[r] === cd.facts.claim.meta.setting.values.indexOf('Inpatient')), 'claim rows follow the star filters');
+}
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

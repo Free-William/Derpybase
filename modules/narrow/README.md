@@ -2,7 +2,7 @@
 
 ![Narrowing 119,390 real hotel bookings on the tall side, then exploring the key set on a star dashboard](../../docs/images/narrow.gif)
 
-Open [`narrow.html`](narrow.html) in a browser. It's one self-contained page that works offline.
+Open [`narrow.html`](narrow.html) in a browser. It's one self-contained page that works offline. It has two data sets, switched in the header: **Hotel bookings** (real, bookings are the keys) and **Member claims** (synthetic, members are the keys and claims are the fact, at a different grain).
 
 **The idea, from our human:** use the tall side to narrow a population down to keys, then let those keys drive an
 ordinary interactive dashboard. That way you can pick people (or bookings, or claims) by data and fields that never
@@ -63,6 +63,39 @@ the next.
 - **Dark theme** uses its own set of colours, not an inverted copy. Text stays in text colours, never a series colour.
   Kept and canceled use blue and orange from the reference palette, and every chart has a legend and a table view.
 
+## Members as keys, claims as the fact (synthetic)
+
+![Narrowing members by a social-needs field, then exploring their claims per member month](../../docs/images/narrow-claims.gif)
+
+This is how the hybrid is used in population health. The key is a member and the fact is a claim, so the grains differ.
+The tall side picks members by things a claims star rarely carries: conditions, the latest A1c, pharmacy classes,
+social needs from screening, care management status, the attributed PCP group, language, risk band and enrollment
+channel. That's 12 tall-only attributes. The star keeps payer, plan, age band, sex and ZIP3 on its member dimension,
+plus month, care setting, specialty and paid on the claim. The semi-join keeps every claim of a member in the set.
+
+- **Every rate is per member month.** Member months come from each member's coverage span, so the "everyone" ghost
+  is in the same unit as the set and needs no scaling.
+- **A filter only applies where it can.** A care-setting or specialty filter narrows the claims but not who is
+  covered, so its PMPM is over every member month. A month, payer or age filter narrows both the claims and the
+  member months.
+- **Clicking a claim opens its member's tall rows.** A member with two conditions has two condition rows, which is
+  what tall means.
+
+The data is **synthetic**. [`gen_claims.py`](gen_claims.py) invents 12,000 members of the three Pinwheel payers (from
+[the Pinwheel world](../../docs/02-the-pinwheel-world.md)) and 94,332 claims from 2024-01 to 2025-06, with seed 1206.
+It's not the flagship test data, and nothing in it describes real people or plans. It has no prior authorization
+anywhere. Gaps are values, not guesses: an A1c not on file is `(not recorded)`. **The generator plants these effects,
+and the stories find them:**
+
+- care management lowers ER and inpatient use by 25%;
+- a transportation barrier raises ER use by 60%;
+- CHF and COPD raise ER and inpatient use;
+- an A1c over 9 raises inpatient use.
+
+Because of these planted effects, every story sentence ends by saying this is the workbook finding them, not a finding
+about care. Stories: *Does care management show up?* (high-risk members with and without it, side by side), *The ride
+problem*, *Heart and lungs, no care manager*, *The A1c we don't have*, and *Nobody's patient*.
+
 ## Data
 
 Real data: [hotel bookings](../../data/examples/hotel-bookings/), 119,390 bookings at two hotels in Portugal,
@@ -79,14 +112,15 @@ says.
 | `build_data.py` | raw CSV → `data/hotels.json`: one coded column per attribute (with its `star: true/false`) and per measure, gzipped |
 | `engine.js` | the pure engine (no DOM, same file in the page and in Node): atoms, step-by-step evaluation, value counts, `key_filter` text, the star's measures under cross-filters, lift, one key's tall rows, the keys CSV |
 | `narrow.src.html` → `build.py` → `narrow.html` | the workbook, with the engine and data inlined |
-| `check_numbers.py` | an **independent witness**: the same key sets written as plain predicates over the raw CSV, with the measures computed the way `measures.csv` defines them, and no coded columns or engine involved |
-| `test_engine.js` | **129 checks**: the engine against the witness (9 key sets, including star filters, *or*, *and not* and a leading *not*: counts exact, first keys exact, revenue to the cent), the held set against `holds.csv`, the grammar (a small parser reads each expression with `and` over `or` and must get back the evaluated keys), lift floors, and the dashboard's groups adding up |
-| `mutations.js` | **16/16** deliberate breaks caught (*or* as *and*, a held ADR counted, a tile taking its own filter, the expression losing its brackets, keys off by one, a bad two-byte decode…) |
-| `test_page.js` | **49 checks** in Chromium at 1440, 1100 and 390 px: menus, chips, steps, undo and redo, star filters leaving the key set alone, Enter on a focused bar, + narrow, table view, drawer and Escape, the link round trip, every story's sentence matching the tiles, focus kept after a filter, a broken link opening cleanly, captions with sound off, reduced motion, dark theme, no sideways scroll, no console errors |
-| `record/record.js` | records the clip above |
+| `gen_claims.py` | the synthetic claims set: members, claims and the coded columns (`data/claims.json`), plus plain CSVs for the witness (`data/claims_raw/`, gitignored, rebuilt the same) |
+| `check_numbers.py` | an **independent witness**: the same key sets written as plain predicates over the raw CSV (and, for claims, over the generator's plain CSVs: members, member months, claims, paid, ER and admits under star filters), with the measures computed the way `measures.csv` defines them, and no coded columns or engine involved |
+| `test_engine.js` | **200 checks**: the engine against the witness (9 key sets, including star filters, *or*, *and not* and a leading *not*: counts exact, first keys exact, revenue to the cent), 6 claims key sets (members, member months, claims and paid exact, PMPM and per-1,000 rates), each tile's groups adding up, each month's member months, the planted care-management effect, the held set against `holds.csv`, the grammar (a small parser reads each expression with `and` over `or` and must get back the evaluated keys), lift floors, and the dashboard's groups adding up |
+| `mutations.js` | **23/23** deliberate breaks caught (member months one short, a setting filter ignored on claims, ER counted as admits, *or* as *and*, a held ADR counted, a tile taking its own filter, the expression losing its brackets, keys off by one, a bad two-byte decode…) |
+| `test_page.js` | **68 checks** in Chromium at 1440, 1100 and 390 px: menus, chips, steps, undo and redo, star filters leaving the key set alone, Enter on a focused bar, + narrow, table view, drawer and Escape, the link round trip, every story's sentence matching the tiles, focus kept after a filter, a broken link opening cleanly, captions with sound off, reduced motion, dark theme, no sideways scroll, no console errors; for claims: its own attributes and tiles, a social-needs field narrowing members, the planted ER effect, a claim-column filter leaving the members alone, the claim list following it, each data set keeping its own work when you switch, the link carrying the data set, every story saying it's synthetic, and no prior authorization on the page |
+| `record/record.js` | records the clips above (`node record/record.js OUT` and `node record/record.js OUT claims`) |
 
 ```
-python3 modules/narrow/build_data.py && python3 modules/narrow/build.py
+python3 modules/narrow/build_data.py && python3 modules/narrow/gen_claims.py && python3 modules/narrow/build.py
 python3 modules/narrow/check_numbers.py && node modules/narrow/test_engine.js && node modules/narrow/mutations.js
 node modules/narrow/test_page.js
 ```
@@ -98,6 +132,5 @@ node modules/narrow/test_page.js
   into Studio changes `semantic-layer/`, so it waits for the next evidence run after Monday's launch.
 - **Named, governed key sets** (doc 12 §18's follow-up): a saved key set as a row with an owner, approval and
   history. Here a key set is a link and a CSV.
-- **Key sets over time** ("ever had", spans) and **several entities** (members whose claims…): the hotel data has
-  one entity, so the engine handles one entity per data set.
+- **Key sets over time** ("ever had", spans), and **conditions on the fact** ("members with an ER claim in Q1") written as tall atoms: here the claims side offers one derived member attribute (ER visits, banded).
 - **Only checked in a cloud container's Chromium,** not by a person yet.

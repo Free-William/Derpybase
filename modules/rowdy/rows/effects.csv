@@ -8,3 +8,8 @@ reverb,seconds,1.8,How long the room rings
 master,level,0.85,The whole mix
 master,tone,0.62,"One soft low-pass over everything, as in Studio"
 master,limit,-14,"Threshold of the gentle limiter, in dB"
+groove,humanize,0.25,"A small timing and velocity wobble: 0 is exact, 1 is loose"
+groove,seed,2026,"Chance and humanize draw from this seed, so the same song always plays the same way"
+song,loop,0,"1 plays only the loop range of the song, 0 plays all of it"
+song,from,2,The first bar of the loop range
+song,to,5,The last bar of the loop range

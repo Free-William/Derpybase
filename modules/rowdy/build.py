@@ -4,9 +4,10 @@
 
     python3 modules/rowdy/build.py            -> modules/rowdy/rowdy.html
 
-Reads rows/*.csv (sounds, channels, mixer, effects, patterns, notes, song), checks them and stops at the first
+Reads rows/*.csv (sounds, channels, tones, mixer, effects, patterns, notes, song), checks them and stops at the first
 table with a problem, then writes rowdy.html with everything inside it: the rows, Studio's feel layer
-(semantic-layer/ux/feel/feel.js and feel.css, unchanged, with the theme rows it reads) and Rowdy's own script and
+(semantic-layer/ux/feel/feel.js and feel.css, unchanged, with the theme rows it reads), FlowCore
+(semantic-layer/ux/flow/core.js, unchanged, for the balls that travel through the beats) and Rowdy's own script and
 style. Rowdy's sounds are feel.js's own voices: the voice section of feel.js is copied into the page verbatim and
 wrapped so Rowdy can route each voice through its mixer. If that section can't be found the build stops.
 
@@ -23,19 +24,28 @@ OUT = os.environ.get('ROWDY_OUT') or os.path.join(HERE, 'rowdy.html')
 
 COLS = {
     'sounds': ['sound', 'name', 'kind', 'voice', 'hz', 'transpose', 'gain', 'decay', 'wave', 'about'],
-    'channels': ['channel', 'name', 'kind', 'sound', 'color', 'poly', 'root', 'low', 'high', 'order'],
-    'mixer': ['channel', 'level', 'pan', 'mute', 'solo', 'echo', 'reverb', 'tone'],
+    'channels': ['channel', 'name', 'kind', 'sound', 'color', 'poly', 'root', 'low', 'high', 'order', 'swing'],
+    'tones': ['channel', 'rev', 'tune', 'decay', 'cutoff', 'resonance', 'drive', 'attack', 'release'],
+    'mixer': ['channel', 'level', 'pan', 'mute', 'solo', 'echo', 'reverb'],
     'effects': ['unit', 'param', 'value', 'about'],
     'patterns': ['pattern', 'name', 'steps', 'color'],
-    'notes': ['pattern', 'channel', 'step', 'pitch', 'velocity'],
-    'song': ['order', 'pattern', 'repeats', 'label'],
+    'notes': ['pattern', 'channel', 'step', 'pitch', 'velocity', 'semi', 'gate', 'chance', 'ratchet'],
+    'song': ['order', 'pattern', 'bars', 'label'],
 }
 KINDS = {'drum', 'bass', 'chords', 'lead'}
 WAVES = {'', 'sine', 'triangle', 'square', 'sawtooth'}
 STEPS = {8, 12, 16, 24, 32}
 EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('echo', 'steps'): (1, 8),
            ('echo', 'feedback'): (0, .85), ('echo', 'tone'): (0, 1), ('reverb', 'seconds'): (.2, 5),
+           ('groove', 'humanize'): (0, 1), ('groove', 'seed'): (1, 999999),
+           ('song', 'loop'): (0, 1), ('song', 'from'): (1, 999), ('song', 'to'): (1, 999),
            ('master', 'level'): (0, 1), ('master', 'tone'): (0, 1), ('master', 'limit'): (-40, 0)}
+# a channel's sound dials (tones.csv): tune in semitones, decay as a multiple of the voice's own, the tone filter's
+# cutoff (Hz) and resonance (Q), drive 0..1, and attack and release in seconds for the melodic channels
+TONES = {'tune': (-24, 24), 'decay': (.25, 4), 'cutoff': (60, 16000), 'resonance': (.5, 15), 'drive': (0, 1),
+         'attack': (.001, .5), 'release': (.02, 3)}
+# a step's dials besides velocity (notes.csv): pitch in semitones, gate length in steps, chance 0..1, ratchet 1..4
+STEPDIALS = {'semi': (-12, 12, True), 'gate': (.1, 4, False), 'chance': (0, 1, False), 'ratchet': (1, 4, True)}
 NOTE = re.compile(r'^([A-G])(#|b)?(-?\d)$')
 SEMI = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -111,6 +121,8 @@ def check(T, voices):
             bad.append('channel %s: sound %r is not in sounds.csv' % (r['channel'], r['sound']))
         elif snd[r['sound']]['kind'] != r['kind']:
             bad.append('channel %s: is %s but its sound %s is %s' % (r['channel'], r['kind'], r['sound'], snd[r['sound']]['kind']))
+        if r['swing'] not in ('0', '1'):
+            bad.append('channel %s: swing must be 1 (follows the swing) or 0 (stays straight)' % r['channel'])
         if not re.match(r'^#[0-9a-fA-F]{6}$', r['color']):
             bad.append('channel %s: colour %r is not #rrggbb' % (r['channel'], r['color']))
         if r['kind'] != 'drum':
@@ -120,20 +132,41 @@ def check(T, voices):
     for r in T['mixer']:
         if r['channel'] not in chan:
             bad.append('mixer: channel %r is not in channels.csv' % r['channel'])
-        for c, lo, hi in [('level', 0, 1), ('pan', -1, 1), ('mute', 0, 1), ('solo', 0, 1), ('echo', 0, 1), ('reverb', 0, 1), ('tone', 0, 1)]:
+        for c, lo, hi in [('level', 0, 1), ('pan', -1, 1), ('mute', 0, 1), ('solo', 0, 1), ('echo', 0, 1), ('reverb', 0, 1)]:
             v = num(r[c])
             if v is None or not lo <= v <= hi:
                 bad.append('mixer %s: %s must be between %g and %g' % (r['channel'], c, lo, hi))
     for c in chan:
         if c not in {r['channel'] for r in T['mixer']}:
             bad.append('channel %s has no mixer row' % c)
+    revs = set()
+    for i, r in enumerate(T['tones']):
+        where = 'tones row %d' % (i + 2)
+        c = chan.get(r['channel'])
+        if not c:
+            bad.append('%s: channel %r is not in channels.csv' % (where, r['channel'])); continue
+        rv = num(r['rev'])
+        if rv is None or rv != int(rv) or rv < 1 or (r['channel'], rv) in revs:
+            bad.append('%s: rev must be a whole number from 1, once per channel' % where)
+        revs.add((r['channel'], rv))
+        for k, (lo, hi) in TONES.items():
+            if k in ('attack', 'release') and c['kind'] == 'drum':
+                if r[k]:
+                    bad.append('%s: %s is a drum, so it has no %s' % (where, c['channel'], k))
+                continue
+            v = num(r[k])
+            if v is None or not lo <= v <= hi:
+                bad.append('%s: %s must be between %g and %g' % (where, k, lo, hi))
+    for c in chan:
+        if c not in {r['channel'] for r in T['tones']}:
+            bad.append('channel %s has no tones row' % c)
     for r in T['effects']:
         k = (r['unit'], r['param'])
         if k not in EFFECTS:
             bad.append('effects: %s %s is not a setting Rowdy knows' % k)
         else:
             v, (lo, hi) = num(r['value']), EFFECTS[k]
-            if v is None or not lo <= v <= hi:
+            if v is None or not lo <= v <= hi or (k == ('groove', 'seed') and v != int(v)):
                 bad.append('effects: %s %s must be between %g and %g' % (k + (lo, hi)))
     for k in EFFECTS:
         if k not in {(r['unit'], r['param']) for r in T['effects']}:
@@ -157,6 +190,10 @@ def check(T, voices):
         v = num(r['velocity'])
         if v is None or not 0 < v <= 1:
             bad.append('%s: velocity must be above 0 and at most 1' % where)
+        for k, (lo, hi, whole) in STEPDIALS.items():
+            v = num(r[k])
+            if v is None or not lo <= v <= hi or (whole and v != int(v)):
+                bad.append('%s: %s must be %s from %g to %g' % (where, k, 'a whole number' if whole else 'a number', lo, hi))
         if c['kind'] == 'drum':
             if r['pitch']:
                 bad.append('%s: %s is a drum, so its notes have no pitch' % (where, c['channel']))
@@ -171,9 +208,13 @@ def check(T, voices):
     for r in T['song']:
         if r['pattern'] not in pats:
             bad.append('song section %s: pattern %r is not in patterns.csv' % (r['order'], r['pattern']))
-        n = num(r['repeats'])
-        if n is None or n != int(n) or not 1 <= n <= 16:
-            bad.append('song section %s: repeats must be a whole number from 1 to 16' % r['order'])
+        n = num(r['bars'])
+        if n is None or n != int(n) or not 1 <= n <= 64:
+            bad.append('song section %s: bars must be a whole number from 1 to 64' % r['order'])
+    fx = {(r['unit'], r['param']): num(r['value']) for r in T['effects']}
+    lf, lt = fx.get(('song', 'from')), fx.get(('song', 'to'))
+    if lf is not None and lt is not None and (lf != int(lf) or lt != int(lt) or lf > lt):
+        bad.append('effects: the song loop runs from bar %s to bar %s; they must be whole bars with from <= to' % (lf, lt))
     if not T['song']:
         bad.append('song: it needs at least one section')
     if not T['patterns']:
@@ -207,6 +248,7 @@ def main():
         '/*FEELJS*/': 'window.FEEL_ROWS=' + js(feel_rows) + ';\n' + safe(feel_js),
         '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by build.py\nwindow.ROWDY_VOICES=(function(){\n' + safe(vcode)
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
+        '/*FLOWCORE*/': '// FlowCore (semantic-layer/ux/flow/core.js), unchanged: the balls in motion ride its whereAt\n' + safe(open(os.path.join(REPO, 'semantic-layer', 'ux', 'flow', 'core.js'), encoding='utf-8').read()),
         '/*ROWS*/': 'window.ROWDY_COLS=' + js(COLS) + ';\nwindow.ROWDY_ROWS=' + js(T) + ';',
         '/*ROWDYJS*/': safe(open(os.path.join(HERE, 'rowdy.js'), encoding='utf-8').read()),
     }
@@ -216,6 +258,18 @@ def main():
         page = page.replace(k, v)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(page)
+    # ToyView: the portable player (toyview.src.js) with the voices and the shipped rows inside, one file for the
+    # Tableau and Power BI plugins. It is written only for the real rows, not for the test's bad-row builds.
+    if not os.environ.get('ROWDY_OUT'):
+        tv = ('// SPDX-License-Identifier: Apache-2.0\n// Built by modules/rowdy/build.py from toyview.src.js, feel.js\'s voice section '
+              'and rows/*.csv. Do not edit; edit those.\n(function(root){\n"use strict";\nconst VX=(function(){\n' + vcode
+              + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();\nconst SHIPPED=' + js(T)
+              + ';\nconst ToyView=(function(){\n' + open(os.path.join(HERE, 'toyview.src.js'), encoding='utf-8').read()
+              + '\n})();\nif (typeof module === "object" && module.exports) module.exports = ToyView; else root.ToyView = ToyView;\n'
+              '})(typeof window !== "undefined" ? window : this);\n')
+        assert 'innerHTML' not in tv and 'outerHTML' not in tv and 'insertAdjacentHTML' not in tv, 'toyview.js must not use innerHTML'
+        with open(os.path.join(HERE, 'toyview.js'), 'w', encoding='utf-8') as f:
+            f.write(tv)
     print('Rowdy: wrote %s (%d KB) from %s' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024,
           ', '.join('%d %s' % (len(T[t]), t) for t in COLS)))
 

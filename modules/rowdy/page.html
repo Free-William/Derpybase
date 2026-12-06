@@ -19,8 +19,11 @@
       <button type="button" role="radio" data-mode="pattern" aria-checked="true">Loop pattern</button>
       <button type="button" role="radio" data-mode="song" aria-checked="false">Play song</button>
     </div>
-    <label class="rw-num">Tempo <input type="number" data-fx="transport.bpm" min="40" max="240" step="1" inputmode="numeric"> <small>bpm</small></label>
-    <label class="rw-num">Swing <input type="range" data-fx="transport.swing" min="50" max="75" step="1"> <output data-out="transport.swing"></output></label>
+    <label class="rw-num" title="Tempo: beats a minute; a step is a sixteenth note">Tempo <input type="number" data-fx="transport.bpm" min="40" max="240" step="1" inputmode="numeric"> <small>bpm</small></label>
+    <label class="rw-num" title="Swing: delays every second sixteenth, from 50% (straight) to 75%">Swing <input type="range" data-fx="transport.swing" min="50" max="75" step="1"> <output data-out="transport.swing"></output></label>
+    <label class="rw-num" title="Humanize: a small, seeded wobble in timing and velocity">Humanize <input type="range" data-fx="groove.humanize" min="0" max="1" step="0.05"> <output data-out="groove.humanize"></output></label>
+    <span class="rw-num rw-seed"><label title="Chance and humanize draw from this seed, so the same song always plays the same way">Seed <input type="number" data-fx="groove.seed" min="1" max="999999" step="1" inputmode="numeric"></label><button type="button" data-act="reseed" title="A new seed: chance and humanize fall a new way" aria-label="New seed">🎲</button></span>
+    <span class="rw-undo"><button type="button" data-act="undo" title="Undo the last edit (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></span>
     <span class="rw-pos" aria-live="off" data-pos></span>
   </div>
   <span class="sp"></span>
@@ -31,11 +34,13 @@
   <section class="rw-panel rw-gridwrap" aria-label="Step grid"><div class="rw-grid"></div><div class="rw-lane"></div></section>
   <section class="rw-panel rw-song" aria-label="Song"></section>
   <section class="rw-panel rw-mixer" aria-label="Mixer"></section>
+  <details class="rw-panel rw-history"><summary></summary><div class="rw-histbody"></div></details>
   <details class="rw-panel rw-rows"><summary></summary><div class="rw-rowsbody"></div></details>
 </main>
 </div>
 <script>/*FEELJS*/</script>
 <script>/*VOICES*/</script>
+<script>/*FLOWCORE*/</script>
 <script>/*ROWS*/</script>
 <script>/*ROWDYJS*/</script>
 </body>

@@ -40,6 +40,7 @@ const HERE = __dirname;
         if (kind === 'hidden') approved.push({tool: 'tableau', subject: s, attr: 'hidden', value: rnd() < 0.7, origin: 'person', status: 'approved'});
         if (kind === 'position') approved.push({tool: 'tableau', subject: s, attr: 'position', value: Math.floor(rnd() * 400), origin: 'person', status: 'approved'});
       }
+      if (c % 3 === 2) T.twb_inv.used.forEach(n => approved.push({tool: 'tableau', subject: 'field:' + n, attr: 'hidden', value: true, origin: 'person', status: 'approved'}));   // a hide on a field a sheet uses
       PB.proposals.forEach(r => { if (rnd() < p) approved.push(Object.assign({tool: 'powerbi', status: 'approved'}, r)); });
       const cols = [];
       PB.inv.tables.filter(t => !t.auto_date).forEach(t => { t.columns.forEach(x => cols.push(['column', t.name, x.name])); t.measures.forEach(x => cols.push(['measure', t.name, x.name])); });

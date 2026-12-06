@@ -16,7 +16,8 @@ const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || d
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const fmt = v => String(Math.round(v * 100) / 100);
-const say = t => FEEL.announce && FEEL.announce(t);
+let lastSaid = '', lastSaidAt = 0;
+const say = t => { lastSaid = t; lastSaidAt = performance.now(); return FEEL.announce && FEEL.announce(t); };
 const KEY = 'rowdy-rows-2';
 
 // ------------------------------------------------------------------ notes and pitches
@@ -73,9 +74,7 @@ function problems(T){
   if (!T.song.length) bad.push('song: it needs at least one section'); if (!T.patterns.length) bad.push('patterns: it needs at least one pattern');
   return bad;
 }
-function loadRows(){ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && !problems(s).length) return s; } catch (e) {} return clone(SHIPPED); }
-let R = loadRows();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} };
+let R = clone(SHIPPED); // replaced at start-up by the shipped rows plus the saved edits (see "the edits", below)
 const chans = () => R.channels.slice().sort((a, b) => +a.order - +b.order);
 const CH = id => R.channels.find(c => c.channel === id), SND = id => R.sounds.find(s => s.sound === id), MIX = id => R.mixer.find(m => m.channel === id), PAT = id => R.patterns.find(p => p.pattern === id);
 // the sound a channel has now: its newest tones row, with any dial still being turned laid over it
@@ -398,9 +397,9 @@ function renderRows(){
       <label class="rw-btn">Load ${t}.csv <input type="file" accept=".csv,text/csv" data-load="${t}"></label><button type="button" data-act="reset">Back to the shipped rows</button><span class="rw-loadmsg" role="status"></span></div>
     <div class="rw-table"><table data-table="${t}"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(r => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>${R[t].length > shown.length ? `<p class="rw-hint">…and ${R[t].length - shown.length} more in the download.</p>` : ''}</div>`;
 }
-function renderAll(){ normal(); renderPats(); renderGrid(); renderLane(); renderSong(); renderMixer(); renderRows(); paintTransport(); }
+function renderAll(){ normal(); renderPats(); renderGrid(); renderLane(); renderSong(); renderMixer(); renderRows(); renderHistory(); paintTransport(); }
 // after an edit: keep the rows tidy and saved, and redraw what reads them
-function commit(parts){ tidy(); save(); apply(A); (parts || ['pats', 'grid', 'lane', 'song', 'mixer']).forEach(p => ({pats: renderPats, grid: renderGrid, lane: renderLane, song: renderSong, mixer: renderMixer})[p]()); renderRows(); paintTransport(); }
+function commit(parts){ tidy(); record(); save(); apply(A); (parts || ['pats', 'grid', 'lane', 'song', 'mixer']).forEach(p => ({pats: renderPats, grid: renderGrid, lane: renderLane, song: renderSong, mixer: renderMixer})[p]()); renderRows(); renderHistory(); paintTransport(); }
 
 // ------------------------------------------------------------------ edits: each one writes rows
 function toggleStep(id, k){ const c = CH(id), ns = notesAt(S.pattern, id, k);
@@ -451,7 +450,14 @@ function act(a, el){
     case 'secdel': if (l.length < 2) return refuse('The song needs at least one section.'); R.song = R.song.filter(s => s !== l[si]); if (S.from >= R.song.length) S.from = 0; S.secSel = Math.min(si, R.song.length - 1); tidy(); commit(['song', 'pats']); return;
     case 'looptog': { const L = loopRange(); setLoop(L.from, L.to, !L.on); say(L.on ? 'The song plays all the way through.' : `The song loops bars ${L.from} to ${L.to}.`); if (S.playing && S.mode === 'song') restart(); const b = $('[data-act="looptog"]'); b && b.focus(); return; }
     case 'rowstab': rowsTab = el.dataset.t; renderRows(); const tb = $(`[data-act="rowstab"][data-t="${rowsTab}"]`); tb && tb.focus(); return;
-    case 'reset': stop(); R = clone(SHIPPED); try { localStorage.removeItem(KEY); } catch (e) {} if (A){ try { A.C.close(); } catch (e) {} A = null; } renderAll(); FEEL.play('done'); say('Back to the rows Rowdy shipped with.'); return;
+    case 'reset': stop(); R = clone(SHIPPED); if (A){ try { A.C.close(); } catch (e) {} A = null; } say('Back to the rows Rowdy shipped with.'); commit(); renderAll(); FEEL.play('done'); return;
+    case 'undo': undo(); return;
+    case 'redo': redo(); return;
+    case 'replay': S.replaying ? (S.replaying = 'stop') : replay(); return;
+    case 'xcsv': download('rowdy-song.csv', new Blob([songCSV()], {type: 'text/csv'})); say('Downloaded the song as CSV rows.'); return;
+    case 'xedits': download('rowdy-edits.csv', new Blob([editsCSV()], {type: 'text/csv'})); say('Downloaded the edits as CSV rows.'); return;
+    case 'xwav': el.disabled = true; el.textContent = 'Rendering…'; wavFile().then(b => { download('rowdy-song.wav', b.blob); say(`Rendered the song to a WAV file, ${b.seconds.toFixed(1)} seconds.`); }).finally(() => { el.disabled = false; el.textContent = 'WAV'; }); return;
+    case 'xmidi': { const m = midiFile(); download('rowdy-song.mid', new Blob([m.bytes], {type: 'audio/midi'})); say(`Downloaded the song as a MIDI file: ${m.notes} notes on ${m.tracks - 1} tracks.`); return; }
   }
 }
 
@@ -473,7 +479,8 @@ function wire(){
     else if (t.matches('[data-patsteps]')){ const n = +t.value, P = PAT(S.pattern), drop = R.notes.filter(x => x.pattern === P.pattern && +x.step >= n); P.steps = String(n); R.notes = R.notes.filter(x => !drop.includes(x)); commit(); say(`${P.name} has ${n} steps${drop.length ? `; ${drop.length} notes past the end were removed` : ''}.`); }
     else if (t.matches('[data-secpat]')){ songList()[+t.closest('[data-sec]').dataset.sec].pattern = t.value; commit(['song', 'pats']); }
     else if (t.matches('[data-seclabel]')){ songList()[+t.closest('[data-sec]').dataset.sec].label = t.value.trim().slice(0, 24); commit(['song']); }
-    else if (t.matches('[data-load]')) load(t.dataset.load, t.files && t.files[0], t); });
+    else if (t.matches('[data-load]')) load(t.dataset.load, t.files && t.files[0], t);
+    else if (t.matches('[data-import]')) importSong(t.files && t.files[0], t); });
   // the timeline: drag a pattern in, drag a block to move it, drag its right edge to stretch it, drag the loop range
   let td = null, ghost = null, swallow = false;
   const barW = () => { const tr = $('.rw-track'); return tr ? tr.getBoundingClientRect().width / (songSteps() / 16) : 40; };
@@ -511,6 +518,7 @@ function wire(){
   document.addEventListener('click', e => { if (swallow){ swallow = false; if (e.target.closest && e.target.closest('.rw-song')){ e.stopPropagation(); e.preventDefault(); } } }, true);
   document.addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('[data-lh]'); if (!h) return; const d = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1}[e.key]; if (!d) return; e.preventDefault();
     const L = loopRange(); if (h.dataset.lh === 'from') setLoop(L.from + d, L.to); else setLoop(L.from, L.to + d); const n = $(`[data-lh="${h.dataset.lh}"]`); n && n.focus(); });
+  document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.rw-history') && e.target.open) renderHistory(); }, true);
   // knobs
   let kd = null;
   document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.rw-knob'); if (!el) return; e.preventDefault(); el.focus();
@@ -531,6 +539,7 @@ function wire(){
   document.addEventListener('pointermove', e => { if (!drag) return; const p = velAt(drag, e); setLane(p.k, p.v); });
   const end = () => { if (!drag) return; drag = null; commit(['grid']); }; document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('keydown', e => { const t = e.target;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !(t.closest && t.closest('input[type=text],input[type=number],textarea,[contenteditable]'))){ e.preventDefault(); if (S.replaying) return; (e.key.toLowerCase() === 'y' || e.shiftKey) ? redo() : undo(); return; }
     if (t.classList && t.classList.contains('rw-vb') && /^Arrow(Up|Down|Left|Right)$/.test(e.key)){ e.preventDefault(); const k = +t.dataset.step, ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return; const L = LANES[S.lane], by = {velocity: .05, semi: 1, gate: .25, chance: .05, ratchet: 1}[S.lane]; setLane(k, laneVal(ns, S.lane) + (/Up|Right/.test(e.key) ? by : -by)); commit(['grid']); return; }
     if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !(t.closest && t.closest('input,select,textarea,button,a,summary,[role=slider],[contenteditable]'))){ e.preventDefault(); S.playing ? stop() : start(); } });
   // Studio's Sound button decides; Rowdy follows it (and wakes or sleeps its own mixer with it)
@@ -542,10 +551,114 @@ function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
     if (miss.length){ msg.textContent = `Not loaded: ${t}.csv needs the column${miss.length > 1 ? 's' : ''} ${miss.join(', ')}.`; FEEL.play('refuse'); input.value = ''; return; }
     const next = Object.assign({}, R, {[t]: rows.map(r => { const o = {}; COLS[t].forEach(c => { o[c] = (r[head.indexOf(c)] || '').trim(); }); return o; })}), bad = problems(next);
     if (bad.length){ msg.textContent = `Not loaded: ${bad.length} problem${bad.length > 1 ? 's' : ''}. ${bad.slice(0, 3).join('; ')}${bad.length > 3 ? '…' : ''}`; FEEL.play('refuse'); input.value = ''; return; }
-    stop(); R = next; tidy(); save(); if (A){ try { A.C.close(); } catch (e) {} A = null; } renderAll(); $('.rw-loadmsg').textContent = `Loaded ${R[t].length} rows into ${t}.csv.`; FEEL.play('done'); say(`Loaded ${t}.csv.`); };
+    stop(); R = next; if (A){ try { A.C.close(); } catch (e) {} A = null; } say(`Loaded ${t}.csv.`); commit(); renderAll(); $('.rw-loadmsg').textContent = `Loaded ${R[t].length} rows into ${t}.csv.`; FEEL.play('done'); };
   rd.readAsText(file); }
 
-function init(){ renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+// ------------------------------------------------------------------ the edits (2.6): every edit is a new row, with the time it was made
+// An edit is a group of rows, one per table row it added, changed or took out, each holding the row before and after.
+// The song is the edits folded together: the shipped rows arrive as the first edits (the instruments and layout, then
+// each pattern's notes, channel by channel), and every click after that adds more. Undo and redo walk the groups;
+// "Replay my session" folds them again from empty, one at a time, so you watch the song being rebuilt.
+const KEYS = {sounds: ['sound'], channels: ['channel'], tones: ['channel', 'rev'], mixer: ['channel'], effects: ['unit', 'param'], patterns: ['pattern'], notes: ['pattern', 'channel', 'step', 'pitch'], song: ['order']};
+const keyOf = (t, r) => KEYS[t].map(c => r[c]).join('|');
+const norm = (t, r) => { const o = {}; COLS[t].forEach(c => { o[c] = r[c] == null ? '' : String(r[c]); }); return o; };
+const same = (t, a, b) => COLS[t].every(c => String(a[c] == null ? '' : a[c]) === String(b[c] == null ? '' : b[c]));
+const EMPTY = () => { const o = {}; for (const t in COLS) o[t] = []; return o; };
+function diff(A0, B0){ const ops = []; for (const t in COLS){ const a = new Map(A0[t].map(r => [keyOf(t, r), r])), b = new Map(B0[t].map(r => [keyOf(t, r), r]));
+    for (const [k, r] of a) if (!b.has(k)) ops.push({t, k, b: norm(t, r), a: null});
+    for (const [k, r] of b){ const o = a.get(k); if (!o) ops.push({t, k, b: null, a: norm(t, r)}); else if (!same(t, o, r)) ops.push({t, k, b: norm(t, o), a: norm(t, r)}); } }
+  return ops; }
+function applyOps(T, ops, forward){ (forward ? ops : ops.slice().reverse()).forEach(op => { const v = forward ? op.a : op.b, L = T[op.t], i = L.findIndex(r => keyOf(op.t, r) === op.k);
+  if (!v){ if (i >= 0) L.splice(i, 1); } else if (i >= 0) L[i] = clone(v); else L.push(clone(v)); }); }
+function seedGroups(){ const G = [], add = (label, rows) => G.push({time: 'shipped', label, ops: rows.map(([t, r]) => ({t, k: keyOf(t, r), b: null, a: norm(t, r)}))});
+  add('The instruments, sound dials, mixer, effects, patterns and song', ['sounds', 'channels', 'tones', 'mixer', 'effects', 'patterns', 'song'].flatMap(t => SHIPPED[t].map(r => [t, r])));
+  SHIPPED.patterns.forEach(p => SHIPPED.channels.forEach(c => { const ns = SHIPPED.notes.filter(n => n.pattern === p.pattern && n.channel === c.channel); if (ns.length) add(`${p.name}: ${c.name}, ${ns.length} note${ns.length === 1 ? '' : 's'}`, ns.map(n => ['notes', n])); }));
+  return G; }
+const H = {groups: seedGroups(), head: 0, seed: 0};
+H.seed = H.head = H.groups.length;
+let BASE = null;
+function fold(n){ const T = EMPTY(); for (let i = 0; i < n; i++) applyOps(T, H.groups[i].ops, true); return T; }
+function boot(){ let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (saved && Array.isArray(saved.groups)){ H.groups = H.groups.slice(0, H.seed).concat(saved.groups); H.head = Math.max(H.seed, Math.min(H.groups.length, H.seed + (+saved.head || 0)));
+    R = fold(H.head); tidy(); if (problems(R).length){ H.groups.length = H.seed; H.head = H.seed; R = fold(H.seed); } }
+  else R = fold(H.seed);
+  tidy(); BASE = clone(R); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({head: H.head - H.seed, groups: H.groups.slice(H.seed)})); } catch (e) {} }
+function describe(ops){ const by = {}; ops.forEach(o => { const k = o.t + (o.a && o.b ? ' changed' : o.a ? ' added' : ' removed'); by[k] = (by[k] || 0) + 1; }); return Object.entries(by).map(([k, n]) => `${n} ${k}`).join(', '); }
+function record(){ if (S.replaying || !BASE) return; const ops = diff(BASE, R); if (!ops.length) return;
+  const label = lastSaid && performance.now() - lastSaidAt < 2500 ? lastSaid.replace(/\.$/, '') : describe(ops); lastSaid = '';
+  H.groups.length = H.head; H.groups.push({time: new Date().toISOString(), label, ops}); H.head++; BASE = clone(R); }
+function walk(dir){ const i = dir < 0 ? H.head - 1 : H.head, G = H.groups[i];
+  if (dir < 0 && H.head <= H.seed) return refuse('Nothing to undo: these are the rows Rowdy shipped with.');
+  if (dir > 0 && H.head >= H.groups.length) return refuse('Nothing to redo.');
+  for (const k in LIVE) delete LIVE[k]; applyOps(R, G.ops, dir > 0); H.head += dir; tidy(); BASE = clone(R); save(); apply(A); renderAll(); say(`${dir < 0 ? 'Undid' : 'Redid'}: ${G.label}.`); }
+const undo = () => walk(-1), redo = () => walk(1);
+// Replay: from empty tables, fold the edits one at a time and draw each step. The tables at the end are the song.
+async function replay(){ stop(); const n = H.head, wait = Math.max(25, Math.min(220, 7000 / n)); S.replaying = true; document.body.classList.add('rw-replaying'); paintHistoryBar();
+  R = EMPTY(); S.replayAt = 0; renderHistory(); say(`Replaying ${n} edits from empty.`);
+  for (let i = 0; i < n && S.replaying === true; i++){ applyOps(R, H.groups[i].ops, true); tidy(); S.replayAt = i + 1; if (!problems(R).length) renderAll(); else renderHistory(); await new Promise(r => setTimeout(r, wait)); }
+  const cut = S.replaying !== true; if (cut){ R = fold(n); tidy(); }
+  S.replaying = false; S.replayAt = 0; document.body.classList.remove('rw-replaying'); BASE = clone(R); renderAll(); say(cut ? 'Replay stopped; the song is back as it was.' : `Replayed ${n} edits: the song is rebuilt.`); return n; }
+const hhmmss = t => t === 'shipped' ? 'shipped' : new Date(t).toTimeString().slice(0, 8);
+function change(o){ if (!o.b) return '+ ' + COLS[o.t].filter(c => o.a[c] !== '').map(c => `${c} ${o.a[c]}`).join(', '); if (!o.a) return '− removed';
+  return COLS[o.t].filter(c => o.a[c] !== o.b[c]).map(c => `${c} ${o.b[c] || '∅'} → ${o.a[c] || '∅'}`).join(', '); }
+function paintHistoryBar(){ const u = $('[data-act="undo"]'), r = $('[data-act="redo"]'), p = $('[data-act="replay"]');
+  $$('[data-act="undo"]').forEach(b => { b.disabled = H.head <= H.seed || !!S.replaying; }); $$('[data-act="redo"]').forEach(b => { b.disabled = H.head >= H.groups.length || !!S.replaying; });
+  if (p) p.textContent = S.replaying ? '■ Stop the replay' : '⟲ Replay my session'; }
+function renderHistory(){ const box = $('.rw-history'); if (!box) return;
+  let seq = 0; const flat = []; H.groups.forEach((G, gi) => G.ops.forEach((o, j) => flat.push({seq: ++seq, gi, first: j === 0, G, o})));
+  const ops = flat.length, mine = H.groups.length - H.seed, undone = H.groups.length - H.head, shown = flat.slice(-160), on = S.replaying ? S.replayAt : H.head;
+  $('.rw-history summary').textContent = `Edits: ${H.head - H.seed} of yours${undone ? `, ${undone} undone` : ''} · ${ops} rows in all`;
+  box.querySelector('.rw-histbody').innerHTML = `<p class="rw-hint">Every edit is a new row, stamped with the time it was made. The first ${H.seed} are the song as it shipped. Undo and redo walk these rows; Replay rebuilds the song from empty, edit by edit.</p>
+    <div class="rw-rowsops"><button type="button" data-act="undo" title="Undo the last edit (Ctrl+Z)">↶ Undo</button><button type="button" data-act="redo" title="Redo (Ctrl+Shift+Z)">↷ Redo</button><button type="button" data-act="replay" title="Rebuild the song from empty, one edit at a time">⟲ Replay my session</button>
+      <span class="rw-sp"></span><span class="rw-hint">Export the song:</span><button type="button" data-act="xcsv" title="Every table in one CSV file, which Import reads back">CSV rows</button><button type="button" data-act="xwav" title="The whole song rendered offline to a WAV file">WAV</button><button type="button" data-act="xmidi" title="The whole song as a MIDI file, a track per channel">MIDI</button>
+      <label class="rw-btn" title="Load a song CSV exported from Rowdy">Import CSV <input type="file" accept=".csv,text/csv" data-import></label><button type="button" data-act="xedits" title="These edit rows as a CSV file">edits.csv</button><span class="rw-importmsg" role="status"></span></div>
+    <div class="rw-table rw-edits"><table><thead><tr><th>#</th><th>time</th><th>edit</th><th>table</th><th>row</th><th>change</th></tr></thead><tbody>${flat.length > shown.length ? `<tr><td colspan="6" class="rw-hint">… ${flat.length - shown.length} earlier rows (all of them are in edits.csv)</td></tr>` : ''}${shown.map(x => `<tr class="${x.gi >= on ? 'undone' : ''}${x.gi === on - 1 ? ' last' : ''}${x.first ? ' first' : ''}"><td>${x.seq}</td><td>${x.first ? hhmmss(x.G.time) : ''}</td><td>${x.first ? esc(x.G.label) : ''}</td><td>${x.o.t}</td><td>${esc(x.o.k)}</td><td>${esc(change(x.o))}</td></tr>`).join('')}</tbody></table></div>`;
+  paintHistoryBar(); const tb = box.querySelector('.rw-edits'); const last = tb.querySelector('tr.last'); if (last && box.open) tb.scrollTop = last.offsetTop - tb.clientHeight + 40; }
+function editsCSV(){ const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v); let seq = 0; const out = ['seq,edit,time,label,undone,table,key,before,after'];
+  H.groups.forEach((G, gi) => G.ops.forEach(o => out.push([++seq, gi + 1, G.time, G.label, gi >= H.head ? 1 : 0, o.t, o.k, o.b ? JSON.stringify(o.b) : '', o.a ? JSON.stringify(o.a) : ''].map(v => q(String(v))).join(',')))); return out.join('\n') + '\n'; }
+// The song as one CSV file: a "table" column, then every table's columns; each row fills its own table's columns.
+const ALLCOLS = [...new Set(Object.values(COLS).flat())];
+function songCSV(){ const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  return [['table'].concat(ALLCOLS).join(',')].concat(Object.keys(COLS).flatMap(t => R[t].map(r => [t].concat(ALLCOLS.map(c => COLS[t].includes(c) ? q(r[c] == null ? '' : r[c]) : '')).join(',')))).join('\n') + '\n'; }
+function parseSong(text){ const rows = parseCSV(text), head = (rows.shift() || []).map(h => h.trim()), ti = head.indexOf('table'); if (ti < 0) return {bad: ['the file has no "table" column, so it is not a Rowdy song']};
+  const T = EMPTY(), miss = []; for (const t in COLS) COLS[t].forEach(c => { if (!head.includes(c)) miss.push(`${t}.${c}`); }); if (miss.length) return {bad: [`missing column${miss.length > 1 ? 's' : ''} ${miss.slice(0, 4).join(', ')}`]};
+  for (const r of rows){ const t = (r[ti] || '').trim(); if (!COLS[t]) return {bad: [`a row names the table "${t}", which Rowdy doesn't have`]}; const o = {}; COLS[t].forEach(c => { o[c] = (r[head.indexOf(c)] || '').trim(); }); T[t].push(o); }
+  const bad = problems(T); return bad.length ? {bad} : {T}; }
+function importSong(file, input){ const msg = $('.rw-importmsg'); if (!file) return; const rd = new FileReader();
+  rd.onload = () => { const r = parseSong(String(rd.result)); input.value = '';
+    if (r.bad){ msg.textContent = `Not imported: ${r.bad.slice(0, 3).join('; ')}${r.bad.length > 3 ? '…' : ''}`; FEEL.play('refuse'); return; }
+    stop(); R = r.T; say(`Imported a song: ${R.notes.length} notes in ${R.patterns.length} patterns.`); commit(); renderAll(); $('.rw-importmsg').textContent = `Imported ${Object.keys(COLS).reduce((a, t) => a + R[t].length, 0)} rows.`; FEEL.play('done'); };
+  rd.readAsText(file); }
+function download(name, blob){ const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+// The whole song as note events, played the way the clock plays it (swing, humanize, chance, ratchets), for WAV and MIDI.
+function score(){ const sd = stepDur(), total = songSteps(), ev = [];
+  for (let g = 0; g < total; g++){ const pos = songAt(g), pid = songList()[pos.sec].pattern;
+    stepNotes(pid, pos.step, 's' + pos.sec + '.' + pos.rep).forEach(x => x.hits.forEach(h => ev.push({t: Math.max(0, g * sd + h.dt), channel: x.channel, pitch: x.pitch, semi: x.semi, vel: h.vel, gate: h.gate}))); }
+  return {ev, seconds: total * sd, sd}; }
+async function wavFile(){ const sc = score(), len = sc.seconds + 2.5, rate = 44100, C = new OfflineAudioContext(2, Math.ceil(len * rate), rate), G = graph(C, true);
+  sc.ev.forEach(e => voice(G, e.channel, e.pitch, e.vel, e.t, {semi: e.semi, gate: e.gate, step: sc.sd}));
+  const b = await C.startRendering(), L = b.getChannelData(0), Rt = b.getChannelData(1); let peak = 0; for (let i = 0; i < L.length; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(Rt[i]));
+  const k = peak > 0 ? .89 / peak : 1, n = L.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 4, true);
+  for (let i = 0, o = 44; i < n; i++, o += 4){ v.setInt16(o, Math.max(-32767, Math.min(32767, Math.round(L[i] * k * 32767))), true); v.setInt16(o + 2, Math.max(-32767, Math.min(32767, Math.round(Rt[i] * k * 32767))), true); }
+  return {blob: new Blob([buf], {type: 'audio/wav'}), bytes: buf, seconds: len, peak, notes: sc.ev.length}; }
+// MIDI: format 1, 96 ticks a quarter (24 a step). Track 1 holds the tempo; then a track per channel with notes. Drums go
+// to MIDI channel 10 on the General MIDI drum notes; melodic channels get their own channel and a General MIDI program.
+const GM_DRUM = {kick: 36, snare: 38, clap: 39, hat: 42, ohat: 46, shake: 70}, GM_PROG = {bass: 38, chords: 89, lead: 80};
+function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.round(t / sc.sd * PPQ / 4)), u32 = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255];
+  const vlq = n => { const b = [n & 127]; while ((n >>>= 7)) b.unshift((n & 127) | 128); return b; }, txt = s => [...unescape(encodeURIComponent(s))].map(c => c.charCodeAt(0));
+  const track = E => { E.sort((a, b) => a.tick - b.tick || a.ord - b.ord); let last = 0; const out = []; E.forEach(e => { out.push(...vlq(e.tick - last), ...e.bytes); last = e.tick; }); out.push(0, 0xFF, 0x2F, 0); return [0x4D, 0x54, 0x72, 0x6B, ...u32(out.length), ...out]; };
+  const us = Math.round(60e6 / fx('transport', 'bpm')), tracks = [track([{tick: 0, ord: 0, bytes: [0xFF, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255]}, {tick: 0, ord: 0, bytes: [0xFF, 0x58, 4, 4, 2, 24, 8]}, {tick: 0, ord: 0, bytes: [0xFF, 0x03, ...vlq(txt('Rowdy').length), ...txt('Rowdy')]}])];
+  let mch = 0, notes = 0;
+  chans().forEach(c => { const ev = sc.ev.filter(e => e.channel === c.channel); if (!ev.length) return; const drum = c.kind === 'drum', T = tone(c.channel); let ch = 9; if (!drum){ if (mch === 9) mch++; ch = mch++; } const E = [{tick: 0, ord: 0, bytes: [0xFF, 0x03, ...vlq(txt(c.name).length), ...txt(c.name)]}];
+    if (!drum) E.push({tick: 0, ord: 0, bytes: [0xC0 | ch, GM_PROG[c.kind] || 0]});
+    ev.forEach(e => { const s = SND(c.sound), key = drum ? (GM_DRUM[s.voice] || 37) : Math.max(0, Math.min(127, midi(e.pitch) + Math.round(T.tune) + e.semi)), on = tk(e.t), off = Math.max(on + 1, tk(e.t + e.gate * sc.sd)), vel = Math.max(1, Math.min(127, Math.round(e.vel * 127)));
+      E.push({tick: on, ord: 2, bytes: [0x90 | ch, key, vel]}, {tick: off, ord: 1, bytes: [0x80 | ch, key, 0]}); notes++; });
+    tracks.push(track(E)); });
+  const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }
+
+function init(){ boot(); renderAll(); wire(); document.body.classList.add('rowdy'); }
+window.ROWDY = {rows: () => R, state: S, history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

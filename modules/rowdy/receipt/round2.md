@@ -163,3 +163,53 @@ keys move a loop end; the switch turns the loop off; and playing from a picked s
 one. With the loop off, the song starts again at the end, as round one's did. Dragging uses pointer events rather than
 HTML drag-and-drop, so it works with touch too. A click on a palette chip adds the pattern at once, because one click
 should be enough. The "Add" button, which adds the pattern you are editing, stays for the keyboard.
+
+## 2.6 As data
+
+**What changed.** Every edit is now a group of rows in an edit log. Each row records the table, the key of the table row
+it touched, the row before and the row after (empty for an add or a removal), the edit's label and the time it was made
+(an ISO timestamp). An edit is whatever one action changed: a click, a drag of the velocity lane, a turn of a dial, a
+fader let go, a section dropped onto the timeline, a CSV loaded, "Back to the shipped rows". The page finds what changed
+by comparing the tables before and after the action, key by key. So every way of editing is logged, including the ones
+from round one, without each one having to report itself. The label is what the page said aloud for that edit ("Clap
+step 6: on"), or a count of the rows it changed.
+
+The song is the log folded together. The shipped rows are the first edits: one for the instruments, sound dials,
+mixer, effects, patterns and song layout, then one per pattern per channel for the notes (25 in all, stamped
+"shipped"). On load, Rowdy folds the shipped edits and then your saved edits, so the edits are what is saved in the
+browser now, not the tables.
+
+- **Undo and redo** walk the edit groups: ↶ and ↷ in the header, the same buttons in the panel, and Ctrl+Z,
+  Ctrl+Shift+Z and Ctrl+Y. A new edit after an undo drops the undone ones. You can't undo past the shipped song. The
+  history survives a reload.
+- **Replay my session** starts from empty tables and folds the edits back in one at a time. It draws each step, so the
+  instruments arrive, then the notes channel by channel, then each of your edits, at up to about seven seconds in all.
+  You can stop it, and the song comes back as it was.
+- **The edits panel** ("Edits: n of yours · m rows in all") shows the newest 160 rows: number, time, label, table, row
+  key and what changed ("level 0.8 → 0.3"). Undone rows are struck through, and the latest is highlighted. "edits.csv"
+  downloads every row with the before and after rows as JSON.
+- **Export.** "CSV rows" downloads the whole song as one CSV file: a `table` column, then every table's columns, with
+  each row filling its own table's columns. "Import CSV" reads that file back, checks it with the same rules as the
+  build, and applies it as one edit (so it can be undone). "WAV" renders the whole song offline through the same voices,
+  mixer, swing, humanize, chance and ratchets as live play, plus a 2.5 second tail, as 16-bit stereo at 44.1 kHz.
+  "MIDI" writes a format-1 file at 96 ticks a quarter: a tempo track, then one track per channel that has notes. Drums
+  go on channel 10 as General MIDI drum notes, and each melodic channel gets its own channel and a General MIDI program.
+- To make the tables the same however they are reached, `notes.csv` is now saved in the page's own order (pattern,
+  channel, step, pitch). The only change is that twelve chord notes swapped places.
+
+**Tests.** Sixteen new checks: a click is one edit row with an ISO time, its label and the note row it added; a dial
+turn and a fader move are one edit each; the panel shows the rows and "level 0.8 → 0.3"; Ctrl+Z undoes and the row shows
+as undone; undoing everything returns exactly the earlier tables, and redo returns exactly the later ones; the shipped
+song is the first edits; Replay starts near zero notes, passes through partial songs and ends on the same rows; the edit
+history survives a reload; Export CSV downloads one file, and importing it after clearing two patterns gives back the
+same song, row for row, as one undoable edit; a CSV that is not a whole song is refused; the WAV header, length and level
+are right and the button downloads it; and a MIDI file parsed in Node has the tempo (600000 µs a quarter at 100 bpm), a
+track per channel, and exactly as many note-ons as the song plays, with drums on channel 10.
+
+**Guesses.** The WAV is normalised to a peak of -1 dBFS. Live play is kept as quiet as Studio's cues, so an export at
+that level would be nearly inaudible. Both exports play the whole song from the top, ignoring the loop range and the
+"Loop pattern" switch. They include the seeded chance and humanize, so they are one particular performance, the same
+one the page plays. MIDI has no per-channel tone or drive, and drum pitch offsets are dropped, because a drum note's
+number picks the drum. The General MIDI programs (synth bass, warm pad, square lead) are my choice. "Replay my session"
+replays the shipped edits too, because the prompt says "from empty". The undone edits after the current one are dropped
+by the next new edit, as in most editors, rather than kept as a branch.

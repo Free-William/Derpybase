@@ -845,7 +845,16 @@ function importSong(file, input){ const msg = $('.rw-importmsg'); if (!file) ret
     if (r.bad){ const m = `Not imported: ${r.bad.slice(0, 3).join('; ')}${r.bad.length > 3 ? '…' : ''}`; msg.textContent = m; FEEL.play('refuse'); say(m); toast(m); return; }
     stop(); R = r.T; say(`Imported a song: ${R.notes.length} notes in ${R.patterns.length} patterns.`); commit(); renderAll(); const m = `Imported ${Object.keys(COLS).reduce((a, t) => a + R[t].length, 0)} rows.`; $('.rw-importmsg').textContent = m; toast(m, true); FEEL.play('done'); };
   rd.readAsText(file); }
-function download(name, blob){ const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+// Inside the Claude artifact viewer a page can't start downloads itself; it asks the viewer's downloads capability
+// instead (window.claude.use), which saves CSV but not WAV or MIDI. Everywhere else, a plain link does it.
+let DL = null;
+try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { DL = d; }, () => {}); } catch (e) {}
+document.addEventListener('click', e => { const a = DL && e.target.closest && e.target.closest('a[data-dl]'); if (!a) return; e.preventDefault();
+  const h = a.getAttribute('href') || '', i = h.indexOf(','); download(a.getAttribute('download') || 'rows.csv', new Blob([decodeURIComponent(h.slice(i + 1))], {type: 'text/csv'})); }, true);
+function download(name, blob){
+  if (DL){ DL.save({filename: name, data: blob}).catch(e => { const c = e && e.code, ext = name.split('.').pop();
+    say(c === 'declined' ? 'Not saved.' : c === 'rejected_extension' || c === 'extension_not_enabled' ? `This viewer can't save .${ext} files. Open rowdy.html from the repository to get the ${ext.toUpperCase()} file; CSV saves here.` : 'This viewer could not save the file.'); }); return; }
+  const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 // The whole song as note events, played the way the clock plays it (swing, humanize, chance, ratchets), for WAV and MIDI.
 function score(){ const sd = stepDur(), total = songSteps(), ev = [];
   for (let g = 0; g < total; g++){ const pos = songAt(g), pid = songList()[pos.sec].pattern;

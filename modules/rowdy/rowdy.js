@@ -655,9 +655,12 @@ function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
 // comes in again from the left to the first. Each ball is the channel's colour, lifted brighter, with a highlight, a
 // soft shadow and a short trail. A played note lands with a ring and a burst of dots, both sized by how hard it was
 // hit; a note that its chance skips gets the ball but no burst. The canvas never takes a click.
+// With less motion (the system setting or Studio's Less motion; review fix 3) nothing travels, opens or scales: each
+// struck cell shows a dot in its channel's colour that fades out by opacity alone, so the flow is still there to see.
 const FC = window.FlowCore;
 const Balls = (() => {
-  let cv = null, ctx = null, cells = null, V = null, key = '', bursts = [];
+  let cv = null, ctx = null, cells = null, V = null, key = '', bursts = [], cues = [];
+  const cueMs = () => Math.max(360, stepDur() * 2500), cueR = h => Math.max(6, Math.min(9, h * .26));
   const day = k => new Date(Date.UTC(2000, 0, 1 + k)).toISOString().slice(0, 10);
   const BURST_MS = 560, ring = v => 6 + 10 + 26 * v; // a ring's widest radius for a hit of velocity v
   const LIFT = {}, lift = hex => LIFT[hex] || (LIFT[hex] = (() => { const n = parseInt(hex.slice(1), 16); return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(x => Math.round(x + (255 - x) * .3)).join(',') + ')'; })());
@@ -687,7 +690,14 @@ const Balls = (() => {
     let g = lift(c); if (alpha === 1){ g = ctx.createRadialGradient(x - r * .38, y - r * .42, r * .08, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, lift(c)); g.addColorStop(1, c); }
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); ctx.restore();
     if (alpha === 1){ ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(x, y, r - .4, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,20,30,.35)'; ctx.beginPath(); ctx.arc(x, y, r + .9, 0, Math.PI * 2); ctx.stroke(); } }
-  function frame(){ let drawn = 0, flying = 0, rmax = 0; if (!S.playing || FEEL.calm() || S.step < 0 || !FC){ if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); if (FEEL.calm()) bursts = []; return; }
+  // less motion: a still dot on each struck cell, fading by opacity only
+  function still(){ bursts = []; S.balls = 0; S.flying = 0; const L = layout(); if (!L) return; const now = performance.now(), dur = cueMs();
+    ctx.clearRect(0, 0, cv.width, cv.height); cues = cues.filter(q => now - q.t < dur);
+    cues.forEach(q => { q.a = +(1 - (now - q.t) / dur).toFixed(3); ctx.globalAlpha = q.a; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fillStyle = q.lit; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.beginPath(); ctx.arc(q.x, q.y, q.r + 1.5, 0, Math.PI * 2); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,20,30,.55)'; ctx.stroke(); });
+    ctx.globalAlpha = 1; }
+  function frame(){ let drawn = 0, flying = 0, rmax = 0; if (!S.playing || S.step < 0 || !FC){ if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); return; }
+    if (FEEL.calm()) return still(); cues = [];
     const L = layout(); if (!L) return; const now = performance.now(), f = S.step + Math.min(.999, (now - (S.stepAt || now)) / (stepDur() * 1000));
     ctx.clearRect(0, 0, cv.width, cv.height);
     // landings: a ring that opens and fades, a soft flash and a burst of dots, all sized by velocity
@@ -708,12 +718,13 @@ const Balls = (() => {
         ball(x0, p.y, r, c.color, 1); });
       ctx.restore(); drawn++; if (w.u > 0 && w.u < 1 && (w.from !== w.to || w.wrap)) flying++; rmax = Math.max(rmax, r); });
     S.balls = drawn; S.flying = flying; S.ballR = rmax; }
-  function land(step, hits){ if (FEEL.calm() || !S.playing) return; const L = layout(); if (!L) return; const now = performance.now();
+  function land(step, hits){ if (!S.playing) return; const L = layout(); if (!L) return; const now = performance.now();
+    if (FEEL.calm()){ hits.forEach(x => { const c = CH(x.channel), p = L[x.channel] && L[x.channel][step]; if (!c || !p) return; cues.push({ch: x.channel, step, x: p.x, y: p.y, r: cueR(p.h), lit: lift(c.color), t: now, a: 1}); S.cues = (S.cues || 0) + 1; }); if (cues.length > 60) cues.splice(0, cues.length - 60); return; }
     hits.forEach(x => { const c = CH(x.channel), row = L[x.channel], p = row && row[step]; if (!c || !p) return; const v = x.hits[0] ? x.hits[0].vel : .5;
       bursts.push({x: p.x, y: p.y, c: c.color, lit: lift(c.color), t: now, v, r: Math.max(9, Math.min(13, p.h * .38)), s: hash(x.channel + step) * 6.28}); S.bubbles = (S.bubbles || 0) + 1; S.lastRing = ring(v); });
     if (bursts.length > 60) bursts.splice(0, bursts.length - 60); }
   window.addEventListener('resize', () => { cells = null; });
-  return {frame, land, ring, clear(){ bursts = []; if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); S.balls = 0; S.flying = 0; }, dirty(){ cells = null; key = ''; }, where};
+  return {frame, land, ring, cues: () => cues.map(q => ({ch: q.ch, step: q.step, t: q.t, x: q.x, y: q.y, r: q.r, a: q.a})), clear(){ bursts = []; cues = []; if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); S.balls = 0; S.flying = 0; }, dirty(){ cells = null; key = ''; }, where};
 })();
 
 // ------------------------------------------------------------------ the edits (2.6): every edit is a new row, with the time it was made
@@ -821,6 +832,6 @@ function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.ro
   const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }
 
 function init(){ boot(); renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), ringFor: v => Balls.ring(v), history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), ringFor: v => Balls.ring(v), cues: () => Balls.cues(), history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

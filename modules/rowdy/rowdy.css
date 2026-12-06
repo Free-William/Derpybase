@@ -280,7 +280,7 @@ body:not(.feel-calm) .rw-panel .rw-step.now.pulse{animation:rw-pulse .24s ease-o
 /* balls in motion (2.8): drawn over the grid, never in the way */
 .rw-grid{position:relative}
 .rw-balls{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
-body.feel-calm .rw-balls{display:none}
+/* with less motion the canvas stays: it shows still dots that fade (review fix 3) */
 
 /* review fixes: the header's Export menu (CSV, WAV, MIDI, Import), one click from anywhere */
 .rw-xwrap{position:relative;display:inline-flex}

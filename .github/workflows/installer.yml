@@ -131,6 +131,8 @@ jobs:
           DERPY_HOME: ${{ runner.temp }}\blocked-home
           DERPY_WORK: ${{ runner.temp }}\blocked-work
         run: |
+          # the runner's shell stops on any stderr line from a native call; the child installer writes some on purpose
+          $ErrorActionPreference = "Continue"
           $Shell = (Get-Process -Id $PID).Path
           & $Shell -NoProfile -ExecutionPolicy Bypass -File installer/install.ps1 -Source $PWD -Yes -Core -NoOpen *> $null
           if ($LASTEXITCODE) { Write-Host "the clean -Core install failed"; exit 1 }

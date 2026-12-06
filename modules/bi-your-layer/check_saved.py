@@ -88,7 +88,7 @@ def tableau(saved, base, runj):
 
     twbx = os.path.join(saved, YL.WORKBOOK + ".twbx")
     z = zipfile.ZipFile(twbx)
-    ok("twbx: a valid zip", z.testzip() is None)
+    ok("twbx: a valid zip, local headers and directory agreeing", zip_sound(twbx))
     nm = sorted(z.namelist())
     ok("twbx: the workbook and its five CSVs", nm == sorted([YL.WORKBOOK + ".twb"] + ["Data/derpy/%s.csv" % t for t in ("dim_member", "dim_month", "dim_payer", "dim_provider", "fct_claim")]), str(nm))
     twb = z.read(YL.WORKBOOK + ".twb").decode("utf-8")
@@ -136,9 +136,23 @@ def tableau(saved, base, runj):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def unzip(path, dest):
+def zip_sound(path):
+    """testzip() reads the central directory; an unzipper may trust the local headers instead, so both must agree."""
+    import struct
     with zipfile.ZipFile(path) as z:
-        ok("%s: a valid zip" % os.path.basename(path), z.testzip() is None)
+        if z.testzip() is not None:
+            return False
+        raw = open(path, "rb").read()
+        for i in z.infolist():
+            sig, crc, csize, usize = struct.unpack("<I10xIII", raw[i.header_offset:i.header_offset + 26])
+            if sig != 0x04034b50 or crc != i.CRC or usize != i.file_size:
+                return False
+    return True
+
+
+def unzip(path, dest):
+    ok("%s: a valid zip, local headers and directory agreeing" % os.path.basename(path), zip_sound(path))
+    with zipfile.ZipFile(path) as z:
         z.extractall(dest)
 
 

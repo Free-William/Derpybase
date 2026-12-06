@@ -1,0 +1,54 @@
+# Real example data sets (not healthcare)
+
+Most of our worked examples were healthcare. These three are real, public data sets on everyday topics,
+picked from [TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/main/data). Each one is built
+as a DERPYBase data set: tidy tables, a semantic layer, and its odd values held instead of guessed. Use them
+to test hybrids, combo charts, flows and Studio in general on data shaped differently from claims.
+
+Nothing here is invented. Where a value looks wrong (an age of 110, a booking with no guests, a squirrel tag
+used twice), it is listed in `holds.csv` and its cell in the table is left blank. Nobody fixed it by guessing.
+
+| Set | Rows | Shape | Good for | Licence |
+|---|---|---|---|---|
+| [hotel-bookings](hotel-bookings/) | 119,390 bookings, two hotels in Portugal, 2015-07 to 2017-08 | Star: 1 fact, 6 dimensions, date used in two roles | Measures and BI parity, combo charts (ADR against cancellations), cohorts by lead time | CC BY 4.0, verified on the article |
+| [erasmus-mobility](erasmus-mobility/) | 164,635 Erasmus+ youth mobilities, 2014-15 to 2019-20 | Fact plus organisations, projects; one country table in three roles; a country-to-country flow table | Sankey and alluvial flows, networks, relate() hybrids | CC BY 4.0 (European Commission default for its content), verified |
+| [squirrel-census](squirrel-census/) | 3,023 sightings, Central Park, October 2018 | Fact plus a 339-hectare grid and 22 sessions | Holds on real dirty values, small multiples, every-row apps ([row app](../../apps/rowapp/examples/squirrel-census/)) | No restrictions on use (NYC Admin. Code 23-502(d)), verified; name the source and changes |
+
+## Layout of a set
+
+```
+<set>/
+  raw/<file>-fetched-<date>.csv.gz   the file as fetched, gzipped
+  raw/MANIFEST.csv                   url, fetch date, sha256, rows, licence, publisher, citation
+  build.py                           raw -> tables/ + holds.csv; checks the sha256; standard library only
+  tables/*.csv                       tidy tables, one key per row
+  semantic/dictionary.csv            every column: meaning, type, unit, allowed values, role, what a blank means, source field
+  semantic/relationships.csv         joins, with cardinality and meaning (roles named)
+  semantic/measures.csv              named measures over the tables
+  semantic/hierarchies.csv           drill paths
+  holds.csv                          values held, with a code and a reason
+```
+
+The two big fact tables (`fact_booking.csv`, 16 MB, and `fact_mobility.csv`, 23 MB) are not committed.
+Run `python data/examples/<set>/build.py` to make them. The build is deterministic.
+
+`python data/examples/check.py` rebuilds every set and checks it: raw sha256 against the manifest, dictionary
+and tables agree both ways (types, allowed values), keys are unique, relationships have no orphans, measures
+name only real fields, hierarchies exist, and every hold points at a real row whose cell is blank.
+`check.py --self-test` breaks a copy five ways and confirms each break is caught.
+
+## What each set holds
+
+- **hotel-bookings**: 193 holds. 180 bookings with no adults, children or babies (HOLD-NO-GUESTS; kept in
+  the table, since the booking happened, but flagged), 7 unknown codes, 4 blank child counts, 2 ADRs out of
+  range (one negative, one 5,400 EUR). "Undefined" and "SC" meal codes mean the same thing, per the authors.
+- **erasmus-mobility**: 200 ages outside 5 to 90 held. Nationality "-" becomes a blank. Four columns that
+  never vary in this extract (field and level of education, participant profile, group leader) are dropped.
+- **squirrel-census**: 14 holds. Five tags the census used on two different sightings (10 rows,
+  HOLD-CONFLICT) and four ages written as "?" (HOLD-UNKNOWN-CODE).
+
+## More candidates
+
+[tidytuesday-shortlist.csv](tidytuesday-shortlist.csv) lists 14 sets with what each suits, the idea-library
+pairing (PR 88) and licence status. Next up: UN Votes and LEGO (licences to verify first). Formula 1 is on
+hold (non-commercial licence). Politically charged sets are left out on purpose.

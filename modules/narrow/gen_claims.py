@@ -17,8 +17,10 @@ knows about a member (conditions, labs, pharmacy classes, social needs, care man
 language, risk band, enrollment channel...) is tall-only.
 
 Planted effects, so the stories have something real to find in made-up data (they are the generator's rules, not
-findings about the world): care management lowers ER and inpatient use by 25%; a transportation barrier raises ER use
-by 60%; CHF and COPD raise inpatient and ER use; an A1c over 9 raises inpatient use. Deterministic: seed 1206.
+findings about the world). Each multiplies a member's monthly rate of ER or inpatient claims: care management x0.75
+(both), a transportation barrier x1.6 (ER), CHF x1.5 (ER) and x1.8 (inpatient), COPD x1.5 (ER) and x1.4 (inpatient),
+an A1c over 9 x1.5 (inpatient). Measured results differ from the multipliers because members differ in other ways
+(age, conditions, payer mix). Deterministic: seed 1206.
 """
 import base64
 import csv
@@ -137,12 +139,16 @@ def claims_for(rng, m):
     base = .35 + .22 * len(conds) + (.25 if m["age"] >= 65 else 0) + (.2 if m["age"] < 5 else 0)
     er_mult = (1.6 if "Transportation barrier" in m["sdoh"] else 1) * (.75 if cm else 1) * (1.5 if ("CHF" in conds or "COPD" in conds) else 1)
     ip_mult = (.75 if cm else 1) * (1.8 if "CHF" in conds else 1) * (1.4 if "COPD" in conds else 1) * (1.5 if m["a1c"] == "over 9" else 1)
-    w = {"Office": 50, "Lab": 16, "Pharmacy": 12 + 6 * len(m["rx"]), "Outpatient": 9, "ER": 4.2 * er_mult, "Inpatient": .9 * ip_mult,
+    # A member's monthly rate per setting = base rate x the setting's share x its multiplier. The multipliers act on the
+    # rate itself (an ER multiplier of .75 means a quarter fewer ER claims, other settings unchanged).
+    w = {"Office": 50, "Lab": 16, "Pharmacy": 12 + 6 * len(m["rx"]), "Outpatient": 9, "ER": 4.2, "Inpatient": .9,
          "SNF": .5 if m["age"] >= 75 else .05, "Home health": 1.2 if m["age"] >= 75 else .2}
     tot = sum(w.values())
-    pairs = [(s, w[s] / tot) for s in SETTINGS]
+    rate = {s: base * w[s] / tot * (er_mult if s == "ER" else ip_mult if s == "Inpatient" else 1) for s in SETTINGS}
+    lam = sum(rate.values())
+    pairs = [(s, rate[s] / lam) for s in SETTINGS]
     for month in range(m["start"], m["end"] + 1):
-        for _ in range(poisson(rng, base)):
+        for _ in range(poisson(rng, lam)):
             s = pick(rng, pairs)
             spec = pick(rng, SPECIALTY[s])
             med = PAID_MEDIAN[s] * (4.5 if (s == "Pharmacy" and "Insulin" in m["rx"] and rng.random() < .5) else 1)

@@ -158,6 +158,41 @@ def claim_measures(members, claims, keyset, filters):
     return {"members": members_n, "member_months": mm, "claims": n, "paid": paid, "er": er, "ip": ip, "claimants": len(claimants)}
 
 
+def claim_groups(members, claims, keyset, filters):
+    """Per value of each star dim: paid, claims and member months, the dim's own filter dropped (as a tile shows it).
+    Member months: month tile = members covering that month; payer / age band tile = that group's member months under
+    the month filter; setting / specialty tile = every member month (they don't change who is covered)."""
+    months = ["%d-%02d" % (2024 + k // 12, k % 12 + 1) for k in range(18)]
+    out = {}
+    for d in ("month", "setting", "specialty", "payer", "age_band"):
+        f = {k: v for k, v in filters.items() if k != d}
+        ok = {m["member_id"]: m for m in members if m["member_id"] in keyset and all(m[x] == f[x] for x in ("payer", "age_band") if x in f)}
+        g = {}
+        for c in claims:
+            if c["member_id"] not in ok or any(c[x] != f[x] for x in ("month", "setting", "specialty") if x in f):
+                continue
+            v = c[d] if d in ("month", "setting", "specialty") else ok[c["member_id"]][d]
+            r = g.setdefault(v, {"paid": 0, "claims": 0, "mm": 0})
+            r["paid"] += int(c["paid"])
+            r["claims"] += 1
+        fm = f.get("month")
+        for m in ok.values():
+            s_, e_ = months.index(m["start_month"]), months.index(m["end_month"])
+            span = range(s_, e_ + 1) if fm is None else [months.index(fm)] if s_ <= months.index(fm) <= e_ else []
+            if d == "month":
+                for k in span:
+                    g.setdefault(months[k], {"paid": 0, "claims": 0, "mm": 0})["mm"] += 1
+            elif d in ("payer", "age_band"):
+                g.setdefault(m[d], {"paid": 0, "claims": 0, "mm": 0})["mm"] += len(span)
+        if d in ("setting", "specialty"):
+            total = sum(len(range(months.index(m["start_month"]), months.index(m["end_month"]) + 1)) if fm is None else
+                        int(months.index(m["start_month"]) <= months.index(fm) <= months.index(m["end_month"])) for m in ok.values())
+            for r in g.values():
+                r["mm"] = total
+        out[d] = g
+    return out
+
+
 def main_claims():
     d = os.path.join(HERE, "data", "claims_raw")
     members = list(csv.DictReader(open(os.path.join(d, "members.csv"), encoding="utf-8")))
@@ -166,7 +201,8 @@ def main_claims():
     for name, conds, pred, filters in CLAIM_CASES:
         keyset = {m["member_id"] for m in members if pred(m)}
         out.append({"name": name, "conds": conds, "filters": filters, "size": len(keyset),
-                    "first": sorted(int(k[1:]) - 1 for k in keyset)[:5], "measures": claim_measures(members, claims, keyset, filters)})
+                    "first": sorted(int(k[1:]) - 1 for k in keyset)[:5], "measures": claim_measures(members, claims, keyset, filters),
+                    "groups": claim_groups(members, claims, keyset, filters)})
     with open(os.path.join(HERE, "data", "expected_claims.json"), "w", encoding="utf-8") as f:
         json.dump({"members": len(members), "claims": len(claims), "cases": out}, f, indent=1)
     for c in out:

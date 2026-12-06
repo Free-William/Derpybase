@@ -114,6 +114,9 @@ ok(D2.groups.market_segment.reduce((a, r) => a + r.bookings, 0) === D2.kpi.booki
     ok(K.members === X.members && K.member_months === X.member_months, `${c.name}: members ${K.members}/${X.members}, member months ${K.member_months}/${X.member_months}`);
     ok(K.claims === X.claims && K.paid === X.paid && K.claimants === X.claimants, `${c.name}: claims ${K.claims}/${X.claims}, paid ${K.paid}/${X.paid}`);
     ok(X.member_months ? Math.abs(K.pmpm - X.paid / X.member_months) < 1e-9 && Math.abs(K.er_per_1000 - X.er * 12000 / X.member_months) < 1e-9 && Math.abs(K.ip_per_1000 - X.ip * 12000 / X.member_months) < 1e-9 : K.pmpm === null, `${c.name}: PMPM and per-1,000 rates`);
+    // every tile's groups against the witness: paid, claims and member months per value
+    for (const d of E.CLAIM_DIMS){ const W = c.groups[d], vals = cd.attr[d] ? cd.attr[d].values : cd.facts.claim.meta[d].values;
+      ok(D.groups[d].every(r => { const w = W[r.label] || {paid: 0, claims: 0, mm: 0}; return r.paid === w.paid && r.claims === w.claims && r.mm === (d === 'setting' || d === 'specialty' ? (W[r.label] ? w.mm : (Object.values(W)[0] || r).mm) : w.mm); }), `${c.name}: ${d} tile matches the witness per value`); }
     // groups add up: paid over a dim's values = paid with that dim's own filter dropped; never more than everyone
     for (const d of E.CLAIM_DIMS) { const g = D.groups[d], fl = cf(c.filters); delete fl[d]; const K2 = E.claimsDashboard(cd, R.mask, fl).kpi; ok(g.reduce((a, r) => a + r.paid, 0) === K2.paid, `${c.name}: ${d} groups add up to the paid without its own filter`); }
   }

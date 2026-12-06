@@ -1,0 +1,5 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+loans,All loans,table,loan,,borrower|item|category|purpose|loan_term|status|approved_by|wait_h|out_on|due_on|returned_on|days_out|clock|condition|decline_reason,,-days_out,
+items,Items,table,item,,name|category|location|value|purchased|loans|damaged,,-loans,
+bycat,Loans by item category,bars,loan,category,,status != 'Cancelled',,
+bypurpose,Items out by purpose,bars,loan,purpose,,open != '',,

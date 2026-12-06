@@ -1,0 +1,4 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+tickets,All tickets,table,ticket,,title|priority|status|category|channel|service|site|department|users_affected|assignee|opened|age_h|target|breach,,-age_h,
+bysite,Open tickets by site,bars,ticket,site,,open != '',,
+csat,Satisfaction answers by score,bars,ticket,csat,,csat != '',,

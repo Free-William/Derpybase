@@ -1,0 +1,4 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+location,Which desk keeps an item (synthetic depth),code,,Main desk|Annex,,inventory
+purchased,When an item was bought (synthetic depth),date,,,not recorded,inventory
+purpose,What the borrower needs the item for (synthetic depth),code,,Project|Event|Training|Field trip|Repair,not given,borrower

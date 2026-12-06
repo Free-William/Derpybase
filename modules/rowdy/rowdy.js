@@ -487,6 +487,20 @@ function xout(e){ if (!(e.target.closest && e.target.closest('.rw-xwrap'))) xmen
 let toastT = 0;
 function toast(msg, canUndo){ const t = $('.rw-toast'); if (!t) return; clearTimeout(toastT); if (!msg){ t.hidden = true; return; }
   t.firstElementChild.textContent = msg; t.querySelector('[data-toastundo]').hidden = !canUndo; t.hidden = false; toastT = setTimeout(() => { t.hidden = true; }, 7000); }
+// Tap tempo: tap on the beat; the tempo is the average of the last four taps (three gaps). A pause of two seconds starts
+// over. The tempo follows each tap at once, and is written as one effects row a moment after the last tap.
+let taps = [], tapT = 0;
+function tap(now){ now = now == null ? performance.now() : now; if (taps.length && (now - taps[taps.length - 1] > 2000 || now < taps[taps.length - 1])) taps = []; taps.push(now); if (taps.length > 4) taps.shift();
+  const b = $('[data-act="tap"]');
+  if (taps.length < 2){ if (b) b.textContent = 'Tap…'; say('Tap tempo: keep tapping on the beat.'); return null; }
+  const gaps = taps.slice(1).map((t, i) => t - taps[i]), bpm = Math.round(Math.max(40, Math.min(240, 60000 / (gaps.reduce((a, g) => a + g, 0) / gaps.length))));
+  setFx('transport', 'bpm', bpm); apply(A); paintTransport(); if (b) b.textContent = 'Tap ' + bpm;
+  clearTimeout(tapT); tapT = setTimeout(tapDone, 1200); return bpm; }
+function tapDone(){ clearTimeout(tapT); const b = $('[data-act="tap"]'); if (b) b.textContent = 'Tap'; taps = []; say(`Tap tempo: ${fx('transport', 'bpm')} bpm.`); commit(['song']); }
+// The keyboard shortcuts sheet: the ? button or the ? key opens it; Escape or Close shuts it and the focus goes back.
+let keysFrom = null;
+function keysSheet(open){ const d = $('.rw-keys'); if (!d) return; if (open){ if (d.open) return; keysFrom = document.activeElement; d.showModal ? d.showModal() : d.setAttribute('open', ''); const c = d.querySelector('[data-keysclose]'); c && c.focus(); }
+  else { if (d.close) d.close(); else d.removeAttribute('open'); } }
 const PCOL = ['#4b3fd1', '#b8401f', '#2e7a3c', '#93378a', '#22689e', '#9a5a00', '#bd2f63', '#1d7468'];
 function act(a, el){
   const row = el.closest('[data-ch]'), id = row && row.dataset.ch, sec = el.closest('[data-sec]'), si = sec ? +sec.dataset.sec : -1, l = songList();
@@ -506,8 +520,11 @@ function act(a, el){
       S.pattern = p; FEEL.play('snap'); say(dup ? `Copied ${src.name}.` : 'New empty pattern.'); commit(); return; }
     case 'patclear': { const n = R.notes.filter(x => x.pattern === S.pattern).length; R.notes = R.notes.filter(x => x.pattern !== S.pattern); say(`Cleared ${n} notes from ${PAT(S.pattern).name}.`); commit(); return; }
     case 'patdel': { if (R.patterns.length < 2) return refuse('A song needs at least one pattern, so the last one stays.');
-      const gone = S.pattern, name = PAT(gone).name; R.patterns = R.patterns.filter(p => p.pattern !== gone); R.notes = R.notes.filter(n => n.pattern !== gone); R.song = R.song.filter(s => s.pattern !== gone);
-      if (!R.song.length) R.song.push({order: '1', pattern: R.patterns[0].pattern, bars: '1', label: ''}); S.pattern = R.patterns[0].pattern; say(`Deleted ${name} and its sections.`); restart(); commit(); return; }
+      const gone = S.pattern, name = PAT(gone).name, secs = R.song.filter(s => s.pattern === gone).length; R.patterns = R.patterns.filter(p => p.pattern !== gone); R.notes = R.notes.filter(n => n.pattern !== gone); R.song = R.song.filter(s => s.pattern !== gone);
+      if (!R.song.length) R.song.push({order: '1', pattern: R.patterns[0].pattern, bars: '1', label: ''}); S.pattern = R.patterns[0].pattern;
+      const with_ = secs ? ` and the ${secs} song section${secs === 1 ? '' : 's'} that used it` : '';
+      say(`Deleted ${name}${with_}.`); restart(); commit(); // the edit's label is the short sentence; then say how to get it back
+      const msg = `Deleted ${name}${with_}. Undo brings ${secs ? (secs === 1 ? 'both' : 'them all') : 'it'} back.`; say(msg); toast(msg, true); return; }
     case 'secgo': S.from = si; S.secSel = si; S.pattern = l[si].pattern; if (S.mode !== 'song'){ S.mode = 'song'; } if (S.playing) restart(); renderPats(); renderGrid(); renderLane(); renderSong(); paintTransport(); { const b = $(`.rw-block[data-sec="${si}"] .rw-secgo`); b && b.focus(); } say(`Section ${si + 1}, ${PAT(S.pattern).name}: Play starts here.`); return;
     case 'secadd': insertSection(S.pattern, l.length); return;
     case 'secless': case 'secmore': { const n = +l[si].bars + (a === 'secmore' ? 1 : -1); if (n < 1 || n > 64) return refuse(n < 1 ? 'A section is at least one bar; remove it instead.' : 'Sixty-four bars is the longest a section gets.'); setBars(si, n); const b = $(`.rw-secedit [data-act="${a}"]`); b && b.focus(); return; }
@@ -520,6 +537,8 @@ function act(a, el){
     case 'redo': redo(); return;
     case 'replay': S.replaying ? (S.replaying = 'stop') : replay(); return;
     case 'xmenu': xmenu(); return;
+    case 'tap': tap(); return;
+    case 'keys': keysSheet(true); return;
     case 'ximport': { const f = $('[data-ximport]'); f && f.click(); return; }
     case 'xcsv': download('rowdy-song.csv', new Blob([songCSV()], {type: 'text/csv'})); say('Downloaded the song as CSV rows.'); return;
     case 'xedits': download('rowdy-edits.csv', new Blob([editsCSV()], {type: 'text/csv'})); say('Downloaded the edits as CSV rows.'); return;
@@ -540,9 +559,13 @@ function wire(){
   document.addEventListener('input', e => { const t = e.target;
     if (t.dataset.mix){ const [id, k] = t.dataset.mix.split('.'); MIX(id)[k] = fmt(+t.value); apply(A); const o = t.nextElementSibling, f = MIXOUT[k]; if (o && f){ o.textContent = f(+t.value); t.setAttribute('aria-valuetext', f(+t.value)); } }
     else if (t.dataset.fx && t.type === 'range'){ const [u, p] = t.dataset.fx.split('.'); setFx(u, p, +t.value); apply(A); paintTransport(); } });
+  const kd0 = $('.rw-keys'); if (kd0){ kd0.addEventListener('close', () => { if (keysFrom && keysFrom.isConnected) keysFrom.focus(); keysFrom = null; }); kd0.addEventListener('click', e => { if (e.target === kd0 || e.target.closest('[data-keysclose]')) keysSheet(false); }); }
   document.addEventListener('change', e => { const t = e.target;
     if (t.dataset.mix){ commit(['grid']); }
-    else if (t.dataset.fx){ const [u, p] = t.dataset.fx.split('.'); setFx(u, p, +t.value); t.value = fx(u, p); commit(['song']); }
+    else if (t.dataset.fx){ const [u, p] = t.dataset.fx.split('.'), b = FXR[u + '.' + p], v = t.value.trim() === '' ? NaN : +t.value;
+      if (t.type === 'number' && !(isFinite(v) && v >= b[0] && v <= b[1])){ const was = fx(u, p), what = u === 'transport' ? 'Tempo' : 'Seed', m = `${what} stays at ${was}: type a number from ${b[0]} to ${b[1]}.`;
+        t.value = was; t.classList.add('rw-bad'); setTimeout(() => t.classList.remove('rw-bad'), 1200); FEEL.play('refuse'); say(m); toast(m); return; }
+      setFx(u, p, v); t.value = fx(u, p); if (t.type === 'number') say(u === 'transport' ? `Tempo: ${fx(u, p)} bpm.` : `Seed ${fx(u, p)}.`); commit(['song']); }
     else if (t.matches('[data-sound]')){ const id = t.closest('[data-ch]').dataset.ch, c = CH(id); c.sound = t.value; commit(['grid', 'lane']); preview(id, c.kind === 'drum' ? '' : c.root, .8); say(`${c.name} plays ${SND(c.sound).name}.`); }
     else if (t.matches('[data-patname]')){ const v = t.value.trim().slice(0, 24); if (v) PAT(S.pattern).name = v; commit(['pats', 'grid', 'song']); }
     else if (t.matches('[data-patsteps]')){ const n = +t.value, P = PAT(S.pattern), drop = R.notes.filter(x => x.pattern === P.pattern && +x.step >= n); P.steps = String(n); R.notes = R.notes.filter(x => !drop.includes(x)); commit(); say(`${P.name} has ${n} steps${drop.length ? `; ${drop.length} notes past the end were removed` : ''}.`); }
@@ -622,10 +645,12 @@ function wire(){
     if (t.classList && t.classList.contains('rw-pc') && /^(Arrow(Up|Down|Left|Right)|Home|End)$/.test(e.key)){ e.preventDefault(); const keys = $$('.rw-key'), row = t.closest('.rw-key'), cells = $$('.rw-pc', row), n = cells.length; let ri = keys.indexOf(row), k = +t.dataset.step;
       if (e.key === 'ArrowLeft') k = (k + n - 1) % n; else if (e.key === 'ArrowRight') k = (k + 1) % n; else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = n - 1; else ri = Math.max(0, Math.min(keys.length - 1, ri + (e.key === 'ArrowUp' ? -1 : 1)));
       const to = $$('.rw-pc', keys[ri])[k]; S.pc = {pitch: to.dataset.pitch, k}; rove(t, to); return; }
-    if (t.closest && t.closest('#feelctl,#feelmenu,.rw-menu,.rw-xmenu')) return;
+    if (t.closest && t.closest('#feelctl,#feelmenu,.rw-menu,.rw-xmenu,.rw-keys')) return;
     const typing = t.closest && t.closest('input[type=text],input[type=number],input:not([type]),select,textarea,[contenteditable]');
     // Space plays and stops from anywhere but a text box or a menu (it no longer presses the focused button: Enter does)
     if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing){ e.preventDefault(); if (!S.replaying) S.playing ? stop() : start(); return; }
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing){ e.preventDefault(); keysSheet(true); return; }
+    if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey && !typing){ e.preventDefault(); tap(); return; }
     // number keys pick a channel
     if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing){ const c = chans()[+e.key - 1]; if (!c) return; e.preventDefault(); const inGrid = t.classList && t.classList.contains('rw-step');
       S.sel = c.channel; S.cur.ch = c.channel; renderGrid(); renderLane(); say(`${c.name}.`); if (inGrid) focusStep(); else { const b = $(`.rw-row[data-ch="${c.channel}"] .rw-name`); b && b.focus(); } return; }
@@ -634,7 +659,7 @@ function wire(){
       if (e.key === 'ArrowLeft') k = (k + n - 1) % n; else if (e.key === 'ArrowRight') k = (k + 1) % n; else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = n - 1; else ci = Math.max(0, Math.min(L.length - 1, ci + (e.key === 'ArrowUp' ? -1 : 1)));
       S.cur = {ch: L[ci].channel, k}; focusStep(); return; }
     if ((e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) && t.closest && t.closest('.rw-row[data-ch]:not(.rw-rulerrow)')){ e.preventDefault(); const r = t.getBoundingClientRect(); openMenu(r.left + 8, r.bottom, t.closest('[data-ch]').dataset.ch, t.classList.contains('rw-step') ? +t.dataset.step : 0, t); } });
-  document.addEventListener('keyup', e => { if (e.key === ' ' && !(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],#feelctl,#feelmenu,.rw-menu,.rw-xmenu'))) e.preventDefault(); });
+  document.addEventListener('keyup', e => { if (e.key === ' ' && !(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],#feelctl,#feelmenu,.rw-menu,.rw-xmenu,.rw-keys'))) e.preventDefault(); });
   // right-click (or a long press on a touch screen) on a step or a channel opens its row menu
   document.addEventListener('contextmenu', e => { const row = e.target.closest && e.target.closest('.rw-row[data-ch]:not(.rw-rulerrow)'); if (!row || e.target.closest('select')) return; e.preventDefault();
     const st = e.target.closest('.rw-step'); openMenu(e.clientX, e.clientY, row.dataset.ch, st ? +st.dataset.step : 0, st || row.querySelector('.rw-name')); });
@@ -849,6 +874,6 @@ function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.ro
   const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }
 
 function init(){ boot(); renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), ringFor: v => Balls.ring(v), cues: () => Balls.cues(), history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), ringFor: v => Balls.ring(v), cues: () => Balls.cues(), tap, tapDone, history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

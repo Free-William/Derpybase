@@ -484,6 +484,36 @@ for (const [table, edit, says, name] of [
   ok(p.errs.length === 0, '(fix 5) no script errors while moving by keyboard', p.errs);
   await p.ctx.close();
 
+  // ---- (review fix 6) the small ones: a pattern delete says what went with it; a bad tempo keeps the old one; tap tempo; the shortcuts sheet
+  p = await open();
+  await p.click('.rw-chip[data-pat="break"]'); const used = await p.evaluate(() => ({secs: ROWDY.rows().song.filter(s => s.pattern === 'break').length, all: ROWDY.rows().song.length}));
+  await p.click('[data-act="patdel"]');
+  const pd = await p.evaluate(() => ({toast: document.querySelector('.rw-toast').hidden ? '' : document.querySelector('.rw-toast span').textContent, undo: !document.querySelector('[data-toastundo]').hidden, label: ROWDY.history.groups[ROWDY.history.head - 1].label, song: ROWDY.rows().song.length}));
+  const secWord = used.secs === 1 ? 'section' : 'sections';
+  ok(used.secs > 0 && pd.song === used.all - used.secs && pd.toast.includes(`Deleted Break and the ${used.secs} song ${secWord} that used it`) && /Undo brings .* back/.test(pd.toast) && pd.undo && pd.label.includes(`${used.secs} song ${secWord}`), '(fix 6) deleting a pattern the song uses says how many sections went with it, and that Undo brings them back', {used, pd});
+  await p.click('[data-toastundo]');
+  ok(await p.evaluate(n => ROWDY.rows().song.length === n && ROWDY.rows().patterns.some(x => x.pattern === 'break') && document.querySelector('.rw-toast').hidden, used.all), '(fix 6) the note\'s Undo button brings the pattern and its sections back');
+  const bpmSet = v => p.evaluate(v => { const b = document.querySelector('[data-fx="transport.bpm"]'); b.focus(); b.value = v; b.dispatchEvent(new Event('change', {bubbles: true})); b.blur(); return {bpm: ROWDY.rows().effects.find(e => e.unit === 'transport' && e.param === 'bpm').value, box: b.value, bad: b.classList.contains('rw-bad'), head: ROWDY.history.head, toast: document.querySelector('.rw-toast span').textContent}; }, v);
+  const h6 = await p.evaluate(() => ROWDY.history.head), e1 = await bpmSet(''), e2 = await bpmSet('300'), e3 = await bpmSet('120');
+  ok(e1.bpm === '100' && e1.box === '100' && e1.bad && e1.head === h6 && /Tempo stays at 100/.test(e1.toast), '(fix 6) an empty tempo box goes back to the tempo it had (not 40), flags the box and says why', e1);
+  ok(e2.bpm === '100' && e2.box === '100' && e2.head === h6 && e3.bpm === '120' && e3.head === h6 + 1, '(fix 6) a tempo out of range (300) keeps the old one too; a good one (120) is written as usual', {e2, e3});
+  const tp = await p.evaluate(() => { const r = [0, 1000, 1400, 1800, 2200].map(t => ROWDY.tap(t)), live = ROWDY.rows().effects.find(e => e.unit === 'transport' && e.param === 'bpm').value, head = ROWDY.history.head; ROWDY.tapDone(); return {r, live, head, after: ROWDY.history.head, label: ROWDY.history.groups[ROWDY.history.head - 1].label, row: ROWDY.history.groups[ROWDY.history.head - 1].ops.map(o => o.t + ':' + (o.a && o.a.value)).join()}; });
+  ok(tp.r[0] === null && tp.r[1] === 60 && tp.r[4] === 150 && tp.live === '150', '(fix 6) tap tempo is the average of the last four taps (a slow first gap drops out)', tp);
+  ok(tp.after === tp.head + 1 && /Tap tempo: 150 bpm/.test(tp.label) && tp.row === 'effects:150', '(fix 6) a run of taps writes one effects row', tp);
+  await bpmSet('100'); const h6b = await p.evaluate(() => ROWDY.history.head);
+  for (let i = 0; i < 4; i++){ await p.click('[data-act="tap"]'); if (i < 3) await p.waitForTimeout(400); }
+  const tb = await p.evaluate(() => ({txt: document.querySelector('[data-act="tap"]').textContent, bpm: +document.querySelector('[data-fx="transport.bpm"]').value})); await p.waitForTimeout(1400);
+  ok(/^Tap \d+$/.test(tb.txt) && Math.abs(tb.bpm - 150) <= 25 && await p.evaluate(h => ROWDY.history.head === h + 1 && /Tap tempo/.test(ROWDY.history.groups[ROWDY.history.head - 1].label), h6b), '(fix 6) the Tap button beside Tempo works with real clicks (four taps 0.4 s apart, about 150 bpm)', tb);
+  await p.focus('.rw-chip[data-pat="intro"]'); await p.keyboard.press('Shift+Slash');
+  const ks = await p.evaluate(() => { const d = document.querySelector('.rw-keys'); return {open: d.open, modal: d.matches(':modal'), text: d.textContent, focus: document.activeElement.hasAttribute('data-keysclose')}; });
+  ok(ks.open && ks.modal && ks.focus && ['Space', 'Ctrl', 'Shift', 'F10', 'Enter', 'Home', 'Tap tempo', 'Pick a channel'].every(w => ks.text.includes(w)), '(fix 6) the ? key opens a keyboard shortcuts sheet listing the keys', {open: ks.open, focus: ks.focus});
+  await p.keyboard.press('Escape');
+  ok(await p.evaluate(() => !document.querySelector('.rw-keys').open && document.activeElement.dataset.pat === 'intro'), '(fix 6) Escape closes the sheet and the focus goes back where it was');
+  await p.click('[data-act="keys"]'); const kb6 = await p.evaluate(() => document.querySelector('.rw-keys').open && document.querySelector('[data-act="keys"]').getAttribute('aria-label')); await p.click('[data-keysclose]');
+  ok(kb6 === 'Keyboard shortcuts' && await p.evaluate(() => !document.querySelector('.rw-keys').open), '(fix 6) the header\'s ? button opens the same sheet, and Close shuts it', kb6);
+  ok(p.errs.length === 0, '(fix 6) no script errors', p.errs);
+  await p.ctx.close();
+
   await browser.close();
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

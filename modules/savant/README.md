@@ -4,7 +4,7 @@
 
 It is small on purpose. Four logistic regressions and a learned word table: **2,298 weight rows and 571 word rows**, trained in about 5 seconds on 4 CPU cores, no GPU, no download. The model is data: [`weights.csv`](weights.csv) and [`words.csv`](words.csv) are rows you can read, diff, hold or approve like any other. That's the mantra taken literally: data first, code last, and the model itself is rows.
 
-**Status:** EXPERIMENT, proposed. Written and run by one Claude session (Opus) on 2026-12-06 in a Claude Code cloud container, not the team's sandbox. No fresh-context review yet. Nothing here is wired into Studio. The language half (descriptions) is a LoRA kit for BEAST, not yet run.
+**Status:** EXPERIMENT, proposed. Written and run by one Claude session (Opus) on 2026-12-06 in a Claude Code cloud container, not the team's sandbox. Two outside reviews so far (Habitat 569): Antigravity on a fresh Windows host found three from_sqlite bugs and an eval-file clash, all fixed with a test; Web ChatGPT reproduced the Ossie result (11 joins right, 0 extra, 2 missed). Nothing here is wired into Studio. The language half (descriptions) is a LoRA kit for BEAST, not yet run.
 
 ## Where it helps, and where it doesn't
 

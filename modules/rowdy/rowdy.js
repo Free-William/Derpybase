@@ -32,6 +32,15 @@ const MIXR = {level: [0, 1], pan: [-1, 1], mute: [0, 1], solo: [0, 1], echo: [0,
 // A channel's sound dials (tones.csv). A turn of a dial appends a row with the next rev; the newest rev is the sound.
 const TONER = {tune: [-24, 24], decay: [.25, 4], cutoff: [60, 16000], resonance: [.5, 15], drive: [0, 1], attack: [.001, .5], release: [.02, 3]};
 const MELODIC = ['attack', 'release'];
+// A step's dials (notes.csv), each drawn as a lane of bars under the grid. vel is velocity; the others came in round two.
+const STEPD = {
+  semi: {label: 'Pitch', lo: -12, hi: 12, step: 1, whole: true, mid: 0, def: '0', fmt: v => (v > 0 ? '+' : '') + v + ' st', tip: 'Pitch: semitones up or down for this step'},
+  gate: {label: 'Gate', lo: .1, hi: 4, step: .05, def: '1', fmt: v => v + (v === 1 ? ' step' : ' steps'), tip: 'Gate: how long the note is held, in steps'},
+  chance: {label: 'Chance', lo: 0, hi: 1, step: .05, def: '1', fmt: v => Math.round(v * 100) + '%', tip: 'Chance: how likely the step is to play each time round'},
+  ratchet: {label: 'Ratchet', lo: 1, hi: 4, step: 1, whole: true, def: '1', fmt: v => v === 1 ? 'once' : v + ' hits', tip: 'Ratchet: the step repeats 1 to 4 times inside itself'},
+};
+const LANES = Object.assign({velocity: {label: 'Velocity', lo: .05, hi: 1, step: .01, def: '0.8', fmt: v => Math.round(v * 100), tip: 'Velocity: how hard the step is hit'}}, STEPD);
+const NEWNOTE = {velocity: '0.8', semi: '0', gate: '1', chance: '1', ratchet: '1'};
 // Every problem in a set of tables, as sentences (the same rules build.py holds the shipped rows to). Empty means it plays.
 function problems(T){
   const bad = [], inR = (v, [lo, hi]) => v !== '' && !isNaN(+v) && +v >= lo && +v <= hi;
@@ -55,6 +64,7 @@ function problems(T){
   T.notes.forEach((r, i) => { const p = pat[r.pattern], c = ch[r.channel], w = `notes row ${i + 2}`; if (!p){ bad.push(`${w}: pattern "${r.pattern}" is not in patterns`); return; } if (!c){ bad.push(`${w}: channel "${r.channel}" is not in channels`); return; }
     if (!/^\d+$/.test(r.step) || +r.step >= +p.steps) bad.push(`${w}: step ${r.step} is outside pattern ${r.pattern}`);
     if (!(+r.velocity > 0 && +r.velocity <= 1)) bad.push(`${w}: velocity must be above 0 and at most 1`);
+    for (const k in STEPD){ const d = STEPD[k]; if (!inR(r[k], [d.lo, d.hi]) || (d.whole && +r[k] !== Math.round(+r[k]))) bad.push(`${w}: ${k} must be ${d.whole ? 'a whole number' : 'a number'} from ${d.lo} to ${d.hi}`); }
     if (c.kind === 'drum'){ if (r.pitch) bad.push(`${w}: ${c.channel} is a drum, so its notes have no pitch`); }
     else { const m = midi(r.pitch); if (m == null || m < midi(c.low) || m > midi(c.high)) bad.push(`${w}: pitch "${r.pitch}" is not between ${c.low} and ${c.high}`); }
     const k = [r.pattern, r.channel, r.step, c.poly === '1' ? r.pitch : ''].join('|'); if (seen.has(k)) bad.push(`${w}: ${c.channel} already has a note at step ${r.step} in ${r.pattern}`); seen.add(k); });
@@ -137,15 +147,31 @@ function audio(){ if (!FEEL.sound) return null;
   if (A.C.state === 'suspended') A.C.resume(); return A; }
 function preview(id, pitch, vel){ const G = audio(); if (G) voice(G, id, pitch, vel == null ? .8 : vel, G.C.currentTime + .005); }
 // One pass of a pattern, rendered offline through the same voices and mixer (for the test, and for anyone who asks).
+// ------------------------------------------------------------------ what a step plays
+// Chance and (from 2.3) humanize draw from a seeded hash of where the step is in the music, so the same song plays the
+// same way every time: "pass" names the pass (the bar of the song, or the loop count of a pattern).
+function hash(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; h = Math.imul(h, 3266489917); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+const seed = () => 1;
+const rnd = (...k) => hash(seed() + '|' + k.join('|'));
+// Every note row at a step, each with whether it plays this pass, and its hits: one per ratchet, spread evenly over the
+// step, each held for its share of the gate. dt is seconds after the step's place on the grid.
+function stepNotes(pid, step, pass){
+  const sd = stepDur(), out = [];
+  R.notes.forEach(n => { if (n.pattern !== pid || +n.step !== step || !audible(n.channel)) return;
+    const plays = rnd('chance', pass, pid, n.channel, step) < +n.chance, r = Math.max(1, Math.min(4, +n.ratchet || 1)), base = swingAt(step), hits = [];
+    if (plays) for (let i = 0; i < r; i++) hits.push({dt: base + i * sd / r, vel: +n.velocity, gate: (+n.gate || 1) / r});
+    out.push({n, channel: n.channel, pitch: n.pitch, semi: +n.semi || 0, plays, hits}); });
+  return out;
+}
 async function renderOffline(pid, seconds){
   const P = PAT(pid), sd = stepDur(), n = +P.steps, len = seconds || n * sd + 1.2, C = new OfflineAudioContext(2, Math.ceil(len * 44100), 44100), G = graph(C, true);
-  let played = 0; for (let k = 0; k < n; k++) R.notes.forEach(x => { if (x.pattern === pid && +x.step === k && audible(x.channel) && voice(G, x.channel, x.pitch, +x.velocity, k * sd + swingAt(k))) played++; });
+  let played = 0; for (let k = 0; k < n; k++) stepNotes(pid, k, 'p0').forEach(x => { let ok = false; x.hits.forEach(h => { ok = voice(G, x.channel, x.pitch, h.vel, k * sd + h.dt, {semi: x.semi, gate: h.gate, step: sd}) || ok; }); if (ok) played++; });
   const b = await C.startRendering(); let peak = 0, sq = 0; for (let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > peak) peak = v; sq += v * v; } }
   return {peak, rms: Math.sqrt(sq / (b.length * 2)), played, seconds: len};
 }
 
 // ------------------------------------------------------------------ the state that isn't rows: what is open and where the playhead is
-const S = {pattern: R.patterns[0].pattern, sel: (chans().find(c => c.kind !== 'drum') || chans()[0]).channel, mode: 'pattern', playing: false, step: -1, sec: 0, rep: 0, from: 0, fired: 0, anims: 0, log: [], lane: 'vel'};
+const S = {pattern: R.patterns[0].pattern, sel: (chans().find(c => c.kind !== 'drum') || chans()[0]).channel, mode: 'pattern', playing: false, step: -1, sec: 0, rep: 0, from: 0, fired: 0, anims: 0, log: [], lane: 'velocity'};
 const lastPitch = {};
 function normal(){ if (!PAT(S.pattern)) S.pattern = R.patterns[0].pattern; if (!CH(S.sel)) S.sel = chans()[0].channel; if (S.from >= R.song.length) S.from = 0; }
 
@@ -154,12 +180,14 @@ let timer = 0, raf = 0, Q = null;
 const nowS = () => performance.now() / 1000;
 function patAt(pos){ if (S.mode === 'song'){ const l = songList(); return (l[pos.sec] || l[0]).pattern; } return S.pattern; }
 function advance(pos){ const l = songList(); let {sec, rep, step} = pos; const n = +(PAT(patAt(pos)) || {steps: 16}).steps;
-  if (++step >= n){ step = 0; if (S.mode === 'song' && ++rep >= +(l[sec] || {repeats: 1}).repeats){ rep = 0; sec = (sec + 1) % l.length; } } return {sec, rep, step}; }
+  let loop = pos.loop || 0; if (++step >= n){ step = 0; loop++; if (S.mode === 'song' && ++rep >= +(l[sec] || {repeats: 1}).repeats){ rep = 0; sec = (sec + 1) % l.length; } } return {sec, rep, step, loop}; }
+const passOf = pos => S.mode === 'song' ? 's' + pos.sec + '.' + pos.rep : 'p' + (pos.loop || 0);
 function fireStep(pos, t){
   const pid = patAt(pos), P = PAT(pid); if (!P) return; if (pos.step >= +P.steps) pos.step = 0;
-  const at = t + swingAt(pos.step), delay = Math.max(0, at - nowS()), G = audio();
-  const hits = R.notes.filter(n => n.pattern === pid && +n.step === pos.step && audible(n.channel));
-  hits.forEach(n => { S.fired++; S.log.push({t: at, pattern: pid, channel: n.channel, step: pos.step, pitch: n.pitch, velocity: +n.velocity, sec: pos.sec}); if (G) voice(G, n.channel, n.pitch, +n.velocity, G.C.currentTime + delay); });
+  const at = t + swingAt(pos.step), delay = Math.max(0, at - nowS()), G = audio(), sd = stepDur(), lead = G ? G.C.currentTime - nowS() : 0;
+  const all = stepNotes(pid, pos.step, passOf(pos)), hits = all.filter(x => x.plays);
+  all.forEach(x => { S.log.push({t: t + (x.hits[0] ? x.hits[0].dt : swingAt(pos.step)), pattern: pid, channel: x.channel, step: pos.step, pitch: x.pitch, velocity: +x.n.velocity, sec: pos.sec, plays: x.plays, hits: x.hits.length, pass: passOf(pos)});
+    if (x.plays) S.fired++; if (G) x.hits.forEach(h => voice(G, x.channel, x.pitch, h.vel, t + h.dt + lead, {semi: x.semi, gate: h.gate, step: sd})); });
   if (S.log.length > 4000) S.log.splice(0, 1000);
   const p = Object.assign({}, pos); setTimeout(() => show(p, pid, hits), delay * 1000);
 }
@@ -208,7 +236,7 @@ function renderPats(){
       <button type="button" data-act="patnew">+ New</button><button type="button" data-act="patdup">Duplicate</button><button type="button" data-act="patclear">Clear</button><button type="button" data-act="patdel">Delete</button>
       <small class="rw-hint">${used ? `In the song ${used} time${used === 1 ? '' : 's'}.` : 'Not in the song yet.'}</small></div>`;
 }
-function stepLabel(c, ns){ if (!ns.length || c.kind === 'drum') return ''; if (ns.length > 1) return ns.length + '♪'; return esc(ns[0].pitch.replace(/-?\d$/, '')); }
+function stepLabel(c, ns){ if (!ns.length) return ''; if (c.kind === 'drum') return +ns[0].semi ? (+ns[0].semi > 0 ? '+' : '') + ns[0].semi : ''; if (ns.length > 1) return ns.length + '♪'; return esc(ns[0].pitch.replace(/-?\d$/, '')); }
 function renderGrid(){
   const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`;
   const ruler = `<div class="rw-row rw-rulerrow"><div class="rw-head"><b>${esc(P.name)}</b><small>${n} steps</small></div><div class="rw-ruler" style="grid-template-columns:${cols}" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i data-step="${k}"${k % 4 === 0 ? ' class="beat"' : ''}>${k % 4 === 0 ? k / 4 + 1 : ''}</i>`).join('')}</div></div>`;
@@ -218,7 +246,8 @@ function renderGrid(){
         <select data-sound aria-label="${esc(c.name)} sound">${R.sounds.filter(x => x.kind === c.kind).map(x => `<option value="${esc(x.sound)}"${x.sound === c.sound ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
         <button type="button" class="rw-ms" data-act="mute" aria-pressed="${m.mute === '1'}" aria-label="Mute ${esc(c.name)}" title="Mute">M</button><button type="button" class="rw-ms" data-act="solo" aria-pressed="${m.solo === '1'}" aria-label="Solo ${esc(c.name)}" title="Solo">S</button></div>
       <div class="rw-steps" style="grid-template-columns:${cols}" role="group" aria-label="${esc(c.name)} steps">${Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? Math.max(...ns.map(x => +x.velocity)) : 0;
-        return `<button type="button" class="rw-step${k % 4 === 0 ? ' beat' : ''}" data-step="${k}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span><i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
+        const f = ns[0] || {}, maybe = ns.length && +f.chance < 1, rat = +f.ratchet || 1, sm = +f.semi || 0;
+        return `<button type="button" class="rw-step${k % 4 === 0 ? ' beat' : ''}${maybe ? ' maybe' : ''}" data-step="${k}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) + (sm ? `, ${sm > 0 ? '+' : ''}${sm} semitones` : '') + (+f.gate !== 1 ? `, gate ${+f.gate}` : '') + (maybe ? `, ${Math.round(f.chance * 100)}% chance` : '') + (rat > 1 ? `, ${rat} hits` : '') : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span>${rat > 1 ? `<em aria-hidden="true">${'•'.repeat(rat)}</em>` : ''}<i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
   markStep(S.playing ? S.step : -1);
 }
 function renderLane(){
@@ -227,12 +256,13 @@ function renderLane(){
     const rows = []; for (let m = hi; m >= lo; m--){ const nm = nameOf(m), blk = nm.includes('#');
       rows.push(`<div class="rw-key${blk ? ' blk' : ''}${m % 12 === 0 ? ' c' : ''}"><button type="button" class="rw-kl" data-act="key" data-pitch="${nm}" title="Hear ${nm}">${nm}</button><div class="rw-pcs" style="grid-template-columns:${cols}">${Array.from({length: n}, (_, k) => `<button type="button" class="rw-pc${k % 4 === 0 ? ' beat' : ''}" data-pitch="${nm}" data-step="${k}" aria-pressed="${!!on[nm + '@' + k]}" aria-label="${nm} at step ${k + 1}"></button>`).join('')}</div></div>`); }
     roll = `<div class="rw-roll" role="group" aria-label="${esc(c.name)} notes: a pitch per row, a step per column">${rows.join('')}</div>`; }
-  const vb = Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? Math.max(...ns.map(x => +x.velocity)) : 0;
-    return `<div class="rw-vb${ns.length ? '' : ' none'}" data-step="${k}" role="slider" tabindex="${ns.length ? 0 : -1}" aria-label="${esc(c.name)} velocity at step ${k + 1}" aria-valuemin="1" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-disabled="${!ns.length}" style="--v:${v}"><i></i></div>`; }).join('');
+  const L = LANES[S.lane], vb = Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? laneVal(ns, S.lane) : null;
+    return `<div class="rw-vb${ns.length ? '' : ' none'}" data-step="${k}" role="slider" tabindex="${ns.length ? 0 : -1}" title="${esc(L.tip)}" aria-label="${esc(c.name)} ${L.label.toLowerCase()} at step ${k + 1}" aria-valuemin="${L.lo}" aria-valuemax="${L.hi}" aria-valuenow="${v == null ? '' : v}" aria-valuetext="${v == null ? 'no note' : esc(String(L.fmt(v)))}" aria-disabled="${!ns.length}" style="${barStyle(S.lane, v)}"><i></i><b>${v == null || S.lane === 'velocity' ? '' : esc(String(laneShort(S.lane, v)))}</b></div>`; }).join('');
   $('.rw-lane').style.setProperty('--c', c.color);
   $('.rw-lane').innerHTML = `<div class="rw-lanehead" style="--c:${esc(c.color)}"><h3><i aria-hidden="true"></i>${esc(c.name)} <small>${esc(SND(c.sound).name)} · ${c.kind === 'drum' ? 'drum' : c.poly === '1' ? 'chords: several notes a step' : 'one note a step'}</small></h3>
       <small class="rw-hint">${c.kind === 'drum' ? 'Drag the bars to set how hard each hit is.' : 'Click a cell to place a note; drag the bars to set how hard.'}</small></div>${soundDials(c)}${roll}
-    <div class="rw-velrow"><span class="rw-vl">Velocity</span><div class="rw-vel" style="grid-template-columns:${cols};--c:${esc(c.color)}">${vb}</div></div>`;
+    <div class="rw-velrow"><div class="rw-lanesel" role="radiogroup" aria-label="Which step dial the bars show">${Object.keys(LANES).map(k => `<button type="button" role="radio" data-act="lane" data-lane="${k}" aria-checked="${k === S.lane}" title="${esc(LANES[k].tip)}">${LANES[k].label}</button>`).join('')}</div>
+      <div class="rw-vel${L.mid != null ? ' bip' : ''}" data-lanefor="${S.lane}" style="grid-template-columns:${cols};--c:${esc(c.color)}">${vb}</div></div>`;
   markStep(S.playing ? S.step : -1);
 }
 // ------------------------------------------------------------------ knobs: drag up or down (Shift for fine), arrows, Page keys, Home and End
@@ -322,15 +352,22 @@ function commit(parts){ tidy(); save(); apply(A); (parts || ['pats', 'grid', 'la
 // ------------------------------------------------------------------ edits: each one writes rows
 function toggleStep(id, k){ const c = CH(id), ns = notesAt(S.pattern, id, k);
   if (ns.length){ R.notes = R.notes.filter(n => !ns.includes(n)); say(`${c.name} step ${k + 1}: off.`); }
-  else { const pitch = c.kind === 'drum' ? '' : lastPitch[id] || c.root; R.notes.push({pattern: S.pattern, channel: id, step: String(k), pitch, velocity: '0.8'}); preview(id, pitch, .8); pop(id, k); say(`${c.name} step ${k + 1}: on${pitch ? ', ' + pitch : ''}.`); }
+  else { const pitch = c.kind === 'drum' ? '' : lastPitch[id] || c.root; R.notes.push(Object.assign({pattern: S.pattern, channel: id, step: String(k), pitch}, NEWNOTE)); preview(id, pitch, .8); pop(id, k); say(`${c.name} step ${k + 1}: on${pitch ? ', ' + pitch : ''}.`); }
   commit(['pats', 'grid', 'lane']); }
 function placePitch(pitch, k){ const c = CH(S.sel), ns = notesAt(S.pattern, c.channel, k), same = ns.find(n => n.pitch === pitch);
   if (same) R.notes = R.notes.filter(n => n !== same);
-  else { if (c.poly !== '1') R.notes = R.notes.filter(n => !ns.includes(n)); R.notes.push({pattern: S.pattern, channel: c.channel, step: String(k), pitch, velocity: ns.length ? ns[0].velocity : '0.8'}); lastPitch[c.channel] = pitch; preview(c.channel, pitch, .8); }
+  else { if (c.poly !== '1') R.notes = R.notes.filter(n => !ns.includes(n)); const like = ns[0] || NEWNOTE; R.notes.push({pattern: S.pattern, channel: c.channel, step: String(k), pitch, velocity: like.velocity, semi: like.semi, gate: like.gate, chance: like.chance, ratchet: like.ratchet}); lastPitch[c.channel] = pitch; preview(c.channel, pitch, .8); }
   say(`${c.name} ${pitch} at step ${k + 1}: ${same ? 'removed' : 'placed'}.`); commit(['pats', 'grid', 'lane']); }
 function pop(id, k){ if (FEEL.calm()) return; requestAnimationFrame(() => { const b = $(`.rw-row[data-ch="${id}"] .rw-step[data-step="${k}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(.82)'}, {transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 220, easing: 'cubic-bezier(.34,1.56,.64,1)'}); } }); }
-function setVel(k, v){ const ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return false; v = Math.max(.05, Math.min(1, Math.round(v * 100) / 100)); ns.forEach(n => { n.velocity = fmt(v); });
-  const b = $(`.rw-vb[data-step="${k}"]`); if (b){ b.style.setProperty('--v', v); b.setAttribute('aria-valuenow', Math.round(v * 100)); } return true; }
+// the lanes: a step's value for the lane shown (the loudest note's, for a chord), drawn as a bar from the bottom, or from
+// the middle for pitch
+const snapL = (L, v) => { v = Math.max(L.lo, Math.min(L.hi, Math.round(v / L.step) * L.step)); return +v.toFixed(2); };
+const laneVal = (ns, k) => k === 'velocity' ? Math.max(...ns.map(x => +x.velocity)) : +ns[0][k];
+const laneShort = (k, v) => k === 'semi' ? (v > 0 ? '+' : '') + v : k === 'chance' ? Math.round(v * 100) : k === 'ratchet' ? '×' + v : k === 'gate' ? v : '';
+function barStyle(k, v){ const L = LANES[k]; if (v == null) return '--v:0;--b:0'; if (L.mid != null){ const u = (v - L.lo) / (L.hi - L.lo); return `--v:${Math.abs(u - .5).toFixed(3)};--b:${Math.min(u, .5).toFixed(3)}`; } return `--v:${(v / L.hi).toFixed(3)};--b:0`; }
+function setLane(k, v, lane){ lane = lane || S.lane; const L = LANES[lane], ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return false; v = snapL(L, v); ns.forEach(n => { n[lane] = fmt(v); });
+  const b = $(`.rw-vb[data-step="${k}"]`); if (b){ b.setAttribute('style', barStyle(lane, lane === 'velocity' ? laneVal(ns, lane) : v)); b.setAttribute('aria-valuenow', v); b.setAttribute('aria-valuetext', L.fmt(v)); const t = b.querySelector('b'); if (t) t.textContent = lane === 'velocity' ? '' : laneShort(lane, v); } return true; }
+const setVel = (k, v) => setLane(k, v, 'velocity');
 function refuse(msg){ FEEL.play('refuse'); say(msg); const h = $('.rw-pats .rw-hint'); if (h) h.textContent = msg; }
 function uid(prefix, taken){ let i = 1; while (taken(prefix + i)) i++; return prefix + i; }
 const PCOL = ['#4b3fd1', '#b8401f', '#2e7a3c', '#93378a', '#22689e', '#9a5a00', '#bd2f63', '#1d7468'];
@@ -341,6 +378,7 @@ function act(a, el){
     case 'sound': FEEL.setSound(true); paintTransport(); return;
     case 'select': S.sel = id; renderGrid(); renderLane(); const s = CH(id); preview(id, s.kind === 'drum' ? '' : s.root, .7); return;
     case 'mute': case 'solo': { const m = MIX(id); m[a] = m[a] === '1' ? '0' : '1'; say(`${CH(id).name} ${a === 'mute' ? (m.mute === '1' ? 'muted' : 'unmuted') : (m.solo === '1' ? 'soloed' : 'unsoloed')}.`); commit(['grid', 'mixer']); return; }
+    case 'lane': S.lane = el.dataset.lane; renderLane(); { const b = $(`[data-act="lane"][data-lane="${S.lane}"]`); b && b.focus(); } say(`The bars show ${LANES[S.lane].label.toLowerCase()}.`); return;
     case 'key': preview(S.sel, el.dataset.pitch, .8); lastPitch[S.sel] = el.dataset.pitch; return;
     case 'pat': S.pattern = el.dataset.pat; renderPats(); renderGrid(); renderLane(); renderSong(); say(`Editing ${PAT(S.pattern).name}.`); return;
     case 'patnew': case 'patdup': { const src = PAT(S.pattern), p = uid('p', x => PAT(x)), dup = a === 'patdup';
@@ -393,12 +431,13 @@ function wire(){
     knobTurn(el, v, false); clearTimeout(kt); kt = setTimeout(() => knobTurn(el, +el.getAttribute('aria-valuenow'), true), 400); }, true);
   // velocity: drag across the bars like drawing a bar chart; arrows on a focused bar
   let drag = null;
-  const velAt = (lane, e) => { const r = lane.getBoundingClientRect(), n = +PAT(S.pattern).steps, k = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))); return {k, v: 1 - (e.clientY - r.top) / r.height}; };
-  document.addEventListener('pointerdown', e => { const lane = e.target.closest && e.target.closest('.rw-vel'); if (!lane) return; e.preventDefault(); drag = lane; lane.setPointerCapture && lane.setPointerCapture(e.pointerId); const p = velAt(lane, e); setVel(p.k, p.v); });
-  document.addEventListener('pointermove', e => { if (!drag) return; const p = velAt(drag, e); setVel(p.k, p.v); });
+  const velAt = (lane, e) => { const r = lane.getBoundingClientRect(), n = +PAT(S.pattern).steps, k = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))), u = 1 - (e.clientY - r.top) / r.height, L = LANES[S.lane];
+    return {k, v: L.mid != null ? L.lo + u * (L.hi - L.lo) : u * L.hi}; };
+  document.addEventListener('pointerdown', e => { const lane = e.target.closest && e.target.closest('.rw-vel'); if (!lane) return; e.preventDefault(); drag = lane; lane.setPointerCapture && lane.setPointerCapture(e.pointerId); const p = velAt(lane, e); setLane(p.k, p.v); });
+  document.addEventListener('pointermove', e => { if (!drag) return; const p = velAt(drag, e); setLane(p.k, p.v); });
   const end = () => { if (!drag) return; drag = null; commit(['grid']); }; document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('keydown', e => { const t = e.target;
-    if (t.classList && t.classList.contains('rw-vb') && /^Arrow(Up|Down|Left|Right)$/.test(e.key)){ e.preventDefault(); const k = +t.dataset.step, ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return; setVel(k, +ns[0].velocity + (/Up|Right/.test(e.key) ? .05 : -.05)); commit(['grid']); return; }
+    if (t.classList && t.classList.contains('rw-vb') && /^Arrow(Up|Down|Left|Right)$/.test(e.key)){ e.preventDefault(); const k = +t.dataset.step, ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return; const L = LANES[S.lane], by = {velocity: .05, semi: 1, gate: .25, chance: .05, ratchet: 1}[S.lane]; setLane(k, laneVal(ns, S.lane) + (/Up|Right/.test(e.key) ? by : -by)); commit(['grid']); return; }
     if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !(t.closest && t.closest('input,select,textarea,button,a,summary,[role=slider],[contenteditable]'))){ e.preventDefault(); S.playing ? stop() : start(); } });
   // Studio's Sound button decides; Rowdy follows it (and wakes or sleeps its own mixer with it)
   const sb = $('#feelsound'); if (sb) new MutationObserver(() => { paintTransport(); if (A){ if (FEEL.sound) A.C.resume(); else A.C.suspend(); } }).observe(sb, {attributes: true, attributeFilter: ['aria-pressed']});
@@ -413,6 +452,6 @@ function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
   rd.readAsText(file); }
 
 function init(){ renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, tone, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+window.ROWDY = {rows: () => R, state: S, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

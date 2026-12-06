@@ -28,7 +28,7 @@ COLS = {
     'mixer': ['channel', 'level', 'pan', 'mute', 'solo', 'echo', 'reverb'],
     'effects': ['unit', 'param', 'value', 'about'],
     'patterns': ['pattern', 'name', 'steps', 'color'],
-    'notes': ['pattern', 'channel', 'step', 'pitch', 'velocity'],
+    'notes': ['pattern', 'channel', 'step', 'pitch', 'velocity', 'semi', 'gate', 'chance', 'ratchet'],
     'song': ['order', 'pattern', 'repeats', 'label'],
 }
 KINDS = {'drum', 'bass', 'chords', 'lead'}
@@ -41,6 +41,8 @@ EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('
 # cutoff (Hz) and resonance (Q), drive 0..1, and attack and release in seconds for the melodic channels
 TONES = {'tune': (-24, 24), 'decay': (.25, 4), 'cutoff': (60, 16000), 'resonance': (.5, 15), 'drive': (0, 1),
          'attack': (.001, .5), 'release': (.02, 3)}
+# a step's dials besides velocity (notes.csv): pitch in semitones, gate length in steps, chance 0..1, ratchet 1..4
+STEPDIALS = {'semi': (-12, 12, True), 'gate': (.1, 4, False), 'chance': (0, 1, False), 'ratchet': (1, 4, True)}
 NOTE = re.compile(r'^([A-G])(#|b)?(-?\d)$')
 SEMI = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -183,6 +185,10 @@ def check(T, voices):
         v = num(r['velocity'])
         if v is None or not 0 < v <= 1:
             bad.append('%s: velocity must be above 0 and at most 1' % where)
+        for k, (lo, hi, whole) in STEPDIALS.items():
+            v = num(r[k])
+            if v is None or not lo <= v <= hi or (whole and v != int(v)):
+                bad.append('%s: %s must be %s from %g to %g' % (where, k, 'a whole number' if whole else 'a number', lo, hi))
         if c['kind'] == 'drum':
             if r['pitch']:
                 bad.append('%s: %s is a drum, so its notes have no pitch' % (where, c['channel']))

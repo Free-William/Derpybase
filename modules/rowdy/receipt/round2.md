@@ -36,3 +36,35 @@ roughly as it did in round one. A melodic note is held for one step until 2.2 ad
 a voice but can't make it ring longer than feel.js's voice does; the decay dial is the way to make it longer. Saved
 edits from round one are not carried over (the saved-rows key changed), because their mixer rows have a column that no
 longer exists.
+
+## 2.2 Step dials
+
+**What changed.** Every note row in `notes.csv` has four new columns beside velocity: `semi` (pitch in semitones,
+-12 to +12), `gate` (how long the note is held, 0.1 to 4 steps), `chance` (0 to 1, the probability it plays each time
+round) and `ratchet` (1 to 4 hits inside the step). The shipped song uses them a little: the chords hold for three
+steps, the bass for 0.8, some shaker hits have a 60% chance, and two hat steps ratchet.
+
+Under the grid, a column of five buttons (Velocity, Pitch, Gate, Chance, Ratchet) picks the one lane the bars show. You
+draw on it by dragging across it like a bar chart, and the arrow keys nudge a focused bar. Pitch is drawn from the
+middle line, up or down. The other lanes are drawn from the bottom, and the lanes other than velocity print each bar's
+value on it. For a chord, a lane sets every note at that step. In the grid, a step with a chance below 100% is striped,
+a ratchet shows one dot per hit, a drum step with a pitch shows "+5" or "-3", and the step's spoken label says all of
+it.
+
+What a step plays now comes from one function, `stepNotes`. Live play and the offline render both use it. A ratchet of
+n plays n hits spread evenly over the step, each held for 1/n of the gate. Gate is the hold time of the envelope that
+2.1 put on melodic notes. On a drum, a gate under one step chops the hit. Chance draws from a seeded hash of where the
+step is in the music (the pass, the pattern, the channel and the step). So a step with a 50% chance plays about half the
+passes, and the same passes every time. For a chord, chance is drawn once per step, so the whole chord plays or none of
+it does.
+
+**Tests.** Eleven new checks: the build refuses a ratchet of 5 and a chance above 1; the five lanes are offered;
+dragging each lane writes only its own column (chance 50%, pitch +12 at the top and 0 at the middle, ratchet 3, gate 2);
+the grid marks and says chance and ratchet; a ratchet of 3 gives three evenly spaced hits; a 50% step plays 150 to 250
+of 400 passes and the same ones on a second count; and a short gate cuts chords off sooner than a long one.
+
+**Guesses.** The ranges are mine. A step's semitones add to the channel's tune, and to the note's own pitch on melodic
+channels, so the piano roll and the pitch lane both move a melodic note. Gate is in steps rather than a fraction of
+one, so a chord can be held across several steps. On a drum, a gate of one step or more lets the hit ring out
+naturally, because chopping every kick at one step sounded like a fault. Until 2.3 the chance seed is fixed at 1.
+Chance doesn't change what is logged: every note is still logged with whether it played.

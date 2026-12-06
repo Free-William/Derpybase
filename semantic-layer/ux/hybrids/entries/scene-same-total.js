@@ -20,7 +20,7 @@ HYBRIDS.push({
   data: 'two-meanings',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
   finding: 'Sales and Support both count 3 active customers, but Birch counts only for Support and Cobalt only for Sales; Cobalt’s blank contract_end is read through rule R2 (rows R8, R9 and R2), and without R2 Support would say 4.',
-  prompt: 'Show the two active-customer counts as a crosstab of the five customers, drill into Cobalt under Support to its rows R9 and R2, and finish with the decision card.',
+  prompt: 'Show the two different counts of active customers as a table of the five customers, drill into Cobalt under Support to its rows R9 and R2, and finish with the decision card.',
   words: ['same total', 'active customers', 'two meanings', 'sales', 'support', 'crosstab', 'drill', 'cobalt', 'birch', 'definition', 'definitions', 'tiles', 'decision card', 'rows behind', 'five customers', 'blank'],
   hint: '“crosstab of the five customers, drill into Birch under Sales” or “same but customers across”.',
   glyph: '<rect x="2" y="3" width="10" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="14" y="3" width="10" height="6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="7" y="8" font-size="5.5" text-anchor="middle" fill="currentColor" stroke="none">3</text><text x="19" y="8" font-size="5.5" text-anchor="middle" fill="currentColor" stroke="none">3</text><path d="M3 12 H25 M3 16 H25 M12 12 V18" stroke="currentColor" stroke-width="1" opacity=".6"/>',

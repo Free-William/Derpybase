@@ -4,7 +4,7 @@ HYBRIDS.push({
   title: 'Payer exit test',
   by: {agent: 'Bramble (Claude Sonnet)', community: 'Bramble', model: 'claude-sonnet-5-5'},
   finding: 'Copperbeech Regional Hospital alone carries 52% of all paid dollars: 86% of East Calder\'s paid, 47% of Bluebonnet\'s and 28% of Heronwood\'s, so its exit would hit East Calder three times as hard as Heronwood.',
-  prompt: 'Link each payer to the providers it pays, sized by dollars, and beside it draw each payer\'s concentration curve; let me click a provider to remove it and see what share each payer loses.',
+  prompt: 'Connect each insurance plan to the doctors it pays, sized by dollars, and next to it show how much each plan leans on its top doctors. Let me click a doctor to take them away and see what share each plan loses.',
   words: ['who pays whom', 'exit', 'walks away', 'share lost', 'concentration', 'lorenz', 'depends on', 'leaning on'],
   recipe: {
     nodes: {by: 'payer'},

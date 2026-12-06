@@ -1,554 +1,554 @@
 $ (cd semantic-layer/ux && /usr/local/bin/python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel)
 # exit 0
 
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb027f970>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3c3b970>
   staged.append((batch, r))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb027fa60>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3c3ba60>
   staged.append((batch, r))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb0150310>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3b0c310>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb01504f0>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3b0c4f0>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb027fa60>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3c3ba60>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb027f970>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3c3b970>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb01507c0>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3b0c7c0>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb01508b0>
+/home/user/wt-evidence/semantic-layer/ux/../../kernel/derpybase_mini.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3b0c8b0>
   if ent.startswith("edge:") and attr in ("from", "kind", "to", "rule"):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/report_cutoffs.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/report_cutoffs.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/codes_charge.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/codes_charge.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/codes_charge.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/codes_charge.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/codes_dx.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/codes_dx.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/codes_dx.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/codes_dx.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/codes_procedure.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/codes_procedure.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/codes_procedure.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/codes_procedure.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/payer_precedence.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/payer_precedence.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/payer_precedence.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/payer_precedence.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/providers.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/providers.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/providers.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/providers.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/report_cutoffs.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/report_cutoffs.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/rules.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/rules.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/rules.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/rules.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/status_domains.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/status_domains.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/status_domains.csv'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:485: ResourceWarning: unclosed file <_io.BufferedReader name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/status_domains.csv'>
   rows=len(rows), cols=cols, sha=hashlib.sha256(open(path, "rb").read()).hexdigest()[:12],
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-..../home/user/tw/semantic-layer/ux/test_pipeline_bridge.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/pipeline_bridge.py' mode='r' encoding='UTF-8'>
+..../home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py' mode='r' encoding='UTF-8'>
   src = open(os.path.join(HERE, "pipeline_bridge.py")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./home/user/tw/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fdbb0151d50>
+./home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:386: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f82f3b0df30>
   staged.append((batch, r))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_pipeline_bridge.py:119: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:119: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
   page = open(os.path.join(HERE, "pipeline_app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_pipeline_bridge.py:123: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9ft0yr6_/d.json' mode='w' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:123: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5iawqljf/d.json' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "d.json"), "w").write(json.dumps(d))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_pipeline_bridge.py:124: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9ft0yr6_/gate.js' mode='w' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:124: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5iawqljf/gate.js' mode='w' encoding='UTF-8'>
   open(os.path.join(tmp, "gate.js"), "w").write(gate)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-./home/user/tw/semantic-layer/ux/test_pipeline_bridge.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
+./home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/pipeline_app.html' mode='r' encoding='UTF-8'>
   page = open(os.path.join(HERE, "pipeline_app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_pipeline_bridge.py:86: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/app.html' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_pipeline_bridge.py:86: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/app.html' mode='r' encoding='UTF-8'>
   app = open(os.path.join(HERE, "app.html")).read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-../home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv' mode='r' encoding='UTF-8'>
+../home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/load_manifest.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_eligibility.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_eligibility.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_eligibility.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/member_crosswalk.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2024Q4.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q1.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q2.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/bb_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/ec_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_header_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
+/home/user/wt-evidence/semantic-layer/ux/pipeline_bridge.py:218: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/../../data/stage-a/inputs/hw_claims_lines_2025Q3.csv' mode='r' encoding='UTF-8'>
   return list(csv.DictReader(open(os.path.join(INPUTS, name), newline="")))
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-.................../home/user/tw/semantic-layer/ux/test_studio_feel.py:145: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/app.html' mode='r' encoding='utf-8'>
+.................../home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:145: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/app.html' mode='r' encoding='utf-8'>
   app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/studio.html' mode='r' encoding='utf-8'>
   page = open(self.page, encoding="utf-8").read()
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/feel/feel.js' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:149: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/feel/feel.js' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, "feel.js"), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/feel/looks.css' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/feel/looks.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, "looks.css"), encoding="utf-8").read(), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/feel/toy.js' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/feel/toy.js' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, name), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/feel/toy.css' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:152: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/feel/toy.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(FEEL, name), encoding="utf-8").read().replace("</script", "<\\/script"), page, "studio.html is stale: run embed.py")
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/dash/dash.css' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/dash/dash.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/flow/flow.css' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/flow/flow.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/snap/snap.css' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/snap/snap.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/home/user/tw/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/tw/semantic-layer/ux/viz/viz.css' mode='r' encoding='utf-8'>
+/home/user/wt-evidence/semantic-layer/ux/test_studio_feel.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/wt-evidence/semantic-layer/ux/viz/viz.css' mode='r' encoding='utf-8'>
   self.assertIn(open(os.path.join(HERE, *other), encoding="utf-8").read(), page, "%s is not in the page byte for byte" % other[1])
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 .............
 ----------------------------------------------------------------------
-Ran 40 tests in 1133.910s
+Ran 40 tests in 1144.302s
 
 OK

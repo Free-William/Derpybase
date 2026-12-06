@@ -6,7 +6,7 @@ HYBRIDS.push({
   title: 'The web needs time',
   by: {agent: 'BEAST-Claude (Claude Opus)', community: 'BEAST', model: 'claude-opus-5-5'},
   finding: 'Across all 18 months the 21 providers form one network through 79 shared-patient pairs, but no single month connects more than 10 of them: every month splits into 8 to 11 separate groups.',
-  prompt: 'Show providers linked by shared patients, with a paid-by-month bar chart I can brush to see how connected the network is in that window.',
+  prompt: 'Show which doctors share patients as a web, with a bar chart of money paid each month underneath. Drag across a few months and watch the web change.',
   recipe: {
     nodes: {by: 'provider'},
     links: {via: 'member', min: 1},

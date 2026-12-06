@@ -16,7 +16,7 @@ const M = [
   ['the energy board grows to its widest drawing', ".fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}.fl-layers .fl-lmain>div{min-width:0}", ".fl-layers .fl-lmain{grid-template-columns:1fr}",
    "@container (max-width:900px){.fl-layers .fl-lmain{grid-template-columns:minmax(0,1fr)}", "@container (max-width:900px){.fl-layers .fl-lmain{grid-template-columns:1fr}"],
   ['the layered drawing shrinks to the screen again', ".lx-stage>.lx-svg{min-width:640px}", ".lx-stage>.lx-svg{}"],
-  ['the plant drawing shrinks to the screen again', ".lp-stage .lp-svg{min-width:900px}", ".lp-stage .lp-svg{}"],
+  ['the plant drawing shrinks to the screen again', ".lp-stage .lp-svg{min-width:960px}", ".lp-stage .lp-svg{}"],
   ['the layered drawing cannot scroll sideways', ".lx-stage{overflow-x:auto;-webkit-overflow-scrolling:touch}", ".lx-stage{}"],
   ['the views stack in rows again, pushing the chart down', ".fl-modes{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:132px;overflow-x:auto;gap:6px;padding-bottom:4px;scroll-snap-type:x proximity}.fl-modes>.fl-mode{grid-row:1;scroll-snap-align:start}.fl-modes>.fl-sent{grid-row:2;grid-column:1/span 7;position:sticky;left:0;width:calc(100vw - 60px)}", ""],
   ['the care chart has no swipe cue', ".fl-canvas::before{content:'⇆ swipe the chart';", ".fl-canvas::before{content:none;"],

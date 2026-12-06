@@ -9,7 +9,7 @@ HYBRIDS.push({
   data: 'hybrid',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
   finding: 'Twenty tall rows for five members fold into a five-row member table; joined on member_key it fans out into 90 member months, 32 claims and $65,229 settled paid, and the semantic layer then names each column and its layer.',
-  prompt: 'Show the tall rows folding into a star: a member dimension joined to its member-month and claim facts, with the semantic layer naming each column.',
+  prompt: 'Show the long list of rows folding into a star: a member table in the middle joined to its monthly and claim tables, with each column named in plain words.',
   words: ['star', 'star schema', 'tall to star', 'transpose', 'pivot', 'wide', 'tall rows', 'member table', 'dimension', 'facts', 'fact table', 'centre', 'center', 'one big table', 'semantic layer', 'member months', 'split out', 'snowflake', 'fold'],
   hint: '“fold the tall rows up to the star, centred on claims” or “same but one big table”.',
   glyph: '<rect x="2" y="3" width="6" height="2.2" fill="currentColor" opacity=".5"/><rect x="2" y="7" width="6" height="2.2" fill="currentColor" opacity=".5"/><rect x="2" y="11" width="6" height="2.2" fill="currentColor" opacity=".5"/><path d="M10 9 L15 9" stroke="currentColor" stroke-width="1.2"/><circle cx="19" cy="9" r="2.6" fill="currentColor"/><path d="M19 9 L25 3 M19 9 L26 10 M19 9 L24 16" stroke="currentColor" stroke-width="1.1"/><circle cx="25" cy="3" r="1.5" fill="currentColor"/><circle cx="26" cy="10" r="1.5" fill="currentColor"/><circle cx="24" cy="16" r="1.5" fill="currentColor"/>',

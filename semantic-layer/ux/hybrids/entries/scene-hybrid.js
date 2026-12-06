@@ -8,7 +8,7 @@ HYBRIDS.push({
   data: 'hybrid',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
   finding: 'On the tall side, 65+ (52 members) AND heart failure (14) leave 8 keys; semi-joined into the star they light 146 of 2,646 member-month rows and 61 of 727 claim events, and PMPM comes out $985 for Bluebonnet and $1,081 for Heronwood.',
-  prompt: 'Show the hybrid layer: 65+ and heart failure combined on the tall side, joined into the star facts, with the semantic layer guarding immature months and giving PMPM by payer.',
+  prompt: 'Show the mixed setup: a long list of facts like 65+ and heart failure on the tall side, joined to the main tables, with rules that skip months that aren\'t finished yet and give cost per member per month (PMPM) by insurance plan.',
   words: ['hybrid', 'hybrid layer', 'tall side', 'star', 'semi-join', 'key set', 'atoms', 'pmpm', 'maturity', 'immature', 'guard', 'member months', 'claim events', 'who', 'how much', 'heart failure', '65+', 'semantic layer'],
   hint: '“run the hybrid layer up to the semi-join” or “same but 65+ or heart failure, with no maturity guard”.',
   glyph: '<circle cx="5" cy="5" r="1.7" fill="currentColor"/><circle cx="9" cy="5" r="1.7" fill="currentColor"/><circle cx="5" cy="9" r="1.7" fill="currentColor"/><circle cx="9" cy="9" r="1.7" fill="currentColor" opacity=".5"/><path d="M12 7 L16 7" stroke="currentColor" stroke-width="1.2"/><rect x="17" y="3" width="3" height="12" fill="currentColor" opacity=".5"/><rect x="21" y="7" width="3" height="8" fill="currentColor"/>',

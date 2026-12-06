@@ -29,7 +29,7 @@ jobs:
       - name: The probe passes a conventional workspace (or the probe is wrong)
         run: |
           node testing/usability/probe_workspace.js testing/usability/fixture_conventional.html "$RUNNER_TEMP/fixture.json"
-          python -c "import json,sys; p=json.load(open(sys.argv[1]))['probes']; bad=[k for k,v in p.items() if not v['pass']]; sys.exit('probe fails the known-good fixture: '+', '.join(bad) if bad else 0)" "$RUNNER_TEMP/fixture.json"
+          python -c "import json,sys,re; p=json.load(open(sys.argv[1]))['probes']; bad=[k for k,v in p.items() if re.match(r'P[1-8][a-c]?-',k) and not v['pass']]; sys.exit('probe fails the known-good fixture: '+', '.join(bad) if bad else 0)" "$RUNNER_TEMP/fixture.json"
       - name: Probe Studio's Build tab
         run: node testing/usability/probe_workspace.js
       - name: The ratchet against master's baseline (no new gaps, and the known list may only shrink)

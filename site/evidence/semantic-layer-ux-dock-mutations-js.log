@@ -1,0 +1,54 @@
+$ (cd semantic-layer/ux && node dock/mutations.js)
+# exit 0
+caught   the drop zones lose their strips · the drop zones are thin strips: Show, then by, then only · as · with side by side {"dir":"row","row":["row","r
+caught   the drop zones stick even when they would take most of the frame · known-bad: in a short window the zones would take most of the frame, so they scroll with the page instead {"st
+caught   the drop zones never stick · the drop zones stay in view while the chart scrolls under them {"stick":false,"top":36,"ct":76,"share":0.16558
+caught   the panel width is not saved · dragging the grip widens the Data panel, and the width is saved {"w1":{"w":410,"saved":null,"col":"410px"},"l0
+caught   the grip ignores the arrow keys · arrow keys on the grip resize it too 
+caught   Ctrl+B does nothing · Ctrl+B tucks the Data panel into a 40 px rail and the page takes the room {"t1":{"tucked":false,"col":"310px",
+caught   popping the panel out shoves the page aside · the rail pops the whole panel out over the page, focus inside it, without moving the page {"pp":{"popped":true
+caught   a click on the page leaves the popped panel open · a click on the page puts it away too 
+caught   Fold all folds nothing · Fold all folds every folder {"closed":0,"all":19,"vis":20}
+caught   folder headings scroll away · folder headings stick while their objects scroll 
+caught   the hover card stays on top of a menu · opening a menu puts the hover card away 
+caught   Esc does not give focus back · Esc closes the menu and gives focus back to the field 
+caught   a text box loses the browser's own menu · a list or text box inside the chart keeps the browser's own menu {"prevented":true,"open":true}
+caught   a menu at the corner runs off screen · a menu opened at the window corner stays on screen {"r":1635,"b":1050.5625,"W":1440,"H":1000}
+caught   a keyboard menu opens where the pointer last was · …placed under the field, not at the window corner {"mt":296,"ob":308.53125,"ml":154,"ol":0}
+caught   Move earlier moves nothing · "Move earlier" swaps it with the piece before it {"before":["payer","month","age_band"],"after":["payer","mont
+caught   Add puts the field on the wrong shelf · right-click on a field opens its menu, focus on the first item {"open":true,"items":["Add to Show","Open its f
+caught   the menu lets the arrow keys fall through · arrow keys move through the menu 
+caught   the example layers never load · the example workspace adds 300+ designed fields in three more layers (five in all) {"n":0,"all":38,"layers":2,
+caught   the layer switcher switches nothing · one click on a layer chip shows that layer's fields only {"n":357,"care":false,"dn":"15 objects"}
+caught   F2 does nothing · F2 renames a field where it sits; the piece on the shelf and the saved name follow {"rn0":false,"rn":{"tree":"
+caught   Hide hides nothing · Hide takes a field out of the list, and the panel says how many are hidden {"vis":true,"btn":"1 hidden","shown
+caught   New calculation leaves the field out · …from a measure it starts as SUM of that measure "SUM()"
+caught   a folder is made but nothing moves · Move to a folder puts the field in a new folder in the list {"path":[["Membership","Members"]],"here":false}
+caught   a group puts nothing together · Group values makes a new field that puts the ticked values together, and the total does not move {"gid":"payer
+caught   the average is a sum · Aggregation > Average shows each group's average, and the receipt says so {"agg":null,"got":13702180,"mean":50
+caught   a ratio's parts get averaged with the measure · averaging a measure that a ratio on the view divides leaves the ratio exactly as it was {"a":{"pmpm":42.200806
+caught   the table fallback becomes its own undo step · an add that turns the chart into a table is still one undo step {"ub0":"[[\"payer\",\"month\"],[\"paid\"],\"ba
+caught   Sort cycles nowhere · one press on Sort sorts largest first, then smallest, then natural {"has":true,"o0":"$50K|$100K|$150K|$200K|$2
+caught   a time axis gets sorted anyway · known-bad: a time axis refuses Sort and says why {"has":true,"o0":"$50K|$100K|$150K|$200K|$250K|$300K|Bluebonn
+caught   the Swap button is rebuilt on every redraw · the Swap button is the same element after a redraw 
+caught   a ratio offers an aggregation it can't have · known-bad: a ratio refuses another aggregation, with the reason ["Take off Show","Aggregation: Sum (its defini
+caught   the number format never changes · Number format changes how a measure prints, and back {"a":"$1,235","b":"$1,235"}
+caught   a filter control keeps nothing · Show a filter control puts the field's values on the view; a click keeps only that value {"vf":[],"keys":["BB"
+caught   Keep only filters nothing · Show a filter control puts the field's values on the view; a click keeps only that value {"vf":[{"d":"payer","
+caught   Exclude keeps instead · Exclude takes that mark's value out of the view {"vf":[{"d":"payer","vals":["BB"],"keep":true}],"n":1,"keys":[
+caught   a value filter has no pill · Keep only filters the view to that mark, puts a pill on the only shelf and a line in the receipt {"vf":[{"d":"
+caught   drill down is never offered · right-click the chart offers Drill down along the declared hierarchy ["Sort","Edit the tooltip…","Show it as a
+caught   the tooltip line is dropped · the tooltip editor adds your own line to every hover card ["Bluebonnet Mutual","Paid amount (settled): $137,02
+caught   Swap swaps nothing · Swap (one click, or Ctrl+W) swaps the two dimensions {"sw1":"payer,month","sw2":"payer,month"}
+caught   Esc leaves full screen on · Full screen shows the chart alone, at the window's height; Esc brings everything back {"fs1":{"on":true,"head"
+caught   a new sheet keeps the old pieces · + makes a new, empty sheet; the first tab brings the first sheet back as it was {"sh2":{"tabs":2,"rows":1,"on"
+caught   Duplicate makes an empty sheet · right-click a tab > Duplicate copies the sheet beside it {"names":["Sheet 1","Sheet 1 (copy)","Sheet 2"],"rows
+caught   Ctrl+S saves nothing · Ctrl+S saves the workbook (every sheet and the dashboard) in this browser null
+caught   a saved workbook is not opened again · …and a reload opens the saved workbook on the same sheet {"tabs":["Sheet 1"],"on":"Sheet 1","rows":"payer,mont
+caught   Aggregation hides behind a submenu again · a piece's menu: take off, sort, aggregation (right there, two actions as in Power BI), number format ["Take of
+caught   the zones' scroll padding follows you to other tabs · another tab scrolls without the drop zones' padding 
+caught   a layer chip browses nothing · one click on a layer chip shows that layer's fields only {"n":357,"care":false,"dn":"351 objects"}
+caught   New calculation needs the menu again · ƒ+ on the panel's bar starts a new calculation in one click {"tab":"build","expr":"RATIO_OF_SUMS([Allowed amou
+caught   a command leaves its menu open · "Add to by" puts the field on the by shelf 
+50/50 dock mutations caught
+

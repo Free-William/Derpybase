@@ -25,7 +25,7 @@ HYBRIDS.push((() => {
     title: 'Patient threads',
     by: {agent: 'Ember (Claude Sonnet)', community: 'Ember', model: 'claude-sonnet-5-5'},
     finding: 'All 94 of the 153 patients who saw only one provider belong to nine office doctors (eight family medicine, one psychiatry); not one patient of the other 12 providers (hospitals, ER, hospitalist, facilities, specialists) is theirs alone.',
-    prompt: 'Give each provider a row of dots, one per patient, grouped by how many providers that patient sees, and let me pull on a patient to see their whole care team.',
+    prompt: 'Give each doctor a row of dots, one per patient, grouped by how many doctors that patient sees, and let me tug on a patient to see their whole care team.',
     words: ['one dot per patient', 'unit chart', 'care team', 'thread', 'pull on a patient', 'sees only one', 'arcs', 'shared patients'],
     recipe: {
       nodes: {by: 'provider'},

@@ -35,6 +35,8 @@ export class Visual implements IVisual {
         this.host = options.host;
         this.root = document.createElement("div");
         this.root.className = "rh-root";
+        this.root.setAttribute("role", "region");
+        this.root.setAttribute("aria-label", "Rowdy beat maker, playing this report's rows");
         options.element.appendChild(this.root);
     }
 
@@ -43,11 +45,15 @@ export class Visual implements IVisual {
         if (events) events.renderingStarted(options);
         try {
             const dv = options.dataViews && options.dataViews[0];
+            // more than one window of rows: ask for the rest and wait; a toy already playing keeps playing meanwhile
             if (dv && dv.metadata && dv.metadata.segment && this.host.fetchMoreData(true)) {
-                this.root.textContent = `Loading notes: ${dv.table ? dv.table.rows.length : 0} so far…`;
+                const src = this.root.querySelector(".rh-src");
+                if (src) src.textContent = `Loading notes: ${dv.table ? dv.table.rows.length : 0} so far…`;
+                else this.root.textContent = `Loading notes: ${dv.table ? dv.table.rows.length : 0} so far…`;
                 if (events) events.renderingFinished(options);
                 return;
             }
+            const truncated = !!(dv && dv.metadata && dv.metadata.segment);
             const play = dv && dv.metadata && dv.metadata.objects && dv.metadata.objects.play;
             this.mode = (play && (play.mode as string)) || "song";
             this.bpm = (play && (play.bpm as number)) || 0;
@@ -62,12 +68,19 @@ export class Visual implements IVisual {
             });
             roles.extras = extras;
             const rows: Row[] = t ? t.rows.map(r => { const o: Row = {}; names.forEach((n, i) => { o[n] = r[i]; }); return o; }) : [];
-            W.RowdyHost.render(this.root, rows, roles, { source: "Power BI data view", mode: this.mode, bpm: this.bpm, shipped: (window as unknown as { ToyView: { SHIPPED: unknown } }).ToyView.SHIPPED });
+            W.RowdyHost.render(this.root, rows, roles, { source: "Power BI data view", mode: this.mode, bpm: this.bpm,
+                note: truncated ? `Power BI sent the first ${rows.length.toLocaleString("en-US")} rows only, so the song may be missing notes. Filter the report.` : "",
+                shipped: (window as unknown as { ToyView: { SHIPPED: unknown } }).ToyView.SHIPPED });
             if (events) events.renderingFinished(options);
         } catch (e) {
             this.root.textContent = "Could not draw: " + String(e);
             if (events) events.renderingFailed(options, String(e));
         }
+    }
+
+    // the visual is removed (page change, deleted): stop the toy and close its sound engine
+    public destroy() {
+        (window as unknown as { RowdyHost: { dispose(el: HTMLElement): void } }).RowdyHost.dispose(this.root);
     }
 
     public getFormattingModel(): powerbi.visuals.FormattingModel {
@@ -80,13 +93,17 @@ export class Visual implements IVisual {
                         displayName: "Play", uid: "play_mode",
                         control: {
                             type: powerbi.visuals.FormattingComponent.Dropdown,
-                            properties: { descriptor: { objectName: "play", propertyName: "mode" }, value: this.mode },
+                            properties: {
+                                descriptor: { objectName: "play", propertyName: "mode" }, value: this.mode,
+                                items: [{ value: "song", displayName: "The whole song" }, { value: "pattern", displayName: "One pattern, looped" }],
+                            },
                         },
                     }, {
                         displayName: "Tempo (0 = from the rows)", uid: "play_bpm",
                         control: {
                             type: powerbi.visuals.FormattingComponent.NumUpDown,
-                            properties: { descriptor: { objectName: "play", propertyName: "bpm" }, value: this.bpm },
+                            properties: { descriptor: { objectName: "play", propertyName: "bpm" }, value: this.bpm,
+                                options: { minValue: { type: powerbi.visuals.ValidatorType.Min, value: 0 }, maxValue: { type: powerbi.visuals.ValidatorType.Max, value: 240 } } },
                         },
                     }],
                 }],

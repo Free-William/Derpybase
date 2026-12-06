@@ -3,8 +3,8 @@
 // Rowdy inside the two hosts, in a real browser with mocked hosts: the Tableau viz extension (built dist, a mocked
 // Extensions API handing over summary data) and the packaged Power BI visual (its own JS and CSS from the .pbiviz,
 // created the way Power BI creates it). The song's notes are the host's rows; the shipped song sent through a host must
-// play as the same song, a redraw that keeps the notes must keep the beat going, sound must wait for a click, and a host
-// with no sound engine must still play visually and say so.
+// play as the same song, a redraw that keeps the notes must keep the beat going, a filter while it plays must not stop
+// it, sound must wait for a click, and a host with no sound engine must still play visually and say so.
 //   python3 build.py powerbi-rowdy && node test_rowdy_hosts.js [--shots DIR]     (the test builds the Tableau dist)
 'use strict';
 const fs = require('fs'), path = require('path'), {spawnSync} = require('child_process');
@@ -46,7 +46,7 @@ async function state(page) {
     const r = window.__rowdy, s = r && r.toy ? r.toy.state : null;
     return {s, cells: document.querySelectorAll('.tv-cell').length, on: document.querySelectorAll('.tv-cell.on').length,
       bar: (document.querySelector('.rh-bar') || {}).textContent || '', refused: (document.querySelector('.rh-refused') || {}).textContent || null,
-      said: [...document.querySelectorAll('.rh-said li')].map(l => l.textContent), sound: (document.querySelector('.rh-sound') || {}).textContent,
+      said: [...document.querySelectorAll('.rh-said li')].map(l => l.textContent), sound: (document.querySelector('.tv-note') || {}).textContent, srcText: (document.querySelector('.rh-src') || {}).textContent || '',
       key: r && r.tables ? r.tables.notes.map(x => [x.pattern, x.channel, x.step, x.pitch || '', +x.semi || 0, +(x.gate || 1), +(x.chance || 1), +(x.ratchet || 1)].join('|')).sort().join(',') : ''};
   });
 }
@@ -70,7 +70,7 @@ async function tableau(browser, {noAudio = false} = {}) {
   let d = await state(page);
   const T = noAudio ? 'Tableau (no sound engine)' : 'Tableau';
   if (noAudio) {
-    check(`${T}: says the beat plays visually`, /no sound engine/.test(d.sound));
+    check(`${T}: says the beat plays visually`, /Visual only/.test(d.sound));
     await page.click('.tv-play');
     await page.waitForFunction(() => window.__rowdy.toy.state.step > 2, null, {timeout: 8000}).catch(() => {});
     d = await state(page);
@@ -83,7 +83,7 @@ async function tableau(browser, {noAudio = false} = {}) {
   check(`${T}: the worksheet's rows are the song's notes, all of them, step dials included`, d.key === wantKey && d.s.notes === NOTES.length);
   check(`${T}: the grid draws every channel`, d.cells > 0 && d.s.channels === SHIPPED.channels.length);
   check(`${T}: nothing refused for the shipped song`, d.refused === null && d.said.length === 0);
-  check(`${T}: sound waits for a click`, d.s.sound === 'none' && !d.s.playing && /Click Play/.test(d.sound));
+  check(`${T}: sound waits for a click, and says so once`, d.s.sound === 'none' && !d.s.playing && /Click to turn sound on/.test(d.sound) && !(await page.evaluate(() => !!document.querySelector('.rh-sound'))));
   check(`${T}: plays the whole song by default`, d.s.mode === 'song');
   if (SHOTS) await page.screenshot({path: path.join(SHOTS, 'rowdy-tableau.png')});
 
@@ -92,6 +92,7 @@ async function tableau(browser, {noAudio = false} = {}) {
   await page.waitForTimeout(900);
   d = await state(page);
   check(`${T}: a click starts sound (the browser's AudioContext runs) and the beat`, d.s.playing && d.s.sound === 'running' && d.s.step >= 0 && d.sound === '');
+  await page.evaluate(() => { window.__ctx1 = window.__rowdy.toy.state.sound; });
   const toy1 = await page.evaluate(() => { window.__toy1 = window.__rowdy.toy; return true; });
 
   // a redraw with the same notes (a filter elsewhere that leaves them alone): the beat goes on
@@ -104,7 +105,8 @@ async function tableau(browser, {noAudio = false} = {}) {
   await fire(page, tTable(drums));
   await page.waitForFunction(() => document.body.dataset.drawn);
   d = await state(page);
-  check(`${T}: a filter that changes the notes plays exactly the rows now allowed`, d.s.notes === drums.length && await page.evaluate(() => window.__rowdy.toy !== window.__toy1));
+  check(`${T}: a filter that changes the notes plays exactly the rows now allowed`, d.s.notes === drums.length);
+  check(`${T}: a filter while it plays keeps the beat going`, d.s.playing);
 
   // rows the toy can't play are refused in words, the rest still play
   const bad = drums.concat([{pattern: drums[0].pattern, channel: 'tuba', step: '0', velocity: '0.5'}]);
@@ -118,7 +120,7 @@ async function tableau(browser, {noAudio = false} = {}) {
   await fire(page, {columns: [{fieldName: 'Channel', index: 0}, {fieldName: 'Step', index: 1}], data: [['kick', 0], ['kick', 8], ['snare', 4], ['hat', 2]].map(r => r.map(v => ({value: String(v), nativeValue: v})))}, tSpec(two));
   await page.waitForFunction(() => document.body.dataset.drawn);
   d = await state(page);
-  check(`${T}: Channel and Step alone make a beat`, d.s && d.s.notes === 4);
+  check(`${T}: Channel and Step alone make a beat, one pattern looped (the pattern picker shows it)`, d.s && d.s.notes === 4 && d.s.mode === 'pattern' && await page.evaluate(() => !!document.querySelector('.tv-sel') && document.querySelector('.tv-sel').value !== ''));
 
   // an empty sheet: a prompt, no range error
   await fire(page, {columns: [], data: []}, tSpec([]));
@@ -153,7 +155,7 @@ async function powerbi(browser) {
   check('Power BI: the package registers its visual the way Power BI loads it', await page.evaluate(g => !!(window.powerbi.visuals && window.powerbi.visuals.plugins[g]), pkg.visual.guid));
   await page.evaluate(g => {
     const ev = window.__ev = [];
-    const host = {fetchMoreData: () => false, eventService: {renderingStarted: () => ev.push('started'), renderingFinished: () => ev.push('finished'), renderingFailed: (o, r) => ev.push('failed ' + r)}};
+    const host = {fetchMoreData: () => !!window.__more, eventService: {renderingStarted: () => ev.push('started'), renderingFinished: () => ev.push('finished'), renderingFailed: (o, r) => ev.push('failed ' + r)}};
     window.__vis = window.powerbi.visuals.plugins[g].create({element: document.getElementById('v'), host});
   }, pkg.visual.guid);
   const update = (dv, w = 900) => page.evaluate(([dv, w]) => { window.__vis.update({dataViews: dv ? [dv] : [], viewport: {width: w, height: 460}, type: 2}); }, [dv, w]);
@@ -168,6 +170,7 @@ async function powerbi(browser) {
   await page.waitForTimeout(900);
   d = await state(page);
   check('Power BI: a click starts sound and the beat', d.s.playing && d.s.sound === 'running' && d.sound === '');
+  check('Power BI: the bar is one line, so the Play button never moves under the pointer', await page.evaluate(() => { const b = document.querySelector('.rh-bar'); return b.getBoundingClientRect().height < 34; }));
   await page.evaluate(() => { window.__toy1 = window.__rowdy.toy; });
   await update(pView(NOTES), 700);
   check('Power BI: a resize (same notes) keeps the beat playing', await page.evaluate(() => window.__rowdy.toy === window.__toy1 && window.__rowdy.toy.state.playing));
@@ -175,13 +178,31 @@ async function powerbi(browser) {
   d = await state(page);
   const fm = await page.evaluate(() => window.__vis.getFormattingModel());
   check('Power BI: the format pane sets one looped pattern and the tempo, and shows them', d.s.mode === 'pattern' && d.s.bpm === 132
-    && fm.cards[0].groups[0].slices[0].control.properties.value === 'pattern' && fm.cards[0].groups[0].slices[1].control.properties.value === 132);
+    && fm.cards[0].groups[0].slices[0].control.properties.value === 'pattern' && fm.cards[0].groups[0].slices[1].control.properties.value === 132
+    && fm.cards[0].groups[0].slices[0].control.properties.items.length === 2);
+  await update(pView(NOTES, {play: {mode: 'song', bpm: 2000}}));
+  d = await state(page);
+  check('Power BI: a tempo past 240 is held to 240', d.s.bpm === 240);
+  // more rows than one window: a playing toy keeps playing while the rest load; if Power BI won't send them, say so
+  await page.evaluate(() => { window.__rowdy.toy.play(); });
+  await page.evaluate(([dv]) => { window.__more = true; window.__vis.update({dataViews: [Object.assign(dv, {metadata: {columns: [], segment: {}}})], viewport: {width: 900, height: 460}, type: 2}); }, [pView(NOTES.slice(0, 20))]);
+  d = await state(page);
+  check('Power BI: while more rows load, the toy keeps playing and the bar says loading', d.s && d.s.playing && /Loading notes: 20/.test(d.srcText));
+  await page.evaluate(() => { window.__more = false; });
+  await page.evaluate(([dv]) => { window.__vis.update({dataViews: [Object.assign(dv, {metadata: {columns: [], segment: {}}})], viewport: {width: 900, height: 460}, type: 2}); }, [pView(NOTES.slice(0, 20))]);
+  d = await state(page);
+  check('Power BI: rows Power BI will not send are reported, not silently dropped', d.s.notes === 20 && d.said.some(t => /first 20 rows/.test(t)));
   await update(pView(NOTES.concat([{pattern: NOTES[0].pattern, channel: 'bass', step: '1', pitch: 'C8', velocity: '0.5'}])));
   d = await state(page);
   check('Power BI: a pitch out of range is refused in words, the rest still play', d.s.notes === NOTES.length && d.said.some(t => /C8/.test(t)));
   await update(null);
   d = await state(page);
-  check('Power BI: no data yet asks for Channel and Step instead of crashing', /Channel and a Step/.test(d.refused || ''));
+  check('Power BI: no data yet asks for Channel and Step instead of crashing', /Channel and a Step/.test(d.refused || '') && !/notes ·/.test(d.bar));
+  await update(pView(NOTES));
+  await page.evaluate(() => { window.__rowdy.toy.play(); });
+  const before = await page.waitForFunction(() => window.__rowdy.toy.state.playing, null, {timeout: 3000}).then(() => true, () => false);
+  await page.evaluate(() => { const t = window.__rowdy.toy; window.__vis.destroy(); window.__afterDestroy = t.state.playing; });
+  check('Power BI: removing the visual stops the toy', before && await page.evaluate(() => window.__afterDestroy === false));
   check('Power BI: no uncaught errors', errors.length === 0);
   if (errors.length) console.log(errors);
   await page.close();

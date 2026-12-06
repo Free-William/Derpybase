@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Rowdy inside a BI tool: the host's rows become Rowdy's notes table, and everything the host doesn't send (sounds,
+// channels, mixer, effects) comes from Rowdy's own shipped rows. A note row the toy can't play is refused in words,
+// never guessed: an unknown channel, a step outside its pattern, a pitch outside the channel's range. What the host did
+// to the numbers (summed duplicates, 0-127 velocities) is said in a note, not hidden.
+//
+// fromHost(rows, roles, shipped) -> {tables, notes: [sentences], refused: [sentences], dropped: n}
+//   rows    plain objects, one per host row (column name -> native value)
+//   roles   {pattern?, channel, step, pitch?, velocity?} -> the column holding each
+//   shipped Rowdy's seven tables (ROWDY_ROWS)
+(function (root) {
+  'use strict';
+  const STEPS = [8, 12, 16, 24, 32];
+  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+  const PALETTE = ['#4b3fd1', '#b8401f', '#2e7a3c', '#93378a', '#22689e', '#9a5a00'];
+  function midi(n) { const m = /^([A-G])(#|b)?(-?\d)$/.exec(String(n || '').trim()); return m ? 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; }
+  // a pitch may arrive as a note name (A3) or a MIDI number (57): both are the same note
+  function pitchName(v) {
+    if (v == null || v === '') return '';
+    if (typeof v === 'number' || /^\d+(\.0+)?$/.test(String(v).trim())) { const m = Math.round(+v); return NAMES[m % 12] + (Math.floor(m / 12) - 1); }
+    return String(v).trim();
+  }
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const fmt = n => n.toLocaleString('en-US');
+
+  function fromHost(rows, roles, shipped) {
+    const T = clone(shipped), notes = [], refused = [];
+    if (!roles || !roles.channel || !roles.step) {
+      return {tables: null, notes, refused: ['Rowdy needs at least a Channel and a Step field. Add them to the visual (Pattern, Pitch and Velocity are optional).'], dropped: rows.length};
+    }
+    const ch = {}; T.channels.forEach(c => { ch[c.channel] = c; ch[String(c.name).toLowerCase()] = c; });
+    const shippedPat = {}; T.patterns.forEach(p => { shippedPat[p.pattern] = p; });
+    const val = (r, k) => roles[k] ? r[roles[k]] : undefined;
+
+    // velocity: the host may send 0-1, 0-127 (MIDI) or a sum of duplicates; say which, and scale once for the whole set
+    const vels = roles.velocity ? rows.map(r => +val(r, 'velocity')).filter(v => isFinite(v)) : [];
+    const vmax = vels.length ? Math.max(...vels) : 1;
+    const scale = vmax > 1 && vmax <= 127 ? 127 : 1;
+    if (scale === 127) notes.push('Velocity looked like 0 to 127 (MIDI), so it was divided by 127.');
+    if (vmax > 127) notes.push(`Velocity went up to ${fmt(vmax)}, which looks like summed duplicates; values over 1 play at full volume. Set Velocity to Average (or Don't summarize) in the host.`);
+
+    const used = new Map(), out = [], seen = new Set();
+    let dropped = 0;
+    rows.forEach((r, i) => {
+      const w = `Row ${i + 1}`;
+      const pat = String(val(r, 'pattern') == null || val(r, 'pattern') === '' ? 'host' : val(r, 'pattern'));
+      const cRaw = String(val(r, 'channel') == null ? '' : val(r, 'channel')).trim(), c = ch[cRaw] || ch[cRaw.toLowerCase()];
+      const step = +val(r, 'step');
+      if (!c) { dropped++; refused.push(`${w}: channel "${cRaw}" isn't one of Rowdy's (${T.channels.map(x => x.channel).join(', ')}).`); return; }
+      if (!Number.isInteger(step) || step < 0) { dropped++; refused.push(`${w}: step "${val(r, 'step')}" is not a whole number from 0.`); return; }
+      const vr = val(r, 'velocity'); let v = vr == null || vr === '' ? 0.8 : +vr / scale;   // a blank velocity plays at the default
+      if (!isFinite(v) || v <= 0) { dropped++; refused.push(`${w}: velocity "${val(r, 'velocity')}" is not above 0.`); return; }
+      if (v > 1) v = 1;
+      let pitch = '';
+      if (c.kind !== 'drum') {
+        pitch = pitchName(val(r, 'pitch')) || c.root;
+        const m = midi(pitch);
+        if (m == null || m < midi(c.low) || m > midi(c.high)) { dropped++; refused.push(`${w}: pitch "${pitch}" is outside ${c.channel}'s range (${c.low} to ${c.high}).`); return; }
+      }
+      const key = [pat, c.channel, step, c.poly === '1' ? pitch : ''].join('|');
+      if (seen.has(key)) { dropped++; refused.push(`${w}: ${c.channel} already has a note at step ${step} in ${pat}; the first one plays.`); return; }
+      seen.add(key);
+      used.set(pat, Math.max(used.get(pat) || 0, step + 1));
+      out.push({pattern: pat, channel: c.channel, step: String(step), pitch, velocity: String(Math.round(v * 1000) / 1000)});
+    });
+
+    // patterns: a shipped pattern keeps its length and colour; a pattern only the host knows gets the shortest length
+    // that holds its last step
+    const pats = [];
+    [...used.keys()].forEach((p, i) => {
+      const need = used.get(p), s = shippedPat[p];
+      if (s && +s.steps >= need) { pats.push(s); return; }
+      const steps = STEPS.find(n => n >= need);
+      if (!steps) { refused.push(`Pattern ${p}: step ${need - 1} is past Rowdy's longest pattern (32 steps); its notes after step 31 were left out.`); }
+      pats.push({pattern: p, name: s ? s.name : p, steps: String(steps || 32), color: s ? s.color : PALETTE[i % PALETTE.length]});
+    });
+    const keep = out.filter(n => +n.step < +pats.find(p => p.pattern === n.pattern).steps);
+    dropped += out.length - keep.length;
+    T.patterns = pats; T.notes = keep;
+    // the song: the shipped order where the host's patterns are the shipped ones, otherwise each pattern once, in the
+    // order the host sent them
+    const inSong = T.song.filter(s => used.has(s.pattern));
+    T.song = inSong.length && [...used.keys()].every(p => inSong.some(s => s.pattern === p))
+      ? inSong.map((s, i) => Object.assign({}, s, {order: String(i + 1)}))
+      : pats.map((p, i) => ({order: String(i + 1), pattern: p.pattern, repeats: '1', label: p.name}));
+    if (!keep.length && !refused.length) refused.push('No rows arrived. Add Channel and Step (and the rows to play) to the visual.');
+    if (refused.length > 6) { const n = refused.length - 5; refused.splice(5, refused.length, `…and ${n} more rows refused the same way.`); }
+    return {tables: keep.length ? T : null, notes, refused, dropped};
+  }
+
+  const api = {fromHost, pitchName, midi, STEPS};
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.RowdyRows = api;
+})(typeof window !== 'undefined' ? window : globalThis);

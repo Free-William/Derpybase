@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+// Host rows -> Rowdy tables (core/rowdy_rows.js), no browser: the shipped song sent through a host comes back as the
+// same song, and every row the toy can't play is refused in words instead of guessed. `node test_rowdy_rows.js`
+'use strict';
+const fs = require('fs'), path = require('path');
+const R = require('./core/rowdy_rows.js');
+const DIR = path.join(__dirname, '..', 'rowdy', 'rows');
+function csv(file) {
+  const lines = fs.readFileSync(path.join(DIR, file), 'utf8').trim().split(/\r?\n/), split = l => {
+    const out = []; let cur = '', q = false;
+    for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; }
+    out.push(cur); return out;
+  };
+  const head = split(lines[0]);
+  return lines.slice(1).map(l => { const v = split(l), o = {}; head.forEach((h, i) => { o[h] = v[i] === undefined ? '' : v[i]; }); return o; });
+}
+const SHIPPED = {}; ['sounds', 'channels', 'mixer', 'effects', 'patterns', 'notes', 'song'].forEach(t => { SHIPPED[t] = csv(t + '.csv'); });
+let pass = 0, fail = 0;
+const check = (name, ok) => { if (ok) pass++; else { fail++; console.log('FAIL ' + name); } };
+const ROLES = {pattern: 'Pattern', channel: 'Channel', step: 'Step', pitch: 'Pitch', velocity: 'Velocity'};
+// what a host hands over: renamed columns, numbers as numbers, blanks as null
+const hostRows = SHIPPED.notes.map(n => ({Pattern: n.pattern, Channel: n.channel, Step: +n.step, Pitch: n.pitch || null, Velocity: +n.velocity}));
+const key = n => [n.pattern, n.channel, n.step, n.pitch, (+n.velocity).toFixed(3)].join('|');
+
+let r = R.fromHost(hostRows, ROLES, SHIPPED);
+check('shipped notes round-trip: no refusals', r.refused.length === 0 && r.dropped === 0);
+check('shipped notes round-trip: same notes', JSON.stringify(r.tables.notes.map(key).sort()) === JSON.stringify(SHIPPED.notes.map(key).sort()));
+check('shipped notes round-trip: same song', JSON.stringify(r.tables.song.map(s => [s.pattern, s.repeats])) === JSON.stringify(SHIPPED.song.map(s => [s.pattern, s.repeats])));
+check('shipped notes round-trip: shipped patterns keep length and colour', r.tables.patterns.every(p => { const s = SHIPPED.patterns.find(x => x.pattern === p.pattern); return s && s.steps === p.steps && s.color === p.color; }));
+check('sounds, channels, mixer and effects come from the shipped rows', ['sounds', 'channels', 'mixer', 'effects'].every(t => JSON.stringify(r.tables[t]) === JSON.stringify(SHIPPED[t])));
+
+r = R.fromHost(hostRows.map(h => Object.assign({}, h, {Velocity: Math.round(h.Velocity * 127)})), ROLES, SHIPPED);
+check('0-127 velocities are scaled and said', /127/.test(r.notes.join(' ')) && r.tables.notes.every(n => +n.velocity > 0 && +n.velocity <= 1));
+r = R.fromHost([{Channel: 'kick', Step: 0, Velocity: 900}], ROLES, SHIPPED);
+check('summed velocities are said and capped at 1', /summed/.test(r.notes.join(' ')) && r.tables.notes[0].velocity === '1');
+
+r = R.fromHost([{Channel: 'tuba', Step: 0}], ROLES, SHIPPED);
+check('an unknown channel is refused in words, naming the real ones', r.tables === null && /tuba/.test(r.refused[0]) && /kick/.test(r.refused[0]));
+r = R.fromHost([{Channel: 'bass', Step: 2, Pitch: 'C7'}], ROLES, SHIPPED);
+check('a pitch outside the channel range is refused', r.tables === null && /outside bass/.test(r.refused[0]));
+r = R.fromHost([{Channel: 'bass', Step: 2, Pitch: 45}], ROLES, SHIPPED);
+check('a MIDI number pitch is read as its note (45 = A2)', r.tables.notes[0].pitch === 'A2');
+r = R.fromHost([{Channel: 'kick', Step: 1.5}], ROLES, SHIPPED);
+check('a fractional step is refused', r.tables === null && /whole number/.test(r.refused[0]));
+r = R.fromHost([{Channel: 'Kick', Step: 0}, {Channel: 'kick', Step: 0}], ROLES, SHIPPED);
+check('a channel by display name works, and a second note on the same step is refused', r.tables.notes.length === 1 && /already has a note/.test(r.refused[0]));
+r = R.fromHost([{Channel: 'kick', Step: 0}, {Channel: 'snare', Step: 20}], {channel: 'Channel', step: 'Step'}, SHIPPED);
+check('no Pattern field: one "host" pattern, long enough for its last step (24)', r.tables.patterns.length === 1 && r.tables.patterns[0].steps === '24' && r.tables.song.length === 1);
+check('no Velocity field: notes play at 0.8', r.tables.notes.every(n => n.velocity === '0.8'));
+r = R.fromHost([{Channel: 'kick', Step: 40}], {channel: 'Channel', step: 'Step'}, SHIPPED);
+check('a step past 32 is refused, not wrapped', r.tables === null && /32 steps/.test(r.refused.join(' ')));
+r = R.fromHost([{Channel: 'kick', Step: 20, Pattern: 'intro'}], ROLES, SHIPPED);
+check('a shipped pattern too short for the host grows to fit', r.tables.patterns[0].steps === '24');
+r = R.fromHost([{x: 1}], {channel: 'Channel'}, SHIPPED);
+check('missing Step role: says which fields to add', r.tables === null && /Channel and a Step/.test(r.refused[0]));
+r = R.fromHost(Array.from({length: 9}, (_, i) => ({Channel: 'nope', Step: i})), ROLES, SHIPPED);
+check('many refusals are summarised, not listed forever', r.refused.length === 6 && /4 more/.test(r.refused[5]));
+
+console.log(`${pass}/${pass + fail} rowdy row checks passed`);
+process.exit(fail ? 1 : 0);

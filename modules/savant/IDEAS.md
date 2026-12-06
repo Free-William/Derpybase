@@ -1,5 +1,7 @@
 # Three more helper models to try (plan)
 
+**Built and measured:** see [HELPERS.md](HELPERS.md) for the results of all three, plus a tree distilled from the savant.
+
 Will asked on 2026-12-06 for experiments with small custom models used *inside* DERPYBase by the people who run it, not for building it. The semantic layer savant ([README](README.md)) went first. These three come next. They follow the savant's rules:
 
 - **The model proposes rows; a person or a named rule accepts them.** Its weights or adapter are rows or a hashed file named in a row, so they stay visible.

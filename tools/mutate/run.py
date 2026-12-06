@@ -159,8 +159,14 @@ def _paths(folder, root):
 
 def run_one(folder, m, suite, timeout, root=None):
     root, folder_rel = _paths(folder, root)
+    # An absolute file would replace the folder in os.path.join and point the write outside the disposable copy,
+    # so refuse it, then check the resolved path really sits inside the repository before reading or writing.
+    if os.path.isabs(m["file"]) or os.path.splitdrive(m["file"])[0]:
+        return "stale", "file must be a path relative to the folder, not an absolute path"
     target_rel = os.path.normpath(os.path.join(folder_rel, m["file"]))
-    if target_rel.startswith(".."):
+    real_root = os.path.realpath(root)
+    if target_rel.startswith("..") or os.path.isabs(target_rel) or \
+            os.path.commonpath([real_root, os.path.realpath(os.path.join(root, target_rel))]) != real_root:
         return "stale", "file is outside the repository"
     with open(os.path.join(root, target_rel), encoding="utf-8") as f:
         src = f.read()

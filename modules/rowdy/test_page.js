@@ -29,6 +29,9 @@ for (const [table, edit, says, name] of [
   ['sounds', s => s.replace('kick_round,Round kick,drum,kick', 'kick_round,Round kick,drum,tuba'), /tuba/, 'a sound whose voice is not one of feel.js\'s'],
   ['effects', s => s.replace('transport,swing,56', 'transport,swing,90'), /swing/, 'swing beyond 75%'],
   ['mixer', s => s.replace(/^lead,.*$/m, ''), /lead has no mixer row/, 'a channel with no mixer strip'],
+  ['tones', s => s.replace(/^kick,1,.*$/m, ''), /kick has no tones row/, 'a channel with no sound-dial row'],
+  ['tones', s => s + 'bass,2,0,1,1900,40,0,0.005,0.3\n', /resonance/, 'a resonance beyond 15'],
+  ['tones', s => s + 'kick,2,0,1,1900,1,0,0.01,\n', /drum, so it has no attack/, 'an attack on a drum'],
 ]){ const r = badBuild(table, edit); ok(r.code === 1 && !r.wrote && says.test(r.text), `the build refuses ${name}`, r.text); }
 
 (async () => {
@@ -114,6 +117,25 @@ for (const [table, edit, says, name] of [
   await p.selectOption('.rw-row[data-ch="lead"] select[data-sound]', 'lead_la');
   ok(await p.evaluate(() => ROWDY.rows().channels.find(c => c.channel === 'lead').sound) === 'lead_la', 'choosing a sound writes the channel row');
   ok(await p.evaluate(() => [...document.querySelectorAll('.rw-row[data-ch="kick"] select[data-sound] option')].every(o => ROWDY.rows().sounds.find(s => s.sound === o.value).kind === 'drum')), 'a drum channel offers only drum sounds');
+
+  // ---- 4b. (2.1) sound dials: every channel has its own; a turn writes a new tones row and leaves the old one alone
+  const kn = await p.evaluate(() => { const out = {}; for (const id of ['kick', 'bass']){ document.querySelector(`.rw-row[data-ch="${id}"] .rw-name`).click(); out[id] = [...document.querySelectorAll('.rw-knob')].map(k => k.dataset.knob.split(':')[2]); out[id + 'Tips'] = [...document.querySelectorAll('.rw-knob')].every(k => k.title.length > 10); } return out; });
+  ok(kn.kick.join() === 'tune,decay,cutoff,resonance,drive' && kn.bass.join() === 'tune,decay,cutoff,resonance,drive,attack,release' && kn.kickTips && kn.bassTips, 'drums get tune, decay, tone (cutoff, resonance) and drive; melodic channels add attack and release, each with a tooltip', kn);
+  const t0 = await p.evaluate(() => JSON.stringify(ROWDY.rows().tones));
+  const kb = await (await p.$('.rw-knob[data-knob="tone:bass:cutoff"]')).boundingBox();
+  await p.mouse.move(kb.x + kb.width / 2, kb.y + 20); await p.mouse.down(); for (let i = 1; i <= 6; i++) await p.mouse.move(kb.x + kb.width / 2, kb.y + 20 + i * 8); await p.mouse.up();
+  let TN = await p.evaluate(() => ({rows: ROWDY.rows().tones.filter(t => t.channel === 'bass'), now: ROWDY.tone('bass').cutoff, shown: document.querySelector('.rw-knob[data-knob="tone:bass:cutoff"]').getAttribute('aria-valuenow')}));
+  ok(TN.rows.length === 2 && TN.rows[1].rev === '2' && +TN.rows[1].cutoff < 1900 && TN.rows[0].cutoff === '1900' && TN.now === +TN.rows[1].cutoff && +TN.shown === TN.now, 'dragging a dial down writes a second tones row (rev 2); rev 1 is untouched and the newest rev is the sound', TN);
+  ok(JSON.parse(t0).every((r, i) => JSON.stringify(r) === JSON.stringify(TN.rows.length && JSON.parse(t0)[i])) && (await rows(p, 'tones')).slice(0, 9).every((r, i) => JSON.stringify(r) === JSON.stringify(JSON.parse(t0)[i])), 'no old tones row was changed');
+  await p.focus('.rw-knob[data-knob="tone:bass:drive"]'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(600);
+  TN = await p.evaluate(() => ROWDY.rows().tones.filter(t => t.channel === 'bass'));
+  ok(TN.length === 3 && +TN[2].drive > 0 && TN[2].cutoff === TN[1].cutoff, 'arrow keys turn a dial too; a pause writes one row that carries the other dials forward', TN);
+  const snd = await p.evaluate(async () => { const R = ROWDY.rows(), keep = JSON.stringify(R.tones), bright = await ROWDY.render('groove');
+    R.channels.forEach(c => R.tones.push(Object.assign({}, ROWDY.tone(c.channel), {channel: c.channel, rev: '99', cutoff: '60', attack: c.kind === 'drum' ? '' : '0.005', release: c.kind === 'drum' ? '' : '0.3'})));
+    const dark = await ROWDY.render('groove');
+    R.tones = JSON.parse(keep); R.channels.forEach(c => R.tones.push(Object.assign({}, ROWDY.tone(c.channel), {channel: c.channel, rev: '99', drive: '1', attack: c.kind === 'drum' ? '' : '0.005', release: c.kind === 'drum' ? '' : '0.3'})));
+    const hot = await ROWDY.render('groove'); R.tones = JSON.parse(keep); return {bright: bright.rms, dark: dark.rms, hot: hot.rms, hotPeak: hot.peak}; });
+  ok(snd.dark < snd.bright * .7 && snd.hot > snd.bright && snd.hotPeak < 1, 'the dials change the sound: the cutoff at 60 Hz is darker and quieter, full drive is hotter and still never clips', snd);
 
   // ---- 5. patterns
   await p.click('[data-act="patdup"]');

@@ -280,4 +280,60 @@ body:not(.feel-calm) .rw-panel .rw-step.now.pulse{animation:rw-pulse .24s ease-o
 /* balls in motion (2.8): drawn over the grid, never in the way */
 .rw-grid{position:relative}
 .rw-balls{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
-body.feel-calm .rw-balls{display:none}
+/* with less motion the canvas stays: it shows still dots that fade (review fix 3) */
+
+/* review fixes: the header's Export menu (CSV, WAV, MIDI, Import), one click from anywhere */
+.rw-xwrap{position:relative;display:inline-flex}
+.rw-transport .rw-xbtn{font-weight:600}
+.rw-xmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:236px;display:flex;flex-direction:column;padding:4px;border-radius:10px;background:#24242e;border:1px solid #3a3a48;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.rw-xmenu[hidden]{display:none}
+.rw-transport .rw-xmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:none;text-align:left;padding:7px 10px;border-radius:6px;color:#f2f2f5}
+.rw-xmenu button small{font-size:11px;color:#c4c4d0}
+.rw-transport .rw-xmenu button:hover,.rw-transport .rw-xmenu button:focus{background:#3b3698;color:#fff;outline:none}
+.rw-transport .rw-xmenu button:focus-visible{outline:2px solid #a9a3ff;outline-offset:-2px}
+.rw-xmenu button:hover small,.rw-xmenu button:focus small{color:#e8e6ff}
+.rw-toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:250;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:9px 14px;border-radius:10px;background:#16161c;color:#f2f2f5;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:13px}
+.rw-toast[hidden]{display:none}
+.rw-toast button{background:none;border:1px solid #a9a3ff;color:#e8e6ff;border-radius:6px;padding:3px 10px;font-weight:700}
+.rw-toast button:focus-visible{outline:2px solid #a9a3ff;outline-offset:2px}
+/* the header keeps to two lines at desktop width: the name, the playhead's place and Studio's controls, then the transport */
+header > .logo{order:0}header > .rw-pos{order:1}header > .sp{order:2}header > #feelctl{order:3}
+header > .rw-transport{order:4;flex-basis:100%;gap:8px 10px}
+.rw-num input[type=range]{width:80px}
+
+/* review fix 4: the grid's width follows its steps; the channel names stay in view while the grid scrolls sideways;
+   the head column fits the longest name ("Open hat") beside its sound, mute and solo */
+.rw-grid,.rw-lane{--head:262px;--stepw:24px;min-width:calc(var(--head) + 8px + var(--n,16) * (var(--stepw) + 3px))}
+.rw-grid .rw-head{position:sticky;left:0;z-index:3;align-self:stretch;background:var(--f-panel,#fff)}
+.rw-head select{width:112px}
+@media (max-width:700px){
+  .rw-grid,.rw-lane{--head:160px;--stepw:32px}
+  .rw-panel .rw-step{height:36px}
+  .rw-panel .rw-ms{width:32px;height:32px;min-width:32px;flex:none}
+  .rw-grid .rw-head{gap:3px;padding-right:4px;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+  .rw-panel .rw-name{padding:3px 4px;gap:4px}
+}
+
+/* review fix 5: a skip link, out of sight until it has the focus */
+.rw-skip{position:absolute;left:8px;top:-60px;z-index:400;padding:8px 14px;border-radius:8px;background:#fff;color:#2a2190;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.rw-skip:focus{top:8px;outline:2px solid #2a2190;outline-offset:2px}
+.rw-gridwrap:focus{outline:none}
+
+/* review fix 6: tap tempo, the shortcuts button and sheet, a number box that refuses a bad value */
+.rw-transport .rw-tap{padding:3px 8px;min-width:46px;font-variant-numeric:tabular-nums}
+.rw-transport .rw-help{padding:3px 0;width:30px;font-weight:700}
+.rw-transport input.rw-bad{border-color:#ff9b8a;box-shadow:0 0 0 2px #ff9b8a}
+.rw-keys{max-width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;padding:16px 18px;border:1px solid var(--f-line,#e4e2dc);border-radius:12px;background:var(--f-panel,#fff);color:var(--f-ink,#1c1c21);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.rw-keys::backdrop{background:rgba(10,10,20,.45)}
+.rw-keys h2{margin:0 0 10px;font-size:16px}
+.rw-keys table{border-collapse:collapse;width:100%;font-size:13px}
+.rw-keys th,.rw-keys td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--f-line2,#efede8)}
+.rw-keys th{font-weight:400;white-space:nowrap}
+.rw-keys kbd{display:inline-block;min-width:20px;padding:1px 5px;border:1px solid var(--f-line,#d8d5cc);border-bottom-width:2px;border-radius:4px;background:var(--f-panel2,#f0efeb);color:var(--f-ink,#1c1c21);font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
+.rw-keys button{margin-top:10px;padding:5px 16px;border-radius:7px;border:1px solid var(--f-accent,#4b3fd1);background:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);font-weight:700}
+.rw-keys button:focus-visible{outline:2px solid var(--f-ink,#1c1c21);outline-offset:2px}
+@media (max-width:700px){.rw-keys th{white-space:normal}}
+/* the sticky name column also covers the panel's padding to its left and the gap to its right, so no step shows round it */
+.rw-grid .rw-head::before,.rw-grid .rw-head::after{content:"";position:absolute;top:-2px;bottom:-2px;background:inherit}
+.rw-grid .rw-head::before{right:100%;width:14px}
+.rw-grid .rw-head::after{left:100%;width:8px}

@@ -10,33 +10,57 @@
 <style>/*ROWDYCSS*/</style>
 </head>
 <body>
+<a class="rw-skip" href="#rw-grid" data-skip>Skip to grid</a>
 <div class="rw-app">
 <header>
   <span class="logo">Rowdy <small>beats made of rows</small></span>
+  <span class="rw-pos" aria-live="off" data-pos></span>
   <div class="rw-transport" role="group" aria-label="Transport">
     <button type="button" class="rw-play" data-act="play" aria-pressed="false">▶ Play</button>
     <div class="rw-seg" role="radiogroup" aria-label="What Play plays">
       <button type="button" role="radio" data-mode="pattern" aria-checked="true">Loop pattern</button>
       <button type="button" role="radio" data-mode="song" aria-checked="false">Play song</button>
     </div>
-    <label class="rw-num" title="Tempo: beats a minute; a step is a sixteenth note">Tempo <input type="number" data-fx="transport.bpm" min="40" max="240" step="1" inputmode="numeric"> <small>bpm</small></label>
+    <label class="rw-num" title="Tempo: beats a minute; a step is a sixteenth note">Tempo <input type="number" data-fx="transport.bpm" min="40" max="240" step="1" inputmode="numeric"> <small>bpm</small></label><button type="button" class="rw-tap" data-act="tap" title="Tap tempo: tap on the beat (or press T); the tempo is the average of your last four taps">Tap</button>
     <label class="rw-num" title="Swing: delays every second sixteenth, from 50% (straight) to 75%">Swing <input type="range" data-fx="transport.swing" min="50" max="75" step="1"> <output data-out="transport.swing"></output></label>
     <label class="rw-num" title="Humanize: a small, seeded wobble in timing and velocity">Humanize <input type="range" data-fx="groove.humanize" min="0" max="1" step="0.05"> <output data-out="groove.humanize"></output></label>
     <span class="rw-num rw-seed"><label title="Chance and humanize draw from this seed, so the same song always plays the same way">Seed <input type="number" data-fx="groove.seed" min="1" max="999999" step="1" inputmode="numeric"></label><button type="button" data-act="reseed" title="A new seed: chance and humanize fall a new way" aria-label="New seed">🎲</button></span>
     <span class="rw-undo"><button type="button" data-act="undo" title="Undo the last edit (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></span>
-    <span class="rw-pos" aria-live="off" data-pos></span>
+    <span class="rw-xwrap"><button type="button" class="rw-xbtn" data-act="xmenu" aria-haspopup="menu" aria-expanded="false" aria-controls="rw-xmenu" title="Export the song as CSV rows, WAV or MIDI, or import a song CSV">Export ▾</button><div class="rw-xmenu" id="rw-xmenu" role="menu" aria-label="Export and import" hidden><button type="button" role="menuitem" tabindex="-1" data-act="xcsv">CSV rows <small>every table in one file</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xwav">WAV <small>the whole song, rendered</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xmidi">MIDI <small>a track per channel</small></button><button type="button" role="menuitem" tabindex="-1" data-act="ximport">Import CSV… <small>a song exported from Rowdy</small></button></div><input type="file" accept=".csv,text/csv" data-ximport hidden tabindex="-1" aria-hidden="true"></span>
+    <button type="button" class="rw-help" data-act="keys" aria-haspopup="dialog" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
   </div>
   <span class="sp"></span>
 </header>
 <main class="rw-main">
   <p class="rw-quiet" hidden>Sound is off, so Rowdy plays silently. <button type="button" data-act="sound">Turn sound on</button></p>
   <section class="rw-panel rw-pats" aria-label="Patterns"></section>
-  <section class="rw-panel rw-gridwrap" aria-label="Step grid"><div class="rw-grid"></div><div class="rw-lane"></div></section>
+  <section class="rw-panel rw-gridwrap" id="rw-grid" tabindex="-1" aria-label="Step grid"><div class="rw-grid"></div><div class="rw-lane"></div></section>
   <section class="rw-panel rw-song" aria-label="Song"></section>
   <section class="rw-panel rw-mixer" aria-label="Mixer"></section>
   <details class="rw-panel rw-history"><summary></summary><div class="rw-histbody"></div></details>
   <details class="rw-panel rw-rows"><summary></summary><div class="rw-rowsbody"></div></details>
 </main>
+<dialog class="rw-keys" aria-labelledby="rw-keys-h">
+  <h2 id="rw-keys-h">Keyboard shortcuts</h2>
+  <table>
+    <tr><th scope="row"><kbd>Space</kbd></th><td>Play or stop, from anywhere but a text box</td></tr>
+    <tr><th scope="row"><kbd>1</kbd> to <kbd>9</kbd></th><td>Pick a channel (its dials and piano roll open)</td></tr>
+    <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></th><td>Move around the step grid and the piano roll; Left and Right move along the lane bars</td></tr>
+    <tr><th scope="row"><kbd>Home</kbd> <kbd>End</kbd></th><td>The first or last step of a row</td></tr>
+    <tr><th scope="row"><kbd>Enter</kbd></th><td>Turn the focused step or note on or off</td></tr>
+    <tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd> on a lane bar</th><td>Set its value (<kbd>Page Up</kbd> <kbd>Page Down</kbd> for bigger moves)</td></tr>
+    <tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd> on a dial</th><td>Turn it (<kbd>Page Up</kbd> <kbd>Page Down</kbd>, <kbd>Home</kbd> <kbd>End</kbd>); hold Shift while dragging for fine steps</td></tr>
+    <tr><th scope="row"><kbd>Shift</kbd>+<kbd>F10</kbd></th><td>The row menu on a step: copy, paste, fill, shift, randomize, clear (the menu key or a right-click too)</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>Z</kbd></th><td>Undo</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd></th><td>Redo</td></tr>
+    <tr><th scope="row"><kbd>T</kbd></th><td>Tap tempo: tap on the beat</td></tr>
+    <tr><th scope="row"><kbd>?</kbd></th><td>This sheet</td></tr>
+    <tr><th scope="row"><kbd>Esc</kbd></th><td>Close a menu or this sheet</td></tr>
+  </table>
+  <p class="rw-hint">The first Tab reaches “Skip to grid”. The grid, the piano roll and the lane bars are one Tab stop each.</p>
+  <button type="button" data-keysclose>Close</button>
+</dialog>
+<div class="rw-toast" hidden><span></span><button type="button" data-act="undo" data-toastundo hidden>Undo</button></div>
 </div>
 <script>/*FEELJS*/</script>
 <script>/*VOICES*/</script>

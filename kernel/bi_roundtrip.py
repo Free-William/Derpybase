@@ -814,6 +814,11 @@ def state_measure(ir, t, m):
                            "From Codex 929's three states." % (caption(m), ", ".join(unplaced_tables(ir, m)))}
 
 
+def _page_height(page):
+    """A page tall enough for every visual on it (at least 720), so Fit to page never cuts the bottom row off."""
+    return max([720] + [v.get("y", 40 + 330 * (vi // 2)) + v.get("h", 310) + 20 for vi, v in enumerate(page.get("visuals", []))])
+
+
 def tmdl_files(ir):
     """Return {relative_path: text} for a TMDL folder (the 'definition' folder of a PBIP semantic model)."""
     ir = _scrub(ir)
@@ -824,8 +829,8 @@ def tmdl_files(ir):
              "\tsourceQueryCulture: en-US", "\tdataAccessOptions", "\t\tlegacyRedirects", "\t\treturnErrorValuesAsNull", "",
              "\tannotation DERPY_Export = %s" % json.dumps({"by": VERSION, "synthetic": ir.get("synthetic", False),
                                                            "audience": ir.get("audience"), "origin": ir.get("origin", {})}), ""]
-    if ir.get("synthetic"):
-        model.insert(1, "\t/// " + SYNTH_LABEL)
+    if ir.get("synthetic"):   # a TMDL description goes above the object it describes (Desktop refuses it below)
+        model.insert(0, "/// " + SYNTH_LABEL)
     files["model.tmdl"] = "\n".join(model)
     if pbi_data_folder(ir) is not None:
         files["expressions.tmdl"] = "expression DerpyDataFolder = %s\n\tannotation PBI_ResultType = Text\n" % _folder_expression(ir)
@@ -1078,7 +1083,7 @@ def pbir_files(ir, report_folder, sm_folder, report=None):
         ids.append(pid)
         files["definition/pages/%s/page.json" % pid] = {"$schema": _SCHEMA + "page/2.0.0/schema.json", "name": pid,
                                                          "displayName": p["name"], "displayOption": "FitToPage",
-                                                         "height": 720, "width": 1280}
+                                                         "height": _page_height(p), "width": 1280}
         for vi, v in enumerate(p.get("visuals", [])):
             vid = _uid("visual", pid, vi, v.get("title", "")).replace("-", "")[:20]
             vtype, cat_role, val_role = _VISUAL[v["type"]]
@@ -1270,6 +1275,12 @@ def tableau_folder(path):
 def _rel_name(t):
     src = t.get("source") or {}
     return src.get("tableau_relation") or (src.get("file") or t["name"] + ".csv")
+
+
+def _data_file(t):
+    """The packaged file a table's rows travel in: its own file name when it has one (a relation named fct_claim whose
+    rows ship as fct_claim.csv), else the relation name."""
+    return (t.get("source") or {}).get("file") or _rel_name(t)
 
 
 def _relation_attrs(t, cname):
@@ -1645,7 +1656,7 @@ def tds_element(ir, ds_name=None, flavor="modern"):
         nc.append(n)
         cname = n.get("name")
     else:
-        first = _rel_name(order[0]) if order else ""
+        first = _data_file(order[0]) if order else ""
         n = ET.SubElement(nc, "named-connection", {"caption": os.path.splitext(first)[0] or "data", "name": cname})
         ET.SubElement(n, "connection", {"class": "textscan", "directory": "Data/derpy", "filename": first, "password": "", "server": ""})
     coll = ET.SubElement(conn, "relation", {"type": "collection"})
@@ -1928,7 +1939,7 @@ def tableau_data_files(ir):
     for part in tableau_split(ir):
         for t in part["tables"]:
             if t.get("rows") is not None:
-                out["Data/derpy/" + _rel_name(t)] = _csv_text(part, t)
+                out["Data/derpy/" + _data_file(t)] = _csv_text(part, t)
     return out
 
 

@@ -1,0 +1,12 @@
+id,title,mark,rows,cols,color,size,text,detail,wedge,tools
+s_bar,Paid by payer,bar,payer_code (dim_payer),sum:paid_amt,,,,,,both
+s_line,Paid by service month,line,sum:paid_amt,svc_month,payer_code (dim_payer),,,,,both
+s_area,Paid by service month (stacked),area,sum:paid_amt,svc_month,payer_code (dim_payer),,,,,both
+s_heat,Paid by care setting and payer,heat,bill_kind,payer_code (dim_payer),sum:paid_amt,,sum:paid_amt,,,both
+s_tree,Paid by specialty,treemap,,,specialty,sum:paid_amt,specialty,,,both
+s_point,Providers: claims against paid,point,sum:paid_amt,sum:claim_count,,,,provider_name (dim_provider),,both
+s_table,Members by care setting,table,bill_kind,,,,countd:member_id,,,both
+s_prov,Paid by provider,bar,provider_name (dim_provider),sum:paid_amt,,,,,,both
+s_dx,Paid by diagnosis code,bar,dx_code,sum:paid_amt,,,,,,both
+s_claims,Claims by service month,line,sum:claim_count,svc_month,,,,,,both
+s_fall,Paid built up by payer,waterfall,payer_code (dim_payer),sum:paid_amt,,,,,,powerbi

@@ -1042,7 +1042,20 @@ class GatherAndSynthesize(unittest.TestCase):
         share = sum(r["bill_kind"] == "OFFICE" for r in claim["rows"]) / len(claim["rows"])
         self.assertAlmostEqual(share, 0.7376, delta=0.06)
         self.assertIn("SYNTHETIC", b.to_tds(b.tableau_split(syn)[0]))
-        self.assertIn('"synthetic": true', b.tmdl_files(syn)["model.tmdl"])
+        model = b.tmdl_files(syn)["model.tmdl"].split("\n")
+        self.assertIn('"synthetic": true', "\n".join(model))
+        # Desktop reads a /// description as belonging to the object below it: above 'model Model', never inside it
+        # (BEAST-Claude, Habitat 534 P1: "Unexpected line type: Property ... Line 3")
+        self.assertEqual(model[:2], ["/// " + b.SYNTH_LABEL, "model Model"])
+        self.assertFalse(any(l.lstrip().startswith("///") for l in model[2:]))
+
+    def test_pbip_page_holds_every_visual(self):
+        # a page of four rows of visuals must be tall enough that Fit to page shows the bottom row (Habitat 534 P2)
+        vis = [{"type": "card", "title": "v%d" % i, "values": [], "x": 20 + (i % 3) * 420, "y": 20 + (i // 3) * 300, "w": 400, "h": 280}
+               for i in range(11)]
+        files = b.pbir_files(mf.three_state(), "r.Report", "m.SemanticModel", {"pages": [{"name": "P", "visuals": vis}]})
+        page = next(v for k, v in files.items() if k.endswith("page.json"))
+        self.assertGreaterEqual(page["height"], 920 + 280)
 
     def test_structure_only(self):
         syn = b.synthetic_rows(mf.three_state(), None, rows_per_fact=40, effort=0)

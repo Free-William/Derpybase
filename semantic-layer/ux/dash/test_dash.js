@@ -221,7 +221,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   check('Enter picks Payer and opens its values with focus in the search box', await p.evaluate(() => !!DASH.find('payer') && document.activeElement.classList.contains('dsl-q')));
   await p.keyboard.type('heron'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Space');
   check('typing filters the list; ArrowDown and Space pick Heronwood', same(await p.evaluate(() => DASH.find('payer').values), ['HW']));
-  await p.waitForTimeout(80);
+  // the announcement is written after the redraw settles; wait for it (up to 3 s) instead of a fixed 80 ms, which a loaded
+  // machine can miss (the full evidence run did, twice)
+  await p.waitForFunction(() => /10 tiles filtered/.test(document.getElementById('dsllive').textContent), null, {timeout: 3000}).catch(() => {});
   const live = await p.evaluate(() => document.getElementById('dsllive').textContent);
   check('the live region announces the slicer and how many tiles it filters', /Payer slicer: Heronwood Advantage\. 10 tiles filtered/.test(live), live);
   await p.keyboard.press('a');
@@ -235,7 +237,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const kb = await obs();
   check('Enter on a focused table cell cross-filters like a click', same(kb, fromMark), kb);
   check('focus stays on that cell after the tiles redraw', await p.evaluate(() => document.activeElement && document.activeElement.dataset.cfv === 'HW' && document.activeElement.matches('td')));
-  await p.waitForTimeout(80);
+  await p.waitForFunction(() => /Escape clears/.test(document.getElementById('dsllive').textContent), null, {timeout: 3000}).catch(() => {});
   check('the live region announces the cross-filter and how to clear it', /Cross-filter: Payer = Heronwood Advantage.*Escape clears/.test(await p.evaluate(() => document.getElementById('dsllive').textContent)));
   await p.keyboard.press('Escape');
   await p.focus('#tiles .tile[data-ti="2"] svg.dv-svg');

@@ -463,6 +463,27 @@ for (const [table, edit, says, name] of [
     const cut = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.children.length < 3 && /Open hat/.test(e.textContent) && !/^(SELECT|OPTION|TABLE|TBODY|TR|TD)$/.test(e.tagName) && e.scrollWidth > e.clientWidth).map(e => e.className || e.tagName));
     ok(cut.length === 0, `(fix 4) "Open hat" is shown whole everywhere at ${width} px`, cut); await p.ctx.close(); }
 
+  // ---- (review fix 5) the tab order: a skip link, and one tab stop each for the grid, the piano roll and the lane bars
+  p = await open();
+  const tabs = await p.evaluate(() => { const f = [...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')].filter(e => e.tabIndex >= 0 && !e.disabled && !e.hidden && e.getClientRects().length && !e.closest('details:not([open]) > :not(summary)'));
+    return {n: f.length, pc: f.filter(e => e.classList.contains('rw-pc')).length, kl: f.filter(e => e.classList.contains('rw-kl')).length, vb: f.filter(e => e.classList.contains('rw-vb')).length, step: f.filter(e => e.classList.contains('rw-step')).length, sel: ROWDY.state.sel}; });
+  ok(tabs.sel === 'bass' && tabs.pc === 1 && tabs.kl === 0 && tabs.vb === 1 && tabs.step === 1 && tabs.n < 200, '(fix 5) the step grid, the piano roll and the lane bars are one tab stop each, and the whole page has under 200 (it had 603)', tabs);
+  await p.keyboard.press('Tab'); const sk = await p.evaluate(() => ({cls: document.activeElement.className, text: document.activeElement.textContent, vis: document.activeElement.getBoundingClientRect().top >= 0}));
+  await p.keyboard.press('Enter'); const sk2 = await p.evaluate(() => document.activeElement.classList.contains('rw-step') && document.activeElement.tabIndex === 0);
+  ok(sk.cls === 'rw-skip' && /Skip to grid/.test(sk.text) && sk.vis && sk2, '(fix 5) the first Tab reaches a visible "Skip to grid" link, and it puts the focus on the grid', {sk, sk2});
+  await p.focus('.rw-pc[tabindex="0"]'); const pc0 = await p.evaluate(() => ({pitch: document.activeElement.dataset.pitch, k: +document.activeElement.dataset.step}));
+  await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowUp');
+  const pc1 = await p.evaluate(() => ({pitch: document.activeElement.dataset.pitch, k: +document.activeElement.dataset.step, n: document.querySelectorAll('.rw-pc[tabindex="0"]').length}));
+  await p.keyboard.press('Enter');
+  const pc2 = await p.evaluate(() => { const a = document.activeElement; return {pitch: a.dataset.pitch, k: +a.dataset.step, on: a.getAttribute('aria-pressed'), row: ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'bass' && n.pitch === a.dataset.pitch && +n.step === +a.dataset.step), n: document.querySelectorAll('.rw-pc[tabindex="0"]').length}; });
+  ok(pc1.k === (pc0.k + 2) % 16 && pc1.pitch !== pc0.pitch && pc1.n === 1, '(fix 5) arrow keys move through the piano roll: right along the steps, up a semitone, one tab stop throughout', {pc0, pc1});
+  ok(pc2.pitch === pc1.pitch && pc2.k === pc1.k && pc2.on === 'true' && pc2.row && pc2.n === 1, '(fix 5) Enter places the note and the focus stays on that cell after the roll redraws', pc2);
+  await p.focus('.rw-vb[tabindex="0"]'); const vb0 = await p.evaluate(() => +document.activeElement.dataset.step); await p.keyboard.press('ArrowRight'); await p.keyboard.press('End');
+  const vb1 = await p.evaluate(() => ({k: +document.activeElement.dataset.step, n: document.querySelectorAll('.rw-vb[tabindex="0"]').length})); await p.keyboard.press('Home');
+  ok(vb1.k === 15 && vb1.n === 1 && await p.evaluate(() => +document.activeElement.dataset.step) === 0, '(fix 5) Left, Right, Home and End move between the lane bars (Up and Down still set the value)', {vb0, vb1});
+  ok(p.errs.length === 0, '(fix 5) no script errors while moving by keyboard', p.errs);
+  await p.ctx.close();
+
   await browser.close();
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

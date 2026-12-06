@@ -1,0 +1,9 @@
+id,applies_to,match,unless,allowed_in,tests,shared_home,why
+mutation-runner-py,mutate.py|mutations.py,subprocess\.run,tools/mutate/run\.py,,yes,tools/mutate/run.py with the module's mutants as mutants.csv rows,"15 hand-copied runners in two styles; any non-zero exit counts as caught, a crash included"
+mutation-runner-inplace,mutate.py|mutations.py,\.bak\b,(?m)^\s*finally:,,yes,tools/mutate/run.py (works in a temp copy),"Edits the real source file with no try/finally: a killed run leaves a mutated file in the tree"
+mutation-runner-js-loose,mutations*.js,spawnSync|execFileSync|execSync,mut_verdict,,yes,semantic-layer/ux/mut_verdict.js,"Counts a crash or a timeout as a caught mutation"
+page-fill,*.py,json\.dumps\(.*\)\.replace\(\s*["']</,,,no,"one fill(template, {marker: data}) helper","Each page builder escapes and fills its template its own way; a missing marker ships a page with no data"
+esc-helper,*.js|*.html,(?:const|let|var|function)\s+esc\s*[=(],,,no,one shared ui_core.js,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+audio-engine,*.js|*.html,new\s*\(?\s*(?:window\.)?(?:AudioContext|webkitAudioContext),,semantic-layer/ux/feel/feel.js,no,feel.js (one engine and one remembered sound switch),"Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next"
+accent-token,*.html|*.css,--accent\s*:\s*(?:#|light-dark\(#),,,no,one tokens.css generated from semantic-layer/ux/feel/themes.csv,"Studio's colours pasted per page; the dark accent has drifted"
+vendored-deps,*,(path)/node_modules/,,,yes,"a .gitignore line; build.py installs on demand","Installed packages committed to the repository"

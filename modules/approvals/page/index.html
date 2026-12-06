@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Approve</title>
+<style>
+ :root{--bg:#faf7f2;--ink:#1f1a14;--mute:#6b6257;--line:#e6dfd4;--ok:#15803d;--bad:#b91c1c;--accent:#c2410c}
+ @media (prefers-color-scheme:dark){:root{--bg:#16130f;--ink:#f3ede4;--mute:#a59c90;--line:#2e2924}}
+ *{box-sizing:border-box}body{margin:0;font:17px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;align-items:center;justify-content:center}
+ main{width:min(460px,100%);padding:28px 22px}
+ h1{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 18px}
+ .what{font-size:22px;font-weight:650;line-height:1.3;margin:0 0 14px}
+ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 22px;font-size:14px}dt{color:var(--mute)}dd{margin:0;word-break:break-all}
+ button{width:100%;font:inherit;font-weight:650;padding:16px;border-radius:14px;border:0;background:var(--accent);color:#fff;cursor:pointer;transition:transform .08s}
+ button:active{transform:scale(.98)}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:10px}
+ .msg{margin-top:16px;font-size:15px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+ .fp{font:600 20px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em}
+ details{margin:0 0 18px;font-size:13px;color:var(--mute)}code{word-break:break-all}
+ @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+ .done{font-size:44px;animation:pop .45s ease-out}
+ @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"><h1>DERPYBase approval</h1><p id="body">Loading…</p></main>
+<script src="approve.js"></script>
+</body>
+</html>

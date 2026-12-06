@@ -1,0 +1,27 @@
+id,family,title,engine,x,color,measure,native,sheet_tableau,sheet_powerbi,plugin,keeps,loses
+bar,chart,Paid by payer,bar,payer,,paid,bar,s_bar,s_bar,states,"bars, totals, result-state badges as a state field",
+line,chart,Paid by service month,line,month,payer,paid,line,s_line,s_line,states,"the line per payer, month order, a state field per point",ring marks below the axis for months with no eligible result
+area,chart,Paid by month (stacked),area,month,payer,paid,area,s_area,s_area,states,stacked areas by payer,
+heat,chart,Care setting by payer,heat,bill_kind,payer,paid,heat,s_heat,s_heat,states,"cells, colour scale, labels",
+treemap,chart,Paid by specialty,treemap,specialty,,paid,treemap,s_tree,s_tree,states,tiles sized by paid,
+point,chart,Providers: claims against paid,point,provider,,claims+paid,point,s_point,s_point,states,"one point per provider, two measures",
+box,chart,Paid per claim by specialty,box,specialty,,paid,box,s_tree,s_tree,states,"in Tableau, a box plot from Show Me; in Power BI only through an AppSource visual",the spread and outliers (in Power BI)
+waterfall,chart,Paid built up by payer,waterfall,payer,,paid,waterfall,s_bar,s_fall,states,"in Power BI, a waterfall chart",the running steps (in Tableau: bars instead)
+skye-loom,hybrid,Handoff loom,skye-loom,,,,graph,s_claims,s_claims,hybrids,claims per month,"the provider lanes, the threads between them, the handoff count"
+skye-corona,hybrid,Corona of diagnoses,skye-corona,,,,graph,s_dx,s_dx,hybrids,paid by diagnosis,"the chapters around a circle, the shared-patient chords"
+ember-er-handoff,hybrid,Seen next after the ER,ember-er-handoff,,,,graph,s_table,s_table,hybrids,members by care setting,"the 45-day timelines, who was seen next"
+ember-patient-threads,hybrid,Patient threads,ember-patient-threads,,,,graph,s_prov,s_prov,hybrids,paid by provider,"each patient as a dot, pulling a care team"
+bramble-payer-exit,hybrid,Payer exit test,bramble-payer-exit,,,,graph,s_heat,s_heat,hybrids,paid by payer and setting,"the payer-to-provider links, the concentration curves, the click-to-remove test"
+bramble-hub-fragility,hybrid,Take the hubs out,bramble-hub-fragility,,,,graph,s_prov,s_prov,hybrids,paid by provider,"the shared-patient web, the removal waterfall"
+rivet-knockout,hybrid,Knock a provider out,rivet-knockout,,,,graph,s_claims,s_claims,hybrids,claims per month,"the network, knocking a provider out"
+opus-scatter-net,hybrid,Scatter that keeps its links,opus-scatter-net,,,,graph,s_point,s_point,hybrids,"claims against paid, one point per provider",the links between providers who share patients
+wick-code-twins,hybrid,Codes that share patients,wick-code-twins,,,,graph,s_dx,s_dx,hybrids,paid by diagnosis code,"the web of codes, merging stray spellings"
+opus-bars-open,hybrid,Bars that open into their network,opus-bars-open,,,,graph,s_tree,s_tree,hybrids,paid by specialty,opening a bar into its providers' network
+flow-map,flow,Where care happens (map),flow-map,,,,flow_map,s_table,s_table,hybrids,members by care setting,"the node map, placed like a map"
+flow-bubbles,flow,Members at each setting (bubbles),flow-bubbles,,,,flow_bubbles,s_table,s_table,hybrids,members by care setting,bubbles placed on the map
+flow-network,flow,Who moves where (network),flow-network,,,,flow_network,s_table,s_table,hybrids,members by care setting,"every move from one setting to the next"
+flow-sankey,flow,Moves as bands (Sankey),flow-sankey,,,,flow_sankey,s_heat,s_heat,hybrids,paid by setting and payer,"the bands from one setting to the next (Tableau and Power BI only draw a Sankey through an extension or visual)"
+flow-alluvial,flow,"1st, 2nd, 3rd visit (alluvial)",flow-alluvial,,,,flow_alluvial,s_table,s_table,hybrids,members by care setting,the visit order
+flow-dots,flow,Each member as a dot,flow-dots,,,,flow_dots,s_table,s_table,hybrids,members by care setting,"each member, and where they are on the day"
+flow-cards,flow,Nodes drawn as paid-by-payer charts,flow-cards,,,,flow_hy_payer,s_heat,s_heat,hybrids,paid by setting and payer,"the network, with a chart inside every node"
+flow-strip,flow,Dots with a journey strip,flow-strip,,,,flow_hy_strip,s_table,s_table,hybrids,members by care setting,"the dots, each member's journey strip"

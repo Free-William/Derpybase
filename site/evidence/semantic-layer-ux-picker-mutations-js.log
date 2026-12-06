@@ -11,8 +11,8 @@ caught   select-all ticks only the first field of a group · select-all ticks ev
 caught   search reads names only, not meanings or caveats · …and the tree says there are matches in the full layer {"obj":false,"more":""}
 caught   / opens the palette while picking · / while picking focuses the layer search, not the palette {"focus":"","cmd":false}
 caught   Escape does not close the picker · Escape closes the picker and says what Build now offers {"open":true,"body":true,"msg":"Showing everything."}
-caught   the pick step ignores prefers-reduced-motion · reduced motion: the replay's pick step skips the typing and is short {"rm":{"a":"none","dt":2249.5},"tFull":22
-caught   the tick pulse plays under reduced motion · reduced motion: a tick does not pulse {"a":"pkpulse","dt":340.69999999925494}
+caught   the pick step ignores prefers-reduced-motion · reduced motion: the replay's pick step skips the typing and is short {"rm":{"a":"none","dt":2275.4000000003725
+caught   the tick pulse plays under reduced motion · reduced motion: a tick does not pulse {"a":"pkpulse","dt":344.29999999981374}
 caught   the mute is not remembered · the sound switch turns sound on, shared with the snap sound, and saves it {"store":"off","cap":"♪ piece untick
 caught   a sound plays without its caption · each sound shows its caption {"store":"on","cap":"","snap":true,"pressed":"true"}
 caught   the AI build skips the pick step · the AI build picks the pieces it needs into the project, shown ticked first {"had":[false,false],"now":[false,

@@ -61,6 +61,15 @@ const cellOf = (F, x, c) => F.cells.find(z => z.kv.x === x && z.kv.c === c);
   check('no state field: a blank is no result, not zero', F.cells[0].v.m0 == null && F.cells[1].v.m0 === 0);
 }
 {
+  // Power BI names well fields after their summarization (BEAST-Claude, Habitat 534 X1): the companions are still found
+  const rows = [{m: 'a', 'Sum of Paid': 5, 'First Paid state': 'partial', 'Sum of Paid held': 1}, {m: 'b', 'Sum of Paid': null, 'First Paid state': 'no eligible result', 'Sum of Paid held': 0}];
+  const {frame: F, notes} = P.toFrame(DV, rows, {x: 'm', y: ['Sum of Paid']});
+  check('Power BI "First … state" / "Sum of … held" are found as companions', F.cells[0].st.m0 === 'partial' && F.cells[1].st.m0 === 'none' && !notes.some(t => /No state field/.test(t)));
+  const c = P.companions(['First visit', 'First visit state', 'visit state'], ['First visit']);
+  check('an exact companion name wins over a summarized one', c.state['First visit'] === 'First visit state');
+  check('the note names both hosts\' wells', P.toFrame(DV, [{m: 'a', p: 1}], {x: 'm', y: ['p']}).notes.some(t => /Tooltip or Detail in Tableau, or to the 'States and held counts' well in Power BI/.test(t)));
+}
+{
   const {frame, notes} = P.toFrame(DV, [{m: 'a', p: 1}], {x: 'm', y: []});
   check('no measure mapped: a prompt, not a frame', frame === null && /Put a field/.test(notes[0]));
 }

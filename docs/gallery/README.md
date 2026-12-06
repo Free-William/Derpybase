@@ -1,8 +1,8 @@
 # DERPYBase features gallery
 
-77 features, each in a short clip. This page is the index: a thumbnail of every feature, what it shows and which of our tools builds it. Click a thumbnail or a title for the full clip and the explanation. 11 of them are in review: their pull requests are open, so they are marked here and aren't on `master` yet.
+78 features, each in a short clip. This page is the index: a thumbnail of every feature, what it shows and which of our tools builds it. Click a thumbnail or a title for the full clip and the explanation. 12 of them are in review: their pull requests are open, so they are marked here and aren't on `master` yet.
 
-[Studio](#studio) (40) · [BI tools](#bi-tools) (5) · [Pipeline](#pipeline) (6) · [Architecture](#architecture) (10) · [Modules](#modules) (10) · [Team & AI](#team--ai) (6)
+[Studio](#studio) (40) · [BI tools](#bi-tools) (6) · [Pipeline](#pipeline) (6) · [Architecture](#architecture) (10) · [Modules](#modules) (10) · [Team & AI](#team--ai) (6)
 
 ## Studio
 
@@ -53,7 +53,7 @@ The semantic layer and the dashboards, charts and views drawn on it. [All 40 ful
 
 ## BI tools
 
-Power BI and Tableau: what Studio exports, and modules that work on the Tableau you already run. [All 5 full clips on one page](bi-tools.md).
+Power BI and Tableau: what Studio exports, and modules that work on the Tableau you already run. [All 6 full clips on one page](bi-tools.md).
 
 <table>
 <tr><td width="208" valign="top"><a href="bi-tools.md#see-what-survives-before-you-export"><img src="thumbs/what-survives-export.gif" width="192" height="120" alt="See what survives, before you export"></a></td><td valign="top"><b><a href="bi-tools.md#see-what-survives-before-you-export">See what survives, before you export</a></b><br>Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost.<br><sub>Built with: Studio: the export panel.</sub></td></tr>
@@ -61,6 +61,7 @@ Power BI and Tableau: what Studio exports, and modules that work on the Tableau 
 <tr><td width="208" valign="top"><a href="bi-tools.md#tableau-t1b-your-data-source-improved"><img src="thumbs/tableau-improved.gif" width="192" height="120" alt="Tableau T1b: your data source, improved"></a></td><td valign="top"><b><a href="bi-tools.md#tableau-t1b-your-data-source-improved">Tableau T1b: your data source, improved</a></b><br>Four scenes: a data source as many teams have it, the semantic layer we hold, plain rules, and an LLM filling the rest, with every field name kept.<br><sub>Built with: The module's own page, drawn from its run.</sub></td></tr>
 <tr><td width="208" valign="top"><a href="bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="thumbs/plugin-in-power-bi.gif" width="192" height="120" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table"></a></td><td valign="top"><b><a href="bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table">Our Sankey inside Power BI Desktop, cross-filtering a native table</a></b> <sub>(in review, <a href="https://github.com/Free-William/Derpybase/pull/95">PR 95</a>)</sub><br>Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.<br><sub>Built with: The Power BI custom visual (modules/bi-plugin).</sub></td></tr>
 <tr><td width="208" valign="top"><a href="bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="thumbs/plugin-in-tableau.gif" width="192" height="120" alt="Our Sankey inside Tableau Desktop, filtering a native sheet"></a></td><td valign="top"><b><a href="bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet">Our Sankey inside Tableau Desktop, filtering a native sheet</a></b> <sub>(in review, <a href="https://github.com/Free-William/Derpybase/pull/95">PR 95</a>)</sub><br>Real Tableau Desktop. A node click on Emergency filters the native sheet beside it from 674,081 to 55,926, a band click to 64,633, and clearing brings back 674,081.<br><sub>Built with: The Tableau viz extension (modules/bi-plugin).</sub></td></tr>
+<tr><td width="208" valign="top"><a href="bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img src="thumbs/your-layer-dashboard-out.gif" width="192" height="120" alt="Your Tableau or Power BI layer in, a better one and a dashboard out"></a></td><td valign="top"><b><a href="bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out">Your Tableau or Power BI layer in, a better one and a dashboard out</a></b> <sub>(in review, <a href="https://github.com/Free-William/Derpybase/pull/109">PR 109</a>)</sub><br>A team's own Tableau data source is imported and shown as pictures, our layer and the plain rules are taken, a field is renamed in place, three native sheets are laid out on a dashboard, and a .twbx is saved; then the same for a Power BI model.<br><sub>Built with: The module's own page (modules/bi-your-layer), drawn by Studio's DViz.</sub></td></tr>
 </table>
 
 ## Pipeline

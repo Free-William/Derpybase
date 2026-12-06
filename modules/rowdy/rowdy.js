@@ -647,48 +647,73 @@ function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
     stop(); R = next; if (A){ try { A.C.close(); } catch (e) {} A = null; } say(`Loaded ${t}.csv.`); commit(); renderAll(); $('.rw-loadmsg').textContent = `Loaded ${R[t].length} rows into ${t}.csv.`; FEEL.play('done'); };
   rd.readAsText(file); }
 
-// ------------------------------------------------------------------ balls in motion (2.8): one ball per channel, flowing through the beats
-// The same reading of the rows as Studio's music toy (semantic-layer/ux/feel/toy.js): FlowCore treats a note as "a
-// player is at a place at a time", so each channel is a member, each step of the pattern is a node and step k is day k.
-// FlowCore.whereAt then says where a channel's ball is at any moment: sitting on its last note, or hopping to its next
-// one during the step before that note sounds. A played note lands with a bubble and a spray of dots; a note that its
-// chance skips gets the ball but no bubble. Nothing here can be clicked. With less motion there are no balls at all.
+// ------------------------------------------------------------------ balls in motion: one ball per channel, flowing through the beats
+// The same reading of the rows as Studio's music toy (semantic-layer/ux/feel/toy.js): FlowCore.visits treats a note as
+// "a player is at a place at a time", so each channel is a member, each step of the pattern is a node and step k is day k.
+// A channel's ball is always on its way (review fix 2): it leaves each note as the note sounds and flies on an arc to the
+// channel's next note, landing as that note sounds. From the last note of the bar it flies on over the bar's end and
+// comes in again from the left to the first. Each ball is the channel's colour, lifted brighter, with a highlight, a
+// soft shadow and a short trail. A played note lands with a ring and a burst of dots, both sized by how hard it was
+// hit; a note that its chance skips gets the ball but no burst. The canvas never takes a click.
 const FC = window.FlowCore;
 const Balls = (() => {
-  let cv = null, ctx = null, cells = null, V = null, key = '', bubbles = [], drawn = 0;
+  let cv = null, ctx = null, cells = null, V = null, key = '', bursts = [];
   const day = k => new Date(Date.UTC(2000, 0, 1 + k)).toISOString().slice(0, 10);
-  function flow(){ const P = PAT(S.pattern), n = +P.steps, k = S.pattern + '|' + n + '|' + R.notes.filter(x => x.pattern === S.pattern).map(x => x.channel + x.step).join(',') + '|' + R.mixer.map(m => m.mute + m.solo).join('');
+  const BURST_MS = 560, ring = v => 6 + 10 + 26 * v; // a ring's widest radius for a hit of velocity v
+  const LIFT = {}, lift = hex => LIFT[hex] || (LIFT[hex] = (() => { const n = parseInt(hex.slice(1), 16); return 'rgb(' + [n >> 16, n >> 8 & 255, n & 255].map(x => Math.round(x + (255 - x) * .3)).join(',') + ')'; })());
+  const ease = u => (1 - Math.cos(Math.PI * u)) / 2;
+  function flow(){ const P = PAT(S.pattern), n = +P.steps, k = S.pattern + '|' + n + '|' + R.notes.filter(x => x.pattern === S.pattern).map(x => x.channel + x.step + x.velocity).join(',') + '|' + R.mixer.map(m => m.mute + m.solo).join('');
     if (k === key && V) return V; key = k;
     const nodes = Array.from({length: n}, (_, i) => ({id: 's' + i, label: 'step ' + (i + 1), values: ['s' + i]}));
     const claims = R.notes.filter(x => x.pattern === S.pattern && audible(x.channel)).map((x, i) => ({status: 'note', member_key: x.channel, step: 's' + x.step, svc: day(+x.step), paid: +x.velocity, payer: x.channel, chain: 'n' + String(i).padStart(4, '0')}));
     return (V = FC.visits(claims, nodes, 'step')); }
-  // where a channel's ball is at step phase f: FlowCore's answer, plus the hop from the last note round to the first
-  function where(id, f){ const P = PAT(S.pattern), n = +P.steps, vs = flow().byMember[id]; if (!vs || !vs.length) return null;
-    const t0 = FC.t(day(0)), w = FC.whereAt(vs, t0 + f * FC.DAY, 1), first = vs[0], last = vs[vs.length - 1], s0 = (FC.t(first.start) - t0) / FC.DAY;
-    if (w && (w.to || w.visit !== last)) return w.to ? {from: +w.from.slice(1), to: +w.to.slice(1), u: w.u} : {at: +w.at.slice(1)};
-    const arrive = f < s0 ? s0 : s0 + n, u = f - (arrive - 1);
-    return u > 0 && first.node !== last.node ? {from: +last.node.slice(1), to: +first.node.slice(1), u} : {at: +last.node.slice(1)}; }
+  // Where a channel's ball is at step phase f: on the hop from the note it last played (from) to its next one (to), u of
+  // the way there. wrap says the hop crosses the end of the bar; v is how hard the note it is flying to will be hit.
+  function where(id, f){ const n = +PAT(S.pattern).steps, vs = flow().byMember[id]; if (!vs || !vs.length) return null;
+    const t0 = FC.t(day(0)), at = vs.map(v => (FC.t(v.start) - t0) / FC.DAY), last = vs.length - 1;
+    let i = -1; for (let j = 0; j <= last; j++) if (at[j] <= f) i = j;
+    const [a, b, sa, sb, wrap] = i < 0 ? [last, 0, at[last] - n, at[0], true] : i === last ? [last, 0, at[last], at[0] + n, true] : [i, i + 1, at[i], at[i + 1], false];
+    const to = vs[b]; return {from: +vs[a].node.slice(1), to: +to.node.slice(1), u: +((f - sa) / (sb - sa)).toFixed(4), wrap, v: to.paid / to.claims}; }
   function layout(){ const g = $('.rw-grid'); if (!g) return null; if (!cv || !cv.isConnected){ cv = document.createElement('canvas'); cv.className = 'rw-balls'; cv.setAttribute('aria-hidden', 'true'); ctx = cv.getContext('2d'); g.appendChild(cv); cells = null; }
     if (!cells){ const gr = g.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.round(gr.width * dpr); cv.height = Math.round(gr.height * dpr); cv.style.width = gr.width + 'px'; cv.style.height = gr.height + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cells = {}; $$('.rw-row[data-ch]', g).forEach(r => { cells[r.dataset.ch] = $$('.rw-step', r).map(b => { const q = b.getBoundingClientRect(); return {x: q.left - gr.left + q.width / 2, y: q.top - gr.top + q.height / 2, w: q.width}; }); }); }
+      cells = {}; $$('.rw-row[data-ch]', g).forEach(r => { cells[r.dataset.ch] = $$('.rw-step', r).map(b => { const q = b.getBoundingClientRect(); return {x: q.left - gr.left + q.width / 2, y: q.top - gr.top + q.height / 2, w: q.width, h: q.height}; }); }); }
     return cells; }
-  function frame(){ drawn = 0; if (!S.playing || FEEL.calm() || S.step < 0 || !FC){ if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); if (FEEL.calm()) bubbles = []; return; }
-    const L = layout(); if (!L) return; const W = cv.width, Hh = cv.height, now = performance.now(), f = S.step + Math.min(.999, (now - (S.stepAt || now)) / (stepDur() * 1000));
-    ctx.clearRect(0, 0, W, Hh);
-    bubbles = bubbles.filter(b => now - b.t < 520);
-    bubbles.forEach(b => { const a = (now - b.t) / 520, e = 1 - Math.pow(1 - a, 3); ctx.globalAlpha = (1 - a) * .8; ctx.strokeStyle = b.c; ctx.lineWidth = 2.5 * (1 - a) + .5; ctx.beginPath(); ctx.arc(b.x, b.y, 5 + e * 16 * b.v, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = b.c; for (let i = 0; i < 5; i++){ const an = b.s + i * Math.PI * 2 / 5, d = 6 + e * 22 * b.v; ctx.beginPath(); ctx.arc(b.x + Math.cos(an) * d, b.y + Math.sin(an) * d * .7, 2.2 * (1 - a) + .4, 0, Math.PI * 2); ctx.fill(); } });
+  // a point on the arc from one cell to another, u of the way (eased), higher for a longer hop, up to a little over a cell
+  function arc(row, w, u){ const A0 = row[w.from], B0 = row[w.to], span = row.length > 1 ? (row[row.length - 1].x - row[0].x) * row.length / (row.length - 1) : A0.w;
+    const bx = B0.x + (w.wrap ? span : 0), d = Math.abs(bx - A0.x), h = Math.min(A0.h * 1.3, 8 + d * .2), e = ease(u);
+    return {x: A0.x + (bx - A0.x) * e, y: A0.y + (B0.y - A0.y) * e - Math.sin(Math.PI * u) * h, lift: Math.sin(Math.PI * u), span, left: row[0].x - row[0].w / 2, base: A0.y}; }
+  function ball(x, y, r, c, alpha){ ctx.save(); ctx.globalAlpha = alpha;
+    if (alpha === 1){ ctx.shadowColor = 'rgba(0,0,0,.34)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 3; }
+    let g = lift(c); if (alpha === 1){ g = ctx.createRadialGradient(x - r * .38, y - r * .42, r * .08, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.3, lift(c)); g.addColorStop(1, c); }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+    if (alpha === 1){ ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.beginPath(); ctx.arc(x, y, r - .4, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(20,20,30,.35)'; ctx.beginPath(); ctx.arc(x, y, r + .9, 0, Math.PI * 2); ctx.stroke(); } }
+  function frame(){ let drawn = 0, flying = 0, rmax = 0; if (!S.playing || FEEL.calm() || S.step < 0 || !FC){ if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); if (FEEL.calm()) bursts = []; return; }
+    const L = layout(); if (!L) return; const now = performance.now(), f = S.step + Math.min(.999, (now - (S.stepAt || now)) / (stepDur() * 1000));
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // landings: a ring that opens and fades, a soft flash and a burst of dots, all sized by velocity
+    bursts = bursts.filter(b => now - b.t < BURST_MS);
+    bursts.forEach(b => { const a = (now - b.t) / BURST_MS, e = 1 - Math.pow(1 - a, 3);
+      ctx.globalAlpha = .35 * (1 - a) * (1 - a); ctx.fillStyle = b.lit; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (1 + .6 * e), 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = (1 - a) * .9; ctx.strokeStyle = b.lit; ctx.lineWidth = 3.5 * (1 - a) + .6; ctx.beginPath(); ctx.arc(b.x, b.y, 6 + e * (ring(b.v) - 6), 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = b.c; for (let i = 0; i < 7; i++){ const an = b.s + i * Math.PI * 2 / 7, d = 6 + e * (14 + 26 * b.v); ctx.beginPath(); ctx.arc(b.x + Math.cos(an) * d, b.y + Math.sin(an) * d * .75, (2.8 * (1 - a) + .6) * (.7 + .6 * b.v), 0, Math.PI * 2); ctx.fill(); } });
     ctx.globalAlpha = 1;
-    chans().forEach(c => { const row = L[c.channel], w = row && where(c.channel, f); if (!w) return; const A0 = row[w.at != null ? w.at : w.from], B0 = row[w.at != null ? w.at : w.to]; if (!A0 || !B0) return;
-      let x = A0.x, y = A0.y; if (w.at == null){ const u = w.u * w.u * (3 - 2 * w.u), dist = Math.abs(B0.x - A0.x); x = A0.x + (B0.x - A0.x) * u; y = A0.y - Math.sin(Math.PI * u) * Math.min(22, 6 + dist * .18); }
-      const r = 8, gr = ctx.createRadialGradient(x - r * .35, y - r * .4, 1, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, c.color); gr.addColorStop(1, c.color);
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = gr; ctx.fill(); ctx.restore();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(20,20,30,.7)'; ctx.stroke(); drawn++; });
-    S.balls = drawn; }
+    chans().forEach(c => { const row = L[c.channel], w = row && where(c.channel, f); if (!w || !row[w.from] || !row[w.to]) return;
+      const p = arc(row, w, w.u), r = Math.max(9, Math.min(13, row[w.from].h * .38)) * (.85 + .3 * w.v);
+      // wrapping over the bar's end: the ball leaves on the right and comes in again on the left, clipped to the steps
+      const xs = w.wrap ? [p.x, p.x - p.span].filter(x => x > p.left - r && x < p.left + p.span + r) : [p.x];
+      ctx.save(); if (w.wrap){ ctx.beginPath(); ctx.rect(p.left - 2, 0, p.span + 4, cv.height); ctx.clip(); }
+      xs.forEach(x0 => { const dx = x0 - p.x;
+        ctx.globalAlpha = .18 * (1 - p.lift * .6); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x0, p.base + row[w.from].h * .42, r * (1 - .35 * p.lift), r * .28, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        for (let k = 4; k >= 1; k--){ const uk = w.u - k * .06; if (uk <= 0) continue; const q = arc(row, w, uk); ball(q.x + dx, q.y, r * (1 - k * .13), c.color, .26 * (1 - k / 5)); }
+        ball(x0, p.y, r, c.color, 1); });
+      ctx.restore(); drawn++; if (w.u > 0 && w.u < 1 && (w.from !== w.to || w.wrap)) flying++; rmax = Math.max(rmax, r); });
+    S.balls = drawn; S.flying = flying; S.ballR = rmax; }
   function land(step, hits){ if (FEEL.calm() || !S.playing) return; const L = layout(); if (!L) return; const now = performance.now();
-    hits.forEach(x => { const c = CH(x.channel), p = L[x.channel] && L[x.channel][step]; if (!c || !p) return; bubbles.push({x: p.x, y: p.y, c: c.color, t: now, v: .6 + .6 * (x.hits[0] ? x.hits[0].vel : .5), s: hash(x.channel + step) * 6.28}); S.bubbles = (S.bubbles || 0) + 1; }); }
+    hits.forEach(x => { const c = CH(x.channel), row = L[x.channel], p = row && row[step]; if (!c || !p) return; const v = x.hits[0] ? x.hits[0].vel : .5;
+      bursts.push({x: p.x, y: p.y, c: c.color, lit: lift(c.color), t: now, v, r: Math.max(9, Math.min(13, p.h * .38)), s: hash(x.channel + step) * 6.28}); S.bubbles = (S.bubbles || 0) + 1; S.lastRing = ring(v); });
+    if (bursts.length > 60) bursts.splice(0, bursts.length - 60); }
   window.addEventListener('resize', () => { cells = null; });
-  return {frame, land, clear(){ bubbles = []; if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); S.balls = 0; }, dirty(){ cells = null; key = ''; }, where};
+  return {frame, land, ring, clear(){ bursts = []; if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); S.balls = 0; S.flying = 0; }, dirty(){ cells = null; key = ''; }, where};
 })();
 
 // ------------------------------------------------------------------ the edits (2.6): every edit is a new row, with the time it was made
@@ -796,6 +821,6 @@ function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.ro
   const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }
 
 function init(){ boot(); renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), ringFor: v => Balls.ring(v), history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

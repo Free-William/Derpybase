@@ -452,10 +452,10 @@ for (const [table, edit, says, name] of [
   const ph4 = await p.evaluate(() => { const st = [...document.querySelectorAll('.rw-step')].map(b => b.getBoundingClientRect()), ms = [...document.querySelectorAll('.rw-ms')].map(b => b.getBoundingClientRect()), w = document.querySelector('.rw-gridwrap');
     const before = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect().left, step0 = document.querySelector('.rw-row[data-ch="hat"] .rw-step[data-step="0"]').getBoundingClientRect().left; w.scrollLeft = 300;
     const after = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect().left, step0b = document.querySelector('.rw-row[data-ch="hat"] .rw-step[data-step="0"]').getBoundingClientRect().left, n = document.querySelector('.rw-row[data-ch="ohat"] .rw-name');
-    const r = {h: Math.min(...st.map(q => q.height)), w: Math.min(...st.map(q => q.width)), ms: Math.min(...ms.map(q => Math.min(q.width, q.height))), sticky: Math.abs(after - before) < 1 && step0b < step0 - 200, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, name: n.scrollWidth <= n.clientWidth}; w.scrollLeft = 0; return r; });
+    const r = {h: Math.min(...st.map(q => q.height)), w: Math.min(...st.map(q => q.width)), ms: Math.min(...ms.map(q => Math.min(q.width, q.height))), sticky: Math.abs(after - before) < 1 && step0b < step0 - 200, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, name: n.scrollWidth <= n.clientWidth}; const hd = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect(), ys = hd.top + hd.height / 2; r.covered = [hd.left - 6, hd.right + 4].every(x => !document.elementFromPoint(x, ys).closest('.rw-step')); w.scrollLeft = 0; return r; });
   ok(ph4.h >= 36 && ph4.w >= 32, '(fix 4) at phone width every step is at least 36 px tall and 32 px wide', ph4);
   ok(ph4.ms >= 32, '(fix 4) at phone width the mute and solo buttons are at least 32 px', ph4);
-  ok(ph4.sticky && ph4.name, '(fix 4) at phone width the channel names stay put while the grid scrolls sideways, and "Open hat" fits', ph4);
+  ok(ph4.sticky && ph4.name && ph4.covered, '(fix 4) at phone width the channel names stay put while the grid scrolls sideways (no step shows either side of them), and "Open hat" fits', ph4);
   ok(ph4.doc <= 390 && ph4.body <= 390, '(fix 4) the page itself never scrolls sideways at 390 px', ph4);
   ok(p.errs.length === 0, 'no script errors on the phone', p.errs);
   await p.ctx.close();

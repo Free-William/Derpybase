@@ -129,6 +129,8 @@ def tableau(saved, base, runj):
         want = [LAYOUTS[dash["layout"]][i] for i in dash["slots"]]
         got = [(x / 1e5, (y / 1e5 - 0.08) / 0.92, w / 1e5, h / 1e5 / 0.92) for x, y, w, h in rects]
         ok("twbx: each zone sits in the space it was put in (layouts.csv)", len(got) == len(want) and all(near(g, wt, 0.04) for g, wt in zip(got, want)), "%s vs %s" % ([tuple(round(v, 3) for v in g) for g in got], want))
+        # Tableau 2026.3 refuses a dashboard attribute its schema doesn't declare (BEAST 559: enable-sort-zone-taborder, bare)
+        ok("twbx: the dashboard carries only attributes Desktop declares", set(db.attrib) <= {"name"}, str(sorted(db.attrib)))
         ids = [zz.get("id") for zz in db.iter("zone")]
         ok("twbx: zone ids unique", len(ids) == len(set(ids)))
         wins = [(w.get("class"), w.get("name")) for w in root.findall("windows/window")]

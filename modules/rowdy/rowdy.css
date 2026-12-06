@@ -235,3 +235,18 @@ body.feel-calm *,body.feel-calm *::before,body.feel-calm *::after{transition:non
 .rw-secedit label,.rw-bars{display:inline-flex;align-items:center;gap:5px}
 .rw-secedit input[type=text]{width:110px}
 .rw-bars output{min-width:18px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* edits (2.6) */
+.rw-undo{display:inline-flex;gap:2px}
+.rw-transport .rw-undo button{padding:2px 9px;font-size:15px;line-height:1.2}
+.rw-transport button:disabled{opacity:.4;cursor:default}
+.rw-history summary{cursor:pointer;font-weight:600;color:var(--f-ink2,#45454d)}
+.rw-sp{flex:1}
+.rw-edits{max-height:240px}
+.rw-edits tr.undone td{color:var(--f-muted,#6b6b74);text-decoration:line-through}
+.rw-edits tr.first td{border-top:1px solid var(--f-line,#e4e2dc)}
+.rw-edits tr.last td{background:var(--f-accent-soft,#eeecff)}
+.rw-edits td:last-child{white-space:normal;min-width:240px}
+.rw-importmsg{font-size:12px;color:var(--f-ink2,#45454d)}
+body.rw-replaying .rw-main > :not(.rw-history),body.rw-replaying .rw-transport > :not(.rw-play){pointer-events:none}
+body.rw-replaying .rw-history .rw-rowsops > :not([data-act=replay]){pointer-events:none;opacity:.5}

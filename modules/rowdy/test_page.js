@@ -256,6 +256,7 @@ for (const [table, edit, says, name] of [
   // ---- 8. remembered: the edits survive a reload; Back to the shipped rows undoes them
   await p.reload(); await p.waitForFunction(() => window.ROWDY && document.querySelector('.rw-step'));
   ok(await p.evaluate(() => ROWDY.rows().channels.find(c => c.channel === 'lead').sound === 'lead_la' && ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'chords' && n.step === '12')), 'the edited rows are still there after a reload');
+  ok(await p.evaluate(() => { const H = ROWDY.history, n = JSON.stringify(ROWDY.rows()); if (H.head - H.seed < 10) return false; ROWDY.undo(); const changed = JSON.stringify(ROWDY.rows()) !== n; ROWDY.redo(); return changed && JSON.stringify(ROWDY.rows()) === n; }), 'the edit rows survive a reload too, so undo and redo still work');
   await p.click('.rw-rows summary'); await p.click('[data-act="reset"]');
   ok(JSON.stringify(await p.evaluate(() => ROWDY.rows())) === JSON.stringify(await p.evaluate(() => ROWDY_ROWS)), 'Back to the shipped rows restores every table');
 
@@ -269,6 +270,50 @@ for (const [table, edit, says, name] of [
   await p.setInputFiles('[data-load="song"]', path.join(tmp, 'song.csv')); await p.waitForTimeout(200);
   ok(await p.evaluate(() => ROWDY.rows().song.length === 1 && document.querySelectorAll('.rw-sec').length === 1 && /Lift · 3 bars/.test(document.querySelector('.rw-sec').textContent)), 'a loaded song.csv redraws the song');
   await p.click('[data-act="reset"]');
+  // ---- 9b. (2.6) as data: every edit is a row with its time; undo, redo, replay; the song out as CSV, WAV and MIDI, and back in
+  const canon = T => JSON.stringify(Object.keys(T).sort().map(t => [t, T[t].map(r => JSON.stringify(r)).sort()]));
+  const before = await p.evaluate(() => ({g: ROWDY.history.groups.length, head: ROWDY.history.head, rows: JSON.stringify(ROWDY.rows())}));
+  await p.click('.rw-row[data-ch="clap"] .rw-step[data-step="5"]');
+  let HG = await p.evaluate(() => { const H = ROWDY.history, G = H.groups[H.groups.length - 1]; return {g: H.groups.length, head: H.head, time: G.time, label: G.label, ops: G.ops.map(o => [o.t, o.k, !!o.b, !!o.a])}; });
+  ok(HG.g === before.g + 1 && HG.head === before.head + 1 && /^\d{4}-\d\d-\d\dT/.test(HG.time) && /Clap step 6: on/.test(HG.label) && JSON.stringify(HG.ops) === JSON.stringify([['notes', 'intro|clap|5|', false, true]]), 'a click is one new edit row: its time, what it did, and the note row it added', HG);
+  await p.click('.rw-row[data-ch="kick"] .rw-name'); await p.focus('.rw-knob[data-knob="tone:kick:tune"]'); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(600);
+  await p.evaluate(() => { const i = document.querySelector('[data-mix="bass.level"]'); i.value = .3; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); });
+  const mid = await p.evaluate(() => ({rows: JSON.stringify(ROWDY.rows()), tones: ROWDY.rows().tones.length, head: ROWDY.history.head}));
+  ok(mid.head === before.head + 3, 'a dial turn and a fader move are an edit each', mid.head - before.head);
+  await p.click('.rw-history summary');
+  ok(await p.evaluate(() => { const t = document.querySelector('.rw-edits tbody'); return t.querySelectorAll('tr').length > 20 && /mixer/.test(t.textContent) && /level 0\.8 → 0\.3/.test(t.textContent) && /tones/.test(t.textContent); }), 'the edits panel shows the rows: table, row, and what changed (level 0.8 → 0.3)');
+  await p.keyboard.press('Control+z');
+  ok(await p.evaluate(() => ROWDY.rows().mixer.find(m => m.channel === 'bass').level === '0.8' && document.querySelectorAll('.rw-edits tr.undone').length === 1), 'Ctrl+Z undoes the last edit, and its row shows as undone');
+  await p.click('.rw-history [data-act="undo"]'); await p.click('.rw-history [data-act="undo"]');
+  ok(await p.evaluate(() => JSON.stringify(ROWDY.rows())) === before.rows, 'undoing every edit walks back to exactly the rows before them (the tones row is gone again)');
+  await p.click('.rw-history [data-act="redo"]'); await p.click('.rw-history [data-act="redo"]'); await p.keyboard.press('Control+Shift+z');
+  ok(await p.evaluate(() => JSON.stringify(ROWDY.rows())) === mid.rows, 'redo walks forward to the same rows again');
+  ok(await p.evaluate(() => { try { ROWDY.history.groups.slice(0, ROWDY.history.seed).forEach(() => {}); } catch (e) {} const H = ROWDY.history; return H.seed > 5 && H.groups[0].time === 'shipped'; }), 'the shipped song is the first edits: the instruments and layout, then each pattern\'s notes, channel by channel');
+  const rp = await p.evaluate(async () => { const want = JSON.stringify(ROWDY.rows()), H = ROWDY.history, seen = []; const t = setInterval(() => seen.push(ROWDY.rows().notes.length), 60);
+    await ROWDY.replay(); clearInterval(t); return {want, got: JSON.stringify(ROWDY.rows()), seen, n: H.head, groups: H.groups.length}; });
+  ok(canon(JSON.parse(rp.got)) === canon(JSON.parse(rp.want)) && rp.groups === HG.g + 2 && rp.seen[0] < 20 && rp.seen.some(x => x > 40 && x < 130), 'Replay my session rebuilds the song from empty, edit by edit, and ends on the same rows', {seen: rp.seen.slice(0, 12), n: rp.n});
+  // export the song as CSV rows and import it back
+  const dl = p.waitForEvent('download'); await p.click('[data-act="xcsv"]'); const d = await dl; const songFile = path.join(tmp, 'rowdy-song.csv'); await d.saveAs(songFile);
+  const exported = fs.readFileSync(songFile, 'utf-8'), was = await p.evaluate(() => JSON.stringify(ROWDY.rows()));
+  ok(d.suggestedFilename() === 'rowdy-song.csv' && /^table,/.test(exported) && exported.split('\n').length > 200, 'Export CSV downloads every table as rows of one file', exported.slice(0, 80));
+  await p.click('[data-act="patclear"]'); await p.click('.rw-chip[data-pat="groove"]'); await p.click('[data-act="patclear"]');
+  ok(await p.evaluate(w => JSON.stringify(ROWDY.rows()) !== w, was), 'two patterns cleared: the song is different now');
+  await p.setInputFiles('[data-import]', songFile); await p.waitForTimeout(300);
+  ok(canon(JSON.parse(await p.evaluate(() => JSON.stringify(ROWDY.rows())))) === canon(JSON.parse(was)) && /Imported/.test(await p.textContent('.rw-importmsg')), 'importing the CSV gives back the same song, row for row');
+  ok(await p.evaluate(() => ROWDY.history.groups[ROWDY.history.head - 1].label.startsWith('Imported')), 'the import is itself one edit, so it can be undone');
+  fs.writeFileSync(path.join(tmp, 'notsong.csv'), 'table,order,pattern,bars\nsong,1,nowhere,1\n'); await p.setInputFiles('[data-import]', path.join(tmp, 'notsong.csv')); await p.waitForTimeout(200);
+  ok(/Not imported/.test(await p.textContent('.rw-importmsg')), 'a CSV that isn\'t a whole Rowdy song is refused', await p.textContent('.rw-importmsg'));
+  // WAV rendered offline, and MIDI
+  const wav = await p.evaluate(async () => { const w = await ROWDY.wavFile(), v = new DataView(w.bytes), s = (o, n) => String.fromCharCode(...new Uint8Array(w.bytes, o, n)); let peak = 0; for (let o = 44; o < w.bytes.byteLength; o += 2) peak = Math.max(peak, Math.abs(v.getInt16(o, true)));
+    return {riff: s(0, 4), wave: s(8, 4), ch: v.getUint16(22, true), rate: v.getUint32(24, true), bits: v.getUint16(34, true), secs: (w.bytes.byteLength - 44) / 4 / 44100, song: ROWDY.score().seconds, peak, notes: w.notes}; });
+  ok(wav.riff === 'RIFF' && wav.wave === 'WAVE' && wav.ch === 2 && wav.rate === 44100 && wav.bits === 16 && Math.abs(wav.secs - wav.song - 2.5) < .05 && wav.peak > 20000 && wav.peak < 32768, 'the WAV is the whole song rendered offline: 16-bit stereo at 44.1 kHz, the song\'s length plus its tail, never clipping', wav);
+  const dlw = p.waitForEvent('download'); await p.click('[data-act="xwav"]'); ok((await dlw).suggestedFilename() === 'rowdy-song.wav', 'the WAV button downloads it');
+  const mf = await p.evaluate(() => { const m = ROWDY.midiFile(); return {bytes: [...m.bytes], notes: m.notes, tracks: m.tracks, events: ROWDY.score().ev.length, chans: [...new Set(ROWDY.score().ev.map(e => e.channel))].length}; });
+  const mb = Buffer.from(mf.bytes), mid0 = {head: mb.toString('latin1', 0, 4), fmt: mb.readUInt16BE(8), ntr: mb.readUInt16BE(10), ppq: mb.readUInt16BE(12)}; let pos = 14, ons = 0, tempo = 0, drums = 0;
+  for (let k = 0; k < mid0.ntr; k++){ const len = mb.readUInt32BE(pos + 4), end = pos + 8 + len; let i = pos + 8, run = 0; const vlq = () => { let n = 0, c; do { c = mb[i++]; n = n * 128 + (c & 127); } while (c & 128); return n; };
+    while (i < end){ vlq(); let st = mb[i]; if (st === 0xFF){ const ty = mb[i + 1]; i += 2; const l = vlq(); if (ty === 0x51) tempo = mb.readUIntBE(i, 3); i += l; } else { if (st & 128) i++; else st = run; run = st; const a = mb[i], b2 = mb[i + 1]; if ((st & 0xF0) === 0x90 && b2 > 0){ ons++; if ((st & 15) === 9) drums++; } i += (st & 0xF0) === 0xC0 ? 1 : 2; } }
+    pos = end; }
+  ok(mid0.head === 'MThd' && mid0.fmt === 1 && mid0.ppq === 96 && mid0.ntr === mf.chans + 1 && ons === mf.events && tempo === 600000 && drums > 0, 'the MIDI file has a tempo track and a track per channel, with every note the song plays (drums on channel 10)', {mid0, ons, events: mf.events, tempo, drums});
   ok(p.errs.length === 0, 'no script errors in the whole session', p.errs);
 
   // ---- 10. contrast: Studio's own audit on Rowdy, in the default theme and a dark one

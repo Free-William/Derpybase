@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by modules/rowdy/build.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowdy: beats made of rows</title>
+<style>/*FEELCSS*/</style>
+<style>/*ROWDYCSS*/</style>
+</head>
+<body>
+<div class="rw-app">
+<header>
+  <span class="logo">Rowdy <small>beats made of rows</small></span>
+  <div class="rw-transport" role="group" aria-label="Transport">
+    <button type="button" class="rw-play" data-act="play" aria-pressed="false">▶ Play</button>
+    <div class="rw-seg" role="radiogroup" aria-label="What Play plays">
+      <button type="button" role="radio" data-mode="pattern" aria-checked="true">Loop pattern</button>
+      <button type="button" role="radio" data-mode="song" aria-checked="false">Play song</button>
+    </div>
+    <label class="rw-num">Tempo <input type="number" data-fx="transport.bpm" min="40" max="240" step="1" inputmode="numeric"> <small>bpm</small></label>
+    <label class="rw-num">Swing <input type="range" data-fx="transport.swing" min="50" max="75" step="1"> <output data-out="transport.swing"></output></label>
+    <span class="rw-pos" aria-live="off" data-pos></span>
+  </div>
+  <span class="sp"></span>
+</header>
+<main class="rw-main">
+  <p class="rw-quiet" hidden>Sound is off, so Rowdy plays silently. <button type="button" data-act="sound">Turn sound on</button></p>
+  <section class="rw-panel rw-pats" aria-label="Patterns"></section>
+  <section class="rw-panel rw-gridwrap" aria-label="Step grid"><div class="rw-grid"></div><div class="rw-lane"></div></section>
+  <section class="rw-panel rw-song" aria-label="Song"></section>
+  <section class="rw-panel rw-mixer" aria-label="Mixer"></section>
+  <details class="rw-panel rw-rows"><summary></summary><div class="rw-rowsbody"></div></details>
+</main>
+</div>
+<script>/*FEELJS*/</script>
+<script>/*VOICES*/</script>
+<script>/*ROWS*/</script>
+<script>/*ROWDYJS*/</script>
+</body>
+</html>

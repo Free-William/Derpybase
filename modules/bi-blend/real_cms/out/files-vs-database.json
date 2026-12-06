@@ -1,0 +1,5616 @@
+{
+ "note": "Each check number two ways so far: from CMS's CSV files with Python's csv module alone (own decoding, exact products, no rounding), and from the database through the published measure's formula. Tableau Desktop is the third route. Counts must match exactly; dollars may differ by the half cent a line the database's rounding allows.",
+ "checked": 623,
+ "matched": 623,
+ "not_printed_small_groups": 121,
+ "largest_dollar_difference": 0.0,
+ "rows": [
+  {
+   "check": "Discharges by year",
+   "group": "2017",
+   "database": 7398125.0,
+   "files": 7398125.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2018",
+   "database": 7193078.0,
+   "files": 7193078.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2019",
+   "database": 6964500.0,
+   "files": 6964500.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2020",
+   "database": 5608636.0,
+   "files": 5608636.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by year",
+   "group": "2021",
+   "database": 5252878.0,
+   "files": 5252878.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "001",
+   "database": 8162.0,
+   "files": 8162.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "003",
+   "database": 49195.0,
+   "files": 49195.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "004",
+   "database": 37732.0,
+   "files": 37732.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "005",
+   "database": 5004.0,
+   "files": 5004.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "006",
+   "database": 663.0,
+   "files": 663.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "007",
+   "database": 2102.0,
+   "files": 2102.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "008",
+   "database": 423.0,
+   "files": 423.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "011",
+   "database": 3011.0,
+   "files": 3011.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "012",
+   "database": 5073.0,
+   "files": 5073.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "013",
+   "database": 292.0,
+   "files": 292.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "014",
+   "database": 3594.0,
+   "files": 3594.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "016",
+   "database": 9862.0,
+   "files": 9862.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "018",
+   "database": 544.0,
+   "files": 544.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "020",
+   "database": 2183.0,
+   "files": 2183.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "023",
+   "database": 50403.0,
+   "files": 50403.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "024",
+   "database": 11360.0,
+   "files": 11360.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "025",
+   "database": 92993.0,
+   "files": 92993.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "026",
+   "database": 26039.0,
+   "files": 26039.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "027",
+   "database": 34543.0,
+   "files": 34543.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "028",
+   "database": 1111.0,
+   "files": 1111.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "029",
+   "database": 3661.0,
+   "files": 3661.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "030",
+   "database": 368.0,
+   "files": 368.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "031",
+   "database": 195.0,
+   "files": 195.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "032",
+   "database": 2052.0,
+   "files": 2052.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "033",
+   "database": 3954.0,
+   "files": 3954.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "034",
+   "database": 350.0,
+   "files": 350.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "035",
+   "database": 5028.0,
+   "files": 5028.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "036",
+   "database": 10425.0,
+   "files": 10425.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "037",
+   "database": 1436.0,
+   "files": 1436.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "038",
+   "database": 29697.0,
+   "files": 29697.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "039",
+   "database": 84214.0,
+   "files": 84214.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "040",
+   "database": 6399.0,
+   "files": 6399.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "041",
+   "database": 11246.0,
+   "files": 11246.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "042",
+   "database": 1515.0,
+   "files": 1515.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "054",
+   "database": 36136.0,
+   "files": 36136.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "055",
+   "database": 2239.0,
+   "files": 2239.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "056",
+   "database": 30880.0,
+   "files": 30880.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "057",
+   "database": 103008.0,
+   "files": 103008.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "059",
+   "database": 396.0,
+   "files": 396.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "060",
+   "database": 438.0,
+   "files": 438.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "061",
+   "database": 5108.0,
+   "files": 5108.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "062",
+   "database": 18668.0,
+   "files": 18668.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "063",
+   "database": 219.0,
+   "files": 219.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "064",
+   "database": 359807.0,
+   "files": 359807.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "065",
+   "database": 471280.0,
+   "files": 471280.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "066",
+   "database": 113229.0,
+   "files": 113229.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "068",
+   "database": 2030.0,
+   "files": 2030.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "069",
+   "database": 144273.0,
+   "files": 144273.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "070",
+   "database": 53421.0,
+   "files": 53421.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "071",
+   "database": 47390.0,
+   "files": 47390.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "072",
+   "database": 893.0,
+   "files": 893.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "073",
+   "database": 9354.0,
+   "files": 9354.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "074",
+   "database": 39749.0,
+   "files": 39749.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "078",
+   "database": 581.0,
+   "files": 581.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "082",
+   "database": 17594.0,
+   "files": 17594.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "083",
+   "database": 26459.0,
+   "files": 26459.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "084",
+   "database": 6122.0,
+   "files": 6122.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "085",
+   "database": 22057.0,
+   "files": 22057.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "086",
+   "database": 53253.0,
+   "files": 53253.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "087",
+   "database": 19356.0,
+   "files": 19356.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "089",
+   "database": 1005.0,
+   "files": 1005.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "091",
+   "database": 41129.0,
+   "files": 41129.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "092",
+   "database": 66967.0,
+   "files": 66967.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "093",
+   "database": 7487.0,
+   "files": 7487.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "097",
+   "database": 280.0,
+   "files": 280.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "100",
+   "database": 94002.0,
+   "files": 94002.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "101",
+   "database": 151733.0,
+   "files": 151733.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "103",
+   "database": 15492.0,
+   "files": 15492.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "115",
+   "database": 309.0,
+   "files": 309.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "123",
+   "database": 1613.0,
+   "files": 1613.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "125",
+   "database": 1234.0,
+   "files": 1234.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "129",
+   "database": 3627.0,
+   "files": 3627.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "130",
+   "database": 689.0,
+   "files": 689.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "131",
+   "database": 386.0,
+   "files": 386.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "133",
+   "database": 622.0,
+   "files": 622.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "134",
+   "database": 259.0,
+   "files": 259.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "141",
+   "database": 1012.0,
+   "files": 1012.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "142",
+   "database": 199.0,
+   "files": 199.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "149",
+   "database": 36769.0,
+   "files": 36769.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "151",
+   "database": 324.0,
+   "files": 324.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "152",
+   "database": 1069.0,
+   "files": 1069.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "153",
+   "database": 8264.0,
+   "files": 8264.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "155",
+   "database": 1033.0,
+   "files": 1033.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "157",
+   "database": 343.0,
+   "files": 343.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "158",
+   "database": 827.0,
+   "files": 827.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "163",
+   "database": 31025.0,
+   "files": 31025.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "164",
+   "database": 56363.0,
+   "files": 56363.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "165",
+   "database": 23672.0,
+   "files": 23672.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "166",
+   "database": 60451.0,
+   "files": 60451.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "167",
+   "database": 17789.0,
+   "files": 17789.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "168",
+   "database": 1514.0,
+   "files": 1514.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "175",
+   "database": 105356.0,
+   "files": 105356.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "176",
+   "database": 94789.0,
+   "files": 94789.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "177",
+   "database": 897793.0,
+   "files": 897793.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "178",
+   "database": 123617.0,
+   "files": 123617.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "179",
+   "database": 5080.0,
+   "files": 5080.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "180",
+   "database": 53206.0,
+   "files": 53206.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "181",
+   "database": 13859.0,
+   "files": 13859.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "183",
+   "database": 4832.0,
+   "files": 4832.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "184",
+   "database": 25144.0,
+   "files": 25144.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "185",
+   "database": 1393.0,
+   "files": 1393.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "186",
+   "database": 11797.0,
+   "files": 11797.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "187",
+   "database": 3979.0,
+   "files": 3979.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "189",
+   "database": 625848.0,
+   "files": 625848.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "190",
+   "database": 591892.0,
+   "files": 591892.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "191",
+   "database": 248978.0,
+   "files": 248978.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "192",
+   "database": 68282.0,
+   "files": 68282.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "193",
+   "database": 623556.0,
+   "files": 623556.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "194",
+   "database": 413046.0,
+   "files": 413046.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "195",
+   "database": 71100.0,
+   "files": 71100.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "196",
+   "database": 11605.0,
+   "files": 11605.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "197",
+   "database": 760.0,
+   "files": 760.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "199",
+   "database": 4324.0,
+   "files": 4324.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "200",
+   "database": 16969.0,
+   "files": 16969.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "202",
+   "database": 114596.0,
+   "files": 114596.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "203",
+   "database": 9131.0,
+   "files": 9131.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "204",
+   "database": 8274.0,
+   "files": 8274.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "205",
+   "database": 14988.0,
+   "files": 14988.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "206",
+   "database": 13482.0,
+   "files": 13482.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "207",
+   "database": 84026.0,
+   "files": 84026.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "208",
+   "database": 238825.0,
+   "files": 238825.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "215",
+   "database": 16443.0,
+   "files": 16443.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "216",
+   "database": 14318.0,
+   "files": 14318.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "217",
+   "database": 2674.0,
+   "files": 2674.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "219",
+   "database": 61858.0,
+   "files": 61858.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "220",
+   "database": 57352.0,
+   "files": 57352.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "221",
+   "database": 3136.0,
+   "files": 3136.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "222",
+   "database": 385.0,
+   "files": 385.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "224",
+   "database": 467.0,
+   "files": 467.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "225",
+   "database": 311.0,
+   "files": 311.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "226",
+   "database": 6045.0,
+   "files": 6045.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "227",
+   "database": 6180.0,
+   "files": 6180.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "228",
+   "database": 14575.0,
+   "files": 14575.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "229",
+   "database": 19385.0,
+   "files": 19385.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "233",
+   "database": 39923.0,
+   "files": 39923.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "234",
+   "database": 49807.0,
+   "files": 49807.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "235",
+   "database": 39813.0,
+   "files": 39813.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "236",
+   "database": 77772.0,
+   "files": 77772.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "239",
+   "database": 18254.0,
+   "files": 18254.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "240",
+   "database": 10669.0,
+   "files": 10669.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "242",
+   "database": 60231.0,
+   "files": 60231.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "243",
+   "database": 88775.0,
+   "files": 88775.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "244",
+   "database": 37107.0,
+   "files": 37107.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "245",
+   "database": 335.0,
+   "files": 335.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "246",
+   "database": 220771.0,
+   "files": 220771.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "247",
+   "database": 386229.0,
+   "files": 386229.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "248",
+   "database": 1895.0,
+   "files": 1895.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "249",
+   "database": 3839.0,
+   "files": 3839.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "250",
+   "database": 2173.0,
+   "files": 2173.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "251",
+   "database": 4005.0,
+   "files": 4005.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "252",
+   "database": 139570.0,
+   "files": 139570.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "253",
+   "database": 92430.0,
+   "files": 92430.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "254",
+   "database": 27833.0,
+   "files": 27833.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "255",
+   "database": 202.0,
+   "files": 202.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "260",
+   "database": 1318.0,
+   "files": 1318.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "261",
+   "database": 2047.0,
+   "files": 2047.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "262",
+   "database": 244.0,
+   "files": 244.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "264",
+   "database": 22241.0,
+   "files": 22241.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "266",
+   "database": 86879.0,
+   "files": 86879.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "267",
+   "database": 140996.0,
+   "files": 140996.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "268",
+   "database": 3804.0,
+   "files": 3804.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "269",
+   "database": 55273.0,
+   "files": 55273.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "270",
+   "database": 64746.0,
+   "files": 64746.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "271",
+   "database": 43379.0,
+   "files": 43379.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "272",
+   "database": 4888.0,
+   "files": 4888.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "273",
+   "database": 24615.0,
+   "files": 24615.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "274",
+   "database": 124748.0,
+   "files": 124748.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "280",
+   "database": 404991.0,
+   "files": 404991.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "281",
+   "database": 189465.0,
+   "files": 189465.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "282",
+   "database": 56079.0,
+   "files": 56079.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "283",
+   "database": 16801.0,
+   "files": 16801.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "286",
+   "database": 179460.0,
+   "files": 179460.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "287",
+   "database": 245583.0,
+   "files": 245583.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "291",
+   "database": 1765841.0,
+   "files": 1765841.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "292",
+   "database": 350995.0,
+   "files": 350995.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "293",
+   "database": 77188.0,
+   "files": 77188.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "296",
+   "database": 1291.0,
+   "files": 1291.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "299",
+   "database": 49489.0,
+   "files": 49489.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "300",
+   "database": 88145.0,
+   "files": 88145.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "301",
+   "database": 7527.0,
+   "files": 7527.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "302",
+   "database": 771.0,
+   "files": 771.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "303",
+   "database": 22367.0,
+   "files": 22367.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "304",
+   "database": 40541.0,
+   "files": 40541.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "305",
+   "database": 97116.0,
+   "files": 97116.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "306",
+   "database": 2823.0,
+   "files": 2823.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "307",
+   "database": 1037.0,
+   "files": 1037.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "308",
+   "database": 297713.0,
+   "files": 297713.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "309",
+   "database": 365786.0,
+   "files": 365786.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "310",
+   "database": 216708.0,
+   "files": 216708.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "311",
+   "database": 2078.0,
+   "files": 2078.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "312",
+   "database": 287583.0,
+   "files": 287583.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "313",
+   "database": 148628.0,
+   "files": 148628.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "314",
+   "database": 178857.0,
+   "files": 178857.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "315",
+   "database": 52443.0,
+   "files": 52443.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "316",
+   "database": 792.0,
+   "files": 792.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "319",
+   "database": 694.0,
+   "files": 694.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "326",
+   "database": 21005.0,
+   "files": 21005.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "327",
+   "database": 24251.0,
+   "files": 24251.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "328",
+   "database": 16244.0,
+   "files": 16244.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "329",
+   "database": 134694.0,
+   "files": 134694.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "330",
+   "database": 215099.0,
+   "files": 215099.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "331",
+   "database": 90962.0,
+   "files": 90962.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "335",
+   "database": 1937.0,
+   "files": 1937.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "336",
+   "database": 10781.0,
+   "files": 10781.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "337",
+   "database": 1293.0,
+   "files": 1293.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "343",
+   "database": 157.0,
+   "files": 157.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "351",
+   "database": 527.0,
+   "files": 527.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "353",
+   "database": 404.0,
+   "files": 404.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "354",
+   "database": 7999.0,
+   "files": 7999.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "355",
+   "database": 4178.0,
+   "files": 4178.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "356",
+   "database": 10741.0,
+   "files": 10741.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "357",
+   "database": 5550.0,
+   "files": 5550.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "368",
+   "database": 1410.0,
+   "files": 1410.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "369",
+   "database": 601.0,
+   "files": 601.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "371",
+   "database": 40745.0,
+   "files": 40745.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "372",
+   "database": 73455.0,
+   "files": 73455.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "373",
+   "database": 2761.0,
+   "files": 2761.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "374",
+   "database": 23995.0,
+   "files": 23995.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "375",
+   "database": 26096.0,
+   "files": 26096.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "377",
+   "database": 303498.0,
+   "files": 303498.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "378",
+   "database": 568782.0,
+   "files": 568782.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "379",
+   "database": 28421.0,
+   "files": 28421.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "380",
+   "database": 2773.0,
+   "files": 2773.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "381",
+   "database": 4631.0,
+   "files": 4631.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "384",
+   "database": 885.0,
+   "files": 885.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "385",
+   "database": 729.0,
+   "files": 729.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "386",
+   "database": 8812.0,
+   "files": 8812.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "387",
+   "database": 349.0,
+   "files": 349.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "388",
+   "database": 47197.0,
+   "files": 47197.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "389",
+   "database": 194541.0,
+   "files": 194541.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "390",
+   "database": 89490.0,
+   "files": 89490.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "391",
+   "database": 162584.0,
+   "files": 162584.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "392",
+   "database": 602244.0,
+   "files": 602244.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "393",
+   "database": 88980.0,
+   "files": 88980.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "394",
+   "database": 146815.0,
+   "files": 146815.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "395",
+   "database": 10259.0,
+   "files": 10259.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "405",
+   "database": 10026.0,
+   "files": 10026.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "406",
+   "database": 15813.0,
+   "files": 15813.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "407",
+   "database": 2461.0,
+   "files": 2461.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "415",
+   "database": 443.0,
+   "files": 443.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "417",
+   "database": 24519.0,
+   "files": 24519.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "418",
+   "database": 63277.0,
+   "files": 63277.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "419",
+   "database": 26072.0,
+   "files": 26072.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "432",
+   "database": 43999.0,
+   "files": 43999.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "433",
+   "database": 19943.0,
+   "files": 19943.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "435",
+   "database": 37069.0,
+   "files": 37069.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "436",
+   "database": 7633.0,
+   "files": 7633.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "438",
+   "database": 27009.0,
+   "files": 27009.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "439",
+   "database": 68723.0,
+   "files": 68723.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "440",
+   "database": 13386.0,
+   "files": 13386.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "441",
+   "database": 58767.0,
+   "files": 58767.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "442",
+   "database": 39878.0,
+   "files": 39878.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "443",
+   "database": 192.0,
+   "files": 192.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "444",
+   "database": 27717.0,
+   "files": 27717.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "445",
+   "database": 48891.0,
+   "files": 48891.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "446",
+   "database": 5557.0,
+   "files": 5557.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "453",
+   "database": 5657.0,
+   "files": 5657.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "454",
+   "database": 72092.0,
+   "files": 72092.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "455",
+   "database": 72478.0,
+   "files": 72478.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "456",
+   "database": 1058.0,
+   "files": 1058.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "457",
+   "database": 8564.0,
+   "files": 8564.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "458",
+   "database": 968.0,
+   "files": 968.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "459",
+   "database": 4675.0,
+   "files": 4675.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "460",
+   "database": 229673.0,
+   "files": 229673.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "462",
+   "database": 14961.0,
+   "files": 14961.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "463",
+   "database": 5566.0,
+   "files": 5566.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "464",
+   "database": 15701.0,
+   "files": 15701.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "465",
+   "database": 1400.0,
+   "files": 1400.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "466",
+   "database": 4699.0,
+   "files": 4699.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "467",
+   "database": 76461.0,
+   "files": 76461.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "468",
+   "database": 53582.0,
+   "files": 53582.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "469",
+   "database": 73312.0,
+   "files": 73312.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "470",
+   "database": 1685134.0,
+   "files": 1685134.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "471",
+   "database": 2700.0,
+   "files": 2700.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "472",
+   "database": 51705.0,
+   "files": 51705.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "473",
+   "database": 34566.0,
+   "files": 34566.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "474",
+   "database": 1387.0,
+   "files": 1387.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "475",
+   "database": 1339.0,
+   "files": 1339.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "477",
+   "database": 1447.0,
+   "files": 1447.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "478",
+   "database": 9005.0,
+   "files": 9005.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "479",
+   "database": 405.0,
+   "files": 405.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "480",
+   "database": 110380.0,
+   "files": 110380.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "481",
+   "database": 358657.0,
+   "files": 358657.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "482",
+   "database": 59815.0,
+   "files": 59815.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "483",
+   "database": 261571.0,
+   "files": 261571.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "486",
+   "database": 483.0,
+   "files": 483.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "488",
+   "database": 476.0,
+   "files": 476.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "489",
+   "database": 782.0,
+   "files": 782.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "492",
+   "database": 6274.0,
+   "files": 6274.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "493",
+   "database": 55562.0,
+   "files": 55562.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "494",
+   "database": 20618.0,
+   "files": 20618.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "496",
+   "database": 347.0,
+   "files": 347.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "500",
+   "database": 387.0,
+   "files": 387.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "501",
+   "database": 3439.0,
+   "files": 3439.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "502",
+   "database": 710.0,
+   "files": 710.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "504",
+   "database": 223.0,
+   "files": 223.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "511",
+   "database": 636.0,
+   "files": 636.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "512",
+   "database": 387.0,
+   "files": 387.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "513",
+   "database": 162.0,
+   "files": 162.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "515",
+   "database": 4029.0,
+   "files": 4029.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "516",
+   "database": 35466.0,
+   "files": 35466.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "517",
+   "database": 26921.0,
+   "files": 26921.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "518",
+   "database": 1519.0,
+   "files": 1519.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "519",
+   "database": 17374.0,
+   "files": 17374.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "520",
+   "database": 11471.0,
+   "files": 11471.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "521",
+   "database": 6747.0,
+   "files": 6747.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "522",
+   "database": 42726.0,
+   "files": 42726.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "535",
+   "database": 4969.0,
+   "files": 4969.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "536",
+   "database": 65729.0,
+   "files": 65729.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "539",
+   "database": 793.0,
+   "files": 793.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "540",
+   "database": 359.0,
+   "files": 359.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "542",
+   "database": 10581.0,
+   "files": 10581.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "543",
+   "database": 33726.0,
+   "files": 33726.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "544",
+   "database": 1812.0,
+   "files": 1812.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "545",
+   "database": 3510.0,
+   "files": 3510.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "546",
+   "database": 2200.0,
+   "files": 2200.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "551",
+   "database": 33204.0,
+   "files": 33204.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "552",
+   "database": 210633.0,
+   "files": 210633.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "553",
+   "database": 507.0,
+   "files": 507.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "554",
+   "database": 21424.0,
+   "files": 21424.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "555",
+   "database": 380.0,
+   "files": 380.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "556",
+   "database": 13187.0,
+   "files": 13187.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "557",
+   "database": 491.0,
+   "files": 491.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "558",
+   "database": 9657.0,
+   "files": 9657.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "559",
+   "database": 891.0,
+   "files": 891.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "560",
+   "database": 4439.0,
+   "files": 4439.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "561",
+   "database": 2250.0,
+   "files": 2250.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "562",
+   "database": 4374.0,
+   "files": 4374.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "563",
+   "database": 75781.0,
+   "files": 75781.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "564",
+   "database": 1392.0,
+   "files": 1392.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "565",
+   "database": 6654.0,
+   "files": 6654.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "570",
+   "database": 892.0,
+   "files": 892.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "571",
+   "database": 2718.0,
+   "files": 2718.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "573",
+   "database": 324.0,
+   "files": 324.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "574",
+   "database": 201.0,
+   "files": 201.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "577",
+   "database": 882.0,
+   "files": 882.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "579",
+   "database": 2045.0,
+   "files": 2045.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "580",
+   "database": 12836.0,
+   "files": 12836.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "581",
+   "database": 1607.0,
+   "files": 1607.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "592",
+   "database": 933.0,
+   "files": 933.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "593",
+   "database": 517.0,
+   "files": 517.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "596",
+   "database": 722.0,
+   "files": 722.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "602",
+   "database": 77840.0,
+   "files": 77840.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "603",
+   "database": 404586.0,
+   "files": 404586.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "604",
+   "database": 793.0,
+   "files": 793.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "605",
+   "database": 26937.0,
+   "files": 26937.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "606",
+   "database": 172.0,
+   "files": 172.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "607",
+   "database": 3942.0,
+   "files": 3942.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "614",
+   "database": 3605.0,
+   "files": 3605.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "615",
+   "database": 700.0,
+   "files": 700.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "616",
+   "database": 339.0,
+   "files": 339.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "617",
+   "database": 31079.0,
+   "files": 31079.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "619",
+   "database": 272.0,
+   "files": 272.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "620",
+   "database": 4632.0,
+   "files": 4632.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "621",
+   "database": 38372.0,
+   "files": 38372.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "623",
+   "database": 2873.0,
+   "files": 2873.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "626",
+   "database": 524.0,
+   "files": 524.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "627",
+   "database": 814.0,
+   "files": 814.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "628",
+   "database": 798.0,
+   "files": 798.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "629",
+   "database": 3035.0,
+   "files": 3035.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "637",
+   "database": 129270.0,
+   "files": 129270.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "638",
+   "database": 209539.0,
+   "files": 209539.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "639",
+   "database": 7532.0,
+   "files": 7532.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "640",
+   "database": 354893.0,
+   "files": 354893.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "641",
+   "database": 372779.0,
+   "files": 372779.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "642",
+   "database": 577.0,
+   "files": 577.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "643",
+   "database": 20337.0,
+   "files": 20337.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "644",
+   "database": 25175.0,
+   "files": 25175.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "645",
+   "database": 1303.0,
+   "files": 1303.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "650",
+   "database": 2774.0,
+   "files": 2774.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "651",
+   "database": 766.0,
+   "files": 766.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "652",
+   "database": 54001.0,
+   "files": 54001.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "653",
+   "database": 1071.0,
+   "files": 1071.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "654",
+   "database": 9096.0,
+   "files": 9096.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "655",
+   "database": 1241.0,
+   "files": 1241.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "656",
+   "database": 2667.0,
+   "files": 2667.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "657",
+   "database": 14307.0,
+   "files": 14307.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "658",
+   "database": 10408.0,
+   "files": 10408.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "659",
+   "database": 11543.0,
+   "files": 11543.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "660",
+   "database": 39923.0,
+   "files": 39923.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "661",
+   "database": 15220.0,
+   "files": 15220.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "668",
+   "database": 311.0,
+   "files": 311.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "669",
+   "database": 10338.0,
+   "files": 10338.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "670",
+   "database": 223.0,
+   "files": 223.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "673",
+   "database": 31326.0,
+   "files": 31326.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "674",
+   "database": 6840.0,
+   "files": 6840.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "682",
+   "database": 475118.0,
+   "files": 475118.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "683",
+   "database": 549864.0,
+   "files": 549864.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "684",
+   "database": 26169.0,
+   "files": 26169.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "687",
+   "database": 229.0,
+   "files": 229.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "689",
+   "database": 366669.0,
+   "files": 366669.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "690",
+   "database": 555417.0,
+   "files": 555417.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "694",
+   "database": 15872.0,
+   "files": 15872.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "696",
+   "database": 4201.0,
+   "files": 4201.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "698",
+   "database": 296978.0,
+   "files": 296978.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "699",
+   "database": 135578.0,
+   "files": 135578.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "700",
+   "database": 1022.0,
+   "files": 1022.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "707",
+   "database": 5381.0,
+   "files": 5381.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "708",
+   "database": 21360.0,
+   "files": 21360.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "713",
+   "database": 4467.0,
+   "files": 4467.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "714",
+   "database": 422.0,
+   "files": 422.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "717",
+   "database": 484.0,
+   "files": 484.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "726",
+   "database": 261.0,
+   "files": 261.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "728",
+   "database": 559.0,
+   "files": 559.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "734",
+   "database": 548.0,
+   "files": 548.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "737",
+   "database": 3845.0,
+   "files": 3845.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "740",
+   "database": 2472.0,
+   "files": 2472.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "741",
+   "database": 1325.0,
+   "files": 1325.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "742",
+   "database": 3854.0,
+   "files": 3854.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "743",
+   "database": 5669.0,
+   "files": 5669.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "746",
+   "database": 160.0,
+   "files": 160.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "747",
+   "database": 502.0,
+   "files": 502.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "748",
+   "database": 299.0,
+   "files": 299.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "754",
+   "database": 158.0,
+   "files": 158.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "755",
+   "database": 675.0,
+   "files": 675.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "765",
+   "database": 895.0,
+   "files": 895.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "775",
+   "database": 776.0,
+   "files": 776.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "781",
+   "database": 711.0,
+   "files": 711.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "808",
+   "database": 10033.0,
+   "files": 10033.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "809",
+   "database": 28835.0,
+   "files": 28835.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "811",
+   "database": 99665.0,
+   "files": 99665.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "812",
+   "database": 211734.0,
+   "files": 211734.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "813",
+   "database": 46803.0,
+   "files": 46803.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "815",
+   "database": 253.0,
+   "files": 253.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "820",
+   "database": 219.0,
+   "files": 219.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "821",
+   "database": 450.0,
+   "files": 450.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "822",
+   "database": 503.0,
+   "files": 503.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "823",
+   "database": 1222.0,
+   "files": 1222.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "824",
+   "database": 694.0,
+   "files": 694.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "827",
+   "database": 1141.0,
+   "files": 1141.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "828",
+   "database": 197.0,
+   "files": 197.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "829",
+   "database": 1040.0,
+   "files": 1040.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "834",
+   "database": 9784.0,
+   "files": 9784.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "835",
+   "database": 926.0,
+   "files": 926.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "837",
+   "database": 4724.0,
+   "files": 4724.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "838",
+   "database": 2048.0,
+   "files": 2048.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "839",
+   "database": 861.0,
+   "files": 861.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "840",
+   "database": 18431.0,
+   "files": 18431.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "841",
+   "database": 9803.0,
+   "files": 9803.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "843",
+   "database": 401.0,
+   "files": 401.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "844",
+   "database": 163.0,
+   "files": 163.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "846",
+   "database": 8166.0,
+   "files": 8166.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "847",
+   "database": 45175.0,
+   "files": 45175.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "849",
+   "database": 502.0,
+   "files": 502.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "853",
+   "database": 418204.0,
+   "files": 418204.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "854",
+   "database": 71884.0,
+   "files": 71884.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "856",
+   "database": 16098.0,
+   "files": 16098.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "857",
+   "database": 16383.0,
+   "files": 16383.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "862",
+   "database": 25411.0,
+   "files": 25411.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "863",
+   "database": 16927.0,
+   "files": 16927.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "864",
+   "database": 16129.0,
+   "files": 16129.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "865",
+   "database": 1023.0,
+   "files": 1023.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "866",
+   "database": 5845.0,
+   "files": 5845.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "867",
+   "database": 666.0,
+   "files": 666.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "868",
+   "database": 643.0,
+   "files": 643.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "870",
+   "database": 154318.0,
+   "files": 154318.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "871",
+   "database": 2969422.0,
+   "files": 2969422.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "872",
+   "database": 691762.0,
+   "files": 691762.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "880",
+   "database": 9629.0,
+   "files": 9629.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "881",
+   "database": 9660.0,
+   "files": 9660.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "882",
+   "database": 2293.0,
+   "files": 2293.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "883",
+   "database": 1674.0,
+   "files": 1674.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "884",
+   "database": 63406.0,
+   "files": 63406.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "885",
+   "database": 305647.0,
+   "files": 305647.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "894",
+   "database": 9620.0,
+   "files": 9620.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "895",
+   "database": 36117.0,
+   "files": 36117.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "896",
+   "database": 15425.0,
+   "files": 15425.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "897",
+   "database": 118385.0,
+   "files": 118385.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "902",
+   "database": 389.0,
+   "files": 389.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "907",
+   "database": 17042.0,
+   "files": 17042.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "908",
+   "database": 15334.0,
+   "files": 15334.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "909",
+   "database": 439.0,
+   "files": 439.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "914",
+   "database": 832.0,
+   "files": 832.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "916",
+   "database": 540.0,
+   "files": 540.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "917",
+   "database": 99669.0,
+   "files": 99669.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "918",
+   "database": 31939.0,
+   "files": 31939.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "919",
+   "database": 37615.0,
+   "files": 37615.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "920",
+   "database": 28927.0,
+   "files": 28927.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "921",
+   "database": 448.0,
+   "files": 448.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "928",
+   "database": 3418.0,
+   "files": 3418.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "934",
+   "database": 156.0,
+   "files": 156.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "935",
+   "database": 3612.0,
+   "files": 3612.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "945",
+   "database": 10214.0,
+   "files": 10214.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "946",
+   "database": 1612.0,
+   "files": 1612.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "947",
+   "database": 11949.0,
+   "files": 11949.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "948",
+   "database": 91598.0,
+   "files": 91598.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "949",
+   "database": 1822.0,
+   "files": 1822.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "951",
+   "database": 5319.0,
+   "files": 5319.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "956",
+   "database": 7495.0,
+   "files": 7495.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "957",
+   "database": 3246.0,
+   "files": 3246.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "958",
+   "database": 1455.0,
+   "files": 1455.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "963",
+   "database": 2749.0,
+   "files": 2749.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "964",
+   "database": 6530.0,
+   "files": 6530.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "974",
+   "database": 5295.0,
+   "files": 5295.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "975",
+   "database": 1158.0,
+   "files": 1158.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "977",
+   "database": 236.0,
+   "files": 236.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "981",
+   "database": 109805.0,
+   "files": 109805.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "982",
+   "database": 37069.0,
+   "files": 37069.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "983",
+   "database": 549.0,
+   "files": 549.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "987",
+   "database": 16192.0,
+   "files": 16192.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Discharges by DRG code",
+   "group": "988",
+   "database": 8064.0,
+   "files": 8064.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2017",
+   "database": 3182,
+   "files": 3182.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2018",
+   "database": 3152,
+   "files": 3152.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2019",
+   "database": 3111,
+   "files": 3111.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2020",
+   "database": 3071,
+   "files": 3071.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Hospitals reporting by year",
+   "group": "2021",
+   "database": 3055,
+   "files": 3055.0,
+   "difference": 0.0,
+   "allowed": 0.0,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2017",
+   "database": 99140983430.32,
+   "files": 99140983430.32,
+   "difference": 0.0,
+   "allowed": 980.43,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2018",
+   "database": 100629631861.29,
+   "files": 100629631861.29,
+   "difference": 0.0,
+   "allowed": 960.345,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2019",
+   "database": 101840036129.56,
+   "files": 101840036129.56,
+   "difference": 0.0,
+   "allowed": 938.595,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2020",
+   "database": 92419482409.71,
+   "files": 92419482409.71,
+   "difference": 0.0,
+   "allowed": 791.875,
+   "match": true
+  },
+  {
+   "check": "Total payments by year",
+   "group": "2021",
+   "database": 92295526697.92,
+   "files": 92295526697.92,
+   "difference": 0.0,
+   "allowed": 759.945,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2017",
+   "database": 13400.8256727644,
+   "files": 13400.825672764382,
+   "difference": 1.713271943905e-11,
+   "allowed": 0.0001325241192869815,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2018",
+   "database": 13989.787384662,
+   "files": 13989.787384662031,
+   "difference": 3.202578923793e-11,
+   "allowed": 0.0001335096046504709,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2019",
+   "database": 14622.7347447139,
+   "files": 14622.734744713905,
+   "difference": 6.23878239644e-12,
+   "allowed": 0.0001347684686625027,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2020",
+   "database": 16478.0674676891,
+   "files": 16478.067467689114,
+   "difference": 1.371677534431e-11,
+   "allowed": 0.00014118851713678692,
+   "match": true
+  },
+  {
+   "check": "Payment per discharge by year",
+   "group": "2021",
+   "database": 17570.4683599962,
+   "files": 17570.46835999618,
+   "difference": 2.266635547218e-11,
+   "allowed": 0.00014467212069269457,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AK",
+   "database": 948455284.8,
+   "files": 948455284.8,
+   "difference": 0.0,
+   "allowed": 6.82,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AL",
+   "database": 6826576094.79,
+   "files": 6826576094.79,
+   "difference": 0.0,
+   "allowed": 81.455,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AR",
+   "database": 4583590418.88,
+   "files": 4583590418.88,
+   "difference": 0.0,
+   "allowed": 55.035,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "AZ",
+   "database": 8423030899.89,
+   "files": 8423030899.89,
+   "difference": 0.0,
+   "allowed": 81.945,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "CA",
+   "database": 47706200002.07,
+   "files": 47706200002.07,
+   "difference": 0.0,
+   "allowed": 352.6,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "CO",
+   "database": 5138782082.94,
+   "files": 5138782082.94,
+   "difference": 0.0,
+   "allowed": 49.57,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "CT",
+   "database": 6641994050.17,
+   "files": 6641994050.17,
+   "difference": 0.0,
+   "allowed": 49.72,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "DC",
+   "database": 2716755071.34,
+   "files": 2716755071.34,
+   "difference": 0.0,
+   "allowed": 16.02,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "DE",
+   "database": 2360710019.52,
+   "files": 2360710019.52,
+   "difference": 0.0,
+   "allowed": 16.36,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "FL",
+   "database": 31996525910.02,
+   "files": 31996525910.02,
+   "difference": 0.0,
+   "allowed": 338.62,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "GA",
+   "database": 12690591046.95,
+   "files": 12690591046.95,
+   "difference": 0.0,
+   "allowed": 126.915,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "HI",
+   "database": 1256533279.96,
+   "files": 1256533279.96,
+   "difference": 0.0,
+   "allowed": 10.155,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "IA",
+   "database": 4132560508.23,
+   "files": 4132560508.23,
+   "difference": 0.0,
+   "allowed": 44.395,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "ID",
+   "database": 1531174994.77,
+   "files": 1531174994.77,
+   "difference": 0.0,
+   "allowed": 16.505,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "IL",
+   "database": 20748880454.57,
+   "files": 20748880454.57,
+   "difference": 0.0,
+   "allowed": 199.14,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "IN",
+   "database": 10065967700.58,
+   "files": 10065967700.58,
+   "difference": 0.0,
+   "allowed": 107.48,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "KS",
+   "database": 4580156780.38,
+   "files": 4580156780.38,
+   "difference": 0.0,
+   "allowed": 46.585,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "KY",
+   "database": 7256396104.24,
+   "files": 7256396104.24,
+   "difference": 0.0,
+   "allowed": 77.165,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "LA",
+   "database": 5934389972.43,
+   "files": 5934389972.43,
+   "difference": 0.0,
+   "allowed": 69.865,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MA",
+   "database": 17032604418.99,
+   "files": 17032604418.99,
+   "difference": 0.0,
+   "allowed": 126.995,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MD",
+   "database": 15363719349.43,
+   "files": 15363719349.43,
+   "difference": 0.0,
+   "allowed": 101.265,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "ME",
+   "database": 1834125068.93,
+   "files": 1834125068.93,
+   "difference": 0.0,
+   "allowed": 19.06,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MI",
+   "database": 16425811970.51,
+   "files": 16425811970.51,
+   "difference": 0.0,
+   "allowed": 151.345,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MN",
+   "database": 9935313452.22,
+   "files": 9935313452.22,
+   "difference": 0.0,
+   "allowed": 73.585,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MO",
+   "database": 10088012039.94,
+   "files": 10088012039.94,
+   "difference": 0.0,
+   "allowed": 106.35,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MS",
+   "database": 5010096859.25,
+   "files": 5010096859.25,
+   "difference": 0.0,
+   "allowed": 59.01,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "MT",
+   "database": 1365640710.54,
+   "files": 1365640710.54,
+   "difference": 0.0,
+   "allowed": 14.965,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NC",
+   "database": 16341287324.21,
+   "files": 16341287324.21,
+   "difference": 0.0,
+   "allowed": 144.25,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "ND",
+   "database": 1521397171.92,
+   "files": 1521397171.92,
+   "difference": 0.0,
+   "allowed": 14.695,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NE",
+   "database": 3119249560.05,
+   "files": 3119249560.05,
+   "difference": 0.0,
+   "allowed": 30.555,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NH",
+   "database": 2383982261.15,
+   "files": 2383982261.15,
+   "difference": 0.0,
+   "allowed": 24.385,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NJ",
+   "database": 15957511157.01,
+   "files": 15957511157.01,
+   "difference": 0.0,
+   "allowed": 138.485,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NM",
+   "database": 1946621405.27,
+   "files": 1946621405.27,
+   "difference": 0.0,
+   "allowed": 20.44,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NV",
+   "database": 4050685913.48,
+   "files": 4050685913.48,
+   "difference": 0.0,
+   "allowed": 38.955,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "NY",
+   "database": 38021180797.07,
+   "files": 38021180797.07,
+   "difference": 0.0,
+   "allowed": 249.475,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "OH",
+   "database": 16973547320.88,
+   "files": 16973547320.88,
+   "difference": 0.0,
+   "allowed": 175.265,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "OK",
+   "database": 6617655122.82,
+   "files": 6617655122.82,
+   "difference": 0.0,
+   "allowed": 65.76,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "OR",
+   "database": 4185298757.04,
+   "files": 4185298757.04,
+   "difference": 0.0,
+   "allowed": 39.42,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "PA",
+   "database": 21324484750.37,
+   "files": 21324484750.37,
+   "difference": 0.0,
+   "allowed": 207.805,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "RI",
+   "database": 1374300488.68,
+   "files": 1374300488.68,
+   "difference": 0.0,
+   "allowed": 14.64,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "SC",
+   "database": 7875206139.17,
+   "files": 7875206139.17,
+   "difference": 0.0,
+   "allowed": 79.065,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "SD",
+   "database": 1862674211.68,
+   "files": 1862674211.68,
+   "difference": 0.0,
+   "allowed": 16.45,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "TN",
+   "database": 11167860130.51,
+   "files": 11167860130.51,
+   "difference": 0.0,
+   "allowed": 109.585,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "TX",
+   "database": 31603664965.76,
+   "files": 31603664965.76,
+   "difference": 0.0,
+   "allowed": 306.775,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "UT",
+   "database": 2468154162.11,
+   "files": 2468154162.11,
+   "difference": 0.0,
+   "allowed": 22.76,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "VA",
+   "database": 14053820653.08,
+   "files": 14053820653.08,
+   "difference": 0.0,
+   "allowed": 128.72,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "VT",
+   "database": 753805463.13,
+   "files": 753805463.13,
+   "difference": 0.0,
+   "allowed": 8.96,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WA",
+   "database": 9287906539.09,
+   "files": 9287906539.09,
+   "difference": 0.0,
+   "allowed": 81.8,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WI",
+   "database": 6701369046.61,
+   "files": 6701369046.61,
+   "difference": 0.0,
+   "allowed": 69.98,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WV",
+   "database": 3543239185.58,
+   "files": 3543239185.58,
+   "difference": 0.0,
+   "allowed": 37.835,
+   "match": true
+  },
+  {
+   "check": "Total payments by state",
+   "group": "WY",
+   "database": 596163455.79,
+   "files": 596163455.79,
+   "difference": 0.0,
+   "allowed": 6.205,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AK",
+   "database": 0.8591164967,
+   "files": 0.8591164966958071,
+   "difference": 4.192881017937052e-12,
+   "allowed": 1.438127892647702e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AL",
+   "database": 0.8045061777,
+   "files": 0.8045061777223105,
+   "difference": 2.231048386514546e-11,
+   "allowed": 2.3864086144785216e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AR",
+   "database": 0.8570769551,
+   "files": 0.8570769550696299,
+   "difference": 3.037006790890676e-11,
+   "allowed": 2.401392575274987e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "AZ",
+   "database": 0.8488267989,
+   "files": 0.848826798946371,
+   "difference": 4.637106791144513e-11,
+   "allowed": 1.9457366587856196e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "CA",
+   "database": 0.8767539884,
+   "files": 0.8767539883959552,
+   "difference": 4.0447731317863785e-12,
+   "allowed": 1.4782145716267507e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "CO",
+   "database": 0.8355267003,
+   "files": 0.8355267003292639,
+   "difference": 2.92639140346586e-11,
+   "allowed": 1.929250908092215e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "CT",
+   "database": 0.8270979991,
+   "files": 0.8270979990624041,
+   "difference": 3.759594076128519e-11,
+   "allowed": 1.497140756960703e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "DC",
+   "database": 0.7635546507,
+   "files": 0.7635546507204408,
+   "difference": 2.0440826502114265e-11,
+   "allowed": 1.179348125195428e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "DE",
+   "database": 0.8053034808,
+   "files": 0.8053034808343574,
+   "difference": 3.4357483178087074e-11,
+   "allowed": 1.3860236848002582e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "FL",
+   "database": 0.843345675,
+   "files": 0.8433456749584078,
+   "difference": 4.159220808041682e-11,
+   "allowed": 2.116604789859127e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "GA",
+   "database": 0.8238139281,
+   "files": 0.8238139280985366,
+   "difference": 1.4633695330891052e-12,
+   "allowed": 2.000143248339914e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "HI",
+   "database": 0.7703437099,
+   "files": 0.7703437099101854,
+   "difference": 1.0185385934551145e-11,
+   "allowed": 1.6163519362293803e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "IA",
+   "database": 0.8542247646,
+   "files": 0.8542247645690196,
+   "difference": 3.0980335896602565e-11,
+   "allowed": 2.1485468832984923e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "ID",
+   "database": 0.8547362472,
+   "files": 0.8547362472482052,
+   "difference": 4.820518432453058e-11,
+   "allowed": 2.15586070258145e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "IL",
+   "database": 0.8085217073,
+   "files": 0.8085217073485551,
+   "difference": 4.855507818095811e-11,
+   "allowed": 1.9195252528060025e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "IN",
+   "database": 0.8585555972,
+   "files": 0.8585555972121823,
+   "difference": 1.218236708795859e-11,
+   "allowed": 2.135512514982678e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "KS",
+   "database": 0.8454489975,
+   "files": 0.8454489975032534,
+   "difference": 3.253454338906645e-12,
+   "allowed": 2.0342098418794737e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "KY",
+   "database": 0.8329073248,
+   "files": 0.8329073247584255,
+   "difference": 4.157440316353796e-11,
+   "allowed": 2.1268133352012455e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "LA",
+   "database": 0.8252637037,
+   "files": 0.8252637037458813,
+   "difference": 4.588126366382163e-11,
+   "allowed": 2.3545806839314216e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MA",
+   "database": 0.8790513235,
+   "files": 0.8790513235167263,
+   "difference": 1.672627155112979e-11,
+   "allowed": 1.491198842831231e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MD",
+   "database": 0.9148955103,
+   "files": 0.9148955103323656,
+   "difference": 3.236560917063669e-11,
+   "allowed": 1.3182354831775414e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "ME",
+   "database": 0.8296386478,
+   "files": 0.8296386477982733,
+   "difference": 1.7267049601189815e-12,
+   "allowed": 2.078375168943011e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MI",
+   "database": 0.8414859562,
+   "files": 0.8414859562477289,
+   "difference": 4.772893113262992e-11,
+   "allowed": 1.842770394202935e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MN",
+   "database": 0.8390988623,
+   "files": 0.839098862333045,
+   "difference": 3.304501586919133e-11,
+   "allowed": 1.4812819012480733e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MO",
+   "database": 0.8739475052,
+   "files": 0.8739475051897774,
+   "difference": 1.0222604540885674e-11,
+   "allowed": 2.108443161624786e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MS",
+   "database": 0.8616662438,
+   "files": 0.8616662437512734,
+   "difference": 4.872655998641609e-11,
+   "allowed": 2.3556430806742393e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "MT",
+   "database": 0.8783216377,
+   "files": 0.8783216376917369,
+   "difference": 8.2631187477839e-12,
+   "allowed": 2.191645267236147e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NC",
+   "database": 0.8140274524,
+   "files": 0.8140274523655425,
+   "difference": 3.445745316342275e-11,
+   "allowed": 1.7654667853038756e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "ND",
+   "database": 0.858027277,
+   "files": 0.8580272770144483,
+   "difference": 1.444825753965307e-11,
+   "allowed": 1.9317769575521086e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NE",
+   "database": 0.8482109041,
+   "files": 0.8482109041020718,
+   "difference": 2.071735098648668e-12,
+   "allowed": 1.9591250659347834e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NH",
+   "database": 0.8699732472,
+   "files": 0.869973247212641,
+   "difference": 1.2641072969000518e-11,
+   "allowed": 2.0457366984129333e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NJ",
+   "database": 0.8428917822,
+   "files": 0.8428917821775314,
+   "difference": 2.2468599250484943e-11,
+   "allowed": 1.7356716675603226e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NM",
+   "database": 0.8441205139,
+   "files": 0.8441205139229873,
+   "difference": 2.298722886014574e-11,
+   "allowed": 2.1000488276419557e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NV",
+   "database": 0.8545272614,
+   "files": 0.8545272614499615,
+   "difference": 4.99614782905086e-11,
+   "allowed": 1.9233779578102724e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "NY",
+   "database": 0.8446681561,
+   "files": 0.8446681561232543,
+   "difference": 2.3254270352411964e-11,
+   "allowed": 1.312294856551247e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "OH",
+   "database": 0.8038538662,
+   "files": 0.8038538662071854,
+   "difference": 7.185299067919111e-12,
+   "allowed": 2.0651546395890722e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "OK",
+   "database": 0.8464870547,
+   "files": 0.8464870547383416,
+   "difference": 3.834159336455066e-11,
+   "allowed": 1.987410911554953e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "OR",
+   "database": 0.8458077757,
+   "files": 0.8458077756684665,
+   "difference": 3.153349942008421e-11,
+   "allowed": 1.883736492344422e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "PA",
+   "database": 0.7931150018,
+   "files": 0.7931150018410901,
+   "difference": 4.109008539204197e-11,
+   "allowed": 1.948980267824707e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "RI",
+   "database": 0.8461328566,
+   "files": 0.8461328565610097,
+   "difference": 3.89902817683396e-11,
+   "allowed": 2.1305384259975857e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "SC",
+   "database": 0.8193776879,
+   "files": 0.8193776879356816,
+   "difference": 3.568157709032563e-11,
+   "allowed": 2.007947439159554e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "SD",
+   "database": 0.8653230225,
+   "files": 0.8653230225355713,
+   "difference": 3.5571221625621985e-11,
+   "allowed": 1.7662777416307564e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "TN",
+   "database": 0.8098395315,
+   "files": 0.80983953149465,
+   "difference": 5.349928756877397e-12,
+   "allowed": 1.9625066703802925e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "TX",
+   "database": 0.8271423019,
+   "files": 0.8271423019479339,
+   "difference": 4.7933963313978266e-11,
+   "allowed": 1.941388761919643e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "UT",
+   "database": 0.82663267,
+   "files": 0.8266326700013766,
+   "difference": 1.3766831716440266e-12,
+   "allowed": 1.844293225228906e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "VA",
+   "database": 0.7957257131,
+   "files": 0.7957257131105601,
+   "difference": 1.056006706756109e-11,
+   "allowed": 1.8318150370275295e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "VT",
+   "database": 0.8277916046,
+   "files": 0.8277916045991658,
+   "difference": 8.342184141103148e-13,
+   "allowed": 2.3772711762516835e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WA",
+   "database": 0.8241883578,
+   "files": 0.8241883578083475,
+   "difference": 8.34756392860907e-12,
+   "allowed": 1.7614302998362105e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WI",
+   "database": 0.8070718177,
+   "files": 0.8070718176677605,
+   "difference": 3.223949039283128e-11,
+   "allowed": 2.088528463759224e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WV",
+   "database": 0.8065738049,
+   "files": 0.8065738049327277,
+   "difference": 3.272773317983554e-11,
+   "allowed": 2.135616480760201e-08,
+   "match": true
+  },
+  {
+   "check": "Medicare share of payment by state",
+   "group": "WY",
+   "database": 0.8663705721,
+   "files": 0.8663705720532086,
+   "difference": 4.679145826212167e-11,
+   "allowed": 2.081643864526217e-08,
+   "match": true
+  }
+ ]
+}

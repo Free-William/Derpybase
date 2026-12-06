@@ -26,6 +26,9 @@
     return String(v).trim();
   }
   const clone = o => JSON.parse(JSON.stringify(o));
+  // a host value as a number: null, blank, whitespace and booleans are not numbers (+null and +'' would be 0)
+  const blank = v => v == null || (typeof v === 'string' && !v.trim());
+  const num = v => (blank(v) || typeof v === 'boolean') ? NaN : Number(typeof v === 'string' ? v.trim() : v);
   const fmt = n => n.toLocaleString('en-US');
 
   function fromHost(rows, roles, shipped) {
@@ -38,30 +41,33 @@
     const val = (r, k) => roles[k] ? r[roles[k]] : undefined;
     // extras: a column counts as a dial when its name (without an aggregation like AVG(...) or "Sum of") is the dial's
     const dialCol = {};
-    (roles.extras || []).forEach(c => { const b = String(c).replace(/^[A-Z]+\((.*)\)$/, '$1').replace(/^(?:sum|average|first|min|max) of /i, '').trim().toLowerCase(); if (DIALS[b] && !dialCol[b]) dialCol[b] = c; });
+    (roles.extras || []).forEach(c => { const b = String(c).replace(/^[A-Z]+\((.*)\)$/, '$1').replace(/^(?:(?:sum|average|minimum|maximum|min|max|median|count(?: \(distinct\))?|standard deviation|variance) of |(?:first|last|earliest|latest) )/i, '').trim().toLowerCase(); if (DIALS[b] && !dialCol[b]) dialCol[b] = c; });
     const unknownExtras = (roles.extras || []).filter(c => !Object.values(dialCol).includes(c));
     if (unknownExtras.length) notes.push(`Extras that aren't a step dial were left out: ${unknownExtras.join(', ')}. Rowdy's dials are semi, gate, chance and ratchet.`);
 
     // velocity: the host may send 0-1, 0-127 (MIDI) or a sum of duplicates; say which, and scale once for the whole set
-    const vels = roles.velocity ? rows.map(r => +val(r, 'velocity')).filter(v => isFinite(v)) : [];
+    // MIDI only when every velocity is a whole number up to 127: one stray 1.5 in a 0-1 song must not mute the rest
+    const vels = roles.velocity ? rows.map(r => num(val(r, 'velocity'))).filter(v => isFinite(v)) : [];
     const vmax = vels.length ? Math.max(...vels) : 1;
-    const scale = vmax > 1 && vmax <= 127 ? 127 : 1;
+    const scale = vmax > 1 && vmax <= 127 && vels.every(v => Number.isInteger(v)) ? 127 : 1;
     if (scale === 127) notes.push('Velocity looked like 0 to 127 (MIDI), so it was divided by 127.');
+    else if (vmax > 1 && vmax <= 127) notes.push(`Some velocities were above 1 (up to ${fmt(vmax)}); those play at full volume. Rowdy's velocity runs from 0 to 1.`);
     if (vmax > 127) notes.push(`Velocity went up to ${fmt(vmax)}, which looks like summed duplicates; values over 1 play at full volume. Set Velocity to Average (or Don't summarize) in the host.`);
 
     const used = new Map(), out = [], seen = new Set();
-    let dropped = 0;
+    let dropped = 0, drumPitch = 0;
     rows.forEach((r, i) => {
       const w = `Row ${i + 1}`;
       const pat = String(val(r, 'pattern') == null || val(r, 'pattern') === '' ? 'host' : val(r, 'pattern'));
       const cRaw = String(val(r, 'channel') == null ? '' : val(r, 'channel')).trim(), c = ch[cRaw] || ch[cRaw.toLowerCase()];
-      const step = +val(r, 'step');
+      const step = num(val(r, 'step'));
       if (!c) { dropped++; refused.push(`${w}: channel "${cRaw}" isn't one of Rowdy's (${T.channels.map(x => x.channel).join(', ')}).`); return; }
-      if (!Number.isInteger(step) || step < 0) { dropped++; refused.push(`${w}: step "${val(r, 'step')}" is not a whole number from 0.`); return; }
-      const vr = val(r, 'velocity'); let v = vr == null || vr === '' ? 0.8 : +vr / scale;   // a blank velocity plays at the default
+      if (!Number.isInteger(step) || step < 0) { dropped++; refused.push(`${w}: step "${blank(val(r, 'step')) ? 'blank' : val(r, 'step')}" is not a whole number from 0.`); return; }
+      const vr = val(r, 'velocity'); let v = blank(vr) ? 0.8 : num(vr) / scale;   // a blank velocity plays at the default
       if (!isFinite(v) || v <= 0) { dropped++; refused.push(`${w}: velocity "${val(r, 'velocity')}" is not above 0.`); return; }
       if (v > 1) v = 1;
       let pitch = '';
+      if (c.kind === 'drum' && !blank(val(r, 'pitch'))) drumPitch++;
       if (c.kind !== 'drum') {
         pitch = pitchName(val(r, 'pitch')) || c.root;
         const m = midi(pitch);
@@ -74,8 +80,8 @@
       const note = {pattern: pat, channel: c.channel, step: String(step), pitch, velocity: String(Math.round(v * 1000) / 1000)};
       for (const k in dialCol) {
         const x = r[dialCol[k]];
-        if (x == null || x === '') continue;
-        const [lo, hi, whole] = DIALS[k], nx = +x;
+        if (blank(x)) continue;
+        const [lo, hi, whole] = DIALS[k], nx = num(x);
         if (!isFinite(nx) || nx < lo || nx > hi || (whole && !Number.isInteger(nx))) { refused.push(`${w}: ${k} "${x}" must be ${whole ? 'a whole number ' : ''}from ${lo} to ${hi}; the note plays without it.`); continue; }
         note[k] = String(nx);
       }
@@ -95,14 +101,15 @@
     const keep = out.filter(n => +n.step < +pats.find(p => p.pattern === n.pattern).steps);
     dropped += out.length - keep.length;
     T.patterns = pats; T.notes = keep;
-    // the song: the shipped order where the host's patterns are the shipped ones, otherwise each pattern once, in the
-    // order the host sent them
+    if (drumPitch) notes.push(`${fmt(drumPitch)} drum note${drumPitch === 1 ? '' : 's'} had a pitch; drums have none, so it was ignored.`);
+    // the song: the shipped order where the host's patterns are the shipped ones, otherwise each pattern once, in
+    // natural name order (so the same rows in another order make the same song)
     const inSong = T.song.filter(s => used.has(s.pattern));
     T.song = inSong.length && [...used.keys()].every(p => inSong.some(s => s.pattern === p))
       ? inSong.map((s, i) => Object.assign({}, s, {order: String(i + 1)}))
-      : pats.map((p, i) => ({order: String(i + 1), pattern: p.pattern, repeats: '1', label: p.name}));
+      : pats.slice().sort((a, b) => String(a.pattern).localeCompare(String(b.pattern), 'en', {numeric: true})).map((p, i) => ({order: String(i + 1), pattern: p.pattern, bars: '1', label: p.name}));
     if (!keep.length && !refused.length) refused.push('No rows arrived. Add Channel and Step (and the rows to play) to the visual.');
-    if (refused.length > 6) { const n = refused.length - 5; refused.splice(5, refused.length, `…and ${n} more rows refused the same way.`); }
+    if (refused.length > 6) { const n = refused.length - 5; refused.splice(5, refused.length, `…and ${n} more like these.`); }
     return {tables: keep.length ? T : null, notes, refused, dropped};
   }
 

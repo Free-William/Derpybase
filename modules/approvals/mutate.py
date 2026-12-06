@@ -30,15 +30,28 @@ M = [
         'keys_of(owner): return [r for r in rows("keys.csv") if r["owner"] == owner]'),
     (P, '    if ledger and req["id"] in used(ledger): raise Refused("already used")', '    pass'),
     (P, '        fd = os.open(os.path.join(d, req["id"]), os.O_CREAT | os.O_EXCL | os.O_WRONLY)', '        fd = os.open(os.path.join(d, req["id"]), os.O_CREAT | os.O_WRONLY)'),
-    (P, 'def covers(req, cmd): return req["cmd"] == cmd_hash(cmd)', 'def covers(req, cmd): return True'),
+    (P, '    if not box: raise Refused("this box doesn\'t know its own name: set DERPY_BOX")\n    want_box = box', '    want_box = box or req["box"]'),
+    (P, '    if os.path.isdir(ledger + ".d"): out |= set(os.listdir(ledger + ".d"))', '    pass'),
+    (P, '        raise Refused("bad command")', '        pass'),
+    (P, 'return subprocess.call(req["cmd"], shell=False)', 'return subprocess.call(" ".join(req["cmd"]), shell=True)'),
+    (P, '        if rest: print("REFUSED: run takes only the token', '        if False: print("REFUSED: run takes only the token'),
+    (P, 'if len(b) != n or b[0] & 0x80 or (n > 1 and b[0] == 0 and not b[1] & 0x80): raise', 'if len(b) != n: raise'),
+    (P, '        if len(cands) != 1:', '        if len(cands) < 1:'),
+    (P, '"enrolled": stamp(now()), "revoked": "pending"})', '"enrolled": stamp(now()), "revoked": ""})'),
+    (P, '    hit["revoked"] = ""', '    pass'),
+    (P, 'k["revoked"] == "pending" and fingerprint(bytes.fromhex(k["pub"])) == " ".join(fp.split()):', 'k["revoked"] == "pending":'),
+    (P, '    if a.cmd == "build-page":\n        print(build_page(a.out, a.rp_id)); return 0', '    if a.cmd == "build-page":\n        return 0'),
+    (P, '        got = fetch(a.box, a.into); print(len(got)', '        got = []; print(len(got)'),
+    (P, '        for o, fp, many in pair(a.box, a.src):', '        for o, fp, many in []:'),
     (P, '        if re.search(g["pattern"], cmd): return g', '        pass'),
     (P, '        if e.get("owner") not in box_owners(box) or keys_of(e["owner"]): continue', '        if e.get("owner") not in box_owners(box): continue'),
     (P, '        if e.get("owner") not in box_owners(box) or keys_of(e["owner"]): continue', '        if keys_of(e["owner"]): continue'),
-    (P, '            if not covers(req, cmd): raise Refused("the approved command is a different command")', '            pass'),
-    (P, '            consume(a.ledger, req, cmd)', '            pass'),
+    (P, '            consume(a.ledger, req)', '            pass'),
+    (P, 'RUN_RE = re.compile(r"^\\s*(?:python3?|py)\\s+\\S*approvals\\.py\\s+run\\s+(\\S+)\\s*$")', 'RUN_RE = re.compile(r"^\\s*(?:python3?|py)\\s+\\S*approvals\\.py\\s+run\\s+(\\S+)")'),
     (J, 'userVerification: "required", timeout: 120000}});\n      const token', 'userVerification: "discouraged", timeout: 120000}});\n      const token'),
     (J, '  if (Object.keys(req).sort().join() !== FIELDS.join() || canonical(req) !== text) throw', '  if (false) throw'),
     (J, 'challenge: await sha256(raw)', 'challenge: await sha256(enc.encode("x"))'),
+    (J, '  b.append(el("pre", "cmd", req.cmd.map(', '  b.append(el("pre", "nocmd", req.cmd.map('),
 ]
 
 
@@ -46,6 +59,10 @@ def suite():
     return subprocess.run([sys.executable, os.path.join(HERE, "test_approvals.py")], capture_output=True, text=True)
 
 
+BROWSER = bool(shutil.which("php") and shutil.which("node"))
+if not BROWSER:
+    print("php or node is missing, so the browser test skips: page mutations are SKIPPED, not judged")
+    M = [m for m in M if m[0] != J]
 base = suite()
 if base.returncode != 0:
     sys.exit("the unmutated suite fails, so no mutation can be judged:\n" + base.stderr[-2000:])

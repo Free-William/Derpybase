@@ -201,6 +201,13 @@ def table_features(table):
         else:
             seen[key] = i
         out[("*row*", i)] = f
+    # the plain rules are features too: the model learns how far to trust each, and can only add to them
+    for r in rules(table):
+        sub, i = r["subject"].rsplit("#", 1)
+        # a table name may hold dots (EIA's 'T07.06'): strip the known prefix, never split on the first dot
+        key = ("*row*", int(i)) if sub.startswith("row:") else (sub[len("cell:%s." % table["name"]):], int(i))
+        if key in out:
+            out[key]["rule:" + r["value"]] = 1.0
     return out
 
 
@@ -361,58 +368,96 @@ def label_rows(table, truth):
     return X, y, kinds, keys
 
 
+FAMILIES = ["numeric", "date", "category", "row"]
+
+
+def family(f):
+    for k in FAMILIES:
+        if f.get("fam:" + k):
+            return k
+    return "row"
+
+
 def train(corpus, out=HERE, seed=0):
+    """One small detector per family (numeric, date, category, row), a kind model, and per-family thresholds chosen
+    on a held-back fifth of the practice tables (the best F1 there). All of it is rows in hunch_weights.csv."""
     rnd = random.Random(seed)
-    X, y, KX, Ky = [], [], [], []
-    for t, truth in practice_tables(corpus, seed):
+    pairs = list(practice_tables(corpus, seed))
+    rnd.shuffle(pairs)
+    cut = len(pairs) // 5
+    val, fit = pairs[:cut], pairs[cut:]
+    X = {k: [] for k in FAMILIES}
+    y = {k: [] for k in FAMILIES}
+    KX, Ky = [], []
+    for t, truth in fit:
         a, b, k, _ = label_rows(t, truth)
         for f, lab, kind in zip(a, b, k):
-            if lab == "yes" or rnd.random() < 0.08:
-                X.append(f)
-                y.append(lab)
+            fam = family(f)
+            if lab == "yes" or rnd.random() < 0.25:
+                X[fam].append(f)
+                y[fam].append(lab)
             if lab == "yes":
                 KX.append(f)
                 Ky.append(kind)
-    det = savant.Logit(["yes", "no"]).fit(X, y)
+    rows = []
+    models = {}
+    for fam in FAMILIES:
+        if "yes" in y[fam]:
+            models[fam] = savant.Logit(["yes", "no"]).fit(X[fam], y[fam], epochs=500)
+            rows += models[fam].rows("detect:" + fam)
     kind = savant.Logit(KINDS).fit(KX, Ky)
-    rows = det.rows("detect") + kind.rows("kind")
+    rows += kind.rows("kind")
+    # thresholds: best F1 per family on the held-back tables
+    scored = {k: [] for k in FAMILIES}
+    for t, truth in val:
+        a, b, _, _ = label_rows(t, truth)
+        for f, lab in zip(a, b):
+            fam = family(f)
+            if fam in models:
+                scored[fam].append((float(models[fam].proba(f)[0]), lab == "yes"))
+    for fam, sc in scored.items():
+        if not sc:
+            continue
+        best = (0.0, 0.5)
+        for th in [x / 100 for x in range(5, 100, 5)]:
+            tp = sum(1 for p, t in sc if p >= th and t)
+            fp = sum(1 for p, t in sc if p >= th and not t)
+            fn = sum(1 for p, t in sc if p < th and t)
+            f1 = 2 * tp / (2 * tp + fp + fn) if tp else 0.0
+            if f1 > best[0]:
+                best = (f1, th)
+        rows.append({"model": "threshold", "feature": fam, "label": "yes", "weight": "%.2f" % best[1]})
     savant.write_csv(os.path.join(out, "hunch_weights.csv"), rows, ["model", "feature", "label", "weight"])
-    return {"cells": len(X), "defects": len(KX), "weights": len(rows)}
+    return {"tables": len(fit), "defects": len(KX), "weights": len(rows)}
 
 
 class Hunches:
-    """Loads hunch_weights.csv. The 8% sampling of clean cells in training is undone by a prior shift, so the
-    threshold reads as a real probability."""
+    """Loads hunch_weights.csv: one detector per family, a kind model, and the thresholds, all rows."""
 
-    def __init__(self, model_dir=HERE, threshold=0.5, sample=0.08):
+    def __init__(self, model_dir=HERE):
         rows = savant.read_csv(os.path.join(model_dir, "hunch_weights.csv"))
-        self.det = savant.Logit.from_rows(rows, "detect")
-        krows = [r for r in rows if r["model"] == "kind"]
-        self.kind = savant.Logit(sorted({r["label"] for r in krows}, key=KINDS.index))
-        for r in krows:
-            self.kind.feat.setdefault(r["feature"], len(self.kind.feat))
-        import numpy as np
-        self.kind.W = np.zeros((len(self.kind.feat), len(self.kind.labels)), dtype=np.float32)
-        for r in krows:
-            self.kind.W[self.kind.feat[r["feature"]], self.kind.labels.index(r["label"])] = float(r["weight"])
-        self.threshold, self.shift = threshold, math.log(sample)
-
-    def p(self, f):
-        q = float(self.det.proba(f)[self.det.labels.index("yes")])
-        q = min(max(q, 1e-9), 1 - 1e-9)
-        logit = math.log(q / (1 - q)) + self.shift
-        return 1 / (1 + math.exp(-logit))
+        self.det = {}
+        for fam in FAMILIES:
+            fr = [dict(r, model="d") for r in rows if r["model"] == "detect:" + fam]
+            if fr:
+                self.det[fam] = savant.Logit.from_rows(fr, "d")
+        self.th = {r["feature"]: float(r["weight"]) for r in rows if r["model"] == "threshold"}
+        self.kind = savant.Logit.from_rows([r for r in rows if r["model"] == "kind"], "kind")
 
     def propose(self, table, at=""):
         out = []
         for (col, i), f in table_features(table).items():
-            p = self.p(f)
-            if p < self.threshold:
+            fam = family(f)
+            m = self.det.get(fam)
+            if m is None:
+                continue
+            p = float(m.proba(f)[m.labels.index("yes")])
+            if p < self.th.get(fam, 0.5):
                 continue
             k, kc = self.kind.predict(f)
             s = ("row:%s#%d" % (table["name"], i)) if col == "*row*" else ("cell:%s.%s#%d" % (table["name"], col, i))
             out.append({"subject": s, "attr": "hunch", "value": k, "origin": "hunches", "status": "proposed",
-                        "note": "p %.2f; %s" % (p, self.det.why(f, "yes")), "learned_at": at})
+                        "note": "p %.2f; %s" % (p, m.why(f, "yes")), "learned_at": at})
         return out
 
 

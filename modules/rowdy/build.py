@@ -258,6 +258,18 @@ def main():
         page = page.replace(k, v)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(page)
+    # ToyView: the portable player (toyview.src.js) with the voices and the shipped rows inside, one file for the
+    # Tableau and Power BI plugins. It is written only for the real rows, not for the test's bad-row builds.
+    if not os.environ.get('ROWDY_OUT'):
+        tv = ('// SPDX-License-Identifier: Apache-2.0\n// Built by modules/rowdy/build.py from toyview.src.js, feel.js\'s voice section '
+              'and rows/*.csv. Do not edit; edit those.\n(function(root){\n"use strict";\nconst VX=(function(){\n' + vcode
+              + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();\nconst SHIPPED=' + js(T)
+              + ';\nconst ToyView=(function(){\n' + open(os.path.join(HERE, 'toyview.src.js'), encoding='utf-8').read()
+              + '\n})();\nif (typeof module === "object" && module.exports) module.exports = ToyView; else root.ToyView = ToyView;\n'
+              '})(typeof window !== "undefined" ? window : this);\n')
+        assert 'innerHTML' not in tv and 'outerHTML' not in tv and 'insertAdjacentHTML' not in tv, 'toyview.js must not use innerHTML'
+        with open(os.path.join(HERE, 'toyview.js'), 'w', encoding='utf-8') as f:
+            f.write(tv)
     print('Rowdy: wrote %s (%d KB) from %s' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024,
           ', '.join('%d %s' % (len(T[t]), t) for t in COLS)))
 

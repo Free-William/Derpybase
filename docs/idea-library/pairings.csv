@@ -1,0 +1,15 @@
+id,title,chart,technique,flex,what,effort
+P-01,Paid-o-gram with a threshold,IIB-02,FD-07,"Receipts + parameters","Proportional squares of paid by specialty; a threshold parameter re-weights them as you drag, and each square opens its claim rows.",M
+P-02,Belief timeline,IIB-12,FD-42,"Every row + status words","Each proposed rule or inferred link is a lane; its status steps from proposed to adopted or refuted, and zigzags show where people kept changing their minds.",M
+P-03,Source spread,IIB-08,FD-11,"Holds + two meanings","Each measure as a dumbbell across sources (low, high, the one we use), held with its reason when the spread is too wide to pick.",M
+P-04,Ghost eras for the layered Sankey,IIB-06,FD-03,"Layers + two clocks","Two eras (2015 to 2017 against 2023 to 2025) as two colours on one Sankey frame, with the other years as ghost trails that fade by distance.",S
+P-05,Beeswarm with links,IIB-09,FD-25,"Hybrids relate()","Providers as a beeswarm by paid, sized by members, with shared-member links drawn on hover; shapes mark in-network and out.",M
+P-06,Decision ledger,IIB-15,FD-49,"Decision trail + corrections","Every decision as a row on a timeline, sortable by recency or by outcome; an overruled one is drawn beside the decision that replaced it.",M
+P-07,Sensitive lanes,IIB-16,FD-33,"Restricted fields + holds","Events over time where restricted or thin cells are gaps with a hatch and a reason, never a guessed mark.",S
+P-08,Scale ladder with you-are-here,IIB-10,FD-38,"Units as rows","Any value (a claim's paid, a year's quads) placed on a log ladder of familiar reference values, each with its source.",S
+P-09,Agreement strip,IIB-17,FD-10,"Blind blends + independence","Each value as a dot strip of the independent builds that produced it, sized by how many agree; disagreement is visible at once.",S
+P-10,Loop lifelines,IIB-01,FD-14,"Flows loops + journeys","Member lifelines on true time where a return to an earlier care setting is a loop under the line, and members who meet at a node on a day are linked.",M
+P-11,Find my cohort,IIB-20,FD-22,"Key-set term + tall side","Two-measure range sliders and attribute pickers that name the members they keep; every tile can use the set.",M
+P-12,Nested nodes,IIB-11,FD-41,"Layers on one scale","Each Sankey node drawn as this year's filled bar inside the outline of the comparison year, so growth and shrinkage read without the deck.",S
+P-13,Honesty dials,IIB-07,FD-23,"Refusals with fixes","Every chart lists its choices (baseline, window, bins, sort) as rows; a dial redraws it under each named trick and shows which refusal catches it.",M
+P-14,Owners and independents,IIB-03,FD-52,"Hybrids relate() + proposed links","A two-sided network (billing organisation to providers, or appeals to rules); lone bubbles are the true independents; inferred links start proposed.",S

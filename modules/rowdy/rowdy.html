@@ -432,6 +432,19 @@ body:not(.feel-calm) .rw-panel .rw-step.now.pulse{animation:rw-pulse .24s ease-o
 header > .logo{order:0}header > .rw-pos{order:1}header > .sp{order:2}header > #feelctl{order:3}
 header > .rw-transport{order:4;flex-basis:100%;gap:8px 10px}
 .rw-num input[type=range]{width:80px}
+
+/* review fix 4: the grid's width follows its steps; the channel names stay in view while the grid scrolls sideways;
+   the head column fits the longest name ("Open hat") beside its sound, mute and solo */
+.rw-grid,.rw-lane{--head:262px;--stepw:24px;min-width:calc(var(--head) + 8px + var(--n,16) * (var(--stepw) + 3px))}
+.rw-grid .rw-head{position:sticky;left:0;z-index:3;align-self:stretch;background:var(--f-panel,#fff)}
+.rw-head select{width:112px}
+@media (max-width:700px){
+  .rw-grid,.rw-lane{--head:160px;--stepw:32px}
+  .rw-panel .rw-step{height:36px}
+  .rw-panel .rw-ms{width:32px;height:32px;min-width:32px;flex:none}
+  .rw-grid .rw-head{gap:3px;padding-right:4px;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+  .rw-panel .rw-name{padding:3px 4px;gap:4px}
+}
 </style>
 </head>
 <body>
@@ -1838,8 +1851,9 @@ function renderPats(){
 }
 function stepLabel(c, ns){ if (!ns.length) return ''; if (c.kind === 'drum') return +ns[0].semi ? (+ns[0].semi > 0 ? '+' : '') + ns[0].semi : ''; if (ns.length > 1) return ns.length + '♪'; return esc(ns[0].pitch.replace(/-?\d$/, '')); }
 function renderGrid(){
-  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`, ae = document.activeElement, refocus = ae && ae.classList && ae.classList.contains('rw-step') && ae.closest('.rw-grid');
+  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`, ae = document.activeElement, refocus = ae && ae.classList && ae.classList.contains('rw-step') && ae.closest('.rw-grid');
   const ruler = `<div class="rw-row rw-rulerrow"><div class="rw-head"><b>${esc(P.name)}</b><small>${n} steps</small></div><div class="rw-ruler" style="grid-template-columns:${cols}" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i data-step="${k}"${k % 4 === 0 ? ' class="beat"' : ''}>${k % 4 === 0 ? k / 4 + 1 : ''}</i>`).join('')}</div></div>`;
+  $('.rw-grid').style.setProperty('--n', n); $('.rw-lane').style.setProperty('--n', n);
   $('.rw-grid').innerHTML = ruler + chans().map(c => { const s = SND(c.sound), m = MIX(c.channel), on = audible(c.channel);
     return `<div class="rw-row${S.sel === c.channel ? ' sel' : ''}${on ? '' : ' off'}" data-ch="${esc(c.channel)}" style="--c:${esc(c.color)}">
       <div class="rw-head"><button type="button" class="rw-name" data-act="select" aria-pressed="${S.sel === c.channel}" title="Open ${esc(c.name)} below the grid"><i aria-hidden="true"></i>${esc(c.name)}</button>
@@ -1851,7 +1865,7 @@ function renderGrid(){
   markStep(S.playing ? S.step : -1); if (refocus) focusStep(); Balls.dirty();
 }
 function renderLane(){
-  const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`; let roll = '';
+  const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`; let roll = '';
   if (c.kind !== 'drum'){ const lo = midi(c.low), hi = midi(c.high), on = {}; R.notes.forEach(x => { if (x.pattern === S.pattern && x.channel === c.channel) on[x.pitch + '@' + x.step] = 1; });
     const rows = []; for (let m = hi; m >= lo; m--){ const nm = nameOf(m), blk = nm.includes('#');
       rows.push(`<div class="rw-key${blk ? ' blk' : ''}${m % 12 === 0 ? ' c' : ''}"><button type="button" class="rw-kl" data-act="key" data-pitch="${nm}" title="Hear ${nm}">${nm}</button><div class="rw-pcs" style="grid-template-columns:${cols}">${Array.from({length: n}, (_, k) => `<button type="button" class="rw-pc${k % 4 === 0 ? ' beat' : ''}" data-pitch="${nm}" data-step="${k}" aria-pressed="${!!on[nm + '@' + k]}" aria-label="${nm} at step ${k + 1}"></button>`).join('')}</div></div>`); }

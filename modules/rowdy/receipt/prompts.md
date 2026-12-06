@@ -14,6 +14,9 @@ did; it adds no features. What each prompt produced is in `round1.md` and `round
 > Commit your work on music-rows (do not push). When you finish, write what you built, what you could not do, and
 > anything you guessed into modules/rowdy/receipt/roundN.md (N is your round), in plain sentences.
 
+Round two's harness note added one line: *"Apply the prompts below in order, one at a time; commit after each one
+(subject "Rowdy 2.N: ..."), and give each prompt its own section in round2.md saying what it changed."*
+
 ## Round one: one prompt
 
 > Make a beat-making toy for DERPYBase in the spirit of the classic electronic step-sequencer apps, with everything

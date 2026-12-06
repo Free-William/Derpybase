@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Rowdy, checked in a real browser on the built page. It builds the page first (and checks that bad rows stop the
+// build), then: the page is drawn from the rows and every edit writes rows; the sounds are feel.js's own voices; sound
+// stays off (and no audio starts) until the person turns it on, and the choice is remembered; the clock plays the rows
+// with swing, mute and solo; the song chains patterns; the mixer renders real, unclipped audio offline; less motion
+// stops every pop; text passes Studio's contrast audit; a phone gets no sideways scroll.
+// Run: node modules/rowdy/test_page.js
+'use strict';
+const path = require('path'), fs = require('fs'), os = require('os'), {spawnSync} = require('child_process');
+let chromium; try { ({chromium} = require('playwright')); } catch (e) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (e2) { console.log('SKIP: Playwright is not installed'); process.exit(0); } }
+const HERE = __dirname, PAGE = path.join(HERE, 'rowdy.html'), BUILD = path.join(HERE, 'build.py'), FEELJS = path.join(HERE, '..', '..', 'semantic-layer', 'ux', 'feel', 'feel.js');
+let pass = 0, fail = 0;
+const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAIL ' + name + (detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 500) : '')); } };
+
+// ---- 0. the build: good rows make the page, each kind of bad row stops it and is named
+const built = spawnSync('python3', [BUILD], {encoding: 'utf-8'});
+ok(built.status === 0 && fs.existsSync(PAGE), 'the build writes rowdy.html from the rows', built.stdout + built.stderr);
+function badBuild(table, edit){ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rowdy-')); fs.cpSync(path.join(HERE, 'rows'), dir, {recursive: true});
+  const f = path.join(dir, table + '.csv'); fs.writeFileSync(f, edit(fs.readFileSync(f, 'utf-8'))); const out = path.join(dir, 'out.html');
+  const r = spawnSync('python3', [BUILD], {encoding: 'utf-8', env: Object.assign({}, process.env, {ROWDY_ROWS: dir, ROWDY_OUT: out})}); return {code: r.status, text: r.stdout + r.stderr, wrote: fs.existsSync(out)}; }
+for (const [table, edit, says, name] of [
+  ['notes', s => s + 'groove,cowbell,3,,0.8\n', /cowbell/, 'a note on a channel that does not exist'],
+  ['notes', s => s + 'groove,kick,16,,0.8\n', /step/, 'a note past the end of its pattern'],
+  ['notes', s => s + 'groove,bass,5,C7,0.8\n', /pitch/, 'a bass note outside the channel\'s range'],
+  ['notes', s => s + 'groove,kick,5,,1.4\n', /velocity/, 'a velocity above 1'],
+  ['song', s => s + '7,chorus,1,\n', /chorus/, 'a song section naming a missing pattern'],
+  ['sounds', s => s.replace('kick_round,Round kick,drum,kick', 'kick_round,Round kick,drum,tuba'), /tuba/, 'a sound whose voice is not one of feel.js\'s'],
+  ['effects', s => s.replace('transport,swing,56', 'transport,swing,90'), /swing/, 'swing beyond 75%'],
+  ['mixer', s => s.replace(/^lead,.*$/m, ''), /lead has no mixer row/, 'a channel with no mixer strip'],
+]){ const r = badBuild(table, edit); ok(r.code === 1 && !r.wrote && says.test(r.text), `the build refuses ${name}`, r.text); }
+
+(async () => {
+  const html = fs.readFileSync(PAGE, 'utf-8'), feelSrc = fs.readFileSync(FEELJS, 'utf-8');
+  const vA = feelSrc.indexOf('const noiseOf = new WeakMap();'), vB = feelSrc.indexOf('FEEL.voices = Object.keys(VOICES);');
+  ok(vA > 0 && html.includes(feelSrc.slice(vA, vB)), 'the page carries feel.js\'s voice section verbatim');
+  ok(html.includes(feelSrc.replace('</script', '<\\/script')), 'the page carries feel.js itself, unchanged');
+  ok(!/https?:\/\/(?!www\.w3\.org)/.test(html.replace(/\/\/[^\n]*\n/g, '\n')) && !/<(script|link)[^>]+(src|href)=/.test(html), 'one self-contained file: no scripts, styles or sounds fetched from anywhere');
+  ok(!/\b(FL Studio|Fruity|Ableton|Logic Pro|GarageBand|Roland|TR-808|TR-909|Maschine|Bitwig|Reason|BandLab|Groovebox)\b/i.test(html.replace(feelSrc, '')), 'no other product\'s name in the page');
+
+  const browser = await chromium.launch();
+  const open = async (o = {}, ctx0) => { const ctx = ctx0 || await browser.newContext(Object.assign({viewport: {width: 1400, height: 1000}}, o));
+    if (!ctx0) await ctx.addInitScript(() => { window.__acs = 0; const A = window.AudioContext; if (A) window.AudioContext = class extends A { constructor(...a){ super(...a); window.__acs++; } }; });
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto('file://' + PAGE); await p.waitForFunction(() => window.ROWDY && document.querySelector('.rw-step')); p.ctx = ctx; return p; };
+  const rows = (p, t) => p.evaluate(t => ROWDY.rows()[t], t);
+  const shipped = {}; for (const t of ['sounds', 'channels', 'mixer', 'effects', 'patterns', 'notes', 'song']){ const L = fs.readFileSync(path.join(HERE, 'rows', t + '.csv'), 'utf-8').trim().split('\n'); shipped[t] = L.length - 1; }
+
+  // ---- 1. drawn from the rows
+  let p = await open();
+  const D = await p.evaluate(() => { const R = ROWDY.rows(), pat = ROWDY.state.pattern, steps = new Set(R.notes.filter(n => n.pattern === pat).map(n => n.channel + '@' + n.step));
+    return {chRows: document.querySelectorAll('.rw-grid .rw-row[data-ch]').length, channels: R.channels.length, on: document.querySelectorAll('.rw-grid .rw-step[aria-pressed=true]').length, want: steps.size,
+      chips: document.querySelectorAll('.rw-chip').length, pats: R.patterns.length, secs: document.querySelectorAll('.rw-sec').length, song: R.song.length, strips: document.querySelectorAll('.rw-strip[data-ch]').length,
+      kinds: [...new Set(R.channels.map(c => c.kind))].sort(), title: document.title, bpm: document.querySelector('[data-fx="transport.bpm"]').value, sum: document.querySelector('.rw-rows summary').textContent}; });
+  ok(D.chRows === D.channels && D.channels === shipped.channels, 'one grid row per channel row', D);
+  ok(D.on === D.want && D.want > 0, 'the lit steps are exactly the pattern\'s note rows', D);
+  ok(D.chips === shipped.patterns && D.secs === shipped.song && D.strips === shipped.mixer, 'a chip per pattern, a block per song section, a mixer strip per channel', D);
+  ok(JSON.stringify(D.kinds) === JSON.stringify(['bass', 'chords', 'drum', 'lead']), 'channels include drums, bass, chords and a lead', D.kinds);
+  ok(/Rowdy/.test(D.title) && D.bpm === '100' && /138 notes/.test(D.sum), 'the title, the tempo and the rows count come from the rows', D);
+  ok(await p.evaluate(() => { const R = ROWDY.rows(); return R.sounds.every(s => ROWDY_VOICES.names.includes(s.voice)) && ROWDY.voicesUsed().length >= 10; }), 'every sound is one of feel.js\'s voices (ten or more of them in use)');
+
+  // ---- 2. sound is off until asked for, and no audio starts
+  ok(await p.evaluate(() => FEEL.sound === false && !document.querySelector('.rw-quiet').hidden && document.getElementById('feelsound').getAttribute('aria-pressed') === 'false'), 'sound is off at first, and the page says it plays silently');
+  await p.click('[data-act="play"]'); await p.waitForTimeout(700);
+  const Q = await p.evaluate(() => ({playing: ROWDY.state.playing, step: ROWDY.state.step, fired: ROWDY.state.fired, audio: !!ROWDY.audio(), acs: window.__acs, pressed: document.querySelector('[data-act="play"]').getAttribute('aria-pressed'), now: document.querySelectorAll('.rw-step.now').length}));
+  ok(Q.playing && Q.step >= 0 && Q.fired > 0 && Q.pressed === 'true', 'Play runs the beat with sound off', Q);
+  ok(!Q.audio && Q.acs === 0, 'with sound off no AudioContext is ever made', Q);
+  ok(Q.now === D.channels, 'the playhead lights its column in every channel', Q);
+  await p.keyboard.press('Space'); ok(await p.evaluate(() => !ROWDY.state.playing), 'Space stops (and starts) the beat');
+
+  // ---- 3. the clock plays the rows: one bar logs exactly the pattern's notes, swing delays the odd sixteenths
+  const bar = await p.evaluate(async () => { const S = ROWDY.state, R = ROWDY.rows(); document.querySelector('[data-fx="transport.bpm"]').value = 240; document.querySelector('[data-fx="transport.bpm"]').dispatchEvent(new Event('change', {bubbles: true}));
+    S.log.length = 0; ROWDY.start(); await new Promise(r => setTimeout(r, 4000 + 300)); ROWDY.stop();
+    const want = R.notes.filter(n => n.pattern === S.pattern).length, first = S.log.filter(e => e.t < S.log[0].t + 16 * ROWDY.stepDur() - .001);
+    const t0 = S.log.find(e => e.step === 0).t, odd = S.log.find(e => e.step === 2 + 1) || null;
+    return {got: first.length, want, bpm: R.effects.find(e => e.param === 'bpm').value, sw: ROWDY.swingAt(1) / ROWDY.stepDur(), even: ROWDY.swingAt(2)}; });
+  ok(bar.bpm === '240' && bar.got === bar.want, 'one bar plays every note row of the pattern once (the tempo box wrote its row)', bar);
+  ok(Math.abs(bar.sw - .12) < 1e-9 && bar.even === 0, 'swing 56% pushes every second sixteenth 12% of a step late, and leaves the others', bar);
+  ok(await p.evaluate(() => { const R = ROWDY.rows(), e = R.effects.find(x => x.param === 'swing'); const was = e.value; e.value = '50'; const z = ROWDY.swingAt(3); e.value = '75'; const h = ROWDY.swingAt(3) / ROWDY.stepDur(); e.value = was; return z === 0 && Math.abs(h - .5) < 1e-9; }), '50% is straight and 75% is a dotted sixteenth');
+
+  // ---- 4. editing the grid edits rows
+  const n0 = (await rows(p, 'notes')).length;
+  const cell = '.rw-row[data-ch="snare"] .rw-step[data-step="7"]';
+  ok(await p.getAttribute(cell, 'aria-pressed') === 'false', 'the snare\'s step 8 starts empty in the intro');
+  await p.click(cell);
+  let N = await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === ROWDY.state.pattern && n.channel === 'snare' && n.step === '7'));
+  ok(N.length === 1 && N[0].velocity === '0.8' && N[0].pitch === '' && await p.getAttribute(cell, 'aria-pressed') === 'true', 'a click on a step adds one note row', N);
+  ok(await p.evaluate(() => /139 notes/.test(document.querySelector('.rw-rows summary').textContent)), 'the rows panel counts the new row');
+  ok(await p.evaluate(() => ROWDY.toCSV('notes').includes('intro,snare,7,,0.8')), 'the downloadable notes.csv holds the new row');
+  await p.click(cell); ok((await rows(p, 'notes')).length === n0, 'a second click takes the row out again');
+
+  // velocity per step: drag the lane
+  await p.click('.rw-row[data-ch="kick"] .rw-name');
+  const vb = await (await p.$('.rw-vel')).boundingBox();
+  await p.mouse.move(vb.x + vb.width / 32, vb.y + vb.height * .75); await p.mouse.down(); await p.mouse.move(vb.x + vb.width / 32 + 2, vb.y + vb.height * .7); await p.mouse.up();
+  const kv = await p.evaluate(() => ROWDY.rows().notes.find(n => n.pattern === 'intro' && n.channel === 'kick' && n.step === '0').velocity);
+  ok(Math.abs(+kv - .3) < .06, 'dragging the velocity lane writes the step\'s velocity', kv);
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('.rw-row[data-ch="kick"] .rw-step[data-step="0"]')).getPropertyValue('--v').trim()) === kv, 'the step shows its new velocity');
+  await p.focus('.rw-vb[data-step="0"]'); await p.keyboard.press('ArrowUp');
+  ok(Math.abs(await p.evaluate(() => +ROWDY.rows().notes.find(n => n.pattern === 'intro' && n.channel === 'kick' && n.step === '0').velocity) - (+kv + .05)) < 1e-9, 'arrow keys on a velocity bar nudge it');
+
+  // piano roll: the bass takes one note a step, chords take several
+  await p.click('.rw-row[data-ch="bass"] .rw-name');
+  await p.click('.rw-pc[data-pitch="C2"][data-step="4"]'); await p.click('.rw-pc[data-pitch="D2"][data-step="4"]');
+  N = await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'bass' && n.step === '4').map(n => n.pitch));
+  ok(JSON.stringify(N) === '["D2"]', 'a bass step holds one note: a second pitch replaces the first', N);
+  await p.click('.rw-row[data-ch="chords"] .rw-name');
+  for (const x of ['C4', 'E4', 'G4']) await p.click(`.rw-pc[data-pitch="${x}"][data-step="12"]`);
+  N = await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'chords' && n.step === '12').map(n => n.pitch));
+  ok(JSON.stringify(N) === '["C4","E4","G4"]', 'a chords step holds a whole chord, one row per note', N);
+  ok(await p.evaluate(() => document.querySelector('.rw-row[data-ch="chords"] .rw-step[data-step="12"] span').textContent) === '3♪', 'the grid shows the chord as three notes');
+
+  // sounds: a channel's instrument is a choice from sounds.csv of its kind
+  await p.selectOption('.rw-row[data-ch="lead"] select[data-sound]', 'lead_la');
+  ok(await p.evaluate(() => ROWDY.rows().channels.find(c => c.channel === 'lead').sound) === 'lead_la', 'choosing a sound writes the channel row');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.rw-row[data-ch="kick"] select[data-sound] option')].every(o => ROWDY.rows().sounds.find(s => s.sound === o.value).kind === 'drum')), 'a drum channel offers only drum sounds');
+
+  // ---- 5. patterns
+  await p.click('[data-act="patdup"]');
+  let P = await p.evaluate(() => ({pats: ROWDY.rows().patterns.length, cur: ROWDY.state.pattern, n: ROWDY.rows().notes.filter(n => n.pattern === ROWDY.state.pattern).length, src: ROWDY.rows().notes.filter(n => n.pattern === 'intro').length}));
+  ok(P.pats === shipped.patterns + 1 && P.n === P.src && P.cur !== 'intro', 'Duplicate makes a pattern row and copies every note row', P);
+  await p.fill('[data-patname]', 'Intro two'); await p.press('[data-patname]', 'Enter'); await p.click('.rw-pats h2');
+  ok(await p.evaluate(() => ROWDY.rows().patterns.find(x => x.pattern === ROWDY.state.pattern).name) === 'Intro two', 'renaming writes the pattern row');
+  await p.selectOption('[data-patsteps]', '8');
+  ok(await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === ROWDY.state.pattern).every(n => +n.step < 8) && document.querySelectorAll('.rw-row[data-ch="kick"] .rw-step').length === 8), 'eight steps: the grid shrinks and notes past the end go');
+  await p.click('[data-act="patdel"]');
+  ok((await rows(p, 'patterns')).length === shipped.patterns, 'Delete removes the pattern row');
+
+  // ---- 6. the song chains patterns
+  await p.click('.rw-chip[data-pat="break"]'); await p.click('[data-act="secadd"]');
+  let L = await p.evaluate(() => ROWDY.rows().song.slice().sort((a, b) => a.order - b.order));
+  ok(L.length === shipped.song + 1 && L[L.length - 1].pattern === 'break' && L[L.length - 1].order === String(L.length), 'Add puts a section row at the end', L.slice(-1));
+  await p.click(`.rw-sec[data-sec="${L.length - 1}"] [data-act="secmore"]`); await p.click(`.rw-sec[data-sec="${L.length - 1}"] [data-act="secleft"]`);
+  L = await p.evaluate(() => ROWDY.rows().song.slice().sort((a, b) => a.order - b.order).map(s => s.pattern + 'x' + s.repeats));
+  ok(L[L.length - 2] === 'breakx2' && L[L.length - 1] === 'liftx2', 'repeats and order are rows the section buttons write', L);
+  await p.click(`.rw-sec[data-sec="${L.length - 2}"] [data-act="secdel"]`);
+  ok((await rows(p, 'song')).length === shipped.song, 'remove takes the section row out');
+  const walk = await p.evaluate(() => { const S = ROWDY.state; S.mode = 'song'; const out = []; let pos = {sec: 0, rep: 0, step: 0}; for (let i = 0; i < 16 * 9; i++){ if (pos.step === 0) out.push(ROWDY.rows().song.slice().sort((a, b) => a.order - b.order)[pos.sec].pattern); pos = ROWDY.advance(pos); } S.mode = 'pattern'; return out; });
+  ok(JSON.stringify(walk) === JSON.stringify(['intro', 'groove', 'groove', 'lift', 'lift', 'break', 'groove', 'lift', 'lift']), 'in song mode the clock walks the sections in order, each as many bars as its repeats', walk);
+  await p.click('[data-mode="song"]'); await p.click('.rw-sec[data-sec="3"] .rw-secgo'); await p.click('[data-act="play"]'); await p.waitForTimeout(500);
+  const sg = await p.evaluate(() => ({pat: ROWDY.state.pattern, log: [...new Set(ROWDY.state.log.slice(-20).map(e => e.pattern))], now: document.querySelector('.rw-sec.now') && document.querySelector('.rw-sec.now').dataset.sec}));
+  await p.click('[data-act="play"]'); await p.click('[data-mode="pattern"]');
+  ok(sg.pat === 'break' && sg.log.join() === 'break' && sg.now === '3', 'a section clicked in song mode plays from there, and the grid follows it', sg);
+
+  // ---- 7. the mixer: rows, mute and solo
+  await p.evaluate(() => { const i = document.querySelector('[data-mix="hat.level"]'); i.value = .2; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); });
+  ok((await rows(p, 'mixer')).find(m => m.channel === 'hat').level === '0.2', 'a level dial writes the mixer row');
+  await p.click('.rw-strip[data-ch="kick"] [data-act="mute"]');
+  ok(await p.evaluate(() => ROWDY.rows().mixer.find(m => m.channel === 'kick').mute === '1' && !ROWDY.audible('kick') && document.querySelector('.rw-row[data-ch="kick"]').classList.contains('off')), 'mute writes the row and dims the channel');
+  await p.click('.rw-row[data-ch="kick"] [data-act="solo"]'); await p.click('.rw-row[data-ch="snare"] [data-act="solo"]');
+  ok(await p.evaluate(() => ROWDY.audible('kick') && ROWDY.audible('snare') && !ROWDY.audible('hat') && !ROWDY.audible('bass')), 'solo wins over mute, and two solos add up');
+  const solo = await p.evaluate(async () => { const S = ROWDY.state; S.pattern = 'groove'; S.log.length = 0; ROWDY.start(); await new Promise(r => setTimeout(r, 1200)); ROWDY.stop(); return [...new Set(S.log.map(e => e.channel))].sort(); });
+  ok(JSON.stringify(solo) === '["kick","snare"]', 'only the soloed channels play', solo);
+  for (const [c, a] of [['kick', 'solo'], ['snare', 'solo'], ['kick', 'mute']]) await p.click(`.rw-row[data-ch="${c}"] [data-act="${a}"]`);
+  ok(D.channels === (await p.evaluate(() => ROWDY.rows().channels.filter(c => ROWDY.audible(c.channel)).length)), 'with no solo and no mute every channel plays again');
+
+  // ---- 8. remembered: the edits survive a reload; Back to the shipped rows undoes them
+  await p.reload(); await p.waitForFunction(() => window.ROWDY && document.querySelector('.rw-step'));
+  ok(await p.evaluate(() => ROWDY.rows().channels.find(c => c.channel === 'lead').sound === 'lead_la' && ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'chords' && n.step === '12')), 'the edited rows are still there after a reload');
+  await p.click('.rw-rows summary'); await p.click('[data-act="reset"]');
+  ok(JSON.stringify(await p.evaluate(() => ROWDY.rows())) === JSON.stringify(await p.evaluate(() => ROWDY_ROWS)), 'Back to the shipped rows restores every table');
+
+  // ---- 9. CSV out and back in; a bad file is refused and changes nothing
+  const csv = await p.evaluate(() => ROWDY.toCSV('notes'));
+  ok(csv === fs.readFileSync(path.join(HERE, 'rows', 'notes.csv'), 'utf-8'), 'the page writes notes.csv byte for byte as it shipped');
+  await p.click('[data-act="rowstab"][data-t="song"]');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rowdy-in-')); fs.writeFileSync(path.join(tmp, 'song.csv'), 'order,pattern,repeats,label\n1,lift,3,Only\n'); fs.writeFileSync(path.join(tmp, 'bad.csv'), 'order,pattern,repeats,label\n1,nowhere,3,\n');
+  await p.setInputFiles('[data-load="song"]', path.join(tmp, 'bad.csv')); await p.waitForTimeout(200);
+  ok(/Not loaded/.test(await p.textContent('.rw-loadmsg')) && (await rows(p, 'song')).length === shipped.song, 'a song.csv naming a missing pattern is refused and nothing changes', await p.textContent('.rw-loadmsg'));
+  await p.setInputFiles('[data-load="song"]', path.join(tmp, 'song.csv')); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => ROWDY.rows().song.length === 1 && document.querySelectorAll('.rw-sec').length === 1 && /Lift × 3/.test(document.querySelector('.rw-sec').textContent)), 'a loaded song.csv redraws the song');
+  await p.click('[data-act="reset"]');
+  ok(p.errs.length === 0, 'no script errors in the whole session', p.errs);
+
+  // ---- 10. contrast: Studio's own audit on Rowdy, in the default theme and a dark one
+  ok((await p.evaluate(() => FEEL.audit())).length === 0, 'every piece of text passes WCAG AA (FEEL.audit) in the Studio theme', await p.evaluate(() => FEEL.audit()));
+  const themes = await p.evaluate(() => FEEL.rows.themes.map(t => t.theme)), failing = [];
+  for (const t of themes){ await p.evaluate(t => FEEL.setTheme(t), t); await p.waitForTimeout(300); const a = await p.evaluate(() => FEEL.audit()); if (a.length) failing.push([t, a.slice(0, 2)]); } // the wait lets colour transitions finish
+  ok(themes.length >= 15 && !failing.length, `the audit passes in all ${themes.length} of Studio's themes, dark ones included`, failing);
+  await p.evaluate(() => FEEL.setTheme('studio'));
+  await p.ctx.close();
+
+  // ---- 11. sound on: real audio through the mixer, remembered across reloads
+  p = await open();
+  await p.click('#feelsound');
+  ok(await p.evaluate(() => FEEL.sound === true && localStorage.getItem('derpy-sound') === 'on' && document.querySelector('.rw-quiet').hidden), 'Studio\'s Sound button turns Rowdy\'s sound on, and the notice goes');
+  await p.click('[data-act="play"]'); await p.waitForTimeout(500);
+  const live = await p.evaluate(() => ({audio: !!ROWDY.audio(), acs: window.__acs, strips: Object.keys(ROWDY.audio().ch).length})); await p.click('[data-act="play"]');
+  ok(live.audio && live.strips === D.channels, 'with sound on Play builds the mixer: one strip per channel', live);
+  const off = await p.evaluate(() => ROWDY.render('groove'));
+  ok(off.played === (await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'groove').length)) && off.peak > .005 && off.peak < .9 && off.rms > .0005, 'a bar of the groove renders offline through feel.js\'s voices: audible and never clipping', off);
+  const quiet = await p.evaluate(async () => { ROWDY.rows().mixer.forEach(m => { m.mute = '1'; }); const r = await ROWDY.render('groove'); ROWDY.rows().mixer.forEach(m => { m.mute = '0'; }); return r; });
+  ok(quiet.played === 0 && quiet.peak < 1e-6, 'every channel muted renders silence', quiet);
+  const p2 = await open({}, p.ctx);
+  ok(await p2.evaluate(() => FEEL.sound === true && document.querySelector('.rw-quiet').hidden), 'the sound choice is remembered when the page opens again');
+  await p.evaluate(() => FEEL.setSound(false));
+  ok(await p.evaluate(() => FEEL.sound === false && localStorage.getItem('derpy-sound') === 'off'), 'turning sound off is remembered too');
+  await p.ctx.close();
+
+  // ---- 12. less motion: no pops, meters are numbers; with full motion the pops run
+  const motion = async reduced => { const q = await open({reducedMotion: reduced});
+    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const out = {anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), running: document.getAnimations().length}; ROWDY.stop(); return out; });
+    await q.ctx.close(); return r; };
+  const still = await motion('reduce'), moving = await motion('no-preference');
+  ok(still.calm && still.anims === 0 && still.running === 0 && still.num, 'with reduced motion nothing pops or bounces and meters show numbers', still);
+  ok(!moving.calm && moving.anims > 0 && !moving.num, 'with full motion steps pop as they play', moving);
+
+  // ---- 13. a phone: no sideways scroll on the page; the grid scrolls in its own panel
+  p = await open({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
+  const ph = await p.evaluate(() => ({doc: document.documentElement.scrollWidth, grid: document.querySelector('.rw-gridwrap').scrollWidth > document.querySelector('.rw-gridwrap').clientWidth, step: document.querySelector('.rw-step').getBoundingClientRect().width}));
+  ok(ph.doc <= 391 && ph.grid && ph.step >= 20, 'at phone width the page fits and the grid scrolls inside its panel', ph);
+  await p.tap('.rw-row[data-ch="hat"] .rw-step[data-step="1"]');
+  ok(await p.evaluate(() => ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'hat' && n.step === '1')), 'a tap on a step works on a phone');
+  ok(p.errs.length === 0, 'no script errors on the phone', p.errs);
+  await p.ctx.close();
+
+  await browser.close();
+  console.log(`${pass} passed, ${fail} failed`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.log('FAIL (crash) ' + (e && e.stack || e)); process.exit(1); });

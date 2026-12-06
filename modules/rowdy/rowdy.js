@@ -1,0 +1,349 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Rowdy: a beat-making toy whose song is rows. Seven tables (sounds, channels, mixer, effects, patterns, notes, song)
+// arrive as window.ROWDY_ROWS; the page is drawn from them and every edit writes them, so the CSV you download is the
+// song you hear. Every sound is one of feel.js's own voices (window.ROWDY_VOICES, copied from feel.js by build.py),
+// routed through a mixer of Web Audio nodes: a filter, level, pan and two sends per channel, a tempo-synced echo, a
+// room and a master with a soft low-pass and a gentle limiter. Sound stays off until the person turns it on with
+// Studio's own Sound button (FEEL.sound, remembered by feel.js); the beat still runs silently and says so. Less motion
+// (the system setting or the Feel menu, FEEL.calm()) stops every pop and bounce and shows meters as numbers.
+'use strict';
+(function(){
+const FEEL = window.FEEL, VX = window.ROWDY_VOICES, COLS = window.ROWDY_COLS, SHIPPED = window.ROWDY_ROWS;
+if (!FEEL || !VX || !COLS || !SHIPPED) return;
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const fmt = v => String(Math.round(v * 100) / 100);
+const say = t => FEEL.announce && FEEL.announce(t);
+const KEY = 'rowdy-rows';
+
+// ------------------------------------------------------------------ notes and pitches
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+function midi(n){ const m = /^([A-G])(#|b)?(-?\d)$/.exec(n || ''); return m ? 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; }
+const nameOf = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+const hzOf = m => 440 * Math.pow(2, (m - 69) / 12);
+
+// ------------------------------------------------------------------ the rows
+const STEPS = [8, 12, 16, 24, 32];
+const FXR = {'transport.bpm': [40, 240], 'transport.swing': [50, 75], 'echo.steps': [1, 8], 'echo.feedback': [0, .85], 'echo.tone': [0, 1], 'reverb.seconds': [.2, 5], 'master.level': [0, 1], 'master.tone': [0, 1], 'master.limit': [-40, 0]};
+const MIXR = {level: [0, 1], pan: [-1, 1], mute: [0, 1], solo: [0, 1], echo: [0, 1], reverb: [0, 1], tone: [0, 1]};
+// Every problem in a set of tables, as sentences (the same rules build.py holds the shipped rows to). Empty means it plays.
+function problems(T){
+  const bad = [], inR = (v, [lo, hi]) => v !== '' && !isNaN(+v) && +v >= lo && +v <= hi;
+  for (const t in COLS) if (!Array.isArray(T[t])) bad.push(`${t}: the table is missing`);
+  if (bad.length) return bad;
+  const by = (t, k) => { const o = {}; T[t].forEach(r => { if (o[r[k]]) bad.push(`${t}: ${k} ${r[k]} appears twice`); o[r[k]] = r; }); return o; };
+  const snd = by('sounds', 'sound'), ch = by('channels', 'channel'), pat = by('patterns', 'pattern'), mix = by('mixer', 'channel');
+  T.sounds.forEach(r => { if (!VX.voices[r.voice]) bad.push(`sound ${r.sound}: voice "${r.voice}" is not one of feel.js's voices`); if (r.kind === 'drum' && !(+r.hz > 0)) bad.push(`sound ${r.sound}: a drum needs its pitch in hz`); });
+  T.channels.forEach(r => { const s = snd[r.sound]; if (!s) bad.push(`channel ${r.channel}: sound "${r.sound}" is not in sounds`); else if (s.kind !== r.kind) bad.push(`channel ${r.channel}: is ${r.kind} but its sound is ${s.kind}`);
+    if (!mix[r.channel]) bad.push(`channel ${r.channel} has no mixer row`); if (!/^#[0-9a-f]{6}$/i.test(r.color)) bad.push(`channel ${r.channel}: colour is not #rrggbb`);
+    if (r.kind !== 'drum'){ const lo = midi(r.low), hi = midi(r.high), ro = midi(r.root); if (lo == null || hi == null || ro == null || ro < lo || ro > hi) bad.push(`channel ${r.channel}: root, low and high must be notes with low <= root <= high`); } });
+  T.mixer.forEach(r => { if (!ch[r.channel]) bad.push(`mixer: channel "${r.channel}" is not in channels`); for (const k in MIXR) if (!inR(r[k], MIXR[k])) bad.push(`mixer ${r.channel}: ${k} must be between ${MIXR[k][0]} and ${MIXR[k][1]}`); });
+  for (const k in FXR){ const [u, p] = k.split('.'), r = T.effects.find(e => e.unit === u && e.param === p); if (!r) bad.push(`effects: no row for ${u} ${p}`); else if (!inR(r.value, FXR[k])) bad.push(`effects: ${u} ${p} must be between ${FXR[k][0]} and ${FXR[k][1]}`); }
+  T.patterns.forEach(r => { if (!STEPS.includes(+r.steps)) bad.push(`pattern ${r.pattern}: steps must be one of ${STEPS.join(', ')}`); });
+  const seen = new Set();
+  T.notes.forEach((r, i) => { const p = pat[r.pattern], c = ch[r.channel], w = `notes row ${i + 2}`; if (!p){ bad.push(`${w}: pattern "${r.pattern}" is not in patterns`); return; } if (!c){ bad.push(`${w}: channel "${r.channel}" is not in channels`); return; }
+    if (!/^\d+$/.test(r.step) || +r.step >= +p.steps) bad.push(`${w}: step ${r.step} is outside pattern ${r.pattern}`);
+    if (!(+r.velocity > 0 && +r.velocity <= 1)) bad.push(`${w}: velocity must be above 0 and at most 1`);
+    if (c.kind === 'drum'){ if (r.pitch) bad.push(`${w}: ${c.channel} is a drum, so its notes have no pitch`); }
+    else { const m = midi(r.pitch); if (m == null || m < midi(c.low) || m > midi(c.high)) bad.push(`${w}: pitch "${r.pitch}" is not between ${c.low} and ${c.high}`); }
+    const k = [r.pattern, r.channel, r.step, c.poly === '1' ? r.pitch : ''].join('|'); if (seen.has(k)) bad.push(`${w}: ${c.channel} already has a note at step ${r.step} in ${r.pattern}`); seen.add(k); });
+  T.song.forEach(r => { if (!pat[r.pattern]) bad.push(`song section ${r.order}: pattern "${r.pattern}" is not in patterns`); if (!/^\d+$/.test(r.repeats) || +r.repeats < 1 || +r.repeats > 16) bad.push(`song section ${r.order}: repeats must be 1 to 16`); });
+  if (!T.song.length) bad.push('song: it needs at least one section'); if (!T.patterns.length) bad.push('patterns: it needs at least one pattern');
+  return bad;
+}
+function loadRows(){ try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && !problems(s).length) return s; } catch (e) {} return clone(SHIPPED); }
+let R = loadRows();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} };
+const chans = () => R.channels.slice().sort((a, b) => +a.order - +b.order);
+const CH = id => R.channels.find(c => c.channel === id), SND = id => R.sounds.find(s => s.sound === id), MIX = id => R.mixer.find(m => m.channel === id), PAT = id => R.patterns.find(p => p.pattern === id);
+const songList = () => R.song.slice().sort((a, b) => +a.order - +b.order);
+function fx(u, p){ const r = R.effects.find(e => e.unit === u && e.param === p); return r ? +r.value : 0; }
+function setFx(u, p, v){ const r = R.effects.find(e => e.unit === u && e.param === p), b = FXR[u + '.' + p]; if (r) r.value = fmt(Math.max(b[0], Math.min(b[1], v))); }
+const notesAt = (p, c, s) => R.notes.filter(n => n.pattern === p && n.channel === c && +n.step === s);
+const audible = id => { const m = MIX(id); if (!m) return false; return R.mixer.some(x => x.solo === '1') ? m.solo === '1' : m.mute !== '1'; }; // solo wins over mute; solos add up
+function tidy(){ const po = {}, co = {}; R.patterns.forEach((p, i) => { po[p.pattern] = i; }); chans().forEach((c, i) => { co[c.channel] = i; });
+  R.notes.sort((a, b) => po[a.pattern] - po[b.pattern] || co[a.channel] - co[b.channel] || a.step - b.step || (midi(a.pitch) || 0) - (midi(b.pitch) || 0));
+  songList().forEach((s, i) => { s.order = String(i + 1); }); R.song.sort((a, b) => a.order - b.order); }
+
+// ------------------------------------------------------------------ the sound: feel.js's voices through a mixer
+// A voice that takes its pitch as p.f gets the note's frequency; the others play their first scale note, transposed
+// (feel.js's MOD.k) to the note. VROOT is the pitch each of those plays at p.i = 0, read from feel.js's recipes.
+const FVOICE = {kick: 1, snare: 1, clap: 1, hat: 1, ohat: 1, shake: 1, pluck: 1, chime: 1};
+const VROOT = {ping: 523.25, bell: 523.25, note: 523.25, mark: 523.25, blip: 523.25, boop: 392.44, la: 392.44, squelch: 261.63, doo: 261.63};
+const cut = t => 120 * Math.pow(100, t); // a 0..1 tone dial to a low-pass cutoff, 120 Hz to 12 kHz
+const vol = () => FEEL.volume * 2.2; // the same loudness as Studio's cues (feel.js master)
+const stepDur = () => 60 / fx('transport', 'bpm') / 4;
+const swingAt = step => step % 2 ? (fx('transport', 'swing') / 50 - 1) * stepDur() : 0; // 50% straight, 66.7% a triplet feel, 75% a dotted sixteenth
+function impulse(C, sec){ const n = Math.max(1, Math.floor(C.sampleRate * sec)), b = C.createBuffer(2, n, C.sampleRate); let s = 9137;
+  for (let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for (let i = 0; i < n; i++){ s = (s * 16807) % 2147483647; d[i] = (s / 1073741823.5 - 1) * Math.pow(1 - i / n, 3.2) * .5; } } return b; }
+function strip(G, id){ const C = G.C, inp = C.createGain(), f = C.createBiquadFilter(), lvl = C.createGain(), pan = C.createStereoPanner(), es = C.createGain(), rs = C.createGain(), an = C.createAnalyser();
+  an.fftSize = 512; f.type = 'lowpass'; f.Q.value = .7; inp.connect(f); f.connect(lvl); lvl.connect(pan); pan.connect(G.mIn); pan.connect(es); es.connect(G.eIn); pan.connect(rs); rs.connect(G.rIn); pan.connect(an);
+  return (G.ch[id] = {inp, f, lvl, pan, es, rs, an}); }
+function graph(C, offline){
+  const G = {C, offline: !!offline, ch: {}, rvLen: 0};
+  G.mIn = C.createGain(); G.lp = C.createBiquadFilter(); G.mLvl = C.createGain(); G.lim = C.createDynamicsCompressor(); G.an = C.createAnalyser();
+  G.lp.type = 'lowpass'; G.lp.Q.value = .5; G.lim.ratio.value = 6; G.lim.knee.value = 8; G.lim.attack.value = .003; G.lim.release.value = .15;
+  G.mIn.connect(G.lp); G.lp.connect(G.mLvl); G.mLvl.connect(G.lim); G.lim.connect(G.an); G.an.connect(C.destination);
+  G.eIn = C.createGain(); G.dl = C.createDelay(4); G.fb = C.createGain(); G.et = C.createBiquadFilter(); G.et.type = 'lowpass';
+  G.eIn.connect(G.dl); G.dl.connect(G.et); G.et.connect(G.fb); G.fb.connect(G.dl); G.et.connect(G.mIn);
+  G.rIn = C.createGain(); G.rv = C.createConvolver(); G.rIn.connect(G.rv); G.rv.connect(G.mIn);
+  chans().forEach(c => strip(G, c.channel)); apply(G, true); return G;
+}
+function apply(G, now){ if (!G) return; const t = G.C.currentTime, set = (p, v) => { if (now || G.offline) p.value = v; else p.setTargetAtTime(v, t, .012); };
+  chans().forEach(c => { const s = G.ch[c.channel] || strip(G, c.channel), m = MIX(c.channel);
+    set(s.lvl.gain, audible(c.channel) ? +m.level : 0); set(s.pan.pan, +m.pan); set(s.es.gain, +m.echo); set(s.rs.gain, +m.reverb); set(s.f.frequency, cut(+m.tone)); });
+  set(G.dl.delayTime, Math.min(3.9, fx('echo', 'steps') * stepDur())); set(G.fb.gain, fx('echo', 'feedback')); set(G.et.frequency, cut(fx('echo', 'tone')));
+  const sec = fx('reverb', 'seconds'); if (Math.abs(sec - G.rvLen) > .01){ G.rv.buffer = impulse(G.C, sec); G.rvLen = sec; }
+  set(G.lp.frequency, cut(fx('master', 'tone'))); G.lim.threshold.value = fx('master', 'limit'); set(G.mLvl.gain, fx('master', 'level') * vol()); }
+function voice(G, id, pitch, vel, when){
+  const c = CH(id), s = c && SND(c.sound), st = G.ch[id]; if (!s || !st || !VX.voices[s.voice]) return false;
+  let k = Math.pow(2, (+s.transpose || 0) / 12); const p = {}, f = c.kind === 'drum' ? +s.hz : hzOf(midi(pitch) != null ? midi(pitch) : midi(c.root));
+  if (FVOICE[s.voice]) p.f = f; else { p.i = 0; k *= f / (VROOT[s.voice] || 523.25); }
+  VX.mod({k, g: vel * (s.gain === '' ? 1 : +s.gain), d: s.decay === '' ? 1 : +s.decay, wave: s.wave || ''});
+  try { VX.voices[s.voice](G.C, st.inp, Math.max(G.C.currentTime, when), p); } finally { VX.mod({k: 1, g: 1, d: 1, wave: ''}); }
+  return true;
+}
+let A = null; // the live mixer; made the first time a sound is asked for with sound on, never before
+function audio(){ if (!FEEL.sound) return null;
+  if (!A){ try { A = graph(new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { return null; } }
+  if (A.C.state === 'suspended') A.C.resume(); return A; }
+function preview(id, pitch, vel){ const G = audio(); if (G) voice(G, id, pitch, vel == null ? .8 : vel, G.C.currentTime + .005); }
+// One pass of a pattern, rendered offline through the same voices and mixer (for the test, and for anyone who asks).
+async function renderOffline(pid, seconds){
+  const P = PAT(pid), sd = stepDur(), n = +P.steps, len = seconds || n * sd + 1.2, C = new OfflineAudioContext(2, Math.ceil(len * 44100), 44100), G = graph(C, true);
+  let played = 0; for (let k = 0; k < n; k++) R.notes.forEach(x => { if (x.pattern === pid && +x.step === k && audible(x.channel) && voice(G, x.channel, x.pitch, +x.velocity, k * sd + swingAt(k))) played++; });
+  const b = await C.startRendering(); let peak = 0, sq = 0; for (let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > peak) peak = v; sq += v * v; } }
+  return {peak, rms: Math.sqrt(sq / (b.length * 2)), played, seconds: len};
+}
+
+// ------------------------------------------------------------------ the state that isn't rows: what is open and where the playhead is
+const S = {pattern: R.patterns[0].pattern, sel: (chans().find(c => c.kind !== 'drum') || chans()[0]).channel, mode: 'pattern', playing: false, step: -1, sec: 0, rep: 0, from: 0, fired: 0, anims: 0, log: [], lane: 'vel'};
+const lastPitch = {};
+function normal(){ if (!PAT(S.pattern)) S.pattern = R.patterns[0].pattern; if (!CH(S.sel)) S.sel = chans()[0].channel; if (S.from >= R.song.length) S.from = 0; }
+
+// ------------------------------------------------------------------ the clock: steps are scheduled a little ahead, on the audio clock when there is one
+let timer = 0, raf = 0, Q = null;
+const nowS = () => performance.now() / 1000;
+function patAt(pos){ if (S.mode === 'song'){ const l = songList(); return (l[pos.sec] || l[0]).pattern; } return S.pattern; }
+function advance(pos){ const l = songList(); let {sec, rep, step} = pos; const n = +(PAT(patAt(pos)) || {steps: 16}).steps;
+  if (++step >= n){ step = 0; if (S.mode === 'song' && ++rep >= +(l[sec] || {repeats: 1}).repeats){ rep = 0; sec = (sec + 1) % l.length; } } return {sec, rep, step}; }
+function fireStep(pos, t){
+  const pid = patAt(pos), P = PAT(pid); if (!P) return; if (pos.step >= +P.steps) pos.step = 0;
+  const at = t + swingAt(pos.step), delay = Math.max(0, at - nowS()), G = audio();
+  const hits = R.notes.filter(n => n.pattern === pid && +n.step === pos.step && audible(n.channel));
+  hits.forEach(n => { S.fired++; S.log.push({t: at, pattern: pid, channel: n.channel, step: pos.step, pitch: n.pitch, velocity: +n.velocity, sec: pos.sec}); if (G) voice(G, n.channel, n.pitch, +n.velocity, G.C.currentTime + delay); });
+  if (S.log.length > 4000) S.log.splice(0, 1000);
+  const p = Object.assign({}, pos); setTimeout(() => show(p, pid, hits), delay * 1000);
+}
+function tick(){ const now = nowS(); if (now - Q.t > .3) Q.t = now + .02; // the tab slept: carry on from now
+  if (A && !A.offline) A.mLvl.gain.setTargetAtTime(fx('master', 'level') * vol(), A.C.currentTime, .05);
+  while (Q.t - now < .12){ fireStep(Q.pos, Q.t); Q.t += stepDur(); Q.pos = advance(Q.pos); } }
+function start(){ if (S.playing) return; normal(); S.playing = true; S.fired = 0; Q = {pos: {sec: S.mode === 'song' ? S.from : 0, rep: 0, step: 0}, t: nowS() + .06};
+  if (S.mode === 'song'){ S.pattern = patAt(Q.pos); renderAll(); } timer = setInterval(tick, 25); tick(); raf = requestAnimationFrame(meters); paintTransport();
+  say(S.mode === 'song' ? `Playing the song from section ${S.from + 1}.` : `Looping ${PAT(S.pattern).name}.`); }
+function stop(){ if (!S.playing) return; S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); S.step = -1; markStep(-1); paintTransport(); paintSongNow(); meters(); say('Stopped.'); }
+function restart(){ if (S.playing){ stop(); start(); } }
+function show(pos, pid, hits){ if (!S.playing) return;
+  S.step = pos.step; S.sec = pos.sec; S.rep = pos.rep;
+  if (pid !== S.pattern){ S.pattern = pid; renderPats(); renderGrid(); renderLane(); }
+  markStep(pos.step); paintTransport(); paintSongNow();
+  if (!FEEL.calm()) hits.forEach(n => { const b = $(`.rw-row[data-ch="${n.channel}"] .rw-step[data-step="${pos.step}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(1.22)', filter: 'brightness(1.25)'}, {transform: 'scale(1)', filter: 'none'}], {duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)'}); } });
+}
+function markStep(k){ $$('.rw-step.now,.rw-ruler i.now,.rw-pc.now,.rw-vb.now').forEach(c => c.classList.remove('now')); if (k < 0) return;
+  $$(`.rw-step[data-step="${k}"],.rw-ruler i[data-step="${k}"],.rw-pc[data-step="${k}"],.rw-vb[data-step="${k}"]`).forEach(c => c.classList.add('now')); }
+let lastNum = 0;
+function meters(){ const calm = FEEL.calm(), t = performance.now(), buf = new Float32Array(512), writeNum = t - lastNum > 220;
+  if (writeNum) lastNum = t;
+  $$('.rw-meter').forEach(m => { const id = m.dataset.meter, an = A && S.playing && (id === '*' ? A.an : A.ch[id] && A.ch[id].an); let pk = 0;
+    if (an){ an.getFloatTimeDomainData(buf); for (let i = 0; i < 512; i++) pk = Math.max(pk, Math.abs(buf[i])); }
+    const db = pk > 0 ? 20 * Math.log10(pk) : -Infinity, w = Math.max(0, Math.min(1, (db + 48) / 48));
+    m.classList.toggle('num', calm); if (!calm) m.firstElementChild.style.width = (w * 100).toFixed(1) + '%';
+    if (calm && writeNum) m.lastElementChild.textContent = isFinite(db) && db > -60 ? db.toFixed(0) + ' dB' : '–'; });
+  if (S.playing) raf = requestAnimationFrame(meters); }
+
+// ------------------------------------------------------------------ drawing the page from the rows
+function paintTransport(){
+  const b = $('[data-act="play"]'); b.setAttribute('aria-pressed', S.playing); b.textContent = S.playing ? '■ Stop' : '▶ Play';
+  $$('[data-mode]').forEach(x => x.setAttribute('aria-checked', x.dataset.mode === S.mode));
+  $$('[data-fx]').forEach(i => { if (document.activeElement !== i) i.value = fx(...i.dataset.fx.split('.')); });
+  $$('[data-out]').forEach(o => { o.textContent = fx(...o.dataset.out.split('.')) + (o.dataset.out === 'transport.swing' ? '%' : ''); });
+  const P = PAT(S.pattern), l = songList(), sec = l[S.sec];
+  $('[data-pos]').textContent = !S.playing ? '' : S.mode === 'song' && sec ? `${sec.label || PAT(sec.pattern).name} · ${S.rep + 1}/${sec.repeats} · ${S.step + 1}` : `${P.name} · ${S.step + 1}/${P.steps}`;
+  $('.rw-quiet').hidden = !!FEEL.sound;
+}
+function renderPats(){
+  const P = PAT(S.pattern), used = R.song.filter(s => s.pattern === S.pattern).length;
+  $('.rw-pats').innerHTML = `<h2>Patterns</h2><div class="rw-chips" role="radiogroup" aria-label="Pattern to edit">${R.patterns.map(p => { const n = R.notes.filter(x => x.pattern === p.pattern).length;
+      return `<button type="button" role="radio" class="rw-chip" data-act="pat" data-pat="${esc(p.pattern)}" aria-checked="${p.pattern === S.pattern}" style="--c:${esc(p.color)}"><i aria-hidden="true"></i>${esc(p.name)} <small>${n}</small></button>`; }).join('')}</div>
+    <div class="rw-patops"><label>Name <input type="text" data-patname value="${esc(P.name)}" maxlength="24"></label>
+      <label>Steps <select data-patsteps>${STEPS.map(n => `<option${n === +P.steps ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <button type="button" data-act="patnew">+ New</button><button type="button" data-act="patdup">Duplicate</button><button type="button" data-act="patclear">Clear</button><button type="button" data-act="patdel">Delete</button>
+      <small class="rw-hint">${used ? `In the song ${used} time${used === 1 ? '' : 's'}.` : 'Not in the song yet.'}</small></div>`;
+}
+function stepLabel(c, ns){ if (!ns.length || c.kind === 'drum') return ''; if (ns.length > 1) return ns.length + '♪'; return esc(ns[0].pitch.replace(/-?\d$/, '')); }
+function renderGrid(){
+  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`;
+  const ruler = `<div class="rw-row rw-rulerrow"><div class="rw-head"><b>${esc(P.name)}</b><small>${n} steps</small></div><div class="rw-ruler" style="grid-template-columns:${cols}" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i data-step="${k}"${k % 4 === 0 ? ' class="beat"' : ''}>${k % 4 === 0 ? k / 4 + 1 : ''}</i>`).join('')}</div></div>`;
+  $('.rw-grid').innerHTML = ruler + chans().map(c => { const s = SND(c.sound), m = MIX(c.channel), on = audible(c.channel);
+    return `<div class="rw-row${S.sel === c.channel ? ' sel' : ''}${on ? '' : ' off'}" data-ch="${esc(c.channel)}" style="--c:${esc(c.color)}">
+      <div class="rw-head"><button type="button" class="rw-name" data-act="select" aria-pressed="${S.sel === c.channel}" title="Open ${esc(c.name)} below the grid"><i aria-hidden="true"></i>${esc(c.name)}</button>
+        <select data-sound aria-label="${esc(c.name)} sound">${R.sounds.filter(x => x.kind === c.kind).map(x => `<option value="${esc(x.sound)}"${x.sound === c.sound ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+        <button type="button" class="rw-ms" data-act="mute" aria-pressed="${m.mute === '1'}" aria-label="Mute ${esc(c.name)}" title="Mute">M</button><button type="button" class="rw-ms" data-act="solo" aria-pressed="${m.solo === '1'}" aria-label="Solo ${esc(c.name)}" title="Solo">S</button></div>
+      <div class="rw-steps" style="grid-template-columns:${cols}" role="group" aria-label="${esc(c.name)} steps">${Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? Math.max(...ns.map(x => +x.velocity)) : 0;
+        return `<button type="button" class="rw-step${k % 4 === 0 ? ' beat' : ''}" data-step="${k}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span><i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
+  markStep(S.playing ? S.step : -1);
+}
+function renderLane(){
+  const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`; let roll = '';
+  if (c.kind !== 'drum'){ const lo = midi(c.low), hi = midi(c.high), on = {}; R.notes.forEach(x => { if (x.pattern === S.pattern && x.channel === c.channel) on[x.pitch + '@' + x.step] = 1; });
+    const rows = []; for (let m = hi; m >= lo; m--){ const nm = nameOf(m), blk = nm.includes('#');
+      rows.push(`<div class="rw-key${blk ? ' blk' : ''}${m % 12 === 0 ? ' c' : ''}"><button type="button" class="rw-kl" data-act="key" data-pitch="${nm}" title="Hear ${nm}">${nm}</button><div class="rw-pcs" style="grid-template-columns:${cols}">${Array.from({length: n}, (_, k) => `<button type="button" class="rw-pc${k % 4 === 0 ? ' beat' : ''}" data-pitch="${nm}" data-step="${k}" aria-pressed="${!!on[nm + '@' + k]}" aria-label="${nm} at step ${k + 1}"></button>`).join('')}</div></div>`); }
+    roll = `<div class="rw-roll" role="group" aria-label="${esc(c.name)} notes: a pitch per row, a step per column">${rows.join('')}</div>`; }
+  const vb = Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? Math.max(...ns.map(x => +x.velocity)) : 0;
+    return `<div class="rw-vb${ns.length ? '' : ' none'}" data-step="${k}" role="slider" tabindex="${ns.length ? 0 : -1}" aria-label="${esc(c.name)} velocity at step ${k + 1}" aria-valuemin="1" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-disabled="${!ns.length}" style="--v:${v}"><i></i></div>`; }).join('');
+  $('.rw-lane').style.setProperty('--c', c.color);
+  $('.rw-lane').innerHTML = `<div class="rw-lanehead" style="--c:${esc(c.color)}"><h3><i aria-hidden="true"></i>${esc(c.name)} <small>${esc(SND(c.sound).name)} · ${c.kind === 'drum' ? 'drum' : c.poly === '1' ? 'chords: several notes a step' : 'one note a step'}</small></h3>
+      <small class="rw-hint">${c.kind === 'drum' ? 'Drag the bars to set how hard each hit is.' : 'Click a cell to place a note; drag the bars to set how hard.'}</small></div>${roll}
+    <div class="rw-velrow"><span class="rw-vl">Velocity</span><div class="rw-vel" style="grid-template-columns:${cols};--c:${esc(c.color)}">${vb}</div></div>`;
+  markStep(S.playing ? S.step : -1);
+}
+const dial = (label, attr, v, lo, hi, st, tip) => `<label class="rw-dial" title="${esc(tip)}"><span>${label}</span><input type="range" ${attr} min="${lo}" max="${hi}" step="${st}" value="${v}" aria-label="${esc(tip)}"></label>`;
+function renderMixer(){
+  const strips = chans().map(c => { const m = MIX(c.channel), id = esc(c.channel), at = k => `data-mix="${id}.${k}"`;
+    return `<div class="rw-strip${audible(c.channel) ? '' : ' off'}" data-ch="${id}" style="--c:${esc(c.color)}"><b><i aria-hidden="true"></i>${esc(c.name)}</b>
+      <div class="rw-meter" data-meter="${id}" aria-hidden="true"><i></i><span></span></div>
+      ${dial('Level', at('level'), m.level, 0, 1, .01, c.name + ' level')}${dial('Pan', at('pan'), m.pan, -1, 1, .01, c.name + ' pan, left to right')}
+      ${dial('Tone', at('tone'), m.tone, 0, 1, .01, c.name + ' tone: a low-pass filter, dark to bright')}${dial('Echo', at('echo'), m.echo, 0, 1, .01, c.name + ' send to the echo')}${dial('Room', at('reverb'), m.reverb, 0, 1, .01, c.name + ' send to the room reverb')}
+      <div class="rw-msrow"><button type="button" class="rw-ms" data-act="mute" aria-pressed="${m.mute === '1'}" aria-label="Mute ${esc(c.name)}">M</button><button type="button" class="rw-ms" data-act="solo" aria-pressed="${m.solo === '1'}" aria-label="Solo ${esc(c.name)}">S</button></div></div>`; }).join('');
+  const F = (u, p) => `data-fx="${u}.${p}"`;
+  $('.rw-mixer').innerHTML = `<h2>Mixer <small>each channel's strip, two shared effects and the master</small></h2><div class="rw-strips">${strips}
+    <div class="rw-strip rw-fxs"><b>Echo</b>${dial('Time', F('echo', 'steps'), fx('echo', 'steps'), 1, 8, 1, 'Echo time in sixteenth steps, so it follows the tempo')}<output data-out="echo.steps"></output>
+      ${dial('Repeats', F('echo', 'feedback'), fx('echo', 'feedback'), 0, .85, .01, 'How much of each echo comes back')}${dial('Tone', F('echo', 'tone'), fx('echo', 'tone'), 0, 1, .01, 'How dark each repeat gets')}
+      <b>Room</b>${dial('Size', F('reverb', 'seconds'), fx('reverb', 'seconds'), .2, 5, .1, 'How long the room rings, in seconds')}<output data-out="reverb.seconds"></output></div>
+    <div class="rw-strip rw-master"><b>Master</b><div class="rw-meter" data-meter="*" aria-hidden="true"><i></i><span></span></div>
+      ${dial('Level', F('master', 'level'), fx('master', 'level'), 0, 1, .01, 'The whole mix')}${dial('Tone', F('master', 'tone'), fx('master', 'tone'), 0, 1, .01, 'One soft low-pass over everything, as in Studio')}
+      ${dial('Limit', F('master', 'limit'), fx('master', 'limit'), -40, 0, 1, 'The gentle limiter: where it starts holding the mix down, in dB')}<output data-out="master.limit"></output></div></div>`;
+  paintTransport();
+}
+function renderSong(){
+  const l = songList(), bars = l.reduce((a, s) => a + +s.repeats * +PAT(s.pattern).steps / 16, 0), secs = l.reduce((a, s) => a + +s.repeats * +PAT(s.pattern).steps * stepDur(), 0);
+  $('.rw-song').innerHTML = `<h2>Song <small>${l.length} sections, ${fmt(bars)} bars, ${Math.floor(secs / 60)}:${String(Math.round(secs % 60)).padStart(2, '0')} at ${fx('transport', 'bpm')} bpm</small></h2>
+    <ol class="rw-secs">${l.map((s, i) => { const P = PAT(s.pattern);
+      return `<li class="rw-sec" data-sec="${i}" style="--c:${esc(P.color)};flex-grow:${+s.repeats * +P.steps / 16}">
+        <button type="button" class="rw-secgo" data-act="secgo" title="Play from here and edit ${esc(P.name)}"><b>${esc(s.label || P.name)}</b><small>${esc(P.name)} × ${s.repeats}</small></button>
+        <div class="rw-secops"><select data-secpat aria-label="Section ${i + 1} pattern">${R.patterns.map(p => `<option value="${esc(p.pattern)}"${p.pattern === s.pattern ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+          <button type="button" data-act="secless" aria-label="Section ${i + 1}: one repeat fewer">−</button><button type="button" data-act="secmore" aria-label="Section ${i + 1}: one repeat more">+</button>
+          <button type="button" data-act="secleft" aria-label="Move section ${i + 1} earlier"${i ? '' : ' disabled'}>←</button><button type="button" data-act="secright" aria-label="Move section ${i + 1} later"${i < l.length - 1 ? '' : ' disabled'}>→</button>
+          <button type="button" data-act="secdel" aria-label="Remove section ${i + 1}">✕</button></div></li>`; }).join('')}</ol>
+    <button type="button" data-act="secadd">+ Add ${esc(PAT(S.pattern).name)} to the song</button>`;
+  paintSongNow();
+}
+function paintSongNow(){ $$('.rw-sec').forEach(e => { const i = +e.dataset.sec; e.classList.toggle('now', S.playing && S.mode === 'song' && i === S.sec); e.classList.toggle('from', !S.playing && S.mode === 'song' && i === S.from); }); }
+let rowsTab = 'notes';
+function toCSV(t){ const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v); return [COLS[t].join(',')].concat(R[t].map(r => COLS[t].map(c => q(r[c] == null ? '' : r[c])).join(','))).join('\n') + '\n'; }
+function parseCSV(text){ const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){ const ch = text[i];
+    if (q){ if (ch === '"'){ if (text[i + 1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true; else if (ch === ','){ row.push(f); f = ''; } else if (ch === '\n' || ch === '\r'){ if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1 || row[0] !== '') out.push(row); row = []; } else f += ch; }
+  if (f !== '' || row.length){ row.push(f); out.push(row); } return out; }
+function renderRows(){
+  $('.rw-rows summary').textContent = `The rows: ${Object.keys(COLS).map(t => `${R[t].length} ${t}`).join(', ')}`;
+  const t = rowsTab, cols = COLS[t], shown = R[t].slice(0, 400);
+  $('.rw-rowsbody').innerHTML = `<p class="rw-hint">This is the song. Every click above writes these rows, and these rows draw everything above. Download a table, change it in any spreadsheet and load it back.</p>
+    <div class="rw-tabs" role="tablist">${Object.keys(COLS).map(k => `<button type="button" role="tab" data-act="rowstab" data-t="${k}" aria-selected="${k === t}">${k}.csv <small>${R[k].length}</small></button>`).join('')}</div>
+    <div class="rw-rowsops"><a class="rw-btn" data-dl download="${t}.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent(toCSV(t))}">Download ${t}.csv</a>
+      <label class="rw-btn">Load ${t}.csv <input type="file" accept=".csv,text/csv" data-load="${t}"></label><button type="button" data-act="reset">Back to the shipped rows</button><span class="rw-loadmsg" role="status"></span></div>
+    <div class="rw-table"><table data-table="${t}"><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${shown.map(r => `<tr>${cols.map(c => `<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>${R[t].length > shown.length ? `<p class="rw-hint">…and ${R[t].length - shown.length} more in the download.</p>` : ''}</div>`;
+}
+function renderAll(){ normal(); renderPats(); renderGrid(); renderLane(); renderSong(); renderMixer(); renderRows(); paintTransport(); }
+// after an edit: keep the rows tidy and saved, and redraw what reads them
+function commit(parts){ tidy(); save(); apply(A); (parts || ['pats', 'grid', 'lane', 'song', 'mixer']).forEach(p => ({pats: renderPats, grid: renderGrid, lane: renderLane, song: renderSong, mixer: renderMixer})[p]()); renderRows(); paintTransport(); }
+
+// ------------------------------------------------------------------ edits: each one writes rows
+function toggleStep(id, k){ const c = CH(id), ns = notesAt(S.pattern, id, k);
+  if (ns.length){ R.notes = R.notes.filter(n => !ns.includes(n)); say(`${c.name} step ${k + 1}: off.`); }
+  else { const pitch = c.kind === 'drum' ? '' : lastPitch[id] || c.root; R.notes.push({pattern: S.pattern, channel: id, step: String(k), pitch, velocity: '0.8'}); preview(id, pitch, .8); pop(id, k); say(`${c.name} step ${k + 1}: on${pitch ? ', ' + pitch : ''}.`); }
+  commit(['pats', 'grid', 'lane']); }
+function placePitch(pitch, k){ const c = CH(S.sel), ns = notesAt(S.pattern, c.channel, k), same = ns.find(n => n.pitch === pitch);
+  if (same) R.notes = R.notes.filter(n => n !== same);
+  else { if (c.poly !== '1') R.notes = R.notes.filter(n => !ns.includes(n)); R.notes.push({pattern: S.pattern, channel: c.channel, step: String(k), pitch, velocity: ns.length ? ns[0].velocity : '0.8'}); lastPitch[c.channel] = pitch; preview(c.channel, pitch, .8); }
+  say(`${c.name} ${pitch} at step ${k + 1}: ${same ? 'removed' : 'placed'}.`); commit(['pats', 'grid', 'lane']); }
+function pop(id, k){ if (FEEL.calm()) return; requestAnimationFrame(() => { const b = $(`.rw-row[data-ch="${id}"] .rw-step[data-step="${k}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(.82)'}, {transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 220, easing: 'cubic-bezier(.34,1.56,.64,1)'}); } }); }
+function setVel(k, v){ const ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return false; v = Math.max(.05, Math.min(1, Math.round(v * 100) / 100)); ns.forEach(n => { n.velocity = fmt(v); });
+  const b = $(`.rw-vb[data-step="${k}"]`); if (b){ b.style.setProperty('--v', v); b.setAttribute('aria-valuenow', Math.round(v * 100)); } return true; }
+function refuse(msg){ FEEL.play('refuse'); say(msg); const h = $('.rw-pats .rw-hint'); if (h) h.textContent = msg; }
+function uid(prefix, taken){ let i = 1; while (taken(prefix + i)) i++; return prefix + i; }
+const PCOL = ['#4b3fd1', '#b8401f', '#2e7a3c', '#93378a', '#22689e', '#9a5a00', '#bd2f63', '#1d7468'];
+function act(a, el){
+  const row = el.closest('[data-ch]'), id = row && row.dataset.ch, sec = el.closest('[data-sec]'), si = sec ? +sec.dataset.sec : -1, l = songList();
+  switch (a){
+    case 'play': S.playing ? stop() : start(); return;
+    case 'sound': FEEL.setSound(true); paintTransport(); return;
+    case 'select': S.sel = id; renderGrid(); renderLane(); const s = CH(id); preview(id, s.kind === 'drum' ? '' : s.root, .7); return;
+    case 'mute': case 'solo': { const m = MIX(id); m[a] = m[a] === '1' ? '0' : '1'; say(`${CH(id).name} ${a === 'mute' ? (m.mute === '1' ? 'muted' : 'unmuted') : (m.solo === '1' ? 'soloed' : 'unsoloed')}.`); commit(['grid', 'mixer']); return; }
+    case 'key': preview(S.sel, el.dataset.pitch, .8); lastPitch[S.sel] = el.dataset.pitch; return;
+    case 'pat': S.pattern = el.dataset.pat; renderPats(); renderGrid(); renderLane(); renderSong(); say(`Editing ${PAT(S.pattern).name}.`); return;
+    case 'patnew': case 'patdup': { const src = PAT(S.pattern), p = uid('p', x => PAT(x)), dup = a === 'patdup';
+      R.patterns.push({pattern: p, name: dup ? (src.name + ' copy').slice(0, 24) : 'Pattern ' + (R.patterns.length + 1), steps: dup ? src.steps : '16', color: PCOL[R.patterns.length % PCOL.length]});
+      if (dup) R.notes.filter(n => n.pattern === src.pattern).forEach(n => R.notes.push(Object.assign({}, n, {pattern: p})));
+      S.pattern = p; FEEL.play('snap'); say(dup ? `Copied ${src.name}.` : 'New empty pattern.'); commit(); return; }
+    case 'patclear': { const n = R.notes.filter(x => x.pattern === S.pattern).length; R.notes = R.notes.filter(x => x.pattern !== S.pattern); say(`Cleared ${n} notes from ${PAT(S.pattern).name}.`); commit(); return; }
+    case 'patdel': { if (R.patterns.length < 2) return refuse('A song needs at least one pattern, so the last one stays.');
+      const gone = S.pattern, name = PAT(gone).name; R.patterns = R.patterns.filter(p => p.pattern !== gone); R.notes = R.notes.filter(n => n.pattern !== gone); R.song = R.song.filter(s => s.pattern !== gone);
+      if (!R.song.length) R.song.push({order: '1', pattern: R.patterns[0].pattern, repeats: '1', label: ''}); S.pattern = R.patterns[0].pattern; say(`Deleted ${name} and its sections.`); restart(); commit(); return; }
+    case 'secgo': S.from = si; S.pattern = l[si].pattern; if (S.mode !== 'song'){ S.mode = 'song'; } if (S.playing) restart(); renderPats(); renderGrid(); renderLane(); paintTransport(); paintSongNow(); say(`From section ${si + 1}, ${PAT(S.pattern).name}.`); return;
+    case 'secadd': R.song.push({order: String(l.length + 1), pattern: S.pattern, repeats: '1', label: ''}); FEEL.play('snap'); say(`Added ${PAT(S.pattern).name} to the end of the song.`); commit(['song', 'pats']); return;
+    case 'secless': case 'secmore': { const s = l[si], n = +s.repeats + (a === 'secmore' ? 1 : -1); if (n < 1 || n > 16) return refuse(n < 1 ? 'A section plays at least once; remove it with ✕ instead.' : 'Sixteen repeats is the most a section takes.'); s.repeats = String(n); commit(['song']); return; }
+    case 'secleft': case 'secright': { const j = si + (a === 'secleft' ? -1 : 1); if (j < 0 || j >= l.length) return; const o = l[si].order; l[si].order = l[j].order; l[j].order = o; commit(['song']); const b = $(`.rw-sec[data-sec="${j}"] [data-act="${a}"]`) || $(`.rw-sec[data-sec="${j}"] .rw-secgo`); b && b.focus(); return; }
+    case 'secdel': if (l.length < 2) return refuse('The song needs at least one section.'); R.song = R.song.filter(s => s !== l[si]); if (S.from >= R.song.length) S.from = 0; commit(['song', 'pats']); return;
+    case 'rowstab': rowsTab = el.dataset.t; renderRows(); const tb = $(`[data-act="rowstab"][data-t="${rowsTab}"]`); tb && tb.focus(); return;
+    case 'reset': stop(); R = clone(SHIPPED); try { localStorage.removeItem(KEY); } catch (e) {} if (A){ try { A.C.close(); } catch (e) {} A = null; } renderAll(); FEEL.play('done'); say('Back to the rows Rowdy shipped with.'); return;
+  }
+}
+
+// ------------------------------------------------------------------ wiring
+function wire(){
+  document.addEventListener('click', e => { const t = e.target.closest('button,[data-act]'); if (!t || t.closest('#feelctl,#feelmenu')) return;
+    if (t.dataset.mode){ if (S.mode !== t.dataset.mode){ S.mode = t.dataset.mode; restart(); paintTransport(); paintSongNow(); say(S.mode === 'song' ? 'Play plays the song.' : 'Play loops the pattern you are editing.'); } return; }
+    if (t.classList.contains('rw-step')) return toggleStep(t.closest('[data-ch]').dataset.ch, +t.dataset.step);
+    if (t.classList.contains('rw-pc')) return placePitch(t.dataset.pitch, +t.dataset.step);
+    if (t.dataset.act) act(t.dataset.act, t); });
+  document.addEventListener('input', e => { const t = e.target;
+    if (t.dataset.mix){ const [id, k] = t.dataset.mix.split('.'); MIX(id)[k] = fmt(+t.value); apply(A); }
+    else if (t.dataset.fx && t.type === 'range'){ const [u, p] = t.dataset.fx.split('.'); setFx(u, p, +t.value); apply(A); paintTransport(); } });
+  document.addEventListener('change', e => { const t = e.target;
+    if (t.dataset.mix){ commit(['grid']); }
+    else if (t.dataset.fx){ const [u, p] = t.dataset.fx.split('.'); setFx(u, p, +t.value); t.value = fx(u, p); commit(['song']); }
+    else if (t.matches('[data-sound]')){ const id = t.closest('[data-ch]').dataset.ch, c = CH(id); c.sound = t.value; commit(['grid', 'lane']); preview(id, c.kind === 'drum' ? '' : c.root, .8); say(`${c.name} plays ${SND(c.sound).name}.`); }
+    else if (t.matches('[data-patname]')){ const v = t.value.trim().slice(0, 24); if (v) PAT(S.pattern).name = v; commit(['pats', 'grid', 'song']); }
+    else if (t.matches('[data-patsteps]')){ const n = +t.value, P = PAT(S.pattern), drop = R.notes.filter(x => x.pattern === P.pattern && +x.step >= n); P.steps = String(n); R.notes = R.notes.filter(x => !drop.includes(x)); commit(); say(`${P.name} has ${n} steps${drop.length ? `; ${drop.length} notes past the end were removed` : ''}.`); }
+    else if (t.matches('[data-secpat]')){ songList()[+t.closest('[data-sec]').dataset.sec].pattern = t.value; commit(['song', 'pats']); }
+    else if (t.matches('[data-load]')) load(t.dataset.load, t.files && t.files[0], t); });
+  // velocity: drag across the bars like drawing a bar chart; arrows on a focused bar
+  let drag = null;
+  const velAt = (lane, e) => { const r = lane.getBoundingClientRect(), n = +PAT(S.pattern).steps, k = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))); return {k, v: 1 - (e.clientY - r.top) / r.height}; };
+  document.addEventListener('pointerdown', e => { const lane = e.target.closest && e.target.closest('.rw-vel'); if (!lane) return; e.preventDefault(); drag = lane; lane.setPointerCapture && lane.setPointerCapture(e.pointerId); const p = velAt(lane, e); setVel(p.k, p.v); });
+  document.addEventListener('pointermove', e => { if (!drag) return; const p = velAt(drag, e); setVel(p.k, p.v); });
+  const end = () => { if (!drag) return; drag = null; commit(['grid']); }; document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('keydown', e => { const t = e.target;
+    if (t.classList && t.classList.contains('rw-vb') && /^Arrow(Up|Down|Left|Right)$/.test(e.key)){ e.preventDefault(); const k = +t.dataset.step, ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return; setVel(k, +ns[0].velocity + (/Up|Right/.test(e.key) ? .05 : -.05)); commit(['grid']); return; }
+    if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !(t.closest && t.closest('input,select,textarea,button,a,summary,[role=slider],[contenteditable]'))){ e.preventDefault(); S.playing ? stop() : start(); } });
+  // Studio's Sound button decides; Rowdy follows it (and wakes or sleeps its own mixer with it)
+  const sb = $('#feelsound'); if (sb) new MutationObserver(() => { paintTransport(); if (A){ if (FEEL.sound) A.C.resume(); else A.C.suspend(); } }).observe(sb, {attributes: true, attributeFilter: ['aria-pressed']});
+  const q = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)'); if (q && q.addEventListener) q.addEventListener('change', () => meters());
+}
+function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
+  const rd = new FileReader(); rd.onload = () => { const rows = parseCSV(String(rd.result)), head = (rows.shift() || []).map(h => h.trim()), miss = COLS[t].filter(c => !head.includes(c));
+    if (miss.length){ msg.textContent = `Not loaded: ${t}.csv needs the column${miss.length > 1 ? 's' : ''} ${miss.join(', ')}.`; FEEL.play('refuse'); input.value = ''; return; }
+    const next = Object.assign({}, R, {[t]: rows.map(r => { const o = {}; COLS[t].forEach(c => { o[c] = (r[head.indexOf(c)] || '').trim(); }); return o; })}), bad = problems(next);
+    if (bad.length){ msg.textContent = `Not loaded: ${bad.length} problem${bad.length > 1 ? 's' : ''}. ${bad.slice(0, 3).join('; ')}${bad.length > 3 ? '…' : ''}`; FEEL.play('refuse'); input.value = ''; return; }
+    stop(); R = next; tidy(); save(); if (A){ try { A.C.close(); } catch (e) {} A = null; } renderAll(); $('.rw-loadmsg').textContent = `Loaded ${R[t].length} rows into ${t}.csv.`; FEEL.play('done'); say(`Loaded ${t}.csv.`); };
+  rd.readAsText(file); }
+
+function init(){ renderAll(); wire(); document.body.classList.add('rowdy'); }
+window.ROWDY = {rows: () => R, state: S, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

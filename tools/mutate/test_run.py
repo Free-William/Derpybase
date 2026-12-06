@@ -70,6 +70,21 @@ class Runner(unittest.TestCase):
         self.put("pkg/lib.py", LIB + "\n\ndef again(n):\n    return base.floor(n, 2)\n")
         self.assertEqual(self.one("return base.floor(n, 2)", "return 0"), "stale")
 
+    def test_an_absolute_or_escaping_file_is_refused_and_nothing_outside_changes(self):
+        outside = tempfile.mkdtemp()
+        try:
+            target = os.path.join(outside, "harmless.py")
+            with open(target, "w", encoding="utf-8") as f:
+                f.write("value = 1\n")
+            self.assertEqual(self.one("value = 1", "value = 2", file=target), "stale")
+            self.assertEqual(self.one("value = 1", "value = 2", file=os.path.relpath(target, self.pkg)), "stale")
+            os.symlink(outside, os.path.join(self.pkg, "link"))
+            self.assertEqual(self.one("value = 1", "value = 2", file="link/harmless.py"), "stale")
+            with open(target, encoding="utf-8") as f:
+                self.assertEqual(f.read(), "value = 1\n")
+        finally:
+            shutil.rmtree(outside)
+
     def test_the_real_source_is_never_touched(self):
         self.one("base.floor(n, 2)", "base.floor(n, 3)")
         self.assertEqual(self.text("pkg/lib.py"), LIB)

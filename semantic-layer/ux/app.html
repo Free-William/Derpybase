@@ -2342,7 +2342,7 @@ function drill(k, m){
   const bases = MEAS[m].ratio ? MEAS[m].ratio : (MEAS[m].bases || [m]);
   const facts = [...new Set(bases.map(b => MEAS[b].fact))];
   const match = (fact, r) => !kv || Q.dims.every((d,i) => !DIM[d][fact] || DIM[d][fact][1](r) === kv[i]);
-  const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return rows; };
+  const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return vfilRows(fact, rows); };   // the same keep / exclude filters runQuery applies
   let h = `<div class="wiki drill"><div class="small">The rows behind this number · answers show their working</div><h2>${esc(FB[m].name)}</h2><div class="sub">${kv ? Q.dims.map((d,i)=>`${esc(FB[d].name)} = <b>${esc(d==='payer'?SRC_NAME[kv[i]]:kv[i])}</b>`).join(' · ') : 'Total'} · ${state.cutoff}</div>`;
   if (MEAS[m].ratio){ const [ra, rb] = MEAS[m].ratio, [A, B] = k==='__tot' ? [RS(Q, ra).__tot, MEAS[m].allDen ? (Q.allDen||{}).__tot : RS(Q, rb).__tot] : ratioAB(Q, m, k);
     h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(ra, A ?? 0)} ÷ ${MEAS[m].allDen ? 'all members\' ' : ''}${fmt(rb, B)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`; }
@@ -2368,8 +2368,8 @@ function drill(k, m){
 }
 
 // ------------------------------------------------------------ dashboards: tiles are saved canvas specs, rendered by the same engine
-function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
-function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
+function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth, vfil:JSON.parse(JSON.stringify(state.vfil || [])), agg:Object.assign({}, state.agg || {})}; }
+function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, {vfil: [], agg: {}}, JSON.parse(JSON.stringify(spec))); state.preview = 'live';   // a tile saved before value filters reads as having none, not Build's
   if (state.dashFocus) state.keyset = [...(state.keyset||[]), {op:'AND', attr:state.dashFocus.attr, value:state.dashFocus.value}]; try { return fn(); } finally { Object.assign(state, save); state.preview = pv; } }
 function tileTitle(spec){ const v = spec.vals.map(x => FB[x].caption || FB[x].name).join(', '), d = spec.rows.map(x => FB[x].caption || FB[x].name).join(' and '); return d ? `${v} by ${d}` : v; }
 function pin(title){
@@ -2573,15 +2573,18 @@ function barsWord(t){
   return ratio.length ? `grouped bars, side by side: ${ratio.map(m => FB[m].name).join(' and ')} ${ratio.length > 1 ? 'are ratios' : 'is a ratio'}, and a ratio's parts don't add up to the whole` : 'stacked bars';
 }
 // everyday ways of asking, read as what they mean (Will, 12-06: prompts regular people would type and roughly understand)
+// [what people say, the scripted dashboard it means, what it means when they also name a breakdown]
 const PLAIN_ASKS = [
-  [/where (does|did|do) (all )?(the |our |my )?money go/i, 'cost overview'],
-  [/who (costs|cost|spends|spent) the most|most expensive (people|members|patients)|(biggest|top) spenders/i, 'high-cost members cost'],
-  [/can i trust (these|the|this|our) (numbers|data)|(trust|check) (these|the) numbers/i, 'data quality holds reconcile'],
+  [/where (does|did|do) (all )?(the |our |my )?money go/i, 'cost overview', 'paid'],
+  [/who (costs|cost|spends|spent) the most|most expensive (people|members|patients)|(biggest|top) spenders/i, 'high-cost members cost', 'top 10 paid'],
+  [/can i trust (these|the|this|our) (numbers|data)|(trust|check) (these|the) numbers/i, 'data quality holds reconcile', 'held claims'],
   [/mix(es)? money and care|money and care together/i, 'cost and care network across both layers'],
   [/which (doctors|providers) share (the most )?patients|(doctors|providers) who share patients/i, 'doctors linked by shared patients'],
   [/what happens after (an |a )?(er|emergency room|emergency) visit/i, 'after an ER visit, who they saw next as a network'],
 ];
-const plainAsk = ask => PLAIN_ASKS.reduce((a, [re, to]) => a.replace(re, to), String(ask || ''));
+// words beyond the scripted dashboards' own (they are all by insurer, and take an insurer filter): a breakdown, a time, a top N, or words we don't know
+const asksMore = W => W.dims.some(d => d !== 'payer') || W.time.length || W.unmatched.length || (W.top && W.top.n);
+const plainAsk = ask => PLAIN_ASKS.reduce((a, [re, to, word]) => !re.test(a) ? a : a.replace(re, word && asksMore(agentWords(a.replace(re, ' '))) ? word : to), String(ask || ''));
 function agentPlan(ask){
   ask = plainAsk(ask);
   { const R = window.PLANROUTES && PLANROUTES.route(ask); if (R) return R; }   // plan/routes.js: crosstab, map, KPI, heat, box, hist, hybrids; otherwise fall through
@@ -2589,7 +2592,7 @@ function agentPlan(ask){
   const W = agentWords(ask);
   const showcase = (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) || (/sankey|flow/.test(q) && /time|year|month|over/.test(q));
   // the scripted dashboards (an everyday ask read as one of them, or the palette's) are built whole, not word by word
-  const scripted = /\b(data quality|high-cost members|cost overview)\b/.test(q);
+  const SCRIPTED = /\b(data quality( holds reconcile)?|high-cost members( cost)?|cost overview)\b/g, scripted = SCRIPTED.test(q) && !asksMore(agentWords(q.replace(SCRIPTED, ' ')));
   if (!showcase && !scripted && (W.dims.length || W.time.length || W.unmatched.length || (W.top && W.top.n) || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
   if (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) return {title:'cost and care network, across two semantic layers', tiles:[
     {title:'Cost per member per month (PMPM) by insurer (money layer)', rows:['payer','month'], vals:['pmpm'], viz:'bars', why:'Finance layer: settled paid over member months.'},

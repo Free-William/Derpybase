@@ -208,7 +208,7 @@ function verdict(id, pass, detail) {
     const bx = await h.evaluate(e => { const b = e.getBoundingClientRect(); return {x: b.x + Math.min(12, b.width / 2), y: b.y + Math.min(8, b.height / 2)}; });
     await p.mouse.click(bx.x, bx.y, {button: 'right'}); await p.waitForTimeout(200);
     const item = await p.evaluateHandle(([re, f]) => { const r = new RegExp(re, 'i');
-      return [...document.querySelectorAll('[role=menu] [role^=menuitem]')].filter(eval(f)).find(i => r.test(i.textContent)) || null; }, [itemRe.source, vis]);
+      return [...document.querySelectorAll('[role=menu] [role^=menuitem]:not([aria-disabled=true])')].filter(eval(f)).find(i => r.test(i.textContent)) || null; }, [itemRe.source, vis]);   // a disabled item (the format already in use) is not a command
     if (!(await item.evaluate(e => !!e))) { await p.keyboard.press('Escape'); return {target: true, item: false}; }
     const label = await item.evaluate(e => e.textContent.trim().slice(0, 40));
     await item.evaluate(e => e.click()); await p.waitForTimeout(300);
@@ -424,10 +424,9 @@ function verdict(id, pass, detail) {
     return {pass: ok && ch, control: ok, view_changed: ch};
   });
   await task('P40-format-numbers', 2, async p => {
-    const m = await menuCmd(p, '#vizbox svg rect, #vizbox svg path', /format .* as/); let ch = false;
-    if (m.item) ch = true;
-    const after = await vizSig(p);
-    return {pass: !!m.item && ch, ...m};
+    // the effect: the chart's numbers are drawn in the new format, so the drawn view changes
+    let m = {}; const ch = await vizChanged(p, async () => { m = await menuCmd(p, '#vizbox svg rect, #vizbox svg path', /format .* as/); });
+    return {pass: !!m.item && ch, view_changed: ch, ...m};
   });
   await task('P41-make-parameter', 1, async p => {
     const a = await p.evaluate(() => document.querySelectorAll('#sh-with .chip, #snapwith .chip, #sh-with [data-param], #snapwith [data-param]').length);

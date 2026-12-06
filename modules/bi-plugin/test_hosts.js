@@ -4,7 +4,7 @@
 // The built plugins, run in a real browser against mocked hosts: Tableau's Extensions API (a worksheet with a visual
 // specification and summary data) and Power BI's visual host (the packaged .pbiviz, loaded the way Power BI loads it,
 // handed table data views). The rows are the demo warehouse's own SQL output (fixtures/rows.json).
-//   python3 build.py tableau && python3 build.py powerbi && node test_hosts.js [--shots DIR]
+//   python3 build.py powerbi && node test_hosts.js [--shots DIR]   (the test builds tableau/dist itself)
 // Needs Playwright with Chromium. Exits non-zero on any failure, or if none ran.
 'use strict';
 const fs = require('fs'), path = require('path'), {spawnSync} = require('child_process');
@@ -73,6 +73,10 @@ for (const f of [path.join(__dirname, 'tableau', 'derpy-states.trex'), path.join
   check(`Tableau manifest ${path.basename(f)} follows Desktop's content model (author email, icon, order)`, manifestOk(f));
 
 async function tableau(browser) {
+  // tableau/dist is build output (gitignored), so a fresh checkout has none and the page would 404 and never draw.
+  // Build it from the sources here; the Extensions API library is the mock below, so no --lib is needed.
+  const built = spawnSync('python3', [path.join(__dirname, 'build.py'), 'tableau'], {encoding: 'utf8'});
+  if (built.status !== 0) throw new Error('build.py tableau failed: ' + built.stderr);
   const dist = path.join(__dirname, 'tableau', 'dist');
   const page = await browser.newPage({viewport: {width: 720, height: 380}, deviceScaleFactor: SHOTS ? 2 : 1});
   const errors = []; page.on('pageerror', e => errors.push(String(e)));

@@ -98,5 +98,81 @@ def main():
     print("holds.csv: %d rows, %d keys" % (len(holds), len(held_keys)))
 
 
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The synthetic claims set: the same idea, from gen_claims.py's plain CSVs (members.csv, claims.csv), not its coded
+# columns. Key sets are predicates over the member row, star filters apply to claims (month, setting, specialty) and
+# to the member dimension (payer, age band); member months come from each member's coverage span.
+def flags(m, f):
+    return set(m[f].split("|")) if m[f] else set()
+
+
+CLAIM_CASES = [
+    ("every member", [], lambda m: True, {}),
+    ("care management enrolled, high or very high risk",
+     [{"op": "and", "attr": "care_mgmt", "values": ["enrolled"]}, {"op": "and", "attr": "risk_band", "values": ["high", "very high"]}],
+     lambda m: m["care_mgmt"] == "enrolled" and m["risk_band"] in ("high", "very high"), {}),
+    ("CHF or COPD, without care management, ER only",
+     [{"op": "and", "attr": "conditions", "values": ["CHF"]}, {"op": "or", "attr": "conditions", "values": ["COPD"]},
+      {"op": "not", "attr": "care_mgmt", "values": ["enrolled"]}],
+     lambda m: ({"CHF", "COPD"} & flags(m, "conditions")) and m["care_mgmt"] != "enrolled", {"setting": "ER"}),
+    ("diabetes with A1c over 9 or not recorded, Heronwood, 2025-03",
+     [{"op": "and", "attr": "a1c", "values": ["over 9", "(not recorded)"]}],
+     lambda m: m["a1c"] in ("over 9", "(not recorded)"), {"payer": "Heronwood Advantage", "month": "2025-03"}),
+    ("transportation barrier, not on the portal, 65-74",
+     [{"op": "and", "attr": "sdoh", "values": ["Transportation barrier"]}, {"op": "not", "attr": "portal", "values": ["yes"]}],
+     lambda m: "Transportation barrier" in flags(m, "sdoh") and m["portal"] != "yes", {"age_band": "65-74"}),
+    ("not attributed to a PCP, cardiology",
+     [{"op": "and", "attr": "pcp_group", "values": ["(no PCP attributed)"]}],
+     lambda m: m["pcp_group"] == "(no PCP attributed)", {"specialty": "Cardiology"}),
+]
+
+
+def claim_measures(members, claims, keyset, filters):
+    months = ["%d-%02d" % (2024 + k // 12, k % 12 + 1) for k in range(18)]
+    fm = filters.get("month")
+    ok = {m["member_id"] for m in members if m["member_id"] in keyset
+          and all(m[d] == filters[d] for d in ("payer", "age_band") if d in filters)}
+    mm = members_n = 0
+    for m in members:
+        if m["member_id"] not in ok:
+            continue
+        s, e = months.index(m["start_month"]), months.index(m["end_month"])
+        if fm is None:
+            mm += e - s + 1
+            members_n += 1
+        elif s <= months.index(fm) <= e:
+            mm += 1
+            members_n += 1
+    paid = n = er = ip = 0
+    claimants = set()
+    for c in claims:
+        if c["member_id"] not in ok or any(c[d] != filters[d] for d in ("month", "setting", "specialty") if d in filters):
+            continue
+        n += 1
+        paid += int(c["paid"])
+        claimants.add(c["member_id"])
+        er += c["setting"] == "ER"
+        ip += c["setting"] == "Inpatient"
+    return {"members": members_n, "member_months": mm, "claims": n, "paid": paid, "er": er, "ip": ip, "claimants": len(claimants)}
+
+
+def main_claims():
+    d = os.path.join(HERE, "data", "claims_raw")
+    members = list(csv.DictReader(open(os.path.join(d, "members.csv"), encoding="utf-8")))
+    claims = list(csv.DictReader(open(os.path.join(d, "claims.csv"), encoding="utf-8")))
+    out = []
+    for name, conds, pred, filters in CLAIM_CASES:
+        keyset = {m["member_id"] for m in members if pred(m)}
+        out.append({"name": name, "conds": conds, "filters": filters, "size": len(keyset),
+                    "first": sorted(int(k[1:]) - 1 for k in keyset)[:5], "measures": claim_measures(members, claims, keyset, filters)})
+    with open(os.path.join(HERE, "data", "expected_claims.json"), "w", encoding="utf-8") as f:
+        json.dump({"members": len(members), "claims": len(claims), "cases": out}, f, indent=1)
+    for c in out:
+        print("%-60s %6d members, %7d claims" % (c["name"], c["size"], c["measures"]["claims"]))
+
+
 if __name__ == "__main__":
     main()
+    main_claims()

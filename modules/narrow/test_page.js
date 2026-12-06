@@ -74,7 +74,7 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
     const p2 = await b.newPage({ viewport: { width: 1440, height: 950 } }); await p2.goto(url); await p2.waitForSelector('html[data-ready="1"]');
     ok((await p2.getAttribute('#kcount', 'data-v')) === (await p.getAttribute('#kcount', 'data-v')), 'the link reopens the same key set'); await p2.close();
     // the families story's expression has its brackets (it runs left to right)
-    await p.evaluate(() => NARROW.play(NARROW.STORIES.find(s => s.id === 'families'))); await p.waitForTimeout(2600);
+    await p.evaluate(() => NARROW.play(NARROW.stories().find(s => s.id === 'families'))); await p.waitForTimeout(2600);
     ok((await p.textContent('#exprtext')).includes('(children = 1+ or babies = 1+) and parking'), 'expression brackets an or before an and');
     // a value search belongs to its condition: remove the condition, the next one starts clean
     await p.click('#reset'); await p.click('#addbtn'); await p.click('#addpop [data-add="agent"]');
@@ -83,8 +83,8 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
     ok(await p.locator('.cond .chip[data-v]').count() > 0, 'a new condition does not inherit an old search');
     await p.click('#reset');
     // every story plays and its sentence matches the tiles
-    for (const st of await p.evaluate(() => NARROW.STORIES.map(s => s.id))){
-      await p.evaluate(id => NARROW.play(NARROW.STORIES.find(s => s.id === id)), st); await p.waitForTimeout(2600);
+    for (const st of await p.evaluate(() => NARROW.stories().map(s => s.id))){
+      await p.evaluate(id => NARROW.play(NARROW.stories().find(s => s.id === id)), st); await p.waitForTimeout(2600);
       const t = await p.textContent('#storytext'), k = await p.getAttribute('#kcount', 'data-v');
       ok(t.replace(/,/g, '').includes(k + ' bookings'), `story ${st}: sentence names the set (${k})`);
     }
@@ -96,6 +96,45 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
     await p.click('#calm'); ok(await p.evaluate(() => document.documentElement.classList.contains('calm')), 'less motion switch');
     await p.click('#theme'); ok(await p.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'dark theme');
     ok(!errs.length, `desktop: no errors ${errs.join(' | ')}`);
+    await p.close();
+  }
+  // the claims data set: members as keys, claims as the fact
+  {
+    const p = await b.newPage({ viewport: { width: 1440, height: 950 } });
+    const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+    await p.goto(PAGE); await p.waitForSelector('html[data-ready="1"]');
+    await p.click('#addbtn'); await p.click('#addpop [data-add="deposit_type"]'); await p.locator('.cond .chip', { hasText: 'Non Refund' }).click();
+    await p.click('[data-ds="claims"]'); await p.waitForFunction(() => window.DS && DS.set.id === 'claims');
+    ok((await p.getAttribute('#kcount', 'data-v')) === '12000', 'claims: starts with every member');
+    ok(/12\.\d%|96\.5%/.test(await p.textContent('#kpis')) && /\$231\.84/.test(await p.textContent('#kpis')), 'claims: everyone PMPM $231.84');
+    ok(await p.locator('#c_setting g.m').count() === 8 && await p.locator('#c_payer g.m').count() === 3, 'claims: setting and payer tiles');
+    await p.click('#addbtn');
+    ok(await p.locator('#addpop [data-add="sdoh"]').count() === 1 && await p.locator('#addpop [data-add="deposit_type"]').count() === 0, 'claims: its own attributes in the menu');
+    await p.click('#addpop [data-add="sdoh"]'); await p.locator('.cond .chip', { hasText: 'Transportation barrier' }).click(); await p.waitForTimeout(300);
+    const n = +(await p.getAttribute('#kcount', 'data-v')); ok(n > 0 && n < 12000, 'claims: a social-needs field narrows the members (' + n + ')');
+    const er = await p.evaluate(() => { const K = NARROW.E.claimsDashboard(DS, NARROW.R().mask, {}).kpi, A = NARROW.E.claimsDashboard(DS, null, {}).kpi; return [K.er_per_1000, A.er_per_1000]; });
+    ok(er[0] > er[1] * 1.3, 'claims: the planted ER effect shows (' + er.map(x => x.toFixed(0)).join(' vs ') + ')');
+    // a star filter on a claim column leaves the members alone
+    await p.locator('#c_setting g.m', { hasText: 'ER' }).click(); await p.waitForTimeout(200);
+    ok((await p.getAttribute('#kcount', 'data-v')) === String(n) && /Care setting = ER/.test(await p.textContent('#fbar')), 'claims: ER filter on the star, key set unchanged');
+    ok(await p.locator('#c_list tr[data-key]').count() > 0 && (await p.locator('#c_list tbody td:nth-child(4)').allTextContents()).every(t => t === 'ER'), 'claims: the claim list follows the star filter');
+    await p.locator('#c_list tr[data-key]').first().click(); await p.waitForTimeout(350);
+    ok(/M\d{5}: \d+ tall rows/.test(await p.textContent('#dtitle')), 'claims: a claim opens its member’s tall rows'); await p.keyboard.press('Escape');
+    // switching back keeps each data set's own work
+    await p.click('[data-ds="hotels"]'); await p.waitForFunction(() => DS.set.id === 'hotels');
+    ok((await p.getAttribute('#kcount', 'data-v')) === '14587', 'back to hotels: its key set is where it was');
+    await p.click('[data-ds="claims"]'); await p.waitForFunction(() => DS.set.id === 'claims');
+    ok((await p.getAttribute('#kcount', 'data-v')) === String(n), 'and claims keeps its own');
+    // the link carries the data set
+    const p2 = await b.newPage(); await p2.goto(p.url()); await p2.waitForSelector('html[data-ready="1"]');
+    ok(await p2.evaluate(() => DS.set.id) === 'claims' && (await p2.getAttribute('#kcount', 'data-v')) === String(n), 'the link reopens the claims key set'); await p2.close();
+    for (const st of await p.evaluate(() => NARROW.stories().map(s => s.id))){
+      await p.evaluate(id => NARROW.play(NARROW.stories().find(s => s.id === id)), st); await p.waitForTimeout(2600);
+      const t = await p.textContent('#storytext'), k = await p.getAttribute('#kcount', 'data-v');
+      ok(t.replace(/,/g, '').includes(k + ' members') && /Synthetic data/.test(t), `claims story ${st}: sentence names the set and says synthetic`);
+    }
+    ok(!/prior auth/i.test(await p.content()), 'no prior authorization anywhere on the page');
+    ok(!errs.length, 'claims: no errors ' + errs.join(' | '));
     await p.close();
   }
   // a broken or hostile link still opens the page

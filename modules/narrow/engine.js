@@ -27,10 +27,17 @@
       else { const c = new Uint16Array(n); for (let i = 0; i < n; i++) c[i] = bytes[o + 2 * i] | (bytes[o + 2 * i + 1] << 8); mcol[m.id] = c; }
     }
     const attr = {}; meta.attrs.forEach(a => attr[a.id] = a);
-    return { meta, n, col, mcol, attr, set: meta.set, attrs: meta.attrs };
+    // facts at another grain than the key (claims for members): a key column (row -> key index) and coded columns
+    const facts = {};
+    for (const f of meta.facts || []) {
+      const rd = (o, w, m) => { if (w === 1) return bytes.subarray(o, o + m); const c = new Uint16Array(m); for (let i = 0; i < m; i++) c[i] = bytes[o + 2 * i] | (bytes[o + 2 * i + 1] << 8); return c; };
+      const fc = {}, fmeta = {}; for (const c of f.cols) { fc[c.id] = rd(c.offset, c.width, f.rows); fmeta[c.id] = c; }
+      facts[f.id] = { id: f.id, n: f.rows, key: rd(f.key.offset, f.key.width, f.rows), col: fc, meta: fmeta };
+    }
+    return { meta, n, col, mcol, attr, set: meta.set, attrs: meta.attrs, facts };
   }
 
-  function keyOf(ds, i) { return ds.set.key_prefix + String(i + 1).padStart(6, '0'); }
+  function keyOf(ds, i) { return ds.set.key_prefix + String(i + 1).padStart(ds.set.key_digits || 6, '0'); }
   function tallRowCount(ds) {
     let t = 0;
     for (const a of ds.attrs) {
@@ -159,7 +166,7 @@
     const size = count(mask), n = ds.n, minKeys = opts.minKeys || 30, out = [];
     if (!size || size === n) return out;
     for (const a of ds.attrs) {
-      if (a.star && !opts.includeStar) continue;
+      if ((a.star && !opts.includeStar) || (opts.skip && opts.skip.includes(a.id))) continue;
       const inSet = valueCounts(ds, a.id, mask), all = valueCounts(ds, a.id, null);
       a.values.forEach((label, v) => {
         if (inSet[v] < minKeys) return;
@@ -193,6 +200,59 @@
     return lines.join('\n') + '\n';
   }
 
-  return { load, keyOf, tallRowCount, atom, count, evaluate, valueCounts, exprText, atomText, starMask, kpis, groupBy,
+  // ---- the claims star: members are the keys, claims the fact, member months from each key's coverage span.
+  // Star dims: month, setting, specialty (claim columns), payer and age band (member dimension, read through the key).
+  // Every rate is per member month (PMPM), so the set and everyone compare directly with no scaling.
+  const CLAIM_DIMS = ['month', 'setting', 'specialty', 'payer', 'age_band'];
+  function claimsDashboard(ds, keys, filters) {
+    const F = ds.facts.claim, K = F.key, n = ds.n, months = ds.set.months.length;
+    const st = ds.mcol.start, en = ds.mcol.end, fl = filters || {};
+    const keyDims = ['payer', 'age_band'], factDims = ['month', 'setting', 'specialty'];
+    // which keys pass the member-dimension filters (except one dim, for that dim's own tile)
+    const keyOk = except => {
+      const out = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        if (keys && !keys[i]) continue;
+        let ok = 1; for (const d of keyDims) if (d !== except && fl[d] !== undefined && ds.col[d][i] !== fl[d]) { ok = 0; break; }
+        out[i] = ok;
+      }
+      return out;
+    };
+    const mmOf = (ok, monthV) => { let t = 0; for (let i = 0; i < n; i++) if (ok[i]) { if (monthV === undefined) t += en[i] - st[i] + 1; else if (st[i] <= monthV && monthV <= en[i]) t++; } return t; };
+    const membersOf = (ok, monthV) => { let t = 0; for (let i = 0; i < n; i++) if (ok[i] && (monthV === undefined || (st[i] <= monthV && monthV <= en[i]))) t++; return t; };
+    const claimOk = (ok, except, r) => { if (!ok[K[r]]) return false; for (const d of factDims) if (d !== except && fl[d] !== undefined && F.col[d][r] !== fl[d]) return false; return true; };
+    // KPIs
+    const ok = keyOk(null), setting = F.meta.setting.values, ER = setting.indexOf('ER'), IP = setting.indexOf('Inpatient');
+    let paid = 0, claims = 0, er = 0, ip = 0; const claimants = new Uint8Array(n);
+    for (let r = 0; r < F.n; r++) { if (!claimOk(ok, null, r)) continue; claims++; paid += F.col.paid[r]; claimants[K[r]] = 1; if (F.col.setting[r] === ER) er++; else if (F.col.setting[r] === IP) ip++; }
+    const mm = mmOf(ok, fl.month), members = membersOf(ok, fl.month);
+    const kpi = { members, member_months: mm, claims, paid, claimants: count(claimants), pmpm: mm ? paid / mm : null,
+      er_per_1000: mm ? er * 12000 / mm : null, ip_per_1000: mm ? ip * 12000 / mm : null };
+    // groups: paid, claims and member months per value, so each bar is a PMPM
+    const groups = {};
+    for (const d of CLAIM_DIMS) {
+      const isKey = keyDims.includes(d), okd = isKey ? keyOk(d) : ok, vals = isKey ? ds.attr[d].values : F.meta[d].values;
+      const g = vals.map((label, v) => ({ v, label, paid: 0, claims: 0, mm: 0 }));
+      for (let r = 0; r < F.n; r++) { if (!claimOk(okd, isKey ? null : d, r)) continue; const v = isKey ? ds.col[d][K[r]] : F.col[d][r]; g[v].paid += F.col.paid[r]; g[v].claims++; }
+      if (d === 'month') { for (let i = 0; i < n; i++) if (okd[i]) for (let m = st[i]; m <= en[i]; m++) g[m].mm++; }
+      else if (isKey) { for (let i = 0; i < n; i++) if (okd[i] && (fl.month === undefined || (st[i] <= fl.month && fl.month <= en[i]))) g[ds.col[d][i]].mm += fl.month === undefined ? en[i] - st[i] + 1 : 1; }
+      else g.forEach(x => x.mm = mm);   // a setting or specialty doesn't change who is covered: its PMPM is over every member month
+      g.forEach(x => x.pmpm = x.mm ? x.paid / x.mm : null);
+      groups[d] = g;
+    }
+    return { kpi, groups };
+  }
+  function claimRows(ds, keys, filters, limit) {   // claims of keys in the set under the star filters, first ones
+    const F = ds.facts.claim, out = [], fl = filters || {};
+    for (let r = 0; r < F.n && out.length < (limit || 60); r++) {
+      const k = F.key[r]; if (keys && !keys[k]) continue;
+      if (['payer', 'age_band'].some(d => fl[d] !== undefined && ds.col[d][k] !== fl[d])) continue;
+      if (['month', 'setting', 'specialty'].some(d => fl[d] !== undefined && F.col[d][r] !== fl[d])) continue;
+      out.push(r);
+    }
+    return out;
+  }
+
+  return { load, keyOf, claimsDashboard, claimRows, CLAIM_DIMS, tallRowCount, atom, count, evaluate, valueCounts, exprText, atomText, starMask, kpis, groupBy,
     dashboard, lift, rowsOf, keysIn, keysCSV, STAR_DIMS };
 });

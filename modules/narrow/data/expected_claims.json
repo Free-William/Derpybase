@@ -1,0 +1,217 @@
+{
+ "members": 12000,
+ "claims": 94332,
+ "cases": [
+  {
+   "name": "every member",
+   "conds": [],
+   "filters": {},
+   "size": 12000,
+   "first": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "measures": {
+    "members": 12000,
+    "member_months": 171811,
+    "claims": 94332,
+    "paid": 39832241,
+    "er": 4483,
+    "ip": 949,
+    "claimants": 11579
+   }
+  },
+  {
+   "name": "care management enrolled, high or very high risk",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "care_mgmt",
+     "values": [
+      "enrolled"
+     ]
+    },
+    {
+     "op": "and",
+     "attr": "risk_band",
+     "values": [
+      "high",
+      "very high"
+     ]
+    }
+   ],
+   "filters": {},
+   "size": 416,
+   "first": [
+    3,
+    6,
+    15,
+    29,
+    63
+   ],
+   "measures": {
+    "members": 416,
+    "member_months": 6007,
+    "claims": 5826,
+    "paid": 2196939,
+    "er": 230,
+    "ip": 45,
+    "claimants": 411
+   }
+  },
+  {
+   "name": "CHF or COPD, without care management, ER only",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "conditions",
+     "values": [
+      "CHF"
+     ]
+    },
+    {
+     "op": "or",
+     "attr": "conditions",
+     "values": [
+      "COPD"
+     ]
+    },
+    {
+     "op": "not",
+     "attr": "care_mgmt",
+     "values": [
+      "enrolled"
+     ]
+    }
+   ],
+   "filters": {
+    "setting": "ER"
+   },
+   "size": 714,
+   "first": [
+    21,
+    35,
+    70,
+    94,
+    104
+   ],
+   "measures": {
+    "members": 714,
+    "member_months": 10250,
+    "claims": 616,
+    "paid": 851937,
+    "er": 616,
+    "ip": 0,
+    "claimants": 378
+   }
+  },
+  {
+   "name": "diabetes with A1c over 9 or not recorded, Heronwood, 2025-03",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "a1c",
+     "values": [
+      "over 9",
+      "(not recorded)"
+     ]
+    }
+   ],
+   "filters": {
+    "payer": "Heronwood Advantage",
+    "month": "2025-03"
+   },
+   "size": 530,
+   "first": [
+    19,
+    38,
+    69,
+    113,
+    124
+   ],
+   "measures": {
+    "members": 280,
+    "member_months": 280,
+    "claims": 297,
+    "paid": 124555,
+    "er": 10,
+    "ip": 3,
+    "claimants": 182
+   }
+  },
+  {
+   "name": "transportation barrier, not on the portal, 65-74",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "sdoh",
+     "values": [
+      "Transportation barrier"
+     ]
+    },
+    {
+     "op": "not",
+     "attr": "portal",
+     "values": [
+      "yes"
+     ]
+    }
+   ],
+   "filters": {
+    "age_band": "65-74"
+   },
+   "size": 679,
+   "first": [
+    0,
+    9,
+    23,
+    24,
+    51
+   ],
+   "measures": {
+    "members": 61,
+    "member_months": 887,
+    "claims": 709,
+    "paid": 317028,
+    "er": 55,
+    "ip": 8,
+    "claimants": 60
+   }
+  },
+  {
+   "name": "not attributed to a PCP, cardiology",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "pcp_group",
+     "values": [
+      "(no PCP attributed)"
+     ]
+    }
+   ],
+   "filters": {
+    "specialty": "Cardiology"
+   },
+   "size": 1597,
+   "first": [
+    6,
+    13,
+    18,
+    21,
+    24
+   ],
+   "measures": {
+    "members": 1597,
+    "member_months": 22863,
+    "claims": 534,
+    "paid": 74714,
+    "er": 0,
+    "ip": 0,
+    "claimants": 439
+   }
+  }
+ ]
+}

@@ -127,3 +127,39 @@ reduced-motion check now also reads a dB number off the master meter.
 the two cases apart: an analyser when sound is on, the notes when it is off. "Gentle" is my reading of the limiter
 settings. The mixer rows (`mixer.csv`) are still changed in place. Only the sound dials were asked to write new rows;
 2.6 records every mixer change as an edit row.
+
+## 2.5 Song
+
+**What changed.** `song.csv` is now `order, pattern, bars, label`. Round one's `repeats` became `bars`; the shipped
+patterns are all one bar long, so the numbers didn't change. A section lasts its bars (16 steps a bar). Its pattern
+starts from the top and repeats as often as fits, so a 12-step pattern in a 1-bar section plays one and a third
+times.
+
+The song panel is now a timeline:
+
+- **A palette** of the patterns. Drag one onto the timeline and a marker shows where it will land. Drop it and a
+  section row is inserted there. A plain click adds it at the end.
+- **A ruler** with bar numbers and the loop range. Drag along the ruler to set a range (this also turns the loop on),
+  drag either end of the range, or focus an end and use the arrow keys. The range is three new `effects.csv` rows:
+  `song,loop`, `song,from` and `song,to`. "⟲ Loop bars 2–5" turns it on and off.
+- **The timeline.** One block per section, as wide as its bars. Drag a block to reorder the song. Drag its right edge
+  to stretch or shrink it a bar at a time. Click it to pick it: Play song then starts there, and the grid edits its
+  pattern. While the song plays, a playhead line crosses the timeline and the playing block is outlined.
+- **An editor** for the picked section, for the keyboard and for fine changes: its pattern, a label, bars −/+, Earlier,
+  Later, Remove, and "Add (pattern) at the end".
+
+The clock walks the song as one timeline of steps. With the loop on it jumps from the end of the range back to its
+start, and Play song starts inside the range. The "Loop pattern / Play song" switch in the header is the switch the
+prompt asks for; it already existed. The header shows the bar number while the song plays.
+
+**Tests.** Fourteen new checks replace round one's song checks: the build refuses a section of 0 bars and a loop range
+that ends before it starts; the rows have the new columns; block widths follow bars; a pattern dragged from the palette
+lands where it is dropped; dragging a block reorders; dragging a right edge stretches a section from 1 to 3 bars; a click
+adds at the end; the editor writes bars and order; Remove works; the song walks its sections for their bars and starts
+again; dragging the ruler sets bars 3–4 and turns the loop on; the clock then plays bars 3 and 4 over and over; arrow
+keys move a loop end; the switch turns the loop off; and playing from a picked section moves the grid and a playhead.
+
+**Guesses.** Bars are whole bars from 1 to 64. Dropped sections get as many bars as their pattern needs, and at least
+one. With the loop off, the song starts again at the end, as round one's did. Dragging uses pointer events rather than
+HTML drag-and-drop, so it works with touch too. A click on a palette chip adds the pattern at once, because one click
+should be enough. The "Add" button, which adds the pattern you are editing, stays for the keyboard.

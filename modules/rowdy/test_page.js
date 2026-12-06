@@ -26,6 +26,8 @@ for (const [table, edit, says, name] of [
   ['notes', s => s + 'groove,bass,5,C7,0.8\n', /pitch/, 'a bass note outside the channel\'s range'],
   ['notes', s => s + 'groove,kick,5,,1.4\n', /velocity/, 'a velocity above 1'],
   ['song', s => s + '7,chorus,1,\n', /chorus/, 'a song section naming a missing pattern'],
+  ['song', s => s + '7,lift,0,\n', /bars/, 'a song section of no bars'],
+  ['effects', s => s.replace('song,from,2', 'song,from,7'), /loop/, 'a loop range that ends before it starts'],
   ['sounds', s => s.replace('kick_round,Round kick,drum,kick', 'kick_round,Round kick,drum,tuba'), /tuba/, 'a sound whose voice is not one of feel.js\'s'],
   ['effects', s => s.replace('transport,swing,56', 'transport,swing,90'), /swing/, 'swing beyond 75%'],
   ['mixer', s => s.replace(/^lead,.*$/m, ''), /lead has no mixer row/, 'a channel with no mixer strip'],
@@ -190,21 +192,43 @@ for (const [table, edit, says, name] of [
   await p.click('[data-act="patdel"]');
   ok((await rows(p, 'patterns')).length === shipped.patterns, 'Delete removes the pattern row');
 
-  // ---- 6. the song chains patterns
-  await p.click('.rw-chip[data-pat="break"]'); await p.click('[data-act="secadd"]');
-  let L = await p.evaluate(() => ROWDY.rows().song.slice().sort((a, b) => a.order - b.order));
-  ok(L.length === shipped.song + 1 && L[L.length - 1].pattern === 'break' && L[L.length - 1].order === String(L.length), 'Add puts a section row at the end', L.slice(-1));
-  await p.click(`.rw-sec[data-sec="${L.length - 1}"] [data-act="secmore"]`); await p.click(`.rw-sec[data-sec="${L.length - 1}"] [data-act="secleft"]`);
-  L = await p.evaluate(() => ROWDY.rows().song.slice().sort((a, b) => a.order - b.order).map(s => s.pattern + 'x' + s.repeats));
-  ok(L[L.length - 2] === 'breakx2' && L[L.length - 1] === 'liftx2', 'repeats and order are rows the section buttons write', L);
-  await p.click(`.rw-sec[data-sec="${L.length - 2}"] [data-act="secdel"]`);
-  ok((await rows(p, 'song')).length === shipped.song, 'remove takes the section row out');
-  const walk = await p.evaluate(() => { const S = ROWDY.state; S.mode = 'song'; const out = []; let pos = {sec: 0, rep: 0, step: 0}; for (let i = 0; i < 16 * 9; i++){ if (pos.step === 0) out.push(ROWDY.rows().song.slice().sort((a, b) => a.order - b.order)[pos.sec].pattern); pos = ROWDY.advance(pos); } S.mode = 'pattern'; return out; });
-  ok(JSON.stringify(walk) === JSON.stringify(['intro', 'groove', 'groove', 'lift', 'lift', 'break', 'groove', 'lift', 'lift']), 'in song mode the clock walks the sections in order, each as many bars as its repeats', walk);
-  await p.click('[data-mode="song"]'); await p.click('.rw-sec[data-sec="3"] .rw-secgo'); await p.click('[data-act="play"]'); await p.waitForTimeout(500);
-  const sg = await p.evaluate(() => ({pat: ROWDY.state.pattern, log: [...new Set(ROWDY.state.log.slice(-20).map(e => e.pattern))], now: document.querySelector('.rw-sec.now') && document.querySelector('.rw-sec.now').dataset.sec}));
+  // ---- 6. (2.5) the song: rows of (order, pattern, bars) drawn as a timeline you drag patterns onto, reorder and stretch
+  const order = () => p.evaluate(() => ROWDY.rows().song.slice().sort((a, b) => a.order - b.order).map(s => s.pattern + ':' + s.bars));
+  ok((await order()).join() === 'intro:1,groove:2,lift:2,break:1,groove:1,lift:2' && await p.evaluate(() => Object.keys(ROWDY.rows().song[0]).join()) === 'order,pattern,bars,label', 'the song is rows of order, pattern and bars', await order());
+  ok(await p.evaluate(() => { const bs = [...document.querySelectorAll('.rw-block')], w = bs.map(b => b.getBoundingClientRect().width); return bs.length === 6 && Math.abs(w[1] / w[0] - 2) < .15 && Math.abs(w[2] / w[3] - 2) < .15; }), 'each block on the timeline is as wide as its bars');
+  const center = async sel => { const b = await (await p.$(sel)).boundingBox(); return {x: b.x + b.width / 2, y: b.y + b.height / 2, b}; };
+  const dragTo = async (from, x, y) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(from.x + (x - from.x) * i / 8, from.y + (y - from.y) * i / 8); await p.mouse.up(); };
+  let tgt = await center('.rw-block[data-sec="1"]'); await dragTo(await center('.rw-src[data-src="break"]'), tgt.b.x + 4, tgt.y);
+  ok((await order()).join() === 'intro:1,break:1,groove:2,lift:2,break:1,groove:1,lift:2', 'dragging a pattern onto the timeline puts a new section row where it is dropped', await order());
+  tgt = await center('.rw-block[data-sec="6"]'); await dragTo(await center('.rw-block[data-sec="1"] .rw-secgo'), tgt.b.x + tgt.b.width - 4, tgt.y);
+  ok((await order()).join() === 'intro:1,groove:2,lift:2,break:1,groove:1,lift:2,break:1', 'dragging a block reorders the section rows', await order());
+  const g = await center('.rw-block[data-sec="6"] [data-grip]'), bw = (await center('.rw-block[data-sec="0"]')).b.width;
+  await dragTo(g, g.x + bw * 2, g.y);
+  ok((await order()).slice(-1)[0] === 'break:3', 'dragging a block\'s right edge stretches it to more bars', await order());
+  await p.click('.rw-src[data-src="lift"]');
+  ok((await order()).length === 8 && (await order())[7] === 'lift:1', 'a click on a palette pattern adds it at the end', await order());
+  await p.click('.rw-block[data-sec="7"] .rw-secgo'); await p.click('.rw-secedit [data-act="secmore"]'); await p.click('.rw-secedit [data-act="secleft"]');
+  ok((await order()).slice(-2).join() === 'lift:2,break:3', 'the picked section\'s editor writes bars and order too (for the keyboard)', await order());
+  await p.click('.rw-secedit [data-act="secdel"]'); await p.click('.rw-block[data-sec="6"] .rw-secgo'); await p.click('.rw-secedit [data-act="secdel"]');
+  ok((await order()).join() === 'intro:1,groove:2,lift:2,break:1,groove:1,lift:2', 'Remove takes section rows out', await order());
+  const walk = await p.evaluate(() => { const S = ROWDY.state; S.mode = 'song'; ROWDY.rows().effects.find(e => e.param === 'loop').value = '0'; const out = []; let pos = {g: -1}; for (let i = 0; i < 16 * 10; i++){ pos = ROWDY.advance(pos); if (pos.step === 0) out.push(ROWDY.rows().song.slice().sort((a, b) => a.order - b.order)[pos.sec].pattern + pos.rep); } S.mode = 'pattern'; return out; });
+  ok(JSON.stringify(walk) === JSON.stringify(['intro0', 'groove0', 'groove1', 'lift0', 'lift1', 'break0', 'groove0', 'lift0', 'lift1', 'intro0']), 'the song walks its timeline: each section lasts its bars, then the song starts again', walk);
+  // the loop range: drag along the ruler, and the switch
+  const r2 = await center('.rw-tlruler i[data-bar="3"]'), r4 = await center('.rw-tlruler i[data-bar="4"]');
+  await dragTo(r2, r4.x, r4.y);
+  let LP = await p.evaluate(() => { const e = k => ROWDY.rows().effects.find(x => x.unit === 'song' && x.param === k).value; return {on: e('loop'), from: e('from'), to: e('to'), btn: document.querySelector('[data-act="looptog"]').getAttribute('aria-pressed')}; });
+  ok(LP.on === '1' && LP.from === '3' && LP.to === '4' && LP.btn === 'true', 'dragging along the ruler sets a loop range (bars 3 to 4) and turns the loop on', LP);
+  const lw = await p.evaluate(() => { const S = ROWDY.state; S.mode = 'song'; const out = []; let pos = {g: 47}; for (let i = 0; i < 16 * 5; i++){ pos = ROWDY.advance(pos); if (pos.step === 0) out.push(Math.floor(pos.g / 16) + 1); } S.mode = 'pattern'; return out; });
+  ok(lw.join() === '4,3,4,3,4', 'with the loop on, the song plays bars 3 and 4 over and over', lw);
+  await p.focus('[data-lh="to"]'); await p.keyboard.press('ArrowRight');
+  ok(await p.evaluate(() => ROWDY.rows().effects.find(x => x.unit === 'song' && x.param === 'to').value) === '5', 'the loop ends move with the arrow keys too');
+  await p.click('[data-act="looptog"]');
+  ok(await p.evaluate(() => ROWDY.rows().effects.find(x => x.unit === 'song' && x.param === 'loop').value) === '0', 'the loop switch turns it off again');
+  await p.click('[data-mode="song"]'); await p.click('.rw-block[data-sec="3"] .rw-secgo'); await p.click('[data-act="play"]'); await p.waitForTimeout(500);
+  const sg = await p.evaluate(() => ({pat: ROWDY.state.pattern, log: [...new Set(ROWDY.state.log.slice(-20).map(e => e.pattern))], now: document.querySelector('.rw-sec.now') && document.querySelector('.rw-sec.now').dataset.sec, head: document.querySelector('.rw-tlhead').style.display !== 'none'}));
   await p.click('[data-act="play"]'); await p.click('[data-mode="pattern"]');
-  ok(sg.pat === 'break' && sg.log.join() === 'break' && sg.now === '3', 'a section clicked in song mode plays from there, and the grid follows it', sg);
+  ok(sg.pat === 'break' && sg.log.join() === 'break' && sg.now === '3' && sg.head, 'Play song from a picked section plays from there; the grid follows and a playhead crosses the timeline', sg);
+  ok(await p.evaluate(() => document.querySelector('[data-mode="pattern"]').getAttribute('aria-checked') === 'true' && document.querySelector('[data-mode="song"]').getAttribute('aria-checked') === 'false'), 'a switch chooses between looping the pattern and playing the song');
 
   // ---- 7. the mixer: rows, mute and solo
   await p.evaluate(() => { const i = document.querySelector('[data-mix="hat.level"]'); i.value = .2; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); });
@@ -239,11 +263,11 @@ for (const [table, edit, says, name] of [
   const csv = await p.evaluate(() => ROWDY.toCSV('notes'));
   ok(csv === fs.readFileSync(path.join(HERE, 'rows', 'notes.csv'), 'utf-8'), 'the page writes notes.csv byte for byte as it shipped');
   await p.click('[data-act="rowstab"][data-t="song"]');
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rowdy-in-')); fs.writeFileSync(path.join(tmp, 'song.csv'), 'order,pattern,repeats,label\n1,lift,3,Only\n'); fs.writeFileSync(path.join(tmp, 'bad.csv'), 'order,pattern,repeats,label\n1,nowhere,3,\n');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rowdy-in-')); fs.writeFileSync(path.join(tmp, 'song.csv'), 'order,pattern,bars,label\n1,lift,3,Only\n'); fs.writeFileSync(path.join(tmp, 'bad.csv'), 'order,pattern,bars,label\n1,nowhere,3,\n');
   await p.setInputFiles('[data-load="song"]', path.join(tmp, 'bad.csv')); await p.waitForTimeout(200);
   ok(/Not loaded/.test(await p.textContent('.rw-loadmsg')) && (await rows(p, 'song')).length === shipped.song, 'a song.csv naming a missing pattern is refused and nothing changes', await p.textContent('.rw-loadmsg'));
   await p.setInputFiles('[data-load="song"]', path.join(tmp, 'song.csv')); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => ROWDY.rows().song.length === 1 && document.querySelectorAll('.rw-sec').length === 1 && /Lift × 3/.test(document.querySelector('.rw-sec').textContent)), 'a loaded song.csv redraws the song');
+  ok(await p.evaluate(() => ROWDY.rows().song.length === 1 && document.querySelectorAll('.rw-sec').length === 1 && /Lift · 3 bars/.test(document.querySelector('.rw-sec').textContent)), 'a loaded song.csv redraws the song');
   await p.click('[data-act="reset"]');
   ok(p.errs.length === 0, 'no script errors in the whole session', p.errs);
 

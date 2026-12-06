@@ -29,7 +29,7 @@ COLS = {
     'effects': ['unit', 'param', 'value', 'about'],
     'patterns': ['pattern', 'name', 'steps', 'color'],
     'notes': ['pattern', 'channel', 'step', 'pitch', 'velocity', 'semi', 'gate', 'chance', 'ratchet'],
-    'song': ['order', 'pattern', 'repeats', 'label'],
+    'song': ['order', 'pattern', 'bars', 'label'],
 }
 KINDS = {'drum', 'bass', 'chords', 'lead'}
 WAVES = {'', 'sine', 'triangle', 'square', 'sawtooth'}
@@ -37,6 +37,7 @@ STEPS = {8, 12, 16, 24, 32}
 EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('echo', 'steps'): (1, 8),
            ('echo', 'feedback'): (0, .85), ('echo', 'tone'): (0, 1), ('reverb', 'seconds'): (.2, 5),
            ('groove', 'humanize'): (0, 1), ('groove', 'seed'): (1, 999999),
+           ('song', 'loop'): (0, 1), ('song', 'from'): (1, 999), ('song', 'to'): (1, 999),
            ('master', 'level'): (0, 1), ('master', 'tone'): (0, 1), ('master', 'limit'): (-40, 0)}
 # a channel's sound dials (tones.csv): tune in semitones, decay as a multiple of the voice's own, the tone filter's
 # cutoff (Hz) and resonance (Q), drive 0..1, and attack and release in seconds for the melodic channels
@@ -206,9 +207,13 @@ def check(T, voices):
     for r in T['song']:
         if r['pattern'] not in pats:
             bad.append('song section %s: pattern %r is not in patterns.csv' % (r['order'], r['pattern']))
-        n = num(r['repeats'])
-        if n is None or n != int(n) or not 1 <= n <= 16:
-            bad.append('song section %s: repeats must be a whole number from 1 to 16' % r['order'])
+        n = num(r['bars'])
+        if n is None or n != int(n) or not 1 <= n <= 64:
+            bad.append('song section %s: bars must be a whole number from 1 to 64' % r['order'])
+    fx = {(r['unit'], r['param']): num(r['value']) for r in T['effects']}
+    lf, lt = fx.get(('song', 'from')), fx.get(('song', 'to'))
+    if lf is not None and lt is not None and (lf != int(lf) or lt != int(lt) or lf > lt):
+        bad.append('effects: the song loop runs from bar %s to bar %s; they must be whole bars with from <= to' % (lf, lt))
     if not T['song']:
         bad.append('song: it needs at least one section')
     if not T['patterns']:

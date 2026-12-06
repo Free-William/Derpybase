@@ -73,7 +73,15 @@ def segment(word, known):
                 cand = best[i] + [piece]
                 if j not in best or len(cand) < len(best[j]):
                     best[j] = cand
-    return best.get(len(word)) or [word]
+    if len(word) in best:
+        return best[len(word)]
+    # an unseen head with a known tail: 'patronid' -> ['patron', 'id'], 'dayslaterate' -> ['dayslate', 'rate']
+    for j in range(3, len(word) - 1):
+        if j in best or word[j:] in known:
+            tail = word[j:]
+            if tail in known or len(word) in best:
+                return [word[:j]] + (segment(tail, known) if tail not in known else [tail])
+    return [word]
 
 
 def entity(table_name, known=()):

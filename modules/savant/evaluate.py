@@ -76,8 +76,8 @@ def score(whs, propose):
             prf[kind][2] += len(t - q)
     out = {k: v[0] / v[1] for k, v in acc.items() if v[1]}
     for k, (tp, fp, fn) in prf.items():
-        if tp + fp + fn == 0:
-            continue
+        if tp + fn == 0:
+            continue          # the set labels none of this kind: unlabelled, not 'all wrong' (TPC-DS drill paths)
         p = tp / (tp + fp) if tp + fp else 0.0
         r = tp / (tp + fn) if tp + fn else 0.0
         out[k + " precision"] = p

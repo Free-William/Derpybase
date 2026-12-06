@@ -134,6 +134,19 @@ def softmax(z):
 
 # ------------------------------------------------------------------------------------------------ the word table
 
+DROPPABLE = {t for t, cs in F.CUES.items() if "id_word" in cs} | F.PREFIXES | {"sk", "fk", "pk", "ref"}
+
+
+def abbreviations():
+    """bi-improve's own abbreviation rows (amt -> amount, dx -> diagnosis ...), read as data, lower-cased."""
+    try:
+        sys.path.insert(0, os.path.join(HERE, "..", "bi-improve"))
+        import improve
+        return {k: v.lower() for k, v in improve.ABBR.items() if k not in DROPPABLE}
+    except Exception:
+        return {}
+
+
 def learn_words(corpus):
     """Raw token -> caption word, by co-occurrence across the practice warehouses (IBM Model 1, a few EM rounds, with
     a NULL word so tokens like 'id', 'cd' and 'dim' can learn to say nothing). Returns {token: (word, seen, share)}."""
@@ -174,8 +187,15 @@ def learn_words(corpus):
     out = {}
     for s, n in seen.items():
         w, p = best.get(s, ("", 0.0))
-        # a token that no word follows reliably is dropped when it is common (id, cd, key, no, dim, fct ...)
-        out[s] = (w if p >= 0.35 else "", n, p)
+        if s in DROPPABLE or len(s) <= 2 and not w:
+            out[s] = ("", n, p)           # id, key, sk, dim, a table alias: says nothing in a caption
+        elif p >= 0.6:
+            out[s] = (w, n, p)            # a reliable translation: amt -> amount, stu -> student
+        else:
+            out[s] = (s, n, p)            # not sure: keep the token as written
+    for t, w in abbreviations().items():     # a person's abbreviation table wins over what co-occurrence guessed
+        out[t] = (w, max(out.get(t, ("", 2, 0))[1], 2), 1.0)
+        known.add(t)
     return out, known
 
 
@@ -374,8 +394,6 @@ class Savant:
                 if on == tn:
                     continue
                 for ok in oc["unique_cols"]:
-                    if (on, ok) == (tn, cn):
-                        continue
                     lf = link_features(ctx, tn, cn, on, ok, self.words)
                     p = float(self.m["link"].proba(lf)[self.m["link"].labels.index("yes")])
                     if best is None or p > best[0]:

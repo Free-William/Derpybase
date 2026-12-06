@@ -250,3 +250,29 @@ body.feel-calm *,body.feel-calm *::before,body.feel-calm *::after{transition:non
 .rw-importmsg{font-size:12px;color:var(--f-ink2,#45454d)}
 body.rw-replaying .rw-main > :not(.rw-history),body.rw-replaying .rw-transport > :not(.rw-play){pointer-events:none}
 body.rw-replaying .rw-history .rw-rowsops > :not([data-act=replay]){pointer-events:none;opacity:.5}
+
+/* feel (2.7): hover and press on everything you can press; a playhead that pulses on the beat; the row menu */
+.rw-panel button:not(:disabled):active,.rw-transport button:not(:disabled):active{transform:translateY(1px) scale(.97)}
+.rw-panel .rw-step{transition:transform .08s ease,box-shadow .12s ease}
+.rw-panel .rw-step:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.rw-panel .rw-step:active{transform:scale(.92)}
+.rw-panel .rw-step:focus-visible{outline:2px solid var(--f-ink,#1c1c21);outline-offset:1px;z-index:1}
+.rw-panel .rw-step.now.pulse{box-shadow:0 0 0 2px var(--f-accent,#4b3fd1),0 0 10px 1px color-mix(in srgb,var(--f-accent,#4b3fd1) 55%,transparent)}
+body:not(.feel-calm) .rw-panel .rw-step.now.pulse{animation:rw-pulse .24s ease-out}
+@keyframes rw-pulse{from{box-shadow:0 0 0 3px var(--f-accent,#4b3fd1),0 0 16px 4px color-mix(in srgb,var(--f-accent,#4b3fd1) 70%,transparent)}}
+.rw-ruler i{transform-origin:bottom}
+.rw-menu{position:fixed;z-index:300;min-width:190px;padding:4px;border-radius:10px;background:var(--f-panel,#fff);border:1px solid var(--f-line,#e4e2dc);box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.rw-menuhead{display:flex;align-items:center;gap:6px;padding:4px 8px 6px;font-size:12px;font-weight:700;color:var(--f-ink2,#45454d);border-bottom:1px solid var(--f-line2,#efede8);margin-bottom:3px}
+.rw-menuhead i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.rw-menu button{border:0;background:none;text-align:left;padding:6px 10px;border-radius:6px;color:var(--f-ink,#1c1c21)}
+.rw-menu button:hover,.rw-menu button:focus{background:var(--f-accent-soft,#eeecff);outline:none}
+.rw-menu button[aria-disabled=true]{color:var(--f-muted,#6b6b74)}
+@media (max-width:700px){
+  .rw-lanehead,.rw-sound{position:sticky;left:0;max-width:calc(100vw - 42px)}
+  .rw-sound{grid-template-columns:minmax(0,1fr)}
+  .rw-sound > .rw-vl{display:none}
+  .rw-knob{width:52px}
+  .rw-strips{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .rw-palette .rw-hint{flex-basis:100%}
+  .rw-menu button{padding:9px 12px}
+}

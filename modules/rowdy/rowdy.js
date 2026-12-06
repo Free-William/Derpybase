@@ -182,9 +182,9 @@ async function renderOffline(pid, seconds){
 }
 
 // ------------------------------------------------------------------ the state that isn't rows: what is open and where the playhead is
-const S = {pattern: R.patterns[0].pattern, sel: (chans().find(c => c.kind !== 'drum') || chans()[0]).channel, mode: 'pattern', playing: false, step: -1, sec: 0, rep: 0, from: 0, fired: 0, anims: 0, log: [], lane: 'velocity', secSel: 0, g: 0};
+const S = {pattern: R.patterns[0].pattern, sel: (chans().find(c => c.kind !== 'drum') || chans()[0]).channel, mode: 'pattern', playing: false, step: -1, sec: 0, rep: 0, from: 0, fired: 0, anims: 0, log: [], lane: 'velocity', secSel: 0, g: 0, cur: {ch: 'kick', k: 0}};
 const lastPitch = {};
-function normal(){ if (!PAT(S.pattern)) S.pattern = R.patterns[0].pattern; if (!CH(S.sel)) S.sel = chans()[0].channel; if (S.from >= R.song.length) S.from = 0; if (S.secSel >= R.song.length) S.secSel = R.song.length - 1; }
+function normal(){ if (!CH(S.cur.ch) && R.channels.length) S.cur.ch = chans()[0].channel; if (!PAT(S.pattern)) S.pattern = R.patterns[0].pattern; if (!CH(S.sel)) S.sel = chans()[0].channel; if (S.from >= R.song.length) S.from = 0; if (S.secSel >= R.song.length) S.secSel = R.song.length - 1; }
 
 // ------------------------------------------------------------------ the clock: steps are scheduled a little ahead, on the audio clock when there is one
 let timer = 0, raf = 0, Q = null;
@@ -221,8 +221,11 @@ function show(pos, pid, hits){ if (!S.playing) return;
   markStep(pos.step); paintTransport(); paintSongNow(); hits.forEach(x => meterHit(x.channel, x.hits[0] ? x.hits[0].vel : 0));
   if (!FEEL.calm()) hits.forEach(n => { const b = $(`.rw-row[data-ch="${n.channel}"] .rw-step[data-step="${pos.step}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(1.22)', filter: 'brightness(1.25)'}, {transform: 'scale(1)', filter: 'none'}], {duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)'}); } });
 }
-function markStep(k){ $$('.rw-step.now,.rw-ruler i.now,.rw-pc.now,.rw-vb.now').forEach(c => c.classList.remove('now')); if (k < 0) return;
-  $$(`.rw-step[data-step="${k}"],.rw-ruler i[data-step="${k}"],.rw-pc[data-step="${k}"],.rw-vb[data-step="${k}"]`).forEach(c => c.classList.add('now')); }
+function markStep(k){ $$('.rw-step.now,.rw-ruler i.now,.rw-pc.now,.rw-vb.now').forEach(c => c.classList.remove('now', 'pulse')); if (k < 0) return;
+  const on = $$(`.rw-step[data-step="${k}"],.rw-ruler i[data-step="${k}"],.rw-pc[data-step="${k}"],.rw-vb[data-step="${k}"]`); on.forEach(c => c.classList.add('now'));
+  // on the beat (every fourth step) the playhead pulses, unless motion is reduced
+  if (k % 4 === 0 && S.playing && !FEEL.calm()){ const r = $(`.rw-ruler i[data-step="${k}"]`); if (r && r.animate){ S.pulses = (S.pulses || 0) + 1; r.animate([{transform: 'scaleY(1.6)', opacity: 1}, {transform: 'scaleY(1)', opacity: .9}], {duration: 220, easing: 'ease-out'}); }
+    $$(`.rw-step[data-step="${k}"]`).forEach(c => c.classList.add('pulse')); } }
 // Meters: with sound on they read each strip's analyser. With sound off there is nothing to measure, so they follow the
 // notes instead (each hit sets the strip to its velocity times its level, falling away over a tenth of a second), so
 // the mixer still moves with the music. With less motion they print numbers, four or five times a second.
@@ -264,7 +267,7 @@ function renderPats(){
 }
 function stepLabel(c, ns){ if (!ns.length) return ''; if (c.kind === 'drum') return +ns[0].semi ? (+ns[0].semi > 0 ? '+' : '') + ns[0].semi : ''; if (ns.length > 1) return ns.length + '♪'; return esc(ns[0].pitch.replace(/-?\d$/, '')); }
 function renderGrid(){
-  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`;
+  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`, ae = document.activeElement, refocus = ae && ae.classList && ae.classList.contains('rw-step') && ae.closest('.rw-grid');
   const ruler = `<div class="rw-row rw-rulerrow"><div class="rw-head"><b>${esc(P.name)}</b><small>${n} steps</small></div><div class="rw-ruler" style="grid-template-columns:${cols}" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i data-step="${k}"${k % 4 === 0 ? ' class="beat"' : ''}>${k % 4 === 0 ? k / 4 + 1 : ''}</i>`).join('')}</div></div>`;
   $('.rw-grid').innerHTML = ruler + chans().map(c => { const s = SND(c.sound), m = MIX(c.channel), on = audible(c.channel);
     return `<div class="rw-row${S.sel === c.channel ? ' sel' : ''}${on ? '' : ' off'}" data-ch="${esc(c.channel)}" style="--c:${esc(c.color)}">
@@ -273,8 +276,8 @@ function renderGrid(){
         <button type="button" class="rw-ms" data-act="mute" aria-pressed="${m.mute === '1'}" aria-label="Mute ${esc(c.name)}" title="Mute">M</button><button type="button" class="rw-ms" data-act="solo" aria-pressed="${m.solo === '1'}" aria-label="Solo ${esc(c.name)}" title="Solo">S</button></div>
       <div class="rw-steps" style="grid-template-columns:${cols}" role="group" aria-label="${esc(c.name)} steps">${Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? Math.max(...ns.map(x => +x.velocity)) : 0;
         const f = ns[0] || {}, maybe = ns.length && +f.chance < 1, rat = +f.ratchet || 1, sm = +f.semi || 0;
-        return `<button type="button" class="rw-step${k % 4 === 0 ? ' beat' : ''}${maybe ? ' maybe' : ''}" data-step="${k}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) + (sm ? `, ${sm > 0 ? '+' : ''}${sm} semitones` : '') + (+f.gate !== 1 ? `, gate ${+f.gate}` : '') + (maybe ? `, ${Math.round(f.chance * 100)}% chance` : '') + (rat > 1 ? `, ${rat} hits` : '') : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span>${rat > 1 ? `<em aria-hidden="true">${'•'.repeat(rat)}</em>` : ''}<i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
-  markStep(S.playing ? S.step : -1);
+        return `<button type="button" class="rw-step${k % 4 === 0 ? ' beat' : ''}${maybe ? ' maybe' : ''}" data-step="${k}" tabindex="${c.channel === S.cur.ch && k === Math.min(S.cur.k, n - 1) ? 0 : -1}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) + (sm ? `, ${sm > 0 ? '+' : ''}${sm} semitones` : '') + (+f.gate !== 1 ? `, gate ${+f.gate}` : '') + (maybe ? `, ${Math.round(f.chance * 100)}% chance` : '') + (rat > 1 ? `, ${rat} hits` : '') : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span>${rat > 1 ? `<em aria-hidden="true">${'•'.repeat(rat)}</em>` : ''}<i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
+  markStep(S.playing ? S.step : -1); if (refocus) focusStep();
 }
 function renderLane(){
   const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`; let roll = '';
@@ -402,7 +405,7 @@ function renderAll(){ normal(); renderPats(); renderGrid(); renderLane(); render
 function commit(parts){ tidy(); record(); save(); apply(A); (parts || ['pats', 'grid', 'lane', 'song', 'mixer']).forEach(p => ({pats: renderPats, grid: renderGrid, lane: renderLane, song: renderSong, mixer: renderMixer})[p]()); renderRows(); renderHistory(); paintTransport(); }
 
 // ------------------------------------------------------------------ edits: each one writes rows
-function toggleStep(id, k){ const c = CH(id), ns = notesAt(S.pattern, id, k);
+function toggleStep(id, k){ const c = CH(id), ns = notesAt(S.pattern, id, k); S.cur = {ch: id, k};
   if (ns.length){ R.notes = R.notes.filter(n => !ns.includes(n)); say(`${c.name} step ${k + 1}: off.`); }
   else { const pitch = c.kind === 'drum' ? '' : lastPitch[id] || c.root; R.notes.push(Object.assign({pattern: S.pattern, channel: id, step: String(k), pitch}, NEWNOTE)); preview(id, pitch, .8); pop(id, k); say(`${c.name} step ${k + 1}: on${pitch ? ', ' + pitch : ''}.`); }
   commit(['pats', 'grid', 'lane']); }
@@ -410,6 +413,43 @@ function placePitch(pitch, k){ const c = CH(S.sel), ns = notesAt(S.pattern, c.ch
   if (same) R.notes = R.notes.filter(n => n !== same);
   else { if (c.poly !== '1') R.notes = R.notes.filter(n => !ns.includes(n)); const like = ns[0] || NEWNOTE; R.notes.push({pattern: S.pattern, channel: c.channel, step: String(k), pitch, velocity: like.velocity, semi: like.semi, gate: like.gate, chance: like.chance, ratchet: like.ratchet}); lastPitch[c.channel] = pitch; preview(c.channel, pitch, .8); }
   say(`${c.name} ${pitch} at step ${k + 1}: ${same ? 'removed' : 'placed'}.`); commit(['pats', 'grid', 'lane']); }
+let painted = false;
+function setStepOn(id, k, on){ const c = CH(id), ns = notesAt(S.pattern, id, k), b = $(`.rw-row[data-ch="${id}"] .rw-step[data-step="${k}"]`);
+  if (on && !ns.length){ const pitch = c.kind === 'drum' ? '' : lastPitch[id] || c.root; R.notes.push(Object.assign({pattern: S.pattern, channel: id, step: String(k), pitch}, NEWNOTE)); if (b){ b.setAttribute('aria-pressed', 'true'); b.style.setProperty('--v', .8); } pop(id, k); }
+  else if (!on && ns.length){ R.notes = R.notes.filter(n => !ns.includes(n)); if (b) b.setAttribute('aria-pressed', 'false'); } }
+function focusStep(){ const n = +PAT(S.pattern).steps; S.cur.k = Math.min(S.cur.k, n - 1); $$('.rw-step[tabindex="0"]').forEach(b => { b.tabIndex = -1; }); const b = $(`.rw-row[data-ch="${S.cur.ch}"] .rw-step[data-step="${S.cur.k}"]`); if (b){ b.tabIndex = 0; b.focus(); } }
+// ------------------------------------------------------------------ the row menu: copy, paste, fill, shift, randomize, clear
+let CLIP = null, menuFrom = null;
+const MENU = [['copy', 'Copy'], ['paste', 'Paste'], ['fill2', 'Fill every 2 steps'], ['fill4', 'Fill every 4 steps'], ['left', 'Shift left'], ['right', 'Shift right'], ['random', 'Randomize (seeded)'], ['clear', 'Clear']];
+function openMenu(x, y, id, k, from){ closeMenu(); const c = CH(id); menuFrom = from;
+  const m = document.createElement('div'); m.className = 'rw-menu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', `${c.name} in ${PAT(S.pattern).name}`); m.dataset.ch = id; m.dataset.step = k; m.style.setProperty('--c', c.color);
+  m.innerHTML = `<div class="rw-menuhead" aria-hidden="true"><i></i>${esc(c.name)}${k ? ` · from step ${k + 1}` : ''}</div>` + MENU.map(([a, l]) => `<button type="button" role="menuitem" tabindex="-1" data-m="${a}"${a === 'paste' && !CLIP ? ' aria-disabled="true"' : ''}>${l}</button>`).join('');
+  document.body.appendChild(m); const r = m.getBoundingClientRect(); m.style.left = Math.max(4, Math.min(innerWidth - r.width - 4, x)) + 'px'; m.style.top = Math.max(4, Math.min(innerHeight - r.height - 4, y)) + 'px';
+  m.querySelector('[data-m]').focus();
+  m.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; const a = b.dataset.m; closeMenu(true); rowOp(id, a, k); });
+  m.addEventListener('keydown', e => { const items = $$('[data-m]', m), i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); closeMenu(true); }
+    else if (/^Arrow(Down|Up)$/.test(e.key) || e.key === 'Home' || e.key === 'End'){ e.preventDefault(); const j = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items[j].focus(); }
+    else if (e.key === ' '){ e.preventDefault(); document.activeElement.click(); } });
+  setTimeout(() => document.addEventListener('pointerdown', outside, true), 0); }
+function outside(e){ if (!e.target.closest('.rw-menu')) closeMenu(); }
+function closeMenu(refocus){ const m = $('.rw-menu'); document.removeEventListener('pointerdown', outside, true); if (!m) return; m.remove(); if (refocus && menuFrom && menuFrom.isConnected) menuFrom.focus(); }
+const PENTA = [0, 3, 5, 7, 10];
+function rowOp(id, a, k){ const c = CH(id), P = PAT(S.pattern), n = +P.steps, mine = R.notes.filter(x => x.pattern === S.pattern && x.channel === id), add = (step, o) => R.notes.push(Object.assign({pattern: S.pattern, channel: id, step: String(step), pitch: c.kind === 'drum' ? '' : lastPitch[id] || c.root}, NEWNOTE, o || {}));
+  const drop = () => { R.notes = R.notes.filter(x => !mine.includes(x)); };
+  if (a === 'copy'){ CLIP = {kind: c.kind, notes: mine.map(x => Object.assign({}, x))}; FEEL.play('snap'); say(`Copied ${c.name}: ${mine.length} note${mine.length === 1 ? '' : 's'}.`); return; }
+  if (a === 'paste'){ if (!CLIP) return refuse('Nothing copied yet: right-click a row and choose Copy first.'); drop(); const seen = new Set();
+    CLIP.notes.forEach(x => { if (+x.step >= n) return; let pitch = c.kind === 'drum' ? '' : (CLIP.kind === 'drum' ? c.root : x.pitch); const m = midi(pitch); if (pitch && (m < midi(c.low) || m > midi(c.high))) pitch = c.root; const key = x.step + '|' + (c.poly === '1' ? pitch : ''); if (seen.has(key)) return; seen.add(key); R.notes.push(Object.assign({}, x, {pattern: S.pattern, channel: id, pitch})); });
+    say(`Pasted ${seen.size} note${seen.size === 1 ? '' : 's'} into ${c.name}.`); }
+  else if (a === 'fill2' || a === 'fill4'){ const N = a === 'fill2' ? 2 : 4; drop(); for (let s = k % N; s < n; s += N) add(s); say(`${c.name}: a note every ${N} steps.`); }
+  else if (a === 'left' || a === 'right'){ const d = a === 'left' ? -1 : 1; mine.forEach(x => { x.step = String((+x.step + d + n) % n); }); say(`${c.name} shifted ${a}.`); }
+  else if (a === 'random'){ drop(); const nonce = H.head, lo = midi(c.low), hi = midi(c.high), root = midi(c.root), opts = [];
+    for (let m = lo; m <= hi; m++) if (PENTA.includes(((m - root) % 12 + 12) % 12)) opts.push(m);
+    for (let s = 0; s < n; s++){ const r = rnd('rand', nonce, S.pattern, id, s), dens = (c.kind === 'drum' ? .3 : .28) + (s % 4 === 0 ? .25 : 0); if (r >= dens) continue;
+      const o = {velocity: fmt(.5 + rnd('rvel', nonce, S.pattern, id, s) * .45)}; if (c.kind !== 'drum'){ const near = opts.filter(m => Math.abs(m - root) <= 12); o.pitch = nameOf(near[Math.floor(rnd('rpit', nonce, S.pattern, id, s) * near.length)]); } add(s, o); }
+    say(`${c.name} randomized from seed ${seed()}: ${R.notes.filter(x => x.pattern === S.pattern && x.channel === id).length} notes.`); }
+  else if (a === 'clear'){ drop(); say(`Cleared ${c.name}: ${mine.length} note${mine.length === 1 ? '' : 's'} gone.`); }
+  commit(['pats', 'grid', 'lane']); }
 function pop(id, k){ if (FEEL.calm()) return; requestAnimationFrame(() => { const b = $(`.rw-row[data-ch="${id}"] .rw-step[data-step="${k}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(.82)'}, {transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 220, easing: 'cubic-bezier(.34,1.56,.64,1)'}); } }); }
 // the lanes: a step's value for the lane shown (the loudest note's, for a chord), drawn as a bar from the bottom, or from
 // the middle for pitch
@@ -465,7 +505,7 @@ function act(a, el){
 function wire(){
   document.addEventListener('click', e => { const t = e.target.closest('button,[data-act]'); if (!t || t.closest('#feelctl,#feelmenu')) return;
     if (t.dataset.mode){ if (S.mode !== t.dataset.mode){ S.mode = t.dataset.mode; restart(); paintTransport(); paintSongNow(); say(S.mode === 'song' ? 'Play plays the song.' : 'Play loops the pattern you are editing.'); } return; }
-    if (t.classList.contains('rw-step')) return toggleStep(t.closest('[data-ch]').dataset.ch, +t.dataset.step);
+    if (t.classList.contains('rw-step')){ if (painted){ painted = false; return; } return toggleStep(t.closest('[data-ch]').dataset.ch, +t.dataset.step); }
     if (t.classList.contains('rw-pc')) return placePitch(t.dataset.pitch, +t.dataset.step);
     if (t.dataset.act) act(t.dataset.act, t); });
   document.addEventListener('input', e => { const t = e.target;
@@ -541,7 +581,36 @@ function wire(){
   document.addEventListener('keydown', e => { const t = e.target;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !(t.closest && t.closest('input[type=text],input[type=number],textarea,[contenteditable]'))){ e.preventDefault(); if (S.replaying) return; (e.key.toLowerCase() === 'y' || e.shiftKey) ? redo() : undo(); return; }
     if (t.classList && t.classList.contains('rw-vb') && /^Arrow(Up|Down|Left|Right)$/.test(e.key)){ e.preventDefault(); const k = +t.dataset.step, ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return; const L = LANES[S.lane], by = {velocity: .05, semi: 1, gate: .25, chance: .05, ratchet: 1}[S.lane]; setLane(k, laneVal(ns, S.lane) + (/Up|Right/.test(e.key) ? by : -by)); commit(['grid']); return; }
-    if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !(t.closest && t.closest('input,select,textarea,button,a,summary,[role=slider],[contenteditable]'))){ e.preventDefault(); S.playing ? stop() : start(); } });
+    if (t.closest && t.closest('#feelctl,#feelmenu,.rw-menu')) return;
+    const typing = t.closest && t.closest('input[type=text],input[type=number],input:not([type]),select,textarea,[contenteditable]');
+    // Space plays and stops from anywhere but a text box or a menu (it no longer presses the focused button: Enter does)
+    if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing){ e.preventDefault(); if (!S.replaying) S.playing ? stop() : start(); return; }
+    // number keys pick a channel
+    if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !typing){ const c = chans()[+e.key - 1]; if (!c) return; e.preventDefault(); const inGrid = t.classList && t.classList.contains('rw-step');
+      S.sel = c.channel; S.cur.ch = c.channel; renderGrid(); renderLane(); say(`${c.name}.`); if (inGrid) focusStep(); else { const b = $(`.rw-row[data-ch="${c.channel}"] .rw-name`); b && b.focus(); } return; }
+    // arrows move around the grid; Home and End go to the ends of a row; Enter toggles (the button's own click)
+    if (t.classList && t.classList.contains('rw-step') && /^(Arrow(Up|Down|Left|Right)|Home|End)$/.test(e.key)){ e.preventDefault(); const L = chans(), n = +PAT(S.pattern).steps; let ci = L.findIndex(c => c.channel === t.closest('[data-ch]').dataset.ch), k = +t.dataset.step;
+      if (e.key === 'ArrowLeft') k = (k + n - 1) % n; else if (e.key === 'ArrowRight') k = (k + 1) % n; else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = n - 1; else ci = Math.max(0, Math.min(L.length - 1, ci + (e.key === 'ArrowUp' ? -1 : 1)));
+      S.cur = {ch: L[ci].channel, k}; focusStep(); return; }
+    if ((e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) && t.closest && t.closest('.rw-row[data-ch]:not(.rw-rulerrow)')){ e.preventDefault(); const r = t.getBoundingClientRect(); openMenu(r.left + 8, r.bottom, t.closest('[data-ch]').dataset.ch, t.classList.contains('rw-step') ? +t.dataset.step : 0, t); } });
+  document.addEventListener('keyup', e => { if (e.key === ' ' && !(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],#feelctl,#feelmenu,.rw-menu'))) e.preventDefault(); });
+  // right-click (or a long press on a touch screen) on a step or a channel opens its row menu
+  document.addEventListener('contextmenu', e => { const row = e.target.closest && e.target.closest('.rw-row[data-ch]:not(.rw-rulerrow)'); if (!row || e.target.closest('select')) return; e.preventDefault();
+    const st = e.target.closest('.rw-step'); openMenu(e.clientX, e.clientY, row.dataset.ch, st ? +st.dataset.step : 0, st || row.querySelector('.rw-name')); });
+  let press = 0;
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; const row = e.target.closest && e.target.closest('.rw-row[data-ch]:not(.rw-rulerrow)'); if (!row) return; const st = e.target.closest('.rw-step'), x = e.clientX, y = e.clientY;
+    clearTimeout(press); press = setTimeout(() => { painted = true; openMenu(x, y, row.dataset.ch, st ? +st.dataset.step : 0, st || row.querySelector('.rw-name')); setTimeout(() => { painted = false; }, 700); }, 550); });
+  ['pointerup', 'pointercancel', 'pointermove'].forEach(ev => document.addEventListener(ev, e => { if (e.pointerType === 'touch' && (ev !== 'pointermove' || e.movementX * e.movementX + e.movementY * e.movementY > 16)) clearTimeout(press); }));
+  // paint: press on a step and drag along the row to set every step you cross the same way (one edit)
+  let paint = null;
+  document.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch') return; const b = e.target.closest && e.target.closest('.rw-step'); if (!b) return;
+    const id = b.closest('[data-ch]').dataset.ch, k = +b.dataset.step, on = !notesAt(S.pattern, id, k).length; paint = {id, on, n: 0, seen: new Set()}; paintStep(b); });
+  document.addEventListener('pointerover', e => { if (!paint) return; const b = e.target.closest && e.target.closest('.rw-step'); if (b && b.closest('[data-ch]').dataset.ch === paint.id) paintStep(b); });
+  document.addEventListener('pointerup', () => { if (!paint) return; const P0 = paint; paint = null; if (P0.n > 1 || (P0.n === 1 && P0.first !== undefined)){ painted = true; const c = CH(P0.id); say(`${c.name}: ${P0.on ? 'painted' : 'cleared'} ${P0.n} step${P0.n === 1 ? '' : 's'}.`); commit(['pats', 'grid', 'lane']); setTimeout(() => { painted = false; }, 0); } else painted = false; });
+  function paintStep(b){ const k = +b.dataset.step; if (paint.seen.has(k)) return; paint.seen.add(k); const id = paint.id, c = CH(id), ns = notesAt(S.pattern, id, k); if (!!ns.length === paint.on) return;
+    if (paint.seen.size === 1){ paint.first = k; return; } // the first step is left to the click, unless the drag goes on
+    if (paint.first !== undefined && paint.first !== null){ setStepOn(id, paint.first, paint.on); paint.n++; paint.first = null; }
+    setStepOn(id, k, paint.on); paint.n++; painted = true; }
   // Studio's Sound button decides; Rowdy follows it (and wakes or sleeps its own mixer with it)
   const sb = $('#feelsound'); if (sb) new MutationObserver(() => { paintTransport(); if (A){ if (FEEL.sound) A.C.resume(); else A.C.suspend(); } }).observe(sb, {attributes: true, attributeFilter: ['aria-pressed']});
   const q = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)'); if (q && q.addEventListener) q.addEventListener('change', () => meters());

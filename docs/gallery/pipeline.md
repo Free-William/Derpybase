@@ -72,7 +72,7 @@ Read more: [Every row, drawn as itself: an end-to-end pass on a data-made UX](..
 
 The five-row example. Matching captions don't collapse two measures: both stay, each under its own name, until the owners adopt one definition or rename one. Every mark traces to its source rows.
 
-Built with: An illustration of the five-row starter. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An illustration of the five-row starter. Also built from pieces on the hybrids bench..
 
 Read more: [Starter: two meanings of "active customer" (enterprise definitions, kept honest)](../../starters/two-meanings.md) · added 2026-12-04
 

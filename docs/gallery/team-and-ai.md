@@ -6,8 +6,6 @@ How the assistants work, remember and check each other. 6 features, each with it
 
 ## The switchboard: the village
 
-> **In review, [PR 56](https://github.com/Free-William/Derpybase/pull/56).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/switchboard.gif" width="720" alt="A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is and saying what it last said.">
 
 **A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is and saying what it last said.**
@@ -19,8 +17,6 @@ Built with: The switchboard page, replaying its store.
 Read more: [PR 56](https://github.com/Free-William/Derpybase/pull/56) · added 2026-12-04
 
 ## Two boxes, one store
-
-> **In review, [PR 56](https://github.com/Free-William/Derpybase/pull/56).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/switchboard-boxes.gif" width="720" alt="As the bus replays, each member's pulse, permanent store and play time fill in across the two machines and the members who reach the bus from anywhere, and every batch lands as a dot on the bus.">
 

@@ -23,8 +23,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <!-- gallery:start -->
 <!-- Drawn from docs/gallery/features.csv by docs/gallery/build_gallery.py. Edit the CSV and rerun; don't edit this block. -->
 <p align="center">
-<a href="docs/gallery/studio.md#game-feel-a-filter-you-can-watch-and-hear"><img src="docs/gallery/thumbs/studio-feel.gif" width="88" height="55" alt="Game feel: a filter you can watch and hear (in review, PR 80)" title="Game feel: a filter you can watch and hear (in review, PR 80)"></a>
-<a href="docs/gallery/studio.md#themes-a-look-a-sound-pack-and-a-motion-set"><img src="docs/gallery/thumbs/studio-themes.gif" width="88" height="55" alt="Themes: a look, a sound pack and a motion set (in review, PR 80)" title="Themes: a look, a sound pack and a motion set (in review, PR 80)"></a>
+<a href="docs/gallery/studio.md#game-feel-a-filter-you-can-watch-and-hear"><img src="docs/gallery/thumbs/studio-feel.gif" width="88" height="55" alt="Game feel: a filter you can watch and hear" title="Game feel: a filter you can watch and hear"></a>
+<a href="docs/gallery/studio.md#themes-a-look-a-sound-pack-and-a-motion-set"><img src="docs/gallery/thumbs/studio-themes.gif" width="88" height="55" alt="Themes: a look, a sound pack and a motion set" title="Themes: a look, a sound pack and a motion set"></a>
 <a href="docs/gallery/studio.md#slicers-and-click-to-cross-filter"><img src="docs/gallery/thumbs/studio-slicers.gif" width="88" height="55" alt="Slicers and click to cross-filter" title="Slicers and click to cross-filter"></a>
 <a href="docs/gallery/studio.md#crosstab-with-totals-by-meaning"><img src="docs/gallery/thumbs/studio-crosstab.gif" width="88" height="55" alt="Crosstab with totals by meaning" title="Crosstab with totals by meaning"></a>
 <a href="docs/gallery/studio.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="88" height="55" alt="ZIP3 map with small-cell suppression" title="ZIP3 map with small-cell suppression"></a>
@@ -54,8 +54,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="88" height="55" alt="See what survives, before you export" title="See what survives, before you export"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="88" height="55" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
-<a href="docs/gallery/bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="docs/gallery/thumbs/plugin-in-power-bi.gif" width="88" height="55" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table (in review, PR 95)" title="Our Sankey inside Power BI Desktop, cross-filtering a native table (in review, PR 95)"></a>
-<a href="docs/gallery/bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="docs/gallery/thumbs/plugin-in-tableau.gif" width="88" height="55" alt="Our Sankey inside Tableau Desktop, filtering a native sheet (in review, PR 95)" title="Our Sankey inside Tableau Desktop, filtering a native sheet (in review, PR 95)"></a>
+<a href="docs/gallery/bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="docs/gallery/thumbs/plugin-in-power-bi.gif" width="88" height="55" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table" title="Our Sankey inside Power BI Desktop, cross-filtering a native table"></a>
+<a href="docs/gallery/bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="docs/gallery/thumbs/plugin-in-tableau.gif" width="88" height="55" alt="Our Sankey inside Tableau Desktop, filtering a native sheet" title="Our Sankey inside Tableau Desktop, filtering a native sheet"></a>
 <a href="docs/gallery/pipeline.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="88" height="55" alt="Drop a file, get suggested mappings" title="Drop a file, get suggested mappings"></a>
 <a href="docs/gallery/pipeline.md#staging-every-column-wired-to-its-key"><img src="docs/gallery/thumbs/staging-wires.gif" width="88" height="55" alt="Staging: every column wired to its key" title="Staging: every column wired to its key"></a>
 <a href="docs/gallery/pipeline.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="88" height="55" alt="Curate: the AI works the hold queue" title="Curate: the AI works the hold queue"></a>
@@ -66,7 +66,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/architecture.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="88" height="55" alt="The whole architecture: the hourglass" title="The whole architecture: the hourglass"></a>
 <a href="docs/gallery/architecture.md#tall-rows-and-wide-tables-are-the-same-facts"><img src="docs/gallery/thumbs/tall-and-wide.gif" width="88" height="55" alt="Tall rows and wide tables are the same facts" title="Tall rows and wide tables are the same facts"></a>
 <a href="docs/gallery/architecture.md#star-or-one-big-table-what-a-join-repeats"><img src="docs/gallery/thumbs/star-or-big-table.gif" width="88" height="55" alt="Star or one big table: what a join repeats" title="Star or one big table: what a join repeats"></a>
-<a href="docs/gallery/architecture.md#the-core-line"><img src="docs/gallery/thumbs/core-line.gif" width="88" height="55" alt="The core line (in review, PR 62)" title="The core line (in review, PR 62)"></a>
+<a href="docs/gallery/architecture.md#the-core-line"><img src="docs/gallery/thumbs/core-line.gif" width="88" height="55" alt="The core line" title="The core line"></a>
 <a href="docs/gallery/modules.md#same-total-different-people-built-from-a-sentence"><img src="docs/gallery/thumbs/build-same-total.gif" width="88" height="55" alt="Same total, different people, built from a sentence" title="Same total, different people, built from a sentence"></a>
 <a href="docs/gallery/modules.md#starters-many-worlds-one-row-shape"><img src="docs/gallery/thumbs/many-worlds.gif" width="88" height="55" alt="Starters: many worlds, one row shape" title="Starters: many worlds, one row shape"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="88" height="55" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
@@ -74,10 +74,10 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/modules.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="88" height="55" alt="The dossier builder" title="The dossier builder"></a>
 <a href="docs/gallery/modules.md#data-in-and-out-through-one-gate"><img src="docs/gallery/thumbs/data-in-and-out.gif" width="88" height="55" alt="Data in and out, through one gate" title="Data in and out, through one gate"></a>
 <a href="docs/gallery/modules.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="88" height="55" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
-<a href="docs/gallery/modules.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.gif" width="88" height="55" alt="Derpy in a box (in review, PR 60)" title="Derpy in a box (in review, PR 60)"></a>
-<a href="docs/gallery/modules.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.gif" width="88" height="55" alt="Fleet: Linux VMs as rows (in review, PR 60)" title="Fleet: Linux VMs as rows (in review, PR 60)"></a>
-<a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="88" height="55" alt="The switchboard: the village (in review, PR 56)" title="The switchboard: the village (in review, PR 56)"></a>
-<a href="docs/gallery/team-and-ai.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store (in review, PR 56)" title="Two boxes, one store (in review, PR 56)"></a>
+<a href="docs/gallery/modules.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.gif" width="88" height="55" alt="Derpy in a box" title="Derpy in a box"></a>
+<a href="docs/gallery/modules.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.gif" width="88" height="55" alt="Fleet: Linux VMs as rows" title="Fleet: Linux VMs as rows"></a>
+<a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="88" height="55" alt="The switchboard: the village" title="The switchboard: the village"></a>
+<a href="docs/gallery/team-and-ai.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store" title="Two boxes, one store"></a>
 <a href="docs/gallery/team-and-ai.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="88" height="55" alt="AI process and memory" title="AI process and memory"></a>
 </p>
 
@@ -126,7 +126,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 4. AI process and memory
 
-**Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The evidence so far is a hint, not a result: in the blind blends (in review, [PR 53](https://github.com/Free-William/Derpybase/pull/53)), telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, on small samples where every builder and scorer was Claude ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
+**Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The evidence so far is a hint, not a result: in the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53)), telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, on small samples where every builder and scorer was Claude ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
 
 **An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
@@ -161,7 +161,7 @@ Around them is a framework in which each agent and each team has a standard of l
 
 Where this might lead is a hope, not a claim about today. One day there may be a single Derpy, or one for each community, or even a future person whose line goes all the way back to these characters.
 
-All of it is rows in the switchboard, which is in review in [PR 56](https://github.com/Free-William/Derpybase/pull/56).
+All of it is rows in the [switchboard](modules/switchboard/).
 
 ## Built in front of you
 
@@ -195,7 +195,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img align="right" width="176" height="110" src="docs/gallery/thumbs/switchboard.gif" alt="A night of the team's messages replays over the village of five homes and the square."></a>
 
-**In review, and marked as preview in the gallery:** the [hybrids](https://github.com/Free-William/Derpybase/pull/63), the [switchboard](https://github.com/Free-William/Derpybase/pull/56) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](https://github.com/Free-William/Derpybase/pull/60), the [core line](https://github.com/Free-William/Derpybase/pull/62), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
+**Now on master, and newest:** the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
 
 ## Where to go next
 

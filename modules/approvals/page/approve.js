@@ -53,7 +53,7 @@ async function approve(raw, mbox) {
   const go = el("button", null, "Approve"), no = el("button", "ghost", "Not now"); b.append(go, no);
   no.onclick = () => done(false, "Not approved. Nothing was signed.");
   go.onclick = async () => {
-    go.disabled = true; go.textContent = "Confirm with Face ID or fingerprint…";
+    go.disabled = true; go.textContent = "Confirm with your PIN or fingerprint…";
     try {
       const cred = await navigator.credentials.get({publicKey: {challenge: await sha256(raw), rpId: CONFIG.rpId, userVerification: "required", timeout: 120000}});
       const token = {payload: b64u(raw), cred: cred.id, authData: b64u(cred.response.authenticatorData),
@@ -68,7 +68,7 @@ async function approve(raw, mbox) {
 
 async function enroll(owner, mbox) {
   const b = $("body"); b.replaceChildren(el("p", "what", "Make this phone's approval key"),
-    el("p", null, "Your phone keeps the key in its secure chip and asks for Face ID or a fingerprint each time. No agent can use it."));
+    el("p", null, "Your phone keeps the key in its secure chip and asks for your PIN or fingerprint each time. No agent can use it."));
   const go = el("button", null, "Create passkey"); b.append(go);
   go.onclick = async () => {
     go.disabled = true;

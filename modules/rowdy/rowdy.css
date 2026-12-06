@@ -113,7 +113,7 @@ header :focus-visible{outline:2px solid #a9a3ff;outline-offset:2px}
 .rw-panel .rw-secops button{padding:1px 6px;font-size:12px}
 
 /* mixer */
-.rw-strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.rw-strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px}
 .rw-strip{display:flex;flex-direction:column;gap:3px;border:1px solid var(--f-line,#e4e2dc);border-radius:8px;padding:6px 8px;background:var(--f-panel,#fff)}
 .rw-strip b{display:flex;align-items:center;gap:6px;font-size:12.5px}
 .rw-strip.off{background:var(--f-panel2,#f0efeb)}
@@ -190,3 +190,14 @@ body.feel-calm *,body.feel-calm *::before,body.feel-calm *::after{transition:non
 .rw-transport .rw-seed button{padding:2px 7px}
 .rw-panel .rw-swingsw{font-size:11.5px;padding:1px 9px;border-radius:999px}
 .rw-panel .rw-swingsw[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+
+/* mixer (2.4): a value beside each fader, a peak-hold tick on each meter, the limiter's reading */
+.rw-dial{grid-template-columns:40px minmax(0,1fr) 46px}
+.rw-dial output{font-size:10.5px;color:var(--f-muted,#6b6b74);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rw-fxs .rw-dial,.rw-master .rw-dial{grid-template-columns:44px minmax(0,1fr)}
+.rw-strip output.rw-wide{text-align:left}
+.rw-meter{height:8px}
+.rw-meter::after{content:"";position:absolute;top:0;bottom:0;left:var(--hold,0%);width:2px;background:var(--f-ink2,#45454d);opacity:.55}
+.rw-meter.num::after{display:none}
+.rw-gr{font-size:11px;color:var(--f-muted,#6b6b74)}
+.rw-gr span{font-variant-numeric:tabular-nums;color:var(--f-ink2,#45454d)}

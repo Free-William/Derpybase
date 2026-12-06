@@ -218,6 +218,17 @@ for (const [table, edit, says, name] of [
   for (const [c, a] of [['kick', 'solo'], ['snare', 'solo'], ['kick', 'mute']]) await p.click(`.rw-row[data-ch="${c}"] [data-act="${a}"]`);
   ok(D.channels === (await p.evaluate(() => ROWDY.rows().channels.filter(c => ROWDY.audible(c.channel)).length)), 'with no solo and no mute every channel plays again');
 
+  // (2.4) every strip: level, pan, mute, solo, an echo send and a room send, each with its value; meters move with the music
+  const strip = await p.evaluate(() => [...document.querySelectorAll('.rw-strip[data-ch]')].every(s => ['level', 'pan', 'echo', 'reverb'].every(k => s.querySelector(`[data-mix$=".${k}"]`)) && s.querySelector('[data-act="mute"]') && s.querySelector('[data-act="solo"]') && s.querySelector('.rw-meter')));
+  ok(strip, 'every channel feeds a strip with level, pan, mute, solo, an echo send and a room send');
+  await p.evaluate(() => { const i = document.querySelector('[data-mix="hat.pan"]'); i.value = -.5; i.dispatchEvent(new Event('input', {bubbles: true})); i.dispatchEvent(new Event('change', {bubbles: true})); });
+  ok(await p.evaluate(() => ROWDY.rows().mixer.find(m => m.channel === 'hat').pan === '-0.5' && document.querySelector('[data-mix="hat.pan"]').nextElementSibling.textContent === 'L50' && document.querySelector('[data-mix="hat.level"]').nextElementSibling.textContent === '-14.0 dB'), 'pan writes the mixer row; each fader shows its value (L50, -14.0 dB)');
+  ok(await p.evaluate(() => /dotted eighth/.test(document.querySelector('[data-out="echo.steps"]').textContent) && document.querySelector('.rw-master [data-mix], .rw-master [data-fx="master.limit"]') && document.querySelector('[data-gr]')), 'the echo says its time as a note length; the master strip has a limiter and its reading');
+  const mv = await p.evaluate(async () => { const S = ROWDY.state; S.pattern = 'groove'; ROWDY.start(); const w = {kick: new Set(), master: new Set()};
+    for (let i = 0; i < 30; i++){ await new Promise(r => setTimeout(r, 40)); w.kick.add(document.querySelector('.rw-meter[data-meter="kick"] i').style.width); w.master.add(document.querySelector('.rw-meter[data-meter="*"] i').style.width); }
+    ROWDY.stop(); return {kick: w.kick.size, master: w.master.size, after: document.querySelector('.rw-meter[data-meter="kick"] i').style.width}; });
+  ok(mv.kick > 5 && mv.master > 5 && /^0(\.0)?%$/.test(mv.after), 'the meters move with the music while it plays (even with sound off) and fall to nothing when it stops', mv);
+
   // ---- 8. remembered: the edits survive a reload; Back to the shipped rows undoes them
   await p.reload(); await p.waitForFunction(() => window.ROWDY && document.querySelector('.rw-step'));
   ok(await p.evaluate(() => ROWDY.rows().channels.find(c => c.channel === 'lead').sound === 'lead_la' && ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'chords' && n.step === '12')), 'the edited rows are still there after a reload');
@@ -253,6 +264,12 @@ for (const [table, edit, says, name] of [
   ok(live.audio && live.strips === D.channels, 'with sound on Play builds the mixer: one strip per channel', live);
   const off = await p.evaluate(() => ROWDY.render('groove'));
   ok(off.played === (await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'groove').length)) && off.peak > .005 && off.peak < .9 && off.rms > .0005, 'a bar of the groove renders offline through feel.js\'s voices: audible and never clipping', off);
+  const sync = await p.evaluate(async () => { const A = ROWDY.audio(), b = document.querySelector('[data-fx="transport.bpm"]'); const at = bpm => { b.value = bpm; b.dispatchEvent(new Event('change', {bubbles: true})); return new Promise(r => setTimeout(() => r(A.dl.delayTime.value), 150)); };
+    const e = +ROWDY.rows().effects.find(x => x.unit === 'echo' && x.param === 'steps').value, d100 = await at(100), d150 = await at(150); await at(100); return {d100, d150, want100: e * 60 / 100 / 4, want150: e * 60 / 150 / 4, ratio: A.lim.ratio.value, knee: A.lim.knee.value}; });
+  ok(Math.abs(sync.d100 - sync.want100) < .005 && Math.abs(sync.d150 - sync.want150) < .005, 'the echo is synced to the tempo: its delay follows the bpm', sync);
+  const loud = await p.evaluate(async () => { const R = ROWDY.rows(), keep = JSON.stringify(R.mixer), ke = JSON.stringify(R.effects); R.mixer.forEach(m => { m.level = '1'; m.echo = '1'; m.reverb = '1'; }); R.effects.find(e => e.unit === 'master' && e.param === 'level').value = '1'; R.effects.find(e => e.unit === 'master' && e.param === 'tone').value = '1';
+    const FEELv = FEEL.volume; FEEL.volume = 1; const r = await ROWDY.render('groove'); FEEL.volume = FEELv; R.mixer = JSON.parse(keep); R.effects = JSON.parse(ke); return r; });
+  ok(loud.peak < 1 && loud.rms > .01, 'everything at full, volume at full: the master limiter keeps the mix under full scale', loud);
   const quiet = await p.evaluate(async () => { ROWDY.rows().mixer.forEach(m => { m.mute = '1'; }); const r = await ROWDY.render('groove'); ROWDY.rows().mixer.forEach(m => { m.mute = '0'; }); return r; });
   ok(quiet.played === 0 && quiet.peak < 1e-6, 'every channel muted renders silence', quiet);
   const p2 = await open({}, p.ctx);
@@ -263,10 +280,10 @@ for (const [table, edit, says, name] of [
 
   // ---- 12. less motion: no pops, meters are numbers; with full motion the pops run
   const motion = async reduced => { const q = await open({reducedMotion: reduced});
-    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const out = {anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), running: document.getAnimations().length}; ROWDY.stop(); return out; });
+    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const out = {anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), text: document.querySelector('.rw-meter[data-meter="*"] span').textContent, running: document.getAnimations().length}; ROWDY.stop(); return out; });
     await q.ctx.close(); return r; };
   const still = await motion('reduce'), moving = await motion('no-preference');
-  ok(still.calm && still.anims === 0 && still.running === 0 && still.num, 'with reduced motion nothing pops or bounces and meters show numbers', still);
+  ok(still.calm && still.anims === 0 && still.running === 0 && still.num && /^-?\d+ dB$/.test(still.text), 'with reduced motion nothing pops or bounces and meters show numbers (in dB) instead', still);
   ok(!moving.calm && moving.anims > 0 && !moving.num, 'with full motion steps pop as they play', moving);
 
   // ---- 13. a phone: no sideways scroll on the page; the grid scrolls in its own panel

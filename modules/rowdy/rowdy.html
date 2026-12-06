@@ -245,7 +245,7 @@ header :focus-visible{outline:2px solid #a9a3ff;outline-offset:2px}
 .rw-panel .rw-secops button{padding:1px 6px;font-size:12px}
 
 /* mixer */
-.rw-strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.rw-strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:8px}
 .rw-strip{display:flex;flex-direction:column;gap:3px;border:1px solid var(--f-line,#e4e2dc);border-radius:8px;padding:6px 8px;background:var(--f-panel,#fff)}
 .rw-strip b{display:flex;align-items:center;gap:6px;font-size:12.5px}
 .rw-strip.off{background:var(--f-panel2,#f0efeb)}
@@ -322,6 +322,17 @@ body.feel-calm *,body.feel-calm *::before,body.feel-calm *::after{transition:non
 .rw-transport .rw-seed button{padding:2px 7px}
 .rw-panel .rw-swingsw{font-size:11.5px;padding:1px 9px;border-radius:999px}
 .rw-panel .rw-swingsw[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+
+/* mixer (2.4): a value beside each fader, a peak-hold tick on each meter, the limiter's reading */
+.rw-dial{grid-template-columns:40px minmax(0,1fr) 46px}
+.rw-dial output{font-size:10.5px;color:var(--f-muted,#6b6b74);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rw-fxs .rw-dial,.rw-master .rw-dial{grid-template-columns:44px minmax(0,1fr)}
+.rw-strip output.rw-wide{text-align:left}
+.rw-meter{height:8px}
+.rw-meter::after{content:"";position:absolute;top:0;bottom:0;left:var(--hold,0%);width:2px;background:var(--f-ink2,#45454d);opacity:.55}
+.rw-meter.num::after{display:none}
+.rw-gr{font-size:11px;color:var(--f-muted,#6b6b74)}
+.rw-gr span{font-variant-numeric:tabular-nums;color:var(--f-ink2,#45454d)}
 </style>
 </head>
 <body>
@@ -1133,7 +1144,7 @@ function strip(G, id){ const C = G.C, inp = C.createGain(), pre = C.createGain()
 function graph(C, offline){
   const G = {C, offline: !!offline, ch: {}, rvLen: 0};
   G.mIn = C.createGain(); G.lp = C.createBiquadFilter(); G.mLvl = C.createGain(); G.lim = C.createDynamicsCompressor(); G.an = C.createAnalyser();
-  G.lp.type = 'lowpass'; G.lp.Q.value = .5; G.lim.ratio.value = 6; G.lim.knee.value = 8; G.lim.attack.value = .003; G.lim.release.value = .15;
+  G.lp.type = 'lowpass'; G.lp.Q.value = .5; G.lim.ratio.value = 12; G.lim.knee.value = 6; G.lim.attack.value = .003; G.lim.release.value = .25; // gentle: a soft knee and a slow let-go
   G.mIn.connect(G.lp); G.lp.connect(G.mLvl); G.mLvl.connect(G.lim); G.lim.connect(G.an); G.an.connect(C.destination);
   G.eIn = C.createGain(); G.dl = C.createDelay(4); G.fb = C.createGain(); G.et = C.createBiquadFilter(); G.et.type = 'lowpass';
   G.eIn.connect(G.dl); G.dl.connect(G.et); G.et.connect(G.fb); G.fb.connect(G.dl); G.et.connect(G.mIn);
@@ -1225,19 +1236,29 @@ function restart(){ if (S.playing){ stop(); start(); } }
 function show(pos, pid, hits){ if (!S.playing) return;
   S.step = pos.step; S.sec = pos.sec; S.rep = pos.rep;
   if (pid !== S.pattern){ S.pattern = pid; renderPats(); renderGrid(); renderLane(); }
-  markStep(pos.step); paintTransport(); paintSongNow();
+  markStep(pos.step); paintTransport(); paintSongNow(); hits.forEach(x => meterHit(x.channel, x.hits[0] ? x.hits[0].vel : 0));
   if (!FEEL.calm()) hits.forEach(n => { const b = $(`.rw-row[data-ch="${n.channel}"] .rw-step[data-step="${pos.step}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(1.22)', filter: 'brightness(1.25)'}, {transform: 'scale(1)', filter: 'none'}], {duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)'}); } });
 }
 function markStep(k){ $$('.rw-step.now,.rw-ruler i.now,.rw-pc.now,.rw-vb.now').forEach(c => c.classList.remove('now')); if (k < 0) return;
   $$(`.rw-step[data-step="${k}"],.rw-ruler i[data-step="${k}"],.rw-pc[data-step="${k}"],.rw-vb[data-step="${k}"]`).forEach(c => c.classList.add('now')); }
-let lastNum = 0;
-function meters(){ const calm = FEEL.calm(), t = performance.now(), buf = new Float32Array(512), writeNum = t - lastNum > 220;
+// Meters: with sound on they read each strip's analyser. With sound off there is nothing to measure, so they follow the
+// notes instead (each hit sets the strip to its velocity times its level, falling away over a tenth of a second), so
+// the mixer still moves with the music. With less motion they print numbers, four or five times a second.
+let lastNum = 0; const MET = {}, HOLD = {};
+function meterHit(id, v){ const now = performance.now(), m = MIX(id); if (!m) return; const x = v * +m.level; MET[id] = {v: Math.max(x, metEnv(id, now)), t: now}; }
+const metEnv = (id, now) => { const e = MET[id]; return e ? e.v * Math.exp(-(now - e.t) / 110) : 0; };
+function meters(){ const calm = FEEL.calm(), t = performance.now(), buf = new Float32Array(512), writeNum = t - lastNum > 220, live = A && S.playing && FEEL.sound;
   if (writeNum) lastNum = t;
-  $$('.rw-meter').forEach(m => { const id = m.dataset.meter, an = A && S.playing && (id === '*' ? A.an : A.ch[id] && A.ch[id].an); let pk = 0;
-    if (an){ an.getFloatTimeDomainData(buf); for (let i = 0; i < 512; i++) pk = Math.max(pk, Math.abs(buf[i])); }
-    const db = pk > 0 ? 20 * Math.log10(pk) : -Infinity, w = Math.max(0, Math.min(1, (db + 48) / 48));
-    m.classList.toggle('num', calm); if (!calm) m.firstElementChild.style.width = (w * 100).toFixed(1) + '%';
+  $$('.rw-meter').forEach(m => { const id = m.dataset.meter; let pk = 0;
+    if (!S.playing) pk = 0;
+    else if (live){ const an = id === '*' ? A.an : A.ch[id] && A.ch[id].an; if (an){ an.getFloatTimeDomainData(buf); for (let i = 0; i < 512; i++) pk = Math.max(pk, Math.abs(buf[i])); } }
+    else if (id === '*'){ let sum = 0; chans().forEach(c => { if (audible(c.channel)) sum += metEnv(c.channel, t) ** 2; }); pk = Math.sqrt(sum) * fx('master', 'level'); }
+    else pk = audible(id) ? metEnv(id, t) : 0;
+    const db = pk > 0 ? 20 * Math.log10(pk) : -Infinity, w = Math.max(0, Math.min(1, (db + 48) / 48)), h = HOLD[id] = Math.max(w, (HOLD[id] || 0) - .012);
+    m.classList.toggle('num', calm); m.dataset.db = isFinite(db) ? db.toFixed(1) : '';
+    if (!calm){ m.firstElementChild.style.width = (w * 100).toFixed(1) + '%'; m.style.setProperty('--hold', (h * 100).toFixed(1) + '%'); }
     if (calm && writeNum) m.lastElementChild.textContent = isFinite(db) && db > -60 ? db.toFixed(0) + ' dB' : '–'; });
+  const gr = $('[data-gr]'); if (gr && writeNum) gr.textContent = live && A.lim.reduction < -.05 ? `holding ${(-A.lim.reduction).toFixed(1)} dB` : 'resting';
   if (S.playing) raf = requestAnimationFrame(meters); }
 
 // ------------------------------------------------------------------ drawing the page from the rows
@@ -1245,7 +1266,7 @@ function paintTransport(){
   const b = $('[data-act="play"]'); b.setAttribute('aria-pressed', S.playing); b.textContent = S.playing ? '■ Stop' : '▶ Play';
   $$('[data-mode]').forEach(x => x.setAttribute('aria-checked', x.dataset.mode === S.mode));
   $$('[data-fx]').forEach(i => { if (document.activeElement !== i) i.value = fx(...i.dataset.fx.split('.')); });
-  $$('[data-out]').forEach(o => { const v = fx(...o.dataset.out.split('.')); o.textContent = o.dataset.out === 'groove.humanize' ? Math.round(v * 100) + '%' : v + (o.dataset.out === 'transport.swing' ? '%' : ''); });
+  $$('[data-out]').forEach(o => { const k = o.dataset.out, v = fx(...k.split('.')); o.textContent = k === 'groove.humanize' ? Math.round(v * 100) + '%' : k === 'echo.steps' ? echoTxt(v) : k === 'master.limit' ? v + ' dB' : k === 'reverb.seconds' ? v + ' s' : v + (k === 'transport.swing' ? '%' : ''); });
   const P = PAT(S.pattern), l = songList(), sec = l[S.sec];
   $('[data-pos]').textContent = !S.playing ? '' : S.mode === 'song' && sec ? `${sec.label || PAT(sec.pattern).name} · ${S.rep + 1}/${sec.repeats} · ${S.step + 1}` : `${P.name} · ${S.step + 1}/${P.steps}`;
   $('.rw-quiet').hidden = !!FEEL.sound;
@@ -1321,22 +1342,29 @@ function writeTone(id){ const o = LIVE[id]; delete LIVE[id]; if (!o) return; con
   for (const k in TONER) row[k] = c.kind === 'drum' && MELODIC.includes(k) ? '' : String(+T[k].toFixed(4));
   R.tones.push(row); say(`${c.name}: ${Object.keys(o).map(k => KNOB[k].label.toLowerCase() + ' ' + KNOB[k].fmt(o[k])).join(', ')}. Tones row ${row.rev}.`);
   commit([]); const h = $('[data-tonerev]'); if (h){ const n = R.tones.filter(t => t.channel === id).length; h.textContent = `${n} tones rows: each turn adds one`; } }
-const dial = (label, attr, v, lo, hi, st, tip) => `<label class="rw-dial" title="${esc(tip)}"><span>${label}</span><input type="range" ${attr} min="${lo}" max="${hi}" step="${st}" value="${v}" aria-label="${esc(tip)}"></label>`;
+const dial = (label, attr, v, lo, hi, st, tip, out) => `<label class="rw-dial" title="${esc(tip)}"><span>${label}</span><input type="range" ${attr} min="${lo}" max="${hi}" step="${st}" value="${v}" aria-label="${esc(tip)}"${out ? ` aria-valuetext="${esc(out(+v))}"` : ''}>${out ? `<output>${esc(out(+v))}</output>` : ''}</label>`;
+const dB = v => +v <= 0 ? '−∞' : (20 * Math.log10(+v)).toFixed(1) + ' dB';
+const panTxt = v => Math.abs(v) < .02 ? 'C' : (v < 0 ? 'L' : 'R') + Math.round(Math.abs(v) * 100);
+const pct = v => Math.round(v * 100) + '%';
+const MIXOUT = {level: dB, pan: panTxt, echo: pct, reverb: pct};
+const ECHO_NAMES = {1: 'a sixteenth', 2: 'an eighth', 3: 'a dotted eighth', 4: 'a quarter', 6: 'a dotted quarter', 8: 'a half note'};
+const echoTxt = n => `${n} step${n > 1 ? 's' : ''}: ${ECHO_NAMES[n] || n + ' sixteenths'}, ${Math.round(n * stepDur() * 1000)} ms`;
 function renderMixer(){
   const strips = chans().map(c => { const m = MIX(c.channel), id = esc(c.channel), at = k => `data-mix="${id}.${k}"`;
     return `<div class="rw-strip${audible(c.channel) ? '' : ' off'}" data-ch="${id}" style="--c:${esc(c.color)}"><b><i aria-hidden="true"></i>${esc(c.name)}</b>
       <div class="rw-meter" data-meter="${id}" aria-hidden="true"><i></i><span></span></div>
-      ${dial('Level', at('level'), m.level, 0, 1, .01, c.name + ' level')}${dial('Pan', at('pan'), m.pan, -1, 1, .01, c.name + ' pan, left to right')}
-      ${dial('Echo', at('echo'), m.echo, 0, 1, .01, c.name + ' send to the echo')}${dial('Room', at('reverb'), m.reverb, 0, 1, .01, c.name + ' send to the room reverb')}
+      ${dial('Level', at('level'), m.level, 0, 1, .01, c.name + ' level', dB)}${dial('Pan', at('pan'), m.pan, -1, 1, .01, c.name + ' pan, left to right', panTxt)}
+      ${dial('Echo', at('echo'), m.echo, 0, 1, .01, c.name + ' send to the echo', pct)}${dial('Room', at('reverb'), m.reverb, 0, 1, .01, c.name + ' send to the room reverb', pct)}
       <div class="rw-msrow"><button type="button" class="rw-ms" data-act="mute" aria-pressed="${m.mute === '1'}" aria-label="Mute ${esc(c.name)}">M</button><button type="button" class="rw-ms" data-act="solo" aria-pressed="${m.solo === '1'}" aria-label="Solo ${esc(c.name)}">S</button></div></div>`; }).join('');
   const F = (u, p) => `data-fx="${u}.${p}"`;
   $('.rw-mixer').innerHTML = `<h2>Mixer <small>each channel's strip, two shared effects and the master</small></h2><div class="rw-strips">${strips}
-    <div class="rw-strip rw-fxs"><b>Echo</b>${dial('Time', F('echo', 'steps'), fx('echo', 'steps'), 1, 8, 1, 'Echo time in sixteenth steps, so it follows the tempo')}<output data-out="echo.steps"></output>
+    <div class="rw-strip rw-fxs"><b>Echo</b>${dial('Time', F('echo', 'steps'), fx('echo', 'steps'), 1, 8, 1, 'Echo time in sixteenth steps, so it follows the tempo')}<output data-out="echo.steps" class="rw-wide"></output>
       ${dial('Repeats', F('echo', 'feedback'), fx('echo', 'feedback'), 0, .85, .01, 'How much of each echo comes back')}${dial('Tone', F('echo', 'tone'), fx('echo', 'tone'), 0, 1, .01, 'How dark each repeat gets')}
       <b>Room</b>${dial('Size', F('reverb', 'seconds'), fx('reverb', 'seconds'), .2, 5, .1, 'How long the room rings, in seconds')}<output data-out="reverb.seconds"></output></div>
     <div class="rw-strip rw-master"><b>Master</b><div class="rw-meter" data-meter="*" aria-hidden="true"><i></i><span></span></div>
       ${dial('Level', F('master', 'level'), fx('master', 'level'), 0, 1, .01, 'The whole mix')}${dial('Tone', F('master', 'tone'), fx('master', 'tone'), 0, 1, .01, 'One soft low-pass over everything, as in Studio')}
-      ${dial('Limit', F('master', 'limit'), fx('master', 'limit'), -40, 0, 1, 'The gentle limiter: where it starts holding the mix down, in dB')}<output data-out="master.limit"></output></div></div>`;
+      ${dial('Limit', F('master', 'limit'), fx('master', 'limit'), -40, 0, 1, 'The gentle limiter: where it starts holding the mix down, in dB')}<output data-out="master.limit"></output>
+      <small class="rw-gr" title="How much the limiter is holding the mix down right now">Limiter <span data-gr>resting</span></small></div></div>`;
   paintTransport();
 }
 function renderSong(){
@@ -1433,7 +1461,7 @@ function wire(){
     if (t.classList.contains('rw-pc')) return placePitch(t.dataset.pitch, +t.dataset.step);
     if (t.dataset.act) act(t.dataset.act, t); });
   document.addEventListener('input', e => { const t = e.target;
-    if (t.dataset.mix){ const [id, k] = t.dataset.mix.split('.'); MIX(id)[k] = fmt(+t.value); apply(A); }
+    if (t.dataset.mix){ const [id, k] = t.dataset.mix.split('.'); MIX(id)[k] = fmt(+t.value); apply(A); const o = t.nextElementSibling, f = MIXOUT[k]; if (o && f){ o.textContent = f(+t.value); t.setAttribute('aria-valuetext', f(+t.value)); } }
     else if (t.dataset.fx && t.type === 'range'){ const [u, p] = t.dataset.fx.split('.'); setFx(u, p, +t.value); apply(A); paintTransport(); } });
   document.addEventListener('change', e => { const t = e.target;
     if (t.dataset.mix){ commit(['grid']); }

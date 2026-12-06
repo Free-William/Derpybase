@@ -82,19 +82,34 @@ plus month, care setting, specialty and paid on the claim. The semi-join keeps e
   what tall means.
 
 The data is **synthetic**. [`gen_claims.py`](gen_claims.py) invents 12,000 members of the three Pinwheel payers (from
-[the Pinwheel world](../../docs/02-the-pinwheel-world.md)) and 94,332 claims from 2024-01 to 2025-06, with seed 1206.
+[the Pinwheel world](../../docs/02-the-pinwheel-world.md)) and 94,771 claims from 2024-01 to 2025-06, with seed 1206.
 It's not the flagship test data, and nothing in it describes real people or plans. It has no prior authorization
-anywhere. Gaps are values, not guesses: an A1c not on file is `(not recorded)`. **The generator plants these effects,
-and the stories find them:**
+anywhere. Gaps are values, not guesses: an A1c not on file is `(not recorded)`.
 
-- care management lowers ER and inpatient use by 25%;
-- a transportation barrier raises ER use by 60%;
-- CHF and COPD raise ER and inpatient use;
-- an A1c over 9 raises inpatient use.
+**The generator plants these effects, and the stories find them.** Each one multiplies a member's monthly rate of ER
+or inpatient claims:
 
-Because of these planted effects, every story sentence ends by saying this is the workbook finding them, not a finding
-about care. Stories: *Does care management show up?* (high-risk members with and without it, side by side), *The ride
-problem*, *Heart and lungs, no care manager*, *The A1c we don't have*, and *Nobody's patient*.
+- care management: ×0.75 for both ER and inpatient;
+- a transportation barrier: ×1.6 for ER;
+- CHF: ×1.5 for ER and ×1.8 for inpatient;
+- COPD: ×1.5 for ER and ×1.4 for inpatient;
+- an A1c over 9: ×1.5 for inpatient.
+
+What the workbook measures differs from these multipliers because members also differ in age, conditions and payer
+mix. That's why the stories compare like with like where they can, and every sentence says what the mix is.
+
+- *Does care management show up?* compares one risk band (high), enrolled against not enrolled. Enrolment is more
+  likely at higher risk, so mixing bands would hide the effect.
+- *The ride problem*.
+- *Heart and lungs, no care manager*.
+- *A1c over 9* compares against the 7-to-9 band.
+- *Nobody's patient* has no planted effect.
+
+Every story sentence ends by saying it's the workbook finding planted effects, not a finding about care.
+
+*ER visits* on the tall side is derived from the claims. Narrowing on it and then reading ER claims per 1,000 is
+circular by design: it shows the round trip, not a result. The KPIs count claim lines (ER claims, inpatient claims),
+not visits or admissions.
 
 ## Data
 
@@ -114,9 +129,9 @@ says.
 | `narrow.src.html` → `build.py` → `narrow.html` | the workbook, with the engine and data inlined |
 | `gen_claims.py` | the synthetic claims set: members, claims and the coded columns (`data/claims.json`), plus plain CSVs for the witness (`data/claims_raw/`, gitignored, rebuilt the same) |
 | `check_numbers.py` | an **independent witness**: the same key sets written as plain predicates over the raw CSV (and, for claims, over the generator's plain CSVs: members, member months, claims, paid, ER and admits under star filters), with the measures computed the way `measures.csv` defines them, and no coded columns or engine involved |
-| `test_engine.js` | **200 checks**: the engine against the witness (9 key sets, including star filters, *or*, *and not* and a leading *not*: counts exact, first keys exact, revenue to the cent), 6 claims key sets (members, member months, claims and paid exact, PMPM and per-1,000 rates), each tile's groups adding up, each month's member months, the planted care-management effect, the held set against `holds.csv`, the grammar (a small parser reads each expression with `and` over `or` and must get back the evaluated keys), lift floors, and the dashboard's groups adding up |
-| `mutations.js` | **23/23** deliberate breaks caught (member months one short, a setting filter ignored on claims, ER counted as admits, *or* as *and*, a held ADR counted, a tile taking its own filter, the expression losing its brackets, keys off by one, a bad two-byte decode…) |
-| `test_page.js` | **68 checks** in Chromium at 1440, 1100 and 390 px: menus, chips, steps, undo and redo, star filters leaving the key set alone, Enter on a focused bar, + narrow, table view, drawer and Escape, the link round trip, every story's sentence matching the tiles, focus kept after a filter, a broken link opening cleanly, captions with sound off, reduced motion, dark theme, no sideways scroll, no console errors; for claims: its own attributes and tiles, a social-needs field narrowing members, the planted ER effect, a claim-column filter leaving the members alone, the claim list following it, each data set keeping its own work when you switch, the link carrying the data set, every story saying it's synthetic, and no prior authorization on the page |
+| `test_engine.js` | **230 checks**: the engine against the witness (9 key sets, including star filters, *or*, *and not* and a leading *not*: counts exact, first keys exact, revenue to the cent), 6 claims key sets (members, member months, claims and paid exact, PMPM and per-1,000 rates, and every tile's paid, claims and member months per value), each tile's groups adding up, each month's member months, the planted care-management effect, the held set against `holds.csv`, the grammar (a small parser reads each expression with `and` over `or` and must get back the evaluated keys), lift floors, and the dashboard's groups adding up |
+| `mutations.js` | **24/24** deliberate breaks caught (member months one short, a setting filter ignored on claims, ER counted as admits, *or* as *and*, a held ADR counted, a tile taking its own filter, the expression losing its brackets, keys off by one, a bad two-byte decode…) |
+| `test_page.js` | **69 checks** in Chromium at 1440, 1100 and 390 px: menus, chips, steps, undo and redo, star filters leaving the key set alone, Enter on a focused bar, + narrow, table view, drawer and Escape, the link round trip, every story's sentence matching the tiles, focus kept after a filter, a broken link opening cleanly, captions with sound off, reduced motion, dark theme, no sideways scroll, no console errors; for claims: its own attributes and tiles, a social-needs field narrowing members, the planted ER effect, hovering a pixel, a claim-column filter leaving the members alone, the claim list following it, each data set keeping its own work when you switch, the link carrying the data set, every story saying it's synthetic, and no prior authorization on the page |
 | `record/record.js` | records the clips above (`node record/record.js OUT` and `node record/record.js OUT claims`) |
 
 ```

@@ -106,7 +106,7 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
     await p.click('#addbtn'); await p.click('#addpop [data-add="deposit_type"]'); await p.locator('.cond .chip', { hasText: 'Non Refund' }).click();
     await p.click('[data-ds="claims"]'); await p.waitForFunction(() => window.DS && DS.set.id === 'claims');
     ok((await p.getAttribute('#kcount', 'data-v')) === '12000', 'claims: starts with every member');
-    ok(/12\.\d%|96\.5%/.test(await p.textContent('#kpis')) && /\$231\.84/.test(await p.textContent('#kpis')), 'claims: everyone PMPM $231.84');
+    ok(/12\.\d%|96\.5%/.test(await p.textContent('#kpis')) && /\$231\.20/.test(await p.textContent('#kpis')), 'claims: everyone PMPM $231.20');
     ok(await p.locator('#c_setting g.m').count() === 8 && await p.locator('#c_payer g.m').count() === 3, 'claims: setting and payer tiles');
     await p.click('#addbtn');
     ok(await p.locator('#addpop [data-add="sdoh"]').count() === 1 && await p.locator('#addpop [data-add="deposit_type"]').count() === 0, 'claims: its own attributes in the menu');
@@ -134,6 +134,7 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
       ok(t.replace(/,/g, '').includes(k + ' members') && /Synthetic data/.test(t), `claims story ${st}: sentence names the set and says synthetic`);
     }
     ok(!/prior auth/i.test(await p.content()), 'no prior authorization anywhere on the page');
+    await p.hover('#pix', { position: { x: 20, y: 10 } }); await p.waitForTimeout(100); ok(/M\d{5}/.test(await p.textContent('#tip')), 'claims: hovering a pixel names the member');
     ok(!errs.length, 'claims: no errors ' + errs.join(' | '));
     await p.close();
   }

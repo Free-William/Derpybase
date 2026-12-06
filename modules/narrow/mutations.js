@@ -23,6 +23,7 @@ const M = [
   ['claims: a tile takes its own filter', "if (!claimOk(okd, isKey ? null : d, r)) continue;", "if (!claimOk(okd, null, r)) continue;"],
   ['claims: ER counted as admits', 'if (F.col.setting[r] === ER) er++; else if (F.col.setting[r] === IP) ip++;', 'if (F.col.setting[r] === ER) { er++; ip++; } else if (F.col.setting[r] === IP) ip++;'],
   ['claims: month member months from the whole span', 'if (d === \'month\') { for (let i = 0; i < n; i++) if (okd[i]) for (let m = st[i]; m <= en[i]; m++) g[m].mm++; }', 'if (d === \'month\') { for (let i = 0; i < n; i++) if (okd[i]) g[st[i]].mm += en[i] - st[i] + 1; }'],
+  ['claims: payer tile member months ignore the month filter', 'g[ds.col[d][i]].mm += fl.month === undefined ? en[i] - st[i] + 1 : 1; }', 'g[ds.col[d][i]].mm += en[i] - st[i] + 1; }'],
   ['claims: member key read as one byte', 'const c = new Uint16Array(m); for (let i = 0; i < m; i++) c[i] = bytes[o + 2 * i] | (bytes[o + 2 * i + 1] << 8); return c; };', 'const c = new Uint16Array(m); for (let i = 0; i < m; i++) c[i] = bytes[o + 2 * i]; return c; };'],
   ['expression drops the not', "text = (c.op === 'not' ? 'not ' : '') + a;", 'text = a;'],
   ['expression loses its brackets', "if (open) { text = '(' + text + ')'; open = false; }", ''],

@@ -1,6 +1,6 @@
 {
  "members": 12000,
- "claims": 94332,
+ "claims": 94771,
  "cases": [
   {
    "name": "every member",
@@ -17,11 +17,283 @@
    "measures": {
     "members": 12000,
     "member_months": 171811,
-    "claims": 94332,
-    "paid": 39832241,
-    "er": 4483,
-    "ip": 949,
-    "claimants": 11579
+    "claims": 94771,
+    "paid": 39723247,
+    "er": 4487,
+    "ip": 911,
+    "claimants": 11577
+   },
+   "groups": {
+    "month": {
+     "2024-01": {
+      "paid": 1784243,
+      "claims": 4839,
+      "mm": 8621
+     },
+     "2024-05": {
+      "paid": 2375707,
+      "claims": 5000,
+      "mm": 9197
+     },
+     "2024-08": {
+      "paid": 2257153,
+      "claims": 5172,
+      "mm": 9508
+     },
+     "2024-09": {
+      "paid": 2162566,
+      "claims": 5455,
+      "mm": 9606
+     },
+     "2024-12": {
+      "paid": 2130404,
+      "claims": 5421,
+      "mm": 9863
+     },
+     "2025-02": {
+      "paid": 2186577,
+      "claims": 5441,
+      "mm": 10038
+     },
+     "2025-06": {
+      "paid": 2029723,
+      "claims": 5349,
+      "mm": 9820
+     },
+     "2024-10": {
+      "paid": 2335879,
+      "claims": 5385,
+      "mm": 9707
+     },
+     "2024-11": {
+      "paid": 2211941,
+      "claims": 5335,
+      "mm": 9782
+     },
+     "2025-01": {
+      "paid": 2144179,
+      "claims": 5489,
+      "mm": 9939
+     },
+     "2025-03": {
+      "paid": 2400403,
+      "claims": 5598,
+      "mm": 10142
+     },
+     "2025-04": {
+      "paid": 2506643,
+      "claims": 5713,
+      "mm": 10184
+     },
+     "2025-05": {
+      "paid": 2227540,
+      "claims": 5524,
+      "mm": 10004
+     },
+     "2024-06": {
+      "paid": 2379182,
+      "claims": 5170,
+      "mm": 9315
+     },
+     "2024-02": {
+      "paid": 2053214,
+      "claims": 4820,
+      "mm": 8739
+     },
+     "2024-04": {
+      "paid": 2145248,
+      "claims": 4915,
+      "mm": 9049
+     },
+     "2024-07": {
+      "paid": 2462967,
+      "claims": 5291,
+      "mm": 9429
+     },
+     "2024-03": {
+      "paid": 1929678,
+      "claims": 4854,
+      "mm": 8868
+     }
+    },
+    "setting": {
+     "Office": {
+      "paid": 6753971,
+      "claims": 48987,
+      "mm": 171811
+     },
+     "Lab": {
+      "paid": 706822,
+      "claims": 15585,
+      "mm": 171811
+     },
+     "ER": {
+      "paid": 6221306,
+      "claims": 4487,
+      "mm": 171811
+     },
+     "Outpatient": {
+      "paid": 8098489,
+      "claims": 9073,
+      "mm": 171811
+     },
+     "Pharmacy": {
+      "paid": 1781498,
+      "claims": 15172,
+      "mm": 171811
+     },
+     "Inpatient": {
+      "paid": 14911359,
+      "claims": 911,
+      "mm": 171811
+     },
+     "Home health": {
+      "paid": 142595,
+      "claims": 405,
+      "mm": 171811
+     },
+     "SNF": {
+      "paid": 1107207,
+      "claims": 151,
+      "mm": 171811
+     }
+    },
+    "specialty": {
+     "Orthopedics": {
+      "paid": 344346,
+      "claims": 2483,
+      "mm": 171811
+     },
+     "Laboratory": {
+      "paid": 706822,
+      "claims": 15585,
+      "mm": 171811
+     },
+     "Emergency medicine": {
+      "paid": 6221306,
+      "claims": 4487,
+      "mm": 171811
+     },
+     "Physical therapy": {
+      "paid": 2013972,
+      "claims": 2253,
+      "mm": 171811
+     },
+     "Cardiology": {
+      "paid": 662736,
+      "claims": 4822,
+      "mm": 171811
+     },
+     "OB/GYN": {
+      "paid": 336369,
+      "claims": 2469,
+      "mm": 171811
+     },
+     "Behavioral health": {
+      "paid": 808600,
+      "claims": 5854,
+      "mm": 171811
+     },
+     "Pulmonology": {
+      "paid": 393254,
+      "claims": 2909,
+      "mm": 171811
+     },
+     "Primary care": {
+      "paid": 3719714,
+      "claims": 26891,
+      "mm": 171811
+     },
+     "Endocrinology": {
+      "paid": 488952,
+      "claims": 3559,
+      "mm": 171811
+     },
+     "Pharmacy": {
+      "paid": 1781498,
+      "claims": 15172,
+      "mm": 171811
+     },
+     "Radiology": {
+      "paid": 3610784,
+      "claims": 4036,
+      "mm": 171811
+     },
+     "Hospital medicine": {
+      "paid": 11000766,
+      "claims": 666,
+      "mm": 171811
+     },
+     "Surgery": {
+      "paid": 6384326,
+      "claims": 3029,
+      "mm": 171811
+     },
+     "Home health": {
+      "paid": 142595,
+      "claims": 405,
+      "mm": 171811
+     },
+     "Skilled nursing": {
+      "paid": 1107207,
+      "claims": 151,
+      "mm": 171811
+     }
+    },
+    "payer": {
+     "Bluebonnet Mutual": {
+      "paid": 13621181,
+      "claims": 33923,
+      "mm": 76285
+     },
+     "East Calder Medicaid": {
+      "paid": 9272196,
+      "claims": 23124,
+      "mm": 52041
+     },
+     "Heronwood Advantage": {
+      "paid": 16829870,
+      "claims": 37724,
+      "mm": 43485
+     }
+    },
+    "age_band": {
+     "35-49": {
+      "paid": 7922570,
+      "claims": 19284,
+      "mm": 42740
+     },
+     "18-34": {
+      "paid": 8049901,
+      "claims": 21172,
+      "mm": 49651
+     },
+     "0-17": {
+      "paid": 3658408,
+      "claims": 9193,
+      "mm": 21054
+     },
+     "85+": {
+      "paid": 3369439,
+      "claims": 7432,
+      "mm": 7997
+     },
+     "65-74": {
+      "paid": 6389364,
+      "claims": 14799,
+      "mm": 17526
+     },
+     "50-64": {
+      "paid": 3262498,
+      "claims": 7398,
+      "mm": 14881
+     },
+     "75-84": {
+      "paid": 7071067,
+      "claims": 15493,
+      "mm": 17962
+     }
+    }
    }
   },
   {
@@ -55,11 +327,283 @@
    "measures": {
     "members": 416,
     "member_months": 6007,
-    "claims": 5826,
-    "paid": 2196939,
-    "er": 230,
-    "ip": 45,
-    "claimants": 411
+    "claims": 5799,
+    "paid": 2239214,
+    "er": 239,
+    "ip": 39,
+    "claimants": 412
+   },
+   "groups": {
+    "month": {
+     "2024-09": {
+      "paid": 104929,
+      "claims": 386,
+      "mm": 338
+     },
+     "2024-10": {
+      "paid": 138123,
+      "claims": 354,
+      "mm": 346
+     },
+     "2024-12": {
+      "paid": 87278,
+      "claims": 322,
+      "mm": 351
+     },
+     "2025-01": {
+      "paid": 117137,
+      "claims": 335,
+      "mm": 351
+     },
+     "2025-03": {
+      "paid": 109246,
+      "claims": 359,
+      "mm": 356
+     },
+     "2025-04": {
+      "paid": 160558,
+      "claims": 369,
+      "mm": 357
+     },
+     "2024-11": {
+      "paid": 126708,
+      "claims": 346,
+      "mm": 349
+     },
+     "2025-02": {
+      "paid": 108700,
+      "claims": 334,
+      "mm": 354
+     },
+     "2025-06": {
+      "paid": 115983,
+      "claims": 320,
+      "mm": 342
+     },
+     "2024-02": {
+      "paid": 133568,
+      "claims": 299,
+      "mm": 301
+     },
+     "2024-05": {
+      "paid": 83188,
+      "claims": 295,
+      "mm": 321
+     },
+     "2024-06": {
+      "paid": 160852,
+      "claims": 299,
+      "mm": 324
+     },
+     "2024-08": {
+      "paid": 126262,
+      "claims": 309,
+      "mm": 328
+     },
+     "2024-04": {
+      "paid": 141195,
+      "claims": 289,
+      "mm": 312
+     },
+     "2024-07": {
+      "paid": 163444,
+      "claims": 302,
+      "mm": 325
+     },
+     "2025-05": {
+      "paid": 125915,
+      "claims": 299,
+      "mm": 352
+     },
+     "2024-01": {
+      "paid": 98882,
+      "claims": 303,
+      "mm": 295
+     },
+     "2024-03": {
+      "paid": 137246,
+      "claims": 279,
+      "mm": 305
+     }
+    },
+    "setting": {
+     "Lab": {
+      "paid": 41552,
+      "claims": 911,
+      "mm": 6007
+     },
+     "Office": {
+      "paid": 397792,
+      "claims": 2879,
+      "mm": 6007
+     },
+     "Pharmacy": {
+      "paid": 155731,
+      "claims": 1111,
+      "mm": 6007
+     },
+     "Outpatient": {
+      "paid": 460535,
+      "claims": 543,
+      "mm": 6007
+     },
+     "ER": {
+      "paid": 323651,
+      "claims": 239,
+      "mm": 6007
+     },
+     "Home health": {
+      "paid": 21912,
+      "claims": 58,
+      "mm": 6007
+     },
+     "Inpatient": {
+      "paid": 716634,
+      "claims": 39,
+      "mm": 6007
+     },
+     "SNF": {
+      "paid": 121407,
+      "claims": 19,
+      "mm": 6007
+     }
+    },
+    "specialty": {
+     "Laboratory": {
+      "paid": 41552,
+      "claims": 911,
+      "mm": 6007
+     },
+     "Behavioral health": {
+      "paid": 45193,
+      "claims": 338,
+      "mm": 6007
+     },
+     "Pharmacy": {
+      "paid": 155731,
+      "claims": 1111,
+      "mm": 6007
+     },
+     "Primary care": {
+      "paid": 219122,
+      "claims": 1577,
+      "mm": 6007
+     },
+     "Endocrinology": {
+      "paid": 29940,
+      "claims": 217,
+      "mm": 6007
+     },
+     "Pulmonology": {
+      "paid": 24129,
+      "claims": 183,
+      "mm": 6007
+     },
+     "Cardiology": {
+      "paid": 41082,
+      "claims": 280,
+      "mm": 6007
+     },
+     "Physical therapy": {
+      "paid": 111105,
+      "claims": 132,
+      "mm": 6007
+     },
+     "OB/GYN": {
+      "paid": 19296,
+      "claims": 146,
+      "mm": 6007
+     },
+     "Emergency medicine": {
+      "paid": 323651,
+      "claims": 239,
+      "mm": 6007
+     },
+     "Orthopedics": {
+      "paid": 19030,
+      "claims": 138,
+      "mm": 6007
+     },
+     "Home health": {
+      "paid": 21912,
+      "claims": 58,
+      "mm": 6007
+     },
+     "Radiology": {
+      "paid": 215359,
+      "claims": 252,
+      "mm": 6007
+     },
+     "Surgery": {
+      "paid": 304742,
+      "claims": 170,
+      "mm": 6007
+     },
+     "Skilled nursing": {
+      "paid": 121407,
+      "claims": 19,
+      "mm": 6007
+     },
+     "Hospital medicine": {
+      "paid": 545963,
+      "claims": 28,
+      "mm": 6007
+     }
+    },
+    "payer": {
+     "East Calder Medicaid": {
+      "paid": 118031,
+      "claims": 370,
+      "mm": 473
+     },
+     "Heronwood Advantage": {
+      "paid": 1882089,
+      "claims": 4738,
+      "mm": 4675
+     },
+     "Bluebonnet Mutual": {
+      "paid": 239094,
+      "claims": 691,
+      "mm": 859
+     }
+    },
+    "age_band": {
+     "35-49": {
+      "paid": 117849,
+      "claims": 454,
+      "mm": 583
+     },
+     "0-17": {
+      "paid": 5131,
+      "claims": 23,
+      "mm": 37
+     },
+     "85+": {
+      "paid": 430767,
+      "claims": 1270,
+      "mm": 1276
+     },
+     "75-84": {
+      "paid": 1033825,
+      "claims": 2446,
+      "mm": 2486
+     },
+     "18-34": {
+      "paid": 67727,
+      "claims": 217,
+      "mm": 287
+     },
+     "50-64": {
+      "paid": 166418,
+      "claims": 367,
+      "mm": 425
+     },
+     "65-74": {
+      "paid": 417497,
+      "claims": 1022,
+      "mm": 913
+     }
+    }
    }
   },
   {
@@ -101,11 +645,208 @@
    "measures": {
     "members": 714,
     "member_months": 10250,
-    "claims": 616,
-    "paid": 851937,
-    "er": 616,
+    "claims": 618,
+    "paid": 837196,
+    "er": 618,
     "ip": 0,
-    "claimants": 378
+    "claimants": 390
+   },
+   "groups": {
+    "month": {
+     "2024-03": {
+      "paid": 45121,
+      "claims": 38,
+      "mm": 536
+     },
+     "2024-09": {
+      "paid": 39220,
+      "claims": 35,
+      "mm": 576
+     },
+     "2024-11": {
+      "paid": 49335,
+      "claims": 42,
+      "mm": 579
+     },
+     "2025-04": {
+      "paid": 41692,
+      "claims": 26,
+      "mm": 597
+     },
+     "2025-03": {
+      "paid": 58288,
+      "claims": 37,
+      "mm": 599
+     },
+     "2025-06": {
+      "paid": 52850,
+      "claims": 37,
+      "mm": 581
+     },
+     "2024-05": {
+      "paid": 50855,
+      "claims": 32,
+      "mm": 547
+     },
+     "2025-01": {
+      "paid": 47385,
+      "claims": 29,
+      "mm": 589
+     },
+     "2024-01": {
+      "paid": 40168,
+      "claims": 29,
+      "mm": 521
+     },
+     "2024-04": {
+      "paid": 29329,
+      "claims": 20,
+      "mm": 539
+     },
+     "2025-05": {
+      "paid": 42500,
+      "claims": 37,
+      "mm": 590
+     },
+     "2024-07": {
+      "paid": 54441,
+      "claims": 43,
+      "mm": 569
+     },
+     "2024-10": {
+      "paid": 57804,
+      "claims": 42,
+      "mm": 582
+     },
+     "2024-12": {
+      "paid": 36242,
+      "claims": 31,
+      "mm": 583
+     },
+     "2025-02": {
+      "paid": 55466,
+      "claims": 45,
+      "mm": 598
+     },
+     "2024-06": {
+      "paid": 39946,
+      "claims": 27,
+      "mm": 564
+     },
+     "2024-08": {
+      "paid": 55003,
+      "claims": 40,
+      "mm": 571
+     },
+     "2024-02": {
+      "paid": 41551,
+      "claims": 28,
+      "mm": 529
+     }
+    },
+    "setting": {
+     "Office": {
+      "paid": 640562,
+      "claims": 4676,
+      "mm": 10250
+     },
+     "Outpatient": {
+      "paid": 793535,
+      "claims": 876,
+      "mm": 10250
+     },
+     "Lab": {
+      "paid": 69296,
+      "claims": 1512,
+      "mm": 10250
+     },
+     "ER": {
+      "paid": 837196,
+      "claims": 618,
+      "mm": 10250
+     },
+     "Pharmacy": {
+      "paid": 232786,
+      "claims": 1839,
+      "mm": 10250
+     },
+     "Home health": {
+      "paid": 23450,
+      "claims": 56,
+      "mm": 10250
+     },
+     "Inpatient": {
+      "paid": 2143412,
+      "claims": 125,
+      "mm": 10250
+     },
+     "SNF": {
+      "paid": 143996,
+      "claims": 24,
+      "mm": 10250
+     }
+    },
+    "specialty": {
+     "Emergency medicine": {
+      "paid": 837196,
+      "claims": 618,
+      "mm": 10250
+     }
+    },
+    "payer": {
+     "Heronwood Advantage": {
+      "paid": 653073,
+      "claims": 485,
+      "mm": 6911
+     },
+     "Bluebonnet Mutual": {
+      "paid": 127075,
+      "claims": 94,
+      "mm": 2327
+     },
+     "East Calder Medicaid": {
+      "paid": 57048,
+      "claims": 39,
+      "mm": 1012
+     }
+    },
+    "age_band": {
+     "75-84": {
+      "paid": 280822,
+      "claims": 207,
+      "mm": 2719
+     },
+     "35-49": {
+      "paid": 88592,
+      "claims": 64,
+      "mm": 1594
+     },
+     "85+": {
+      "paid": 139031,
+      "claims": 106,
+      "mm": 1563
+     },
+     "65-74": {
+      "paid": 233220,
+      "claims": 172,
+      "mm": 2629
+     },
+     "18-34": {
+      "paid": 19541,
+      "claims": 17,
+      "mm": 536
+     },
+     "50-64": {
+      "paid": 60324,
+      "claims": 42,
+      "mm": 980
+     },
+     "0-17": {
+      "paid": 15666,
+      "claims": 10,
+      "mm": 229
+     }
+    }
    }
   },
   {
@@ -135,11 +876,258 @@
    "measures": {
     "members": 280,
     "member_months": 280,
-    "claims": 297,
-    "paid": 124555,
-    "er": 10,
-    "ip": 3,
-    "claimants": 182
+    "claims": 298,
+    "paid": 101240,
+    "er": 11,
+    "ip": 1,
+    "claimants": 189
+   },
+   "groups": {
+    "month": {
+     "2025-04": {
+      "paid": 145283,
+      "claims": 269,
+      "mm": 280
+     },
+     "2025-05": {
+      "paid": 92670,
+      "claims": 294,
+      "mm": 278
+     },
+     "2024-01": {
+      "paid": 84793,
+      "claims": 240,
+      "mm": 223
+     },
+     "2024-02": {
+      "paid": 183115,
+      "claims": 238,
+      "mm": 225
+     },
+     "2024-03": {
+      "paid": 152143,
+      "claims": 246,
+      "mm": 231
+     },
+     "2024-04": {
+      "paid": 116603,
+      "claims": 242,
+      "mm": 239
+     },
+     "2024-12": {
+      "paid": 160639,
+      "claims": 266,
+      "mm": 271
+     },
+     "2025-02": {
+      "paid": 89319,
+      "claims": 277,
+      "mm": 275
+     },
+     "2025-06": {
+      "paid": 156246,
+      "claims": 264,
+      "mm": 272
+     },
+     "2024-08": {
+      "paid": 181558,
+      "claims": 263,
+      "mm": 253
+     },
+     "2024-10": {
+      "paid": 181292,
+      "claims": 270,
+      "mm": 268
+     },
+     "2024-11": {
+      "paid": 120111,
+      "claims": 290,
+      "mm": 270
+     },
+     "2025-01": {
+      "paid": 125848,
+      "claims": 286,
+      "mm": 275
+     },
+     "2025-03": {
+      "paid": 101240,
+      "claims": 298,
+      "mm": 280
+     },
+     "2024-05": {
+      "paid": 160998,
+      "claims": 231,
+      "mm": 245
+     },
+     "2024-06": {
+      "paid": 116225,
+      "claims": 279,
+      "mm": 247
+     },
+     "2024-09": {
+      "paid": 146260,
+      "claims": 286,
+      "mm": 262
+     },
+     "2024-07": {
+      "paid": 90662,
+      "claims": 251,
+      "mm": 250
+     }
+    },
+    "setting": {
+     "ER": {
+      "paid": 17592,
+      "claims": 11,
+      "mm": 280
+     },
+     "Lab": {
+      "paid": 2507,
+      "claims": 53,
+      "mm": 280
+     },
+     "Pharmacy": {
+      "paid": 10930,
+      "claims": 61,
+      "mm": 280
+     },
+     "Office": {
+      "paid": 19018,
+      "claims": 140,
+      "mm": 280
+     },
+     "Outpatient": {
+      "paid": 33979,
+      "claims": 30,
+      "mm": 280
+     },
+     "SNF": {
+      "paid": 4934,
+      "claims": 1,
+      "mm": 280
+     },
+     "Home health": {
+      "paid": 516,
+      "claims": 1,
+      "mm": 280
+     },
+     "Inpatient": {
+      "paid": 11764,
+      "claims": 1,
+      "mm": 280
+     }
+    },
+    "specialty": {
+     "Emergency medicine": {
+      "paid": 17592,
+      "claims": 11,
+      "mm": 280
+     },
+     "Laboratory": {
+      "paid": 2507,
+      "claims": 53,
+      "mm": 280
+     },
+     "Pharmacy": {
+      "paid": 10930,
+      "claims": 61,
+      "mm": 280
+     },
+     "Behavioral health": {
+      "paid": 2545,
+      "claims": 22,
+      "mm": 280
+     },
+     "Primary care": {
+      "paid": 10557,
+      "claims": 77,
+      "mm": 280
+     },
+     "Endocrinology": {
+      "paid": 1599,
+      "claims": 10,
+      "mm": 280
+     },
+     "Pulmonology": {
+      "paid": 896,
+      "claims": 8,
+      "mm": 280
+     },
+     "OB/GYN": {
+      "paid": 1247,
+      "claims": 6,
+      "mm": 280
+     },
+     "Radiology": {
+      "paid": 9414,
+      "claims": 11,
+      "mm": 280
+     },
+     "Cardiology": {
+      "paid": 1947,
+      "claims": 15,
+      "mm": 280
+     },
+     "Physical therapy": {
+      "paid": 13150,
+      "claims": 9,
+      "mm": 280
+     },
+     "Skilled nursing": {
+      "paid": 4934,
+      "claims": 1,
+      "mm": 280
+     },
+     "Surgery": {
+      "paid": 23179,
+      "claims": 11,
+      "mm": 280
+     },
+     "Home health": {
+      "paid": 516,
+      "claims": 1,
+      "mm": 280
+     },
+     "Orthopedics": {
+      "paid": 227,
+      "claims": 2,
+      "mm": 280
+     }
+    },
+    "payer": {
+     "East Calder Medicaid": {
+      "paid": 69639,
+      "claims": 58,
+      "mm": 64
+     },
+     "Heronwood Advantage": {
+      "paid": 101240,
+      "claims": 298,
+      "mm": 280
+     },
+     "Bluebonnet Mutual": {
+      "paid": 21026,
+      "claims": 72,
+      "mm": 111
+     }
+    },
+    "age_band": {
+     "85+": {
+      "paid": 29752,
+      "claims": 66,
+      "mm": 59
+     },
+     "75-84": {
+      "paid": 35546,
+      "claims": 149,
+      "mm": 120
+     },
+     "65-74": {
+      "paid": 35942,
+      "claims": 83,
+      "mm": 101
+     }
+    }
    }
   },
   {
@@ -174,11 +1162,263 @@
    "measures": {
     "members": 61,
     "member_months": 887,
-    "claims": 709,
-    "paid": 317028,
-    "er": 55,
-    "ip": 8,
-    "claimants": 60
+    "claims": 799,
+    "paid": 334941,
+    "er": 66,
+    "ip": 6,
+    "claimants": 61
+   },
+   "groups": {
+    "month": {
+     "2024-02": {
+      "paid": 10017,
+      "claims": 44,
+      "mm": 49
+     },
+     "2024-03": {
+      "paid": 20683,
+      "claims": 57,
+      "mm": 49
+     },
+     "2024-07": {
+      "paid": 8920,
+      "claims": 34,
+      "mm": 49
+     },
+     "2024-10": {
+      "paid": 9592,
+      "claims": 37,
+      "mm": 47
+     },
+     "2024-11": {
+      "paid": 11091,
+      "claims": 47,
+      "mm": 50
+     },
+     "2024-12": {
+      "paid": 23068,
+      "claims": 46,
+      "mm": 52
+     },
+     "2025-01": {
+      "paid": 14481,
+      "claims": 48,
+      "mm": 52
+     },
+     "2024-01": {
+      "paid": 24862,
+      "claims": 49,
+      "mm": 49
+     },
+     "2024-06": {
+      "paid": 19060,
+      "claims": 62,
+      "mm": 51
+     },
+     "2024-08": {
+      "paid": 48711,
+      "claims": 37,
+      "mm": 46
+     },
+     "2025-03": {
+      "paid": 12233,
+      "claims": 53,
+      "mm": 50
+     },
+     "2024-04": {
+      "paid": 43635,
+      "claims": 36,
+      "mm": 49
+     },
+     "2024-05": {
+      "paid": 17466,
+      "claims": 45,
+      "mm": 51
+     },
+     "2024-09": {
+      "paid": 13301,
+      "claims": 45,
+      "mm": 47
+     },
+     "2025-04": {
+      "paid": 18158,
+      "claims": 45,
+      "mm": 50
+     },
+     "2025-06": {
+      "paid": 10282,
+      "claims": 48,
+      "mm": 47
+     },
+     "2025-02": {
+      "paid": 20494,
+      "claims": 36,
+      "mm": 52
+     },
+     "2025-05": {
+      "paid": 8887,
+      "claims": 30,
+      "mm": 47
+     }
+    },
+    "setting": {
+     "Office": {
+      "paid": 54001,
+      "claims": 396,
+      "mm": 887
+     },
+     "Pharmacy": {
+      "paid": 18755,
+      "claims": 148,
+      "mm": 887
+     },
+     "Lab": {
+      "paid": 5350,
+      "claims": 114,
+      "mm": 887
+     },
+     "Outpatient": {
+      "paid": 60439,
+      "claims": 68,
+      "mm": 887
+     },
+     "ER": {
+      "paid": 99172,
+      "claims": 66,
+      "mm": 887
+     },
+     "Inpatient": {
+      "paid": 96700,
+      "claims": 6,
+      "mm": 887
+     },
+     "Home health": {
+      "paid": 524,
+      "claims": 1,
+      "mm": 887
+     }
+    },
+    "specialty": {
+     "Primary care": {
+      "paid": 27754,
+      "claims": 215,
+      "mm": 887
+     },
+     "Pharmacy": {
+      "paid": 18755,
+      "claims": 148,
+      "mm": 887
+     },
+     "Behavioral health": {
+      "paid": 7438,
+      "claims": 52,
+      "mm": 887
+     },
+     "Orthopedics": {
+      "paid": 3108,
+      "claims": 20,
+      "mm": 887
+     },
+     "Pulmonology": {
+      "paid": 3509,
+      "claims": 22,
+      "mm": 887
+     },
+     "Laboratory": {
+      "paid": 5350,
+      "claims": 114,
+      "mm": 887
+     },
+     "Radiology": {
+      "paid": 32197,
+      "claims": 37,
+      "mm": 887
+     },
+     "Endocrinology": {
+      "paid": 3502,
+      "claims": 27,
+      "mm": 887
+     },
+     "Surgery": {
+      "paid": 51413,
+      "claims": 26,
+      "mm": 887
+     },
+     "Emergency medicine": {
+      "paid": 99172,
+      "claims": 66,
+      "mm": 887
+     },
+     "Cardiology": {
+      "paid": 4978,
+      "claims": 35,
+      "mm": 887
+     },
+     "OB/GYN": {
+      "paid": 3712,
+      "claims": 25,
+      "mm": 887
+     },
+     "Physical therapy": {
+      "paid": 8135,
+      "claims": 8,
+      "mm": 887
+     },
+     "Hospital medicine": {
+      "paid": 65394,
+      "claims": 3,
+      "mm": 887
+     },
+     "Home health": {
+      "paid": 524,
+      "claims": 1,
+      "mm": 887
+     }
+    },
+    "payer": {
+     "Heronwood Advantage": {
+      "paid": 334941,
+      "claims": 799,
+      "mm": 887
+     }
+    },
+    "age_band": {
+     "35-49": {
+      "paid": 450890,
+      "claims": 1088,
+      "mm": 2434
+     },
+     "18-34": {
+      "paid": 581472,
+      "claims": 1352,
+      "mm": 3287
+     },
+     "85+": {
+      "paid": 56587,
+      "claims": 115,
+      "mm": 126
+     },
+     "0-17": {
+      "paid": 373604,
+      "claims": 709,
+      "mm": 1551
+     },
+     "65-74": {
+      "paid": 334941,
+      "claims": 799,
+      "mm": 887
+     },
+     "75-84": {
+      "paid": 199104,
+      "claims": 624,
+      "mm": 687
+     },
+     "50-64": {
+      "paid": 175163,
+      "claims": 414,
+      "mm": 777
+     }
+    }
    }
   },
   {
@@ -206,11 +1446,248 @@
    "measures": {
     "members": 1597,
     "member_months": 22863,
-    "claims": 534,
-    "paid": 74714,
+    "claims": 609,
+    "paid": 84716,
     "er": 0,
     "ip": 0,
-    "claimants": 439
+    "claimants": 474
+   },
+   "groups": {
+    "month": {
+     "2025-02": {
+      "paid": 6210,
+      "claims": 45,
+      "mm": 1320
+     },
+     "2024-10": {
+      "paid": 4134,
+      "claims": 31,
+      "mm": 1288
+     },
+     "2024-04": {
+      "paid": 5168,
+      "claims": 37,
+      "mm": 1213
+     },
+     "2024-09": {
+      "paid": 3723,
+      "claims": 28,
+      "mm": 1282
+     },
+     "2025-04": {
+      "paid": 6053,
+      "claims": 41,
+      "mm": 1346
+     },
+     "2024-03": {
+      "paid": 3301,
+      "claims": 25,
+      "mm": 1182
+     },
+     "2024-02": {
+      "paid": 5428,
+      "claims": 33,
+      "mm": 1161
+     },
+     "2024-05": {
+      "paid": 4563,
+      "claims": 31,
+      "mm": 1233
+     },
+     "2025-06": {
+      "paid": 5037,
+      "claims": 34,
+      "mm": 1306
+     },
+     "2024-08": {
+      "paid": 4857,
+      "claims": 36,
+      "mm": 1268
+     },
+     "2024-11": {
+      "paid": 4778,
+      "claims": 33,
+      "mm": 1293
+     },
+     "2024-01": {
+      "paid": 4105,
+      "claims": 35,
+      "mm": 1164
+     },
+     "2025-05": {
+      "paid": 3899,
+      "claims": 35,
+      "mm": 1327
+     },
+     "2024-07": {
+      "paid": 3499,
+      "claims": 27,
+      "mm": 1262
+     },
+     "2024-06": {
+      "paid": 3046,
+      "claims": 26,
+      "mm": 1249
+     },
+     "2025-03": {
+      "paid": 5177,
+      "claims": 38,
+      "mm": 1344
+     },
+     "2025-01": {
+      "paid": 6077,
+      "claims": 37,
+      "mm": 1316
+     },
+     "2024-12": {
+      "paid": 5661,
+      "claims": 37,
+      "mm": 1309
+     }
+    },
+    "setting": {
+     "Office": {
+      "paid": 84716,
+      "claims": 609,
+      "mm": 22863
+     }
+    },
+    "specialty": {
+     "Laboratory": {
+      "paid": 88041,
+      "claims": 1961,
+      "mm": 22863
+     },
+     "Pulmonology": {
+      "paid": 44954,
+      "claims": 349,
+      "mm": 22863
+     },
+     "Primary care": {
+      "paid": 459401,
+      "claims": 3352,
+      "mm": 22863
+     },
+     "Cardiology": {
+      "paid": 84716,
+      "claims": 609,
+      "mm": 22863
+     },
+     "Physical therapy": {
+      "paid": 233179,
+      "claims": 270,
+      "mm": 22863
+     },
+     "Home health": {
+      "paid": 18780,
+      "claims": 55,
+      "mm": 22863
+     },
+     "Behavioral health": {
+      "paid": 106618,
+      "claims": 774,
+      "mm": 22863
+     },
+     "Radiology": {
+      "paid": 476883,
+      "claims": 513,
+      "mm": 22863
+     },
+     "Emergency medicine": {
+      "paid": 737219,
+      "claims": 549,
+      "mm": 22863
+     },
+     "Pharmacy": {
+      "paid": 219181,
+      "claims": 1906,
+      "mm": 22863
+     },
+     "Endocrinology": {
+      "paid": 62984,
+      "claims": 465,
+      "mm": 22863
+     },
+     "OB/GYN": {
+      "paid": 41607,
+      "claims": 301,
+      "mm": 22863
+     },
+     "Orthopedics": {
+      "paid": 51091,
+      "claims": 355,
+      "mm": 22863
+     },
+     "Surgery": {
+      "paid": 810303,
+      "claims": 372,
+      "mm": 22863
+     },
+     "Hospital medicine": {
+      "paid": 1538695,
+      "claims": 93,
+      "mm": 22863
+     },
+     "Skilled nursing": {
+      "paid": 99061,
+      "claims": 16,
+      "mm": 22863
+     }
+    },
+    "payer": {
+     "East Calder Medicaid": {
+      "paid": 36327,
+      "claims": 256,
+      "mm": 11542
+     },
+     "Heronwood Advantage": {
+      "paid": 23593,
+      "claims": 175,
+      "mm": 4018
+     },
+     "Bluebonnet Mutual": {
+      "paid": 24796,
+      "claims": 178,
+      "mm": 7303
+     }
+    },
+    "age_band": {
+     "0-17": {
+      "paid": 11563,
+      "claims": 85,
+      "mm": 3536
+     },
+     "65-74": {
+      "paid": 11767,
+      "claims": 85,
+      "mm": 1680
+     },
+     "50-64": {
+      "paid": 5590,
+      "claims": 41,
+      "mm": 1955
+     },
+     "18-34": {
+      "paid": 24918,
+      "claims": 169,
+      "mm": 7877
+     },
+     "75-84": {
+      "paid": 7198,
+      "claims": 52,
+      "mm": 1613
+     },
+     "35-49": {
+      "paid": 19052,
+      "claims": 139,
+      "mm": 5477
+     },
+     "85+": {
+      "paid": 4628,
+      "claims": 38,
+      "mm": 725
+     }
+    }
    }
   }
  ]

@@ -71,7 +71,7 @@ expect('T5', lambda t: t['species'][0].__setitem__('name', 'https://example.org/
 facts = [
     (len(GOOD_TABLES['pokemon']) == 949, '949 forms'),
     (len(GOOD_TABLES['type_efficacy']) == 324, '18 x 18 type chart'),
-    (len(GOOD_HOLDS) == 147 and all(h['column'] == 'generation' for h in GOOD_HOLDS), '147 form generations held'),
+    (len(GOOD_HOLDS) == 147 and all(h['field'] == 'generation' for h in GOOD_HOLDS), '147 form generations held'),
     (next(s for s in GOOD_TABLES['species'] if s['name'] == 'charizard')['stage'] == 3, 'charizard is stage 3'),
     (next(p for p in GOOD_TABLES['pokemon'] if p['name'] == 'venusaur-mega')['generation'] == '', 'mega generation held, not copied'),
     (next(p for p in GOOD_TABLES['pokemon'] if p['name'] == 'pikachu-alola-cap')['form_kind'] == 'costume', 'pikachu caps are costumes'),

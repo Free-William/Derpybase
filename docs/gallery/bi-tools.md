@@ -42,8 +42,6 @@ Read more: [T1b · Your Tableau semantic layer, improved (draft)](../../modules/
 
 ## Our Sankey inside Power BI Desktop, cross-filtering a native table
 
-> **In review, [PR 95](https://github.com/Free-William/Derpybase/pull/95).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/plugin-in-power-bi.gif" width="720" alt="Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.">
 
 **Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.**
@@ -55,8 +53,6 @@ Built with: The Power BI custom visual (modules/bi-plugin).
 Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modules/bi-plugin/README.md) · added 2026-12-05
 
 ## Our Sankey inside Tableau Desktop, filtering a native sheet
-
-> **In review, [PR 95](https://github.com/Free-William/Derpybase/pull/95).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/plugin-in-tableau.gif" width="720" alt="Real Tableau Desktop. A node click on Emergency filters the native sheet beside it from 674,081 to 55,926, a band click to 64,633, and clearing brings back 674,081.">
 

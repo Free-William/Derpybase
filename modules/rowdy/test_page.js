@@ -295,7 +295,7 @@ for (const [table, edit, says, name] of [
     await ROWDY.replay(); clearInterval(t); return {want, got: JSON.stringify(ROWDY.rows()), seen, n: H.head, groups: H.groups.length}; });
   ok(canon(JSON.parse(rp.got)) === canon(JSON.parse(rp.want)) && rp.groups === HG.g + 2 && rp.seen[0] < 20 && rp.seen.some(x => x > 40 && x < 130), 'Replay my session rebuilds the song from empty, edit by edit, and ends on the same rows', {seen: rp.seen.slice(0, 12), n: rp.n});
   // export the song as CSV rows and import it back
-  const dl = p.waitForEvent('download'); await p.click('[data-act="xcsv"]'); const d = await dl; const songFile = path.join(tmp, 'rowdy-song.csv'); await d.saveAs(songFile);
+  const dl = p.waitForEvent('download'); await p.click('.rw-history [data-act="xcsv"]'); const d = await dl; const songFile = path.join(tmp, 'rowdy-song.csv'); await d.saveAs(songFile);
   const exported = fs.readFileSync(songFile, 'utf-8'), was = await p.evaluate(() => JSON.stringify(ROWDY.rows()));
   ok(d.suggestedFilename() === 'rowdy-song.csv' && /^table,/.test(exported) && exported.split('\n').length > 200, 'Export CSV downloads every table as rows of one file', exported.slice(0, 80));
   await p.click('[data-act="patclear"]'); await p.click('.rw-chip[data-pat="groove"]'); await p.click('[data-act="patclear"]');
@@ -305,11 +305,25 @@ for (const [table, edit, says, name] of [
   ok(await p.evaluate(() => ROWDY.history.groups[ROWDY.history.head - 1].label.startsWith('Imported')), 'the import is itself one edit, so it can be undone');
   fs.writeFileSync(path.join(tmp, 'notsong.csv'), 'table,order,pattern,bars\nsong,1,nowhere,1\n'); await p.setInputFiles('[data-import]', path.join(tmp, 'notsong.csv')); await p.waitForTimeout(200);
   ok(/Not imported/.test(await p.textContent('.rw-importmsg')), 'a CSV that isn\'t a whole Rowdy song is refused', await p.textContent('.rw-importmsg'));
+  // (review fix 1) the header's Export menu: CSV, WAV, MIDI and Import CSV, one click deep, by mouse or keyboard
+  await p.click('[data-act="xmenu"]');
+  const xm = await p.evaluate(() => { const m = document.querySelector('#rw-xmenu'), b = document.querySelector('[data-act="xmenu"]'); return {open: !m.hidden, role: m.getAttribute('role'), pop: b.getAttribute('aria-haspopup'), exp: b.getAttribute('aria-expanded'), items: [...m.querySelectorAll('[role=menuitem]')].map(i => i.textContent.split(' ')[0]).join(), focus: document.activeElement.dataset.act, inHeader: !!b.closest('header')}; });
+  ok(xm.open && xm.role === 'menu' && xm.pop === 'menu' && xm.exp === 'true' && xm.items === 'CSV,WAV,MIDI,Import' && xm.focus === 'xcsv' && xm.inHeader, '(fix 1) the header has an Export button that opens a menu of CSV, WAV, MIDI and Import CSV, focus on its first item', xm);
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); const xk1 = await p.evaluate(() => document.activeElement.dataset.act); await p.keyboard.press('End'); const xk2 = await p.evaluate(() => document.activeElement.dataset.act);
+  await p.keyboard.press('Escape'); const xk3 = await p.evaluate(() => ({hidden: document.querySelector('#rw-xmenu').hidden, focus: document.activeElement.dataset.act, exp: document.querySelector('[data-act="xmenu"]').getAttribute('aria-expanded')}));
+  ok(xk1 === 'xmidi' && xk2 === 'ximport' && xk3.hidden && xk3.focus === 'xmenu' && xk3.exp === 'false', '(fix 1) arrow keys and End move through the Export menu; Escape closes it and gives the focus back to the button', {xk1, xk2, xk3});
+  await p.keyboard.press('ArrowDown'); const dlh = p.waitForEvent('download'); await p.keyboard.press('Enter'); const dh = await dlh;
+  ok(dh.suggestedFilename() === 'rowdy-song.csv' && await p.evaluate(() => document.querySelector('#rw-xmenu').hidden && document.querySelectorAll('[data-act="xcsv"]').length === 2), '(fix 1) ArrowDown on the button opens the menu and Enter on CSV downloads the song; the Edits panel keeps its own copies', dh.suggestedFilename());
+  await p.click('[data-act="patclear"]');
+  await p.click('[data-act="xmenu"]'); const fc = p.waitForEvent('filechooser'); await p.click('#rw-xmenu [data-act="ximport"]'); await (await fc).setFiles(songFile); await p.waitForTimeout(300);
+  const xi = await p.evaluate(() => ({toast: document.querySelector('.rw-toast').hidden ? '' : document.querySelector('.rw-toast').textContent, menu: document.querySelector('#rw-xmenu').hidden}));
+  ok(canon(JSON.parse(await p.evaluate(() => JSON.stringify(ROWDY.rows())))) === canon(JSON.parse(was)) && /Imported \d+ rows/.test(xi.toast) && xi.menu, '(fix 1) Import CSV… from the Export menu reads the song back and says so in a note at the foot of the screen', xi);
+  await p.click('[data-act="xmenu"]'); await p.mouse.click(5, 600); ok(await p.evaluate(() => document.querySelector('#rw-xmenu').hidden), '(fix 1) a click elsewhere closes the Export menu');
   // WAV rendered offline, and MIDI
   const wav = await p.evaluate(async () => { const w = await ROWDY.wavFile(), v = new DataView(w.bytes), s = (o, n) => String.fromCharCode(...new Uint8Array(w.bytes, o, n)); let peak = 0; for (let o = 44; o < w.bytes.byteLength; o += 2) peak = Math.max(peak, Math.abs(v.getInt16(o, true)));
     return {riff: s(0, 4), wave: s(8, 4), ch: v.getUint16(22, true), rate: v.getUint32(24, true), bits: v.getUint16(34, true), secs: (w.bytes.byteLength - 44) / 4 / 44100, song: ROWDY.score().seconds, peak, notes: w.notes}; });
   ok(wav.riff === 'RIFF' && wav.wave === 'WAVE' && wav.ch === 2 && wav.rate === 44100 && wav.bits === 16 && Math.abs(wav.secs - wav.song - 2.5) < .05 && wav.peak > 20000 && wav.peak < 32768, 'the WAV is the whole song rendered offline: 16-bit stereo at 44.1 kHz, the song\'s length plus its tail, never clipping', wav);
-  const dlw = p.waitForEvent('download'); await p.click('[data-act="xwav"]'); ok((await dlw).suggestedFilename() === 'rowdy-song.wav', 'the WAV button downloads it');
+  const dlw = p.waitForEvent('download'); await p.click('.rw-history [data-act="xwav"]'); ok((await dlw).suggestedFilename() === 'rowdy-song.wav', 'the WAV button downloads it');
   const mf = await p.evaluate(() => { const m = ROWDY.midiFile(); return {bytes: [...m.bytes], notes: m.notes, tracks: m.tracks, events: ROWDY.score().ev.length, chans: [...new Set(ROWDY.score().ev.map(e => e.channel))].length}; });
   const mb = Buffer.from(mf.bytes), mid0 = {head: mb.toString('latin1', 0, 4), fmt: mb.readUInt16BE(8), ntr: mb.readUInt16BE(10), ppq: mb.readUInt16BE(12)}; let pos = 14, ons = 0, tempo = 0, drums = 0;
   for (let k = 0; k < mid0.ntr; k++){ const len = mb.readUInt32BE(pos + 4), end = pos + 8 + len; let i = pos + 8, run = 0; const vlq = () => { let n = 0, c; do { c = mb[i++]; n = n * 128 + (c & 127); } while (c & 128); return n; };

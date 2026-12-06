@@ -300,3 +300,16 @@ body:not(.feel-calm) .rw-panel .rw-step.now.pulse{animation:rw-pulse .24s ease-o
 header > .logo{order:0}header > .rw-pos{order:1}header > .sp{order:2}header > #feelctl{order:3}
 header > .rw-transport{order:4;flex-basis:100%;gap:8px 10px}
 .rw-num input[type=range]{width:80px}
+
+/* review fix 4: the grid's width follows its steps; the channel names stay in view while the grid scrolls sideways;
+   the head column fits the longest name ("Open hat") beside its sound, mute and solo */
+.rw-grid,.rw-lane{--head:262px;--stepw:24px;min-width:calc(var(--head) + 8px + var(--n,16) * (var(--stepw) + 3px))}
+.rw-grid .rw-head{position:sticky;left:0;z-index:3;align-self:stretch;background:var(--f-panel,#fff)}
+.rw-head select{width:112px}
+@media (max-width:700px){
+  .rw-grid,.rw-lane{--head:160px;--stepw:32px}
+  .rw-panel .rw-step{height:36px}
+  .rw-panel .rw-ms{width:32px;height:32px;min-width:32px;flex:none}
+  .rw-grid .rw-head{gap:3px;padding-right:4px;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
+  .rw-panel .rw-name{padding:3px 4px;gap:4px}
+}

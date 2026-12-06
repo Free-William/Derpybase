@@ -448,8 +448,20 @@ for (const [table, edit, says, name] of [
   await p.tap('.rw-menu [data-m="fill4"]');
   ok(await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'snare').map(n => n.step).join()) === '3,7,11,15', 'and a tap on Fill every 4 fills the snare from that step');
   ok(await p.evaluate(() => [...document.querySelectorAll('.rw-knob,.rw-src,[data-act="looptog"],.rw-strip')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)), 'at phone width the dials, the song palette and the mixer strips all fit on screen');
+  // (review fix 4) bigger targets, a sticky name column, no sideways page scroll
+  const ph4 = await p.evaluate(() => { const st = [...document.querySelectorAll('.rw-step')].map(b => b.getBoundingClientRect()), ms = [...document.querySelectorAll('.rw-ms')].map(b => b.getBoundingClientRect()), w = document.querySelector('.rw-gridwrap');
+    const before = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect().left, step0 = document.querySelector('.rw-row[data-ch="hat"] .rw-step[data-step="0"]').getBoundingClientRect().left; w.scrollLeft = 300;
+    const after = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect().left, step0b = document.querySelector('.rw-row[data-ch="hat"] .rw-step[data-step="0"]').getBoundingClientRect().left, n = document.querySelector('.rw-row[data-ch="ohat"] .rw-name');
+    const r = {h: Math.min(...st.map(q => q.height)), w: Math.min(...st.map(q => q.width)), ms: Math.min(...ms.map(q => Math.min(q.width, q.height))), sticky: Math.abs(after - before) < 1 && step0b < step0 - 200, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, name: n.scrollWidth <= n.clientWidth}; w.scrollLeft = 0; return r; });
+  ok(ph4.h >= 36 && ph4.w >= 32, '(fix 4) at phone width every step is at least 36 px tall and 32 px wide', ph4);
+  ok(ph4.ms >= 32, '(fix 4) at phone width the mute and solo buttons are at least 32 px', ph4);
+  ok(ph4.sticky && ph4.name, '(fix 4) at phone width the channel names stay put while the grid scrolls sideways, and "Open hat" fits', ph4);
+  ok(ph4.doc <= 390 && ph4.body <= 390, '(fix 4) the page itself never scrolls sideways at 390 px', ph4);
   ok(p.errs.length === 0, 'no script errors on the phone', p.errs);
   await p.ctx.close();
+  for (const width of [1024, 1400]){ p = await open({viewport: {width, height: 900}});
+    const cut = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.children.length < 3 && /Open hat/.test(e.textContent) && !/^(SELECT|OPTION|TABLE|TBODY|TR|TD)$/.test(e.tagName) && e.scrollWidth > e.clientWidth).map(e => e.className || e.tagName));
+    ok(cut.length === 0, `(fix 4) "Open hat" is shown whole everywhere at ${width} px`, cut); await p.ctx.close(); }
 
   await browser.close();
   console.log(`${pass} passed, ${fail} failed`);

@@ -268,8 +268,9 @@ function renderPats(){
 }
 function stepLabel(c, ns){ if (!ns.length) return ''; if (c.kind === 'drum') return +ns[0].semi ? (+ns[0].semi > 0 ? '+' : '') + ns[0].semi : ''; if (ns.length > 1) return ns.length + '♪'; return esc(ns[0].pitch.replace(/-?\d$/, '')); }
 function renderGrid(){
-  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`, ae = document.activeElement, refocus = ae && ae.classList && ae.classList.contains('rw-step') && ae.closest('.rw-grid');
+  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`, ae = document.activeElement, refocus = ae && ae.classList && ae.classList.contains('rw-step') && ae.closest('.rw-grid');
   const ruler = `<div class="rw-row rw-rulerrow"><div class="rw-head"><b>${esc(P.name)}</b><small>${n} steps</small></div><div class="rw-ruler" style="grid-template-columns:${cols}" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i data-step="${k}"${k % 4 === 0 ? ' class="beat"' : ''}>${k % 4 === 0 ? k / 4 + 1 : ''}</i>`).join('')}</div></div>`;
+  $('.rw-grid').style.setProperty('--n', n); $('.rw-lane').style.setProperty('--n', n);
   $('.rw-grid').innerHTML = ruler + chans().map(c => { const s = SND(c.sound), m = MIX(c.channel), on = audible(c.channel);
     return `<div class="rw-row${S.sel === c.channel ? ' sel' : ''}${on ? '' : ' off'}" data-ch="${esc(c.channel)}" style="--c:${esc(c.color)}">
       <div class="rw-head"><button type="button" class="rw-name" data-act="select" aria-pressed="${S.sel === c.channel}" title="Open ${esc(c.name)} below the grid"><i aria-hidden="true"></i>${esc(c.name)}</button>
@@ -281,7 +282,7 @@ function renderGrid(){
   markStep(S.playing ? S.step : -1); if (refocus) focusStep(); Balls.dirty();
 }
 function renderLane(){
-  const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`; let roll = '';
+  const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`; let roll = '';
   if (c.kind !== 'drum'){ const lo = midi(c.low), hi = midi(c.high), on = {}; R.notes.forEach(x => { if (x.pattern === S.pattern && x.channel === c.channel) on[x.pitch + '@' + x.step] = 1; });
     const rows = []; for (let m = hi; m >= lo; m--){ const nm = nameOf(m), blk = nm.includes('#');
       rows.push(`<div class="rw-key${blk ? ' blk' : ''}${m % 12 === 0 ? ' c' : ''}"><button type="button" class="rw-kl" data-act="key" data-pitch="${nm}" title="Hear ${nm}">${nm}</button><div class="rw-pcs" style="grid-template-columns:${cols}">${Array.from({length: n}, (_, k) => `<button type="button" class="rw-pc${k % 4 === 0 ? ' beat' : ''}" data-pitch="${nm}" data-step="${k}" aria-pressed="${!!on[nm + '@' + k]}" aria-label="${nm} at step ${k + 1}"></button>`).join('')}</div></div>`); }

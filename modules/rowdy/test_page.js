@@ -316,6 +316,54 @@ for (const [table, edit, says, name] of [
   ok(mid0.head === 'MThd' && mid0.fmt === 1 && mid0.ppq === 96 && mid0.ntr === mf.chans + 1 && ons === mf.events && tempo === 600000 && drums > 0, 'the MIDI file has a tempo track and a track per channel, with every note the song plays (drums on channel 10)', {mid0, ons, events: mf.events, tempo, drums});
   ok(p.errs.length === 0, 'no script errors in the whole session', p.errs);
 
+  // ---- 9c. (2.7) feel and reach: keys, the row menu, painting, tooltips, a pulsing playhead
+  await p.click('.rw-chip[data-pat="intro"]');
+  await p.focus('.rw-row[data-ch="kick"] .rw-step[data-step="0"]'); await p.keyboard.press('Space'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => ROWDY.state.playing && ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'kick' && n.step === '0')), 'Space on a focused step plays (it does not toggle the step)');
+  await p.keyboard.press('Space'); ok(await p.evaluate(() => !ROWDY.state.playing), 'and Space stops');
+  await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowDown');
+  let fk = await p.evaluate(() => { const a = document.activeElement; return a.classList.contains('rw-step') && a.closest('[data-ch]').dataset.ch + '@' + a.dataset.step; });
+  ok(fk === 'snare@2' && await p.evaluate(() => document.querySelectorAll('.rw-step[tabindex="0"]').length) === 1, 'arrow keys move around the grid (one step is in the tab order at a time)', fk);
+  await p.keyboard.press('Enter');
+  ok(await p.evaluate(() => ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'snare' && n.step === '2')), 'Enter toggles the step');
+  await p.keyboard.press('Enter'); await p.keyboard.press('7');
+  fk = await p.evaluate(() => ({sel: ROWDY.state.sel, f: document.activeElement.closest('[data-ch]').dataset.ch + '@' + document.activeElement.dataset.step, lane: document.querySelector('.rw-lanehead h3').textContent}));
+  ok(fk.sel === 'bass' && fk.f === 'bass@2' && /Bass/.test(fk.lane), 'number keys pick a channel (7 is the bass) and the focus follows', fk);
+  // the row menu
+  await p.click('.rw-row[data-ch="hat"] .rw-step[data-step="0"]', {button: 'right'});
+  ok(await p.evaluate(() => [...document.querySelectorAll('.rw-menu [data-m]')].map(b => b.dataset.m).join()) === 'copy,paste,fill2,fill4,left,right,random,clear', 'right-click on a step opens the row menu: copy, paste, fill every 2 or 4, shift left or right, randomize, clear');
+  const hatSteps = () => p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'hat').map(n => +n.step).sort((a, b) => a - b).join());
+  await p.click('.rw-menu [data-m="fill4"]'); ok(await hatSteps() === '0,4,8,12', 'Fill every 4 steps', await hatSteps());
+  await p.click('.rw-row[data-ch="hat"] .rw-step[data-step="1"]', {button: 'right'}); await p.click('.rw-menu [data-m="fill2"]'); ok(await hatSteps() === '1,3,5,7,9,11,13,15', 'Fill every 2 starts from the step you right-clicked', await hatSteps());
+  await p.click('.rw-row[data-ch="hat"] .rw-name', {button: 'right'}); await p.click('.rw-menu [data-m="right"]'); ok(await hatSteps() === '0,2,4,6,8,10,12,14', 'Shift right moves the row a step (and wraps)', await hatSteps());
+  await p.click('.rw-row[data-ch="hat"] .rw-name', {button: 'right'}); await p.click('.rw-menu [data-m="left"]'); ok(await hatSteps() === '1,3,5,7,9,11,13,15', 'Shift left', await hatSteps());
+  await p.click('.rw-row[data-ch="hat"] .rw-name', {button: 'right'}); await p.click('.rw-menu [data-m="copy"]');
+  await p.click('.rw-row[data-ch="lead"] .rw-step[data-step="3"]', {button: 'right'}); await p.click('.rw-menu [data-m="paste"]');
+  ok(await p.evaluate(() => { const l = ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'lead'); return l.map(n => +n.step).sort((a, b) => a - b).join() === '1,3,5,7,9,11,13,15' && l.every(n => n.pitch === 'A4'); }), 'Copy a row and Paste it into another channel (a drum row pasted into the lead plays its root note)');
+  await p.click('.rw-row[data-ch="lead"] .rw-name', {button: 'right'}); await p.click('.rw-menu [data-m="random"]');
+  const rand1 = await p.evaluate(() => JSON.stringify(ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'lead')));
+  await p.keyboard.press('Control+z'); await p.click('.rw-row[data-ch="lead"] .rw-name', {button: 'right'}); await p.click('.rw-menu [data-m="random"]');
+  const rand2 = await p.evaluate(() => JSON.stringify(ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'lead')));
+  ok(rand1 === rand2 && JSON.parse(rand1).length > 2 && JSON.parse(rand1).every(n => /^[A-G]#?\d$/.test(n.pitch)), 'Randomize is seeded: undo it and randomize again and you get the same notes', JSON.parse(rand1).map(n => n.step + n.pitch).join(' '));
+  await p.click('.rw-row[data-ch="lead"] .rw-name', {button: 'right'}); await p.click('.rw-menu [data-m="clear"]');
+  ok(await p.evaluate(() => !ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'lead')), 'Clear empties the row');
+  await p.focus('.rw-row[data-ch="hat"] .rw-step[data-step="2"]'); await p.keyboard.press('Shift+F10');
+  ok(await p.evaluate(() => document.activeElement.dataset.m === 'copy'), 'Shift+F10 opens the menu from the keyboard, focus on its first item');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); ok(await p.evaluate(() => document.activeElement.dataset.m === 'fill2'), 'arrow keys move through the menu');
+  await p.keyboard.press('Escape'); ok(await p.evaluate(() => !document.querySelector('.rw-menu') && document.activeElement.dataset.step === '2'), 'Escape closes it and gives the focus back');
+  // paint: one press and a drag sets four steps, as one edit
+  const h0 = await p.evaluate(() => ROWDY.history.head), c0 = await center('.rw-row[data-ch="clap"] .rw-step[data-step="8"]'), c3 = await center('.rw-row[data-ch="clap"] .rw-step[data-step="11"]');
+  await dragTo(c0, c3.x, c3.y);
+  ok(await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'clap' && +n.step >= 8 && +n.step <= 11).length) === 4 && await p.evaluate(() => ROWDY.history.head) === h0 + 1, 'press a step and drag along the row: four steps set in one go, as one edit');
+  await p.click('.rw-row[data-ch="clap"] .rw-step[data-step="9"]');
+  ok(await p.evaluate(() => !ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'clap' && n.step === '9')), 'a plain click still toggles one step');
+  // tooltips on every dial
+  const untitled = await p.evaluate(() => [...document.querySelectorAll('input[type=range],input[type=number],.rw-knob,[role=slider]')].filter(e => !(e.title || (e.closest('[title]') && e.closest('[title]').title))).map(e => e.outerHTML.slice(0, 80)));
+  ok(untitled.length === 0, 'every dial, fader, lane bar and number box has a tooltip', untitled);
+  // the playhead pulses on the beat
+  const pl = await p.evaluate(async () => { ROWDY.state.pulses = 0; ROWDY.start(); await new Promise(r => setTimeout(r, 1300)); const n = ROWDY.state.pulses; ROWDY.stop(); return n; });
+  ok(pl >= 2, 'the playhead pulses on every beat', pl);
+
   // ---- 10. contrast: Studio's own audit on Rowdy, in the default theme and a dark one
   ok((await p.evaluate(() => FEEL.audit())).length === 0, 'every piece of text passes WCAG AA (FEEL.audit) in the Studio theme', await p.evaluate(() => FEEL.audit()));
   const themes = await p.evaluate(() => FEEL.rows.themes.map(t => t.theme)), failing = [];
@@ -349,10 +397,10 @@ for (const [table, edit, says, name] of [
 
   // ---- 12. less motion: no pops, meters are numbers; with full motion the pops run
   const motion = async reduced => { const q = await open({reducedMotion: reduced});
-    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const out = {anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), text: document.querySelector('.rw-meter[data-meter="*"] span').textContent, running: document.getAnimations().length}; ROWDY.stop(); return out; });
+    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const out = {pulses: ROWDY.state.pulses || 0, anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), text: document.querySelector('.rw-meter[data-meter="*"] span').textContent, running: document.getAnimations().length}; ROWDY.stop(); return out; });
     await q.ctx.close(); return r; };
   const still = await motion('reduce'), moving = await motion('no-preference');
-  ok(still.calm && still.anims === 0 && still.running === 0 && still.num && /^-?\d+ dB$/.test(still.text), 'with reduced motion nothing pops or bounces and meters show numbers (in dB) instead', still);
+  ok(still.calm && still.anims === 0 && still.pulses === 0 && still.running === 0 && still.num && /^-?\d+ dB$/.test(still.text), 'with reduced motion nothing pops or bounces and meters show numbers (in dB) instead', still);
   ok(!moving.calm && moving.anims > 0 && !moving.num, 'with full motion steps pop as they play', moving);
 
   // ---- 13. a phone: no sideways scroll on the page; the grid scrolls in its own panel
@@ -361,6 +409,12 @@ for (const [table, edit, says, name] of [
   ok(ph.doc <= 391 && ph.grid && ph.step >= 20, 'at phone width the page fits and the grid scrolls inside its panel', ph);
   await p.tap('.rw-row[data-ch="hat"] .rw-step[data-step="1"]');
   ok(await p.evaluate(() => ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'hat' && n.step === '1')), 'a tap on a step works on a phone');
+  const lp = await p.evaluate(async () => { const b = document.querySelector('.rw-row[data-ch="snare"] .rw-step[data-step="3"]'), r = b.getBoundingClientRect(), o = {bubbles: true, pointerType: 'touch', clientX: r.left + 5, clientY: r.top + 5, isPrimary: true, pointerId: 7};
+    b.dispatchEvent(new PointerEvent('pointerdown', o)); await new Promise(r => setTimeout(r, 750)); b.dispatchEvent(new PointerEvent('pointerup', o)); const m = document.querySelector('.rw-menu'), mr = m && m.getBoundingClientRect(); return {open: !!m, fits: m && mr.left >= 0 && mr.right <= innerWidth && mr.bottom <= innerHeight}; });
+  ok(lp.open && lp.fits, 'on a phone a long press on a step opens the row menu, inside the screen', lp);
+  await p.tap('.rw-menu [data-m="fill4"]');
+  ok(await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'snare').map(n => n.step).join()) === '3,7,11,15', 'and a tap on Fill every 4 fills the snare from that step');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.rw-knob,.rw-src,[data-act="looptog"],.rw-strip')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)), 'at phone width the dials, the song palette and the mixer strips all fit on screen');
   ok(p.errs.length === 0, 'no script errors on the phone', p.errs);
   await p.ctx.close();
 

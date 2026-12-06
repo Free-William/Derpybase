@@ -213,3 +213,46 @@ one the page plays. MIDI has no per-channel tone or drive, and drum pitch offset
 number picks the drum. The General MIDI programs (synth bass, warm pad, square lead) are my choice. "Replay my session"
 replays the shipped edits too, because the prompt says "from empty". The undone edits after the current one are dropped
 by the next new edit, as in most editors, rather than kept as a branch.
+
+## 2.7 Feel and reach
+
+**What changed.**
+
+- **Keyboard.** Space plays and stops from anywhere except a text or number box, a drop-down or a menu. The grid has
+  one step in the tab order. The arrow keys move around it (left and right wrap along the row, up and down change
+  channel), Home and End go to the ends of a row, and Enter toggles the step. The focus stays on the step after the
+  grid redraws. The number keys 1 to 9 pick a channel: its lane opens, and if you were in the grid, the focus moves to
+  that channel's row in the same column. Ctrl+Z and Ctrl+Shift+Z (from 2.6) undo and redo.
+- **The row menu.** Right-click a step or a channel name, long-press one on a touch screen, or press Shift+F10 or the
+  menu key on a focused step. The menu offers Copy, Paste, Fill every 2 steps, Fill every 4 steps, Shift left, Shift
+  right, Randomize (seeded) and Clear, for that channel in the pattern you are editing. Fill starts from the step you
+  clicked. Shifts wrap around. Pasting a drum row into a melodic channel gives it the channel's root note, and pasting
+  out of range falls back to the root. Randomize draws from the song's seed and the edit count, so undoing it and
+  randomizing again gives the same notes. Melodic channels get notes from a minor pentatonic scale around their root,
+  and beats are favoured. The menu works with the arrow keys, Home, End, Enter, Space and Escape, and gives the focus
+  back when it closes. Every menu action is one edit (2.6), so it can be undone.
+- **Fewer clicks.** Press a step and drag along the row to paint every step you cross on (or off, if the first step was
+  on). That counts as one edit. A plain click still toggles one step, and a tap does on a phone. A click on a palette
+  pattern adds it to the song (2.5). The number keys pick a channel without the mouse.
+- **Feel.** Steps lift on hover and press in when clicked, and every button presses in a pixel. The playhead pulses on
+  each beat: the beat's ruler mark bounces and that column's lit steps glow. With less motion there is no pulse and no
+  pop (the test counts both).
+- **Tooltips.** Every dial, fader, lane bar, header slider and number box has a tooltip, and the test checks that none
+  is missing.
+- **Phone width.** At 390 px the page doesn't scroll sideways. The grid, the piano roll and the timeline scroll inside
+  their panels. The selected channel's header and sound dials stay pinned on screen while the grid scrolls under them.
+  The mixer strips go two to a row. Menu items are taller for fingers, and the menu always opens inside the screen.
+
+**Tests.** Twenty-two new checks: Space on a focused step plays rather than toggling, and stops; arrows move the one
+tabbable step; Enter toggles; 7 picks the bass and the focus follows; the menu has the eight actions; Fill 4, Fill 2
+from step 2, Shift right and Shift left give the expected steps; Copy and Paste from the hat into the lead give A4s;
+Randomize, undo, Randomize gives identical notes; Clear; Shift+F10, arrows and Escape (focus returns); a drag across four
+steps sets four steps as one edit; a plain click still toggles; no dial is missing a tooltip; the playhead pulses during
+play and not with less motion; and on a phone a long press opens the menu inside the screen, a tap on Fill works, and
+the dials, palette and strips fit on screen.
+
+**Guesses.** Space no longer presses the focused button. That is what the prompt asks, and it is how music tools
+behave, but it departs from the usual web convention; Enter still presses every button. The randomize densities (about
+30%, more on beats) and the scale are mine. "Nothing should take more clicks than in other step sequencers" can't be
+proven by a test. I made the common actions one gesture each and checked that none needs a menu: toggle a step, paint a
+row, pick a channel, open its dials, add a section, undo.

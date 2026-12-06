@@ -1,4 +1,4 @@
 $ (cd semantic-layer/ux && node picker/test_picker.js)
 # exit 0
-67/67 picker checks passed
+70/70 picker checks passed
 

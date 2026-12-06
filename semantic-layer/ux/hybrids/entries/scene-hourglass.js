@@ -9,7 +9,7 @@ HYBRIDS.push({
   data: 'pipeline',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
   finding: 'Rows swell about tenfold when each file row bursts into facts (2,204 file rows become 21,712 facts admitted), and with the 185 dictionary rows the one store holds 21,897.',
-  prompt: 'Show the hourglass from sources to reports: files in, one gate, one store, then copies and team views, with the width showing sources.',
+  prompt: 'Show how data flows like an hourglass: lots of files come in, squeeze through one gate into one store, then spread out into copies and views for each team, with the width showing how many sources.',
   words: ['hourglass', 'architecture', 'funnel', 'gate', 'store', 'sources', 'copies', 'team views', 'fields', 'width', 'neck', 'held'],
   hint: '“the hourglass from sources to reports, width showing fields” or “same but running top to bottom”.',
   glyph: '<path d="M2 3 C10 3 10 8 14 8 C18 8 18 3 26 3 L26 17 C18 17 18 12 14 12 C10 12 10 17 2 17 Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="10" r="1.4" fill="currentColor"/><circle cx="22" cy="10" r="1.4" fill="currentColor"/>',

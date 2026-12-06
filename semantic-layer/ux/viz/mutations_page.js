@@ -18,7 +18,7 @@ const M = [
   ['every tile says fallback for result states again', "rows.push(['Result states', 'native', Q.held.length ? 'fallback' : 'native',", "rows.push(['Result states', 'fallback', 'fallback',"],
   ['the tile receipt calls a cross-fact ratio native in Tableau', "else if (nf > 1) rows.push([nm, 'native', 'blocked',", "else if (nf > 1) rows.push([nm, 'native', 'native',"],
   // the practitioner's launch review (2026-12-04)
-  ['the table total of the contribution measure reads the split denominator', "B = m.allDen ? (Q.allDen||{}).__tot : (Q.sums[b]||{}).__tot;", "B = (Q.sums[b]||{}).__tot;"],
+  ['the table total of the contribution measure reads the split denominator', "B = m.allDen ? (Q.allDen||{}).__tot : RS(Q, b).__tot;", "B = RS(Q, b).__tot;"],
   ['members with no claims read "no eligible result" again', "if (m.ratio){ const [A, B] = ratioAB(Q, id, k); if (!B) return null; return (m.k * (A || 0)) / B; }", "if (m.ratio){ const [A, B] = ratioAB(Q, id, k); if (A==null || !B) return null; return (m.k * A) / B; }"],
   ['the CSV calls all-period PMPM complete', "if (state.filters.includes('f_mature')) return 'yes';", "return own;"],
   ['the "needs Month" warning fires on a valid period PMPM', "const periodOK = (a, p) => p.to==='month' && MEAS[a] && MEAS[a].ratio;", "const periodOK = () => false;"],
@@ -30,7 +30,7 @@ const M = [
   ['a wide tab lands in the folder column when the drawer opens', "body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}", "body.wide.drawer .main{}"],
   ['the five BI steps stay in one row of 150 px cards beside the drawer', "@container (max-width:1080px){.trip .flow{grid-template-columns:repeat(3,minmax(0,1fr))}", "@container (max-width:10px){.trip .flow{grid-template-columns:repeat(3,minmax(0,1fr))}"],
   ['the three eras stay side by side beside the drawer', "@container (max-width:860px){.trio{grid-template-columns:1fr}}", "@container (max-width:10px){.trio{grid-template-columns:1fr}}"],
-  ['under 1260 px the drawer shrinks the page instead of floating over it', "body.drawer .main{grid-template-columns:310px minmax(0,1fr) 0}", "body.drawer .main{}"],
+  ['under 1260 px the drawer shrinks the page instead of floating over it', "body.drawer .main{grid-template-columns:var(--dockcol,310px) minmax(0,1fr) 0}", "body.drawer .main{}"],
 ];
 const {verdict, why, tally} = require('../mut_verdict.js');
 const T = tally(); let missing = 0;

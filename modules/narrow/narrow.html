@@ -749,7 +749,9 @@ async function play(st){
 // ---------------------------------------------------------------- events
 function closeMenus(){ $$('.menu.open').forEach(m => { m.classList.remove('open'); m.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }); }
 function copy(text, what){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { toast(what + ' copied'); feel('copy'); }, () => { toast('Copy blocked by the browser; here it is in the console'); console.log(text); }); }
+const FRAMED = (() => { try { return window.top !== window; } catch(e){ return true; } })();
 function wire(){
+  if (FRAMED){ $('#dlkeys').textContent = '⧉ Copy keys (CSV)'; $('#cplink').remove(); }
   document.addEventListener('click', ev => {
     const t = ev.target.closest('button, g.m, tr[data-key]');
     if (!ev.target.closest('.menu')) closeMenus();
@@ -779,6 +781,7 @@ function wire(){
     if (t.id === 'calm'){ F.calm = !F.calm; SETP('calm', F.calm); applyFeel(); return; }
     if (t.id === 'theme'){ F.dark = !F.dark; SETP('dark', F.dark); applyFeel(); render('table'); return; }
     const R = render.R, ex = E.exprText(DS, S.conds);
+    if (t.id === 'dlkeys' && FRAMED) return copy(E.keysCSV(DS, R.mask, ex), fmt(R.size) + ' keys (CSV)');
     if (t.id === 'dlkeys'){ const b = new Blob([E.keysCSV(DS, R.mask, ex)], {type: 'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'keyset-' + R.size + '-' + DS.set.entity_plural + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); feel('copy'); toast(fmt(R.size) + ' keys saved as CSV'); return; }
     if (t.id === 'cpdax') return copy(`// Load the keys CSV as a table named KeySet (one column: ${DS.set.entity}_id), then:\nIn key set :=\nCALCULATE ( [Bookings], TREATAS ( VALUES ( KeySet[${DS.set.entity}_id] ), fact_booking[booking_id] ) )\n// key_filter: ${ex}`, 'Power BI measure');
     if (t.id === 'cptab') return copy(`Tableau: connect the keys CSV, relate KeySet.${DS.set.entity}_id to fact_booking.booking_id, then right-click booking_id > Create > Set from the related rows (or use it as a context filter).\nkey_filter: ${ex}`, 'Tableau steps');

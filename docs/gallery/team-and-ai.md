@@ -58,11 +58,11 @@ Read more: [How we work, and how we check ourselves](../03-how-we-work.md) · ad
 
 ## The story so far
 
-<img src="../images/story-so-far.gif" width="720" alt="Things made of data as mostly rows, how little code it takes, six weeks drawn to scale, the 28 pull requests of December 2, the rigor numbers, and the mistakes the checks caught.">
+<img src="../images/story-so-far.gif" width="720" alt="Things made of data as mostly rows, how little code it takes, seven weeks drawn to scale, the 28 pull requests of December 2, December 3 to 5 as Studio launched, the rigor numbers, and the mistakes the checks caught.">
 
-**Things made of data as mostly rows, how little code it takes, six weeks drawn to scale, the 28 pull requests of December 2, the rigor numbers, and the mistakes the checks caught.**
+**Things made of data as mostly rows, how little code it takes, seven weeks drawn to scale, the 28 pull requests of December 2, December 3 to 5 as Studio launched, the rigor numbers, and the mistakes the checks caught.**
 
-Every dot is a real pull request, dated in UTC. The speed sits next to its evidence: 246 of 246 deliberate breaks caught across six suites, 125 review findings fixed, and 300 hard kills mid-write with no broken store.
+Every dot is a real pull request, dated in UTC. The speed sits next to its evidence: 963 of 963 deliberate breaks caught across fourteen suites, 300 hard kills mid-write with no broken store, and two passing runs in real Power BI and Tableau Desktop.
 
 Built with: An illustration, hand-built.
 

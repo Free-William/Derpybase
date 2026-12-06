@@ -1,6 +1,6 @@
 {
- "commit": "f37a2e7cc0c439015f64cbebc5c0ea41eb5d599c",
- "date": "2026-12-05",
+ "commit": "fbb9858746ef7962f7785f19971a204eb09a569f",
+ "date": "2026-12-06",
  "tools": {
   "node": "v22.23.5",
   "python": "3.13.18",
@@ -16,7 +16,7 @@
    "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"
   },
   {
-   "value": 96,
+   "value": 97,
    "label": "kernel, BI export and page-builder tests run (skipped ones not counted)"
   },
   {
@@ -362,9 +362,9 @@
    "kind": "tests",
    "cwd": "kernel",
    "cmd": "python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex",
-   "last_line": "Ran 60 tests in 15.947s",
-   "passed": 56,
-   "of": 56,
+   "last_line": "Ran 61 tests in 17.290s",
+   "passed": 57,
+   "of": 57,
    "exit": 0,
    "log": "site/evidence/kernel-test-bi-flex.log"
   },
@@ -372,7 +372,7 @@
    "kind": "tests",
    "cwd": "semantic-layer/ux",
    "cmd": "python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel",
-   "last_line": "Ran 40 tests in 1068.552s",
+   "last_line": "Ran 40 tests in 1133.910s",
    "passed": 40,
    "of": 40,
    "exit": 0,

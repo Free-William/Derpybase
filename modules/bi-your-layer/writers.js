@@ -593,6 +593,12 @@
   // ------------------------------------------------------------------------------------------- zip (stored)
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  // put back what P1b's _read set aside: a byte-order mark and the file's own line ends ({path: [bom, nl]})
+  YLW.eol = function (files, eol) {
+    const out = Object.assign({}, files);
+    Object.entries(eol || {}).forEach(([k, [bom, nl]]) => { if (k in out) out[k] = (bom ? '\ufeff' : '') + (nl === '\n' ? out[k] : out[k].split('\n').join(nl)); });
+    return out;
+  };
   YLW.zip = function (files) {
     const parts = [], central = []; let off = 0;
     const DATE = ((2026 - 1980) << 9) | (12 << 5) | 6, TIME = 0;

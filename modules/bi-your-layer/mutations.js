@@ -24,6 +24,12 @@ const M = [
   ['app', 'the data source is saved without your changes', "return {name: T.file, data: r.text || T.tds,", "return {name: T.file, data: T.tds,", 'page'],
   ['app', 'Power BI saves the team model with the rows-inside partitions', "const base = Object.assign({}, PB.files, PB.demo);", "const base = Object.assign({}, PB.files);", 'page'],
   ['app', 'renames are written into Power BI names', "} else push([{subject: s, attr: 'suggested_name', value: v, origin: 'person'}]", "} else push([{subject: s, attr: 'description', value: v, origin: 'person'}]", 'page'],
+  ['writers', 'Windows line ends are lost on save', "out[k] = (bom ? '\\ufeff' : '') + (nl === '\\n' ? out[k] : out[k].split('\\n').join(nl));", "out[k] = (bom ? '\\ufeff' : '') + out[k];", 'twin'],
+  ['app', 'a bundle take overwrites your own edits', "r.attr === p.attr && r.origin === 'person');", "r.attr === p.attr && false);", 'page'],
+  ['app', 'a drop from outside lands as a sheet', "if (!TILES.some(t => t.id === tid)) return;", "", 'page'],
+  ['app', 'a measure gets a default total', ".filter(a => a !== 'summarize' || !String(s || $('#e-field').value).startsWith('measure:'))", "", 'page'],
+  ['app', 'the workbook keeping a hidden field goes unsaid', "if (r.attr !== 'suggested_name' && !st.refused.has(k)) st.refusedWb.set(k, r.why);", "void k;", 'page'],
+  ['app', 'the menu runs off the bottom', "Math.max(8, Math.min(innerHeight - mh - 8, y + mh > innerHeight - 8 ? y - mh : y))", "y", 'page'],
 ];
 const NODE_PATH = process.env.NODE_PATH;
 let caught = 0;

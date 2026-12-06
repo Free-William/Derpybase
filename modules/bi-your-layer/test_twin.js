@@ -59,7 +59,10 @@ const HERE = __dirname;
       const pb = YLW.tmdl(PB.files, PB.definition, PB.inv, pa);
       const changed = {};
       Object.keys(pb.files).forEach(k => { if (pb.files[k] !== PB.files[k]) changed[k] = pb.files[k]; });
-      out.push({approved, tds: tds.text || T.tds, twb: twb.text || T.twb, pbi: changed,
+      // the same edits on a copy saved with a byte-order mark and Windows line ends, as Desktop and Git often leave TMDL
+      const crlf = {}; Object.keys(changed).filter(k => k.endsWith('.tmdl')).forEach(k => { crlf[k] = [true, '\r\n']; });
+      const pbicrlf = YLW.eol(changed, crlf);
+      out.push({approved, tds: tds.text || T.tds, twb: twb.text || T.twb, pbi: changed, pbicrlf,
         reps: {tds: tds.rep.refused.length, twb: twb.rep.refused.length, pbi: pb.rep.refused.length}});
     }
     return out;
@@ -73,6 +76,7 @@ const HERE = __dirname;
     fs.writeFileSync(path.join(d, 'tds.xml'), c.tds);
     fs.writeFileSync(path.join(d, 'twb.xml'), c.twb);
     Object.entries(c.pbi).forEach(([k, v]) => { const p = path.join(d, 'pbi', k); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, v); });
+    Object.entries(c.pbicrlf).filter(([k]) => k.endsWith('.tmdl')).forEach(([k, v]) => { const p = path.join(d, 'pbicrlf', k); fs.mkdirSync(path.dirname(p), {recursive: true}); fs.writeFileSync(p, v); });
   });
   const refused = cases.reduce((s, c) => s + c.reps.tds + c.reps.twb + c.reps.pbi, 0);
   console.log(`${cases.length} cases written to ${dir}; the writers refused ${refused} rows in all (bad on purpose, among others)`);

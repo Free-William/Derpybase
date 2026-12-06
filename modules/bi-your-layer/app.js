@@ -13,6 +13,9 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const NF = new Intl.NumberFormat('en-US');
   const money = v => (v == null ? '' : '$' + NF.format(Math.round(v)));
+  const NF2 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+  // a field card's numbers in the field's own kind: dollars for money, plain years, counts with separators
+  const fmtFor = name => (/amt|paid|allowed|billed|cost|price|dollar/i.test(name) ? money : /year/i.test(name) ? v => String(Math.round(v)) : v => (v == null ? '' : NF2.format(v)));
   const still = () => document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = ms => new Promise(r => setTimeout(r, still() ? 0 : ms));
   const T = D.tableau, PB = D.powerbi;
@@ -47,6 +50,9 @@
     document.body.appendChild(x); setTimeout(() => x.remove(), 1150);
   }
   $('#still').onchange = e => document.body.classList.toggle('still', e.target.checked);
+  $('#keysb').onclick = () => { const b = $('#keysb'); b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); };
+  // sound and less motion are remembered on this computer
+  try { ['sound', 'still'].forEach(k => { const v = localStorage.getItem('yl-' + k); if (v != null) { $('#' + k).checked = v === '1'; if (k === 'still') document.body.classList.toggle('still', v === '1'); } $('#' + k).addEventListener('change', e => localStorage.setItem('yl-' + k, e.target.checked ? '1' : '0')); }); } catch (e) { /* no storage here */ }
 
   // ------------------------------------------------------------------ the layer as one list of fields, whatever the tool
   const tFields = T.inv.fields;
@@ -73,6 +79,10 @@
     const st = S.st[tool], ap = st.ap.map(r => ({subject: r.subject, attr: r.attr, value: r.value, origin: r.origin, status: 'approved'}));
     const rep = tool === 'tableau' ? W.tableau(T.tds, T.inv, ap, T.order).rep : W.tmdl(PB.files, PB.definition, PB.inv, ap).rep;
     st.refused = new Map(rep.refused.filter(r => r.attr !== 'suggested_name').map(r => [`${r.subject}|${r.attr}`, r.why]));
+    // the workbook refuses more than the data source (a hide on a field its sheets use): the data source still hides it,
+    // so the panes show it hidden, and the list and receipt say the workbook keeps it showing
+    st.refusedWb = new Map();
+    if (tool === 'tableau') W.tableau(T.twb, T.twb_inv, ap, T.order).rep.refused.forEach(r => { const k = `${r.subject}|${r.attr}`; if (r.attr !== 'suggested_name' && !st.refused.has(k)) st.refusedWb.set(k, r.why); });
   }
   const refusedWhy = (tool, s, a) => (S.st[tool].refused || new Map()).get(`${s}|${a}`) || (S.st[tool].refused || new Map()).get(`${s}|*`);
   function val(tool, s, a) {
@@ -131,7 +141,7 @@
         ['Formatted', 'numbers carry a format', meas.length ? Math.round(100 * meas.filter(x => !!val(tool, x.s, 'format').v).length / meas.length) : 0],
         ['Sensible totals', "IDs and years don't add up", Math.round(100 * (1 - iss.filter(i => i.kind === 'summed_key' && !i.fixed).length / Math.max(1, iss.filter(i => i.kind === 'summed_key').length)))]];
     }
-    m.push(['Problems left', 'what gets in a person\'s way', iss.length ? Math.round(100 * open / iss.length) : 0, open]);
+    m.push(['Problems left', 'issues still open', iss.length ? Math.round(100 * open / iss.length) : 0, open]);
     S.st[tool].ap = saved;
     return m;
   }
@@ -175,20 +185,20 @@
     $('#s1p').textContent = isT() ? 'The data source a team built by hand, the way most do: numbered captions to force an order, flat folders, database names showing, one ratio summed. Nothing about it changes except what you approve.'
       : 'A model saved as a Power BI Project, the way Desktop writes it: warehouse names, no descriptions, a flat field list, IDs that add up, measures with no format. Names never change: every report on it keeps working.';
     $('#go-import').textContent = cur().imported ? 'Imported ✓' : 'Import it';
-    $('#go-import').disabled = cur().imported;
-    if (cur().imported) readlog(true); else $('#readlog').innerHTML = '<div class="muted">Nothing read yet. Import reads the file and runs the read-only gathering pack where the data lives.</div><div class="pbar"><i></i></div>';
+    $('#go-import').disabled = cur().imported; $('#go-import').classList.toggle('done', cur().imported);
+    if (cur().imported) readlog(true); else $('#readlog').innerHTML = '<div class="muted">Nothing read yet. Import reads the file, then runs read-only queries on the database for counts, ranges and top values.</div><div class="pbar"><i></i></div>';
   }
   function steps() {
     if (isT()) {
       const inv = T.inv, calcs = inv.fields.filter(f => f.kind === 'calc').length;
       return [['Fields, every Tableau name kept', inv.fields.length], ['Tables', inv.tables.length], ['Relationships', inv.relationships.length], ['Calculations (read, never rewritten)', calcs],
-        ['Read-only statements run where the data lives', T.gather.statements], ['Profile rows back (counts, ranges, top values)', T.gather.profile_rows],
-        ['Things in a person\'s way', Object.values(T.issue_kinds).reduce((a, b) => a + b, 0)], ['Proposals ready for you', T.proposals.length]];
+        ['Read-only queries run on their database', T.gather.statements], ['Statistics gathered (counts, ranges, top values)', T.gather.profile_rows],
+        ['Problems found', Object.values(T.issue_kinds).reduce((a, b) => a + b, 0)], ['Proposals ready for you', T.proposals.length]];
     }
     const cols = pTables.reduce((s, t) => s + t.columns.length, 0), ms = pTables.reduce((s, t) => s + t.measures.length, 0);
     return [['Tables (plus ' + (PB.inv.tables.length - pTables.length) + ' auto date tables, kept out)', pTables.length], ['Columns, every name kept', cols], ['Measures (DAX read, never rewritten)', ms],
       ['Relationships', PB.inv.relationships.length], ['Fields the team\'s own report uses', PB.inv.used.length],
-      ['Things in a person\'s way', Object.values(PB.issue_kinds).reduce((a, b) => a + b, 0)], ['Proposals ready for you', PB.proposals.length]];
+      ['Problems found', Object.values(PB.issue_kinds).reduce((a, b) => a + b, 0)], ['Proposals ready for you', PB.proposals.length]];
   }
   function readlog(instant) {
     const st = steps();
@@ -214,10 +224,11 @@
     st.imported = true; this.textContent = 'Imported ✓';
     toast(`${isT() ? T.file : PB.name} imported: every name kept`);
     renderAll(); go(1);
+    setTimeout(() => { const f = $('#pane-after .ff'); if (f) f.focus({preventScroll: true}); }, still() ? 0 : 500);
   };
   $('#dl-orig').onclick = () => {
     if (isT()) download(T.file, T.tds, 'application/xml');
-    else download(PB.name + ' (as the team has it).zip', W.zip(PB.files), 'application/zip');
+    else download(PB.name + ' (as the team has it).zip', W.zip(W.eol(PB.files, PB.eol)), 'application/zip');
   };
 
   // ------------------------------------------------------------------ 2 · see it: the model map
@@ -235,7 +246,7 @@
     const Wd = 640, Hd = 300, pos = {};
     facts.forEach((n, i) => { pos[n] = [Wd / 2 + (i - (facts.length - 1) / 2) * 210, Hd / 2]; });
     dims.forEach((n, i) => { const a = Math.PI * (i + 0.5) / dims.length; pos[n] = [Wd / 2 - Math.cos(a) * 270, i % 2 ? Hd - 46 : 46]; });
-    dims.forEach((n, i) => { pos[n][0] = 70 + i * ((Wd - 140) / Math.max(1, dims.length - 1)); });
+    dims.forEach((n, i) => { pos[n][0] = 82 + i * ((Wd - 164) / Math.max(1, dims.length - 1)); });
     const sel = cur().selTable;
     const fieldsIn = n => F[tool].filter(x => x.table === n);
     const share = n => { const xs = fieldsIn(n).filter(x => !hidden(tool, x)); return xs.length ? xs.filter(x => (val(tool, x.s, 'description').v || '').trim().length > 20).length / xs.length : 0; };
@@ -306,8 +317,21 @@
       el.onfocus = () => drawCard(el.dataset.s);
       el.onclick = () => { cur().sel = el.dataset.s; drawCard(el.dataset.s); pickEdit(el.dataset.s); $$('.dpane .ff').forEach(e => e.classList.toggle('sel', e.dataset.s === el.dataset.s)); };
       el.oncontextmenu = e => { e.preventDefault(); menu(el.dataset.s, e.clientX, e.clientY); };
-      el.onkeydown = e => { if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') { e.preventDefault(); const r = el.getBoundingClientRect(); menu(el.dataset.s, r.left + 20, r.bottom); } };
+      el.ondblclick = () => rename(el.dataset.s);
+      el.onkeydown = e => {
+        if ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu') { e.preventDefault(); const r = el.getBoundingClientRect(); menu(el.dataset.s, r.left + 20, r.bottom); }
+        else if (e.key === 'F2') { e.preventDefault(); rename(el.dataset.s); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+        else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+          e.preventDefault();
+          const xs = [...el.closest('.dpane').querySelectorAll('.ff')], i = xs.indexOf(el);
+          const j = e.key === 'Home' ? 0 : e.key === 'End' ? xs.length - 1 : Math.max(0, Math.min(xs.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+          xs.forEach(x => { x.tabIndex = -1; }); xs[j].tabIndex = 0; xs[j].focus();
+        }
+      };
     });
+    // one Tab stop per pane (the picked field, or the first): arrow keys move inside it, as in a tree
+    ['#pane-before', '#pane-after'].forEach(p => { const xs = $$(p + ' .ff'); xs.forEach(x => { x.tabIndex = -1; }); const on = xs.find(x => x.dataset.s === cur().sel) || xs[0]; if (on) on.tabIndex = 0; });
     S.flash = null;
   }
   function profileOf(tool, x) {
@@ -322,7 +346,7 @@
     const iss = (tool === 'tableau' ? T.issues[x.name] : PB.issues[s]) || [];
     const props = PROPS[tool].filter(p => p.subject === s);
     let spark = '';
-    if (P.bins) { const mx = Math.max(...P.bins); spark = `<div class="spark" aria-label="distribution">${P.bins.map(b => `<i style="height:${Math.max(4, 100 * b / mx)}%"></i>`).join('')}</div><div class="muted" style="font-size:11.5px">${money(P.range[0])} to ${money(P.range[1])} · mean ${money(P.mean)}</div>`; }
+    if (P.bins) { const mx = Math.max(...P.bins); spark = `<div class="spark" aria-label="distribution">${P.bins.map(b => `<i style="height:${Math.max(4, 100 * b / mx)}%"></i>`).join('')}</div><div class="muted" style="font-size:11.5px">${fmtFor(x.name)(P.range[0])} to ${fmtFor(x.name)(P.range[1])} · mean ${fmtFor(x.name)(P.mean)}</div>`; }
     else if (P.top) { const mx = P.top[0][1]; spark = `<div class="tops">${P.top.slice(0, 6).map(([v, n]) => `<div><span>${esc(v)}</span><i style="width:${100 * n / mx}%"></i><span class="muted">${NF.format(n)}</span></div>`).join('')}</div>`; }
     $('#card').innerHTML = `<h3>Field card <span class="chip">${P.rows ? NF.format(P.rows) + ' rows · ' + NF.format(P.distinct || 0) + ' distinct' : 'no profile'}</span></h3>` +
       `<div class="fname">${esc(label(tool, x))}</div><div class="fsub">${tool === 'tableau' ? 'Tableau name' : 'Name'} <code>${esc(x.name)}</code> (kept) · ${esc(x.table || 'calculation')}${val(tool, s, 'folder').v ? ' · ' + esc(val(tool, s, 'folder').v) : ''}</div>` +
@@ -346,11 +370,11 @@
     if (why) toast(why);
     after();
   }
-  function drop(pred, why) { const st = cur(); st.undo.push(st.ap.slice()); st.redo = []; st.ap = st.ap.filter(r => !pred(r)); if (why) toast(why); after(); }
-  function after() { refusals(S.tool); $('#undo').disabled = !cur().undo.length; $('#redo').disabled = !cur().redo.length; drawMeters(); drawMap(); drawPanes(); drawList(); drawSlots(); if (cur().sel) drawCard(cur().sel); drawSave(); rail(); }
+  function drop(pred, why) { const st = cur(); if (!st.ap.some(pred)) { toast('Nothing to change'); return; } st.undo.push(st.ap.slice()); st.redo = []; st.ap = st.ap.filter(r => !pred(r)); if (why) toast(why); after(); }
+  function after() { cur().savedKinds = new Set(); refusals(S.tool); $('#undo').disabled = !cur().undo.length; $('#redo').disabled = !cur().redo.length; drawMeters(); drawMap(); drawPanes(); drawList(); drawSlots(); if (cur().sel) drawCard(cur().sel); drawSave(); rail(); }
   $('#undo').onclick = () => { const st = cur(); if (!st.undo.length) return; st.redo.push(st.ap); st.ap = st.undo.pop(); toast('Undone'); after(); };
   $('#redo').onclick = () => { const st = cur(); if (!st.redo.length) return; st.undo.push(st.ap); st.ap = st.redo.pop(); toast('Redone'); after(); };
-  $('#clear').onclick = () => drop(() => true, 'Back to the team\'s layer as it was');
+  $('#clear').onclick = () => drop(() => true, 'Cleared: back to the team\'s layer as it was (Ctrl+Z brings it back)');
   const asRow = p => ({subject: p.subject, attr: p.attr, value: p.value, origin: p.origin, pid: p.id});
   function groups() {
     const ps = PROPS[S.tool], by = o => ps.filter(p => ORIGIN[p.origin] === o && p.attr !== 'hidden' && p.attr !== 'suggested_name');
@@ -363,18 +387,22 @@
     const {g, hides, names} = groups(), st = cur();
     // a proposal for a field and attribute another take already set would replace it: say so (rule fixes like
     // "Payer (fct_claim)" exist to replace our layer's clashing caption, so a take still takes them)
-    const other = p => !taken(S.tool, p.id) && cur().ap.some(r => r.subject === p.subject && r.attr === p.attr);
-    $('#takes').innerHTML = g.map(([o, t, xs]) => { const left = xs.filter(p => !taken(S.tool, p.id)).length, rep = xs.filter(other).length, n = left - rep;
-      const sub = left ? `${n} new to take${rep ? ` · ${rep} would replace another take` : ''}` : `all ${xs.length} taken`;
+    // your own edits are never replaced by a bundle: change them one by one, from the list or the editor
+    const mine = p => cur().ap.some(r => r.subject === p.subject && r.attr === p.attr && r.origin === 'person');
+    const other = p => !taken(S.tool, p.id) && !mine(p) && cur().ap.some(r => r.subject === p.subject && r.attr === p.attr);
+    $('#takes').innerHTML = g.map(([o, t, xs]) => { const kept = xs.filter(p => !taken(S.tool, p.id) && mine(p)).length, left = xs.filter(p => !taken(S.tool, p.id) && !mine(p)).length, rep = xs.filter(other).length, n = left - rep;
+      const sub = (left ? `${n} new to take${rep ? ` · ${rep} would replace another take` : ''}` : `all ${xs.length - kept} taken`) + (kept ? ` · ${kept} of yours kept` : '');
       return `<button class="take${left === 0 && xs.length ? ' all-in' : ''}" data-o="${o}"><span class="og o-${o}"></span><span><b>${t}</b><small>${sub}</small></span></button>`; }).join('') +
       (hides.length ? `<button class="take" data-o="hides"><span class="og" style="background:var(--warn)"></span><span><b>Hides, one by one</b><small>${hides.length} proposed · never in a "take all"</small></span></button>` : '') +
       (names.length ? `<button class="take" data-o="names"><span class="og" style="background:var(--f-muted)"></span><span><b>Suggested names</b><small>${names.length} for the owner · never written</small></span></button>` : '');
     $$('#takes .take').forEach(b => b.onclick = () => {
       const o = b.dataset.o;
-      if (o === 'hides' || o === 'names') { $('#f-attr').value = o === 'hides' ? 'hidden' : 'suggested_name'; $('#f-origin').value = ''; drawList(); $('#plist').scrollTop = 0; return; }
-      const xs = g.find(x => x[0] === o)[2].filter(p => !taken(S.tool, p.id));
-      if (!xs.length) { drop(r => r.pid && xs.concat(g.find(x => x[0] === o)[2]).some(p => p.id === r.pid), `Left everything from ${ONAME[o]}`); return; }
-      push(xs.map(asRow), `Took ${xs.length} from ${ONAME[o]}`); xp(b, '+' + xs.length);
+      if (o === 'hides' || o === 'names') { $('#f-attr').value = o === 'hides' ? 'hidden' : 'suggested_name'; $('#f-origin').value = ''; drawList(); $('#plist').scrollTop = 0; toast(`Showing ${o === 'hides' ? 'hides' : 'suggested names'} only · set "What" back to Everything to see all`); return; }
+      const xs = g.find(x => x[0] === o)[2].filter(p => !taken(S.tool, p.id) && !mine(p));
+      if (!xs.length) { drop(r => r.pid && g.find(x => x[0] === o)[2].some(p => p.id === r.pid), `Left everything from ${ONAME[o]}`); return; }
+      push(xs.map(asRow)); xp(b, '+' + xs.length);
+      const no = xs.filter(p => refusedWhy(S.tool, p.subject, p.attr)).length;
+      toast(`Took ${xs.length} from ${ONAME[o]}` + (no ? ` · ${no} can't be written: marked "not written" in the list` : ''));
     });
     void st;
   }
@@ -403,7 +431,7 @@
       const x = byS[tool][p.subject], on = taken(tool, p.id), og = ORIGIN[p.origin], no = on && refusedWhy(tool, p.subject, p.attr);
       return `<div class="prow${on ? ' on' : ''}${p.attr === 'hidden' ? ' warnrow' : ''}" role="listitem"><input type="checkbox" data-id="${p.id}" ${on ? 'checked' : ''} aria-label="Take: ${esc(ANAME[p.attr] || p.attr)} for ${esc(x ? label(tool, x) : p.subject)}">` +
         `<div><div class="ph"><b><a href="#s3" data-s="${esc(p.subject)}" class="pf">${esc(x ? label(tool, x) : p.subject.replace(/^\w+:/, ''))}</a></b><span class="chip">${esc(ANAME[p.attr] || p.attr)}</span>` +
-        `<span class="chip" title="${esc(p.note || '')}"><span class="og o-${og}"></span>${ONAME[og]}</span>${no ? `<span class="chip" style="color:var(--warn);border-color:var(--warn)" title="${esc(no)}">not written: ${esc(no)}</span>` : ''}</div><div class="pv">${esc(shortVal(p))}</div></div></div>`;
+        `<span class="chip" title="${esc(p.note || '')}"><span class="og o-${og}"></span>${ONAME[og]}</span>${no ? `<span class="chip" style="color:var(--warn);border-color:var(--warn)" title="${esc(no)}">not written: ${esc(no)}</span>` : ''}${on && !no && (S.st[tool].refusedWb || new Map()).get(`${p.subject}|${p.attr}`) ? `<span class="chip" style="color:var(--warn);border-color:var(--warn)">the workbook keeps it showing: its sheets use it</span>` : ''}</div><div class="pv">${esc(shortVal(p))}</div></div></div>`;
     }).join('') || '<div class="muted" style="padding:14px">Nothing matches.</div>';
     $$('#plist input').forEach(c => c.onchange = () => {
       const p = PROPS[tool].find(z => z.id === c.dataset.id);
@@ -416,7 +444,7 @@
   ['#find', '#f-origin', '#f-attr', '#f-open'].forEach(s => { $(s).oninput = drawList; $(s).onchange = drawList; });
 
   // write your own
-  function editAttrs() { return isT() ? ['caption', 'description', 'folder', 'hidden'] : ['description', 'folder', 'format', 'summarize', 'hidden']; }
+  function editAttrs(s) { return isT() ? ['caption', 'description', 'folder', 'hidden'] : ['description', 'folder', 'format', 'summarize', 'hidden'].filter(a => a !== 'summarize' || !String(s || $('#e-field').value).startsWith('measure:')); }
   function fillEditFields() {
     $('#e-field').innerHTML = F[S.tool].map(x => `<option value="${esc(x.s)}">${esc(isT() ? label(S.tool, x) + ' (' + x.name + ')' : x.table + ' · ' + x.name)}</option>`).join('');
   }
@@ -424,24 +452,26 @@
     const tool = S.tool;
     if (s) $('#e-field').value = s;
     s = $('#e-field').value;
-    $('#e-attrs').innerHTML = editAttrs().map(a => {
+    const folders = [...new Set(F[tool].map(x => val(tool, x.s, 'folder').v).filter(Boolean))].sort();
+    $('#e-attrs').innerHTML = editAttrs(s).map(a => {
       const v = val(tool, s, a).v, id = 'e-' + a;
       if (a === 'hidden') return `<label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="${id}" ${v ? 'checked' : ''}> Hidden from the field list</label>`;
       if (a === 'description') return `<label>Description<textarea id="${id}">${esc(v || '')}</textarea></label>`;
       if (a === 'summarize') return `<label>Default total<select id="${id}">${['none', 'sum', 'count', 'distinctCount', 'min', 'max', 'average'].map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
       const ph = {caption: 'What people see', folder: isT() ? 'Folder (A/B shows as "A / B": Tableau folders are one level)' : 'Display folder (A\\B nests)', format: 'Format string, like $#,0'}[a];
-      return `<label>${ANAME[a][0].toUpperCase() + ANAME[a].slice(1)}<input id="${id}" value="${esc(v || '')}" placeholder="${esc(ph)}"></label>`;
-    }).join('');
+      return `<label>${ANAME[a][0].toUpperCase() + ANAME[a].slice(1)}<input id="${id}" value="${esc(v || '')}" placeholder="${esc(ph)}"${a === 'folder' ? ' list="e-folders"' : ''}></label>`;
+    }).join('') + `<datalist id="e-folders">${folders.map(f => `<option value="${esc(f)}">`).join('')}</datalist>`;
+    $$('#e-attrs input, #e-attrs textarea').forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || el.tagName === 'INPUT')) { e.preventDefault(); $('#e-save').click(); } }));
     $('#e-why').textContent = '';
   }
   $('#e-field').onchange = () => { pickEdit(); cur().sel = $('#e-field').value; drawCard(cur().sel); };
   $('#e-save').onclick = () => {
     const tool = S.tool, s = $('#e-field').value, rows = [], why = [];
-    editAttrs().forEach(a => {
+    editAttrs(s).forEach(a => {
       const el = $('#e-' + a); if (!el) return;
       const v = a === 'hidden' ? el.checked : el.value;
       const now = val(tool, s, a).v;
-      if ((now == null ? (a === 'hidden' ? false : '') : now) === v) return;
+      if ((now == null ? (a === 'hidden' ? false : a === 'summarize' ? 'none' : '') : now) === v) return;
       if (a !== 'hidden' && !String(v).trim()) { why.push(`${ANAME[a]}: leave it as it is rather than blank`); return; }
       const [ok, bad] = isT() ? W.checkValueT(a, v) : W.checkValueP(a, v);
       if (bad) { why.push(bad); return; }
@@ -453,7 +483,11 @@
       rows.push({subject: s, attr: a, value: ok, origin: 'person'});
     });
     $('#e-why').textContent = why.join(' ');
-    if (rows.length) { push(rows, `Kept ${rows.length} change${rows.length > 1 ? 's' : ''} of yours`); xp($('#e-save'), '+' + rows.length); }
+    if (rows.length) {
+      push(rows, `Kept ${rows.length} change${rows.length > 1 ? 's' : ''} of yours`); xp($('#e-save'), '+' + rows.length);
+      // opened from a field's menu: go back to that field, where the change shows
+      if (S.back === s) { S.back = null; go(1); setTimeout(() => focusField(s), still() ? 0 : 450); }
+    }
     else if (!why.length) toast('Nothing changed');
   };
   $('#e-reset').onclick = () => { const s = $('#e-field').value; drop(r => r.subject === s, 'Back to the team\'s for this field'); pickEdit(s); };
@@ -462,7 +496,7 @@
   function menu(s, x, y) {
     const tool = S.tool, f = byS[tool][s], ps = PROPS[tool].filter(p => p.subject === s && p.attr !== 'hidden' && p.attr !== 'suggested_name'), open = ps.filter(p => !taken(tool, p.id));
     const hid = hidden(tool, f);
-    const edit = id => () => { cur().sel = s; pickEdit(s); go(2); setTimeout(() => { const el = $(id) || $('#e-description'); el.focus(); }, still() ? 0 : 400); };
+    const edit = id => () => { cur().sel = s; S.back = s; pickEdit(s); go(2); setTimeout(() => { const el = $(id) || $('#e-description'); el.focus(); }, still() ? 0 : 400); };
     const items = [[tool === 'tableau' ? 'Rename' : 'Suggest a name (for the owner)', false, () => rename(s)],
       ['Describe…', false, edit('#e-description')],
       ['Move to a folder…', false, edit('#e-folder')],
@@ -472,11 +506,21 @@
       ['Back to the team\'s', !cur().ap.some(r => r.subject === s), () => drop(r => r.subject === s, 'Back to the team\'s')]];
     const m = $('#ctx');
     m.innerHTML = `<div class="muted" style="font-size:11.5px;padding:4px 10px">${esc(label(tool, f))}</div>` + items.map((it, i) => `<button role="menuitem" data-i="${i}" ${it[1] ? 'disabled' : ''}>${esc(it[0])}</button>`).join('');
-    m.style.left = Math.min(x, innerWidth - 240) + 'px'; m.style.top = Math.min(y, innerHeight - 200) + 'px'; m.classList.add('on');
-    $$('#ctx button').forEach(b => b.onclick = () => { closeMenu(); items[+b.dataset.i][2](); });
+    m.classList.add('on'); $('#toast').classList.remove('on');
+    // measured after it's drawn: open below the pointer, or above it when there isn't room
+    const mh = m.offsetHeight, mw = m.offsetWidth;
+    m.style.left = Math.max(8, Math.min(x, innerWidth - mw - 8)) + 'px';
+    m.style.top = Math.max(8, Math.min(innerHeight - mh - 8, y + mh > innerHeight - 8 ? y - mh : y)) + 'px';
+    S.menuFor = s;
+    $$('#ctx button').forEach(b => b.onclick = () => { const i = +b.dataset.i; closeMenu(); items[i][2](); if (i > 2) focusField(s); });
     const first = $('#ctx button:not([disabled])'); if (first) first.focus();
   }
-  function closeMenu() { $('#ctx').classList.remove('on'); }
+  function closeMenu(back) { const was = $('#ctx').classList.contains('on'); $('#ctx').classList.remove('on'); if (back && was && S.menuFor) focusField(S.menuFor); }
+  // keyboard focus goes back to the field, in the pane with what you've taken
+  function focusField(s) {
+    const el = $(`#pane-after .ff[data-s="${CSS.escape(s)}"]`) || $(`#pane-before .ff[data-s="${CSS.escape(s)}"]`);
+    if (el) { $$('#pane-after .ff, #pane-before .ff').forEach(e => { e.tabIndex = -1; }); el.tabIndex = 0; el.focus({preventScroll: false}); }
+  }
   // rename where it sits (Tableau: a caption, the name underneath is kept; Power BI: a suggestion for the owner,
   // because a new name breaks every report on the published model)
   function rename(s) {
@@ -489,12 +533,13 @@
     const finish = ok => {
       if (done) return; done = true;
       const v = inp.value.trim();
-      if (!ok || !v || v === was) { drawPanes(); return; }
+      if (!ok || !v || v === was) { drawPanes(); focusField(s); return; }
       if (tool === 'tableau') {
         const clash = F[tool].find(y => y.s !== s && !hidden(tool, y) && label(tool, y) === v);
         if (clash) { toast(`"${v}" is already the caption of ${clash.name}`); drawPanes(); return; }
         push([{subject: s, attr: 'caption', value: v, origin: 'person'}], `Renamed: ${x.name} now shows as "${v}"`);
       } else push([{subject: s, attr: 'suggested_name', value: v, origin: 'person'}], `Suggested "${v}" to the model's owner; the name in the file stays ${x.name}`);
+      focusField(s);
     };
     inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
     inp.onblur = () => finish(true);
@@ -550,7 +595,7 @@
       st.layout = b.dataset.l; const n = slotsOf().length;
       st.slots = Array.from({length: n}, (_, i) => old[i] || null);
       if (old.length > n) toast(`${old.length - n} sheet${old.length - n > 1 ? 's' : ''} left out: this layout has ${n} spaces`);
-      blip(600, 50); drawLays(); drawSlots(); rail(); drawSave();
+      blip(600, 50); cur().savedKinds = new Set(); drawLays(); drawSlots(); rail(); drawSave();
     });
   }
   function drawTiles() {
@@ -562,13 +607,17 @@
       b.onclick = () => { S.armed = S.armed === b.dataset.t ? null : b.dataset.t; drawTiles(); if (S.armed) toast('Now press a space on the dashboard'); const n = $(`#tiles .tile[data-t="${b.dataset.t}"]`); if (n) n.focus(); };
       b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } };
       b.ondragstart = e => { e.dataTransfer.setData('text/plain', b.dataset.t); e.dataTransfer.effectAllowed = 'copy'; };
+      b.ondblclick = () => { const i = cur().slots.indexOf(null); if (i >= 0) place(i, b.dataset.t); else toast('Every space is full: drop it on one to swap'); };
     });
   }
   function place(i, tid) {
+    if (!TILES.some(t => t.id === tid)) return;      // a drop from outside the page isn't a sheet
     const st = cur(), j = st.slots.indexOf(tid);
+    st.savedKinds = new Set();
     if (j >= 0 && j !== i) st.slots[j] = st.slots[i] || null;      // moving a sheet swaps it with what was there
     st.slots[i] = tid; S.armed = null; S.landed = i;
     blip(880, 80); drawTiles(); drawSlots(); rail(); drawSave();
+    const el = $(`#canvas .slot[data-i="${i}"]`); if (el) el.focus({preventScroll: true});
   }
   function drawSlots() {
     const st = cur(), ss = slotsOf();
@@ -626,10 +675,10 @@
     if (kind === 'pbi-demo') {
       const base = Object.assign({}, PB.files, PB.demo);
       const r = W.tmdl(base, PB.definition, PB.inv, ap);
-      return {name: PB.name + ' - dashboard (rows inside).zip', data: W.zip(W.pbiDashboard(r.files, rp, PB.page, PB.visual_ids, dash)), type: 'application/zip', rep: r.rep};
+      return {name: PB.name + ' - dashboard (rows inside).zip', data: W.zip(W.eol(W.pbiDashboard(r.files, rp, PB.page, PB.visual_ids, dash), PB.eol)), type: 'application/zip', rep: r.rep};
     }
     const r = W.tmdl(PB.files, PB.definition, PB.inv, ap);
-    return {name: PB.name + ' - your model, edited in place.zip', data: W.zip(W.pbiDashboard(r.files, rp, PB.page, PB.visual_ids, dash)), type: 'application/zip', rep: r.rep};
+    return {name: PB.name + ' - your model, edited in place.zip', data: W.zip(W.eol(W.pbiDashboard(r.files, rp, PB.page, PB.visual_ids, dash), PB.eol)), type: 'application/zip', rep: r.rep};
   }
   window.YLbuild = build;      // the tests read the same bytes a download gets
   function drawSave() {
@@ -641,14 +690,14 @@
       : [['pbi-demo', 'The project, with your dashboard page', `${PB.name}.pbip · a "${(dash.title || 'Dashboard').trim()}" page with ${n} native visual${n === 1 ? '' : 's'}, on the model with everything you took; the demo rows ride inside the model, so it opens anywhere`],
         ['pbi-team', 'Your model, edited in place', `${PB.name}.pbip · the same TMDL with only descriptions, folders, formats, totals and hides changed; still points at your warehouse. Commit the changed .tmdl files and the diff is the review`]];
     $('#saves').innerHTML = `<div class="panel sv-card"><h3><i style="width:12px;height:12px;border-radius:3px;background:var(${isT() ? '--tab' : '--pbi'})"></i>${isT() ? 'For Tableau' : 'For Power BI'}</h3><div class="files">` +
-      cards.map(([k, h, p], i) => `<div class="fl"><div><b>${esc(h)}</b><small>${esc(p)}</small></div><button class="btn${i ? ' ghost' : ''} small" data-k="${k}" ${k !== 'tds' && k !== 'pbi-team' && !n ? 'disabled title="Put a sheet on the dashboard first"' : ''}>Save</button></div>`).join('') +
+      cards.map(([k, h, p], i) => `<div class="fl"><div><b>${esc(h)}</b><small>${esc(p)}</small></div><button class="btn${i ? ' ghost' : ''} small" data-k="${k}" ${k !== 'tds' && k !== 'pbi-team' && !n ? 'disabled title="Put a sheet on the dashboard first"' : ''}>${(cur().savedKinds || new Set()).has(k) ? 'Saved ✓' : 'Save'}</button></div>`).join('') +
       `</div></div><div class="panel sv-card"><h3>What changed</h3><div id="sumline" class="muted"></div><div class="next" style="grid-template-columns:1fr">` +
       (isT() ? '<div><b>1 · Open the .twbx in Tableau Desktop</b>Your dashboard, its sheets, and the data pane with your captions, descriptions, folders and order.</div><div><b>2 · Publish the .tds over the old one</b>Same project, same data source name, Overwrite on. Server matches on that name. Revision history keeps the old version for an undo.</div>'
         : '<div><b>1 · Open the .pbip in Power BI Desktop</b>The Dashboard page, and the model\'s descriptions on hover, nested display folders and formats.</div><div><b>2 · Put the model back</b>Publish to the same workspace replacing the model, or commit the changed .tmdl files where Git integration syncs them.</div>') + '</div></div>';
     $$('#saves .fl button').forEach(b => b.onclick = () => {
       const r = build(b.dataset.k);
       download(r.name, r.data, r.type);
-      cur().saved = true; rail(); xp(b, '✓'); blip(988, 140); toast(`Saved ${r.name}`);
+      cur().saved = true; (cur().savedKinds = cur().savedKinds || new Set()).add(b.dataset.k); b.textContent = 'Saved ✓'; rail(); xp(b, '✓'); blip(988, 140); toast(`Saved ${r.name}`);
     });
     // the receipt reads the writers' own reports, so it says what the file holds
     const r = build(isT() ? 'tds' : 'pbi-team').rep;
@@ -661,8 +710,9 @@
     const names = isT() ? [] : cur().ap.filter(x => x.attr === 'suggested_name').map(x => ({subject: x.subject, value: x.value}));
     $('#receipt').innerHTML = `<h3 style="font-size:15px">Receipt</h3><ul>${Object.entries(what).map(([k, n]) => `<li>${esc(k)}: ${n} field${n === 1 ? '' : 's'}</li>`).join('')}${pane.map(w => `<li>Data pane: ${esc(w)}</li>`).join('')}${Object.keys(what).length || pane.length ? '' : '<li>No changes yet.</li>'}</ul>` +
       (r.refused.length ? `<div class="refused"><b style="font-size:13px">Not written, and why</b><ul>${r.refused.filter(x => x.attr !== 'suggested_name').slice(0, 12).map(x => `<li>${esc(x.subject.replace(/^field:/, ''))}: ${esc(x.why)}</li>`).join('')}</ul></div>` : '') +
+      (isT() && cur().refusedWb && cur().refusedWb.size ? `<div class="refused"><b style="font-size:13px">In the data source, but not in the workbook</b><ul>${[...cur().refusedWb].slice(0, 12).map(([k, why]) => `<li>${esc(k.split('|')[0].replace(/^field:/, ''))} (${esc(ANAME[k.split('|')[1]] || k.split('|')[1])}): ${esc(why)}</li>`).join('')}</ul></div>` : '') +
       (names.length ? `<div class="refused"><b style="font-size:13px">Suggested names, for the model's owner (a rename breaks reports, so it's theirs to make)</b><ul>${names.map(p => `<li>${esc(p.subject)} → ${esc(p.value)}</li>`).join('')}</ul></div>` : '') +
-      `<div class="muted" style="font-size:12px;margin-top:8px">Written in your browser by writers.js, a twin of ${isT() ? 'bi-improve (T1b)' : 'pbi-improve (P1b)'}: the tests apply the same choices with the Python module and the files must match.</div>`;
+      `<div class="muted" style="font-size:12px;margin-top:8px">Written in your browser. Our tests make the same choices with the tested ${isT() ? 'Tableau' : 'Power BI'} writer the command line uses, and the files must match.</div>`;
   }
 
   // ------------------------------------------------------------------ the tool switch, keys, first draw
@@ -689,7 +739,7 @@
   }
   document.addEventListener('keydown', e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if (e.key === 'Escape') { closeMenu(); S.armed = null; drawTiles(); drawSlots(); }
+    if (e.key === 'Escape') { const t = S.armed; closeMenu(true); if (t) { S.armed = null; drawTiles(); drawSlots(); const n = $(`#tiles .tile[data-t="${t}"]`); if (n) n.focus(); } }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); $(e.shiftKey ? '#redo' : '#undo').click(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); $('#redo').click(); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); const b = $('#saves .fl button:not([disabled])'); if (b) b.click(); }
@@ -697,10 +747,17 @@
     if (e.key === '/') { e.preventDefault(); go(1); $('#fsearch').focus(); }
     if (/^[1-5]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) go(+e.key - 1);
   });
-  window.addEventListener('scroll', () => { $('.hero').classList.toggle('compact', scrollY > 140); }, {passive: true});
+  window.addEventListener('scroll', () => { $('.hero').classList.toggle('compact', scrollY > 140); here(); }, {passive: true});
+  // where you are, apart from what's done and what's next
+  function here() {
+    const top = ($('.hero').getBoundingClientRect().bottom || 0) + 40;
+    let k = 0; ['s1', 's2', 's3', 's4', 's5'].forEach((id, i) => { if (document.getElementById(id).getBoundingClientRect().top <= top) k = i; });
+    if (innerHeight + scrollY >= document.body.scrollHeight - 4) k = 4;
+    $$('.step').forEach((b, i) => { if (i === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  }
   window.addEventListener('scroll', () => { if (cur().imported && !cur().seen && $('#s2').getBoundingClientRect().top < innerHeight * 0.6) { cur().seen = true; rail(); } }, {passive: true});
   const q = new URLSearchParams(location.search);
   if (q.get('tool') === 'powerbi') S.tool = 'powerbi';
-  renderAll();
+  renderAll(); here();
   if (q.get('tool')) setTool(S.tool);
 })();

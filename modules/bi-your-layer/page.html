@@ -237,12 +237,33 @@ section.st{padding:22px 0 10px;scroll-margin-top:130px}
 body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:1100px){.see,.enrich,.imp,.dash,.saves,.panes,.grid2{grid-template-columns:1fr}.rail{grid-template-columns:repeat(5,minmax(0,1fr))}.step span{display:none}.hero{position:static}}
+
+/* review fixes: focus you can see, contrast, sticky options, where you are */
+.dpane .ff:focus-visible{outline:2px solid #2b6fc2;outline-offset:-2px;background:#dfe9f7}
+.step[aria-current=step]{box-shadow:inset 0 -3px 0 var(--o-you)}
+.step[aria-current=step] b::after{content:' · here';font-weight:500;color:var(--o-you);font-size:11.5px}
+.dpane .dh span{color:#555}
+.dpane.tab .ff::before{color:#2f6db0;font-size:9px}
+.slot.empty{color:#5d6270}
+.issues .chip.fixed{opacity:1;color:#8f97aa;text-decoration-color:#8f97aa}
+.yl input::placeholder,.yl textarea::placeholder{color:#a3a9ba;opacity:1}
+.btn[disabled].done{opacity:1;background:rgba(63,209,154,.16);color:var(--o-you);box-shadow:none}
+.slot .sv{overflow:auto}
+.keysw{position:relative}
+.keysb{all:unset;cursor:pointer;padding:2px 6px;border-radius:5px}
+.keysb:focus-visible,.keysb:hover{outline:2px solid var(--f-accent)}
+.keys{display:none;position:absolute;right:0;top:130%;width:320px;background:var(--f-panel);border:1px solid var(--f-line);border-radius:8px;padding:8px 10px;color:var(--f-ink);font-size:12.5px;box-shadow:var(--f-shadow);z-index:30}
+.keysb[aria-expanded=true]+.keys{display:block}
+.hero.compact .opts{display:flex;position:absolute;right:24px;top:12px}
+.hero.compact .wrap{position:relative}
+.hero.compact .tools{margin-right:250px}
+@media (max-width:1100px){.hero{position:sticky}.hero .top>div:first-child p{display:none}.tiles{flex-direction:row;flex-wrap:wrap}.tile{flex:1 1 30%}}
 </style></head>
 <body class="yl">
 <header class="hero"><div class="wrap">
   <div class="top">
     <div>
-      <div class="kick">DERPYBase Studio · a blend module · invented data</div>
+      <div class="kick">DERPYBase Studio · works with your Tableau or Power BI · invented data</div>
       <h1>Your semantic layer, <em>made more useful</em></h1>
       <p>Bring the data source your team already has. See it as pictures, fill in what it's missing, lay out a dashboard, and save a file that opens in your own tool, every field name kept.</p>
     </div>
@@ -254,7 +275,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
       <div class="opts">
         <label><input type="checkbox" id="sound"> Sound</label>
         <label><input type="checkbox" id="still"> Less motion</label>
-        <span title="Keyboard: 1 to 5 jump to a step, Ctrl+Z undoes, Ctrl+Y redoes, Ctrl+S saves, / finds a field, Shift+F10 opens a field's menu">⌨ Keys</span>
+        <span class="keysw"><button class="keysb" id="keysb" aria-expanded="false" aria-controls="keys">⌨ Keys</button><span class="keys" id="keys" role="note">1 to 5: go to a step · Ctrl+Z / Ctrl+Y: undo, redo · Ctrl+S: save · /: find a field · ↑ ↓: move in a field list · F2 or double-click: rename · Shift+F10: a field's menu · Esc: close</span></span>
       </div>
     </div>
   </div>
@@ -288,9 +309,9 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
   </div>
   <div class="see" style="margin-top:16px">
     <div class="panes">
+      <input type="search" id="fsearch" placeholder="Search fields (press /)" aria-label="Search the field list" style="grid-column:1/-1;background:var(--f-panel2);border:1px solid var(--f-line);border-radius:var(--f-rs);padding:6px 10px">
       <div><div class="muted" style="font-size:12px;margin-bottom:4px">As the team has it</div><div class="dpane" id="pane-before"></div></div>
       <div><div class="muted" style="font-size:12px;margin-bottom:4px">With what you've taken <span id="pane-count" class="chip"></span></div><div class="dpane" id="pane-after"></div></div>
-      <input type="search" id="fsearch" placeholder="Search fields (press /)" aria-label="Search the field list" style="grid-column:1/-1;order:-1;background:var(--f-panel2);border:1px solid var(--f-line);border-radius:var(--f-rs);padding:6px 10px">
     </div>
     <div class="panel box" id="card" aria-live="polite"><h3>Field card</h3><div class="muted">Hover or pick a field in either pane.</div></div>
   </div>
@@ -298,7 +319,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 
 <section class="st" id="s3">
   <div class="sh"><div><h2>3 · Enrich it <small>proposals stay proposals until you take them</small></h2><p id="s3p"></p></div>
-    <div style="display:flex;gap:8px"><button class="btn ghost small" id="undo" disabled>↶ Undo</button><button class="btn ghost small" id="redo" disabled>↷ Redo</button><button class="btn ghost small" id="clear">Leave everything</button></div></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost small" id="undo" disabled>↶ Undo</button><button class="btn ghost small" id="redo" disabled>↷ Redo</button><button class="btn ghost small" id="clear">Clear all changes</button></div></div>
   <div class="takes" id="takes"></div>
   <div class="enrich">
     <div class="panel">

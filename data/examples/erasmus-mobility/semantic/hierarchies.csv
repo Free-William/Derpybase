@@ -1,0 +1,10 @@
+hierarchy,level,table,field
+Sender,1,dim_country,group
+Sender,2,fact_mobility,sending_country
+Sender,3,dim_organisation,city
+Sender,4,fact_mobility,sending_org_id
+Funding,1,dim_project,agency_country
+Funding,2,dim_project,national_agency
+Funding,3,fact_mobility,project_id
+Time,1,fact_mobility,academic_year
+Time,2,fact_mobility,start_month

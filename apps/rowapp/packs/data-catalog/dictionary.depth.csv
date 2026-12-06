@@ -1,0 +1,7 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+system,Where a dataset lives,code,,Warehouse|Lake|CRM|Billing|Marketing platform|Product events|HRIS,,scanner
+layer,Where a dataset sits in the pipeline (synthetic depth),code,,Raw|Staging|Core|Mart,,scanner
+row_count,Rows at the last scan (synthetic depth),integer,rows,,not counted yet,scanner
+quality,Share of data-quality tests passing (synthetic depth),integer,percent,,no tests yet,scanner
+null_pct,Share of a column's values that are blank (synthetic depth),decimal,percent,,not profiled yet,scanner
+views_30d,How often a report was opened in the last 30 days (synthetic depth),integer,views,,not tracked,report owner

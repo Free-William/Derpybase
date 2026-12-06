@@ -234,6 +234,40 @@ def extensions():
             check(same(py, js), "extensions: expression parity %s -> python %r, browser %r" % (src, py, js))
 
 
+def depth():
+    """Synthetic sample depth: *.depth.csv files add fields and views beside the pack's own sample rows only. The app
+    definition itself (the five pack files) stays as measured, and depth may add fields or widen allowed values,
+    never change a field's meaning."""
+    defs = ("app", "dictionary", "rules", "computed", "views")
+    for pack in sorted(PLANTED):
+        path = os.path.join(HERE, "packs", pack)
+        has = [n for n in ("app", "dictionary", "computed", "views") if os.path.exists(os.path.join(path, n + ".depth.csv"))]
+        _, data = rowapp.build(path)
+        extra = rowapp.read_csv(os.path.join(path, "dictionary.depth.csv"), required=False)
+        attrs = {d["attr"] for d in data["dictionary"]}
+        check(has and all(d["attr"] in attrs for d in extra), "%s: the sample's depth fields reach the gate (%s)" % (pack, ", ".join(has)))
+        check("synthetic depth" in data["app"].get("subtitle", ""), "%s: the page says its sample has synthetic depth" % pack)
+        new = {d["attr"] for d in extra} - {d["attr"] for d in rowapp.read_csv(os.path.join(path, "dictionary.csv"))}
+        tmp = tempfile.mkdtemp()   # someone's own rows: here, the sample without its depth-only fields
+        with open(os.path.join(path, "rows.csv"), newline="") as f, open(os.path.join(tmp, "rows.csv"), "w", newline="") as g:
+            g.writelines(line for i, line in enumerate(f) if i == 0 or line.split(",")[3] not in new)
+        _, own = rowapp.build(path, tmp)
+        check(not new & {d["attr"] for d in own["dictionary"]} and "synthetic depth" not in own["app"].get("subtitle", ""),
+              "%s: someone's own rows get the app definition without the sample's depth" % pack)
+    tmp = tempfile.mkdtemp()
+    crm = os.path.join(tmp, "crm")
+    shutil.copytree(os.path.join(HERE, "packs", "crm"), crm, ignore=shutil.ignore_patterns("out"))
+    with open(os.path.join(crm, "dictionary.depth.csv"), "a") as f:
+        f.write("amount,Expected contract value,decimal,EUR,,not sized yet,owner\n")
+    try:
+        rowapp.build(crm)
+        check(False, "depth: a depth file can't change a field's meaning (unit USD -> EUR)")
+    except SystemExit as e:
+        check("depth may only add fields" in str(e), "depth: a depth file can't change a field's meaning (unit USD -> EUR)")
+
+
+depth()
+
 extensions()
 
 adversarial()

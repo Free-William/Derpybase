@@ -1,1 +1,4 @@
 packs/*/out/store.json
+# Real-data examples: rows.csv and out/ are rebuilt from data/examples (make_rows.py, then rowapp.py)
+examples/*/rows.csv
+examples/*/out/

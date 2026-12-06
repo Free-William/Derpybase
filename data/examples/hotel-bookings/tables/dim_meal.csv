@@ -1,0 +1,6 @@
+meal_code,meaning
+BB,Bed and breakfast
+FB,Full board
+HB,Half board (breakfast and one other meal)
+SC,No meal package
+Undefined,No meal package (the authors: Undefined and SC mean the same)

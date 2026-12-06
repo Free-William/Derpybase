@@ -11,15 +11,15 @@
    your own (rename, describe, move to a folder, hide, from the right-click menu or the editor). Undo and redo all of it.
 4. **Build a dashboard** from six sheets and four layouts. The axis titles are your captions, so a rename shows up there.
 5. **Save** files the tool opens:
-   - Tableau: a `.twbx` holding the improved data source, one native worksheet per sheet and a real Tableau dashboard
+   - Tableau: a `.twbx` holding the improved data source, one native worksheet for each sheet you placed and a real Tableau dashboard
      (zones placed as you laid them out), plus the team's `.tds` edited in place, to publish over the old one.
-   - Power BI: a `.pbip` with the improved model and a "dashboard" report page holding native visuals where you placed
+   - Power BI: a zip holding a `.pbip` project with the improved model and a "dashboard" report page holding native visuals where you placed
      them, with the demo rows inside so it opens anywhere, plus the team's own model edited in place (still pointing at
      their warehouse; commit the changed `.tmdl` files and the diff is the review).
 
 Every field, column, table, measure, calculation and connection name is kept. Only captions, descriptions, folders,
 order, formats, default totals, drill paths and (one at a time, never in a "take all") hides change. Power BI names are
-never written: a suggested name is kept for the model's owner.
+never written: a suggested name is listed in the page's receipt for the model's owner, and nothing goes into the files.
 
 ![Your layer, made more useful](../../docs/images/bi-your-layer.gif)
 
@@ -52,29 +52,37 @@ The page writes the files in the browser with `writers.js`, a line-for-line port
 - **Tableau dashboard**: `<dashboards><dashboard>` with a fixed 1280×800 size, a layout-basic root zone, a title zone
   and one zone per sheet in Tableau's 100000-unit coordinates, and the matching `<window class='dashboard'>`. The shape
   follows dashboards saved by Tableau Desktop.
-- **Power BI page**: the kept visuals moved to your slots (the page height comes from the round trip's `_page_height`),
-  titled, the page renamed and made the active page.
+- **Power BI page**: a fixed 1280×720 page; the kept visuals moved to your spaces, titled, the page renamed and made the
+  active page.
 
-The `.twbx` and `.pbip` downloads are stored zips the page builds itself (CRC-32, fixed dates).
+The `.twbx` and Power BI downloads are stored zips the page builds itself (CRC-32, fixed dates). A TMDL file saved with a
+byte-order mark or Windows line ends keeps both, as P1b does.
+
+The Python modules' own guards (T1b's `untouched()`, P1b's `_sig` read-back) run on the browser's output in the tests
+and in `check_saved.py`; the page itself doesn't re-run them.
 
 ## Checked, and not yet
 
 Checked here:
 - **Twin:** `twin.py` reruns every approval set through the Python modules. Tableau output must match on canonical XML,
   Power BI byte for byte. The random sets include person edits, deliberately bad values and hides on fields the sheets
-  use. 40 of 40 match.
+  use. Each case also runs on a copy of the Power BI project saved with a byte-order mark and Windows line ends, compared
+  byte for byte. 40 of 40 match.
 - **Saved files** (`check_saved.py`, a second reader of what the browser downloaded): the `.tds` equals its twin and
   `untouched()` holds; the `.twbx` zip is sound (local headers agree with the central directory), its data source
-  equals the twin, it holds one dashboard whose zones name real worksheets and don't overlap, and its windows line up;
-  the Power BI team model equals its twin byte for byte, keeps every name, and its page holds every placed visual with
-  no overlap; both Power BI copies pass Microsoft's PBIR schemas and load in TOM. 38 of 38 checks pass.
-- **Browser:** 67 checks over the whole journey for both tools at 1280, 1440 and 1920 wide, with no console errors.
-  The rail, keyboard (1–5, Ctrl+Z, Ctrl+Y, Ctrl+S, /, Esc, Shift+F10), right-click menu, drag and press-then-place all
-  work.
+  equals the twin, it holds one dashboard whose zones name real worksheets, sit in the spaces `layouts.csv` gives them
+  and don't overlap, and its windows line up; the Power BI team model equals its twin byte for byte, keeps every name,
+  and its page holds every placed visual in its space; both Power BI copies pass Microsoft's PBIR schemas and load in
+  TOM. 41 of 41 checks pass with all three validators set; `YL_STRICT=1` turns a skipped validator into a failure.
+- **Browser:** 85 checks over the whole journey for both tools at 1280, 1440 and 1920 wide, with no console errors.
+  The rail, keyboard (1–5, Ctrl+Z, Ctrl+Y, Ctrl+S, /, Esc, Shift+F10, F2, arrow keys in the field lists), right-click
+  menu (it fits on screen), drag and press-then-place all work; focus comes back to the field after a menu or a rename;
+  a bundle take never replaces your own edit; a drop from outside the page is ignored.
 - **Parity floor:** every command in `parity.csv` is reached in no more actions than Tableau or Power BI need (rows
   N01, N03, N04, C01, W06, W08, E01 of `testing/usability/parity_floor.csv`), measured by the test, not claimed.
-- **Mutations:** 17 of 17 known-bad copies of the writers, page and checker are caught.
-- **Gamer check:** sound is off until you turn it on and stays mutable; "less motion" follows the system setting.
+- **Mutations:** 23 of 23 known-bad copies of the writers and the page are caught.
+- **Gamer check:** sound is off until you turn it on and stays mutable; sound and "less motion" are remembered, and
+  less motion also follows the system setting.
 
 Not yet:
 - Opening these exact files in Tableau Desktop and Power BI Desktop. The data source parts are T1b and P1b, which
@@ -82,5 +90,15 @@ Not yet:
 - Tableau's shape check flags R6 ("no `<columns>` list") on the workbook. The round trip's writer has made that choice
   since BEAST's Habitat 534 run, and the base workbook flags it too, so `check_saved.py` only fails on new findings.
 - A live connection: the page reads the team's files. Tableau's REST and Metadata APIs come with T6.
+
+Reviews (two fresh-context reviewers, Sonnet for code and claims and Fable for a gamer and usability check; both are
+Claude models, so a review from another family is still owed). Fixed at the cause: Windows line ends and byte-order marks were lost on save; the workbook's own
+refusal of a hide (its sheets use the field) went unsaid; a bundle take replaced your own edits; describing a measure
+added a stray default-total row; a foreign drop broke the dashboard; the field menu ran off the bottom; focus fell to
+the page after most actions; no F2 or double-click rename; numbers on the field card were all dollars; several texts
+were below 4.5:1 contrast; the sound and less-motion options vanished once you scrolled; `check_saved.py` never checked
+that sheets sit where you put them, and passed quietly with validators unset. Still open from the reviews: a
+multi-select in the field lists, an inline editor for descriptions at the field (today the menu jumps to the editor
+and comes back).
 
 Everything is invented (SYNTHETIC). Code Apache-2.0.

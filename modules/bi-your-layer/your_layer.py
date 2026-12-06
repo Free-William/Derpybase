@@ -216,11 +216,15 @@ def pbi_part(tmp, db_path, cat):
     res = P.run(pbip, os.path.join(tmp, "pbi-improve"), dw.semantic_rows(cat), cat)
     rows = blend.read_rows(os.path.join(tmp, "pbi-improve", "rows.csv"))
     inv = res["inventory"]
-    files = {}
+    files, eol = {}, {}
     for root, _d, fs in os.walk(proj):
         for fn in sorted(fs):
             full = os.path.join(root, fn)
-            files[os.path.relpath(full, proj).replace(os.sep, "/")] = open(full, encoding="utf-8").read()
+            rel = os.path.relpath(full, proj).replace(os.sep, "/")
+            # read as P1b reads: a byte-order mark and Windows line ends are set aside, and put back on write (writers.js YLW.eol)
+            files[rel], bom, nl = P._read(full)
+            if bom or nl != "\n":
+                eol[rel] = [bom, nl]
     demo = {}
     for k, v in files.items():
         if k.startswith(TM.NAME + ".SemanticModel/definition/tables/") and not os.path.basename(k).startswith(("LocalDateTable", "DateTableTemplate")):
@@ -246,7 +250,7 @@ def pbi_part(tmp, db_path, cat):
     for x in iss:
         issues.setdefault(x["subject"], []).append(x["kind"])
     return {
-        "name": TM.NAME, "files": files, "demo": demo, "page": PBI_PAGE, "visual_ids": {k: v["name"] for k, v in visuals.items()},
+        "name": TM.NAME, "files": files, "eol": eol, "demo": demo, "page": PBI_PAGE, "visual_ids": {k: v["name"] for k, v in visuals.items()},
         "definition": TM.NAME + ".SemanticModel/definition/", "inv": inv_out,
         "proposals": [{"subject": r["subject"], "attr": r["attr"], "value": blend.decode(r["attr"], r["value"]) if r["attr"] in ("hidden", "levels") else r["value"],
                        "origin": r["origin"], "note": r["note"]} for r in props],

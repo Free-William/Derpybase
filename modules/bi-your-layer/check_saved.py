@@ -22,6 +22,7 @@ Power BI, your model (zip): the semantic model is byte for byte what P1b writes 
 Power BI, the demo copy (zip): the same edits on the copy that carries the rows (every table file equal to your model's
   but for its partition), and TOM loads it.
 """
+import csv
 import glob
 import io
 import json
@@ -42,6 +43,19 @@ ROOT = YL.ROOT
 I, P = YL.I, YL.P
 CHECK = os.path.join(ROOT, "tools", "bi-check")
 RESULTS = []
+SKIPS = []
+# read layouts.csv here, not through the page or the builder: a second reader of where each space is
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "layouts.csv"), newline="", encoding="utf-8") as _f:
+    LAYOUTS = {r["id"]: [[float(v) for v in sl.split()] for sl in r["slots"].split("|")] for r in csv.DictReader(_f)}
+
+
+def skip(what):
+    SKIPS.append(what)
+    print("skip " + what)
+
+
+def near(got, want, tol):
+    return all(abs(g - w) <= tol for g, w in zip(got, want))
 
 
 def ok(name, cond, why=""):
@@ -111,6 +125,10 @@ def tableau(saved, base, runj):
         ok("twbx: the dashboard's zones are the chosen sheets, slot by slot", [zz.get("name") for zz in zs] == dash["sheets"], str([zz.get("name") for zz in zs]))
         rects = [tuple(int(zz.get(k)) for k in ("x", "y", "w", "h")) for zz in zs]
         ok("twbx: zones inside the dashboard, none overlapping", all(0 <= x and 0 <= y and x + w <= 100000 and y + h <= 100000 and w > 0 and h > 0 for x, y, w, h in rects) and not zones_overlap(rects), str(rects))
+        # where you put each sheet: its zone sits where layouts.csv puts that space (below the title band)
+        want = [LAYOUTS[dash["layout"]][i] for i in dash["slots"]]
+        got = [(x / 1e5, (y / 1e5 - 0.08) / 0.92, w / 1e5, h / 1e5 / 0.92) for x, y, w, h in rects]
+        ok("twbx: each zone sits in the space it was put in (layouts.csv)", len(got) == len(want) and all(near(g, wt, 0.04) for g, wt in zip(got, want)), "%s vs %s" % ([tuple(round(v, 3) for v in g) for g in got], want))
         ids = [zz.get("id") for zz in db.iter("zone")]
         ok("twbx: zone ids unique", len(ids) == len(set(ids)))
         wins = [(w.get("class"), w.get("name")) for w in root.findall("windows/window")]
@@ -131,7 +149,7 @@ def tableau(saved, base, runj):
             new = xerrs(tp) - xerrs(os.path.join(base, YL.WORKBOOK + ".twb"))
             ok("twbx: Tableau's XSD finds nothing the base workbook doesn't (advisory)", not new, "; ".join(sorted(new)[:3]))
         else:
-            print("skip twbx XSD (set DERPY_TWB_XSD to the schemas folder)")
+            skip("twbx XSD (set DERPY_TWB_XSD to the schemas folder)")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -197,10 +215,14 @@ def powerbi(saved, base, runj):
             vis = sorted(glob.glob(os.path.join(pdir, YL.PBI_PAGE, "visuals", "*", "visual.json")))
             got = sorted(os.path.basename(os.path.dirname(v)) for v in vis)
             ok("%s: exactly the chosen visuals" % tag, got == sorted(dash["visuals"]), str(got))
-            rects = []
+            rects, at = [], {}
             for v in vis:
                 pos = json.load(open(v))["position"]
                 rects.append((pos["x"], pos["y"], pos["width"], pos["height"]))
+                at[os.path.basename(os.path.dirname(v))] = (pos["x"] / pj["width"], pos["y"] / pj["height"], pos["width"] / pj["width"], pos["height"] / pj["height"])
+            want = {vid: LAYOUTS[dash["layout"]][i] for vid, i in zip(dash["visuals"], dash["slots"])}
+            ok("%s: each visual sits in the space it was put in (layouts.csv)" % tag, set(at) == set(want) and all(near(at[k], want[k], 0.05) for k in want),
+               "%s vs %s" % ({k: tuple(round(x, 3) for x in v) for k, v in at.items()}, want))
             ok("%s: visuals inside the page, none overlapping" % tag, all(x >= 0 and y >= 0 and x + w <= pj["width"] and y + h <= pj["height"] for x, y, w, h in rects) and not zones_overlap(rects), str(rects))
             ok("%s: the team's own page is still there" % tag, os.path.exists(os.path.join(pdir, "overview", "visuals", "paid", "visual.json")))
             sch = os.environ.get("DERPY_PBIR_SCHEMAS")
@@ -208,10 +230,10 @@ def powerbi(saved, base, runj):
                 c, outp = run(sys.executable, os.path.join(CHECK, "pbir_schema_check.py"), sch, root)
                 ok("%s: every report JSON passes Microsoft's schemas" % tag, c == 0 and "FAIL" not in outp, "\n".join(l for l in outp.splitlines() if "FAIL" in l)[:300])
             else:
-                print("skip %s PBIR schemas (set DERPY_PBIR_SCHEMAS)" % tag)
+                skip("%s PBIR schemas (set DERPY_PBIR_SCHEMAS)" % tag)
             t = tom(os.path.join(root, sm, "definition"))
             if t is None:
-                print("skip %s TOM (set DERPY_TOMCHECK)" % tag)
+                skip("%s TOM (set DERPY_TOMCHECK)" % tag)
             else:
                 ok("%s: Microsoft's TOM loads the model" % tag, not t.get("errors"), str(t.get("errors"))[:300])
         # the demo copy carries the same edits: every table file equal to yours once its partition is set aside
@@ -234,8 +256,9 @@ def main(saved, base):
     runj = json.load(open(os.path.join(saved, "run.json"), encoding="utf-8"))
     tableau(saved, base, runj)
     powerbi(saved, base, runj)
-    print("%d of %d checks pass" % (sum(RESULTS), len(RESULTS)))
-    return all(RESULTS)
+    print("%d of %d checks pass%s" % (sum(RESULTS), len(RESULTS), "; %d skipped: %s" % (len(SKIPS), ", ".join(SKIPS)) if SKIPS else ""))
+    # YL_STRICT=1: a skipped validator is a failure (what the README's counts assume)
+    return all(RESULTS) and not (SKIPS and os.environ.get("YL_STRICT") == "1")
 
 
 if __name__ == "__main__":

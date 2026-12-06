@@ -126,6 +126,39 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
     ok(`${tool}: Shift+F10 opens the field menu`, await page.evaluate(() => document.getElementById('ctx').classList.contains('on') && document.activeElement.closest('#ctx') !== null));
     await page.keyboard.press('Escape');
     ok(`${tool}: Escape closes it`, await page.evaluate(() => !document.getElementById('ctx').classList.contains('on')));
+    // review fixes: focus, the menu near the bottom, F2, arrows, your own edits, the workbook's refusals, the card's numbers
+    ok(`${tool}: Escape gives focus back to the field`, await page.evaluate(() => !!document.activeElement.closest('#pane-after')));
+    await page.keyboard.press('ArrowDown');
+    ok(`${tool}: the down arrow moves to the next field`, await page.evaluate(() => { const xs = [...document.querySelectorAll('#pane-after .ff')]; return xs.indexOf(document.activeElement) === 1 && xs.filter(x => x.tabIndex === 0).length === 1; }));
+    await page.keyboard.press('F2');
+    ok(`${tool}: F2 renames in place`, (await $t('#pane-after .ren').count()) === 1);
+    await page.keyboard.press('Escape');
+    ok(`${tool}: Escape leaves the name as it was, focus on the field`, (await $t('#pane-after .ren').count()) === 0 && await page.evaluate(() => !!document.activeElement.closest('#pane-after')));
+    const low = await page.evaluate(() => { const el = document.querySelector('#pane-after .ff'); el.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: 300, clientY: innerHeight - 12})); const r = document.getElementById('ctx').getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; });
+    ok(`${tool}: a menu opened near the bottom fits on screen`, low[0] >= 0 && low[1] <= low[2], low.join(' '));
+    await page.keyboard.press('Escape');
+    await page.click('#takes .take[data-o="ours"]');
+    if (tool === 'tableau') ok('tableau: taking a bundle again keeps your own rename', (await text(sel)).startsWith('Month of service'));
+    else ok('powerbi: taking a bundle again keeps your own description', await page.evaluate(([s]) => window.YL.st.powerbi.ap.some(r => r.subject === s && r.attr === 'description' && r.origin === 'person'), [t2]));
+    await page.locator('body').click({position: {x: 5, y: 600}}); await page.keyboard.press('Control+Z');
+    if (tool === 'tableau') {
+      const used = data.tableau.twb_inv.used.find(n => data.tableau.inv.fields.some(f => f.name === n && f.role !== 'measure'));
+      await page.evaluate(n => { const el = document.querySelector(`#pane-after .ff[data-s="field:${n}"]`); el.scrollIntoView({block: 'center'}); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5})); }, used);
+      await page.click('#ctx button:has-text("Hide it")');
+      ok('tableau: a hide on a field the sheets use is named as kept in the workbook', await page.evaluate(n => window.YL.st.tableau.refusedWb.has(`field:${n}|hidden`), used) && /not in the workbook/.test(await text('#receipt')), used);
+      await page.locator('body').click({position: {x: 5, y: 600}}); await page.keyboard.press('Control+Z');
+      await $t('#pane-after .ff[data-s="field:claim_count"]').hover();
+      const card = await text('#card');
+      ok('tableau: a count on the field card is not shown as dollars', /rows/.test(card) && !/\$/.test(card.replace(/Paid|paid/g, '')), card.slice(0, 160));
+    } else {
+      const m = await page.evaluate(() => [...document.querySelectorAll('#e-field option')].find(o => o.value.startsWith('measure:')).value);
+      await page.selectOption('#e-field', m); await page.dispatchEvent('#e-field', 'change');
+      ok('powerbi: a measure has no default-total box (only columns do)', (await $t('#e-summarize').count()) === 0);
+      const n0 = await page.evaluate(() => window.YL.st.powerbi.ap.length);
+      await page.fill('#e-description', 'A measure, described by a person.'); await page.click('#e-save');
+      ok('powerbi: describing a measure keeps one row, nothing else', await page.evaluate(([n0, m]) => { const ap = window.YL.st.powerbi.ap; void n0; return ap.filter(r => r.subject === m && r.origin === 'person').map(r => r.attr).join() === 'description' && !ap.some(r => r.subject === m && r.attr === 'summarize'); }, [n0, m]));
+      await page.locator('body').click({position: {x: 5, y: 600}}); await page.keyboard.press('Control+Z');
+    }
     // 4 · the dashboard: layout, drag, press-then-place, keyboard, title
     const layout = tool === 'tableau' ? 'grid' : 'hero';
     await page.click(`#lays .lay[data-l="${layout}"]`);
@@ -134,6 +167,8 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
     await page.click('#tiles .tile[data-t="t_month"]'); await page.click('#canvas .slot[data-i="1"]');
     await $t('#tiles .tile[data-t="t_setting"]').focus(); await page.keyboard.press('Enter');
     await $t('#canvas .slot[data-i="2"]').focus(); await page.keyboard.press('Enter');
+    await page.evaluate(() => { const dt = new DataTransfer(); dt.setData('text/plain', 'hello'); document.querySelector('#canvas .slot[data-i="0"]').dispatchEvent(new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer: dt})); });
+    ok(`${tool}: a drop from outside the page is not a sheet`, await page.evaluate(() => window.YL.st[window.YL.tool].slots[0] === 't_payer'));
     ok(`${tool}: press-then-place and the keyboard both place sheets`, await page.evaluate(() => { const s = window.YL.st[window.YL.tool].slots; return s[1] === 't_month' && s[2] === 't_setting'; }));
     const labels = await text('#canvas .slot[data-i="0"] .flds');
     if (tool === 'tableau') ok('tableau: the sheet shows its fields by their new captions', /^Payer · /.test(labels), labels);
@@ -156,7 +191,7 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
       const sheets = idx.map(([t]) => D.tiles.find(x => x.id === t).title);
       return {approved: st.ap.map(r => ({subject: r.subject, attr: r.attr, value: r.value, origin: r.origin})),
         dash: {title, sheets, title_written: L.dashboardTitle(title, sheets), all_sheets: D.tiles.map(t => t.title),
-          visuals: idx.map(([t]) => D.powerbi.visual_ids[t]), layout}};
+          visuals: idx.map(([t]) => D.powerbi.visual_ids[t]), layout, slots: idx.map(([, i]) => i)}};
     }, [tool, layout, title]);
   }
   // the page at three widths: nothing wider than the window, the rail readable

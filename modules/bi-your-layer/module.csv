@@ -13,5 +13,5 @@ panel,"your_layer.html|Your semantic layer, made more useful|BI module · Tablea
 command,"python modules/bi-your-layer/your_layer.py build OUT && python modules/bi-your-layer/make_page.py OUT"
 tests,"node modules/bi-your-layer/test_your_layer.js OUT; node modules/bi-your-layer/test_twin.js OUT 40; node modules/bi-your-layer/mutations.js OUT"
 status_design,proposed
-status_source,"twin-tested against bi-improve and pbi-improve; fresh-context reviews pending"
+status_source,"twin-tested against bi-improve and pbi-improve; two fresh-context reviews applied"
 status_run,"not yet opened in Tableau or Power BI Desktop"

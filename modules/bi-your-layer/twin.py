@@ -84,6 +84,24 @@ def check(cases, base):
                         b_ = open(os.path.join(base, "pbi-team", rel), encoding="utf-8").read()
                         if a != b_:
                             notes.append("pbi %s: Python changed it, the browser didn't" % rel)
+            # the same rows on a copy with a byte-order mark and Windows line ends: P1b keeps both, and so must the page
+            crdir = os.path.join(d, "pbicrlf")
+            if os.path.isdir(crdir):
+                proj = os.path.join(tmp, "crlf")
+                shutil.copytree(os.path.join(base, "pbi-team"), proj)
+                for root, _ds, fs in os.walk(proj):
+                    for fn in fs:
+                        if fn.endswith(".tmdl"):
+                            q = os.path.join(root, fn)
+                            t = open(q, encoding="utf-8").read()
+                            open(q, "wb").write(b"\xef\xbb\xbf" + t.replace("\n", "\r\n").encode("utf-8"))
+                out2 = os.path.join(tmp, "out-crlf")
+                pbi_twin(proj, [r for r in approved if r["tool"] == "powerbi"], out2)
+                for root, _ds, fs in os.walk(crdir):
+                    for fn in fs:
+                        rel = os.path.relpath(os.path.join(root, fn), crdir)
+                        if open(os.path.join(root, fn), "rb").read() != open(os.path.join(out2, rel), "rb").read():
+                            notes.append("pbi (BOM + CRLF) %s differs byte for byte" % rel)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         n_t = sum(1 for r in approved if r["tool"] == "tableau")

@@ -1,0 +1,92 @@
+{
+  "dataRoles": [
+    {
+      "name": "channel",
+      "displayName": "Channel",
+      "kind": "Grouping"
+    },
+    {
+      "name": "step",
+      "displayName": "Step",
+      "kind": "Grouping"
+    },
+    {
+      "name": "pattern",
+      "displayName": "Pattern",
+      "kind": "Grouping"
+    },
+    {
+      "name": "pitch",
+      "displayName": "Pitch",
+      "kind": "Grouping"
+    },
+    {
+      "name": "velocity",
+      "displayName": "Velocity",
+      "kind": "Measure"
+    }
+  ],
+  "dataViewMappings": [
+    {
+      "conditions": [
+        {
+          "channel": {
+            "max": 1
+          },
+          "step": {
+            "max": 1
+          },
+          "pattern": {
+            "max": 1
+          },
+          "pitch": {
+            "max": 1
+          },
+          "velocity": {
+            "max": 1
+          }
+        }
+      ],
+      "table": {
+        "rows": {
+          "select": [
+            {
+              "for": {
+                "in": "channel"
+              }
+            },
+            {
+              "for": {
+                "in": "step"
+              }
+            },
+            {
+              "for": {
+                "in": "pattern"
+              }
+            },
+            {
+              "for": {
+                "in": "pitch"
+              }
+            },
+            {
+              "for": {
+                "in": "velocity"
+              }
+            }
+          ],
+          "dataReductionAlgorithm": {
+            "window": {
+              "count": 30000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "privileges": [],
+  "objects": {},
+  "supportsKeyboardFocus": true,
+  "supportsLandingPage": true
+}

@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// The whole loop, done the way a person does it, in a real browser, for both tools: import the team's layer, see it,
+// take proposals and write your own (right-click menus, rename in place, the editor, undo and redo), lay out a
+// dashboard (drag, press-then-place, keyboard), and save. Then check_saved.py reads the four downloads as a second
+// reader. Along the way it counts the actions each task took against parity.csv (never more than Tableau or Power BI
+// need), and checks the page at three widths. Run:
+//   python3 your_layer.py build OUT && python3 make_page.py OUT && node test_your_layer.js OUT
+const fs = require('fs'), path = require('path'), os = require('os'), {execFileSync} = require('child_process');
+const {chromium} = require('playwright');
+const OUT = path.resolve(process.argv[2] || 'out'), HERE = __dirname;
+const PAGE = 'file://' + path.join(OUT, process.env.YL_PAGE || 'your_layer.html');
+let fails = 0, passes = 0;
+function ok(name, cond, why) { if (cond) passes++; else fails++; console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${cond ? '' : '  (' + (why || '') + ')'}`); return cond; }
+const parity = fs.readFileSync(path.join(HERE, 'parity.csv'), 'utf8').trim().split('\n').slice(1).map(l => {
+  const c = l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(x => x.replace(/,$/, '').replace(/^"|"$/g, ''));
+  return {id: c[0], task: c[1], tab: c[3], pbi: c[4], ours: +c[6]};
+});
+const measured = {};
+function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
+
+(async () => {
+  const data = JSON.parse(fs.readFileSync(path.join(OUT, 'data.json'), 'utf8'));
+  const saved = fs.mkdtempSync(path.join(os.tmpdir(), 'yl-saved-'));
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({viewport: {width: 1440, height: 900}, acceptDownloads: true, reducedMotion: 'reduce'});
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(PAGE);
+  const $t = s => page.locator(s);
+  const text = async s => (await $t(s).first().textContent()).trim();
+  async function saveVia(key) {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`#saves .fl button[data-k="${key}"]`)]);
+    const p = path.join(saved, dl.suggestedFilename()); await dl.saveAs(p); return p;
+  }
+  const meter = async i => +(await text(`.meter .v[data-k="${i}"]`)).replace('%', '');
+  const run = {};
+
+  for (const tool of ['tableau', 'powerbi']) {
+    console.log(`\n# ${tool}`);
+    if (tool === 'powerbi') await page.click('#tool-powerbi');
+    ok(`${tool}: steps 2 to 5 wait for the import`, await page.evaluate(() => ['s2', 's3', 's4', 's5'].every(id => document.getElementById(id).inert)));
+    // 1 · import
+    await page.click('#go-import');
+    await page.waitForFunction(() => window.YL.st[window.YL.tool].imported);
+    const nums = (await $t('#readlog .num').allTextContents()).map(s => +s.replace(/,/g, ''));
+    const T = data.tableau, PB = data.powerbi;
+    const want = tool === 'tableau' ? [T.inv.fields.length, T.inv.tables.length, T.inv.relationships.length, T.inv.fields.filter(f => f.kind === 'calc').length, T.gather.statements, T.gather.profile_rows]
+      : [PB.inv.tables.filter(t => !t.auto_date).length];
+    ok(`${tool}: the import log reads the file's own counts`, want.every((n, i) => nums[i] === n), `${nums} vs ${want}`);
+    ok(`${tool}: steps open after the import`, await page.evaluate(() => !document.getElementById('s3').inert));
+    ok(`${tool}: the model map draws every table`, (await $t('#map .tn').count()) === (tool === 'tableau' ? new Set(T.inv.fields.map(f => f.table).filter(Boolean)).size : PB.inv.tables.filter(t => !t.auto_date).length));
+    // 2 · see it: a field card on hover, a table filter from the map
+    await $t('#pane-after .ff').first().hover();
+    ok(`${tool}: hovering a field shows its card`, /kept/.test(await text('#card .fsub')));
+    await $t('#map .tn').first().click();
+    const filtered = await $t('#pane-after .ff').count();
+    await $t('#map .tn').first().click();
+    ok(`${tool}: a table on the map filters the panes, and a second press clears it`, filtered < (await $t('#pane-after .ff').count()));
+    // search the field list: press /, type (Y05: 1 action)
+    await page.locator('body').click({position: {x: 5, y: 600}});
+    await page.keyboard.press('/'); depth('Y05', 1);
+    ok(`${tool}: / goes to the field search`, await page.evaluate(() => document.activeElement.id === 'fsearch'));
+    await page.keyboard.type(tool === 'tableau' ? 'paid' : 'payer');
+    const hits = await $t('#pane-after .ff').count();
+    ok(`${tool}: the panes narrow as you type`, hits > 0 && hits < 10, String(hits));
+    await page.fill('#fsearch', '');
+    await page.dispatchEvent('#fsearch', 'input');
+    // 3 · enrich
+    const d0 = await meter(0), p0 = +(await text(`.meter .v[data-k="4"]`));
+    await page.click('#takes .take[data-o="ours"]'); depth('Y09', 1);
+    const d1 = await meter(0);
+    ok(`${tool}: taking our layer raises "Described"`, d1 > d0, `${d0} -> ${d1}`);
+    const nOurs = (tool === 'tableau' ? T : PB).proposals.filter(p => ['derpybase', 'ours'].includes(p.origin) && p.attr !== 'hidden' && p.attr !== 'suggested_name').length;
+    ok(`${tool}: every proposal from our layer is taken (hides and names left alone)`, (await page.evaluate(() => window.YL.st[window.YL.tool].ap.filter(r => ['derpybase', 'ours'].includes(r.origin)).length)) === nOurs);
+    await page.click('#takes .take[data-o="rule"]');
+    const p1 = +(await text(`.meter .v[data-k="4"]`));
+    ok(`${tool}: problems left go down`, p1 < p0, `${p0} -> ${p1}`);
+    ok(`${tool}: no hide came in a bundle`, await page.evaluate(() => !window.YL.st[window.YL.tool].ap.some(r => r.attr === 'hidden')));
+    if (tool === 'tableau') {
+      await page.click('#takes .take[data-o="llm"]');
+      ok('tableau: with our layer and the plain rules both taken, no caption is refused', await page.evaluate(() => [...(window.YL.st.tableau.refused || new Map()).keys()].every(k => !k.endsWith('|caption'))),
+        await page.evaluate(() => [...(window.YL.st.tableau.refused || new Map()).entries()].join('; ')));
+    }
+    // rename in place (Y01): right-click the field, Rename, type, Enter
+    const target = tool === 'tableau' ? 'field:svc_month' : 'column:fct_claim[svc_month]';
+    const sel = `#pane-after .ff[data-s="${target}"]`;
+    await $t(sel).scrollIntoViewIfNeeded();
+    await $t(sel).click({button: 'right'});
+    await page.click('#ctx button:has-text("' + (tool === 'tableau' ? 'Rename' : 'Suggest a name') + '")'); depth('Y01', 2);
+    await page.keyboard.press('Control+A'); await page.keyboard.type('Month of service'); await page.keyboard.press('Enter');
+    if (tool === 'tableau') ok('tableau: rename shows the new caption where it sits', (await text(sel)).startsWith('Month of service'));
+    else ok('powerbi: a suggested name is kept for the owner, the name stays', (await text(sel)).startsWith('svc_month') && await page.evaluate(() => window.YL.st.powerbi.ap.some(r => r.attr === 'suggested_name' && r.value === 'Month of service')));
+    if (tool === 'tableau') {      // the same caption twice is refused, in words
+      const other = '#pane-after .ff[data-s="field:paid_month"]';
+      await $t(other).click({button: 'right'}); await page.click('#ctx button:has-text("Rename")');
+      await page.keyboard.press('Control+A'); await page.keyboard.type('Month of service'); await page.keyboard.press('Enter');
+      ok('tableau: a caption another field has is refused, in words', /already the caption/.test(await text('#toast')) && !(await text(other)).startsWith('Month of service'));
+    }
+    // describe (Y03) and folder (Y04) through the menu, then the editor
+    const t2 = tool === 'tableau' ? 'field:load_batch' : 'column:fct_claim[load_batch]';
+    await $t(`#pane-after .ff[data-s="${t2}"]`).scrollIntoViewIfNeeded();
+    await $t(`#pane-after .ff[data-s="${t2}"]`).click({button: 'right'});
+    await page.click('#ctx button:has-text("Describe")'); depth('Y03', 2);
+    await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'e-description');
+    await page.keyboard.type('The batch that loaded the row. For lineage only; never a filter on a report.');
+    await page.fill('#e-folder', tool === 'tableau' ? 'Lineage' : 'Lineage\\Loads'); depth('Y04', 2);
+    await page.click('#e-save');
+    ok(`${tool}: the description and folder are yours`, await page.evaluate(([s]) => ['description', 'folder'].every(a => window.YL.st[window.YL.tool].ap.some(r => r.subject === s && r.attr === a && r.origin === 'person')), [t2]));
+    // hide (Y02) from the menu, then undo and redo it (Y06)
+    const t3 = tool === 'tableau' ? 'field:loaded_at' : 'column:fct_claim[paid_date]';
+    await $t(`#pane-after .ff[data-s="${t3}"]`).scrollIntoViewIfNeeded();
+    await $t(`#pane-after .ff[data-s="${t3}"]`).click({button: 'right'});
+    await page.click('#ctx button:has-text("Hide it")'); depth('Y02', 2);
+    ok(`${tool}: a hidden field leaves the list`, (await $t(`#pane-after .ff[data-s="${t3}"]`).count()) === 0);
+    await page.locator('body').click({position: {x: 5, y: 600}});
+    await page.keyboard.press('Control+Z'); depth('Y06', 1);
+    ok(`${tool}: Ctrl+Z brings it back`, (await $t(`#pane-after .ff[data-s="${t3}"]`).count()) === 1);
+    await page.keyboard.press('Control+Y');
+    ok(`${tool}: Ctrl+Y hides it again`, (await $t(`#pane-after .ff[data-s="${t3}"]`).count()) === 0);
+    // the field menu by keyboard: Shift+F10 on a focused field, arrows, Escape
+    await $t('#pane-after .ff').first().focus(); await page.keyboard.press('Shift+F10');
+    ok(`${tool}: Shift+F10 opens the field menu`, await page.evaluate(() => document.getElementById('ctx').classList.contains('on') && document.activeElement.closest('#ctx') !== null));
+    await page.keyboard.press('Escape');
+    ok(`${tool}: Escape closes it`, await page.evaluate(() => !document.getElementById('ctx').classList.contains('on')));
+    // 4 · the dashboard: layout, drag, press-then-place, keyboard, title
+    const layout = tool === 'tableau' ? 'grid' : 'hero';
+    await page.click(`#lays .lay[data-l="${layout}"]`);
+    await $t('#tiles .tile[data-t="t_payer"]').dragTo($t('#canvas .slot[data-i="0"]')); depth('Y08', 1);
+    ok(`${tool}: a dragged sheet lands in its space`, await page.evaluate(() => window.YL.st[window.YL.tool].slots[0] === 't_payer'));
+    await page.click('#tiles .tile[data-t="t_month"]'); await page.click('#canvas .slot[data-i="1"]');
+    await $t('#tiles .tile[data-t="t_setting"]').focus(); await page.keyboard.press('Enter');
+    await $t('#canvas .slot[data-i="2"]').focus(); await page.keyboard.press('Enter');
+    ok(`${tool}: press-then-place and the keyboard both place sheets`, await page.evaluate(() => { const s = window.YL.st[window.YL.tool].slots; return s[1] === 't_month' && s[2] === 't_setting'; }));
+    const labels = await text('#canvas .slot[data-i="0"] .flds');
+    if (tool === 'tableau') ok('tableau: the sheet shows its fields by their new captions', /^Payer · /.test(labels), labels);
+    else ok('powerbi: the visual shows its fields by their names', /payer_name · Total Paid/.test(labels), labels);
+    ok(`${tool}: every placed sheet draws`, (await $t('#canvas .slot.full svg, #canvas .slot.full table, #canvas .slot.full .dv-heat, #canvas .slot.full .dv').count()) >= 3);
+    const title = tool === 'tableau' ? 'Where the money goes, by payer' : 'Paid, by plan and month';
+    await page.fill('#dtitle', title);
+    await page.dispatchEvent('#dtitle', 'input');
+    // 5 · save
+    const files = tool === 'tableau' ? ['twbx', 'tds'] : ['pbi-demo', 'pbi-team'];
+    for (const k of files) await saveVia(k);
+    await page.locator('body').click({position: {x: 5, y: 600}});
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Control+S')]); depth('Y07', 1);
+    ok(`${tool}: Ctrl+S saves the main file`, dl.suggestedFilename() === (tool === 'tableau' ? data.tableau.twb_name.replace('.twb', '.twbx') : data.powerbi.name + ' - dashboard (rows inside).zip'), dl.suggestedFilename());
+    ok(`${tool}: every step shows done`, (await $t('.step.done').count()) === 5);
+    ok(`${tool}: the receipt counts what the file holds`, /field/.test(await text('#receipt ul')));
+    run[tool] = await page.evaluate(([tool, layout, title]) => {
+      const st = window.YL.st[tool], L = window.YLW, D = JSON.parse(document.getElementById('yldata').textContent);
+      const idx = st.slots.map((t, i) => [t, i]).filter(([t]) => t);
+      const sheets = idx.map(([t]) => D.tiles.find(x => x.id === t).title);
+      return {approved: st.ap.map(r => ({subject: r.subject, attr: r.attr, value: r.value, origin: r.origin})),
+        dash: {title, sheets, title_written: L.dashboardTitle(title, sheets), all_sheets: D.tiles.map(t => t.title),
+          visuals: idx.map(([t]) => D.powerbi.visual_ids[t]), layout}};
+    }, [tool, layout, title]);
+  }
+  // the page at three widths: nothing wider than the window, the rail readable
+  for (const w of [1280, 1440, 1920]) {
+    await page.setViewportSize({width: w, height: 900});
+    ok(`no sideways scroll at ${w}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }
+  ok('no errors in the console', !errors.length, errors.join(' | '));
+  await browser.close();
+  // parity: never deeper than Tableau or Power BI
+  console.log('\n# parity (actions from rest until the command runs or its editor opens)');
+  parity.forEach(r => {
+    const m = measured[r.id], lim = [r.tab, r.pbi].filter(x => x !== 'missing').map(Number);
+    ok(`${r.id} ${r.task}: ${m} action${m === 1 ? '' : 's'} (Tableau ${r.tab}, Power BI ${r.pbi})`, m !== undefined && m === r.ours && (!lim.length || m <= Math.min(...lim)), `measured ${m}, parity.csv says ${r.ours}`);
+  });
+  fs.writeFileSync(path.join(saved, 'run.json'), JSON.stringify(run));
+  console.log(`\n# the saved files, read by check_saved.py (${saved})`);
+  let out = '';
+  try { out = execFileSync('python3', [path.join(HERE, 'check_saved.py'), saved, path.join(OUT, 'base')], {encoding: 'utf8'}); }
+  catch (e) { out = (e.stdout || '') + (e.stderr || ''); fails++; }
+  process.stdout.write(out);
+  console.log(`\nbrowser checks: ${passes} pass, ${fails} fail`);
+  process.exit(fails ? 1 : 0);
+})();

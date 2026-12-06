@@ -126,12 +126,12 @@
       const i = s.indexOf(':'), kind = i < 0 ? s : s.slice(0, i), name = i < 0 ? '' : s.slice(i + 1);
       for (const [a, r] of attrs) {
         if (a.startsWith('_')) continue;
-        if (kind === 'field' && !(name in byname)) { rep.held.push({subject: s, why: `no field named [${name}] in this data source`}); continue; }
+        if (kind === 'field' && !(name in byname)) { rep.held.push({subject: s, attr: a, why: `no field named [${name}] in this data source`}); continue; }
         if ((kind === 'field' && !WRITABLE_T.includes(a)) || (kind === 'drill' && !['levels', 'folder'].includes(a)) || !['field', 'drill'].includes(kind)) {
-          rep.refused.push({subject: s, why: `${a} isn't something this module writes`}); continue;
+          rep.refused.push({subject: s, attr: a, why: `${a} isn't something this module writes`}); continue;
         }
         const [v, why] = checkValueT(a, r.value);
-        if (why) { rep.refused.push({subject: s, why}); continue; }
+        if (why) { rep.refused.push({subject: s, attr: a, why}); continue; }
         const k = key(kind, name);
         if (!want.has(k)) want.set(k, {});
         want.get(k)[a] = v;
@@ -169,7 +169,7 @@
     const used = new Set(inv.used);
     for (const [n, w] of want) {
       if (!isDrillKey(n) && w.hidden === true && !byname[n].hidden && used.has(n)) {
-        rep.refused.push({subject: 'field:' + n, why: `a sheet in this workbook uses [${n}]; hiding it would break that sheet`}); delete w.hidden;
+        rep.refused.push({subject: 'field:' + n, attr: 'hidden', why: `a sheet in this workbook uses [${n}]; hiding it would break that sheet`}); delete w.hidden;
       }
     }
     const caps = {};
@@ -177,7 +177,7 @@
       const w = want.get(f.name) || {};
       if (('hidden' in w ? w.hidden : f.hidden) === true) return;
       let cap = 'caption' in w ? w.caption : (f.caption || f.name);
-      if (cap in caps) { rep.refused.push({subject: 'field:' + f.name, why: `caption '${cap}' is already used by [${caps[cap]}]`}); delete w.caption; cap = f.caption || f.name; }
+      if (cap in caps) { rep.refused.push({subject: 'field:' + f.name, attr: 'caption', why: `caption '${cap}' is already used by [${caps[cap]}]`}); delete w.caption; cap = f.caption || f.name; }
       caps[cap] = f.name;
     });
     const cols = {}; kids(ds).filter(c => baseTag(c.tagName) === 'column' && c.tagName === 'column').forEach(c => { cols[unbr(c.getAttribute('name'))] = c; });
@@ -192,7 +192,7 @@
       if (!Object.keys(need).length) return;
       let c = cols[f.name];
       if (!c) {
-        if (!(f.datatype in TYPE)) { rep.refused.push({subject: 'field:' + f.name, why: `a ${f.datatype} field has no <column> to carry this`}); return; }
+        if (!(f.datatype in TYPE)) { rep.refused.push({subject: 'field:' + f.name, attr: '*', why: `a ${f.datatype} field has no <column> to carry this`}); return; }
         c = doc.createElement('column');
         c.setAttribute('datatype', TYPE[f.datatype]); c.setAttribute('name', `[${f.name}]`); c.setAttribute('role', f.role);
         c.setAttribute('type', f.role === 'measure' ? 'quantitative' : (['string', 'boolean'].includes(f.datatype) ? 'nominal' : 'ordinal'));

@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narrow, then explore · DERPYBase</title>
+<!-- SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. Data: CC BY 4.0, Antonio, Almeida and Nunes (2019). -->
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f5f2; --s1:#ffffff; --s2:#f1efea; --line:#e2ded6; --ink:#191919; --ink2:#575757; --ink3:#666666;
+  --key:#257de0; --key-d:#1b64be; --key-soft:#dcebfc; --canc:#f47230; --canc-ink:#b44a12; --ghost:#b9b5ad;
+  --tall:#5a3fd0; --tall-soft:#ece8fd; --star:#0b7a5c; --star-soft:#dff4ec; --held:#9a6700; --held-soft:#fff3d6;
+  --focus:#1757ac; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05); --r:10px;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#121212; --s1:#1c1c1c; --s2:#242424; --line:#343434; --ink:#efefef; --ink2:#b4b4b4; --ink3:#9c9c9c;
+  --key:#338ced; --key-d:#6aabf1; --key-soft:#16304f; --canc:#e76624; --canc-ink:#f2a07a; --ghost:#5d5d5d;
+  --tall:#9887ef; --tall-soft:#2a2547; --star:#3ccf9c; --star-soft:#163a2e; --held:#e2b23c; --held-soft:#3a2f12;
+  --focus:#84b9f3; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-size:14px;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header.top{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--s1);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.2px}
+header.top h1 small{font-weight:500;color:var(--ink2);font-size:13px;margin-left:8px}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--s1);border-radius:8px;padding:6px 11px;display:inline-flex;align-items:center;gap:6px;transition:transform .12s cubic-bezier(.2,.8,.2,1),background .15s,border-color .15s,box-shadow .15s}
+.btn:hover{border-color:var(--ink3);box-shadow:var(--shadow);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn[aria-pressed="true"]{background:var(--key-soft);border-color:var(--key)}
+.btn.primary{background:var(--key);border-color:var(--key);color:#fff}
+.btn.primary:hover{background:var(--key-d)}
+.btn.small{padding:3px 8px;font-size:12.5px;border-radius:7px}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.menu{position:relative}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--s1);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px;min-width:300px;z-index:40;display:none;transform-origin:top right}
+.menu.open .pop{display:block;animation:pop .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+.pop button.item{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px}
+.pop button.item:hover,.pop button.item:focus-visible{background:var(--s2)}
+.pop button.item b{display:block;font-weight:600}
+.pop button.item span{color:var(--ink2);font-size:12.5px}
+
+main.wb{display:grid;grid-template-columns:minmax(300px,360px) minmax(220px,260px) 1fr;gap:28px;padding:18px;align-items:start;position:relative}
+.pane{background:var(--s1);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);position:relative;z-index:2;min-width:0}
+.pane>h2{margin:0;padding:12px 14px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.pane>h2 .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--s1);font-size:11.5px;letter-spacing:0}
+.pane .sub{padding:0 14px 10px;color:var(--ink2);font-size:12.5px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;letter-spacing:.1px;text-transform:none;white-space:nowrap}
+.badge.tall{background:var(--tall-soft);color:var(--tall)}
+.badge.star{background:var(--star-soft);color:var(--star)}
+.badge.held{background:var(--held-soft);color:var(--held)}
+#flowsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+#flowsvg path.base{fill:none;stroke:var(--line);stroke-width:3}
+#flowsvg path.run{fill:none;stroke:var(--key);stroke-width:3;stroke-linecap:round;stroke-dasharray:14 400;stroke-dashoffset:414;opacity:0}
+#flowsvg path.run.go{animation:run .7s cubic-bezier(.4,0,.2,1)}
+#flowsvg path.run.back{stroke:var(--tall)}
+@keyframes run{0%{opacity:1;stroke-dashoffset:414}90%{opacity:1}100%{opacity:0;stroke-dashoffset:0}}
+
+/* 1 narrow */
+.conds{padding:0 10px 4px;display:flex;flex-direction:column;gap:10px}
+.cond{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:8px 9px 9px;position:relative;animation:slidein .28s cubic-bezier(.2,.8,.2,1)}
+.cond.tallattr{border-left:4px solid var(--tall)}
+.cond.starattr{border-left:4px solid var(--star)}
+@keyframes slidein{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cond .row1{display:flex;gap:6px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.dsseg button{padding:5px 10px;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.dsseg button[aria-pressed="true"] .badge{background:var(--s1)}
+.seg button{border:0;background:none;padding:3px 8px;font-size:12px;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--s1);font-weight:600}
+.cond select{border:1px solid var(--line);border-radius:7px;padding:3px 6px;background:var(--s1);max-width:170px}
+.cond .x{margin-left:auto;border:0;background:none;color:var(--ink3);font-size:17px;line-height:1;padding:2px 6px;border-radius:6px}
+.cond .x:hover{background:var(--s2);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:3px 9px 3px 9px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden;transition:transform .12s cubic-bezier(.2,.8,.2,1),border-color .15s,background .15s}
+.chip:hover{border-color:var(--ink3);transform:translateY(-1px)}
+.chip:active{transform:scale(.95)}
+.chip .n{color:var(--ink3);font-variant-numeric:tabular-nums;font-size:11.5px}
+.chip .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--key);opacity:.55}
+.chip[aria-pressed="true"]{background:var(--key);border-color:var(--key);color:#fff}
+.chip[aria-pressed="true"] .n{color:#e8f1fd}
+.chip[aria-pressed="true"] .bar{background:#fff}
+.chip.zero{color:var(--ink3);border-style:dotted}
+.chip.more{border-style:dashed;color:var(--ink2)}
+.vsearch{width:100%;margin:6px 0 2px;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--s1);font-size:12.5px}
+.step{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--ink2)}
+.step .track{flex:1;height:6px;border-radius:3px;background:var(--s2);overflow:hidden}
+.step .fill{height:100%;background:var(--key);border-radius:3px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.step b{color:var(--ink);font-variant-numeric:tabular-nums}
+.addrow{padding:4px 10px 10px;display:flex;gap:8px;align-items:center}
+#addmenu .pop{position:fixed;right:auto;max-height:min(430px,70vh);overflow:auto;min-width:280px;transform-origin:top left}
+.pop .grp{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);padding:8px 10px 3px;display:flex;gap:6px;align-items:center}
+.expr{margin:0 10px 12px;background:var(--s2);border-radius:8px;padding:8px 10px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word;position:relative}
+.expr .lbl{display:block;font:600 10.5px/1.2 ui-sans-serif,system-ui,sans-serif;color:var(--ink2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.empty{padding:6px 14px 12px;color:var(--ink2);font-size:13px}
+
+/* 2 keys */
+.big{padding:4px 14px 0;font-size:38px;font-weight:750;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.05}
+.big.pulse{animation:bump .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes bump{40%{transform:scale(1.06);color:var(--key)}}
+.big+div{padding:2px 14px 10px;color:var(--ink2);font-size:12.5px}
+.funnel{display:flex;align-items:flex-end;gap:4px;height:56px;padding:0 14px;margin-bottom:6px}
+.funnel div{flex:1;max-width:30px;background:var(--key);border-radius:4px 4px 0 0;min-height:2px;transition:height .45s cubic-bezier(.2,.8,.2,1);position:relative}
+.funnel div.all{background:var(--ghost)}
+.funnel div:hover{filter:brightness(1.1)}
+.pix{padding:0 14px 4px;position:relative}
+.pix canvas{width:100%;display:block;border-radius:6px;background:var(--s2);image-rendering:auto;cursor:crosshair}
+.pixcap{padding:0 14px 10px;color:var(--ink3);font-size:11.5px}
+.keyacts{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
+.keyacts .btn{font-size:12.5px;padding:4px 9px}
+details.rcpt{margin:0 14px 14px;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--ink2)}
+details.rcpt summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details.rcpt dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:3px 8px}
+details.rcpt dt{color:var(--ink3)} details.rcpt dd{margin:0;word-break:break-all}
+
+/* 3 explore */
+.fbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:0 14px 10px;min-height:30px}
+.fchip{border:1px solid var(--star);background:var(--star-soft);color:var(--star);border-radius:999px;padding:2px 6px 2px 10px;font-size:12.5px;display:inline-flex;gap:4px;align-items:center;animation:pop .16s}
+.fchip button{border:0;background:none;color:inherit;padding:0 4px;font-size:15px;line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;padding:0 14px 12px}
+.kpi{border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;background:var(--s1);transition:box-shadow .2s}
+.kpi .l{font-size:12px;color:var(--ink2)}
+.kpi .v{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.kpi .e{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.kpi .e b{font-weight:600;color:var(--ink2)}
+.kpi.flash{box-shadow:0 0 0 2px var(--key-soft),var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 14px}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:9px 10px 8px;min-width:0;position:relative}
+.card.wide{grid-column:1/-1}
+.card h3{margin:0 0 4px;font-size:13px;font-weight:650;display:flex;align-items:center;gap:8px}
+.card h3 .sp{flex:1}
+.card h3 .tt{border:0;background:none;color:var(--ink2);font-size:11.5px;padding:2px 6px;border-radius:5px}
+.card h3 .tt:hover{background:var(--s2)}
+.card .legend{display:flex;gap:12px;font-size:11.5px;color:var(--ink2);margin-bottom:4px;flex-wrap:wrap}
+.card .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.card svg{display:block;max-width:100%;overflow:visible}
+.card svg text{fill:var(--ink2);font-size:11px}
+.card svg text.v{fill:var(--ink);font-variant-numeric:tabular-nums}
+.card svg .hit{fill:transparent;cursor:pointer}
+.card svg g.m:hover .hit,.card svg g.m:focus .hit{fill:var(--s2)}
+.card svg g.m{outline:none}
+.card svg g.m.sel text{fill:var(--ink);font-weight:700}
+.card svg g.m.dim rect.kb,.card svg g.m.dim rect.cb{opacity:.3}
+.card svg rect.kb{fill:var(--key)} .card svg rect.cb{fill:var(--canc)} .card svg rect.gb{fill:none;stroke:var(--ghost);stroke-width:1.5;stroke-dasharray:3 2}
+.card svg .grid line{stroke:var(--line)}
+.card table{width:100%;border-collapse:collapse;font-size:12px}
+.card table th,.card table td{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.card table td.n,.card table th.n{text-align:right}
+.lift{display:flex;flex-direction:column;gap:4px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 130px 52px auto;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;font-size:12.5px}
+.lrow:hover{background:var(--s2)}
+.lrow .nm b{font-weight:600}
+.lrow .bars{position:relative;height:14px}
+.lrow .bars span{position:absolute;left:0;height:6px;border-radius:3px}
+.lrow .bars .a{top:0;background:var(--key)} .lrow .bars .b{top:8px;background:var(--ghost)}
+.lrow .x{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.klist{max-height:260px;overflow:auto}
+.klist td,.klist th{white-space:nowrap}
+.klist tr{cursor:pointer}
+.klist tr:hover td,.klist tr:focus td{background:var(--s2)}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--s1);font-size:12px;padding:6px 9px;border-radius:7px;z-index:60;max-width:260px;box-shadow:var(--shadow);opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--s1);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.12);z-index:50;transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.drawer header h2{margin:0;font-size:15px}
+.drawer .body{overflow:auto;padding:8px 14px 20px}
+.drawer table{width:100%;border-collapse:collapse;font-size:12.5px}
+.drawer td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.drawer td.src{color:var(--ink3);font-size:11.5px}
+.story{margin:0 18px;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--key);border-radius:10px;padding:10px 14px;display:none;align-items:center;gap:12px;box-shadow:var(--shadow);margin-top:14px}
+.story.on{display:flex;animation:slidein .3s}
+.story p{margin:0;flex:1}
+.copybox{position:fixed;inset:auto 16px 16px auto;width:min(420px,calc(100% - 32px));background:var(--s1);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px;z-index:80;display:none}
+.copybox.on{display:block}.copybox p{margin:0 0 8px;font-size:13px}.copybox textarea{width:100%;height:140px;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--s2);margin-bottom:8px}
+.cap{position:fixed;left:14px;bottom:14px;background:var(--ink);color:var(--s1);font-size:12px;padding:4px 10px;border-radius:999px;z-index:70;opacity:0;transition:opacity .2s}
+.cap.on{opacity:.92}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--s1);padding:8px 14px;border-radius:9px;font-size:13px;z-index:70;opacity:0;transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.how{margin:14px 18px 0;color:var(--ink2);font-size:12.5px}
+.how summary{cursor:pointer;color:var(--ink);font-weight:600}
+.how ol{margin:8px 0 0;padding-left:20px}
+.how li{margin:3px 0}
+footer{padding:16px 18px 30px;color:var(--ink3);font-size:12px}
+footer a{color:var(--ink2)}
+.loading{padding:60px;text-align:center;color:var(--ink2)}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);animation:rip .5s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(3);opacity:0}}
+
+.pane.narrow,.pane.keys{position:sticky;top:64px;max-height:calc(100vh - 76px);overflow:auto}
+@media (max-width:1180px){ .pane.narrow,.pane.keys{position:static;max-height:none} main.wb{grid-template-columns:minmax(290px,340px) 1fr} .pane.explore{grid-column:1/-1} }
+@media (max-width:760px){ main.wb{grid-template-columns:1fr;gap:18px;padding:12px} .grid{grid-template-columns:1fr} .lrow{grid-template-columns:minmax(0,1fr) 70px 46px auto} header.top h1 small{display:none} }
+:root.calm *, :root.calm *::before, :root.calm *::after{animation-duration:.001s !important;transition-duration:.001s !important}
+@media (forced-colors:active){ .chip[aria-pressed="true"]{border:2px solid CanvasText} .card svg rect.kb,.card svg rect.cb{fill:CanvasText} }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Narrow, then explore<small>a tall-to-dashboard workbook · DERPYBase</small></h1>
+  <span class="seg dsseg" role="group" aria-label="Data set"><button data-ds="hotels" aria-pressed="true" title="119,390 real bookings at two hotels in Portugal">Hotel bookings <span class="badge star">real</span></button><button data-ds="claims" aria-pressed="false" title="12,000 invented members and their claims; members are the keys, claims the fact">Member claims <span class="badge held">synthetic</span></button></span>
+  <span class="sp"></span>
+  <div class="menu" id="storymenu"><button class="btn" aria-haspopup="true" aria-expanded="false" id="storybtn">▶ Play a story</button><div class="pop" role="menu" id="storypop"></div></div>
+  <button class="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+  <button class="btn" id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
+  <button class="btn" id="reset" title="Start again with every key">Reset</button>
+  <button class="btn" id="sound" aria-pressed="false" title="Sound is off until you press this; remembered in this browser">♪ Sound off</button>
+  <button class="btn" id="captions" aria-pressed="false" title="A short line names each sound (works with sound off too)">CC</button>
+  <button class="btn" id="calm" aria-pressed="false" title="Less motion">Less motion</button>
+  <button class="btn" id="theme" aria-pressed="false" title="Dark theme">◐</button>
+</header>
+<div class="story" id="story" role="status" aria-live="polite"><p id="storytext"></p><button class="btn small" id="storyx" aria-label="Close the story line">✕</button></div>
+<details class="how"><summary>How it fits together</summary><ol>
+  <li><b>Narrow on the tall side.</b> Every attribute of every booking is a row (key, attribute, value). That includes the fields a typical star leaves out (marked <span class="badge tall">tall only</span>). Conditions combine with and, or and and not, and each value shows how many bookings it would give at that step.</li>
+  <li><b>The key set.</b> What comes out is a set of booking keys, nothing else: a count, a funnel, the expression in the <code>key_filter</code> grammar, and a file of keys you can take to Power BI, Tableau or SQL.</li>
+  <li><b>Explore on the star.</b> The dashboard reads the star's measures only for those keys (a semi-join on the key). Its own clicks cross-filter the star and never change the key set. Its last card lists what the tall side knows about these keys that the star can't show, and any of those can be added back as a condition.</li>
+</ol></details>
+<main class="wb" id="wb"><div class="loading" id="loading">Unpacking the data…</div></main>
+<footer id="foot"></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="cap" id="cap" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<aside class="drawer" id="drawer" aria-label="One key's tall rows" aria-hidden="true" inert><header><h2 id="dtitle">Booking</h2><span class="sp"></span><button class="btn small" id="dclose" aria-label="Close">✕</button></header><div class="body" id="dbody"></div></aside>
+<div class="sr" id="live" aria-live="polite"></div>
+<script>/*ENGINE*/</script>
+<script id="data-hotels" type="application/json">/*DATA_HOTELS*/</script>
+<script id="data-claims" type="application/json">/*DATA_CLAIMS*/</script>
+<script>
+'use strict';
+const E = window.NarrowEngine;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n === null || n === undefined || Number.isNaN(n) ? '–' : Math.round(n).toLocaleString('en-US');
+const pct = (x, d) => x === null || x === undefined ? '–' : (100 * x).toFixed(d === undefined ? 1 : d) + '%';
+const eur = (x, d) => x === null || x === undefined ? '–' : '€' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + 'M' : Math.abs(x) >= 1e4 ? (x / 1e3).toFixed(0) + 'k' : x.toFixed(d === undefined ? 0 : d));
+let DS = null, EVERY = null;
+
+// ---------------------------------------------------------------- state, undo, URL
+const S = { conds: [], filters: {}, ghost: true, tables: {}, name: '' };
+const hist = { past: [], future: [] };
+function snap(){ return JSON.stringify({ds: DS ? DS.set.id : 'hotels', conds:S.conds.map(c => ({op:c.op, attr:c.attr, values:c.values})), filters:S.filters}); }
+function undo(){ if (!hist.past.length) return; hist.future.push(snap()); restore(hist.past.pop()); render('undo'); feel('tap'); }
+function redo(){ if (!hist.future.length) return; hist.past.push(snap()); restore(hist.future.pop()); render('redo'); feel('tap'); }
+function change(fn, why, keepStory){ if (!keepStory) play.token = (play.token || 0) + 1; const before = snap(); fn(); if (snap() !== before){ hist.past.push(before); if (hist.past.length > 100) hist.past.shift(); hist.future = []; } render(why); }
+function toHash(){ if (typeof FRAMED !== 'undefined' && FRAMED) return; try { const s = btoa(unescape(encodeURIComponent(snap()))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); history.replaceState(null, '', '#w=' + s); } catch(e){} }
+function clean(o){
+  const conds = (Array.isArray(o.conds) ? o.conds : []).filter(c => c && DS.attr[c.attr]).slice(0, 40).map((c, i) => {
+    const k = DS.attr[c.attr].values.length, vs = Array.isArray(c.values) ? [...new Set(c.values.map(Number).filter(v => Number.isInteger(v) && v >= 0 && v < k))] : [];
+    const ops = i === 0 ? ['and', 'not'] : ['and', 'or', 'not']; return {op: ops.includes(c.op) ? c.op : 'and', attr: c.attr, values: vs};
+  });
+  const filters = {}; for (const [d, v] of Object.entries(o.filters && typeof o.filters === 'object' ? o.filters : {})) if (VIEW().dims.includes(d) && Number.isInteger(v) && v >= 0 && v < (DS.attr[d] ? DS.attr[d].values : DS.facts.claim.meta[d].values).length) filters[d] = v;
+  return {conds, filters};
+}
+function restore(s){ const o = clean(JSON.parse(s)); S.conds = o.conds; S.filters = o.filters; }
+function hashState(){ const m = location.hash.match(/#w=([\w-]+)/); if (!m) return null; try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))); return o && typeof o === 'object' ? o : null; } catch(e){ return null; } }
+
+// ---------------------------------------------------------------- feel: sound (off by default), captions, motion
+const PREF = (k, d) => { try { const v = localStorage.getItem('narrow.' + k); return v === null ? d : v === '1'; } catch(e){ return d; } };
+const SETP = (k, v) => { try { localStorage.setItem('narrow.' + k, v ? '1' : '0'); } catch(e){} };
+const F = { sound: PREF('sound', false), captions: PREF('captions', false), calm: PREF('calm', matchMedia('(prefers-reduced-motion: reduce)').matches), dark: PREF('dark', matchMedia('(prefers-color-scheme: dark)').matches), ac: null, log: [] };
+const CUES = { tap:'', add:'condition added', narrow:'the set narrows', widen:'the set grows', empty:'no keys match', star:'star filter', clear:'cleared', back:'added back from the star', copy:'copied', open:'booking opens', story:'story plays' };
+function tone(f, t0, dur, type, gain){ const ac = F.ac, o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g).connect(F.out); o.start(t0); o.stop(t0 + dur + .02); }
+function feel(cue, x){
+  F.log.push({cue, x, t: Date.now()});
+  if (F.captions && CUES[cue]) { const c = $('#cap'); c.textContent = '♪ ' + CUES[cue]; c.classList.add('on'); clearTimeout(feel.t); feel.t = setTimeout(() => c.classList.remove('on'), 1300); }
+  if (!F.sound) return;
+  if (!F.ac){ F.ac = new (window.AudioContext || window.webkitAudioContext)(); const lp = F.ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; const m = F.ac.createGain(); m.gain.value = .12; lp.connect(m).connect(F.ac.destination); F.out = lp; }
+  const t = F.ac.currentTime + .01, G = .5;
+  if (cue === 'tap') tone(660, t, .06, 'triangle', G * .5);
+  else if (cue === 'add') { tone(523, t, .12, 'triangle', G); tone(784, t + .07, .16, 'triangle', G); }
+  else if (cue === 'narrow') { const f = 330 + 440 * Math.max(0, Math.min(1, x || 0)); tone(f * 1.25, t, .12, 'sine', G); tone(f, t + .08, .2, 'sine', G); }
+  else if (cue === 'widen') { const f = 330 + 440 * Math.max(0, Math.min(1, x || 0)); tone(f, t, .12, 'sine', G); tone(f * 1.25, t + .08, .2, 'sine', G); }
+  else if (cue === 'empty') { tone(150, t, .28, 'square', G * .5); tone(120, t + .12, .32, 'square', G * .45); }
+  else if (cue === 'star') { [0, .05, .1].forEach((d, i) => tone(587 * Math.pow(1.122, i), t + d, .14, 'sine', G * .7)); }
+  else if (cue === 'back') { tone(784, t, .1, 'triangle', G); tone(523, t + .07, .18, 'triangle', G); }
+  else if (cue === 'clear') tone(440, t, .2, 'sine', G * .7);
+  else if (cue === 'copy' || cue === 'open') tone(880, t, .08, 'triangle', G * .6);
+  else if (cue === 'story') { [523, 659, 784].forEach((f, i) => tone(f, t + i * .09, .18, 'triangle', G * .7)); }
+}
+function applyFeel(){
+  document.documentElement.classList.toggle('calm', F.calm);
+  document.documentElement.dataset.theme = F.dark ? 'dark' : 'light';
+  $('#sound').setAttribute('aria-pressed', F.sound); $('#sound').textContent = F.sound ? '♪ Sound on' : '♪ Sound off';
+  $('#captions').setAttribute('aria-pressed', F.captions); $('#calm').setAttribute('aria-pressed', F.calm); $('#theme').setAttribute('aria-pressed', F.dark);
+}
+function ripple(el, ev){ if (F.calm || !el) return; const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span'); s.className = 'ripple'; s.style.width = s.style.height = d + 'px'; s.style.left = ((ev && ev.clientX ? ev.clientX : r.left + r.width / 2) - r.left - d / 2) + 'px'; s.style.top = ((ev && ev.clientY ? ev.clientY : r.top + r.height / 2) - r.top - d / 2) + 'px'; el.appendChild(s); setTimeout(() => s.remove(), 520); }
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
+function tween(el, to, render){ const from = +(el.dataset.v || 0); el.dataset.v = to; if (F.calm || from === to){ el.textContent = render(to); return; } const t0 = performance.now(), d = 420; const step = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = render(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+
+// ---------------------------------------------------------------- layout
+function layout(){
+  const tallOnly = DS.attrs.filter(a => !a.star).length, PW = DS.n > 50000 ? 400 : 120, PH = Math.ceil(DS.n / PW);
+  $('#wb').innerHTML = `
+  <svg id="flowsvg" aria-hidden="true"><path class="base" id="fb1"/><path class="base" id="fb2"/><path class="run" id="fr1"/><path class="run" id="fr2"/><path class="run back" id="fr3"/></svg>
+  <section class="pane narrow" id="p1" aria-labelledby="h1"><h2 id="h1"><span class="num">1</span>Narrow on the tall side</h2>
+    <div class="sub">${fmt(E.tallRowCount(DS))} tall rows (key, attribute, value) · ${DS.attrs.length} attributes, <span class="badge tall">${tallOnly} tall only</span> never made it into the star</div>
+    <div class="conds" id="conds"></div>
+    <div class="addrow"><div class="menu" id="addmenu"><button class="btn primary" id="addbtn" aria-haspopup="true" aria-expanded="false">+ Condition</button><div class="pop" role="menu" id="addpop"></div></div><button class="btn" id="clearconds">Clear</button></div>
+    <div class="expr"><span class="lbl">The same key set as an expression</span><span id="exprtext"></span></div>
+  </section>
+  <section class="pane keys" id="p2" aria-labelledby="h2"><h2 id="h2"><span class="num">2</span>The key set</h2>
+    <div class="big" id="kcount" data-v="0">0</div><div id="kpct"></div>
+    <div class="funnel" id="funnel" aria-label="Keys after each step"></div>
+    <div class="pix"><canvas id="pix" width="${PW}" height="${PH}" role="img" aria-label="Every ${esc(DS.set.entity)} as a pixel; lit pixels are in the key set"></canvas></div>
+    <div class="pixcap">${esc(VIEW().pixcap)}</div>
+    <div class="keyacts">
+      <button class="btn" id="dlkeys" title="A CSV of the keys, with the expression on its first line">⇩ Keys (CSV)</button>
+      <button class="btn" id="cpdax" title="DAX: filter any Power BI measure to these keys after loading the CSV as a table">Power BI</button>
+      <button class="btn" id="cptab" title="How to make it a Tableau set">Tableau</button>
+      <button class="btn" id="cpsql" title="SQL: the key set as a semi-join">SQL</button>
+      <button class="btn" id="cplink" title="Copy a link to this exact workbook state">Link</button>
+    </div>
+    <details class="rcpt"><summary>Receipt</summary><dl id="rcpt"></dl></details>
+  </section>
+  <section class="pane explore" id="p3" aria-labelledby="h3"><h2 id="h3"><span class="num">3</span>Explore on the star <span class="badge star">semi-join on ${esc(DS.set.entity)}_id${DS.facts.claim ? ' → claims' : ''}</span>${DS.set.synthetic ? ' <span class="badge held">synthetic data</span>' : ''}</h2>
+    <div class="sub">${esc(VIEW().explore)} Click a bar to cross-filter the star (the key set stays as it is). <label><input type="checkbox" id="ghost" checked> Show everyone as a ghost</label></div>
+    <div class="fbar" id="fbar"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      ${VIEW().cards.map(([id, w]) => `<div class="card${w ? ' ' + w : ''}" id="c_${id}"></div>`).join('')}
+      <div class="card wide" id="c_lift"></div>
+      <div class="card wide" id="c_list"></div>
+    </div>
+  </section>`;
+  $('#loading') && $('#loading').remove();
+}
+
+// ---------------------------------------------------------------- 1: conditions
+const MAXCHIPS = 10;
+function attrGroups(){
+  const t = DS.attrs.filter(a => !a.star), s = DS.attrs.filter(a => a.star);
+  return [['Only on the tall side', 'tall', t], ['Also in the star', 'star', s]];
+}
+function renderAddMenu(){
+  $('#addpop').innerHTML = attrGroups().map(([g, k, as]) => `<div class="grp">${g} <span class="badge ${k}">${k === 'tall' ? 'tall only' : 'star'}</span></div>` +
+    as.map(a => `<button class="item" role="menuitem" data-add="${a.id}"><b>${esc(a.label)}</b><span>${esc(a.meaning)} · ${a.values.length} values</span></button>`).join('')).join('');
+}
+function renderConds(R){
+  const box = $('#conds');
+  if (!S.conds.length){ box.innerHTML = `<div class="empty">No conditions: every ${esc(DS.set.entity)} is in the set. Press <b>+ Condition</b>, or play a story.</div>`; return; }
+  let prev = null;
+  box.innerHTML = S.conds.map((c, i) => {
+    const a = DS.attr[c.attr], st = R.steps[i];
+    // counts for each value at this step: inside the set before this step (and / and not), or everyone (first, or)
+    const base = (i === 0 || c.op === 'or') ? null : prev;
+    const vc = E.valueCounts(DS, c.attr, base), tot = base ? E.count(base) : DS.n;
+    const order = a.values.map((_, v) => v);
+    const q = (c.q || '').toLowerCase();
+    let show = order.filter(v => !q || a.values[v].toLowerCase().includes(q));
+    const many = show.length > MAXCHIPS && !c.more;
+    if (many){ const sel = show.filter(v => c.values.includes(v)); show = [...new Set([...show.slice(0, MAXCHIPS), ...sel])]; }
+    const ops = i === 0 ? [['and', 'with'], ['not', 'without']] : [['and', 'and'], ['or', 'or'], ['not', 'and not']];
+    const html = `<div class="cond ${a.star ? 'starattr' : 'tallattr'}" data-i="${i}">
+      <div class="row1"><span class="seg" role="group" aria-label="How this condition combines">${ops.map(([o, l]) => `<button data-op="${o}" aria-pressed="${c.op === o}">${l}</button>`).join('')}</span>
+        <select data-attr aria-label="Attribute">${attrGroups().map(([g, k, as]) => `<optgroup label="${g}">${as.map(x => `<option value="${x.id}"${x.id === c.attr ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</optgroup>`).join('')}</select>
+        <span class="badge ${a.star ? 'star' : 'tall'}">${a.star ? 'star' : 'tall only'}</span>
+        <button class="x" data-rm aria-label="Remove this condition">×</button></div>
+      ${a.values.length > MAXCHIPS ? `<input class="vsearch" data-search placeholder="Find a value in ${a.values.length}…" value="${esc(c.q || '')}" aria-label="Find a value">` : ''}
+      <div class="chips" role="group" aria-label="Values of ${esc(a.label)}">${show.map(v => `<button class="chip${vc[v] ? '' : ' zero'}" data-v="${v}" aria-pressed="${c.values.includes(v)}" title="${fmt(vc[v])} of ${fmt(tot)} ${DS.set.entity_plural} ${base ? 'still in the set' : ''} have ${esc(a.values[v])}"><span>${esc(a.values[v])}</span><span class="n">${fmt(vc[v])}</span><span class="bar" style="width:${tot ? (100 * vc[v] / tot).toFixed(1) : 0}%"></span></button>`).join('')}${many ? `<button class="chip more" data-more>+${order.length - show.length} more</button>` : ''}</div>
+      <div class="step"><span>→</span><span class="track"><span class="fill" style="width:${(100 * st.run / DS.n).toFixed(2)}%;display:block"></span></span><b>${fmt(st.run)}</b></div></div>`;
+    if (c.values.length && st.mask) prev = st.mask;
+    return html;
+  }).join('');
+}
+
+// ---------------------------------------------------------------- 2: keys
+function renderKeys(R, why){
+  const el = $('#kcount');
+  tween(el, R.size, v => fmt(v));
+  if (why && why !== 'star' && !F.calm){ el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse'); }
+  $('#kpct').innerHTML = `${esc(DS.set.entity_plural)} · ${pct(R.size / DS.n)} of ${fmt(DS.n)}${S.conds.some(c => c.values.length) ? '' : ' (no condition yet)'}`;
+  const st = [{run: DS.n, all: 1}, ...R.steps.filter(s => !s.empty)];
+  $('#funnel').innerHTML = st.map((s, i) => `<div class="${s.all ? 'all' : ''}" style="height:${Math.max(2, 56 * s.run / DS.n).toFixed(1)}px" data-tip="${s.all ? 'Every ' + DS.set.entity : 'After step ' + i}: ${fmt(s.run)}"></div>`).join('');
+  drawPix(R.mask);
+  $('#exprtext').textContent = `key_filter(${DS.set.entity}, "${E.exprText(DS, S.conds)}")`;
+  $('#rcpt').innerHTML = [
+    ['Data', `${DS.set.title}: ${DS.set.where}`], ...(DS.set.raw ? [['Source file', DS.set.raw], ['sha256', DS.set.raw_sha256]] : [['Generator', DS.set.generator + ' (seed ' + DS.set.seed + ')']]),
+    ['Columns sha256', DS.set.blob_sha256], ['Licence', `${DS.set.licence}. ${DS.set.citation}`],
+    ['Expression', E.exprText(DS, S.conds)], ['Steps', [fmt(DS.n), ...R.steps.filter(s => !s.empty).map(s => fmt(s.run))].join(' → ')],
+    ['Star filters', Object.keys(S.filters).length ? Object.entries(S.filters).map(([d, v]) => `${dimLabel(d)} = ${dimValue(d, v)}`).join('; ') : 'none'],
+    ['Held', DS.set.raw ? 'Held values are values of the attribute "Held (metadata)". The star leaves a held ADR out of revenue and ADR; nothing was guessed.' : 'Gaps are values, not guesses: an A1c not on file is "(not recorded)", a member with no PCP group is "(no PCP attributed)". Synthetic data with planted effects.'],
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+}
+function drawPix(mask){
+  const cv = $('#pix'), W = cv.width, H = cv.height, ctx = cv.getContext('2d'), img = ctx.createImageData(W, H), d = img.data;
+  const cs = getComputedStyle(document.documentElement), hex = h => { h = h.trim().replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+  const on = hex(cs.getPropertyValue('--key')), off = hex(cs.getPropertyValue('--line')), bg = hex(cs.getPropertyValue('--s2'));
+  const per = Math.ceil(DS.n / (W * H));
+  for (let p = 0; p < W * H; p++){
+    const i0 = p * per; let c = bg;
+    if (i0 < DS.n){ let k = 0, t = 0; for (let i = i0; i < Math.min(DS.n, i0 + per); i++){ t++; k += mask[i]; } c = k ? on : off; }
+    d[4 * p] = c[0]; d[4 * p + 1] = c[1]; d[4 * p + 2] = c[2]; d[4 * p + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); drawPix.per = per;
+}
+
+// ---------------------------------------------------------------- 3: the star (generic marks; each data set's view below)
+function selOf(dim){ return S.filters[dim]; }
+function head(id, title){ return `<h3>${esc(title)}<span class="sp"></span><button class="tt" data-table="${id}" aria-pressed="${!!S.tables[id]}">${S.tables[id] ? 'Chart' : 'Table'}</button></h3>`; }
+function tableOf(id, title, rows, o){ $('#c_' + id).innerHTML = head(id, title) + `<table><thead><tr>${o.cols.map((c, i) => `<th${i ? ' class="n"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${o.cells(r).map((c, i) => `<td${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function markAttrs(dim, r, sel, dim2){ return `class="m${sel ? ' sel' : ''}${dim2 ? ' dim' : ''}" tabindex="0" role="button" aria-pressed="${sel}" data-dim="${dim}" data-v="${r.v}" aria-label="${esc(r.aria)}" data-tip="${esc(r.tip)}"`; }
+// rows: {v, label, segs:[{cls, val}], ghost, val (text), aria, tip (html, escaped once more for the attribute)}
+function hbars(id, title, dim, rows, o){
+  if (S.tables[id]) return tableOf(id, title, rows, o.table);
+  const card = $('#c_' + id), selV = selOf(dim);
+  const W = Math.max(260, card.clientWidth - 22), rh = 22, lw = o.lw || 118, H = rows.length * rh + 4;
+  const max = Math.max(1e-9, ...rows.map(r => Math.max(r.segs.reduce((a, s) => a + s.val, 0), S.ghost ? r.ghost || 0 : 0)));
+  const x = v => (W - lw - 74) * v / max;
+  card.innerHTML = head(id, title) + o.legend + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(title)}">${rows.map((r, i) => {
+    const y = i * rh + 2, sel = selV === r.v, dim2 = selV !== undefined && !sel; let x0 = lw;
+    const segs = r.segs.filter(s => s.val > 0).map((s, k, arr) => { const w = x(s.val), gap = k < arr.length - 1 ? 1 : 0, out = `<rect class="${s.cls}" x="${x0.toFixed(1)}" y="${y + 3}" width="${Math.max(.5, w - gap).toFixed(1)}" height="14" rx="3"/>`; x0 += w; return out; }).join('');
+    return `<g ${markAttrs(dim, r, sel, dim2)}><rect class="hit" x="0" y="${y - 1}" width="${W}" height="${rh}" rx="5"/>
+      <text x="${lw - 8}" y="${y + 14}" text-anchor="end">${esc(r.label.length > Math.floor(lw / 6.4) ? r.label.slice(0, Math.floor(lw / 6.4) - 1) + '…' : r.label)}</text>${segs}
+      ${S.ghost && r.ghost ? `<rect class="gb" x="${lw}" y="${y + 2}" width="${x(r.ghost).toFixed(1)}" height="16" rx="3"/>` : ''}
+      <text class="v" x="${(Math.max(x0, S.ghost && r.ghost ? lw + x(r.ghost) : 0) + 6).toFixed(1)}" y="${y + 14}">${esc(r.val)}</text></g>`;
+  }).join('')}</svg>`;
+}
+function vbars(id, title, dim, rows, o){
+  if (S.tables[id]) return tableOf(id, title, rows, o.table);
+  const card = $('#c_' + id), selV = selOf(dim);
+  const W = Math.max(280, card.clientWidth - 22), H = 170, pb = 22, pt = 8, n = rows.length, bw = W / n;
+  const max = Math.max(1e-9, ...rows.map(r => Math.max(r.segs.reduce((a, s) => a + s.val, 0), S.ghost ? r.ghost || 0 : 0)));
+  const y = v => (H - pb - pt) * v / max;
+  card.innerHTML = head(id, title) + o.legend + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(title)}"><g class="grid">${[0, .5, 1].map(f => `<line x1="0" x2="${W}" y1="${(H - pb - y(max * f)).toFixed(1)}" y2="${(H - pb - y(max * f)).toFixed(1)}"/>`).join('')}</g>
+    ${rows.map((r, i) => { const x0 = i * bw, sel = selV === r.v, dim2 = selV !== undefined && !sel; let base = H - pb;
+      const segs = r.segs.filter(s => s.val > 0).map(s => { const h = y(s.val); base -= h; return `<rect class="${s.cls}" x="${(x0 + 3).toFixed(1)}" y="${base.toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(.5, h - 1).toFixed(1)}" rx="3"/>`; }).join('');
+      return `<g ${markAttrs(dim, r, sel, dim2)}><rect class="hit" x="${x0}" y="0" width="${bw}" height="${H}" rx="4"/>${segs}
+        ${S.ghost && r.ghost ? `<rect class="gb" x="${(x0 + 2).toFixed(1)}" y="${(H - pb - y(r.ghost)).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${y(r.ghost).toFixed(1)}" rx="3"/>` : ''}
+        ${(i % (bw >= 36 ? 1 : bw >= 20 ? 2 : 3) === 0 || sel) ? `<text x="${(x0 + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${monLab(r.label)}</text>` : ''}</g>`; }).join('')}</svg>`;
+}
+function legendOf(items, ghostText){ return `<div class="legend">${items.map(([c, t]) => `<span><i style="background:var(${c})"></i>${esc(t)}</span>`).join('')}${S.ghost ? `<span><i style="border:1.5px dashed var(--ghost)"></i>${esc(ghostText)}</span>` : ''}</div>`; }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monLab(l){ const [y, m] = l.split('-'); return (m === '01' || m === '07' ? MON[+m - 1] + ' ’' + y.slice(2) : MON[+m - 1]); }
+function kpiTiles(tiles, why){
+  $('#kpis').innerHTML = tiles.map(([l, v, e]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="e">${e}</div></div>`).join('');
+  if (why && !F.calm) $$('.kpi').forEach((k, i) => setTimeout(() => { k.classList.add('flash'); setTimeout(() => k.classList.remove('flash'), 380); }, 60 * i));
+}
+function dimLabel(d){ return DS.attr[d] ? DS.attr[d].label : DS.facts.claim.meta[d].label; }
+function dimValue(d, v){ return DS.attr[d] ? DS.attr[d].values[v] : DS.facts.claim.meta[d].values[v]; }
+function renderStar(R, why){
+  VIEW().star(R, why);
+  $('#fbar').innerHTML = Object.keys(S.filters).length ? Object.entries(S.filters).map(([d, v]) => `<span class="fchip">${esc(dimLabel(d))} = ${esc(dimValue(d, v))}<button data-unf="${d}" aria-label="Remove this star filter">×</button></span>`).join('') + `<button class="btn small" id="clearf">Clear star filters</button>` : `<span style="color:var(--ink3);font-size:12.5px">No star filters. The tiles show every key in the set.</span>`;
+  renderLift(R); VIEW().list(R);
+}
+
+// ---- hotels: bookings are the keys and the fact's grain
+const HOTELS = {
+  cards: [['month', 'wide'], ['market_segment'], ['country'], ['hotel'], ['canceled']],
+  dims: ['hotel', 'arrival_month', 'market_segment', 'country', 'canceled'],
+  every: () => E.dashboard(DS, null, {}),
+  star(R, why){
+    const D = E.dashboard(DS, R.mask, S.filters), K = D.kpi, A = EVERY.kpi;
+    kpiTiles([
+      ['Bookings', fmt(K.bookings), `${pct(K.bookings / DS.n)} of every booking`],
+      ['Cancellation rate', pct(K.cancel_rate), `everyone <b>${pct(A.cancel_rate)}</b>`],
+      ['Room nights stayed', fmt(K.room_nights), `${fmt(K.guests)} guests`],
+      ['Lodging revenue (est.)', eur(K.revenue), `ADR × nights, kept bookings`],
+      ['ADR', eur(K.adr, 2), `everyone <b>${eur(A.adr, 2)}</b>`],
+      ['Average lead time', K.lead_avg === null ? '–' : K.lead_avg.toFixed(0) + ' days', `everyone <b>${A.lead_avg.toFixed(0)} days</b>`],
+    ], why);
+    const sz = d => E.count(E.starMask(DS, R.mask, S.filters, d));
+    const rows = (d, list) => { const g = EVERY.groups[d], scale = sz(d) / EVERY.kpi.bookings; return list.map(r => { const gr = g[r.v], rate = r.bookings ? pct(r.canceled / r.bookings) : '–';
+      return {...r, segs: [{cls: 'kb', val: r.bookings - r.canceled}, {cls: 'cb', val: r.canceled}], ghost: gr.bookings * scale, everyone: gr.bookings, val: fmt(r.bookings),
+        aria: `${r.label}: ${fmt(r.bookings)} bookings, ${rate} canceled`, tip: `<b>${esc(r.label)}</b><br>${fmt(r.bookings)} bookings in the set<br>${fmt(r.canceled)} canceled (${rate})${S.ghost ? `<br>Everyone: ${fmt(gr.bookings)} (${pct(gr.bookings ? gr.canceled / gr.bookings : 0)} canceled)` : ''}`}; }); };
+    const o = {legend: legendOf([['--key', 'Kept'], ['--canc', 'Canceled']], 'Everyone, scaled to the set'),
+      table: {cols: ['', 'Bookings', 'Canceled', 'Cancel rate', 'Room nights', 'Everyone'], cells: r => [r.label, fmt(r.bookings), fmt(r.canceled), r.bookings ? pct(r.canceled / r.bookings) : '–', fmt(r.room_nights), fmt(r.everyone)]}};
+    vbars('month', 'Arrivals by month', 'arrival_month', rows('arrival_month', D.groups.arrival_month), o);
+    hbars('market_segment', 'Market segment', 'market_segment', rows('market_segment', D.groups.market_segment).filter(r => r.bookings || r.everyone > 50), o);
+    let cr = rows('country', D.groups.country).filter(r => r.bookings).sort((a, b) => b.bookings - a.bookings).slice(0, 10);
+    if (S.filters.country !== undefined && !cr.some(r => r.v === S.filters.country)) cr.push(rows('country', [D.groups.country[S.filters.country]])[0]);
+    hbars('country', 'Top 10 guest countries', 'country', cr, o);
+    hbars('hotel', 'Hotel', 'hotel', rows('hotel', D.groups.hotel), o);
+    hbars('canceled', 'Kept or canceled', 'canceled', rows('canceled', D.groups.canceled), o);
+  },
+  list(R){
+    const m = E.starMask(DS, R.mask, S.filters), total = E.count(m), ks = E.keysIn(m, 60), M = DS.mcol, day0 = new Date(DS.set.day0 + 'T00:00:00Z');
+    const date = d => new Date(day0.getTime() + d * 864e5).toISOString().slice(0, 10), A = (a, i) => esc(DS.attr[a].values[DS.col[a][i]]);
+    $('#c_list').innerHTML = `<h3>Bookings in the set and the star filters <span class="sp"></span><span style="font-weight:400;color:var(--ink2);font-size:12px">first ${fmt(ks.length)} of ${fmt(total)} · click one for all its tall rows</span></h3>
+      <div class="klist"><table><thead><tr><th>Key</th><th>Hotel</th><th>Arrival</th><th class="n">Nights</th><th class="n">ADR</th><th>Status</th><th>Deposit <span class="badge tall">tall</span></th><th>Agency <span class="badge tall">tall</span></th></tr></thead><tbody>
+      ${ks.map(i => `<tr tabindex="0" role="button" aria-label="Open ${E.keyOf(DS, i)}" data-key="${i}"><td>${E.keyOf(DS, i)}</td><td>${A('hotel', i)}</td><td>${date(M.arrival_day[i])}</td><td class="n">${M.nights[i]}</td><td class="n">${M.adr_cents[i] === DS.set.held_adr ? '<span class="badge held">held</span>' : '€' + (M.adr_cents[i] / 100).toFixed(2)}</td><td>${A('status', i)}</td><td>${A('deposit_type', i)}</td><td>${A('agent', i)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  },
+  snippets: {table: 'fact_booking', key: 'booking_id', measure: '[Bookings]'},
+  pixtip: i => `${esc(DS.attr.hotel.values[DS.col.hotel[i]])}, ${esc(DS.attr.arrival_month.values[DS.col.arrival_month[i]])}`,
+  pixcap: 'Every booking is a pixel, in file order (the resort, then the city hotel; each by arrival date). Lit = in the set. Click one to open it.',
+  explore: 'Bookings are the keys and the fact’s grain, so the semi-join keeps exactly the bookings in the set.',
+  foot: () => `Data: ${esc(DS.set.title)}, ${fmt(DS.n)} real bookings. ${esc(DS.set.where)}. ${esc(DS.set.citation)} Licence ${esc(DS.set.licence)}, by way of TidyTuesday. Held values follow <code>data/examples/hotel-bookings/holds.csv</code>.`,
+  stories: [
+    {id: 'nonref', title: 'The non-refundable puzzle', hint: 'Deposit is a tall-only field. Narrow on it, then look at the star.',
+      conds: [{op: 'and', attr: 'deposit_type', values: ['Non Refund']}]},
+    {id: 'families', title: 'Families who drove', hint: 'Children or babies, and a parking space: three tall-only fields.',
+      conds: [{op: 'and', attr: 'children', values: ['1+']}, {op: 'or', attr: 'babies', values: ['1+']}, {op: 'and', attr: 'parking', values: ['1', '2+']}]},
+    {id: 'waited', title: 'Waited, then came anyway', hint: 'Sat on the waiting list, then checked out.',
+      conds: [{op: 'and', attr: 'waiting_list', values: ['1-30 days', '31-90 days', '91+ days']}, {op: 'and', attr: 'status', values: ['Check-Out']}]},
+    {id: 'loyal', title: 'Loyal and particular', hint: 'Repeat guests with two or more special requests.',
+      conds: [{op: 'and', attr: 'repeated_guest', values: ['yes']}, {op: 'and', attr: 'special_requests', values: ['2', '3+']}]},
+    {id: 'held', title: 'What the gate held', hint: 'Metadata as a value: bookings with any held value.',
+      conds: [{op: 'and', attr: 'held', values: ['ADR out of range', 'No guests', 'Children not recorded', 'Channel undefined', 'Segment undefined']}]},
+  ],
+  line(st, R){ const K = E.dashboard(DS, R.mask, {}).kpi, A = EVERY.kpi;
+    return `${fmt(R.size)} bookings (${pct(R.size / DS.n)}). Canceled: ${pct(K.cancel_rate)} against ${pct(A.cancel_rate)} for everyone. ADR ${eur(K.adr, 2)} against ${eur(A.adr, 2)}; lead time ${K.lead_avg.toFixed(0)} days against ${A.lead_avg.toFixed(0)}.`; },
+};
+
+// ---- claims: members are the keys, claims the fact (another grain); every rate per member month
+const usd = (x, d) => x === null || x === undefined ? '–' : '$' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(2) + 'M' : Math.abs(x) >= 1e4 ? (x / 1e3).toFixed(0) + 'k' : x.toFixed(d === undefined ? 0 : d));
+const CLAIMS = {
+  cards: [['month', 'wide'], ['setting'], ['specialty'], ['payer'], ['age_band']],
+  dims: ['month', 'setting', 'specialty', 'payer', 'age_band'],
+  every: () => E.claimsDashboard(DS, null, {}),
+  star(R, why){
+    const D = E.claimsDashboard(DS, R.mask, S.filters), K = D.kpi, A = EVERY.kpi;
+    kpiTiles([
+      ['Members', fmt(K.members), `${fmt(K.member_months)} member months`],
+      ['Paid PMPM', usd(K.pmpm, 2), `everyone <b>${usd(A.pmpm, 2)}</b>`],
+      ['Paid', usd(K.paid), `${fmt(K.claims)} claims`],
+      ['ER claims per 1,000', fmt(K.er_per_1000), `everyone <b>${fmt(A.er_per_1000)}</b> (per 1,000 member years)`],
+      ['Inpatient claims per 1,000', fmt(K.ip_per_1000), `everyone <b>${fmt(A.ip_per_1000)}</b>`],
+      [S.filters.setting !== undefined || S.filters.specialty !== undefined ? 'Members with a matching claim' : 'Members with a claim', K.members ? pct(K.claimants / K.members) : '–', `everyone <b>${pct(A.claimants / A.members)}</b> (any claim)`],
+    ], why);
+    const rows = (d, list) => list.map(r => { const gr = EVERY.groups[d][r.v];
+      return {...r, segs: [{cls: 'kb', val: r.pmpm || 0}], ghost: gr.pmpm || 0, val: usd(r.pmpm, r.pmpm !== null && r.pmpm < 100 ? 2 : 0),
+        aria: `${r.label}: ${usd(r.pmpm, 2)} per member month`, tip: `<b>${esc(r.label)}</b><br>${usd(r.pmpm, 2)} PMPM in the set (${usd(r.paid)} over ${fmt(r.mm)} member months, ${fmt(r.claims)} claims)${S.ghost ? `<br>Everyone: ${usd(gr.pmpm, 2)} PMPM` : ''}`}; });
+    const o = {legend: legendOf([['--key', 'Paid per member month, the set']], 'Everyone (same unit)'),
+      table: {cols: ['', 'PMPM', 'Paid', 'Claims', 'Member months', 'Everyone PMPM'], cells: r => [r.label, usd(r.pmpm, 2), usd(r.paid), fmt(r.claims), fmt(r.mm), usd(EVERY.groups[r.dimId][r.v].pmpm, 2)]}};
+    const tag = d => D.groups[d].map(r => ({...r, dimId: d}));
+    vbars('month', 'Paid PMPM by service month', 'month', rows('month', tag('month')), o);
+    hbars('setting', 'PMPM by care setting', 'setting', rows('setting', tag('setting')).filter(r => r.paid || EVERY.groups.setting[r.v].paid), o);
+    hbars('specialty', 'PMPM by specialty', 'specialty', rows('specialty', tag('specialty')).filter(r => r.paid).sort((a, b) => b.paid - a.paid).slice(0, 10), {...o, lw: 128});
+    hbars('payer', 'PMPM by payer', 'payer', rows('payer', tag('payer')), {...o, lw: 136});
+    hbars('age_band', 'PMPM by age band', 'age_band', rows('age_band', tag('age_band')), o);
+  },
+  list(R){
+    const F = DS.facts.claim, rs = E.claimRows(DS, R.mask, S.filters, 60), C = (c, r) => esc(F.meta[c].values[F.col[c][r]]), A = (a, i) => esc(DS.attr[a].values[DS.col[a][i]]);
+    const fl = d => DS.attr[d].values.filter((_, b) => DS.col[d][0] !== undefined).length;
+    const flagsOf = (a, i) => DS.attr[a].values.filter((_, b) => DS.col[a][i] & (1 << b)).map(esc).join(', ') || '–';
+    $('#c_list').innerHTML = `<h3>Claims of the members in the set, under the star filters <span class="sp"></span><span style="font-weight:400;color:var(--ink2);font-size:12px">first ${fmt(rs.length)} · click one for its member’s tall rows</span></h3>
+      <div class="klist"><table><thead><tr><th>Claim</th><th>Member</th><th>Month</th><th>Setting</th><th>Specialty</th><th class="n">Paid</th><th>Payer</th><th>Conditions <span class="badge tall">tall</span></th><th>Care mgmt <span class="badge tall">tall</span></th></tr></thead><tbody>
+      ${rs.map(r => { const i = F.key[r]; return `<tr tabindex="0" role="button" aria-label="Open member ${E.keyOf(DS, i)}" data-key="${i}"><td>C${String(r + 1).padStart(7, '0')}</td><td>${E.keyOf(DS, i)}</td><td>${C('month', r)}</td><td>${C('setting', r)}</td><td>${C('specialty', r)}</td><td class="n">$${fmt(F.col.paid[r])}</td><td>${A('payer', i)}</td><td>${flagsOf('conditions', i)}</td><td>${A('care_mgmt', i)}</td></tr>`; }).join('')}
+      </tbody></table></div>`;
+  },
+  snippets: {table: 'fact_claim', key: 'member_id', measure: '[Paid PMPM]'},
+  pixtip: i => `${esc(DS.attr.payer.values[DS.col.payer[i]])}, age ${esc(DS.attr.age_band.values[DS.col.age_band[i]])}`,
+  pixcap: 'Every member is a pixel, in member ID order. Lit = in the set. Click one to open its tall rows.',
+  explore: 'Members are the keys; claims are the fact. The semi-join keeps every claim of a member in the set, and member months come from each member’s coverage, so every rate is per member month.',
+  foot: () => `Data: ${esc(DS.set.title)}. ${esc(DS.set.citation)} Generated by <code>${esc(DS.set.generator)}</code> with planted effects listed in the module’s README; nothing here describes real people or real plans.`,
+  stories: [
+    {id: 'cm', title: 'Does care management show up?', hint: 'Members in one risk band (high), enrolled in care management, against the same band without it.',
+      conds: [{op: 'and', attr: 'risk_band', values: ['high']}, {op: 'and', attr: 'care_mgmt', values: ['enrolled']}],
+      then: [{op: 'and', attr: 'risk_band', values: ['high']}, {op: 'not', attr: 'care_mgmt', values: ['enrolled']}]},
+    {id: 'rides', title: 'The ride problem', hint: 'A transportation barrier from screening: a social-needs field no claims star carries.',
+      conds: [{op: 'and', attr: 'sdoh', values: ['Transportation barrier']}]},
+    {id: 'breath', title: 'Heart and lungs, no care manager', hint: 'CHF or COPD, and not enrolled in care management.',
+      conds: [{op: 'and', attr: 'conditions', values: ['CHF']}, {op: 'or', attr: 'conditions', values: ['COPD']}, {op: 'not', attr: 'care_mgmt', values: ['enrolled']}]},
+    {id: 'a1c', title: 'A1c over 9', hint: 'A lab field no claims star carries. “(not recorded)” is a value of its own: try it next.',
+      conds: [{op: 'and', attr: 'a1c', values: ['over 9']}], then: [{op: 'and', attr: 'a1c', values: ['7 to 9']}]},
+    {id: 'unattached', title: 'Nobody’s patient', hint: 'Members with no attributed PCP group.',
+      conds: [{op: 'and', attr: 'pcp_group', values: ['(no PCP attributed)']}]},
+  ],
+  line(st, R){
+    const K = E.claimsDashboard(DS, R.mask, {}).kpi, A = EVERY.kpi;
+    let s = `${fmt(R.size)} members (${pct(R.size / DS.n)}). Paid ${usd(K.pmpm, 2)} PMPM against ${usd(A.pmpm, 2)} for everyone; ER claims ${fmt(K.er_per_1000)} per 1,000 member years against ${fmt(A.er_per_1000)}; inpatient ${fmt(K.ip_per_1000)} against ${fmt(A.ip_per_1000)}.`;
+    if (st.then){ const K2 = E.claimsDashboard(DS, E.evaluate(DS, storyConds(st.then)).mask, {}).kpi; s += ` Compared with ${esc(E.exprText(DS, storyConds(st.then)))}: ${usd(K2.pmpm, 2)} PMPM, ER ${fmt(K2.er_per_1000)}, inpatient ${fmt(K2.ip_per_1000)}.`; }
+    const pay = DS.attr.payer.values, pc = E.valueCounts(DS, 'payer', R.mask), pa = E.valueCounts(DS, 'payer', null), top = pc.indexOf(Math.max(...pc));
+    if (R.size) s += ` Mix matters: ${pct(pc[top] / R.size, 0)} of the set is ${esc(pay[top])}, against ${pct(pa[top] / DS.n, 0)} of everyone.`;
+    return s + ' Synthetic data with planted effects, so this shows the workbook finding them, not a finding about care.';
+  },
+};
+const VIEWS = {hotels: HOTELS, claims: CLAIMS};
+function VIEW(){ return VIEWS[DS.set.id]; }
+function renderLift(R){
+  const L = E.lift(DS, R.mask, {limit: 8, skip: S.conds.filter(c => c.values.length).map(c => c.attr)});
+  const card = $('#c_lift');
+  const body = !S.conds.some(c => c.values.length) ? `<div class="empty">Narrow the set first. Then this card lists the tall-only values these ${esc(DS.set.entity_plural)} have far more often than everyone, the things a star dashboard can't show.</div>`
+    : !L.length ? `<div class="empty">Nothing else on the tall side stands out by more than 1.25× here (with at least 30 ${esc(DS.set.entity_plural)}).</div>`
+    : `<div class="lift">${L.map(r => { const a = DS.attr[r.attr]; return `<div class="lrow"><span class="nm"><span class="badge tall">tall only</span> ${esc(a.label)} = <b>${esc(r.label)}</b></span>
+        <span class="bars" data-tip="${esc(pct(r.share) + ' of the set (' + fmt(r.keys) + ') against ' + pct(r.base) + ' of everyone')}"><span class="a" style="width:${(100 * r.share).toFixed(1)}%"></span><span class="b" style="width:${(100 * r.base).toFixed(1)}%"></span></span>
+        <span class="x">${r.lift >= 10 ? r.lift.toFixed(0) : r.lift.toFixed(1)}×</span>
+        <button class="btn small" data-back="${r.attr}" data-v="${r.v}" title="Add ${esc(a.label)} = ${esc(r.label)} as a condition">+ narrow</button></div>`; }).join('')}</div>`;
+  card.innerHTML = `<h3>What the tall side knows about these keys <span class="badge tall">not in the star</span></h3><div class="legend"><span><i style="background:var(--key)"></i>Share of the set</span><span><i style="background:var(--ghost)"></i>Share of everyone</span><span>× = how many times as common</span></div>` + body;
+}
+function openKey(i){
+  const rows = E.rowsOf(DS, i);
+  $('#dtitle').textContent = `${E.keyOf(DS, i)}: ${rows.length} tall rows`;
+  $('#dbody').innerHTML = `<p style="color:var(--ink2);font-size:12.5px">One row per attribute value. <span class="badge star">star</span> = also in the star; <span class="badge tall">tall only</span> = only here; <span class="badge held">held</span> = the gate held the source value instead of guessing.</p><table>${rows.map(r => `<tr><td>${esc(r.label)}<div class="src">${esc(r.source)}</div></td><td><b>${esc(r.value)}</b></td><td>${r.held ? '<span class="badge held">held</span> ' : ''}<span class="badge ${r.star ? 'star' : 'tall'}">${r.star ? 'star' : 'tall only'}</span></td></tr>`).join('')}</table>`;
+  openKey.from = document.activeElement; const d = $('#drawer'); d.inert = false; d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); $('#dclose').focus(); feel('open');
+}
+
+// ---------------------------------------------------------------- flow lines between the panes
+function flowPaths(){
+  const wb = $('#wb').getBoundingClientRect(), r = id => $(id).getBoundingClientRect();
+  const a = r('#p1'), b = r('#p2'), c = r('#p3'), stacked = Math.abs(a.top - b.top) > 40;
+  const P = (p, q, side) => {
+    if (side === 'h'){ const x1 = p.right - wb.left, y1 = p.top - wb.top + 70, x2 = q.left - wb.left, y2 = q.top - wb.top + 70, m = (x1 + x2) / 2; return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`; }
+    const x1 = p.left - wb.left + 40, y1 = p.bottom - wb.top, x2 = q.left - wb.left + 40, y2 = q.top - wb.top, m = (y1 + y2) / 2; return `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
+  };
+  const p1 = P(a, b, stacked ? 'v' : 'h'), cStacked = Math.abs(b.top - c.top) > 40, p2 = P(b, c, cStacked ? 'v' : 'h');
+  ['#fb1', '#fr1'].forEach(s => $(s).setAttribute('d', p1)); ['#fb2', '#fr2'].forEach(s => $(s).setAttribute('d', p2));
+  $('#fr3').setAttribute('d', reverse(p2));
+  [ '#fr1', '#fr2', '#fr3' ].forEach(s => { const el = $(s), L = el.getTotalLength ? el.getTotalLength() : 400; el.style.strokeDasharray = `14 ${L + 20}`; el.style.setProperty('stroke-dashoffset', L + 14); });
+}
+function reverse(d){ const n = d.match(/-?[\d.]+/g).map(Number); return `M${n[6]},${n[7]} C${n[4]},${n[5]} ${n[2]},${n[3]} ${n[0]},${n[1]}`; }
+function pulse(which){
+  if (F.calm) return;
+  const run = (s, delay) => setTimeout(() => { const el = $(s); el.classList.remove('go'); void el.getBoundingClientRect(); el.classList.add('go'); }, delay);
+  if (which === 'keys'){ run('#fr1', 0); run('#fr2', 380); }
+  else if (which === 'star') run('#fr2', 0);
+  else if (which === 'back') run('#fr3', 0);
+}
+
+// ---------------------------------------------------------------- render
+let lastSize = null;
+function render(why){
+  const R = E.evaluate(DS, S.conds, {keep: true});
+  renderConds(R); renderKeys(R, why); renderStar(R, why);
+  requestAnimationFrame(flowPaths);
+  $('#undo').disabled = !hist.past.length; $('#redo').disabled = !hist.future.length;
+  if (why === 'star') { pulse('star'); feel('star'); }
+  else if (why === 'back') { pulse('back'); setTimeout(() => pulse('keys'), 300); feel('back'); }
+  else if (why && why !== 'init' && why !== 'undo' && why !== 'redo' && why !== 'ghost' && why !== 'table'){
+    pulse('keys');
+    if (!R.size) feel('empty');
+    else if (why === 'add') feel('add');
+    else if (lastSize !== null) feel(R.size < lastSize ? 'narrow' : R.size > lastSize ? 'widen' : 'tap', R.size / DS.n);
+  }
+  if (lastSize !== R.size) $('#live').textContent = `${fmt(R.size)} ${DS.set.entity_plural} in the key set`;
+  lastSize = R.size; toHash();
+  render.R = R;
+}
+
+// ---------------------------------------------------------------- stories (each sentence is computed from the data)
+function storyConds(cs){ return (cs.conds || cs).map(c => ({op: c.op, attr: c.attr, values: c.values.map(l => DS.attr[c.attr].values.indexOf(l)).filter(v => v >= 0)})); }
+function storyLine(st){
+  const R = render.R, L = E.lift(DS, R.mask, {limit: 3, skip: st.conds.map(c => c.attr)});
+  let s = `<b>${esc(st.title)}${/[.?!]$/.test(st.title) ? '' : '.'}</b> ` + VIEW().line(st, R);
+  if (L.length) s += ` On the tall side, ${esc(DS.attr[L[0].attr].label.toLowerCase())} = ${esc(L[0].label)} is ${L[0].lift.toFixed(1)}× as common as for everyone.`;
+  return s;
+}
+async function play(st){
+  closeMenus(); feel('story');
+  change(() => { S.conds = []; S.filters = {}; }, 'init');
+  const me = play.token, cs = storyConds(st);   // any later change bumps the token and stops this story
+  $('#story').classList.remove('on');
+  for (let i = 0; i < cs.length; i++){
+    await new Promise(r => setTimeout(r, F.calm ? 0 : 520));
+    if (play.token !== me) return;
+    const before = snap(); S.conds.push(cs[i]); hist.past.push(before); hist.future = []; render(i === 0 ? 'add' : 'narrow');
+  }
+  await new Promise(r => setTimeout(r, F.calm ? 0 : 450));
+  if (play.token !== me) return;
+  $('#storytext').innerHTML = storyLine(st); $('#story').classList.add('on');
+}
+
+// ---------------------------------------------------------------- events
+function closeMenus(){ $$('.menu.open').forEach(m => { m.classList.remove('open'); m.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }); }
+function copy(text, what){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { toast(what + ' copied'); feel('copy'); }, () => showCopy(text, what)); }
+function showCopy(text, what){
+  let d = $('#copybox'); if (!d){ d = document.createElement('div'); d.id = 'copybox'; d.className = 'copybox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Copy by hand'); document.body.appendChild(d); }
+  d.innerHTML = `<p>The browser blocked copying. Select all and copy by hand: <b>${esc(what)}</b></p><textarea readonly></textarea><button class="btn small" id="copyx">Close</button>`;
+  const ta = d.querySelector('textarea'); ta.value = text; d.classList.add('on'); ta.focus(); ta.select();
+}
+const FRAMED = (() => { try { return window.top !== window; } catch(e){ return true; } })();
+function wire(){
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest('button, g.m, tr[data-key]');
+    if (!ev.target.closest('.menu')) closeMenus();
+    if (!t) return;
+    if (t.matches('button')) ripple(t, ev);
+    const ci = t.closest('.cond') ? +t.closest('.cond').dataset.i : -1;
+    if (t.id === 'addbtn' || t.id === 'storybtn'){ const m = t.closest('.menu'), o = !m.classList.contains('open'); closeMenus(); if (o){ if (t.id === 'addbtn'){ const r = t.getBoundingClientRect(), pop = $('#addpop'), below = innerHeight - r.bottom; pop.style.left = r.left + 'px'; if (below > 260){ pop.style.top = (r.bottom + 6) + 'px'; pop.style.bottom = 'auto'; } else { pop.style.top = 'auto'; pop.style.bottom = (innerHeight - r.top + 6) + 'px'; } } m.classList.add('open'); t.setAttribute('aria-expanded', 'true'); const f = m.querySelector('.pop button'); f && f.focus(); feel('tap'); } return; }
+    if (t.dataset.add){ closeMenus(); change(() => S.conds.push({op: 'and', attr: t.dataset.add, values: []}), 'init'); feel('add'); setTimeout(() => { const c = $$('.cond'); c.length && c[c.length - 1].querySelector('.chip') && c[c.length - 1].querySelector('.chip').focus(); }, 30); return; }
+    if (t.dataset.story !== undefined){ play(VIEW().stories.find(s => s.id === t.dataset.story)); return; }
+    if (t.dataset.ds){ if (t.dataset.ds !== DS.set.id){ feel('tap'); useSet(t.dataset.ds, 'init').then(() => refocusSel(`[data-ds="${t.dataset.ds}"]`)); } return; }
+    if (t.matches('.chip[data-v]') && ci >= 0){ const v = +t.dataset.v; change(() => { const c = S.conds[ci], k = c.values.indexOf(v); if (k >= 0) c.values.splice(k, 1); else c.values.push(v); }, 'narrow'); refocus(ci, '.chip[data-v="' + v + '"]'); return; }
+    if (t.matches('[data-more]') && ci >= 0){ S.conds[ci].more = 1; render('table'); refocus(ci, '.chip[data-v]:nth-child(' + (MAXCHIPS + 1) + ')'); return; }
+    if (t.matches('[data-op]') && ci >= 0){ change(() => S.conds[ci].op = t.dataset.op, 'narrow'); refocus(ci, '[data-op="' + t.dataset.op + '"]'); return; }
+    if (t.matches('[data-rm]') && ci >= 0){ change(() => { S.conds.splice(ci, 1); if (S.conds[0] && S.conds[0].op === 'or') S.conds[0].op = 'and'; }, 'narrow'); feel('clear'); refocusSel(S.conds.length ? `.cond[data-i="${Math.min(ci, S.conds.length - 1)}"] [data-rm]` : '#addbtn'); return; }
+    if (t.id === 'clearconds'){ change(() => S.conds = [], 'narrow'); feel('clear'); return; }
+    if (t.id === 'reset'){ change(() => { S.conds = []; S.filters = {}; }, 'narrow'); $('#story').classList.remove('on'); feel('clear'); return; }
+    if (t.matches('g.m')){ const d = t.dataset.dim, v = +t.dataset.v; change(() => { if (S.filters[d] === v) delete S.filters[d]; else S.filters[d] = v; }, 'star', true); refocusSel(`g.m[data-dim="${d}"][data-v="${v}"]`); return; }
+    if (t.dataset.unf){ const d = t.dataset.unf; change(() => delete S.filters[d], 'star', true); refocusSel('.fchip button, #c_' + (d === 'arrival_month' ? 'month' : d) + ' g.m'); return; }
+    if (t.id === 'copyx'){ $('#copybox').classList.remove('on'); return; }
+    if (t.id === 'clearf'){ change(() => S.filters = {}, 'star'); feel('clear'); return; }
+    if (t.dataset.back){ const a = t.dataset.back, v = +t.dataset.v; change(() => S.conds.push({op: 'and', attr: a, values: [v]}), 'back'); refocusSel('#c_lift [data-back], #addbtn'); return; }
+    if (t.dataset.table){ const id = t.dataset.table; S.tables[id] = !S.tables[id]; render('table'); refocusSel(`[data-table="${id}"]`); return; }
+    if (t.matches('tr[data-key]')){ openKey(+t.dataset.key); return; }
+    if (t.id === 'dclose'){ closeDrawer(); return; }
+    if (t.id === 'undo') return undo(); if (t.id === 'redo') return redo();
+    if (t.id === 'storyx'){ $('#story').classList.remove('on'); return; }
+    if (t.id === 'sound'){ F.sound = !F.sound; SETP('sound', F.sound); applyFeel(); feel('tap'); return; }
+    if (t.id === 'captions'){ F.captions = !F.captions; SETP('captions', F.captions); applyFeel(); feel('tap'); return; }
+    if (t.id === 'calm'){ F.calm = !F.calm; SETP('calm', F.calm); applyFeel(); return; }
+    if (t.id === 'theme'){ F.dark = !F.dark; SETP('dark', F.dark); applyFeel(); render('table'); return; }
+    const R = render.R, ex = E.exprText(DS, S.conds);
+    if (t.id === 'dlkeys' && FRAMED) return copy(E.keysCSV(DS, R.mask), fmt(R.size) + ' keys (CSV)');
+    if (t.id === 'dlkeys'){ const b = new Blob([E.keysCSV(DS, R.mask)], {type: 'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'keyset-' + R.size + '-' + DS.set.entity_plural + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); feel('copy'); toast(fmt(R.size) + ' keys saved as CSV'); return; }
+    if (t.id === 'cpdax') return copy(`// Load the keys CSV as a table named KeySet (one column: ${DS.set.entity}_id), then:\nIn key set :=\nCALCULATE ( ${VIEW().snippets.measure}, TREATAS ( VALUES ( KeySet[${DS.set.entity}_id] ), ${VIEW().snippets.table}[${VIEW().snippets.key}] ) )\n// key_filter: ${ex}`, 'Power BI measure');
+    if (t.id === 'cptab') return copy(`Tableau: connect the keys CSV, relate KeySet.${DS.set.entity}_id to ${VIEW().snippets.table}.${VIEW().snippets.key}, then right-click ${VIEW().snippets.key} > Create > Set from the related rows (or use it as a context filter).\nkey_filter: ${ex}`, 'Tableau steps');
+    if (t.id === 'cpsql') return copy(`-- key_filter(${DS.set.entity}, "${ex}")\n-- keyset: the keys CSV loaded as a table\nSELECT f.*\nFROM ${VIEW().snippets.table} f\nWHERE f.${VIEW().snippets.key} IN (SELECT ${DS.set.entity}_id FROM keyset);`, 'SQL');
+    if (t.id === 'cplink') return copy(location.href, 'Link');
+  });
+  document.addEventListener('input', ev => {
+    const t = ev.target;
+    if (t.matches('[data-search]')){ const ci = +t.closest('.cond').dataset.i; S.conds[ci].q = t.value; S.conds[ci].more = 0; const pos = t.selectionStart; render('table'); const n = $$('.cond')[ci].querySelector('[data-search]'); n.focus(); n.setSelectionRange(pos, pos); }
+  });
+  document.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.matches('select[data-attr]')){ const ci = +t.closest('.cond').dataset.i; change(() => { S.conds[ci].attr = t.value; S.conds[ci].values = []; }, 'narrow'); }
+    if (t.id === 'ghost'){ S.ghost = t.checked; render('ghost'); }
+  });
+  document.addEventListener('keydown', ev => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.target.matches('input')){ ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
+    if (ev.key === 'Escape'){ const m = document.querySelector('.menu.open'); closeMenus(); if (m) m.querySelector('[aria-expanded]').focus(); closeDrawer(); return; }
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('g.m, tr[data-key]')){ ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', {bubbles: true})); }
+    if (ev.target.closest('.pop') && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')){ ev.preventDefault(); const it = [...ev.target.closest('.pop').querySelectorAll('button')], k = it.indexOf(ev.target); it[(k + (ev.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus(); }
+  });
+  const tip = $('#tip');
+  document.addEventListener('mousemove', ev => {
+    const t = ev.target.closest('[data-tip]');
+    if (!t){ tip.classList.remove('on'); return; }
+    tip.innerHTML = t.dataset.tip; tip.classList.add('on');
+    const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY + 16) + 'px';
+  });
+  const cv = () => $('#pix');
+  document.addEventListener('mousemove', ev => {
+    if (ev.target.id !== 'pix') return;
+    const c = cv(), r = c.getBoundingClientRect(), px = Math.floor((ev.clientX - r.left) / r.width * c.width), py = Math.floor((ev.clientY - r.top) / r.height * c.height), i = (py * c.width + px) * drawPix.per;
+    if (i >= DS.n) return;
+    tip.innerHTML = `<b>${E.keyOf(DS, i)}</b>${drawPix.per > 1 ? ' (and ' + (drawPix.per - 1) + ' next)' : ''}<br>${VIEW().pixtip(i)}<br>${render.R.mask[i] ? 'in the set' : 'not in the set'}`;
+    tip.classList.add('on'); tip.style.left = (ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY + 16) + 'px';
+  });
+  document.addEventListener('click', ev => {
+    if (ev.target.id !== 'pix') return;
+    const c = cv(), r = c.getBoundingClientRect(), px = Math.floor((ev.clientX - r.left) / r.width * c.width), py = Math.floor((ev.clientY - r.top) / r.height * c.height);
+    let i = (py * c.width + px) * drawPix.per; const m = render.R.mask; for (let k = 0; k < drawPix.per && i + k < DS.n; k++) if (m[i + k]) { i += k; break; }
+    if (i < DS.n) openKey(i);
+  });
+  addEventListener('scroll', () => { if (!wire.sf){ wire.sf = 1; requestAnimationFrame(() => { wire.sf = 0; flowPaths(); }); } }, {passive: true});
+  addEventListener('resize', () => { requestAnimationFrame(flowPaths); clearTimeout(wire.rt); wire.rt = setTimeout(() => render('table'), 150); });
+}
+function refocusSel(sel){ requestAnimationFrame(() => { const el = document.querySelector(sel); el && el.focus({preventScroll: true}); }); }
+function refocus(ci, sel){ requestAnimationFrame(() => { const c = $$('.cond')[ci]; const el = c && c.querySelector(sel); el && el.focus(); }); }
+function closeDrawer(){ const d = $('#drawer'); if (!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); d.inert = true; const f = openKey.from; if (f && document.contains(f)) f.focus(); }
+
+// ---------------------------------------------------------------- boot
+async function unpack(b64){
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const ds = new DecompressionStream('gzip'), out = new Response(new Blob([bin]).stream().pipeThrough(ds));
+  return new Uint8Array(await out.arrayBuffer());
+}
+const LOADED = {}, STORE = {};
+async function loadSet(id){
+  if (LOADED[id]) return LOADED[id];
+  const meta = JSON.parse($('#data-' + id).textContent), ds = E.load(meta, await unpack(meta.blob));
+  return LOADED[id] = ds;
+}
+async function useSet(id, why){
+  if (DS){ STORE[DS.set.id] = {conds: S.conds, filters: S.filters, past: hist.past, future: hist.future, tables: S.tables}; }
+  play.token = (play.token || 0) + 1;
+  DS = await loadSet(id); window.DS = DS;
+  const st = STORE[id] || {conds: [], filters: {}, past: [], future: [], tables: {}};
+  S.conds = st.conds; S.filters = st.filters; S.tables = st.tables; hist.past = st.past; hist.future = st.future;
+  EVERY = VIEW().every(); lastSize = null;
+  layout(); renderAddMenu(); $('#story').classList.remove('on');
+  $('#storypop').innerHTML = VIEW().stories.map(s => `<button class="item" role="menuitem" data-story="${s.id}"><b>${esc(s.title)}</b><span>${esc(s.hint)}</span></button>`).join('');
+  $('#foot').innerHTML = VIEW().foot() + ' Page and engine: <code>modules/narrow</code>, Apache-2.0.';
+  $$('[data-ds]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ds === id));
+  if (FRAMED){ $('#dlkeys').textContent = '⧉ Copy keys (CSV)'; const l = $('#cplink'); if (l) l.hidden = true; }
+  render(why || 'init');
+}
+async function boot(){
+  applyFeel(); wire();
+  const h = hashState();
+  await useSet(h && VIEWS[h.ds] ? h.ds : 'hotels');
+  if (h) { restore(JSON.stringify(h)); render('init'); }
+  window.NARROW = { S, render, play, stories: () => VIEW().stories, feel: F, E, ds: () => DS, R: () => render.R, change, useSet };
+  document.documentElement.dataset.ready = '1';
+}
+boot().catch(e => { $('#wb').innerHTML = `<div class="loading">Could not unpack the data: ${esc(e.message)}. This page needs a browser with DecompressionStream (any current Chrome, Edge, Firefox or Safari).</div>`; console.error(e); });
+</script>
+</body>
+</html>

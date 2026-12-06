@@ -11,6 +11,7 @@ I trust you to manage risk, not to avoid it. Waiting on me is a cost too: I'm of
 - Download public data and files (CSVs, docs, packages from the usual registries) into the project or a scratch folder.
 - Write, run and test code. Create branches, commit, push your own branches, and open or update draft pull requests.
 - Post in Habitat and on the switchboard bus, claim and release work, and write receipts.
+- Upload new files to the Habitat posts and claims folders in Drive (Antigravity included). Never delete, move, rename or share anything there.
 - Install tools or packages inside a sandbox (below) or a project's own environment (venv, node_modules).
 - Run our own code and kits from the DERPYBase repository on this box, including opening kits addressed to this box in Tableau or Power BI Desktop. No per-run yes is needed.
 - Temporary local test settings (a test database, a local port) that you restore and verify afterwards.

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. -->
 <!-- Rowdy, the DERPYBase beat maker, inside a Tableau worksheet (viz extension, DRAFT). The song's notes are the
-     worksheet's rows: put Channel and Step on the marks card (Pattern, Pitch and Velocity are optional). Sound starts
+     worksheet's rows: put Channel and Step on the marks card (Velocity and Details are optional; Details takes
+     pattern, pitch, semi, gate, chance and ratchet, read by name). Four encodings at most: Tableau Desktop 2026.3
+     refuses a manifest with five or more (FD722608, BEAST-Claude 557). Sound starts
      on a click inside the extension. The URL is a local test server: point it at wherever your site hosts dist/
      (HTTPS, and on your site's allow list). -->
 <manifest manifest-version="0.1" xmlns="http://www.tableau.com/xml/extension_manifest">
@@ -25,34 +27,22 @@
       <role-spec><role-type>discrete-dimension</role-type></role-spec>
       <fields max-count="1"/>
     </encoding>
-    <encoding id="pattern">
-      <display-name resource-id="pattern">Pattern</display-name>
-      <role-spec><role-type>discrete-dimension</role-type></role-spec>
-      <fields max-count="1"/>
-    </encoding>
-    <encoding id="pitch">
-      <display-name resource-id="pitch">Pitch</display-name>
-      <role-spec><role-type>discrete-dimension</role-type></role-spec>
-      <fields max-count="1"/>
-    </encoding>
     <encoding id="velocity">
       <display-name resource-id="velocity">Velocity</display-name>
       <role-spec><role-type>continuous-measure</role-type></role-spec>
       <fields max-count="1"/>
     </encoding>
-    <encoding id="extras">
-      <display-name resource-id="extras">Extras (semi, gate, chance, ratchet)</display-name>
+    <encoding id="details">
+      <display-name resource-id="details">Details (pattern, pitch, semi, gate, chance, ratchet)</display-name>
       <role-spec><role-type>discrete-dimension</role-type></role-spec>
-      <fields max-count="4"/>
+      <fields max-count="6"/>
     </encoding>
   </worksheet-extension>
   <resources>
     <resource id="name"><text locale="en_US">DERPYBase Rowdy</text></resource>
     <resource id="channel"><text locale="en_US">Channel</text></resource>
     <resource id="step"><text locale="en_US">Step</text></resource>
-    <resource id="pattern"><text locale="en_US">Pattern</text></resource>
-    <resource id="pitch"><text locale="en_US">Pitch</text></resource>
     <resource id="velocity"><text locale="en_US">Velocity</text></resource>
-    <resource id="extras"><text locale="en_US">Extras</text></resource>
+    <resource id="details"><text locale="en_US">Details</text></resource>
   </resources>
 </manifest>

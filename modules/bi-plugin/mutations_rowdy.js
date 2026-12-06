@@ -15,7 +15,7 @@ const M = [
   ['core/rowdy_rows.js', "if (!steps) { refused.push(", "if (!steps) { (", 'a step past 32 dropped silently'],
   ['core/rowdy_rows.js', "note[k] = String(nx);", "", 'the step dials (semi, gate, chance, ratchet) dropped'],
   ['core/rowdy_rows.js', "if (!isFinite(nx) || nx < lo || nx > hi || (whole && !Number.isInteger(nx)))", "if (!isFinite(nx))", 'a dial out of range passed to the toy'],
-  ['rowdy/tableau/rowdy_main.js', "roles.extras = (ms.encodings || [])", "roles.none = (ms.encodings || [])", "Tableau ignores the Extras encoding"],
+  ['rowdy/tableau/rowdy_main.js', "else roles.extras.push(c);", "", "Tableau drops the step dials in Details"],
   ['core/rowdy_host.js', "if (st.out && st.sig === sig", "if (false && st.out && st.sig === sig", 'every redraw restarts the toy (a resize stops the beat)'],
   ['core/rowdy_host.js', "const sig = notesSig + '|' + said.join('|')", "const sig = notesSig + '|'", 'a newly refused row never shows'],
   ['core/rowdy_host.js', "audio: engine(st)", "audio: null", 'sound never starts'],
@@ -26,7 +26,11 @@ const M = [
   ['core/rowdy_host.js', "Math.min(240, Math.max(40, Math.round(+b)))", "Math.round(+b)", 'any tempo accepted'],
   ['rowdy/powerbi/src/visual.ts', 'RowdyHost.dispose(this.root);', 'RowdyHost.dispose(document.createElement("div"));', 'a removed visual keeps playing'],
   ['rowdy/powerbi/src/visual.ts', 'if (src) src.textContent =', 'this.root.textContent = ""; if (src) src.textContent =', 'loading more rows wipes the playing toy'],
-  ['rowdy/tableau/rowdy_main.js', "['channel', 'step', 'pattern', 'pitch', 'velocity'].forEach", "['channel', 'step', 'velocity'].forEach", 'Tableau drops the Pattern and Pitch fields'],
+  ['rowdy/tableau/rowdy_main.js', "if ((k === 'pattern' || k === 'pitch') && !roles[k]) roles[k] = c; else", "", 'Tableau reads Pattern and Pitch in Details as dials'],
+  ['rowdy/tableau/derpy-rowdy.trex', '<encoding id="details">', '<encoding id="pitch"><display-name>Pitch</display-name><role-spec><role-type>discrete-dimension</role-type></role-spec><fields max-count="1"/></encoding>\n    <encoding id="details">', 'a fifth encoding (Tableau 2026.3 refuses the manifest)'],
+  ['core/rowdy_rows.js', "pats.sort((a, b) => rank(a) - rank(b) ||", "pats.sort((a, b) => 0 ||", "the toy rests on whichever pattern the host sorted first"],
+  ['core/rowdy_host.css', '.rh-said { flex: 0 0 auto; }', '.rh-said { min-width: 0; }', 'the "rows not played" note cut off in a narrow tile'],
+  ['rowdy/powerbi/src/visual.ts', 'value: PLAY_ITEMS.find(i => i.value === this.mode) || PLAY_ITEMS[0],', 'value: this.mode as any,', "the format pane's Play box shows blank"],
   ['rowdy/powerbi/src/visual.ts', 'this.bpm = (play && (play.bpm as number)) || 0;', 'this.bpm = 0;', "Power BI ignores the format pane's tempo"],
 ];
 let caught = 0;

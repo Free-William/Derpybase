@@ -33,7 +33,7 @@ const TABLEAU_MOCK = `(() => {
   window.tableau = {TableauEventType: {SummaryDataChanged: 'summary-data-changed'},
     extensions: {initializeAsync: async () => {}, worksheetContent: {worksheet: ws}, settings: {get: () => undefined}}};
 })();`;
-const ENC = [['pattern', 'Pattern'], ['channel', 'Channel'], ['step', 'Step'], ['pitch', 'Pitch'], ['velocity', 'Velocity'], ['extras', 'semi'], ['extras', 'gate'], ['extras', 'chance'], ['extras', 'ratchet']];
+const ENC = [['details', 'Pattern'], ['channel', 'Channel'], ['step', 'Step'], ['details', 'Pitch'], ['velocity', 'Velocity'], ['details', 'semi'], ['details', 'gate'], ['details', 'chance'], ['details', 'ratchet']];
 const tSpec = enc => ({activeMarksSpecificationIndex: 0, marksSpecifications: [{encodings: enc.map(([id, name]) => ({id, field: {name}}))}]});
 // what Tableau hands over: the measure aggregated (AVG), dimensions as text, a blank pitch as Null
 function tTable(notes) {
@@ -120,6 +120,15 @@ async function tableau(browser, {noAudio = false} = {}) {
   await fire(page, tTable(bad.slice().reverse()));
   await page.waitForFunction(() => document.body.dataset.drawn);
   check(`${T}: a redraw with the same rows (a hover) leaves the open list of refused rows open`, await page.evaluate(() => document.querySelector('.rh-said').open));
+  await page.evaluate(() => { document.querySelector('.rh-said').open = false; });
+  const vp = page.viewportSize(); await page.setViewportSize({width: 260, height: vp.height}); await page.waitForTimeout(100);
+  check(`${T}: in a narrow tile the "rows not played" note shows whole; the source text gives way`, await page.evaluate(() => {
+    const b = document.querySelector('.rh-bar').getBoundingClientRect(), d = document.querySelector('.rh-said'), sm = d.querySelector('summary');
+    const r = document.createRange(); r.selectNodeContents(sm); const t = r.getBoundingClientRect();   // the text itself
+    const dr = d.getBoundingClientRect();
+    return t.width > 0 && t.left >= dr.left - 0.5 && t.right <= dr.right + 0.5 && dr.right <= b.right + 0.5;
+  }));
+  await page.setViewportSize(vp);
 
   // only Channel and Step placed
   const two = [['channel', 'Channel'], ['step', 'Step']];
@@ -191,8 +200,9 @@ async function powerbi(browser) {
   const fm = await page.evaluate(() => window.__vis.getFormattingModel());
   check('Power BI: switching Play to one pattern while it plays keeps the beat going', d.s.playing);
   check('Power BI: the format pane sets one looped pattern and the tempo, and shows them', d.s.mode === 'pattern' && d.s.bpm === 132
-    && fm.cards[0].groups[0].slices[0].control.properties.value === 'pattern' && fm.cards[0].groups[0].slices[1].control.properties.value === 132
+    && fm.cards[0].groups[0].slices[0].control.properties.value.value === 'pattern' && fm.cards[0].groups[0].slices[0].control.properties.value.displayName === 'One pattern, looped' && fm.cards[0].groups[0].slices[1].control.properties.value === 132
     && fm.cards[0].groups[0].slices[0].control.properties.items.length === 2);
+  check('Power BI: one looped pattern at 132 bpm fits the visual (no sideways scrollbar)', await page.evaluate(() => [...document.querySelectorAll('.rh-root *')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).overflowX === 'visible' || getComputedStyle(e).overflowX === 'hidden') && document.documentElement.scrollWidth <= window.innerWidth));
   await update(pView(NOTES, {play: {mode: 'song', bpm: 2000}}));
   d = await state(page);
   check('Power BI: a tempo past 240 is held to 240', d.s.bpm === 240);
@@ -226,7 +236,16 @@ const glue = ['core/rowdy_rows.js', 'core/rowdy_host.js', 'rowdy/tableau/rowdy_m
 check('the host glue sets no innerHTML or outerHTML', !/\.(inner|outer)HTML\s*=|insertAdjacentHTML/.test(glue));
 check('the host glue makes no network calls', !/fetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(glue));
 
+// the manifest as Tableau Desktop 2026.3 reads it: it refuses five or more encodings (FD722608, BEAST-Claude 557), and
+// one with no author email or no icon (BEAST-Claude 535)
+function manifest() {
+  const x = fs.readFileSync(path.join(__dirname, 'rowdy/tableau/derpy-rowdy.trex'), 'utf8');
+  const enc = (x.match(/<encoding id="/g) || []).length;
+  check(`Tableau manifest: ${enc} encodings, within Tableau Desktop's limit of four`, enc >= 3 && enc <= 4);
+  check('Tableau manifest: has an author email and an icon', /<author [^>]*email="[^"]+@/.test(x) && /<icon>[A-Za-z0-9+/=]{100,}<\/icon>/.test(x));
+}
 (async () => {
+  manifest();
   const browser = await chromium.launch({args: ['--autoplay-policy=document-user-activation-required']});
   try { await tableau(browser); await tableau(browser, {noAudio: true}); await powerbi(browser); } finally { await browser.close(); }
   console.log(`${n - failed.length}/${n} rowdy host checks passed`);

@@ -463,6 +463,18 @@ function setLane(k, v, lane){ lane = lane || S.lane; const L = LANES[lane], ns =
 const setVel = (k, v) => setLane(k, v, 'velocity');
 function refuse(msg){ FEEL.play('refuse'); say(msg); const h = $('.rw-pats .rw-hint'); if (h) h.textContent = msg; }
 function uid(prefix, taken){ let i = 1; while (taken(prefix + i)) i++; return prefix + i; }
+// The header's Export menu: CSV rows, WAV, MIDI and Import, one click from anywhere. Arrow keys, Home and End move
+// through it, Escape closes it and gives the focus back to the button. The Edits panel keeps its own copies.
+function xmenu(open, refocus){ const m = $('#rw-xmenu'), b = $('[data-act="xmenu"]'); if (!m) return; if (open == null) open = m.hidden;
+  m.hidden = !open; b.setAttribute('aria-expanded', String(!!open));
+  if (open){ m.style.left = '0px'; const r = m.getBoundingClientRect(); if (r.right > innerWidth - 4) m.style.left = Math.round(innerWidth - 4 - r.right) + 'px'; m.querySelector('[role=menuitem]').focus(); document.addEventListener('pointerdown', xout, true); }
+  else { document.removeEventListener('pointerdown', xout, true); if (refocus) b.focus(); } }
+function xout(e){ if (!(e.target.closest && e.target.closest('.rw-xwrap'))) xmenu(false); }
+// A short note at the foot of the screen, for things said away from where they happened (an import from the header,
+// a pattern deleted with its song sections), with an Undo button when the thing can be undone.
+let toastT = 0;
+function toast(msg, canUndo){ const t = $('.rw-toast'); if (!t) return; clearTimeout(toastT); if (!msg){ t.hidden = true; return; }
+  t.firstElementChild.textContent = msg; t.querySelector('[data-toastundo]').hidden = !canUndo; t.hidden = false; toastT = setTimeout(() => { t.hidden = true; }, 7000); }
 const PCOL = ['#4b3fd1', '#b8401f', '#2e7a3c', '#93378a', '#22689e', '#9a5a00', '#bd2f63', '#1d7468'];
 function act(a, el){
   const row = el.closest('[data-ch]'), id = row && row.dataset.ch, sec = el.closest('[data-sec]'), si = sec ? +sec.dataset.sec : -1, l = songList();
@@ -492,12 +504,14 @@ function act(a, el){
     case 'looptog': { const L = loopRange(); setLoop(L.from, L.to, !L.on); say(L.on ? 'The song plays all the way through.' : `The song loops bars ${L.from} to ${L.to}.`); if (S.playing && S.mode === 'song') restart(); const b = $('[data-act="looptog"]'); b && b.focus(); return; }
     case 'rowstab': rowsTab = el.dataset.t; renderRows(); const tb = $(`[data-act="rowstab"][data-t="${rowsTab}"]`); tb && tb.focus(); return;
     case 'reset': stop(); R = clone(SHIPPED); if (A){ try { A.C.close(); } catch (e) {} A = null; } say('Back to the rows Rowdy shipped with.'); commit(); renderAll(); FEEL.play('done'); return;
-    case 'undo': undo(); return;
+    case 'undo': undo(); if (el.hasAttribute('data-toastundo')) toast(''); return;
     case 'redo': redo(); return;
     case 'replay': S.replaying ? (S.replaying = 'stop') : replay(); return;
+    case 'xmenu': xmenu(); return;
+    case 'ximport': { const f = $('[data-ximport]'); f && f.click(); return; }
     case 'xcsv': download('rowdy-song.csv', new Blob([songCSV()], {type: 'text/csv'})); say('Downloaded the song as CSV rows.'); return;
     case 'xedits': download('rowdy-edits.csv', new Blob([editsCSV()], {type: 'text/csv'})); say('Downloaded the edits as CSV rows.'); return;
-    case 'xwav': el.disabled = true; el.textContent = 'Rendering…'; wavFile().then(b => { download('rowdy-song.wav', b.blob); say(`Rendered the song to a WAV file, ${b.seconds.toFixed(1)} seconds.`); }).finally(() => { el.disabled = false; el.textContent = 'WAV'; }); return;
+    case 'xwav': { const was = el.innerHTML; el.disabled = true; el.textContent = 'Rendering…'; wavFile().then(b => { download('rowdy-song.wav', b.blob); say(`Rendered the song to a WAV file, ${b.seconds.toFixed(1)} seconds.`); }).finally(() => { el.disabled = false; el.innerHTML = was; }); return; }
     case 'xmidi': { const m = midiFile(); download('rowdy-song.mid', new Blob([m.bytes], {type: 'audio/midi'})); say(`Downloaded the song as a MIDI file: ${m.notes} notes on ${m.tracks - 1} tracks.`); return; }
   }
 }
@@ -508,6 +522,7 @@ function wire(){
     if (t.dataset.mode){ if (S.mode !== t.dataset.mode){ S.mode = t.dataset.mode; restart(); paintTransport(); paintSongNow(); say(S.mode === 'song' ? 'Play plays the song.' : 'Play loops the pattern you are editing.'); } return; }
     if (t.classList.contains('rw-step')){ if (painted){ painted = false; return; } return toggleStep(t.closest('[data-ch]').dataset.ch, +t.dataset.step); }
     if (t.classList.contains('rw-pc')) return placePitch(t.dataset.pitch, +t.dataset.step);
+    if (t.closest('.rw-xmenu')) xmenu(false, true);
     if (t.dataset.act) act(t.dataset.act, t); });
   document.addEventListener('input', e => { const t = e.target;
     if (t.dataset.mix){ const [id, k] = t.dataset.mix.split('.'); MIX(id)[k] = fmt(+t.value); apply(A); const o = t.nextElementSibling, f = MIXOUT[k]; if (o && f){ o.textContent = f(+t.value); t.setAttribute('aria-valuetext', f(+t.value)); } }
@@ -521,7 +536,15 @@ function wire(){
     else if (t.matches('[data-secpat]')){ songList()[+t.closest('[data-sec]').dataset.sec].pattern = t.value; commit(['song', 'pats']); }
     else if (t.matches('[data-seclabel]')){ songList()[+t.closest('[data-sec]').dataset.sec].label = t.value.trim().slice(0, 24); commit(['song']); }
     else if (t.matches('[data-load]')) load(t.dataset.load, t.files && t.files[0], t);
-    else if (t.matches('[data-import]')) importSong(t.files && t.files[0], t); });
+    else if (t.matches('[data-import],[data-ximport]')) importSong(t.files && t.files[0], t); });
+  // the Export menu from the keyboard: arrows, Home, End, Space; Escape closes it; ArrowDown on the button opens it
+  document.addEventListener('keydown', e => { const t = e.target;
+    if (t.matches && t.matches('[data-act="xmenu"]') && e.key === 'ArrowDown'){ e.preventDefault(); xmenu(true); return; }
+    const m = t.closest && t.closest('.rw-xmenu'); if (!m) return; const items = $$('[role=menuitem]', m), i = items.indexOf(t);
+    if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); xmenu(false, true); }
+    else if (e.key === 'Tab') xmenu(false);
+    else if (/^Arrow(Down|Up)$/.test(e.key) || e.key === 'Home' || e.key === 'End'){ e.preventDefault(); items[e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+    else if (e.key === ' '){ e.preventDefault(); t.click(); } }, true);
   // the timeline: drag a pattern in, drag a block to move it, drag its right edge to stretch it, drag the loop range
   let td = null, ghost = null, swallow = false;
   const barW = () => { const tr = $('.rw-track'); return tr ? tr.getBoundingClientRect().width / (songSteps() / 16) : 40; };
@@ -582,7 +605,7 @@ function wire(){
   document.addEventListener('keydown', e => { const t = e.target;
     if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !(t.closest && t.closest('input[type=text],input[type=number],textarea,[contenteditable]'))){ e.preventDefault(); if (S.replaying) return; (e.key.toLowerCase() === 'y' || e.shiftKey) ? redo() : undo(); return; }
     if (t.classList && t.classList.contains('rw-vb') && /^Arrow(Up|Down|Left|Right)$/.test(e.key)){ e.preventDefault(); const k = +t.dataset.step, ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return; const L = LANES[S.lane], by = {velocity: .05, semi: 1, gate: .25, chance: .05, ratchet: 1}[S.lane]; setLane(k, laneVal(ns, S.lane) + (/Up|Right/.test(e.key) ? by : -by)); commit(['grid']); return; }
-    if (t.closest && t.closest('#feelctl,#feelmenu,.rw-menu')) return;
+    if (t.closest && t.closest('#feelctl,#feelmenu,.rw-menu,.rw-xmenu')) return;
     const typing = t.closest && t.closest('input[type=text],input[type=number],input:not([type]),select,textarea,[contenteditable]');
     // Space plays and stops from anywhere but a text box or a menu (it no longer presses the focused button: Enter does)
     if (e.key === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing){ e.preventDefault(); if (!S.replaying) S.playing ? stop() : start(); return; }
@@ -594,7 +617,7 @@ function wire(){
       if (e.key === 'ArrowLeft') k = (k + n - 1) % n; else if (e.key === 'ArrowRight') k = (k + 1) % n; else if (e.key === 'Home') k = 0; else if (e.key === 'End') k = n - 1; else ci = Math.max(0, Math.min(L.length - 1, ci + (e.key === 'ArrowUp' ? -1 : 1)));
       S.cur = {ch: L[ci].channel, k}; focusStep(); return; }
     if ((e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) && t.closest && t.closest('.rw-row[data-ch]:not(.rw-rulerrow)')){ e.preventDefault(); const r = t.getBoundingClientRect(); openMenu(r.left + 8, r.bottom, t.closest('[data-ch]').dataset.ch, t.classList.contains('rw-step') ? +t.dataset.step : 0, t); } });
-  document.addEventListener('keyup', e => { if (e.key === ' ' && !(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],#feelctl,#feelmenu,.rw-menu'))) e.preventDefault(); });
+  document.addEventListener('keyup', e => { if (e.key === ' ' && !(e.target.closest && e.target.closest('input,select,textarea,[contenteditable],#feelctl,#feelmenu,.rw-menu,.rw-xmenu'))) e.preventDefault(); });
   // right-click (or a long press on a touch screen) on a step or a channel opens its row menu
   document.addEventListener('contextmenu', e => { const row = e.target.closest && e.target.closest('.rw-row[data-ch]:not(.rw-rulerrow)'); if (!row || e.target.closest('select')) return; e.preventDefault();
     const st = e.target.closest('.rw-step'); openMenu(e.clientX, e.clientY, row.dataset.ch, st ? +st.dataset.step : 0, st || row.querySelector('.rw-name')); });
@@ -741,8 +764,8 @@ function parseSong(text){ const rows = parseCSV(text), head = (rows.shift() || [
   const bad = problems(T); return bad.length ? {bad} : {T}; }
 function importSong(file, input){ const msg = $('.rw-importmsg'); if (!file) return; const rd = new FileReader();
   rd.onload = () => { const r = parseSong(String(rd.result)); input.value = '';
-    if (r.bad){ msg.textContent = `Not imported: ${r.bad.slice(0, 3).join('; ')}${r.bad.length > 3 ? '…' : ''}`; FEEL.play('refuse'); return; }
-    stop(); R = r.T; say(`Imported a song: ${R.notes.length} notes in ${R.patterns.length} patterns.`); commit(); renderAll(); $('.rw-importmsg').textContent = `Imported ${Object.keys(COLS).reduce((a, t) => a + R[t].length, 0)} rows.`; FEEL.play('done'); };
+    if (r.bad){ const m = `Not imported: ${r.bad.slice(0, 3).join('; ')}${r.bad.length > 3 ? '…' : ''}`; msg.textContent = m; FEEL.play('refuse'); say(m); toast(m); return; }
+    stop(); R = r.T; say(`Imported a song: ${R.notes.length} notes in ${R.patterns.length} patterns.`); commit(); renderAll(); const m = `Imported ${Object.keys(COLS).reduce((a, t) => a + R[t].length, 0)} rows.`; $('.rw-importmsg').textContent = m; toast(m, true); FEEL.play('done'); };
   rd.readAsText(file); }
 function download(name, blob){ const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 // The whole song as note events, played the way the clock plays it (swing, humanize, chance, ratchets), for WAV and MIDI.

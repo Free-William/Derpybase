@@ -70,26 +70,11 @@ P,esc-helper::semantic-layer/ux/pipeline_app.html,1,"About 100 copies in 15 vari
 P,esc-helper::semantic-layer/ux/snap/kit.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/viz/viz.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,mutation-runner-inplace::modules/bi-blend/mutate.py,2,Edits the real source file with no try/finally: a killed run leaves a mutated file in the tree
-P,mutation-runner-inplace::modules/bi-improve/mutate.py,2,Edits the real source file with no try/finally: a killed run leaves a mutated file in the tree
-P,mutation-runner-js-loose::modules/bi-plugin/mutations.js,2,Counts a crash or a timeout as a caught mutation
-P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,2,Counts a crash or a timeout as a caught mutation
-P,mutation-runner-js-loose::modules/bi-plugin/mutations_recipes.js,2,Counts a crash or a timeout as a caught mutation
-P,mutation-runner-js-loose::modules/bi-three-ways/mutations.js,4,Counts a crash or a timeout as a caught mutation
-P,mutation-runner-js-loose::semantic-layer/ux/feel/mutations.js,2,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-js-loose::modules/bi-plugin/mutations.js,1,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,1,Counts a crash or a timeout as a caught mutation
+P,mutation-runner-js-loose::modules/bi-plugin/mutations_recipes.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-py::coordination/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/bi-improve/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/bi-lint/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/bi-publish/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/data-io/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/fleet/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/green/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/handover/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/ossie/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/pbi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/pbi-improve/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/switchboard/communities/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/switchboard/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,page-fill::apps/field-guide/build.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
 P,page-fill::modules/bi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data

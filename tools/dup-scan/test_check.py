@@ -145,8 +145,9 @@ class Patterns(Tree):
         self.assertIn(("P", "mutation-runner-inplace::modules/m/mutate.py"), self.found())
 
     def test_js_runner_without_the_strict_verdict(self):
-        self.put("m/mutations.js", "const {spawnSync} = require('child_process');\nspawnSync('node', ['t.js']);\n")
-        self.put("n/mutations.js", "const {verdict} = require('../mut_verdict');\nconst {spawnSync} = require('child_process');\n")
+        loose = "const {spawnSync} = require('child_process');\nconst r = spawnSync('node', ['t.js']);\nif (r.status === 0) survived++;\n"
+        self.put("m/mutations.js", loose)
+        self.put("n/mutations.js", "const {verdict} = require('../mut_verdict');\n" + loose)
         f = self.found()
         self.assertIn(("P", "mutation-runner-js-loose::m/mutations.js"), f)
         self.assertNotIn(("P", "mutation-runner-js-loose::n/mutations.js"), f)
@@ -227,6 +228,30 @@ class Ratchet(Tree):
     def test_every_baseline_row_has_a_reason(self):
         for r in check.read_csv(os.path.join(HERE, "baseline.csv")):
             self.assertTrue(r["reason"].strip(), r["key"])
+
+
+@unittest.skipUnless(os.path.isdir(os.path.join(REPO, "kernel")), "not inside the repository (a mutation copy)")
+class Fat(Tree):
+    def test_literal_lines_are_data_written_as_code(self):
+        import fat
+        for line in ('  ["crm", "CRM", 12],', '  {id: "a", label: "Alpha", n: 3},', '    ("blend.py", "x", "y"),'):
+            self.assertTrue(fat.literal_line(line), line)
+        for line in ("const x = [1, 2];", '  return "a";', "  foo(1, 2)", "  {id: x, n: 3},", "  ]"):
+            self.assertFalse(fat.literal_line(line), line)
+
+    def test_one_row_per_part_with_code_rows_and_data_in_code(self):
+        import fat
+        import io
+        from contextlib import redirect_stdout
+        self.put("modules/m/m.py", "ROSTER = [\n" + "".join('    ("p%d", "Person %d", %d),\n' % (i, i, i) for i in range(30)) + "]\n")
+        self.put("modules/m/rows/people.csv", "id,name\n" + "".join("p%d,Person %d\n" % (i, i) for i in range(60)))
+        self.put("modules/m/test_m.py", "import unittest\n" * 5)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            fat.main(["--root", self.root])
+        row = next(r for r in csv.DictReader(io.StringIO(buf.getvalue())) if r["part"] == "modules/m")
+        self.assertEqual((row["code_lines"], row["row_lines"], row["test_lines"], row["data_in_code_lines"]), ("32", "60", "5", "30"))
+        self.assertEqual(row["rows_per_100_code"], "188")
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(REPO, "kernel")), "not inside the repository (a mutation copy)")

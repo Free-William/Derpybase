@@ -1,70 +1,116 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The shared mutation runner: strict verdicts, a temp copy every time, stale rows named.  python tools/mutate/test_run.py"""
+"""The shared mutation runner: strict verdicts, a mirrored temp tree every time, stale rows named.
+
+    python tools/mutate/test_run.py
+"""
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import run  # noqa: E402
 
-LIB = "def half(n):\n    return n // 2\n"
-TEST = ("import unittest\nimport lib\n\nclass T(unittest.TestCase):\n    def test_half(self):\n"
-        "        self.assertEqual(lib.half(10), 5)\n\nif __name__ == '__main__':\n    unittest.main()\n")
+LIB = "import os, sys\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared'))\nimport base\n\n\ndef half(n):\n    return base.floor(n, 2)\n"
+BASE = "def floor(n, d):\n    return n // d\n"
+TEST = ("import unittest\nimport lib\n\n\nclass T(unittest.TestCase):\n    def test_half(self):\n"
+        "        self.assertEqual(lib.half(10), 5)\n        self.assertEqual(lib.half(7), 3)\n")
 
 
 class Runner(unittest.TestCase):
     def setUp(self):
-        self.d = tempfile.mkdtemp()
-        self.put("lib.py", LIB)
-        self.put("test_lib.py", TEST)
+        self.root = tempfile.mkdtemp()
+        self.put("pkg/lib.py", LIB)
+        self.put("pkg/test_lib.py", TEST)
+        self.put("shared/base.py", BASE)
+        self.pkg = os.path.join(self.root, "pkg")
 
     def tearDown(self):
-        shutil.rmtree(self.d)
+        shutil.rmtree(self.root)
 
     def put(self, name, text):
-        with open(os.path.join(self.d, name), "w", encoding="utf-8") as f:
+        p = os.path.join(self.root, name)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
             f.write(text)
 
-    def one(self, old, new):
-        return run.run_one(self.d, {"file": "lib.py", "old": old, "new": new, "why": "x"}, "python -m unittest", 60)[0]
+    def text(self, name):
+        with open(os.path.join(self.root, name), encoding="utf-8") as f:
+            return f.read()
+
+    def one(self, old, new, file="lib.py"):
+        m = {"file": file, "old": old, "new": new, "why": "x"}
+        return run.run_one(self.pkg, m, "python -m unittest", 60, root=self.root)[0]
+
+    def main(self, *args):
+        with mock.patch.object(run, "repo_root", lambda folder: self.root):
+            return run.main([self.pkg] + list(args))
 
     def test_a_failed_check_is_caught(self):
-        self.assertEqual(self.one("n // 2", "n // 3"), "caught")
+        self.assertEqual(self.one("base.floor(n, 2)", "base.floor(n, 3)"), "caught")
 
-    def test_a_crash_is_not_caught(self):
-        self.assertEqual(self.one("return n // 2", "return n //"), "crash")        # a syntax error, not a witness
-        self.assertEqual(self.one("return n // 2", "return m // 2"), "crash")      # a NameError, not a witness
+    def test_a_syntax_error_is_a_crash_not_a_catch(self):
+        self.assertEqual(self.one("return base.floor(n, 2)", "return base.floor(n,"), "crash")
+
+    def test_an_exception_from_the_mutated_code_is_an_error_and_counts(self):
+        self.assertEqual(self.one("return base.floor(n, 2)", "return base.flor(n, 2)"), "error")
 
     def test_an_unchanged_result_survives(self):
-        self.assertEqual(self.one("n // 2", "int(n / 2)"), "survived")
+        self.assertEqual(self.one("base.floor(n, 2)", "int(n / 2)"), "survived")
+
+    def test_a_neighbour_file_can_be_mutated_and_is_found_by_import(self):
+        self.assertEqual(self.one("n // d", "n / d", file="../shared/base.py"), "caught")
+        self.assertEqual(self.text("shared/base.py"), BASE)
 
     def test_old_text_must_occur_exactly_once(self):
         self.assertEqual(self.one("not there", "x"), "stale")
-        self.put("lib.py", LIB + LIB.replace("half", "halve"))
-        self.assertEqual(self.one("return n // 2", "return 0"), "stale")
+        self.put("pkg/lib.py", LIB + "\n\ndef again(n):\n    return base.floor(n, 2)\n")
+        self.assertEqual(self.one("return base.floor(n, 2)", "return 0"), "stale")
 
     def test_the_real_source_is_never_touched(self):
-        self.one("n // 2", "n // 3")
-        with open(os.path.join(self.d, "lib.py"), encoding="utf-8") as f:
-            self.assertEqual(f.read(), LIB)
+        self.one("base.floor(n, 2)", "base.floor(n, 3)")
+        self.assertEqual(self.text("pkg/lib.py"), LIB)
 
     def test_rows_need_file_old_and_why_and_spell_newlines(self):
-        p = os.path.join(self.d, "m.csv")
         self.put("m.csv", "file,old,new,why\nlib.py,return n // 2\\n,,deleted line\n")
-        rows = run.load(p)
-        self.assertEqual(rows[0]["old"], "return n // 2\n")
+        self.assertEqual(run.load(os.path.join(self.root, "m.csv"))[0]["old"], "return n // 2\n")
         self.put("m.csv", "file,old,new,why\nlib.py,return n // 2,,\n")
         with self.assertRaises(ValueError):
-            run.load(p)
+            run.load(os.path.join(self.root, "m.csv"))
+
+    def test_settings_rows_set_the_suite(self):
+        self.put("pkg/mutate.csv", "key,value\nsuite,python test_lib.py\ntimeout,30\n")
+        s = run.settings(self.pkg)
+        self.assertEqual((s["suite"], s["timeout"]), ("python test_lib.py", "30"))
 
     def test_exit_code_is_zero_only_when_every_mutant_is_caught(self):
-        self.put("mutants.csv", "file,old,new,why\nlib.py,n // 2,n // 3,wrong divisor\n")
-        self.assertEqual(run.main([self.d]), 0)
-        self.put("mutants.csv", "file,old,new,why\nlib.py,n // 2,n // 3,wrong divisor\nlib.py,n // 2,int(n / 2),same answer\n")
-        self.assertEqual(run.main([self.d]), 1)
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        self.assertEqual(self.main(), 0)
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n"
+                                    "lib.py,\"base.floor(n, 2)\",int(n / 2),same answer\n")
+        self.assertEqual(self.main(), 1)
+        self.assertEqual(self.main("--only", "wrong"), 0)
+
+    def test_a_failing_unmutated_suite_stops_the_run(self):
+        self.put("shared/base.py", "def floor(n, d):\n    return 0\n")
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        self.assertEqual(self.main(), 2)
+
+    def test_a_skipped_test_stops_the_run_unless_allowed_and_then_it_is_partial(self):
+        self.put("pkg/test_live.py", "import unittest\n\n\nclass L(unittest.TestCase):\n"
+                                     "    @unittest.skip('no Postgres')\n    def test_live(self):\n        pass\n")
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        self.assertEqual(self.main(), 3)
+        self.assertEqual(self.main("--allow-skips"), 1)
+
+    def test_skip_counts_read_unittest_and_pytest(self):
+        self.assertEqual(run.skipped("Ran 9 tests\n\nOK (skipped=3)"), 3)
+        self.assertEqual(run.skipped("FAILED (failures=1, skipped=2)"), 2)
+        self.assertEqual(run.skipped("== 5 passed, 4 skipped in 0.1s =="), 4)
+        self.assertEqual(run.skipped("Ran 9 tests\n\nOK"), 0)
 
 
 if __name__ == "__main__":

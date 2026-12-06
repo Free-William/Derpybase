@@ -1,0 +1,11 @@
+from_table,from_field,to_table,to_field,cardinality,meaning
+fact_mobility,project_id,dim_project,project_id,many-to-one,the project that funded it
+fact_mobility,sending_org_id,dim_organisation,org_id,many-to-one,sender (a role of the organisation table)
+fact_mobility,receiving_org_id,dim_organisation,org_id,many-to-one,receiver (a second role)
+fact_mobility,sending_country,dim_country,country_code,many-to-one,sending country
+fact_mobility,receiving_country,dim_country,country_code,many-to-one,receiving country
+fact_mobility,nationality,dim_country,country_code,many-to-one,participants' nationality (a third role)
+dim_organisation,country_code,dim_country,country_code,many-to-one,where the organisation is
+dim_project,agency_country,dim_country,country_code,many-to-one,country of the funding agency
+flow_country_year,sending_country,dim_country,country_code,many-to-one,from
+flow_country_year,receiving_country,dim_country,country_code,many-to-one,to

@@ -1,0 +1,39 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+fact_sighting,sighting_id,One sighting (row number in the published file),text,,,key,,(row order)
+fact_sighting,squirrel_tag,The census's tag: hectare + shift + date + number,text,,,attribute,held: the same tag is on more than one sighting,unique_squirrel_id
+fact_sighting,session_id,Sighting session (day and shift),code,,,dimension,,date + shift
+fact_sighting,hectare,Grid square of the park (row 1-42 north to south; column A-I west to east),code,,,dimension,,hectare
+fact_sighting,hectare_squirrel_number,Order of the sighting within its session,integer,,,attribute,,hectare_squirrel_number
+fact_sighting,lat,Latitude,decimal,degrees,,attribute,,lat
+fact_sighting,long,Longitude,decimal,degrees,,attribute,,long
+fact_sighting,age,Age class,code,,Adult|Juvenile,dimension,not recorded (held where recorded as ?),age
+fact_sighting,primary_fur,Main fur colour,code,,Gray|Cinnamon|Black,dimension,not recorded,primary_fur_color
+fact_sighting,highlight_fur,Highlight colours (one or more),text,,,dimension,none recorded,highlight_fur_color
+fact_sighting,location,Where the squirrel was when first seen,code,,Ground Plane|Above Ground,dimension,not recorded,location
+fact_sighting,height_ft,"How high it was, as the sighter measured (feet)",integer,feet,,measure,on the ground or not measured,above_ground_sighter_measurement
+fact_sighting,specific_location,Sighter's note on where,text,,,attribute,no note,specific_location
+fact_sighting,color_notes,Sighter's note on the fur,text,,,attribute,no note,color_notes
+fact_sighting,running,Seen running,boolean,,0|1,dimension,,running
+fact_sighting,chasing,Seen chasing,boolean,,0|1,dimension,,chasing
+fact_sighting,climbing,Seen climbing,boolean,,0|1,dimension,,climbing
+fact_sighting,eating,Seen eating,boolean,,0|1,dimension,,eating
+fact_sighting,foraging,Seen foraging,boolean,,0|1,dimension,,foraging
+fact_sighting,kuks,Heard kukking (a chirpy call),boolean,,0|1,dimension,,kuks
+fact_sighting,quaas,"Heard quaaing (can mean a ground predator, a dog say)",boolean,,0|1,dimension,,quaas
+fact_sighting,moans,"Heard moaning (can mean an air predator, a hawk say)",boolean,,0|1,dimension,,moans
+fact_sighting,tail_flags,Seen flagging its tail,boolean,,0|1,dimension,,tail_flags
+fact_sighting,tail_twitches,Seen twitching its tail,boolean,,0|1,dimension,,tail_twitches
+fact_sighting,approaches,Approached people (seeking food),boolean,,0|1,dimension,,approaches
+fact_sighting,indifferent,Indifferent to people,boolean,,0|1,dimension,,indifferent
+fact_sighting,runs_from,Ran from people,boolean,,0|1,dimension,,runs_from
+fact_sighting,other_activities,Other activities noted,text,,,attribute,none noted,other_activities
+fact_sighting,other_interactions,Other interactions with people noted,text,,,attribute,none noted,other_interactions
+dim_hectare,hectare,Grid square key,code,,,key,,
+dim_hectare,grid_row,Row of the grid (1 south end to 42 north end),integer,,,attribute,,
+dim_hectare,grid_column,Column of the grid (A west to I east),code,,A|B|C|D|E|F|G|H|I,attribute,,
+dim_hectare,sightings,Sightings in the square,integer,sightings,,measure,,
+dim_session,session_id,Session key,code,,,key,,
+dim_session,date,Day,date,,,date,,date
+dim_session,shift,Morning or late afternoon,code,,AM|PM,dimension,,shift
+dim_session,weekday,Day of the week,code,,Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday,attribute,,
+dim_session,sightings,Sightings in the session,integer,sightings,,measure,,

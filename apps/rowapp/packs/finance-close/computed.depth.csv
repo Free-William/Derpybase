@@ -1,0 +1,4 @@
+kind,name,label,expr
+recon,company,Company,"get(account, 'company')"
+recon,risk,Risk,"get(account, 'risk')"
+recon,period,Period,out('in_period')

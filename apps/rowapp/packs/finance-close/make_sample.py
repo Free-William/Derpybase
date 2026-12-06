@@ -127,6 +127,119 @@ for di, day in enumerate(days):
             add(b, at, "recon:1010-2026-11", "sub_balance", "%.2f" % (recs["recon:1010-2026-11"]["sub"] - 312.40),
                 "bank statement (late, final)")
 
+# ---- Synthetic depth (added 2026-12-05). Invented, plausible, not accurate: two more companies, 30 more accounts,
+# more people, and the September and October closes already signed off, so the app has periods to compare and
+# enough work to sort and filter. New fields: company, risk and team. A separate seed, appended after the rows
+# above, so every original row (and every planted bad change) is unchanged. Every synthetic move follows rules.csv.
+syn = random.Random(1205)
+SPEOPLE = [("ari", "Ari Lindqvist", "staff accountant"), ("bea", "Bea Mensah", "staff accountant"),
+           ("cy", "Cy Navarro", "staff accountant"), ("dee", "Dee Kowalski", "senior accountant"),
+           ("raf", "Raf Ibsen", "assistant controller")]
+for p, n, r in SPEOPLE:
+    for a, v in (("kind", "person"), ("name", n), ("role", r)):
+        add(b0, t0, "person:" + p, a, v, "HR roster")
+for per, nm in (("2026-09", "September 2026"), ("2026-10", "October 2026")):
+    add(b0, t0, "period:" + per, "kind", "period", "close calendar")
+    add(b0, t0, "period:" + per, "name", nm, "close calendar")
+COMPANIES = ["Ledgerline US", "Ledgerline UK", "Ledgerline Canada"]
+TEAMS = {"Cash": "Treasury", "Receivables": "Order to cash", "Payables": "Procure to pay", "Accruals": "General ledger",
+         "Prepaids": "General ledger", "Revenue": "Revenue"}
+RISK = {"Cash": "High", "Receivables": "High", "Revenue": "High", "Payables": "Medium", "Accruals": "Medium", "Prepaids": "Low"}
+SACC = [("Operating cash", "Cash"), ("Merchant clearing", "Cash"), ("Trade receivables", "Receivables"),
+        ("Allowance for doubtful accounts", "Receivables"), ("Prepaid rent", "Prepaids"), ("Prepaid marketing", "Prepaids"),
+        ("Trade payables", "Payables"), ("Accrued payroll", "Accruals"), ("Accrued audit fees", "Accruals"),
+        ("Deferred revenue", "Revenue")]
+for num, name, typ in ACC:   # the original ten belong to the US company
+    aid = "account:" + num
+    add(b0, t0, aid, "company", COMPANIES[0], "chart of accounts")
+    add(b0, t0, aid, "risk", RISK[typ], "chart of accounts")
+    add(b0, t0, aid, "team", TEAMS[typ], "chart of accounts")
+allacc = [(num, name, typ, COMPANIES[0]) for num, name, typ in ACC]
+for ci, co in enumerate(COMPANIES):
+    for j, (name, typ) in enumerate(SACC):
+        if ci == 0 and j in (0, 2, 6, 9):
+            continue   # the US company already has these
+        num = "%d%d%02d" % (ci + 5, {"Cash": 0, "Receivables": 2, "Prepaids": 3, "Payables": 4, "Accruals": 6, "Revenue": 8}[typ], j)
+        aid = "account:" + num
+        for a, v in (("kind", "account"), ("name", name + " (" + co.split()[-1] + ")"), ("number", num), ("account_type", typ),
+                     ("company", co), ("risk", RISK[typ]), ("team", TEAMS[typ])):
+            add(b0, t0, aid, a, v, "chart of accounts")
+        allacc.append((num, name + " (" + co.split()[-1] + ")", typ, co))
+STAFF, SENIORS, APPROVERS = ["kim", "lu", "ari", "bea", "cy"], ["mo", "dee"], ["nell", "raf"]
+for per, mon, due in (("2026-09", "Sep", "2026-10-0"), ("2026-10", "Oct", "2026-11-0")):   # closes already signed off
+    for num, name, typ, co in allacc:
+        rid = "recon:%s-%s" % (num, per)
+        gl = round(syn.uniform(5_000, 900_000), 2)
+        diff = syn.choice([0] * 7 + [round(syn.uniform(-600, 600), 2)])
+        prep, rev, appr = syn.choice(STAFF), syn.choice(SENIORS), syn.choice(APPROVERS)
+        for a, v in (("kind", "recon"), ("name", "%s (%s)" % (name, mon)), ("status", "Approved"), ("preparer", "person:" + prep),
+                     ("reviewer", "person:" + rev), ("approver", "person:" + appr), ("gl_balance", "%.2f" % gl),
+                     ("sub_balance", "%.2f" % (gl - diff)), ("explanation", "Timing: cleared early next month" if diff else ""),
+                     ("due", due + str(syn.choice([2, 3, 3, 4])))):
+            add(b0, t0, rid, a, v, "close calendar (prior period, signed)")
+        edge(b0, t0, "edge:%s:acct" % rid, rid, "reconciles", "account:" + num, "close calendar")
+        edge(b0, t0, "edge:%s:period" % rid, rid, "in_period", "period:" + per, "close calendar")
+srecs = {}
+for num, name, typ, co in allacc[len(ACC):]:   # November for the new accounts
+    rid = "recon:%s-2026-11" % num
+    gl = round(syn.uniform(5_000, 900_000), 2)
+    diff = syn.choice([0, 0, 0, 0, round(syn.uniform(-900, 900), 2)])
+    srecs[rid] = {"status": "Not started", "gl": gl, "sub": round(gl - diff, 2), "diff": diff, "prep": "", "rev": "",
+                  "pace": syn.choice([.3, .5, .6, .75])}
+    for a, v in (("kind", "recon"), ("name", name + " (Nov)"), ("status", "Not started"), ("preparer", ""), ("reviewer", ""),
+                 ("approver", ""), ("gl_balance", ""), ("sub_balance", ""), ("explanation", ""),
+                 ("due", "2026-12-0%d" % syn.choice([2, 3, 3, 4, 5]))):
+        add(b0, t0, rid, a, v, "close calendar")
+    edge(b0, t0, "edge:%s:acct" % rid, rid, "reconciles", "account:" + num, "close calendar")
+    edge(b0, t0, "edge:%s:period" % rid, rid, "in_period", "period:2026-11", "close calendar")
+for di, day in enumerate(days):
+    for half, hh in ((0, "12:00"), (1, "18:00")):
+        b, at, s = "%02d-%s-%s" % (2 + di * 2 + half, day, hh.replace(":", "")), day + "T" + hh, "close workpaper " + day
+        fresh = set()
+        for rid, r in srecs.items():
+            if syn.random() > r["pace"]:
+                continue
+            if r["status"] == "Not started":
+                r["prep"] = syn.choice(STAFF)
+                add(b, at, rid, "preparer", "person:" + r["prep"], s)
+                r["status"] = "In preparation"
+            elif r["status"] == "In preparation":
+                add(b, at, rid, "gl_balance", "%.2f" % r["gl"], "GL trial balance")
+                add(b, at, rid, "sub_balance", "%.2f" % r["sub"], "bank / subledger")
+                if r["diff"] and not r.get("jdone"):
+                    jn += 1
+                    jid = "journal:JE-%03d" % jn
+                    for a, v in (("kind", "journal"), ("memo", "True-up " + rid.split(":")[1]), ("amount", "%.2f" % -r["diff"]),
+                                 ("status", "Draft"), ("created_by", "person:" + r["prep"]), ("approver", "")):
+                        add(b, at, jid, a, v, s)
+                    edge(b, at, "edge:%s:recon" % jid, jid, "adjusts", rid, s)
+                    r["jdone"], r["jid"], r["jst"] = True, jid, "Draft"
+                    fresh.add(jid)
+                    continue
+                if r["diff"] and r.get("jst") != "Posted":
+                    add(b, at, rid, "explanation", "Timing: true-up journal %s pending" % r["jid"], s)
+                r["status"] = "Prepared"
+            elif r["status"] == "Prepared":
+                r["rev"] = syn.choice(SENIORS)
+                add(b, at, rid, "reviewer", "person:" + r["rev"], s)
+                r["status"] = "Reviewed"
+            elif r["status"] == "Reviewed":
+                add(b, at, rid, "approver", "person:" + syn.choice(APPROVERS), s)
+                r["status"] = "Approved"
+            else:
+                continue
+            add(b, at, rid, "status", r["status"], s)
+        for rid, r in srecs.items():
+            if r.get("jid") in fresh:
+                continue
+            if r.get("jst") == "Draft":
+                r["jst"] = "Submitted"
+                add(b, at, r["jid"], "status", "Submitted", s)
+            elif r.get("jst") == "Submitted" and syn.random() < .7:
+                r["jst"] = "Posted"
+                add(b, at, r["jid"], "approver", "person:" + syn.choice(APPROVERS), s)
+                add(b, at, r["jid"], "status", "Posted", s)
+
 with open("rows.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["batch", "learned_at", "entity", "attr", "value", "source", "origin", "valid_from"])

@@ -26,7 +26,8 @@ workshop,2,fuzz,Gizmo and Percival throw odd inputs and odd users at it,At least
 workshop,3,break,Ignatius and Barnaby write the breaking tests,Every check has a known-bad input,A check that nothing fails
 workshop,4,mutate,Tinker and Monty build deliberate breaks; every one must be caught,All mutations caught,A mutation that survives
 workshop,5,look,Argon plays the page like a gamer: feedback per action and sound with captions,Gamer check notes name the games compared,A page nobody clicked through
-workshop,6,report,Codex reviews the source last,Findings listed with fixes,A review with no findings section
+workshop,6,use,"Gemini (Antigravity) does the usability floor's tasks as a BI author at realistic scale (300+ fields) in a real browser and runs check_floor.py; Ratchet keeps the floor from slipping",Ratchet green and every task recorded with its actions and scrolls,"A review from screenshots, or at 38 fields"
+workshop,7,report,Codex reviews the source last,Findings listed with fixes,A review with no findings section
 green,1,gather,Pip gathers the day's news from every home,Every home appears,A day's story missing a home
 green,2,tell,Quill tells it back; Thimble checks any poem,A fresh reader can retell it,A story only the team understands
 green,3,voice,"Hollis reads it aloud, a voice per home (optional, captioned)",Captions match the audio,Audio with no caption

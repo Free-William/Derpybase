@@ -1,0 +1,5 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+opps,Opportunities,table,opportunity,,title|account|industry|product|stage|amount|weighted|owner|competitor|close_date|days_in_stage|touches|stale,,-amount,
+accounts,Accounts,table,account,,name|industry|tier|region|employees|owner|contacts|pipeline|won|lost,,-pipeline,
+byindustry,Open pipeline by industry,bars,opportunity,industry,,open != '',,measure=amount
+bysource,Won by lead source,bars,opportunity,lead_source,,stage == 'Closed Won',,measure=amount

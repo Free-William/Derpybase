@@ -45,7 +45,10 @@ class Step1Read(Base):
     def test_reads_every_field_with_its_tableau_name_and_column(self):
         inv = I.inventory(self.ds(self.tds))
         f = {x["name"]: x for x in inv["fields"]}
-        self.assertEqual(len(f), 30)
+        # 31 since the warehouse gained dim_month.month_start (the Calendar date column, f4317c50): the source is built
+        # from the warehouse's own catalog, so a new column there is a new field here
+        self.assertEqual(len(f), 31)
+        self.assertEqual((f["month_start"]["relation"], f["month_start"]["remote"]), ("dim_month", "month_start"))
         self.assertEqual((f["paid_amt"]["caption"], f["paid_amt"]["relation"], f["paid_amt"]["remote"]), ("02 Paid Amount", "fct_claim", "paid_amt"))
         self.assertEqual(f["payer_code (dim_payer)"]["relation"], "dim_payer")         # Desktop's duplicate naming, read as is
         self.assertEqual(f["Calculation_1739204812"]["formula"], "[paid_amt] / [allowed_amt]")
@@ -58,7 +61,7 @@ class Step1Read(Base):
         with zipfile.ZipFile(tdsx, "w") as z:
             z.write(self.tds, "team - Claims.tds")
             z.writestr("Data/Extracts/claims.hyper", b"\x00not really an extract\x00")
-        self.assertEqual(len(I.inventory(I.load(tdsx)["ds"])["fields"]), 30)
+        self.assertEqual(len(I.inventory(I.load(tdsx)["ds"])["fields"]), 31)
         ds = ET.fromstring(open(self.tds, encoding="utf-8").read())
         wb = ET.Element("workbook")
         dss = ET.SubElement(wb, "datasources")
@@ -67,7 +70,7 @@ class Step1Read(Base):
         twb = os.path.join(self.tmp, "team.twb")
         with open(twb, "w", encoding="utf-8") as f:
             f.write(ET.tostring(wb, encoding="unicode"))
-        self.assertEqual(len(I.inventory(I.load(twb)["ds"])["fields"]), 30)       # Parameters is skipped
+        self.assertEqual(len(I.inventory(I.load(twb)["ds"])["fields"]), 31)       # Parameters is skipped
 
 
 class Step2Issues(Base):

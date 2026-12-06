@@ -135,7 +135,12 @@ class Model(Base):
 
     def test_measures_across_facts_travel(self):
         _r, _out, files = self.publish()
-        self.assertIn("measure 'PMPM (paid per member per month)' = DIVIDE(", files["tables/Claim.tmdl"])
+        claim = files["tables/Claim.tmdl"]
+        # the ratio of sums travels, behind the kernel's chasm guard (82ad7e10): a filter on a table only one side
+        # reaches gives a blank, not a ratio with a repeated denominator
+        line = next(l for l in claim.split("\n") if l.startswith("\tmeasure 'PMPM (paid per member per month)' = "))
+        self.assertIn("DIVIDE(CONVERT([Paid amount (settled)] + 0, DOUBLE), CONVERT([Member months (any day)], DOUBLE))", line)
+        self.assertRegex(line, r"= IF\(ISFILTERED\('Claim'\).*, BLANK\(\), DIVIDE\(")
 
     def test_no_login_in_the_file(self):
         _r, _out, files = self.publish()
@@ -251,7 +256,10 @@ class Model(Base):
         self.assertIn("displayFolder: Unreviewed", files["tables/Member month.tmdl"])
         items = {i["item"]: i for i in r["receipt"]["items"]}
         self.assertIn("unreviewed columns", items)
-        self.assertIn("plan_code", items["PMPM (paid per member per month) split by Member month-only fields"]["why"])
+        why = items["PMPM (paid per member per month) split by Member month-only fields"]["why"]
+        # plan and age band became shared dimensions (f4317c50), so only dual_status is still Member month's alone
+        self.assertIn("dual_status", why)
+        self.assertNotIn("plan_code", why)
 
     def test_import_mode(self):
         r, _out, files = self.publish(mode="import")

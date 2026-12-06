@@ -17,7 +17,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp
 const clone = o => JSON.parse(JSON.stringify(o));
 const fmt = v => String(Math.round(v * 100) / 100);
 const say = t => FEEL.announce && FEEL.announce(t);
-const KEY = 'rowdy-rows';
+const KEY = 'rowdy-rows-2';
 
 // ------------------------------------------------------------------ notes and pitches
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
@@ -28,7 +28,10 @@ const hzOf = m => 440 * Math.pow(2, (m - 69) / 12);
 // ------------------------------------------------------------------ the rows
 const STEPS = [8, 12, 16, 24, 32];
 const FXR = {'transport.bpm': [40, 240], 'transport.swing': [50, 75], 'echo.steps': [1, 8], 'echo.feedback': [0, .85], 'echo.tone': [0, 1], 'reverb.seconds': [.2, 5], 'master.level': [0, 1], 'master.tone': [0, 1], 'master.limit': [-40, 0]};
-const MIXR = {level: [0, 1], pan: [-1, 1], mute: [0, 1], solo: [0, 1], echo: [0, 1], reverb: [0, 1], tone: [0, 1]};
+const MIXR = {level: [0, 1], pan: [-1, 1], mute: [0, 1], solo: [0, 1], echo: [0, 1], reverb: [0, 1]};
+// A channel's sound dials (tones.csv). A turn of a dial appends a row with the next rev; the newest rev is the sound.
+const TONER = {tune: [-24, 24], decay: [.25, 4], cutoff: [60, 16000], resonance: [.5, 15], drive: [0, 1], attack: [.001, .5], release: [.02, 3]};
+const MELODIC = ['attack', 'release'];
 // Every problem in a set of tables, as sentences (the same rules build.py holds the shipped rows to). Empty means it plays.
 function problems(T){
   const bad = [], inR = (v, [lo, hi]) => v !== '' && !isNaN(+v) && +v >= lo && +v <= hi;
@@ -40,6 +43,11 @@ function problems(T){
   T.channels.forEach(r => { const s = snd[r.sound]; if (!s) bad.push(`channel ${r.channel}: sound "${r.sound}" is not in sounds`); else if (s.kind !== r.kind) bad.push(`channel ${r.channel}: is ${r.kind} but its sound is ${s.kind}`);
     if (!mix[r.channel]) bad.push(`channel ${r.channel} has no mixer row`); if (!/^#[0-9a-f]{6}$/i.test(r.color)) bad.push(`channel ${r.channel}: colour is not #rrggbb`);
     if (r.kind !== 'drum'){ const lo = midi(r.low), hi = midi(r.high), ro = midi(r.root); if (lo == null || hi == null || ro == null || ro < lo || ro > hi) bad.push(`channel ${r.channel}: root, low and high must be notes with low <= root <= high`); } });
+  const revs = new Set();
+  T.tones.forEach((r, i) => { const c = ch[r.channel], w = `tones row ${i + 2}`; if (!c){ bad.push(`${w}: channel "${r.channel}" is not in channels`); return; }
+    if (!/^\d+$/.test(r.rev) || +r.rev < 1 || revs.has(r.channel + '|' + +r.rev)) bad.push(`${w}: rev must be a whole number from 1, once per channel`); revs.add(r.channel + '|' + +r.rev);
+    for (const k in TONER){ if (MELODIC.includes(k) && c.kind === 'drum'){ if (r[k]) bad.push(`${w}: ${c.channel} is a drum, so it has no ${k}`); continue; } if (!inR(r[k], TONER[k])) bad.push(`${w}: ${k} must be between ${TONER[k][0]} and ${TONER[k][1]}`); } });
+  T.channels.forEach(r => { if (!T.tones.some(x => x.channel === r.channel)) bad.push(`channel ${r.channel} has no tones row`); });
   T.mixer.forEach(r => { if (!ch[r.channel]) bad.push(`mixer: channel "${r.channel}" is not in channels`); for (const k in MIXR) if (!inR(r[k], MIXR[k])) bad.push(`mixer ${r.channel}: ${k} must be between ${MIXR[k][0]} and ${MIXR[k][1]}`); });
   for (const k in FXR){ const [u, p] = k.split('.'), r = T.effects.find(e => e.unit === u && e.param === p); if (!r) bad.push(`effects: no row for ${u} ${p}`); else if (!inR(r.value, FXR[k])) bad.push(`effects: ${u} ${p} must be between ${FXR[k][0]} and ${FXR[k][1]}`); }
   T.patterns.forEach(r => { if (!STEPS.includes(+r.steps)) bad.push(`pattern ${r.pattern}: steps must be one of ${STEPS.join(', ')}`); });
@@ -59,6 +67,10 @@ let R = loadRows();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} };
 const chans = () => R.channels.slice().sort((a, b) => +a.order - +b.order);
 const CH = id => R.channels.find(c => c.channel === id), SND = id => R.sounds.find(s => s.sound === id), MIX = id => R.mixer.find(m => m.channel === id), PAT = id => R.patterns.find(p => p.pattern === id);
+// the sound a channel has now: its newest tones row, with any dial still being turned laid over it
+const LIVE = {};
+const TONEROW = id => { let best = null; R.tones.forEach(t => { if (t.channel === id && (!best || +t.rev > +best.rev)) best = t; }); return best; };
+function tone(id){ const r = TONEROW(id) || {}, o = {}; for (const k in TONER) o[k] = r[k] === '' || r[k] == null ? (k === 'attack' ? .002 : k === 'release' ? .08 : 0) : +r[k]; return Object.assign(o, LIVE[id] || {}); }
 const songList = () => R.song.slice().sort((a, b) => +a.order - +b.order);
 function fx(u, p){ const r = R.effects.find(e => e.unit === u && e.param === p); return r ? +r.value : 0; }
 function setFx(u, p, v){ const r = R.effects.find(e => e.unit === u && e.param === p), b = FXR[u + '.' + p]; if (r) r.value = fmt(Math.max(b[0], Math.min(b[1], v))); }
@@ -79,9 +91,13 @@ const stepDur = () => 60 / fx('transport', 'bpm') / 4;
 const swingAt = step => step % 2 ? (fx('transport', 'swing') / 50 - 1) * stepDur() : 0; // 50% straight, 66.7% a triplet feel, 75% a dotted sixteenth
 function impulse(C, sec){ const n = Math.max(1, Math.floor(C.sampleRate * sec)), b = C.createBuffer(2, n, C.sampleRate); let s = 9137;
   for (let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for (let i = 0; i < n; i++){ s = (s * 16807) % 2147483647; d[i] = (s / 1073741823.5 - 1) * Math.pow(1 - i / n, 3.2) * .5; } } return b; }
-function strip(G, id){ const C = G.C, inp = C.createGain(), f = C.createBiquadFilter(), lvl = C.createGain(), pan = C.createStereoPanner(), es = C.createGain(), rs = C.createGain(), an = C.createAnalyser();
-  an.fftSize = 512; f.type = 'lowpass'; f.Q.value = .7; inp.connect(f); f.connect(lvl); lvl.connect(pan); pan.connect(G.mIn); pan.connect(es); es.connect(G.eIn); pan.connect(rs); rs.connect(G.rIn); pan.connect(an);
-  return (G.ch[id] = {inp, f, lvl, pan, es, rs, an}); }
+// drive: a tanh curve the signal is pushed into. Drive raises quiet parts and rounds off the peaks, so a driven channel is denser and hotter.
+const DK = 4, DCURVE = (() => { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++){ const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(x * DK); } return c; })();
+const drivePre = d => (1 + d * 30) / DK, drivePost = d => 1 / Math.sqrt(1 + d * 30);
+function strip(G, id){ const C = G.C, inp = C.createGain(), pre = C.createGain(), sh = C.createWaveShaper(), post = C.createGain(), f = C.createBiquadFilter(), lvl = C.createGain(), pan = C.createStereoPanner(), es = C.createGain(), rs = C.createGain(), an = C.createAnalyser();
+  an.fftSize = 512; f.type = 'lowpass'; sh.curve = DCURVE; sh.oversample = '2x';
+  inp.connect(pre); pre.connect(sh); sh.connect(post); post.connect(f); f.connect(lvl); lvl.connect(pan); pan.connect(G.mIn); pan.connect(es); es.connect(G.eIn); pan.connect(rs); rs.connect(G.rIn); pan.connect(an);
+  return (G.ch[id] = {inp, pre, sh, post, f, lvl, pan, es, rs, an}); }
 function graph(C, offline){
   const G = {C, offline: !!offline, ch: {}, rvLen: 0};
   G.mIn = C.createGain(); G.lp = C.createBiquadFilter(); G.mLvl = C.createGain(); G.lim = C.createDynamicsCompressor(); G.an = C.createAnalyser();
@@ -94,16 +110,25 @@ function graph(C, offline){
 }
 function apply(G, now){ if (!G) return; const t = G.C.currentTime, set = (p, v) => { if (now || G.offline) p.value = v; else p.setTargetAtTime(v, t, .012); };
   chans().forEach(c => { const s = G.ch[c.channel] || strip(G, c.channel), m = MIX(c.channel);
-    set(s.lvl.gain, audible(c.channel) ? +m.level : 0); set(s.pan.pan, +m.pan); set(s.es.gain, +m.echo); set(s.rs.gain, +m.reverb); set(s.f.frequency, cut(+m.tone)); });
+    set(s.lvl.gain, audible(c.channel) ? +m.level : 0); set(s.pan.pan, +m.pan); set(s.es.gain, +m.echo); set(s.rs.gain, +m.reverb); applyTone(G, c.channel, now); });
   set(G.dl.delayTime, Math.min(3.9, fx('echo', 'steps') * stepDur())); set(G.fb.gain, fx('echo', 'feedback')); set(G.et.frequency, cut(fx('echo', 'tone')));
   const sec = fx('reverb', 'seconds'); if (Math.abs(sec - G.rvLen) > .01){ G.rv.buffer = impulse(G.C, sec); G.rvLen = sec; }
   set(G.lp.frequency, cut(fx('master', 'tone'))); G.lim.threshold.value = fx('master', 'limit'); set(G.mLvl.gain, fx('master', 'level') * vol()); }
-function voice(G, id, pitch, vel, when){
+function applyTone(G, id, now){ const s = G && G.ch[id]; if (!s) return; const T = tone(id), t = G.C.currentTime, set = (p, v) => { if (now || G.offline) p.value = v; else p.setTargetAtTime(v, t, .012); };
+  set(s.f.frequency, T.cutoff); set(s.f.Q, T.resonance); set(s.pre.gain, drivePre(T.drive)); set(s.post.gain, drivePost(T.drive)); }
+// A note: the channel's tune and decay go into feel.js's MOD; a melodic note also passes an envelope (attack, held for
+// the gate, then release) on its way into the channel's strip.
+function voice(G, id, pitch, vel, when, o){
   const c = CH(id), s = c && SND(c.sound), st = G.ch[id]; if (!s || !st || !VX.voices[s.voice]) return false;
-  let k = Math.pow(2, (+s.transpose || 0) / 12); const p = {}, f = c.kind === 'drum' ? +s.hz : hzOf(midi(pitch) != null ? midi(pitch) : midi(c.root));
+  o = o || {}; const T = tone(id), C = G.C, t = Math.max(C.currentTime, when), semi = T.tune + (+o.semi || 0);
+  let k = Math.pow(2, (+s.transpose || 0) / 12); const p = {}, f = (c.kind === 'drum' ? +s.hz : hzOf(midi(pitch) != null ? midi(pitch) : midi(c.root))) * Math.pow(2, semi / 12);
   if (FVOICE[s.voice]) p.f = f; else { p.i = 0; k *= f / (VROOT[s.voice] || 523.25); }
-  VX.mod({k, g: vel * (s.gain === '' ? 1 : +s.gain), d: s.decay === '' ? 1 : +s.decay, wave: s.wave || ''});
-  try { VX.voices[s.voice](G.C, st.inp, Math.max(G.C.currentTime, when), p); } finally { VX.mod({k: 1, g: 1, d: 1, wave: ''}); }
+  let out = st.inp; const hold = (o.gate == null ? 1 : +o.gate) * (o.step || stepDur());
+  if (c.kind !== 'drum' || (o.gate != null && +o.gate < 1)){ const env = C.createGain(), at = c.kind === 'drum' ? .001 : Math.max(.001, T.attack), rel = c.kind === 'drum' ? .03 : T.release, end = t + Math.max(at, hold);
+    env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(1, t + at); env.gain.setValueAtTime(1, end); env.gain.linearRampToValueAtTime(0, end + rel); env.connect(st.inp); out = env;
+    if (!G.offline) setTimeout(() => { try { env.disconnect(); } catch (e) {} }, (end + rel - C.currentTime + 4) * 1000); }
+  VX.mod({k, g: vel * (s.gain === '' ? 1 : +s.gain), d: (s.decay === '' ? 1 : +s.decay) * T.decay, wave: s.wave || ''});
+  try { VX.voices[s.voice](C, out, t, p); } finally { VX.mod({k: 1, g: 1, d: 1, wave: ''}); }
   return true;
 }
 let A = null; // the live mixer; made the first time a sound is asked for with sound on, never before
@@ -206,17 +231,49 @@ function renderLane(){
     return `<div class="rw-vb${ns.length ? '' : ' none'}" data-step="${k}" role="slider" tabindex="${ns.length ? 0 : -1}" aria-label="${esc(c.name)} velocity at step ${k + 1}" aria-valuemin="1" aria-valuemax="100" aria-valuenow="${Math.round(v * 100)}" aria-disabled="${!ns.length}" style="--v:${v}"><i></i></div>`; }).join('');
   $('.rw-lane').style.setProperty('--c', c.color);
   $('.rw-lane').innerHTML = `<div class="rw-lanehead" style="--c:${esc(c.color)}"><h3><i aria-hidden="true"></i>${esc(c.name)} <small>${esc(SND(c.sound).name)} · ${c.kind === 'drum' ? 'drum' : c.poly === '1' ? 'chords: several notes a step' : 'one note a step'}</small></h3>
-      <small class="rw-hint">${c.kind === 'drum' ? 'Drag the bars to set how hard each hit is.' : 'Click a cell to place a note; drag the bars to set how hard.'}</small></div>${roll}
+      <small class="rw-hint">${c.kind === 'drum' ? 'Drag the bars to set how hard each hit is.' : 'Click a cell to place a note; drag the bars to set how hard.'}</small></div>${soundDials(c)}${roll}
     <div class="rw-velrow"><span class="rw-vl">Velocity</span><div class="rw-vel" style="grid-template-columns:${cols};--c:${esc(c.color)}">${vb}</div></div>`;
   markStep(S.playing ? S.step : -1);
 }
+// ------------------------------------------------------------------ knobs: drag up or down (Shift for fine), arrows, Page keys, Home and End
+// A knob's name is "tone:<channel>:<dial>". While it turns, the sound follows at once (LIVE); letting go writes a row.
+const KNOB = {
+  tune: {label: 'Tune', lo: -24, hi: 24, step: 1, fmt: v => (v > 0 ? '+' : '') + Math.round(v) + ' st', tip: 'Tune: the channel\'s pitch, in semitones'},
+  decay: {label: 'Decay', lo: .25, hi: 4, step: .05, log: true, fmt: v => '×' + v.toFixed(2), tip: 'Decay: how long each hit rings, as a multiple of the voice\'s own'},
+  cutoff: {label: 'Cutoff', lo: 60, hi: 16000, step: 1, log: true, fmt: v => v >= 1000 ? (v / 1000).toFixed(1) + ' kHz' : Math.round(v) + ' Hz', round: v => v >= 1000 ? Math.round(v / 100) * 100 : Math.round(v / 10) * 10, tip: 'Tone cutoff: the low-pass filter, dark to bright'},
+  resonance: {label: 'Reso', lo: .5, hi: 15, step: .1, log: true, fmt: v => 'Q ' + v.toFixed(1), tip: 'Tone resonance: a peak at the cutoff'},
+  drive: {label: 'Drive', lo: 0, hi: 1, step: .01, fmt: v => Math.round(v * 100) + '%', tip: 'Drive: pushes the sound into a soft clip, for grit'},
+  attack: {label: 'Attack', lo: .001, hi: .5, step: .001, log: true, fmt: v => v < .1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', tip: 'Attack: how fast a note fades in'},
+  release: {label: 'Release', lo: .02, hi: 3, step: .01, log: true, fmt: v => v < .1 ? Math.round(v * 1000) + ' ms' : v.toFixed(2) + ' s', tip: 'Release: how long a note fades out after its gate'},
+};
+const kU = (K, v) => K.log ? Math.log(v / K.lo) / Math.log(K.hi / K.lo) : (v - K.lo) / (K.hi - K.lo);
+const kV = (K, u) => { u = Math.max(0, Math.min(1, u)); let v = K.log ? K.lo * Math.pow(K.hi / K.lo, u) : K.lo + u * (K.hi - K.lo); v = K.round ? K.round(v) : Math.round(v / K.step) * K.step; return Math.max(K.lo, Math.min(K.hi, +v.toFixed(4))); };
+function knob(name, dialName, v, who){ const K = KNOB[dialName], u = kU(K, v);
+  return `<div class="rw-knob" role="slider" tabindex="0" data-knob="${esc(name)}" title="${esc(K.tip)}" aria-label="${esc(who + ' ' + K.label)}" aria-valuemin="${K.lo}" aria-valuemax="${K.hi}" aria-valuenow="${v}" aria-valuetext="${esc(K.fmt(v))}" style="--u:${u.toFixed(3)}">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle class="trk" cx="20" cy="20" r="15" pathLength="100"/><circle class="arc" cx="20" cy="20" r="15" pathLength="100"/><line x1="20" y1="20" x2="20" y2="8"/></svg><span>${K.label}</span><output>${esc(K.fmt(v))}</output></div>`; }
+function soundDials(c){ const T = tone(c.channel), n = R.tones.filter(t => t.channel === c.channel).length, list = Object.keys(KNOB).filter(k => c.kind !== 'drum' || !MELODIC.includes(k));
+  return `<div class="rw-sound" role="group" aria-label="${esc(c.name)} sound dials"><span class="rw-vl">Sound</span><div class="rw-knobs">${list.map(k => knob(`tone:${c.channel}:${k}`, k, T[k], c.name)).join('')}
+    <small class="rw-hint" data-tonerev>${n} tones row${n === 1 ? '' : 's'}: each turn adds one</small></div></div>`; }
+function knobShow(el, v){ const [, , k] = el.dataset.knob.split(':'), K = KNOB[k]; el.style.setProperty('--u', kU(K, v).toFixed(3)); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', K.fmt(v)); el.querySelector('output').textContent = K.fmt(v); }
+let lastPrev = 0;
+function knobTurn(el, v, final){ const [kind, id, k] = el.dataset.knob.split(':'); if (kind !== 'tone') return;
+  (LIVE[id] = LIVE[id] || {})[k] = v; knobShow(el, v); if (A) applyTone(A, id);
+  const now = performance.now(); if (!final && now - lastPrev > 220){ lastPrev = now; const c = CH(id); preview(id, c.kind === 'drum' ? '' : lastPitch[id] || c.root, .7); }
+  if (final) writeTone(id); }
+// a turn of a dial: one new tones row with the next rev, the old rows left as they were
+function writeTone(id){ const o = LIVE[id]; delete LIVE[id]; if (!o) return; const cur = TONEROW(id), T = Object.assign(tone(id), o), c = CH(id);
+  if (Object.keys(o).every(k => +cur[k] === o[k])) return;
+  const row = {channel: id, rev: String(Math.max(0, ...R.tones.filter(t => t.channel === id).map(t => +t.rev)) + 1)};
+  for (const k in TONER) row[k] = c.kind === 'drum' && MELODIC.includes(k) ? '' : String(+T[k].toFixed(4));
+  R.tones.push(row); say(`${c.name}: ${Object.keys(o).map(k => KNOB[k].label.toLowerCase() + ' ' + KNOB[k].fmt(o[k])).join(', ')}. Tones row ${row.rev}.`);
+  commit([]); const h = $('[data-tonerev]'); if (h){ const n = R.tones.filter(t => t.channel === id).length; h.textContent = `${n} tones rows: each turn adds one`; } }
 const dial = (label, attr, v, lo, hi, st, tip) => `<label class="rw-dial" title="${esc(tip)}"><span>${label}</span><input type="range" ${attr} min="${lo}" max="${hi}" step="${st}" value="${v}" aria-label="${esc(tip)}"></label>`;
 function renderMixer(){
   const strips = chans().map(c => { const m = MIX(c.channel), id = esc(c.channel), at = k => `data-mix="${id}.${k}"`;
     return `<div class="rw-strip${audible(c.channel) ? '' : ' off'}" data-ch="${id}" style="--c:${esc(c.color)}"><b><i aria-hidden="true"></i>${esc(c.name)}</b>
       <div class="rw-meter" data-meter="${id}" aria-hidden="true"><i></i><span></span></div>
       ${dial('Level', at('level'), m.level, 0, 1, .01, c.name + ' level')}${dial('Pan', at('pan'), m.pan, -1, 1, .01, c.name + ' pan, left to right')}
-      ${dial('Tone', at('tone'), m.tone, 0, 1, .01, c.name + ' tone: a low-pass filter, dark to bright')}${dial('Echo', at('echo'), m.echo, 0, 1, .01, c.name + ' send to the echo')}${dial('Room', at('reverb'), m.reverb, 0, 1, .01, c.name + ' send to the room reverb')}
+      ${dial('Echo', at('echo'), m.echo, 0, 1, .01, c.name + ' send to the echo')}${dial('Room', at('reverb'), m.reverb, 0, 1, .01, c.name + ' send to the room reverb')}
       <div class="rw-msrow"><button type="button" class="rw-ms" data-act="mute" aria-pressed="${m.mute === '1'}" aria-label="Mute ${esc(c.name)}">M</button><button type="button" class="rw-ms" data-act="solo" aria-pressed="${m.solo === '1'}" aria-label="Solo ${esc(c.name)}">S</button></div></div>`; }).join('');
   const F = (u, p) => `data-fx="${u}.${p}"`;
   $('.rw-mixer').innerHTML = `<h2>Mixer <small>each channel's strip, two shared effects and the master</small></h2><div class="rw-strips">${strips}
@@ -322,6 +379,18 @@ function wire(){
     else if (t.matches('[data-patsteps]')){ const n = +t.value, P = PAT(S.pattern), drop = R.notes.filter(x => x.pattern === P.pattern && +x.step >= n); P.steps = String(n); R.notes = R.notes.filter(x => !drop.includes(x)); commit(); say(`${P.name} has ${n} steps${drop.length ? `; ${drop.length} notes past the end were removed` : ''}.`); }
     else if (t.matches('[data-secpat]')){ songList()[+t.closest('[data-sec]').dataset.sec].pattern = t.value; commit(['song', 'pats']); }
     else if (t.matches('[data-load]')) load(t.dataset.load, t.files && t.files[0], t); });
+  // knobs
+  let kd = null;
+  document.addEventListener('pointerdown', e => { const el = e.target.closest && e.target.closest('.rw-knob'); if (!el) return; e.preventDefault(); el.focus();
+    const K = KNOB[el.dataset.knob.split(':')[2]]; kd = {el, K, y: e.clientY, u: kU(K, +el.getAttribute('aria-valuenow')), v: null}; el.setPointerCapture && el.setPointerCapture(e.pointerId); el.classList.add('turning'); });
+  document.addEventListener('pointermove', e => { if (!kd) return; const v = kV(kd.K, kd.u + (kd.y - e.clientY) / (e.shiftKey ? 600 : 160)); if (v !== kd.v){ kd.v = v; knobTurn(kd.el, v, false); } });
+  const kend = () => { if (!kd) return; const d = kd; kd = null; d.el.classList.remove('turning'); if (d.v != null) knobTurn(d.el, d.v, true); };
+  document.addEventListener('pointerup', kend); document.addEventListener('pointercancel', kend);
+  let kt = 0;
+  document.addEventListener('keydown', e => { const el = e.target.closest && e.target.closest('.rw-knob'); if (!el) return; const K = KNOB[el.dataset.knob.split(':')[2]], v0 = +el.getAttribute('aria-valuenow'), u0 = kU(K, v0);
+    const nu = {ArrowUp: u0 + .02, ArrowRight: u0 + .02, ArrowDown: u0 - .02, ArrowLeft: u0 - .02, PageUp: u0 + .1, PageDown: u0 - .1, Home: 0, End: 1}[e.key]; if (nu == null) return;
+    e.preventDefault(); e.stopPropagation(); let v = kV(K, nu); if (v === v0 && /Up|Right|PageUp|End/.test(e.key)) v = Math.min(K.hi, +(v0 + K.step).toFixed(4)); if (v === v0 && /Down|Left|PageDown|Home/.test(e.key)) v = Math.max(K.lo, +(v0 - K.step).toFixed(4));
+    knobTurn(el, v, false); clearTimeout(kt); kt = setTimeout(() => knobTurn(el, +el.getAttribute('aria-valuenow'), true), 400); }, true);
   // velocity: drag across the bars like drawing a bar chart; arrows on a focused bar
   let drag = null;
   const velAt = (lane, e) => { const r = lane.getBoundingClientRect(), n = +PAT(S.pattern).steps, k = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))); return {k, v: 1 - (e.clientY - r.top) / r.height}; };
@@ -344,6 +413,6 @@ function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
   rd.readAsText(file); }
 
 function init(){ renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+window.ROWDY = {rows: () => R, state: S, tone, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

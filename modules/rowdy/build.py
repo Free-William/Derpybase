@@ -4,7 +4,7 @@
 
     python3 modules/rowdy/build.py            -> modules/rowdy/rowdy.html
 
-Reads rows/*.csv (sounds, channels, mixer, effects, patterns, notes, song), checks them and stops at the first
+Reads rows/*.csv (sounds, channels, tones, mixer, effects, patterns, notes, song), checks them and stops at the first
 table with a problem, then writes rowdy.html with everything inside it: the rows, Studio's feel layer
 (semantic-layer/ux/feel/feel.js and feel.css, unchanged, with the theme rows it reads) and Rowdy's own script and
 style. Rowdy's sounds are feel.js's own voices: the voice section of feel.js is copied into the page verbatim and
@@ -24,7 +24,8 @@ OUT = os.environ.get('ROWDY_OUT') or os.path.join(HERE, 'rowdy.html')
 COLS = {
     'sounds': ['sound', 'name', 'kind', 'voice', 'hz', 'transpose', 'gain', 'decay', 'wave', 'about'],
     'channels': ['channel', 'name', 'kind', 'sound', 'color', 'poly', 'root', 'low', 'high', 'order'],
-    'mixer': ['channel', 'level', 'pan', 'mute', 'solo', 'echo', 'reverb', 'tone'],
+    'tones': ['channel', 'rev', 'tune', 'decay', 'cutoff', 'resonance', 'drive', 'attack', 'release'],
+    'mixer': ['channel', 'level', 'pan', 'mute', 'solo', 'echo', 'reverb'],
     'effects': ['unit', 'param', 'value', 'about'],
     'patterns': ['pattern', 'name', 'steps', 'color'],
     'notes': ['pattern', 'channel', 'step', 'pitch', 'velocity'],
@@ -36,6 +37,10 @@ STEPS = {8, 12, 16, 24, 32}
 EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('echo', 'steps'): (1, 8),
            ('echo', 'feedback'): (0, .85), ('echo', 'tone'): (0, 1), ('reverb', 'seconds'): (.2, 5),
            ('master', 'level'): (0, 1), ('master', 'tone'): (0, 1), ('master', 'limit'): (-40, 0)}
+# a channel's sound dials (tones.csv): tune in semitones, decay as a multiple of the voice's own, the tone filter's
+# cutoff (Hz) and resonance (Q), drive 0..1, and attack and release in seconds for the melodic channels
+TONES = {'tune': (-24, 24), 'decay': (.25, 4), 'cutoff': (60, 16000), 'resonance': (.5, 15), 'drive': (0, 1),
+         'attack': (.001, .5), 'release': (.02, 3)}
 NOTE = re.compile(r'^([A-G])(#|b)?(-?\d)$')
 SEMI = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -120,13 +125,34 @@ def check(T, voices):
     for r in T['mixer']:
         if r['channel'] not in chan:
             bad.append('mixer: channel %r is not in channels.csv' % r['channel'])
-        for c, lo, hi in [('level', 0, 1), ('pan', -1, 1), ('mute', 0, 1), ('solo', 0, 1), ('echo', 0, 1), ('reverb', 0, 1), ('tone', 0, 1)]:
+        for c, lo, hi in [('level', 0, 1), ('pan', -1, 1), ('mute', 0, 1), ('solo', 0, 1), ('echo', 0, 1), ('reverb', 0, 1)]:
             v = num(r[c])
             if v is None or not lo <= v <= hi:
                 bad.append('mixer %s: %s must be between %g and %g' % (r['channel'], c, lo, hi))
     for c in chan:
         if c not in {r['channel'] for r in T['mixer']}:
             bad.append('channel %s has no mixer row' % c)
+    revs = set()
+    for i, r in enumerate(T['tones']):
+        where = 'tones row %d' % (i + 2)
+        c = chan.get(r['channel'])
+        if not c:
+            bad.append('%s: channel %r is not in channels.csv' % (where, r['channel'])); continue
+        rv = num(r['rev'])
+        if rv is None or rv != int(rv) or rv < 1 or (r['channel'], rv) in revs:
+            bad.append('%s: rev must be a whole number from 1, once per channel' % where)
+        revs.add((r['channel'], rv))
+        for k, (lo, hi) in TONES.items():
+            if k in ('attack', 'release') and c['kind'] == 'drum':
+                if r[k]:
+                    bad.append('%s: %s is a drum, so it has no %s' % (where, c['channel'], k))
+                continue
+            v = num(r[k])
+            if v is None or not lo <= v <= hi:
+                bad.append('%s: %s must be between %g and %g' % (where, k, lo, hi))
+    for c in chan:
+        if c not in {r['channel'] for r in T['tones']}:
+            bad.append('channel %s has no tones row' % c)
     for r in T['effects']:
         k = (r['unit'], r['param'])
         if k not in EFFECTS:

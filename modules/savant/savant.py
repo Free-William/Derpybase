@@ -30,6 +30,7 @@ import json
 import math
 import os
 import sqlite3
+import urllib.parse
 import sys
 
 import numpy as np
@@ -252,17 +253,19 @@ def hier_features(ctx, tn, pn, cn, words):
     vp, vc = p["col"]["values"], c["col"]["values"]
     m = {}
     clash = 0
-    for a, b in zip(vc, vp):
+    pairs = [(a, b) for a, b in zip(vc, vp) if a not in (None, "") and b not in (None, "")]   # same rows only
+    for a, b in pairs:
         if a in m and m[a] != b:
             clash += 1
         m.setdefault(a, b)
-    fd = 1 - clash / max(1, len(vc))
+    fd = 1 - clash / max(1, len(pairs))
     up, uc = p["prof"]["uniq"], c["prof"]["uniq"]
     f = {"bias": 1.0, "fd=1": float(fd >= 0.999), "fd>.95": float(fd > 0.95), "fd<.9": float(fd < 0.9),
          "parent_fewer": float(up < uc), "ratio<.5": float(up / max(1, uc) < 0.5),
          "parent_1": float(up <= 1), "child_unique": float(c["prof"]["uniq_ratio"] >= 0.999),
          "child_mostly_unique": float(c["prof"]["uniq_ratio"] > 0.8),
-         "child_prefixed_by_parent": float(sum(1 for a, b in zip(vc, vp) if str(a).startswith(str(b))) > 0.9 * len(vc)),
+         "child_prefixed_by_parent": float(bool(pairs) and sum(1 for a, b in pairs if str(a).startswith(str(b)))
+                                          > 0.9 * len(pairs)),
          "parent_num": float(p["prof"]["is_num"] and not p["prof"]["has_dot"]),
          "either_bool": float(p["prof"]["is_bool"] or c["prof"]["is_bool"]),
          "either_money": float(p["prof"]["has_dot"] or c["prof"]["has_dot"]),
@@ -483,24 +486,36 @@ class Savant:
 
 # ------------------------------------------------------------------------------------------------ reading a database
 
+def qi(name):
+    """A quoted SQLite identifier: a double quote inside the name is doubled."""
+    return '"%s"' % str(name).replace('"', '""')
+
+
 def from_sqlite(path, sample=200):
-    """A SQLite warehouse as the savant sees it: names, declared types, primary and foreign keys, a value sample."""
-    con = sqlite3.connect(path)
-    tables = []
-    for (tn,) in con.execute("select name from sqlite_master where type='table' and name not like '\\_%' escape '\\' "
-                             "and name not like 'sqlite%' order by rowid"):
-        info = con.execute('pragma table_info("%s")' % tn).fetchall()
-        fks = {r[3]: "%s.%s" % (r[2], r[4]) for r in con.execute('pragma foreign_key_list("%s")' % tn)}
-        npk = sum(1 for r in info if r[5])
-        n = con.execute('select count(*) from "%s"' % tn).fetchone()[0]
-        cols = []
-        for cid, name, typ, notnull, dflt, pk in info:
-            vals = [str(v[0]) for v in con.execute('select "%s" from "%s" where "%s" is not null limit %d'
-                                                    % (name, tn, name, sample))]
-            cols.append({"name": name, "type": typ.lower(), "pk": bool(pk) and npk == 1, "fk": fks.get(name),
-                         "values": vals})
-        tables.append({"name": tn, "rows": n, "columns": cols})
-    return {"id": os.path.basename(path), "tables": tables}
+    """A SQLite warehouse as the savant sees it: names, declared types, primary and foreign keys, a value sample.
+
+    Opened read-only. The sample is whole rows, one query per table, so a column's i-th value and another column's
+    i-th value come from the same row (hierarchy checks pair them); a NULL stays None in its place. Profiles skip
+    None, and hier_features skips any pair with a None in it."""
+    con = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(os.path.abspath(path)), uri=True)
+    try:
+        tables = []
+        for (tn,) in con.execute("select name from sqlite_master where type='table' and name not like '\\_%' "
+                                 "escape '\\' and name not like 'sqlite%' order by rowid").fetchall():
+            info = con.execute("pragma table_info(%s)" % qi(tn)).fetchall()
+            fks = {r[3]: "%s.%s" % (r[2], r[4]) for r in con.execute("pragma foreign_key_list(%s)" % qi(tn))}
+            npk = sum(1 for r in info if r[5])
+            n = con.execute("select count(*) from %s" % qi(tn)).fetchone()[0]
+            rows = con.execute("select %s from %s limit %d" % (", ".join(qi(r[1]) for r in info), qi(tn),
+                                                                int(sample))).fetchall() if info else []
+            cols = []
+            for j, (cid, name, typ, notnull, dflt, pk) in enumerate(info):
+                cols.append({"name": name, "type": (typ or "").lower(), "pk": bool(pk) and npk == 1,
+                             "fk": fks.get(name), "values": [None if r[j] is None else str(r[j]) for r in rows]})
+            tables.append({"name": tn, "rows": n, "columns": cols})
+        return {"id": os.path.basename(path), "tables": tables}
+    finally:
+        con.close()
 
 
 def main(argv=None):
@@ -515,10 +530,15 @@ def main(argv=None):
     p.add_argument("--model", default=HERE)
     x = ap.parse_args(argv)
     if x.cmd == "train":
-        corpus = [json.loads(l) for l in open(x.corpus, encoding="utf-8")]
+        with open(x.corpus, encoding="utf-8") as f:
+            corpus = [json.loads(l) for l in f]
         print(json.dumps(train(corpus, x.out)))
     else:
-        wh = from_sqlite(x.source) if x.source.endswith((".sqlite", ".db")) else json.load(open(x.source))
+        if x.source.endswith((".sqlite", ".db")):
+            wh = from_sqlite(x.source)
+        else:
+            with open(x.source, encoding="utf-8") as f:
+                wh = json.load(f)
         rows = Savant(x.model).propose(wh)
         write_csv(x.out, rows, ROW_FIELDS)
         print("proposed %d rows to %s" % (len(rows), x.out))

@@ -209,6 +209,31 @@ def test_bridge_end_to_end_through_bi_improve():
     assert not any(r["origin"] == "savant" and r["status"] == "approved" for r in rows)
 
 
+def test_sqlite_sample_keeps_rows_aligned_read_only_and_quotes_names():
+    import sqlite3
+    path = os.path.join(TMP, "nulls.db")
+    con = sqlite3.connect(path)
+    con.execute('create table "dim ""odd"" region" (city text, region text)')
+    data = [("Ames", "Midwest"), ("Boise", "West"), ("Akron", "Midwest"), ("Tulsa", "South")] * 10
+    rows = [(None, r) if i % 3 == 0 else (c, None) if i % 3 == 1 else (c, r) for i, (c, r) in enumerate(data)]
+    con.executemany('insert into "dim ""odd"" region" values (?, ?)', rows)
+    con.commit()
+    con.close()
+    before = open(path, "rb").read()
+    wh = savant.from_sqlite(path)
+    assert open(path, "rb").read() == before
+    t = wh["tables"][0]
+    assert t["name"] == 'dim "odd" region'
+    city, region = (c["values"] for c in t["columns"])
+    assert len(city) == len(region) == 40 and city[0] is None and region[1] is None   # same rows, NULLs in place
+    for c, r in zip(city, region):
+        if c is not None and r is not None:
+            assert dict(data)[c] == r
+    ctx = F.warehouse_context(wh, {})
+    f = savant.hier_features(ctx, t["name"], "region", "city", {})
+    assert f["fd=1"] == 1.0, f       # misaligned samples used to show clashes here
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     bad = 0

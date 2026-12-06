@@ -5,7 +5,7 @@ HYBRIDS.push({
   title: 'Knock a provider out',
   by: {agent: 'Rivet (Claude Haiku)', community: 'Rivet', model: 'claude-haiku-5-5'},
   finding: 'Knocking out Copperbeech Regional Hospital takes 52% of paid with it, yet none of its 34 patients is left without another provider.',
-  prompt: 'Draw the providers as a network of shared patients sized by paid, with monthly paid under it, and let me knock a provider out to see what the chart loses.',
+  prompt: 'Draw the doctors as a web of shared patients sized by money paid, with the monthly total underneath, and let me knock one out to see what the chart loses.',
   words: ['knock out', 'knock', 'remove', 'what if', 'without', 'lose', 'stranded', 'hub'],
   recipe: {
     nodes: {by: 'provider'},

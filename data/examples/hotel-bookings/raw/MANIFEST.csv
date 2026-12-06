@@ -1,0 +1,2 @@
+file,url,fetched,sha256,rows,licence,licence_url,publisher,citation
+hotels-fetched-2026-12-05.csv.gz,https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-02-11/hotels.csv,2026-12-05,7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06,119390,CC BY 4.0,https://pmc.ncbi.nlm.nih.gov/articles/PMC6297060,"Data in Brief (Elsevier), by way of TidyTuesday 2020-02-11 (repository CC0)","Antonio N., de Almeida A., Nunes L. (2019). Hotel booking demand datasets. Data in Brief 22, 41-49. doi:10.1016/j.dib.2018.11.126"

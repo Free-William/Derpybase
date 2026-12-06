@@ -30,6 +30,7 @@ const M = [
   ['app', 'a measure gets a default total', ".filter(a => a !== 'summarize' || !String(s || $('#e-field').value).startsWith('measure:'))", "", 'page'],
   ['app', 'the workbook keeping a hidden field goes unsaid', "if (r.attr !== 'suggested_name' && !st.refused.has(k)) st.refusedWb.set(k, r.why);", "void k;", 'page'],
   ['app', 'the menu runs off the bottom', "Math.max(8, Math.min(innerHeight - mh - 8, y + mh > innerHeight - 8 ? y - mh : y))", "y", 'page'],
+  ['writers', 'the dashboard carries the bare tab-order attribute 2026.3 refuses', "    db.setAttribute('name', title);", "    db.setAttribute('enable-sort-zone-taborder', 'true'); db.setAttribute('name', title);", 'page'],
 ];
 const NODE_PATH = process.env.NODE_PATH;
 let caught = 0;

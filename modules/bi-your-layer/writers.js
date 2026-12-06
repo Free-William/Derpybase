@@ -532,7 +532,9 @@
     const dbs = doc.createElement('dashboards');
     wb.insertBefore(dbs, wss.nextSibling);
     const db = dbs.appendChild(doc.createElement('dashboard'));
-    db.setAttribute('enable-sort-zone-taborder', 'true'); db.setAttribute('name', title);
+    // no enable-sort-zone-taborder: Tableau 2026.3 refuses it bare (D2E8DA72, BEAST 559); it wants a feature-flagged form
+    // declared in the manifest, and the workbook's manifest is the round trip's 2025.1 one
+    db.setAttribute('name', title);
     db.appendChild(doc.createElement('style'));
     const size = db.appendChild(doc.createElement('size'));
     [['maxheight', '800'], ['maxwidth', '1280'], ['minheight', '800'], ['minwidth', '1280'], ['sizing-mode', 'fixed']].forEach(([k, v]) => size.setAttribute(k, v));

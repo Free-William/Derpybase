@@ -14,7 +14,7 @@
    - Tableau: a `.twbx` holding the improved data source, one native worksheet for each sheet you placed and a real Tableau dashboard
      (zones placed as you laid them out), plus the team's `.tds` edited in place, to publish over the old one.
    - Power BI: a zip holding a `.pbip` project with the improved model and a "dashboard" report page holding native visuals where you placed
-     them, with the demo rows inside so it opens anywhere, plus the team's own model edited in place (still pointing at
+     them, with the demo rows inside so it opens anywhere (press Refresh once: a project carries no data cache), plus the team's own model edited in place (still pointing at
      their warehouse; commit the changed `.tmdl` files and the diff is the review).
 
 Every field, column, table, measure, calculation and connection name is kept. Only captions, descriptions, folders,
@@ -73,20 +73,29 @@ Checked here:
   equals the twin, it holds one dashboard whose zones name real worksheets, sit in the spaces `layouts.csv` gives them
   and don't overlap, and its windows line up; the Power BI team model equals its twin byte for byte, keeps every name,
   and its page holds every placed visual in its space; both Power BI copies pass Microsoft's PBIR schemas and load in
-  TOM. 41 of 41 checks pass with all three validators set; `YL_STRICT=1` turns a skipped validator into a failure.
+  TOM. 42 of 42 checks pass with all three validators set; `YL_STRICT=1` turns a skipped validator into a failure.
 - **Browser:** 85 checks over the whole journey for both tools at 1280, 1440 and 1920 wide, with no console errors.
   The rail, keyboard (1–5, Ctrl+Z, Ctrl+Y, Ctrl+S, /, Esc, Shift+F10, F2, arrow keys in the field lists), right-click
   menu (it fits on screen), drag and press-then-place all work; focus comes back to the field after a menu or a rename;
   a bundle take never replaces your own edit; a drop from outside the page is ignored.
 - **Parity floor:** every command in `parity.csv` is reached in no more actions than Tableau or Power BI need (rows
   N01, N03, N04, C01, W06, W08, E01 of `testing/usability/parity_floor.csv`), measured by the test, not claimed.
-- **Mutations:** 23 of 23 known-bad copies of the writers and the page are caught.
+- **Mutations:** 24 of 24 known-bad copies of the writers and the page are caught.
 - **Gamer check:** sound is off until you turn it on and stays mutable; sound and "less motion" are remembered, and
   less motion also follows the system setting.
 
+In Desktop (BEAST-Claude, Habitat 559, Tableau 2026.3 and Power BI 2.160, on commit 38dd3fd5):
+- Tableau refused the first `.twbx` (D2E8DA72): the dashboard carried `enable-sort-zone-taborder` bare. With it gone
+  (fixed here, and `check_saved.py` now fails on any dashboard attribute beyond `name`), the dashboard, sheets,
+  values to the cent, captions, descriptions, folders and order all passed.
+- Power BI: the page, layout, values to the cent, nested folders, descriptions and unchanged names all passed. A
+  project carries no data cache, so the page draws after one Refresh. One first refresh on a cold open failed once
+  with a cyclic reference (also seen twice before with auto date tables on); three later opens were clean.
+
 Not yet:
-- Opening these exact files in Tableau Desktop and Power BI Desktop. The data source parts are T1b and P1b, which
-  BEAST-Claude has opened before; the dashboard zones and the dashboard page are new.
+- The rerun of the fixed `.twbx` in Tableau Desktop (kit v2, asked in Habitat 558).
+- Power BI line colours follow load order, not the payer; a measure the team left without a format (Allowed to Billed)
+  stays General.
 - Tableau's shape check flags R6 ("no `<columns>` list") on the workbook. The round trip's writer has made that choice
   since BEAST's Habitat 534 run, and the base workbook flags it too, so `check_saved.py` only fails on new findings.
 - A live connection: the page reads the team's files. Tableau's REST and Metadata APIs come with T6.

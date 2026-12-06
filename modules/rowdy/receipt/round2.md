@@ -256,3 +256,45 @@ behave, but it departs from the usual web convention; Enter still presses every 
 30%, more on beats) and the scale are mine. "Nothing should take more clicks than in other step sequencers" can't be
 proven by a test. I made the common actions one gesture each and checked that none needs a menu: toggle a step, paint a
 row, pick a channel, open its dials, add a section, undo.
+
+## 2.8 Balls in motion
+
+**What changed.** While Rowdy plays, every channel that has notes in the pattern on screen gets a ball in its own colour,
+and the balls flow through the beats over the grid. A ball sits on the note it last played, hops in an arc along its
+row during the step before its next note, and lands as that note sounds. Each played note lands with a bubble (a ring
+that grows and fades) and a spray of five small dots, sized by how hard the note was hit. A note skipped by its chance
+gets the ball but no bubble, so you can see chance working. After the last note of the pattern, the ball hops round to
+the first note for the next time through.
+
+The balls are drawn on one canvas laid over the grid. They can't be clicked (`pointer-events: none`), they are hidden
+from screen readers, and they disappear when playback stops. With reduced motion (the system setting or Studio's Less
+motion) there are no travelling balls and no bubbles; the canvas is hidden and nothing is drawn.
+
+**What it reuses.** The movement is FlowCore's (`semantic-layer/ux/flow/core.js`). The build copies it into the page
+unchanged, the same way it copies feel.js, and a test checks the copy. The balls read the rows the way Studio's music
+toy (`semantic-layer/ux/feel/toy.js`) reads its notes: FlowCore's "a member is at a node on a day" becomes "a channel is
+at a step at step k". `FlowCore.visits` turns the pattern's notes into each channel's visits, and `FlowCore.whereAt`,
+with one day of travel, says where each ball is at any moment. As in the toy, the page adds the hop from the last note
+back round to the first, because a loop is the one link FlowCore can't know about. I didn't use the journeys DotFlow.
+It draws its own canvas, controls and cards around many items moving between zones on a map, and here the balls had to
+sit on the step grid.
+
+**Tests.** Four new checks: the page carries FlowCore unchanged; for the groove's kick, the ball is on step 4 at step
+4.0, half way from step 0 to step 4 at 3.5, still on step 0 at 2.5, on step 12 at 13, and half way round from 12 to 0
+at 15.5; with full motion, five or more balls are drawn, bubbles land, the canvas changes between frames and never takes
+the pointer; and with reduced motion no balls and no bubbles are drawn and the canvas is hidden.
+
+**Guesses.** "Bubbles and dots" became the landing ring and spray, and "multicoloured balls" became one ball per
+channel in the channel's colour. The balls follow the pattern on screen, which in song mode is the section playing.
+Muted channels have no ball. Chords are one ball, because FlowCore folds notes at the same step into one visit.
+`receipt/round2.png` is a screenshot of round two as built, taken mid-bar with the balls in flight.
+
+## Overall: what I could not do
+
+Nobody has listened to round two either. Every sound check is a measurement: offline renders compared by loudness and
+peak, a WAV header and level, MIDI events counted. Whether the dials, drive, humanize or the mix sound good is untested.
+I also didn't open the WAV or MIDI files in other software; the MIDI file was parsed by the test's own reader in Node.
+feel.js's voices are one-shots with their own envelopes, so attack, release and gate can only shorten or shape a voice.
+They can't make it sustain longer than the voice does. Rowdy still isn't listed in `modules/README.md` or `STATUS.md`,
+because I was told to work only in `modules/rowdy/`. `node modules/rowdy/test_page.js` now runs 162 checks, and all of
+them pass.

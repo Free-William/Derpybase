@@ -1,0 +1,10 @@
+pattern,what
+"pulls/\d+/merge\b",merge a pull request
+"\bgh\s+pr\s+merge\b",merge a pull request
+"\bgit\s+push\b.*\s(--force|-f)\b",force-push
+"\bgit\s+push\b.*\s(\S+:)?(master|main)\s*$",push to the default branch
+"\bgit\s+push\b.*\s--delete\b",delete a remote branch
+"-X\s+DELETE\s+\S*repos/",delete something on GitHub
+"\b(winget|choco)\s+install\b",install software on the box
+"modules[/\\]approvals[/\\]rows|DERPY_APPROVAL_ROWS|\.claude[/\\]settings",change who can approve
+"\bdocker\b.*(--privileged|docker\.sock)",give a container the whole host

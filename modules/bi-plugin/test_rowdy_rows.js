@@ -27,6 +27,9 @@ let r = R.fromHost(hostRows, ROLES, SHIPPED);
 check('shipped notes round-trip: no refusals', r.refused.length === 0 && r.dropped === 0);
 check('shipped notes round-trip: same notes, every step dial included (semi, gate, chance, ratchet)', JSON.stringify(r.tables.notes.map(key).sort()) === JSON.stringify(SHIPPED.notes.map(key).sort()));
 check('shipped notes round-trip: same song', JSON.stringify(r.tables.song.map(s => [s.pattern, s.bars])) === JSON.stringify(SHIPPED.song.map(s => [s.pattern, s.bars])));
+// a host that sorts its rows another way (Power BI put groove's rows first): the toy still rests on the song's opening
+const sorted = hostRows.slice().sort((x, y) => (x.Pattern === 'groove' ? -1 : 0) - (y.Pattern === 'groove' ? -1 : 0) || String(x.Channel).localeCompare(String(y.Channel)));
+check('patterns come in Rowdy\'s order, whatever order the host sorts its rows', JSON.stringify(R.fromHost(sorted, ROLES, SHIPPED).tables.patterns.map(p => p.pattern)) === JSON.stringify(SHIPPED.patterns.map(p => p.pattern)));
 check('shipped notes round-trip: shipped patterns keep length and colour', r.tables.patterns.every(p => { const s = SHIPPED.patterns.find(x => x.pattern === p.pattern); return s && s.steps === p.steps && s.color === p.color; }));
 check('sounds, channels, mixer and effects come from the shipped rows', ['sounds', 'channels', 'mixer', 'effects'].every(t => JSON.stringify(r.tables[t]) === JSON.stringify(SHIPPED[t])));
 

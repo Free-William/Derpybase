@@ -98,6 +98,11 @@
       if (!steps) { refused.push(`Pattern ${p}: step ${need - 1} is past Rowdy's longest pattern (32 steps); its notes after step 31 were left out.`); }
       pats.push({pattern: p, name: s ? s.name : p, steps: String(steps || 32), color: s ? s.color : PALETTE[i % PALETTE.length]});
     });
+    // in Rowdy's own order (shipped patterns first, as shipped; then the host's own by name), not the host's row order:
+    // the toy rests on the first one, which should be the song's opening and not whatever row the host sorted first
+    // (Power BI sorted groove first, BEAST-Claude 557)
+    const rank = p => { const k = T.patterns.findIndex(x => x.pattern === p.pattern); return k < 0 ? Infinity : k; };
+    pats.sort((a, b) => rank(a) - rank(b) || String(a.pattern).localeCompare(String(b.pattern), 'en', {numeric: true}));
     const keep = out.filter(n => +n.step < +pats.find(p => p.pattern === n.pattern).steps);
     dropped += out.length - keep.length;
     T.patterns = pats; T.notes = keep;

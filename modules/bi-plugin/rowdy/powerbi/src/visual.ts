@@ -25,6 +25,8 @@ const TVM = TV as unknown as { default?: { SHIPPED: unknown }, SHIPPED?: unknown
 (window as unknown as { ToyView: unknown }).ToyView = TVM.default || TVM;
 const ROLES = ["channel", "step", "pattern", "pitch", "velocity"];
 
+const PLAY_ITEMS = [{ value: "song", displayName: "The whole song" }, { value: "pattern", displayName: "One pattern, looped" }];
+
 export class Visual implements IVisual {
     private root: HTMLElement;
     private host: powerbi.extensibility.visual.IVisualHost;
@@ -94,8 +96,10 @@ export class Visual implements IVisual {
                         control: {
                             type: powerbi.visuals.FormattingComponent.Dropdown,
                             properties: {
-                                descriptor: { objectName: "play", propertyName: "mode" }, value: this.mode,
-                                items: [{ value: "song", displayName: "The whole song" }, { value: "pattern", displayName: "One pattern, looped" }],
+                                // an item dropdown shows its value only when the value is one of the items, not a bare string
+                                // (the box read blank in Power BI Desktop 2.160, BEAST-Claude 557)
+                                descriptor: { objectName: "play", propertyName: "mode" }, value: PLAY_ITEMS.find(i => i.value === this.mode) || PLAY_ITEMS[0],
+                                items: PLAY_ITEMS,
                             },
                         },
                     }, {

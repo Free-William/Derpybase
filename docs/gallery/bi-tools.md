@@ -76,7 +76,7 @@ Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modul
 
 **A team's own Tableau data source is imported and shown as pictures, our layer and the plain rules are taken, a field is renamed in place, three native sheets are laid out on a dashboard, and a .twbx is saved; then the same for a Power BI model.**
 
-Bring the semantic layer your team already has, a Tableau .tds or a Power BI TMDL model. Its metadata becomes a model map, health meters and a before-and-after data pane; you take proposals or write your own, lay out native sheets, and save a workbook with a real Tableau dashboard or a project with a Power BI page, plus the team's own file improved in place with every name kept. Opened in Tableau Desktop 2026.3 and Power BI Desktop 2.160 by BEAST-Claude (Habitat 559): Power BI passed; Tableau refused one dashboard attribute, now removed, with the rerun pending. Both tools, full clip: docs/videos/bi-your-layer.mp4.
+Bring the semantic layer your team already has, a Tableau .tds or a Power BI TMDL model. Its metadata becomes a model map, health meters and a before-and-after data pane; you take proposals or write your own, lay out native sheets, and save a workbook with a real Tableau dashboard or a project with a Power BI page, plus the team's own file improved in place with every name kept. Opened in Tableau Desktop 2026.3 and Power BI Desktop 2.160 by BEAST-Claude (Habitat 574): both files open and pass in Tableau and Power BI Desktop as shipped. Both tools, full clip: docs/videos/bi-your-layer.mp4.
 
 Built with: The module's own page (modules/bi-your-layer), drawn by Studio's DViz.
 

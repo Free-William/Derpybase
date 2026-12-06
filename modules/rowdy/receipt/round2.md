@@ -95,3 +95,35 @@ same way" means the same rows, seed included: change the seed and it plays a new
 is the only place that uses `Math.random`, to choose a new seed, and that seed is then a row. Humanize can pull a hit on
 the first step slightly early. Live, that is fine, because steps are scheduled ahead. In the offline render, the very
 first hit is clamped to time zero.
+
+## 2.4 Mixer
+
+**What changed.** Round one already built most of this mixer: a strip per channel with level, pan, mute, solo and
+sends to a tempo-synced echo and a room reverb, solo winning over mute with solos adding up, a master with a limiter, and
+meters that turn into numbers with less motion. This prompt changed the following.
+
+- **The limiter is gentler and visible.** The master compressor is now set as a limiter with a soft knee (ratio 12,
+  6 dB knee, 3 ms attack, 250 ms release). The master strip reports how much it is holding the mix down ("Limiter:
+  holding 2.1 dB" or "resting").
+- **Every fader shows its value.** Level is in dB, pan is L50 / C / R30, and the sends are percentages. The values
+  update while the fader moves and are given to screen readers as the fader's value text. The echo says its time as a
+  note length and in milliseconds ("3 steps: a dotted eighth, 450 ms"). The room says its length in seconds and the
+  limit its threshold in dB.
+- **Meters move with the music even with sound off.** With sound on they read each strip's analyser, as before. With
+  sound off there is nothing to measure, and since sound is off by default the mixer sat still. So now each played hit
+  sets its strip's meter to velocity times level, and the meter falls away over about a tenth of a second. The master
+  meter sums the strips. Each meter has a peak-hold tick. With less motion they print dB numbers four or five times a
+  second instead of moving.
+- The per-channel tone filter moved out of the mixer and into the sound dials in 2.1. The strips are wider so the
+  faders have room.
+
+**Tests.** Six new checks: every strip has level, pan, mute, solo and both sends; pan writes its row, and the faders show
+"L50" and "-14.0 dB"; the echo names its note length and the master shows the limiter reading; meters take more than
+five different widths while playing with sound off and drop to zero on stop; the echo's delay follows a tempo change
+from 100 to 150 bpm; and with every level, send and the volume at full, the limited mix stays under full scale. The
+reduced-motion check now also reads a dB number off the master meter.
+
+**Guesses.** The meters driven by notes are my addition. They show what is playing, not a measurement. The page keeps
+the two cases apart: an analyser when sound is on, the notes when it is off. "Gentle" is my reading of the limiter
+settings. The mixer rows (`mixer.csv`) are still changed in place. Only the sound dials were asked to write new rows;
+2.6 records every mixer change as an edit row.

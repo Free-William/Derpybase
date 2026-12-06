@@ -72,18 +72,25 @@ const CSS = `
 .tv-play:hover{filter:brightness(1.12)}.tv-play:active{transform:scale(.96)}.tv-play:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .tv-sel{font:inherit;border:1px solid var(--tv-line);border-radius:6px;padding:4px 6px;background:#fff;color:var(--tv-ink)}
 .tv-dim{color:var(--tv-dim)}
-.tv-note{color:var(--tv-dim);font-size:12px}
-.tv-wrap{position:relative;flex:1;min-height:0;overflow:auto}
-.tv-grid{display:grid;gap:3px;align-items:center}
-.tv-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;display:flex;align-items:center;gap:6px}
+.tv-note{color:var(--tv-dim);font-size:12px;min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tv-wrap{position:relative;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.tv-grid{display:grid;gap:3px;align-items:stretch;flex:1;grid-auto-rows:minmax(14px,1fr)}
+.tv-name{align-self:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;display:flex;align-items:center;gap:6px}
 .tv-name i{width:9px;height:9px;border-radius:2px;flex:none}
-.tv-cell{height:22px;border-radius:4px;background:var(--tv-cell);transition:transform .14s cubic-bezier(.2,.8,.2,1),filter .14s}
+.tv-cell{min-height:12px;max-height:44px;align-self:center;height:100%;border-radius:4px;background:var(--tv-cell);transition:transform .14s cubic-bezier(.2,.8,.2,1),filter .14s}
 .tv-cell.beat{box-shadow:inset 2px 0 0 var(--tv-line)}
 .tv-cell.on{background:var(--c)}
 .tv-cell.now{outline:2px solid #4b3fd1;outline-offset:-1px}
 .tv-cell.hit{transform:scale(1.18);filter:brightness(1.25)}
 .tv-calm .tv-cell,.tv-calm .tv-play{transition:none}.tv-calm .tv-cell.hit{transform:none}
 .tv-balls{position:absolute;left:0;top:0;pointer-events:none}
+.tv-song{display:flex;gap:2px;height:8px;margin-left:var(--tv-head,110px)}
+.tv-song i{flex:1;border-radius:3px;background:var(--c);opacity:.28;transition:opacity .2s}
+.tv-song i.now{opacity:1}
+.tv-calm .tv-song i{transition:none}
+.tv-play.invite{animation:tvinvite 1.6s ease-in-out infinite}
+@keyframes tvinvite{0%,100%{box-shadow:0 0 0 0 rgba(75,63,209,.45)}50%{box-shadow:0 0 0 6px rgba(75,63,209,0)}}
+.tv-calm .tv-play.invite{animation:none}
 `;
 
 // ------------------------------------------------------------------ sound: a small mixer of the rows' strips, made on demand
@@ -104,6 +111,7 @@ function graph(C, R, volume){
     lvl.gain.value = (solo ? +m.solo : !+m.mute) ? num(m.level, .8) : 0; if (pan.pan) pan.pan.value = num(m.pan, 0); rs.gain.value = num(m.reverb, 0);
     inp.connect(f); f.connect(lvl); lvl.connect(pan); pan.connect(G.mIn); pan.connect(rs); rs.connect(G.rIn);
     G.ch[c.channel] = {inp}; });
+  G.dispose = () => { try { G.lim.disconnect(); } catch (e) {} };
   return G;
 }
 function voice(G, R, c, pitch, vel, t, o){
@@ -125,7 +133,7 @@ function draw(el, tables, opts){
   if (!el || !el.ownerDocument) throw new Error('ToyView.draw needs an element');
   opts = opts || {};
   const doc = el.ownerDocument, win = doc.defaultView || {};
-  const R = rowsFrom(tables), mk = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  let R = rowsFrom(tables); const mk = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const calm = () => opts.reducedMotion != null ? !!opts.reducedMotion : !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const S = {playing: false, pattern: opts.pattern && R.patterns.some(p => p.pattern === opts.pattern) ? opts.pattern : R.patterns[0].pattern, mode: opts.mode === 'song' ? 'song' : 'pattern',
     bpm: num(opts.bpm, num((R.patterns[0] || {}).bpm, num(R.fx['transport.bpm'], 110))), step: -1, fired: 0, landed: 0, G: null, own: false, sounded: false, timers: new Set()};
@@ -145,7 +153,11 @@ function draw(el, tables, opts){
   const tempo = mk('span', 'tv-dim'), note = mk('span', 'tv-note'), live = mk('span', null); live.setAttribute('aria-live', 'polite'); live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
   bar.append(mk('b', null, 'Rowdy'), play, sel, tempo, note, live); root.appendChild(bar);
   const wrap = mk('div', 'tv-wrap'), grid = mk('div', 'tv-grid'), canvas = mk('canvas', 'tv-balls'); canvas.setAttribute('aria-hidden', 'true');
-  wrap.append(grid, canvas); root.appendChild(wrap); el.appendChild(root);
+  const song = mk('div', 'tv-song'); song.setAttribute('aria-hidden', 'true');
+  wrap.append(grid, canvas); root.append(song, wrap); el.appendChild(root);
+  function renderSong(){ song.textContent = ''; song.hidden = R.song.length < 2;
+    R.song.forEach(x => { const i = mk('i'); i.style.setProperty('--c', pat(x.pattern).color || '#4b3fd1'); i.style.flexGrow = String(num(x.bars, 1) * num(pat(x.pattern).steps, 16)); i.title = x.label || x.pattern; song.appendChild(i); }); }
+  function lightSong(g){ const kids = song.children; let at = 0; R.song.forEach((x, i) => { const len = num(pat(x.pattern).steps, 16) * num(x.bars, 1); if (kids[i]) kids[i].classList.toggle('now', S.mode === 'song' ? g >= at && g < at + len : x.pattern === S.pattern); at += len; }); }
   let cells = {};
   function renderGrid(){
     const P = pat(S.pattern), n = num(P.steps, 16); grid.textContent = ''; cells = {};
@@ -154,10 +166,11 @@ function draw(el, tables, opts){
       for (let k = 0; k < n; k++){ const d = mk('div', 'tv-cell' + (k % 4 === 0 && k ? ' beat' : '')); d.style.setProperty('--c', c.color);
         if (R.notes.some(x => x.pattern === P.pattern && x.channel === c.channel && x.step === k)) d.classList.add('on'); grid.appendChild(d); cells[c.channel].push(d); } });
     sel.value = S.mode === 'song' ? '__song' : P.pattern; tempo.textContent = Math.round(S.bpm) + ' bpm';
-    root.classList.toggle('tv-calm', calm()); sizeCanvas();
+    root.classList.toggle('tv-calm', calm()); renderSong(); lightSong(-1); sizeCanvas();
   }
   const say = t => { live.textContent = t; };
-  function paintSound(){ note.textContent = !opts.audio ? 'Visual only: this host plays the beat without sound.' : S.G ? '' : S.sounded ? 'This host kept sound off, so the beat plays visually.' : 'Click to turn sound on.'; }
+  // the note never empties, so the bar keeps its height and Play stays under the pointer on the first click
+  function paintSound(){ note.textContent = !opts.audio ? 'Visual only: this host plays the beat without sound.' : S.G && S.G.C.state === 'running' ? 'Sound on.' : S.sounded ? 'This host kept sound off, so the beat plays visually.' : 'Click to turn sound on.'; }
 
   // sound: only after a click inside el
   function wake(){
@@ -197,7 +210,7 @@ function draw(el, tables, opts){
     if (!S.playing) return;
     if (pos.pid !== S.pattern){ S.pattern = pos.pid; renderGrid(); }
     const P = pat(S.pattern); for (const id in cells) cells[id].forEach((d, k) => d.classList.toggle('now', k === pos.step));
-    S.step = pos.step;
+    S.step = pos.step; lightSong(pos.g);
     hits.forEach(x => { const d = (cells[x.channel] || [])[pos.step]; if (d && !calm()){ d.classList.add('hit'); const id = setTimeout(() => { S.timers.delete(id); d.classList.remove('hit'); }, 130); S.timers.add(id); } });
     Balls.land(pos, hits, num(P.steps, 16));
     if (typeof opts.onStep === 'function') try { opts.onStep(pos.step); } catch (e) {}
@@ -235,29 +248,37 @@ function draw(el, tables, opts){
     function clear(){ for (const k in B) delete B[k]; rings.length = 0; if (raf && win.cancelAnimationFrame) win.cancelAnimationFrame(raf); raf = 0; const ctx = canvas.getContext && canvas.getContext('2d'); if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); }
     return {land, clear, count: () => Object.keys(B).length};
   })();
-  function sizeCanvas(){ const w = Math.max(grid.scrollWidth, 1), h = Math.max(grid.scrollHeight, 1), dpr = win.devicePixelRatio || 1;
+  function sizeCanvas(){ const nm = grid.firstChild; if (nm && nm.offsetWidth) root.style.setProperty('--tv-head', (nm.offsetWidth + 3) + 'px'); const w = Math.max(grid.scrollWidth, 1), h = Math.max(grid.scrollHeight, 1), dpr = win.devicePixelRatio || 1;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
   const ro = win.ResizeObserver ? new win.ResizeObserver(sizeCanvas) : null; if (ro) ro.observe(grid);
 
-  function start(){ if (S.playing) return; S.playing = true; S.fired = 0;
+  function start(){ if (S.playing) return; if (opts.audio && typeof opts.audio === 'object') wake(); play.classList.remove('invite'); S.playing = true; S.fired = 0;
     const pos = S.mode === 'song' ? Object.assign(songAt(0), {loop: 0, pass: 's0.0'}) : {pid: S.pattern, step: 0, g: 0, loop: 0, pass: 'p0'};
     if (pos.pid !== S.pattern){ S.pattern = pos.pid; renderGrid(); }
     Q = {pos, t: now() + .06}; iv = setInterval(tick, 25); tick();
     play.textContent = '■ Stop'; play.setAttribute('aria-pressed', 'true'); say(S.mode === 'song' ? 'Playing the song.' : 'Playing ' + (pat(S.pattern).name || S.pattern) + '.'); }
-  function stop(){ if (!S.playing) return; S.playing = false; clearInterval(iv); S.timers.forEach(id => clearTimeout(id)); S.timers.clear(); Balls.clear(); S.step = -1;
+  function stop(){ if (!S.playing) return; S.playing = false; clearInterval(iv); S.timers.forEach(id => clearTimeout(id)); S.timers.clear(); Balls.clear(); S.step = -1; lightSong(-1);
     for (const id in cells) cells[id].forEach(d => d.classList.remove('now', 'hit'));
     play.textContent = '▶ Play'; play.setAttribute('aria-pressed', 'false'); say('Stopped.'); }
   const onPlay = () => { wake(); S.playing ? stop() : start(); };
   const onSel = () => { const was = S.playing; stop(); if (sel.value === '__song') S.mode = 'song'; else { S.mode = 'pattern'; S.pattern = sel.value; } renderGrid(); if (was) start(); };
   const onKey = e => { if (e.key === ' ' && e.target === root){ e.preventDefault(); onPlay(); } };
   play.addEventListener('click', onPlay); sel.addEventListener('change', onSel); root.addEventListener('keydown', onKey); root.tabIndex = 0;
-  renderGrid(); paintSound();
+  renderGrid(); paintSound(); play.classList.add('invite');
 
   return {
     play(){ start(); }, stop(){ stop(); },
+    // new rows (a filter in the host changed them): the clock, the step, the sound and playing go on
+    setRows(tables){ R = rowsFrom(tables);
+      if (!R.patterns.some(p => p.pattern === S.pattern)) S.pattern = R.patterns[0].pattern;
+      if (S.G){ const C = S.G.C; S.G.dispose(); S.G = graph(C, R, num(opts.volume, .264)); }
+      Balls.clear();
+      if (S.mode === 'song' && Q){ const n = Math.max(1, songLen()); Q.pos = Object.assign(songAt(Q.pos.g % n), {loop: Q.pos.loop, pass: Q.pos.pass}); }
+      else if (Q){ const n = num(pat(S.pattern).steps, 16); Q.pos = Object.assign({}, Q.pos, {pid: S.pattern, step: Q.pos.step % n, g: Q.pos.step % n}); }
+      renderGrid(); return this; },
     setTempo(bpm){ S.bpm = Math.max(40, Math.min(240, num(bpm, S.bpm))); tempo.textContent = Math.round(S.bpm) + ' bpm'; },
     destroy(){ stop(); el.removeEventListener('pointerdown', onDown); el.removeEventListener('keydown', onDown); if (ro) ro.disconnect();
-      if (S.own && S.G && S.G.C.close) try { S.G.C.close(); } catch (e) {} S.G = null; if (root.parentNode) root.parentNode.removeChild(root); },
+      if (S.G){ S.G.dispose(); if (S.own && S.G.C.close) try { S.G.C.close(); } catch (e) {} } S.G = null; if (root.parentNode) root.parentNode.removeChild(root); },
     get state(){ return {playing: S.playing, pattern: S.pattern, mode: S.mode, bpm: S.bpm, step: S.step, fired: S.fired, landed: S.landed, balls: Balls.count(), sound: S.G ? S.G.C.state : 'none', channels: R.channels.length, notes: R.notes.length}; }
   };
 }

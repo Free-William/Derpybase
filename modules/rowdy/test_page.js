@@ -295,7 +295,7 @@ for (const [table, edit, says, name] of [
     await ROWDY.replay(); clearInterval(t); return {want, got: JSON.stringify(ROWDY.rows()), seen, n: H.head, groups: H.groups.length}; });
   ok(canon(JSON.parse(rp.got)) === canon(JSON.parse(rp.want)) && rp.groups === HG.g + 2 && rp.seen[0] < 20 && rp.seen.some(x => x > 40 && x < 130), 'Replay my session rebuilds the song from empty, edit by edit, and ends on the same rows', {seen: rp.seen.slice(0, 12), n: rp.n});
   // export the song as CSV rows and import it back
-  const dl = p.waitForEvent('download'); await p.click('[data-act="xcsv"]'); const d = await dl; const songFile = path.join(tmp, 'rowdy-song.csv'); await d.saveAs(songFile);
+  const dl = p.waitForEvent('download'); await p.click('.rw-history [data-act="xcsv"]'); const d = await dl; const songFile = path.join(tmp, 'rowdy-song.csv'); await d.saveAs(songFile);
   const exported = fs.readFileSync(songFile, 'utf-8'), was = await p.evaluate(() => JSON.stringify(ROWDY.rows()));
   ok(d.suggestedFilename() === 'rowdy-song.csv' && /^table,/.test(exported) && exported.split('\n').length > 200, 'Export CSV downloads every table as rows of one file', exported.slice(0, 80));
   await p.click('[data-act="patclear"]'); await p.click('.rw-chip[data-pat="groove"]'); await p.click('[data-act="patclear"]');
@@ -305,11 +305,25 @@ for (const [table, edit, says, name] of [
   ok(await p.evaluate(() => ROWDY.history.groups[ROWDY.history.head - 1].label.startsWith('Imported')), 'the import is itself one edit, so it can be undone');
   fs.writeFileSync(path.join(tmp, 'notsong.csv'), 'table,order,pattern,bars\nsong,1,nowhere,1\n'); await p.setInputFiles('[data-import]', path.join(tmp, 'notsong.csv')); await p.waitForTimeout(200);
   ok(/Not imported/.test(await p.textContent('.rw-importmsg')), 'a CSV that isn\'t a whole Rowdy song is refused', await p.textContent('.rw-importmsg'));
+  // (review fix 1) the header's Export menu: CSV, WAV, MIDI and Import CSV, one click deep, by mouse or keyboard
+  await p.click('[data-act="xmenu"]');
+  const xm = await p.evaluate(() => { const m = document.querySelector('#rw-xmenu'), b = document.querySelector('[data-act="xmenu"]'); return {open: !m.hidden, role: m.getAttribute('role'), pop: b.getAttribute('aria-haspopup'), exp: b.getAttribute('aria-expanded'), items: [...m.querySelectorAll('[role=menuitem]')].map(i => i.textContent.split(' ')[0]).join(), focus: document.activeElement.dataset.act, inHeader: !!b.closest('header')}; });
+  ok(xm.open && xm.role === 'menu' && xm.pop === 'menu' && xm.exp === 'true' && xm.items === 'CSV,WAV,MIDI,Import' && xm.focus === 'xcsv' && xm.inHeader, '(fix 1) the header has an Export button that opens a menu of CSV, WAV, MIDI and Import CSV, focus on its first item', xm);
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); const xk1 = await p.evaluate(() => document.activeElement.dataset.act); await p.keyboard.press('End'); const xk2 = await p.evaluate(() => document.activeElement.dataset.act);
+  await p.keyboard.press('Escape'); const xk3 = await p.evaluate(() => ({hidden: document.querySelector('#rw-xmenu').hidden, focus: document.activeElement.dataset.act, exp: document.querySelector('[data-act="xmenu"]').getAttribute('aria-expanded')}));
+  ok(xk1 === 'xmidi' && xk2 === 'ximport' && xk3.hidden && xk3.focus === 'xmenu' && xk3.exp === 'false', '(fix 1) arrow keys and End move through the Export menu; Escape closes it and gives the focus back to the button', {xk1, xk2, xk3});
+  await p.keyboard.press('ArrowDown'); const dlh = p.waitForEvent('download'); await p.keyboard.press('Enter'); const dh = await dlh;
+  ok(dh.suggestedFilename() === 'rowdy-song.csv' && await p.evaluate(() => document.querySelector('#rw-xmenu').hidden && document.querySelectorAll('[data-act="xcsv"]').length === 2), '(fix 1) ArrowDown on the button opens the menu and Enter on CSV downloads the song; the Edits panel keeps its own copies', dh.suggestedFilename());
+  await p.click('[data-act="patclear"]');
+  await p.click('[data-act="xmenu"]'); const fc = p.waitForEvent('filechooser'); await p.click('#rw-xmenu [data-act="ximport"]'); await (await fc).setFiles(songFile); await p.waitForTimeout(300);
+  const xi = await p.evaluate(() => ({toast: document.querySelector('.rw-toast').hidden ? '' : document.querySelector('.rw-toast').textContent, menu: document.querySelector('#rw-xmenu').hidden}));
+  ok(canon(JSON.parse(await p.evaluate(() => JSON.stringify(ROWDY.rows())))) === canon(JSON.parse(was)) && /Imported \d+ rows/.test(xi.toast) && xi.menu, '(fix 1) Import CSV… from the Export menu reads the song back and says so in a note at the foot of the screen', xi);
+  await p.click('[data-act="xmenu"]'); await p.mouse.click(5, 600); ok(await p.evaluate(() => document.querySelector('#rw-xmenu').hidden), '(fix 1) a click elsewhere closes the Export menu');
   // WAV rendered offline, and MIDI
   const wav = await p.evaluate(async () => { const w = await ROWDY.wavFile(), v = new DataView(w.bytes), s = (o, n) => String.fromCharCode(...new Uint8Array(w.bytes, o, n)); let peak = 0; for (let o = 44; o < w.bytes.byteLength; o += 2) peak = Math.max(peak, Math.abs(v.getInt16(o, true)));
     return {riff: s(0, 4), wave: s(8, 4), ch: v.getUint16(22, true), rate: v.getUint32(24, true), bits: v.getUint16(34, true), secs: (w.bytes.byteLength - 44) / 4 / 44100, song: ROWDY.score().seconds, peak, notes: w.notes}; });
   ok(wav.riff === 'RIFF' && wav.wave === 'WAVE' && wav.ch === 2 && wav.rate === 44100 && wav.bits === 16 && Math.abs(wav.secs - wav.song - 2.5) < .05 && wav.peak > 20000 && wav.peak < 32768, 'the WAV is the whole song rendered offline: 16-bit stereo at 44.1 kHz, the song\'s length plus its tail, never clipping', wav);
-  const dlw = p.waitForEvent('download'); await p.click('[data-act="xwav"]'); ok((await dlw).suggestedFilename() === 'rowdy-song.wav', 'the WAV button downloads it');
+  const dlw = p.waitForEvent('download'); await p.click('.rw-history [data-act="xwav"]'); ok((await dlw).suggestedFilename() === 'rowdy-song.wav', 'the WAV button downloads it');
   const mf = await p.evaluate(() => { const m = ROWDY.midiFile(); return {bytes: [...m.bytes], notes: m.notes, tracks: m.tracks, events: ROWDY.score().ev.length, chans: [...new Set(ROWDY.score().ev.map(e => e.channel))].length}; });
   const mb = Buffer.from(mf.bytes), mid0 = {head: mb.toString('latin1', 0, 4), fmt: mb.readUInt16BE(8), ntr: mb.readUInt16BE(10), ppq: mb.readUInt16BE(12)}; let pos = 14, ons = 0, tempo = 0, drums = 0;
   for (let k = 0; k < mid0.ntr; k++){ const len = mb.readUInt32BE(pos + 4), end = pos + 8 + len; let i = pos + 8, run = 0; const vlq = () => { let n = 0, c; do { c = mb[i++]; n = n * 128 + (c & 127); } while (c & 128); return n; };
@@ -366,9 +380,11 @@ for (const [table, edit, says, name] of [
   const pl = await p.evaluate(async () => { ROWDY.state.pulses = 0; ROWDY.start(); await new Promise(r => setTimeout(r, 1300)); const n = ROWDY.state.pulses; ROWDY.stop(); return n; });
   ok(pl >= 2, 'the playhead pulses on every beat', pl);
 
-  // (2.8) the balls ride FlowCore.whereAt: a channel's ball sits on its last note and hops to the next in the step before it
-  const ba = await p.evaluate(() => { const S = ROWDY.state, was = S.pattern; S.pattern = 'groove'; const k = f => JSON.stringify(ROWDY.ballAt('kick', f)), o = {at4: k(4), mid: k(3.5), at13: k(13), wrap: k(15.5), early: k(2.5), none: ROWDY.ballAt('lead', 3) === null || ROWDY.rows().notes.some(n => n.pattern === 'groove' && n.channel === 'lead')}; S.pattern = was; return o; });
-  ok(ba.at4 === '{"at":4}' && /"from":0,"to":4,"u":0.5/.test(ba.mid) && ba.early === '{"at":0}' && ba.at13 === '{"at":12}' && /"from":12,"to":0,"u":0.5/.test(ba.wrap), 'each ball follows FlowCore: on its note, half way through the hop to the next, and round from the last note to the first', ba);
+  // (2.8, review fix 2) the balls read FlowCore's visits: a channel's ball is always on its way from the note it last played to its next one
+  const ba = await p.evaluate(() => { const S = ROWDY.state, was = S.pattern; S.pattern = 'groove'; const k = f => ROWDY.ballAt('kick', f), o = {at4: k(4), mid: k(2), q: k(9), wrap: k(14), early: ROWDY.ballAt('snare', 2), lead: ROWDY.ballAt('lead', 3), leadHas: ROWDY.rows().notes.some(n => n.pattern === 'groove' && n.channel === 'lead')}; S.pattern = was; return o; });
+  ok(ba.at4.from === 4 && ba.at4.to === 8 && ba.at4.u === 0 && ba.mid.from === 0 && ba.mid.to === 4 && ba.mid.u === .5 && ba.q.from === 8 && ba.q.u === .25 && !ba.mid.wrap && (ba.lead === null || ba.leadHas), '(fix 2) each ball flies the whole way from a hit to its channel\'s next hit: leaving as a note sounds, half way at the half-way step', ba);
+  ok(ba.wrap.from === 12 && ba.wrap.to === 0 && ba.wrap.u === .5 && ba.wrap.wrap && ba.early.from === 12 && ba.early.to === 4 && ba.early.u === .75 && ba.early.wrap, '(fix 2) from the last hit of the bar the ball flies on over the bar\'s end to the first hit', ba);
+  ok(await p.evaluate(() => ROWDY.ringFor(1) > ROWDY.ringFor(.3) * 1.5 && ROWDY.ringFor(.3) > 10), '(fix 2) a landing\'s ring is sized by velocity: a hard hit opens a much wider ring than a soft one');
 
   // ---- 10. contrast: Studio's own audit on Rowdy, in the default theme and a dark one
   ok((await p.evaluate(() => FEEL.audit())).length === 0, 'every piece of text passes WCAG AA (FEEL.audit) in the Studio theme', await p.evaluate(() => FEEL.audit()));
@@ -403,14 +419,22 @@ for (const [table, edit, says, name] of [
 
   // ---- 12. less motion: no pops, meters are numbers; with full motion the pops run
   const motion = async reduced => { const q = await open({reducedMotion: reduced});
-    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const cv = document.querySelector('.rw-balls'), snap = () => cv ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data.reduce((a, v, i) => (a + v * (i % 7 + 1)) % 1000003, 0) : 0, s1 = snap(), b1 = ROWDY.state.balls || 0; await new Promise(r => setTimeout(r, 90)); const s2 = snap();
-      const out = {balls: Math.max(b1, ROWDY.state.balls || 0), bubbles: ROWDY.state.bubbles || 0, moved: s1 !== s2, canvasShown: !!cv && getComputedStyle(cv).display !== 'none', pe: cv ? getComputedStyle(cv).pointerEvents : 'none', pulses: ROWDY.state.pulses || 0, anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), text: document.querySelector('.rw-meter[data-meter="*"] span').textContent, running: document.getAnimations().length}; ROWDY.stop(); return out; });
+    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const cv = document.querySelector('.rw-balls'), snap = () => cv ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data.reduce((a, v, i) => (a + v * (i % 7 + 1)) % 1000003, 0) : 0, s1 = snap(), b1 = ROWDY.state.balls || 0, c1 = ROWDY.cues(); await new Promise(r => setTimeout(r, 40)); const c2 = ROWDY.cues(); await new Promise(r => setTimeout(r, 50)); const s2 = snap();
+      const g = document.querySelector('.rw-grid').getBoundingClientRect(), both = c1.filter(a => c2.some(b => b.t === a.t && b.ch === a.ch)).map(a => [a, c2.find(b => b.t === a.t && b.ch === a.ch)]);
+      const onCell = c1.every(q => { const r = document.querySelector(`.rw-row[data-ch="${q.ch}"] .rw-step[data-step="${q.step}"]`).getBoundingClientRect(); return Math.abs(r.left - g.left + r.width / 2 - q.x) < 1 && Math.abs(r.top - g.top + r.height / 2 - q.y) < 1 && ROWDY.state.log.some(n => n.channel === q.ch && n.step === q.step && n.plays); });
+      const cue = {n: ROWDY.state.cues || 0, now: c1.length, onCell, still: both.length > 0 && both.every(([a, b]) => a.x === b.x && a.y === b.y && a.r === b.r), fades: both.length > 0 && both.every(([a, b]) => b.a < a.a), oneSize: new Set(c1.map(q => q.r)).size <= 1};
+      const out = {balls: Math.max(b1, ROWDY.state.balls || 0), bubbles: ROWDY.state.bubbles || 0, moved: s1 !== s2, canvasShown: !!cv && getComputedStyle(cv).display !== 'none', pe: cv ? getComputedStyle(cv).pointerEvents : 'none', pulses: ROWDY.state.pulses || 0, anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), text: document.querySelector('.rw-meter[data-meter="*"] span').textContent, running: document.getAnimations().length, flying: ROWDY.state.flying || 0, ballR: ROWDY.state.ballR || 0, cue}; const st = document.querySelector('.rw-row[data-ch="hat"] .rw-step[data-step="5"]'), sr = st.getBoundingClientRect(); out.through = document.elementFromPoint(sr.left + sr.width / 2, sr.top + sr.height / 2).closest('.rw-step') === st; ROWDY.stop(); return out; });
     await q.ctx.close(); return r; };
   const still = await motion('reduce'), moving = await motion('no-preference');
   ok(still.calm && still.anims === 0 && still.pulses === 0 && still.running === 0 && still.num && /^-?\d+ dB$/.test(still.text), 'with reduced motion nothing pops or bounces and meters show numbers (in dB) instead', still);
   ok(!moving.calm && moving.anims > 0 && !moving.num, 'with full motion steps pop as they play', moving);
   ok(moving.balls >= 5 && moving.bubbles > 3 && moving.moved && moving.canvasShown && moving.pe === 'none', '(2.8) while it plays, multicoloured balls flow through the beats and notes land in bubbles and dots, drawn over the grid and never in the way', moving);
-  ok(still.balls === 0 && still.bubbles === 0 && !still.canvasShown, '(2.8) with reduced motion there are no travelling balls and no bubbles', still);
+  ok(moving.flying >= 4 && moving.ballR >= 9, '(fix 2) many balls are in flight at once, and each is big enough to see (a radius of 9 px or more)', moving);
+  ok(moving.through, '(fix 2) a click lands on the step under the balls, never on the balls', moving);
+  ok(still.balls === 0 && still.flying === 0 && still.bubbles === 0, '(2.8) with reduced motion there are no travelling balls and no bubbles', still);
+  ok(still.canvasShown && still.pe === 'none' && still.cue.n > 3 && still.cue.now > 0 && still.cue.onCell, '(fix 3) with reduced motion each struck cell shows a still dot in its channel\'s colour, right on the cell', still.cue);
+  ok(still.cue.still && still.cue.fades && still.cue.oneSize && still.moved, '(fix 3) the dots fade by opacity alone: they never move or change size', still.cue);
+  ok(moving.cue.n === 0, '(fix 3) with full motion there are balls instead of still dots', moving.cue);
 
   // ---- 13. a phone: no sideways scroll on the page; the grid scrolls in its own panel
   p = await open({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
@@ -424,7 +448,70 @@ for (const [table, edit, says, name] of [
   await p.tap('.rw-menu [data-m="fill4"]');
   ok(await p.evaluate(() => ROWDY.rows().notes.filter(n => n.pattern === 'intro' && n.channel === 'snare').map(n => n.step).join()) === '3,7,11,15', 'and a tap on Fill every 4 fills the snare from that step');
   ok(await p.evaluate(() => [...document.querySelectorAll('.rw-knob,.rw-src,[data-act="looptog"],.rw-strip')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)), 'at phone width the dials, the song palette and the mixer strips all fit on screen');
+  // (review fix 4) bigger targets, a sticky name column, no sideways page scroll
+  const ph4 = await p.evaluate(() => { const st = [...document.querySelectorAll('.rw-step')].map(b => b.getBoundingClientRect()), ms = [...document.querySelectorAll('.rw-ms')].map(b => b.getBoundingClientRect()), w = document.querySelector('.rw-gridwrap');
+    const before = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect().left, step0 = document.querySelector('.rw-row[data-ch="hat"] .rw-step[data-step="0"]').getBoundingClientRect().left; w.scrollLeft = 300;
+    const after = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect().left, step0b = document.querySelector('.rw-row[data-ch="hat"] .rw-step[data-step="0"]').getBoundingClientRect().left, n = document.querySelector('.rw-row[data-ch="ohat"] .rw-name');
+    const r = {h: Math.min(...st.map(q => q.height)), w: Math.min(...st.map(q => q.width)), ms: Math.min(...ms.map(q => Math.min(q.width, q.height))), sticky: Math.abs(after - before) < 1 && step0b < step0 - 200, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth, name: n.scrollWidth <= n.clientWidth}; const hd = document.querySelector('.rw-row[data-ch="hat"] .rw-head').getBoundingClientRect(), ys = hd.top + hd.height / 2; r.covered = [hd.left - 6, hd.right + 4].every(x => !document.elementFromPoint(x, ys).closest('.rw-step')); w.scrollLeft = 0; return r; });
+  ok(ph4.h >= 36 && ph4.w >= 32, '(fix 4) at phone width every step is at least 36 px tall and 32 px wide', ph4);
+  ok(ph4.ms >= 32, '(fix 4) at phone width the mute and solo buttons are at least 32 px', ph4);
+  ok(ph4.sticky && ph4.name && ph4.covered, '(fix 4) at phone width the channel names stay put while the grid scrolls sideways (no step shows either side of them), and "Open hat" fits', ph4);
+  ok(ph4.doc <= 390 && ph4.body <= 390, '(fix 4) the page itself never scrolls sideways at 390 px', ph4);
   ok(p.errs.length === 0, 'no script errors on the phone', p.errs);
+  await p.ctx.close();
+  for (const width of [1024, 1400]){ p = await open({viewport: {width, height: 900}});
+    const cut = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => e.children.length < 3 && /Open hat/.test(e.textContent) && !/^(SELECT|OPTION|TABLE|TBODY|TR|TD)$/.test(e.tagName) && e.scrollWidth > e.clientWidth).map(e => e.className || e.tagName));
+    ok(cut.length === 0, `(fix 4) "Open hat" is shown whole everywhere at ${width} px`, cut); await p.ctx.close(); }
+
+  // ---- (review fix 5) the tab order: a skip link, and one tab stop each for the grid, the piano roll and the lane bars
+  p = await open();
+  const tabs = await p.evaluate(() => { const f = [...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')].filter(e => e.tabIndex >= 0 && !e.disabled && !e.hidden && e.getClientRects().length && !e.closest('details:not([open]) > :not(summary)'));
+    return {n: f.length, pc: f.filter(e => e.classList.contains('rw-pc')).length, kl: f.filter(e => e.classList.contains('rw-kl')).length, vb: f.filter(e => e.classList.contains('rw-vb')).length, step: f.filter(e => e.classList.contains('rw-step')).length, sel: ROWDY.state.sel}; });
+  ok(tabs.sel === 'bass' && tabs.pc === 1 && tabs.kl === 0 && tabs.vb === 1 && tabs.step === 1 && tabs.n < 200, '(fix 5) the step grid, the piano roll and the lane bars are one tab stop each, and the whole page has under 200 (it had 603)', tabs);
+  await p.keyboard.press('Tab'); const sk = await p.evaluate(() => ({cls: document.activeElement.className, text: document.activeElement.textContent, vis: document.activeElement.getBoundingClientRect().top >= 0}));
+  await p.keyboard.press('Enter'); const sk2 = await p.evaluate(() => document.activeElement.classList.contains('rw-step') && document.activeElement.tabIndex === 0);
+  ok(sk.cls === 'rw-skip' && /Skip to grid/.test(sk.text) && sk.vis && sk2, '(fix 5) the first Tab reaches a visible "Skip to grid" link, and it puts the focus on the grid', {sk, sk2});
+  await p.focus('.rw-pc[tabindex="0"]'); const pc0 = await p.evaluate(() => ({pitch: document.activeElement.dataset.pitch, k: +document.activeElement.dataset.step}));
+  await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowUp');
+  const pc1 = await p.evaluate(() => ({pitch: document.activeElement.dataset.pitch, k: +document.activeElement.dataset.step, n: document.querySelectorAll('.rw-pc[tabindex="0"]').length}));
+  await p.keyboard.press('Enter');
+  const pc2 = await p.evaluate(() => { const a = document.activeElement; return {pitch: a.dataset.pitch, k: +a.dataset.step, on: a.getAttribute('aria-pressed'), row: ROWDY.rows().notes.some(n => n.pattern === 'intro' && n.channel === 'bass' && n.pitch === a.dataset.pitch && +n.step === +a.dataset.step), n: document.querySelectorAll('.rw-pc[tabindex="0"]').length}; });
+  ok(pc1.k === (pc0.k + 2) % 16 && pc1.pitch !== pc0.pitch && pc1.n === 1, '(fix 5) arrow keys move through the piano roll: right along the steps, up a semitone, one tab stop throughout', {pc0, pc1});
+  ok(pc2.pitch === pc1.pitch && pc2.k === pc1.k && pc2.on === 'true' && pc2.row && pc2.n === 1, '(fix 5) Enter places the note and the focus stays on that cell after the roll redraws', pc2);
+  await p.focus('.rw-vb[tabindex="0"]'); const vb0 = await p.evaluate(() => +document.activeElement.dataset.step); await p.keyboard.press('ArrowRight'); await p.keyboard.press('End');
+  const vb1 = await p.evaluate(() => ({k: +document.activeElement.dataset.step, n: document.querySelectorAll('.rw-vb[tabindex="0"]').length})); await p.keyboard.press('Home');
+  ok(vb1.k === 15 && vb1.n === 1 && await p.evaluate(() => +document.activeElement.dataset.step) === 0, '(fix 5) Left, Right, Home and End move between the lane bars (Up and Down still set the value)', {vb0, vb1});
+  ok(p.errs.length === 0, '(fix 5) no script errors while moving by keyboard', p.errs);
+  await p.ctx.close();
+
+  // ---- (review fix 6) the small ones: a pattern delete says what went with it; a bad tempo keeps the old one; tap tempo; the shortcuts sheet
+  p = await open();
+  await p.click('.rw-chip[data-pat="break"]'); const used = await p.evaluate(() => ({secs: ROWDY.rows().song.filter(s => s.pattern === 'break').length, all: ROWDY.rows().song.length}));
+  await p.click('[data-act="patdel"]');
+  const pd = await p.evaluate(() => ({toast: document.querySelector('.rw-toast').hidden ? '' : document.querySelector('.rw-toast span').textContent, undo: !document.querySelector('[data-toastundo]').hidden, label: ROWDY.history.groups[ROWDY.history.head - 1].label, song: ROWDY.rows().song.length}));
+  const secWord = used.secs === 1 ? 'section' : 'sections';
+  ok(used.secs > 0 && pd.song === used.all - used.secs && pd.toast.includes(`Deleted Break and the ${used.secs} song ${secWord} that used it`) && /Undo brings .* back/.test(pd.toast) && pd.undo && pd.label.includes(`${used.secs} song ${secWord}`), '(fix 6) deleting a pattern the song uses says how many sections went with it, and that Undo brings them back', {used, pd});
+  await p.click('[data-toastundo]');
+  ok(await p.evaluate(n => ROWDY.rows().song.length === n && ROWDY.rows().patterns.some(x => x.pattern === 'break') && document.querySelector('.rw-toast').hidden, used.all), '(fix 6) the note\'s Undo button brings the pattern and its sections back');
+  const bpmSet = v => p.evaluate(v => { const b = document.querySelector('[data-fx="transport.bpm"]'); b.focus(); b.value = v; b.dispatchEvent(new Event('change', {bubbles: true})); b.blur(); return {bpm: ROWDY.rows().effects.find(e => e.unit === 'transport' && e.param === 'bpm').value, box: b.value, bad: b.classList.contains('rw-bad'), head: ROWDY.history.head, toast: document.querySelector('.rw-toast span').textContent}; }, v);
+  const h6 = await p.evaluate(() => ROWDY.history.head), e1 = await bpmSet(''), e2 = await bpmSet('300'), e3 = await bpmSet('120');
+  ok(e1.bpm === '100' && e1.box === '100' && e1.bad && e1.head === h6 && /Tempo stays at 100/.test(e1.toast), '(fix 6) an empty tempo box goes back to the tempo it had (not 40), flags the box and says why', e1);
+  ok(e2.bpm === '100' && e2.box === '100' && e2.head === h6 && e3.bpm === '120' && e3.head === h6 + 1, '(fix 6) a tempo out of range (300) keeps the old one too; a good one (120) is written as usual', {e2, e3});
+  const tp = await p.evaluate(() => { const r = [0, 1000, 1400, 1800, 2200].map(t => ROWDY.tap(t)), live = ROWDY.rows().effects.find(e => e.unit === 'transport' && e.param === 'bpm').value, head = ROWDY.history.head; ROWDY.tapDone(); return {r, live, head, after: ROWDY.history.head, label: ROWDY.history.groups[ROWDY.history.head - 1].label, row: ROWDY.history.groups[ROWDY.history.head - 1].ops.map(o => o.t + ':' + (o.a && o.a.value)).join()}; });
+  ok(tp.r[0] === null && tp.r[1] === 60 && tp.r[4] === 150 && tp.live === '150', '(fix 6) tap tempo is the average of the last four taps (a slow first gap drops out)', tp);
+  ok(tp.after === tp.head + 1 && /Tap tempo: 150 bpm/.test(tp.label) && tp.row === 'effects:150', '(fix 6) a run of taps writes one effects row', tp);
+  await bpmSet('100'); const h6b = await p.evaluate(() => ROWDY.history.head);
+  for (let i = 0; i < 4; i++){ await p.click('[data-act="tap"]'); if (i < 3) await p.waitForTimeout(400); }
+  const tb = await p.evaluate(() => ({txt: document.querySelector('[data-act="tap"]').textContent, bpm: +document.querySelector('[data-fx="transport.bpm"]').value})); await p.waitForTimeout(1400);
+  ok(/^Tap \d+$/.test(tb.txt) && Math.abs(tb.bpm - 150) <= 25 && await p.evaluate(h => ROWDY.history.head === h + 1 && /Tap tempo/.test(ROWDY.history.groups[ROWDY.history.head - 1].label), h6b), '(fix 6) the Tap button beside Tempo works with real clicks (four taps 0.4 s apart, about 150 bpm)', tb);
+  await p.focus('.rw-chip[data-pat="intro"]'); await p.keyboard.press('Shift+Slash');
+  const ks = await p.evaluate(() => { const d = document.querySelector('.rw-keys'); return {open: d.open, modal: d.matches(':modal'), text: d.textContent, focus: document.activeElement.hasAttribute('data-keysclose')}; });
+  ok(ks.open && ks.modal && ks.focus && ['Space', 'Ctrl', 'Shift', 'F10', 'Enter', 'Home', 'Tap tempo', 'Pick a channel'].every(w => ks.text.includes(w)), '(fix 6) the ? key opens a keyboard shortcuts sheet listing the keys', {open: ks.open, focus: ks.focus});
+  await p.keyboard.press('Escape');
+  ok(await p.evaluate(() => !document.querySelector('.rw-keys').open && document.activeElement.dataset.pat === 'intro'), '(fix 6) Escape closes the sheet and the focus goes back where it was');
+  await p.click('[data-act="keys"]'); const kb6 = await p.evaluate(() => document.querySelector('.rw-keys').open && document.querySelector('[data-act="keys"]').getAttribute('aria-label')); await p.click('[data-keysclose]');
+  ok(kb6 === 'Keyboard shortcuts' && await p.evaluate(() => !document.querySelector('.rw-keys').open), '(fix 6) the header\'s ? button opens the same sheet, and Close shuts it', kb6);
+  ok(p.errs.length === 0, '(fix 6) no script errors', p.errs);
   await p.ctx.close();
 
   await browser.close();

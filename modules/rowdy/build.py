@@ -23,7 +23,7 @@ OUT = os.environ.get('ROWDY_OUT') or os.path.join(HERE, 'rowdy.html')
 
 COLS = {
     'sounds': ['sound', 'name', 'kind', 'voice', 'hz', 'transpose', 'gain', 'decay', 'wave', 'about'],
-    'channels': ['channel', 'name', 'kind', 'sound', 'color', 'poly', 'root', 'low', 'high', 'order'],
+    'channels': ['channel', 'name', 'kind', 'sound', 'color', 'poly', 'root', 'low', 'high', 'order', 'swing'],
     'tones': ['channel', 'rev', 'tune', 'decay', 'cutoff', 'resonance', 'drive', 'attack', 'release'],
     'mixer': ['channel', 'level', 'pan', 'mute', 'solo', 'echo', 'reverb'],
     'effects': ['unit', 'param', 'value', 'about'],
@@ -36,6 +36,7 @@ WAVES = {'', 'sine', 'triangle', 'square', 'sawtooth'}
 STEPS = {8, 12, 16, 24, 32}
 EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('echo', 'steps'): (1, 8),
            ('echo', 'feedback'): (0, .85), ('echo', 'tone'): (0, 1), ('reverb', 'seconds'): (.2, 5),
+           ('groove', 'humanize'): (0, 1), ('groove', 'seed'): (1, 999999),
            ('master', 'level'): (0, 1), ('master', 'tone'): (0, 1), ('master', 'limit'): (-40, 0)}
 # a channel's sound dials (tones.csv): tune in semitones, decay as a multiple of the voice's own, the tone filter's
 # cutoff (Hz) and resonance (Q), drive 0..1, and attack and release in seconds for the melodic channels
@@ -118,6 +119,8 @@ def check(T, voices):
             bad.append('channel %s: sound %r is not in sounds.csv' % (r['channel'], r['sound']))
         elif snd[r['sound']]['kind'] != r['kind']:
             bad.append('channel %s: is %s but its sound %s is %s' % (r['channel'], r['kind'], r['sound'], snd[r['sound']]['kind']))
+        if r['swing'] not in ('0', '1'):
+            bad.append('channel %s: swing must be 1 (follows the swing) or 0 (stays straight)' % r['channel'])
         if not re.match(r'^#[0-9a-fA-F]{6}$', r['color']):
             bad.append('channel %s: colour %r is not #rrggbb' % (r['channel'], r['color']))
         if r['kind'] != 'drum':
@@ -161,7 +164,7 @@ def check(T, voices):
             bad.append('effects: %s %s is not a setting Rowdy knows' % k)
         else:
             v, (lo, hi) = num(r['value']), EFFECTS[k]
-            if v is None or not lo <= v <= hi:
+            if v is None or not lo <= v <= hi or (k == ('groove', 'seed') and v != int(v)):
                 bad.append('effects: %s %s must be between %g and %g' % (k + (lo, hi)))
     for k in EFFECTS:
         if k not in {(r['unit'], r['param']) for r in T['effects']}:

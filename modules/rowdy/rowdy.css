@@ -313,3 +313,8 @@ header > .rw-transport{order:4;flex-basis:100%;gap:8px 10px}
   .rw-grid .rw-head{gap:3px;padding-right:4px;box-shadow:6px 0 6px -6px rgba(0,0,0,.25)}
   .rw-panel .rw-name{padding:3px 4px;gap:4px}
 }
+
+/* review fix 5: a skip link, out of sight until it has the focus */
+.rw-skip{position:absolute;left:8px;top:-60px;z-index:400;padding:8px 14px;border-radius:8px;background:#fff;color:#2a2190;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.rw-skip:focus{top:8px;outline:2px solid #2a2190;outline-offset:2px}
+.rw-gridwrap:focus{outline:none}

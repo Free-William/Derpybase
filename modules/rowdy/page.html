@@ -10,6 +10,7 @@
 <style>/*ROWDYCSS*/</style>
 </head>
 <body>
+<a class="rw-skip" href="#rw-grid" data-skip>Skip to grid</a>
 <div class="rw-app">
 <header>
   <span class="logo">Rowdy <small>beats made of rows</small></span>
@@ -32,7 +33,7 @@
 <main class="rw-main">
   <p class="rw-quiet" hidden>Sound is off, so Rowdy plays silently. <button type="button" data-act="sound">Turn sound on</button></p>
   <section class="rw-panel rw-pats" aria-label="Patterns"></section>
-  <section class="rw-panel rw-gridwrap" aria-label="Step grid"><div class="rw-grid"></div><div class="rw-lane"></div></section>
+  <section class="rw-panel rw-gridwrap" id="rw-grid" tabindex="-1" aria-label="Step grid"><div class="rw-grid"></div><div class="rw-lane"></div></section>
   <section class="rw-panel rw-song" aria-label="Song"></section>
   <section class="rw-panel rw-mixer" aria-label="Mixer"></section>
   <details class="rw-panel rw-history"><summary></summary><div class="rw-histbody"></div></details>

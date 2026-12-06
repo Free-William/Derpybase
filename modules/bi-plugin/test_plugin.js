@@ -67,6 +67,10 @@ const cellOf = (F, x, c) => F.cells.find(z => z.kv.x === x && z.kv.c === c);
   check('Power BI "First … state" / "Sum of … held" are found as companions', F.cells[0].st.m0 === 'partial' && F.cells[1].st.m0 === 'none' && !notes.some(t => /No state field/.test(t)));
   const c = P.companions(['First visit', 'First visit state', 'visit state'], ['First visit']);
   check('an exact companion name wins over a summarized one', c.state['First visit'] === 'First visit state');
+  // "First … state" and "Last … state" both in the well (BEAST-Claude 554): one is used, and the pair is named
+  const two = P.toFrame(DV, [{m: 'a', 'Sum of Paid': 5, 'First Paid state': 'partial', 'Last Paid state': 'confirmed'}], {x: 'm', y: ['Sum of Paid']}).notes;
+  check('two fields that could be one companion: a note names both', two.some(t => /'First Paid state' and 'Last Paid state' could each be the same companion; used 'First Paid state'/.test(t)) && !two.some(t => /No state field/.test(t)));
+  check('one companion per name: no such note', !notes.some(t => /could each be/.test(t)));
   check('the note names both hosts\' wells', P.toFrame(DV, [{m: 'a', p: 1}], {x: 'm', y: ['p']}).notes.some(t => /Tooltip or Detail in Tableau, or to the 'States and held counts' well in Power BI/.test(t)));
 }
 {

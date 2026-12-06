@@ -22,6 +22,8 @@ const M = [
   ['search reads names only, not meanings or caveats', 'const t = words(f); return', "const t = (f.name + ' ' + (f.caption || '')).toLowerCase(); return"],
   ['/ opens the palette while picking', "if (e.key === '/' && !typing){", 'if (false){'],
   ['Escape does not close the picker', "if (e.key === 'Escape' && !$('#cmdk.on')){", 'if (false){'],
+  ['Escape closes the picker even with a search typed', 'if (state.q.trim()) return void clearQ(); close();', 'close();'],
+  ['the empty search offers no way out', "${q ? '<button type=\"button\" class=\"chipbtn\" data-pkclearq>Clear the search</button>' : ''}", ''],
   ['the pick step ignores prefers-reduced-motion', "const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst ids", 'const reduced = () => false;\nconst ids'],
   ['the tick pulse plays under reduced motion', '  .pkrow.pk-pulse,.pkgrp.pk-pulse>.pkgh,.pkrow.pk-shake,.pickhead .pkcap.on{animation:none}', '  .pkrow.pk-shake{animation:none}'],
   // with the feel layer on the page FEEL.setSound remembers the mute too, so the break has to take both ways of saving it away

@@ -1,0 +1,8 @@
+hierarchy,level,table,field
+Park grid,1,dim_hectare,grid_row
+Park grid,2,dim_hectare,grid_column
+Park grid,3,fact_sighting,hectare
+When,1,dim_session,date
+When,2,dim_session,shift
+Fur,1,fact_sighting,primary_fur
+Fur,2,fact_sighting,highlight_fur

@@ -89,11 +89,21 @@ In Desktop (BEAST-Claude, Habitat 559, Tableau 2026.3 and Power BI 2.160, on com
   (fixed here, and `check_saved.py` now fails on any dashboard attribute beyond `name`), the dashboard, sheets,
   values to the cent, captions, descriptions, folders and order all passed.
 - Power BI: the page, layout, values to the cent, nested folders, descriptions and unchanged names all passed. A
-  project carries no data cache, so the page draws after one Refresh. One first refresh on a cold open failed once
-  with a cyclic reference (also seen twice before with auto date tables on); three later opens were clean.
+  project carries no data cache, so the page draws after a Refresh.
+
+Rerun of kit v2 (BEAST-Claude, Habitat 574, on commit a288f780):
+- Tableau: the `.twbx` opens straight onto the dashboard, three sheets where they were put, no dialog. Keyboard focus
+  on dashboard zones isn't visible in Desktop at all (authoring or Presentation Mode), so the tab order could only be
+  read from Layout > Item hierarchy, which matches the file's zone order (top left, top right, bottom left).
+- Power BI, six fresh copies: the first Home > Refresh drew the page on 4 and failed on 2 with "A cyclic reference was
+  encountered during evaluation" (once with auto date/time on, once with it off, on byte-identical files), and a
+  second Refresh cleared both. Every drawn page matched to the cent. The model has no calculated columns, no
+  bidirectional filters and no query that refers to another, so this reads as Desktop's parallel first load (a
+  long-standing forum report, "Cyclic Reference Error on Initial Refresh"); the save card says to press Refresh again.
 
 Not yet:
-- The rerun of the fixed `.twbx` in Tableau Desktop (kit v2, asked in Habitat 558).
+- The keyboard order of dashboard zones in a published view (needs a Server or Cloud site).
+- Whether turning off parallel loading removes the first-refresh cyclic reference.
 - Power BI line colours follow load order, not the payer; a measure the team left without a format (Allowed to Billed)
   stays General.
 - Tableau's shape check flags R6 ("no `<columns>` list") on the workbook. The round trip's writer has made that choice

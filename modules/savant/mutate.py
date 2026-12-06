@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Deliberate breaks: each must fail test_savant. Run: python mutate.py"""
+import os
 import shutil
 import subprocess
 import sys
@@ -26,13 +27,19 @@ M = [
  ("savant.py", '            rows = con.execute("select %s from %s limit %d"', '            rows = con.execute("select %s from %s order by random() limit %d"'),
  ("evaluate.py", '                    ok = p.get(attr) == a[attr]', '                    ok = attr in p'),
 ]
+# a same-size edit within one second leaves a stale .pyc that looks fresh, so never write or read bytecode here
+ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+for root, dirs, _ in os.walk("."):
+    for d in dirs:
+        if d == "__pycache__":
+            shutil.rmtree(os.path.join(root, d))
 caught = 0
 for f, old, new in M:
     src = open(f).read()
     assert src.count(old) == 1, (f, old)
     shutil.copy(f, f + ".bak")
     open(f, "w").write(src.replace(old, new))
-    r = subprocess.run([sys.executable, "test_savant.py"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "test_savant.py"], capture_output=True, text=True, env=ENV)
     shutil.move(f + ".bak", f)
     ok = r.returncode != 0
     caught += ok

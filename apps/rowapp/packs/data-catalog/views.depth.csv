@@ -1,0 +1,6 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+datasets,Datasets,table,dataset,,name|domain|layer|system|owner|cert|row_count|quality|columns|undocumented|reports|downstream|refreshed|stale,,name,
+columns,Columns,table,column,,name|dataset|data_type|term|null_pct|sensitivity|description,,dataset,
+reports,Reports,table,report,,name|tool|dataset|owner|views_30d,,-views_30d,
+bylayer,Datasets by layer,bars,dataset,layer,,,,
+usage,Report views by tool (30 days),bars,report,tool,,,,measure=views_30d

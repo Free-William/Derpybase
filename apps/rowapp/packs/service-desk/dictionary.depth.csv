@@ -1,0 +1,5 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+site,Where the requester works (synthetic depth),code,,HQ|Riverside|Northgate|Remote,not recorded,intake
+department,Requester's department (synthetic depth),code,,Finance|Sales|Engineering|Operations|People|Legal|Marketing|Support,not recorded,intake
+users_affected,How many people the problem stops (synthetic depth),integer,people,,not assessed,service desk lead
+csat,Requester's satisfaction score after closing (synthetic depth),integer,1 to 5,,no survey answer,requester

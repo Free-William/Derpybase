@@ -1,0 +1,29 @@
+table,column,type,unit,meaning,origin,source
+pokemon,id,int,,source id of the form; equals species_id for the default form,given,pokemon_df.id
+pokemon,name,text,,lower-case form name as in the source,given,pokemon_df.pokemon
+pokemon,species_id,int,,species the form belongs to,given,pokemon_df.species_id
+pokemon,form_kind,text,,"default / mega / primal / regional / totem / costume / alternate, from the name",derived,rule F1 in build.py form_kind()
+pokemon,type_1,text,,primary battle type,given,pokemon_df.type_1
+pokemon,type_2,text,,secondary battle type; blank when single-typed (source NA),given,pokemon_df.type_2
+pokemon,hp,int,points,base hp stat (1-255),given,pokemon_df.hp
+pokemon,attack,int,points,base attack stat (1-255),given,pokemon_df.attack
+pokemon,defense,int,points,base defense stat (1-255),given,pokemon_df.defense
+pokemon,special_attack,int,points,base special attack stat (1-255),given,pokemon_df.special_attack
+pokemon,special_defense,int,points,base special defense stat (1-255),given,pokemon_df.special_defense
+pokemon,speed,int,points,base speed stat (1-255),given,pokemon_df.speed
+pokemon,total,int,points,sum of the six base stats,derived,measure M1
+pokemon,height_m,decimal,m,height,given,pokemon_df.height
+pokemon,weight_kg,decimal,kg,weight,given,pokemon_df.weight
+pokemon,base_experience,int,points,experience given when defeated,given,pokemon_df.base_experience
+pokemon,egg_group_1,text,,primary egg group,given,pokemon_df.egg_group_1
+pokemon,egg_group_2,text,,secondary egg group; blank when none,given,pokemon_df.egg_group_2
+pokemon,generation,int,,generation the form arrived in; blank = held (see holds.csv),given/held,pokemon_df.generation_id
+pokemon,species_generation,int,,generation the species arrived in (not the form),given,pokeapi species.generation_id
+pokemon,source_row,int,,line in raw/pokemon_df.csv (header = 1),derived,build.py
+species,evolves_from,int,,species this one evolves from; blank for a line root,given,pokeapi species.evolves_from_species_id
+species,chain_id,int,,evolution line id,given,pokeapi species.evolution_chain_id
+species,stage,int,,"1 = root of its line, 2 = first evolution, 3 = second",derived,rule S2 in build.py
+species,is_legendary,flag,,legendary species,given,pokeapi species.is_legendary
+species,is_mythical,flag,,mythical species,given,pokeapi species.is_mythical
+species,is_baby,flag,,baby species,given,pokeapi species.is_baby
+type_efficacy,factor,decimal,x,"damage multiplier when attacker type hits defender type (0, 0.5, 1, 2)",given,pokeapi type_efficacy.damage_factor / 100

@@ -1,0 +1,4 @@
+# Large generated tables: run <set>/build.py (deterministic, checks the raw file's sha256) to make them.
+hotel-bookings/tables/fact_booking.csv
+erasmus-mobility/tables/fact_mobility.csv
+__pycache__/

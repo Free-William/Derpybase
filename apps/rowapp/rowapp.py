@@ -12,6 +12,10 @@ A pack is a folder of CSVs and nothing else:
   views.csv       id,label,kind,entity_kind,group_by,columns,filter,sort,extra
   docs.csv        doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text   (optional) documents written
                   from approved rows for one chosen entity, the subject: a resume for one posting, say
+  *.depth.csv     (optional) app.depth.csv, dictionary.depth.csv, computed.depth.csv, views.depth.csv: the fields
+                  and views that go with a pack's synthetic sample depth (invented extra fields and rows that make the
+                  sample worth exploring). Kept apart from the app definition, like make_sample.py and rows.csv, and
+                  used only with the pack's own sample rows. A depth view with an existing id replaces that view.
 
 The engine stages every batch through the reference kernel's gate (kernel/derpybase_mini.py: one door,
 dictionary as gate, holds, replace and archive, two clocks), adds one gate of its own (state changes must follow
@@ -422,6 +426,23 @@ def build(pack, rows_dir=None):
     computed = read_csv(os.path.join(pack, "computed.csv"), required=False)
     views = read_csv(os.path.join(pack, "views.csv"))
     docs = read_csv(os.path.join(pack, "docs.csv"), required=False)
+    if rows_dir == pack:   # the sample's depth layer: its own fields and views, never mixed into someone's own rows
+        dpath = lambda n: os.path.join(pack, n + ".depth.csv")
+        app.update({r["key"]: r["value"] for r in read_csv(dpath("app"), required=False)})
+        base = {d["attr"]: d for d in dictionary}
+        for d in read_csv(dpath("dictionary"), required=False):
+            b = base.get(d["attr"])
+            if b is None:
+                dictionary = dictionary + [d]
+                continue
+            same = all(b[k] == d[k] for k in b if k != "allowed")
+            if not (same and b["allowed"] and set(b["allowed"].split("|")) <= set(d["allowed"].split("|"))):
+                raise SystemExit("dictionary.depth.csv changes %s; depth may only add fields or widen allowed values"
+                                 % d["attr"])
+            dictionary = [d if x is b else x for x in dictionary]
+        computed = computed + read_csv(dpath("computed"), required=False)
+        dv = {v["id"]: v for v in read_csv(dpath("views"), required=False)}
+        views = [dv.pop(v["id"], v) for v in views] + list(dv.values())
     today = app.get("today") or dt.datetime.now(dt.timezone.utc).date().isoformat()   # UTC, as batches are stamped
     for r in computed:
         Expr(r["expr"])

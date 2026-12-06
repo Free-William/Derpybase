@@ -1,0 +1,10 @@
+name,label,table,expr,unit,meaning
+bookings,Bookings,fact_booking,count(booking_id),bookings,Every booking including canceled ones
+cancellations,Cancellations,fact_booking,sum(is_canceled),bookings,Bookings canceled before arrival
+cancel_rate,Cancellation rate,fact_booking,sum(is_canceled) / count(booking_id),share,Share of bookings canceled
+room_nights,Room nights stayed,fact_booking,sum(nights) where is_canceled = 0,nights,Nights on bookings that were not canceled
+revenue_est,Lodging revenue (estimated),fact_booking,sum(adr_eur * nights) where is_canceled = 0,EUR,ADR times nights on kept bookings; held ADRs leave their bookings out
+adr_weighted,ADR (weighted by nights),fact_booking,sum(adr_eur * nights) / sum(nights) where is_canceled = 0 and adr_eur != '',EUR,Revenue over the nights it covers
+lead_time_avg,Average lead time,fact_booking,avg(lead_time_days),days,Days from booking to arrival
+guests,Guests,fact_booking,sum(adults + children + babies) where is_canceled = 0,people,People on kept bookings
+room_change_rate,Room changed,fact_booking,sum(room_changed) / count(booking_id) where is_canceled = 0,share,Kept bookings given a different room type

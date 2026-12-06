@@ -10,13 +10,33 @@
 |---|---|---|
 | [`rowapp.py`](rowapp.py) | 509 lines | Builds an app from a pack folder. It stages every batch through the [reference kernel](../../kernel/README.md), which provides one door, the dictionary as the gate, holds, replace-and-archive and two clocks. It adds one gate of its own: a state change must match a row in `rules.csv`, and that row's `requires` must hold, or the change is held as `HOLD-TRANSITION`. Rules see the record as it would be after the change, including computed fields and links in the same batch. It then writes one self-contained page. |
 | [`shell.html`](shell.html) | 568 lines | The one generic page every app uses. It has these view kinds: board, table, tree, timeline, bars, trend, flow, history, lanes, bubbles and doc. It also has a detail drawer showing each value's source, origin, approval and history, an as-of clock over recorded time with a replay button, a held queue and the gate receipts. "Propose a change" (or dragging a card) runs the same gate in the browser. **The app's own machinery is drawn from the same rows** ([doc 23](../../docs/23-drawn-from-rows.md)): *Rules, drawn* is rules.csv as a map, with a dot for each item in each state, each rule's width set by how many changes followed it, and held changes shown where they bounced; *Every change* is every recorded value as a mark by field and recorded time, coloured by source; *Fields* is the dictionary with each field's values, completeness, sources and rhythm as small charts; and an item's history is a strip of segments over recorded time. |
-| [`test_rowapp.py`](test_rowapp.py) | 122 checks | Builds every pack. It recounts every change of a ruled field from the store rows and checks that the rules map draws each one once, on a rule, with every held change and every dot accounted for. It checks that each planted bad change is held for its own reason, and that nothing else is held. It checks that the browser and Python agree on every computed value (1,242 across six packs) and on 15 deliberately tricky expressions, and that the page's gate agrees with the kernel on types, blanks, domains and transitions. Adversarial packs show that a ruled change can't lean on a value the kernel holds, and that pack text can't inject script or stop the page. It also checks the rule features added from the blend test, in Python and in the page. A page that won't run is a failure, never a skip. |
+| [`test_rowapp.py`](test_rowapp.py) | 141 checks | Builds every pack. It recounts every change of a ruled field from the store rows and checks that the rules map draws each one once, on a rule, with every held change and every dot accounted for. It checks that each planted bad change is held for its own reason, and that nothing else is held. It checks that the browser and Python agree on every computed value (5,094 across six packs) and on 15 deliberately tricky expressions, and that the page's gate agrees with the kernel on types, blanks, domains and transitions. Adversarial packs show that a ruled change can't lean on a value the kernel holds, and that pack text can't inject script or stop the page. It also checks the rule features added from the blend test, in Python and in the page. It checks that each pack's synthetic depth reaches the gate with its sample, stays out of anyone's own rows, and can add fields or widen allowed values but never change a field's meaning. A page that won't run is a failure, never a skip. |
 | `packs/<app>/` | about 50 lines of CSV each | `app.csv`, `dictionary.csv`, `rules.csv`, `computed.csv` and `views.csv`. That's the whole app. `make_sample.py` and `rows.csv` are invented sample data, not app code. |
+| `packs/<app>/*.depth.csv` | 11 to 18 lines each | **Synthetic depth** for the sample (added 2026-12-05): the extra fields and views that go with the invented extra rows, so the sample is worth exploring. Kept apart from the app definition, like `make_sample.py` and `rows.csv`, and used only with the pack's own sample rows (see below). |
 
 ```
 python apps/rowapp/rowapp.py apps/rowapp/packs/work-tracking   # writes packs/work-tracking/out/app.html
 python apps/rowapp/test_rowapp.py                               # all packs; browser checks need node + Playwright
 ```
+
+## Synthetic depth in the samples
+
+The first samples had only a few fields and a dozen or so records each: enough to show a rule holding, not enough to group, filter or compare. On 2026-12-05 each sample got a synthetic layer. It's **invented and plausible, not accurate**, and each app's subtitle says so.
+
+| Pack | Store rows before → after | Added records | Added fields |
+|---|---|---|---|
+| crm | 973 → 5,157 | 5 reps, 44 accounts, 99 contacts, 80 deals, 137 activities | employees, annual revenue, tier, lead source, product, competitor, contact role, call length |
+| finance-close | 340 → 2,599 | 2 more companies, 26 accounts, 98 reconciliations (the September and October closes already signed off), 5 people | company, risk, team |
+| data-catalog | 516 → 3,364 | 4 domains, 32 datasets in raw, staging, core and mart layers, 156 columns, 11 terms, 16 reports | layer, row count, quality score, null share, report views (and 3 more source systems) |
+| work-tracking | 795 → 1,999 | a second team (Beacon) with 6 people, 3 sprints and 4 epics; a fifth epic for Lantern; a finished October sprint for Lantern too; 39 issues in all | team, customer impact, hours logged |
+| service-desk | 1,716 → 4,386 | 6 second-line agents in 3 teams, 6 services, 106 tickets (77 before) | site, requester department, users affected, satisfaction score |
+| equipment-loans | 1,038 → 3,261 | 36 items, 60 borrowers, 66 loans (38 before) | item location, purchase date, loan purpose |
+
+How it's kept honest:
+- Each `make_sample.py` appends the layer after the original rows with its own seed. Every original row is unchanged, so every planted bad change is still there and still held for its own reason, and nothing else is held: every synthetic move follows `rules.csv`.
+- The app definitions are **byte for byte the ones measured** above and in [baseline/RESULTS.md](baseline/RESULTS.md). The new fields and views live in `*.depth.csv` beside them. A depth view with an existing id replaces that view (so a table can show the new columns), and a depth dictionary may only add fields or widen a field's allowed values. Anything else stops the build.
+- Depth is used only with the pack's own sample rows. Point the engine at your own rows and you get the app definition without it.
+- One engine fix came out of it: number columns now sort as numbers (with a dozen deals, string order had happened to look right).
 
 ## The six passes
 

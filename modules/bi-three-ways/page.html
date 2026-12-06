@@ -1,0 +1,278 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. Built by make_page.py from page.html. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bring your Tableau layer. Leave three ways. · DERPYBase Studio</title>
+<style>/*VIZCSS*/</style>
+<style>/*HYBCSS*/</style>
+<style>/*FLOWCSS*/</style>
+<style>
+/* ---------------------------------------------------------------- the page's own look: Studio's theme variables (feel/looks.csv) */
+:root{--f-bg:#14161c;--f-panel:#1d2029;--f-panel2:#272b37;--f-ink:#eceef4;--f-ink2:#c3c8d6;--f-muted:#9aa1b4;--f-line:#363b4a;--f-line2:#2b2f3c;
+  --f-accent:#9d95ff;--f-accent-soft:#2d2a55;--f-on-accent:#14122e;--f-hbg:#0c0d11;--f-hink:#f2f2f5;--f-hmut:#a8aec0;--f-r:10px;--f-rs:7px;--f-bw:1px;
+  --f-font:Inter,ui-sans-serif,system-ui,sans-serif;--f-hfont:inherit;--f-case:none;--f-glow:none;--f-shadow:0 2px 10px rgba(0,0,0,.4);--f-spring:cubic-bezier(.34,1.56,.64,1);
+  /* the three ways out: one colour each, kept in every theme */
+  --l1:#3b82d6;--l1s:rgba(59,130,214,.16);--l2:#e0a020;--l2s:rgba(224,160,32,.16);--l3:#b07cff;--l3s:rgba(176,124,255,.16);
+  --ok:#3fbf7f;--warn:#e0a020;--no:#ff6e6e;
+  /* what the engines' own styles read */
+  --bg:#f6f5f2;--panel:#ffffff;--ink:#1c1c21;--ink2:#45454d;--muted:#6b6b74;--line:#e4e2dc;--line2:#efede8;--accent:#4b3fd1;--accent-soft:#eeecff;
+  color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:auto}
+body.tw{background:var(--f-bg);color:var(--f-ink);font:14px/1.5 var(--f-font);-webkit-font-smoothing:antialiased}
+.tw h1,.tw h2,.tw h3{font-family:var(--f-hfont);text-transform:var(--f-case);margin:0;letter-spacing:-.2px}
+.tw a{color:var(--f-accent)}
+.tw button{font:inherit;color:inherit}
+.tw .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{max-width:1480px;margin:0 auto;padding:0 24px}
+/* hero */
+.hero{background:radial-gradient(1200px 380px at 12% -10%,rgba(59,130,214,.35),transparent 60%),radial-gradient(900px 340px at 88% 0%,rgba(176,124,255,.32),transparent 60%),
+  radial-gradient(700px 300px at 50% 120%,rgba(224,160,32,.22),transparent 60%),var(--f-hbg);color:var(--f-hink);padding:26px 0 18px;border-bottom:var(--f-bw) solid var(--f-line)}
+.hero .top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hero .kick{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--f-hmut)}
+.hero h1{font-size:34px;line-height:1.1;margin:6px 0 6px;text-shadow:var(--f-glow)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--f-hmut);max-width:860px}
+.themes{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--f-hmut)}
+.themes select{font:inherit;font-weight:600;background:var(--f-panel);color:var(--f-ink);border:var(--f-bw) solid var(--f-line);border-radius:var(--f-rs);padding:4px 8px}
+/* the quest rail */
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 4px}
+.step{position:relative;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:var(--f-bw) solid var(--f-line);border-radius:var(--f-r);padding:10px 12px;
+  cursor:pointer;transition:transform .25s var(--f-spring),border-color .2s,background .2s;text-align:left}
+.step:hover{transform:translateY(-2px)}
+.step:focus-visible{outline:2px solid var(--f-accent);outline-offset:2px}
+.step .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--f-panel2);color:var(--f-hmut);border:2px solid var(--f-line)}
+.step b{display:block;font-size:14px;color:var(--f-hink)}
+.step span{display:block;font-size:12px;color:var(--f-hmut)}
+.step.done .n{background:var(--ok);border-color:var(--ok);color:#06210f}
+.step.now{border-color:var(--f-accent);background:rgba(157,149,255,.12);box-shadow:0 0 0 3px rgba(157,149,255,.18)}
+.step.now .n{border-color:var(--f-accent);color:var(--f-hink);animation:pulse 1.6s ease-in-out infinite}
+.step .bar{position:absolute;left:12px;right:12px;bottom:4px;height:3px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
+.step .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--l1),var(--l3));transition:width .6s ease}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(157,149,255,.55)}50%{box-shadow:0 0 0 7px rgba(157,149,255,0)}}
+/* sections */
+section.st{padding:22px 0 8px}
+.sh{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.sh h2{font-size:22px}
+.sh h2 small{font-size:13px;color:var(--f-muted);font-weight:500;margin-left:8px;letter-spacing:0}
+.sh p{margin:2px 0 0;color:var(--f-muted);max-width:900px}
+.btn{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;background:var(--f-accent);color:var(--f-on-accent);font-weight:700;border-radius:var(--f-rs);padding:9px 16px;
+  box-shadow:var(--f-shadow);transition:transform .2s var(--f-spring),filter .2s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn:focus-visible{outline:2px solid var(--f-ink);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--f-ink);border:var(--f-bw) solid var(--f-line);box-shadow:none;font-weight:600}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.panel{background:var(--f-panel);border:var(--f-bw) solid var(--f-line);border-radius:var(--f-r);box-shadow:var(--f-shadow)}
+.muted{color:var(--f-muted)}
+.chip{display:inline-flex;gap:5px;align-items:center;font-size:11.5px;border-radius:12px;padding:2px 9px;background:var(--f-panel2);color:var(--f-ink2);border:var(--f-bw) solid var(--f-line);white-space:nowrap}
+/* 1 · connect */
+.connect{display:grid;grid-template-columns:330px 64px 1fr;gap:0;align-items:stretch}
+.pane{padding:12px 12px 14px;min-height:420px}
+.pane h3{font-size:13px;color:var(--f-muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.tpane{background:#f3f3f3;color:#333;border-radius:var(--f-r);font:12px/1.35 Arial,Helvetica,sans-serif;border:1px solid #cfcfcf;position:relative;overflow:hidden}
+.tpane .tt{background:#e6e6e6;border-bottom:1px solid #cfcfcf;padding:7px 10px;font-weight:700;display:flex;justify-content:space-between}
+.tpane .tt span{font-weight:400;color:#777}
+.tpane .tf{padding:2px 10px 2px 26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;transition:background .3s,color .3s}
+.tpane .tf::before{content:'Abc';position:absolute;left:6px;top:3px;font-size:8px;color:#4b8fd0;font-weight:700}
+.tpane .tf.m::before{content:'#';color:#2e9b6b;font-size:10px;top:1px;left:9px}
+.tpane .tf.c::before{content:'=#';color:#2e9b6b;font-size:9px;top:2px;left:5px}
+.tpane .tg{padding:5px 10px 2px 8px;font-weight:700;color:#555}
+.tpane .tf.scan{background:#fff3c4}
+.tpane .tf.read{color:#999}
+.tpane .beam{position:absolute;left:0;right:0;height:26px;background:linear-gradient(180deg,transparent,rgba(157,149,255,.35),transparent);top:-30px;pointer-events:none}
+.pipe{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.pipe svg{width:64px;height:100%;min-height:300px}
+.pipe .dot{fill:var(--f-accent)}
+.slayer{padding:12px 14px}
+.slayer .meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.fc{position:relative;background:var(--f-panel2);border:var(--f-bw) solid var(--f-line);border-radius:var(--f-rs);padding:8px 10px 8px;min-height:104px;
+  opacity:.55;transform:scale(.96);transition:opacity .35s,transform .45s var(--f-spring),border-color .3s}
+.fc.in{opacity:1;transform:none}
+.fc.got{border-color:color-mix(in srgb,var(--f-accent) 55%,var(--f-line))}
+.fc .nm{font-weight:700;font-size:13px;color:var(--f-ink);display:flex;gap:6px;align-items:baseline;justify-content:space-between}
+.fc .nm s{color:var(--f-muted);font-weight:400;font-size:11px}
+.fc .was{font-size:11px;color:var(--f-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc .ty{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--f-muted)}
+.fc svg{display:block;width:100%;height:34px;margin-top:4px}
+.fc .st{display:flex;gap:8px;font-size:11px;color:var(--f-ink2);margin-top:3px;flex-wrap:wrap}
+.fc .st b{color:var(--f-ink)}
+.fc .src{position:absolute;top:8px;right:8px;font-size:9.5px;font-weight:700;border-radius:8px;padding:0 6px;background:var(--f-accent-soft);color:var(--f-accent)}
+.fc .iss{position:absolute;bottom:6px;right:8px;font-size:10px;color:var(--warn)}
+.counter{font-variant-numeric:tabular-nums;font-weight:800;color:var(--f-ink)}
+.model{display:flex;gap:16px;align-items:center;margin:10px 0 2px;flex-wrap:wrap}
+.model svg{width:360px;height:120px}
+/* 3 · build */
+.palette{display:flex;flex-direction:column;gap:10px}
+.fam{display:flex;gap:6px;flex-wrap:wrap}
+.fam button{all:unset;cursor:pointer;font-size:12.5px;padding:5px 12px;border-radius:14px;border:var(--f-bw) solid var(--f-line);color:var(--f-ink2)}
+.fam button.on{background:var(--f-accent);color:var(--f-on-accent);border-color:var(--f-accent);font-weight:700}
+.fam button:focus-visible{outline:2px solid var(--f-ink)}
+.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tier{border-radius:var(--f-r);padding:8px;border:var(--f-bw) dashed var(--f-line);min-height:110px}
+.tier h4{margin:0 0 6px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--f-muted);display:flex;justify-content:space-between}
+.tier .vs{display:flex;flex-wrap:wrap;gap:6px}
+.vz .bd i{white-space:nowrap;font-size:11px}
+.btn.call{animation:call 1.6s ease-in-out infinite}
+@keyframes call{0%,100%{box-shadow:0 0 0 0 var(--f-accent-soft)}50%{box-shadow:0 0 0 8px transparent}}
+body.still .btn.call{animation:none}
+.tier.empty{align-self:start}.tier.empty .vs{display:none}
+.vz.pulse{animation:vzp .9s ease-out 2}@keyframes vzp{0%{box-shadow:0 0 0 0 var(--f-accent)}100%{box-shadow:0 0 0 10px transparent}}
+body.still .vz.pulse{animation:none}
+.go3{margin-top:12px}
+.vz{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;width:122px;background:var(--f-panel2);border:var(--f-bw) solid var(--f-line);border-radius:var(--f-rs);padding:6px 7px;
+  transition:transform .25s var(--f-spring),border-color .2s,box-shadow .2s}
+.vz:hover{transform:translateY(-2px) rotate(-.4deg);border-color:var(--f-accent)}
+.vz:focus-visible{outline:2px solid var(--f-accent);outline-offset:2px}
+.vz.on{border-color:var(--f-accent);box-shadow:0 0 0 2px var(--f-accent),0 8px 22px rgba(0,0,0,.35);transform:translateY(-3px)}
+.vz .t{font-size:11.5px;font-weight:700;color:var(--f-ink);line-height:1.2;min-height:28px}
+.vz .bd{display:flex;gap:4px}
+.vz .bd i{font-style:normal;font-size:9.5px;font-weight:800;border-radius:6px;padding:0 5px;border:1px solid}
+.lv-native{color:var(--ok);border-color:var(--ok)}
+.lv-extension{color:var(--warn);border-color:var(--warn)}
+.lv-drawn{color:var(--no);border-color:var(--no)}
+.preview{display:grid;grid-template-columns:1fr 300px;gap:12px;margin-top:12px}
+.paper{background:#fff;color:#1c1c21;border-radius:var(--f-r);padding:10px 12px;min-height:380px;position:relative;overflow:hidden}
+.paper .ttl{font-weight:700;font-size:14px;margin:0 0 6px;color:#1c1c21}
+.stage{position:relative;min-height:340px}
+.why{padding:12px}
+.why h3{font-size:15px;margin-bottom:6px}
+.why .fate{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;font-size:12.5px;align-items:start}
+/* 4 · three ways */
+.toolsw{display:inline-flex;border:var(--f-bw) solid var(--f-line);border-radius:18px;overflow:hidden}
+.toolsw button{all:unset;cursor:pointer;padding:6px 14px;font-size:13px;color:var(--f-ink2)}
+.toolsw button.on{background:var(--f-ink);color:var(--f-bg);font-weight:700}
+.toolsw button:focus-visible{outline:2px solid var(--f-accent);outline-offset:-2px}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+/* bands and threads need width: hybrids and flows put each lane on its own row, picture in the middle */
+.lanes.wide{grid-template-columns:1fr}
+.lanes.wide .lane{display:grid;grid-template-columns:270px minmax(0,1fr) 330px;grid-template-rows:auto auto 1fr}
+.lanes.wide .lh{grid-column:1;grid-row:1;border-bottom:0}.lanes.wide .verdict{grid-column:1;grid-row:2;align-items:flex-start}
+.lanes.wide .dls{grid-column:1;grid-row:3;align-self:end}
+.lanes.wide .paper,.lanes.wide .host{grid-column:2;grid-row:1/4;margin:10px 0}
+.lanes.wide .rc{grid-column:3;grid-row:1/4;padding-top:14px}
+.lane{display:flex;flex-direction:column;border-radius:var(--f-r);border:var(--f-bw) solid var(--f-line);background:var(--f-panel);overflow:hidden;box-shadow:var(--f-shadow);
+  transform:translateY(12px);opacity:0;transition:transform .5s var(--f-spring),opacity .4s}
+.lane.in{transform:none;opacity:1}
+.lane:nth-child(2){transition-delay:.08s}.lane:nth-child(3){transition-delay:.16s}
+.lane .lh{padding:12px 14px 10px;border-bottom:var(--f-bw) solid var(--f-line)}
+.lane .lh .k{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.lane .lh h3{font-size:17px;margin:2px 0 2px}
+.lane .lh p{margin:0;font-size:12.5px;color:var(--f-muted)}
+.lane.l1 .lh{background:linear-gradient(180deg,var(--l1s),transparent)}.lane.l1 .k{color:var(--l1)}.lane.l1{border-top:4px solid var(--l1)}
+.lane.l2 .lh{background:linear-gradient(180deg,var(--l2s),transparent)}.lane.l2 .k{color:var(--l2)}.lane.l2{border-top:4px solid var(--l2)}
+.lane.l3 .lh{background:linear-gradient(180deg,var(--l3s),transparent)}.lane.l3 .k{color:var(--l3)}.lane.l3{border-top:4px solid var(--l3)}
+.verdict{display:flex;gap:8px;align-items:center;padding:8px 14px;font-size:13px;font-weight:700}
+.verdict .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#111;flex:none}
+.verdict.same .ic{background:var(--ok)}.verdict.becomes .ic{background:var(--warn)}.verdict.live .ic{background:var(--l3)}
+.lane .paper{margin:0 10px;min-height:300px;padding:8px 10px}
+.lane .stage{min-height:270px}
+#pstage.tall{height:560px}.lane .stage.tall,.host .canvas.tall{height:440px}
+.host{margin:0 10px;border-radius:var(--f-rs);overflow:hidden;border:1px solid #c9c9c9;background:#fff}
+.host .hb{display:flex;align-items:center;gap:8px;padding:5px 8px;font:11.5px/1.2 "Segoe UI",Arial,sans-serif;color:#333;background:#f0f0f0;border-bottom:1px solid #d6d6d6}
+.host .hb i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.host.tableau .hb i{background:linear-gradient(135deg,#e8762d,#5b6591,#59879b)}
+.host.powerbi .hb i{background:linear-gradient(135deg,#f2c811,#e8a400)}
+.host .hb span{margin-left:auto;color:#777}
+.host .hg{display:grid;grid-template-columns:86px 1fr}
+.host .side{background:#fafafa;border-right:1px solid #e1e1e1;padding:6px;font:10.5px/1.3 "Segoe UI",Arial,sans-serif;color:#555}
+.host .side div{padding:2px 4px;border-radius:3px;margin-bottom:2px;background:#fff;border:1px solid #e6e6e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.host .canvas{padding:6px 8px;min-height:286px;position:relative;color:#1c1c21}
+.rc{padding:10px 14px 4px;font-size:12.5px}
+.rc h4{margin:6px 0 4px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--f-muted)}
+.rc ul{margin:0;padding:0;list-style:none}
+.rc li{display:grid;grid-template-columns:20px 1fr;gap:4px;padding:3px 0;border-bottom:1px dashed var(--f-line2);opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .35s var(--f-spring)}
+.rc li.in{opacity:1;transform:none}
+.rc li .m{font-weight:900;text-align:center}
+.rc li.k .m{color:var(--ok)}.rc li.a .m{color:var(--warn)}.rc li.x .m{color:var(--no)}.rc li.i .m{color:var(--f-accent)}
+.dls{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 14px;margin-top:auto}
+.dl{all:unset;cursor:pointer;font-size:12px;border-radius:var(--f-rs);padding:5px 10px;border:var(--f-bw) solid var(--f-line);color:var(--f-ink);display:inline-flex;gap:6px;align-items:center}
+.dl:hover{border-color:var(--f-accent)}
+.dl:focus-visible{outline:2px solid var(--f-accent)}
+.dl small{color:var(--f-muted)}
+.toast{position:fixed;right:22px;bottom:22px;max-width:340px;transform:translateY(30px);opacity:0;background:var(--f-ink);color:var(--f-bg);padding:9px 16px;border-radius:20px;font-weight:700;
+  transition:all .35s var(--f-spring);z-index:50;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.xp{position:fixed;pointer-events:none;font-weight:900;color:var(--ok);text-shadow:0 2px 8px rgba(0,0,0,.6);z-index:60;animation:xp 1.1s ease-out forwards}
+@keyframes xp{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{opacity:0;transform:translateY(-38px)}}
+.honest{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 30px}
+.honest .panel{padding:12px 14px;font-size:13px}
+.honest h3{font-size:14px;margin-bottom:6px}
+.honest ul{margin:0;padding-left:18px}
+footer{color:var(--f-muted);font-size:12px;padding:10px 0 30px}
+.hy-scope{height:100%}
+.hy-scope .hy-root{padding:0;height:100%}
+.hy-scope .hy-bar{display:none}
+@media (max-width:1100px){.tier.empty{display:none}.lanes.wide .lane{display:flex}.lanes.wide .paper,.lanes.wide .host{margin:0 10px}.lanes{grid-template-columns:1fr}.connect{grid-template-columns:1fr}.pipe{display:none}.tiers{grid-template-columns:1fr 1fr !important}.preview{grid-template-columns:1fr}.rail{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.still *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body class="tw">
+<header class="hero"><div class="wrap">
+  <div class="top"><div class="kick">DERPYBase Studio · Power BI · Tableau</div>
+    <div class="themes"><label for="theme">Theme</label><select id="theme"></select>
+      <label><input type="checkbox" id="still"> Less motion</label></div></div>
+  <h1>Bring your Tableau layer. <em>Leave three ways.</em></h1>
+  <p>A team's Tableau data source, as plain as they come. Studio connects to it, gathers its metadata and statistics, and fills its pictures with them. Build a visualization, then take it back the way your company can live with: Tableau's own visuals on our semantic layer, every visual with its limits stated, or our suite running inside the tool.</p>
+  <nav class="rail" aria-label="Steps">
+    <button class="step now" data-go="connect"><span class="n">1</span><span><b>Connect</b><span>Read their data source</span></span><span class="bar"><i></i></span></button>
+    <button class="step" data-go="gather"><span class="n">2</span><span><b>Gather</b><span>Stats and metadata</span></span><span class="bar"><i></i></span></button>
+    <button class="step" data-go="build"><span class="n">3</span><span><b>Build</b><span>Pick a visualization</span></span><span class="bar"><i></i></span></button>
+    <button class="step" data-go="out"><span class="n">4</span><span><b>Leave three ways</b><span>Native · every viz · our plugin</span></span><span class="bar"><i></i></span></button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section class="st" id="connect">
+  <div class="sh"><div><h2>1 · Connect <small id="srcname"></small></h2>
+    <p>This is the data source the way the team built it: numbered captions to force an order, flat folders, database names showing, one ratio summed. Studio reads it the way it is. Every field keeps its Tableau name, so every workbook built on it keeps working.</p></div>
+    <button class="btn call" id="go-connect">Connect to it ▸</button></div>
+  <div class="connect">
+    <div class="tpane" id="tpane" aria-label="The Tableau data pane today"></div>
+    <div class="pipe" aria-hidden="true"><svg viewBox="0 0 64 320" preserveAspectRatio="none" id="pipe"></svg></div>
+    <div class="panel slayer"><h3 class="muted" style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px">Studio's layer: every field as a picture</h3>
+      <div class="meta" id="meta"></div>
+      <div class="cards" id="cards"></div>
+      <div class="model" id="model"></div></div>
+  </div>
+</section>
+
+<section class="st" id="gather">
+  <div class="sh"><div><h2>2 · Gather <small>read-only, where the data lives</small></h2>
+    <p>The gathering pack is one read-only SQL statement per column: row counts, distinct values, blanks, the range of every number and the top values of everything else. It is the pack a team runs itself when DERPYBase can't connect. Here it runs against the demo warehouse, and every number on the cards above comes from it. Our semantic layer, plain rules and an LLM then propose captions, descriptions and folders. Nothing is applied until someone approves it.</p></div>
+    <button class="btn" id="go-gather" disabled>Run the gathering pack ▸</button></div>
+  <div class="panel" style="padding:12px 14px;display:flex;gap:22px;flex-wrap:wrap;align-items:center" id="gstats"></div>
+</section>
+
+<section class="st" id="build">
+  <div class="sh"><div><h2>3 · Build <small>every card draws from the same rows</small></h2>
+    <p>The tiers come from Studio's native-support table: what each tool draws itself, what it only draws through an extension, and what DERPYBase draws. Pick any card. Charts are Studio's chart engine, hybrids are the gallery's own code, and flows are the Flows tab's own drawing.</p></div>
+    <div class="toolsw" role="group" aria-label="Tool for the tiers"><button data-tool="tableau" class="on">Tableau</button><button data-tool="powerbi">Power BI</button></div></div>
+  <div class="palette"><div class="fam" id="fam"></div><div class="tiers" id="tiers"></div></div>
+  <div class="preview"><div class="paper"><div class="ttl" id="ptitle"></div><div class="stage" id="pstage"></div></div>
+    <div class="panel why" id="pwhy"></div></div>
+</section>
+
+<section class="st" id="out">
+  <div class="sh"><div><h2>4 · Leave three ways <small id="outfor"></small></h2>
+    <p>The same visualization, the same rows, three ways back into the tool your company already runs. Each lane says what you get, what it costs, and the files that carry it.</p></div>
+    <div class="toolsw" role="group" aria-label="Tool to export to"><button data-tool="tableau" class="on">Tableau</button><button data-tool="powerbi">Power BI</button></div></div>
+  <div class="lanes" id="lanes"></div>
+  <div class="honest">
+    <div class="panel"><h3>Checked here</h3><ul id="checked"></ul></div>
+    <div class="panel"><h3>Not yet</h3><ul id="notyet"></ul></div>
+  </div>
+</section>
+<footer id="foot"></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="twdata" type="application/json">/*DATA*/</script>
+<script id="looks" type="application/json">/*LOOKS*/</script>
+<script>/*VIZJS*/</script>
+<script>/*HYBJS*/</script>
+<script>/*FLOWJS*/</script>
+<script>/*PLUGINJS*/</script>
+<script>/*APPJS*/</script>
+</body></html>

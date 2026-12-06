@@ -9,7 +9,7 @@
 //   - A host redraws often (resize, hover, a filter elsewhere). The toy keeps playing unless the notes themselves
 //     changed, so a resize never stops the beat.
 //   - Less motion: the system setting, as the host passes it through.
-// RowdyHost.render(el, rows, roles, {source, shipped}) -> {toy, tables, refused, notes}
+// RowdyHost.render(el, rows, roles, {source, shipped, mode: 'song'|'pattern', bpm}) -> {toy, tables, refused, notes}
 (function (root) {
   'use strict';
   let last = null;
@@ -30,7 +30,10 @@
 
   function render(el, rows, roles, o) {
     const r = root.RowdyRows.fromHost(rows, roles, o.shipped);
-    const sig = r.tables ? JSON.stringify(r.tables.patterns) + JSON.stringify(r.tables.notes) + JSON.stringify(r.tables.song) : 'none:' + r.refused.join('|');
+    const mode = o.mode === 'pattern' ? 'pattern' : 'song', bpm = +o.bpm > 0 ? +o.bpm : undefined;
+    // sorted: a host that sends the same rows in another order (a sort elsewhere) hasn't changed the song; what the bar
+    // says (refusals, scaling notes) is part of it, so a newly refused row always shows
+    const sig = (r.tables ? r.tables.patterns.map(x => JSON.stringify(x)).sort().join() + r.tables.notes.map(x => JSON.stringify(x)).sort().join() + JSON.stringify(r.tables.song) : 'none') + '|' + r.notes.concat(r.refused).join('|') + '|' + mode + '|' + (bpm || '');
     if (last && last.el === el && last.sig === sig && el.isConnected && el.querySelector('.rh-stage')) return last.out;
     if (last && last.out.toy && last.out.toy.destroy) { try { last.out.toy.destroy(); } catch (e) { /* the old toy is going anyway */ } }
     const top = bar(o.source, r), stage = make('div', 'rh-stage');
@@ -43,9 +46,14 @@
       const canSound = typeof root.AudioContext === 'function' || typeof root.webkitAudioContext === 'function';
       soundNote(el, canSound ? 'Click Play to hear it.' : 'This host has no sound engine, so the beat plays visually.');
       toy = root.ToyView.draw(stage, r.tables, {
-        audio: canSound ? 'on-click' : null, reducedMotion: reduced,
-        // the toy reports what happened to sound after the first click; a host that keeps it suspended plays silently
-        onSound: state => soundNote(el, state === 'running' ? '' : 'This host kept sound off, so the beat plays visually.'),
+        audio: canSound ? 'on-click' : null, reducedMotion: reduced, mode, bpm,
+        // the toy reports sound's state right after the first click; a context can still be starting then, so a
+        // 'suspended' answer is read again a moment later before the bar says the host kept sound off
+        onSound: state => {
+          const said = st => soundNote(el, st === 'running' ? '' : 'This host kept sound off, so the beat plays visually.');
+          if (state === 'running') return said(state);
+          setTimeout(() => said(toy && toy.state ? toy.state.sound : state), 700);
+        },
       });
     }
     const out = {toy, tables: r.tables, refused: r.refused, notes: r.notes};

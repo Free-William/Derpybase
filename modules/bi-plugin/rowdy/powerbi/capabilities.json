@@ -24,6 +24,11 @@
       "name": "velocity",
       "displayName": "Velocity",
       "kind": "Measure"
+    },
+    {
+      "name": "extras",
+      "displayName": "Extras (semi, gate, chance, ratchet)",
+      "kind": "Grouping"
     }
   ],
   "dataViewMappings": [
@@ -44,6 +49,9 @@
           },
           "velocity": {
             "max": 1
+          },
+          "extras": {
+            "max": 4
           }
         }
       ],
@@ -74,6 +82,11 @@
               "for": {
                 "in": "velocity"
               }
+            },
+            {
+              "for": {
+                "in": "extras"
+              }
             }
           ],
           "dataReductionAlgorithm": {
@@ -86,7 +99,31 @@
     }
   ],
   "privileges": [],
-  "objects": {},
+  "objects": {
+    "play": {
+      "properties": {
+        "mode": {
+          "type": {
+            "enumeration": [
+              {
+                "value": "song",
+                "displayName": "The whole song"
+              },
+              {
+                "value": "pattern",
+                "displayName": "One pattern, looped"
+              }
+            ]
+          }
+        },
+        "bpm": {
+          "type": {
+            "numeric": true
+          }
+        }
+      }
+    }
+  },
   "supportsKeyboardFocus": true,
   "supportsLandingPage": true
 }

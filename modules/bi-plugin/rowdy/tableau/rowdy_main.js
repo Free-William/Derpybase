@@ -20,8 +20,10 @@
     const cols = t.columns.map(c => c.fieldName), bare = s => String(s).replace(/^[A-Z]+\((.*)\)$/, '$1');
     const col = id => { const f = (ms.encodings || []).find(e => e.id === id && e.field); return f ? cols.find(c => c === f.field.name || bare(c) === f.field.name) : undefined; };
     const roles = {}; ['channel', 'step', 'pattern', 'pitch', 'velocity'].forEach(id => { const c = col(id); if (c) roles[id] = c; });
+    // Extras holds up to four fields; each is a step dial, read by its name
+    roles.extras = (ms.encodings || []).filter(e => e.id === 'extras' && e.field).map(e => cols.find(c => c === e.field.name || bare(c) === e.field.name)).filter(Boolean);
     const rows = t.data.map(r => { const o = {}; t.columns.forEach((c, i) => { const d = r[i]; o[c.fieldName] = d == null ? null : (d.nativeValue !== undefined ? d.nativeValue : d.value); }); return o; });
-    RowdyHost.render(el(), rows, roles, {source: 'Tableau summary data', shipped: window.ROWDY_ROWS});
+    RowdyHost.render(el(), rows, roles, {source: 'Tableau summary data', shipped: ToyView.SHIPPED});
     document.body.dataset.drawn = String(Date.now());
   }
   const redraw = () => { const n = ++seq; return draw(n).catch(e => { if (n === seq) fail(e); }); };

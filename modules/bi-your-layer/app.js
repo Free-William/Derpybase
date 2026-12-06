@@ -361,8 +361,12 @@
   }
   function drawTakes() {
     const {g, hides, names} = groups(), st = cur();
-    $('#takes').innerHTML = g.map(([o, t, xs]) => { const n = xs.filter(p => !taken(S.tool, p.id)).length;
-      return `<button class="take${n === 0 && xs.length ? ' all-in' : ''}" data-o="${o}"><span class="og o-${o}"></span><span><b>${t}</b><small>${n ? n + ' of ' + xs.length + ' to take' : 'all ' + xs.length + ' taken'}</small></span></button>`; }).join('') +
+    // a proposal for a field and attribute another take already set would replace it: say so (rule fixes like
+    // "Payer (fct_claim)" exist to replace our layer's clashing caption, so a take still takes them)
+    const other = p => !taken(S.tool, p.id) && cur().ap.some(r => r.subject === p.subject && r.attr === p.attr);
+    $('#takes').innerHTML = g.map(([o, t, xs]) => { const left = xs.filter(p => !taken(S.tool, p.id)).length, rep = xs.filter(other).length, n = left - rep;
+      const sub = left ? `${n} new to take${rep ? ` · ${rep} would replace another take` : ''}` : `all ${xs.length} taken`;
+      return `<button class="take${left === 0 && xs.length ? ' all-in' : ''}" data-o="${o}"><span class="og o-${o}"></span><span><b>${t}</b><small>${sub}</small></span></button>`; }).join('') +
       (hides.length ? `<button class="take" data-o="hides"><span class="og" style="background:var(--warn)"></span><span><b>Hides, one by one</b><small>${hides.length} proposed · never in a "take all"</small></span></button>` : '') +
       (names.length ? `<button class="take" data-o="names"><span class="og" style="background:var(--f-muted)"></span><span><b>Suggested names</b><small>${names.length} for the owner · never written</small></span></button>` : '');
     $$('#takes .take').forEach(b => b.onclick = () => {

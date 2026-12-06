@@ -91,9 +91,34 @@ toy.play(); toy.stop(); toy.setTempo(120); toy.setRows(newTables); toy.destroy()
 - **`setRows`** keeps the beat going through a filter.
 - **Demo:** [`toyview-demo.html`](toyview-demo.html).
 
+## Sheet music and MIDI
+
+You can open **MusicXML** (`.musicxml`, `.xml`, `.mxl`) and **Standard MIDI Files** (type 0 and type 1) with Export ▸
+"Import sheet music or MIDI…". The page then shows a receipt. It lists every note that was held back, with its bar,
+its part and the reason, and one Undo takes the whole import back. You can save the song as MusicXML from the same menu.
+
+- **Parts become channels.** Drums get one channel per drum, using General MIDI numbers in both formats. A part that
+  plays chords becomes a chords channel, the lowest single-line part becomes the bass, and the rest are leads.
+- **Bars become patterns.** Bars that are the same share a pattern. The song follows repeats, endings, D.C., D.S.,
+  Fine and coda.
+- **How notes map:**
+  - Ties make longer gates, up to a whole bar.
+  - Dynamics and accents set velocity, and staccato shortens the gate.
+  - Tremolos and fast even repeats become ratchets.
+  - Chord symbols become a chords channel.
+  - Transposing instruments play at concert pitch.
+- **MIDI timing:** steady swing sets the swing dial. Small human timing moves onto the grid. Meter changes give
+  each bar its own length.
+- **What doesn't fit is held, never guessed.** That covers triplets, tempo changes, bends and controllers, grace
+  notes and similar. [`corpus/RESULTS.md`](corpus/RESULTS.md) has the hard-file run (13 MIDI files made to break it,
+  21 W3C MusicXML files and a public-domain score) and the list of open gaps.
+- **Files:** the reader and writer are in [`musicxml.js`](musicxml.js). The sample score is
+  [`scores/ode-to-joy.musicxml`](scores/ode-to-joy.musicxml), made by `scores/make_ode.py`. The checks are in
+  `test_scores.js` (48).
+
 ## Not done yet
 
 - **Listening:** nobody has listened to it yet. Every sound check measures an offline render.
-- **Exports in other software:** the WAV and MIDI files haven't been opened in other software.
+- **Exports in other software:** the WAV, MIDI and MusicXML files haven't been opened in other software.
 - **Phone:** the touch targets are 36×32 px, not 44, and the loop handles and piano-roll cells are still small.
 - **Stray finding:** a "+ Song" button and accent menu items were found in review but left out of the fix list.

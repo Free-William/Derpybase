@@ -1,0 +1,17 @@
+key,value
+id,fleet
+version,0.1.0
+kind,adapter
+title,"Fleet: Linux VMs the boxes make, run and take down"
+for,"Linux VMs as rows: each box makes, runs and retires its own VMs, with only owner-level security sign-offs left to a person"
+needs,qemu wsl
+python,
+depends,switchboard
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/fleet/fleet.py --help
+tests,python modules/fleet/test_fleet.py
+status_design,proposed
+status_source,"first pass, reviewed"
+status_run,its tests pass in a cloud container; the agent posts to the Switchboard bus

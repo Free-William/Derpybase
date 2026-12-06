@@ -1,29 +1,41 @@
-table,column,type,unit,meaning,origin,source
-pokemon,id,int,,source id of the form; equals species_id for the default form,given,pokemon_df.id
-pokemon,name,text,,lower-case form name as in the source,given,pokemon_df.pokemon
-pokemon,species_id,int,,species the form belongs to,given,pokemon_df.species_id
-pokemon,form_kind,text,,"default / mega / primal / regional / totem / costume / alternate, from the name",derived,rule F1 in build.py form_kind()
-pokemon,type_1,text,,primary battle type,given,pokemon_df.type_1
-pokemon,type_2,text,,secondary battle type; blank when single-typed (source NA),given,pokemon_df.type_2
-pokemon,hp,int,points,base hp stat (1-255),given,pokemon_df.hp
-pokemon,attack,int,points,base attack stat (1-255),given,pokemon_df.attack
-pokemon,defense,int,points,base defense stat (1-255),given,pokemon_df.defense
-pokemon,special_attack,int,points,base special attack stat (1-255),given,pokemon_df.special_attack
-pokemon,special_defense,int,points,base special defense stat (1-255),given,pokemon_df.special_defense
-pokemon,speed,int,points,base speed stat (1-255),given,pokemon_df.speed
-pokemon,total,int,points,sum of the six base stats,derived,measure M1
-pokemon,height_m,decimal,m,height,given,pokemon_df.height
-pokemon,weight_kg,decimal,kg,weight,given,pokemon_df.weight
-pokemon,base_experience,int,points,experience given when defeated,given,pokemon_df.base_experience
-pokemon,egg_group_1,text,,primary egg group,given,pokemon_df.egg_group_1
-pokemon,egg_group_2,text,,secondary egg group; blank when none,given,pokemon_df.egg_group_2
-pokemon,generation,int,,generation the form arrived in; blank = held (see holds.csv),given/held,pokemon_df.generation_id
-pokemon,species_generation,int,,generation the species arrived in (not the form),given,pokeapi species.generation_id
-pokemon,source_row,int,,line in raw/pokemon_df.csv (header = 1),derived,build.py
-species,evolves_from,int,,species this one evolves from; blank for a line root,given,pokeapi species.evolves_from_species_id
-species,chain_id,int,,evolution line id,given,pokeapi species.evolution_chain_id
-species,stage,int,,"1 = root of its line, 2 = first evolution, 3 = second",derived,rule S2 in build.py
-species,is_legendary,flag,,legendary species,given,pokeapi species.is_legendary
-species,is_mythical,flag,,mythical species,given,pokeapi species.is_mythical
-species,is_baby,flag,,baby species,given,pokeapi species.is_baby
-type_efficacy,factor,decimal,x,"damage multiplier when attacker type hits defender type (0, 0.5, 1, 2)",given,pokeapi type_efficacy.damage_factor / 100
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+pokemon,id,source id of the form; equals species_id for the default form,integer,,,key,,pokemon_df.id
+pokemon,name,lower-case form name as in the source,text,,,attribute,,pokemon_df.pokemon
+pokemon,species_id,species the form belongs to,integer,,,dimension,,pokemon_df.species_id
+pokemon,form_kind,"kind of form, read from the name (rule F1 in build.py form_kind())",code,,default|mega|primal|regional|totem|costume|alternate,dimension,,(derived) name
+pokemon,type_1,primary battle type,code,,normal|fighting|flying|poison|ground|rock|bug|ghost|steel|fire|water|grass|electric|psychic|ice|dragon|dark|fairy,dimension,,pokemon_df.type_1
+pokemon,type_2,secondary battle type,code,,normal|fighting|flying|poison|ground|rock|bug|ghost|steel|fire|water|grass|electric|psychic|ice|dragon|dark|fairy,dimension,single-typed (source NA),pokemon_df.type_2
+pokemon,hp,base hp stat (1-255),integer,points,,measure,,pokemon_df.hp
+pokemon,attack,base attack stat (1-255),integer,points,,measure,,pokemon_df.attack
+pokemon,defense,base defense stat (1-255),integer,points,,measure,,pokemon_df.defense
+pokemon,special_attack,base special attack stat (1-255),integer,points,,measure,,pokemon_df.special_attack
+pokemon,special_defense,base special defense stat (1-255),integer,points,,measure,,pokemon_df.special_defense
+pokemon,speed,base speed stat (1-255),integer,points,,measure,,pokemon_df.speed
+pokemon,total,sum of the six base stats,integer,points,,measure,,(derived) hp + attack + defense + special_attack + special_defense + speed
+pokemon,height_m,height,decimal,m,,measure,,pokemon_df.height
+pokemon,weight_kg,weight,decimal,kg,,measure,,pokemon_df.weight
+pokemon,base_experience,experience given when defeated,integer,points,,measure,,pokemon_df.base_experience
+pokemon,egg_group_1,primary egg group,text,,,dimension,,pokemon_df.egg_group_1
+pokemon,egg_group_2,secondary egg group,text,,,dimension,no second egg group,pokemon_df.egg_group_2
+pokemon,generation,generation the form arrived in,integer,,,dimension,held: the source has no generation for this form (see holds.csv),pokemon_df.generation_id
+pokemon,species_generation,generation the species arrived in (not the form),integer,,,dimension,,pokeapi species.generation_id
+pokemon,source_row,line in raw/pokemon_df.csv (header = 1),integer,,,attribute,,(row order)
+species,species_id,one species,integer,,,key,,pokeapi species.id
+species,name,lower-case species name,text,,,attribute,,pokeapi species.identifier
+species,generation,generation the species arrived in,integer,,,dimension,,pokeapi species.generation_id
+species,evolves_from,species this one evolves from,integer,,,dimension,a line root (evolves from nothing),pokeapi species.evolves_from_species_id
+species,chain_id,evolution line id,integer,,,dimension,,pokeapi species.evolution_chain_id
+species,is_baby,baby species,boolean,,,dimension,,pokeapi species.is_baby
+species,is_legendary,legendary species,boolean,,,dimension,,pokeapi species.is_legendary
+species,is_mythical,mythical species,boolean,,,dimension,,pokeapi species.is_mythical
+species,stage,"1 = root of its line, 2 = first evolution, 3 = second (rule S2 in build.py)",integer,,1|2|3,dimension,,(derived) evolves_from
+type_efficacy,attacker,attacking type,code,,normal|fighting|flying|poison|ground|rock|bug|ghost|steel|fire|water|grass|electric|psychic|ice|dragon|dark|fairy,dimension,,pokeapi type_efficacy.damage_type_id
+type_efficacy,defender,defending type,code,,normal|fighting|flying|poison|ground|rock|bug|ghost|steel|fire|water|grass|electric|psychic|ice|dragon|dark|fairy,dimension,,pokeapi type_efficacy.target_type_id
+type_efficacy,factor,damage multiplier when attacker type hits defender type,decimal,x,0.0|0.5|1.0|2.0,measure,,pokeapi type_efficacy.damage_factor / 100
+coverage,chain_id,evolution line that continues past the dataset,integer,,,key,,pokeapi species.evolution_chain_id
+coverage,from_species_id,last species of the line inside the dataset,integer,,,dimension,,pokeapi species.id
+coverage,from_name,its name,text,,,attribute,,pokeapi species.identifier
+coverage,next_species_id,"the next species, outside the dataset",integer,,,attribute,,pokeapi species.id
+coverage,next_name,its name,text,,,attribute,,pokeapi species.identifier
+coverage,next_generation,generation the next species arrived in,integer,,,attribute,,pokeapi species.generation_id
+coverage,note,why the line is shown as continuing,text,,,attribute,,(derived)

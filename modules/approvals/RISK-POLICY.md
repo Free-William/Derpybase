@@ -19,7 +19,7 @@ This message is my yes for everything in this section, for as long as this polic
 
 **2. Sandbox first.** If something feels risky on the real machine, run it in a disposable Docker container or a fleet VM, not on the host. That covers unknown code, installers, scripts from the internet, big downloads you haven't checked, and anything that might break the box. Bring back only the result, as files or a draft PR. Before you ask me for anything, answer one question: could a sandbox do this? If yes, do it there and tell me afterwards.
 
-Docker is installed on BEAST, so a container is always at hand there. A throwaway one that sees only the project folder looks like this:
+Docker Desktop is on BEAST. Once its engine runs (it needs WSL 2), a container is always at hand there. A throwaway one that sees only the project folder looks like this:
 
 ```
 docker run --rm -it -v "%CD%:/work" -w /work python:3.12 bash     (cmd)

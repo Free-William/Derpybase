@@ -8,8 +8,9 @@ import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-for d in ("", "hunches", "questions", "explain"):
+for d in ("", "hunches", "questions", "explain", "tree"):
     sys.path.insert(0, os.path.join(HERE, d))
+import distill as D  # noqa: E402
 import faithful as F  # noqa: E402
 import hunches as H  # noqa: E402
 import questions as Q  # noqa: E402
@@ -184,6 +185,39 @@ class Questions(unittest.TestCase):
     def test_rules_baseline_shape(self):
         s = Q.rules_ask(self.LAYER, "sales amount by region")
         self.assertEqual(set(s) >= {"measure", "by", "filter", "top"}, True)
+
+
+class Tree(unittest.TestCase):
+    def setUp(self):
+        self.tree = read("tree/tree.csv")
+
+    def test_tree_is_rows_that_walk_to_a_leaf(self):
+        by = {int(r["node"]): r for r in self.tree}
+        for r in self.tree:
+            if r["feature"]:
+                self.assertIn(int(r["if_yes"]), by)
+                self.assertIn(int(r["if_no"]), by)
+            else:
+                self.assertIn(r["label"], savant.ROLES)
+        lab, path, leaf = D.walk(self.tree, {"table_points_at_2plus": 1.0, "contained_in_other_key": 1.0, "uniq=>.1": 1.0})
+        self.assertEqual((lab, leaf), ("fk", 3))
+        self.assertEqual([p[2] for p in path], ["yes", "yes", "yes"])
+
+    def test_explanation_is_the_path(self):
+        t = D.explain(self.tree, {"table_points_at_2plus": 1.0, "contained_in_other_key": 1.0, "uniq=>.1": 1.0})
+        self.assertTrue(t.startswith("fk, because table_points_at_2plus yes, contained_in_other_key yes"), t)
+
+    def test_an_edited_leaf_changes_only_its_columns(self):
+        edited = [dict(r, label="fk") if r["node"] == "6" else dict(r) for r in self.tree]
+        a = {"table_points_at_2plus": 1.0, "contained_in_other_key": 1.0}          # reaches leaf 6
+        b = {"table_points_at_2plus": 1.0, "val:is_num": 1.0}                       # elsewhere
+        self.assertEqual(D.walk(edited, a)[0], "fk")
+        self.assertEqual(D.walk(edited, b)[0], D.walk(self.tree, b)[0])
+
+    def test_grow_follows_the_weights_not_the_truth(self):
+        cases = [({"x": 1.0}, "measure", "key", "a")] * 30 + [({}, "key", "measure", "b")] * 30
+        tree = D.grow(cases, depth=2, min_leaf=5, min_count=5)
+        self.assertEqual(D.walk(tree, {"x": 1.0})[0], "key")
 
 
 if __name__ == "__main__":

@@ -63,4 +63,4 @@ On the team's Heronwood source, bi-improve's own rules already propose most capt
 3. **Self-joins, and counts that look like categories.**
 4. **Studio:** show the savant's proposals in Build's proposal tray with their "why", so accepting one is a click.
 
-The other three helper models Will asked to try are planned in [`IDEAS.md`](IDEAS.md).
+The other three helper models Will asked to try are planned in [`IDEAS.md`](IDEAS.md) and built and measured in [`HELPERS.md`](HELPERS.md), with a readable tree distilled from these weights.

@@ -40,6 +40,11 @@
       <role-spec><role-type>continuous-measure</role-type></role-spec>
       <fields max-count="1"/>
     </encoding>
+    <encoding id="extras">
+      <display-name resource-id="extras">Extras (semi, gate, chance, ratchet)</display-name>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="4"/>
+    </encoding>
   </worksheet-extension>
   <resources>
     <resource id="name"><text locale="en_US">DERPYBase Rowdy</text></resource>
@@ -48,5 +53,6 @@
     <resource id="pattern"><text locale="en_US">Pattern</text></resource>
     <resource id="pitch"><text locale="en_US">Pitch</text></resource>
     <resource id="velocity"><text locale="en_US">Velocity</text></resource>
+    <resource id="extras"><text locale="en_US">Extras</text></resource>
   </resources>
 </manifest>

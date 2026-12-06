@@ -13,18 +13,23 @@ import VisualConstructorOptions = powerbi.extensibility.visual.VisualConstructor
 import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
 import IVisual = powerbi.extensibility.visual.IVisual;
 
-import "./vendor/rowdy_vendor.js";
+import * as TV from "./vendor/toyview.js";
 import "./vendor/rowdy_rows.js";
 import "./vendor/rowdy_host.js";
 
 type Row = { [k: string]: unknown };
-interface Win { RowdyHost: { render(el: HTMLElement, rows: Row[], roles: Row, o: unknown): unknown }; ROWDY_ROWS: unknown }
+interface Win { RowdyHost: { render(el: HTMLElement, rows: Row[], roles: Row, o: unknown): unknown } }
 const W = window as unknown as Win;
+// toyview.js exports itself as a module when one exists (as under webpack), so hand it to the host glue here
+const TVM = TV as unknown as { default?: { SHIPPED: unknown }, SHIPPED?: unknown };
+(window as unknown as { ToyView: unknown }).ToyView = TVM.default || TVM;
 const ROLES = ["channel", "step", "pattern", "pitch", "velocity"];
 
 export class Visual implements IVisual {
     private root: HTMLElement;
     private host: powerbi.extensibility.visual.IVisualHost;
+    private mode = "song";
+    private bpm = 0;
 
     constructor(options: VisualConstructorOptions) {
         this.host = options.host;
@@ -43,20 +48,49 @@ export class Visual implements IVisual {
                 if (events) events.renderingFinished(options);
                 return;
             }
+            const play = dv && dv.metadata && dv.metadata.objects && dv.metadata.objects.play;
+            this.mode = (play && (play.mode as string)) || "song";
+            this.bpm = (play && (play.bpm as number)) || 0;
             const t = dv && dv.table;
-            const names: string[] = [], seen: { [k: string]: boolean } = {}, roles: Row = {};
+            const names: string[] = [], seen: { [k: string]: boolean } = {}, roles: Row = {}, extras: string[] = [];
             if (t) t.columns.forEach(c => {
                 let n = c.displayName, j = 1;
                 while (seen[n]) n = `${c.displayName} (${++j})`;
                 seen[n] = true; names.push(n);
                 ROLES.forEach(r => { if (c.roles && c.roles[r]) roles[r] = n; });
+                if (c.roles && c.roles.extras) extras.push(n);
             });
+            roles.extras = extras;
             const rows: Row[] = t ? t.rows.map(r => { const o: Row = {}; names.forEach((n, i) => { o[n] = r[i]; }); return o; }) : [];
-            W.RowdyHost.render(this.root, rows, roles, { source: "Power BI data view", shipped: W.ROWDY_ROWS });
+            W.RowdyHost.render(this.root, rows, roles, { source: "Power BI data view", mode: this.mode, bpm: this.bpm, shipped: (window as unknown as { ToyView: { SHIPPED: unknown } }).ToyView.SHIPPED });
             if (events) events.renderingFinished(options);
         } catch (e) {
             this.root.textContent = "Could not draw: " + String(e);
             if (events) events.renderingFailed(options, String(e));
         }
+    }
+
+    public getFormattingModel(): powerbi.visuals.FormattingModel {
+        return {
+            cards: [{
+                displayName: "Rowdy", uid: "play_card",
+                groups: [{
+                    displayName: "Playback", uid: "play_group",
+                    slices: [{
+                        displayName: "Play", uid: "play_mode",
+                        control: {
+                            type: powerbi.visuals.FormattingComponent.Dropdown,
+                            properties: { descriptor: { objectName: "play", propertyName: "mode" }, value: this.mode },
+                        },
+                    }, {
+                        displayName: "Tempo (0 = from the rows)", uid: "play_bpm",
+                        control: {
+                            type: powerbi.visuals.FormattingComponent.NumUpDown,
+                            properties: { descriptor: { objectName: "play", propertyName: "bpm" }, value: this.bpm },
+                        },
+                    }],
+                }],
+            }],
+        };
     }
 }

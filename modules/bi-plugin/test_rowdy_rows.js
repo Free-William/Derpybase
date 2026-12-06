@@ -18,14 +18,14 @@ function csv(file) {
 const SHIPPED = {}; ['sounds', 'channels', 'mixer', 'effects', 'patterns', 'notes', 'song'].forEach(t => { SHIPPED[t] = csv(t + '.csv'); });
 let pass = 0, fail = 0;
 const check = (name, ok) => { if (ok) pass++; else { fail++; console.log('FAIL ' + name); } };
-const ROLES = {pattern: 'Pattern', channel: 'Channel', step: 'Step', pitch: 'Pitch', velocity: 'Velocity'};
+const ROLES = {pattern: 'Pattern', channel: 'Channel', step: 'Step', pitch: 'Pitch', velocity: 'Velocity', extras: ['semi', 'AVG(gate)', 'chance', 'Sum of ratchet']};
 // what a host hands over: renamed columns, numbers as numbers, blanks as null
-const hostRows = SHIPPED.notes.map(n => ({Pattern: n.pattern, Channel: n.channel, Step: +n.step, Pitch: n.pitch || null, Velocity: +n.velocity}));
-const key = n => [n.pattern, n.channel, n.step, n.pitch, (+n.velocity).toFixed(3)].join('|');
+const hostRows = SHIPPED.notes.map(n => ({Pattern: n.pattern, Channel: n.channel, Step: +n.step, Pitch: n.pitch || null, Velocity: +n.velocity, semi: +n.semi, 'AVG(gate)': +n.gate, chance: +n.chance, 'Sum of ratchet': +n.ratchet}));
+const key = n => [n.pattern, n.channel, n.step, n.pitch, (+n.velocity).toFixed(3), +n.semi, +n.gate, +n.chance, +n.ratchet].join('|');
 
 let r = R.fromHost(hostRows, ROLES, SHIPPED);
 check('shipped notes round-trip: no refusals', r.refused.length === 0 && r.dropped === 0);
-check('shipped notes round-trip: same notes', JSON.stringify(r.tables.notes.map(key).sort()) === JSON.stringify(SHIPPED.notes.map(key).sort()));
+check('shipped notes round-trip: same notes, every step dial included (semi, gate, chance, ratchet)', JSON.stringify(r.tables.notes.map(key).sort()) === JSON.stringify(SHIPPED.notes.map(key).sort()));
 check('shipped notes round-trip: same song', JSON.stringify(r.tables.song.map(s => [s.pattern, s.repeats])) === JSON.stringify(SHIPPED.song.map(s => [s.pattern, s.repeats])));
 check('shipped notes round-trip: shipped patterns keep length and colour', r.tables.patterns.every(p => { const s = SHIPPED.patterns.find(x => x.pattern === p.pattern); return s && s.steps === p.steps && s.color === p.color; }));
 check('sounds, channels, mixer and effects come from the shipped rows', ['sounds', 'channels', 'mixer', 'effects'].every(t => JSON.stringify(r.tables[t]) === JSON.stringify(SHIPPED[t])));
@@ -52,6 +52,9 @@ r = R.fromHost([{Channel: 'kick', Step: 40}], {channel: 'Channel', step: 'Step'}
 check('a step past 32 is refused, not wrapped', r.tables === null && /32 steps/.test(r.refused.join(' ')));
 r = R.fromHost([{Channel: 'kick', Step: 20, Pattern: 'intro'}], ROLES, SHIPPED);
 check('a shipped pattern too short for the host grows to fit', r.tables.patterns[0].steps === '24');
+r = R.fromHost([{Channel: 'kick', Step: 0, semi: 30, chance: 0.5}], {channel: 'Channel', step: 'Step', extras: ['semi', 'chance', 'Region']}, SHIPPED);
+check('a dial out of range is refused in words, the note still plays without it', r.tables.notes.length === 1 && !('semi' in r.tables.notes[0]) && r.tables.notes[0].chance === '0.5' && /semi "30"/.test(r.refused.join(' ')));
+check('an extra that is not a dial is named as left out', /Region/.test(r.notes.join(' ')));
 r = R.fromHost([{x: 1}], {channel: 'Channel'}, SHIPPED);
 check('missing Step role: says which fields to add', r.tables === null && /Channel and a Step/.test(r.refused[0]));
 r = R.fromHost(Array.from({length: 9}, (_, i) => ({Channel: 'nope', Step: i})), ROLES, SHIPPED);

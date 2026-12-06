@@ -8,12 +8,15 @@
 //
 // fromHost(rows, roles, shipped) -> {tables, notes: [sentences], refused: [sentences], dropped: n}
 //   rows    plain objects, one per host row (column name -> native value)
-//   roles   {pattern?, channel, step, pitch?, velocity?} -> the column holding each
+//   roles   {pattern?, channel, step, pitch?, velocity?} -> the column holding each; extras? -> a list of columns,
+//           each read by its name as one of a step's dials: semi, gate, chance, ratchet
 //   shipped Rowdy's seven tables (ROWDY_ROWS)
 (function (root) {
   'use strict';
   const STEPS = [8, 12, 16, 24, 32];
   const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+  // a step's dials besides velocity, with Rowdy's own ranges (modules/rowdy/build.py STEPDIALS): [low, high, whole]
+  const DIALS = {semi: [-12, 12, true], gate: [0.1, 4, false], chance: [0, 1, false], ratchet: [1, 4, true]};
   const PALETTE = ['#4b3fd1', '#b8401f', '#2e7a3c', '#93378a', '#22689e', '#9a5a00'];
   function midi(n) { const m = /^([A-G])(#|b)?(-?\d)$/.exec(String(n || '').trim()); return m ? 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; }
   // a pitch may arrive as a note name (A3) or a MIDI number (57): both are the same note
@@ -33,6 +36,11 @@
     const ch = {}; T.channels.forEach(c => { ch[c.channel] = c; ch[String(c.name).toLowerCase()] = c; });
     const shippedPat = {}; T.patterns.forEach(p => { shippedPat[p.pattern] = p; });
     const val = (r, k) => roles[k] ? r[roles[k]] : undefined;
+    // extras: a column counts as a dial when its name (without an aggregation like AVG(...) or "Sum of") is the dial's
+    const dialCol = {};
+    (roles.extras || []).forEach(c => { const b = String(c).replace(/^[A-Z]+\((.*)\)$/, '$1').replace(/^(?:sum|average|first|min|max) of /i, '').trim().toLowerCase(); if (DIALS[b] && !dialCol[b]) dialCol[b] = c; });
+    const unknownExtras = (roles.extras || []).filter(c => !Object.values(dialCol).includes(c));
+    if (unknownExtras.length) notes.push(`Extras that aren't a step dial were left out: ${unknownExtras.join(', ')}. Rowdy's dials are semi, gate, chance and ratchet.`);
 
     // velocity: the host may send 0-1, 0-127 (MIDI) or a sum of duplicates; say which, and scale once for the whole set
     const vels = roles.velocity ? rows.map(r => +val(r, 'velocity')).filter(v => isFinite(v)) : [];
@@ -63,7 +71,15 @@
       if (seen.has(key)) { dropped++; refused.push(`${w}: ${c.channel} already has a note at step ${step} in ${pat}; the first one plays.`); return; }
       seen.add(key);
       used.set(pat, Math.max(used.get(pat) || 0, step + 1));
-      out.push({pattern: pat, channel: c.channel, step: String(step), pitch, velocity: String(Math.round(v * 1000) / 1000)});
+      const note = {pattern: pat, channel: c.channel, step: String(step), pitch, velocity: String(Math.round(v * 1000) / 1000)};
+      for (const k in dialCol) {
+        const x = r[dialCol[k]];
+        if (x == null || x === '') continue;
+        const [lo, hi, whole] = DIALS[k], nx = +x;
+        if (!isFinite(nx) || nx < lo || nx > hi || (whole && !Number.isInteger(nx))) { refused.push(`${w}: ${k} "${x}" must be ${whole ? 'a whole number ' : ''}from ${lo} to ${hi}; the note plays without it.`); continue; }
+        note[k] = String(nx);
+      }
+      out.push(note);
     });
 
     // patterns: a shipped pattern keeps its length and colour; a pattern only the host knows gets the shortest length

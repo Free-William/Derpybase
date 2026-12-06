@@ -172,12 +172,13 @@ def practice(layer, rnd, foreign):
 
 
 def say(caption, rnd):
-    """How people say a caption: as written, lower case, without its parenthetical, sometimes only its first word."""
+    """How people say a caption: as written, lower case, without its parenthetical, often only its first word, and that
+    word sometimes plural ('top 3 products' for Product name)."""
     c = re.sub(r"\s*\([^)]*\)", "", caption).strip()
     w = c.split()
     r = rnd.random()
-    if r < 0.15 and len(w) > 1:
-        return w[0].lower()
+    if r < 0.3 and len(w) > 1:
+        return w[0].lower() + ("s" if rnd.random() < 0.5 and not w[0].lower().endswith("s") else "")
     return c.lower() if r < 0.8 else c
 
 
@@ -260,9 +261,18 @@ def train(corpus, out=HERE, seed=0):
         if ok > best[0]:
             best = (ok, th)
     rows[-2]["weight"] = "%.2f" % best[1]
+    a.th_m = best[1]
+    # and the 'by' threshold the same way (it was fixed at 0.50, which dropped a short caption after 'top N')
+    best_d = (0, 0.5)
+    for th in [x / 20 for x in range(1, 19)]:
+        a.th_d = th
+        ok = sum(exact(a.ask(layer, x["question"]), x["spec"]) for layer, x in val[:1500])
+        if ok > best_d[0]:
+            best_d = (ok, th)
+    rows[-1]["weight"] = "%.2f" % best_d[1]
     savant.write_csv(os.path.join(out, "question_weights.csv"), rows, ["model", "feature", "label", "weight"])
-    return {"questions": len(fit), "weights": len(rows), "refuse_threshold": best[1],
-            "held_back_exact": best[0] / min(1500, len(val))}
+    return {"questions": len(fit), "weights": len(rows), "refuse_threshold": best[1], "by_threshold": best_d[1],
+            "held_back_exact": best_d[0] / min(1500, len(val))}
 
 
 def exact(got, want):

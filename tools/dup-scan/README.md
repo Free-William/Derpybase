@@ -10,18 +10,20 @@ DERPYBase aims to be as close to a pure data-driven application as it can: rows,
 | [`check.py`](check.py) | Three checks. **P** counts the patterns per file. **I** finds byte-identical source files. **F** finds functions with the same body (comments and whitespace aside, 6 lines or more) in two or more files, Python by AST and JavaScript by brace matching, including scripts inside pages |
 | [`baseline.csv`](baseline.csv) | The known copies, each with a count and a reason |
 | [`test_check.py`](test_check.py) | Every check with a known-bad input it must catch, the ratchet, and the real tree passing on its baseline |
+| [`fat.py`](fat.py) | Where we get fat: one row per part outside the kernel with its code lines, test lines, CSV rows, lines that are only literals (data written as code), copies and its biggest file |
 | [`mutants.csv`](mutants.csv) | Deliberate breaks of `check.py`, as rows. The shared runner ([`tools/mutate`](../mutate/run.py)) must see every one caught |
 
 ```
 python tools/dup-scan/check.py                     # report; exit 1 on a copy that isn't in the baseline
 python tools/dup-scan/check.py --write-baseline    # after a cleanup: rewrite the baseline (each row keeps its reason)
 python tools/dup-scan/test_check.py
-python tools/mutate/run.py tools/dup-scan --suite "python test_check.py"
+python tools/mutate/run.py tools/dup-scan          # suite from mutate.csv
+python tools/dup-scan/fat.py > /tmp/fat.csv        # where we get fat: code vs rows per part
 ```
 
 **When it fails on your change**, use the shared piece that the finding names. If one of your files is built from another, add the pair to `generated.csv`. If the copy is deliberate, run `--write-baseline` and write the reason into its row, so a reviewer sees the choice.
 
-**The shared mutation runner** ([`tools/mutate/run.py`](../mutate/run.py)) is the first shared piece. Mutants are rows (`file, old, new, why`). Each mutant runs in a fresh temporary copy, so a killed run never leaves a broken source file behind. The verdict is as strict as Studio's `mut_verdict.js`: a mutant counts as caught only when a check fails. A crash or a timeout is reported, but it doesn't count. The 15 hand-written Python runners move onto it in the [consolidation plan](https://claude.ai/artifact/Dpm3D8Zppvz8CPdoP1qxY8)'s first wave.
+**The shared mutation runner** ([`tools/mutate/run.py`](../mutate/run.py)) is the first shared piece. Mutants are rows (`file, old, new, why`). Each mutant runs in a fresh temporary copy, so a killed run never leaves a broken source file behind. The verdict is as strict as Studio's `mut_verdict.js`: a mutant counts as caught only when a check fails. A crash or a timeout is reported, but it doesn't count. Twelve modules' runners now use it: their `mutate.py` is a short shim, the breaks are `mutants.csv` rows and the suite is in `mutate.csv`. bi-blend follows once PR 90 lands.
 
 Standard library only. Known limits:
 - Copies are found by exact body after normalising. A copy with renamed variables shows up only through a pattern row.

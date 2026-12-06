@@ -1,0 +1,29 @@
+file,old,new,why
+communities.py,"out.append((""C1"", r[""id""], ""a resident has one home","pass  # (""C1"", r[""id""], ""a resident has one home","out.append((""C1"", r[""id""], ""a resident has one home"
+communities.py,if total > RESIDENT_CAP:,if False:,if total > RESIDENT_CAP:
+communities.py,"if c != ""green"" and len(makers) < MIN_MAKERS:",if False:,"if c != ""green"" and len(makers) < MIN_MAKERS:"
+communities.py,            if not leads:,            if False:,if not leads:
+communities.py,"elif not any(r[""tier""] in (""local"", ""local-first"") for r in leads):",elif False:,"elif not any(r[""tier""] in (""local"", ""local-first"") for r in "
+communities.py,"if not w[""check""].strip() or not w[""known_bad""].strip():",if False:,"if not w[""check""].strip() or not w[""known_bad""].strip():"
+communities.py,            if need not in selfs:,            if False:,if need not in selfs:
+communities.py,"if r[""lane""] == ""ship"" and r[""licence""] not in SHIP_OK:",if False:,"if r[""lane""] == ""ship"" and r[""licence""] not in SHIP_OK:"
+communities.py,"if r[""family""] != ""open-models"":",if False:,"if r[""family""] != ""open-models"":"
+communities.py,"and not r[""why""].strip():",and False:,"and not r[""why""].strip():"
+communities.py,"and not comp.get(""manifest_in""):",and False:,"and not comp.get(""manifest_in""):"
+communities.py,elif size <= left:,elif True:,elif size <= left:
+communities.py,"""home"", ""community:"" + r[""community""]","""home"", ""community:green""","""home"", ""community:"" + r[""community""]"
+communities.py,"min(1.0, days / 365.0)",days / 365.0,"min(1.0, days / 365.0)"
+communities.py,if not m[k].strip():,if False:,if not m[k].strip():
+communities.py,"if m[""base""] not in ids:",if False:,"if m[""base""] not in ids:"
+communities.py,"if p[""light""] != p[""was""]:",if False:,"if p[""light""] != p[""was""]:"
+../../swatch/swatch.py,return (la + 0.05) / (lb + 0.05),return (la + 0.05) / (lb + 0.5),return (la + 0.05) / (lb + 0.05)
+../../swatch/swatch.py,if d < min_de:,if d < 0:,if d < min_de:
+../../swatch/swatch.py,"""deutan"": ((0.367322","""deutan"": ((1, 0, 0), (0, 1, 0), (0, 0, 1)), ""x"": ((0.367322","""deutan"": ((0.367322"
+../../almanac/almanac.py,if due <= made:,if False:,if due <= made:
+../../almanac/almanac.py,if not 0 <= p <= 1:,if False:,if not 0 <= p <= 1:
+../../almanac/almanac.py,else brier < BASELINE,else True,else brier < BASELINE
+../../pinboard/pinboard.py,"if roster.get(m, {}).get(""lane"") == ""play"":",if False:,"if roster.get(m, {}).get(""lane"") == ""play"":"
+../../pinboard/pinboard.py,elif len(makers_of) < 2:,elif False:,elif len(makers_of) < 2:
+../../pinboard/pinboard.py,statistics.median(scores) < PASS:,False:,statistics.median(scores) < PASS:
+../../pinboard/pinboard.py,"if not piece.get(""source"", """").strip():",if False:,"if not piece.get(""source"", """").strip():"
+board.template.html,const hit = w && r.stage===w.stage;,const hit = false;,const hit = w && r.stage===w.stage;

@@ -1,0 +1,22 @@
+file,old,new,why
+publish_tableau.py,"out = sorted(out, key=lambda p: (p[""kind""] != ""datasource"", p[""file""]))",pass,"out = sorted(out, key=lambda p: (p[""kind""] != ""datasource"", "
+publish_tableau.py,"stem = stem.replace("" - open me in Tableau"", """")",pass,"stem = stem.replace("" - open me in Tableau"", """")"
+publish_tableau.py,"return root.get(""caption"") or (fn if fn and not fn.startswith(""federated."") else """") or stem",return fn or stem,"return root.get(""caption"") or (fn if fn and not fn.startswit"
+publish_tableau.py,if size > MAX_SINGLE:,if False:,if size > MAX_SINGLE:
+publish_tableau.py,if ext not in KINDS:,if False:,if ext not in KINDS:
+publish_tableau.py,        c.sign_out(),        pass,c.sign_out()
+publish_tableau.py,        if len(hits) != 1:,        if not hits:,if len(hits) != 1:
+publish_tableau.py,"if proj is not None and proj.get(""id"") and proj.get(""id"") != project_id:",if False:,"if proj is not None and proj.get(""id"") and proj.get(""id"") !="
+publish_tableau.py,"""true"" if p[""overwrite""] else ""false""","""true""","""true"" if p[""overwrite""] else ""false"""
+publish_tableau.py,if embed:\n            cred =,"if True:\n            embed = embed or ("""", """")\n            cred =",if embed: cred =
+publish_tableau.py,if not name or not secret:,if False:,if not name or not secret:
+publish_tableau.py,if dry_run:\n        return rec,if False:\n        return rec,if dry_run: return rec
+publish_tableau.py,"return (s or """").replace(""&"", ""&amp;"").replace('""', ""&quot;"")","return (s or """").replace(""&"", ""&amp;"")","return (s or """").replace(""&"", ""&amp;"").replace('""', ""&quot;"""
+publish_tableau.py,"if not server.lower().startswith(""https://"") and not allow_insecure:",if False:,"if not server.lower().startswith(""https://"") and not allow_i"
+publish_tableau.py,"if embed_user and any(p[""kind""] == ""workbook"" for p in steps):",if False:,"if embed_user and any(p[""kind""] == ""workbook"" for p in steps"
+publish_tableau.py,if el is not None and el.text and _v(el.text.strip()) < _v(self.api):,if False:,if el is not None and el.text and _v(el.text.strip()) < _v(s
+publish_tableau.py,if len(out) >= total or page > 100:,if True:,if len(out) >= total or page > 100:
+publish_tableau.py,"hits = [p for p in ps if p[""name""] == name and any(p[""parent""] == h[""id""] for h in hits)]","hits = [p for p in ps if p[""name""] == name]","hits = [p for p in ps if p[""name""] == name and any(p[""parent"
+publish_tableau.py,e.receipt = rec ,e.receipt = None ,e.receipt = rec
+publish_tableau.py,"if p[""kind""] == ""workbook"" and embeds_own_connection(p[""file""]):",if False:,"if p[""kind""] == ""workbook"" and embeds_own_connection(p[""file"
+publish_tableau.py,"payload = '<tsRequest><datasource name=""%s"">%s<project id=""%s"" /></datasource></tsRequest>' % (","payload = '<tsRequest><datasource name=""%s"" description=""x"">%s<project id=""%s"" /></datasource></tsRequest>' % (","payload = '<tsRequest><datasource name=""%s"">%s<project id=""%"

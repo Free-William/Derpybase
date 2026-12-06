@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node dock/test_dock.js)
+# exit 0
+90/90 dock checks passed
+

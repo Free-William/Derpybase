@@ -19,17 +19,17 @@ caught   a table cell click bypasses the shared cross-filter (old single-value h
 caught   Enter on a focused cell does nothing Enter on a focused table cell cross-filters like a click {"t0":{"2024":["$551,736","1,754","$314.56"],"2025":[
 caught   the icicle's children aren't lit with their parent an icicle block cross-filters by its specialty, and its providers stay lit {"f":"[{\"specialty\":\"Psychiatry\
 caught   a Plan slicer leaves the unfiltered held count and partial flags beside filtered claims Plan slicer: the tile shows no held count and no partial flag, and says why {"meta":"⛁ rollup_claim_payer_mont
-caught   the held-count badge is missing under a slicer held chains don't carry an icicle block cross-filters by its specialty, and its providers stay lit {"f":null,"lit":0,"dim":0,"under":1
+caught   the held-count badge is missing under a slicer held chains don't carry Plan slicer: the tile shows no held count and no partial flag, and says why {"meta":"⛁ rollup_claim_payer_mont
 caught   the cross-filter is applied to a tile its dimensions only half reach cross-filter by Specialty: a tile with paid and raw paid keeps every number (intake rows don’t carry Specialty
 caught   a click filters by the colour dimension only (the month of a bar ignored) a (month, payer) bar carries both of its dimension values null
 caught   the dimensions of one mark widen with OR instead of AND and gives exactly the numbers of a Payer = Heronwood slicer with Month 2024-03 to 2024-03 {"pmObs":{"t0":{"202
 caught   the click falls back to the member-level key set (people who ever had the value) a click on the Heronwood bar gives exactly the numbers of a Payer = Heronwood slicer (T0, T4, and claims per 1
-caught   a member-set focus is applied row by row instead of as a key-set term an icicle block cross-filters by its specialty, and its providers stay lit {"f":null,"lit":0,"dim":0,"under":1
+caught   a member-set focus is applied row by row instead of as a key-set term a member-set focus equals Build with the key-set term payer = HW (member-level, other payers’ rows kept) {"ms8
 caught   a member set is applied to part of a tile that reads intake rows a member set leaves a tile that reads intake rows untouched and says they carry no member key {"ms10":{"2024":
 caught   a tile with no measure gets "don't carry it" with an empty list a tile with no measure says it has nothing to filter, not “: don’t carry it” [{"cls":"no","text":"⊘ Specialty⊘
 caught   slicer activity reads the Build tab's cutoff, not the tile's Month 2024-01 to 2024-12 leaves a CUT-2024-YE tile untouched: no “Filtered by” badge [{"cls":"yes","text":"Fil
 caught   the provenance line is always shown a tile's provenance line is hidden until hover or focus, and its receipt chip stays in the tab order {"metaHid
-caught   the provenance line drops out of the tab order a tile's provenance line is hidden until hover or focus, and its receipt chip stays in the tab order {"metaHid
+caught   the provenance line drops out of the tab order an icicle block cross-filters by its specialty, and its providers stay lit {"f":null,"lit":0,"dim":0,"under":1
 caught   the filter badges hide until hover too the "Filtered by" badge stays visible without hover {"metaHidden":true,"chipInTabOrder":true,"badge":false}
 caught   chart labels shrink with their box no visible chart label on the dashboard renders under 11px, and labels are still drawn {"tiny":[["$0",8.85],["
 caught   every small chart label is hidden no visible chart label on the dashboard renders under 11px, and labels are still drawn {"tiny":[],"anyLabels":

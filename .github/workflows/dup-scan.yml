@@ -1,0 +1,29 @@
+# Copies, checked (tools/dup-scan): a pull request that hand-copies a runner, page filler or helper that one shared,
+# data-driven piece should hold fails here, and a cleanup is reported so its baseline row can go. The checker's own
+# tests and mutants run too, through the shared mutation runner (tools/mutate).
+name: dup-scan
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dup-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Copies against the baseline
+        run: python tools/dup-scan/check.py
+      - name: The checker's tests
+        run: python tools/dup-scan/test_check.py && python tools/mutate/test_run.py
+      - name: The checker's mutants (every one must be caught)
+        run: python tools/mutate/run.py tools/dup-scan --suite "python test_check.py"

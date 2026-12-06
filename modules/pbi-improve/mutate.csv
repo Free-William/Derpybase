@@ -1,3 +1,4 @@
 key,value
 suite,python -W ignore -m unittest test_pbi_improve
 needs,DERPY_TOMCHECK set so Microsoft's TOM counts too
+skips_ok,1

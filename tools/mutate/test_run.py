@@ -99,6 +99,19 @@ class Runner(unittest.TestCase):
         self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
         self.assertEqual(self.main(), 2)
 
+    def test_a_skipped_test_stops_the_run_unless_allowed_and_then_it_is_partial(self):
+        self.put("pkg/test_live.py", "import unittest\n\n\nclass L(unittest.TestCase):\n"
+                                     "    @unittest.skip('no Postgres')\n    def test_live(self):\n        pass\n")
+        self.put("pkg/mutants.csv", "file,old,new,why\nlib.py,\"base.floor(n, 2)\",\"base.floor(n, 3)\",wrong divisor\n")
+        self.assertEqual(self.main(), 3)
+        self.assertEqual(self.main("--allow-skips"), 1)
+
+    def test_skip_counts_read_unittest_and_pytest(self):
+        self.assertEqual(run.skipped("Ran 9 tests\n\nOK (skipped=3)"), 3)
+        self.assertEqual(run.skipped("FAILED (failures=1, skipped=2)"), 2)
+        self.assertEqual(run.skipped("== 5 passed, 4 skipped in 0.1s =="), 4)
+        self.assertEqual(run.skipped("Ran 9 tests\n\nOK"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

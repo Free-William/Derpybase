@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Deliberate breaks: each must fail test_savant. Run: python mutate.py"""
+import shutil
+import subprocess
+import sys
+
+M = [
+ ("savant.py", 'out.append({"subject": s, "attr": a, "value": v, "origin": "savant", "status": "proposed",',
+  'out.append({"subject": s, "attr": a, "value": v, "origin": "savant", "status": "approved",'),
+ ("savant.py", '            if lab in ("measure", "technical"):\n                continue', '            pass'),
+ ("savant.py", '                if on == tn:\n                    continue\n                for ok in oc["unique_cols"]:\n                    lf =',
+  '                for ok in oc["unique_cols"]:\n                    lf ='),
+ ("savant.py", '            m.W[m.feat[r["feature"]], labels.index(r["label"])] = float(r["weight"])',
+  '            m.W[m.feat[r["feature"]], labels.index(r["label"])] = float(r["weight"]) if r["weight"][0] in "-0123456789" else 0'),
+ ("savant.py", '    rnd = np.random.default_rng(seed)', '    rnd = np.random.default_rng()'),
+ ("savant.py", '        if s in DROPPABLE or len(s) <= 2 and not w:', '        if False:'),
+ ("savant.py", '        if w is None or n < 2:\n            w = t', '        if w is None or n < 2:\n            w = ""'),
+ ("features.py", '    while len(t) > 1 and t[0] in PREFIXES:', '    while t and t[0] in PREFIXES:'),
+ ("features.py", '    s = re.sub(r"([a-z0-9])([A-Z])", r"\\1_\\2", name)', '    s = name'),
+ ("features.py", '                return [word[:j]] + (segment(tail, known) if tail not in known else [tail])', '                return [word]'),
+ ("bridge.py", '        if r.get("status") != "proposed" or r.get("origin") != "savant":', '        if False:'),
+ ("bridge.py", '        if have.get("value") not in (None, ""):', '        if False:'),
+ ("evaluate.py", '                    ok = p.get(attr) == a[attr]', '                    ok = attr in p'),
+]
+caught = 0
+for f, old, new in M:
+    src = open(f).read()
+    assert src.count(old) == 1, (f, old)
+    shutil.copy(f, f + ".bak")
+    open(f, "w").write(src.replace(old, new))
+    r = subprocess.run([sys.executable, "test_savant.py"], capture_output=True, text=True)
+    shutil.move(f + ".bak", f)
+    ok = r.returncode != 0
+    caught += ok
+    print("CAUGHT " if ok else "MISSED ", f, old[:70].replace("\n", " "))
+print("%d of %d mutations caught" % (caught, len(M)))

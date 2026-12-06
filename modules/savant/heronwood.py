@@ -72,6 +72,8 @@ def truth(wh, meta):
             T(s, "summarize", a["summarize"])
         if "caption" in a:
             T(s, "caption", a["caption"])
+        if "description" in a:
+            T(s, "description", a["description"])    # for the language half (lora/); evaluate.py doesn't score it
         if role != "measure":
             hidden = a.get("hidden") == "true" or role == "technical"
             T(s, "hidden", "true" if hidden else "false")

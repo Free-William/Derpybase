@@ -29,6 +29,8 @@ for (const [table, edit, says, name] of [
   ['sounds', s => s.replace('kick_round,Round kick,drum,kick', 'kick_round,Round kick,drum,tuba'), /tuba/, 'a sound whose voice is not one of feel.js\'s'],
   ['effects', s => s.replace('transport,swing,56', 'transport,swing,90'), /swing/, 'swing beyond 75%'],
   ['mixer', s => s.replace(/^lead,.*$/m, ''), /lead has no mixer row/, 'a channel with no mixer strip'],
+  ['notes', s => s + 'groove,kick,5,,0.8,0,1,1,5\n', /ratchet/, 'a ratchet of 5'],
+  ['notes', s => s + 'groove,kick,5,,0.8,0,1,1.5,1\n', /chance/, 'a chance above 1'],
   ['tones', s => s.replace(/^kick,1,.*$/m, ''), /kick has no tones row/, 'a channel with no sound-dial row'],
   ['tones', s => s + 'bass,2,0,1,1900,40,0,0.005,0.3\n', /resonance/, 'a resonance beyond 15'],
   ['tones', s => s + 'kick,2,0,1,1900,1,0,0.01,\n', /drum, so it has no attack/, 'an attack on a drum'],
@@ -136,6 +138,29 @@ for (const [table, edit, says, name] of [
     R.tones = JSON.parse(keep); R.channels.forEach(c => R.tones.push(Object.assign({}, ROWDY.tone(c.channel), {channel: c.channel, rev: '99', drive: '1', attack: c.kind === 'drum' ? '' : '0.005', release: c.kind === 'drum' ? '' : '0.3'})));
     const hot = await ROWDY.render('groove'); R.tones = JSON.parse(keep); return {bright: bright.rms, dark: dark.rms, hot: hot.rms, hotPeak: hot.peak}; });
   ok(snd.dark < snd.bright * .7 && snd.hot > snd.bright && snd.hotPeak < 1, 'the dials change the sound: the cutoff at 60 Hz is darker and quieter, full drive is hotter and still never clips', snd);
+
+  // ---- 4c. (2.2) step dials: pitch, gate, chance and ratchet beside velocity, one lane at a time, drawn by dragging
+  await p.click('.rw-row[data-ch="kick"] .rw-name');
+  ok(await p.evaluate(() => [...document.querySelectorAll('[data-act="lane"]')].map(b => b.dataset.lane).join()) === 'velocity,semi,gate,chance,ratchet', 'the lane offers velocity, pitch, gate, chance and ratchet');
+  const drawLane = async (lane, step, frac) => { await p.click(`[data-act="lane"][data-lane="${lane}"]`); const bb = await (await p.$('.rw-vel')).boundingBox(), x = bb.x + (step + .5) * bb.width / 16;
+    await p.mouse.move(x, bb.y + bb.height * (1 - frac)); await p.mouse.down(); await p.mouse.move(x + 1, bb.y + bb.height * (1 - frac)); await p.mouse.up(); return p.evaluate(s => ROWDY.rows().notes.find(n => n.pattern === 'intro' && n.channel === 'kick' && n.step === String(s)), step); };
+  let kick = await drawLane('chance', 0, .5);
+  ok(kick.chance === '0.5' && kick.velocity !== '0.5' && await p.evaluate(() => document.querySelector('.rw-vel').dataset.lanefor) === 'chance', 'one lane shows at a time; dragging the chance lane writes the step\'s chance only', kick);
+  kick = await drawLane('semi', 0, .99); ok(kick.semi === '12', 'the pitch lane draws from the middle: the top is +12 semitones', kick);
+  kick = await drawLane('semi', 0, .5); ok(kick.semi === '0', 'the middle of the pitch lane is no change', kick);
+  kick = await drawLane('ratchet', 8, .7); ok(kick.ratchet === '3', 'the ratchet lane writes 1 to 4 repeats', kick);
+  kick = await drawLane('gate', 8, .5); ok(Math.abs(+kick.gate - 2) < .1, 'the gate lane writes a length in steps', kick);
+  ok(await p.evaluate(() => { const b = document.querySelector('.rw-row[data-ch="kick"] .rw-step[data-step="8"]'); return b.querySelector('em').textContent === '•••' && /3 hits/.test(b.getAttribute('aria-label')) && document.querySelector('.rw-row[data-ch="kick"] .rw-step[data-step="0"]').classList.contains('maybe'); }), 'the grid marks a ratchet with dots and a chance step with stripes, and says both');
+  const sn = await p.evaluate(() => { const sd = ROWDY.stepDur(), r = ROWDY.stepNotes('intro', 8, 'p0').find(x => x.channel === 'kick'); return {n: r.hits.length, gaps: r.hits.map(h => +(h.dt / sd).toFixed(3)), gate: r.hits[0].gate}; });
+  ok(sn.n === 3 && sn.gaps.join() === '0,0.333,0.667' && Math.abs(sn.gate - 2 / 3) < .05, 'a ratchet of 3 plays three hits spread evenly inside the step, each with a third of the gate', sn);
+  const ch = await p.evaluate(() => { let a = 0, again = 0; for (let i = 0; i < 400; i++){ const x = ROWDY.stepNotes('intro', 0, 'p' + i).find(x => x.channel === 'kick'); if (x.plays) a++; if (ROWDY.stepNotes('intro', 0, 'p' + i).find(x => x.channel === 'kick').plays === x.plays) again++; } return {a, again}; });
+  ok(ch.a > 150 && ch.a < 250 && ch.again === 400, 'a 50% step plays about half the passes, and the same passes every time', ch);
+  await drawLane('chance', 0, 1); await drawLane('ratchet', 8, 0); await drawLane('gate', 8, .25); await p.click('[data-act="lane"][data-lane="velocity"]');
+  const gt = await p.evaluate(async () => { const R = ROWDY.rows(), keep = JSON.stringify(R.notes), ch = R.notes.filter(n => n.pattern === 'groove' && n.channel !== 'chords');
+    const kt = JSON.stringify(R.tones); R.tones.push(Object.assign({}, ROWDY.tone('chords'), {channel: 'chords', rev: '99', release: '0.05'}));
+    R.notes = R.notes.filter(n => !ch.includes(n)); R.notes.filter(n => n.pattern === 'groove').forEach(n => { n.gate = '0.1'; }); const short = await ROWDY.render('groove');
+    R.notes.filter(n => n.pattern === 'groove').forEach(n => { n.gate = '4'; }); const long = await ROWDY.render('groove'); R.notes = JSON.parse(keep); R.tones = JSON.parse(kt); return {short: short.rms, long: long.rms}; });
+  ok(gt.short < gt.long * .8, 'with a short release, a short gate cuts the chords off sooner than a long one', gt);
 
   // ---- 5. patterns
   await p.click('[data-act="patdup"]');

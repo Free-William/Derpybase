@@ -46,6 +46,8 @@ for (const [table, edit, says, name] of [
   ok(vA > 0 && html.includes(feelSrc.slice(vA, vB)), 'the page carries feel.js\'s voice section verbatim');
   ok(html.includes(feelSrc.replace('</script', '<\\/script')), 'the page carries feel.js itself, unchanged');
   ok(!/https?:\/\/(?!www\.w3\.org)/.test(html.replace(/\/\/[^\n]*\n/g, '\n')) && !/<(script|link)[^>]+(src|href)=/.test(html), 'one self-contained file: no scripts, styles or sounds fetched from anywhere');
+  const coreSrc = fs.readFileSync(path.join(HERE, '..', '..', 'semantic-layer', 'ux', 'flow', 'core.js'), 'utf-8');
+  ok(html.includes(coreSrc.replace(/<\/script/g, '<\\/script')), 'the page carries FlowCore (semantic-layer/ux/flow/core.js) unchanged, for the balls');
   ok(!/\b(FL Studio|Fruity|Ableton|Logic Pro|GarageBand|Roland|TR-808|TR-909|Maschine|Bitwig|Reason|BandLab|Groovebox)\b/i.test(html.replace(feelSrc, '')), 'no other product\'s name in the page');
 
   const browser = await chromium.launch();
@@ -364,6 +366,10 @@ for (const [table, edit, says, name] of [
   const pl = await p.evaluate(async () => { ROWDY.state.pulses = 0; ROWDY.start(); await new Promise(r => setTimeout(r, 1300)); const n = ROWDY.state.pulses; ROWDY.stop(); return n; });
   ok(pl >= 2, 'the playhead pulses on every beat', pl);
 
+  // (2.8) the balls ride FlowCore.whereAt: a channel's ball sits on its last note and hops to the next in the step before it
+  const ba = await p.evaluate(() => { const S = ROWDY.state, was = S.pattern; S.pattern = 'groove'; const k = f => JSON.stringify(ROWDY.ballAt('kick', f)), o = {at4: k(4), mid: k(3.5), at13: k(13), wrap: k(15.5), early: k(2.5), none: ROWDY.ballAt('lead', 3) === null || ROWDY.rows().notes.some(n => n.pattern === 'groove' && n.channel === 'lead')}; S.pattern = was; return o; });
+  ok(ba.at4 === '{"at":4}' && /"from":0,"to":4,"u":0.5/.test(ba.mid) && ba.early === '{"at":0}' && ba.at13 === '{"at":12}' && /"from":12,"to":0,"u":0.5/.test(ba.wrap), 'each ball follows FlowCore: on its note, half way through the hop to the next, and round from the last note to the first', ba);
+
   // ---- 10. contrast: Studio's own audit on Rowdy, in the default theme and a dark one
   ok((await p.evaluate(() => FEEL.audit())).length === 0, 'every piece of text passes WCAG AA (FEEL.audit) in the Studio theme', await p.evaluate(() => FEEL.audit()));
   const themes = await p.evaluate(() => FEEL.rows.themes.map(t => t.theme)), failing = [];
@@ -397,11 +403,14 @@ for (const [table, edit, says, name] of [
 
   // ---- 12. less motion: no pops, meters are numbers; with full motion the pops run
   const motion = async reduced => { const q = await open({reducedMotion: reduced});
-    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const out = {pulses: ROWDY.state.pulses || 0, anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), text: document.querySelector('.rw-meter[data-meter="*"] span').textContent, running: document.getAnimations().length}; ROWDY.stop(); return out; });
+    const r = await q.evaluate(async () => { ROWDY.state.anims = 0; document.querySelector('.rw-row[data-ch="clap"] .rw-step[data-step="1"]').click(); ROWDY.start(); await new Promise(r => setTimeout(r, 900)); const cv = document.querySelector('.rw-balls'), snap = () => cv ? cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data.reduce((a, v, i) => (a + v * (i % 7 + 1)) % 1000003, 0) : 0, s1 = snap(), b1 = ROWDY.state.balls || 0; await new Promise(r => setTimeout(r, 90)); const s2 = snap();
+      const out = {balls: Math.max(b1, ROWDY.state.balls || 0), bubbles: ROWDY.state.bubbles || 0, moved: s1 !== s2, canvasShown: !!cv && getComputedStyle(cv).display !== 'none', pe: cv ? getComputedStyle(cv).pointerEvents : 'none', pulses: ROWDY.state.pulses || 0, anims: ROWDY.state.anims, calm: document.body.classList.contains('feel-calm'), num: document.querySelector('.rw-meter').classList.contains('num'), text: document.querySelector('.rw-meter[data-meter="*"] span').textContent, running: document.getAnimations().length}; ROWDY.stop(); return out; });
     await q.ctx.close(); return r; };
   const still = await motion('reduce'), moving = await motion('no-preference');
   ok(still.calm && still.anims === 0 && still.pulses === 0 && still.running === 0 && still.num && /^-?\d+ dB$/.test(still.text), 'with reduced motion nothing pops or bounces and meters show numbers (in dB) instead', still);
   ok(!moving.calm && moving.anims > 0 && !moving.num, 'with full motion steps pop as they play', moving);
+  ok(moving.balls >= 5 && moving.bubbles > 3 && moving.moved && moving.canvasShown && moving.pe === 'none', '(2.8) while it plays, multicoloured balls flow through the beats and notes land in bubbles and dots, drawn over the grid and never in the way', moving);
+  ok(still.balls === 0 && still.bubbles === 0 && !still.canvasShown, '(2.8) with reduced motion there are no travelling balls and no bubbles', still);
 
   // ---- 13. a phone: no sideways scroll on the page; the grid scrolls in its own panel
   p = await open({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});

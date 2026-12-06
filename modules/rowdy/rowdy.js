@@ -213,12 +213,12 @@ function start(){ if (S.playing) return; normal(); S.playing = true; S.fired = 0
   Q = {pos: S.mode === 'song' ? songAt(g0) : {sec: 0, rep: 0, step: 0, loop: 0}, t: nowS() + .06};
   if (S.mode === 'song'){ S.pattern = patAt(Q.pos); renderAll(); } timer = setInterval(tick, 25); tick(); raf = requestAnimationFrame(meters); paintTransport();
   say(S.mode === 'song' ? `Playing the song from section ${S.from + 1}.` : `Looping ${PAT(S.pattern).name}.`); }
-function stop(){ if (!S.playing) return; S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); S.step = -1; markStep(-1); paintTransport(); paintSongNow(); meters(); say('Stopped.'); }
+function stop(){ if (!S.playing) return; S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); Balls.clear(); S.step = -1; markStep(-1); paintTransport(); paintSongNow(); meters(); say('Stopped.'); }
 function restart(){ if (S.playing){ stop(); start(); } }
 function show(pos, pid, hits){ if (!S.playing) return;
-  S.step = pos.step; S.sec = pos.sec; S.rep = pos.rep; S.g = pos.g || 0;
+  S.step = pos.step; S.sec = pos.sec; S.rep = pos.rep; S.g = pos.g || 0; S.stepAt = performance.now();
   if (pid !== S.pattern){ S.pattern = pid; renderPats(); renderGrid(); renderLane(); }
-  markStep(pos.step); paintTransport(); paintSongNow(); hits.forEach(x => meterHit(x.channel, x.hits[0] ? x.hits[0].vel : 0));
+  markStep(pos.step); paintTransport(); paintSongNow(); hits.forEach(x => meterHit(x.channel, x.hits[0] ? x.hits[0].vel : 0)); Balls.land(pos.step, hits);
   if (!FEEL.calm()) hits.forEach(n => { const b = $(`.rw-row[data-ch="${n.channel}"] .rw-step[data-step="${pos.step}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(1.22)', filter: 'brightness(1.25)'}, {transform: 'scale(1)', filter: 'none'}], {duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)'}); } });
 }
 function markStep(k){ $$('.rw-step.now,.rw-ruler i.now,.rw-pc.now,.rw-vb.now').forEach(c => c.classList.remove('now', 'pulse')); if (k < 0) return;
@@ -244,6 +244,7 @@ function meters(){ const calm = FEEL.calm(), t = performance.now(), buf = new Fl
     if (!calm){ m.firstElementChild.style.width = (w * 100).toFixed(1) + '%'; m.style.setProperty('--hold', (h * 100).toFixed(1) + '%'); }
     if (calm && writeNum) m.lastElementChild.textContent = isFinite(db) && db > -60 ? db.toFixed(0) + ' dB' : '–'; });
   const gr = $('[data-gr]'); if (gr && writeNum) gr.textContent = live && A.lim.reduction < -.05 ? `holding ${(-A.lim.reduction).toFixed(1)} dB` : 'resting';
+  Balls.frame();
   if (S.playing) raf = requestAnimationFrame(meters); }
 
 // ------------------------------------------------------------------ drawing the page from the rows
@@ -277,7 +278,7 @@ function renderGrid(){
       <div class="rw-steps" style="grid-template-columns:${cols}" role="group" aria-label="${esc(c.name)} steps">${Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? Math.max(...ns.map(x => +x.velocity)) : 0;
         const f = ns[0] || {}, maybe = ns.length && +f.chance < 1, rat = +f.ratchet || 1, sm = +f.semi || 0;
         return `<button type="button" class="rw-step${k % 4 === 0 ? ' beat' : ''}${maybe ? ' maybe' : ''}" data-step="${k}" tabindex="${c.channel === S.cur.ch && k === Math.min(S.cur.k, n - 1) ? 0 : -1}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) + (sm ? `, ${sm > 0 ? '+' : ''}${sm} semitones` : '') + (+f.gate !== 1 ? `, gate ${+f.gate}` : '') + (maybe ? `, ${Math.round(f.chance * 100)}% chance` : '') + (rat > 1 ? `, ${rat} hits` : '') : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span>${rat > 1 ? `<em aria-hidden="true">${'•'.repeat(rat)}</em>` : ''}<i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
-  markStep(S.playing ? S.step : -1); if (refocus) focusStep();
+  markStep(S.playing ? S.step : -1); if (refocus) focusStep(); Balls.dirty();
 }
 function renderLane(){
   const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(24px,1fr))`; let roll = '';
@@ -623,6 +624,50 @@ function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
     stop(); R = next; if (A){ try { A.C.close(); } catch (e) {} A = null; } say(`Loaded ${t}.csv.`); commit(); renderAll(); $('.rw-loadmsg').textContent = `Loaded ${R[t].length} rows into ${t}.csv.`; FEEL.play('done'); };
   rd.readAsText(file); }
 
+// ------------------------------------------------------------------ balls in motion (2.8): one ball per channel, flowing through the beats
+// The same reading of the rows as Studio's music toy (semantic-layer/ux/feel/toy.js): FlowCore treats a note as "a
+// player is at a place at a time", so each channel is a member, each step of the pattern is a node and step k is day k.
+// FlowCore.whereAt then says where a channel's ball is at any moment: sitting on its last note, or hopping to its next
+// one during the step before that note sounds. A played note lands with a bubble and a spray of dots; a note that its
+// chance skips gets the ball but no bubble. Nothing here can be clicked. With less motion there are no balls at all.
+const FC = window.FlowCore;
+const Balls = (() => {
+  let cv = null, ctx = null, cells = null, V = null, key = '', bubbles = [], drawn = 0;
+  const day = k => new Date(Date.UTC(2000, 0, 1 + k)).toISOString().slice(0, 10);
+  function flow(){ const P = PAT(S.pattern), n = +P.steps, k = S.pattern + '|' + n + '|' + R.notes.filter(x => x.pattern === S.pattern).map(x => x.channel + x.step).join(',') + '|' + R.mixer.map(m => m.mute + m.solo).join('');
+    if (k === key && V) return V; key = k;
+    const nodes = Array.from({length: n}, (_, i) => ({id: 's' + i, label: 'step ' + (i + 1), values: ['s' + i]}));
+    const claims = R.notes.filter(x => x.pattern === S.pattern && audible(x.channel)).map((x, i) => ({status: 'note', member_key: x.channel, step: 's' + x.step, svc: day(+x.step), paid: +x.velocity, payer: x.channel, chain: 'n' + String(i).padStart(4, '0')}));
+    return (V = FC.visits(claims, nodes, 'step')); }
+  // where a channel's ball is at step phase f: FlowCore's answer, plus the hop from the last note round to the first
+  function where(id, f){ const P = PAT(S.pattern), n = +P.steps, vs = flow().byMember[id]; if (!vs || !vs.length) return null;
+    const t0 = FC.t(day(0)), w = FC.whereAt(vs, t0 + f * FC.DAY, 1), first = vs[0], last = vs[vs.length - 1], s0 = (FC.t(first.start) - t0) / FC.DAY;
+    if (w && (w.to || w.visit !== last)) return w.to ? {from: +w.from.slice(1), to: +w.to.slice(1), u: w.u} : {at: +w.at.slice(1)};
+    const arrive = f < s0 ? s0 : s0 + n, u = f - (arrive - 1);
+    return u > 0 && first.node !== last.node ? {from: +last.node.slice(1), to: +first.node.slice(1), u} : {at: +last.node.slice(1)}; }
+  function layout(){ const g = $('.rw-grid'); if (!g) return null; if (!cv || !cv.isConnected){ cv = document.createElement('canvas'); cv.className = 'rw-balls'; cv.setAttribute('aria-hidden', 'true'); ctx = cv.getContext('2d'); g.appendChild(cv); cells = null; }
+    if (!cells){ const gr = g.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.round(gr.width * dpr); cv.height = Math.round(gr.height * dpr); cv.style.width = gr.width + 'px'; cv.style.height = gr.height + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cells = {}; $$('.rw-row[data-ch]', g).forEach(r => { cells[r.dataset.ch] = $$('.rw-step', r).map(b => { const q = b.getBoundingClientRect(); return {x: q.left - gr.left + q.width / 2, y: q.top - gr.top + q.height / 2, w: q.width}; }); }); }
+    return cells; }
+  function frame(){ drawn = 0; if (!S.playing || FEEL.calm() || S.step < 0 || !FC){ if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); if (FEEL.calm()) bubbles = []; return; }
+    const L = layout(); if (!L) return; const W = cv.width, Hh = cv.height, now = performance.now(), f = S.step + Math.min(.999, (now - (S.stepAt || now)) / (stepDur() * 1000));
+    ctx.clearRect(0, 0, W, Hh);
+    bubbles = bubbles.filter(b => now - b.t < 520);
+    bubbles.forEach(b => { const a = (now - b.t) / 520, e = 1 - Math.pow(1 - a, 3); ctx.globalAlpha = (1 - a) * .8; ctx.strokeStyle = b.c; ctx.lineWidth = 2.5 * (1 - a) + .5; ctx.beginPath(); ctx.arc(b.x, b.y, 5 + e * 16 * b.v, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = b.c; for (let i = 0; i < 5; i++){ const an = b.s + i * Math.PI * 2 / 5, d = 6 + e * 22 * b.v; ctx.beginPath(); ctx.arc(b.x + Math.cos(an) * d, b.y + Math.sin(an) * d * .7, 2.2 * (1 - a) + .4, 0, Math.PI * 2); ctx.fill(); } });
+    ctx.globalAlpha = 1;
+    chans().forEach(c => { const row = L[c.channel], w = row && where(c.channel, f); if (!w) return; const A0 = row[w.at != null ? w.at : w.from], B0 = row[w.at != null ? w.at : w.to]; if (!A0 || !B0) return;
+      let x = A0.x, y = A0.y; if (w.at == null){ const u = w.u * w.u * (3 - 2 * w.u), dist = Math.abs(B0.x - A0.x); x = A0.x + (B0.x - A0.x) * u; y = A0.y - Math.sin(Math.PI * u) * Math.min(22, 6 + dist * .18); }
+      const r = 8, gr = ctx.createRadialGradient(x - r * .35, y - r * .4, 1, x, y, r); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, c.color); gr.addColorStop(1, c.color);
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = gr; ctx.fill(); ctx.restore();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(20,20,30,.7)'; ctx.stroke(); drawn++; });
+    S.balls = drawn; }
+  function land(step, hits){ if (FEEL.calm() || !S.playing) return; const L = layout(); if (!L) return; const now = performance.now();
+    hits.forEach(x => { const c = CH(x.channel), p = L[x.channel] && L[x.channel][step]; if (!c || !p) return; bubbles.push({x: p.x, y: p.y, c: c.color, t: now, v: .6 + .6 * (x.hits[0] ? x.hits[0].vel : .5), s: hash(x.channel + step) * 6.28}); S.bubbles = (S.bubbles || 0) + 1; }); }
+  window.addEventListener('resize', () => { cells = null; });
+  return {frame, land, clear(){ bubbles = []; if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); S.balls = 0; }, dirty(){ cells = null; key = ''; }, where};
+})();
+
 // ------------------------------------------------------------------ the edits (2.6): every edit is a new row, with the time it was made
 // An edit is a group of rows, one per table row it added, changed or took out, each holding the row before and after.
 // The song is the edits folded together: the shipped rows arrive as the first edits (the instruments and layout, then
@@ -728,6 +773,6 @@ function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.ro
   const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }
 
 function init(){ boot(); renderAll(); wire(); document.body.classList.add('rowdy'); }
-window.ROWDY = {rows: () => R, state: S, history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
+window.ROWDY = {rows: () => R, state: S, ballAt: (id, f) => Balls.where(id, f), history: H, undo, redo, replay, songCSV, parseSong, editsCSV, wavFile, midiFile, score, fold, tone, stepNotes, hash, writeTone, LIVE, problems, toCSV, parseCSV, advance, swingAt, stepDur, audible, start, stop, audio: () => A, render: renderOffline, voicesUsed: () => [...new Set(R.sounds.map(s => s.voice))]};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

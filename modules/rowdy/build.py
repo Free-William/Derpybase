@@ -6,7 +6,8 @@
 
 Reads rows/*.csv (sounds, channels, tones, mixer, effects, patterns, notes, song), checks them and stops at the first
 table with a problem, then writes rowdy.html with everything inside it: the rows, Studio's feel layer
-(semantic-layer/ux/feel/feel.js and feel.css, unchanged, with the theme rows it reads) and Rowdy's own script and
+(semantic-layer/ux/feel/feel.js and feel.css, unchanged, with the theme rows it reads), FlowCore
+(semantic-layer/ux/flow/core.js, unchanged, for the balls that travel through the beats) and Rowdy's own script and
 style. Rowdy's sounds are feel.js's own voices: the voice section of feel.js is copied into the page verbatim and
 wrapped so Rowdy can route each voice through its mixer. If that section can't be found the build stops.
 
@@ -247,6 +248,7 @@ def main():
         '/*FEELJS*/': 'window.FEEL_ROWS=' + js(feel_rows) + ';\n' + safe(feel_js),
         '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by build.py\nwindow.ROWDY_VOICES=(function(){\n' + safe(vcode)
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
+        '/*FLOWCORE*/': '// FlowCore (semantic-layer/ux/flow/core.js), unchanged: the balls in motion ride its whereAt\n' + safe(open(os.path.join(REPO, 'semantic-layer', 'ux', 'flow', 'core.js'), encoding='utf-8').read()),
         '/*ROWS*/': 'window.ROWDY_COLS=' + js(COLS) + ';\nwindow.ROWDY_ROWS=' + js(T) + ';',
         '/*ROWDYJS*/': safe(open(os.path.join(HERE, 'rowdy.js'), encoding='utf-8').read()),
     }

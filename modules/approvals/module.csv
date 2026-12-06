@@ -14,4 +14,4 @@ command,"python modules/approvals/approvals.py verify TOKEN --box BOX"
 tests,"python modules/approvals/test_approvals.py"
 status_design,proposed
 status_source,first pass
-status_run,"31 tests and 29/29 mutations in a cloud container, including the real page and mailbox in Chromium with a virtual passkey; not yet on a real phone or BEAST"
+status_run,"36 tests and 42/42 mutations in a cloud container, including the real page and mailbox in Chromium with a virtual passkey; one cross-family review (Antigravity, Habitat 567) applied; not yet on a real phone or BEAST"

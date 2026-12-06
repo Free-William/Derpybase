@@ -57,7 +57,8 @@ class Phone:
 def tok_str(t): return A.PREFIX + A.b64u(json.dumps(t).encode())
 
 
-CMD = "gh api -X PUT repos/acme/app/pulls/60/merge -f merge_method=squash -f sha=3f2a9c1"
+CMD = ["gh", "api", "-X", "PUT", "repos/acme/app/pulls/60/merge", "-f", "merge_method=squash", "-f", "sha=3f2a9c1"]
+CMDS = " ".join(CMD)
 
 
 class Core(unittest.TestCase):
@@ -67,6 +68,7 @@ class Core(unittest.TestCase):
         self.ledger = os.path.join(TMP, f"used-{secrets.token_hex(4)}.csv")
 
     def refused(self, tok, why, **kw):
+        kw.setdefault("box", "beast")
         with self.assertRaises(A.Refused) as c: A.check(tok, **kw)
         self.assertIn(why, str(c.exception))
 
@@ -136,9 +138,10 @@ class Core(unittest.TestCase):
         self.refused(self.ann.approve(self.req), "future", at=A.parse_time(self.req["issued"]) - timedelta(hours=1))
         long = dict(self.req, expires=A.stamp(A.parse_time(self.req["issued"]) + timedelta(hours=25)))
         self.refused(self.ann.approve(long), "lifetime too long")
-        run = A.make_request("ann", "beast", "run-command", "ls", "ls", "x", 1, {})
+        run = A.make_request("ann", "beast", "run-command", "ls", ["ls"], "x", 1, {})
         self.refused(self.ann.approve(dict(run, expires=A.stamp(A.parse_time(run["issued"]) + timedelta(hours=2)))), "lifetime too long")
-        with self.assertRaises(ValueError): A.make_request("ann", "beast", "run-command", "ls", "ls", "x", 2, {})
+        with self.assertRaises(ValueError): A.make_request("ann", "beast", "run-command", "ls", ["ls"], "x", 2, {})
+        with self.assertRaises(ValueError): A.make_request("ann", "beast", "run-command", "ls", "ls -la", "x", 1, {})
 
     def test_unknown_verbs_are_refused(self):
         self.refused(self.ann.approve(dict(self.req, verb="anything")), "unknown verb")
@@ -149,25 +152,54 @@ class Core(unittest.TestCase):
         self.refused(self.ann.approve(self.req), "hasn't enrolled")
 
     def test_used_once_then_refused(self):
-        req = A.check(self.ann.approve(self.req), ledger=self.ledger)
-        A.consume(self.ledger, req, CMD)
+        req = A.check(self.ann.approve(self.req), box="beast", ledger=self.ledger)
+        A.consume(self.ledger, req)
         self.refused(self.ann.approve(self.req), "already used", ledger=self.ledger)
-        with self.assertRaises(A.Refused): A.consume(self.ledger, req, CMD)
+        with self.assertRaises(A.Refused): A.consume(self.ledger, req)
 
-    def test_the_token_covers_only_the_exact_command(self):
-        req = A.check(self.ann.approve(self.req))
-        self.assertTrue(A.covers(req, CMD))
-        self.assertFalse(A.covers(req, CMD + " && rm -rf ~"))
+    def test_a_marker_without_its_ledger_line_still_counts_as_used(self):
+        req = A.check(self.ann.approve(self.req), box="beast")
+        os.makedirs(self.ledger + ".d"); open(os.path.join(self.ledger + ".d", req["id"]), "w").close()   # crashed after the marker
+        self.refused(self.ann.approve(self.req), "already used", ledger=self.ledger)
 
-    def test_run_runs_the_approved_command_once(self):
-        out = os.path.join(TMP, f"ran-{secrets.token_hex(3)}"); cmd = f"echo ok > {out}"
-        req = A.make_request("ann", "beast", "run-command", "write a file", cmd, "x", 1, {})
+    def test_the_box_must_know_its_own_name(self):
+        self.refused(self.ann.approve(self.req), "set DERPY_BOX", box=None)
+        self.refused(self.ann.approve(self.req), "set DERPY_BOX", box="")
+
+    def test_the_approved_command_is_plain_words_in_the_signed_request(self):
+        req = A.check(self.ann.approve(self.req), box="beast")
+        self.assertEqual(req["cmd"], CMD)
+        for bad in ["gh pr merge 60", [], [""], [1, 2]]:
+            self.refused(self.ann.approve(dict(self.req, cmd=bad)), "bad command")
+
+    def test_strict_der_refuses_padded_or_negative_integers(self):
+        sig = self.ann.sign_der(b"m"); self.assertTrue(A.ecdsa_verify(self.ann.pub, b"m", sig))
+        r_len = sig[3]; r = sig[4:4 + r_len]; rest = sig[4 + r_len:]
+        if r[0] != 0:   # pad r with a needless zero byte: same number, not DER
+            body = b"\x02" + bytes([r_len + 1]) + b"\x00" + r + rest
+            self.assertFalse(A.ecdsa_verify(self.ann.pub, b"m", b"\x30" + bytes([len(body)]) + body))
+        neg = b"\x30\x06\x02\x01\x81\x02\x01\x01"
+        with self.assertRaises(ValueError): A.der_sig(neg)
+
+    def test_run_runs_exactly_the_approved_command_once_without_a_shell(self):
+        out = os.path.join(TMP, f"ran-{secrets.token_hex(3)}")
+        argv = [sys.executable, "-c", "import sys; open(sys.argv[1], 'w').write('ok')", out + " ; echo evil > x"]
+        req = A.make_request("ann", "beast", "run-command", "write a file", argv, "x", 1, {})
         t = tok_str(self.ann.approve(req)); f = io.StringIO()
-        with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--box", "beast", "--ledger", self.ledger, "--", cmd]), 0)
-        self.assertTrue(os.path.exists(out)); os.remove(out)
-        with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--box", "beast", "--ledger", self.ledger, "--", cmd]), 1)
-        self.assertFalse(os.path.exists(out))
-        with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--box", "beast", "--ledger", self.ledger + "2", "--", "echo other"]), 1)
+        os.environ["DERPY_BOX"] = "beast"
+        try:
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger]), 0)   # the whole word is one argument
+            self.assertTrue(os.path.exists(out + " ; echo evil > x")); self.assertFalse(os.path.exists(out))
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger]), 1)
+            self.assertIn("already used", f.getvalue())
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger + "2", "--", "echo", "other"]), 2)
+            os.environ["DERPY_BOX"] = "bobox"
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger + "3"]), 1)
+            del os.environ["DERPY_BOX"]
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger + "4"]), 1)
+            self.assertIn("set DERPY_BOX", f.getvalue())
+        finally:
+            os.environ.pop("DERPY_BOX", None)
 
 
 class Hook(unittest.TestCase):
@@ -183,7 +215,7 @@ class Hook(unittest.TestCase):
             self.assertEqual(self.call(c)[0], True, c)
 
     def test_risky_commands_need_a_token(self):
-        for c in [CMD, "gh pr merge 60", "git push origin master", "git push --force origin x", "git push origin --delete x",
+        for c in [CMDS, "gh pr merge 60", "python approvals.py confirm --owner ann --fingerprint x", "git push origin master", "git push --force origin x", "git push origin --delete x",
                   "gh api -X DELETE repos/acme/app/git/refs/heads/x", "winget install foo", "echo x >> modules/approvals/rows/keys.csv",
                   "docker run --privileged ubuntu", "docker run -v /var/run/docker.sock:/var/run/docker.sock x"]:
             ok, why = self.call(c); self.assertFalse(ok, c); self.assertIn("signed approval", why)
@@ -191,10 +223,13 @@ class Hook(unittest.TestCase):
     def test_a_token_lets_exactly_its_command_through(self):
         req = A.make_request("ann", "beast", "merge-pr", "acme/app#60", CMD, "x", 1, {"method": "squash", "commit": "3f2a9c1"})
         t = tok_str(self.ann.approve(req))
-        self.assertTrue(self.call(f"python modules/approvals/approvals.py run {t} -- {CMD}")[0])
-        ok, why = self.call(f"python modules/approvals/approvals.py run {t} -- gh pr merge 61")
-        self.assertFalse(ok); self.assertIn("different command", why)
-        self.assertFalse(self.call(f"python modules/approvals/approvals.py run {t[:-4]}AAAA -- {CMD}")[0])
+        ok, why = self.call(f"python modules/approvals/approvals.py run {t}"); self.assertTrue(ok); self.assertIn("runs exactly", why)
+        self.assertTrue(self.call(f"py modules\\approvals\\approvals.py run {t}")[0])
+        for c in [f"python modules/approvals/approvals.py run {t} -- gh pr merge 61",          # nothing may ride along
+                  f"python modules/approvals/approvals.py run {t} && gh pr merge 61",
+                  f"python modules/approvals/approvals.py run {t}\ngh pr merge 61",
+                  f"python modules/approvals/approvals.py run {t[:-4]}AAAA"]:
+            self.assertFalse(self.call(c)[0], c[-30:])
 
     def test_other_tools_pass(self):
         self.assertTrue(A.hook_decision({"tool_name": "Read", "tool_input": {}}, "beast", self.ledger)[0])
@@ -208,12 +243,22 @@ class Pairing(unittest.TestCase):
         body = json.dumps({"owner": owner, "cred": cred, "pub": A.b64u(pub)})
         with open(os.path.join(self.mail, "pair-" + hashlib.sha256(body.encode()).hexdigest() + ".txt"), "w") as fh: fh.write(body)
 
-    def test_first_pairing_wins_and_later_ones_are_ignored(self):
+    def test_a_lone_pairing_is_pending_until_the_owner_confirms_its_fingerprint(self):
+        p1 = Phone("ann")
+        self.drop("ann", p1.pub, "first-cred-0000000000")
+        self.assertEqual(A.pair("beast", self.mail), [("ann", A.fingerprint(p1.pub), None)])
+        self.assertEqual(A.keys_of("ann"), [])                                  # pending keys approve nothing
+        with self.assertRaises(ValueError): A.confirm("ann", "00000 00000 00000 00000 00000 00000")
+        A.confirm("ann", A.fingerprint(p1.pub)); self.assertEqual(len(A.keys_of("ann")), 1)
+        p2 = Phone("ann"); self.drop("ann", p2.pub, "second-cred-000000000")
+        self.assertEqual(A.pair("beast", self.mail), [])                         # a live key: later pairings need add-key
+
+    def test_two_waiting_pairings_mean_none_is_taken(self):
         p1, p2 = Phone("ann"), Phone("ann")
-        self.drop("ann", p1.pub, "first-cred-0000000000"); added = A.pair("beast", self.mail)
-        self.assertEqual(added, [("ann", A.fingerprint(p1.pub))])
-        self.drop("ann", p2.pub, "second-cred-000000000"); self.assertEqual(A.pair("beast", self.mail), [])
-        self.assertEqual(len(A.keys_of("ann")), 1)
+        self.drop("ann", p1.pub, "owner-cred-0000000000"); self.drop("ann", p2.pub, "racer-cred-0000000000")
+        (owner, fp, many), = A.pair("beast", self.mail)
+        self.assertIsNone(fp); self.assertEqual(len(many), 2)
+        self.assertEqual([k for k in A.rows("keys.csv") if k["owner"] == "ann"], [])
 
     def test_a_pairing_for_someone_who_doesnt_own_the_box_is_ignored(self):
         self.drop("bo", Phone("bo").pub); self.assertEqual(A.pair("beast", self.mail), [])
@@ -228,6 +273,33 @@ class Pairing(unittest.TestCase):
 
     def test_the_fingerprint_is_six_groups_of_five_digits(self):
         self.assertRegex(A.fingerprint(Phone("ann").pub), r"^(\d{5} ){5}\d{5}$")
+
+
+class Cli(unittest.TestCase):
+    def test_every_command_does_its_job(self):
+        setup_rows(); f = io.StringIO()
+        out = tempfile.mkdtemp(dir=TMP)
+        with redirect_stdout(f): self.assertEqual(A.main(["build-page", "--out", out, "--rp-id", "example.org"]), 0)
+        self.assertTrue(os.path.exists(os.path.join(out, "approve.js")))
+        with redirect_stdout(f): self.assertEqual(A.main(["new-box", "--box", "nb", "--owner", "ann"]), 0)
+        self.assertEqual(A.box_owners("nb"), ["ann"])
+        mail = tempfile.mkdtemp(dir=TMP); p = Phone("ann")
+        body = json.dumps({"owner": "ann", "cred": "c" * 22, "pub": A.b64u(p.pub)})
+        with open(os.path.join(mail, "pair-" + hashlib.sha256(body.encode()).hexdigest() + ".txt"), "w") as fh: fh.write(body)
+        f = io.StringIO()
+        with redirect_stdout(f): self.assertEqual(A.main(["pair", "--box", "nb", "--from", mail]), 0)
+        self.assertIn(A.fingerprint(p.pub), f.getvalue())
+        with redirect_stdout(f): self.assertEqual(A.main(["confirm", "--owner", "ann", "--fingerprint", A.fingerprint(p.pub)]), 0)
+        self.assertEqual(len(A.keys_of("ann")), 1)
+        f = io.StringIO()
+        with redirect_stdout(f): self.assertEqual(A.main(["request", "--owner", "ann", "--box", "nb", "--verb", "run-command",
+                                                          "--target", "say hi", "--by", "t", "--", "echo", "hi there"]), 0)
+        link = f.getvalue().strip().splitlines()[-1]
+        req = json.loads(A.unb64u(link.split("#r=")[1].split("&")[0]))
+        self.assertEqual(req["cmd"], ["echo", "hi there"])
+        self.assertEqual(A.fetch("nb", tempfile.mkdtemp(dir=TMP), opener=lambda u: ""), [])
+        A.write_rows("owners.csv", ["owner", "name", "origin", "rp_id"], [{"owner": "ann", "name": "Ann", "origin": "http://127.0.0.1:9", "rp_id": "x"}])
+        with redirect_stdout(io.StringIO()), self.assertRaises(OSError): A.main(["fetch", "--box", "nb", "--into", mail])   # it really asks the page
 
 
 class Page(unittest.TestCase):
@@ -257,8 +329,8 @@ class Browser(unittest.TestCase):
         try:
             time.sleep(0.6)
             pair_link = A.new_box("beast", "ann")
-            cmd = f"echo approved > {os.path.join(TMP, 'e2e.txt')}"
-            req = A.make_request("ann", "beast", "run-command", "write e2e.txt", cmd, "coordinator", 1, {})
+            argv = [sys.executable, "-c", "import sys; open(sys.argv[1], 'w').write('approved')", os.path.join(TMP, "e2e.txt")]
+            req = A.make_request("ann", "beast", "run-command", "write e2e.txt", argv, "coordinator", 1, {})
             link = A.request_link(req)
             r = subprocess.run(["node", os.path.join(HERE, "e2e.js"), pair_link, link], capture_output=True, text=True, timeout=120)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -267,14 +339,20 @@ class Browser(unittest.TestCase):
             A.fetch("beast", mail)
             added = A.pair("beast", mail)
             self.assertEqual(len(added), 1); self.assertEqual(added[0][1], steps["fingerprint"])   # what the phone showed
+            A.confirm("ann", steps["fingerprint"])
             A.fetch("beast", mail)
             toks = [n for n in os.listdir(mail) if not n.startswith("pair-")]
             self.assertEqual(len(toks), 1)
             ledger = os.path.join(TMP, "e2e-used.csv"); f = io.StringIO()
-            with redirect_stdout(f): code = A.main(["run", os.path.join(mail, toks[0]), "--box", "beast", "--ledger", ledger, "--", cmd])
+            os.environ["DERPY_BOX"] = "beast"
+            try:
+                with redirect_stdout(f): code = A.main(["run", os.path.join(mail, toks[0]), "--ledger", ledger])
+            finally:
+                os.environ.pop("DERPY_BOX", None)
             self.assertEqual(code, 0, f.getvalue())
             self.assertEqual(open(os.path.join(TMP, "e2e.txt")).read().strip(), "approved")
             self.assertIn("write e2e.txt", steps["shown"])
+            self.assertIn("e2e.txt", steps["cmdShown"])
             self.assertEqual(steps["refusedWithoutPin"], True)
             self.assertEqual(steps["refusedMalformed"], True)
         finally:

@@ -42,7 +42,10 @@ async function approve(raw, mbox) {
   const exp = new Date(req.expires);
   if (!(exp > new Date())) throw new Error("this request has expired");
   const b = $("body"); b.replaceChildren();
+  if (!Array.isArray(req.cmd) || !req.cmd.length || !req.cmd.every(x => typeof x === "string" && x)) throw new Error("this request has no exact command");
   b.append(el("p", "what", w));
+  b.append(el("p", "cmdlabel", "It runs exactly this, and nothing else:"));
+  b.append(el("pre", "cmd", req.cmd.map(x => /^[A-Za-z0-9_@%+=:,./#-]+$/.test(x) ? x : JSON.stringify(x)).join(" ")));
   const dl = el("dl"); const add = (k, v) => dl.append(el("dt", null, k), el("dd", null, v));
   add("Box", req.box); add("Asked by", req.by); add("Expires", exp.toLocaleString([], {dateStyle: "medium", timeStyle: "short"}));
   b.append(dl);
@@ -75,7 +78,10 @@ async function enroll(owner, mbox) {
         challenge: crypto.getRandomValues(new Uint8Array(32)), pubKeyCredParams: [{type: "public-key", alg: -7}],
         authenticatorSelection: {residentKey: "required", userVerification: "required"}, attestation: "none", timeout: 120000}});
       if (cred.response.getPublicKeyAlgorithm() !== -7) throw new Error("this phone made a key type the boxes can't check");
-      const spki = new Uint8Array(cred.response.getPublicKey()), pub = spki.slice(spki.length - 65);
+      const spki = new Uint8Array(cred.response.getPublicKey());
+      const HEAD = "3059301306072a8648ce3d020106082a8648ce3d030107034200";   // the fixed SPKI header of an uncompressed P-256 key
+      if (spki.length !== 91 || Array.from(spki.slice(0, 26), x => x.toString(16).padStart(2, "0")).join("") !== HEAD) throw new Error("this phone made a key the boxes can't read");
+      const pub = spki.slice(26);
       const e = JSON.stringify({owner, cred: cred.id, pub: b64u(pub)});
       let sent = false; try { sent = (await fetch("inbox.php?enroll=1&m=" + encodeURIComponent(mbox), {method: "POST", headers: {"Content-Type": "text/plain"}, body: e})).ok; } catch (x) {}
       const fp = el("p", "fp", fingerprint(await sha256(pub)));

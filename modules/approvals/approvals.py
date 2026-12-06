@@ -4,21 +4,23 @@
 An approval is a canonical JSON request signed by the owner's passkey (WebAuthn, ES256) on the owner's own
 approval page. Anything else, such as an agent relaying "the owner said so", is information only.
 
-    approvals.py request --owner will --box beast --verb merge-pr --target Free-William/Derpybase#60 \
-                         --cmd "gh api -X PUT repos/Free-William/Derpybase/pulls/60/merge ..." --by coordinator
+    approvals.py request --owner will --box beast --verb merge-pr --target Free-William/Derpybase#60 --by coordinator \
+                         -- gh api -X PUT repos/Free-William/Derpybase/pulls/60/merge -f merge_method=squash
+    (the words after -- are the exact command: signed, shown to the owner in full, and run without a shell)
     approvals.py verify TOKEN [--box beast]           # TOKEN: a derpy-approval:... string, or a file holding one
-    approvals.py run TOKEN -- COMMAND ...             # verify, check COMMAND is the one approved, use it up, run it
+    approvals.py run TOKEN                            # verify (box from DERPY_BOX), use it up, run exactly the approved command
     approvals.py hook                                 # a Claude Code PreToolUse hook (reads the tool call on stdin)
     approvals.py new-box --box beast --owner will    # give a box a mailbox; prints the pairing link
     approvals.py fetch --box beast --into DIR        # collect approvals and pairings from the mailbox
-    approvals.py pair --box beast --from DIR         # take the first pairing per owner; prints the fingerprint
+    approvals.py pair --box beast --from DIR         # a lone pairing per owner becomes a pending key; prints its fingerprint
+    approvals.py confirm --owner will --fingerprint "..."   # the owner saw the same digits on the phone: key goes live
     approvals.py build-page --out DIR                # the shared page folder, ready to upload
     approvals.py fingerprint                          # the fingerprints of the owners' keys, to read out loud
 
 Standard library only, so it runs in portable DERPYBase on any box. Owners, boxes, verbs and the guarded
 commands are rows (rows/*.csv); nothing here names a particular person or domain.
 """
-import argparse, base64, csv, hashlib, json, os, re, secrets, shlex, subprocess, sys, time
+import argparse, base64, csv, hashlib, json, os, re, secrets, subprocess, sys, time
 from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -68,7 +70,9 @@ def der_sig(sig):
         if sig[i] != 0x02: raise ValueError("bad signature")
         n = sig[i + 1]
         if n == 0 or n > 33: raise ValueError("bad signature")
-        return int.from_bytes(sig[i + 2:i + 2 + n], "big"), i + 2 + n
+        b = sig[i + 2:i + 2 + n]
+        if len(b) != n or b[0] & 0x80 or (n > 1 and b[0] == 0 and not b[1] & 0x80): raise ValueError("bad signature")  # no negatives, no padding
+        return int.from_bytes(b, "big"), i + 2 + n
     if len(sig) < 8 or sig[0] != 0x30 or sig[1] != len(sig) - 2: raise ValueError("bad signature")
     r, i = int_at(2)
     s, i = int_at(i)
@@ -156,14 +160,17 @@ def render(req, vs=None):
 
 
 # ---------------------------------------------------------------- requests
-def make_request(owner, box, verb, target, cmd, by, hours=1.0, params=None, at=None):
+def make_request(owner, box, verb, target, argv, by, hours=1.0, params=None, at=None):
+    """argv: the exact command as a list of strings. It is signed and shown in plain text, and run without a shell."""
+    if isinstance(argv, str) or not argv or not all(isinstance(x, str) and x for x in argv):
+        raise ValueError("argv must be a non-empty list of non-empty strings")
     vs = verbs()
     if verb not in vs: raise ValueError(f"unknown verb {verb!r}; the verbs are rows in verbs.csv")
     limit = min(MAX_HOURS, float(vs[verb].get("max_hours") or MAX_HOURS))
     if not 0 < hours <= limit: raise ValueError(f"{verb} approvals last at most {limit:g} hours")
     at = at or now()
     req = {"v": VERSION, "id": secrets.token_hex(16), "owner": owner, "box": box, "verb": verb, "target": target,
-           "cmd": cmd_hash(cmd), "params": dict(params or {}), "by": by,
+           "cmd": list(argv), "params": dict(params or {}), "by": by,
            "issued": stamp(at), "expires": stamp(at + timedelta(hours=hours))}
     return req
 
@@ -208,7 +215,8 @@ def check(token, box=None, at=None, ledger=None):
     if not isinstance(req["params"], dict): raise Refused("request fields are wrong")
     o = owners().get(req["owner"])
     if not o: raise Refused(f"unknown owner {req['owner']}")
-    want_box = box or req["box"]
+    if not box: raise Refused("this box doesn't know its own name: set DERPY_BOX")
+    want_box = box
     if req["box"] != want_box: raise Refused(f"approval is for box {req['box']}, not {want_box}")
     if req["owner"] not in box_owners(want_box): raise Refused(f"{req['owner']} doesn't own box {want_box}")
     v = verbs().get(req["verb"])
@@ -222,7 +230,8 @@ def check(token, box=None, at=None, ledger=None):
     if at < issued - timedelta(minutes=5): raise Refused("issued in the future")
     if at >= expires: raise Refused("expired")
     if not re.fullmatch(r"[0-9a-f]{32}", str(req["id"])): raise Refused("bad id")
-    if not re.fullmatch(r"[0-9a-f]{64}", str(req["cmd"])): raise Refused("bad command hash")
+    if not isinstance(req["cmd"], list) or not req["cmd"] or not all(isinstance(x, str) and x for x in req["cmd"]):
+        raise Refused("bad command")
     # WebAuthn
     try:
         cd = json.loads(cdj)
@@ -245,12 +254,16 @@ def check(token, box=None, at=None, ledger=None):
 
 
 def used(ledger):
-    if not os.path.exists(ledger): return set()
-    with open(ledger, encoding="utf-8") as fh:
-        return {line.split(",", 1)[0] for line in fh if line.strip()}
+    """Ids used: the ledger's lines and the exclusive markers (a crash between the two still counts as used)."""
+    out = set()
+    if os.path.exists(ledger):
+        with open(ledger, encoding="utf-8") as fh:
+            out |= {line.split(",", 1)[0] for line in fh if line.strip()}
+    if os.path.isdir(ledger + ".d"): out |= set(os.listdir(ledger + ".d"))
+    return out
 
 
-def consume(ledger, req, cmd):
+def consume(ledger, req):
     """Mark the approval used. Exclusive create of a marker makes two racing runs fail safe."""
     d = ledger + ".d"; os.makedirs(d, exist_ok=True)
     try:
@@ -259,10 +272,7 @@ def consume(ledger, req, cmd):
         raise Refused("already used")
     os.close(fd)
     with open(ledger, "a", encoding="utf-8") as fh:
-        fh.write(f"{req['id']},{stamp(now())},{req['owner']},{req['box']},{req['verb']},{req['target']},{cmd_hash(cmd)}\n")
-
-
-def covers(req, cmd): return req["cmd"] == cmd_hash(cmd)
+        fh.write(f"{req['id']},{stamp(now())},{req['owner']},{req['box']},{req['verb']},{req['target']},{cmd_hash(json.dumps(req['cmd']))}\n")
 
 
 # ---------------------------------------------------------------- hook
@@ -273,7 +283,7 @@ def guarded(cmd):
     return None
 
 
-RUN_RE = re.compile(r"^\s*python3?\s+\S*approvals\.py\s+run\s+(\S+)\s+--\s+(.+)$", re.S)
+RUN_RE = re.compile(r"^\s*(?:python3?|py)\s+\S*approvals\.py\s+run\s+(\S+)\s*$")
 
 
 def hook_decision(call, box, ledger, at=None):
@@ -282,17 +292,15 @@ def hook_decision(call, box, ledger, at=None):
     cmd = (call.get("tool_input") or {}).get("command", "")
     m = RUN_RE.match(cmd)
     if m:
-        inner = m.group(2)
         try:
             req = check(load_token(m.group(1)), box=box, at=at, ledger=ledger)
         except Refused as e:
             return False, f"approval refused: {e}"
-        if not covers(req, inner): return False, "approval refused: the approved command is a different command"
-        return True, f"approved by {req['owner']} ({req['verb']} {req['target']})"
+        return True, f"approved by {req['owner']} ({req['verb']} {req['target']}): runs exactly {req['cmd']}"
     g = guarded(cmd)
     if g:
         return False, (f"'{g['what']}' needs the owner's signed approval. Ask for one with approvals.py request, "
-                       f"then run it as: python approvals.py run TOKEN -- <the exact command>")
+                       f"then run it as: python approvals.py run TOKEN (it runs exactly the approved command)")
     return True, ""
 
 
@@ -357,24 +365,44 @@ def fetch(box, into, opener=None):
 
 
 def pair(box, folder):
-    """Take a pairing from the box's fetched mail, only for an owner of this box who has no key yet. Later keys need
-    a signed approval (verb add-key), so an agent racing the owner gets at most a pairing the fingerprint check catches."""
-    added = []
+    """Turn the box's fetched pairings into PENDING keys. A key starts pending and does nothing until the owner confirms
+    its fingerprint (confirm). If more than one pairing waits for an owner, none is taken, so nobody wins by racing or
+    by grinding a file name: the owner sees the warning and pairs again."""
+    found = {}
     for name in sorted(os.listdir(folder)):
         if not name.startswith("pair-"): continue
         with open(os.path.join(folder, name), encoding="utf-8") as fh:
             try: e = json.loads(fh.read())
             except json.JSONDecodeError: continue
+        if not isinstance(e, dict): continue
         try: pub = unb64u(e["pub"])
         except (ValueError, KeyError, TypeError): continue
         if e.get("owner") not in box_owners(box) or keys_of(e["owner"]): continue
         if len(pub) != 65 or pub[0] != 4 or not on_curve((int.from_bytes(pub[1:33], "big"), int.from_bytes(pub[33:], "big"))): continue
         if not re.fullmatch(r"[A-Za-z0-9_-]{16,400}", str(e.get("cred", ""))): continue
-        items = rows("keys.csv")
-        items.append({"owner": e["owner"], "cred": e["cred"], "pub": pub.hex(), "enrolled": stamp(now()), "revoked": ""})
-        write_rows("keys.csv", ["owner", "cred", "pub", "enrolled", "revoked"], items)
-        added.append((e["owner"], fingerprint(pub)))
-    return added
+        found.setdefault(e["owner"], {})[pub] = e["cred"]
+    out = []
+    items = [k for k in rows("keys.csv") if not (k["revoked"] == "pending" and k["owner"] in found)]
+    for owner, cands in found.items():
+        if len(cands) != 1:
+            out.append((owner, None, sorted(fingerprint(p) for p in cands))); continue
+        pub, cred = next(iter(cands.items()))
+        items.append({"owner": owner, "cred": cred, "pub": pub.hex(), "enrolled": stamp(now()), "revoked": "pending"})
+        out.append((owner, fingerprint(pub), None))
+    write_rows("keys.csv", ["owner", "cred", "pub", "enrolled", "revoked"], items)
+    return out
+
+
+def confirm(owner, fp):
+    """The owner read the same fingerprint on their phone: make that pending key live. A guarded step (guards.csv)."""
+    items = rows("keys.csv"); hit = None
+    for k in items:
+        if k["owner"] == owner and k["revoked"] == "pending" and fingerprint(bytes.fromhex(k["pub"])) == " ".join(fp.split()):
+            hit = k
+    if not hit: raise ValueError("no pending key for that owner with that fingerprint")
+    hit["revoked"] = ""
+    write_rows("keys.csv", ["owner", "cred", "pub", "enrolled", "revoked"], items)
+    return hit
 
 
 # ---------------------------------------------------------------- cli
@@ -382,13 +410,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("request"); r.add_argument("--owner", required=True); r.add_argument("--box", required=True)
-    r.add_argument("--verb", required=True); r.add_argument("--target", required=True); r.add_argument("--cmd", required=True)
+    r.add_argument("--verb", required=True); r.add_argument("--target", required=True)
     r.add_argument("--by", required=True); r.add_argument("--hours", type=float, default=1.0)
     r.add_argument("--param", action="append", default=[], help="k=v, shown on the page")
-    v = sub.add_parser("verify"); v.add_argument("token"); v.add_argument("--box")
+    v = sub.add_parser("verify"); v.add_argument("token"); v.add_argument("--box", default=os.environ.get("DERPY_BOX"))
     v.add_argument("--ledger", default=os.environ.get("DERPY_APPROVAL_LEDGER"))
-    u = sub.add_parser("run"); u.add_argument("token")
-    u.add_argument("--box", default=os.environ.get("DERPY_BOX"))
+    u = sub.add_parser("run"); u.add_argument("token")   # the box's name comes only from its environment (DERPY_BOX)
     u.add_argument("--ledger", default=os.environ.get("DERPY_APPROVAL_LEDGER", os.path.join(HERE, "used.csv")))
     h = sub.add_parser("hook"); h.add_argument("--box", default=os.environ.get("DERPY_BOX"))
     h.add_argument("--ledger", default=os.environ.get("DERPY_APPROVAL_LEDGER", os.path.join(HERE, "used.csv")))
@@ -396,6 +423,7 @@ def main(argv=None):
     nb = sub.add_parser("new-box"); nb.add_argument("--box", required=True); nb.add_argument("--owner", required=True)
     fe = sub.add_parser("fetch"); fe.add_argument("--box", required=True); fe.add_argument("--into", required=True)
     pa = sub.add_parser("pair"); pa.add_argument("--box", required=True); pa.add_argument("--from", dest="src", required=True)
+    co = sub.add_parser("confirm"); co.add_argument("--owner", required=True); co.add_argument("--fingerprint", required=True)
     sub.add_parser("fingerprint")
     argv = list(sys.argv[1:] if argv is None else argv)
     rest = argv[argv.index("--") + 1:] if "--" in argv else []    # everything after -- is the command, untouched
@@ -404,7 +432,8 @@ def main(argv=None):
 
     if a.cmd == "request":
         params = dict(p.split("=", 1) for p in a.param)
-        req = make_request(a.owner, a.box, a.verb, a.target, a.cmd, a.by, a.hours, params)
+        if not rest: print("give the exact command after --"); return 2
+        req = make_request(a.owner, a.box, a.verb, a.target, rest, a.by, a.hours, params)
         print(render(req)); print(request_link(req)); return 0
     if a.cmd == "verify":
         try:
@@ -413,16 +442,17 @@ def main(argv=None):
             print("REFUSED:", e); return 1
         print("OK:", req["owner"], "approved", render(req), "| id", req["id"], "| expires", req["expires"]); return 0
     if a.cmd == "run":
-        if not rest: print("REFUSED: no command"); return 2
-        cmd = rest[0] if len(rest) == 1 else shlex.join(rest)
+        if rest: print("REFUSED: run takes only the token; it runs exactly the command the owner approved"); return 2
         try:
-            req = check(load_token(a.token), box=a.box, ledger=a.ledger)
-            if not covers(req, cmd): raise Refused("the approved command is a different command")
-            consume(a.ledger, req, cmd)
+            req = check(load_token(a.token), box=os.environ.get("DERPY_BOX"), ledger=a.ledger)
+            consume(a.ledger, req)
         except Refused as e:
             print("REFUSED:", e); return 1
-        print(f"approved by {req['owner']}: {render(req)}", file=sys.stderr)
-        return subprocess.call(cmd, shell=True)
+        print(f"approved by {req['owner']}: {render(req)}: {req['cmd']}", file=sys.stderr)
+        try:
+            return subprocess.call(req["cmd"], shell=False)   # no shell: the approved words are the command, nothing re-parses them
+        except OSError as e:
+            print("could not start the approved command:", e); return 127
     if a.cmd == "hook":
         try:
             call = json.load(sys.stdin)
@@ -431,9 +461,24 @@ def main(argv=None):
         ok, why = hook_decision(call, a.box, a.ledger)
         if not ok: print(why, file=sys.stderr); return 2
         return 0
+    if a.cmd == "build-page":
+        print(build_page(a.out, a.rp_id)); return 0
+    if a.cmd == "new-box":
+        print(new_box(a.box, a.owner)); return 0
+    if a.cmd == "fetch":
+        got = fetch(a.box, a.into); print(len(got), "new"); [print(g) for g in got]; return 0
+    if a.cmd == "pair":
+        for o, fp, many in pair(a.box, a.src):
+            if fp: print(f"pending key for {o} on {a.box}. Fingerprint, to compare with the phone: {fp}")
+            else: print(f"WARNING: {len(many)} pairings wait for {o}; none taken. Ask {o} to pair again. Fingerprints: {many}")
+        return 0
+    if a.cmd == "confirm":
+        try: confirm(a.owner, a.fingerprint)
+        except ValueError as e: print("REFUSED:", e); return 1
+        print("key confirmed for", a.owner); return 0
     if a.cmd == "fingerprint":
         for k in rows("keys.csv"):
-            print(k["owner"], k["cred"][:12], fingerprint(bytes.fromhex(k["pub"])), "(revoked)" if k.get("revoked") else "")
+            print(k["owner"], k["cred"][:12], fingerprint(bytes.fromhex(k["pub"])), f"({k['revoked']})" if k.get("revoked") else "")
         return 0
 
 

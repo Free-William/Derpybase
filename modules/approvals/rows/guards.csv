@@ -8,3 +8,4 @@ pattern,what
 "\b(winget|choco)\s+install\b",install software on the box
 "modules[/\\]approvals[/\\]rows|DERPY_APPROVAL_ROWS|\.claude[/\\]settings",change who can approve
 "\bdocker\b.*(--privileged|docker\.sock)",give a container the whole host
+"approvals\.py\s+(confirm|pair|new-box)\b",change who can approve

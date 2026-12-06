@@ -28,6 +28,7 @@ const [pairLink, reqLink] = process.argv.slice(2);
   await cdp.send('WebAuthn.setUserVerified', {authenticatorId, isUserVerified: true});
   await page.goto('about:blank'); await page.goto(reqLink); await page.waitForSelector('.what');
   out.shown = (await page.textContent('.what')).trim();
+  out.cmdShown = (await page.textContent('pre.cmd')).trim();
   await page.click('button:not(.ghost)'); await page.waitForSelector('.msg', {timeout: 15000});
   out.result = (await page.textContent('.msg')).trim();
   out.errors = errs;

@@ -13,6 +13,8 @@ const M = [
   ['confirmed blank kept as confirmed', "if ((st === 'ok' || st === 'partial') && v == null) st = 'none';", ''],
   ['unknown word read as confirmed', "if (!st) { st = 'unknown';", "if (!st) { st = 'ok';"],
   ['unknown word not reported', "if (unknownWords.size) notes.push", "if (false) notes.push"],
+  ['Power BI summarized companion names not found', "|| find(unsummarized(m) + ' state'), h", ", h"],
+  ['summarized name beats the exact companion', "const s = find(P.bare(m) + ' state') || find(unsummarized(m) + ' state')", "const s = find(unsummarized(m) + ' state') || find(P.bare(m) + ' state')"],
   ['missing state field not reported', "if (missing.length) notes.push", "if (false) notes.push"],
   ['repeated axis value not reported', "if (dup) notes.push", "if (false) notes.push"],
   ['blank read as zero', "if (isNull(v) || typeof v === 'boolean') return null;", "if (isNull(v)) return 0;"],

@@ -318,3 +318,18 @@ header > .rw-transport{order:4;flex-basis:100%;gap:8px 10px}
 .rw-skip{position:absolute;left:8px;top:-60px;z-index:400;padding:8px 14px;border-radius:8px;background:#fff;color:#2a2190;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .rw-skip:focus{top:8px;outline:2px solid #2a2190;outline-offset:2px}
 .rw-gridwrap:focus{outline:none}
+
+/* review fix 6: tap tempo, the shortcuts button and sheet, a number box that refuses a bad value */
+.rw-transport .rw-tap{padding:3px 8px;min-width:46px;font-variant-numeric:tabular-nums}
+.rw-transport .rw-help{padding:3px 0;width:30px;font-weight:700}
+.rw-transport input.rw-bad{border-color:#ff9b8a;box-shadow:0 0 0 2px #ff9b8a}
+.rw-keys{max-width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;padding:16px 18px;border:1px solid var(--f-line,#e4e2dc);border-radius:12px;background:var(--f-panel,#fff);color:var(--f-ink,#1c1c21);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.rw-keys::backdrop{background:rgba(10,10,20,.45)}
+.rw-keys h2{margin:0 0 10px;font-size:16px}
+.rw-keys table{border-collapse:collapse;width:100%;font-size:13px}
+.rw-keys th,.rw-keys td{text-align:left;vertical-align:top;padding:5px 8px;border-bottom:1px solid var(--f-line2,#efede8)}
+.rw-keys th{font-weight:400;white-space:nowrap}
+.rw-keys kbd{display:inline-block;min-width:20px;padding:1px 5px;border:1px solid var(--f-line,#d8d5cc);border-bottom-width:2px;border-radius:4px;background:var(--f-panel2,#f0efeb);color:var(--f-ink,#1c1c21);font:600 12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
+.rw-keys button{margin-top:10px;padding:5px 16px;border-radius:7px;border:1px solid var(--f-accent,#4b3fd1);background:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);font-weight:700}
+.rw-keys button:focus-visible{outline:2px solid var(--f-ink,#1c1c21);outline-offset:2px}
+@media (max-width:700px){.rw-keys th{white-space:normal}}

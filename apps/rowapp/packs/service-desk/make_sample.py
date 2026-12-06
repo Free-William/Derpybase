@@ -105,6 +105,83 @@ for di, day in enumerate(days, start=2):
         for x in un[:2]:
             add(b, at, x, "category", rnd.choice(["Access", "Hardware", "Software", "Network"]), "triage-bot", "inferred")
 
+# ---- Synthetic depth (added 2026-12-05). Invented, plausible, not accurate: second-line teams, more services and
+# about three times the tickets, plus new fields (site, requester department, users affected, satisfaction score), so
+# the queue, SLA and load views have enough to group and compare. A separate seed, appended after the rows above, so
+# every original row (and every planted bad change) is unchanged. Every synthetic move follows rules.csv.
+syn = random.Random(1205)
+SAG = [("vik", "Vikram Rao", "Network ops"), ("wen", "Wen Li", "Network ops"), ("xan", "Xander Kole", "Endpoint"),
+       ("yas", "Yasmin Haddad", "Endpoint"), ("zoe", "Zoe Ferreira", "Apps support"), ("abe", "Abe Morales", "Apps support")]
+for a, n2, team in SAG:
+    for k2, v in (("kind", "agent"), ("name", n2), ("team", team)):
+        add(b0, t0, "agent:" + a, k2, v, "HR roster")
+SSV = {"Printers": ("Hardware", ["Printer jam on floor 2", "Can't add printer", "Scan to email broken"], "Endpoint"),
+       "Phones": ("Hardware", ["Desk phone no dial tone", "Voicemail PIN reset", "Softphone echo"], "Endpoint"),
+       "CRM": ("Software", ["CRM report times out", "Need CRM admin access", "CRM duplicates on import"], "Apps support"),
+       "File shares": ("Access", ["Can't open team drive", "Need access to finance share", "Share out of space"], "Apps support"),
+       "Video calls": ("Software", ["Camera not detected", "Room system won't join", "Screen share black"], "Endpoint"),
+       "Firewall": ("Network", ["Site blocked by mistake", "Port request for vendor", "Firewall rule review"], "Network ops")}
+for sname in SSV:
+    sid = "service:" + sname.lower().replace(" ", "-")
+    add(b0, t0, sid, "kind", "service", "service catalogue")
+    add(b0, t0, sid, "name", sname, "service catalogue")
+ALLSV = {k2: (v[0], v[1], "Service desk") for k2, v in TOPIC.items()}
+ALLSV.update({k2: (v[0], v[1], v[2]) for k2, v in SSV.items()})
+TEAM_AG = {}
+for a, _, team in SAG:
+    TEAM_AG.setdefault(team, []).append(a)
+TEAM_AG["Service desk"] = [a for a, _ in AG]
+SITES = ["HQ", "HQ", "HQ", "Riverside", "Riverside", "Northgate", "Remote", "Remote"]
+DEPTS = ["Finance", "Sales", "Engineering", "Operations", "People", "Legal", "Marketing", "Support"]
+stk, sn = {}, 5000
+for di, day in enumerate(days, start=2):
+    b, at = "%02d-updates-%s" % (di, day.isoformat()), day.isoformat() + "T18:00"
+    ib, iat = "%02d-intake-%s" % (di, day.isoformat()), day.isoformat() + "T17:00"
+    for _ in range(syn.randint(4, 9)):
+        sn += 1
+        tid = "ticket:INC-%d" % sn
+        svc = syn.choice(list(ALLSV))
+        cat, titles, team = ALLSV[svc]
+        hr = syn.randint(7, 16)
+        pr = syn.choice(["P1", "P2", "P2", "P3", "P3", "P3", "P3", "P4", "P4"])
+        stk[tid] = {"status": "New", "assignee": "", "opened": "%sT%02d:%02d" % (day, hr, syn.randint(0, 59)), "team": team,
+                    "pace": syn.choice([.9, .95, 1]) if pr in ("P1", "P2") else syn.choice([.7, .8, .9])}
+        for k2, v in (("kind", "ticket"), ("title", syn.choice(titles)), ("status", "New"), ("priority", pr),
+                      ("channel", syn.choice(["Email", "Portal", "Portal", "Phone", "Chat", "Chat"])),
+                      ("category", cat if syn.random() < .75 else ""), ("requester", "staff-%03d" % syn.randint(1, 900)),
+                      ("assignee", ""), ("opened", stk[tid]["opened"]), ("resolved_at", ""), ("resolution", ""),
+                      ("site", syn.choice(SITES)), ("department", syn.choice(DEPTS)),
+                      ("users_affected", str(syn.choice([1, 1, 1, 1, 2, 3, 8, 25, 120]) if pr != "P1" else syn.choice([40, 150, 600])))):
+            add(ib, iat, tid, k2, v, "intake")
+        edge(ib, iat, "edge:%s:svc" % tid, tid, "for_service", "service:" + svc.lower().replace(" ", "-"), "intake")
+    for tid in sorted(stk):
+        t = stk[tid]
+        if t["status"] == "Closed" or t["opened"][:10] == str(day) and t["status"] != "New" or syn.random() > t["pace"]:
+            continue
+        s = "agent update %s" % day
+        if t["status"] == "New":
+            t["assignee"] = syn.choice(TEAM_AG[t["team"]])
+            add(b, at, tid, "assignee", "agent:" + t["assignee"], "dispatcher")
+            t["status"] = "Assigned"
+        elif t["status"] == "Assigned":
+            t["status"] = "In progress"
+        elif t["status"] == "In progress":
+            if syn.random() < .18:
+                t["status"] = "Waiting on customer"
+            else:
+                t["status"] = "Resolved"
+                add(b, at, tid, "resolved_at", "%sT%02d:%02d" % (day, syn.randint(9, 17), syn.randint(0, 59)), s)
+                add(b, at, tid, "resolution", syn.choice(["Reset credentials", "Replaced part", "Config fix", "Access granted",
+                                                          "Known issue: workaround sent", "Reinstalled client", "Escalated to vendor; fixed"]), s)
+        elif t["status"] == "Waiting on customer":
+            t["status"] = "In progress"
+        elif t["status"] == "Resolved":
+            t["status"] = "Closed"
+            if syn.random() < .45:   # about half of requesters answer the survey
+                add(b, at, tid, "csat", str(syn.choice([5, 5, 5, 4, 4, 4, 3, 2, 1])), "satisfaction survey")
+        add(b, at, tid, "status", t["status"], s)
+
+rows.sort(key=lambda r: r[1])   # stable: keeps every batch in recorded-time order when synthetic rows open a batch
 with open("rows.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["batch", "learned_at", "entity", "attr", "value", "source", "origin", "valid_from"])

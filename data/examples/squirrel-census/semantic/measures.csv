@@ -1,0 +1,7 @@
+name,label,table,expr,unit,meaning
+sightings,Sightings,fact_sighting,count(sighting_id),sightings,Every sighting (a squirrel may be seen twice; the census counts sightings)
+juvenile_share,Juvenile share,fact_sighting,sum(age = 'Juvenile') / count(age),share,Of sightings with an age recorded
+above_ground_share,Above ground,fact_sighting,sum(location = 'Above Ground') / count(location),share,Of sightings with a location recorded
+avg_height,Average height when up,fact_sighting,avg(height_ft),feet,Measured heights only
+approach_rate,Approached people,fact_sighting,sum(approaches) / count(sighting_id),share,Sightings where the squirrel came up to people
+runs_from_rate,Ran from people,fact_sighting,sum(runs_from) / count(sighting_id),share,Sightings where the squirrel ran from people

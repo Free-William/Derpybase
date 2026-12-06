@@ -91,7 +91,7 @@ async function tableau(browser, {noAudio = false} = {}) {
   await page.waitForFunction(() => window.__rowdy.toy.state.step > 2, null, {timeout: 8000}).catch(() => {});
   await page.waitForTimeout(900);
   d = await state(page);
-  check(`${T}: a click starts sound (the browser's AudioContext runs) and the beat`, d.s.playing && d.s.sound === 'running' && d.s.step >= 0 && d.sound === '');
+  check(`${T}: a click starts sound (the browser's AudioContext runs) and the beat`, d.s.playing && d.s.sound === 'running' && d.s.step >= 0 && /^Sound on\.?$/.test(d.sound));
   await page.evaluate(() => { window.__ctx1 = window.__rowdy.toy.state.sound; });
   const toy1 = await page.evaluate(() => { window.__toy1 = window.__rowdy.toy; return true; });
 
@@ -107,6 +107,8 @@ async function tableau(browser, {noAudio = false} = {}) {
   d = await state(page);
   check(`${T}: a filter that changes the notes plays exactly the rows now allowed`, d.s.notes === drums.length);
   check(`${T}: a filter while it plays keeps the beat going`, d.s.playing);
+  check(`${T}: a filter while it plays keeps the sound on (same toy, rows swapped in, no second click)`, d.s.sound === 'running'
+    && await page.evaluate(() => window.__rowdy.toy === window.__toy1));
 
   // rows the toy can't play are refused in words, the rest still play
   const bad = drums.concat([{pattern: drums[0].pattern, channel: 'tuba', step: '0', velocity: '0.5'}]);
@@ -114,6 +116,10 @@ async function tableau(browser, {noAudio = false} = {}) {
   await page.waitForFunction(() => document.body.dataset.drawn);
   d = await state(page);
   check(`${T}: an unknown channel is refused in words, the rest still play`, d.s.notes === drums.length && d.said.some(t => /tuba/.test(t)) && /1 row not played/.test(d.bar));
+  await page.evaluate(() => { document.querySelector('.rh-said').open = true; });
+  await fire(page, tTable(bad.slice().reverse()));
+  await page.waitForFunction(() => document.body.dataset.drawn);
+  check(`${T}: a redraw with the same rows (a hover) leaves the open list of refused rows open`, await page.evaluate(() => document.querySelector('.rh-said').open));
 
   // only Channel and Step placed
   const two = [['channel', 'Channel'], ['step', 'Step']];
@@ -169,14 +175,21 @@ async function powerbi(browser) {
   await page.waitForFunction(() => window.__rowdy.toy.state.step > 2, null, {timeout: 8000}).catch(() => {});
   await page.waitForTimeout(900);
   d = await state(page);
-  check('Power BI: a click starts sound and the beat', d.s.playing && d.s.sound === 'running' && d.sound === '');
+  check('Power BI: a click starts sound and the beat', d.s.playing && d.s.sound === 'running' && /^Sound on\.?$/.test(d.sound));
   check('Power BI: the bar is one line, so the Play button never moves under the pointer', await page.evaluate(() => { const b = document.querySelector('.rh-bar'); return b.getBoundingClientRect().height < 34; }));
   await page.evaluate(() => { window.__toy1 = window.__rowdy.toy; });
   await update(pView(NOTES), 700);
   check('Power BI: a resize (same notes) keeps the beat playing', await page.evaluate(() => window.__rowdy.toy === window.__toy1 && window.__rowdy.toy.state.playing));
+  const pDrums = NOTES.filter(x => SHIPPED.channels.find(c => c.channel === x.channel).kind === 'drum');
+  await update(pView(pDrums));
+  d = await state(page);
+  check('Power BI: a cross-filter while it plays keeps the beat and the sound (same toy, only the allowed rows)', d.s.playing && d.s.sound === 'running'
+    && d.s.notes === pDrums.length && await page.evaluate(() => window.__rowdy.toy === window.__toy1));
+  await update(pView(NOTES));
   await update(pView(NOTES, {play: {mode: 'pattern', bpm: 132}}));
   d = await state(page);
   const fm = await page.evaluate(() => window.__vis.getFormattingModel());
+  check('Power BI: switching Play to one pattern while it plays keeps the beat going', d.s.playing);
   check('Power BI: the format pane sets one looped pattern and the tempo, and shows them', d.s.mode === 'pattern' && d.s.bpm === 132
     && fm.cards[0].groups[0].slices[0].control.properties.value === 'pattern' && fm.cards[0].groups[0].slices[1].control.properties.value === 132
     && fm.cards[0].groups[0].slices[0].control.properties.items.length === 2);

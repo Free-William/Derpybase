@@ -21,7 +21,8 @@ const M = [
   ['core/rowdy_host.js', "audio: engine(st)", "audio: null", 'sound never starts'],
   ['core/rowdy_host.js', "const mode = o.mode === 'pattern' || !r.tables || r.tables.song.length < 2 ? 'pattern' : 'song'", "const mode = 'pattern'", 'the whole song never plays'],
   ['core/rowdy_host.js', "|| !r.tables || r.tables.song.length < 2 ?", "|| !r.tables ?", 'one pattern left in song mode (blank picker)'],
-  ['core/rowdy_host.js', "if (wasPlaying && toy.play) toy.play();", "", 'a filter while it plays stops the beat'],
+  ['core/rowdy_host.js', "if (wasPlaying && toy.play) toy.play();", "", 'changing Play mode while it plays stops the beat'],
+  ['core/rowdy_host.js', "if (old && r.tables && typeof old.setRows === 'function' && st.mode === mode)", "if (false)", 'a filter while it plays needs a second click for sound'],
   ['core/rowdy_host.js', "Math.min(240, Math.max(40, Math.round(+b)))", "Math.round(+b)", 'any tempo accepted'],
   ['rowdy/powerbi/src/visual.ts', 'RowdyHost.dispose(this.root);', 'RowdyHost.dispose(document.createElement("div"));', 'a removed visual keeps playing'],
   ['rowdy/powerbi/src/visual.ts', 'if (src) src.textContent =', 'this.root.textContent = ""; if (src) src.textContent =', 'loading more rows wipes the playing toy'],
@@ -29,7 +30,8 @@ const M = [
   ['rowdy/powerbi/src/visual.ts', 'this.bpm = (play && (play.bpm as number)) || 0;', 'this.bpm = 0;', "Power BI ignores the format pane's tempo"],
 ];
 let caught = 0;
-for (const [file, from, to, what] of M) {
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;   // ONLY='regex' reruns just the matching mutations
+for (const [file, from, to, what] of M.filter(m => !ONLY || ONLY.test(m[3]))) {
   const p = path.join(__dirname, file), orig = fs.readFileSync(p, 'utf8');
   if (orig.split(from).length !== 2) { console.log(`ANCHOR? ${what} (${file})`); continue; }
   fs.writeFileSync(p, orig.replace(from, to));
@@ -47,5 +49,6 @@ for (const [file, from, to, what] of M) {
 }
 // core/ and Power BI mutations rebuild the visual from the mutated source (build.py copies core/ into src/vendor), and
 // rebuild it clean afterwards; the Tableau dist is rebuilt by test_rowdy_hosts.js itself
-console.log(`${caught}/${M.length} rowdy mutations caught`);
-process.exit(caught === M.length ? 0 : 1);
+const n = M.filter(m => !ONLY || ONLY.test(m[3])).length;
+console.log(`${caught}/${n} rowdy mutations caught`);
+process.exit(caught === n ? 0 : 1);

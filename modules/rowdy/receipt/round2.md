@@ -68,3 +68,30 @@ channels, so the piano roll and the pitch lane both move a melodic note. Gate is
 one, so a chord can be held across several steps. On a drum, a gate of one step or more lets the hit ring out
 naturally, because chopping every kick at one step sounded like a fault. Until 2.3 the chance seed is fixed at 1.
 Chance doesn't change what is logged: every note is still logged with whether it played.
+
+## 2.3 Groove
+
+**What changed.** Swing already ran from 50% (straight) to 75% and delayed every second sixteenth. Now each channel can
+opt out. `channels.csv` has a new `swing` column (1 follows the swing, 0 stays straight), and a "Swings / Straight"
+switch in the selected channel's lane writes it. The shipped kick stays straight and everything else swings.
+
+Humanize is new. `effects.csv` has two new rows: `groove,humanize` (0 to 1, shipped at 0.25) and `groove,seed` (a whole
+number, shipped as 2026). At full humanize, each hit moves up to 20 ms early or late, and its velocity moves up to 20%
+either way. Each ratchet hit wobbles separately. The header has a Humanize slider, a Seed box and a dice button that
+picks a new seed.
+
+Chance (from 2.2) and humanize both draw from one hash of the seed and the note's place in the music: the pass, the
+pattern, the channel, the step, the pitch and the ratchet hit. The pass is the loop count when a pattern loops, and the
+section and repeat when the song plays. No `Math.random` is involved. The same seed and the same rows give the same
+performance on every play and after every reload, and a new seed gives a new one.
+
+**Tests.** Seven new checks: the build refuses a channel swing of 2 and a seed of 20.5; the kick opts out while the
+snare swings; the lane switch writes the channel row; humanize 0 is exact, and full humanize stays within 20 ms and 20%
+while moving most hits; the same seed gives the same wobble and another seed a different one; and playing the same bar
+twice live logs the same notes, the same chance outcomes and the same times.
+
+**Guesses.** The 20 ms and 20% ceilings, the 0.25 default and the seed 2026 are mine. "The same song always plays the
+same way" means the same rows, seed included: change the seed and it plays a new, equally repeatable way. The dice button
+is the only place that uses `Math.random`, to choose a new seed, and that seed is then a row. Humanize can pull a hit on
+the first step slightly early. Live, that is fine, because steps are scheduled ahead. In the offline render, the very
+first hit is clamped to time zero.

@@ -31,6 +31,8 @@ for (const [table, edit, says, name] of [
   ['mixer', s => s.replace(/^lead,.*$/m, ''), /lead has no mixer row/, 'a channel with no mixer strip'],
   ['notes', s => s + 'groove,kick,5,,0.8,0,1,1,5\n', /ratchet/, 'a ratchet of 5'],
   ['notes', s => s + 'groove,kick,5,,0.8,0,1,1.5,1\n', /chance/, 'a chance above 1'],
+  ['channels', s => s.replace('#b8401f,0,,,,1,0', '#b8401f,0,,,,1,2'), /swing must be/, 'a channel swing that is neither 1 nor 0'],
+  ['effects', s => s.replace('groove,seed,2026', 'groove,seed,20.5'), /seed/, 'a seed that is not a whole number'],
   ['tones', s => s.replace(/^kick,1,.*$/m, ''), /kick has no tones row/, 'a channel with no sound-dial row'],
   ['tones', s => s + 'bass,2,0,1,1900,40,0,0.005,0.3\n', /resonance/, 'a resonance beyond 15'],
   ['tones', s => s + 'kick,2,0,1,1900,1,0,0.01,\n', /drum, so it has no attack/, 'an attack on a drum'],
@@ -76,12 +78,27 @@ for (const [table, edit, says, name] of [
   // ---- 3. the clock plays the rows: one bar logs exactly the pattern's notes, swing delays the odd sixteenths
   const bar = await p.evaluate(async () => { const S = ROWDY.state, R = ROWDY.rows(); document.querySelector('[data-fx="transport.bpm"]').value = 240; document.querySelector('[data-fx="transport.bpm"]').dispatchEvent(new Event('change', {bubbles: true}));
     S.log.length = 0; ROWDY.start(); await new Promise(r => setTimeout(r, 4000 + 300)); ROWDY.stop();
-    const want = R.notes.filter(n => n.pattern === S.pattern).length, first = S.log.filter(e => e.t < S.log[0].t + 16 * ROWDY.stepDur() - .001);
+    const want = R.notes.filter(n => n.pattern === S.pattern).length, first = S.log.filter(e => e.pass === 'p0');
     const t0 = S.log.find(e => e.step === 0).t, odd = S.log.find(e => e.step === 2 + 1) || null;
     return {got: first.length, want, bpm: R.effects.find(e => e.param === 'bpm').value, sw: ROWDY.swingAt(1) / ROWDY.stepDur(), even: ROWDY.swingAt(2)}; });
   ok(bar.bpm === '240' && bar.got === bar.want, 'one bar plays every note row of the pattern once (the tempo box wrote its row)', bar);
   ok(Math.abs(bar.sw - .12) < 1e-9 && bar.even === 0, 'swing 56% pushes every second sixteenth 12% of a step late, and leaves the others', bar);
   ok(await p.evaluate(() => { const R = ROWDY.rows(), e = R.effects.find(x => x.param === 'swing'); const was = e.value; e.value = '50'; const z = ROWDY.swingAt(3); e.value = '75'; const h = ROWDY.swingAt(3) / ROWDY.stepDur(); e.value = was; return z === 0 && Math.abs(h - .5) < 1e-9; }), '50% is straight and 75% is a dotted sixteenth');
+
+  // ---- 3b. (2.3) groove: per-channel swing opt-out; humanize and chance from one seed, so a song always plays the same way
+  const gr = await p.evaluate(() => ({kick: ROWDY.swingAt(1, 'kick'), snare: ROWDY.swingAt(1, 'snare') / ROWDY.stepDur(), seed: ROWDY.rows().effects.find(e => e.param === 'seed').value, hum: ROWDY.rows().effects.find(e => e.param === 'humanize').value}));
+  ok(gr.kick === 0 && Math.abs(gr.snare - .12) < 1e-9 && gr.seed === '2026' && gr.hum === '0.25', 'the kick opts out of swing (its channel row says 0) while the snare swings; humanize and the seed are effects rows', gr);
+  await p.click('.rw-row[data-ch="snare"] .rw-name'); await p.click('[data-act="chswing"]');
+  ok(await p.evaluate(() => ROWDY.rows().channels.find(c => c.channel === 'snare').swing === '0' && ROWDY.swingAt(1, 'snare') === 0 && document.querySelector('[data-act="chswing"]').getAttribute('aria-pressed') === 'false'), 'the Swings switch in the lane writes the channel\'s swing row');
+  await p.click('[data-act="chswing"]');
+  const hu = await p.evaluate(() => { const fxr = k => ROWDY.rows().effects.find(e => e.param === k), all = h => { const out = []; for (let k = 0; k < 16; k++) ROWDY.stepNotes('groove', k, 'p0').forEach(x => x.hits.forEach((t, i) => out.push({dt: t.dt - ROWDY.swingAt(k, x.channel) - i * ROWDY.stepDur() / x.hits.length, dv: t.vel / +x.n.velocity - 1}))); return out; };
+    fxr('humanize').value = '0'; const exact = all(); fxr('humanize').value = '1'; const loose = all(), again = all(); fxr('seed').value = '7'; const other = all(); fxr('seed').value = '2026'; fxr('humanize').value = '0.25';
+    return {exact: exact.every(h => Math.abs(h.dt) < 1e-9 && Math.abs(h.dv) < 1e-9), maxT: Math.max(...loose.map(h => Math.abs(h.dt))), maxV: Math.max(...loose.map(h => Math.abs(h.dv))), moved: loose.filter(h => Math.abs(h.dt) > .002).length, n: loose.length, same: JSON.stringify(loose) === JSON.stringify(again), differs: JSON.stringify(loose) !== JSON.stringify(other)}; });
+  ok(hu.exact && hu.maxT <= .0201 && hu.maxV <= .2001 && hu.moved > hu.n / 2, 'humanize 0 is exact; at full humanize hits wobble up to 20 ms and 20% velocity', hu);
+  ok(hu.same && hu.differs, 'the wobble is seeded: the same seed gives the same wobble, another seed another', hu);
+  const twice = await p.evaluate(async () => { const S = ROWDY.state, run = async () => { S.log.length = 0; ROWDY.start(); await new Promise(r => setTimeout(r, 4400)); ROWDY.stop(); const l = S.log.filter(e => e.pass === 'p0'), t0 = S.t0; return l.map(e => [e.channel, e.step, e.plays, +(e.t - l[0].t + (l[0].dt0 || 0)).toFixed(4)].join()).sort(); };
+    S.pattern = 'intro'; const a = await run(), b = await run(); return {a, same: a.join() === b.join(), skipped: a.filter(x => x.includes('false')).length}; });
+  ok(twice.same && twice.a.length > 10, 'playing the same bar twice plays it the same way: the same notes, the same chances, the same wobble', twice.a.length);
 
   // ---- 4. editing the grid edits rows
   const n0 = (await rows(p, 'notes')).length;
@@ -151,7 +168,7 @@ for (const [table, edit, says, name] of [
   kick = await drawLane('ratchet', 8, .7); ok(kick.ratchet === '3', 'the ratchet lane writes 1 to 4 repeats', kick);
   kick = await drawLane('gate', 8, .5); ok(Math.abs(+kick.gate - 2) < .1, 'the gate lane writes a length in steps', kick);
   ok(await p.evaluate(() => { const b = document.querySelector('.rw-row[data-ch="kick"] .rw-step[data-step="8"]'); return b.querySelector('em').textContent === '•••' && /3 hits/.test(b.getAttribute('aria-label')) && document.querySelector('.rw-row[data-ch="kick"] .rw-step[data-step="0"]').classList.contains('maybe'); }), 'the grid marks a ratchet with dots and a chance step with stripes, and says both');
-  const sn = await p.evaluate(() => { const sd = ROWDY.stepDur(), r = ROWDY.stepNotes('intro', 8, 'p0').find(x => x.channel === 'kick'); return {n: r.hits.length, gaps: r.hits.map(h => +(h.dt / sd).toFixed(3)), gate: r.hits[0].gate}; });
+  const sn = await p.evaluate(() => { const sd = ROWDY.stepDur(), hu = ROWDY.rows().effects.find(e => e.param === 'humanize'), was = hu.value; hu.value = '0'; const r = ROWDY.stepNotes('intro', 8, 'p0').find(x => x.channel === 'kick'); hu.value = was; return {n: r.hits.length, gaps: r.hits.map(h => +(h.dt / sd).toFixed(3)), gate: r.hits[0].gate}; });
   ok(sn.n === 3 && sn.gaps.join() === '0,0.333,0.667' && Math.abs(sn.gate - 2 / 3) < .05, 'a ratchet of 3 plays three hits spread evenly inside the step, each with a third of the gate', sn);
   const ch = await p.evaluate(() => { let a = 0, again = 0; for (let i = 0; i < 400; i++){ const x = ROWDY.stepNotes('intro', 0, 'p' + i).find(x => x.channel === 'kick'); if (x.plays) a++; if (ROWDY.stepNotes('intro', 0, 'p' + i).find(x => x.channel === 'kick').plays === x.plays) again++; } return {a, again}; });
   ok(ch.a > 150 && ch.a < 250 && ch.again === 400, 'a 50% step plays about half the passes, and the same passes every time', ch);

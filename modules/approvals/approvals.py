@@ -244,7 +244,7 @@ def check(token, box=None, at=None, ledger=None):
     if len(auth) < 37: raise Refused("malformed authenticator data")
     if auth[:32] != hashlib.sha256(o["rp_id"].encode()).digest(): raise Refused("signed for another site")
     if auth[32] & 0x01 == 0: raise Refused("no user presence")
-    if auth[32] & 0x04 == 0: raise Refused("no user verification (Face ID, fingerprint or PIN)")
+    if auth[32] & 0x04 == 0: raise Refused("no user verification (PIN or fingerprint)")
     key = next((k for k in keys_of(req["owner"]) if k["cred"] == token["cred"]), None)
     if not key: raise Refused("signed by a key the owner hasn't enrolled")
     if not ecdsa_verify(bytes.fromhex(key["pub"]), auth + hashlib.sha256(cdj).digest(), sig):

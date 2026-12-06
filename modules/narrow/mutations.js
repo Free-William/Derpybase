@@ -8,7 +8,7 @@ const M = [
   ['or behaves as and', "else if (c.op === 'or') for (let i = 0; i < n; i++) cur[i] |= s[i];", "else if (c.op === 'or') for (let i = 0; i < n; i++) cur[i] &= s[i];"],
   ['and not keeps instead of removing', 'else for (let i = 0; i < n; i++) cur[i] &= s[i] ? 0 : 1;', 'else for (let i = 0; i < n; i++) cur[i] &= s[i] ? 1 : 0;'],
   ['a leading not is ignored', "if (c.op === 'not') for (let i = 0; i < n; i++) cur[i] = s[i] ? 0 : 1;", "if (false) for (let i = 0; i < n; i++) cur[i] = s[i] ? 0 : 1;"],
-  ['an empty condition empties the set', "if (!c.values || !c.values.length) { steps.push({ atom: 0, run: cur ? count(cur) : n, empty: true }); continue; }", "if (!c.values || !c.values.length) { cur = new Uint8Array(n); steps.push({ atom: 0, run: 0 }); continue; }"],
+  ['an empty condition empties the set', "if (!c.values || !c.values.length) { steps.push({ atom: 0, run: cur ? count(cur) : n, empty: true,", "if (!c.values || !c.values.length) { cur = new Uint8Array(n); steps.push({ atom: 0, run: 0,"],
   ['held ADR counted as revenue', 'if (M.adr_cents[i] !== held) { rev += M.adr_cents[i] * M.nights[i]; revNights += M.nights[i]; }', '{ rev += M.adr_cents[i] * M.nights[i]; revNights += M.nights[i]; }'],
   ['canceled nights counted', 'if (M.is_canceled[i]) { canc++; continue; }', 'if (M.is_canceled[i]) { canc++; }'],
   ['flags read as one value', 'for (let i = 0; i < n; i++) if (c[i] & bits) out[i] = 1;', 'for (let i = 0; i < n; i++) if (c[i] === bits) out[i] = 1;'],
@@ -17,7 +17,8 @@ const M = [
   ['star filter ignored', 'let ok = 1; for (const [d, v] of fs) if (ds.col[d][i] !== v) { ok = 0; break; }', 'let ok = 1;'],
   ['lift drops its key floor', 'if (inSet[v] < minKeys) return;', 'if (inSet[v] < 1) return;'],
   ['lift lists star attributes', 'if (a.star && !opts.includeStar) continue;', ''],
-  ['expression drops the not', "(i === 0 ? (c.op === 'not' ? 'not ' : '')", "(i === 0 ? ''"],
+  ['expression drops the not', "text = (c.op === 'not' ? 'not ' : '') + a;", 'text = a;'],
+  ['expression loses its brackets', "if (open) { text = '(' + text + ')'; open = false; }", ''],
   ['two-byte column read little end only', 'c[i] = bytes[o + 2 * i] | (bytes[o + 2 * i + 1] << 8); col[a.id] = c; }', 'c[i] = bytes[o + 2 * i]; col[a.id] = c; }'],
   ['tall rows skip holds', 't += v & 1; v >>= 1;', 'v >>= 1;'],
 ];

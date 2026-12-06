@@ -8,7 +8,7 @@
 <style>
 :root{
   color-scheme:light;
-  --bg:#f6f5f2; --s1:#ffffff; --s2:#f1efea; --line:#e2ded6; --ink:#191919; --ink2:#5c5c5c; --ink3:#767676;
+  --bg:#f6f5f2; --s1:#ffffff; --s2:#f1efea; --line:#e2ded6; --ink:#191919; --ink2:#575757; --ink3:#666666;
   --key:#257de0; --key-d:#1b64be; --key-soft:#dcebfc; --canc:#f47230; --canc-ink:#b44a12; --ghost:#b9b5ad;
   --tall:#5a3fd0; --tall-soft:#ece8fd; --star:#0b7a5c; --star-soft:#dff4ec; --held:#9a6700; --held-soft:#fff3d6;
   --focus:#1757ac; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05); --r:10px;
@@ -87,7 +87,7 @@ main.wb{display:grid;grid-template-columns:minmax(300px,360px) minmax(220px,260p
 .chip[aria-pressed="true"]{background:var(--key);border-color:var(--key);color:#fff}
 .chip[aria-pressed="true"] .n{color:#e8f1fd}
 .chip[aria-pressed="true"] .bar{background:#fff}
-.chip.zero{opacity:.5}
+.chip.zero{color:var(--ink3);border-style:dotted}
 .chip.more{border-style:dashed;color:var(--ink2)}
 .vsearch{width:100%;margin:6px 0 2px;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:var(--s1);font-size:12.5px}
 .step{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;color:var(--ink2)}
@@ -177,6 +177,8 @@ details.rcpt dt{color:var(--ink3)} details.rcpt dd{margin:0;word-break:break-all
 .story{margin:0 18px;background:var(--s1);border:1px solid var(--line);border-left:4px solid var(--key);border-radius:10px;padding:10px 14px;display:none;align-items:center;gap:12px;box-shadow:var(--shadow);margin-top:14px}
 .story.on{display:flex;animation:slidein .3s}
 .story p{margin:0;flex:1}
+.copybox{position:fixed;inset:auto 16px 16px auto;width:min(420px,calc(100% - 32px));background:var(--s1);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px;z-index:80;display:none}
+.copybox.on{display:block}.copybox p{margin:0 0 8px;font-size:13px}.copybox textarea{width:100%;height:140px;font:12px ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;background:var(--s2);margin-bottom:8px}
 .cap{position:fixed;left:14px;bottom:14px;background:var(--ink);color:var(--s1);font-size:12px;padding:4px 10px;border-radius:999px;z-index:70;opacity:0;transition:opacity .2s}
 .cap.on{opacity:.92}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--s1);padding:8px 14px;border-radius:9px;font-size:13px;z-index:70;opacity:0;transition:all .25s cubic-bezier(.2,.8,.2,1)}
@@ -222,7 +224,7 @@ footer a{color:var(--ink2)}
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="cap" id="cap" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<aside class="drawer" id="drawer" aria-label="One booking's tall rows" aria-hidden="true"><header><h2 id="dtitle">Booking</h2><span class="sp"></span><button class="btn small" id="dclose" aria-label="Close">✕</button></header><div class="body" id="dbody"></div></aside>
+<aside class="drawer" id="drawer" aria-label="One booking's tall rows" aria-hidden="true" inert><header><h2 id="dtitle">Booking</h2><span class="sp"></span><button class="btn small" id="dclose" aria-label="Close">✕</button></header><div class="body" id="dbody"></div></aside>
 <div class="sr" id="live" aria-live="polite"></div>
 <script>/*ENGINE*/</script>
 <script id="data" type="application/json">/*DATA*/</script>
@@ -239,14 +241,21 @@ let DS = null, EVERY = null, EVERYD = null;
 // ---------------------------------------------------------------- state, undo, URL
 const S = { conds: [], filters: {}, ghost: true, tables: {}, name: '' };
 const hist = { past: [], future: [] };
-function snap(){ return JSON.stringify({conds:S.conds, filters:S.filters}); }
-function commit(label){ hist.past.push(commit.last || snap()); if (hist.past.length > 80) hist.past.shift(); hist.future = []; commit.last = null; }
-function restore(s){ const o = JSON.parse(s); S.conds = o.conds; S.filters = o.filters; }
+function snap(){ return JSON.stringify({conds:S.conds.map(c => ({op:c.op, attr:c.attr, values:c.values})), filters:S.filters}); }
 function undo(){ if (!hist.past.length) return; hist.future.push(snap()); restore(hist.past.pop()); render('undo'); feel('tap'); }
 function redo(){ if (!hist.future.length) return; hist.past.push(snap()); restore(hist.future.pop()); render('redo'); feel('tap'); }
-function change(fn, why){ const before = snap(); fn(); if (snap() !== before){ hist.past.push(before); hist.future = []; } render(why); }
-function toHash(){ try { const s = btoa(unescape(encodeURIComponent(snap()))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); history.replaceState(null, '', '#w=' + s); } catch(e){} }
-function fromHash(){ const m = location.hash.match(/#w=([\w-]+)/); if (!m) return false; try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))); if (Array.isArray(o.conds)) { S.conds = o.conds.filter(c => DS.attr[c.attr]); S.filters = o.filters || {}; return true; } } catch(e){} return false; }
+function change(fn, why, keepStory){ if (!keepStory) play.token = (play.token || 0) + 1; const before = snap(); fn(); if (snap() !== before){ hist.past.push(before); if (hist.past.length > 100) hist.past.shift(); hist.future = []; } render(why); }
+function toHash(){ if (typeof FRAMED !== 'undefined' && FRAMED) return; try { const s = btoa(unescape(encodeURIComponent(snap()))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); history.replaceState(null, '', '#w=' + s); } catch(e){} }
+function clean(o){
+  const conds = (Array.isArray(o.conds) ? o.conds : []).filter(c => c && DS.attr[c.attr]).slice(0, 40).map((c, i) => {
+    const k = DS.attr[c.attr].values.length, vs = Array.isArray(c.values) ? [...new Set(c.values.map(Number).filter(v => Number.isInteger(v) && v >= 0 && v < k))] : [];
+    const ops = i === 0 ? ['and', 'not'] : ['and', 'or', 'not']; return {op: ops.includes(c.op) ? c.op : 'and', attr: c.attr, values: vs};
+  });
+  const filters = {}; for (const [d, v] of Object.entries(o.filters && typeof o.filters === 'object' ? o.filters : {})) if (E.STAR_DIMS.includes(d) && Number.isInteger(v) && v >= 0 && v < DS.attr[d].values.length) filters[d] = v;
+  return {conds, filters};
+}
+function restore(s){ const o = clean(JSON.parse(s)); S.conds = o.conds; S.filters = o.filters; }
+function fromHash(){ const m = location.hash.match(/#w=([\w-]+)/); if (!m) return false; try { restore(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))))); return true; } catch(e){ S.conds = []; S.filters = {}; } return false; }
 
 // ---------------------------------------------------------------- feel: sound (off by default), captions, motion
 const PREF = (k, d) => { try { const v = localStorage.getItem('narrow.' + k); return v === null ? d : v === '1'; } catch(e){ return d; } };
@@ -343,9 +352,9 @@ function renderConds(R){
     const base = (i === 0 || c.op === 'or') ? null : prev;
     const vc = E.valueCounts(DS, c.attr, base), tot = base ? E.count(base) : DS.n;
     const order = a.values.map((_, v) => v);
-    const q = (S.search && S.search[i] || '').toLowerCase();
+    const q = (c.q || '').toLowerCase();
     let show = order.filter(v => !q || a.values[v].toLowerCase().includes(q));
-    const many = show.length > MAXCHIPS && !(S.more && S.more[i]);
+    const many = show.length > MAXCHIPS && !c.more;
     if (many){ const sel = show.filter(v => c.values.includes(v)); show = [...new Set([...show.slice(0, MAXCHIPS), ...sel])]; }
     const ops = i === 0 ? [['and', 'with'], ['not', 'without']] : [['and', 'and'], ['or', 'or'], ['not', 'and not']];
     const html = `<div class="cond ${a.star ? 'starattr' : 'tallattr'}" data-i="${i}">
@@ -353,10 +362,10 @@ function renderConds(R){
         <select data-attr aria-label="Attribute">${attrGroups().map(([g, k, as]) => `<optgroup label="${g}">${as.map(x => `<option value="${x.id}"${x.id === c.attr ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</optgroup>`).join('')}</select>
         <span class="badge ${a.star ? 'star' : 'tall'}">${a.star ? 'star' : 'tall only'}</span>
         <button class="x" data-rm aria-label="Remove this condition">×</button></div>
-      ${a.values.length > MAXCHIPS ? `<input class="vsearch" data-search placeholder="Find a value in ${a.values.length}…" value="${esc(S.search && S.search[i] || '')}" aria-label="Find a value">` : ''}
+      ${a.values.length > MAXCHIPS ? `<input class="vsearch" data-search placeholder="Find a value in ${a.values.length}…" value="${esc(c.q || '')}" aria-label="Find a value">` : ''}
       <div class="chips" role="group" aria-label="Values of ${esc(a.label)}">${show.map(v => `<button class="chip${vc[v] ? '' : ' zero'}" data-v="${v}" aria-pressed="${c.values.includes(v)}" title="${fmt(vc[v])} of ${fmt(tot)} ${DS.set.entity_plural} ${base ? 'still in the set' : ''} have ${esc(a.values[v])}"><span>${esc(a.values[v])}</span><span class="n">${fmt(vc[v])}</span><span class="bar" style="width:${tot ? (100 * vc[v] / tot).toFixed(1) : 0}%"></span></button>`).join('')}${many ? `<button class="chip more" data-more>+${order.length - show.length} more</button>` : ''}</div>
       <div class="step"><span>→</span><span class="track"><span class="fill" style="width:${(100 * st.run / DS.n).toFixed(2)}%;display:block"></span></span><b>${fmt(st.run)}</b></div></div>`;
-    if (c.values.length){ const sub = E.evaluate(DS, S.conds.slice(0, i + 1)); prev = sub.mask; }
+    if (c.values.length && st.mask) prev = st.mask;
     return html;
   }).join('');
 }
@@ -428,7 +437,7 @@ function monthChart(rows, setSize){
   const ticks = [0, .5, 1].map(f => max * f);
   card.innerHTML = head(id, title) + legend() + `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${title}"><g class="grid">${ticks.map(t => `<line x1="0" x2="${W}" y1="${(H - pb - y(t)).toFixed(1)}" y2="${(H - pb - y(t)).toFixed(1)}"/>`).join('')}</g>
     ${rows.map((r, i) => { const x0 = i * bw, kh = y(r.bookings - r.canceled), ch = y(r.canceled), sel = selV === r.v, dim2 = selV !== undefined && selV !== null && !sel;
-      return `<g class="m${sel ? ' sel' : ''}${dim2 ? ' dim' : ''}" tabindex="0" role="button" aria-pressed="${sel}" data-dim="arrival_month" data-v="${r.v}" aria-label="${r.label}: ${fmt(r.bookings)} bookings" data-tip="<b>${r.label}</b><br>${fmt(r.bookings)} arrivals in the set, ${fmt(r.canceled)} canceled (${r.bookings ? pct(r.canceled / r.bookings) : '–'})${S.ghost ? `<br>Everyone: ${fmt(r.ghost)}` : ''}">
+      return `<g class="m${sel ? ' sel' : ''}${dim2 ? ' dim' : ''}" tabindex="0" role="button" aria-pressed="${sel}" data-dim="arrival_month" data-v="${r.v}" aria-label="${esc(r.label)}: ${fmt(r.bookings)} bookings" data-tip="<b>${esc(r.label)}</b><br>${fmt(r.bookings)} arrivals in the set, ${fmt(r.canceled)} canceled (${r.bookings ? pct(r.canceled / r.bookings) : '–'})${S.ghost ? `<br>Everyone: ${fmt(r.ghost)}` : ''}">
         <rect class="hit" x="${x0}" y="0" width="${bw}" height="${H}" rx="4"/>
         ${kh > 0 ? `<rect class="kb" x="${(x0 + 3).toFixed(1)}" y="${(H - pb - kh).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(0, kh - 1).toFixed(1)}" rx="3"/>` : ''}
         ${ch > 0 ? `<rect class="cb" x="${(x0 + 3).toFixed(1)}" y="${(H - pb - kh - ch).toFixed(1)}" width="${(bw - 6).toFixed(1)}" height="${Math.max(.5, ch - 1).toFixed(1)}" rx="3"/>` : ''}
@@ -477,14 +486,14 @@ function renderList(R){
   const date = d => new Date(day0.getTime() + d * 864e5).toISOString().slice(0, 10);
   $('#c_list').innerHTML = `<h3>${esc(DS.set.entity_plural[0].toUpperCase() + DS.set.entity_plural.slice(1))} in the set and the star filters <span class="sp"></span><span style="font-weight:400;color:var(--ink2);font-size:12px">first ${fmt(ks.length)} of ${fmt(total)} · click one for all its tall rows</span></h3>
     <div class="klist"><table><thead><tr><th>Key</th><th>Hotel</th><th>Arrival</th><th class="n">Nights</th><th class="n">ADR</th><th>Status</th><th>Deposit <span class="badge tall">tall</span></th><th>Agency <span class="badge tall">tall</span></th></tr></thead><tbody>
-    ${ks.map(i => `<tr tabindex="0" data-key="${i}"><td>${E.keyOf(DS, i)}</td><td>${esc(DS.attr.hotel.values[DS.col.hotel[i]])}</td><td>${date(M.arrival_day[i])}</td><td class="n">${M.nights[i]}</td><td class="n">${M.adr_cents[i] === DS.set.held_adr ? '<span class="badge held">held</span>' : '€' + (M.adr_cents[i] / 100).toFixed(2)}</td><td>${esc(DS.attr.status.values[DS.col.status[i]])}</td><td>${esc(DS.attr.deposit_type.values[DS.col.deposit_type[i]])}</td><td>${esc(DS.attr.agent.values[DS.col.agent[i]])}</td></tr>`).join('')}
+    ${ks.map(i => `<tr tabindex="0" role="button" aria-label="Open ${E.keyOf(DS, i)}" data-key="${i}"><td>${E.keyOf(DS, i)}</td><td>${esc(DS.attr.hotel.values[DS.col.hotel[i]])}</td><td>${date(M.arrival_day[i])}</td><td class="n">${M.nights[i]}</td><td class="n">${M.adr_cents[i] === DS.set.held_adr ? '<span class="badge held">held</span>' : '€' + (M.adr_cents[i] / 100).toFixed(2)}</td><td>${esc(DS.attr.status.values[DS.col.status[i]])}</td><td>${esc(DS.attr.deposit_type.values[DS.col.deposit_type[i]])}</td><td>${esc(DS.attr.agent.values[DS.col.agent[i]])}</td></tr>`).join('')}
     </tbody></table></div>`;
 }
 function openKey(i){
   const rows = E.rowsOf(DS, i);
   $('#dtitle').textContent = `${E.keyOf(DS, i)}: ${rows.length} tall rows`;
   $('#dbody').innerHTML = `<p style="color:var(--ink2);font-size:12.5px">One row per attribute value. <span class="badge star">star</span> = also a star column; <span class="badge tall">tall only</span> = only here; <span class="badge held">held</span> = the gate held the source value instead of guessing.</p><table>${rows.map(r => `<tr><td>${esc(r.label)}<div class="src">${esc(r.source)}</div></td><td><b>${esc(r.value)}</b></td><td>${r.held ? '<span class="badge held">held</span> ' : ''}<span class="badge ${r.star ? 'star' : 'tall'}">${r.star ? 'star' : 'tall only'}</span></td></tr>`).join('')}</table>`;
-  const d = $('#drawer'); d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); $('#dclose').focus(); feel('open');
+  openKey.from = document.activeElement; const d = $('#drawer'); d.inert = false; d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); $('#dclose').focus(); feel('open');
 }
 
 // ---------------------------------------------------------------- flow lines between the panes
@@ -512,7 +521,7 @@ function pulse(which){
 // ---------------------------------------------------------------- render
 let lastSize = null;
 function render(why){
-  const R = E.evaluate(DS, S.conds);
+  const R = E.evaluate(DS, S.conds, {keep: true});
   renderConds(R); renderKeys(R, why); renderStar(R, why);
   requestAnimationFrame(flowPaths);
   $('#undo').disabled = !hist.past.length; $('#redo').disabled = !hist.future.length;
@@ -552,18 +561,26 @@ function storyLine(st){
 async function play(st){
   closeMenus(); feel('story');
   change(() => { S.conds = []; S.filters = {}; }, 'init');
-  const cs = storyConds(st);
+  const me = play.token, cs = storyConds(st);   // any later change bumps the token and stops this story
+  $('#story').classList.remove('on');
   for (let i = 0; i < cs.length; i++){
     await new Promise(r => setTimeout(r, F.calm ? 0 : 520));
+    if (play.token !== me) return;
     const before = snap(); S.conds.push(cs[i]); hist.past.push(before); hist.future = []; render(i === 0 ? 'add' : 'narrow');
   }
   await new Promise(r => setTimeout(r, F.calm ? 0 : 450));
+  if (play.token !== me) return;
   $('#storytext').innerHTML = storyLine(st); $('#story').classList.add('on');
 }
 
 // ---------------------------------------------------------------- events
 function closeMenus(){ $$('.menu.open').forEach(m => { m.classList.remove('open'); m.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false'); }); }
-function copy(text, what){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { toast(what + ' copied'); feel('copy'); }, () => { toast('Copy blocked by the browser; here it is in the console'); console.log(text); }); }
+function copy(text, what){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { toast(what + ' copied'); feel('copy'); }, () => showCopy(text, what)); }
+function showCopy(text, what){
+  let d = $('#copybox'); if (!d){ d = document.createElement('div'); d.id = 'copybox'; d.className = 'copybox'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Copy by hand'); document.body.appendChild(d); }
+  d.innerHTML = `<p>The browser blocked copying. Select all and copy by hand: <b>${esc(what)}</b></p><textarea readonly></textarea><button class="btn small" id="copyx">Close</button>`;
+  const ta = d.querySelector('textarea'); ta.value = text; d.classList.add('on'); ta.focus(); ta.select();
+}
 const FRAMED = (() => { try { return window.top !== window; } catch(e){ return true; } })();
 function wire(){
   if (FRAMED){ $('#dlkeys').textContent = '⧉ Copy keys (CSV)'; $('#cplink').remove(); }
@@ -577,16 +594,17 @@ function wire(){
     if (t.dataset.add){ closeMenus(); change(() => S.conds.push({op: 'and', attr: t.dataset.add, values: []}), 'init'); feel('add'); setTimeout(() => { const c = $$('.cond'); c.length && c[c.length - 1].querySelector('.chip') && c[c.length - 1].querySelector('.chip').focus(); }, 30); return; }
     if (t.dataset.story !== undefined){ play(STORIES.find(s => s.id === t.dataset.story)); return; }
     if (t.matches('.chip[data-v]') && ci >= 0){ const v = +t.dataset.v; change(() => { const c = S.conds[ci], k = c.values.indexOf(v); if (k >= 0) c.values.splice(k, 1); else c.values.push(v); }, 'narrow'); refocus(ci, '.chip[data-v="' + v + '"]'); return; }
-    if (t.matches('[data-more]') && ci >= 0){ S.more = S.more || {}; S.more[ci] = 1; render('table'); return; }
+    if (t.matches('[data-more]') && ci >= 0){ S.conds[ci].more = 1; render('table'); refocus(ci, '.chip[data-v]:nth-child(' + (MAXCHIPS + 1) + ')'); return; }
     if (t.matches('[data-op]') && ci >= 0){ change(() => S.conds[ci].op = t.dataset.op, 'narrow'); refocus(ci, '[data-op="' + t.dataset.op + '"]'); return; }
-    if (t.matches('[data-rm]') && ci >= 0){ change(() => { S.conds.splice(ci, 1); if (S.conds[0] && S.conds[0].op === 'or') S.conds[0].op = 'and'; }, 'narrow'); feel('clear'); return; }
+    if (t.matches('[data-rm]') && ci >= 0){ change(() => { S.conds.splice(ci, 1); if (S.conds[0] && S.conds[0].op === 'or') S.conds[0].op = 'and'; }, 'narrow'); feel('clear'); refocusSel(S.conds.length ? `.cond[data-i="${Math.min(ci, S.conds.length - 1)}"] [data-rm]` : '#addbtn'); return; }
     if (t.id === 'clearconds'){ change(() => S.conds = [], 'narrow'); feel('clear'); return; }
     if (t.id === 'reset'){ change(() => { S.conds = []; S.filters = {}; }, 'narrow'); $('#story').classList.remove('on'); feel('clear'); return; }
-    if (t.matches('g.m')){ const d = t.dataset.dim, v = +t.dataset.v; change(() => { if (S.filters[d] === v) delete S.filters[d]; else S.filters[d] = v; }, 'star'); return; }
-    if (t.dataset.unf){ change(() => delete S.filters[t.dataset.unf], 'star'); return; }
+    if (t.matches('g.m')){ const d = t.dataset.dim, v = +t.dataset.v; change(() => { if (S.filters[d] === v) delete S.filters[d]; else S.filters[d] = v; }, 'star', true); refocusSel(`g.m[data-dim="${d}"][data-v="${v}"]`); return; }
+    if (t.dataset.unf){ const d = t.dataset.unf; change(() => delete S.filters[d], 'star', true); refocusSel('.fchip button, #c_' + (d === 'arrival_month' ? 'month' : d) + ' g.m'); return; }
+    if (t.id === 'copyx'){ $('#copybox').classList.remove('on'); return; }
     if (t.id === 'clearf'){ change(() => S.filters = {}, 'star'); feel('clear'); return; }
-    if (t.dataset.back){ const a = t.dataset.back, v = +t.dataset.v; change(() => S.conds.push({op: 'and', attr: a, values: [v]}), 'back'); return; }
-    if (t.dataset.table){ S.tables[t.dataset.table] = !S.tables[t.dataset.table]; render('table'); return; }
+    if (t.dataset.back){ const a = t.dataset.back, v = +t.dataset.v; change(() => S.conds.push({op: 'and', attr: a, values: [v]}), 'back'); refocusSel('#c_lift [data-back], #addbtn'); return; }
+    if (t.dataset.table){ const id = t.dataset.table; S.tables[id] = !S.tables[id]; render('table'); refocusSel(`[data-table="${id}"]`); return; }
     if (t.matches('tr[data-key]')){ openKey(+t.dataset.key); return; }
     if (t.id === 'dclose'){ closeDrawer(); return; }
     if (t.id === 'undo') return undo(); if (t.id === 'redo') return redo();
@@ -596,8 +614,8 @@ function wire(){
     if (t.id === 'calm'){ F.calm = !F.calm; SETP('calm', F.calm); applyFeel(); return; }
     if (t.id === 'theme'){ F.dark = !F.dark; SETP('dark', F.dark); applyFeel(); render('table'); return; }
     const R = render.R, ex = E.exprText(DS, S.conds);
-    if (t.id === 'dlkeys' && FRAMED) return copy(E.keysCSV(DS, R.mask, ex), fmt(R.size) + ' keys (CSV)');
-    if (t.id === 'dlkeys'){ const b = new Blob([E.keysCSV(DS, R.mask, ex)], {type: 'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'keyset-' + R.size + '-' + DS.set.entity_plural + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); feel('copy'); toast(fmt(R.size) + ' keys saved as CSV'); return; }
+    if (t.id === 'dlkeys' && FRAMED) return copy(E.keysCSV(DS, R.mask), fmt(R.size) + ' keys (CSV)');
+    if (t.id === 'dlkeys'){ const b = new Blob([E.keysCSV(DS, R.mask)], {type: 'text/csv'}), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'keyset-' + R.size + '-' + DS.set.entity_plural + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); feel('copy'); toast(fmt(R.size) + ' keys saved as CSV'); return; }
     if (t.id === 'cpdax') return copy(`// Load the keys CSV as a table named KeySet (one column: ${DS.set.entity}_id), then:\nIn key set :=\nCALCULATE ( [Bookings], TREATAS ( VALUES ( KeySet[${DS.set.entity}_id] ), fact_booking[booking_id] ) )\n// key_filter: ${ex}`, 'Power BI measure');
     if (t.id === 'cptab') return copy(`Tableau: connect the keys CSV, relate KeySet.${DS.set.entity}_id to fact_booking.booking_id, then right-click booking_id > Create > Set from the related rows (or use it as a context filter).\nkey_filter: ${ex}`, 'Tableau steps');
     if (t.id === 'cpsql') return copy(`-- key_filter(${DS.set.entity}, "${ex}")\n-- keyset: the keys CSV loaded as a table\nSELECT f.*\nFROM fact_booking f\nWHERE f.booking_id IN (SELECT ${DS.set.entity}_id FROM keyset);`, 'SQL');
@@ -605,7 +623,7 @@ function wire(){
   });
   document.addEventListener('input', ev => {
     const t = ev.target;
-    if (t.matches('[data-search]')){ const ci = +t.closest('.cond').dataset.i; S.search = S.search || {}; S.search[ci] = t.value; S.more = S.more || {}; S.more[ci] = 0; const pos = t.selectionStart; render('table'); const n = $$('.cond')[ci].querySelector('[data-search]'); n.focus(); n.setSelectionRange(pos, pos); }
+    if (t.matches('[data-search]')){ const ci = +t.closest('.cond').dataset.i; S.conds[ci].q = t.value; S.conds[ci].more = 0; const pos = t.selectionStart; render('table'); const n = $$('.cond')[ci].querySelector('[data-search]'); n.focus(); n.setSelectionRange(pos, pos); }
   });
   document.addEventListener('change', ev => {
     const t = ev.target;
@@ -614,7 +632,7 @@ function wire(){
   });
   document.addEventListener('keydown', ev => {
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && !ev.target.matches('input')){ ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
-    if (ev.key === 'Escape'){ closeMenus(); closeDrawer(); return; }
+    if (ev.key === 'Escape'){ const m = document.querySelector('.menu.open'); closeMenus(); if (m) m.querySelector('[aria-expanded]').focus(); closeDrawer(); return; }
     if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('g.m, tr[data-key]')){ ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', {bubbles: true})); }
     if (ev.target.closest('.pop') && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')){ ev.preventDefault(); const it = [...ev.target.closest('.pop').querySelectorAll('button')], k = it.indexOf(ev.target); it[(k + (ev.key === 'ArrowDown' ? 1 : -1) + it.length) % it.length].focus(); }
   });
@@ -642,8 +660,9 @@ function wire(){
   addEventListener('scroll', () => { if (!wire.sf){ wire.sf = 1; requestAnimationFrame(() => { wire.sf = 0; flowPaths(); }); } }, {passive: true});
   addEventListener('resize', () => { requestAnimationFrame(flowPaths); clearTimeout(wire.rt); wire.rt = setTimeout(() => render('table'), 150); });
 }
+function refocusSel(sel){ requestAnimationFrame(() => { const el = document.querySelector(sel); el && el.focus({preventScroll: true}); }); }
 function refocus(ci, sel){ requestAnimationFrame(() => { const c = $$('.cond')[ci]; const el = c && c.querySelector(sel); el && el.focus(); }); }
-function closeDrawer(){ const d = $('#drawer'); if (!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); }
+function closeDrawer(){ const d = $('#drawer'); if (!d.classList.contains('open')) return; d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); d.inert = true; const f = openKey.from; if (f && document.contains(f)) f.focus(); }
 
 // ---------------------------------------------------------------- boot
 async function unpack(b64){

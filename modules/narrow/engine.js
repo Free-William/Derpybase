@@ -57,11 +57,12 @@
   function count(mask) { let t = 0; for (let i = 0; i < mask.length; i++) t += mask[i]; return t; }
 
   // evaluate the conditions in order; steps[i] = {atom: keys the atom matches, run: keys after this step}
-  function evaluate(ds, conds) {
+  function evaluate(ds, conds, opts) {
+    const keep = opts && opts.keep;
     const n = ds.n, steps = [];
     let cur = null;
     for (const c of conds) {
-      if (!c.values || !c.values.length) { steps.push({ atom: 0, run: cur ? count(cur) : n, empty: true }); continue; }
+      if (!c.values || !c.values.length) { steps.push({ atom: 0, run: cur ? count(cur) : n, empty: true, mask: keep ? (cur ? cur.slice() : null) : undefined }); continue; }
       const s = atom(ds, c.attr, c.values);
       if (cur === null) {
         cur = new Uint8Array(n);
@@ -70,7 +71,7 @@
       } else if (c.op === 'and') for (let i = 0; i < n; i++) cur[i] &= s[i];
       else if (c.op === 'or') for (let i = 0; i < n; i++) cur[i] |= s[i];
       else for (let i = 0; i < n; i++) cur[i] &= s[i] ? 0 : 1;
-      steps.push({ atom: count(s), run: count(cur) });
+      steps.push({ atom: count(s), run: count(cur), mask: keep ? cur.slice() : undefined });
     }
     if (cur === null) { cur = new Uint8Array(n).fill(1); }
     return { mask: cur, size: count(cur), steps };
@@ -91,10 +92,21 @@
     if (a.kind === 'flags') return vs.length === 1 ? `held(${vs[0]})` : '(' + vs.map(v => `held(${v})`).join(' or ') + ')';
     return vs.length === 1 ? `${c.attr} = ${vs[0]}` : `${c.attr} in (${vs.join('|')})`;
   }
+  // The conditions run strictly left to right. In key_filter's grammar (kernel/semantic_layer.py) `and` binds tighter
+  // than `or`, so an and / and not that follows an or wraps everything before it in parentheses:
+  // A or B and C (run left to right) is written (A or B) and C. A and B or C needs none.
   function exprText(ds, conds) {
     const live = conds.filter(c => c.values && c.values.length);
     if (!live.length) return 'every ' + ds.set.entity;
-    return live.map((c, i) => (i === 0 ? (c.op === 'not' ? 'not ' : '') : c.op === 'and' ? ' and ' : c.op === 'or' ? ' or ' : ' and not ') + atomText(ds, c)).join('');
+    let text = '', open = false;
+    live.forEach((c, i) => {
+      const a = atomText(ds, c);
+      if (i === 0) { text = (c.op === 'not' ? 'not ' : '') + a; return; }
+      if (c.op === 'or') { text += ' or ' + a; open = true; return; }
+      if (open) { text = '(' + text + ')'; open = false; }
+      text += (c.op === 'and' ? ' and ' : ' and not ') + a;
+    });
+    return text;
   }
 
   // ---- the star side: measures for keys in the set, with star-dimension filters (cross-filter)
@@ -174,8 +186,9 @@
     return out;
   }
   function keysIn(mask, limit) { const out = []; for (let i = 0; i < mask.length && out.length < (limit || Infinity); i++) if (mask[i]) out.push(i); return out; }
-  function keysCSV(ds, mask, exprLine) {
-    const lines = ['# key_filter(' + ds.set.entity + ', "' + exprLine.replace(/"/g, '""') + '")', ds.set.entity + '_id'];
+  // a plain one-column CSV, so Power BI and Tableau read the header right; the expression travels in the snippets
+  function keysCSV(ds, mask) {
+    const lines = [ds.set.entity + '_id'];
     for (let i = 0; i < mask.length; i++) if (mask[i]) lines.push(keyOf(ds, i));
     return lines.join('\n') + '\n';
   }

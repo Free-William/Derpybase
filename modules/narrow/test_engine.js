@@ -41,7 +41,28 @@ ok(E.tallRowCount(ds) === (ds.attrs.length - 1) * ds.n + exp.holds_csv_rows, 'ta
 
 // grammar
 const nr = conds([{op: 'and', attr: 'deposit_type', values: ['Non Refund']}, {op: 'or', attr: 'parking', values: ['1', '2+']}, {op: 'not', attr: 'country', values: ['(not recorded)']}]);
-ok(E.exprText(ds, nr) === "deposit_type = 'Non Refund' or parking in (1|2+) and not country = '(not recorded)'", 'expression text: ' + E.exprText(ds, nr));
+ok(E.exprText(ds, nr) === "(deposit_type = 'Non Refund' or parking in (1|2+)) and not country = '(not recorded)'", 'expression text: ' + E.exprText(ds, nr));
+const fam = conds([{op: 'and', attr: 'children', values: ['1+']}, {op: 'or', attr: 'babies', values: ['1+']}, {op: 'and', attr: 'parking', values: ['1', '2+']}]);
+ok(E.exprText(ds, fam) === "(children = 1+ or babies = 1+) and parking in (1|2+)", 'an and after an or brackets what came before');
+const aob = conds([{op: 'and', attr: 'hotel', values: ['City hotel']}, {op: 'and', attr: 'parking', values: ['1']}, {op: 'or', attr: 'babies', values: ['1+']}]);
+ok(E.exprText(ds, aob) === "hotel = 'City hotel' and parking = 1 or babies = 1+", 'an or after ands needs no brackets');
+const two = conds([{op: 'and', attr: 'hotel', values: ['City hotel']}, {op: 'or', attr: 'parking', values: ['1']}, {op: 'not', attr: 'babies', values: ['1+']}, {op: 'or', attr: 'meal', values: ['FB']}, {op: 'and', attr: 'adults', values: ['2']}]);
+ok(E.exprText(ds, two) === "((hotel = 'City hotel' or parking = 1) and not babies = 1+ or meal = FB) and adults = 2", 'nested brackets: ' + E.exprText(ds, two));
+// the bracketed text means what was evaluated: a tiny evaluator for the grammar (and over or, not, brackets) on atoms
+function parseEval(text, atoms){
+  const toks = text.match(/\(|\)|\band\b|\bor\b|\bnot\b|@\d+/g); let k = 0;
+  const peek = () => toks[k], take = () => toks[k++];
+  function prim(){ const t = take(); if (t === '(') { const v = orx(); take(); return v; } if (t === 'not') { const v = prim(); return v.map(x => 1 - x); } return atoms[+t.slice(1)]; }
+  function andx(){ let v = prim(); while (peek() === 'and'){ take(); let neg = false; if (peek() === 'not'){ take(); neg = true; } const w = prim(); v = v.map((x, i) => x & (neg ? 1 - w[i] : w[i])); } return v; }
+  function orx(){ let v = andx(); while (peek() === 'or'){ take(); const w = andx(); v = v.map((x, i) => x | w[i]); } return v; }
+  return orx();
+}
+for (const cs of [nr, fam, aob, two]){
+  let i = 0; const atoms = cs.map(c => Array.from(E.atom(ds, c.attr, c.values)));
+  const text = E.exprText(ds, cs).replace(/not (?=\S+ (=|in)|held)/g, 'not ').replace(/(held\([^)]*\)|[a-z_]+ (?:=|in) (?:\([^)]*\)|'[^']*'|[^\s()]+))/g, () => '@' + (i++));
+  const got = parseEval(text, atoms), want = E.evaluate(ds, cs).mask;
+  ok(got.every((x, j) => x === want[j]), 'the expression, read with and over or, gives the evaluated keys: ' + text);
+}
 ok(E.exprText(ds, []) === 'every booking', 'no condition reads every booking');
 ok(E.exprText(ds, conds([{op: 'not', attr: 'held', values: ['No guests']}])) === "not held('No guests')", 'held atom text');
 // an empty condition is ignored, not an empty set
@@ -64,8 +85,9 @@ ok(L.every(r => r.keys >= 30 && r.lift >= 1.25), 'lift respects its floors');
 const rows = E.rowsOf(ds, 0); ok(rows.filter(r => r.attr !== 'held').length === ds.attrs.length - 1, 'one tall row per attribute');
 ok(E.keyOf(ds, 0) === 'B000001' && E.keyOf(ds, 119389) === 'B119390', 'keys match data/examples');
 // keys CSV
-const csv = E.keysCSV(ds, nrR.mask, E.exprText(ds, conds([{op: 'and', attr: 'deposit_type', values: ['Non Refund']}])));
-ok(csv.split('\n').length === nrR.size + 3 && csv.startsWith('# key_filter(booking, "deposit_type = \'Non Refund\'")'), 'keys CSV: header, expression, one key per line');
+const csv = E.keysCSV(ds, nrR.mask);
+ok(csv.split('\n').length === nrR.size + 2 && csv.startsWith('booking_id\nB'), 'keys CSV: a plain header, then one key per line');
+const kept = E.evaluate(ds, fam, {keep: true}); ok(kept.steps.every(s => E.count(s.mask) === s.run), 'kept step masks match their counts');
 // dashboard groups add up to the set
 const D = E.dashboard(ds, nrR.mask, {});
 for (const d of E.STAR_DIMS) ok(D.groups[d].reduce((a, r) => a + r.bookings, 0) === nrR.size, 'group ' + d + ' adds up to the set');

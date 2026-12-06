@@ -54,7 +54,9 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
     await p.locator('.fchip button').click(); ok(await p.locator('.fchip').count() === 0, 'star filter removed');
     // keyboard on a bar
     await p.locator('#c_hotel g.m').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
-    ok(await p.locator('.fchip').count() === 1, 'Enter on a focused bar filters'); await p.click('#clearf');
+    ok(await p.locator('.fchip').count() === 1, 'Enter on a focused bar filters');
+    await p.waitForTimeout(50); ok(await p.evaluate(() => document.activeElement.matches('#c_hotel g.m')), 'focus stays on the bar after it filters');
+    await p.click('#clearf');
     // what the tall side knows -> + narrow adds a condition
     const n0 = await p.locator('.cond').count();
     ok(await p.locator('#c_lift [data-back]').count() > 0, 'tall-side suggestions listed');
@@ -71,6 +73,15 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
     const url = p.url(); ok(/#w=/.test(url), 'state is in the link');
     const p2 = await b.newPage({ viewport: { width: 1440, height: 950 } }); await p2.goto(url); await p2.waitForSelector('html[data-ready="1"]');
     ok((await p2.getAttribute('#kcount', 'data-v')) === (await p.getAttribute('#kcount', 'data-v')), 'the link reopens the same key set'); await p2.close();
+    // the families story's expression has its brackets (it runs left to right)
+    await p.evaluate(() => NARROW.play(NARROW.STORIES.find(s => s.id === 'families'))); await p.waitForTimeout(2600);
+    ok((await p.textContent('#exprtext')).includes('(children = 1+ or babies = 1+) and parking'), 'expression brackets an or before an and');
+    // a value search belongs to its condition: remove the condition, the next one starts clean
+    await p.click('#reset'); await p.click('#addbtn'); await p.click('#addpop [data-add="agent"]');
+    await p.fill('.cond [data-search]', 'zzzz'); await p.click('.cond [data-rm]');
+    await p.click('#addbtn'); await p.click('#addpop [data-add="agent"]');
+    ok(await p.locator('.cond .chip[data-v]').count() > 0, 'a new condition does not inherit an old search');
+    await p.click('#reset');
     // every story plays and its sentence matches the tiles
     for (const st of await p.evaluate(() => NARROW.STORIES.map(s => s.id))){
       await p.evaluate(id => NARROW.play(NARROW.STORIES.find(s => s.id === id)), st); await p.waitForTimeout(2600);
@@ -86,6 +97,13 @@ function ok(c, w){ if (c) pass++; else { fail++; console.log('FAIL ' + w); } }
     await p.click('#theme'); ok(await p.evaluate(() => document.documentElement.dataset.theme === 'dark'), 'dark theme');
     ok(!errs.length, `desktop: no errors ${errs.join(' | ')}`);
     await p.close();
+  }
+  // a broken or hostile link still opens the page
+  for (const bad of [{conds: [{op: 'x', attr: 'agent', values: 'x'}], filters: {bogus: 1, agent: 3}}, {conds: [{op: 'and', attr: 'hotel', values: [999, -1, 1]}], filters: {hotel: 7}}]){
+    const q = await b.newPage(); const h = Buffer.from(JSON.stringify(bad)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    await q.goto(PAGE + '#w=' + h); await q.waitForSelector('html[data-ready="1"]', { timeout: 30000 }).catch(() => {});
+    ok(await q.evaluate(() => document.documentElement.dataset.ready === '1' && Object.keys(NARROW.S.filters).length === 0), 'a bad link opens cleanly, with only valid parts: ' + JSON.stringify(bad).slice(0, 60));
+    await q.close();
   }
   // reduced motion from the OS is respected on first open
   const ctx = await b.newContext({ reducedMotion: 'reduce' }); const p = await ctx.newPage();

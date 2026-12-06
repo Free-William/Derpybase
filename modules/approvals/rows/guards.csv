@@ -7,3 +7,4 @@ pattern,what
 "-X\s+DELETE\s+\S*repos/",delete something on GitHub
 "\b(winget|choco)\s+install\b",install software on the box
 "modules[/\\]approvals[/\\]rows|DERPY_APPROVAL_ROWS|\.claude[/\\]settings",change who can approve
+"\bdocker\b.*(--privileged|docker\.sock)",give a container the whole host

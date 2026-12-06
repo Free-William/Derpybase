@@ -178,12 +178,14 @@ class Hook(unittest.TestCase):
 
     def test_routine_work_is_free(self):
         for c in ["python -m pytest", "curl -LO https://www.eia.gov/x.csv", "git push -u origin approvals", "gh api repos/acme/app/pulls",
-                  "docker run --rm -v $PWD:/w python:3.12 python /w/x.py"]:
+                  "docker run --rm -v $PWD:/w python:3.12 python /w/x.py", "docker run --rm --network none -v %CD%:/work -w /work node:22 npm test",
+                  "docker pull rocker/r-ver"]:
             self.assertEqual(self.call(c)[0], True, c)
 
     def test_risky_commands_need_a_token(self):
         for c in [CMD, "gh pr merge 60", "git push origin master", "git push --force origin x", "git push origin --delete x",
-                  "gh api -X DELETE repos/acme/app/git/refs/heads/x", "winget install foo", "echo x >> modules/approvals/rows/keys.csv"]:
+                  "gh api -X DELETE repos/acme/app/git/refs/heads/x", "winget install foo", "echo x >> modules/approvals/rows/keys.csv",
+                  "docker run --privileged ubuntu", "docker run -v /var/run/docker.sock:/var/run/docker.sock x"]:
             ok, why = self.call(c); self.assertFalse(ok, c); self.assertIn("signed approval", why)
 
     def test_a_token_lets_exactly_its_command_through(self):

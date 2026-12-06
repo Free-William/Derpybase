@@ -835,7 +835,7 @@ td:has(>.stpart){white-space:nowrap}
     <!-- DASHBOARD -->
     <div class="view" id="v-dash"><div class="dash">
       <div class="dashhead"><h2>Dashboard</h2>
-        <div class="ask"><input id="askq" placeholder="Ask the AI to build a dashboard, e.g. &quot;cost and utilization for Medicare Advantage&quot;"><button class="btn" id="askbtn">Build it in front of me</button></div>
+        <div class="ask"><input id="askq" placeholder="Ask the AI for a dashboard, e.g. &quot;where does the money go for Medicare Advantage?&quot;"><button class="btn" id="askbtn">Build it in front of me</button></div>
       </div>
       <div class="small" id="dashnote" style="margin-bottom:10px">Pin views from the Build tab, or ask the AI. It builds every tile through the same field list and shelves you use, so you can watch, stop, and edit any step.</div>
       <div id="dashlayers"></div>
@@ -2572,28 +2572,41 @@ function barsWord(t){
   const ratio = t.vals.filter(m => MEAS[m] && (MEAS[m].ratio || /non-additive|do not add/i.test((FB[m] || {}).additivity || '')));
   return ratio.length ? `grouped bars, side by side: ${ratio.map(m => FB[m].name).join(' and ')} ${ratio.length > 1 ? 'are ratios' : 'is a ratio'}, and a ratio's parts don't add up to the whole` : 'stacked bars';
 }
+// everyday ways of asking, read as what they mean (Will, 12-06: prompts regular people would type and roughly understand)
+const PLAIN_ASKS = [
+  [/where (does|did|do) (all )?(the |our |my )?money go/i, 'cost overview'],
+  [/who (costs|cost|spends|spent) the most|most expensive (people|members|patients)|(biggest|top) spenders/i, 'high-cost members cost'],
+  [/can i trust (these|the|this|our) (numbers|data)|(trust|check) (these|the) numbers/i, 'data quality holds reconcile'],
+  [/mix(es)? money and care|money and care together/i, 'cost and care network across both layers'],
+  [/which (doctors|providers) share (the most )?patients|(doctors|providers) who share patients/i, 'doctors linked by shared patients'],
+  [/what happens after (an |a )?(er|emergency room|emergency) visit/i, 'after an ER visit, who they saw next as a network'],
+];
+const plainAsk = ask => PLAIN_ASKS.reduce((a, [re, to]) => a.replace(re, to), String(ask || ''));
 function agentPlan(ask){
+  ask = plainAsk(ask);
   { const R = window.PLANROUTES && PLANROUTES.route(ask); if (R) return R; }   // plan/routes.js: crosstab, map, KPI, heat, box, hist, hybrids; otherwise fall through
   const q = ask.toLowerCase(), plan = {title:'', tiles:[]};
   const W = agentWords(ask);
   const showcase = (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) || (/sankey|flow/.test(q) && /time|year|month|over/.test(q));
-  if (!showcase && (W.dims.length || W.time.length || W.unmatched.length || (W.top && W.top.n) || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
+  // the scripted dashboards (an everyday ask read as one of them, or the palette's) are built whole, not word by word
+  const scripted = /\b(data quality|high-cost members|cost overview)\b/.test(q);
+  if (!showcase && !scripted && (W.dims.length || W.time.length || W.unmatched.length || (W.top && W.top.n) || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
   if (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) return {title:'cost and care network, across two semantic layers', tiles:[
-    {title:'PMPM by payer (Finance layer)', rows:['payer','month'], vals:['pmpm'], viz:'bars', why:'Finance layer: settled paid over member months.'},
-    {title:'Claims by specialty and provider (Care layer)', rows:['specialty','provider'], vals:['claim_events'], viz:'tree', why:'Care layer: where the work lands, as a tree from the declared hierarchy.'},
-    {title:'Claims per 1,000 by payer (combines both)', rows:['payer'], vals:['per_1000','claim_events','mm_any'], viz:'table', why:'Claims come from the Care layer and member months from the Finance layer, so this tile is striped: it combines both. Payer only has a ring: both layers share it.'},
-    {title:'Claims from payer to status (Care layer)', rows:['payer','claim_status'], vals:['claim_events'], viz:'sankey', why:'Care layer: where volume ends up.'}]};
+    {title:'Cost per member per month (PMPM) by insurer (money layer)', rows:['payer','month'], vals:['pmpm'], viz:'bars', why:'Finance layer: settled paid over member months.'},
+    {title:'Claims by specialty and doctor (care layer)', rows:['specialty','provider'], vals:['claim_events'], viz:'tree', why:'Care layer: where the work lands, as a tree from the declared hierarchy.'},
+    {title:'Claims per 1,000 people, by insurer (mixes both)', rows:['payer'], vals:['per_1000','claim_events','mm_any'], viz:'table', why:'Claims come from the Care layer and member months from the Finance layer, so this tile is striped: it combines both. Payer only has a ring: both layers share it.'},
+    {title:'Where each insurer\'s claims end up (care layer)', rows:['payer','claim_status'], vals:['claim_events'], viz:'sankey', why:'Care layer: where volume ends up.'}]};
   if (/sankey|flow/.test(q) && /time|year|month|over/.test(q)) return {title:'cost by category, flowing through time', tiles:[{special:'s3d', title:'Cost by category over time', rows:['payer','bill_kind','specialty'], vals:['paid'], viz:'sankey', why:'A three-step flow: payer, then category of service, then specialty.'}]};
   const payerF = W.filters.includes('f_hw') ? 'HW' : null;
   const T = (title, rows, vals, viz, why, extra={}) => plan.tiles.push({title, rows, vals, viz, why, ...extra});
   const wantCost = /cost|pmpm|spend|paid|money|\$/.test(q), wantUtil = /util|claim|visit|volume/.test(q), wantMem = /\bmember|\benrol|population|\bage\b/.test(q), wantQ = /quality|hold|trust|reconcil/.test(q), wantHigh = /high[- ]cost|top|expensive|risk/.test(q) || !!W.top;
   const any = wantCost || wantUtil || wantMem || wantQ || wantHigh;
   plan.title = (payerF ? SRC_NAME[payerF] + ': ' : '') + (any ? [wantCost&&'cost', wantUtil&&'utilization', wantMem&&'membership', wantQ&&'data quality', wantHigh&&'high-cost members'].filter(Boolean).join(', ') : 'cost and utilization overview');
-  if (wantCost || !any){ T('PMPM trend by payer', ['month','payer'], ['pmpm'], 'bars', 'PMPM is the approved headline cost measure.'); T('Paid and member months by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Show the numerator and denominator beside the ratio.'); }
-  if (wantUtil || !any){ T('Claims from payer to status', ['payer','claim_status'], ['claim_events'], 'sankey', 'A flow shows where volume ends up, paid or not.'); }
-  if (wantMem || !any){ T('Cost by age band', ['age_band'], ['pmpm','mm_any'], 'table', 'Age band carries cost heat, so the costly bands stand out.'); }
-  if (wantHigh){ T('High-cost members by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Key set on the tall side: cost band = top 10%.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); T('Where high-cost members get care', ['specialty','provider'], ['paid'], 'tree', 'Same key set, as a tree from the declared hierarchy.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); }
-  if (wantQ){ T('What settlement changed', ['payer'], ['raw_paid','paid'], 'table', 'Raw rows against settled positions, for reconciliation.'); T('Held chains by payer', ['payer'], ['held_chains','held_amount'], 'table', 'Held is a real answer; show it.'); }
+  if (wantCost || !any){ T('Cost per member per month (PMPM), by insurer', ['month','payer'], ['pmpm'], 'bars', 'PMPM is the approved headline cost measure.'); T('Money paid and members covered, by insurer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Show the numerator and denominator beside the ratio.'); }
+  if (wantUtil || !any){ T('Where each insurer\'s claims end up (paid, held, denied)', ['payer','claim_status'], ['claim_events'], 'sankey', 'A flow shows where volume ends up, paid or not.'); }
+  if (wantMem || !any){ T('Cost by age group', ['age_band'], ['pmpm','mm_any'], 'table', 'Age band carries cost heat, so the costly bands stand out.'); }
+  if (wantHigh){ T('The costliest 10% of people, by insurer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Key set on the tall side: cost band = top 10%.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); T('Where high-cost members get care', ['specialty','provider'], ['paid'], 'tree', 'Same key set, as a tree from the declared hierarchy.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); }
+  if (wantQ){ T('What the final payments changed', ['payer'], ['raw_paid','paid'], 'table', 'Raw rows against settled positions, for reconciliation.'); T('Claims on hold, by insurer', ['payer'], ['held_chains','held_amount'], 'table', 'Held is a real answer; show it.'); }
   if (W.filters.length) plan.tiles.forEach(t => t.filtersExtra = W.filters.slice());
   plan.preface = W.payers.map(p => `“${p.phrase}” is a payer, ${SRC_NAME[p.code]}, but the dictionary has no predefined filter that keeps only it, so every tile shows every payer. Add a Payer slicer on the dashboard to keep only it.`);
   if (/provider/.test(q)) plan.refusals = ['PMPM by provider was not built: member months have no provider, and attribution is stage C.'];
@@ -2723,10 +2736,10 @@ const PRESETS = [
 ];
 function commands(){
   const out = [];
-  out.push({k:'Ask AI', t:'Build a dashboard across two semantic layers (Finance and Care)', run:() => runAgent('cost and care network across both layers')});
-  out.push({k:'Ask AI', t:'Build a cost and utilization dashboard, step by step', run:() => runAgent('cost and utilization overview')});
-  out.push({k:'Ask AI', t:'Build a high-cost member dashboard for Medicare Advantage', run:() => runAgent('high-cost members medicare advantage cost')});
-  out.push({k:'Ask AI', t:'Build a data quality dashboard', run:() => runAgent('data quality holds reconcile')});
+  out.push({k:'Ask AI', t:'Build a dashboard that mixes money and care (two layers of data)', run:() => runAgent('cost and care network across both layers')});
+  out.push({k:'Ask AI', t:'Build a where-does-the-money-go dashboard, step by step', run:() => runAgent('cost and utilization overview')});
+  out.push({k:'Ask AI', t:'Build a dashboard of the people who cost the most (Medicare Advantage)', run:() => runAgent('high-cost members medicare advantage cost')});
+  out.push({k:'Ask AI', t:'Build a can-I-trust-these-numbers dashboard', run:() => runAgent('data quality holds reconcile')});
   out.push({k:'Preset', t:'High-cost members with coverage overlap (key set)', run:() => { Object.assign(state, {rows:['payer'], vals:['paid','mm_any','pmpm'], filters:[], viz:'table', keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}, {op:'OR', attr:'dual', value:'multiple payers'}]}); switchTab('build'); }});
   out.push({k:'Go', t:'Open Dashboard', run:() => switchTab('dash')});
   PRESETS.forEach(p => out.push({k:'Preset', t:p.n, run:() => { Object.assign(state, {rows:p.rows.slice(), vals:p.vals.slice(), filters:p.filters.slice(), viz:p.viz, compare:p.compare||'', preview:'live'}); if (p.cutoff){ state.cutoff = p.cutoff; $('#cutoff').value = p.cutoff; } $('#compare').value = state.compare; switchTab('build'); }}));
@@ -3592,7 +3605,7 @@ function init(){
   $('#askbtn').onclick = () => runAgent($('#askq').value);
   $('#askq').addEventListener('keydown', e => { if (e.key==='Enter') runAgent($('#askq').value); });
   // the ask box keeps its hint whole: the longest wording that fits the box's width (the drawer or a narrow window shrinks it)
-  { const q = $('#askq'), H = [q.placeholder, 'Ask for a dashboard, e.g. "cost for Medicare Advantage"', 'Ask the AI for a dashboard…', 'Ask the AI…'], cv = document.createElement('canvas').getContext('2d');
+  { const q = $('#askq'), H = [q.placeholder, 'Ask for a dashboard, e.g. "who costs the most?"', 'Ask the AI for a dashboard…', 'Ask the AI…'], cv = document.createElement('canvas').getContext('2d');
     const fit = () => { const w = q.clientWidth - 24; if (w <= 0) return; const cs = getComputedStyle(q); cv.font = `${cs.fontSize} ${cs.fontFamily}`; q.placeholder = H.find(h => cv.measureText(h).width <= w) || H[H.length - 1]; };
     if (window.ResizeObserver) new ResizeObserver(fit).observe(q); fit(); }
   $('#dashfocus').addEventListener('click', e => { if (e.target.closest('[data-cfclear]')){ state.dashFocus = null; renderDash(); } });

@@ -1,0 +1,326 @@
+{
+ "raw_sha256": "7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06",
+ "cases": [
+  {
+   "name": "every booking",
+   "conds": [],
+   "filters": {},
+   "size": 119390,
+   "first": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "measures": {
+    "bookings": 119390,
+    "cancellations": 44224,
+    "room_nights": 255040,
+    "guests": 146007,
+    "lead_sum": 12417923,
+    "revenue_cents": 2599632421,
+    "adr_nights": 255030
+   }
+  },
+  {
+   "name": "non-refundable",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "deposit_type",
+     "values": [
+      "Non Refund"
+     ]
+    }
+   ],
+   "filters": {},
+   "size": 14587,
+   "first": [
+    2133,
+    2134,
+    2135,
+    2136,
+    2141
+   ],
+   "measures": {
+    "bookings": 14587,
+    "cancellations": 14494,
+    "room_nights": 213,
+    "guests": 146,
+    "lead_sum": 3105702,
+    "revenue_cents": 1710987,
+    "adr_nights": 213
+   }
+  },
+  {
+   "name": "non-refundable, city hotel only",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "deposit_type",
+     "values": [
+      "Non Refund"
+     ]
+    }
+   ],
+   "filters": {
+    "hotel": "City hotel"
+   },
+   "size": 12868,
+   "first": [
+    40300,
+    40301,
+    40304,
+    40305,
+    40308
+   ],
+   "measures": {
+    "bookings": 12868,
+    "cancellations": 12844,
+    "room_nights": 59,
+    "guests": 34,
+    "lead_sum": 2789808,
+    "revenue_cents": 598302,
+    "adr_nights": 59
+   }
+  },
+  {
+   "name": "families who drove",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "children",
+     "values": [
+      "1+"
+     ]
+    },
+    {
+     "op": "or",
+     "attr": "babies",
+     "values": [
+      "1+"
+     ]
+    },
+    {
+     "op": "and",
+     "attr": "parking",
+     "values": [
+      "1",
+      "2+"
+     ]
+    }
+   ],
+   "filters": {},
+   "size": 1102,
+   "first": [
+    55,
+    65,
+    98,
+    119,
+    143
+   ],
+   "measures": {
+    "bookings": 1102,
+    "cancellations": 0,
+    "room_nights": 3876,
+    "guests": 3873,
+    "lead_sum": 76279,
+    "revenue_cents": 67967398,
+    "adr_nights": 3876
+   }
+  },
+  {
+   "name": "waited then came",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "waiting_list",
+     "values": [
+      "1-30 days",
+      "31-90 days",
+      "91+ days"
+     ]
+    },
+    {
+     "op": "and",
+     "attr": "status",
+     "values": [
+      "Check-Out"
+     ]
+    }
+   ],
+   "filters": {},
+   "size": 1339,
+   "first": [
+    2272,
+    2486,
+    2487,
+    2488,
+    2490
+   ],
+   "measures": {
+    "bookings": 1339,
+    "cancellations": 0,
+    "room_nights": 4199,
+    "guests": 2389,
+    "lead_sum": 230448,
+    "revenue_cents": 34871364,
+    "adr_nights": 4199
+   }
+  },
+  {
+   "name": "loyal and particular",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "repeated_guest",
+     "values": [
+      "yes"
+     ]
+    },
+    {
+     "op": "and",
+     "attr": "special_requests",
+     "values": [
+      "2",
+      "3+"
+     ]
+    }
+   ],
+   "filters": {},
+   "size": 567,
+   "first": [
+    14777,
+    14900,
+    14909,
+    14910,
+    14911
+   ],
+   "measures": {
+    "bookings": 567,
+    "cancellations": 38,
+    "room_nights": 1470,
+    "guests": 864,
+    "lead_sum": 19478,
+    "revenue_cents": 15143183,
+    "adr_nights": 1470
+   }
+  },
+  {
+   "name": "without an agency, and not Portuguese, Aug 2016",
+   "conds": [
+    {
+     "op": "not",
+     "attr": "agent",
+     "values": [
+      "(no agency)"
+     ]
+    },
+    {
+     "op": "not",
+     "attr": "country",
+     "values": [
+      "PRT"
+     ]
+    }
+   ],
+   "filters": {
+    "arrival_month": "2016-08"
+   },
+   "size": 3515,
+   "first": [
+    7270,
+    7271,
+    7285,
+    7286,
+    7290
+   ],
+   "measures": {
+    "bookings": 3515,
+    "cancellations": 1077,
+    "room_nights": 9447,
+    "guests": 5575,
+    "lead_sum": 394061,
+    "revenue_cents": 128756101,
+    "adr_nights": 9447
+   }
+  },
+  {
+   "name": "long lead or room changed, kept",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "lead_band",
+     "values": [
+      "181-365 days",
+      "over a year"
+     ]
+    },
+    {
+     "op": "or",
+     "attr": "room_changed",
+     "values": [
+      "yes"
+     ]
+    }
+   ],
+   "filters": {
+    "canceled": "Kept"
+   },
+   "size": 23209,
+   "first": [
+    0,
+    1,
+    2,
+    12,
+    15
+   ],
+   "measures": {
+    "bookings": 23209,
+    "cancellations": 0,
+    "room_nights": 80831,
+    "guests": 44487,
+    "lead_sum": 3254860,
+    "revenue_cents": 743672679,
+    "adr_nights": 80821
+   }
+  },
+  {
+   "name": "any held value",
+   "conds": [
+    {
+     "op": "and",
+     "attr": "held",
+     "values": [
+      "ADR out of range",
+      "No guests",
+      "Children not recorded",
+      "Channel undefined",
+      "Segment undefined"
+     ]
+    }
+   ],
+   "filters": {},
+   "size": 187,
+   "first": [
+    2224,
+    2409,
+    3181,
+    3684,
+    3708
+   ],
+   "measures": {
+    "bookings": 187,
+    "cancellations": 30,
+    "room_nights": 763,
+    "guests": 5,
+    "lead_sum": 7407,
+    "revenue_cents": 991168,
+    "adr_nights": 753
+   }
+  }
+ ],
+ "holds_csv_keys": 187,
+ "holds_csv_rows": 193
+}

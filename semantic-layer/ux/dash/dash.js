@@ -132,7 +132,7 @@ DS.plan = function(spec){
 withSpec = function(spec, fn){
   const save = specOf(), pv = state.preview, prev = [DS.cf, DS.now, DS.ks];
   const P = DS.plan(spec);
-  Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
+  Object.assign(state, {vfil: [], agg: {}}, JSON.parse(JSON.stringify(spec))); state.preview = 'live';   // a tile's own keep / exclude filters, never Build's
   state.filters = [...state.filters, ...P.filters];
   DS.cf = P.cf && P.cf.kind === 'rows' ? P.cf : null; DS.ks = P.cf && P.cf.kind === 'members' ? P.cf : null; DS.now = P;
   try { return fn(); } finally { Object.assign(state, save); state.preview = pv; [DS.cf, DS.now, DS.ks] = prev; }

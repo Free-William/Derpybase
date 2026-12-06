@@ -439,7 +439,7 @@
       width: 1000, height: 560, loopSeconds: 54, holdEnd: 0.13, transit: 0.013, returnColor: RET,
       narrow: PORTRAIT, layouts: [LANE_LAYOUT], wall: data.items.length && data.items[0].start != null ? { ...WALL, beats: weekBeats(data.items) } : null,
       // the lead-in week's patients are background on the calendar clock only
-      inMode: (it, m) => m === 'wall' || !it.lead, search, searchHint: 'Find: patient, code, condition, payer, clinician',
+      inMode: (it, m) => m === 'wall' || !it.lead, search, searchHint: 'Find a patient, code, payer…',
       finale, finaleAt: 0.9997,
       clock: {
         // log time to day 10 (90% of the loop), then days 10 to 30 run straight through in the last tenth

@@ -18,3 +18,4 @@ green,peep,Peep,the Hatchling,,,The Listener seat; runs a resident's short code 
 green,thimble,Thimble Quillcount,syllable-counting cricket,tell,,"Checks a poem's form for the storyteller (moved from Orchard: a poem is the Green's, not a plan's)",moved,
 green,nell,Bellringer Nell,town-crier robin,gather,modules/switchboard,"Rings the square's bell: the switchboard itself, where every message and claim is posted",new,
 green,moss,Moss Ledgerleaf,lichen tortoise,,modules/green,"Keeps the green ledger: energy and water per task, and the savings from local-first work",new,
+workshop,ratchet,Ratchet Floorwalker,measuring-tape ferret,use,,"Runs the usability floor's ratchet (check_floor.py --gate): counts actions, scrolls and clicks for every task, and refuses any change that makes one worse",new,

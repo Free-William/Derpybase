@@ -233,6 +233,8 @@ if (($userPath -split ';') -notcontains $Bin) {
 }
 $envKey.Close()
 
+Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup | Out-Null   # AGENTS.md for any agent opened in the workspace
+
 # Start menu and desktop shortcuts: double-click to open Derpy Home
 try {
   $shell = New-Object -ComObject WScript.Shell

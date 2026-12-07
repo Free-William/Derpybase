@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T15:57Z from commit `f5128c8c` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T16:06Z from commit `3539df70` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-88012a64fa9991f3cd22bf858a29c6b8af18c4d29a0ce9e37611d9b444ec47b7  README.md
+6b9d4d392f75828b2906dfbce4299cdd9ef8cd1bc1b3426ae1ef77a0c5f485e7  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -289,11 +289,11 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 ![DERPYBase Studio opens on its usual dashboard. The Groovy workspace is picked from the Tools bar and a kit of rows lands. Asks are typed one at a time and each lands as rows, while a person moves a fader, pans a channel, drags a clip, changes the tempo and undoes a change between them. The mixer, the arrangement, the instrument, the song charts and the routing come forward as their rows arrive, a Bubbles panel opens where every note is a ball on a stream, and the song plays.](docs/images/groovy-in-studio.gif)
 
-**[Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy)**: press "Replay the build" to watch it get made, or "One ask at a time" to step through and change things by hand between asks. Nothing to install, and sound stays off until you turn it on.
+**[Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy)**: press "Replay the build" to watch the recorded build land one ask after another, or "One ask at a time" to step through and change things by hand between asks. Nothing to install, and sound stays off until you turn it on.
 
-**The song is data.** Every sound, channel, dial, pattern, note, clip, route and panel is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay of the whole session from empty come from the data, the way history does for a claim. It doesn't run on the kernel. It uses the pattern, with Studio's own synthesised voices and look, and that was enough.
+**The song is data.** Every sound, channel, dial, pattern, note, clip, route and panel is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay of the whole session from empty come from the data, the way history does for a claim. The pattern carried it on its own, with Studio's synthesised voices and look.
 
-*[Groovy](modules/groovy/loft/README.md) started as [a step sequencer](modules/groovy/README.md) built from one prompt, then eight more, [all written down before any build](modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. Sound in the Power BI service hasn't been tested. The replay shows recorded answers and doesn't call a model, and the rules that bring each panel forward are rows written by hand for this kit.*
+*[Groovy](modules/groovy/loft/README.md) started as [a step sequencer](modules/groovy/README.md) built from one prompt, then eight more, [all written down before any build](modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. The rules that bring each panel forward are rows in the kit too.*
 
 ## A statement from Team Derpy on AI use
 

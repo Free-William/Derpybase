@@ -67,7 +67,7 @@ page=page.replace('<script>/*CYTOSCAPE*/</script>','<script>'+open(os.path.join(
 # files in feel/ go into the page as window.FEEL_ROWS, and each look's variables become one CSS block.
 import csv
 def _rows(n): return list(csv.DictReader(open(os.path.join('feel', n + '.csv'), newline='', encoding='utf-8')))
-feel_rows = {n: _rows(n) for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces', 'toy_pads', 'toy_patterns', 'toy_notes')}
+feel_rows = {n: _rows(n) for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces', 'toy_pads', 'toy_patterns', 'toy_notes', 'work_styles')}
 _looks = {}
 for r in feel_rows['looks']: _looks.setdefault(r['look'], []).append('--%s:%s' % (r['var'], r['value']))
 look_css = '\n'.join('[data-feel-look="%s"]{%s}' % (k, ';'.join(v)) for k, v in _looks.items())
@@ -78,7 +78,7 @@ from skin import skin  # noqa: E402
 import re as _re
 _own = '\n'.join(_re.findall(r'<style>(.*?)</style>', page, flags=_re.S)).replace('/*FEELCSS*/', '')
 page=page.replace('/*FEELCSS*/',open(os.path.join('feel','feel.css'), encoding='utf-8').read().replace('/*FEELLOOKS*/', look_css + '\n' + skin(_own) + '\n' + open(os.path.join('feel','looks.css'), encoding='utf-8').read()) + '\n' + open(os.path.join('feel','toy.css'), encoding='utf-8').read())
-page=page.replace('<script>/*FEELJS*/</script>','<script>window.FEEL_ROWS='+json.dumps(feel_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+(open(os.path.join('feel','feel.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','toy.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
+page=page.replace('<script>/*FEELJS*/</script>','<script>window.FEEL_ROWS='+json.dumps(feel_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+(open(os.path.join('feel','feel.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','toy.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','styles.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
 # The kernel's two-clock counts (claim versions known per service month at each cutoff, from believed()), so the
 # "belief over time" chart can check itself against the kernel in the page.
 known = json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}

@@ -1,0 +1,10 @@
+style,name,theme,workspace,toolbuttons,toolsbar,density,suits
+studio,Studio default,studio,classic,words,guide,regular,"How Studio ships: every tool at its home, with words"
+deepfocus,Deep focus,ink,focus,icons,grid,compact,Heads-down building with the fewest controls at rest
+cockpit,Cockpit,terminal,classic,both,grid,compact,Power users who want every tool in view
+presenter,Presenter,stage,focus,words,guide,roomy,Building live in a meeting or a classroom
+learner,Learner,chalkboard,classic,words,guide,roomy,Students and first-week users: every tool says what it is for
+storyteller,Storyteller,paper,focus,words,guide,regular,Writing a report or a data story
+ledger,Ledger,ledger,classic,words,guide,compact,People coming from spreadsheets
+nightowl,Night owl,night,focus,icons,grid,regular,"Late work in low light, with a lower sound"
+playful,Playful,eightbit,focus,icons,grid,regular,Idle time and demos

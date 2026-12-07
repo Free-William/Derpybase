@@ -2273,6 +2273,11 @@ body.feel-less .admark{transition:none}body.feel-less #adpeek .adgates.adfire li
 @keyframes hsPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes hsFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.hstudio *{animation:none!important;transition:none!important}.hstudio .hs-piece.hs-snapin::after{display:none}}
+
+/* Present (studio.js present()): only the title, the tools and the picture stay */
+.hstudio.hs-presenting>:is(.hs-forms,.hs-ask,.hs-hint),.hstudio.hs-presenting .hs-board>:not(.hs-head),.hstudio.hs-presenting .hs-side,.hstudio.hs-presenting .hs-back{display:none}
+.hstudio.hs-presenting .hs-main{grid-template-columns:minmax(0,1fr)}
+.hstudio.hs-presenting .hs-title{font-size:20px}
 /* SPDX-License-Identifier: Apache-2.0
    Hybrids tab inside Studio: the page around the workbench. The workbench's own look is hybrids/tab.css, which is
    scoped under .hstudio and reads Studio's CSS variables, so nothing here recolours it. */
@@ -24439,7 +24444,7 @@ HYBRIDS.push({
       <form class="hs-ask" autocomplete="off"><label class="hs-sr" for="${u}-q">Describe a view</label><span class="hs-askicon" aria-hidden="true">✦</span><input id="${u}-q" class="hs-q" type="text" placeholder="Describe a view…" aria-describedby="${u}-hint"><button type="submit" class="hs-btn hs-go">Build it</button><button type="button" class="hs-btn hs-how" title="Rebuild the view below piece by piece, in front of you. You end with the same view.">▶ Show me how</button></form>
       <p class="hs-hint" id="${u}-hint"></p>
       <section class="hs-board" role="tabpanel" aria-labelledby="${u}-title">
-        <div class="hs-head"><h3 class="hs-title" id="${u}-title"></h3><a class="hs-back" href="#" hidden>← Back to the card</a><span class="hs-tools"><button type="button" class="hs-btn hs-small hs-undo" disabled>Undo</button><button type="button" class="hs-btn hs-small hs-reset">Start over</button></span></div>
+        <div class="hs-head"><h3 class="hs-title" id="${u}-title"></h3><a class="hs-back" href="#" hidden>← Back to the card</a><span class="hs-tools"><button type="button" class="hs-btn hs-small hs-present" aria-pressed="false" title="Show the picture alone, as large as the window allows. Esc or this button comes back.">⤢ Present</button><button type="button" class="hs-btn hs-small hs-undo" disabled>Undo</button><button type="button" class="hs-btn hs-small hs-reset">Start over</button></span></div>
         <div class="hs-sentence" role="group" aria-label="Pieces"></div>
         <p class="hs-key" aria-hidden="true">Tabs under a piece are the facts it measures; notches on top are what it can group by.</p>
         <div class="hs-refuse" role="alert" hidden></div>
@@ -24460,10 +24465,16 @@ HYBRIDS.push({
     const slotOf = path => (S.h.slots || []).find(s => s.path === path);
     const fitsOf = r => S.h.fits ? S.h.fits(r, K) : null;
 
+    // Present: the picture alone, as large as the window allows (the forms, the sentence and the side notes step out of
+    // the way), so a view built here can stand in for a hand-made explainer. Esc or the same button comes back.
+    function present(on) {
+      rootEl.classList.toggle('hs-presenting', !!on); const b = $('.hs-present'); b.setAttribute('aria-pressed', !!on); b.textContent = on ? '⤡ Back to building' : '⤢ Present';
+      draw(); if (on) rootEl.scrollIntoView({block: 'start'}); say(on ? `${S.h.title}, presented. Escape comes back.` : 'Back to building.');
+    }
     // ---------------------------------------------------------------- drawing
     function draw() {
       const h = S.h, d = document.createElement('div');
-      d.className = 'hs-canvas'; d.style.height = (+h.height || 420) + 'px';
+      d.className = 'hs-canvas'; d.style.height = (rootEl.classList.contains('hs-presenting') ? Math.max(+h.height || 420, Math.round(((root.innerHeight || 800) - 90))) : (+h.height || 420)) + 'px';
       drawEl.replaceChildren(d);
       try { h.render(d, K, clone(S.recipe)); }
       catch (e) { K.mount(d, `<div class="hs-err">This view failed to draw: ${esc(e && e.message || e)}</div>`); if (root.console) console.error(h.id, e); }
@@ -24595,6 +24606,7 @@ HYBRIDS.push({
       const li = e.target.closest('.hs-menu li'); if (li) { choose(li); return; }
       const pc = e.target.closest('.hs-piece'); if (pc) { if (menu && menu._btn === pc) closeMenu(true); else openMenu(pc); return; }
       const tab = e.target.closest('.hs-tab'); if (tab && !S.busy) { select(tab.dataset.form); backEl.hidden = true; return; }
+      if (e.target.closest('.hs-present')) { present(!rootEl.classList.contains('hs-presenting')); return; }
       if (e.target.closest('.hs-undo')) { undo(); return; }
       if (e.target.closest('.hs-reset') && !S.busy) { push(); S.recipe = clone(S.h.recipe); hideRefusal(); renderSentence(); draw(); say(`${S.h.title} is back as it starts.`); return; }
       if (e.target.closest('.hs-how')) { S.busy ? (S.skip = true) : showHow(); return; }
@@ -24603,6 +24615,7 @@ HYBRIDS.push({
     document.addEventListener('click', e => { if (menu && !rootEl.contains(e.target)) closeMenu(); });
     rootEl.addEventListener('keydown', e => {
       if (e.key === 'Escape' && S.busy) { S.skip = true; return; }
+      if (e.key === 'Escape' && rootEl.classList.contains('hs-presenting')) { present(false); return; }
       if (menu && menu.contains(e.target)) {
         const lis = [...menu.querySelectorAll('li')], i = lis.indexOf(e.target);
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); lis[(i + (e.key === 'ArrowDown' ? 1 : -1) + lis.length) % lis.length].focus(); }

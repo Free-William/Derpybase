@@ -42,13 +42,13 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 ## One tall table: the tower
 
-<img src="../images/tall-table-tower.gif" width="720" alt="A spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.">
+<img src="../images/studio-tower.gif" width="720" alt="Built in Studio, then presented full screen: a spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.">
 
-**A spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.**
+**Built in Studio, then presented full screen: a spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.**
 
 Every fact, definition, rule, link and decision is a row in one tall table, saying where it came from, when it was true, when it was learned and whether it's approved. One real row is followed through one run of the reference kernel, and every count comes from that run.
 
-Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench..
+Built with: Built in Studio's hybrids bench from a sentence, shown in its Present view. The explainer page is drawn from a kernel run..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 

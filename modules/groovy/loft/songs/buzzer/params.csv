@@ -1,0 +1,10 @@
+owner,param,value
+song,bpm,128
+song,swing,50
+song,bars,114
+song,loop,0
+song,loop_from,1
+song,loop_to,4
+song,humanize,0
+song,seed,2026
+song,volume,4.0

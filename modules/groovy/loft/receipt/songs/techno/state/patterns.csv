@@ -1,0 +1,10 @@
+pattern,name,steps,color
+intro,Intro,16,#4b3fd1
+groove,Groove,16,#b8401f
+lift,Lift,16,#2e7a3c
+break,Break,16,#93378a
+pulse,"Pulse (kick, 1 bar)",16,#b8401f
+rumble,"Rumble (bass, 2 bars)",32,#5b45c9
+tick,"Tick (hats, 12 steps)",12,#2e7a3c
+slap,"Slap (clap, 2 bars)",32,#7d6a00
+riff,"Riff (lead, 1.5 bars)",24,#bd2f63

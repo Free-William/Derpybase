@@ -12,14 +12,14 @@ every place the Loft could have used a DERPYBase piece it tried to, and wrote do
 
 ![The Loft plays the end of the break into the drop. The routing picture shows light travelling along each route, the sampler's keys and the mixer's meters follow, then a pan dial and a filter dial are turned, and the song charts, the rows and the findings are opened](../../../docs/images/groovy-loft.gif)
 
-![The studio is emptied, then eight prompts are typed one at a time. Each lands as rows in one edit and the mixer, arrangement, instrument and charts grow from them. Then the drop plays.](../../../docs/images/groovy-loft-built-by-prompts.gif)
+![It starts as a plain studio with nothing about music in it. A kit of rows lands and the music panels appear. Eight prompts are typed one at a time and each lands as rows in one edit. Then a fader, a dial, a clip and a route are worked by hand, each shown as the row it changes, and the drop plays.](../../../docs/images/groovy-loft-built-by-prompts.gif)
 
 The second clip is the same studio [built again by prompts](#built-again-by-prompts) that only write rows.
 
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 74 whole-page checks, then each view's own file: 283 in all.
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 74 whole-page checks, then each view's own file: 293 in all.
 
 ## What it has
 
@@ -131,8 +131,19 @@ What came back, kept as it came:
 - Prompt 8 read "the opening" as bars 1 to 16 for the bass filter and bars 1 to 4 for the pad.
 - Nobody has listened to this song either.
 
-The page replays the run. The **Prompts** tab (Alt+P) empties the studio, types each prompt, lands its rows as one
-edit and shows the panel that drew most of them; Undo walks the prompts back, and "Back to the shipped song" restores
+The page replays the run, and starts further back than the run did: from a **plain studio** with nothing about
+music in it. That start has two panels (the rows and the prompts) and no other row. Because the panels are rows, the
+shell is drawn from them: with no music panels there is no arrangement, browser, mixer or transport. A kit of rows
+lands first as one edit (Groovy's sounds, channels, patterns and notes, the Loft's rules, dials, effect kinds,
+findings and panels), and the music panels appear because their rows did. The kit was written by hand, not by a
+prompt, and the replay says so. After the kit the studio is exactly the empty studio the prompts were run on.
+
+Then the **Prompts** tab (Alt+P) types each prompt, lands its rows as one edit and shows the panel that drew most of
+them. When the last prompt is in, the bar says **Now by hand**: drag a clip, pull a fader, turn a dial, drag one
+strip onto another, and the bar shows each move as the row and column it is changing while you make it, then as the
+one edit it became. `loft.html?start=plain` opens on the plain studio.
+
+Undo walks the prompts back, and "Back to the shipped song" restores
 the first song. It replays the recorded answers and does not call a model. `node receipt/apply.js` replays the steps
 headless and rewrites [`receipt/state/`](receipt/state), the studio as the prompts left it. The Prompts panel's own
 row in `panels.csv` was added after the run; it is the only row in the empty studio that was.

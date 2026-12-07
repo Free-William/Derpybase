@@ -143,3 +143,9 @@ kbd{border:1px solid var(--f-line,#d9d6ce);border-bottom-width:2px;border-radius
 @media (prefers-reduced-motion:reduce){.lf-knob svg,.lf-fader-t b{transition:none}.lf-menu{animation:none}.lf-transport .lf-play.lf-beat{animation:none}}
 body.feel-calm .lf-knob svg,body.feel-calm .lf-fader-t b{transition:none}
 body.feel-calm .lf-menu,body.feel-calm .lf-transport .lf-play.lf-beat{animation:none}
+
+/* a plain studio: no music rows yet, so no transport and no browser */
+.lf-plain .lf-transport,.lf-plain [data-act=browser],.lf-plain .lf-quiet,.lf-plain .lf-left{display:none}
+.lf-plain .lf-body{grid-template-columns:minmax(0,1fr)}
+.lf-plain .lf-grip,.lf-plain .lf-dockwrap{grid-column:1}
+.lf-nodock .lf-dockwrap,.lf-nodock .lf-grip{display:none}

@@ -32,3 +32,11 @@
 body.feel-calm .pb-text::after{animation:none;content:''}
 body.feel-calm .pb-bar{transition:none}
 @media (prefers-reduced-motion:reduce){.pb-text::after{animation:none;content:''}.pb-bar{transition:none}}
+.pb-kit .pb-text{font-family:inherit;color:#d9d7ff}
+.pb-kit .pb-text::after,.pb-hands .pb-text::after{content:''}
+.pb-hands{width:min(620px,92vw)}
+.pb-hands .pb-text{font-family:inherit;min-height:0}
+.pb-hands .pb-land{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:2.8em}
+.pb-live{border-color:#f3c969}
+.pb-live .pb-land{color:#f3c969}
+.pb-kitcard .pb-num{background:var(--f-muted,#6b6b74)}

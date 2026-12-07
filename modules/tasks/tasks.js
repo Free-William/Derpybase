@@ -426,8 +426,9 @@ function showHeld(){
 }
 function exportRows(){
   const rows = pending(), csv = 'at,by,item,attr,value\n' + rows.map(r => [r.at, r.by, r.item, r.attr, r.value].map(v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(',')).join('\n') + '\n';
-  modal(`<div class="pad"><p><b>${rows.length} change(s) of yours</b> are rows waiting to be shared. Download them and run <code>python3 modules/tasks/tasks.py import FILE.csv</code>, or hand the file to any agent: the same gate checks them there.</p></div><div class="foot"><a class="btn primary" id="dl" download="tasks-changes.csv">Download CSV</a><button class="btn" id="clr">Clear after sharing</button></div>`, m => {
+  modal(`<div class="pad"><p><b>${rows.length} change(s) of yours</b> are rows waiting to be shared. Download them and run <code>python3 modules/tasks/tasks.py import FILE.csv</code>, or hand the file to any agent: the same gate checks them there.</p></div><div class="foot"><a class="btn primary" id="dl" download="tasks-changes.csv">Download CSV</a><button class="btn" id="cp">Copy CSV</button><button class="btn" id="clr">Clear after sharing</button></div>`, m => {
     $('#dl', m).href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+    $('#cp', m).onclick = () => { try { navigator.clipboard.writeText(csv).then(() => toast('Copied ' + rows.length + ' row(s)'), () => toast('Copy was refused here; use Download', {bad: true})); } catch (e) { toast('Copy was refused here; use Download', {bad: true}); } };
     $('#clr', m).onclick = () => { R.log.push(...rows); batches = []; store.set(PKEY, '[]'); F = fold(allRows()); closeModal(); render(); toast('Your changes are now part of this page’s log'); };
   });
   return csv;

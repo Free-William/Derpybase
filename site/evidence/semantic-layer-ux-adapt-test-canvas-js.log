@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node adapt/test_canvas.js)
+# exit 0
+68 of 68 checks pass
+

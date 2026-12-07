@@ -135,7 +135,15 @@ def main():
             if 'ops' in d:
                 steps.append({'n': d['n'], 'title': words[d['n']][0], 'prompt': words[d['n']][1], 'tries': len(d['tries']),
                               'refused': [t['refused'] for t in d['tries'] if t.get('refused')], 'rows': d['rows'], 'ops': d['ops']})
-        run = js({'empty': load(os.path.join(rc, 'empty'))[0], 'steps': steps})
+        empty = load(os.path.join(rc, 'empty'))[0]
+        # before the kit: a plain studio. Two panels (the rows, in the main area, and the prompts) and no other row at all
+        keep = {r['panel']: dict(r) for r in empty['panels'] if r['panel'] in ('rows', 'prompts')}
+        keep['rows'].update(area='main', order='1')
+        bare = {t: [] for t in empty}
+        bare['panels'] = [keep['rows'], keep['prompts']]
+        kit = {'remove': [{'table': 'panels', 'where': {'panel': 'rows'}}, {'table': 'panels', 'where': {'panel': 'prompts'}}],
+               'add': [{'table': t, 'row': r} for t in empty for r in empty[t]]}
+        run = js({'bare': bare, 'kit': kit, 'empty': empty, 'steps': steps})
     page = rd(os.path.join(HERE, 'page.html'))
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),

@@ -48,7 +48,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await p.click('#adbar [data-adzoom="map"]'); await p.waitForTimeout(80);
 
   // ---- 2. the map: one mark per tool, in the lane its rows say
-  const tools = await p.evaluate(() => ADAPT.ROWS.tools.filter(t => !t.kit && t.kind !== 'panel').map(t => t.tool));
+  const tools = await p.evaluate(() => ADAPT.ROWS.tools.filter(t => !t.kit && !t.tab && t.kind !== 'panel').map(t => t.tool));
   let L = await lanes(p);
   check('the map draws every tool exactly once', [].concat(L.home, L.strip, L.bar).sort().join() === tools.slice().sort().join(), L);
   check('in Focus the folded tools are in the Tools bar lane and the rest at home', L.bar.length === 14 && L.strip.length === 0 && L.bar.includes('calc') && L.home.includes('table'), [L.home.length, L.strip.length, L.bar.length]);

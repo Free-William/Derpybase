@@ -29,7 +29,7 @@ const still = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-
 const sound = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const tell = t => { try { typeof toast === 'function' && toast(t); } catch (e) {} };
 const wsRow = () => ROWS.workspaces.find(w => w.workspace === S.ws) || {};
-const here = t => t.kind !== 'panel' && ((t.kit || '') === (wsRow().kit || '') || (!t.kit && !wsRow().main));
+const here = t => A.listed(t);
 const runs = tool => Object.values(S.uses[tool] || {}).reduce((a, b) => a + b, 0);
 const onStripRow = (tool, L) => { const r = A.at(tool, STRIP.place, L); return r && r.op === 'put' ? r : null; };
 const lane = (tool, L) => onStripRow(tool, L) ? 'strip' : A.folded(tool, L) ? 'bar' : 'home';
@@ -44,7 +44,7 @@ function verdict(tool, to){
   const t = TOOLS[tool], L = A.live(), from = lane(tool, L), f = A.folded(tool, L); let ch = [];
   if (!t || from === to) return {ok: false, same: true, changes: [], text: ''};
   if (t.kit && to === 'home') return {ok: false, changes: [], text: `${t.title} comes with the ${t.kit} kit and lives in the Tools bar`};
-  if (to === 'bar' && !f && !t.fold) return {ok: false, changes: [], text: `${t.title} always stays in view: it has no fold`};
+  if (to === 'bar' && !f && !t.fold) return {ok: false, changes: [], text: A.far(tool) ? `${t.title} keeps its home far down the page. It has no fold, and it can have a copy on the strip` : `${t.title} always stays in view: it has no fold`};
   if (to === 'strip') ch = [{op: 'pin', tool}];
   else if (to === 'bar') ch = (from === 'strip' ? [{op: 'dismiss', tool}] : []).concat(f ? [] : mates(t).map(m => ({op: 'fold', tool: m.tool})));
   else ch = (from === 'strip' ? [{op: 'dismiss', tool}] : []).concat(f ? mates(t).map(m => ({op: 'unfold', tool: m.tool})) : []);
@@ -174,7 +174,7 @@ function content(chip, tool){
 }
 function first(tool){
   const t = TOOLS[tool], L = A.live(), s = onStripRow(tool, L), k = lane(tool, L), e = entryOf(tool), d = A.depth(tool, L);
-  const where = k === 'strip' ? `A copy is on the strip. Its home is the ${PLACES[t.home] ? PLACES[t.home].title.toLowerCase() : 'Tools bar'}${A.folded(tool, L) ? ', folded into the Tools bar' : ''}.` : k === 'bar' ? 'It waits in the Tools bar.' : `It is at its home in the ${PLACES[t.home].title.toLowerCase()}.`;
+  const where = k === 'strip' ? `A copy is on the strip. Its home is the ${PLACES[t.home] ? PLACES[t.home].title.toLowerCase() : 'Tools bar'}${A.folded(tool, L) ? ', folded into the Tools bar' : A.far(tool) ? ', far down the page' : ''}.` : k === 'bar' ? 'It waits in the Tools bar.' : `It is at its home in the ${PLACES[t.home].title.toLowerCase()}${A.far(tool) ? ', far down the page' : ''}.`;
   const control = PK.map && (t.kind === 'select' || t.kind === 'seg') ? `<div class="adpkctl">${A.copy(tool, 'bar')}</div>` : '';
   const acts = (s && s.origin !== 'you' ? `<button type="button" class="adchip act" data-adpin="${tool}">Keep it here</button>` : '') + (s ? `<button type="button" class="adchip act" data-addismiss="${tool}">Take it off</button>` : A.folded(tool, L) ? `<button type="button" class="adchip act" data-adadd="${tool}">Put a copy on the strip</button>` : '') + (s && e && e.who !== 'you' ? `<button type="button" class="adchip act" data-adundo="${e.id}">Undo</button>` : '');
   return `<p>${esc(t.about)}.</p>${control}<p class="adpkwhere">${esc(where)} ${d === Infinity ? '' : `${d} ${d === 1 ? 'action' : 'actions'} from rest.`}${runs(tool) ? ` You have run it ${runs(tool)} ${runs(tool) === 1 ? 'time' : 'times'}.` : ''}</p>${acts ? `<div class="adpkacts">${acts}</div>` : ''}`;
@@ -244,7 +244,7 @@ function drawXray(){
   return {homes, copies, folded};
 }
 function xray(on, announce){ X.on = !!on; body.classList.toggle('adxrayon', X.on); const c = drawXray(); const b = $('#adbar [data-adxray]'); b && b.setAttribute('aria-pressed', String(X.on)); if (announce) A.say(X.on ? `X-ray on. ${c.homes} tools at home, ${c.copies} copies on the strip, ${c.folded} in the Tools bar` : 'X-ray off'); return X.on; }
-document.addEventListener('keydown', e => { if (e.key === 'Alt' && !e.repeat && state.tab === 'build' && !X.on){ clearTimeout(X.held); X.held = setTimeout(() => { X.by = 'alt'; xray(true, true); }, 300); } else if (e.key !== 'Alt') clearTimeout(X.held); });
+document.addEventListener('keydown', e => { if (e.key === 'Alt' && !e.repeat && body.classList.contains('on-adapt') && !X.on){ clearTimeout(X.held); X.held = setTimeout(() => { X.by = 'alt'; xray(true, true); }, 300); } else if (e.key !== 'Alt') clearTimeout(X.held); });
 document.addEventListener('keyup', e => { if (e.key === 'Alt'){ clearTimeout(X.held); if (X.on && X.by === 'alt'){ e.preventDefault(); X.by = ''; xray(false); } } });
 window.addEventListener('blur', () => { clearTimeout(X.held); if (X.on && X.by === 'alt'){ X.by = ''; xray(false); } });
 window.addEventListener('resize', () => X.on && drawXray()); document.addEventListener('scroll', () => X.on && drawXray(), true);

@@ -31,7 +31,7 @@ page=page.replace('<script>/*DOCKJS*/</script>','<script>'+open(os.path.join('do
 # pass gates. The parity floor's depths (testing/usability/parity_floor.csv) go in too, for the Floor gate.
 import csv as _csv
 def _adrows(n): return list(_csv.DictReader(open(os.path.join('adapt', n + '.csv'), newline='', encoding='utf-8')))
-adapt_rows = {n: _adrows(n) for n in ('places', 'tools', 'placements', 'workspaces', 'presentations', 'rules', 'peeks', 'xray')}
+adapt_rows = {n: _adrows(n) for n in ('places', 'tools', 'placements', 'workspaces', 'presentations', 'rules', 'peeks', 'xray', 'tabs')}
 def _depth(v):
     try: return int(v)
     except ValueError: return None

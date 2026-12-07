@@ -39,7 +39,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
 
   // ---- 1. as shipped: nothing folded, nothing copied, the homes where they were
   let {ctx, p} = await fresh();
-  const T = await p.evaluate(() => ADAPT.ROWS.tools.map(t => t.tool));
+  const T = await p.evaluate(() => ADAPT.ROWS.tools.filter(t => !t.tab).map(t => t.tool));
   check('32 tools are rows', T.length >= 30, T.length);
   check('classic is the workspace a new browser gets', await p.evaluate(() => ADAPT.S.ws) === 'classic');
   check('classic folds nothing', await p.evaluate(() => document.getElementById('adfold').textContent) === '');
@@ -50,7 +50,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('classic: no strip in the page', !(await vis(p, '#adstrip')));
   check('classic: the chart is where it was', await chartTop(p) === top0, [top0, await chartTop(p)]);
   check('the Tools tab is there, and is a button with a name', await p.evaluate(() => { const t = document.getElementById('adtab'); return t.tagName === 'BUTTON' && /Tools/.test(t.getAttribute('aria-label')) && t.getBoundingClientRect().width >= 24 && t.getBoundingClientRect().height >= 44; }));
-  check('the Tools tab is only on Build', await p.evaluate(() => { switchTab('dash'); const h = getComputedStyle(document.getElementById('adtab')).display === 'none'; switchTab('build'); return h && getComputedStyle(document.getElementById('adtab')).display !== 'none'; }));
+  check('the Tools tab is only on the tabs that have a workspace (tabs.csv)', await p.evaluate(() => { switchTab('map'); const h = getComputedStyle(document.getElementById('adtab')).display === 'none'; switchTab('build'); return h && getComputedStyle(document.getElementById('adtab')).display !== 'none'; }));
 
   // ---- 2. the gates and their known-bad proposals (still in classic, so nothing else moves)
   const G = (pr, who) => p.evaluate(([pr, who]) => { const r = ADAPT.propose(pr, who); return {ok: r.ok, gate: r.gate, why: r.why}; }, [pr, who || 'outside']);

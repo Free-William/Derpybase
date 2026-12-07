@@ -28,7 +28,7 @@ drill,deep,depth,9
 drill,deep,lock,1
 drill,deep,open,why>rule
 menu,radial,ring,8
-menu,radial,radius,96
+menu,radial,radius,104
 shell,guide,step-rows,Split it by
 shell,guide,step-vals,Pick what to show
 shell,guide,step-filters,Keep only

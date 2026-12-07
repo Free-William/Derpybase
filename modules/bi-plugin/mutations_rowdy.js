@@ -29,6 +29,7 @@ const M = [
   ['rowdy/tableau/rowdy_main.js', "if ((k === 'pattern' || k === 'pitch') && !roles[k]) roles[k] = c; else", "", 'Tableau reads Pattern and Pitch in Details as dials'],
   ['rowdy/tableau/derpy-rowdy.trex', '<encoding id="details">', '<encoding id="pitch"><display-name>Pitch</display-name><role-spec><role-type>discrete-dimension</role-type></role-spec><fields max-count="1"/></encoding>\n    <encoding id="details">', 'a fifth encoding (Tableau 2026.3 refuses the manifest)'],
   ['core/rowdy_rows.js', "pats.sort((a, b) => rank(a) - rank(b) ||", "pats.sort((a, b) => 0 ||", "the toy rests on whichever pattern the host sorted first"],
+  ['rowdy/tableau/rowdy_main.js', "optional: 'Velocity and Details are optional;", "nothing: 'Velocity and Details are optional;", "Tableau's empty state names wells it doesn't have"],
   ['core/rowdy_host.css', '.rh-said { flex: 0 0 auto; }', '.rh-said { min-width: 0; }', 'the "rows not played" note cut off in a narrow tile'],
   ['rowdy/powerbi/src/visual.ts', 'value: PLAY_ITEMS.find(i => i.value === this.mode) || PLAY_ITEMS[0],', 'value: this.mode as any,', "the format pane's Play box shows blank"],
   ['rowdy/powerbi/src/visual.ts', 'this.bpm = (play && (play.bpm as number)) || 0;', 'this.bpm = 0;', "Power BI ignores the format pane's tempo"],

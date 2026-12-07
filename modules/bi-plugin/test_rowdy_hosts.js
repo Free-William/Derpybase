@@ -141,7 +141,7 @@ async function tableau(browser, {noAudio = false} = {}) {
   await fire(page, {columns: [], data: []}, tSpec([]));
   await page.waitForTimeout(400);
   d = await state(page);
-  check(`${T}: an empty sheet asks for Channel and Step instead of erroring`, /Channel and a Step/.test(d.refused || '') && !/invalid-parameter|Could not draw/.test(await page.evaluate(() => document.body.innerText)));
+  check(`${T}: an empty sheet asks for Channel and Step, naming Tableau's own encodings (Details), instead of erroring`, /Channel and a Step/.test(d.refused || '') && /Details takes pattern, pitch/.test(d.refused || '') && !/Pattern, Pitch and Velocity/.test(d.refused || '') && !/invalid-parameter|Could not draw/.test(await page.evaluate(() => document.body.innerText)));
   check(`${T}: the summary data reader is released`, await page.evaluate(() => window.__host.released) >= 1);
   check(`${T}: no uncaught errors`, errors.length === 0);
   if (errors.length) console.log(errors);
@@ -220,7 +220,7 @@ async function powerbi(browser) {
   check('Power BI: a pitch out of range is refused in words, the rest still play', d.s.notes === NOTES.length && d.said.some(t => /C8/.test(t)));
   await update(null);
   d = await state(page);
-  check('Power BI: no data yet asks for Channel and Step instead of crashing', /Channel and a Step/.test(d.refused || '') && !/notes ·/.test(d.bar));
+  check('Power BI: no data yet asks for Channel and Step instead of crashing', /Channel and a Step/.test(d.refused || '') && /Pattern, Pitch and Velocity are optional/.test(d.refused || '') && !/notes ·/.test(d.bar));
   await update(pView(NOTES));
   await page.evaluate(() => { window.__rowdy.toy.play(); });
   const before = await page.waitForFunction(() => window.__rowdy.toy.state.playing, null, {timeout: 3000}).then(() => true, () => false);

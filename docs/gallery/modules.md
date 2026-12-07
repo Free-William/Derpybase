@@ -126,8 +126,6 @@ Read more: [Dossier: your working life as sourced rows](../../modules/dossier/RE
 
 ## When each country crossed the line
 
-> **In review, [PR 148](https://github.com/Free-William/Derpybase/pull/148).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/library-world.gif" width="720" alt="Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.">
 
 **Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.**
@@ -136,7 +134,7 @@ Outside datasets are library rows: the source, its licence, a pinned digest and 
 
 Built with: The dataset library's own page (modules/library), drawn from its rows.
 
-Read more: [PR 148](https://github.com/Free-William/Derpybase/pull/148) · added 2026-12-07
+Read more: [Dataset library](../../modules/library/README.md) · added 2026-12-07
 
 ## Data in and out, through one gate
 

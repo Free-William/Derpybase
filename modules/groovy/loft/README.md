@@ -19,7 +19,7 @@ The second clip is the same studio [built again by prompts](#built-again-by-prom
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 400 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 427 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
 
 ## What it has
 
@@ -181,8 +181,8 @@ Sonnet, Haiku and Opus in turn. What came back, kept as it came:
 
 ## More songs
 
-A song is rows, so another kind of music is another set of rows. The Browser lists four: the first song, **House**,
-**Techno** and **Dense**. Picking one swaps the song's rows in as one edit, held to the rules like any other, and
+A song is rows, so another kind of music is another set of rows. The Browser lists seven: the first song, **House**,
+**Techno** and **Dense**, and three written by other people (below). Picking one swaps the song's rows in as one edit, held to the rules like any other, and
 Undo brings the last one back. The panels and the kit stay as they are, so a song opens on the studio the talk run
 built as well.
 
@@ -212,6 +212,40 @@ and was refused once). What came back, kept as it came:
 - The house and techno runs kept the first song's four loops and wrote over or beside them, so a few old loops sit
   unused in the Browser.
 - The dense piece has no real ending: it stops after bar 76 and the bell rings on.
+
+
+## Songs by other people
+
+Three songs here were written by somebody else, who shared them for anyone to build on. They come from the demo
+songs that ship with [LMMS](https://lmms.io), the open-source music studio, where each is the author's own project
+file with every note in it.
+
+| Song | By | Licence | In Groovy |
+|---|---|---|---|
+| Buzzer Beater | Jousboxx | [CC BY-SA 4.0](https://github.com/LMMS/lmms/pull/3482#issuecomment-293609866) | 128 bpm, 114 bars, 25 voices |
+| Mauiwowi | Alf42red (Armin Heller) | [CC BY-SA 3.0 Germany](https://lmms.io/lsp/?action=show&file=819) | 102 bpm with swing, 40 bars, 14 voices |
+| Tectonic | Farbro (Mats Jonsson) | [CC BY](https://github.com/LMMS/lmms/blob/master/data/projects/demos/LICENSES.TXT) | 140 bpm, 136 bars, 16 voices |
+
+The rows for these three songs (`songs/buzzer`, `songs/mauiwowi`, `songs/tectonic`) are adaptations of those works
+and carry their licences, not this repository's.
+
+**The credit is part of the studio.** The moment one of these becomes the song, a card opens with the artist's name
+and picture, a link to the original, the licence, and what Groovy changed. "Who made this?" in the Browser opens it
+again. The artist's picture and name sit in the header of every chart. While the song plays, facts about the artist
+and what listeners said about the song pop up over the chart, silently, and go away by themselves. Credits, facts
+and quotes are rows ([`songs/credits.csv`](songs/credits.csv), [`songs/facts.csv`](songs/facts.csv),
+[`songs/quotes.csv`](songs/quotes.csv)); every fact and quote carries the link it came from, quotes are word for
+word, and the people quoted are not named.
+
+**What is theirs and what is not.** [`songs/from_lmms.py`](songs/from_lmms.py) reads a project file and writes
+Groovy rows; the project file itself is never copied here. The notes are the author's. The sounds are not: each
+track plays one of Groovy's own sounds of its kind, so this is a rendition, and the card links to the original for
+how it is meant to sound. Each song's `held.csv` counts what could not be kept: notes moved to the sixteenth grid,
+parts doubled in the file and kept once, one-pitch sweeps, automation and effects. Nobody has listened to these
+renditions yet; they were checked against the authors' recordings by measurement, which is how an octave error in the
+first import was found and fixed. None of the three artists has a picture of their own on the pages we found, so the picture is a
+cover drawn from the song's own clips with their initials; a `thumbnail` link in the credits row replaces it. A `video` link (the artist's own music video, a public interview or
+their music page, linked and never copied) adds "See the artist in their own video" to the card.
 
 ## What the page replays
 

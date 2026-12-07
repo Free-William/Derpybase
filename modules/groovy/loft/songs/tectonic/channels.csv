@@ -1,0 +1,17 @@
+channel,name,kind,sound,color,poly,root,low,high,order,swing
+old_computer_games,Old Computer Games,chords,chord_chime,#b8401f,1,F#4,E2,D5,1,0
+powerstrings,PowerStrings,bass,bass_pluck,#9a5a00,0,A1,D1,B1,2,0
+bell,Bell,lead,lead_mallet,#7d6a00,0,A3,A2,B4,3,0
+light_drops,Light Drops,lead,lead_boop,#2e7a3c,0,F#5,A3,D6,4,0
+resonant_pad,Resonant Pad,bass,bass_buzz,#1f7a70,1,A2,E2,A4,5,0
+venus_harp,Venus Harp,lead,lead_blip,#2a6f9e,0,E5,A4,B5,6,0
+open_hat,Open hat,drum,hat_open,#4b3fd1,0,,,,7,0
+crash,Crash,drum,crash,#5b45c9,0,,,,8,0
+wood,Wood,drum,cowbell,#93378a,0,,,,9,0
+snare,Snare,drum,snare_soft,#bd2f63,0,,,,10,0
+wood_2,Wood #2,drum,cowbell,#8a6d1f,0,,,,11,0
+kick,Kick,drum,kick_round,#5a6b2a,0,,,,12,0
+kick_2,Kick #2,drum,kick_round,#b8401f,0,,,,13,0
+mid_tom,Mid tom,drum,tom_mid,#9a5a00,0,,,,14,0
+open_hat_2,Open hat #2,drum,hat_open,#7d6a00,0,,,,15,0
+shaker,Shaker,drum,shaker,#2e7a3c,0,,,,16,0

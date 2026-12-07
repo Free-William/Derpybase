@@ -2,7 +2,7 @@ doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text
 s2t,Source to target,design,top,,h1,,,,,{name}
 s2t,Source to target,design,,top,small,,,,,"{tiles} tiles, {drawn} of them proved and drawn. Written from approved rows only."
 s2t,Source to target,design,tile,top,h2,tile,design == parent(),,,"{name} ({iff(certified == 'yes', 'drawn', 'not drawn')})"
-s2t,Source to target,design,map,tile,p,mapping,"id == get(parent(), 'mapping')",,,"Requirement: “{wording}” Built as {get(target, 'name')}: {definition}. Stands {fit}{iff(hold_reason == '', '', concat(', ', hold_reason))}."
+s2t,Source to target,design,map,tile,p,mapping,"id == get(parent(), 'mapping')",,,"Requirement: “{wording}” {iff(target == '', 'Nothing was built for it', concat('Built as ', get(target, 'name'), ': ', definition))}. Stands {fit}{iff(hold_reason == '', '', concat(', ', hold_reason))}."
 s2t,Source to target,design,,map,li,evidence,mapping == parent(),,,"{property}, {says}: “{quote}” ({read_at})"
 s2t,Source to target,design,,tile,p,check,"id == get(parent(), 'check')",,,"Check: {name}. Expected {expects}, gave {got}. {break_name} gives {break_got}. Result: {result}."
 s2t,Source to target,design,,tile,p,question,subject == parent() and standing == 'open',,,Open question: {asks}

@@ -1,8 +1,8 @@
 # Report Workshop: requirements, source SQL and mockups to a clean semantic layer
 
-**Status: first pass, 7 December 2026. All five stages run on one invented example,** with 36 checks passing in a cloud container (browser included). Build draws the dashboard in the pack's own page; the [workshop-bi](../workshop-bi/README.md) adapter writes the proved tiles as Tableau and Power BI files, which **nobody has opened in the desktop tools yet.** Nothing here has been opened in Tableau or Power BI.
+**Status: first pass, 7 December 2026. All five stages run on two invented examples,** with 43 checks passing in a cloud container (browser included). Build draws the dashboard in the pack's own page; the [workshop-bi](../workshop-bi/README.md) adapter writes the proved tiles as Tableau and Power BI files, which **nobody has opened in the desktop tools yet.** Nothing here has been opened in Tableau or Power BI.
 
-This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 86 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
+This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 113 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
 
 What it adds is only what is special about reports:
 
@@ -12,6 +12,14 @@ What it adds is only what is special about reports:
 - **datasets and columns** for the SQL's lineage, with the data catalog pack's kind and link names (`dataset`, `column`, `fed_by`, `column_of`), so one meaning has one name;
 - **designs and tiles**: a design is drawn from the requirements or from the mockup, and a tile has a mark and a slot, draws a mapping and is proved by a check;
 - the five **stages** and two **lanes** as rows.
+
+![The Report Workshop page: the decision queue, a held mapping, the test kit, the dashboard and the appendices](../../docs/images/report-workshop.gif)
+
+Full clip: [report-workshop.mp4](../../docs/videos/report-workshop.mp4).
+
+## Handing it to an assistant
+
+`paper_trail.py brief NAME --pack modules/workshop/pack --dir STORE` writes a plain file to hand to any assistant: the rules, the only shape an answer may take, what is already in the store, and the passages with their ids. There are four, and they stack like the packs: `read` (statements, from Paper Trail), `map` (targets, mappings and evidence, from Trace, with the report lines added here), `prove` (checks, from Trace) and `design` (designs and tiles, from here). Whatever comes back is taken with `--ai`, so it stays proposed until a person approves it. The briefs are rows in each pack's `briefs.csv`.
 
 ## The example: Sunny Hollow
 
@@ -26,6 +34,14 @@ The requirements and notes from Paper Trail's sample, plus source SQL, a five-fi
 | Quarter total | held: definition mismatch | The field averages monthly rates |
 | Region filter | held: same name different meaning | The mockup says County; an open question |
 | Care gap list (two) | held: nothing built | No view carries diagnoses or tests |
+
+## A second example, read cold: Maple Fork
+
+`samples/maple-fork/` is a school district's attendance dashboard: requirements, kickoff notes, source SQL, a five-field layer, a mockup and two small tables, all invented. The builder (Claude Fable) wrote only those inputs and worked the answers out by hand. A second model (Claude Sonnet), with no view of the build, was given the READMEs and the Sunny Hollow sample and wrote every row: statements, lineage, mappings, evidence, eight checks and both designs.
+
+Its rows went through the door on the first build with nothing held. It found each mismatch that was planted (absences counted only when unexcused, a join on the student alone that counts a student who changed school at both, the district rate as an average of school rates) and one that wasn't (the month taken from the recorded date, which it raised as an open question because no document settles it). Its checks reached the builder's hand numbers independently: 66.7, 0, 50 and 50 percent by school and month, and 45.5 for the district. Two of seven mappings are clean and the dashboard draws two tiles of five.
+
+What it tripped on is the useful part. It had to learn the row shapes from the first sample's CSVs, because the brief covered statements only; the format of an expected value was only in the prover's code; and nothing said a mapping takes one statement and one target. Those are now the `map`, `prove` and `design` briefs above. Still open from its log: a tile breaks down by one column, so "by school, by month" can't be one tile; there is no line mark; a hold reason isn't checked against the evidence; and a refused clean doesn't say which property is missing. Same family as the builder, so this is a cold run, not a cross-family one.
 
 ## The test kit
 

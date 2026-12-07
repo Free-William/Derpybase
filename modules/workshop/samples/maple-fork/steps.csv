@@ -1,0 +1,18 @@
+at,command,args
+2026-11-02T09:00,read,"inputs/attendance-requirements-v1.md --doc attendance-requirements --rev v1 --name ""Attendance dashboard requirements"" --type requirements --owner ""Attendance office"" --saved 2026-10-28 --received 2026-11-02"
+2026-11-04T09:00,read,"inputs/attendance-kickoff-notes-2026-11-03.md --doc attendance-notes --rev 2026-11-03 --name ""Attendance dashboard kickoff notes"" --type notes --owner ""Attendance office"" --saved 2026-11-03 --received 2026-11-04"
+2026-11-04T09:10,read,"inputs/source.sql --doc attendance-sql --rev v1 --name ""Maple Fork source SQL"" --type interface --owner ""District data team"" --received 2026-11-04"
+2026-11-04T09:20,read,"inputs/semantic-layer.md --doc attendance-layer --rev v1 --name ""Maple Fork semantic layer"" --type interface --owner ""District data team"" --received 2026-11-04"
+2026-11-04T09:30,read,"inputs/mockup.md --doc attendance-mockup --rev v1 --name ""Attendance dashboard mockup"" --type mockup --owner ""Attendance office"" --received 2026-11-04"
+2026-11-05T10:00,take,"proposed.csv --ai --source ""assistant, mapping pass"""
+2026-11-05T14:00,approve,"@proposed.csv --source ""analyst at the desk"""
+2026-11-05T14:10,set,"mapping:student-months fit=clean --source ""analyst at the desk"""
+2026-11-05T14:11,set,"mapping:grade-band fit=clean --source ""analyst at the desk"""
+2026-11-06T09:00,take,"checks.csv --ai --source ""assistant, test kit"""
+2026-11-06T11:00,approve,"@checks.csv --source ""analyst at the desk"""
+2026-11-06T11:30,prove,data
+2026-11-09T09:00,take,"design-a.csv --ai --source ""assistant, design from the requirements"""
+2026-11-09T10:00,approve,"@design-a.csv --source ""analyst at the desk"""
+2026-11-09T11:00,set,"design:a sealed=sealed --source ""analyst at the desk"""
+2026-11-09T13:00,take,"design-b.csv --ai --source ""assistant, design from the mockup"""
+2026-11-09T14:00,approve,"@design-b.csv --source ""analyst at the desk"""

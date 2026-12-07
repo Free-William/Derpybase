@@ -7,6 +7,9 @@ This file only runs them, in an in-memory SQLite that may do nothing but read, a
 observed rows. The gate, not this file, decides whether a check may be called passed: rules.csv refuses one whose
 break never ran or never differed. A query gets a budget of steps and no value past a megabyte.
 
+A result is written as one line: columns joined by ' | ', rows by '; ', numbers as SQLite prints them. A check's
+expected value must be written the same way.
+
   python modules/trace/prove.py DATA_FOLDER --dir STORE [--pack PACK] [--at YYYY-MM-DDTHH:MM]"""
 import csv
 import os

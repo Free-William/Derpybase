@@ -1,0 +1,327 @@
+entity,attr,value
+statement:req-01,kind,statement
+statement:req-01,statement_kind,requirement
+statement:req-01,ref,REQ-01
+statement:req-01,quote,"Show the chronic absence rate by school, by month."
+statement:req-01,about,chronic absence rate
+statement:req-01,status,stated
+statement:req-01,->read_from,passage:attendance-requirements.v1.002
+statement:req-02,kind,statement
+statement:req-02,statement_kind,requirement
+statement:req-02,ref,REQ-02
+statement:req-02,quote,Allow the user to filter by grade band.
+statement:req-02,about,grade band
+statement:req-02,status,stated
+statement:req-02,->read_from,passage:attendance-requirements.v1.003
+statement:req-03,kind,statement
+statement:req-03,statement_kind,requirement
+statement:req-03,ref,REQ-03
+statement:req-03,quote,Show the district rate for the term.
+statement:req-03,about,district rate
+statement:req-03,status,stated
+statement:req-03,->read_from,passage:attendance-requirements.v1.004
+statement:req-04,kind,statement
+statement:req-04,statement_kind,requirement
+statement:req-04,ref,REQ-04
+statement:req-04,quote,"Provide a list of students with five or more unexcused absences in a row, for the attendance office."
+statement:req-04,about,absence list
+statement:req-04,status,stated
+statement:req-04,->read_from,passage:attendance-requirements.v1.005
+statement:scope-tardies,kind,statement
+statement:scope-tardies,statement_kind,decision
+statement:scope-tardies,quote,Tardies and early dismissals.
+statement:scope-tardies,about,scope
+statement:scope-tardies,status,stated
+statement:scope-tardies,->read_from,passage:attendance-requirements.v1.006
+statement:notes-chronic,kind,statement
+statement:notes-chronic,statement_kind,definition
+statement:notes-chronic,quote,"In a month, a student is chronically absent when they miss 10 percent or more of the days they were enrolled that month."
+statement:notes-chronic,about,chronic absence
+statement:notes-chronic,status,stated
+statement:notes-chronic,->read_from,passage:attendance-notes.2026-11-03.001
+statement:notes-excused,kind,statement
+statement:notes-excused,statement_kind,definition
+statement:notes-excused,quote,Excused and unexcused absences both count toward chronic absence.
+statement:notes-excused,about,chronic absence
+statement:notes-excused,status,stated
+statement:notes-excused,->read_from,passage:attendance-notes.2026-11-03.002
+statement:notes-rate,kind,statement
+statement:notes-rate,statement_kind,definition
+statement:notes-rate,quote,The chronic absence rate is the number of chronically absent students divided by the number of students enrolled.
+statement:notes-rate,about,chronic absence rate
+statement:notes-rate,status,stated
+statement:notes-rate,->read_from,passage:attendance-notes.2026-11-03.003
+statement:notes-moves,kind,statement
+statement:notes-moves,statement_kind,decision
+statement:notes-moves,quote,A student who changes school during the term counts at each school for the months they were enrolled there.
+statement:notes-moves,about,school changes
+statement:notes-moves,status,stated
+statement:notes-moves,->read_from,passage:attendance-notes.2026-11-03.004
+statement:notes-band,kind,statement
+statement:notes-band,statement_kind,decision
+statement:notes-band,quote,Grade band means the grade band the student was in during the month.
+statement:notes-band,about,grade band
+statement:notes-band,status,stated
+statement:notes-band,->read_from,passage:attendance-notes.2026-11-03.005
+statement:notes-district,kind,statement
+statement:notes-district,statement_kind,decision
+statement:notes-district,quote,"The district rate for the term is all chronically absent student months divided by all enrolled student months, not an average of the school rates."
+statement:notes-district,about,district rate
+statement:notes-district,status,stated
+statement:notes-district,->read_from,passage:attendance-notes.2026-11-03.006
+statement:notes-left,kind,statement
+statement:notes-left,statement_kind,ask
+statement:notes-left,quote,Nobody could say whether the list in REQ-04 should include students who have since left the district.
+statement:notes-left,about,absence list
+statement:notes-left,status,stated
+statement:notes-left,->read_from,passage:attendance-notes.2026-11-03.007
+question:left-district,kind,question
+question:left-district,asks,Should the list in REQ-04 include students who have since left the district? The notes record that nobody could say.
+question:left-district,standing,open
+question:left-district,->asks_about,statement:req-04
+question:absence-month,kind,question
+question:absence-month,asks,"Does an absence belong to the month it was missed or the month it was recorded? The notes say a student misses days ""that month"" and nothing says which date places an absence."
+question:absence-month,standing,open
+question:absence-month,->asks_about,statement:notes-chronic
+question:in-a-row,kind,question
+question:in-a-row,asks,"Does ""in a row"" in REQ-04 mean consecutive school days, so weekends and holidays do not break a run? The requirements do not say."
+question:in-a-row,standing,open
+question:in-a-row,->asks_about,statement:req-04
+dataset:enrollment,kind,dataset
+dataset:enrollment,name,enrollment
+dataset:enrollment,grain,
+dataset:absences,kind,dataset
+dataset:absences,name,absences
+dataset:absences,grain,
+dataset:v_student_month,kind,dataset
+dataset:v_student_month,name,v_student_month
+dataset:v_student_month,grain,one row per student per school per enrolled month
+dataset:v_student_month,->fed_by,dataset:enrollment
+dataset:v_absence_month,kind,dataset
+dataset:v_absence_month,name,v_absence_month
+dataset:v_absence_month,grain,"absences per student per month, at the student's school"
+dataset:v_absence_month,->fed_by,dataset:absences
+dataset:v_absence_month,->fed_by,dataset:enrollment
+column:v_student_month.student_id,kind,column
+column:v_student_month.student_id,name,student_id
+column:v_student_month.student_id,data_type,
+column:v_student_month.student_id,->column_of,dataset:v_student_month
+column:v_student_month.school,kind,column
+column:v_student_month.school,name,school
+column:v_student_month.school,data_type,
+column:v_student_month.school,->column_of,dataset:v_student_month
+column:v_student_month.month,kind,column
+column:v_student_month.month,name,month
+column:v_student_month.month,data_type,
+column:v_student_month.month,->column_of,dataset:v_student_month
+column:v_student_month.grade_band,kind,column
+column:v_student_month.grade_band,name,grade_band
+column:v_student_month.grade_band,data_type,
+column:v_student_month.grade_band,->column_of,dataset:v_student_month
+column:v_student_month.days_enrolled,kind,column
+column:v_student_month.days_enrolled,name,days_enrolled
+column:v_student_month.days_enrolled,data_type,
+column:v_student_month.days_enrolled,->column_of,dataset:v_student_month
+column:v_absence_month.student_id,kind,column
+column:v_absence_month.student_id,name,student_id
+column:v_absence_month.student_id,data_type,
+column:v_absence_month.student_id,->column_of,dataset:v_absence_month
+column:v_absence_month.school,kind,column
+column:v_absence_month.school,name,school
+column:v_absence_month.school,data_type,
+column:v_absence_month.school,->column_of,dataset:v_absence_month
+column:v_absence_month.month,kind,column
+column:v_absence_month.month,name,month
+column:v_absence_month.month,data_type,
+column:v_absence_month.month,->column_of,dataset:v_absence_month
+column:v_absence_month.days_absent,kind,column
+column:v_absence_month.days_absent,name,days_absent
+column:v_absence_month.days_absent,data_type,
+column:v_absence_month.days_absent,->column_of,dataset:v_absence_month
+target:student-months,kind,target
+target:student-months,name,Enrollment[Student Months]
+target:student-months,target_kind,semantic field
+target:student-months,expression,COUNTROWS(v_student_month)
+target:student-months,->reads,dataset:v_student_month
+target:grade-band,kind,target
+target:grade-band,name,Enrollment[Grade Band]
+target:grade-band,target_kind,semantic field
+target:grade-band,expression,v_student_month.grade_band
+target:grade-band,->reads,dataset:v_student_month
+target:chronic-students,kind,target
+target:chronic-students,name,Attendance[Chronic Students]
+target:chronic-students,target_kind,semantic field
+target:chronic-students,expression,"COUNTROWS(FILTER(v_absence_month, v_absence_month.days_absent >= 0.1 * RELATED(v_student_month.days_enrolled)))"
+target:chronic-students,->reads,dataset:v_absence_month
+target:chronic-rate,kind,target
+target:chronic-rate,name,Attendance[Chronic Absence Rate]
+target:chronic-rate,target_kind,semantic field
+target:chronic-rate,expression,[Chronic Students] / [Student Months]
+target:chronic-rate,->reads,dataset:v_absence_month
+target:district-rate,kind,target
+target:district-rate,name,Attendance[District Term Rate]
+target:district-rate,target_kind,semantic field
+target:district-rate,expression,"AVERAGEX(VALUES(v_student_month.school), [Chronic Absence Rate])"
+target:district-rate,->reads,dataset:v_student_month
+target:line-chart,kind,target
+target:line-chart,name,Line chart: Chronic absence rate
+target:line-chart,target_kind,visual
+target:line-chart,expression,"Line chart titled “Chronic absence rate”, one line per school, by month."
+target:grade-filter,kind,target
+target:grade-filter,name,Filter “Grade”
+target:grade-filter,target_kind,visual
+target:grade-filter,expression,Filter labelled “Grade”.
+target:district-tile,kind,target
+target:district-tile,name,Tile “District average”
+target:district-tile,target_kind,visual
+target:district-tile,expression,Tile labelled “District average”.
+target:calls-table,kind,target
+target:calls-table,name,Table “Students to call”
+target:calls-table,target_kind,visual
+target:calls-table,expression,Table titled “Students to call”.
+mapping:student-months,kind,mapping
+mapping:student-months,name,Student months
+mapping:student-months,fit,proposed
+mapping:student-months,->satisfies,statement:notes-moves
+mapping:student-months,->built_as,target:student-months
+evidence:student-months-01,kind,evidence
+evidence:student-months-01,property,meaning
+evidence:student-months-01,says,agrees
+evidence:student-months-01,quote,Enrollment[Student Months] = COUNTROWS(v_student_month)
+evidence:student-months-01,->quoted_from,passage:attendance-layer.v1.001
+evidence:student-months-01,->backs,mapping:student-months
+evidence:student-months-02,kind,evidence
+evidence:student-months-02,property,grain
+evidence:student-months-02,says,agrees
+evidence:student-months-02,quote,one row per student per school per enrolled month
+evidence:student-months-02,->quoted_from,passage:attendance-sql.v1.001
+evidence:student-months-02,->backs,mapping:student-months
+evidence:student-months-03,kind,evidence
+evidence:student-months-03,property,unit
+evidence:student-months-03,says,agrees
+evidence:student-months-03,quote,COUNTROWS(v_student_month)
+evidence:student-months-03,->quoted_from,passage:attendance-layer.v1.001
+evidence:student-months-03,->backs,mapping:student-months
+evidence:student-months-04,kind,evidence
+evidence:student-months-04,property,period anchor
+evidence:student-months-04,says,agrees
+evidence:student-months-04,quote,"SELECT e.student_id, e.school, e.month, e.grade_band, e.days_enrolled"
+evidence:student-months-04,->quoted_from,passage:attendance-sql.v1.001
+evidence:student-months-04,->backs,mapping:student-months
+evidence:student-months-05,kind,evidence
+evidence:student-months-05,property,filters
+evidence:student-months-05,says,agrees
+evidence:student-months-05,quote,FROM enrollment e;
+evidence:student-months-05,->quoted_from,passage:attendance-sql.v1.001
+evidence:student-months-05,->backs,mapping:student-months
+mapping:grade-band,kind,mapping
+mapping:grade-band,name,Grade band
+mapping:grade-band,fit,proposed
+mapping:grade-band,->satisfies,statement:notes-band
+mapping:grade-band,->built_as,target:grade-band
+evidence:grade-band-06,kind,evidence
+evidence:grade-band-06,property,meaning
+evidence:grade-band-06,says,agrees
+evidence:grade-band-06,quote,the grade band that month
+evidence:grade-band-06,->quoted_from,passage:attendance-sql.v1.001
+evidence:grade-band-06,->backs,mapping:grade-band
+evidence:grade-band-07,kind,evidence
+evidence:grade-band-07,property,grain
+evidence:grade-band-07,says,agrees
+evidence:grade-band-07,quote,one row per student per school per enrolled month
+evidence:grade-band-07,->quoted_from,passage:attendance-sql.v1.001
+evidence:grade-band-07,->backs,mapping:grade-band
+evidence:grade-band-08,kind,evidence
+evidence:grade-band-08,property,unit
+evidence:grade-band-08,says,agrees
+evidence:grade-band-08,quote,Enrollment[Grade Band] = v_student_month.grade_band
+evidence:grade-band-08,->quoted_from,passage:attendance-layer.v1.002
+evidence:grade-band-08,->backs,mapping:grade-band
+evidence:grade-band-09,kind,evidence
+evidence:grade-band-09,property,period anchor
+evidence:grade-band-09,says,agrees
+evidence:grade-band-09,quote,"e.month, e.grade_band"
+evidence:grade-band-09,->quoted_from,passage:attendance-sql.v1.001
+evidence:grade-band-09,->backs,mapping:grade-band
+evidence:grade-band-10,kind,evidence
+evidence:grade-band-10,property,filters
+evidence:grade-band-10,says,agrees
+evidence:grade-band-10,quote,FROM enrollment e;
+evidence:grade-band-10,->quoted_from,passage:attendance-sql.v1.001
+evidence:grade-band-10,->backs,mapping:grade-band
+mapping:grade-filter,kind,mapping
+mapping:grade-filter,name,Grade filter
+mapping:grade-filter,fit,held
+mapping:grade-filter,hold_reason,same name different meaning
+mapping:grade-filter,note,"The requirement says grade band. The mockup's filter says Grade, and neither view has a grade, only a band."
+mapping:grade-filter,->satisfies,statement:req-02
+mapping:grade-filter,->built_as,target:grade-filter
+evidence:grade-filter-11,kind,evidence
+evidence:grade-filter-11,property,meaning
+evidence:grade-filter-11,says,differs
+evidence:grade-filter-11,quote,Filter labelled “Grade”.
+evidence:grade-filter-11,->quoted_from,passage:attendance-mockup.v1.002
+evidence:grade-filter-11,->backs,mapping:grade-filter
+mapping:chronic-students,kind,mapping
+mapping:chronic-students,name,Chronically absent students
+mapping:chronic-students,fit,held
+mapping:chronic-students,hold_reason,grain mismatch
+mapping:chronic-students,note,"The view joins absences to enrollment on the student alone, so an absence repeats once per enrollment row and a student who changed school is counted at both. It also drops excused absences, which the notes say count, and takes the month from the recorded date, not the day missed. The field's RELATED between the two views has no relationship shown."
+mapping:chronic-students,->satisfies,statement:notes-chronic
+mapping:chronic-students,->built_as,target:chronic-students
+evidence:chronic-students-12,kind,evidence
+evidence:chronic-students-12,property,meaning
+evidence:chronic-students-12,says,agrees
+evidence:chronic-students-12,quote,v_absence_month.days_absent >= 0.1 * RELATED(v_student_month.days_enrolled)
+evidence:chronic-students-12,->quoted_from,passage:attendance-layer.v1.003
+evidence:chronic-students-12,->backs,mapping:chronic-students
+evidence:chronic-students-13,kind,evidence
+evidence:chronic-students-13,property,grain
+evidence:chronic-students-13,says,differs
+evidence:chronic-students-13,quote,JOIN enrollment e ON e.student_id = a.student_id
+evidence:chronic-students-13,->quoted_from,passage:attendance-sql.v1.002
+evidence:chronic-students-13,->backs,mapping:chronic-students
+evidence:chronic-students-14,kind,evidence
+evidence:chronic-students-14,property,period anchor
+evidence:chronic-students-14,says,differs
+evidence:chronic-students-14,quote,"substr(a.recorded_date, 1, 7) AS month"
+evidence:chronic-students-14,->quoted_from,passage:attendance-sql.v1.002
+evidence:chronic-students-14,->backs,mapping:chronic-students
+evidence:chronic-students-15,kind,evidence
+evidence:chronic-students-15,property,filters
+evidence:chronic-students-15,says,differs
+evidence:chronic-students-15,quote,WHERE a.excused = 0
+evidence:chronic-students-15,->quoted_from,passage:attendance-sql.v1.002
+evidence:chronic-students-15,->backs,mapping:chronic-students
+mapping:chronic-rate,kind,mapping
+mapping:chronic-rate,name,Chronic absence rate
+mapping:chronic-rate,fit,held
+mapping:chronic-rate,hold_reason,built on a held field
+mapping:chronic-rate,note,"A count over a count of student months is the right shape, but its top is the held Chronic Students field."
+mapping:chronic-rate,->satisfies,statement:req-01
+mapping:chronic-rate,->built_as,target:chronic-rate
+evidence:chronic-rate-16,kind,evidence
+evidence:chronic-rate-16,property,unit
+evidence:chronic-rate-16,says,agrees
+evidence:chronic-rate-16,quote,[Chronic Students] / [Student Months]
+evidence:chronic-rate-16,->quoted_from,passage:attendance-layer.v1.004
+evidence:chronic-rate-16,->backs,mapping:chronic-rate
+mapping:district-rate,kind,mapping
+mapping:district-rate,name,District rate for the term
+mapping:district-rate,fit,held
+mapping:district-rate,hold_reason,definition mismatch
+mapping:district-rate,note,"The field averages the school rates. The notes say the district rate pools all chronic student months over all enrolled student months, and is not an average of the school rates."
+mapping:district-rate,->satisfies,statement:req-03
+mapping:district-rate,->built_as,target:district-rate
+evidence:district-rate-17,kind,evidence
+evidence:district-rate-17,property,meaning
+evidence:district-rate-17,says,differs
+evidence:district-rate-17,quote,"AVERAGEX(VALUES(v_student_month.school), [Chronic Absence Rate])"
+evidence:district-rate-17,->quoted_from,passage:attendance-layer.v1.005
+evidence:district-rate-17,->backs,mapping:district-rate
+mapping:student-list,kind,mapping
+mapping:student-list,name,Students with five unexcused absences in a row
+mapping:student-list,fit,held
+mapping:student-list,hold_reason,nothing built
+mapping:student-list,note,No view or field finds a run of unexcused absences; the absence view counts per month.
+mapping:student-list,->satisfies,statement:req-04

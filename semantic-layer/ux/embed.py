@@ -31,7 +31,7 @@ page=page.replace('<script>/*DOCKJS*/</script>','<script>'+open(os.path.join('do
 # pass gates. The parity floor's depths (testing/usability/parity_floor.csv) go in too, for the Floor gate.
 import csv as _csv
 def _adrows(n): return list(_csv.DictReader(open(os.path.join('adapt', n + '.csv'), newline='', encoding='utf-8')))
-adapt_rows = {n: _adrows(n) for n in ('places', 'tools', 'placements', 'workspaces', 'presentations', 'rules')}
+adapt_rows = {n: _adrows(n) for n in ('places', 'tools', 'placements', 'workspaces', 'presentations', 'rules', 'peeks', 'xray')}
 def _depth(v):
     try: return int(v)
     except ValueError: return None
@@ -39,8 +39,10 @@ adapt_floor = {}
 for _r in _csv.DictReader(open(os.path.join('..', '..', 'testing', 'usability', 'parity_floor.csv'), newline='', encoding='utf-8')):
     _d = [d for d in (_depth(_r['tableau_depth']), _depth(_r['powerbi_depth'])) if d is not None]
     if _d: adapt_floor[_r['id']] = min(_d)
-page=page.replace('/*ADAPTCSS*/',open(os.path.join('adapt','adapt.css'), encoding='utf-8').read())
-page=page.replace('<script>/*ADAPTJS*/</script>','<script>window.ADAPT_ROWS='+json.dumps(adapt_rows, ensure_ascii=False).replace('</','<\\/')+';window.ADAPT_FLOOR='+json.dumps(adapt_floor)+';\n'+open(os.path.join('adapt','adapt.js'), encoding='utf-8').read().replace('</script','<\\/script')+'</script>')
+# canvas.js draws the workspace as one chart of its own rows: a map you can drag, cards that lock and nest, a ghost of
+# each change before you make it, an X-ray of where every tool lives, and zoom from groups down to rows.
+page=page.replace('/*ADAPTCSS*/',open(os.path.join('adapt','adapt.css'), encoding='utf-8').read()+open(os.path.join('adapt','canvas.css'), encoding='utf-8').read())
+page=page.replace('<script>/*ADAPTJS*/</script>','<script>window.ADAPT_ROWS='+json.dumps(adapt_rows, ensure_ascii=False).replace('</','<\\/')+';window.ADAPT_FLOOR='+json.dumps(adapt_floor)+';\n'+(open(os.path.join('adapt','adapt.js'), encoding='utf-8').read()+'\n'+open(os.path.join('adapt','canvas.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
 # Hybrids: network and chart hybrids built from pieces or a typed prompt (hybrids/ is the kit, the forms and the workbench;
 # hybtab/tab.js mounts it on Studio's own rows). Each form is its own <script>, as in the gallery, so one that fails to
 # parse leaves the others working. The .hk-tip rule is the gallery's tooltip style, which kit.js's K.tip needs.

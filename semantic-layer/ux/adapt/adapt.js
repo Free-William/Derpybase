@@ -93,7 +93,9 @@ function apply(changes, who, log, by){
 // The inverse of a batch against the live rows it would change: what stood there comes back, or the place is cleared.
 function inverse(changes, L){
   L = L || live();
-  return changes.slice().reverse().map(c => { const place = c.op === 'show' || c.op === 'hide' ? SURF : c.op === 'fold' ? BAR.place : c.op === 'unfold' ? TOOLS[c.tool].home : STRIP.place, was = at(c.tool, place, L); return was ? {op: 'restore', tool: c.tool, place, was: {op: was.op, origin: was.origin, ws: was.ws, rule: was.rule}} : {op: 'clear', tool: c.tool, place}; });
+  return changes.slice().reverse().flatMap(c => { const place = c.op === 'show' || c.op === 'hide' ? SURF : c.op === 'fold' ? BAR.place : c.op === 'unfold' ? TOOLS[c.tool].home : STRIP.place, was = at(c.tool, place, L); const back = was ? {op: 'restore', tool: c.tool, place, was: {op: was.op, origin: was.origin, ws: was.ws, rule: was.rule}} : {op: 'clear', tool: c.tool, place};
+    // folding a tool you had put back at its home takes that row of yours away, so undoing the fold brings it back too
+    const h = c.op === 'fold' && at(c.tool, TOOLS[c.tool].home, L); return h && h.origin === 'you' ? [back, {op: 'restore', tool: c.tool, place: TOOLS[c.tool].home, was: {op: h.op, origin: h.origin, ws: h.ws, rule: h.rule}}] : [back]; });
 }
 const GATES = {
   reach: (ch) => { const bad = ch.find(c => !TOOLS[c.tool] || !['add', 'remove', 'fold', 'unfold', 'pin', 'dismiss', 'show', 'hide'].includes(c.op) || (c.place && !PLACES[c.place]) || ((c.op === 'show' || c.op === 'hide') !== (TOOLS[c.tool].kind === 'panel'))); return bad ? `No such tool, place or change: ${bad.tool || '?'} ${bad.op || '?'}` : ''; },
@@ -290,6 +292,7 @@ function paintStrip(){
   if (rows.length && vctl){ if (strip.parentElement !== vctl) vctl.prepend(strip); host && host.remove(); }
   else if (rows.length){ let h = host; if (!h){ h = document.createElement('div'); h.id = 'adhost'; h.className = 'adhost'; const vb = $('#vizbox'); vb && vb.parentElement.insertBefore(h, vb); } const sh = $('#admain .adshellstrip'); (WS[S.ws].main && sh ? sh : h).appendChild(strip); }
   else { strip.remove(); host && host.remove(); }
+  after('strip');
   const fresh = Object.keys(S.fresh); if (fresh.length){ S.fresh = {}; setTimeout(() => $$('#adstrip .adcopy').forEach(c => c.classList.remove('arrive', 'steady')), calm() ? 2000 : 900); if (!calm()) fresh.forEach(flow); }
 }
 // the line that shows where a copy came from: the Tools tab (or bar) to the copy, once
@@ -309,6 +312,8 @@ const cardEl = document.createElement('div'); cardEl.id = 'adcard'; cardEl.hidde
 body.append(tab, bar, cardEl, liveEl);
 function live$(t){ liveEl.textContent = ''; setTimeout(() => { liveEl.textContent = t; }, 30); S.said = t; }
 function announce(rec){ const adds = rec.changes.filter(c => c.op === 'add'), rem = rec.changes.filter(c => c.op === 'remove'), sh = rec.changes.filter(c => c.op === 'show'); if (rec.who === 'you') return; const t = (sh.length ? `Opened ${names(sh)}. ` : '') + (adds.length ? `${STRIP.title}: added ${names(adds)}. ` : '') + (rem.length ? `Took ${names(rem)} off the strip. ` : '') + rec.reason + '.'; live$(t); if (adds.length || sh.length) play('snap', strip); else play('unsnap', strip); }
+// canvas.js draws on top of the strip and the bar each time they are painted
+const AFTER = []; function after(what){ AFTER.forEach(f => { try { f(what); } catch (e) {} }); }
 function tablet(rows, cols){ return rows.length ? `<table><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${rows.map(r => `<tr>${cols.map(c => `<td>${esc(typeof r[c] === 'object' && r[c] ? JSON.stringify(r[c]) : r[c] == null ? '' : r[c])}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="adabout">No rows yet.</p>'; }
 function paintBar(){
   const L = live(), fold = ROWS.tools.filter(t => folded(t.tool, L)).length, changes = S.ledger.filter(l => l.status === 'applied').length;
@@ -324,7 +329,6 @@ function paintBar(){
   const stripRows = onStrip(L), led = [...S.ledger].reverse();
   bar.dataset.pres = S.pres.toolsbar; bar.dataset.adpres = 'both';
   bar.innerHTML = `<div class="adh"><b id="adtitle">Tools</b>
-      <button type="button" class="adib" data-adpres="toolsbar" title="How this bar shows tools: ${esc(ROWS.presentations.filter(p => p.family === 'toolsbar').map(p => p.title).join(' or '))}" aria-label="Change how the Tools bar shows tools">${S.pres.toolsbar === 'grid' ? '☰' : '▦'}</button>
       <button type="button" class="adib" data-adpres="toolbuttons" title="How tool buttons look: words, icons or both" aria-label="Change how tool buttons look">Aa</button>
       <button type="button" class="adib" data-addock aria-pressed="${S.dock}" title="Keep the Tools bar open beside the page" aria-label="Keep the Tools bar open">📌</button>
       <button type="button" class="adib" data-adclose title="Close (Esc)" aria-label="Close the Tools bar">✕</button></div>
@@ -346,6 +350,7 @@ function paintBar(){
         <h5>rules</h5>${tablet(ROWS.rules, ['rule', 'when', 'op', 'tools'])}</details>
     </div>
     <div class="adfoot"><label>Adapt <select id="adlevel" aria-label="How much the workspace adapts"><option value="off"${S.level === 'off' ? ' selected' : ''}>Off</option><option value="suggest"${S.level === 'suggest' ? ' selected' : ''}>Suggest on the strip</option><option value="ask"${S.level === 'ask' ? ' selected' : ''}>Ask first</option></select></label></div>`;
+  after('bar');
   $('#adbody').scrollTop = sc; if (act){ const i = $('#adq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 function card(p, who){
@@ -442,7 +447,7 @@ document.addEventListener('click', e => {
   if ((b = T('[data-adkpanel]'))){ const id = 'panel:' + b.dataset.adkpanel; propose({changes: [{op: shown(b.dataset.adkpanel) ? 'hide' : 'show', tool: id}]}, 'you'); return; }
   if ((b = T('[data-adkdock]'))){ S.kdock = b.dataset.adkdock; $$('#admain .adkdock [data-adkp]').forEach(x => { x.hidden = x.dataset.adkp !== S.kdock; }); $$('#admain [data-adkdock]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.adkdock === S.kdock))); play('tab'); onShown(KITS[WS[S.ws].kit]); changed(); resting.soon(); return; }
   if ((b = T('[data-adshow]'))){ S.panel = b.dataset.adshow; return void showPanel(S.panel, true); }
-  if (S.open && !S.dock && !T('#adbar') && !T('#adcard')) open(false, false);
+  if (S.open && !S.dock && !T('#adbar') && !T('#adcard') && !T('#adpeek')) open(false, false);
 });
 document.addEventListener('change', e => {
   const l = e.target.closest && e.target.closest('label[data-adtool]'); if (l) return void run(l.dataset.adtool, l.dataset.adfrom, e.target.value);
@@ -464,7 +469,8 @@ if (typeof runAgent === 'function'){ const baseAgent = runAgent; runAgent = func
 
 // for recorders and checks: put asks and uses in as if they had happened, so a take is the same every time
 function seed(o){ (o && o.asks || []).forEach(a => S.asks.push(String(a))); Object.entries(o && o.uses || {}).forEach(([t, u]) => { if (TOOLS[t]){ S.uses[t] = Object.assign(S.uses[t] || {}, u); S.tried[t] = 1; } }); resting.soon(); return signals(); }
-window.ADAPT = {kit, place, shown, seed, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
+function setPres(fam, v){ const r = ROWS.presentations.find(p => p.family === fam && p.presentation === v); if (!r) return false; S.pres[fam] = v; persist(); paint(); live$(`${fam === 'toolsbar' ? 'Tools bar' : 'Tool buttons'}: ${r.title}`); return true; }
+window.ADAPT = {after: f => { AFTER.push(f); }, pres: setPres, at, home, copy, names, say: live$, paint, kit, place, shown, seed, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
   onStrip: () => onStrip().map(r => r.tool), sig: () => sig(live()), level: v => { if (v){ S.level = v; persist(); } return S.level; }};
 foldSheet(); body.classList.toggle('addock', S.dock); if (S.dock) S.open = true;
 try { paint(); if (S.ws !== 'classic') redraw(); resting.soon(); } catch (e) {}

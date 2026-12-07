@@ -108,3 +108,37 @@ announcement. With reduced motion there is no pulse and no line, only a steady o
 - Two of six presentation families are built.
 - Signals are simple counts read from the page. A richer reading of the task is where a model would help.
 - Accepting a card can switch the workspace. A rule cannot yet propose folding one tool.
+
+## Canvas: the workspace is one chart, and the chart is the control
+
+Will, 2026-12-07: "All of our visualizations are one gigantic UX." `canvas.js` applies that to the workspace itself.
+The tools, places and placements are rows, so they can be drawn as a chart, and every mark on that chart can be
+pressed, dragged and opened. It also carries the five game interface ideas from Carbon's Habitat 582, each scoped to
+the adaptive workspace. Nothing in `canvas.js` writes a placement: every change goes through `ADAPT.propose`, so the
+seven gates and the ledger apply to a drag exactly as they apply to a rule.
+
+| Idea (Habitat 582) | What it is here | Rows |
+|---|---|---|
+| The graphic is the interface, both ways | **Map**: every tool is a mark in the lane where it sits (at home, on the strip, in the Tools bar). Press a mark to run it. Drag it, or use the arrow keys, to move it. Mark size is how often you run it | `tools`, `places`, live placements, uses |
+| Lockable nested tooltips | **Cards**: rest on a copy or a mark and a card opens, then locks. Chips open the next card beside it: why it is here, the rule, the rule's signals, the gates, the parity floor, its row, its placement rows. Esc peels one card | `peeks.csv` (chip, parent, table) |
+| Consequences before you commit | **Ghosts**: a drag in flight, or resting on any button that would change the workspace, shows what would move and what the gates would say. A refusal is amber and says which gate. Letting go on a refusal changes nothing | `ADAPT.check` |
+| Alt-mode overlay, scented controls, watching rules fire | **X-ray**: hold Alt (or the button) and every tool in view is labelled with its depth and floor, each copy with who put it there. Tools bar rows show how often you run each tool. The gates card lists the seven gates in order and they light one after another | `xray.csv` |
+| Semantic zoom | **Zoom**: the Tools bar's presentations in order: map, grid, guidance, rows. At the last level each tool shows the rows that define and place it. Ctrl + wheel steps | `presentations.csv` (zoom column) |
+
+API added: `ADAPT.after(fn)`, `ADAPT.pres(family, presentation)`, `ADAPT.canvas.{verdict, move, foresee, lane, peek, peeked, closePeek, xray, zoom}`.
+
+Evidence: `node adapt/test_canvas.js` (68 checks, including a real pointer drag, keyboard-only moves and cards, and
+reduced motion) and `node adapt/mutations_canvas.js` (17 rule breaks, each caught). `test_adapt.js` still passes 126.
+
+Gamer check, done by the builder and not yet by a fresh reviewer or a person:
+- Feedback before commitment: yes for every workspace change (ghost note, ghost copy, dashed outline on homes that would fold, amber lane on a refusal).
+- Hover, press and drag feel: marks grow on hover, lift on drag and the lane lights. Sounds reuse the Feel cues (`tab`, `toggle`, `refuse`, `snap`) and follow mute.
+- Readable without motion or colour: reduced motion turns off the gate sequence and mark easing; group colour is doubled by the icon and the spoken name; refusals say "Held" in words.
+- Keyboard: arrows move a mark, `?` opens a card, Enter opens a chip, Esc peels. X-ray has a button as well as Alt.
+
+Limits, stated plainly:
+- A fix found on the way: undoing a fold of a tool you had put back at its home did not restore your home row. `inverse()` now restores it, and a mutation guards it.
+- No shipped tool has both a fold and a one-action floor, so the floor refusal on the map is checked by giving Data labels a fold inside the test. With the shipped rows a person meets "always stays in view" instead.
+- X-ray labels crowd where small buttons sit side by side. Marks on the map are not yet reorderable inside a lane.
+- Touch drag is untested. Hover cards have no touch equivalent yet beyond pressing a list mark.
+- The map covers Build's tools only. Chart marks as controls (drag a bar, a node, a clip) are the Groovy thread's work in the shared chart kit, and Dashboard and Flows are not covered.

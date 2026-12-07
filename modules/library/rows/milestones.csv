@@ -1,0 +1,6 @@
+collection,milestone,measure,op,threshold,forgive,title,about
+world,lex60,lex,>=,60,3,Life expectancy reaches 60,A newborn can expect to live past 60
+world,child20,child_mortality_0_5_year_olds_dying_per_1000_born,<=,50,3,Fewer than 1 child in 20 dies before 5,"50 or fewer deaths before age five per 1,000 born"
+world,small,children_per_woman_total_fertility,<=,2.5,3,Families average under 2.5 children,Babies per woman at or below 2.5
+world,online,net_users_prc,>=,50,3,Half the people online,At least half the population uses the internet
+world,income10k,gdp_pcap,>=,10000,3,"Average income passes $10,000",GDP per person in constant international dollars

@@ -1,9 +1,9 @@
 channel,rev,tune,decay,cutoff,resonance,drive,attack,release
 old_computer_games,1,0,1,3000,0.7,0,0.005,1.4
-powerstrings,1,0,1,4800,0.7,0,0.005,0.6
+powerstrings,1,0,1,1900,0.7,0,0.005,0.3
 bell,1,0,1,4800,0.7,0,0.005,0.6
 light_drops,1,0,1,4800,0.7,0,0.005,0.6
-resonant_pad,1,0,1,3000,0.7,0,0.005,1.4
+resonant_pad,1,0,1,1900,0.7,0,0.005,0.3
 venus_harp,1,0,1,4800,0.7,0,0.005,0.6
 open_hat,1,0,1,4800,0.7,0,,
 crash,1,0,1,4800,0.7,0,,

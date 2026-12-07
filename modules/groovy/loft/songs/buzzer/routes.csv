@@ -1,5 +1,6 @@
 from,to,kind,amount
 intro_arp,master,main,1
+lead_rev_env,master,main,1
 lead,master,main,1
 trans_notes_fadein,master,main,1
 trans_notes_fadeou,master,main,1

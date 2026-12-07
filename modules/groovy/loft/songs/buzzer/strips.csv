@@ -1,26 +1,27 @@
 strip,name,kind,color,order,level,pan,mute,solo,low,mid,high
 intro_arp,intro arp,channel,#b8401f,1,0.8,0.0,0,0,0,0,0
-lead,Lead,channel,#9a5a00,2,0.06,0.0,0,0,0,0,0
-trans_notes_fadein,trans notes fadein,channel,#7d6a00,3,0.29,0.0,0,0,0,0,0
-trans_notes_fadeou,trans notes fadeout,channel,#2e7a3c,4,0.29,0.0,0,0,0,0,0
-alt_melody,alt melody,channel,#1f7a70,5,0.48,0.0,0,0,0,0,0
-siney_accent_thing,siney accent thing,channel,#2a6f9e,6,0.8,0.0,0,0,0,0,0
-rebuild_lead,rebuild lead,channel,#4b3fd1,7,0.8,0.0,0,0,0,0,0
-rebuild_lower,rebuild lower,channel,#5b45c9,8,0.13,0.0,0,0,0,0,0
-rbld_ld,Rbld Ld,channel,#93378a,9,0.8,0.0,0,0,0,0,0
-noise_to_be_combed,Noise to be combed,channel,#bd2f63,10,0.8,0.0,0,0,0,0,0
-another_chords,another chords,channel,#8a6d1f,11,0.6,0.0,0,0,0,0,0
-build_chords,Build Chords,channel,#5a6b2a,12,0.78,0.0,0,0,0,0,0
-chords,Chords,channel,#b8401f,13,0.8,0.0,0,0,0,0,0
-kick,Kick,channel,#9a5a00,14,1,0.0,0,0,0,0,0
-bass,Bass,channel,#7d6a00,15,0.49,0.0,0,0,0,0,0
-plucky_bass,Plucky Bass,channel,#2e7a3c,16,0.43,0.0,0,0,0,0,0
-sub,Sub,channel,#1f7a70,17,0.77,0.0,0,0,0,0,0
-build_snare_main,Build Snare Main,channel,#2a6f9e,18,0.8,0.0,0,0,0,0,0
-thanks_fr_0zz_3n_x,Thanks Fr 0Zz 3N X,channel,#4b3fd1,19,0.8,0.0,0,0,0,0,0
-build_snare_fluff,Build Snare Fluff,channel,#5b45c9,20,0.8,0.0,0,0,0,0,0
-build_snare,Build Snare,channel,#93378a,21,0.8,0.0,0,0,0,0,0
-kick_2,Kick #2,channel,#bd2f63,22,0.25,0.0,0,0,0,0,0
-snareclap,Snareclap,channel,#8a6d1f,23,0.8,-1,0,0,0,0,0
-hats,Hats,channel,#5a6b2a,24,0.65,-1,0,0,0,0,0
-master,Master,master,#33333c,25,1,0,0,0,0,0,0
+lead_rev_env,Lead Rev Env,channel,#9a5a00,2,0.05,0.0,0,0,0,0,0
+lead,Lead,channel,#7d6a00,3,0.06,0.0,0,0,0,0,0
+trans_notes_fadein,trans notes fadein,channel,#2e7a3c,4,0.29,0.0,0,0,0,0,0
+trans_notes_fadeou,trans notes fadeout,channel,#1f7a70,5,0.29,0.0,0,0,0,0,0
+alt_melody,alt melody,channel,#2a6f9e,6,0.48,0.0,0,0,0,0,0
+siney_accent_thing,siney accent thing,channel,#4b3fd1,7,0.8,0.0,0,0,0,0,0
+rebuild_lead,rebuild lead,channel,#5b45c9,8,0.8,0.0,0,0,0,0,0
+rebuild_lower,rebuild lower,channel,#93378a,9,0.13,0.0,0,0,0,0,0
+rbld_ld,Rbld Ld,channel,#bd2f63,10,0.8,0.0,0,0,0,0,0
+noise_to_be_combed,Noise to be combed,channel,#8a6d1f,11,0.8,0.0,0,0,0,0,0
+another_chords,another chords,channel,#5a6b2a,12,0.6,0.0,0,0,0,0,0
+build_chords,Build Chords,channel,#b8401f,13,0.78,0.0,0,0,0,0,0
+chords,Chords,channel,#9a5a00,14,0.8,0.0,0,0,0,0,0
+kick,Kick,channel,#7d6a00,15,1,0.0,0,0,0,0,0
+bass,Bass,channel,#2e7a3c,16,0.49,0.0,0,0,0,0,0
+plucky_bass,Plucky Bass,channel,#1f7a70,17,0.43,0.0,0,0,0,0,0
+sub,Sub,channel,#2a6f9e,18,0.77,0.0,0,0,0,0,0
+build_snare_main,Build Snare Main,channel,#4b3fd1,19,0.8,0.0,0,0,0,0,0
+thanks_fr_0zz_3n_x,Thanks Fr 0Zz 3N X,channel,#5b45c9,20,0.8,0.0,0,0,0,0,0
+build_snare_fluff,Build Snare Fluff,channel,#93378a,21,0.8,0.0,0,0,0,0,0
+build_snare,Build Snare,channel,#bd2f63,22,0.8,0.0,0,0,0,0,0
+kick_2,Kick #2,channel,#8a6d1f,23,0.25,0.0,0,0,0,0,0
+snareclap,Snareclap,channel,#5a6b2a,24,0.8,-1,0,0,0,0,0
+hats,Hats,channel,#b8401f,25,0.65,-1,0,0,0,0,0
+master,Master,master,#33333c,26,1,0,0,0,0,0,0

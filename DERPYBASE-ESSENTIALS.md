@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-07T07:48Z from commit `649063e4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T10:49Z from commit `4997bbfd` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-401fcdba25c65fb34ea633817601666f7f5fc79e250486291eefca3bde65a950  README.md
+abbfb84ee70bdfbe6e7830e218fbea02d27c219dd0b6f5da785c108daf1c5798  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -190,7 +190,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/architecture.md#the-tower-built-from-a-sentence"><img src="docs/gallery/thumbs/build-tower.gif" width="128" height="80" alt="The tower, built from a sentence" title="The tower, built from a sentence"></a>
 <a href="docs/gallery/architecture.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="128" height="80" alt="The whole architecture: the hourglass" title="The whole architecture: the hourglass"></a>
 <a href="docs/gallery/modules.md#groovy-a-beat-maker-whose-song-is-rows"><img src="docs/gallery/thumbs/groovy.gif" width="128" height="80" alt="Groovy: a beat maker whose song is rows" title="Groovy: a beat maker whose song is rows"></a>
-<a href="docs/gallery/modules.md#groovy-inside-studio-the-same-interface-becomes-a-music-workspace"><img src="docs/gallery/thumbs/groovy-in-studio.gif" width="128" height="80" alt="Groovy inside Studio: the same interface becomes a music workspace (in review, PR 142)" title="Groovy inside Studio: the same interface becomes a music workspace (in review, PR 142)"></a>
+<a href="docs/gallery/modules.md#groovy-inside-studio-the-same-interface-becomes-a-music-workspace"><img src="docs/gallery/thumbs/groovy-in-studio.gif" width="128" height="80" alt="Groovy inside Studio: the same interface becomes a music workspace" title="Groovy inside Studio: the same interface becomes a music workspace"></a>
 <a href="docs/gallery/modules.md#many-worlds-built-from-a-sentence"><img src="docs/gallery/thumbs/build-many-worlds.gif" width="128" height="80" alt="Many worlds, built from a sentence" title="Many worlds, built from a sentence"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="128" height="80" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
 <a href="docs/gallery/modules.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="128" height="80" alt="The dossier builder" title="The dossier builder"></a>
@@ -284,7 +284,9 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 ![DERPYBase Studio opens on its usual dashboard. The Groovy workspace is picked from the Tools bar and a kit of rows lands. Asks are typed one at a time and each lands as rows, while a person moves a fader, pans a channel, drags a clip, changes the tempo and undoes a change between them. The mixer, the arrangement, the instrument, the song charts and the routing come forward as their rows arrive, a Bubbles panel opens where every note is a ball on a stream, and the song plays.](docs/images/groovy-in-studio.gif)
 
-*In review ([PR 142](https://github.com/Free-William/Derpybase/pull/142)), so the page isn't on master yet. The clip replays recorded answers and doesn't call a model. The rules that bring each panel forward are rows written by hand for this kit, and nobody has listened to the song yet.*
+**[Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy)**: press "Replay the build" to watch it get made, or "One ask at a time" to step through and change things by hand between asks. Nothing to install, and sound stays off until you turn it on.
+
+*The replay shows recorded answers and doesn't call a model. The rules that bring each panel forward are rows written by hand for this kit, and nobody has listened to the song yet.*
 
 ## A statement from Team Derpy on AI use
 
@@ -382,7 +384,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
 | Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
-| Make a beat out of rows | [Groovy](modules/groovy/README.md): open `modules/groovy/groovy.html` from disk. Then [the whole studio](modules/groovy/loft/README.md): `modules/groovy/loft/loft.html` | 5 min |
+| Make a beat out of rows | [Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy), or [Groovy](modules/groovy/README.md) on its own: open `modules/groovy/groovy.html` from disk. Then [the whole studio](modules/groovy/loft/README.md): `modules/groovy/loft/loft.html` | 5 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |

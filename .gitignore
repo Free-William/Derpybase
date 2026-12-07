@@ -24,3 +24,4 @@ modules/switchboard/out/
 
 # npm installs (build.py runs npm install when missing; package-lock.json pins them and feeds the SBOM)
 node_modules/
+modules/groovy/loft/groovy-in-studio.html

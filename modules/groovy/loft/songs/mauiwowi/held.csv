@@ -2,5 +2,6 @@ what,count,says
 sounds,14,"every track plays one of Groovy's own sounds of its kind, not the author's instrument"
 moved,30,notes that sat off the sixteenth grid were moved to the nearest sixteenth
 swing,1120,off-beat sixteenths played a triplet late are kept as swing at 67
+octaves,6,instruments with an octave setting of their own inside the patch may sound an octave from where they are written
 automation,1,automation tracks (moving dials) were left out
 effects,15,the author's effects were left out

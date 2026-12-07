@@ -54,13 +54,17 @@ def events(root):
         src = ''
         if ins is not None:
             a = ins.find('audiofileprocessor'); src = (a.get('src') if a is not None else '') or ins.get('name', '')
-        return t.get('name', 'Track'), src, num(it.get('vol'), 100) / 100 if it is not None else 1, num(it.get('pan')) / 100 if it is not None else 0
+        return t.get('name', 'Track'), src, num(it.get('vol'), 100) / 100 if it is not None else 1, num(it.get('pan')) / 100 if it is not None else 0, int(num(it.get('basenote'), BASE)) if it is not None else BASE
     def clips(t): return [p for p in t if p.tag in ('pattern', 'midiclip')]
-    def notes(p, at, loop=None, until=None):
+    # which numbering the file's keys use: older files call A4 key 57, newer ones 69 (MIDI's own). A track's base note
+    # moves its notes: a base note an octave above the default plays everything an octave down
+    bases = [int(num(i.get('basenote'), 57)) for i in root.iter('instrumenttrack')]
+    BASE = 57 if sum(1 for b in bases if b == 57) > sum(1 for b in bases if b == 69) else 69; UP = 69 - BASE
+    def notes(p, at, loop=None, until=None, base=None):
         ev = []
         for n in p.findall('note'):
             pos, ln = int(n.get('pos')), int(n.get('len'))
-            one = (pos, int(n.get('key')), ln if ln > 0 else STEP, num(n.get('vol'), 100))
+            one = (pos, int(n.get('key')) + UP + BASE - (base or BASE), ln if ln > 0 else STEP, num(n.get('vol'), 100))
             if loop:
                 k = 0
                 while at + k * loop + pos < until: ev.append((at + k * loop + pos,) + one[1:]); k += 1
@@ -74,8 +78,8 @@ def events(root):
             if t.get('muted') == '1': held['muted'] += 1; continue
             ev = []
             for p in clips(t):
-                if p.get('muted') != '1': ev += notes(p, int(p.get('pos')))
-            if ev: out.append(inst(t) + (ev,))
+                if p.get('muted') != '1': ev += notes(p, int(p.get('pos')), base=inst(t)[4])
+            if ev: out.append(inst(t)[:4] + (ev,))
         elif t.get('type') in ('5', '6'): held['automation'] += 1
     for bi, bt in enumerate(beats):          # a beat track loops its inner patterns for as long as each of its clips lasts
         if bt.get('muted') == '1': held['muted'] += 1; continue
@@ -87,11 +91,11 @@ def events(root):
         loop = max([length(p) for _, p in pats] or [TICKS])
         for t, p in pats:
             ev = []
-            for at, ln in places: ev += notes(p, at, loop, at + ln)
+            for at, ln in places: ev += notes(p, at, loop, at + ln, inst(t)[4])
             if ev:
                 got = next((o for o in out if o[0] == t.get('name') and o[1] == inst(t)[1]), None)
                 if got: got[4].extend(ev)
-                else: out.append(inst(t) + (ev,))
+                else: out.append(inst(t)[:4] + (ev,))
     return out, held
 
 def convert(path, song, outdir, volume=1):
@@ -119,11 +123,11 @@ def convert(path, song, outdir, volume=1):
         seen, notes = set(), []
         for tick, k, ln, vol in v['ev']:
             s = step(tick); moved = abs(s * STEP - tick) > 0 and not (swung and tick % 24 in (15, 16, 17))
-            pitch = '' if drum else name_of(k + 12)
+            pitch = '' if drum else name_of(k)
             if (s, pitch) in seen: count['same'] += 1; continue
             seen.add((s, pitch)); count['moved'] += moved; gate = ln / STEP
             if gate > 16: count['long'] += 1
-            notes.append((s, pitch, k + 12, min(1, max(0.05, vol / 127)), min(16, max(0.1, round(gate, 2)))))
+            notes.append((s, pitch, k, min(1, max(0.05, vol / 127)), min(16, max(0.1, round(gate, 2)))))
         if not notes: continue
         if drum: kind, sound, poly, root_, low, high = 'drum', drum, '0', '', '', ''
         else:
@@ -169,6 +173,7 @@ def convert(path, song, outdir, volume=1):
         ['long', count['long'], 'notes longer than a bar were cut to a bar'],
         ['same', count['same'], 'notes doubled at one step and pitch were kept once'],
         ['sweeps', count['sweeps'], 'one-pitch sweeps, noise beds and sidechain control tracks were left out'],
+        ['octaves', sum(1 for i in root.iter('instrument') if i.get('name') == 'zynaddsubfx'), "instruments with an octave setting of their own inside the patch may sound an octave from where they are written"],
         ['automation', held['automation'], 'automation tracks (moving dials) were left out'],
         ['effects', fx, "the author's effects were left out"],
         ['muted', held['muted'], 'muted tracks were left out']] if r[1]]

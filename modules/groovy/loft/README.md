@@ -222,7 +222,7 @@ file with every note in it.
 
 | Song | By | Licence | In Groovy |
 |---|---|---|---|
-| Buzzer Beater | Jousboxx | [CC BY-SA 4.0](https://github.com/LMMS/lmms/pull/3482#issuecomment-293609866) | 128 bpm, 114 bars, 24 voices |
+| Buzzer Beater | Jousboxx | [CC BY-SA 4.0](https://github.com/LMMS/lmms/pull/3482#issuecomment-293609866) | 128 bpm, 114 bars, 25 voices |
 | Mauiwowi | Alf42red (Armin Heller) | [CC BY-SA 3.0 Germany](https://lmms.io/lsp/?action=show&file=819) | 102 bpm with swing, 40 bars, 14 voices |
 | Tectonic | Farbro (Mats Jonsson) | [CC BY](https://github.com/LMMS/lmms/blob/master/data/projects/demos/LICENSES.TXT) | 140 bpm, 136 bars, 16 voices |
 
@@ -242,7 +242,8 @@ Groovy rows; the project file itself is never copied here. The notes are the aut
 track plays one of Groovy's own sounds of its kind, so this is a rendition, and the card links to the original for
 how it is meant to sound. Each song's `held.csv` counts what could not be kept: notes moved to the sixteenth grid,
 parts doubled in the file and kept once, one-pitch sweeps, automation and effects. Nobody has listened to these
-renditions yet. None of the three artists has a picture of their own on the pages we found, so the picture is a
+renditions yet; they were checked against the authors' recordings by measurement, which is how an octave error in the
+first import was found and fixed. None of the three artists has a picture of their own on the pages we found, so the picture is a
 cover drawn from the song's own clips with their initials; a `thumbnail` link in the credits row replaces it.
 
 ## What the page replays

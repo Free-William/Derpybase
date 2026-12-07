@@ -1,1 +1,8 @@
 owner,param,bar,value
+strip:chords,high,45,0
+strip:chords,high,52.9,6
+strip:chords,high,53,0
+strip:bass,level,29,0.8
+strip:bass,level,37,0.25
+strip:bass,level,44.9,0.25
+strip:bass,level,45,0.8

@@ -193,3 +193,18 @@ exercised by the tables of dimensions. A store where a date does not fit would t
 What this is not yet: Studio holds one store, so the sources are that store's tables. Choosing between whole
 datasets (hotel bookings, energy, the species library) needs a store that can be swapped in the page, and
 `ADAPT.source.add` is the hook for it.
+
+## Fork tried: Focus as the workspace a new browser gets
+
+Branch `adaptive-default`. The default workspace is now a row (`workspaces.csv`, column `default`), so the fork is a
+one-cell change. With Focus as the default:
+
+- The parity probe still passes 45 of 45 at 1280, 1440 and 1920, and 13 of 15 page suites pass unchanged.
+- `snap/test_snap.js` stops: Focus folds "Snap it together" and the suite presses its home. Every recorder and
+  check that presses one of the 14 folded tools at its home would stop the same way.
+- 11 of this module's own checks fail, because they state that a new browser gets Everything out.
+- It breaks a promise as written: tools fold "only by a workspace you choose". A default nobody chose folds 14.
+
+Kept on the main line: the row-driven default, set to Everything out. Focus arrives by a choice, which is either
+the card that offers it after six uses or starting from a source. Changing the default is one cell and a
+decision about that promise, so it is not made here.

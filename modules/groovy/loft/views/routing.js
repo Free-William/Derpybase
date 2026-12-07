@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, routing: where the sound goes, drawn from routes and strips rows. Channels on the left, groups and sends
+// Groovy, routing: where the sound goes, drawn from routes and strips rows. Channels on the left, groups and sends
 // in the middle, the master on the right; a ribbon is one routes row and is as wide as its amount. Studio's own flow
 // piece (flow/loops.js, FlowLoops) was tried first and could not draw this: it lays every step on one line and its
-// words are about one plant (findings M01 to M03), so the picture is the Loft's own SVG. Edits go through the same
+// words are about one plant (findings M01 to M03), so the picture is the studio's own SVG. Edits go through the same
 // row edits as the mixer (LOFT.mix); the rules refuse a circle or a channel as a target, in words.
 'use strict';
 (function(){

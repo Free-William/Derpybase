@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, balls: the song as balls travelling a timeline, an alternative to the track lanes. Every ball is one
+// Groovy, balls: the song as balls travelling a timeline, an alternative to the track lanes. Every ball is one
 // note the song plays (LOFT.notesAt, the same pure reading the engine plays from), so nothing here keeps its own song.
 // Each way of drawing is a row of the balls table: a layout (stream, orbit, fall, clock, bubbles) and what carries the
 // channel and the note (lane_by, color_by, shape_by, size_by, y_by, trail). The picker is drawn from those rows, so a
 // new row that recombines the encodings is a new look with no code. Studio's own dot piece (journeys/dotflow.js) was
-// looked at first and does not travel here (finding F25), so the drawing is the Loft's own canvas.
+// looked at first and does not travel here (finding F25), so the drawing is the studio's own canvas.
 // With less motion asked for nothing travels or bounces: the picture is still and steps with the playhead.
 'use strict';
 (function(){

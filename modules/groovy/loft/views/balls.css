@@ -1,4 +1,4 @@
-/* Groovy Loft, balls: the look picker, the canvas the balls are drawn on, and the legend */
+/* Groovy, balls: the look picker, the canvas the balls are drawn on, and the legend */
 .bl-body{display:flex;flex-direction:column;min-height:0;height:100%;padding:8px 12px;gap:6px;box-sizing:border-box}
 .bl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .bl-looks{display:flex;flex-wrap:wrap;gap:4px}

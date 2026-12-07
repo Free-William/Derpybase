@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, prompts: the studio built again from a plain one. It starts with no music at all: two panels (the rows
-// and this one) and no other row. A kit of rows lands first (Groovy's sounds and patterns, the Loft's rules, dials and
+// Groovy, prompts: the studio built again from a plain one. It starts with no music at all: two panels (the rows
+// and this one) and no other row. A kit of rows lands first (Groovy's sounds and patterns, the studio's rules, dials and
 // panels; the panels are rows, so the music panels appear when their rows do). Then the eight prompts in
 // receipt/prompts.md land, each as the rows a fresh agent proposed for it, through LOFT.propose (one edit, held to
 // the rules). Then it is yours: every drag and turn shows here as the row it changes. The replay shows recorded
-// answers; it does not call a model. The Loft's code was not built this way, and the panel says so.
+// answers; it does not call a model. The studio's code was not built this way, and the panel says so.
 'use strict';
 (function(){
 const LOFT = window.LOFT, FEEL = window.FEEL, RUN = window.LOFT_BUILD; if (!LOFT || !RUN || !RUN.steps.length) return;
@@ -14,7 +14,7 @@ const h = LOFT.h, steps = RUN.steps, sleep = ms => new Promise(r => setTimeout(r
 const rowsText = by => Object.keys(by).sort((a, b) => by[b] - by[a]).map(t => by[t] + ' ' + t).join(', ');
 const total = by => Object.keys(by).reduce((n, t) => n + by[t], 0);
 const KIT = {kit: true, title: 'The music kit', ops: RUN.kit, rows: RUN.kit.add.reduce((by, a) => { by[a.table] = (by[a.table] || 0) + 1; return by; }, {}),
-  prompt: 'Not a prompt: a kit of rows. Groovy\'s sounds, channels, patterns and notes, and the Loft\'s rules, dials, effect kinds, findings and panels. The panels are rows too, so the music panels arrive with them.'};
+  prompt: 'Not a prompt: a kit of rows. Groovy\'s sounds, channels, patterns and notes, and the studio\'s rules, dials, effect kinds, findings and panels. The panels are rows too, so the music panels arrive with them.'};
 const seq = [KIT].concat(steps);   // what lands, in order
 let at = -1, busy = false, halt = false, bar = null, hands = false, paintList = () => {};   // at: -1 the shipped song (or your own), 0 the plain studio, 1 the kit is in, n + 1 after prompt n
 
@@ -64,7 +64,7 @@ LOFT.view('prompts', body => { body.classList.add('pb-body');
   const sum = steps.reduce((n, s) => n + total(s.rows), 0), refusals = steps.reduce((n, s) => n + s.refused.length, 0);
   body.appendChild(h('div.pb-intro', {},
     h('p', {}, h('b', {text: 'This studio can be built again from a plain one. '}), 'It starts with nothing about music. A kit of rows brings the sounds, rules, dials and panels. Then ' + steps.length + ' prompts, written down before any was run, each went to a fresh agent that could only propose rows, and the page\'s own rules accepted or refused them: ' + sum + ' rows, ' + (refusals ? refusals + ' refusals kept' : 'no refusals') + '. Then it is yours to work by hand.'),
-    h('p.lf-hint', {text: 'What this is not: the Loft\'s code, the kit and the song it ships with were written by hand, by agents working from briefs. The replay shows the recorded answers; it does not call a model. Replaying replaces your own edits; "Back to the shipped song" brings the first song back.'}),
+    h('p.lf-hint', {text: 'What this is not: the studio\'s code, the kit and the song it ships with were written by hand, by agents working from briefs. The replay shows the recorded answers; it does not call a model. Replaying replaces your own edits; "Back to the shipped song" brings the first song back.'}),
     h('div.pb-acts', {}, h('button.pb-go', {type: 'button', 'data-run': 'all', text: '▶ Replay the build', onclick: () => run()}), h('button', {type: 'button', 'data-run': 'fast', text: 'Build it at once', title: 'The kit and all eight prompts with no typing or pauses', onclick: () => run({fast: true, hands: true})}), h('button', {type: 'button', 'data-run': 'back', text: 'Back to the shipped song', onclick: () => { if (busy) return; LOFT.reset(); at = -1; if (bar) bar.hide(); paintList(); }}))));
   const list = h('ol.pb-list'); body.appendChild(list);
   paintList = () => { while (list.firstChild) list.removeChild(list.firstChild);

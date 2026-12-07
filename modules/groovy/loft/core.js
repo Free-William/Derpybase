@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, the core: a music studio whose song, mixer, instruments and panels are rows. This file holds what rows
+// Groovy, the core: a music studio whose song, mixer, instruments and panels are rows. This file holds what rows
 // can't be: the store (every edit is a diff of rows, so undo, redo and the edit log are free), the rule interpreter
 // (rules.csv), the sound engine (a Web Audio graph built from strips, routes and inserts rows; Groovy's own voices for
 // its channels and a sampler for instrument channels) and the pieces every panel shares (controls drawn from control
@@ -17,7 +17,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const KEYSTORE = 'groovy-loft-1';
 
 // ------------------------------------------------------------------ small things
-// h('div.a.b', {attrs}, kids...): the only way the Loft makes elements (no HTML strings, except Studio's charts).
+// h('div.a.b', {attrs}, kids...): the only way the studio makes elements (no HTML strings, except Studio's charts).
 function h(sel, attrs){
   const m = sel.split('.'), svg = /^(svg|g|path|rect|circle|line|text|polyline|polygon|title|defs|linearGradient|stop)$/.test(m[0]);
   const el = svg ? document.createElementNS('http://www.w3.org/2000/svg', m[0]) : document.createElement(m[0] || 'div');
@@ -356,7 +356,7 @@ function menuOn(el, make){ el.addEventListener('contextmenu', e => { const spec 
   el.addEventListener('keydown', e => { if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)){ const spec = make(e); if (!spec) return; e.preventDefault(); e.stopPropagation(); const r = (e.target.closest('[tabindex]') || el).getBoundingClientRect(); menu(r.left + 8, r.bottom - 4, spec); } }); }
 
 // ---- controls: a control row picks a shared block (semantic-layer/ux/blocks: dial, slider, select, number) and this
-// binds it to the dial's value. The block does the drawing, dragging and keys; the Loft says where the value lives.
+// binds it to the dial's value. The block does the drawing, dragging and keys; the studio says where the value lives.
 const LIVE = [], BK = window.BLOCKS;
 const fmtVal = (c, v) => BK.fmt(c, v), toNorm = (c, v) => BK.toNorm(c, v), fromNorm = (c, n) => BK.fromNorm(c, n);
 function control(c, owner, opts){ opts = opts || {};
@@ -370,7 +370,7 @@ function repaintControls(){ for (let i = LIVE.length - 1; i >= 0; i--){ if (!LIV
 on('change', repaintControls); on('live', repaintControls);
 
 // ---- charts: Studio's chart engine (DViz) on plain rows. A refusal is shown in words and kept (LOFT.refusals) as a
-// finding. This is the stress test: the Loft asks the engine for what a music studio needs and writes down each "no".
+// finding. This is the stress test: the studio asks the engine for what a music studio needs and writes down each "no".
 const refusals = [];
 function chart(el, rows, frame, spec, ctx){ const DV = window.DViz; while (el.firstChild) el.removeChild(el.firstChild);
   const no = why => { refusals.push({mark: spec.mark, why, at: new Date().toISOString()}); el.appendChild(h('p.lf-refused', {}, h('b', {text: 'The chart engine said no: '}), why)); emit('refused', {mark: spec.mark, why}); return {refused: why}; };
@@ -401,7 +401,7 @@ function badge(p){ const ts = p.tables ? p.tables.split('|') : []; if (!ts.lengt
 // panels is a plain workspace, and adding the rows adds the panels. A section is made once and kept, so a view draws once.
 const SECS = {}; let panelSig = null;
 function layout(){ const app = document.querySelector('.lf-app'), areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
-  const plain = !R.sounds.length, logo = app.querySelector('header .logo'); app.classList.toggle('lf-plain', plain); if (logo && logo.dataset.plain !== String(plain)){ logo.dataset.plain = String(plain); logo.firstChild.nodeValue = plain ? 'A plain studio ' : 'Groovy Loft '; logo.querySelector('small').textContent = plain ? 'a workspace made of rows' : 'a music studio made of rows'; }
+  const plain = !R.sounds.length, logo = app.querySelector('header .logo'); app.classList.toggle('lf-plain', plain); if (logo && logo.dataset.plain !== String(plain)){ logo.dataset.plain = String(plain); logo.firstChild.nodeValue = plain ? 'A plain studio ' : 'Groovy '; logo.querySelector('small').textContent = plain ? 'a workspace made of rows' : 'a music studio made of rows'; }
   const ps = R.panels.filter(p => areas[p.area]).sort((a, b) => a.order - b.order), sig = ps.map(p => [p.panel, p.area, p.order, p.title, p.key].join(':')).join('|'); if (sig === panelSig) return; panelSig = sig;
   [areas.left, areas.main, areas.dock, tabs].forEach(el => { while (el.firstChild) el.removeChild(el.firstChild); });
   const back = ps.some(p => DRAWN[p.panel] && !SHOWN.has(p.panel)); SHOWN.clear(); ps.forEach(p => SHOWN.add(p.panel));
@@ -424,9 +424,9 @@ function boot(){ const app = document.querySelector('.lf-app'); if (!app) return
   controls('song', null, 'song', {who: 'Song'}).forEach(c => tp.appendChild(c));
   tp.appendChild(h('button', {type: 'button', title: 'Undo (Ctrl+Z)', 'aria-label': 'Undo', onclick: undo}, '↶')); tp.appendChild(h('button', {type: 'button', title: 'Redo (Ctrl+Shift+Z)', 'aria-label': 'Redo', onclick: redo}, '↷'));
   tp.appendChild(h('button', {type: 'button', 'aria-haspopup': 'menu', title: 'Save the rows or the sound', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, {head: 'Files', items: [
-    {t: 'Every table as CSV', hint: Object.keys(COLS).length + ' tables in one file', run: () => download('groovy-loft-rows.csv', Object.keys(COLS).map(t => '# ' + t + '\n' + toCSV(t)).join('\n'), 'text/csv')},
-    {t: 'My edits as CSV', hint: H.head + ' so far', off: !H.head, why: 'You have not changed anything yet', run: () => download('groovy-loft-edits.csv', editsCSV(), 'text/csv')},
-    {t: 'The song as WAV', hint: 'rendered from the rows', run: () => { toast('Rendering the song…'); const p = render().then(b => { download('groovy-loft.wav', wavOf(b), 'audio/wav'); toast('Saved the song as a WAV file'); FEEL.play('done'); }); if (FEEL.track) FEEL.track(p); }},
+    {t: 'Every table as CSV', hint: Object.keys(COLS).length + ' tables in one file', run: () => download('groovy-studio-rows.csv', Object.keys(COLS).map(t => '# ' + t + '\n' + toCSV(t)).join('\n'), 'text/csv')},
+    {t: 'My edits as CSV', hint: H.head + ' so far', off: !H.head, why: 'You have not changed anything yet', run: () => download('groovy-studio-edits.csv', editsCSV(), 'text/csv')},
+    {t: 'The song as WAV', hint: 'rendered from the rows', run: () => { toast('Rendering the song…'); const p = render().then(b => { download('groovy-studio.wav', wavOf(b), 'audio/wav'); toast('Saved the song as a WAV file'); FEEL.play('done'); }); if (FEEL.track) FEEL.track(p); }},
     '-', {t: 'Back to the shipped song', off: !H.groups.length, why: 'It is the shipped song already', run: () => { reset(); toast('Back to the shipped song'); }}]}); }}, 'Files ▾'));
   const quiet = app.querySelector('.lf-quiet'), paintT = () => { playB.setAttribute('aria-pressed', String(T.on)); playB.textContent = T.on ? '■ Stop' : '▶ Play'; loopB.setAttribute('aria-pressed', String(!!+val('song', 'loop'))); if (quiet) quiet.hidden = FEEL.sound; };
   on('play', paintT); on('stop', paintT); on('change', paintT);
@@ -470,9 +470,9 @@ view('rows', body => { let cur = 'clips';
     hist.appendChild(h('ol', {}, H.groups.slice(0, H.head).reverse().slice(0, 60).map(g => h('li', {}, h('b', {text: g.label}), h('small', {text: ' ' + g.ops.length + (g.ops.length === 1 ? ' row in ' : ' rows in ') + [...new Set(g.ops.map(o => o.t))].join(', ')}))))); }
   paint(); on('change', paint); on('showtable', d => { if (COLS[d.table]){ cur = d.table; paint(); } }); return {}; });
 view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: 'Rough', held: 'Held up', closed: 'Closed since'};
-  body.appendChild(h('p.lf-hint', {text: 'Building a music studio from rows asks things of DERPYBase that dashboards never did. Each row here is one ask, what we got, and what the Loft does instead. Findings are data: findings.csv.'}));
+  body.appendChild(h('p.lf-hint', {text: 'Building a music studio from rows asks things of DERPYBase that dashboards never did. Each row here is one ask, what we got, and what the studio does instead. Findings are data: findings.csv.'}));
   const live = h('div.lf-livefind'); body.appendChild(live);
-  body.appendChild(h('div.lf-tablewrap', {}, h('table.lf-table.lf-find', {}, h('thead', {}, h('tr', {}, ['', 'Piece', 'We asked for', 'What we got', 'What the Loft does instead'].map(c => h('th', {scope: 'col', text: c})))),
+  body.appendChild(h('div.lf-tablewrap', {}, h('table.lf-table.lf-find', {}, h('thead', {}, h('tr', {}, ['', 'Piece', 'We asked for', 'What we got', 'What the studio does instead'].map(c => h('th', {scope: 'col', text: c})))),
     h('tbody', {}, R.findings.map(f => h('tr', {'data-sev': f.severity}, h('td', {}, h('span.lf-sev', {text: sev[f.severity] || f.severity})), h('td', {text: f.piece}), h('td', {text: f.asked}), h('td', {text: f.got}), h('td', {text: f.workaround})))))));
   const paint = () => { while (live.firstChild) live.removeChild(live.firstChild); if (!refusals.length) return; const seen = new Map(); refusals.forEach(r => seen.set(r.mark + '|' + r.why, r));
     live.appendChild(h('h3', {text: 'Said no on this page, just now (' + seen.size + ')'})); live.appendChild(h('ul', {}, [...seen.values()].map(r => h('li', {}, h('b', {text: r.mark + ': '}), r.why)))); };

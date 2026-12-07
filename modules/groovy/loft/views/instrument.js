@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, the Instrument panel: a sampler drawn from rows. The wave is the sample's partials rows rendered by the
+// Groovy, the Instrument panel: a sampler drawn from rows. The wave is the sample's partials rows rendered by the
 // core; the flags on it are a zones row's start and end; the recipe is the partials rows as bars you can drag; each
 // envelope picture is four params rows (attack, decay, sustain, release) with handles; the filter curve is computed
 // from the cutoff, resonance and shape rows; the effects are the channel strip's inserts rows; the keyboard plays the

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, song charts: the song read as data with Studio's own chart engine (DViz, through LOFT.chart), and two
+// Groovy, song charts: the song read as data with Studio's own chart engine (DViz, through LOFT.chart), and two
 // charts you can work: the clips as spans you drag and stretch, the strip levels as bars you pull (DViz.mount with edit). Every chart
 // here is a group-by over the rows the song is made of: what the clips and notes rows will play, bar by bar. Each card
 // has a "draw it as" picker that offers every mark the engine has; a mark that can't draw these rows says why, in the
@@ -53,7 +53,7 @@ LOFT.view('insight', body => {
     c.host = h('div.in-chart'); cards.push(c);
     grid.appendChild(h('section.in-card', {'aria-label': c.title}, h('div.in-card-h', {}, h('h3', {text: c.title}), h('small', {text: c.sub}), h('label', {}, 'draw it as ', c.pick)), c.host, c.bar ? h('p.in-foot', {text: 'Press a mark to move the playhead to that bar.'}) : null)); });
   // ---- two charts you can work. They are Studio's own marks made editable (DViz.mount with edit): the engine reports
-  // what a dragged mark would become, in data terms, and the Loft writes the row through the store, so the rules, Undo
+  // what a dragged mark would become, in data terms, and the studio writes the row through the store, so the rules, Undo
   // and every other panel see it. A refused drop goes back, and the store says why.
   const DV = window.DViz, HANDS = [], calmNow = () => document.body.classList.contains('feel-calm');
   const chName = t => (LOFT.find('channels', {channel: t}) || {}).name || t, patOf = id => LOFT.find('patterns', {pattern: id}) || {};

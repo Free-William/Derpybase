@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Groovy Loft: build the one-file page from the rows.
+"""Groovy: build the one-file page from the rows.
 
     python3 modules/groovy/loft/build.py            -> modules/groovy/loft/loft.html
 
-The Loft is Groovy grown into a studio. It reads Groovy's own rows (../rows: sounds, tones, channels, patterns, notes)
+The studio is Groovy grown into a studio. It reads Groovy's own rows (../rows: sounds, tones, channels, patterns, notes)
 and lays its own on top (rows/*.csv: more channels, patterns and notes, then tracks, clips, strips, routes, inserts,
 instruments, samples, partials, zones, params, controls, automation, panels, rules and findings). The rows are held to
 rules.csv (keys, references, ranges, allowed values) and the build stops, naming every problem, if any row breaks one;
 the page holds its own edits to the same rule rows. Then it writes loft.html with everything inside: the rows, Studio's
-feel layer and its voices (as Groovy has them), Studio's chart engine (semantic-layer/ux/viz) and the Loft's own script
+feel layer and its voices (as Groovy has them), Studio's chart engine (semantic-layer/ux/viz) and the studio's own script
 and style (core.js, views/*.js, loft.css, views/*.css).
 
 LOFT_ROWS and LOFT_OUT (environment) point the build at another rows folder or output file, for the tests.
@@ -22,7 +22,7 @@ REPO = os.path.dirname(os.path.dirname(GROOVY))
 UX = os.path.join(REPO, 'semantic-layer', 'ux')
 ROWS = os.environ.get('LOFT_ROWS') or os.path.join(HERE, 'rows')
 OUT = os.environ.get('LOFT_OUT') or os.path.join(HERE, 'loft.html')
-BASE = ['sounds', 'tones', 'channels', 'patterns', 'notes']   # Groovy's tables the Loft plays; its own rows are added to them
+BASE = ['sounds', 'tones', 'channels', 'patterns', 'notes']   # Groovy's tables the studio plays; its own rows are added to them
 # Studio pieces a view may ask for by name in views/NEEDS (one path per line, relative to semantic-layer/ux)
 sys.path.insert(0, GROOVY)
 import build as groovy  # voice_section: feel.js's voices, copied verbatim
@@ -99,7 +99,7 @@ def main():
     T, COLS = load()
     bad = check(T)
     if bad:
-        print('Groovy Loft: the rows have %d problem(s); nothing was written.' % len(bad))
+        print('Groovy: the rows have %d problem(s); nothing was written.' % len(bad))
         for b in bad:
             print('  - ' + b)
         sys.exit(1)
@@ -165,7 +165,7 @@ def main():
         page = page.replace(k, v)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(page)
-    print('Groovy Loft: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
+    print('Groovy: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
 
 
 if __name__ == '__main__':

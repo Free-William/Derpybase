@@ -185,7 +185,7 @@ def studio_page():
            + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
            + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
     i = studio.rindex('</body>')
-    out = os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')
+    out = os.environ.get('LOFT_STUDIO_OUT') or os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')   # LOFT_STUDIO_OUT: write it elsewhere (the site build)
     with open(out, 'w', encoding='utf-8') as f:
         f.write(studio[:i] + add + studio[i:])
     print('Groovy in Studio: wrote %s (%d KB)' % (os.path.relpath(out, REPO) if out.startswith(REPO) else out, (len(studio) + len(add)) // 1024))

@@ -168,5 +168,30 @@ def main():
     print('Groovy: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
 
 
+def studio_page():
+    """Studio's own page with Groovy in it, as an installed module would be: semantic-layer/ux/studio.html plus Groovy's
+    rows, styles, scripts and a hosted shell. Nothing of Studio's is changed. Written beside loft.html; not committed."""
+    built = open(OUT, encoding='utf-8').read()
+    studio = open(os.path.join(UX, 'studio.html'), encoding='utf-8').read()
+    grab = lambda a, b, src=built: src[src.index(a) + len(a):src.index(b, src.index(a))]
+    styles = re.findall(r'<style>(.*?)</style>', built, re.S)          # feel, viz, blocks, the studio's own
+    scripts = re.findall(r'<script>(.*?)</script>', built, re.S)       # feel, voices, viz, extra, blocks, rows, the studio's own
+    names = ['feel', 'voices', 'viz', 'blocks', 'extra', 'rows', 'loft']
+    if len(scripts) != len(names):
+        raise SystemExit('studio page: expected %d scripts in the built page, found %d' % (len(names), len(scripts)))
+    S = dict(zip(names, scripts))
+    shell = grab('<body>', '<script>').replace('<div class="lf-app">', '<div class="lf-app lf-hosted">', 1)
+    add = ('\n<!-- Groovy, as a module in this page (modules/groovy/loft/build.py --studio) -->\n<style>' + styles[-2] + '\n' + styles[-1] + '</style>\n' + shell
+           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
+           + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
+    i = studio.rindex('</body>')
+    out = os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(studio[:i] + add + studio[i:])
+    print('Groovy in Studio: wrote %s (%d KB)' % (os.path.relpath(out, REPO) if out.startswith(REPO) else out, (len(studio) + len(add)) // 1024))
+
+
 if __name__ == '__main__':
     main()
+    if '--studio' in sys.argv:
+        studio_page()

@@ -151,10 +151,13 @@ body.feel-calm .lf-menu,body.feel-calm .lf-transport .lf-play.lf-beat{animation:
 .lf-nodock .lf-dockwrap,.lf-nodock .lf-grip{display:none}
 
 /* hosted: another page holds the panels (LOFT.mount). The shell keeps only the row lens and the toast */
-.lf-app.lf-hosted{position:fixed;left:0;right:0;bottom:0;height:auto;min-height:0;display:block;z-index:150;pointer-events:none}
+.lf-app.lf-hosted{position:fixed;left:0;right:0;bottom:0;height:auto;min-height:0;display:block;z-index:39;pointer-events:none}
 .lf-hosted > header,.lf-hosted .lf-body,.lf-hosted .lf-quiet,.lf-hosted .lf-skip{display:none}
 .lf-hosted.lf-plain .lf-lens{display:none}
 .lf-hosted .lf-lens,.lf-hosted .lf-toast,.lf-hosted .pb-bar{pointer-events:auto}
 .lf-host{display:flex;flex-direction:column;min-height:0;min-width:0}
 .lf-host > .lf-panel{flex:1}
 .lf-host-bar .lf-transport{display:flex}
+.lf-host > .lf-panel{border:0;border-radius:0;background:none}
+.lf-host > .lf-panel > .lf-panel-h{display:none}
+.lf-hosted .pb-bar{left:auto;right:16px;top:88px;transform:none;width:min(620px,60vw)}

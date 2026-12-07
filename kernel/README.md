@@ -84,7 +84,7 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
 
-## What changed in v0.3.4: four input checks that took the shape for the thing (2026-12-07)
+## What changed in v0.3.4: three input checks that took the shape for the thing (2026-12-07)
 
 Two outside reviews of master 8330dd18 (Web ChatGPT's release review and Antigravity Carbon's tabula rasa run,
 Habitat 576) each found inputs the gate accepted because they *looked* right:
@@ -94,9 +94,11 @@ Habitat 576) each found inputs the gate accepted because they *looked* right:
 | A recorded time only had to match the pattern, so `2026-99-99T99:99Z` was stored. Times compare as text, so it sorted after every real time and every later write was refused as backdated | One validator checks that the day and minute exist, for `admit`, `decide`, `approve` and `retry_holds`. A refusal changes nothing | test 17: seven impossible times refused by admit, plus one each by decide, approve and retry_holds, with the store unchanged; a real leap day and a seconds-shaped time pass |
 | `"---42"` was an integer and `".-14"` a decimal (`lstrip("-")` took every minus) | One optional minus, then ASCII digits (`INT_RE`, `DEC_RE`) | test 2 |
 | `"²"` and `"٣"` were integers (`isdigit()` takes Unicode digits; `int("²")` fails) | Same: ASCII only, like dates | test 2 |
-| A valid interval only had to be two calendar dates, so `2026-12-31` to `2026-01-01` was stored: true on no day | Refused when `valid_from` is after `valid_to` (a one-day interval is fine) | test 2 |
 
-Each change has a mutation in `mutations.py` that the suite kills. The row-app page's own type check (`apps/rowapp/shell.html`)
+Each change has a mutation in `mutations.py` that the suite kills. Carbon also found that a reversed valid interval
+(`2026-12-31` to `2026-01-01`) is stored. Refusing it was tried and broke the flagship: decision F-F3 says a reversed
+eligibility span is *held* (`HOLD-REVERSED-SPAN`) and confers no coverage, not refused with its whole batch. So it
+stays open until the kernel gains that hold code (with the page gates that mirror it). The row-app page's own type check (`apps/rowapp/shell.html`)
 now matches, and `apps/rowapp/test_rowapp.py` checks the two agree.
 
 ## What changed in v0.3.3: D1, durability

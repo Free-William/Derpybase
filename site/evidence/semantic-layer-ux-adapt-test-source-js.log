@@ -1,4 +1,0 @@
-$ (cd semantic-layer/ux && node adapt/test_source.js)
-# exit 0
-34 of 34 checks pass
-

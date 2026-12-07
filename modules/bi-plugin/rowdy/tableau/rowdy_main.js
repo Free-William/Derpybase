@@ -30,7 +30,8 @@
       if ((k === 'pattern' || k === 'pitch') && !roles[k]) roles[k] = c; else roles.extras.push(c);
     });
     const rows = t.data.map(r => { const o = {}; t.columns.forEach((c, i) => { const d = r[i]; o[c.fieldName] = d == null ? null : (d.nativeValue !== undefined ? d.nativeValue : d.value); }); return o; });
-    RowdyHost.render(el(), rows, roles, {source: 'Tableau summary data', shipped: ToyView.SHIPPED});
+    RowdyHost.render(el(), rows, roles, {source: 'Tableau summary data', shipped: ToyView.SHIPPED,
+      optional: 'Velocity and Details are optional; Details takes pattern, pitch, semi, gate, chance and ratchet'});
     document.body.dataset.drawn = String(Date.now());
   }
   const redraw = () => { const n = ++seq; return draw(n).catch(e => { if (n === seq) fail(e); }); };

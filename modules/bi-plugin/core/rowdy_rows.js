@@ -31,10 +31,11 @@
   const num = v => (blank(v) || typeof v === 'boolean') ? NaN : Number(typeof v === 'string' ? v.trim() : v);
   const fmt = n => n.toLocaleString('en-US');
 
-  function fromHost(rows, roles, shipped) {
+  // optional: how this host names the optional fields, for the empty-state line (Tableau puts Pattern and Pitch in Details)
+  function fromHost(rows, roles, shipped, optional) {
     const T = clone(shipped), notes = [], refused = [];
     if (!roles || !roles.channel || !roles.step) {
-      return {tables: null, notes, refused: ['Rowdy needs at least a Channel and a Step field. Add them to the visual (Pattern, Pitch and Velocity are optional).'], dropped: rows.length};
+      return {tables: null, notes, refused: ['Rowdy needs at least a Channel and a Step field. Add them to the visual (' + (optional || 'Pattern, Pitch and Velocity are optional') + ').'], dropped: rows.length};
     }
     const ch = {}; T.channels.forEach(c => { ch[c.channel] = c; ch[String(c.name).toLowerCase()] = c; });
     const shippedPat = {}; T.patterns.forEach(p => { shippedPat[p.pattern] = p; });

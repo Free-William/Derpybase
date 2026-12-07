@@ -38,7 +38,7 @@
   function render(el, rows, roles, o) {
     const st = states.get(el) || {};
     states.set(el, st);
-    const r = root.RowdyRows.fromHost(rows, roles, o.shipped);
+    const r = root.RowdyRows.fromHost(rows, roles, o.shipped, o.optional);
     if (o.note) r.notes.push(o.note);   // what the host itself said (Power BI: only the first rows were sent)
     // one pattern has no song to step through: loop it
     const mode = o.mode === 'pattern' || !r.tables || r.tables.song.length < 2 ? 'pattern' : 'song', bpm = clampBpm(o.bpm);

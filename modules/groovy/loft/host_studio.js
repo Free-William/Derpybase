@@ -50,13 +50,15 @@ function panelsFollowRows(){ if (A.workspace() !== 'groovy') return; MUSIC.forEa
   if (has !== !!A.shown(id)) A.propose({changes: [{op: has ? 'show' : 'hide', tool: 'panel:' + id}], reason: has ? 'You asked for it. A best guess: say if you had something else in mind' : 'You asked for it to go', signals: ['ask']}, 'groovy'); }); }
 L.on('change', d => { if (!d) return; const ask = isAsk(d.label); if (!ask && !/^(Undo|Redo): /.test(d.label || '') && !d.refused) hands++;
   if (!d.refused){ const H = L.history, g = H.groups[H.head - 1]; GUESS = ask && /^Ask \d+:/.test(d.label) && g && g.label === d.label ? {title: d.label.replace(/^Ask \d+: /, ''), ops: g.ops} : ask || /^(Undo|Redo): /.test(d.label || '') ? null : GUESS; }
-  panelsFollowRows(); drawObjects(); A.rest(); });
+  panelsFollowRows(); drawObjects(); A.rest();
+  if (ask && A.workspace() === 'groovy'){ const s = document.querySelector('#adstrip') || document.querySelector('#admain'); if (s && s.offsetParent) s.scrollIntoView({block: 'center'}); scrollTo(0, 0); } });   // an answer is in: bring the top of the workspace back, where the new panel and the best guess are
 // the developer's view: the studio's tables in groups, each with its row count and, for the tables whose rows are things
 // a person names (tracks, strips, panels...), the objects themselves. Pressing one opens its rows, where it is edited.
 const GROUPS = [['The song', ['tracks', 'clips', 'patterns', 'notes', 'automation']], ['Its sounds', ['channels', 'sounds', 'tones', 'instruments', 'samples', 'partials', 'zones']], ['The mix', ['strips', 'routes', 'inserts', 'units']], ['The interface', ['panels', 'controls', 'params', 'balls']], ['The rules', ['rules', 'findings']]];
 const CHIPS = {tracks: 1, patterns: 1, instruments: 1, strips: 1, inserts: 1, panels: 1, automation: 1, balls: 1};
 let OB = null, GUESS = null;
-const nameOf = (t, r) => r.title || r.name || (t === 'inserts' ? r.unit + ' on ' + r.strip : t === 'automation' ? r.target + ' ' + r.param : r[L.COLS[t][0]]);
+const AUTO = r => { const c = L.COLS.automation; return c.slice(0, 3).map(k => String(r[k]).replace(/^strip:/, '')).join(' '); };
+const nameOf = (t, r) => r.title || r.name || (t === 'inserts' ? r.unit + ' on ' + r.strip : t === 'automation' ? AUTO(r) : r[L.COLS[t][0]]);
 const plural = (n, t) => n + ' ' + (n === 1 ? t.replace(/s$/, '') : t);
 // what an answer made, in words: panels by name, everything else by table
 function guessText(ops){ const by = {}, out = []; ops.forEach(o => { if (o.t === 'panels'){ if (!o.b) out.push('the ' + o.a.title + ' panel' + (o.a.tables ? ' (drawn from ' + o.a.tables.split('|').join(', ') + ')' : '')); else if (!o.a) out.push('the ' + o.b.title + ' panel taken away'); return; } const b = by[o.t] = by[o.t] || {add: 0, cut: 0, set: 0}; b[!o.b ? 'add' : !o.a ? 'cut' : 'set']++; });
@@ -68,7 +70,7 @@ function drawObjects(){ if (!OB) return; const h = L.h, root = h('div.ob'), touc
     live.forEach(t => { const rows = L.R[t], line = h(t in touched || drawn[t] ? 'div.ob-t.ob-on' : 'div.ob-t', {}, h('button.ob-name', {type: 'button', 'data-ob': t, title: 'See the ' + t + ' rows', text: t}), h('span.ob-n', {text: rows.length}), touched[t] ? h('span.ob-d', {text: '+' + touched[t]}) : t in touched ? h('span.ob-d', {text: 'changed'}) : drawn[t] ? h('span.ob-d.ob-dr', {title: 'The ' + drawn[t] + ' panel is drawn from these rows', text: 'in ' + drawn[t]}) : null);
       sec.appendChild(line); if (CHIPS[t] && rows.length && rows.length <= 16){ const c = h('div.ob-chips'); rows.forEach(r => { const k = hit[t + '|' + r[L.COLS[t][0]] + (t === 'inserts' ? '|' + r.strip + '|' + r.unit : '')]; c.appendChild(h('button.ob-chip' + (k ? '.ob-' + k : ''), {type: 'button', 'data-ob': t, title: (k === 'new' ? 'New with this answer. ' : k === 'set' ? 'Changed by this answer. ' : '') + 'One ' + t.replace(/s$/, '') + ' row. Press to see and edit it', text: nameOf(t, r)})); }); sec.appendChild(c); } });
     root.appendChild(sec); });
-  while (OB.firstChild) OB.removeChild(OB.firstChild); OB.appendChild(root); }
+  while (OB.firstChild) OB.removeChild(OB.firstChild); OB.appendChild(root); const on = root.querySelector('.ob-on'), card = root.querySelector('.ob-guess'); if (on) root.scrollTop = Math.max(0, on.offsetTop - root.offsetTop - (card ? card.offsetHeight + 28 : 0)); }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ob [data-ob]'); if (!b) return; if (!A.shown('rows')) A.propose({changes: [{op: 'show', tool: 'panel:rows'}]}, 'you'); if (A.showPanel) A.showPanel('rows', true); L.openPanel('rows', true); L.emit('showtable', {table: b.dataset.ob}); });
 // a Groovy panel asked to come to the front (a prompt landed most of its rows there): bring its tab forward if Studio is showing it
 L.on('panel', d => { if (d && A.shown && A.shown(d.panel) && A.S.panel !== d.panel && A.showPanel) A.showPanel(d.panel, true); });

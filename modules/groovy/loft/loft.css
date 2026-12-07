@@ -186,7 +186,7 @@ body.gv-fit #admain .adkdock .bl-stage{min-height:90px}
 
 /* the developer's view inside Studio (host_studio.js): tables, counts and objects, with the last answer's marked */
 .ob{font-size:12.5px;line-height:1.35;padding:4px 2px 10px;overflow:auto;max-height:calc(var(--gv-shell,520px) - 44px)}
-.ob-guess{margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px solid var(--f-accent,#4b3fd1);background:color-mix(in srgb,var(--f-accent,#4b3fd1) 12%,transparent)}
+.ob-guess{position:sticky;top:0;z-index:1;background-color:var(--panel,#fff);margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px solid var(--f-accent,#4b3fd1);background-image:linear-gradient(color-mix(in srgb,var(--f-accent,#4b3fd1) 12%,transparent),color-mix(in srgb,var(--f-accent,#4b3fd1) 12%,transparent))}
 .ob-guess span{display:block;margin-top:3px;opacity:.85;font-style:italic}
 .ob-guess.ob-quiet{border-color:transparent;background:none;opacity:.75;padding:2px 4px}
 .ob-g h4{margin:8px 0 2px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}

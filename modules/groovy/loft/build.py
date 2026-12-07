@@ -124,6 +124,7 @@ def main():
     needs = [l.strip() for l in rd(needs_path).splitlines() if l.strip() and not l.startswith('#')] if os.path.exists(needs_path) else []
     extra_js = '\n'.join('// %s, unchanged\n%s' % (n, safe(rd(os.path.join(UX, n)))) for n in needs if n.endswith('.js'))
     extra_css = '\n'.join(rd(os.path.join(UX, n)) for n in needs if n.endswith('.css'))
+    extra_js += '\n// Groovy\'s score reader (modules/groovy/musicxml.js), unchanged\n' + safe(rd(os.path.join(HERE, '..', 'musicxml.js')))
     # the build by prompts (receipt/): the empty studio, the prompts as they were written down, and each accepted step's rows
     rc, run = os.path.join(HERE, 'receipt'), 'null'
     if os.path.isdir(os.path.join(rc, 'steps')) and not os.environ.get('LOFT_ROWS'):

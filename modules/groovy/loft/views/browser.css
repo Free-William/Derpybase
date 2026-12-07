@@ -33,3 +33,4 @@ body.br-drag-sound .ar-head:not(.ar-autohead):not(.ar-corner){box-shadow:inset 0
 @media (pointer:coarse){.br-item{min-height:44px}.br-folder{min-height:40px}}
 @media (prefers-reduced-motion:reduce){.br-caret,.br-item{transition:none}}
 body.feel-calm .br-caret,body.feel-calm .br-item{transition:none}
+.br-open{margin:8px 10px 10px;align-self:flex-start}

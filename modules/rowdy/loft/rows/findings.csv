@@ -1,0 +1,10 @@
+finding,piece,asked,got,severity,workaround
+F01,Chart engine,"A mark for a span: a clip from bar 5 to bar 12 on a track (a Gantt or range bar)","No such mark. Bars always start at zero",gap,"The arrangement draws its own clips. An interval mark would also serve schedules, stays and episodes"
+F02,Chart engine,"Drag a mark to change the row behind it (move a clip, pull an envelope point)","Marks can be clicked (onDrill) but not dragged or edited",gap,"Every editor here (clips, envelopes, automation, zones) is the Loft's own drawing"
+F03,Chart engine,"Redraw at the speed of sound: meters and a playhead 30 to 60 times a second","Each render rebuilds the whole chart as text; there is no update call",gap,"Meters and the playhead are the Loft's own overlays; charts redraw only when rows change"
+F04,Chart engine,"A logarithmic axis, for frequency (20 Hz to 20 kHz)","No log axis on line, bar or area",gap,"The spectrum and filter curves are the Loft's own drawing"
+F05,Chart engine,"A fixed axis range (0 to 1 for a level, -12 to 12 dB for tone)","The range always starts at zero and ends at a rounded maximum",rough,"Charts that need a fixed range are drawn by the Loft"
+F06,Dock,"Studio's right-click menu, resizable panel and folder tree, outside Studio","They only run inside Studio: they reach for Studio's own state",gap,"The Loft has its own menu, grip and browser tree, built to the same rules (menu key, Shift+F10, arrows, Esc)"
+F07,Feel layer,"Play a note through the feel layer's own output so it shares one volume","Voices can be copied out, but the feel layer's output bus is private",rough,"The Loft builds its own output and multiplies by the feel volume, as Rowdy does"
+F08,Rows,"A sound sample as rows","Recorded audio is not rows; a store would hold it as a file with a receipt",held,"Samples here are recipes: rows of partials rendered in the browser. Importing a recording is not offered"
+F09,Rules,"One rule gate for the build and the page","The kernel's gate is Python; a page has nothing to borrow",rough,"rules.csv is read by two small interpreters (build.py and core.js). Rules that span rows are still code in both"

@@ -1,0 +1,5 @@
+instrument,zone,sample,low,high,start,end,gain
+keys,1,tine_low,C1,B3,0,1,1
+keys,2,tine_high,C4,C8,0,1,1
+pad,1,glass,C1,C8,0,1,1
+pad,2,breath,C1,C8,0,1,0.5

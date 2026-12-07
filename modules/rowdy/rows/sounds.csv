@@ -17,3 +17,11 @@ lead_mallet,Mallet lead,lead,note,,0,1.2,1,,A soft round mallet note
 lead_boop,Boop lead,lead,boop,,0,0.7,1,triangle,A note that slides down into place
 lead_la,Sung lead,lead,la,,0,0.9,1,,A synthesised voice singing la (no recording)
 lead_blip,Blip lead,lead,blip,,0,0.8,1.6,,A square chirp
+tom_low,Low tom,drum,kick,98,0,0.9,1.4,,The kick's knock tuned up into a floor tom
+tom_mid,Mid tom,drum,kick,132,0,0.85,1.2,,A rack tom: the same voice higher
+tom_high,High tom,drum,kick,176,0,0.8,1,,A small tom
+crash,Crash,drum,ohat,4600,0,0.75,2.6,,The open hat's noise left to ring long
+ride,Ride,drum,ohat,6400,0,0.5,1.6,,"A brighter, quieter ring"
+cowbell,Cowbell,drum,bell,800,0,0.55,0.5,,The bell voice cut short
+conga,Conga,drum,kick,260,0,0.7,0.45,,A short high knock
+tambourine,Tambourine,drum,shake,5600,0,0.7,0.8,,Bright jingling noise

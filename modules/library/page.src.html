@@ -71,6 +71,7 @@ main{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;paddi
 .mk .acts a.support{border-color:color-mix(in srgb,var(--s5) 60%,transparent)}
 .mk .credit{font-size:11px;color:var(--ink2);margin-top:5px;font-style:italic}
 .mk-check{font-size:11px;color:var(--s6);margin-top:4px}.mk-note{margin-top:5px;font-size:11px}
+.pl{margin:10px 0}.pl ol{margin:6px 0 0;padding-left:22px;columns:2 320px;column-gap:24px}.pl li{break-inside:avoid;margin:0 0 8px}.pl .credit{font-size:11.5px;color:var(--ink2);font-style:italic}
 .mk-ask{font-size:12px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
 .mk-ask div{margin:4px 0}
 @media (prefers-reduced-motion:reduce){.mk,.mk:hover{transition:none;transform:none}}
@@ -244,20 +245,31 @@ $('#studio').innerHTML = `<p class="note">Studio reads the same rows: a column o
     <div class="acts"><a href="${esc(c.homepage)}" target="_blank" rel="noopener">Visit ${esc(host(c.homepage))}</a>${c.links.split('|').filter(Boolean).filter(u => u !== c.homepage && u !== c.support).slice(0, 2).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(short(u))}</a>`).join('')}${c.support ? `<a class="support" href="${esc(c.support)}" target="_blank" rel="noopener">♥ Support them</a>` : ''}</div>
     <div class="credit">Credit: ${esc(c.credit_line)}</div>
     ${c.check && c.check.result === 'clear' ? `<div class="mk-check" title="Searched: ${esc(c.check.searched)}. ${esc(c.check.finding)}">✓ Mister Rogers check, ${esc(c.check.checked_at)}</div>` : ''}</div></article>`;
+  const SETS = {playlist: 'The playlist', kit: 'Drum kits for Groovy', bach: 'Bach chorales (public domain)'};
+  const mmss = t => t.length || '';
+  function playlist(T){
+    if (!T.length) return '';
+    const by = {}; T.forEach(t => (by[t.set] = by[t.set] || []).push(t));
+    return `<h3>Playlist and sample kits <span class="chip ok">${T.length}</span><span class="meta" style="font-weight:400">only from creators featured above; each links to where it lives</span></h3>` +
+      Object.keys(by).map(k => `<div class="pl" data-set="${esc(k)}"><b>${esc(SETS[k] || k)}</b><ol>${by[k].map(t => `<li data-track="${esc(t.track)}"><a href="${esc(t.page.startsWith('dataset:') ? '#' : t.page)}" ${t.page.startsWith('dataset:') ? '' : 'target="_blank" rel="noopener"'}>${esc(t.title)}</a> <span class="meta">${esc([t.genre, t.mood, mmss(t)].filter(Boolean).join(' · '))}</span><div class="credit">${esc(t.credit)}${t.support ? ` <a class="pl-support" href="${esc(t.support)}" target="_blank" rel="noopener" title="Support them">♥</a>` : ''}</div></li>`).join('')}</ol></div>`).join('');
+  }
   $('#mk').innerHTML =
     `<h3>Loved and shared <span class="chip ok">${C.loved.length}</span></h3><div class="mk-grid">${C.loved.map(card).join('')}</div>` +
     `<h3>Lift-up pass <span class="chip live">${C.lift.length}</span><span class="meta" style="font-weight:400">less reach, a lot of love from the people who find them</span></h3><div class="mk-grid">${C.lift.map(card).join('')}</div>` +
+    ((C.welcome || []).length ? `<h3>Welcome, love not counted yet <span class="chip">${C.welcome.length}</span><span class="meta" style="font-weight:400">they said yes; we haven't found a count of how much people love it</span></h3><div class="mk-grid">${C.welcome.map(card).join('')}</div>` : '') +
+    playlist(C.tracks || []) +
     (C.ask.length ? `<div class="mk-ask"><b>Not featured: we ask first</b>${C.ask.map(c => `<div data-ask="${esc(c.creator)}"><b>${esc(c.name)}</b>: ${cite(c.why_not)}${c.contact ? ` <span class="meta">(ask: ${esc(c.contact)})</span>` : ''}</div>`).join('')}</div>` : '');
 })();
 
 // ---- rows behind it
 let rowTab = 'lineage';
-const TABS = {lineage: 'Lineage rows (this view)', links: 'Links', decisions: 'Your decisions', datasets: 'datasets.csv', columns: 'columns.csv', rules: 'link_rules.csv', receipts: 'Fetch receipts', creators: 'creators.csv'};
+const TABS = {lineage: 'Lineage rows (this view)', links: 'Links', decisions: 'Your decisions', datasets: 'datasets.csv', columns: 'columns.csv', rules: 'link_rules.csv', receipts: 'Fetch receipts', creators: 'creators.csv', tracks: 'tracks.csv'};
 function tableOf(){
   return {lineage: () => tree.rows(), links: () => L.links.map(l => Object.assign({}, l, {reason: l.reason.slice(0, 140)})), decisions: () => you,
     datasets: () => L.library.map(d => ({dataset: d.dataset, licence: d.licence, status: d.status, found_by: d.found_by, sha256: d.sha256, url: d.url})),
     columns: () => L.columns, rules: () => L.rules, receipts: () => L.receipts,
-    creators: () => [...L.creators.loved, ...L.creators.lift, ...L.creators.ask].map(c => ({creator: c.creator, name: c.name, pass: c.pass || 'ask first', love: c.love == null ? '' : c.love.toFixed(2), reach: c.reach == null ? '' : c.reach, welcome: c.welcome, ai_ok: c.ai_ok, licence: c.licence, homepage: c.homepage}))}[rowTab]();
+    tracks: () => (L.creators.tracks || []).map(t => ({track: t.track, creator: t.creator, title: t.title, kind: t.kind, set: t.set, genre: t.genre, mood: t.mood, length: t.length, licence: t.licence, page: t.page})),
+    creators: () => [...L.creators.loved, ...L.creators.lift, ...(L.creators.welcome || []), ...L.creators.ask].map(c => ({creator: c.creator, name: c.name, pass: c.pass || 'ask first', love: c.love == null ? '' : c.love.toFixed(2), reach: c.reach == null ? '' : c.reach, welcome: c.welcome, ai_ok: c.ai_ok, licence: c.licence, homepage: c.homepage}))}[rowTab]();
 }
 function rowTable(){
   $('#rowtabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<button class="btn" data-rows="${k}" aria-pressed="${k === rowTab}">${esc(t)}</button>`).join('') + `<button class="btn" data-dl="${rowTab}">⤓ CSV</button><button class="btn" data-copy="1">Copy CSV</button>`;

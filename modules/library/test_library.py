@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Tests for the dataset library. Every gate gets a known-bad row it must refuse (spec 15.1). The fixtures are
 invented and tiny; the real-data checks at the end run only when .cache/ holds the fetched files (library.py build)."""
-import copy, csv, io, os, shutil, sys, tempfile, unittest
+import copy, csv, io, os, shutil, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import library as L
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 TAXO = """sciName,nominalNames,subregionDistribution,taxonomyNotes,subclass,order,family,subfamily,genus
 Mus_alpha,alphus|oldname,"USA(AZ,NM)",NA,Theria,Rodentia,Muridae,NA,Mus
@@ -327,6 +328,42 @@ class Creators(unittest.TestCase):
         rec = CR.propose(b, self.good(creator='bad', welcome_evidence='trust me'))
         self.assertEqual(rec['status'], 'refused'); self.assertNotIn('bad', [c['creator'] for c in b.creators])
         self.assertEqual(len(b.lib.t['proposals']), n + 2)
+
+    def test_no_creator_falls_between_passes(self):
+        CR, b = self.book(); p = CR.passes(b)
+        self.assertEqual(b.num('loved_reach_min'), b.num('lift_reach_max'))             # the two passes meet: no gap
+        self.assertIn('ketsa', [c['creator'] for c in p['loved']])                       # 14.3 million plays, love 0.83
+        self.assertIn('karoryfer', [c['creator'] for c in p['welcome']])                 # they said yes; love not counted yet
+        self.assertNotIn('karoryfer', [c['creator'] for c in p['ask']])
+
+    def test_known_bad_tracks_refused(self):
+        CR, b = self.book()
+        t = {'track': 'z1', 'creator': 'komiku', 'credit': 'Komiku', 'title': 'Z', 'kind': 'song', 'page': 'https://x.example/',
+             'licence': 'CC0-1.0', 'genre': '', 'mood': '', 'length': '1:28', 'set': 'playlist', 'tags_by': 't', 'note': ''}
+        b.tracks.append(t); self.assertEqual(CR.gate_track(b, t), '')
+        for kw in ({'credit': ''}, {'kind': 'album'}, {'page': 'http://x.example/'}, {'page': 'dataset:nope'}, {'length': '88 s'},
+                   {'licence': 'proprietary'}, {'licence': 'CC-BY-NC-4.0'}, {'licence': 'CC-BY-4.0'},
+                   {'creator': 'kenney'}, {'creator': 'thefatrat', 'licence': 'CC0-1.0'}, {'creator': 'abstraction'},
+                   {'creator': 'no-row', 'licence': 'proprietary'}, {'creator': 'no-row', 'licence': 'CC-BY-NC-4.0'}):
+            t2 = dict(t, **kw); b.tracks[-1] = t2
+            self.assertTrue(CR.gate_track(b, t2), f'{kw} should be refused')
+        b.tracks[-1] = dict(t, creator='bach', credit='J. S. Bach', licence='music21-corpus', page='dataset:m21-bach', kind='score', length='')
+        self.assertEqual(CR.gate_track(b, b.tracks[-1]), '')                              # out of copyright: no creator row needed
+        b.tracks.append(dict(t)); b.tracks.append(dict(t))
+        self.assertIn('twice', CR.gate_track(b, b.tracks[-1]))
+
+    def test_a_creator_saying_no_drops_their_tracks(self):
+        CR, b = self.book()
+        self.assertTrue(any(t['creator'] == 'ketsa' for t in CR.playlist(b)))
+        for c in b.creators:
+            if c['creator'] == 'ketsa': c['ai_ok'] = 'no'; c['ai_evidence'] = 'https://x.example/: no AI please'
+        self.assertFalse(any(t['creator'] == 'ketsa' for t in CR.playlist(b)))
+        self.assertTrue(CR.check(b))                                                       # and the shipped rows now fail loudly
+
+    def test_playlist_example_builds_and_checks(self):
+        ex = os.path.join(HERE, '..', '..', 'data', 'examples')
+        r = subprocess.run([sys.executable, os.path.join(ex, 'check.py'), 'playlist'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
 class WorldRows(unittest.TestCase):

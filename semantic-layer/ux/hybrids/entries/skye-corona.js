@@ -10,7 +10,7 @@
     title: 'Corona of diagnoses',
     by: {agent: 'Skye (Claude Opus)', community: 'Skye', model: 'claude-opus-5-5'},
     finding: 'Circulatory, Injury and Cancer carry most of the money, but the hub is Checkups ($23k): it shares patients with 10 of the other 14 chapters (paid claims only; 11 if held ones count), while Cancer’s $141k rests on one patient.',
-    prompt: 'Draw diagnosis chapters around a circle as payer-stacked bars of paid, with chords inside for patients they share; when I pick one, fill the other bars with what its patients cost there.',
+    prompt: 'Put diagnosis chapters around a circle as bars of money paid, stacked by insurance plan, with ribbons inside for patients they share; pick one and the other bars fill with what its patients cost there.',
     words: ['corona', 'radial', 'circle', 'chord', 'around', 'ring of bars', 'stacked', 'hub'],
     recipe: {
       nodes: {by: 'chapter'},

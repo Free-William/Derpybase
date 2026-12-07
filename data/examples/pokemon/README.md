@@ -35,7 +35,7 @@ python3 test_build.py     # every check rejects a known-bad input (33 cases)
 | `tables/type_efficacy.csv` | 324 | attacker x defender multiplier for the 18 battle types |
 | `tables/coverage.csv` | 17 | evolution lines that continue past this dataset (it stops at Gen 7) |
 | `holds.csv` | 147 | values held: see below |
-| `semantic/` | | `dictionary.csv` (origin given / derived / held per column), `relationships.csv`, `measures.csv` (M1-M5), `hierarchies.csv` |
+| `semantic/` | | the shared shape every real set uses: `dictionary.csv` (meaning, type, allowed values, role, what a blank means, source field per column), `relationships.csv`, `measures.csv` (aggregations), `hierarchies.csv` (one row per level), plus `functions.csv` (M1-M5, comparisons between rows that are not one aggregation) |
 
 **The hold.** The 147 non-default forms have `generation_id = NA` in the source. Copying the species' generation down
 would be wrong (Mega Venusaur is a Gen 1 species but arrived in Gen 6), so `generation` stays blank and each row is in

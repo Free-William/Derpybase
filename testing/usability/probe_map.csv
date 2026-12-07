@@ -1,0 +1,36 @@
+row,probe,how
+N01,P24-undo-keyboard,"double-click a field onto the board, then Ctrl+Z puts the board back"
+N02,P26-change-chart-type,one click on a chart in the gallery redraws the view
+N03,P9-rename-f2,"focus a field, F2, type, Enter: the tree shows the new name"
+N04,P10-hide-field,"right-click a field > Hide: the row hides and the panel counts it"
+N05,P11-new-calc-from-field,right-click a field > New calculation: the formula editor opens with [Field]
+S02,P12-switch-layer,"one click on another layer chip: the tree shows other fields"
+F01,P18-keep-only-from-mark,right-click a mark > Keep only: a filter pill lands on the filters zone
+F02,P20-filter-control,right-click a piece > Show a filter control: a control appears on the view
+F04,P19-aggregation,right-click a measure piece > Average: the piece shows its aggregation
+F05,P13-swap,"one press swaps the board, a second puts it back"
+F08,P14-tooltip-editor,one press opens the tooltip editor dialog
+F13,P21-group-values,right-click a field > Group values: the group editor opens
+W08,P22-move-to-folder,right-click a field > Move to a folder: the folder editor opens
+C04,P25-double-click-adds,double-click a field: it lands on the board
+D01,P15-new-sheet,one press adds a sheet tab
+D02,P16-duplicate-sheet,right-click a tab > Duplicate: one more tab
+D03,P27-tile-cross-filter,click a mark in a dashboard tile: the dashboard takes it as its focus
+E01,P17-save-ctrl-s,"Ctrl+S saves, and a reload brings the board back"
+V01,P23-full-screen,"one press gives the view the whole screen, Esc gives it back"
+C05,P28-data-table,one press on Data table shows the rows behind the view
+F07,P29-data-labels,one press on Data labels redraws the view with labels
+F10,P30-reference-line,one press on Average draws the reference line
+F12,P31-quick-table-calc,pick % of total from the Calculation list: the view redraws
+F06,P32-colour-by-second-dimension,a second dimension on by is coloured with a legend by default (no extra action)
+E02,P33-export,one press on CSV downloads a file
+D04,P34-hover-values,hovering a mark shows its values
+F11,P35-drill-plus,one press on a piece's drill button changes the board
+P01,P36-reorder-pieces,dragging the second piece before the first reorders them
+P02,P37-dimension-measure-cues,every field and piece carries its dimension or measure badge
+W07,P38-nested-folders,the tree has nested folders that fold with one press
+F03,P39-sort,pick Largest first from the chart's sort list: the view redraws
+F09,P40-format-numbers,right-click a measure piece > Format: the format applies
+F14,P41-make-parameter,one press on a make-one offer adds a parameter
+N05,P42-new-calc-button,one press on ƒ+ opens the formula editor
+F03,P43-sort-one-click,"one press on the chart's sort control ([data-dsort]) re-sorts the view"

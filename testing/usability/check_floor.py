@@ -49,14 +49,23 @@ def classify(row, probes):
     floor = min(comp)
     if s == "missing":
         return "MISSING", f"competitor depth {floor}, Studio has none"
-    probe = (row.get("probe") or "").strip()
-    if probe:
-        p = probes.get(probe)
+    # A row's probes: its own column plus any task probes mapped to it in probe_map.csv (all must pass).
+    ids = [x for x in [(row.get("probe") or "").strip()] + list(row.get("_mapped", [])) if x]
+    probe = ";".join(ids)
+    for one in ids:
+        p = probes.get(one)
         if p is None:
-            return "OPEN", f"probe {probe} has no result"
+            return "OPEN", f"probe {one} has no result"
         if not p["pass"]:
             worst = next((d for d in p["detail"]), {})
-            return "FAILED", f"probe {probe} failed, e.g. {json.dumps(worst)}"
+            return "FAILED", f"probe {one} failed, e.g. {json.dumps(worst)}"
+    measured = [d.get("actions") for one in ids for d in probes[one]["detail"] if isinstance(d.get("actions"), int)]
+    if measured and isinstance(s, int) and min(measured) > s:
+        return "DEEPER", f"the row claims {s} actions, but its probes took at least {min(measured)}"
+    if measured and min(measured) > floor:
+        return "DEEPER", f"probes took {min(measured)} actions, competitor {floor}"
+    if s == "unmeasured" and measured:
+        s = min(measured)
     if s == "unmeasured":
         return "OPEN", "Studio's depth not measured yet"
     if s is None:
@@ -70,6 +79,12 @@ def classify(row, probes):
 
 def load(csv_path, probe_path, allow_stale=False):
     rows = list(csv.DictReader(open(csv_path, newline="", encoding="utf-8")))
+    mpath = os.path.join(os.path.dirname(csv_path), "probe_map.csv")
+    if os.path.exists(mpath):
+        for m in csv.DictReader(open(mpath, newline="", encoding="utf-8")):
+            for r in rows:
+                if r["id"] == m["row"]:
+                    r.setdefault("_mapped", []).append(m["probe"].strip())
     if not os.path.exists(probe_path):
         sys.exit(f"no probe results at {probe_path}: run node testing/usability/probe_workspace.js first")
     res = json.load(open(probe_path))
@@ -97,6 +112,10 @@ def self_test():
     expect({**base, "studio_depth": "unmeasured", "feature": "known-bad: unmeasured is not a pass"}, {}, "OPEN")
     expect({**base, "probe": "P", "feature": "known-bad: claimed depth but probe failed"}, {"P": {"pass": False, "detail": [{}]}}, "FAILED")
     expect({**base, "probe": "P", "feature": "known-bad: probe never ran"}, {}, "OPEN")
+    expect({**base, "probe": "P", "_mapped": ["Q"], "feature": "known-bad: own probe passes, mapped task probe fails"}, {"P": {"pass": True, "detail": [{}]}, "Q": {"pass": False, "detail": [{}]}}, "FAILED")
+    expect({**base, "_mapped": ["Q"], "feature": "a mapped task probe alone can make a row MEET"}, {"Q": {"pass": True, "detail": [{}]}}, "MEETS")
+    expect({**base, "_mapped": ["Q"], "feature": "known-bad: row claims 1 action, probe needed 2"}, {"Q": {"pass": True, "detail": [{"actions": 2}]}}, "DEEPER")
+    expect({**base, "studio_depth": "2", "powerbi_depth": "2", "tableau_depth": "2", "_mapped": ["Q", "R"], "feature": "the shallowest passing path counts"}, {"Q": {"pass": True, "detail": [{"actions": 2}]}, "R": {"pass": True, "detail": [{"actions": 1}]}}, "MEETS")
     expect({**base, "powerbi_depth": "0", "studio_depth": "1", "feature": "known-bad: floor is the SHALLOWEST tool"}, {}, "DEEPER")
     expect({**base, "tableau_depth": "-", "powerbi_depth": "-", "studio_depth": "missing", "feature": "nobody has it: no floor"}, {}, "MEETS")
     print("self-test", "passed" if ok else "FAILED")

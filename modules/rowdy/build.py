@@ -44,8 +44,8 @@ EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('
 # cutoff (Hz) and resonance (Q), drive 0..1, and attack and release in seconds for the melodic channels
 TONES = {'tune': (-24, 24), 'decay': (.25, 4), 'cutoff': (60, 16000), 'resonance': (.5, 15), 'drive': (0, 1),
          'attack': (.001, .5), 'release': (.02, 3)}
-# a step's dials besides velocity (notes.csv): pitch in semitones, gate length in steps, chance 0..1, ratchet 1..4
-STEPDIALS = {'semi': (-12, 12, True), 'gate': (.1, 4, False), 'chance': (0, 1, False), 'ratchet': (1, 4, True)}
+# a step's dials besides velocity (notes.csv): pitch in semitones, gate length in steps (up to a whole 4/4 bar), chance 0..1, ratchet 1..4
+STEPDIALS = {'semi': (-12, 12, True), 'gate': (.1, 16, False), 'chance': (0, 1, False), 'ratchet': (1, 4, True)}
 NOTE = re.compile(r'^([A-G])(#|b)?(-?\d)$')
 SEMI = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -250,6 +250,7 @@ def main():
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
         '/*FLOWCORE*/': '// FlowCore (semantic-layer/ux/flow/core.js), unchanged: the balls in motion ride its whereAt\n' + safe(open(os.path.join(REPO, 'semantic-layer', 'ux', 'flow', 'core.js'), encoding='utf-8').read()),
         '/*ROWS*/': 'window.ROWDY_COLS=' + js(COLS) + ';\nwindow.ROWDY_ROWS=' + js(T) + ';',
+        '/*MXL*/': '// musicxml.js: sheet music and MIDI files in, MusicXML out\n' + safe(open(os.path.join(HERE, 'musicxml.js'), encoding='utf-8').read()),
         '/*ROWDYJS*/': safe(open(os.path.join(HERE, 'rowdy.js'), encoding='utf-8').read()),
     }
     for k, v in parts.items():

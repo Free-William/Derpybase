@@ -225,6 +225,25 @@ class RealData(unittest.TestCase):
             self.assertFalse(L.fetch(lib, d)['receipt'].get('changed'), d)
 
 
+@unittest.skipUnless(any(f.startswith('m21-bach') for f in os.listdir(L.CACHE)) if os.path.isdir(L.CACHE) else False, 'fetch m21-bach first')
+class MusicExtract(unittest.TestCase):
+    def test_one_file_per_catalogued_piece(self):
+        import music; out = tempfile.mkdtemp()
+        try:
+            ix = music.extract(out, 'm21-bach')
+            self.assertEqual(len(ix), sum(r['dataset'] == 'm21-bach' for r in L.rows('pieces')))
+            self.assertTrue(all(os.path.getsize(os.path.join(out, r['file'])) > 0 for r in ix))
+        finally: shutil.rmtree(out)
+
+    def test_refuses_a_licence_without_copies(self):
+        import music; lib = L.Lib(); out = tempfile.mkdtemp()
+        try:
+            for d in lib.t['datasets']:
+                if d['dataset'] == 'm21-bach': d['licence'] = 'CC-BY-NC-4.0'
+            self.assertEqual(music.extract(out, 'm21-bach', lib), [])
+        finally: shutil.rmtree(out)
+
+
 class WorldRows(unittest.TestCase):
     """world.py's row check: each known-bad milestone or preset row must be refused, and the shipped rows must pass."""
     M = {'lex', 'pop'}

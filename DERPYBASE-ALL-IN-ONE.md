@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T10:06Z from commit `c635c4dd` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T10:46Z from commit `be04034` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-d62d40b18693975ee4f9940992763860f556234e6b5dd5185b6e029ccbdfd819  README.md
+df56c7288186f37bc2ff9ba3a60cccadfeeb65a8fe2950ae6a2f3ee41880a020  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -240,6 +240,12 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 ![The request "Cost per member by payer and specialty over time" is typed into Studio's dashboard. A step log fills in on the right: it reads "cost per member" as PMPM and "over time" as Month, refuses PMPM by specialty because member months have no specialty (a chasm trap), then a purple pointer drags Month, Payer and PMPM onto the shelves and pins the tile beside the starter dashboard](docs/images/semantic-motion-ai-builds.gif)
 
 *A rule-based planner builds this tile from the typed words and the dictionary, with no language model: a word it can't match is named, never guessed. It works through the same field list and shelves you use, and every number is computed live from the store. [More of Studio](docs/24-studio-in-depth.md).*
+
+**The workspace arranges itself around the task, and never behind your back.** Studio opens with every tool where it has always been. As you build, the tools the task calls for (a trend gets reference lines and comparisons) arrive as copies on one marked strip beside the chart, each saying why it is there, and one press sends any of them away. Nothing leaves its home unless you choose a workspace that folds it, and no tool ever ends up more presses away than the same command in Tableau or Power BI. The workspace itself is rows, so it is drawn as a chart you can use: drag a tool's mark to move it, see what a change would do before you let go, hold Alt to see how far away everything is, and open any tool down to the rule and the rows that put it there. Or skip the blank page: **choose a data source** and Studio draws a first view from it and sets the next fields worth trying beside the chart.
+
+![Studio's Build page. Resting on the Focus workspace shows a ghost of the tools it would fold before it is chosen. With Focus on and a date on the shelf, three tools arrive on a marked strip. A card on one of them locks, then opens to why it is there and to the seven checks lighting in order. The Tools bar becomes a map of every tool: one mark is dragged to the strip and lands, another drag is refused and names the rule. Holding Alt labels every tool with how many presses away it is, and Reset puts everything back.](docs/images/studio-adapt.gif)
+
+*[The adaptive workspace](semantic-layer/ux/adapt/README.md) is rules in rows and seven checks every change must pass, whether a rule, a person's drag or a language model proposed it. Today the proposer is a small rule engine. It is built and checked by tests (252 checks, 53 of 53 deliberate rule breaks caught), and it has not yet been tried with people, so we claim that it works as described, not that it is better.*
 
 **Start from the layer your team already has.** The page walks through a sample team's Tableau data source and Power BI model (Heronwood); to bring your own file today, use [bi-improve](modules/bi-improve/README.md) for a `.tds` or [pbi-improve](modules/pbi-improve/README.md) for a Power BI model. The layer's metadata is drawn for you: a model map, health meters with the issues behind them, and the data pane before and after. Take the captions, meanings and folders it proposes, or write your own, lay out a dashboard, and save native files back. Every field, table and measure name is kept.
 

@@ -1,0 +1,11 @@
+rule,kind,param,severity,message
+known_station,ref,stops.station>stations.station,hold,{train} stops at {value}, which is not in stations.csv
+known_train,ref,stops.train>trains.train,hold,"A stop names a train, {value}, that is not in trains.csv"
+known_service,ref,trains.service>services.service,hold,"{train} is a {value} train, which is not in services.csv"
+on_the_line,route,,hold,"{train} runs from {from} to {to}, which are not next to each other on the line"
+in_order,order,,hold,"{train} would leave {station} at {depart}, before it gets there at {arrive}"
+speed_limit,speed,,hold,"{train} would run {from} to {to} at {kmh} km/h; a {service} train may run at {max} km/h"
+head_on,meet,2,hold,"{a} and {b} would meet head-on on the single track between {from} and {to} around {at}"
+headway,follow,3,hold,"{b} would be {gap} min behind {a} between {from} and {to}; trains keep {param} min apart"
+no_overtaking,overtake,,hold,"{b} would overtake {a} between {from} and {to}; trains can only pass at a station"
+platforms,platforms,,hold,"{n} trains would stand at {station} at {at}, which has {platforms} platform(s)"

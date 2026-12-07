@@ -1,0 +1,4 @@
+service,name,max_kmh,color,carries_people
+express,Express,96,#c2410c,1
+local,Local,60,#1d4ed8,1
+freight,Freight,48,#4b5563,0

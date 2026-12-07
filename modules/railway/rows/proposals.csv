@@ -1,0 +1,6 @@
+batch,label,train,seq,field,minutes
+p1,Hold Express 2 at Port Gannet for six minutes,X2,1,depart,6
+p2,Hold Local 3 at Kettle Bridge for ten minutes,L3,6,depart,10
+p3,Hold Express 2 at Dunmore Junction for six minutes,X2,3,depart,6
+p4,Make up six minutes on Freight 1 into Hob's Reach,F1,6,arrive,-6
+p5,Let Express 1 wait three minutes at Wren Hollow,X1,2,depart,3

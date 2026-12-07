@@ -1,0 +1,4 @@
+tab,title,host,about
+build,Build,#vizbox .vctl,One chart at a time: the strip stands in the view controls
+dash,Dashboard,#v-dash .dash,The strip stands above the tiles
+flows,Flows,#flowsmount,The strip stands above the flow

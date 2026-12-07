@@ -26,6 +26,9 @@ const body = document.body, KEY = 'derpy-adapt';
 const TOOLS = Object.fromEntries(ROWS.tools.map(t => [t.tool, t])), PLACES = Object.fromEntries(ROWS.places.map(p => [p.place, p]));
 const WS = Object.fromEntries(ROWS.workspaces.map(w => [w.workspace, w]));
 const STRIP = ROWS.places.find(p => p.kind === 'strip'), BAR = ROWS.places.find(p => p.kind === 'popout');
+// tabs.csv: the tabs that have a workspace, and where each one's strip stands. A tool, a rule or a placement with no tab is Build's.
+const TABS = Object.fromEntries((ROWS.tabs || [{tab: 'build', title: 'Build'}]).map(t => [t.tab, t]));
+const tabOf = r => r.tab || 'build', inTab = r => tabOf(r) === state.tab, covered = () => !!TABS[state.tab];
 const CAP = +STRIP.capacity || 5, STEADY = 3;
 const play = (n, el) => { try { window.FEEL && FEEL.play && FEEL.play(n, el ? {el} : undefined); } catch (e) {} };
 const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -59,7 +62,7 @@ function live(log){
 }
 const at = (tool, place, L) => (L || live()).find(r => r.tool === tool && r.place === place);
 // the strip shows the copies of the surface you are on: a kit's copies stay with its workspace
-const onStrip = L => (L || live()).filter(r => r.place === STRIP.place && r.op === 'put' && (TOOLS[r.tool].kit || '') === (WS[S.ws].kit || ''));
+const onStrip = L => (L || live()).filter(r => r.place === STRIP.place && r.op === 'put' && inTab(TOOLS[r.tool]) && (state.tab !== 'build' || (TOOLS[r.tool].kit || '') === (WS[S.ws].kit || '')));
 const SURF = 'surface';   // where a kit's panels stand; a panel is placed like a tool: 'panel:<id>' put at the surface
 const dismissed = (tool, L, place) => { const r = at(tool, place || STRIP.place, L); return !!r && r.op === 'take' && r.origin === 'you'; };
 const shown = (panel, L) => { const r = at('panel:' + panel, SURF, L); return !!r && r.op === 'put'; };
@@ -70,7 +73,8 @@ const sig = L => (L || live()).filter(r => r.op === 'put' || r.origin === 'you')
 // ------------------------------------------------------------------ depth and the gates
 // Actions from rest until the tool runs: at home it is where Studio ships it (the parity floor measures that), a copy
 // on the strip is one press, and in the Tools bar it is two (open the bar, press the tool).
-function depth(tool, L){ return !folded(tool, L) ? Math.min(1, floorOf(tool)) : at(tool, STRIP.place, L) && at(tool, STRIP.place, L).op === 'put' ? 1 : 2; }
+const far = tool => !!+(TOOLS[tool].far || 0);
+function depth(tool, L){ const c = at(tool, STRIP.place, L); return !folded(tool, L) ? (far(tool) && !(c && c.op === 'put') ? 2 : Math.min(1, floorOf(tool))) : at(tool, STRIP.place, L) && at(tool, STRIP.place, L).op === 'put' ? 1 : 2; }
 function floorOf(tool){ const f = FLOOR[TOOLS[tool].parity]; return f == null ? Infinity : f; }
 // One change: {op: add|remove|fold|unfold|pin|dismiss, tool, place}. apply() appends rows to a log and returns it.
 function apply(changes, who, log, by){
@@ -192,8 +196,11 @@ function signals(){
     {signal: 'untouched', value: foldable.filter(t => !S.uses[t]).length, from: 'tools the Focus workspace folds that you have not run'},
     {signal: 'ask_share', value: share.length, from: share.length ? 'you asked: “' + share[share.length - 1] + '”' : 'no ask about sharing'},
     {signal: 'workspace', value: S.ws, from: 'the workspace you are in'},
+    {signal: 'tab', value: state.tab, from: 'the tab you are on'},
     {signal: 'always', value: 1, from: 'always true'}
   ];
+  try { if (state.tab === 'flows' && window.FLOWS){ const B = FLOWS.board || {}; rows.push({signal: 'node_edits', value: (FLOWS.hist || []).length, from: 'changes you made to the flow\'s nodes'}, {signal: 'flow_links', value: (B.links || []).length, from: 'link pieces on the flow'}, {signal: 'flow_movers', value: FLOWS.movers ? 1 : 0, from: FLOWS.movers ? 'only members who moved are drawn' : 'everyone is drawn'}); }
+    if (state.tab === 'dash') rows.push({signal: 'tiles', value: (state.dash || []).length, from: 'tiles on the dashboard'}, {signal: 'slicers', value: (state.slicers || []).length, from: 'slicers on the dashboard'}); } catch (e) {}
   const K = KITS[WS[S.ws].kit]; if (K && K.hooks.signals){ let ks = {}; try { ks = K.hooks.signals() || {}; } catch (e) {} Object.entries(ks).forEach(([k, v]) => rows.push({signal: k, value: v, from: `the ${K.rows.kit} kit`})); (K.rows.panels || []).forEach(pn => rows.push({signal: pn.panel + '_open', value: shown(pn.panel) ? 1 : 0, from: `the ${pn.title} panel`})); }
   S.signals = rows; return Object.fromEntries(rows.map(r => [r.signal, r.value]));
 }
@@ -202,25 +209,26 @@ function holds(when, V){ return String(when || '').split('&').map(s => s.trim())
 const cites = when => String(when || '').split('&').map(c => (/^\s*(\w+)/.exec(c) || [])[1]).filter(Boolean);
 const KITS = {};
 const kitOf = tool => KITS[TOOLS[tool].kit], inKit = t => (t.kit || '') === (WS[S.ws].kit || '');
-const home = tool => { const t = TOOLS[tool]; if (t.kit) return inKit(t) && kitOf(tool) ? kitOf(tool) : null; try { return document.querySelector(t.selector); } catch (e) { return null; } };
+const listed = t => t.kind !== 'panel' && inTab(t) && (state.tab !== 'build' ? !t.kit : inKit(t) || (!t.kit && !WS[S.ws].main));
+const home = tool => { const t = TOOLS[tool]; if (!inTab(t)) return null; if (t.kit) return inKit(t) && kitOf(tool) ? kitOf(tool) : null; try { return document.querySelector(t.selector); } catch (e) { return null; } };
 const names = ch => ch.map(c => TOOLS[c.tool] ? TOOLS[c.tool].title : c.tool).join(', ');
 
 // ------------------------------------------------------------------ the rule engine: rows in, one proposal out
 function think(){
-  if (S.level === 'off' || state.tab !== 'build' || resting.busy()) return null;
+  if (S.level === 'off' || !covered() || resting.busy()) return null;
   const V = signals(), L = live(), strip = onStrip(L);
   const byRule = {}; ROWS.rules.forEach(r => byRule[r.rule] = r);
   // 1. copies whose reason is gone leave (never yours)
-  const gone = strip.filter(r => r.origin === 'proposed' && r.rule && byRule[r.rule] && byRule[r.rule].tools !== '@used' && (!inKit(byRule[r.rule]) || !holds(byRule[r.rule].when, V)));
+  const gone = strip.filter(r => r.origin === 'proposed' && r.rule && byRule[r.rule] && byRule[r.rule].tools !== '@used' && (!inTab(byRule[r.rule]) || !inKit(byRule[r.rule]) || !holds(byRule[r.rule].when, V)));
   if (gone.length){ const rule = ROWS.rules.find(r => r.op === 'remove'); const res = propose({rule: rule.rule, reason: rule.reason, signals: [...new Set(gone.flatMap(g => cites(byRule[g.rule].when)))], changes: gone.slice(0, STEADY).map(g => ({op: 'remove', tool: g.tool}))}, 'rule'); if (res.ok) return res; }
   // 2. copies the task calls for: only tools whose home is not showing, that exist for this chart, that you have not sent away
   const want = [];
-  ROWS.rules.filter(r => r.op === 'add' && (inKit(r) || r.tools === '@used') && holds(r.when, V)).forEach(r => {
+  ROWS.rules.filter(r => r.op === 'add' && ((inTab(r) && (state.tab !== 'build' || inKit(r))) || r.tools === '@used') && holds(r.when, V)).forEach(r => {
     const tools = r.tools === '@used' ? Object.entries(S.uses).filter(([, u]) => (u.bar || 0) >= 2).map(([t]) => t) : r.tools.split('|');
-    tools.forEach(t => { if (TOOLS[t] && TOOLS[t].kind !== 'panel' && folded(t, L) && home(t) && !at(t, STRIP.place, L) && !want.some(w => w.tool === t)) want.push({tool: t, rule: r, op: 'add'}); });
+    tools.forEach(t => { if (TOOLS[t] && TOOLS[t].kind !== 'panel' && inTab(TOOLS[t]) && (folded(t, L) || far(t)) && home(t) && !at(t, STRIP.place, L) && !want.some(w => w.tool === t)) want.push({tool: t, rule: r, op: 'add'}); });
   });
   // a kit's rule may also bring one of its panels to the surface
-  ROWS.rules.filter(r => r.op === 'show' && inKit(r) && holds(r.when, V)).forEach(r => r.tools.split('|').forEach(t => { const id = 'panel:' + t; if (TOOLS[id] && !at(id, SURF, L) && !want.some(w => w.tool === id)) want.push({tool: id, rule: r, op: 'show'}); }));
+  ROWS.rules.filter(r => r.op === 'show' && inTab(r) && inKit(r) && holds(r.when, V)).forEach(r => r.tools.split('|').forEach(t => { const id = 'panel:' + t; if (TOOLS[id] && !at(id, SURF, L) && !want.some(w => w.tool === id)) want.push({tool: id, rule: r, op: 'show'}); }));
   want.sort((a, b) => (+b.rule.weight || 0) - (+a.rule.weight || 0));
   let room = CAP - strip.length; const take = want.filter(w => w.op === 'show' || room-- > 0).slice(0, STEADY);
   if (take.length){
@@ -233,7 +241,7 @@ function think(){
     return res;
   }
   // 3. a change to homes is only ever offered on a card
-  const cr = ROWS.rules.find(r => r.op === 'card' && inKit(r) && holds(r.when, V));
+  const cr = ROWS.rules.find(r => r.op === 'card' && inTab(r) && inKit(r) && holds(r.when, V));
   if (cr && !S.pending && !S.cardOff[cr.rule]) card({rule: cr.rule, reason: cr.reason, signals: cites(cr.when), workspace: 'focus'}, 'rule');
   return null;
 }
@@ -241,7 +249,7 @@ function think(){
 const resting = {
   h: 0, down: false, wait: +q.get('adaptrest') || 900,   // ?adaptrest=ms: how long a rest is (recorders and checks set it)
   busy: () => resting.down || (typeof AG !== 'undefined' && AG.running) || !!document.querySelector('#ctxmenu:not([hidden]), #cmdk.on, .dragging') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'checkbox' && document.activeElement.id !== 'adq',
-  soon: () => { clearTimeout(resting.h); resting.h = setTimeout(() => { if (resting.busy()) resting.soon(); else think(); }, resting.wait); }
+  soon: () => { clearTimeout(resting.h); resting.h = setTimeout(() => { if (resting.busy()) resting.soon(); else { const r = think(); if (!r && covered() && state.tab !== 'build') paintStrip(); } }, resting.wait); }
 };
 document.addEventListener('pointerdown', () => { resting.down = true; }, true);
 document.addEventListener('pointerup', () => { resting.down = false; resting.soon(); }, true);
@@ -283,13 +291,16 @@ function copy(tool, from){
   const tog = t.kind === 'toggle' || t.kind === 'reveal';
   return `<button type="button" class="adtool" data-adtool="${tool}" data-adfrom="${from}"${tog ? ` aria-pressed="${t.kind === 'reveal' ? !!S.revealed[tool] : isOn(h)}"` : ''}${h ? '' : ' aria-disabled="true"'} title="${esc(h ? t.about : t.title + ' is not offered for this view')}" aria-label="${esc(t.title)}">${lab}</button>`;
 }
+// a tab that redraws itself whole takes the strip's host with it: put it back when that happens
+const watched = new WeakSet(); function watch(el){ if (watched.has(el)) return; watched.add(el); new MutationObserver(() => { if (covered() && state.tab !== 'build' && !strip.isConnected && onStrip().length) paintStrip(); }).observe(el, {childList: true}); }
 const strip = document.createElement('span'); strip.id = 'adstrip'; strip.setAttribute('role', 'toolbar'); strip.setAttribute('aria-label', STRIP.title + ': tools suggested for what you are doing');
 function paintStrip(){
   const rows = onStrip(), why = t => { const e = [...S.ledger].reverse().find(l => l.status === 'applied' && l.changes.some(c => c.tool === t && c.op === 'add')); return e ? e.reason : 'You keep it here'; };
   strip.dataset.adpres = S.pres.toolbuttons; strip.classList.toggle('adempty', !rows.length);
   strip.innerHTML = rows.length ? `<span class="adlab" title="${esc(STRIP.about)}">✦ ${esc(STRIP.title)}</span>` + rows.map(r => `<span class="adcopy${r.origin === 'you' ? ' adpin' : ''}${S.fresh[r.tool] ? (calm() ? ' steady' : ' arrive') : ''}" data-adcopy="${r.tool}" title="${esc(why(r.tool))}">${copy(r.tool, 'strip')}<button type="button" class="adx" data-addismiss="${r.tool}" aria-label="Take ${esc(TOOLS[r.tool].title)} off the strip" title="Not useful here: take it off (it stays in the Tools bar)">×</button></span>`).join('') + `<button type="button" class="admore" data-adwhy title="Why these are here, and how to undo">why?</button>` : '';
-  const vctl = WS[S.ws].main ? null : $('#vizbox .vctl'), host = $('#adhost');
-  if (rows.length && vctl){ if (strip.parentElement !== vctl) vctl.prepend(strip); host && host.remove(); }
+  const vctl = WS[S.ws].main || state.tab !== 'build' ? null : $('#vizbox .vctl'), host = $('#adhost');
+  if (rows.length && state.tab !== 'build'){ let h = host; if (!h){ h = document.createElement('div'); h.id = 'adhost'; h.className = 'adhost'; } const th = $(TABS[state.tab].host); if (th){ if (h.parentElement !== th) th.prepend(h); h.appendChild(strip); watch(th); } }
+  else if (rows.length && vctl){ if (strip.parentElement !== vctl) vctl.prepend(strip); host && host.remove(); }
   else if (rows.length){ let h = host; if (!h){ h = document.createElement('div'); h.id = 'adhost'; h.className = 'adhost'; const vb = $('#vizbox'); vb && vb.parentElement.insertBefore(h, vb); } const sh = $('#admain .adshellstrip'); (WS[S.ws].main && sh ? sh : h).appendChild(strip); }
   else { strip.remove(); host && host.remove(); }
   after('strip');
@@ -322,17 +333,17 @@ function paintBar(){
   if (!(S.open || S.dock)) return;
   const qv = ((($('#adq') || {}).value) || '').trim().toLowerCase(), act = document.activeElement && document.activeElement.id === 'adq', sc = ($('#adbody') || {}).scrollTop || 0;
   const match = t => !qv || (t.title + ' ' + t.about + ' ' + t.group).toLowerCase().includes(qv);
-  const groups = {}; ROWS.tools.filter(t => t.kind !== 'panel' && (inKit(t) || (!t.kit && !WS[S.ws].main))).filter(match).forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
-  const side = t => { const s = at(t.tool, STRIP.place, L), on = s && s.op === 'put', f = folded(t.tool, L); return `<span class="adside">${on && s.origin !== 'you' ? `<button type="button" class="adib" data-adpin="${t.tool}" title="Keep it on the strip" aria-label="Keep ${esc(t.title)} on the strip">📌</button>` : ''}${on ? `<button type="button" class="adib" data-addismiss="${t.tool}" title="Take it off the strip" aria-label="Take ${esc(t.title)} off the strip">×</button>` : f ? `<button type="button" class="adib" data-adadd="${t.tool}" title="Put a copy on the strip" aria-label="Put ${esc(t.title)} on the strip">＋</button>` : ''}${f && t.fold ? `<button type="button" class="adib" data-adhome="${t.tool}" title="Put it back at its home in the ${esc(PLACES[t.home].title)}" aria-label="Put ${esc(t.title)} back at its home">⌂</button>` : ''}</span>`; };
-  const where = t => t.kit ? ` · from the ${t.kit} kit` : folded(t.tool, L) ? '' : ` · in the ${PLACES[t.home].title.toLowerCase()}`;
+  const groups = {}; ROWS.tools.filter(listed).filter(match).forEach(t => (groups[t.group] = groups[t.group] || []).push(t));
+  const side = t => { const s = at(t.tool, STRIP.place, L), on = s && s.op === 'put', f = folded(t.tool, L); return `<span class="adside">${on && s.origin !== 'you' ? `<button type="button" class="adib" data-adpin="${t.tool}" title="Keep it on the strip" aria-label="Keep ${esc(t.title)} on the strip">📌</button>` : ''}${on ? `<button type="button" class="adib" data-addismiss="${t.tool}" title="Take it off the strip" aria-label="Take ${esc(t.title)} off the strip">×</button>` : f || far(t.tool) ? `<button type="button" class="adib" data-adadd="${t.tool}" title="Put a copy on the strip" aria-label="Put ${esc(t.title)} on the strip">＋</button>` : ''}${f && t.fold ? `<button type="button" class="adib" data-adhome="${t.tool}" title="Put it back at its home in the ${esc(PLACES[t.home].title)}" aria-label="Put ${esc(t.title)} back at its home">⌂</button>` : ''}</span>`; };
+  const where = t => t.kit ? ` · from the ${t.kit} kit` : folded(t.tool, L) ? '' : far(t.tool) ? ` · far down the page, in the ${PLACES[t.home].title.toLowerCase()}` : ` · in the ${PLACES[t.home].title.toLowerCase()}`;
   const rowOf = t => `<div class="adrow${S.tried[t.tool] ? '' : ' adnew'}${home(t.tool) ? '' : ' adoff'}" data-adrow="${t.tool}">${copy(t.tool, 'bar')}${side(t)}<span class="adabout">${esc(t.about)}${where(t)}${home(t.tool) ? '' : ' · not offered for this view'}</span></div>`;
   const stripRows = onStrip(L), led = [...S.ledger].reverse();
   bar.dataset.pres = S.pres.toolsbar; bar.dataset.adpres = 'both';
-  bar.innerHTML = `<div class="adh"><b id="adtitle">Tools</b>
+  bar.innerHTML = `<div class="adh"><b id="adtitle">Tools${state.tab !== 'build' ? ' <span>' + esc(TABS[state.tab].title) + '</span>' : ''}</b>
       <button type="button" class="adib" data-adpres="toolbuttons" title="How tool buttons look: words, icons or both" aria-label="Change how tool buttons look">Aa</button>
       <button type="button" class="adib" data-addock aria-pressed="${S.dock}" title="Keep the Tools bar open beside the page" aria-label="Keep the Tools bar open">📌</button>
       <button type="button" class="adib" data-adclose title="Close (Esc)" aria-label="Close the Tools bar">✕</button></div>
-    <input type="search" id="adq" placeholder="Search ${ROWS.tools.filter(t => t.kind !== 'panel' && (inKit(t) || (!t.kit && !WS[S.ws].main))).length} tools and what they are for…" aria-label="Search tools" value="${esc(($('#adq') || {}).value || '')}">
+    <input type="search" id="adq" placeholder="Search ${ROWS.tools.filter(listed).length} tools and what they are for…" aria-label="Search tools" value="${esc(($('#adq') || {}).value || '')}">
     <div class="adws" role="group" aria-label="Workspace">${ROWS.workspaces.map(w => `<button type="button" data-adws="${w.workspace}" aria-pressed="${S.ws === w.workspace}" title="${esc(w.about)}">${esc(w.title)}</button>`).join('')}</div>
     <div id="adbody">
       ${stripRows.length && !qv ? `<h5>✦ ${esc(STRIP.title)} <span>${stripRows.length} of ${CAP}</span></h5><div>${stripRows.map(r => { const e = led.find(l => l.status === 'applied' && l.changes.some(c => c.tool === r.tool && c.op === 'add')); return `<div class="adrow" data-adrow="${r.tool}"><span><b>${esc(TOOLS[r.tool].title)}</b></span>${side(TOOLS[r.tool])}<span class="adwhy">${esc(r.origin === 'you' ? 'You keep it here' : e ? e.reason : '')}</span></div>`; }).join('')}</div>` : ''}
@@ -369,7 +380,7 @@ function open(on, focus){
   paintBar(); if (on){ play('open'); if (focus !== false){ const i = $('#adq'); i && i.focus(); } } else { play('close'); if (focus !== false && !S.dock) tab.focus(); }
 }
 function views(){ $$('[data-adview]').forEach(el => { const k = kitOf(el.dataset.adview), f = k && k.hooks.view && k.hooks.view[el.dataset.adview]; if (f && !el.firstChild) try { f(el, TOOLS[el.dataset.adview]); } catch (e) {} }); }
-function paint(){ body.classList.toggle('on-build', state.tab === 'build'); if (state.tab !== 'build') return; surface(); paintStrip(); paintBar(); views(); }
+function paint(){ body.classList.toggle('on-build', state.tab === 'build'); body.classList.toggle('on-adapt', covered()); if (!covered()) return; if (state.tab === 'build') surface(); paintStrip(); paintBar(); views(); }
 
 // ------------------------------------------------------------------ panels a kit brings (ADAPT.addPanel): rows + a mount
 const PANELS = [];
@@ -456,7 +467,7 @@ document.addEventListener('change', e => {
 document.addEventListener('toggle', e => { if (e.target.id === 'adledger') S.ledOpen = e.target.open; if (e.target.id === 'adrows') S.rowsOpen = e.target.open; }, true);
 document.addEventListener('input', e => { if (e.target.id === 'adq') paintBar(); });
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key === '.' && state.tab === 'build'){ e.preventDefault(); open(!(S.open || S.dock) || S.dock, true); return; }
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key === '.' && covered()){ e.preventDefault(); open(!(S.open || S.dock) || S.dock, true); return; }
   if (e.key === 'Escape' && S.open && !S.dock && !$('#cmdk.on') && !document.querySelector('#ctxmenu:not([hidden])')){ e.preventDefault(); open(false); return; }
   if (e.key === 'Escape' && S.pending && cardEl.contains(document.activeElement)){ e.preventDefault(); answer(false); return; }
   if ((e.key === 'Delete' || e.key === 'Backspace') && e.target.closest && e.target.closest('#adstrip .adcopy') && e.target.tagName !== 'SELECT'){ const c = e.target.closest('.adcopy'), isC = x => x && x.dataset && x.dataset.adcopy, nx = isC(c.nextElementSibling) ? c.nextElementSibling : isC(c.previousElementSibling) ? c.previousElementSibling : null; e.preventDefault(); propose({changes: [{op: 'dismiss', tool: c.dataset.adcopy}]}, 'you'); live$(`${TOOLS[c.dataset.adcopy].title} is off the strip and stays in the Tools bar`); const f = nx && nx.dataset && nx.dataset.adcopy && $(`#adstrip [data-adcopy="${nx.dataset.adcopy}"] select, #adstrip [data-adcopy="${nx.dataset.adcopy}"] button.adtool`); (f || tab).focus(); }
@@ -464,13 +475,13 @@ document.addEventListener('keydown', e => {
 
 // ------------------------------------------------------------------ hooks into the page
 const baseBuild = renderBuild; renderBuild = function(){ const r = baseBuild.apply(this, arguments); try { paint(); resting.soon(); } catch (e) {} return r; };
-const baseAll = renderAll; renderAll = function(){ const r = baseAll.apply(this, arguments); try { body.classList.toggle('on-build', state.tab === 'build'); if (state.tab !== 'build'){ cardEl.hidden = true; } else if (S.pending) cardEl.hidden = false; } catch (e) {} return r; };
+const baseAll = renderAll; renderAll = function(){ const r = baseAll.apply(this, arguments); try { body.classList.toggle('on-build', state.tab === 'build'); body.classList.toggle('on-adapt', covered()); if (state.tab !== 'build'){ cardEl.hidden = true; if (covered()){ paint(); resting.soon(); } } else if (S.pending) cardEl.hidden = false; } catch (e) {} return r; };
 if (typeof runAgent === 'function'){ const baseAgent = runAgent; runAgent = function(ask, replay){ if (ask && !replay){ S.asks.push(String(ask)); resting.soon(); } return baseAgent.apply(this, arguments); }; }
 
 // for recorders and checks: put asks and uses in as if they had happened, so a take is the same every time
 function seed(o){ (o && o.asks || []).forEach(a => S.asks.push(String(a))); Object.entries(o && o.uses || {}).forEach(([t, u]) => { if (TOOLS[t]){ S.uses[t] = Object.assign(S.uses[t] || {}, u); S.tried[t] = 1; } }); resting.soon(); return signals(); }
 function setPres(fam, v){ const r = ROWS.presentations.find(p => p.family === fam && p.presentation === v); if (!r) return false; S.pres[fam] = v; persist(); paint(); live$(`${fam === 'toolsbar' ? 'Tools bar' : 'Tool buttons'}: ${r.title}`); return true; }
-window.ADAPT = {after: f => { AFTER.push(f); }, pres: setPres, at, home, copy, names, say: live$, paint, kit, place, shown, seed, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
+window.ADAPT = {TABS, listed, far, after: f => { AFTER.push(f); }, pres: setPres, at, home, copy, names, say: live$, paint, kit, place, shown, seed, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
   onStrip: () => onStrip().map(r => r.tool), sig: () => sig(live()), level: v => { if (v){ S.level = v; persist(); } return S.level; }};
 foldSheet(); body.classList.toggle('addock', S.dock); if (S.dock) S.open = true;
 try { paint(); if (S.ws !== 'classic') redraw(); resting.soon(); } catch (e) {}

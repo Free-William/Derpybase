@@ -142,3 +142,24 @@ Limits, stated plainly:
 - X-ray labels crowd where small buttons sit side by side. Marks on the map are not yet reorderable inside a lane.
 - Touch drag is untested. Hover cards have no touch equivalent yet beyond pressing a list mark.
 - The map covers Build's tools only. Chart marks as controls (drag a bar, a node, a clip) are the Groovy thread's work in the shared chart kit, and Dashboard and Flows are not covered.
+
+## Beyond Build: Flows and the Dashboard
+
+`tabs.csv` names the tabs that have a workspace and where each one's strip stands. A tool, a rule or a placement
+with no `tab` is Build's. The Tools bar, the strip, the map, the cards and X-ray then work on that tab with its own
+tools, and copies never cross tabs.
+
+- **Flows** has 8 tools as rows. Six of them have their home far down a long page (`far` = 1), which counts as two
+  actions there (scroll, press). A far tool cannot fold, and it can have a copy on the strip. One rule ships:
+  after you change the flow's nodes, Reset nodes and Node rows (at the bottom of the page) come up to a strip above
+  the flow.
+- **Dashboard** has 3 tools as rows, all in view, so nothing is copied there. It gets the Tools bar with guidance,
+  the ledger and X-ray. The buttons on each tile are not tools yet, because a tool row has one home and a tile
+  button has one per tile.
+
+A finding worth keeping: Flows already wrote two of these by hand ("Show only the N members who moved" and "Undo
+node edit" appear near the picture when they apply). Two rules that copied the same switches were removed as
+duplicates. Those hand-written buttons are the natural next thing to turn into rule rows.
+
+Evidence: `node adapt/test_tabs.js` (24 checks). Not covered: the other tabs, per-tile tools, and the parity probe on
+Flows (the probe's tasks are Build's).

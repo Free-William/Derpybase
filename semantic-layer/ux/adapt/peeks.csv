@@ -1,0 +1,8 @@
+chip,parent,title,table,about
+why,,Why it is here,ledger,The change that put it here and the reason it gave
+rule,why,The rule,rules,The row that asked for it
+signals,rule,Its signals,signals,What the page showed when the rule held
+gates,why,The gates,proposals,Each gate the change had to pass in order
+floor,,Parity floor,floor,How many actions the competition needs and how many it takes here
+row,,Its row,tools,The row that defines this tool
+log,row,Placement rows,placements,Every row about where it sits now

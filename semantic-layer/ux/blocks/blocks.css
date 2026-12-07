@@ -1,0 +1,44 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. */
+/* Blocks: the look of the shared, directly workable pieces (blocks.js). Colours come from the feel layer's variables
+   when a page has them (--f-*) and fall back to plain ones. A block's own accent is --c. */
+.bk{font-size:11px;color:var(--f-ink2,#45454d);border-radius:8px}
+.bk:focus-visible,.bk :focus-visible{outline:2px solid var(--f-accent,#4b3fd1);outline-offset:1px}
+.bk-dial,.bk-slider,.bk-number,.bk-select,.bk-meter{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;padding:2px}
+.bk-dial,.bk-slider{touch-action:none;user-select:none;cursor:ns-resize}
+.bk output{font-size:10.5px;color:var(--f-muted,#6b6b74);font-variant-numeric:tabular-nums;white-space:nowrap;min-height:14px}
+.bk-label{font-weight:600;white-space:nowrap}
+.bk-dial svg{width:38px;height:38px;display:block;transition:transform .12s var(--feel-spring,ease-out)}
+.bk-dial:hover svg{transform:scale(1.06)}
+.bk-dial.on svg{transform:scale(1.14)}
+.bk-dial-bg{fill:var(--f-bg,#f1efea);stroke:var(--f-line,#d9d6ce);stroke-width:1.5}
+.bk-dial-arc{fill:none;stroke:var(--c,var(--f-accent,#4b3fd1));stroke-width:3.5;stroke-linecap:round}
+.bk-dial-dot{stroke:var(--f-ink,#1c1c21);stroke-width:2.2;stroke-linecap:round}
+.bk-slider{min-width:30px}
+.bk-track{position:relative;display:block;width:8px;height:var(--fader-h,84px);border-radius:4px;background:var(--f-bg,#eceae4);border:1px solid var(--f-line,#d9d6ce);margin:5px 0 7px}
+.bk-track i{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:var(--c,var(--f-accent,#4b3fd1));opacity:.55}
+.bk-track b{position:absolute;left:50%;width:22px;height:10px;margin:0 0 -5px -11px;border-radius:3px;background:var(--f-panel,#fff);border:1.5px solid var(--f-ink,#1c1c21);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .12s var(--feel-spring,ease-out)}
+.bk-slider.on .bk-track b{transform:scale(1.15);border-color:var(--c,var(--f-accent,#4b3fd1))}
+.bk-number,.bk-select{align-items:flex-start;gap:2px}
+.bk-number input,.bk-select select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--f-line,#d9d6ce);border-radius:6px;background:var(--f-panel,#fff);color:var(--f-ink,#1c1c21)}
+.bk-number input{width:70px}
+.bk-toggle{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 8px 2px 4px;border:1px solid var(--f-line,#d9d6ce);background:var(--f-panel,#fff);color:var(--f-ink,#1c1c21);cursor:pointer}
+.bk-toggle i{position:relative;width:26px;height:14px;border-radius:7px;background:var(--f-line,#c9c6be);transition:background .12s}
+.bk-toggle i::after{content:'';position:absolute;left:1px;top:1px;width:12px;height:12px;border-radius:50%;background:var(--f-panel,#fff);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .12s var(--feel-spring,ease-out)}
+.bk-toggle[aria-checked=true] i{background:var(--c,var(--f-accent,#4b3fd1))}
+.bk-toggle[aria-checked=true] i::after{transform:translateX(12px)}
+.bk-cells{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:2px;touch-action:none;user-select:none;border-radius:6px}
+.bk-cell{box-sizing:border-box;min-width:18px;min-height:22px;border-radius:4px;border:1px solid var(--f-line,#d9d6ce);background:var(--f-bg,#f1efea);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font-size:9px;color:var(--f-muted,#6b6b74)}
+.bk-cell:hover{border-color:var(--c,var(--f-accent,#4b3fd1))}
+.bk-cell.bk-on{background:var(--c,var(--f-accent,#4b3fd1));border-color:var(--c,var(--f-accent,#4b3fd1));color:#fff}
+.bk-cell span{pointer-events:none}
+.bk-meter{align-items:stretch;min-width:120px}
+.bk-meter-t{display:block;height:8px;border-radius:4px;background:var(--f-bg,#eceae4);border:1px solid var(--f-line,#d9d6ce);overflow:hidden}
+.bk-meter-t i{display:block;height:100%;background:var(--c,var(--f-good,#1f8a4c));transition:width .15s ease-out}
+.bk-meter.bk-over .bk-meter-t i{background:var(--f-bad,#b3261e)}
+/* a refused change: one short shake, and none at all when less motion is asked for */
+.bk-no{animation:bk-no .3s ease-out}
+@keyframes bk-no{20%{transform:translateX(-3px)}50%{transform:translateX(3px)}80%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.bk-no{animation:none}.bk-dial svg,.bk-track b,.bk-toggle i,.bk-toggle i::after,.bk-meter-t i{transition:none}}
+body.feel-calm .bk-no{animation:none}
+body.feel-calm .bk-dial svg,body.feel-calm .bk-track b,body.feel-calm .bk-toggle i,body.feel-calm .bk-toggle i::after,body.feel-calm .bk-meter-t i{transition:none}

@@ -72,3 +72,15 @@ channels,kind,in,drum|bass|chords|lead,a channel is a drum a bass chords or a le
 channels,swing,in,0|1,swing is 1 (follows the swing) or 0 (stays straight)
 channels,poly,in,0|1,poly is 1 (several notes at once) or 0
 automation,value,range,-100000|100000,an automation point needs a number
+balls,look,key,,
+balls,layout,in,stream|orbit|fall|clock|bubbles,a look is laid out as a stream an orbit a fall a clock or bubbles
+balls,lane_by,in,none|channel|group|kind,lanes are by channel group or kind or there are none
+balls,color_by,in,channel|group|kind|pitch|velocity,colour shows the channel group kind pitch or velocity
+balls,shape_by,in,none|channel|kind,shape shows the channel or the kind or nothing
+balls,size_by,in,none|velocity|gate,size shows the velocity or the gate or nothing
+balls,y_by,in,lane|pitch|velocity,height is the lane the pitch or the velocity
+balls,trail,in,none|gate|comet,a trail is the gate a comet or none
+balls,order,range,1|99|whole,a look's order is a whole number from 1 to 99
+panels,area,in,left|main|dock,a panel sits on the left in the main area or in the dock
+panels,order,range,1|99|whole,a panel's order is a whole number from 1 to 99
+panels,key,key,,

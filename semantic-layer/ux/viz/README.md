@@ -24,7 +24,7 @@ The same cells can be laid out on a **nested axis** (`x: [outer, inner]`, drawn 
 
 Each mark has a `check(frame, spec)` that returns a reason or nothing. Examples: area, treemap and waterfall need an additive measure ("a ratio of sums: its parts don't add up to the whole"), refuse negative values rather than hide them, and refuse multi-valued dimensions. Box and histogram need row-level values, so ratios have nothing to distribute. A line takes ratios. `DViz.options()` returns every mark with its reason, and Studio's picker greys a view and shows that reason. `DViz.suggest()` ranks marks by meaning: a measure over a time dimension suggests a line. An unknown view is refused, never drawn as a table by accident (K3).
 
-Marks today: line, area, bars (stacked, grouped or nested), combo (two axes when the units differ, one when they match), scatter and bubble, heatmap (with a small-cell guard), KPI cards (they compare complete periods only), box and strip, histogram, treemap, waterfall, crosstab and map. Studio adds donut, tree, Sankey (including the time-layered one) and the network, which keep their own renderers; their data now goes through the same state checks.
+Marks today: line, area, spans, bars (stacked, grouped or nested), combo (two axes when the units differ, one when they match), scatter and bubble, heatmap (with a small-cell guard), KPI cards (they compare complete periods only), box and strip, histogram, treemap, waterfall, crosstab and map. Studio adds donut, tree, Sankey (including the time-layered one) and the network, which keep their own renderers; their data now goes through the same state checks.
 
 ## Crosstab
 
@@ -73,6 +73,27 @@ Percent of total, running total, change vs previous, % change vs previous, chang
 ## What every chart gets
 
 One cue per state: an incomplete period is hatched; partial (held chains not counted) is a ⏸ badge on the mark, with dotted line segments through it; no result is a hollow ring in a strip under the plot, never on the zero line; a comparison against an incomplete period is dotted. Compact axis numbers ($1.5K), data labels on request, and text set in `style` so the stylesheet can't override its colour. Reference lines (an average or median over complete periods only, a middle-half band, a target) and a ghost at a prior cutoff. A summary `aria-label`, a role and label on every mark, one tab stop with arrow-key navigation and a live region, and a data table behind every chart. CSV export with a state, held count, numerator and denominator per measure, plus the receipt. SVG and PNG with the receipt as a footer. GEXF (Gephi) and GraphML (Cytoscape desktop, yEd) for graph views. A replay ("build it in front of me") that draws marks in recorded order. For belief over time, that means one knowledge cutoff after another.
+
+## Spans, a fixed axis, marks you can work, and a chart that stays put
+
+These four came from Groovy Loft, a music studio built on the engine, which wrote down every "no" it got. They are general: none of them knows about music.
+
+**Spans (`mark: 'span'`).** One bar per row from a start to an end, on a lane per value of a dimension: a Gantt bar, a hospital stay, a clip on a track. It needs one dimension for the lanes (`x`) and exactly two measures, the start and the end (`y: [start, end]`). A second dimension colours the spans (`color`); any others stay on the row, so two spans can share a lane. It is refused in words without both measures, without a lane, with panels, when a span ends before it starts, and when no row has both a start and an end. Tableau draws it natively (a Gantt bar); Power BI needs a custom visual.
+
+**A fixed axis (`domain`).** `domain: {y: [lo, hi]}` holds the value axis of bars, lines, areas and combos; `domain: {x: [lo, hi]}` holds the axis of a span chart. Without it the axis is fitted to the data, as before. A range that is not two rising numbers is refused in words. There is still no logarithmic axis.
+
+**Marks you can work (`DViz.editable(el, res, options)`).** A plain bar is dragged by its top to change its measure. A span is dragged sideways to move it, and by either end to stretch it. The engine never writes a row: it reports what the mark would become, in data terms, and the caller owns the rows.
+
+- `step` snaps the value (1 for spans unless given); `min` and `max` limit it (the axis by default).
+- `onLive(e)` is called as the mark moves, `onCommit(e)` once when it is let go, `onCancel(e)` when Escape ends a drag. If `onCommit` returns `false` the mark goes back and shakes (an outline, with reduced motion).
+- `can(e)` returning `false` leaves a mark unworkable.
+- `e` is `{type: 'bar' | 'span', part: 'value' | 'move' | 'start' | 'end', key, kv, values, from}`: the cell's key and dimension values, the new value per measure and the old one.
+- Keyboard: arrows pick a mark as before; Shift + arrows change the picked mark by one step (Page Up and Page Down by ten). For a span, Shift + Left or Right moves it and Alt + Shift + Left or Right moves its end. Each press is one commit.
+- Not workable: stacked bars (a segment's top is not its value), combo bars, ranks and calculated measures, points on a line, heat cells.
+
+**A chart that stays put (`DViz.mount(el, frame, spec, ctx, handlers)`).** Draws into `el` and returns `{res, update(frame, spec)}`. `update` draws new rows in the same place: `el` stays, the drawing inside is swapped in one step with no entrance animation, the focused mark keeps focus, and an update that arrives while a mark is being dragged waits until it is let go. `handlers` are `DViz.wire`'s, plus `edit` for `DViz.editable`'s options. A refused view leaves its reason in `el`. The drawing is still rebuilt as text on each update, so this is for a fader's pace, not for 60 frames a second.
+
+Tests: section 16 of `test_viz.js` (rules and geometry, in node) and `modules/groovy/loft/views/test_insight.js` (dragging, keyboard, refusal and update, in Chromium).
 
 ## Target: Advanced, Tableau native, Power BI native
 

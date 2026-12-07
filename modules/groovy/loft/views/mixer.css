@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Groovy Loft, the mixer. Strips sit in a row that scrolls sideways inside the panel; the effect dials sit in a
+/* Groovy, the mixer. Strips sit in a row that scrolls sideways inside the panel; the effect dials sit in a
    drawer on the right (below, on a phone). A strip's colour is data (strips.color) and arrives as --c. */
 .mx-body{display:flex;gap:10px;padding:8px 10px;overflow:hidden}
 .mx-strips{flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;overflow-y:auto;padding-bottom:4px;scroll-snap-type:x proximity}

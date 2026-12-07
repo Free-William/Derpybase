@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, the core: a music studio whose song, mixer, instruments and panels are rows. This file holds what rows
+// Groovy, the core: a music studio whose song, mixer, instruments and panels are rows. This file holds what rows
 // can't be: the store (every edit is a diff of rows, so undo, redo and the edit log are free), the rule interpreter
 // (rules.csv), the sound engine (a Web Audio graph built from strips, routes and inserts rows; Groovy's own voices for
 // its channels and a sampler for instrument channels) and the pieces every panel shares (controls drawn from control
@@ -17,7 +17,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const KEYSTORE = 'groovy-loft-1';
 
 // ------------------------------------------------------------------ small things
-// h('div.a.b', {attrs}, kids...): the only way the Loft makes elements (no HTML strings, except Studio's charts).
+// h('div.a.b', {attrs}, kids...): the only way the studio makes elements (no HTML strings, except Studio's charts).
 function h(sel, attrs){
   const m = sel.split('.'), svg = /^(svg|g|path|rect|circle|line|text|polyline|polygon|title|defs|linearGradient|stop)$/.test(m[0]);
   const el = svg ? document.createElementNS('http://www.w3.org/2000/svg', m[0]) : document.createElement(m[0] || 'div');
@@ -355,51 +355,22 @@ function closeMenu(){ const m = document.querySelector('.lf-menu'); if (!m) retu
 function menuOn(el, make){ el.addEventListener('contextmenu', e => { const spec = make(e); if (!spec) return; e.preventDefault(); e.stopPropagation(); menu(e.clientX, e.clientY, spec); });
   el.addEventListener('keydown', e => { if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)){ const spec = make(e); if (!spec) return; e.preventDefault(); e.stopPropagation(); const r = (e.target.closest('[tabindex]') || el).getBoundingClientRect(); menu(r.left + 8, r.bottom - 4, spec); } }); }
 
-// ---- controls: a knob, fader, select or number box, drawn from a control row and bound to a dial's value
-const LIVE = [];
-function fmtVal(c, v){ if (c.kind === 'select') return (c.options.split('|')[Math.round(v)] || ''); const st = +c.step, dp = st >= 1 ? 0 : st >= .1 ? 1 : st >= .01 ? 2 : 3;
-  if (c.unit === 'Hz') return v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 1 : 2) + ' kHz' : Math.round(v) + ' Hz';
-  if (c.unit === 's' && v < 1) return Math.round(v * 1000) + ' ms';
-  return (+v.toFixed(dp)) + (c.unit ? ' ' + c.unit : ''); }
-const toNorm = (c, v) => c.curve === 'log' ? Math.log(v / c.lo) / Math.log(c.hi / c.lo) : (v - c.lo) / (c.hi - c.lo);
-function fromNorm(c, n){ n = clamp(n, 0, 1); let v = c.curve === 'log' ? c.lo * Math.pow(c.hi / c.lo, n) : +c.lo + n * (c.hi - c.lo); const st = +c.step; if (c.curve !== 'log' || st >= 1) v = Math.round(v / st) * st; else v = +v.toPrecision(3); return clamp(+v.toFixed(4), +c.lo, +c.hi); }
+// ---- controls: a control row picks a shared block (semantic-layer/ux/blocks: dial, slider, select, number) and this
+// binds it to the dial's value. The block does the drawing, dragging and keys; the studio says where the value lives.
+const LIVE = [], BK = window.BLOCKS;
+const fmtVal = (c, v) => BK.fmt(c, v), toNorm = (c, v) => BK.toNorm(c, v), fromNorm = (c, n) => BK.fromNorm(c, n);
 function control(c, owner, opts){ opts = opts || {};
   const name = (opts.who ? opts.who + ' ' : '') + c.label.toLowerCase(), get = () => val(owner, c.param), w = () => where(owner, c.param);
   const show = () => lens({table: w().table, key: w().key, col: w().col, value: fmtVal(c, get()), note: (AUTO[owner + '|' + c.param] != null ? 'automation is riding this' : '')});
-  let el, paint;
-  const put = (v, done) => { begin(); setVal(owner, c.param, v); if (done) commit(name + ' ' + fmtVal(c, v)); else live([w().table]); paint(); show(); };
-  if (c.kind === 'select'){ el = h('label.lf-ctl.lf-sel', {title: c.tip}, h('span', {text: c.label}));
-    const s = h('select', {'aria-label': name, onchange: () => { put(+s.value, true); FEEL.play('toggle'); }, onfocus: show, onpointerenter: show}, c.options.split('|').map((o, i) => h('option', {value: i, text: o}))); el.appendChild(s); paint = () => { const v = get(); if (!isNaN(v)) s.value = String(Math.round(v)); }; }
-  else if (c.kind === 'number'){ el = h('label.lf-ctl.lf-numbox', {title: c.tip}, h('span', {text: c.label}));
-    const i = h('input', {type: 'number', min: c.lo, max: c.hi, step: c.step, inputmode: 'decimal', 'aria-label': name, onchange: () => put(clamp(+i.value || +c.lo, +c.lo, +c.hi), true), onfocus: show}); el.appendChild(i); if (c.unit) el.appendChild(h('small', {text: c.unit})); paint = () => { const v = get(); if (!isNaN(v) && document.activeElement !== i) i.value = v; }; }
-  else { const fader = c.kind === 'fader'; let arc, dot, thumb, fill;
-    const face = fader ? h('span.lf-fader-t', {}, fill = h('i'), thumb = h('b')) : h('svg', {viewBox: '0 0 40 40', 'aria-hidden': 'true'}, h('circle', {cx: 20, cy: 20, r: 15, class: 'lf-knob-bg'}), arc = h('path', {class: 'lf-knob-arc'}), dot = h('line', {class: 'lf-knob-dot', x1: 20, y1: 20, x2: 20, y2: 8}));
-    const out = h('output', {'aria-hidden': 'true'});
-    el = h('div.lf-ctl.' + (fader ? 'lf-fader' : 'lf-knob'), {role: 'slider', tabindex: 0, 'aria-label': name, 'aria-valuemin': c.lo, 'aria-valuemax': c.hi, 'aria-orientation': 'vertical', title: c.tip + ' (drag up or down; Shift is fine; double-click puts it back)'}, face, h('span.lf-ctl-l', {text: c.label}), out);
-    paint = () => { const v = get(); if (isNaN(v)) return; const n = clamp(toNorm(c, v), 0, 1); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', fmtVal(c, v)); out.textContent = fmtVal(c, v);
-      if (fader){ thumb.style.bottom = n * 100 + '%'; fill.style.height = n * 100 + '%'; }
-      else { const mid = +c.lo < 0 ? clamp(toNorm(c, 0), 0, 1) : 0, ang = t => (-135 + t * 270) * Math.PI / 180, pt = t => [20 + 15 * Math.sin(ang(t)), 20 - 15 * Math.cos(ang(t))], a = pt(Math.min(mid, n)), b = pt(Math.max(mid, n));
-        arc.setAttribute('d', `M${a[0].toFixed(2)} ${a[1].toFixed(2)} A15 15 0 ${Math.abs(n - mid) * 270 > 180 ? 1 : 0} 1 ${b[0].toFixed(2)} ${b[1].toFixed(2)}`); dot.setAttribute('transform', `rotate(${-135 + n * 270} 20 20)`); } };
-    let drag = null;
-    el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); el.focus(); el.setPointerCapture(e.pointerId); drag = {y: e.clientY, n: toNorm(c, get()), moved: false}; begin(); el.classList.add('on'); });
-    el.addEventListener('pointermove', e => { if (!drag) return; const dn = (drag.y - e.clientY) / (e.shiftKey ? 900 : fader ? 120 : 170); if (Math.abs(drag.y - e.clientY) > 1) drag.moved = true; const v = fromNorm(c, drag.n + dn); if (v !== get()) put(v, false); });
-    const up = () => { if (!drag) return; const m = drag.moved; drag = null; el.classList.remove('on'); if (m){ if (commit(name + ' ' + fmtVal(c, get()))) FEEL.play('tick'); } else { pending = null; } };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('dblclick', () => { const s = shippedVal(owner, c.param); if (s != null){ put(s, true); FEEL.play('clear'); } });
-    el.addEventListener('wheel', e => { if (document.activeElement !== el) return; e.preventDefault(); put(fromNorm(c, toNorm(c, get()) - Math.sign(e.deltaY) * (e.shiftKey ? .005 : .02)), true); }, {passive: false});
-    el.addEventListener('keydown', e => { const n = toNorm(c, get()), small = Math.max(1 / 200, +c.step / (c.hi - c.lo)), d = {ArrowUp: small, ArrowRight: small, ArrowDown: -small, ArrowLeft: -small, PageUp: .1, PageDown: -.1}[e.key];
-      if (d != null){ e.preventDefault(); let v = fromNorm(c, n + d); if (v === get() && c.curve !== 'log') v = clamp(get() + Math.sign(d) * +c.step, +c.lo, +c.hi); put(v, true); }
-      else if (e.key === 'Home'){ e.preventDefault(); put(+c.lo, true); } else if (e.key === 'End'){ e.preventDefault(); put(+c.hi, true); }
-      else if (e.key === 'Delete' || e.key === 'Backspace'){ const s = shippedVal(owner, c.param); if (s != null){ e.preventDefault(); put(s, true); } } });
-    el.addEventListener('focus', show); el.addEventListener('pointerenter', show); }
-  el.dataset.owner = owner; el.dataset.param = c.param; paint(); LIVE.push({el, paint}); return el; }
+  const el = BK.make(Object.assign({}, c, {name, prefix: 'lf'}), {get, set: v => setVal(owner, c.param, v), begin, live: () => live([w().table]), commit, cancel: () => { pending = null; }, reset: () => shippedVal(owner, c.param), show, cue: n => FEEL.play(n)});
+  el.dataset.owner = owner; el.dataset.param = c.param; LIVE.push({el, paint: el.bkPaint}); return el; }
 // every control row of a panel (and section) for one owner, in order
 function controls(panel, section, owner, opts){ return R.controls.filter(c => c.panel === panel && (section == null || c.section === section)).sort((a, b) => a.order - b.order).map(c => control(c, owner, opts)); }
 function repaintControls(){ for (let i = LIVE.length - 1; i >= 0; i--){ if (!LIVE[i].el.isConnected) LIVE.splice(i, 1); else LIVE[i].paint(); } }
 on('change', repaintControls); on('live', repaintControls);
 
 // ---- charts: Studio's chart engine (DViz) on plain rows. A refusal is shown in words and kept (LOFT.refusals) as a
-// finding. This is the stress test: the Loft asks the engine for what a music studio needs and writes down each "no".
+// finding. This is the stress test: the studio asks the engine for what a music studio needs and writes down each "no".
 const refusals = [];
 function chart(el, rows, frame, spec, ctx){ const DV = window.DViz; while (el.firstChild) el.removeChild(el.firstChild);
   const no = why => { refusals.push({mark: spec.mark, why, at: new Date().toISOString()}); el.appendChild(h('p.lf-refused', {}, h('b', {text: 'The chart engine said no: '}), why)); emit('refused', {mark: spec.mark, why}); return {refused: why}; };
@@ -417,32 +388,38 @@ function select(kind, id){ if (sel[kind] === id) return; sel[kind] = id; if (kin
 // ------------------------------------------------------------------ the page: panels are rows; views register a draw
 const VIEWS = {}, DRAWN = {};
 function view(id, draw){ VIEWS[id] = draw; if (document.readyState !== 'loading' && document.querySelector('.lf-app[data-ready]')) openPanel(id, true); }
-const panelEl = id => document.querySelector('[data-panel="' + id + '"] .lf-panel-b');
+const panelEl = id => document.querySelector('#lf-' + id + ' .lf-panel-b');
 function drawPanel(id){ const body = panelEl(id), f = VIEWS[id]; if (!body || body.closest('[hidden]')) return; if (!f){ if (!body.firstChild) body.appendChild(h('p.lf-hint', {text: 'This panel is not built yet.'})); return; }
   if (!DRAWN[id]){ while (body.firstChild) body.removeChild(body.firstChild); OWNER = id; try { DRAWN[id] = f(body) || {}; } finally { OWNER = null; } } }
 let dockTab = null;
 function openPanel(id, quiet){ const p = find('panels', {panel: id}); if (!p) return;
-  if (p.area === 'dock'){ dockTab = id; document.querySelectorAll('.lf-dock [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== id; }); document.querySelectorAll('.lf-tabs [role=tab]').forEach(b => { const onb = b.dataset.tab === id; b.setAttribute('aria-selected', String(onb)); b.tabIndex = onb ? 0 : -1; }); try { localStorage.setItem(KEYSTORE + '-tab', id); } catch (e) {} if (!quiet) FEEL.play('tab'); }
+  if (p.area === 'dock' && !HOST[id]){ dockTab = id; document.querySelectorAll('.lf-dock [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== id; }); document.querySelectorAll('.lf-tabs [role=tab]').forEach(b => { const onb = b.dataset.tab === id; b.setAttribute('aria-selected', String(onb)); b.tabIndex = onb ? 0 : -1; }); try { localStorage.setItem(KEYSTORE + '-tab', id); } catch (e) {} if (!quiet) FEEL.play('tab'); }
   drawPanel(id); if (DRAWN[id] && DRAWN[id].show) DRAWN[id].show(); emit('panel', {panel: id}); }
 function badge(p){ const ts = p.tables ? p.tables.split('|') : []; if (!ts.length) return null; const b = h('button.lf-badge', {type: 'button', title: 'Drawn from ' + ts.join(', ') + '. Press to see those rows', onclick: () => { openPanel('rows'); emit('showtable', {table: ts[0]}); }});
   const paint = () => { b.textContent = ts.reduce((n, t) => n + (R[t] || []).length, 0) + ' rows'; }; paint(); on('change', paint); return b; }
 // the shell is drawn from the panels rows, and again whenever they change: a panel is a row, so a studio with no music
 // panels is a plain workspace, and adding the rows adds the panels. A section is made once and kept, so a view draws once.
-const SECS = {}; let panelSig = null;
+const SECS = {}, HOST = {}; let panelSig = null;   // HOST: panel id -> an element of another page that holds that panel (see mount)
 function layout(){ const app = document.querySelector('.lf-app'), areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
-  const plain = !R.sounds.length, logo = app.querySelector('header .logo'); app.classList.toggle('lf-plain', plain); if (logo && logo.dataset.plain !== String(plain)){ logo.dataset.plain = String(plain); logo.firstChild.nodeValue = plain ? 'A plain studio ' : 'Groovy Loft '; logo.querySelector('small').textContent = plain ? 'a workspace made of rows' : 'a music studio made of rows'; }
-  const ps = R.panels.filter(p => areas[p.area]).sort((a, b) => a.order - b.order), sig = ps.map(p => [p.panel, p.area, p.order, p.title, p.key].join(':')).join('|'); if (sig === panelSig) return; panelSig = sig;
+  const plain = !R.sounds.length, logo = app.querySelector('header .logo'); app.classList.toggle('lf-plain', plain); if (logo && logo.dataset.plain !== String(plain)){ logo.dataset.plain = String(plain); logo.firstChild.nodeValue = plain ? 'A plain studio ' : 'Groovy '; logo.querySelector('small').textContent = plain ? 'a workspace made of rows' : 'a music studio made of rows'; }
+  const hosted = app.classList.contains('lf-hosted'), ps = R.panels.filter(p => areas[p.area] && (!hosted || HOST[p.panel])).sort((a, b) => a.order - b.order), sig = ps.map(p => [p.panel, p.area, p.order, p.title, p.key].join(':')).join('|') + (hosted ? '|' + Object.keys(HOST).join() : ''); if (sig === panelSig) return; panelSig = sig;
+  Object.keys(SECS).forEach(id => { if (SECS[id].parentNode && SECS[id].parentNode.classList.contains('lf-host')) SECS[id].remove(); });
   [areas.left, areas.main, areas.dock, tabs].forEach(el => { while (el.firstChild) el.removeChild(el.firstChild); });
   const back = ps.some(p => DRAWN[p.panel] && !SHOWN.has(p.panel)); SHOWN.clear(); ps.forEach(p => SHOWN.add(p.panel));
   ps.forEach(p => { const sec = SECS[p.panel] || (SECS[p.panel] = h('section.lf-panel', {'data-panel': p.panel, 'aria-label': p.title, id: 'lf-' + p.panel}, h('div.lf-panel-h', {}, h('h2', {text: p.title}), h('span.lf-panel-about', {text: p.about}), badge(p)), h('div.lf-panel-b')));
+    if (HOST[p.panel]){ sec.removeAttribute('role'); sec.hidden = false; HOST[p.panel].classList.add('lf-host'); HOST[p.panel].appendChild(sec); return; }
     if (p.area === 'dock'){ sec.setAttribute('role', 'tabpanel'); sec.hidden = true; tabs.appendChild(h('button', {type: 'button', role: 'tab', 'data-tab': p.panel, 'aria-controls': 'lf-' + p.panel, 'aria-selected': 'false', tabindex: -1, title: p.about + ' (Alt+' + p.key.toUpperCase() + ')', onclick: () => openPanel(p.panel)}, p.title)); }
     else { sec.removeAttribute('role'); sec.hidden = false; }
     areas[p.area].appendChild(sec); });
   app.classList.toggle('lf-nodock', !ps.some(p => p.area === 'dock'));
-  ps.forEach(p => { if (p.area !== 'dock') openPanel(p.panel, true); });
-  const dock = ps.filter(p => p.area === 'dock'); if (dock.length) openPanel(dock.some(p => p.panel === dockTab) ? dockTab : dock[0].panel, true);
+  ps.forEach(p => { if (p.area !== 'dock' || HOST[p.panel]) openPanel(p.panel, true); });
+  const dock = ps.filter(p => p.area === 'dock' && !HOST[p.panel]); if (dock.length) openPanel(dock.some(p => p.panel === dockTab) ? dockTab : dock[0].panel, true);
   if (back) emit('change', {tables: new Set(Object.keys(COLS)), label: 'The panels changed'});   // a panel that was out comes back to a studio it has not seen
   emit('resize'); }
+// another page can hold the panels: mount(id, el) puts that panel (or 'transport') in el, and unmount takes it out.
+// In a hosted page (.lf-app.lf-hosted) only mounted panels are drawn; the host decides which, and when.
+function mount(id, el){ if (id === 'transport'){ const tp = document.querySelector('.lf-transport'); if (tp && el){ el.classList.add('lf-host-bar'); el.appendChild(tp); } return; } HOST[id] = el; if (document.querySelector('.lf-app[data-ready]')) layout(); }
+function unmount(id){ delete HOST[id]; if (document.querySelector('.lf-app[data-ready]')) layout(); }
 function boot(){ const app = document.querySelector('.lf-app'); if (!app) return; restore();
   const areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
   tabs.addEventListener('keydown', e => { const bs = [...tabs.querySelectorAll('[role=tab]')], i = bs.indexOf(document.activeElement); if (i < 0) return; const j = e.key === 'ArrowRight' ? (i + 1) % bs.length : e.key === 'ArrowLeft' ? (i - 1 + bs.length) % bs.length : e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : -1; if (j >= 0){ e.preventDefault(); bs[j].focus(); bs[j].click(); } });
@@ -453,9 +430,9 @@ function boot(){ const app = document.querySelector('.lf-app'); if (!app) return
   controls('song', null, 'song', {who: 'Song'}).forEach(c => tp.appendChild(c));
   tp.appendChild(h('button', {type: 'button', title: 'Undo (Ctrl+Z)', 'aria-label': 'Undo', onclick: undo}, '↶')); tp.appendChild(h('button', {type: 'button', title: 'Redo (Ctrl+Shift+Z)', 'aria-label': 'Redo', onclick: redo}, '↷'));
   tp.appendChild(h('button', {type: 'button', 'aria-haspopup': 'menu', title: 'Save the rows or the sound', onclick: e => { const r = e.currentTarget.getBoundingClientRect(); menu(r.left, r.bottom + 4, {head: 'Files', items: [
-    {t: 'Every table as CSV', hint: Object.keys(COLS).length + ' tables in one file', run: () => download('groovy-loft-rows.csv', Object.keys(COLS).map(t => '# ' + t + '\n' + toCSV(t)).join('\n'), 'text/csv')},
-    {t: 'My edits as CSV', hint: H.head + ' so far', off: !H.head, why: 'You have not changed anything yet', run: () => download('groovy-loft-edits.csv', editsCSV(), 'text/csv')},
-    {t: 'The song as WAV', hint: 'rendered from the rows', run: () => { toast('Rendering the song…'); const p = render().then(b => { download('groovy-loft.wav', wavOf(b), 'audio/wav'); toast('Saved the song as a WAV file'); FEEL.play('done'); }); if (FEEL.track) FEEL.track(p); }},
+    {t: 'Every table as CSV', hint: Object.keys(COLS).length + ' tables in one file', run: () => download('groovy-studio-rows.csv', Object.keys(COLS).map(t => '# ' + t + '\n' + toCSV(t)).join('\n'), 'text/csv')},
+    {t: 'My edits as CSV', hint: H.head + ' so far', off: !H.head, why: 'You have not changed anything yet', run: () => download('groovy-studio-edits.csv', editsCSV(), 'text/csv')},
+    {t: 'The song as WAV', hint: 'rendered from the rows', run: () => { toast('Rendering the song…'); const p = render().then(b => { download('groovy-studio.wav', wavOf(b), 'audio/wav'); toast('Saved the song as a WAV file'); FEEL.play('done'); }); if (FEEL.track) FEEL.track(p); }},
     '-', {t: 'Back to the shipped song', off: !H.groups.length, why: 'It is the shipped song already', run: () => { reset(); toast('Back to the shipped song'); }}]}); }}, 'Files ▾'));
   const quiet = app.querySelector('.lf-quiet'), paintT = () => { playB.setAttribute('aria-pressed', String(T.on)); playB.textContent = T.on ? '■ Stop' : '▶ Play'; loopB.setAttribute('aria-pressed', String(!!+val('song', 'loop'))); if (quiet) quiet.hidden = FEEL.sound; };
   on('play', paintT); on('stop', paintT); on('change', paintT);
@@ -465,7 +442,7 @@ function boot(){ const app = document.querySelector('.lf-app'); if (!app) return
     if (FEEL.sound !== lastSound){ lastSound = FEEL.sound; paintT(); if (T.on){ const at = Math.floor(p); clearInterval(T.timer); T.on = false; play(at); } }
     emit('frame', {pos: p, on: T.on}); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
   on('step', d => { if (d.abs % 4 === 0 && !calm()){ playB.classList.remove('lf-beat'); void playB.offsetWidth; playB.classList.add('lf-beat'); } });
-  document.addEventListener('keydown', e => { const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'select' || tag === 'textarea';
+  document.addEventListener('keydown', e => { if (app.classList.contains('lf-hosted') && !(e.target.closest && e.target.closest('.lf-panel, .lf-transport, .pb-bar'))) return; const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'select' || tag === 'textarea';
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
     if (e.altKey && !e.ctrlKey){ const p = R.panels.find(x => x.key === e.key.toLowerCase()); if (p){ e.preventDefault(); openPanel(p.panel); const s = document.getElementById('lf-' + p.panel); if (s){ s.tabIndex = -1; s.focus(); } return; } }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -498,10 +475,10 @@ view('rows', body => { let cur = 'clips';
     if (!H.head) hist.appendChild(h('p.lf-hint', {text: 'Nothing yet. Every change you make lands here as rows, and Undo walks them back.'}));
     hist.appendChild(h('ol', {}, H.groups.slice(0, H.head).reverse().slice(0, 60).map(g => h('li', {}, h('b', {text: g.label}), h('small', {text: ' ' + g.ops.length + (g.ops.length === 1 ? ' row in ' : ' rows in ') + [...new Set(g.ops.map(o => o.t))].join(', ')}))))); }
   paint(); on('change', paint); on('showtable', d => { if (COLS[d.table]){ cur = d.table; paint(); } }); return {}; });
-view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: 'Rough', held: 'Held up'};
-  body.appendChild(h('p.lf-hint', {text: 'Building a music studio from rows asks things of DERPYBase that dashboards never did. Each row here is one ask, what we got, and what the Loft does instead. Findings are data: findings.csv.'}));
+view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: 'Rough', held: 'Held up', closed: 'Closed since'};
+  body.appendChild(h('p.lf-hint', {text: 'Building a music studio from rows asks things of DERPYBase that dashboards never did. Each row here is one ask, what we got, and what the studio does instead. Findings are data: findings.csv.'}));
   const live = h('div.lf-livefind'); body.appendChild(live);
-  body.appendChild(h('div.lf-tablewrap', {}, h('table.lf-table.lf-find', {}, h('thead', {}, h('tr', {}, ['', 'Piece', 'We asked for', 'What we got', 'What the Loft does instead'].map(c => h('th', {scope: 'col', text: c})))),
+  body.appendChild(h('div.lf-tablewrap', {}, h('table.lf-table.lf-find', {}, h('thead', {}, h('tr', {}, ['', 'Piece', 'We asked for', 'What we got', 'What the studio does instead'].map(c => h('th', {scope: 'col', text: c})))),
     h('tbody', {}, R.findings.map(f => h('tr', {'data-sev': f.severity}, h('td', {}, h('span.lf-sev', {text: sev[f.severity] || f.severity})), h('td', {text: f.piece}), h('td', {text: f.asked}), h('td', {text: f.got}), h('td', {text: f.workaround})))))));
   const paint = () => { while (live.firstChild) live.removeChild(live.firstChild); if (!refusals.length) return; const seen = new Map(); refusals.forEach(r => seen.set(r.mark + '|' + r.why, r));
     live.appendChild(h('h3', {text: 'Said no on this page, just now (' + seen.size + ')'})); live.appendChild(h('ul', {}, [...seen.values()].map(r => h('li', {}, h('b', {text: r.mark + ': '}), r.why)))); };
@@ -509,7 +486,7 @@ view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: '
 
 Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, load, history: H,
   val, setVal, where, stepDur, notesAt, autoAt, songRange, play, stop, pos, seek, audition, meter, spectrum, render, wave, WSR, wavOf, download, toCSV, editsCSV, engine, toNorm, fromNorm, dragging: null,
-  sel, select, propose, changing: () => (pending ? diff(JSON.parse(pending), R) : []), toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
+  sel, select, mount, unmount, propose, changing: () => (pending ? diff(JSON.parse(pending), R) : []), toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
 // live values (the rows object is replaced when an edit is refused, so these must be read through, never copied)
 Object.defineProperties(LOFT, {R: {get: () => R, enumerable: true}, playing: {get: () => T.on, enumerable: true}, graph: {get: () => A, enumerable: true}, auto: {get: () => AUTO, enumerable: true}});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

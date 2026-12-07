@@ -11,3 +11,23 @@ portal-surveys,3,count,species,,"Captures per species code: the only thing the t
 gbif-match,1,per-name,scientificName,,Call the service once per name; keep usage key and classification as rows
 frogid,1,fetch,,,
 frogid,2,csv,,,
+gm-countries,1,fetch,,,
+gm-countries,2,csv,,,
+gm-lex,1,fetch,,,
+gm-lex,2,csv,,,
+gm-gdp,1,fetch,,,
+gm-gdp,2,csv,,,
+gm-pop,1,fetch,,,
+gm-pop,2,csv,,,
+gm-tfr,1,fetch,,,
+gm-tfr,2,csv,,,
+gm-u5mr,1,fetch,,,
+gm-u5mr,2,csv,,,
+gm-co2,1,fetch,,,
+gm-co2,2,csv,,,
+gm-net,1,fetch,,,
+gm-net,2,csv,,,
+m21-bach,1,fetch,,,Download the music21 wheel once (20 MB) and pin its sha256
+m21-bach,2,zip-members,music21/corpus/bach/,,The chorales are the files in this folder of the archive
+m21-ryans,1,fetch,,,
+m21-ryans,2,zip-members,music21/corpus/ryansMammoth/,,

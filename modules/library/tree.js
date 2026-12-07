@@ -73,10 +73,12 @@ function colourKey(root, slots, rank){
   let kids = rank ? at(root, []) : [];
   if (kids.length < 2){ let n = kids[0] || root; while (n.children.length === 1) n = n.children[0]; kids = n.children; }
   kids = kids.slice().sort((a, b) => b.species - a.species);
-  const map = {}; kids.forEach((k, i) => { map[k.id] = i < slots ? 'var(--s' + (i + 1) + ')' : 'var(--other)'; });
-  return {level: kids.length ? kids[0].level : 0, map, legend: kids.slice(0, slots).map((k, i) => ({name: k.name, rank: k.rank, c: 'var(--s' + (i + 1) + ')'})).concat(kids.length > slots ? [{name: 'Other (' + (kids.length - slots) + ')', c: 'var(--other)'}] : [])};
+  // the page's --s1..--s7 win where it sets them (light and dark steps); elsewhere the reference palette's light steps
+  const FB = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'], slot = i => `var(--s${i + 1},${FB[i]})`, other = 'var(--other,#b9b6ad)';
+  const map = {}; kids.forEach((k, i) => { map[k.id] = i < slots ? slot(i) : other; });
+  return {level: kids.length ? kids[0].level : 0, map, legend: kids.slice(0, slots).map((k, i) => ({name: k.name, rank: k.rank, c: slot(i)})).concat(kids.length > slots ? [{name: 'Other (' + (kids.length - slots) + ')', c: other}] : [])};
 }
-function colourOf(n, ck){ for (let x = n; x; x = x.parent) if (ck.map[x.id]) return ck.map[x.id]; return 'var(--neutral)'; }
+function colourOf(n, ck){ for (let x = n; x; x = x.parent) if (ck.map[x.id]) return ck.map[x.id]; return 'var(--neutral,#8d8a82)'; }
 
 // ------------------------------------------------------------------ layouts
 // tree / radial: a dendrogram over the visible (unfolded) nodes, columns by rank so the ranks line up.

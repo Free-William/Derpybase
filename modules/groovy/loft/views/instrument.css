@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Groovy Loft, the Instrument panel: a row of cards (wave, recipe, pitch, filter, loudness, wobble, effects) that
+/* Groovy, the Instrument panel: a row of cards (wave, recipe, pitch, filter, loudness, wobble, effects) that
    scrolls sideways inside the panel, over a keyboard. Colours come from the feel layer's look variables; a card's
    accent (--c) and a zone's colour (--zc) are set inline from data. */
 .in-body{padding:6px 8px 8px}
@@ -183,3 +183,9 @@ body.feel-calm .in-flag b,body.feel-calm .in-envdot,body.feel-calm .in-head,body
 .in-short .in-kbhelp span{display:none}
 .in-short .in-keys{position:relative}
 .in-short .in-kbhelp{position:absolute;right:0;top:0;z-index:4}
+
+/* the keys are the shared cell block; these put its grid and cell defaults aside for a piano's shape */
+.in-kb{display:block;border-radius:0}
+.in-key{min-width:0;min-height:0}
+.in-key.w:hover{border-color:#8b8b94}
+.in-key.b:hover{border-color:#000}

@@ -270,13 +270,15 @@ def concurrent_writers(writers, batches, folder):
         stats["failures"].append(("refusals", "unexpected refusals, first: %s" % stats["other_refusals"][0]))
     if stats["committed"] == 0:
         stats["failures"].append(("control", "no writer committed anything"))
-    create_errors = []
-    for k in range(5):
-        create_errors += concurrent_create(max(writers, 4), _subdir(folder, k))
-    stats["create_rounds"] = 5
+    # The race is a matter of timing, so give it many chances: 5 rounds of 4 let a lock-free create slip through
+    # on some runs (a mutation survived 2 of 3 runs on 2026-12-07); 16 rounds of 6 haven't.
+    create_errors, rounds, each = [], 16, max(writers, 6)
+    for k in range(rounds):
+        create_errors += concurrent_create(each, _subdir(folder, k))
+    stats["create_rounds"] = rounds
     if create_errors:
         stats["failures"].append(("create", "%d of %d simultaneous opens of a new file failed, first: %s"
-                                  % (len(create_errors), 5 * max(writers, 4), create_errors[0])))
+                                  % (len(create_errors), rounds * each, create_errors[0])))
     return stats
 
 
@@ -332,7 +334,7 @@ def main(argv):
     print("Concurrent writers: %d processes x %d batches; %d admissions and %d approvals committed, %d refused as"
           " backdated (and %d approvals), %d errors; %d x %d processes created one new file at once, %s" % (
               conc["writers"], conc["batches_each"], conc["committed"], conc["approved"], conc["backdated"],
-              conc["approve_backdated"], len(conc["errors"]), conc["create_rounds"], max(conc["writers"], 4),
+              conc["approve_backdated"], len(conc["errors"]), conc["create_rounds"], max(conc["writers"], 6),
               "all opens succeeded" if not any(f[0] == "create" for f in conc["failures"]) else "some failed"))
     print("  (a backdated refusal is correct: that writer read the clock, waited for the lock, and by then another"
           " writer had recorded a later time)")

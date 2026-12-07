@@ -1,0 +1,3 @@
+rule,col,arg,says
+cap_when_away,target,16,A room that is Away can't be held above 16 °C
+total_hours,heat,40,The boiler heats at most 40 room-hours a day

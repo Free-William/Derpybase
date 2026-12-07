@@ -1347,7 +1347,7 @@ def agents_cli(argv):
         for label, key in (("Get it", "get_it"), ("Use it for", "use_it_for"), ("Open", "open_this_folder"),
                            ("Mode", "mode"), ("Why", "why_this_mode"), ("Once", "the_one_approval"),
                            ("First message", "first_message")):
-            say("  {b}%-13s{x} %s" % (label, r[key].replace("{work}", str(WORK))))
+            say("  {b}%-13s{x} %s" % (label, r[key].replace("{work_typed}", "%USERPROFILE%\\DERPYBase" if WINDOWS else "~/DERPYBase").replace("{work}", str(WORK))))
         note("  checked against %s" % r["checked"])
     return 0
 

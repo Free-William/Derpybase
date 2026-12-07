@@ -9007,6 +9007,22 @@
    "requires": "1 == 0",
    "message": "evidence speaks to the property it was read for: write new evidence",
    "mode": ""
+  },
+  {
+   "attr": "got",
+   "from": "*",
+   "to": "*",
+   "requires": "result != 'passed'",
+   "message": "what a passed check gave isn't retyped: run it again",
+   "mode": ""
+  },
+  {
+   "attr": "break_got",
+   "from": "*",
+   "to": "*",
+   "requires": "result != 'passed'",
+   "message": "what a passed check gave isn't retyped: run it again",
+   "mode": ""
   }
  ],
  "computed": [

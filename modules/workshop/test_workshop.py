@@ -135,6 +135,8 @@ do("set", "check:broken", "result=passed")
 check(broken["got"] == "13" and broken["break_got"].startswith("could not run") and broken["result"] == "failed"
       and holds_on("check:broken") == ["a check passes only when it gives the expected value and its break ran and gave a different one"],
       "a break that can't run is not a break: the check fails, and nobody can call it passed")
+do("set", "check:member-months", "got=2026-07 | 9; 2026-08 | 5; 2026-09 | 6")
+check(holds_on("check:member-months") == ["what a passed check gave isn't retyped: run it again"], "what a passed check gave can't be typed over by hand")
 do("set", "check:quarter", "expects=999")
 do("set", "check:quarter", "query=SELECT 999")
 do("set", "statement:req-01", "quote=invented words")

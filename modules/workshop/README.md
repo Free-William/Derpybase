@@ -1,8 +1,8 @@
 # Report Workshop: requirements, source SQL and mockups to a clean semantic layer
 
-**Status: first pass, 7 December 2026. All five stages run on one invented example,** with 35 checks passing in a cloud container (browser included). Build draws the dashboard in the pack's own page; it doesn't write Tableau or Power BI files yet. Nothing here has been opened in Tableau or Power BI.
+**Status: first pass, 7 December 2026. All five stages run on one invented example,** with 36 checks passing in a cloud container (browser included). Build draws the dashboard in the pack's own page; the [workshop-bi](../workshop-bi/README.md) adapter writes the proved tiles as Tableau and Power BI files, which **nobody has opened in the desktop tools yet.** Nothing here has been opened in Tableau or Power BI.
 
-This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 85 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
+This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 86 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
 
 What it adds is only what is special about reports:
 
@@ -56,6 +56,10 @@ The dashboard is one row in `views.csv`, using a `tiles` view kind added to the 
 python modules/workshop/test_workshop.py
 ```
 
+## The same tiles as Tableau and Power BI files
+
+That is a separate adapter, [workshop-bi](../workshop-bi/README.md), so this pack stays rows. It writes only the tiles this pack computes as certified, and nothing has been opened in the desktop tools yet.
+
 ## The appendices
 
 Two documents, written from approved rows by `pack/docs.csv` with no code. **Source to target** lists, for each design, every tile with its requirement, the field built for it, each quoted line of evidence and its check. **Request to the owner** is written for each view that has held fields: on Sunny Hollow, one page for `v_ed_visits` that quotes the join on the member alone and the paid-date month, with 7 against 21 beside them. The statements appendix comes from Paper Trail.
@@ -63,9 +67,9 @@ Two documents, written from approved rows by `pack/docs.csv` with no code. **Sou
 ## Not built yet
 
 - **Prove, the rest:** the care gap list's checks and the assumption ladder as switches.
-- **Build, the rest:** the same tile rows written as a Tableau workbook and a Power BI report through [bi-your-layer](../bi-your-layer/README.md)'s writers, and shown in Studio. That needs Sunny Hollow's layer as a real `.tds` or `.pbip`, and then opening the files on BEAST or the Derpy box.
+- **Build, the rest:** opening the files in Tableau and Power BI Desktop (a kit is ready for either box); sheets as bars and a filter tile as a real filter (today a sheet is the kernel's text table); number tiles with no breakdown; the same tiles in Studio.
 - No check yet for the monthly rate (600, 400, 333.3), so the main tile would stay undrawn even with its field fixed.
-- **Known gaps from the fresh review (7 December):** links aren't gated, so a tile's `draws` or `proved_by` link can still be added after its design is sealed; a person can type a check's `got` by hand; `found` matches inside a word, so a one-letter quote passes; a tile label containing ` | ` or `; ` is split wrongly.
+- **Known gaps from the fresh review (7 December):** links aren't gated, so a tile's `draws` or `proved_by` link can still be added after its design is sealed; `found` matches inside a word, so a one-letter quote passes; a tile label containing ` | ` or `; ` is split wrongly.
 - The mockup is text an assistant read off a picture; the picture itself isn't in the sample.
 - Lineage is proposed by the reader and approved by a person. A second, deterministic route from the SQL (sqlglot) isn't wired.
 - Scoped decisions, assumptions with alternatives, returned workbooks and lessons (Habitat 345 sections 8, W9, W10).

@@ -1,0 +1,17 @@
+key,value
+id,workshop-bi
+version,0.1.0
+kind,adapter
+title,"Report Workshop tiles as Tableau and Power BI files"
+for,"Write the tiles a Report Workshop store has proved as a Tableau workbook and a Power BI project, through the writers the repo already has, with a receipt for every tile left out"
+needs,tableau powerbi
+python,
+depends,workshop bi-your-layer bi-roundtrip
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/workshop-bi/build_bi.py DATA_FOLDER OUT --dir STORE --sql source.sql"
+tests,"python modules/workshop-bi/test_workshop_bi.py"
+status_design,proposed
+status_source,"first pass: one adapter script, about 150 lines; no fresh-context review yet"
+status_run,"checks pass in a cloud container on one invented example; the workbook passes the Tableau shape check and the project passes Microsoft's report schemas; not opened in Tableau or Power BI Desktop"

@@ -9,3 +9,4 @@ basis,What a design was drawn from,code,,requirements|mockup,,the designer
 sealed,Whether a design is still open to change. A sealed design is a record of what its designer thought before seeing anything else,code,,open|sealed,,the desk
 mark,How a tile draws its value,code,,bar|number|table|filter|link,,the designer
 slot,"Where a tile sits on the page: left, top, width and height as fractions of it",text,,,,the designer
+by,"The column a tile breaks its measure down by, as dataset.column",text,,,it shows one value,the designer

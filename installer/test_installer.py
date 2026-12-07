@@ -402,6 +402,22 @@ class Bundles(unittest.TestCase):
         with zipfile.ZipFile(out / "DERPYBase-Windows.zip") as z:
             self.assertIn("DERPYBase/Install DERPYBase.bat", z.namelist())
 
+    def test_a_worktree_git_file_never_ships(self):
+        # A git worktree's .git is a FILE naming the main repository's path; the directory skip didn't catch it.
+        import build_bundles
+        tree = TMP / "wt"
+        (tree / "sub").mkdir(parents=True, exist_ok=True)
+        (tree / ".git").write_text("gitdir: /somewhere/private/.git/worktrees/x\n")
+        (tree / "sub" / ".git").write_text("gitdir: /elsewhere\n")
+        (tree / "keep.txt").write_text("kept\n")
+        old = build_bundles.REPO
+        build_bundles.REPO = str(tree)
+        try:
+            names = [rel for _, rel in build_bundles.files()]
+        finally:
+            build_bundles.REPO = old
+        self.assertEqual(names, ["keep.txt"])
+
 
 def tearDownModule():
     try:

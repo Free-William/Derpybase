@@ -14,7 +14,7 @@
    - Tableau: a `.twbx` holding the improved data source, one native worksheet for each sheet you placed and a real Tableau dashboard
      (zones placed as you laid them out), plus the team's `.tds` edited in place, to publish over the old one.
    - Power BI: a zip holding a `.pbip` project with the improved model and a "dashboard" report page holding native visuals where you placed
-     them, with the demo rows inside so it opens anywhere (press Refresh once: a project carries no data cache), plus the team's own model edited in place (still pointing at
+     them, with the demo rows inside so it opens anywhere (press Refresh: a project carries no data cache, and the first Refresh of a fresh copy can stop on a cyclic-reference error that a second Refresh clears; see below), plus the team's own model edited in place (still pointing at
      their warehouse; commit the changed `.tmdl` files and the diff is the review).
 
 Every field, column, table, measure, calculation and connection name is kept. Only captions, descriptions, folders,

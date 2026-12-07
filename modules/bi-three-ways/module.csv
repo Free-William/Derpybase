@@ -1,0 +1,17 @@
+key,value
+id,bi-three-ways
+version,0.1.0
+kind,adapter
+title,"Bring your Tableau layer, leave three ways"
+for,"Connect to a team's Tableau data source, fill every field card from its metadata and statistics, then take a visualization back into Tableau or Power BI natively, as every viz, or through our plugin, each with a receipt"
+needs,tableau powerbi
+python,
+depends,bi-improve bi-blend bi-roundtrip bi-plugin
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/bi-three-ways/three_ways.py build OUT && python modules/bi-three-ways/make_page.py OUT"
+tests,"node modules/bi-three-ways/test_three_ways.js OUT; node modules/bi-three-ways/mutations.js OUT"
+status_design,proposed
+status_source,"two fresh-context reviews (two model families) applied; see the module README"
+status_run,"browser checks only; opening these exact files in Tableau Desktop and Power BI Desktop is not yet done (module README)"

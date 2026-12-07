@@ -208,6 +208,12 @@ def extensions():
             rows.append("92-ext,2026-11-24T10:00,issue:LAN-%s,%s,%s,test,observed," % (i, a, v))
     rows += ["93-ext,2026-11-24T11:00,issue:LAN-T2,status,In progress,test,observed,",
              "93-ext,2026-11-24T11:00,issue:LAN-T5,status,In progress,test,observed,"]
+    # two batches: made without a status, then given one. The first status is still a start (Habitat 576, F1).
+    for i in ("T6", "T7"):
+        for a, v in (("kind", "issue"), ("title", "Ext " + i), ("points", 1), ("created", "2026-11-24"), ("assignee", "person:ana")):
+            rows.append("92-ext,2026-11-24T10:00,issue:LAN-%s,%s,%s,test,observed," % (i, a, v))
+    rows += ["93-ext,2026-11-24T11:00,issue:LAN-T6,status,Done,test,observed,",
+             "93-ext,2026-11-24T11:00,issue:LAN-T7,status,To do,test,observed,"]
     with open(os.path.join(wt, "rows.csv"), "a", newline="") as f:
         f.write("\n".join(rows) + "\n")
     conn, data = rowapp.build(wt)
@@ -218,17 +224,22 @@ def extensions():
     check(held.get(("issue:LAN-T2", "status")) == "too big to start: split it first",
           "extensions: a guard holds with its own message, reading param() from app.csv")
     check(("issue:LAN-T5", "status") not in held, "extensions: the guard passes a small story")
+    check("can't start" in held.get(("issue:LAN-T6", "status"), ""), "extensions: a record made without a status can't be given Done as its first status")
+    check(("issue:LAN-T7", "status") not in held, "extensions: positive control: its first status To do is a start the rules allow")
     if BROWSER:
         ents, incoming, outgoing = rowapp.state(conn)
         ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing, "app": data["app"]}
         ex = ["abs(-3.5)", "param('max_points') + 1", "concat(me())"]
         got = run_page(rowapp.write_page(wt, data), [("issue:LAN-T2", "status", "In progress", "HOLD-TRANSITION"),
                                                      ("issue:LAN-NEW", "status", "Done", "HOLD-TRANSITION"),
-                                                     ("issue:LAN-NEW", "status", "To do", None)], ex)
+                                                     ("issue:LAN-NEW", "status", "To do", None),
+                                                     ("issue:LAN-T6", "status", "Done", "HOLD-TRANSITION"),
+                                                     ("issue:LAN-T6", "status", "To do", None)], ex)
         check(not got["errs"], "extensions: page runs %s" % got["errs"][:1])
         g = got["gates"]
         check(g[0].get("why") == "too big to start: split it first", "extensions: page gate holds the guard with its message")
         check(g[1].get("code") == "HOLD-TRANSITION" and g[2].get("ok"), "extensions: page gate applies (new) rules")
+        check(g[3].get("code") == "HOLD-TRANSITION" and g[4].get("ok"), "extensions: page gate treats a record's first status as a start too")
         for src, js in zip(ex, got["exprs"]):
             py = rowapp.Expr(src)({"id": "none"}, ctx)
             check(same(py, js), "extensions: expression parity %s -> python %r, browser %r" % (src, py, js))

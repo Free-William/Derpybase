@@ -1,0 +1,197 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""Groovy: build the one-file page from the rows.
+
+    python3 modules/groovy/loft/build.py            -> modules/groovy/loft/loft.html
+
+The studio is Groovy grown into a studio. It reads Groovy's own rows (../rows: sounds, tones, channels, patterns, notes)
+and lays its own on top (rows/*.csv: more channels, patterns and notes, then tracks, clips, strips, routes, inserts,
+instruments, samples, partials, zones, params, controls, automation, panels, rules and findings). The rows are held to
+rules.csv (keys, references, ranges, allowed values) and the build stops, naming every problem, if any row breaks one;
+the page holds its own edits to the same rule rows. Then it writes loft.html with everything inside: the rows, Studio's
+feel layer and its voices (as Groovy has them), Studio's chart engine (semantic-layer/ux/viz) and the studio's own script
+and style (core.js, views/*.js, loft.css, views/*.css).
+
+LOFT_ROWS and LOFT_OUT (environment) point the build at another rows folder or output file, for the tests.
+"""
+import csv, glob, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+GROOVY = os.path.dirname(HERE)
+REPO = os.path.dirname(os.path.dirname(GROOVY))
+UX = os.path.join(REPO, 'semantic-layer', 'ux')
+ROWS = os.environ.get('LOFT_ROWS') or os.path.join(HERE, 'rows')
+OUT = os.environ.get('LOFT_OUT') or os.path.join(HERE, 'loft.html')
+BASE = ['sounds', 'tones', 'channels', 'patterns', 'notes']   # Groovy's tables the studio plays; its own rows are added to them
+# Studio pieces a view may ask for by name in views/NEEDS (one path per line, relative to semantic-layer/ux)
+sys.path.insert(0, GROOVY)
+import build as groovy  # voice_section: feel.js's voices, copied verbatim
+
+
+def table(path):
+    with open(path, newline='', encoding='utf-8') as f:
+        r = csv.DictReader(f)
+        return list(r.fieldnames or []), [{c: (row.get(c) or '').strip() for c in r.fieldnames} for row in r]
+
+
+def load(ROWS=ROWS):
+    T, COLS = {}, {}
+    for name in BASE:
+        COLS[name], T[name] = table(os.path.join(GROOVY, 'rows', name + '.csv'))
+    for path in sorted(glob.glob(os.path.join(ROWS, '*.csv'))):
+        name = os.path.basename(path)[:-4]
+        cols, rows = table(path)
+        if name in T:
+            if cols != COLS[name]:
+                raise SystemExit('rows/%s.csv: its columns must match Groovy\'s %s.csv (%s)' % (name, name, ', '.join(COLS[name])))
+            T[name] = T[name] + rows
+        else:
+            COLS[name], T[name] = cols, rows
+    return T, COLS
+
+
+def num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def check(T):
+    """Every row that breaks a rule row, as sentences. The rules that span rows live in core.js (problems) and are run
+    there on load; test_loft.js checks the shipped rows pass them."""
+    bad = []
+    for u in T.get('rules', []):
+        rows = T.get(u['table'])
+        if rows is None:
+            bad.append('rules: no table called %s' % u['table']); continue
+        if u['rule'] == 'key':
+            cs, seen = u['col'].split('|'), set()
+            for i, r in enumerate(rows):
+                k = tuple(r.get(c, '') for c in cs)
+                if k in seen:
+                    bad.append('%s row %d: %s %s appears twice' % (u['table'], i + 2, ' + '.join(cs), '|'.join(k)))
+                seen.add(k)
+        elif u['rule'] == 'ref':
+            t2, c2 = u['arg'].split('.')
+            has = {r[c2] for r in T[t2]}
+            for i, r in enumerate(rows):
+                if r[u['col']] not in has:
+                    bad.append('%s row %d: %s ("%s" is not in %s)' % (u['table'], i + 2, u['says'], r[u['col']], t2))
+        elif u['rule'] == 'range':
+            a = u['arg'].split('|')
+            lo, hi, whole = float(a[0]), float(a[1]), len(a) > 2
+            for i, r in enumerate(rows):
+                v = num(r[u['col']])
+                if v is None or not lo <= v <= hi or (whole and v != int(v)):
+                    bad.append('%s row %d: %s (it is "%s")' % (u['table'], i + 2, u['says'], r[u['col']]))
+        elif u['rule'] == 'in':
+            ok = u['arg'].split('|')
+            for i, r in enumerate(rows):
+                if r[u['col']] not in ok:
+                    bad.append('%s row %d: %s (it is "%s")' % (u['table'], i + 2, u['says'], r[u['col']]))
+        else:
+            bad.append('rules: "%s" is not a kind of rule (key, ref, range, in)' % u['rule'])
+    return bad
+
+
+def main():
+    T, COLS = load()
+    bad = check(T)
+    if bad:
+        print('Groovy: the rows have %d problem(s); nothing was written.' % len(bad))
+        for b in bad:
+            print('  - ' + b)
+        sys.exit(1)
+    feel = os.path.join(UX, 'feel')
+    feel_js = open(os.path.join(feel, 'feel.js'), encoding='utf-8').read()
+    vcode = groovy.voice_section(feel_js)
+    feel_rows = {n: list(csv.DictReader(open(os.path.join(feel, n + '.csv'), newline='', encoding='utf-8')))
+                 for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces')}
+    looks = {}
+    for r in feel_rows['looks']:
+        looks.setdefault(r['look'], []).append('--%s:%s' % (r['var'], r['value']))
+    look_css = '\n'.join('[data-feel-look="%s"]{%s}' % (k, ';'.join(v)) for k, v in looks.items())
+    js = lambda o: json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
+    safe = lambda s: s.replace('</script', '<\\/script')
+    rd = lambda p: open(p, encoding='utf-8').read()
+    views = [p for p in sorted(glob.glob(os.path.join(HERE, 'views', '*.js'))) if not os.path.basename(p).startswith('test_')]
+    if os.environ.get('LOFT_VIEWS'):  # build with only some views (a view under construction must not break the others)
+        keep = set(os.environ['LOFT_VIEWS'].split(','))
+        views = [p for p in views if os.path.basename(p)[:-3] in keep]
+    sheets = [p for p in sorted(glob.glob(os.path.join(HERE, 'views', '*.css'))) if not os.environ.get('LOFT_VIEWS') or os.path.basename(p)[:-4] in os.environ['LOFT_VIEWS'].split(',')]
+    needs_path = os.path.join(HERE, 'views', 'NEEDS')
+    needs = [l.strip() for l in rd(needs_path).splitlines() if l.strip() and not l.startswith('#')] if os.path.exists(needs_path) else []
+    extra_js = '\n'.join('// %s, unchanged\n%s' % (n, safe(rd(os.path.join(UX, n)))) for n in needs if n.endswith('.js'))
+    extra_css = '\n'.join(rd(os.path.join(UX, n)) for n in needs if n.endswith('.css'))
+    # the build by prompts (receipt/): the empty studio, the prompts as they were written down, and each accepted step's rows
+    rc, run = os.path.join(HERE, 'receipt'), 'null'
+    if os.path.isdir(os.path.join(rc, 'steps')) and not os.environ.get('LOFT_ROWS'):
+        words = {int(m.group(1)): (m.group(2), ' '.join(m.group(3).split())) for m in
+                 re.finditer(r'^(\d+)\. \*\*(.+?)\.\*\* (.*?)(?=\n\n|\Z)', rd(os.path.join(rc, 'prompts.md')).split('## The prompts')[1], re.M | re.S)}
+        steps = []
+        for f in sorted(glob.glob(os.path.join(rc, 'steps', '[0-9][0-9].json'))):
+            d = json.load(open(f, encoding='utf-8'))
+            if 'ops' in d:
+                steps.append({'n': d['n'], 'title': words[d['n']][0], 'prompt': words[d['n']][1], 'tries': len(d['tries']),
+                              'refused': [t['refused'] for t in d['tries'] if t.get('refused')], 'rows': d['rows'], 'ops': d['ops']})
+        empty = load(os.path.join(rc, 'empty'))[0]
+        # before the kit: a plain studio. Two panels (the rows, in the main area, and the prompts) and no other row at all
+        keep = {r['panel']: dict(r) for r in empty['panels'] if r['panel'] in ('rows', 'prompts')}
+        keep['rows'].update(area='main', order='1')
+        bare = {t: [] for t in empty}
+        bare['panels'] = [keep['rows'], keep['prompts']]
+        kit = {'remove': [{'table': 'panels', 'where': {'panel': 'rows'}}, {'table': 'panels', 'where': {'panel': 'prompts'}}],
+               'add': [{'table': t, 'row': r} for t in empty for r in empty[t]]}
+        run = js({'bare': bare, 'kit': kit, 'empty': empty, 'steps': steps})
+    page = rd(os.path.join(HERE, 'page.html'))
+    parts = {
+        '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),
+        '/*VIZCSS*/': rd(os.path.join(UX, 'viz', 'viz.css')) + '\n' + extra_css,
+        '/*LOFTCSS*/': '\n'.join(rd(p) for p in [os.path.join(HERE, 'loft.css')] + sheets),
+        '/*FEELJS*/': 'window.FEEL_ROWS=' + js(feel_rows) + ';\n' + safe(feel_js),
+        '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by build.py\nwindow.GROOVY_VOICES=(function(){\n' + safe(vcode)
+                      + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
+        '/*BLOCKSCSS*/': rd(os.path.join(UX, 'blocks', 'blocks.css')),
+        '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
+        '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
+        '/*EXTRA*/': extra_js,
+        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';',
+        '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
+    }
+    for k, v in parts.items():
+        if page.count(k) != 1:
+            raise SystemExit('page.html: placeholder %s must appear exactly once' % k)
+        page = page.replace(k, v)
+    with open(OUT, 'w', encoding='utf-8') as f:
+        f.write(page)
+    print('Groovy: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
+
+
+def studio_page():
+    """Studio's own page with Groovy in it, as an installed module would be: semantic-layer/ux/studio.html plus Groovy's
+    rows, styles, scripts and a hosted shell. Nothing of Studio's is changed. Written beside loft.html; not committed."""
+    built = open(OUT, encoding='utf-8').read()
+    studio = open(os.path.join(UX, 'studio.html'), encoding='utf-8').read()
+    grab = lambda a, b, src=built: src[src.index(a) + len(a):src.index(b, src.index(a))]
+    styles = re.findall(r'<style>(.*?)</style>', built, re.S)          # feel, viz, blocks, the studio's own
+    scripts = re.findall(r'<script>(.*?)</script>', built, re.S)       # feel, voices, viz, extra, blocks, rows, the studio's own
+    names = ['feel', 'voices', 'viz', 'blocks', 'extra', 'rows', 'loft']
+    if len(scripts) != len(names):
+        raise SystemExit('studio page: expected %d scripts in the built page, found %d' % (len(names), len(scripts)))
+    S = dict(zip(names, scripts))
+    shell = grab('<body>', '<script>').replace('<div class="lf-app">', '<div class="lf-app lf-hosted">', 1)
+    add = ('\n<!-- Groovy, as a module in this page (modules/groovy/loft/build.py --studio) -->\n<style>' + styles[-2] + '\n' + styles[-1] + '</style>\n' + shell
+           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
+           + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
+    i = studio.rindex('</body>')
+    out = os.environ.get('LOFT_STUDIO_OUT') or os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')   # LOFT_STUDIO_OUT: write it elsewhere (the site build)
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(studio[:i] + add + studio[i:])
+    print('Groovy in Studio: wrote %s (%d KB)' % (os.path.relpath(out, REPO) if out.startswith(REPO) else out, (len(studio) + len(add)) // 1024))
+
+
+if __name__ == '__main__':
+    main()
+    if '--studio' in sys.argv:
+        studio_page()

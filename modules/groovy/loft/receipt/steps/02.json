@@ -1,0 +1,483 @@
+{
+ "n": 2,
+ "title": "An arrangement",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "clips": 35,
+  "tracks": 9
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "tracks",
+    "row": {
+     "track": "kick",
+     "group": "drums",
+     "height": "1",
+     "order": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "snare",
+     "group": "drums",
+     "height": "1",
+     "order": "2"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "clap",
+     "group": "drums",
+     "height": "1",
+     "order": "3"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "hat",
+     "group": "drums",
+     "height": "1",
+     "order": "4"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "ohat",
+     "group": "drums",
+     "height": "1",
+     "order": "5"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "shaker",
+     "group": "drums",
+     "height": "1",
+     "order": "6"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "bass",
+     "group": "master",
+     "height": "1",
+     "order": "7"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "chords",
+     "group": "music",
+     "height": "1",
+     "order": "8"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "lead",
+     "group": "music",
+     "height": "1",
+     "order": "9"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c1",
+     "track": "kick",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c2",
+     "track": "kick",
+     "pattern": "groove",
+     "bar": "5",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c3",
+     "track": "kick",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c4",
+     "track": "kick",
+     "pattern": "groove",
+     "bar": "21",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c5",
+     "track": "kick",
+     "pattern": "intro",
+     "bar": "29",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c6",
+     "track": "snare",
+     "pattern": "groove",
+     "bar": "5",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c7",
+     "track": "snare",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c8",
+     "track": "snare",
+     "pattern": "groove",
+     "bar": "21",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c9",
+     "track": "clap",
+     "pattern": "groove",
+     "bar": "5",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c10",
+     "track": "clap",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c11",
+     "track": "clap",
+     "pattern": "break",
+     "bar": "17",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c12",
+     "track": "clap",
+     "pattern": "groove",
+     "bar": "21",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c13",
+     "track": "hat",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c14",
+     "track": "hat",
+     "pattern": "groove",
+     "bar": "5",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c15",
+     "track": "hat",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c16",
+     "track": "hat",
+     "pattern": "groove",
+     "bar": "21",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c17",
+     "track": "hat",
+     "pattern": "intro",
+     "bar": "29",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c18",
+     "track": "ohat",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c19",
+     "track": "shaker",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c20",
+     "track": "shaker",
+     "pattern": "break",
+     "bar": "17",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c21",
+     "track": "shaker",
+     "pattern": "intro",
+     "bar": "29",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c22",
+     "track": "bass",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c23",
+     "track": "bass",
+     "pattern": "groove",
+     "bar": "5",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c24",
+     "track": "bass",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c25",
+     "track": "bass",
+     "pattern": "break",
+     "bar": "17",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c26",
+     "track": "bass",
+     "pattern": "groove",
+     "bar": "21",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c27",
+     "track": "bass",
+     "pattern": "intro",
+     "bar": "29",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c28",
+     "track": "chords",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c29",
+     "track": "chords",
+     "pattern": "groove",
+     "bar": "5",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c30",
+     "track": "chords",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c31",
+     "track": "chords",
+     "pattern": "break",
+     "bar": "17",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c32",
+     "track": "chords",
+     "pattern": "groove",
+     "bar": "21",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c33",
+     "track": "chords",
+     "pattern": "intro",
+     "bar": "29",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c34",
+     "track": "lead",
+     "pattern": "lift",
+     "bar": "13",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c35",
+     "track": "lead",
+     "pattern": "break",
+     "bar": "17",
+     "bars": "4",
+     "mute": "0"
+    }
+   }
+  ]
+ }
+}

@@ -229,6 +229,8 @@ EOF
   note "added DERPYBase to your applications menu"
 fi
 
+"$BIN/derpy" agents --setup >/dev/null 2>&1 || true   # AGENTS.md for any agent opened in the workspace
+
 if [ "$OS" = macOS ]; then
   mkdir -p "$HOME/Applications"
   cat > "$HOME/Applications/DERPYBase.command" <<EOF

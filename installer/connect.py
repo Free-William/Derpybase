@@ -284,3 +284,99 @@ def show(st, say=print):
     for n, why in st["held_why"]:
         say("    held %s: %s" % (n, why))
     say("  Two computers are in step when both show the same digest.")
+
+
+# ---------------------------------------------------------------------------------------- talking on the link
+
+def say(cfg, derpy_home, text, sender="", to="", now=None):
+    """Post a message on the link, signed by this computer's writer. An agent on this computer names itself in
+    sender, so the other computer sees who said it: 'codex on beast: ...'."""
+    S = sb()
+    who = "%s on %s" % (sender, cfg["link_name"]) if sender else cfg["link_name"]
+    to = ("member:" + to) if to and not to.startswith(("member:", "community:")) else to
+    kw = {"to": to} if to.startswith("member:") else ({"community": to} if to else {})
+    return S.say(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "%s: %s" % (who, text),
+                 state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now), **kw)
+
+
+def inbox(cfg, last=10):
+    """The newest messages on the link, oldest first: [(when, id, body)]."""
+    S = sb()
+    f = S.fold(S.FolderBus(cfg["link_path"]).entries())
+    place = {}                                   # the bus's own order, which every computer folds the same way
+    for i, r in enumerate(f.ledger):
+        m = S.NAME_RE.fullmatch(r["name"])
+        if m:
+            place["msg:%s/%d" % (m.group(1), int(m.group(2)))] = i
+    msgs = [(place.get(eid, -1), e.get("_since", {}).get("body", ""), eid, e.get("body", ""))
+            for eid, e in S.current(f).items() if e.get("kind") == "message"]
+    return [m[1:] for m in sorted(msgs)[-last:]]
+
+
+# ------------------------------------------------------------------------------- the agents' house rules
+
+def agent_files(cfg, work, repo, home, playbook=None):
+    """{file name: text} for the workspace: AGENTS.md (Codex and Antigravity read it on their own), and CLAUDE.md
+    and GEMINI.md pointing at it. Written from rows: the team's playbook (if this copy has it) and the config."""
+    playbook = playbook or (Path(repo) / "modules" / "handover" / "rows" / "playbook.csv")
+    rules = []
+    if Path(playbook).exists():
+        with open(playbook, newline="", encoding="utf-8") as fh:
+            rules = [r for r in csv.DictReader(fh) if r["id"].startswith("U")]
+    linked = cfg.get("link_path")
+    box = cfg.get("link_name", "")
+    lines = [
+        "# Working on this computer's DERPYBase",
+        "",
+        "Written by `derpy agents --setup` from rows; run it again to refresh. Don't edit by hand.",
+        "",
+        "You're an AI agent (Codex, Antigravity, Claude or another) working in this person's DERPYBase workspace.",
+        "",
+        "## Where things are",
+        "",
+        "- **This folder** (`%s`) is the person's workspace: drop files, intake plans, their store, exports. "
+        "Work here." % work,
+        "- **DERPYBase itself** is in `%s`. Don't edit it: `derpy update` replaces it. To change DERPYBase's own "
+        "code, work in a clone of github.com/Free-William/Derpybase instead." % repo,
+        "- **The `derpy` command** does everything Derpy Home does. `derpy help` lists it all.",
+        "",
+        "## Commands you'll use",
+        "",
+        "| To | Run |",
+        "|---|---|",
+        "| check the install | `derpy doctor` |",
+        "| open Derpy Home (in the background) | `derpy start` (never `derpy home`: it holds your shell) |",
+        "| bring in a file, approve, load | `derpy bring-in FILE`, `derpy approve NAME`, `derpy load NAME` |",
+        "| see the data in Studio | `derpy studio` |",
+        "| export | `derpy send-out xlsx` (or csv, parquet, sqlite, postgres) |",
+    ]
+    if linked:
+        lines += [
+            "| see who's linked | `derpy connected` |",
+            "| talk to the other computer | `derpy say \"text\" --from YOUR-APP` (codex, antigravity, claude) |",
+            "| read what was said | `derpy inbox` |",
+            "",
+            "## This computer is linked",
+            "",
+            "This computer is **box:%s** on the link in `%s`. Everything you post goes out signed by this computer's "
+            "writer (`%s`), with your app's name in front, so name yourself with `--from`. Read `derpy inbox` before "
+            "you start, and say what you're taking on so an agent on the other computer doesn't do it too."
+            % (box, linked, cfg.get("link_writer", "")),
+        ]
+    else:
+        lines += ["", "This computer isn't linked to another yet. `derpy connect` links it (see FOR-AGENTS.md)."]
+    lines += [
+        "",
+        "## Ground rules",
+        "",
+        "- Ask the person only about what the evidence and approved rules leave open. Draft first, ask second.",
+        "- Nothing loads into the store until the person approves it. A value that doesn't fit is held with its "
+        "reason, not guessed.",
+        "- No administrator rights, and nothing outside this folder, without the person's yes.",
+    ]
+    for r in rules:
+        lines.append("- **%s** %s" % (r["rule"], r["how"]))
+    lines += ["", "The whole page for agents: `%s`." % (Path(repo) / "installer" / "FOR-AGENTS.md"), ""]
+    body = "\n".join(lines)
+    pointer = "Read AGENTS.md in this folder first: it says where things are, the commands, and the rules.\n"
+    return {"AGENTS.md": body, "CLAUDE.md": pointer, "GEMINI.md": pointer}

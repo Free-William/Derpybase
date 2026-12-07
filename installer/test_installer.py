@@ -255,6 +255,28 @@ class Link(unittest.TestCase):
         for needle in ("DERPY_AGENT=1", "derpy connect --join", "derpy connected", "derpy agents"):
             self.assertIn(needle, page)
 
+    def test_messages_cross_and_name_the_agent(self):
+        a = self.join("a", "derpy")
+        b = self.join("b", "beast", join=True)
+        self.c.say(a, self.d / "a", "taking the Gapminder import", sender="antigravity")
+        self.c.say(b, self.d / "b", "ok, I'll do the music set", sender="codex", to="box-derpy")
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertEqual(bodies, ["antigravity on derpy: taking the Gapminder import",
+                                  "codex on beast: ok, I'll do the music set"])
+        self.assertEqual(self.c.status(a)["digest"], self.c.status(b)["digest"])
+        self.assertEqual(self.c.status(a)["held"], 0, self.c.status(a)["held_why"])
+
+    def test_agent_files_say_which_box_and_carry_the_rules(self):
+        a = self.join("a", "beast")
+        files = self.c.agent_files(a, self.d / "work", REPO, self.d / "a")
+        self.assertEqual(set(files), {"AGENTS.md", "CLAUDE.md", "GEMINI.md"})
+        self.assertIn("box:beast", files["AGENTS.md"])
+        self.assertIn("never `derpy home`", files["AGENTS.md"])
+        self.assertIn("derpy say", files["AGENTS.md"])
+        if (REPO / "modules" / "handover" / "rows" / "playbook.csv").exists():
+            self.assertIn("Explore forks", files["AGENTS.md"])
+        self.assertIn("AGENTS.md", files["CLAUDE.md"])
+
     def test_scheduler_line_runs_link_tick(self):
         cmd = self.c.schedule(self.d / "a", dry=True)
         if cmd:

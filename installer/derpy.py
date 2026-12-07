@@ -22,6 +22,8 @@
   derpy connected            which computers are linked, and the digest to compare between them
   derpy disconnect           stop keeping this computer in step (the link and its history stay)
   derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
+  derpy agents --setup       write AGENTS.md (and CLAUDE.md, GEMINI.md) into your workspace for any agent you open there
+  derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
@@ -1333,8 +1335,21 @@ def agent_apps():
         return list(csv.DictReader(fh))
 
 
+def write_agent_files(quiet=False):
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    WORK.mkdir(parents=True, exist_ok=True)
+    for name, text in link.agent_files(load_config(), WORK, REPO, HOME).items():
+        (WORK / name).write_text(text, "utf-8")
+    if not quiet:
+        ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
+
+
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
+    if argv and argv[0] == "--setup":
+        write_agent_files()
+        return 0
     rows = agent_apps()
     if argv:
         rows = [r for r in rows if r["app"] == argv[0].lower()]
@@ -1369,6 +1384,7 @@ def link_cli(cmd, argv):
         say("{b}Connecting this computer{x}")
         cfg.update(link.connect(cfg, HOME, say=print, **a))
         save_config(cfg)
+        write_agent_files(quiet=True)   # the workspace's AGENTS.md now says which box this is
         print()
         link.show(link.status(cfg), say=print)
         note("On your other computer: derpy connect --join. Then derpy connected on both: the digests match.")
@@ -1384,6 +1400,23 @@ def link_cli(cmd, argv):
         return 0
     if cmd == "link-tick":
         print(json.dumps(link.tick(cfg, HOME)))
+        return 0
+    if cmd == "say":
+        a = {"sender": "", "to": ""}
+        words = []
+        while argv:
+            w = argv.pop(0)
+            if w in ("--from", "--to") and argv:
+                a["sender" if w == "--from" else "to"] = argv.pop(0)
+            else:
+                words.append(w)
+        if not words:
+            raise SystemExit('derpy say "text" [--from codex] [--to member]')
+        ok("said it on the link: %s" % link.say(cfg, HOME, " ".join(words), **a))
+        return 0
+    if cmd == "inbox":
+        for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):
+            print("  %s  %s" % (when, body))
         return 0
     if cmd == "disconnect":
         link.unschedule()
@@ -1416,7 +1449,7 @@ def main(argv=None):
         return start_background()
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "connected", "disconnect", "link-tick"):
+    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox"):
         return link_cli(cmd, argv)
     if cmd == "setup":
         setup()

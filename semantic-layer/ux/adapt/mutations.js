@@ -20,8 +20,8 @@ const M = [
   ['a copy you sent away comes back', "(c.op === 'add' && dismissed(c.tool, L)) ||", "false ||"],
   ['a refused proposal is applied anyway', "  if (!res.ok){ paintBar(); return Object.assign({proposal: id}, res); }", ""],
   ['undo does nothing', "  apply(e.inverse, 'you', S.log, 'undo ' + id);", ""],
-  ['copies are made for tools already in view', "if (TOOLS[t] && TOOLS[t].kind !== 'panel' && folded(t, L) && home(t) &&", "if (TOOLS[t] && TOOLS[t].kind !== 'panel' && home(t) &&"],
-  ['a copy stays when its reason is gone', "(!inKit(byRule[r.rule]) || !holds(byRule[r.rule].when, V)));", "false);"],
+  ['copies are made for tools already in view', "inTab(TOOLS[t]) && (folded(t, L) || far(t)) && home(t) &&", "inTab(TOOLS[t]) && home(t) &&"],
+  ['a copy stays when its reason is gone', "(!inTab(byRule[r.rule]) || !inKit(byRule[r.rule]) || !holds(byRule[r.rule].when, V)));", "false);"],
   ['proposals arrive under a moving hand', "busy: () => resting.down ||", "busy: () => false ||"],
   ['off still adapts', "if (who !== 'you' && S.level === 'off') return {ok: false, gate: 'level', why: 'Adaptation is off'};", ""],
   ['ask first does not ask', "if (S.level === 'ask'){ if (!S.pending && !S.cardOff[rule.rule]) card(p, 'rule'); return null; }", ""],
@@ -32,7 +32,7 @@ const M = [
   ['Esc leaves the bar open', "if (e.key === 'Escape' && S.open && !S.dock &&", "if (e.key === 'never' && S.open && !S.dock &&"],
   ['your placements are forgotten on reload', "you: S.log.filter(r => r.origin === 'you')}));", "you: []}));"],
   ['a kit panel is drawn again each time the surface changes', "let s = K.els[pn.panel]; if (!s){", "let s = null; if (!s){"],
-  ['a kit\'s copies follow you to other workspaces', "&& (TOOLS[r.tool].kit || '') === (WS[S.ws].kit || ''));", ");"],
+  ['a kit\'s copies follow you to other workspaces', "&& (state.tab !== 'build' || (TOOLS[r.tool].kit || '') === (WS[S.ws].kit || '')));", ");"],
   ['a panel you closed is opened again', "|| (c.op === 'show' && dismissed(c.tool, L, SURF)); });", "; });"],
 ];
 const {why, tally} = require('../mut_verdict.js');

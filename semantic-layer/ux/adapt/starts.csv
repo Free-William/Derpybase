@@ -1,0 +1,5 @@
+step,value,about
+fields,tables,Show the field list by table so the source's own fields sit together
+view,1,Put the source's first usable measure on Show and its best dimension on by
+workspace,focus,Fold the tools this start does not call for. One press on Everything out puts them back
+next,4,Offer up to four next fields from the same source beside the chart

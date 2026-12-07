@@ -54,6 +54,18 @@ L.on('change', d => { if (!d) return; if (isAsk(d.label)){ } else if (!/^(Undo|R
 L.on('panel', d => { if (d && A.shown && A.shown(d.panel) && A.S.panel !== d.panel && A.showPanel) A.showPanel(d.panel, true); });
 document.addEventListener('adapt:change', () => { MOUNTED.forEach(id => { if (L.find('panels', {panel: id})) L.openPanel(id, true); }); L.emit('resize'); });
 L.build.plain();   // Studio opens as Studio: Groovy's store holds no music until its workspace is chosen
+// everything on one screen: the workspace is fitted to the window. The dock takes more of it as panels arrive, and the
+// arrangement's lanes get shorter to make room, so the whole song and every panel tab stay in view without scrolling.
+const SEEN = new Set(); let fitQ = 0;
+function fit(){ fitQ = 0; const on = A.workspace() === 'groovy', B = document.body, m = document.querySelector('#admain'); B.classList.toggle('gv-fit', on); if (!on || !m || !m.offsetParent) return;
+  const sc = m.closest('#buildpane') || m.parentElement, dock = m.querySelector('.adkdock'), shell = m.querySelector('.adshell'), main = m.querySelector('.admainp'); if (!shell || !main) return;
+  const tabs = dock ? [...dock.querySelectorAll('[data-adkdock]')] : []; tabs.forEach(t => { if (!SEEN.has(t.dataset.adkdock)){ if (SEEN.size) { t.classList.add('gv-new'); } SEEN.add(t.dataset.adkdock); } });
+  const H = Math.max(420, innerHeight - (shell.getBoundingClientRect().top + (sc.scrollTop || 0) - (sc === document.body ? 0 : 0)) - 44), dockH = !dock || !tabs.length ? 0 : Math.round(tabs.length <= 1 ? Math.max(210, H * .3) : H * (tabs.length <= 3 ? .44 : .5)), shellH = H - dockH - 10;
+  const n = L.R.tracks.length, sheet = main.querySelector('.ar-sheet'), first = sheet && sheet.querySelector('.ar-row:not(.ar-rulerrow)'), chrome = sheet ? (first ? first.getBoundingClientRect().top : sheet.getBoundingClientRect().bottom) - main.getBoundingClientRect().top + 14 : 150;
+  const lane = Math.max(13, Math.min(36, Math.floor((shellH - chrome) / Math.max(n, 1))));
+  B.style.setProperty('--gv-shell', shellH + 'px'); B.style.setProperty('--gv-dock', dockH + 'px'); B.style.setProperty('--gv-lane', lane + 'px'); B.classList.toggle('gv-small', lane < 26); B.classList.toggle('gv-tiny', lane < 18); }
+const fitSoon = () => { if (!fitQ) fitQ = requestAnimationFrame(fit); };
+document.addEventListener('adapt:change', () => { fitSoon(); setTimeout(fit, 350); }); addEventListener('resize', fitSoon); L.on('change', fitSoon);
 // a link can land on Groovy: ?groovy opens Build with the Groovy workspace chosen, ready for the first ask
 if (new URLSearchParams(location.search).has('groovy')) setTimeout(() => { const t = document.querySelector('[data-tab="build"]'); t && t.click(); A.workspace('groovy'); }, 0);
 window.GROOVY_IN_STUDIO = {signals: () => A.signals && A.signals()};

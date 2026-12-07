@@ -550,6 +550,28 @@ body.feel-calm .lf-menu,body.feel-calm .lf-transport .lf-play.lf-beat{animation:
 .lf-host > .lf-panel{border:0;border-radius:0;background:none}
 .lf-host > .lf-panel > .lf-panel-h{display:none}
 .lf-hosted .pb-bar{left:auto;right:16px;top:88px;transform:none;width:min(620px,60vw)}
+/* inside Studio, fitted to one screen: the dock grows as panels arrive and the arrangement's lanes shorten to make room */
+body.gv-fit #admain .adshell{height:var(--gv-shell);align-items:stretch;transition:height .55s cubic-bezier(.2,.8,.2,1)}
+body.gv-fit #admain .adleft,body.gv-fit #admain .admainp{max-height:var(--gv-shell);overflow:auto;min-height:0}
+body.gv-fit #admain .adkdock{height:var(--gv-dock);overflow:hidden;display:flex;flex-direction:column;transition:height .55s cubic-bezier(.2,.8,.2,1)}
+body.gv-fit #admain .adkdock .adkp{flex:1;min-height:0;overflow:auto}
+body.gv-fit .ar-sheet{--lane-h:var(--gv-lane,36px)}
+body.gv-fit .ar-row,body.gv-fit .ar-lane{transition:height .55s cubic-bezier(.2,.8,.2,1)}
+body.gv-small .ar-head small{display:none}
+body.gv-small .ar-head button{min-height:0;height:calc(var(--gv-lane) - 6px);min-width:0;width:20px;padding:0;font-size:10px;line-height:1}
+body.gv-small .ar-head{font-size:12px}
+body.gv-small .ar-clip{font-size:9px;border-radius:4px;top:1px;bottom:1px}
+body.gv-tiny .ar-clip > b,body.gv-tiny .ar-clip .ar-name{display:none}
+body.gv-tiny .ar-head{font-size:11px}
+#admain .adtabs button.gv-new{animation:gv-pop .7s cubic-bezier(.2,1.6,.4,1) 1}
+@keyframes gv-pop{0%{transform:scale(.3) translateY(14px);opacity:0}60%{transform:scale(1.18)}100%{transform:none;opacity:1}}
+body.feel-calm.gv-fit #admain .adshell,body.feel-calm.gv-fit #admain .adkdock,body.feel-calm.gv-fit .ar-row,body.feel-calm.gv-fit .ar-lane{transition:none}
+body.feel-calm #admain .adtabs button.gv-new{animation:none}
+@media (prefers-reduced-motion:reduce){body.gv-fit #admain .adshell,body.gv-fit #admain .adkdock,body.gv-fit .ar-row,body.gv-fit .ar-lane{transition:none}#admain .adtabs button.gv-new{animation:none}}
+body.gv-fit #admain .adkdock .adkb.lf-host:has(.bl-body){height:calc(var(--gv-dock) - 98px);box-sizing:border-box;overflow:hidden}
+body.gv-fit #admain .adkdock .lf-host > .lf-panel{min-height:0}
+body.gv-fit #admain .adkdock .bl-body{height:auto;min-height:0}
+body.gv-fit #admain .adkdock .bl-stage{min-height:90px}
 
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Groovy, the arrangement. A sheet that scrolls both ways inside the panel: track heads stick to the left, the

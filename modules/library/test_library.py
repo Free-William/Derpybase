@@ -290,6 +290,27 @@ class Creators(unittest.TestCase):
             if c['creator'] == 'komiku': c['welcome'] = 'reserved'; c['welcome_evidence'] = 'https://x.example/: all rights reserved'
         self.assertIn('komiku', [c['creator'] for c in CR.passes(b)['ask']])           # reserved rights, even with no word on AI
 
+    def test_known_bad_neighbour_checks_refused(self):
+        CR, b = self.book()
+        k = {'creator': 'komiku', 'checked_at': '2026-12-07', 'result': 'clear', 'lens': '', 'finding': '', 'sources': '', 'searched': 'komiku', 'checked_by': 't'}
+        b.checks = [x for x in b.checks if x['creator'] != 'komiku'] + [k]; self.assertEqual(CR.gate_check(b, k), '')
+        for kw in ({'creator': 'nobody'}, {'result': 'fine'}, {'searched': ''}, {'checked_at': 'today'}, {'sources': 'http://x.example/'},
+                   {'result': 'fail'}, {'result': 'fail', 'sources': 'https://x.example/'}, {'result': 'fail', 'sources': 'https://x.example/', 'lens': 'R9'}):
+            k2 = dict(k, **kw); b.checks[-1] = k2
+            self.assertTrue(CR.gate_check(b, k2), f'{kw} should be refused')
+        b.checks[-1] = dict(k, result='fail', sources='https://x.example/', lens='R2')
+        self.assertEqual(CR.gate_check(b, b.checks[-1]), '')
+
+    def test_neighbour_check_decides(self):
+        CR, b = self.book()
+        b.checks = [k for k in b.checks if k['creator'] != 'holizna']
+        self.assertIn('no neighbour check', next(c['why_not'] for c in CR.passes(b)['ask'] if c['creator'] == 'holizna'))
+        b.checks.append({'creator': 'holizna', 'checked_at': '2026-12-07', 'result': 'fail', 'lens': 'R2', 'finding': 'demeaned a group',
+                         'sources': 'https://x.example/', 'searched': 'q', 'checked_by': 't'})
+        self.assertIn('Mister Rogers', next(c['why_not'] for c in CR.passes(b)['ask'] if c['creator'] == 'holizna'))
+        b.checks[-1]['result'] = 'unclear'
+        self.assertIn('a person decides', next(c['why_not'] for c in CR.passes(b)['ask'] if c['creator'] == 'holizna'))
+
     def test_lift_reach_cap_is_a_row(self):
         CR, b = self.book()
         for s in b.lib.t['settings']:

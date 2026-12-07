@@ -84,9 +84,15 @@ For music, art and games, the library ranks sources by the people behind them, a
 - **Lift-up**: creators with less reach (under `lift_reach_max` in `rows/settings.csv`, or unmeasured for a solo
   creator) whom the people who find them love (at least `lift_love_min`).
 
-A creator (`rows/creators.csv`) is featured only when they welcome it, in their own words or through the open licence
-they chose, and haven't asked to be kept out of AI projects; every yes or no cites the page it came from, and a
-person approves the row. Everyone else is listed with the reason and how to ask. The first run found two of those:
+The general rule is three rows in `rows/creator_rules.csv`: include anyone who has already put themselves out there in
+a way that fits (C1); leave out anyone who fails the Mister Rogers test, demeaning or dehumanising people (C2, using
+the lens ids of `modules/good-humans`: political advocacy that demeans nobody is fine, demonising immigrants is not);
+and leave out, until asked, anyone who reserved their rights or said no to AI (C3). So a creator (`rows/creators.csv`)
+is featured only when they welcome it, in their own words or through the open licence they chose, haven't said no to
+AI projects, have a clear neighbour check (`rows/neighbour_checks.csv`: what was searched, what was found, sources; a
+fail must name the lens and cite the page), and a person approved the row. A creator who spoke up about AI but hasn't
+said no (`ai_ok` concerned, as Kenney did for artists' rights in 2024) is featured with their words on the card, and we
+only credit and link. Everyone else is listed with the reason and how to ask. The first run found two of those:
 TheFatRat's AI rights statement reserves "linking to or ingesting" the works without written permission, and
 Abstraction's CC0 music loops "do not endorse" AI/ML projects, so both wait until someone asks them. The cards on the
 library page credit each featured creator with their name, a thumbnail (their own published art, or a monogram where
@@ -116,9 +122,9 @@ python3 modules/library/music.py                    # rows/pieces.csv from the m
 python3 modules/library/creators.py                 # the loved and lift-up passes, and who to ask first
 python3 modules/library/library.py link portal-species mdd
 python3 modules/library/library.py propose modules/library/proposals/frogid.json
-python3 modules/library/test_library.py             # 49 tests; known-bad rows for every gate
-python3 modules/library/mutate.py                   # 29 deliberate breaks, all must be caught
-node modules/library/test_page.js                   # 45 browser checks (Playwright + Chrome)
+python3 modules/library/test_library.py             # 51 tests; known-bad rows for every gate
+python3 modules/library/mutate.py                   # 32 deliberate breaks, all must be caught
+node modules/library/test_page.js                   # 47 browser checks (Playwright + Chrome)
 node modules/library/test_world.js                  # 33 browser checks on world.html
 ```
 
@@ -137,6 +143,7 @@ node modules/library/test_world.js                  # 33 browser checks on world
 | `rows/places.csv`, `rows/settings.csv` | places a dataset can describe; the rank colour follows |
 | `rows/proposals.csv` | the ledger of every proposal, passed or refused |
 | `rows/collections.csv`, `rows/milestones.csv`, `rows/presets.csv` | which datasets play which role in a view; a line worth crossing (measure, op, threshold, forgive years); a starting view |
+| `rows/creator_rules.csv`, `rows/neighbour_checks.csv` | the general include/exclude rule in words; one quick controversy check per creator |
 | `rows/creators.csv`, `rows/signals.csv`, `rows/observations.csv` | a creator behind artistic work (credit, thumbnail, links, support, welcome and AI stance with evidence); a love or reach signal; one counted value with its source and date |
 | `rows/pieces.csv` | one piece of music inside a library archive, with its header facts |
 | `proposals/*.json` | the specs the AI proposed with |

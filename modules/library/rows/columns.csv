@@ -1,0 +1,27 @@
+dataset,column,kind,level,about
+mdd,sciName,taxon_name,,"Genus_species, underscores between the words"
+mdd,id,taxon_id,,MDD's own species id
+mdd,mainCommonName,common_name,,
+mdd,nominalNames,taxon_synonyms,,"Older and other names the species carries, separated by |"
+mdd,subregionDistribution,range,,"States and provinces where it lives, as COUNTRY(A,B,...)"
+mdd,subclass,rank,1,
+mdd,infraclass,rank,2,
+mdd,order,rank,3,
+mdd,suborder,rank,4,
+mdd,family,rank,5,
+mdd,subfamily,rank,6,
+mdd,tribe,rank,7,
+mdd,genus,rank,8,
+mdd,sciName,rank,9,The species itself is the leaf
+mdd,taxonomyNotes,note,,Why the species is drawn the way it is
+portal-species,species,code,,Two-letter species code used in captures
+portal-species,scientificname,taxon_name,,Genus species
+portal-species,commonname,common_name,,
+portal-species,meanwgt,measure,,Mean weight in grams
+portal-surveys,species,code,,Joins to portal-species.species
+portal-surveys,censusdate,date,,
+portal-surveys,treatment,category,,
+portal-surveys,plot,category,,
+gbif-match,scientificName,taxon_name,,The name sent
+gbif-match,classification,lineage,,The ranks it returns
+frogid,scientificName,taxon_name,,

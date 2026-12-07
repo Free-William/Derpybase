@@ -1,0 +1,4 @@
+kind,title,detect,share,signal,about
+taxon_name,Scientific name,^[A-Z][a-z]+[ _][a-z-]+$,0.8,taxon,"Two words, Genus then species: a column like this can be linked to a taxonomy"
+code,Short code,^[A-Z]{2}$,0.9,code,A short code that joins tables
+date,Date,^\d{4}-\d{2}-\d{2}$,0.9,time,

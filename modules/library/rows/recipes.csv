@@ -1,0 +1,13 @@
+dataset,step,op,arg,arg2,about
+mdd,1,fetch,,,Download the file the row points at and record its sha256 and size
+mdd,2,csv,,,Read it as CSV with a header
+mdd,3,replace,sciName,_= ,MDD writes Genus_species; make it Genus species
+mdd,4,blank,NA,,MDD writes NA for a rank that does not apply; treat it as empty so the tree skips it
+portal-species,1,fetch,,,
+portal-species,2,csv,,,
+portal-surveys,1,fetch,,,
+portal-surveys,2,csv,,,
+portal-surveys,3,count,species,,"Captures per species code: the only thing the tree needs, so nothing else is kept"
+gbif-match,1,per-name,scientificName,,Call the service once per name; keep usage key and classification as rows
+frogid,1,fetch,,,
+frogid,2,csv,,,

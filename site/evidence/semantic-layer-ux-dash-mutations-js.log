@@ -22,7 +22,7 @@ caught   a Plan slicer leaves the unfiltered held count and partial flags beside
 caught   the held-count badge is missing under a slicer held chains don't carry Plan slicer: the tile shows no held count and no partial flag, and says why {"meta":"⛁ rollup_claim_payer_mont
 caught   the cross-filter is applied to a tile its dimensions only half reach cross-filter by Specialty: a tile with paid and raw paid keeps every number (intake rows don’t carry Specialty
 caught   a click filters by the colour dimension only (the month of a bar ignored) a (month, payer) bar carries both of its dimension values null
-caught   the dimensions of one mark widen with OR instead of AND and gives exactly the numbers of a Payer = Heronwood slicer with Month 2024-03 to 2024-03 {"pmObs":{"t0":{"202
+caught   the dimensions of one mark widen with OR instead of AND an icicle block cross-filters by its specialty, and its providers stay lit {"f":null,"lit":0,"dim":0,"under":1
 caught   the click falls back to the member-level key set (people who ever had the value) a click on the Heronwood bar gives exactly the numbers of a Payer = Heronwood slicer (T0, T4, and claims per 1
 caught   a member-set focus is applied row by row instead of as a key-set term a member-set focus equals Build with the key-set term payer = HW (member-level, other payers’ rows kept) {"ms8
 caught   a member set is applied to part of a tile that reads intake rows a member set leaves a tile that reads intake rows untouched and says they carry no member key {"ms10":{"2024":

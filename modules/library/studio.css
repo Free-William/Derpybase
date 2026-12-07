@@ -1,0 +1,7 @@
+/* Library workspace in Studio: the links panel. Uses Studio's theme variables. */
+.libst-note{font-size:12px;color:var(--f-muted,#666);margin:0 0 6px}
+.libst-held{border:2px solid var(--f-warn,#b25e00);border-radius:10px;padding:8px;margin:0 0 8px;font-size:13px}
+.libst-held p{margin:4px 0;font-size:12px}.libst-held .adib{display:block;width:100%;text-align:left;margin:4px 0}
+.libst-held .adib[aria-pressed=true]{background:var(--f-accent,#257de0);color:var(--f-on-accent,#fff)}
+.libst-link{font-size:12px;padding:2px 0;border-bottom:1px dashed var(--f-line,#ddd);display:flex;gap:6px}
+.libst-link span{margin-left:auto;color:var(--f-muted,#666)}

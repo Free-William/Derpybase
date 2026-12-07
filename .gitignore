@@ -22,3 +22,4 @@ modules/bi-three-ways/__pycache__/
 modules/switchboard/out/
 *.py.bak
 modules/approvals/used.csv*
+modules/approvals/rows/ledger/

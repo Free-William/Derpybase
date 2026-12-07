@@ -53,3 +53,9 @@
 - F5: pending pairing plus confirm, and a refusal on rival pairings.
 - F6: markers count as used.
 - F7: strict DER, a checked SPKI on the page, and skipped page mutations reported as skipped.
+
+Web ChatGPT's release review (Habitat Doc, section 3), on 7faee6b3, found a replay without forging anything: `run TOKEN --ledger fresh.csv` let the caller choose a new, empty ledger, so one signed token ran once per ledger. The hook also let that line through as routine work, because it missed the strict run match and no guard covered it. The fixes:
+- The ledger is fixed at `rows/ledger/used.csv`, inside the protected rows folder. `run`, `verify` and `hook` have no `--ledger` option, and no environment variable moves it.
+- The hook refuses any other line that reaches the runner: extra options, an environment prefix, a chained command, a `cd` first, importing `approvals`, or running a copy of `approvals.py` (the hook resolves the script path and checks that it is the box's own file).
+- Setting `DERPY_BOX` or any `DERPY_APPROVAL_*` variable in a command is guarded.
+- What code can't fix: an agent that can write the rows folder can still delete the ledger. Only the admin-only folder in point 3 above closes that, so phone approvals stay off for real actions until it exists on the box.

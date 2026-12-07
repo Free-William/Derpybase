@@ -4,10 +4,11 @@ with Chromium's virtual authenticator (PIN/fingerprint verified) and the real PH
     python modules/approvals/test_approvals.py
 """
 import base64, hashlib, io, json, os, secrets, shutil, socket, subprocess, sys, tempfile, time, unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from datetime import timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
 TMP = tempfile.mkdtemp(prefix="approvals-")
 os.environ["DERPY_APPROVAL_ROWS"] = os.path.join(TMP, "rows")
 sys.path.insert(0, HERE)
@@ -188,25 +189,37 @@ class Core(unittest.TestCase):
         t = tok_str(self.ann.approve(req)); f = io.StringIO()
         os.environ["DERPY_BOX"] = "beast"
         try:
-            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger]), 0)   # the whole word is one argument
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t]), 0)   # the whole word is one argument
             self.assertTrue(os.path.exists(out + " ; echo evil > x")); self.assertFalse(os.path.exists(out))
-            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger]), 1)
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t]), 1)
             self.assertIn("already used", f.getvalue())
-            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger + "2", "--", "echo", "other"]), 2)
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--", "echo", "other"]), 2)
             os.environ["DERPY_BOX"] = "bobox"
-            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger + "3"]), 1)
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t]), 1)
             del os.environ["DERPY_BOX"]
-            with redirect_stdout(f): self.assertEqual(A.main(["run", t, "--ledger", self.ledger + "4"]), 1)
+            with redirect_stdout(f): self.assertEqual(A.main(["run", t]), 1)
             self.assertIn("set DERPY_BOX", f.getvalue())
         finally:
             os.environ.pop("DERPY_BOX", None)
+
+    def test_the_caller_cannot_pick_a_fresh_ledger(self):   # Web ChatGPT's release review: one token, a new ledger each time
+        argv = [sys.executable, "-c", "pass"]
+        t = tok_str(self.ann.approve(A.make_request("ann", "beast", "run-command", "noop", argv, "x", 1, {})))
+        def run(*extra, ledger):   # a fresh process each time, as a caller would start it, pointing the environment at a new ledger
+            env = dict(os.environ, DERPY_BOX="beast", DERPY_APPROVAL_LEDGER=os.path.join(TMP, ledger))
+            return subprocess.run([sys.executable, A.__file__, "run", t, *extra], env=env, capture_output=True, text=True)
+        self.assertEqual(run(ledger="one.csv").returncode, 0)
+        self.assertEqual(run("--ledger", os.path.join(TMP, "two.csv"), ledger="one.csv").returncode, 2)   # no such option any more
+        again = run(ledger="two.csv")
+        self.assertEqual(again.returncode, 1); self.assertIn("already used", again.stdout)
+        self.assertTrue(A.LEDGER.startswith(A.ROWS))
 
 
 class Hook(unittest.TestCase):
     def setUp(self):
         setup_rows(); self.ann = Phone("ann"); self.ann.pair(); self.ledger = os.path.join(TMP, f"h-{secrets.token_hex(4)}.csv")
 
-    def call(self, cmd): return A.hook_decision({"tool_name": "Bash", "tool_input": {"command": cmd}}, "beast", self.ledger)
+    def call(self, cmd, cwd=REPO): return A.hook_decision({"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": cwd}, "beast", self.ledger)
 
     def test_routine_work_is_free(self):
         for c in ["python -m pytest", "curl -LO https://www.eia.gov/x.csv", "git push -u origin approvals", "gh api repos/acme/app/pulls",
@@ -230,6 +243,21 @@ class Hook(unittest.TestCase):
                   f"python modules/approvals/approvals.py run {t}\ngh pr merge 61",
                   f"python modules/approvals/approvals.py run {t[:-4]}AAAA"]:
             self.assertFalse(self.call(c)[0], c[-30:])
+
+    def test_an_augmented_or_copied_runner_is_refused_not_waved_through(self):
+        req = A.make_request("ann", "beast", "merge-pr", "acme/app#60", CMD, "x", 1, {"method": "squash", "commit": "3f2a9c1"})
+        t = tok_str(self.ann.approve(req))
+        for c in [f"python modules/approvals/approvals.py run {t} --ledger fresh.csv",
+                  f"DERPY_APPROVAL_LEDGER=fresh.csv python modules/approvals/approvals.py run {t}",
+                  f"set DERPY_BOX=beast && python modules/approvals/approvals.py run {t}",
+                  f"python -I modules/approvals/approvals.py run {t}",
+                  f"cd modules/approvals && python approvals.py run {t}",
+                  f"python -c \"import approvals; approvals.consume('x', {{}})\"",
+                  "rm -r modules/approvals/rows/ledger"]:
+            ok, why = self.call(c); self.assertFalse(ok, c[:60])
+        copy = os.path.join(TMP, "approvals.py"); shutil.copy(A.__file__, copy)
+        ok, why = self.call(f"python {copy} run {t}"); self.assertFalse(ok); self.assertIn("not a copy", why)
+        self.assertTrue(self.call(f"python approvals.py run {t}", cwd=HERE)[0])   # the real file, from its own folder
 
     def test_other_tools_pass(self):
         self.assertTrue(A.hook_decision({"tool_name": "Read", "tool_input": {}}, "beast", self.ledger)[0])
@@ -343,10 +371,10 @@ class Browser(unittest.TestCase):
             A.fetch("beast", mail)
             toks = [n for n in os.listdir(mail) if not n.startswith("pair-")]
             self.assertEqual(len(toks), 1)
-            ledger = os.path.join(TMP, "e2e-used.csv"); f = io.StringIO()
+            f = io.StringIO()
             os.environ["DERPY_BOX"] = "beast"
             try:
-                with redirect_stdout(f): code = A.main(["run", os.path.join(mail, toks[0]), "--ledger", ledger])
+                with redirect_stdout(f): code = A.main(["run", os.path.join(mail, toks[0])])
             finally:
                 os.environ.pop("DERPY_BOX", None)
             self.assertEqual(code, 0, f.getvalue())

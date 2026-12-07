@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.3: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.4: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
@@ -54,6 +54,8 @@ DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "sup
 STORE_VERSION = 1   # PRAGMA user_version of a file store with this schema
 BUSY_MS = 10000     # how long a writer waits for another process's unit to finish before giving up
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+INT_RE = re.compile(r"-?[0-9]+", re.ASCII)                            # one optional minus, ASCII digits only
+DEC_RE = re.compile(r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", re.ASCII)
 TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z", re.ASCII)
 
 SCHEMA = """
@@ -211,9 +213,9 @@ def _type_ok(typ, value):
         return True
     s = value.strip()
     if typ == "integer":
-        return s.lstrip("-").isdigit()
+        return bool(INT_RE.fullmatch(s))   # not "---42", not "²" (isdigit() took both; int() can't read "²")
     if typ == "decimal":
-        return s.count(".") <= 1 and s.replace(".", "", 1).lstrip("-").isdigit()
+        return bool(DEC_RE.fullmatch(s))   # not ".-14", not "---3.14"
     if typ == "date":   # YYYY-MM-DD, and a real calendar day (31 February is refused)
         if not DATE_RE.fullmatch(s):
             return False
@@ -233,11 +235,23 @@ def _latest_time(conn):
                         " FROM admitted_batches)").fetchone()[0]
 
 
+def _real_time(at):
+    """True when a TIME_RE-shaped time names a day and minute that exist (no month 13, no Feb 30, no 25:00).
+    Times compare as text, so one impossible time would block every real one after it."""
+    try:
+        datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ" if len(at) == 20 else "%Y-%m-%dT%H:%MZ")
+    except ValueError:
+        return False
+    return True
+
+
 def _time_problem(conn, at):
     """Why recorded time `at` can't be used, or None. Times are compared as text, so a store keeps one UTC shape
     (YYYY-MM-DDTHH:MMZ, or with seconds), and a new time may not be earlier than anything already recorded."""
     if not isinstance(at, str) or not TIME_RE.fullmatch(at):
         return "recorded time %r isn't a UTC time of the form YYYY-MM-DDTHH:MMZ (or with seconds)" % (at,)
+    if not _real_time(at):
+        return "recorded time %s has the right shape but isn't a real calendar date and clock time" % (at,)
     latest = _latest_time(conn)
     if latest is None:
         return None

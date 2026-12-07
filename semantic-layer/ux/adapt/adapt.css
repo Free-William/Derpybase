@@ -90,3 +90,25 @@ label.adtool select{border:0;background:transparent;font-size:11.5px;color:var(-
 #addock .adpanel{padding:10px}
 @media (prefers-reduced-motion: reduce){.adcopy.arrive .adtool{animation:none}#adline{display:none}}
 body.feel-less .adcopy.arrive .adtool{animation:none}
+/* a kit's surface: its panels in place of the BI view (the Loft's three areas: left, main, dock) */
+body.adkit #buildpane > *:not(#admain):not(.bar):not(#adhost){display:none!important}
+body.adkit #buildpane > .bar > *:not(.undo){display:none!important}
+#admain{display:flex;flex-direction:column;gap:10px}
+#admain .adshellstrip:empty{display:none}
+#admain .adshell{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+#admain .adshell.hasleft{grid-template-columns:minmax(200px,260px) 1fr}
+#admain .adleft{display:flex;flex-direction:column;gap:10px}
+#admain .adkp{border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff);min-width:0}
+#admain .adkp[hidden]{display:none}
+#admain .adkp h6{margin:0;padding:7px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#7a7a8c);border-bottom:1px solid var(--line2,#eee)}
+#admain .adkb{padding:10px;overflow:auto}
+#admain .adkdock{border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff)}
+#admain .adkdock .adkp{border:0}
+#admain .adtabs{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line2,#eee)}
+#admain .adtabs button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12px;min-height:26px}
+#admain .adtabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.adview{padding:2px 6px;min-width:60px;cursor:default}
+#admain .adempty-surface{border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--muted,#7a7a8c);margin:0}
+@keyframes adpanel{0%{opacity:0;transform:translateY(10px) scale(.985);box-shadow:0 0 0 2px var(--accent)}60%{opacity:1;transform:none;box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+#admain .adkp.arrive{animation:adpanel .9s ease-out 1}
+@media (prefers-reduced-motion: reduce){#admain .adkp.arrive{animation:none}}

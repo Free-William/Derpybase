@@ -1,0 +1,7 @@
+at,command,args
+2026-10-05T09:00,read,"inputs/sunny-hollow-requirements-r2.md --doc sunny-hollow-requirements --rev r2 --name ""Sunny Hollow reporting requirements"" --type requirements --owner ""Quality team"" --saved 2026-09-28 --received 2026-10-05"
+2026-10-07T09:00,read,"inputs/sunny-hollow-notes-2026-10-06.md --doc sunny-hollow-notes --rev 2026-10-06 --name ""Reporting kickoff notes"" --type notes --owner ""Quality team"" --saved 2026-10-06 --received 2026-10-07"
+2026-10-07T10:00,take,"proposed.csv --ai --source ""assistant, first reading"""
+2026-10-07T14:00,approve,"@proposed.csv --source ""analyst at the desk"""
+2026-10-07T14:30,set,"statement:req-05 status=confirmed --source ""analyst at the desk"""
+2026-10-08T09:00,take,"planted.csv --ai --source ""assistant, careless second pass"""

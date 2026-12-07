@@ -1,0 +1,13 @@
+attr,from,to,requires,message,mode
+status,(new),stated,"found(quote, get(out('read_from'), 'text'))","the quote must stand word for word in the passage it says it was read from",
+status,(new),in dispute,"found(quote, get(out('read_from'), 'text'))","the quote must stand word for word in the passage it says it was read from",
+status,stated,confirmed,incoming('confirms') > 0,"a statement is confirmed only by another statement that confirms it: name it",
+status,stated,in dispute,incoming('disputes') + count_out('disputes') > 0,"name the statement it disagrees with",
+status,in dispute,confirmed,incoming('settles') > 0,"a dispute closes only with a decision that settles it",
+status,in dispute,withdrawn,incoming('settles') > 0,"a dispute closes only with a decision that settles it",
+status,stated,superseded,incoming('replaces') > 0,"name the statement that replaces it",
+status,confirmed,superseded,incoming('replaces') > 0,"name the statement that replaces it",
+status,stated,withdrawn,,,
+status,confirmed,in dispute,incoming('disputes') + count_out('disputes') > 0,"name the statement it disagrees with",
+standing,(new),open,,,
+standing,open,answered,answer != '',"a question closes only with the answer someone gave",

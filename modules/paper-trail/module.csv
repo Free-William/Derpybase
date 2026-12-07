@@ -1,0 +1,18 @@
+key,value
+id,paper-trail
+version,0.1.0
+kind,pack
+title,Paper Trail
+for,"Any document loaded as quoted, located statements: requirements for any app, policies, contracts, handbooks, meeting notes. A quote that isn't on its page is held"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,"samples/requirements/out/app.html|Paper Trail: requirements|Sunny Hollow"
+panel,"samples/policy/out/app.html|Paper Trail: a policy in two revisions|Larkspur"
+command,"python modules/paper-trail/paper_trail.py read YOUR-FILE.md --dir my-trail"
+tests,"python modules/paper-trail/test_paper_trail.py"
+status_design,proposed
+status_source,first pass
+status_run,"checks pass in a cloud container on two invented examples; no real document set yet"

@@ -19,27 +19,23 @@ them one door, save(), which appends a batch and rebuilds through the gate. Noth
   python dossier.py approve ENTITY           make a proposed suggestion yours
 
 Every command takes --dir FOLDER (default: the DOSSIER_DIR environment variable, or ./my-dossier)."""
-import csv
 import difflib
 import datetime as dt
 import os
 import re
-import shutil
 import sys
-import tempfile
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "pack")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "apps", "rowapp"))
 import rowapp  # noqa: E402
+import door  # noqa: E402
 
 TERMS = {t["attr"]: t for t in rowapp.read_csv(os.path.join(PACK, "dictionary.csv"))}
 FIELDS = [a for a in TERMS if a != "kind"]
 TRAITS = {r["entity"][6:]: r["value"].lower() for r in rowapp.read_csv(os.path.join(PACK, "catalog.csv"))
           if r["entity"].startswith("trait:") and r["attr"] == "name"}
-COLS = ["batch", "learned_at", "entity", "attr", "value", "source", "origin", "valid_from"]
-ENTITY = re.compile(r"[a-z]+:[A-Za-z0-9_.:\- ]{1,160}")
+COLS = door.COLS
 
 
 def read(d):
@@ -81,74 +77,13 @@ def explain(hold):
     return "%s %s: %s" % (hold["entity"], hold["attr"].replace("_", " "), why)
 
 
-class Lock:
-    """One save at a time per dossier, across processes (Derpy Home and a terminal, or a double click)."""
-    def __init__(self, d):
-        self.path = os.path.join(d, ".saving")
-
-    def __enter__(self):
-        for _ in range(300):
-            try:
-                os.close(os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-                return self
-            except FileExistsError:
-                try:
-                    if time.time() - os.path.getmtime(self.path) > 120:   # left by a save that died
-                        os.remove(self.path)
-                        continue
-                except OSError:
-                    pass
-                time.sleep(0.1)
-        raise ValueError("another save to this dossier is still running; try again in a moment")
-
-    def __exit__(self, *exc):
-        try:
-            os.remove(self.path)
-        except OSError:
-            pass
-
-
 def save(d, facts, source="typed by me", origin="supplied"):
-    """The one door. facts: (entity, attr, value) triples. Appends them as one batch, rebuilds, and returns
-    (page, the holds this batch earned). A held row stays in rows.csv as a record; it never reached the store.
-    The new store is built in a scratch folder first. Only if the gate accepts the batch (holds are fine, a refusal
-    isn't) does rows.csv change, in one atomic replace; a crash at any point leaves the old file or the new one."""
-    facts = [(str(e), str(a), str(v)) for e, a, v in facts]
-    bad = [f for f in facts if not ENTITY.fullmatch(f[0]) or not re.fullmatch(r"[a-z_]{1,40}", f[1]) or len(f[2]) > 4000]
-    if bad or not facts or len(facts) > 2000:
-        raise ValueError("can't save: %s" % ("nothing to save" if not facts else "too many rows" if not bad
-                                             else "not a row this dossier understands: %r" % (bad[0][:2],)))
-    os.makedirs(d, exist_ok=True)
-    with Lock(d):
-        old = read(d)
-        latest = max((r["learned_at"] for r in old), default="")
-        now = max(dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M"), latest.rstrip("Z"))
-        batch = "%04d-%s" % (len({r["batch"] for r in old}) + 1, re.sub(r"[^a-z0-9]+", "-", source.lower()).strip("-"))
-        scratch = tempfile.mkdtemp(prefix=".save-", dir=d)
-        try:
-            with open(os.path.join(scratch, "rows.csv"), "w", newline="", encoding="utf-8") as f:
-                w = csv.writer(f)
-                w.writerow(COLS)
-                w.writerows([r[c] for c in COLS] for r in old)
-                w.writerows([batch, now, e, a, v, source, origin, ""] for e, a, v in facts)
-            if os.path.exists(os.path.join(d, "app.csv")):
-                shutil.copy(os.path.join(d, "app.csv"), scratch)
-            try:
-                _, data = rowapp.build(PACK, scratch)
-            except rowapp.k.Refusal as e:
-                raise ValueError("refused, nothing saved: " + "; ".join(friendly(x) for x in e.reasons))
-            page = rowapp.write_page(PACK, data, os.path.join(scratch, "out"))
-            os.replace(os.path.join(scratch, "rows.csv"), os.path.join(d, "rows.csv"))   # the moment it's saved
-            os.makedirs(os.path.join(d, "out"), exist_ok=True)
-            for name in os.listdir(os.path.dirname(page)):
-                os.replace(os.path.join(os.path.dirname(page), name), os.path.join(d, "out", name))
-        finally:
-            shutil.rmtree(scratch, ignore_errors=True)
-    return os.path.join(d, "out", "app.html"), [h for h in data["holds"] if h["batch"] == batch]
+    """The one door (apps/rowapp/door.py, shared by every pack that keeps a store in a folder): appends the facts as
+    one batch, rebuilds through the gate, and returns (page, the holds this batch earned)."""
+    return door.save(PACK, d, facts, source, origin, friendly, "dossier")
 
 
-def link_facts(frm, kind, to, why="typed by me"):
-    return [("edge:%s:%s:%s" % (frm, kind, to), a, v) for a, v in (("from", frm), ("kind", kind), ("to", to), ("rule", "set by " + why))]
+Lock, link_facts, proposed = door.Lock, door.link_facts, door.proposed
 
 
 def catalog():
@@ -170,13 +105,6 @@ def new(d, example=False):
         return build(d)[2]
     save(d, catalog(), "DERPYBase examples")
     return save(d, [("person:me", "kind", "person")])[0]
-
-
-def proposed(data, entity):
-    """What is still only proposed about an entity: its values, and the links from it."""
-    cur = [r for r in data["store"] if not r["superseded_at"] and r["approval"] == "proposed"]
-    mine = {r["entity"] for r in cur if r["attr"] == "from" and r["value"] == entity}
-    return [(r["entity"], r["attr"], r["value"]) for r in cur if r["entity"] == entity or r["entity"] in mine]
 
 
 def to_text(lines):

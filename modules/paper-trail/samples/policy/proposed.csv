@@ -1,0 +1,75 @@
+entity,attr,value
+statement:mileage-2025,kind,statement
+statement:mileage-2025,statement_kind,policy
+statement:mileage-2025,quote,Staff who drive their own car on Trust business are reimbursed 58 cents per mile.
+statement:mileage-2025,about,mileage rate
+statement:mileage-2025,status,stated
+statement:mileage-2025,->read_from,passage:travel-policy.2025.002
+statement:receipts-2025,kind,statement
+statement:receipts-2025,statement_kind,policy
+statement:receipts-2025,quote,A receipt is required for any single expense over $25.
+statement:receipts-2025,about,receipt threshold
+statement:receipts-2025,status,stated
+statement:receipts-2025,->read_from,passage:travel-policy.2025.003
+statement:deadline-2025,kind,statement
+statement:deadline-2025,statement_kind,obligation
+statement:deadline-2025,quote,Claims must be submitted within 60 days of the trip.
+statement:deadline-2025,about,claim deadline
+statement:deadline-2025,status,stated
+statement:deadline-2025,->read_from,passage:travel-policy.2025.004
+statement:local-travel,kind,statement
+statement:local-travel,statement_kind,definition
+statement:local-travel,quote,Local travel means a round trip of under 50 miles.
+statement:local-travel,about,local travel
+statement:local-travel,status,stated
+statement:local-travel,->read_from,passage:travel-policy.2026.002
+statement:mileage-2026,kind,statement
+statement:mileage-2026,statement_kind,policy
+statement:mileage-2026,quote,Staff who drive their own car on Trust business are reimbursed 62 cents per mile.
+statement:mileage-2026,about,mileage rate
+statement:mileage-2026,status,stated
+statement:mileage-2026,->read_from,passage:travel-policy.2026.003
+statement:mileage-2026,->replaces,statement:mileage-2025
+statement:local-approval,kind,statement
+statement:local-approval,statement_kind,policy
+statement:local-approval,quote,Local travel is not reimbursed unless a manager approves it beforehand.
+statement:local-approval,about,local travel
+statement:local-approval,status,stated
+statement:local-approval,->read_from,passage:travel-policy.2026.004
+statement:receipts-2026,kind,statement
+statement:receipts-2026,statement_kind,policy
+statement:receipts-2026,quote,A receipt is required for any single expense over $25.
+statement:receipts-2026,about,receipt threshold
+statement:receipts-2026,status,stated
+statement:receipts-2026,->read_from,passage:travel-policy.2026.005
+statement:receipts-2026,->replaces,statement:receipts-2025
+statement:deadline-2026,kind,statement
+statement:deadline-2026,statement_kind,obligation
+statement:deadline-2026,quote,Claims must be submitted within 30 days of the trip.
+statement:deadline-2026,about,claim deadline
+statement:deadline-2026,status,stated
+statement:deadline-2026,->read_from,passage:travel-policy.2026.006
+statement:deadline-2026,->replaces,statement:deadline-2025
+statement:review,kind,statement
+statement:review,statement_kind,obligation
+statement:review,quote,The Finance Manager reviews this policy every September.
+statement:review,about,policy review
+statement:review,status,stated
+statement:review,->read_from,passage:travel-policy.2026.007
+statement:receipts-checklist,kind,statement
+statement:receipts-checklist,statement_kind,obligation
+statement:receipts-checklist,quote,Attach a receipt for every expense of $50 or more.
+statement:receipts-checklist,about,receipt threshold
+statement:receipts-checklist,status,stated
+statement:receipts-checklist,->read_from,passage:travel-policy.2026.008
+statement:receipts-checklist,->disputes,statement:receipts-2026
+statement:miles-record,kind,statement
+statement:miles-record,statement_kind,obligation
+statement:miles-record,quote,Record the miles driven and the purpose of each trip.
+statement:miles-record,about,claim contents
+statement:miles-record,status,stated
+statement:miles-record,->read_from,passage:travel-policy.2026.009
+question:receipt-threshold,kind,question
+question:receipt-threshold,asks,"Is a receipt needed over $25 (the Receipts section) or from $50 (the claim checklist)? The 2026 policy says both."
+question:receipt-threshold,standing,open
+question:receipt-threshold,->asks_about,statement:receipts-2026

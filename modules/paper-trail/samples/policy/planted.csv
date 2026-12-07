@@ -1,0 +1,8 @@
+entity,attr,value
+statement:bad-merge,kind,statement
+statement:bad-merge,statement_kind,policy
+statement:bad-merge,quote,A receipt is required for any single expense over $50.
+statement:bad-merge,about,receipt threshold
+statement:bad-merge,status,stated
+statement:bad-merge,->read_from,passage:travel-policy.2026.005
+statement:receipts-2026,status,confirmed

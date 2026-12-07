@@ -1,0 +1,9 @@
+rule,when,op,tools,place,reason,weight
+R-TIME,time>=1,add,calc|compare,strip,"A date is on by, so change over time and the same question at another cutoff apply",3
+R-RANK,category>=1 & time=0,add,topn,strip,"A category is on by with no date, so Top N keeps a long list readable",3
+R-RATIO,ratio>=1,add,wiring,strip,"A ratio is on Show, and the wiring lines show which tables serve its numerator and its denominator",2
+R-HELD,held>=1 & measures>=1,add,sources,strip,"Held chains touch this number, and sources in wiring shows which payer they come from",1
+R-ASK-SHARE,ask_share>=1,add,replay,strip,"You asked to present or share, and the replay draws the chart in front of people",2
+R-USED,used_from_bar>=2,add,@used,strip,You ran it twice from the Tools bar,4
+R-GONE,always=1,remove,@stale,strip,What called for it is gone,1
+R-FOCUS,workspace=classic & uses>=6 & untouched>=10,card,@focus,toolsbar,You have not touched most of the tools on screen. Focus folds the ones the parity floor allows into the Tools bar,1

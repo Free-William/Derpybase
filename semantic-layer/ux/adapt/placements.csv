@@ -1,0 +1,15 @@
+workspace,tool,place,order
+focus,wiring,toolsbar,1
+focus,sources,toolsbar,2
+focus,compare,toolsbar,3
+focus,synth,toolsbar,4
+focus,live,toolsbar,5
+focus,snapmode,toolsbar,6
+focus,snapreplay,toolsbar,6
+focus,keyset,toolsbar,7
+focus,calc,toolsbar,8
+focus,topn,toolsbar,9
+focus,replay,toolsbar,11
+focus,listsort,toolsbar,16
+focus,viewopts,toolsbar,17
+focus,legend,toolsbar,18

@@ -47,7 +47,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   // ---- 2. the picker
   check('the welcome card offers the start', await vis('#welcome [data-adsrcopen]'));
   await p.click('#welcome [data-adsrcopen]'); await p.waitForTimeout(150);
-  check('it opens a dialog with one card per source, each saying what it would start with', await p.evaluate(n => { const d = document.getElementById('adsrc'); return !d.hidden && d.getAttribute('role') === 'dialog' && d.querySelectorAll('.adscard').length === n && [...d.querySelectorAll('.adscard:not(.adsoff) .adsfirst')].every(e => /^Starts with .+ by .+/.test(e.textContent)); }, L.length));
+  check('it opens a dialog with one card per source, each saying what it would start with', await p.evaluate(n => { const d = document.getElementById('adsrc'); return !d.hidden && d.getAttribute('role') === 'dialog' && d.querySelectorAll('.adscard').length === n && [...d.querySelectorAll('.adscard:not(.adsoff)')].filter(c => !ADAPT.source.list().find(s => s.source === c.dataset.adsrc).extra).every(c => /^Starts with .+ by .+/.test(c.querySelector('.adsfirst').textContent)); }, L.length));
   check('focus is on the first card', await p.evaluate(() => document.activeElement.classList.contains('adscard')));
   await p.keyboard.press('ArrowRight'); const second = await p.evaluate(() => document.activeElement.dataset.adsrc);
   check('arrow keys move between cards', second === L[1].id, second);

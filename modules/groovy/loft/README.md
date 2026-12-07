@@ -129,7 +129,7 @@ What came back, kept as it came:
 - Prompt 4 wrote the keys an arpeggio for the break pattern that no clip plays.
 - Prompt 6 was told "every track", so the open hat and shaker have drop clips with no notes in them.
 - Prompt 8 read "the opening" as bars 1 to 16 for the bass filter and bars 1 to 4 for the pad.
-- Nobody has listened to this song either.
+- One person has listened to the built song (Will, 7 December 2026: "it is fun"). No one has checked it by ear against the prompts line by line.
 
 ## Built by talking
 
@@ -256,7 +256,7 @@ prompts land at once with no typing.
 
 ## Not done yet
 
-- **Listening:** nobody has listened to it. Every sound check measures an offline render or a meter.
+- **Listening:** one person has listened to the built song and called it fun. That is not a mix review: every sound check still measures an offline render or a meter, and the single dials, effects and chorales have not been checked by ear.
 - **Notes are still edited in Groovy.** The studio arranges patterns; it has no piano roll or step grid of its own.
 - **No recorded audio:** samples are recipes. A sample's root note and length can't be edited on the page yet.
 - **No pitch-bend or mod wheel**, no MIDI in, no multi-select of clips, no long-press menu on touch.

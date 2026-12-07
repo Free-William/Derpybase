@@ -41,8 +41,11 @@ function draw(){ let x = 2166136261; const s = [].join.call(arguments, '|'); for
 
 // ------------------------------------------------------------------ events
 const LS = {};
-const on = (e, f) => { (LS[e] = LS[e] || []).push(f); return f; };
-function emit(e, d){ (LS[e] || []).slice().forEach(f => { try { f(d); } catch (err) { console.error('LOFT ' + e, err); } }); }
+// a listener added while a panel is being drawn belongs to that panel, and is not called while the panel is out of the
+// shell (its panels row is gone): a view never has to draw a studio it is not part of
+let OWNER = null; const OWN = new WeakMap(), SHOWN = new Set();
+const on = (e, f) => { (LS[e] = LS[e] || []).push(f); if (OWNER) OWN.set(f, OWNER); return f; };
+function emit(e, d){ (LS[e] || []).slice().forEach(f => { const o = OWN.get(f); if (o && !SHOWN.has(o)) return; try { f(d); } catch (err) { console.error('LOFT ' + e, err); } }); }
 
 // ------------------------------------------------------------------ the rows, and the rules they are held to
 let R = clone(SHIPPED);
@@ -77,7 +80,7 @@ function problems(T){
     const c = ctl[p + '|' + r.param]; if (c && (!num(r.value) || +r.value < +c.lo - 1e-9 || +r.value > +c.hi + 1e-9)) bad.push(`params row ${i + 2}: ${r.owner} ${c.label.toLowerCase()} must be between ${c.lo} and ${c.hi} (it is "${r.value}")`); });
   T.inserts.forEach(x => T.controls.filter(c => c.panel === 'unit:' + x.unit).forEach(c => { if (!T.params.some(p => p.owner === x.strip + '#' + x.slot && p.param === c.param)) bad.push(`insert ${x.strip}#${x.slot}: its ${x.unit} has no params row for ${c.param}`); }));
   const kind = {}; T.strips.forEach(s => kind[s.strip] = s.kind);
-  if (T.strips.filter(s => s.kind === 'master').length !== 1) bad.push('strips: there must be exactly one master');
+  if ((T.strips.length || T.channels.length) && T.strips.filter(s => s.kind === 'master').length !== 1) bad.push('strips: there must be exactly one master');
   T.strips.forEach(s => { const mains = T.routes.filter(r => r.from === s.strip && r.kind === 'main'); if (s.kind === 'master'){ if (T.routes.some(r => r.from === s.strip)) bad.push('routes: the master is the end; nothing leaves it'); } else if (mains.length !== 1) bad.push(`routes: ${s.strip} needs exactly one main route (it has ${mains.length})`); });
   T.routes.forEach(r => { if (r.kind === 'send' && kind[r.to] !== 'send') bad.push(`routes: a send from ${r.from} must go to a send strip, and ${r.to} is a ${kind[r.to]}`); if (kind[r.to] === 'channel') bad.push(`routes: ${r.from} can't play into ${r.to}; channels take notes, not other strips`); });
   { const out = {}; T.routes.forEach(r => (out[r.from] = out[r.from] || []).push(r.to)); const state = {};
@@ -416,18 +419,32 @@ const VIEWS = {}, DRAWN = {};
 function view(id, draw){ VIEWS[id] = draw; if (document.readyState !== 'loading' && document.querySelector('.lf-app[data-ready]')) openPanel(id, true); }
 const panelEl = id => document.querySelector('[data-panel="' + id + '"] .lf-panel-b');
 function drawPanel(id){ const body = panelEl(id), f = VIEWS[id]; if (!body || body.closest('[hidden]')) return; if (!f){ if (!body.firstChild) body.appendChild(h('p.lf-hint', {text: 'This panel is not built yet.'})); return; }
-  if (!DRAWN[id]){ while (body.firstChild) body.removeChild(body.firstChild); DRAWN[id] = f(body) || {}; } }
+  if (!DRAWN[id]){ while (body.firstChild) body.removeChild(body.firstChild); OWNER = id; try { DRAWN[id] = f(body) || {}; } finally { OWNER = null; } } }
 let dockTab = null;
 function openPanel(id, quiet){ const p = find('panels', {panel: id}); if (!p) return;
   if (p.area === 'dock'){ dockTab = id; document.querySelectorAll('.lf-dock [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== id; }); document.querySelectorAll('.lf-tabs [role=tab]').forEach(b => { const onb = b.dataset.tab === id; b.setAttribute('aria-selected', String(onb)); b.tabIndex = onb ? 0 : -1; }); try { localStorage.setItem(KEYSTORE + '-tab', id); } catch (e) {} if (!quiet) FEEL.play('tab'); }
   drawPanel(id); if (DRAWN[id] && DRAWN[id].show) DRAWN[id].show(); emit('panel', {panel: id}); }
 function badge(p){ const ts = p.tables ? p.tables.split('|') : []; if (!ts.length) return null; const b = h('button.lf-badge', {type: 'button', title: 'Drawn from ' + ts.join(', ') + '. Press to see those rows', onclick: () => { openPanel('rows'); emit('showtable', {table: ts[0]}); }});
   const paint = () => { b.textContent = ts.reduce((n, t) => n + (R[t] || []).length, 0) + ' rows'; }; paint(); on('change', paint); return b; }
+// the shell is drawn from the panels rows, and again whenever they change: a panel is a row, so a studio with no music
+// panels is a plain workspace, and adding the rows adds the panels. A section is made once and kept, so a view draws once.
+const SECS = {}; let panelSig = null;
+function layout(){ const app = document.querySelector('.lf-app'), areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
+  const plain = !R.sounds.length, logo = app.querySelector('header .logo'); app.classList.toggle('lf-plain', plain); if (logo && logo.dataset.plain !== String(plain)){ logo.dataset.plain = String(plain); logo.firstChild.nodeValue = plain ? 'A plain studio ' : 'Groovy Loft '; logo.querySelector('small').textContent = plain ? 'a workspace made of rows' : 'a music studio made of rows'; }
+  const ps = R.panels.filter(p => areas[p.area]).sort((a, b) => a.order - b.order), sig = ps.map(p => [p.panel, p.area, p.order, p.title, p.key].join(':')).join('|'); if (sig === panelSig) return; panelSig = sig;
+  [areas.left, areas.main, areas.dock, tabs].forEach(el => { while (el.firstChild) el.removeChild(el.firstChild); });
+  const back = ps.some(p => DRAWN[p.panel] && !SHOWN.has(p.panel)); SHOWN.clear(); ps.forEach(p => SHOWN.add(p.panel));
+  ps.forEach(p => { const sec = SECS[p.panel] || (SECS[p.panel] = h('section.lf-panel', {'data-panel': p.panel, 'aria-label': p.title, id: 'lf-' + p.panel}, h('div.lf-panel-h', {}, h('h2', {text: p.title}), h('span.lf-panel-about', {text: p.about}), badge(p)), h('div.lf-panel-b')));
+    if (p.area === 'dock'){ sec.setAttribute('role', 'tabpanel'); sec.hidden = true; tabs.appendChild(h('button', {type: 'button', role: 'tab', 'data-tab': p.panel, 'aria-controls': 'lf-' + p.panel, 'aria-selected': 'false', tabindex: -1, title: p.about + ' (Alt+' + p.key.toUpperCase() + ')', onclick: () => openPanel(p.panel)}, p.title)); }
+    else { sec.removeAttribute('role'); sec.hidden = false; }
+    areas[p.area].appendChild(sec); });
+  app.classList.toggle('lf-nodock', !ps.some(p => p.area === 'dock'));
+  ps.forEach(p => { if (p.area !== 'dock') openPanel(p.panel, true); });
+  const dock = ps.filter(p => p.area === 'dock'); if (dock.length) openPanel(dock.some(p => p.panel === dockTab) ? dockTab : dock[0].panel, true);
+  if (back) emit('change', {tables: new Set(Object.keys(COLS)), label: 'The panels changed'});   // a panel that was out comes back to a studio it has not seen
+  emit('resize'); }
 function boot(){ const app = document.querySelector('.lf-app'); if (!app) return; restore();
   const areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
-  R.panels.slice().sort((a, b) => a.order - b.order).forEach(p => { const sec = h('section.lf-panel', {'data-panel': p.panel, 'aria-label': p.title, id: 'lf-' + p.panel}, h('div.lf-panel-h', {}, h('h2', {text: p.title}), h('span.lf-panel-about', {text: p.about}), badge(p)), h('div.lf-panel-b'));
-    if (p.area === 'dock'){ sec.setAttribute('role', 'tabpanel'); sec.hidden = true; tabs.appendChild(h('button', {type: 'button', role: 'tab', 'data-tab': p.panel, 'aria-controls': 'lf-' + p.panel, 'aria-selected': 'false', tabindex: -1, title: p.about + ' (Alt+' + p.key.toUpperCase() + ')', onclick: () => openPanel(p.panel)}, p.title)); }
-    areas[p.area].appendChild(sec); });
   tabs.addEventListener('keydown', e => { const bs = [...tabs.querySelectorAll('[role=tab]')], i = bs.indexOf(document.activeElement); if (i < 0) return; const j = e.key === 'ArrowRight' ? (i + 1) % bs.length : e.key === 'ArrowLeft' ? (i - 1 + bs.length) % bs.length : e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : -1; if (j >= 0){ e.preventDefault(); bs[j].focus(); bs[j].click(); } });
   // transport: Play, position, the song's dials (control rows of panel "song"), undo, redo, files
   const tp = app.querySelector('.lf-transport'), playB = h('button.lf-play', {type: 'button', 'aria-pressed': 'false', title: 'Play or stop (Space)', onclick: () => (T.on ? stop() : play())}, '▶ Play'), posEl = h('span.lf-pos', {'aria-live': 'off'});
@@ -463,8 +480,8 @@ function boot(){ const app = document.querySelector('.lf-app'); if (!app) return
   const lb = app.querySelector('[data-act=browser]'); if (lb) lb.addEventListener('click', () => { const off = app.classList.toggle('lf-noleft'); lb.setAttribute('aria-pressed', String(!off)); emit('resize'); });
   window.addEventListener('resize', () => emit('resize'));
   lens(null); app.setAttribute('data-ready', ''); paintT();
-  R.panels.forEach(p => { if (p.area !== 'dock') openPanel(p.panel, true); });
-  let first = null; try { first = localStorage.getItem(KEYSTORE + '-tab'); } catch (e) {} openPanel(find('panels', {panel: first, area: 'dock'}) ? first : R.panels.filter(p => p.area === 'dock').sort((a, b) => a.order - b.order)[0].panel, true);
+  try { dockTab = localStorage.getItem(KEYSTORE + '-tab'); } catch (e) {}
+  (LS.change = LS.change || []).unshift(layout); layout();   // first in line, so a view hears a change only once the shell says it is in
   emit('ready');
 }
 
@@ -472,7 +489,7 @@ function boot(){ const app = document.querySelector('.lf-app'); if (!app) return
 view('rows', body => { let cur = 'clips';
   const pick = h('select', {'aria-label': 'Table', onchange: () => { cur = pick.value; paint(); }}), info = h('span.lf-hint'), wrap = h('div.lf-tablewrap'), hist = h('div.lf-hist');
   body.appendChild(h('div.lf-bar', {}, h('label', {}, 'Table ', pick), info)); body.appendChild(h('div.lf-rows2', {}, wrap, hist));
-  function paint(){ while (pick.firstChild) pick.removeChild(pick.firstChild); Object.keys(COLS).forEach(t => pick.appendChild(h('option', {value: t, text: t + ' (' + R[t].length + ')'}))); pick.value = cur;
+  function paint(){ if (!R[cur].length && !R.sounds.length) cur = 'panels'; while (pick.firstChild) pick.removeChild(pick.firstChild); Object.keys(COLS).forEach(t => pick.appendChild(h('option', {value: t, text: t + ' (' + R[t].length + ')'}))); pick.value = cur;
     const changed = new Set(H.groups.slice(0, H.head).flatMap(g => g.ops.filter(o => o.t === cur).map(o => o.k))), rows = R[cur], cap = 400;
     info.textContent = rows.length + ' rows, ' + COLS[cur].length + ' columns' + (changed.size ? ', ' + changed.size + ' changed by you (marked)' : '') + (rows.length > cap ? '. Showing the first ' + cap : '');
     while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
@@ -492,7 +509,7 @@ view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: '
 
 Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, load, history: H,
   val, setVal, where, stepDur, notesAt, autoAt, songRange, play, stop, pos, seek, audition, meter, spectrum, render, wave, WSR, wavOf, download, toCSV, editsCSV, engine, toNorm, fromNorm, dragging: null,
-  sel, select, propose, toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
+  sel, select, propose, changing: () => (pending ? diff(JSON.parse(pending), R) : []), toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
 // live values (the rows object is replaced when an edit is refused, so these must be read through, never copied)
 Object.defineProperties(LOFT, {R: {get: () => R, enumerable: true}, playing: {get: () => T.on, enumerable: true}, graph: {get: () => A, enumerable: true}, auto: {get: () => AUTO, enumerable: true}});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

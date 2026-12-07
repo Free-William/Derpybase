@@ -1,0 +1,10 @@
+at,command,args
+,start_from,../../../paper-trail/samples/requirements
+2026-10-12T09:00,read,"inputs/source.sql --doc sunny-hollow-sql --rev v1 --name ""Sunny Hollow source SQL"" --type interface --owner ""Data engineering"" --received 2026-10-12"
+2026-10-12T09:05,read,"inputs/semantic-layer.md --doc sunny-hollow-layer --rev v1 --name ""Sunny Hollow semantic layer"" --type interface --owner ""BI team"" --received 2026-10-12"
+2026-10-12T09:10,read,"inputs/mockup.md --doc sunny-hollow-mockup --rev v1 --name ""Sunny Hollow dashboard mockup"" --type mockup --owner ""Quality team"" --received 2026-10-12"
+2026-10-12T10:00,take,"proposed.csv --ai --source ""assistant, mapping pass"""
+2026-10-12T14:00,approve,"@proposed.csv --source ""analyst at the desk"""
+2026-10-12T14:10,set,"mapping:member-months fit=clean --source ""analyst at the desk"""
+2026-10-12T14:11,set,"mapping:region fit=clean --source ""analyst at the desk"""
+2026-10-13T09:00,take,"planted.csv --ai --source ""assistant, careless second pass"""

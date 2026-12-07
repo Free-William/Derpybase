@@ -1,0 +1,6 @@
+stage,order,reads,writes,refuses,shown_by
+Read,1,"documents, source SQL, the semantic layer, the mockup","passages; statements, datasets, columns, fields and visuals, each quoted from a passage","a quote that isn't word for word in its passage",statement:bad-paraphrase
+Map,2,"approved statements, fields and visuals","mappings with evidence per property; the clean list; the decision queue","a mapping called clean without evidence on all five properties, or with evidence that differs",mapping:ed-visits
+Design,3,"approved requirements and measures, then the mockup","design A sealed before the mockup is read; design B; each difference as a finding; tile and layout rows","reading the mockup before design A is sealed",
+Build,4,"approved tile, layout and measure rows","the dashboard in Studio; a Tableau or Power BI file through the existing writers","a certified build that reads a proposed row",
+Prove,5,"check rows","the test kit; the appendices; the request to the owner","a check never shown failing; a release with an open hold nobody named",

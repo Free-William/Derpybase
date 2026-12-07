@@ -1,0 +1,17 @@
+key,value
+id,trace
+version,0.1.0
+kind,pack
+title,Trace
+for,"Any statement tied to whatever satisfies it (a setting, a rule, a control, a budget line, a field): clean only on approved, quoted evidence, otherwise held with a reason"
+needs,
+python,
+depends,paper-trail
+core_contract,merge-5
+licence,Apache-2.0
+panel,"samples/policy-form/out/app.html|Trace: a policy against a form's settings|Larkspur"
+command,"python modules/paper-trail/paper_trail.py build --pack modules/trace/pack --dir my-trail"
+tests,"python modules/trace/test_trace.py"
+status_design,proposed
+status_source,first pass
+status_run,"checks pass in a cloud container on one invented example"

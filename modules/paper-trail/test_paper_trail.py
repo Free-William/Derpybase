@@ -3,52 +3,20 @@
 """Checks for Paper Trail and for the two engine features it brought: found() and packs that extend packs.
 Every refusal is shown on a known-bad input. A page that won't run is a failure, never a skip.
   python modules/paper-trail/test_paper_trail.py        (browser checks need node with Playwright)"""
-import json
 import os
 import shutil
-import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "samples"))
-import paper_trail as pt  # noqa: E402
-import make_samples  # noqa: E402
-from paper_trail import rowapp  # noqa: E402
+from checks import TMP as tmp, built, check, done, make_samples, own_holds, pages, pt, refused, rowapp  # noqa: E402
 
-FAILS = []
-
-
-def check(ok, what):
-    print(("PASS " if ok else "FAIL ") + what)
-    if not ok:
-        FAILS.append(what)
-
-
-def refused(fn, *a):
-    try:
-        fn(*a)
-    except (SystemExit, ValueError) as e:
-        return str(e) or "refused"
-    return ""
-
-
-tmp = tempfile.mkdtemp(prefix="paper-trail-test-")
-stores = {}
-for name in ("requirements", "policy"):
-    out = make_samples.run(name, os.path.join(tmp, name))
-    with open(os.path.join(out, "rows.csv"), encoding="utf-8") as a, open(os.path.join(HERE, "samples", name, "rows.csv"), encoding="utf-8") as b:
-        check(a.read() == b.read(), "%s: the committed rows.csv is exactly what its steps.csv produces through the door" % name)
-    conn, data = rowapp.build(pt.PACK, out)
-    ents, incoming, outgoing = rowapp.state(conn)
-    rowapp.compute(ents, {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing}, data["computed"])
-    stores[name] = (out, data, ents)
+stores = {name: built(os.path.join(HERE, "samples", name)) for name in ("requirements", "policy")}
 
 # ---- 1. the requirements example
 out, data, ents = stores["requirements"]
 st = {i: e for i, e in ents.items() if e.get("kind") == "statement"}
-own = sorted((h["entity"], h["attr"], h["reason"]) for h in data["holds"] if not h["reason"].startswith("waits"))
+own = own_holds(data)
 check(len(st) == 12 and sum(1 for e in ents.values() if e.get("kind") == "passage") == 15, "12 statements drawn from 15 passages")
 check(own == [("question:admitted-visits", "standing", "a question closes only with the answer someone gave"),
               ("statement:bad-paraphrase", "status", "the quote must stand word for word in the passage it says it was read from"),
@@ -67,7 +35,7 @@ check(sum(1 for e in ents.values() if e.get("reading") == "read, nothing drawn")
 # ---- 2. the policy example
 out, data, ents = stores["policy"]
 st = {i: e for i, e in ents.items() if e.get("kind") == "statement"}
-own = sorted((h["entity"], h["attr"], h["reason"]) for h in data["holds"] if not h["reason"].startswith("waits"))
+own = own_holds(data)
 check(own == [("statement:bad-merge", "status", "the quote must stand word for word in the passage it says it was read from"),
               ("statement:receipts-2026", "status", "a dispute closes only with a decision that settles it")],
       "policy: a quote that merges two passages is held, and a dispute can't be closed without a decision")
@@ -150,44 +118,15 @@ stack("stack-b", {"app.csv": "key,value\nextends,../stack-a\n"})
 check("circle" in refused(rowapp.build, a, stores["policy"][0]), "packs that extend each other in a circle are refused")
 
 # ---- 8. the page: it runs, its gate agrees with Python on found(), and the held changes show
-JS = r"""
-const {chromium} = require('playwright');
-(async () => {
-  const b = await chromium.launch(); const out = {};
-  for (const [name, file] of JSON.parse(process.argv[2])) {
-    const p = await b.newPage(); const errs = [];
-    p.on('pageerror', e => errs.push(String(e)));
-    await p.goto('file://' + file); await p.waitForTimeout(300);
-    out[name] = {errs, rows: await p.locator('tbody tr').count(),
-      found: await p.evaluate(cs => cs.map(([q, t]) => window.rowappEval('found(a, b)', {a: q, b: t}, {})), JSON.parse(process.argv[3])),
-      gate: await p.evaluate(() => [['statement:req-03', 'status', 'confirmed'], ['statement:receipts-2026', 'status', 'confirmed']]
-        .map(x => window.rowappState().ents[x[0]] ? window.rowappGate(x[0], x[1], x[2]) : null))};
-    await p.close();
-  }
-  console.log(JSON.stringify(out)); await b.close();
-})();
-"""
-js = os.path.join(tmp, "page.js")
-with open(js, "w", encoding="utf-8") as f:
-    f.write(JS)
-env = dict(os.environ)
-try:
-    env["NODE_PATH"] = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
-    r = subprocess.run(["node", js, json.dumps([[n, os.path.join(stores[n][0], "out", "app.html")] for n in stores]),
-                        json.dumps([c[:2] for c in CASES])], capture_output=True, text=True, env=env, timeout=120)
-    got = json.loads(r.stdout) if r.returncode == 0 else None
-except (OSError, ValueError, subprocess.TimeoutExpired):
-    got, r = None, None
-if got is None:
-    check(False, "the pages ran in a browser (node with Playwright is needed): %s" % ((r.stderr or r.stdout)[-300:] if r else "node not found"))
-else:
+got = pages([(n, stores[n][0], [("found(a, b)", {"a": q, "b": t}) for q, t, _ in CASES],
+              [("statement:req-03", "status", "confirmed")] if n == "requirements" else [("statement:receipts-2026", "status", "confirmed")])
+             for n in stores])
+if got:
     for n in stores:
         check(not got[n]["errs"] and got[n]["rows"] >= 10, "%s: the page runs with no errors and draws the register" % n)
-    check(got["policy"]["found"] == [c[2] for c in CASES], "found(): the browser agrees with Python on every case")
-    g = [got["requirements"]["gate"][0], got["policy"]["gate"][1]]
+    check(got["policy"]["evals"] == [c[2] for c in CASES], "found(): the browser agrees with Python on every case")
+    g = [got["requirements"]["gates"][0], got["policy"]["gates"][0]]
     check([x and x.get("code") for x in g] == ["HOLD-TRANSITION"] * 2 and "confirms it" in g[0]["why"] and "settles it" in g[1]["why"],
           "the page's own gate holds the same two changes Python holds, with the same reasons")
 
-shutil.rmtree(tmp, ignore_errors=True)
-print("\n%s" % ("all checks passed" if not FAILS else "%d FAILED" % len(FAILS)))
-sys.exit(1 if FAILS else 0)
+done()

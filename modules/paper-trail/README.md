@@ -2,7 +2,7 @@
 
 **Status: first pass, 7 December 2026.** Two invented examples, 30 checks passing in a cloud container (browser included). No real document set and no outside person has tried it yet.
 
-A document is worth more as rows than as a file nobody opens. Paper Trail reads a document into **passages** a reader can find again, and keeps each **statement** drawn from it (a requirement, a policy, an obligation, a definition, a decision, an ask) with its exact words and where it was read. It is the bottom of a small stack: [the plan](https://claude.ai/artifact/7WeEfEocSBZFEqTfuuZht8) puts Trace (a statement tied to whatever satisfies it) and the Report Workshop (requirements, source SQL and mockups to dashboards) on top of it. It is useful alone for any body of documents: project requirements for any app, policies, contracts, handbooks, meeting notes.
+A document is worth more as rows than as a file nobody opens. Paper Trail reads a document into **passages** a reader can find again, and keeps each **statement** drawn from it (a requirement, a policy, an obligation, a definition, a decision, an ask) with its exact words and where it was read. It is the bottom of a small stack: [Trace](../trace/README.md) (a statement tied to whatever satisfies it) and the [Report Workshop](../workshop/README.md) (requirements, source SQL and mockups to dashboards) are CSV on top of it ([the plan](https://claude.ai/artifact/7WeEfEocSBZFEqTfuuZht8)). It is useful alone for any body of documents: project requirements for any app, policies, contracts, handbooks, meeting notes.
 
 The design comes from BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1), which took it from Beast 11.x practice. This pack is the part of that profile that isn't about reports.
 
@@ -37,7 +37,7 @@ Open `my-trail/out/app.html`. The samples' pages are `samples/requirements/out/a
 |---|---|
 | `pack/dictionary.csv`, `rules.csv`, `computed.csv`, `views.csv`, `docs.csv`: the whole app, 68 lines | `paper_trail.py`, about 200 lines: cutting a file into passages, and naming the commands |
 | `pack/briefs.csv`: what an assistant is told, the only shape its answer may take | |
-| `samples/*/steps.csv`: each sample is the commands a person would type, one per row, run through the real door | `samples/make_samples.py`, 50 lines, runs those rows |
+| `samples/*/steps.csv`: each sample is the commands a person would type, one per row, run through the real door | `samples/make_samples.py` runs those rows; `checks.py` is what the tests of this pack and of the packs stacked on it share |
 
 No model is called anywhere. An assistant's reading arrives as a CSV and stays proposed until a person approves it.
 

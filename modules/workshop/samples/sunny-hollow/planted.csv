@@ -1,0 +1,14 @@
+entity,attr,value
+mapping:ed-visits,fit,clean
+mapping:ed-rate,fit,clean
+mapping:names-match,kind,mapping
+mapping:names-match,name,Region by name
+mapping:names-match,fit,clean
+mapping:names-match,->satisfies,statement:req-02
+mapping:names-match,->built_as,target:region
+evidence:invented,kind,evidence
+evidence:invented,property,grain
+evidence:invented,says,agrees
+evidence:invented,quote,JOIN eligibility e ON e.member_id = c.member_id AND e.month = c.month
+evidence:invented,->quoted_from,passage:sunny-hollow-sql.v1.002
+evidence:invented,->backs,mapping:ed-visits

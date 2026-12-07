@@ -1,0 +1,13 @@
+kind,name,label,expr
+mapping,statement,Statement,out('satisfies')
+mapping,target,Built as,out('built_as')
+mapping,wording,The statement,"get(statement, 'quote')"
+mapping,definition,The target,"get(target, 'expression')"
+mapping,backed,Evidence that agrees,"count_in('backs', 'says', 'agrees')"
+mapping,against,Evidence that differs,"count_in('backs', 'says', 'differs')"
+evidence,mapping,Mapping,out('backs')
+evidence,read_at,Where it was read,"get(out('quoted_from'), 'where')"
+target,serves,Statements it serves,incoming('built_as')
+statement,mappings,Mappings,incoming('satisfies')
+statement,clean,Clean mappings,"count_in('satisfies', 'fit', 'clean')"
+statement,cover,Cover,"iff(in_force == '', 'not in force', iff(mappings == 0, 'nothing mapped', iff(clean == mappings, 'clean', 'held or open')))"

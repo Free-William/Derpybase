@@ -1,1 +1,12 @@
 track,group,height,order
+kick,drums,1,1
+snare,drums,1,2
+clap,drums,1,3
+hat,drums,1,4
+ohat,drums,1,5
+shaker,drums,1,6
+bass,master,1,7
+chords,music,1,8
+lead,music,1,9
+tine,music,1,10
+pad,music,1,11

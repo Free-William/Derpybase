@@ -1,0 +1,10 @@
+lane,order,stage
+requirements first,1,Read
+requirements first,2,Map
+requirements first,3,Build
+requirements first,4,Prove
+with mockup,1,Read
+with mockup,2,Map
+with mockup,3,Design
+with mockup,4,Build
+with mockup,5,Prove

@@ -1,0 +1,7 @@
+at,command,args
+,start_from,../../../paper-trail/samples/policy
+2026-09-28T09:00,read,"inputs/expense-form-settings.md --doc expense-form --rev 2026-09-28 --name ""Expense form settings"" --type other --owner ""Office manager"" --saved 2026-09-28 --received 2026-09-28"
+2026-09-28T10:00,take,"proposed.csv --ai --source ""assistant, mapping pass"""
+2026-09-28T14:00,approve,"@proposed.csv --source ""office manager at the desk"""
+2026-09-28T14:10,set,"mapping:mileage fit=clean --source ""office manager at the desk"""
+2026-09-29T09:00,take,"planted.csv --ai --source ""assistant, careless second pass"""

@@ -1,0 +1,5 @@
+key,value
+extends,../../trace/pack
+title,Report Workshop
+subtitle,"Requirement documents, source SQL, a semantic layer and a mockup that are supposed to agree: which mappings are clean, and exactly why the others aren't"
+accent,#23527c

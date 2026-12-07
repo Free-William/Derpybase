@@ -1,0 +1,13 @@
+entity,attr,value
+mapping:deadline,fit,clean
+mapping:receipt,fit,clean
+mapping:names-match,kind,mapping
+mapping:names-match,name,Records of miles
+mapping:names-match,fit,clean
+mapping:names-match,->satisfies,statement:miles-record
+evidence:invented,kind,evidence
+evidence:invented,property,meaning
+evidence:invented,quote,Claims older than 30 days are rejected.
+evidence:invented,says,agrees
+evidence:invented,->quoted_from,passage:expense-form.2026-09-28.004
+evidence:invented,->backs,mapping:deadline

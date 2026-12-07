@@ -1,0 +1,9 @@
+kind,name,label,expr
+dataset,source,Fed by,out('fed_by')
+dataset,feeds,Feeds,incoming('fed_by')
+dataset,columns,Columns,incoming('column_of')
+dataset,fields,Fields that read it,incoming('reads')
+column,dataset,Dataset,out('column_of')
+target,dataset,Reads,out('reads')
+mapping,properties,Properties backed,"iff(count_in('backs', 'property', 'meaning') > 0, 1, 0) + iff(count_in('backs', 'property', 'grain') > 0, 1, 0) + iff(count_in('backs', 'property', 'unit') > 0, 1, 0) + iff(count_in('backs', 'property', 'period anchor') > 0, 1, 0) + iff(count_in('backs', 'property', 'filters') > 0, 1, 0)"
+mapping,evidence_cover,Properties backed,properties * 20

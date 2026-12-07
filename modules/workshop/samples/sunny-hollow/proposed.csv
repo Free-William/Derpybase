@@ -1,0 +1,226 @@
+entity,attr,value
+dataset:eligibility,kind,dataset
+dataset:eligibility,name,eligibility
+dataset:eligibility,grain,
+dataset:claims,kind,dataset
+dataset:claims,name,claims
+dataset:claims,grain,
+dataset:v_member_month,kind,dataset
+dataset:v_member_month,name,v_member_month
+dataset:v_member_month,grain,one row per member per enrolled month
+dataset:v_member_month,->fed_by,dataset:eligibility
+dataset:v_ed_visits,kind,dataset
+dataset:v_ed_visits,name,v_ed_visits
+dataset:v_ed_visits,grain,
+dataset:v_ed_visits,->fed_by,dataset:claims
+column:v_member_month.member_id,kind,column
+column:v_member_month.member_id,name,member_id
+column:v_member_month.member_id,data_type,
+column:v_member_month.member_id,->column_of,dataset:v_member_month
+column:v_member_month.month,kind,column
+column:v_member_month.month,name,month
+column:v_member_month.month,data_type,
+column:v_member_month.month,->column_of,dataset:v_member_month
+column:v_member_month.region,kind,column
+column:v_member_month.region,name,region
+column:v_member_month.region,data_type,
+column:v_member_month.region,->column_of,dataset:v_member_month
+column:v_ed_visits.claim_id,kind,column
+column:v_ed_visits.claim_id,name,claim_id
+column:v_ed_visits.claim_id,data_type,
+column:v_ed_visits.claim_id,->column_of,dataset:v_ed_visits
+column:v_ed_visits.member_id,kind,column
+column:v_ed_visits.member_id,name,member_id
+column:v_ed_visits.member_id,data_type,
+column:v_ed_visits.member_id,->column_of,dataset:v_ed_visits
+column:v_ed_visits.month,kind,column
+column:v_ed_visits.month,name,month
+column:v_ed_visits.month,data_type,
+column:v_ed_visits.month,->column_of,dataset:v_ed_visits
+column:v_ed_visits.region,kind,column
+column:v_ed_visits.region,name,region
+column:v_ed_visits.region,data_type,
+column:v_ed_visits.region,->column_of,dataset:v_ed_visits
+target:member-months,kind,target
+target:member-months,name,Eligibility[Member Months]
+target:member-months,target_kind,semantic field
+target:member-months,expression,COUNTROWS(v_member_month)
+target:member-months,->reads,dataset:v_member_month
+target:region,kind,target
+target:region,name,Eligibility[Region]
+target:region,target_kind,semantic field
+target:region,expression,v_member_month.region
+target:region,->reads,dataset:v_member_month
+target:ed-visits,kind,target
+target:ed-visits,name,Claims[ED Visits]
+target:ed-visits,target_kind,semantic field
+target:ed-visits,expression,COUNTROWS(v_ed_visits)
+target:ed-visits,->reads,dataset:v_ed_visits
+target:ed-rate,kind,target
+target:ed-rate,name,"Claims[ED Visits per 1,000]"
+target:ed-rate,target_kind,semantic field
+target:ed-rate,expression,1000 * [ED Visits] / [Member Months]
+target:ed-rate,->reads,dataset:v_ed_visits
+target:quarter-rate,kind,target
+target:quarter-rate,name,Claims[Quarter ED Rate]
+target:quarter-rate,target_kind,semantic field
+target:quarter-rate,expression,"AVERAGEX(VALUES(v_member_month.month), [ED Visits per 1,000])"
+target:quarter-rate,->reads,dataset:v_ed_visits
+target:county-filter,kind,target
+target:county-filter,name,Filter “County”
+target:county-filter,target_kind,visual
+target:county-filter,expression,Filter labelled “County”.
+target:bar-chart,kind,target
+target:bar-chart,name,Monthly bar chart
+target:bar-chart,target_kind,visual
+target:bar-chart,expression,"Bar chart titled “ED visits per 1,000 member months”, one bar per month."
+mapping:member-months,kind,mapping
+mapping:member-months,name,Member months
+mapping:member-months,fit,proposed
+mapping:member-months,->satisfies,statement:member-month
+mapping:member-months,->built_as,target:member-months
+evidence:member-months-01,kind,evidence
+evidence:member-months-01,property,meaning
+evidence:member-months-01,says,agrees
+evidence:member-months-01,quote,A member month is one member enrolled in one calendar month.
+evidence:member-months-01,->quoted_from,passage:sunny-hollow-requirements.r2.004
+evidence:member-months-01,->backs,mapping:member-months
+evidence:member-months-02,kind,evidence
+evidence:member-months-02,property,grain
+evidence:member-months-02,says,agrees
+evidence:member-months-02,quote,one row per member per enrolled month
+evidence:member-months-02,->quoted_from,passage:sunny-hollow-sql.v1.001
+evidence:member-months-02,->backs,mapping:member-months
+evidence:member-months-03,kind,evidence
+evidence:member-months-03,property,unit
+evidence:member-months-03,says,agrees
+evidence:member-months-03,quote,COUNTROWS(v_member_month)
+evidence:member-months-03,->quoted_from,passage:sunny-hollow-layer.v1.001
+evidence:member-months-03,->backs,mapping:member-months
+evidence:member-months-04,kind,evidence
+evidence:member-months-04,property,period anchor
+evidence:member-months-04,says,agrees
+evidence:member-months-04,quote,"SELECT e.member_id, e.month, e.region"
+evidence:member-months-04,->quoted_from,passage:sunny-hollow-sql.v1.001
+evidence:member-months-04,->backs,mapping:member-months
+evidence:member-months-05,kind,evidence
+evidence:member-months-05,property,filters
+evidence:member-months-05,says,agrees
+evidence:member-months-05,quote,FROM eligibility e;
+evidence:member-months-05,->quoted_from,passage:sunny-hollow-sql.v1.001
+evidence:member-months-05,->backs,mapping:member-months
+mapping:region,kind,mapping
+mapping:region,name,Region
+mapping:region,fit,proposed
+mapping:region,->satisfies,statement:notes-region
+mapping:region,->built_as,target:region
+evidence:region-06,kind,evidence
+evidence:region-06,property,meaning
+evidence:region-06,says,agrees
+evidence:region-06,quote,the region the member lived in that month
+evidence:region-06,->quoted_from,passage:sunny-hollow-sql.v1.001
+evidence:region-06,->backs,mapping:region
+evidence:region-07,kind,evidence
+evidence:region-07,property,grain
+evidence:region-07,says,agrees
+evidence:region-07,quote,one row per member per enrolled month
+evidence:region-07,->quoted_from,passage:sunny-hollow-sql.v1.001
+evidence:region-07,->backs,mapping:region
+evidence:region-08,kind,evidence
+evidence:region-08,property,unit
+evidence:region-08,says,agrees
+evidence:region-08,quote,Eligibility[Region] = v_member_month.region
+evidence:region-08,->quoted_from,passage:sunny-hollow-layer.v1.002
+evidence:region-08,->backs,mapping:region
+evidence:region-09,kind,evidence
+evidence:region-09,property,period anchor
+evidence:region-09,says,agrees
+evidence:region-09,quote,Region means the region the member lived in during the service month.
+evidence:region-09,->quoted_from,passage:sunny-hollow-notes.2026-10-06.003
+evidence:region-09,->backs,mapping:region
+evidence:region-10,kind,evidence
+evidence:region-10,property,filters
+evidence:region-10,says,agrees
+evidence:region-10,quote,FROM eligibility e;
+evidence:region-10,->quoted_from,passage:sunny-hollow-sql.v1.001
+evidence:region-10,->backs,mapping:region
+mapping:ed-visits,kind,mapping
+mapping:ed-visits,name,ED visits
+mapping:ed-visits,fit,held
+mapping:ed-visits,hold_reason,grain mismatch
+mapping:ed-visits,note,"The view joins claims to eligibility on the member alone, so each visit repeats once per enrolled month. It also takes the month from the paid date, and periods follow the service date."
+mapping:ed-visits,->satisfies,statement:req-01
+mapping:ed-visits,->built_as,target:ed-visits
+evidence:ed-visits-11,kind,evidence
+evidence:ed-visits-11,property,grain
+evidence:ed-visits-11,says,differs
+evidence:ed-visits-11,quote,JOIN eligibility e ON e.member_id = c.member_id
+evidence:ed-visits-11,->quoted_from,passage:sunny-hollow-sql.v1.002
+evidence:ed-visits-11,->backs,mapping:ed-visits
+evidence:ed-visits-12,kind,evidence
+evidence:ed-visits-12,property,period anchor
+evidence:ed-visits-12,says,differs
+evidence:ed-visits-12,quote,"strftime('%Y-%m', c.paid_date) AS month"
+evidence:ed-visits-12,->quoted_from,passage:sunny-hollow-sql.v1.002
+evidence:ed-visits-12,->backs,mapping:ed-visits
+evidence:ed-visits-13,kind,evidence
+evidence:ed-visits-13,property,filters
+evidence:ed-visits-13,says,agrees
+evidence:ed-visits-13,quote,WHERE c.ed_flag = 1;
+evidence:ed-visits-13,->quoted_from,passage:sunny-hollow-sql.v1.002
+evidence:ed-visits-13,->backs,mapping:ed-visits
+mapping:ed-rate,kind,mapping
+mapping:ed-rate,name,"ED visits per 1,000 member months"
+mapping:ed-rate,fit,held
+mapping:ed-rate,hold_reason,built on a held field
+mapping:ed-rate,note,"A ratio of sums is the right shape, but its top is the held ED Visits field."
+mapping:ed-rate,->satisfies,statement:req-01
+mapping:ed-rate,->built_as,target:ed-rate
+evidence:ed-rate-14,kind,evidence
+evidence:ed-rate-14,property,unit
+evidence:ed-rate-14,says,agrees
+evidence:ed-rate-14,quote,1000 * [ED Visits] / [Member Months]
+evidence:ed-rate-14,->quoted_from,passage:sunny-hollow-layer.v1.004
+evidence:ed-rate-14,->backs,mapping:ed-rate
+mapping:quarter-rate,kind,mapping
+mapping:quarter-rate,name,Quarter total
+mapping:quarter-rate,fit,held
+mapping:quarter-rate,hold_reason,definition mismatch
+mapping:quarter-rate,note,The field averages the monthly rates. A quarter total pools the visits and the member months.
+mapping:quarter-rate,->satisfies,statement:req-03
+mapping:quarter-rate,->built_as,target:quarter-rate
+evidence:quarter-rate-15,kind,evidence
+evidence:quarter-rate-15,property,meaning
+evidence:quarter-rate-15,says,differs
+evidence:quarter-rate-15,quote,"AVERAGEX(VALUES(v_member_month.month), [ED Visits per 1,000])"
+evidence:quarter-rate-15,->quoted_from,passage:sunny-hollow-layer.v1.005
+evidence:quarter-rate-15,->backs,mapping:quarter-rate
+mapping:region-filter,kind,mapping
+mapping:region-filter,name,Region filter
+mapping:region-filter,fit,held
+mapping:region-filter,hold_reason,same name different meaning
+mapping:region-filter,note,"The requirement says region. The mockup's filter says County, and neither view has a county."
+mapping:region-filter,->satisfies,statement:req-02
+mapping:region-filter,->built_as,target:county-filter
+evidence:region-filter-16,kind,evidence
+evidence:region-filter-16,property,meaning
+evidence:region-filter-16,says,differs
+evidence:region-filter-16,quote,Filter labelled “County”.
+evidence:region-filter-16,->quoted_from,passage:sunny-hollow-mockup.v1.002
+evidence:region-filter-16,->backs,mapping:region-filter
+mapping:care-gap-list,kind,mapping
+mapping:care-gap-list,name,Care gap list
+mapping:care-gap-list,fit,held
+mapping:care-gap-list,hold_reason,nothing built
+mapping:care-gap-list,note,No view or field carries diagnoses or HbA1c tests.
+mapping:care-gap-list,->satisfies,statement:req-04
+mapping:care-gap-enrolled,kind,mapping
+mapping:care-gap-enrolled,name,Care gap list: enrolled at period end
+mapping:care-gap-enrolled,fit,held
+mapping:care-gap-enrolled,hold_reason,nothing built
+mapping:care-gap-enrolled,note,Depends on the care gap list.
+mapping:care-gap-enrolled,->satisfies,statement:req-05
+question:region-or-county,kind,question
+question:region-or-county,asks,"Should the filter be by region, as REQ-02 says, or by county, as the mockup shows? Neither view has a county field."
+question:region-or-county,standing,open
+question:region-or-county,->asks_about,statement:req-02

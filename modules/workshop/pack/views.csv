@@ -1,0 +1,6 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+queue,Decision queue,board,mapping,fit,name|hold_reason|%evidence_cover|against|note,,,"empty=Each mapping from a requirement to the field or visual built for it: proposed, clean or held."
+matrix,Mapping matrix,table,mapping,,name|wording|definition|fit|~fit|hold_reason|properties|against|note,,fit,empty=The requirement on one side and the field or visual on the other.
+lineage,Lineage,tree,dataset,,grain|columns|fields,,,"link=fed_by;empty=The SQL as datasets and what feeds what."
+targets,Fields and visuals,table,target,,name|target_kind|expression|dataset|serves,,target_kind,"empty=The semantic layer's fields and the mockup's elements."
+columns,Columns,table,column,,name|dataset|data_type,,dataset,empty=Each column a view reads or gives.

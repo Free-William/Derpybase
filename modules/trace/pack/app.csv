@@ -1,0 +1,5 @@
+key,value
+extends,../../paper-trail/pack
+title,Trace
+subtitle,"Every statement tied to whatever is meant to satisfy it: clean only on approved, quoted evidence, otherwise held with a named reason"
+accent,#1f5f4a

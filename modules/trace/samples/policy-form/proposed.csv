@@ -1,0 +1,73 @@
+entity,attr,value
+target:form-mileage,kind,target
+target:form-mileage,name,Mileage rate setting
+target:form-mileage,target_kind,setting
+target:form-mileage,expression,Mileage rate: 62 cents per mile.
+target:form-deadline,kind,target
+target:form-deadline,name,Claim age limit
+target:form-deadline,target_kind,setting
+target:form-deadline,expression,Claims older than 60 days are rejected.
+target:form-local,kind,target
+target:form-local,name,Local trip rule
+target:form-local,target_kind,rule
+target:form-local,expression,Local trips under 50 miles are paid without approval.
+target:form-receipt,kind,target
+target:form-receipt,name,Receipt upload rule
+target:form-receipt,target_kind,rule
+target:form-receipt,expression,Receipt upload is required when an expense is over $25.
+mapping:mileage,kind,mapping
+mapping:mileage,name,Mileage rate
+mapping:mileage,fit,proposed
+mapping:mileage,->satisfies,statement:mileage-2026
+mapping:mileage,->built_as,target:form-mileage
+evidence:mileage-form,kind,evidence
+evidence:mileage-form,property,meaning
+evidence:mileage-form,quote,Mileage rate: 62 cents per mile.
+evidence:mileage-form,says,agrees
+evidence:mileage-form,->quoted_from,passage:expense-form.2026-09-28.002
+evidence:mileage-form,->backs,mapping:mileage
+mapping:deadline,kind,mapping
+mapping:deadline,name,Claim deadline
+mapping:deadline,fit,held
+mapping:deadline,hold_reason,definition mismatch
+mapping:deadline,note,"The form still rejects at 60 days, the 2025 rule. The 2026 policy says 30."
+mapping:deadline,->satisfies,statement:deadline-2026
+mapping:deadline,->built_as,target:form-deadline
+evidence:deadline-form,kind,evidence
+evidence:deadline-form,property,meaning
+evidence:deadline-form,quote,Claims older than 60 days are rejected.
+evidence:deadline-form,says,differs
+evidence:deadline-form,->quoted_from,passage:expense-form.2026-09-28.004
+evidence:deadline-form,->backs,mapping:deadline
+mapping:local,kind,mapping
+mapping:local,name,Local travel approval
+mapping:local,fit,held
+mapping:local,hold_reason,definition mismatch
+mapping:local,note,"The policy needs a manager's approval beforehand. The form pays without one."
+mapping:local,->satisfies,statement:local-approval
+mapping:local,->built_as,target:form-local
+evidence:local-form,kind,evidence
+evidence:local-form,property,meaning
+evidence:local-form,quote,Local trips under 50 miles are paid without approval.
+evidence:local-form,says,differs
+evidence:local-form,->quoted_from,passage:expense-form.2026-09-28.005
+evidence:local-form,->backs,mapping:local
+mapping:receipt,kind,mapping
+mapping:receipt,name,Receipt threshold
+mapping:receipt,fit,held
+mapping:receipt,hold_reason,statement not in force
+mapping:receipt,note,"The form matches the $25 rule, but the policy also says $50 and nobody has decided."
+mapping:receipt,->satisfies,statement:receipts-2026
+mapping:receipt,->built_as,target:form-receipt
+evidence:receipt-form,kind,evidence
+evidence:receipt-form,property,meaning
+evidence:receipt-form,quote,Receipt upload is required when an expense is over $25.
+evidence:receipt-form,says,agrees
+evidence:receipt-form,->quoted_from,passage:expense-form.2026-09-28.003
+evidence:receipt-form,->backs,mapping:receipt
+mapping:review,kind,mapping
+mapping:review,name,Yearly review
+mapping:review,fit,held
+mapping:review,hold_reason,nothing built
+mapping:review,note,Nothing in the form or the calendar carries the September review.
+mapping:review,->satisfies,statement:review

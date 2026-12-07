@@ -1,0 +1,2 @@
+attr,from,to,requires,message,mode
+fit,*,clean,"count_in('backs', 'property', 'grain') > 0 and count_in('backs', 'property', 'unit') > 0 and count_in('backs', 'property', 'period anchor') > 0 and count_in('backs', 'property', 'filters') > 0","a report mapping is clean only with approved, quoted evidence on meaning, grain, unit, period anchor and filters",guard

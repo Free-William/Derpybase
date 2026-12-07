@@ -1,0 +1,33 @@
+/// one row per member per enrolled month
+table v_member_month
+
+	/// COUNTROWS(v_member_month) Requirement: “A member month is one member enrolled in one calendar month.”
+	measure 'Member Months' = COUNTROWS('v_member_month')
+
+		annotation DERPY = {"description": "COUNTROWS(v_member_month) Requirement: \u201cA member month is one member enrolled in one calendar month.\u201d", "formula": "count_rows(v_member_month)"}
+
+	column member_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: member_id
+
+	column month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month
+
+	column region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	partition v_member_month = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8jUwMFTSUTIyMDLTNTAHsvzyi0oylGJ10KQscEtZoksZ4TbQCLeBRrgNNEYxMDi/FJuUBW4pS3QpE9wGmuA20BS3v0yJ0YXhDDPcUubYQiMWAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [member_id = _t, month = _t, region = _t]),
+				    Typed = Table.TransformColumnTypes(Source, {{"member_id", type text}, {"month", type text}, {"region", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation DERPY = {"source": {"kind": "csv", "file": "v_member_month.csv"}, "derpy": {}}

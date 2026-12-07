@@ -14,6 +14,9 @@ CREATORS = [
     ('lift cap ignored', "small = (reach is not None and reach < book.num('lift_reach_max'))", "small = (reach is not None)"),
     ('proposer approves', "row['status'] = 'proposed';", "row['status'] = row['status'] or 'proposed';"),
     ('refused creator stays', "book.creators.remove(row);", "pass;"),
+    ('no check needed', "if not k: return 'no neighbour check yet", "if False: return 'no neighbour check yet"),
+    ('failed check featured', "if k['result'] == 'fail': return 'fails the Mister Rogers", "if False: return 'fails the Mister Rogers"),
+    ('fail needs no lens', "if not k['lens'] or any(x not in lens", "if False and (x not in lens"),
 ]
 MUTANTS = [
     ('https gate off', "return '' if r['url'].startswith('https://') else", "return '' if True else"),

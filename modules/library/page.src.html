@@ -70,6 +70,7 @@ main{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;paddi
 .mk .acts a:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .mk .acts a.support{border-color:color-mix(in srgb,var(--s5) 60%,transparent)}
 .mk .credit{font-size:11px;color:var(--ink2);margin-top:5px;font-style:italic}
+.mk-check{font-size:11px;color:var(--s6);margin-top:4px}.mk-note{margin-top:5px;font-size:11px}
 .mk-ask{font-size:12px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
 .mk-ask div{margin:4px 0}
 @media (prefers-reduced-motion:reduce){.mk,.mk:hover{transition:none;transform:none}}
@@ -125,7 +126,7 @@ a{color:var(--accent)}
   </section>
   <section class="card makers" id="makers" aria-labelledby="mk-h">
     <h2 id="mk-h">The people who make the art</h2>
-    <p class="lede">For music, art and games the library looks for what people love and share most, and also does a lift-up pass for creators who are less known but loved by the people who find them. A creator is featured only if they welcome it, in their own words or through the open licence they chose, and haven't asked to be kept out of AI projects. Every count links to the page it came from.</p>
+    <p class="lede">For music, art and games the library looks for what people love and share most, and also does a lift-up pass for creators who are less known but loved by the people who find them. A creator is featured only if they welcome it, in their own words or through the open licence they chose, haven't asked to be kept out of AI projects, and pass a quick Mister Rogers check: nothing that demeans people. Every count links to the page it came from.</p>
     <div id="mk"></div>
   </section>
   <section class="card rows">
@@ -241,7 +242,9 @@ $('#studio').innerHTML = `<p class="note">Studio reads the same rows: a column o
   const card = c => `<article class="mk ${esc(c.pass)}" data-creator="${esc(c.creator)}">${thumb(c)}<div><b>${esc(c.name)}</b><span class="meta">${esc(c.kind)} · ${esc(c.licence)}${c.size === 'solo' ? ' · solo creator' : ''}</span>
     <div class="why">${why(c) || '<span class="meta">counts not gathered yet</span>'}</div>
     <div class="acts"><a href="${esc(c.homepage)}" target="_blank" rel="noopener">Visit ${esc(host(c.homepage))}</a>${c.links.split('|').filter(Boolean).filter(u => u !== c.homepage && u !== c.support).slice(0, 2).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(short(u))}</a>`).join('')}${c.support ? `<a class="support" href="${esc(c.support)}" target="_blank" rel="noopener">♥ Support them</a>` : ''}</div>
-    <div class="credit">Credit: ${esc(c.credit_line)}</div></div></article>`;
+    ${c.ai_ok === 'concerned' ? `<div class="meta mk-note">${cite(c.ai_evidence)}</div>` : ''}
+    <div class="credit">Credit: ${esc(c.credit_line)}</div>
+    ${c.check && c.check.result === 'clear' ? `<div class="mk-check" title="Searched: ${esc(c.check.searched)}. ${esc(c.check.finding)}">✓ Mister Rogers check, ${esc(c.check.checked_at)}</div>` : ''}</div></article>`;
   $('#mk').innerHTML =
     `<h3>Loved and shared <span class="chip ok">${C.loved.length}</span></h3><div class="mk-grid">${C.loved.map(card).join('')}</div>` +
     `<h3>Lift-up pass <span class="chip live">${C.lift.length}</span><span class="meta" style="font-weight:400">less reach, a lot of love from the people who find them</span></h3><div class="mk-grid">${C.lift.map(card).join('')}</div>` +

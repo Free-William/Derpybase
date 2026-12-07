@@ -83,6 +83,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   ok(await p.$$eval('#mk .mk', els => els.every(e => e.querySelector('.mk-thumb') && e.querySelector('.acts a[href^="https://"]') && e.querySelector('.credit'))), 'every card has a thumbnail or monogram, a link and a credit line');
   ok(await p.$$eval('#mk .mk .why a', els => els.length > 0 && els.every(a => a.href.startsWith('https://'))), 'every count links to its source');
   ok(await count('[data-ask=thefatrat]') === 1 && await count('#mk .mk[data-creator=thefatrat]') === 0, 'a creator who reserved AI use is not featured, and says how to ask');
+  ok(await count('#mk .mk-check') === cr.loved.length + cr.lift.length, 'every featured creator shows a passed Mister Rogers check');
+  ok(await count('#mk .mk[data-creator=kenney] .mk-note') === 1, 'a creator who spoke up about AI has their words on the card');
   ok(await count('#mk .support') === cr.loved.concat(cr.lift).filter(c => c.support).length, 'support links where the creator has one');
   ok(errs.length === 0, 'no page errors after all of it: ' + errs.join('; '));
   await b.close();

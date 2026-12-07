@@ -7,9 +7,12 @@ rows/creators.csv   one creator: credit fields, welcome + evidence (a URL and th
 rows/signals.csv    one love or reach signal: what it counts and the count at which it reads as "loved"
 rows/observations.csv one counted value: creator, signal, value, the page it came from, when
 rows/settings.csv   loved_love_min, loved_reach_min, lift_love_min, lift_reach_max, art_kinds
+rows/creator_rules.csv the general rule in words: include who already put themselves out there in a way that fits (C1),
+                    leave out who fails the Mister Rogers test (C2) or said no to AI (C3)
+rows/neighbour_checks.csv one quick controversy check per creator against C2: result, what was searched, sources
 
 A creator is featured only when they said yes (their own words or the open licence they chose), haven't said no to AI
-projects, and a person approved the row. Everyone else is listed with the reason and how to ask.
+projects, passed a neighbour check (nothing that demeans people), and a person approved the row. Everyone else is listed with the reason and how to ask.
 Run: python3 modules/library/creators.py   (prints both passes)
 """
 import datetime, math, os, re, sys
@@ -19,7 +22,8 @@ import library as L
 FIELDS = ['creator', 'name', 'kind', 'size', 'homepage', 'links', 'thumbnail', 'thumbnail_from', 'licence', 'credit_line',
           'welcome', 'welcome_evidence', 'ai_ok', 'ai_evidence', 'support', 'contact', 'status', 'found_by', 'checked_at']
 WELCOME = {'own-words', 'open-licence', 'reserved', 'unknown'}
-AI_OK = {'yes', 'no', 'unasked'}
+AI_OK = {'yes', 'no', 'unasked', 'concerned'}   # concerned: they spoke up about AI; we only credit and link
+RESULTS = {'clear', 'fail', 'unclear'}
 SIZES = {'solo', 'studio', 'org'}
 
 
@@ -28,6 +32,7 @@ class Book:
         self.lib = lib or L.Lib(base)
         b = base or L.ROWS
         self.creators, self.signals, self.obs = L.rows('creators', b), L.rows('signals', b), L.rows('observations', b)
+        self.rules, self.checks = L.rows('creator_rules', b), L.rows('neighbour_checks', b)
         self.set = {s['key']: s['value'] for s in self.lib.t['settings']}
 
     def num(self, k): return float(self.set[k])
@@ -44,7 +49,7 @@ def gate(book, c):
     if c['welcome'] not in WELCOME: return f'welcome must be one of {sorted(WELCOME)}'
     if c['ai_ok'] not in AI_OK: return f'ai_ok must be one of {sorted(AI_OK)}'
     if c['welcome'] != 'unknown' and 'https://' not in c['welcome_evidence']: return 'welcome evidence must cite the page it came from'
-    if c['ai_ok'] in ('yes', 'no') and 'https://' not in c['ai_evidence']: return 'an AI yes or no must cite the page it came from'
+    if c['ai_ok'] in ('yes', 'no', 'concerned') and 'https://' not in c['ai_evidence']: return 'an AI yes or no must cite the page it came from'
     if c['licence'] not in {l['licence'] for l in book.lib.t['licences']}: return f'licence {c["licence"]!r} has no row in licences.csv'
     if c['thumbnail'] and not c['thumbnail_from'].strip(): return 'a thumbnail must say where it comes from'
     if c.get('status') not in L.STATUSES: return f'status must be one of {sorted(L.STATUSES)}'
@@ -63,8 +68,25 @@ def gate_obs(book, o):
     return ''
 
 
+def gate_check(book, k):
+    """A neighbour check: a known creator, a result, what was searched; a fail names the lens it fails and cites a page."""
+    if k['creator'] not in {c['creator'] for c in book.creators}: return f'no creator {k["creator"]!r}'
+    if k['result'] not in RESULTS: return f'result must be one of {sorted(RESULTS)}'
+    if not k['searched'].strip(): return 'say what was searched, even when nothing was found'
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', k['checked_at']): return 'checked_at must be a date'
+    srcs = [u for u in k['sources'].split('|') if u]
+    if any(not u.startswith('https://') for u in srcs): return 'every source must be https'
+    if k['result'] == 'fail':
+        if not srcs: return 'a fail must cite the page that shows it'
+        lens = {x for r in book.rules if r['rule'] == 'C2' for x in r['lens'].split('|')}
+        if not k['lens'] or any(x not in lens for x in k['lens'].split('|')): return f'a fail must name the lens it fails, from {sorted(lens)}'
+    if sum(x['creator'] == k['creator'] for x in book.checks) > 1: return f'two checks for {k["creator"]!r}: keep the latest'
+    return ''
+
+
 def check(book):
     bad = [(c['creator'], gate(book, c)) for c in book.creators] + [(f"{o['creator']}:{o['signal']}", gate_obs(book, o)) for o in book.obs]
+    bad += [(f"check:{k['creator']}", gate_check(book, k)) for k in book.checks]
     return [b for b in bad if b[1]]
 
 
@@ -76,6 +98,10 @@ def featured(book, c):
     if c['welcome'] == 'unknown': return 'no word yet on whether they want this; ask first'
     use = {l['licence']: l['use'] for l in book.lib.t['licences']}.get(c['licence'])
     if use == 'refuse': return f'licence {c["licence"]} is refused'
+    k = next((k for k in book.checks if k['creator'] == c['creator']), None)
+    if not k: return 'no neighbour check yet (rule C2): search for anything that demeans people, and record what was found'
+    if k['result'] == 'fail': return 'fails the Mister Rogers test (rule C2): ' + k['finding']
+    if k['result'] == 'unclear': return 'neighbour check unclear, a person decides: ' + k['finding']
     return ''
 
 
@@ -94,7 +120,8 @@ def passes(book):
     loved, lift, ask = [], [], []
     for c in book.creators:
         why = featured(book, c); love, reach = scores(book, c['creator'])
-        card = dict(c, love=love, reach=reach, why_not=why)
+        k = next((k for k in book.checks if k['creator'] == c['creator']), {})
+        card = dict(c, love=love, reach=reach, why_not=why, check=k)
         if why: ask.append(card); continue
         small = (reach is not None and reach < book.num('lift_reach_max')) or (reach is None and c['size'] == 'solo')
         if love is not None and love >= book.num('lift_love_min') and small: card['pass'] = 'lift'; lift.append(card)
@@ -130,7 +157,7 @@ def save(book):
 
 
 def card_json(book):
-    p = passes(book); keep = ['creator', 'name', 'kind', 'size', 'homepage', 'links', 'thumbnail', 'thumbnail_from', 'licence', 'credit_line', 'support', 'contact', 'love', 'reach', 'pass', 'why_not', 'welcome', 'ai_ok']
+    p = passes(book); keep = ['creator', 'name', 'kind', 'size', 'homepage', 'links', 'thumbnail', 'thumbnail_from', 'licence', 'credit_line', 'support', 'contact', 'love', 'reach', 'pass', 'why_not', 'welcome', 'ai_ok', 'ai_evidence', 'check']
     S = {s['signal']: s for s in book.signals}
     ev = lambda c: [{'signal': o['signal'], 'unit': S[o['signal']]['unit'], 'kind': S[o['signal']]['kind'], 'value': float(o['value']), 'source': o['source'], 'note': o['note']} for o in book.obs if o['creator'] == c['creator']]
     return {k: [dict({x: c.get(x) for x in keep}, evidence=ev(c)) for c in v] for k, v in p.items()}

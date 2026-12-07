@@ -63,7 +63,8 @@ asks: *Based on free material from GAPMINDER.ORG, CC-BY LICENSE*.
 
 ## Music for Groovy
 
-`m21-bach` (433 Bach chorales as MusicXML) and `m21-ryans` (Ryan's Mammoth Collection, 1883, about a thousand fiddle
+`m21-bach` (410 Bach chorales as MusicXML: 408 compressed `.mxl` plus `bwv67.4.xml` and `bwv69.6.xml`, which the
+wheel ships uncompressed) and `m21-ryans` (Ryan's Mammoth Collection, 1883, 1,059 fiddle
 tunes in ABC) point into the music21 wheel on PyPI. `music.py` reads only each piece's header and writes
 `rows/pieces.csv` (dataset, path inside the archive, title, key, metre, voices, bars, format), so a player can list and
 pick without downloading everything. TheSession.org's tunes were proposed and **refused**: its licence forbids any

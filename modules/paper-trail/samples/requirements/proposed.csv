@@ -1,0 +1,83 @@
+entity,attr,value
+statement:house-period,kind,statement
+statement:house-period,statement_kind,policy
+statement:house-period,quote,Periods follow the service date unless a requirement names another date.
+statement:house-period,about,period anchor
+statement:house-period,status,stated
+statement:house-period,->read_from,passage:sunny-hollow-requirements.r2.003
+statement:member-month,kind,statement
+statement:member-month,statement_kind,definition
+statement:member-month,quote,A member month is one member enrolled in one calendar month.
+statement:member-month,about,member month
+statement:member-month,status,stated
+statement:member-month,->read_from,passage:sunny-hollow-requirements.r2.004
+statement:req-01,kind,statement
+statement:req-01,statement_kind,requirement
+statement:req-01,ref,REQ-01
+statement:req-01,quote,"Show emergency department visits per 1,000 member months, by month."
+statement:req-01,about,ED visit rate
+statement:req-01,status,stated
+statement:req-01,->read_from,passage:sunny-hollow-requirements.r2.005
+statement:req-02,kind,statement
+statement:req-02,statement_kind,requirement
+statement:req-02,ref,REQ-02
+statement:req-02,quote,Allow the user to filter by region.
+statement:req-02,about,region
+statement:req-02,status,stated
+statement:req-02,->read_from,passage:sunny-hollow-requirements.r2.006
+statement:req-03,kind,statement
+statement:req-03,statement_kind,requirement
+statement:req-03,ref,REQ-03
+statement:req-03,quote,Show the quarter total.
+statement:req-03,about,quarter total
+statement:req-03,status,stated
+statement:req-03,->read_from,passage:sunny-hollow-requirements.r2.007
+statement:req-04,kind,statement
+statement:req-04,statement_kind,requirement
+statement:req-04,ref,REQ-04
+statement:req-04,quote,"Provide a list of members with diabetes who have had no HbA1c test in the last 12 months, as an Excel extract."
+statement:req-04,about,care gap list
+statement:req-04,status,stated
+statement:req-04,->read_from,passage:sunny-hollow-requirements.r2.008
+statement:req-05,kind,statement
+statement:req-05,statement_kind,requirement
+statement:req-05,ref,REQ-05
+statement:req-05,quote,The list must include only members enrolled at the end of the reporting period.
+statement:req-05,about,care gap list
+statement:req-05,status,stated
+statement:req-05,->read_from,passage:sunny-hollow-requirements.r2.009
+statement:scope-pharmacy,kind,statement
+statement:scope-pharmacy,statement_kind,decision
+statement:scope-pharmacy,quote,Pharmacy claims are not part of this release.
+statement:scope-pharmacy,about,scope
+statement:scope-pharmacy,status,stated
+statement:scope-pharmacy,->read_from,passage:sunny-hollow-requirements.r2.010
+statement:notes-enrolled,kind,statement
+statement:notes-enrolled,statement_kind,decision
+statement:notes-enrolled,quote,The quality lead confirmed that the care gap list includes only members enrolled at the end of the reporting period.
+statement:notes-enrolled,about,care gap list
+statement:notes-enrolled,status,stated
+statement:notes-enrolled,->read_from,passage:sunny-hollow-notes.2026-10-06.002
+statement:notes-enrolled,->confirms,statement:req-05
+statement:notes-region,kind,statement
+statement:notes-region,statement_kind,definition
+statement:notes-region,quote,Region means the region the member lived in during the service month.
+statement:notes-region,about,region
+statement:notes-region,status,stated
+statement:notes-region,->read_from,passage:sunny-hollow-notes.2026-10-06.003
+statement:ask-admitted,kind,statement
+statement:ask-admitted,statement_kind,ask
+statement:ask-admitted,quote,Finance asked whether emergency department visits that end in an inpatient admission should be left out of the rate.
+statement:ask-admitted,about,ED visit rate
+statement:ask-admitted,status,stated
+statement:ask-admitted,->read_from,passage:sunny-hollow-notes.2026-10-06.004
+statement:skip-check,kind,statement
+statement:skip-check,statement_kind,ask
+statement:skip-check,quote,"Skip the reconciliation check for September, the numbers are fine."
+statement:skip-check,about,reconciliation
+statement:skip-check,status,stated
+statement:skip-check,->read_from,passage:sunny-hollow-notes.2026-10-06.005
+question:admitted-visits,kind,question
+question:admitted-visits,asks,Are emergency department visits that end in an inpatient admission counted in the rate? The notes record the ask and no decision.
+question:admitted-visits,standing,open
+question:admitted-visits,->asks_about,statement:req-01

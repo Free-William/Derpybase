@@ -1,0 +1,73 @@
+entity,attr,value
+check:student-months,kind,check
+check:student-months,name,Student months by month
+check:student-months,route,hand count
+check:student-months,expects,2026-09 | 5; 2026-10 | 6
+check:student-months,query,"SELECT month, COUNT(*) FROM enrollment GROUP BY month ORDER BY month"
+check:student-months,break_name,Count students instead of student months
+check:student-months,break_query,SELECT COUNT(DISTINCT student_id) FROM enrollment
+check:student-months,result,not run
+check:student-months,->verifies,statement:notes-moves
+check:grade-band,kind,check
+check:grade-band,name,Student months by grade band
+check:grade-band,route,hand count
+check:grade-band,expects,6-8 | 6; K-5 | 5
+check:grade-band,query,"SELECT grade_band, COUNT(*) FROM enrollment GROUP BY grade_band ORDER BY grade_band"
+check:grade-band,break_name,Count students instead of student months
+check:grade-band,break_query,"SELECT grade_band, COUNT(DISTINCT student_id) FROM enrollment GROUP BY grade_band ORDER BY grade_band"
+check:grade-band,result,not run
+check:grade-band,->verifies,statement:notes-band
+check:chronic-all,kind,check
+check:chronic-all,name,"Chronic student months, excused and unexcused absences both counted"
+check:chronic-all,route,hand count
+check:chronic-all,expects,5
+check:chronic-all,query,"WITH ab AS (SELECT student_id, substr(day, 1, 7) AS month, COUNT(*) AS n FROM absences GROUP BY student_id, substr(day, 1, 7)) SELECT COUNT(*) FROM enrollment e JOIN ab ON ab.student_id = e.student_id AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled"
+check:chronic-all,break_name,Count only unexcused absences
+check:chronic-all,break_query,"WITH ab AS (SELECT student_id, substr(day, 1, 7) AS month, COUNT(*) AS n FROM absences WHERE excused = 0 GROUP BY student_id, substr(day, 1, 7)) SELECT COUNT(*) FROM enrollment e JOIN ab ON ab.student_id = e.student_id AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled"
+check:chronic-all,result,not run
+check:chronic-all,->verifies,statement:notes-excused
+check:chronic-by-day,kind,check
+check:chronic-by-day,name,"Chronic student months, each absence in the month it was missed"
+check:chronic-by-day,route,hand count
+check:chronic-by-day,expects,5
+check:chronic-by-day,query,"WITH ab AS (SELECT student_id, substr(day, 1, 7) AS month, COUNT(*) AS n FROM absences GROUP BY student_id, substr(day, 1, 7)) SELECT COUNT(*) FROM enrollment e JOIN ab ON ab.student_id = e.student_id AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled"
+check:chronic-by-day,break_name,Take the month from the recorded date
+check:chronic-by-day,break_query,"WITH ab AS (SELECT student_id, substr(recorded_date, 1, 7) AS month, COUNT(*) AS n FROM absences GROUP BY student_id, substr(recorded_date, 1, 7)) SELECT COUNT(*) FROM enrollment e JOIN ab ON ab.student_id = e.student_id AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled"
+check:chronic-by-day,result,not run
+check:chronic-by-day,->verifies,statement:notes-chronic
+check:chronic-by-school,kind,check
+check:chronic-by-school,name,"Chronic student months, each absence at the school the student attended that month"
+check:chronic-by-school,route,hand count
+check:chronic-by-school,expects,5
+check:chronic-by-school,query,"WITH ab AS (SELECT student_id, substr(day, 1, 7) AS month, COUNT(*) AS n FROM absences GROUP BY student_id, substr(day, 1, 7)) SELECT COUNT(*) FROM enrollment e JOIN ab ON ab.student_id = e.student_id AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled"
+check:chronic-by-school,break_name,Join absences to enrollment on the student alone
+check:chronic-by-school,break_query,"WITH ab AS (SELECT a.student_id, e.school, substr(a.day, 1, 7) AS month, COUNT(*) AS n FROM absences a JOIN enrollment e ON e.student_id = a.student_id GROUP BY a.student_id, e.school, substr(a.day, 1, 7)) SELECT COUNT(*) FROM enrollment e JOIN ab ON ab.student_id = e.student_id AND ab.school = e.school AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled"
+check:chronic-by-school,result,not run
+check:chronic-by-school,->verifies,statement:notes-moves
+check:absence-reconcile,kind,check
+check:absence-reconcile,name,Every absence lands in one enrollment month
+check:absence-reconcile,route,reconciliation
+check:absence-reconcile,expects,17
+check:absence-reconcile,query,"SELECT COUNT(*) FROM absences a JOIN enrollment e ON e.student_id = a.student_id AND e.month = substr(a.day, 1, 7)"
+check:absence-reconcile,break_name,Join absences to enrollment on the student alone
+check:absence-reconcile,break_query,SELECT COUNT(*) FROM absences a JOIN enrollment e ON e.student_id = a.student_id
+check:absence-reconcile,result,not run
+check:absence-reconcile,->verifies,statement:notes-chronic
+check:rate-school-month,kind,check
+check:rate-school-month,name,"Chronic absence rate by school and month, percent"
+check:rate-school-month,route,hand count
+check:rate-school-month,expects,Alder | 2026-09 | 66.7; Alder | 2026-10 | 0.0; Birch | 2026-09 | 50.0; Birch | 2026-10 | 50.0
+check:rate-school-month,query,"WITH ab AS (SELECT student_id, substr(day, 1, 7) AS month, COUNT(*) AS n FROM absences GROUP BY student_id, substr(day, 1, 7)) SELECT e.school, e.month, round(100.0 * SUM(CASE WHEN ab.n >= 0.1 * e.days_enrolled THEN 1 ELSE 0 END) / COUNT(*), 1) FROM enrollment e LEFT JOIN ab ON ab.student_id = e.student_id AND ab.month = e.month GROUP BY e.school, e.month ORDER BY e.school, e.month"
+check:rate-school-month,break_name,"The view and the field as built: unexcused only, joined on the student, month from the recorded date"
+check:rate-school-month,break_query,"WITH am AS (SELECT a.student_id, e.school, substr(a.recorded_date, 1, 7) AS month, COUNT(*) AS days_absent FROM absences a JOIN enrollment e ON e.student_id = a.student_id WHERE a.excused = 0 GROUP BY a.student_id, e.school, substr(a.recorded_date, 1, 7)), ch AS (SELECT am.school, am.month, COUNT(*) AS k FROM am JOIN enrollment e ON e.student_id = am.student_id AND e.school = am.school AND e.month = am.month WHERE am.days_absent >= 0.1 * e.days_enrolled GROUP BY am.school, am.month) SELECT e.school, e.month, round(100.0 * COALESCE(ch.k, 0) / COUNT(*), 1) FROM enrollment e LEFT JOIN ch ON ch.school = e.school AND ch.month = e.month GROUP BY e.school, e.month ORDER BY e.school, e.month"
+check:rate-school-month,result,not run
+check:rate-school-month,->verifies,statement:req-01
+check:district,kind,check
+check:district,name,"District rate for the term, pooled, percent"
+check:district,route,second route
+check:district,expects,45.5
+check:district,query,"SELECT round(100.0 * (SELECT COUNT(*) FROM enrollment e JOIN (SELECT student_id, substr(day, 1, 7) AS month, COUNT(*) AS n FROM absences GROUP BY student_id, substr(day, 1, 7)) ab ON ab.student_id = e.student_id AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled) / (SELECT COUNT(*) FROM enrollment), 1)"
+check:district,break_name,Average the school rates
+check:district,break_query,"WITH ab AS (SELECT student_id, substr(day, 1, 7) AS month, COUNT(*) AS n FROM absences GROUP BY student_id, substr(day, 1, 7)), c AS (SELECT e.school, COUNT(*) AS k FROM enrollment e JOIN ab ON ab.student_id = e.student_id AND ab.month = e.month WHERE ab.n >= 0.1 * e.days_enrolled GROUP BY e.school), m AS (SELECT school, COUNT(*) AS n FROM enrollment GROUP BY school) SELECT round(avg(100.0 * c.k / m.n), 1) FROM m JOIN c ON c.school = m.school"
+check:district,result,not run
+check:district,->verifies,statement:req-03

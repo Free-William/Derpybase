@@ -1,0 +1,11 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+queue,Decision queue,board,mapping,fit,name|hold_reason|%evidence_cover|against|note,,,"empty=Each mapping from a requirement to the field or visual built for it: proposed, clean or held."
+matrix,Mapping matrix,table,mapping,,name|wording|definition|fit|~fit|hold_reason|properties|against|note,,fit,empty=The requirement on one side and the field or visual on the other.
+lineage,Lineage,tree,dataset,,grain|columns|fields,,,"link=fed_by;empty=The SQL as datasets and what feeds what."
+targets,Fields and visuals,table,target,,name|target_kind|expression|dataset|serves,,target_kind,"empty=The semantic layer's fields and the mockup's elements."
+columns,Columns,table,column,,name|dataset|data_type,,dataset,empty=Each column a view reads or gives.
+dash,Dashboard,tiles,tile,,name|mark,basis == 'requirements',,value=shown;held=why_held;empty=The design from the requirements. A tile is drawn only when its mapping is clean and its check has passed; any other tile says why.
+mock,The mockup's design,tiles,tile,,name|mark,basis == 'mockup',,"value=shown;held=why_held;empty=The design read off the mockup, written only after the design from the requirements was sealed."
+designs,Designs,table,design|tile,,name|basis|sealed|tiles|drawn|design|mark|mapping|check|certified|questions,,,empty=Each design and its tiles.
+s2t,Source to target,doc,design,,,,,"doc=s2t;empty=For each design: every tile with its requirement, the field built for it, the quoted evidence and the check."
+ask,Request to the owner,doc,dataset,,,,,"doc=ask;empty=For each view with held fields: what to ask its owner, in quoted lines and proved numbers."

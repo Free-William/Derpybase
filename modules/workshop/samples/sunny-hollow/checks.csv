@@ -1,0 +1,55 @@
+entity,attr,value
+check:member-months,kind,check
+check:member-months,name,Member months by month
+check:member-months,route,hand count
+check:member-months,expects,2026-07 | 5; 2026-08 | 5; 2026-09 | 6
+check:member-months,query,"SELECT month, COUNT(*) FROM eligibility GROUP BY month ORDER BY month"
+check:member-months,break_name,Count members instead of member months
+check:member-months,break_query,SELECT COUNT(DISTINCT member_id) FROM eligibility
+check:member-months,result,not run
+check:member-months,->verifies,statement:member-month
+check:ed-visits,kind,check
+check:ed-visits,name,ED visits counted in the quarter
+check:ed-visits,route,hand count
+check:ed-visits,expects,7
+check:ed-visits,query,"SELECT COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) WHERE c.ed_visit = 1"
+check:ed-visits,break_name,Join claims to eligibility on the member alone
+check:ed-visits,break_query,SELECT COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id WHERE c.ed_visit = 1
+check:ed-visits,result,not run
+check:ed-visits,->verifies,statement:req-01
+check:ed-by-month,kind,check
+check:ed-by-month,name,ED visits by service month
+check:ed-by-month,route,hand count
+check:ed-by-month,expects,2026-07 | 3; 2026-08 | 2; 2026-09 | 2
+check:ed-by-month,query,"SELECT e.month, COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) WHERE c.ed_visit = 1 GROUP BY e.month ORDER BY e.month"
+check:ed-by-month,break_name,Take the month from the paid date
+check:ed-by-month,break_query,"SELECT substr(paid_date, 1, 7), COUNT(*) FROM claims WHERE ed_visit = 1 GROUP BY substr(paid_date, 1, 7) ORDER BY substr(paid_date, 1, 7)"
+check:ed-by-month,result,not run
+check:ed-by-month,->verifies,statement:house-period
+check:quarter,kind,check
+check:quarter,name,"Quarter rate per 1,000, pooled"
+check:quarter,route,second route
+check:quarter,expects,437.5
+check:quarter,query,"SELECT round(1000.0 * (SELECT COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) WHERE c.ed_visit = 1) / (SELECT COUNT(*) FROM eligibility), 1)"
+check:quarter,break_name,Average the three monthly rates
+check:quarter,break_query,"WITH mm AS (SELECT month, COUNT(*) AS m FROM eligibility GROUP BY month), ed AS (SELECT e.month, COUNT(*) AS v FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) WHERE c.ed_visit = 1 GROUP BY e.month) SELECT round(avg(1000.0 * ed.v / mm.m), 1) FROM mm JOIN ed ON ed.month = mm.month"
+check:quarter,result,not run
+check:quarter,->verifies,statement:req-03
+check:reconcile,kind,check
+check:reconcile,name,Every ED claim is counted or listed
+check:reconcile,route,reconciliation
+check:reconcile,expects,8
+check:reconcile,query,"SELECT (SELECT COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) WHERE c.ed_visit = 1) + (SELECT COUNT(*) FROM claims c WHERE c.ed_visit = 1 AND NOT EXISTS (SELECT 1 FROM eligibility e WHERE e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7)))"
+check:reconcile,break_name,Drop a claim outside enrollment without listing it
+check:reconcile,break_query,"SELECT COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) WHERE c.ed_visit = 1"
+check:reconcile,result,not run
+check:reconcile,->verifies,statement:req-01
+check:region,kind,check
+check:region,name,"ED visits in the quarter, North then South"
+check:region,route,hand count
+check:region,expects,North | 3; South | 4
+check:region,query,"SELECT e.region, COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) WHERE c.ed_visit = 1 GROUP BY e.region ORDER BY e.region"
+check:region,break_name,Use the member's latest region
+check:region,break_query,"WITH last AS (SELECT member_id, region FROM eligibility e1 WHERE month = (SELECT MAX(month) FROM eligibility e2 WHERE e2.member_id = e1.member_id)) SELECT l.region, COUNT(*) FROM claims c JOIN eligibility e ON e.member_id = c.member_id AND e.month = substr(c.service_date, 1, 7) JOIN last l ON l.member_id = c.member_id WHERE c.ed_visit = 1 GROUP BY l.region ORDER BY l.region"
+check:region,result,not run
+check:region,->verifies,statement:notes-region

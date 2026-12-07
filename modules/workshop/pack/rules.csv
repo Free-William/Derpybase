@@ -1,0 +1,7 @@
+attr,from,to,requires,message,mode
+fit,*,clean,"count_in('backs', 'property', 'grain') > 0 and count_in('backs', 'property', 'unit') > 0 and count_in('backs', 'property', 'period anchor') > 0 and count_in('backs', 'property', 'filters') > 0","a report mapping is clean only with approved, quoted evidence on meaning, grain, unit, period anchor and filters",guard
+sealed,(new),open,"basis == 'requirements' or get(out('after'), 'sealed') == 'sealed'",a design from the mockup starts only after the design from requirements is sealed,
+sealed,open,sealed,incoming('part_of') > 0,a design is sealed with its tiles in it,
+mark,(new),*,"get(out('part_of'), 'sealed') == 'open'",a tile joins a design that is still open: a sealed design takes no new tiles,
+mark,*,*,"get(out('part_of'), 'sealed') == 'open'",a sealed design doesn't change,
+basis,*,*,1 == 0,a design keeps the basis it was drawn from,

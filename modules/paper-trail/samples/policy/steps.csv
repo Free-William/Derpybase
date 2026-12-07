@@ -1,0 +1,11 @@
+at,command,args
+2025-09-20T09:00,read,"inputs/travel-policy-2025.md --doc travel-policy --rev 2025 --name ""Staff travel policy"" --type policy --owner ""Finance Manager"" --saved 2025-09-15 --received 2025-09-20"
+2026-09-21T09:00,read,"inputs/travel-policy-2026.md --doc travel-policy --rev 2026 --name ""Staff travel policy"" --type policy --owner ""Finance Manager"" --saved 2026-09-14 --received 2026-09-21"
+2026-09-21T10:00,take,"proposed.csv --ai --source ""assistant, first reading"""
+2026-09-22T09:00,approve,"@proposed.csv --source ""office manager at the desk"""
+2026-09-22T09:10,set,"statement:mileage-2025 status=superseded --source ""office manager at the desk"""
+2026-09-22T09:11,set,"statement:receipts-2025 status=superseded --source ""office manager at the desk"""
+2026-09-22T09:12,set,"statement:deadline-2025 status=superseded --source ""office manager at the desk"""
+2026-09-22T09:13,set,"statement:receipts-2026 status=""in dispute"" --source ""office manager at the desk"""
+2026-09-22T09:14,set,"statement:receipts-checklist status=""in dispute"" --source ""office manager at the desk"""
+2026-09-23T09:00,take,"planted.csv --ai --source ""assistant, careless second pass"""

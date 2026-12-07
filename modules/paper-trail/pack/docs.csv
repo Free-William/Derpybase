@@ -1,0 +1,9 @@
+doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text
+appendix,Statements appendix,revision,top,,h1,,,,,{name}
+appendix,Statements appendix,revision,,top,small,,,,,Received {received} · {file} · fingerprint {fingerprint}
+appendix,Statements appendix,revision,,top,h2,,statements > 0,,,In force
+appendix,Statements appendix,revision,,top,li,statement,revision == parent() and in_force != '',,,"{coalesce(ref, about)}: “{quote}” ({get(passage, 'where')}; {status})"
+appendix,Statements appendix,revision,,top,h2,,,,,In dispute
+appendix,Statements appendix,revision,,top,li,statement,revision == parent() and status == 'in dispute',,,"{coalesce(ref, about)}: “{quote}” ({get(passage, 'where')})"
+appendix,Statements appendix,revision,,top,h2,,,,,No longer in force
+appendix,Statements appendix,revision,,top,li,statement,revision == parent() and (status == 'superseded' or status == 'withdrawn'),,,"{coalesce(ref, about)}: “{quote}” ({get(passage, 'where')}; {status})"

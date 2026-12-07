@@ -12,6 +12,10 @@ A pack is a folder of CSVs and nothing else:
   views.csv       id,label,kind,entity_kind,group_by,columns,filter,sort,extra
   docs.csv        doc,label,subject_kind,id,under,block,kind,filter,rank,limit,text   (optional) documents written
                   from approved rows for one chosen entity, the subject: a resume for one posting, say
+  app.csv may carry `extends`, the folder of a pack this one stacks on (relative to this pack). The lower pack's
+                  files are read first and this pack's are laid over them under the depth rule below: it may add
+                  fields, widen a field's allowed values, add rules, computed fields and documents, and add or replace
+                  views. It can never change what a field means. So a profile is a few CSVs on a general pack.
   *.depth.csv     (optional) app.depth.csv, dictionary.depth.csv, computed.depth.csv, views.depth.csv: the fields
                   and views that go with a pack's synthetic sample depth (invented extra fields and rows that make the
                   sample worth exploring). Kept apart from the app definition, like make_sample.py and rows.csv, and
@@ -29,7 +33,8 @@ coalesce(a, b, ...), iff(cond, a, b), num(x), incoming(kind), count_in(kind[, at
 sum_in(kind, attr[, fattr, fvalue]), out(kind) (the target of this entity's link of that kind), hours(a, b),
 get(entity, attr), concat(a, b, ...), since(attr) (when the current value of attr was learned: the store's clock),
 count_out(kind[, attr, value]) (this entity's links of that kind, optionally only to targets whose attr is value),
-month(date) ('2023-03-13' -> 'Mar 2023').
+month(date) ('2023-03-13' -> 'Mar 2023'),
+found(quote, text) (the quote stands in the text word for word, so a rule can refuse a paraphrase).
 shell.html implements the same language for the browser; test_rowapp.py checks that both agree.
 Documents add three functions that only mean something beside a subject: wanted(kind) (the subject links to this
 entity), overlap(mine, theirs) (how many of this entity's `mine` targets the subject links to by `theirs`) and
@@ -41,6 +46,7 @@ import datetime as dt
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -66,7 +72,7 @@ class Expr:
           ast.Mult, ast.Div, ast.Compare, ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Name, ast.Load,
           ast.Constant, ast.Call)
     FUNCS = {"today", "days", "hours", "coalesce", "iff", "num", "incoming", "count_in", "sum_in", "out", "get", "concat", "since", "count_out", "month",
-             "wanted", "overlap", "parent", "abs", "param", "me"}
+             "wanted", "overlap", "parent", "abs", "param", "me", "found"}
 
     def __init__(self, src):
         self.src = src
@@ -176,6 +182,9 @@ def call(f, a, e, c):
         return num(c.get("app", {}).get(a[0], ""))
     if f == "since":
         return e.get("_since", {}).get(a[0], "")
+    if f == "found":   # is the quote in the text, word for word? Runs of spaces, tabs and line ends count as one space
+        q, text = (" ".join(x for x in re.split(r"[ \t\r\n]+", str(v)) if x) for v in a[:2])
+        return bool(q) and q in text
     if f == "coalesce":
         return next((x for x in a if x not in ("", None)), "")
     if f == "iff":
@@ -378,7 +387,8 @@ def transition_gate(conn, staged, rules, today, terms=None, computed=None, app=N
             starts = [x for x in rules if x["attr"] == r["attr"] and x["from"] == "(new)" and x.get("mode") != "guard"]
             if starts and not any(x["to"] in (r["value"], "*") and (not x["requires"] or
                                   Expr(x["requires"])(after.get(r["entity"], {}), ctx)) for x in starts):
-                held.append((r, "a new record can't start with %s %r" % (r["attr"], r["value"])))
+                why = next((x["message"] for x in starts if x["to"] in (r["value"], "*") and x.get("message")), "")
+                held.append((r, why or "a record can't start with %s %r" % (r["attr"], r["value"])))
                 continue
             bad = next((x for x in rules if x["attr"] == r["attr"] and x["from"] == "(new)" and x.get("mode") == "guard"
                         and x["to"] in (r["value"], "*") and not Expr(x["requires"])(after.get(r["entity"], {}), ctx)), None)
@@ -418,39 +428,61 @@ def transition_gate(conn, staged, rules, today, terms=None, computed=None, app=N
     return keep, held
 
 
+def lay_dictionary(base, over, name, what):
+    """Lay one dictionary over another: a layer may add fields or widen a field's allowed values, nothing else."""
+    out = list(base)
+    for d in over:
+        b = next((x for x in out if x["attr"] == d["attr"]), None)
+        if b is None:
+            out.append(d)
+            continue
+        same = all(b[k2] == d[k2] for k2 in b if k2 != "allowed")
+        if not (same and b["allowed"] and set(b["allowed"].split("|")) <= set(d["allowed"].split("|"))):
+            raise SystemExit("%s changes %s; %s may only add fields or widen allowed values" % (name, d["attr"], what))
+        out = [d if x is b else x for x in out]
+    return out
+
+
+def lay_views(base, over):
+    """A view with an existing id replaces that view where it stands; new ones follow."""
+    dv = {v["id"]: v for v in over}
+    return [dv.pop(v["id"], v) for v in base] + list(dv.values())
+
+
+def load_pack(pack, seen=()):
+    """A pack's definition, with every pack it extends (app.csv `extends`) read first and this one laid over it."""
+    pack = os.path.abspath(pack)
+    if pack in seen:
+        raise SystemExit("packs extend each other in a circle: %s" % " -> ".join(seen + (pack,)))
+    app = {r["key"]: r["value"] for r in read_csv(os.path.join(pack, "app.csv"))}
+    mine = [read_csv(os.path.join(pack, n + ".csv"), required=False) for n in ("dictionary", "rules", "computed", "views", "docs")]
+    if not app.get("extends"):
+        if not mine[0] or not mine[3]:
+            raise SystemExit("missing pack file: %s" % os.path.join(pack, "dictionary.csv" if not mine[0] else "views.csv"))
+        return (app,) + tuple(mine)
+    below = load_pack(os.path.join(pack, app.pop("extends")), seen + (pack,))
+    return (dict(below[0], **app), lay_dictionary(below[1], mine[0], os.path.join(pack, "dictionary.csv"), "a pack that extends another"),
+            below[2] + mine[1], below[3] + mine[2], lay_views(below[4], mine[3]), below[5] + mine[4])
+
+
 def build(pack, rows_dir=None):
     """rows_dir: a folder holding someone's own rows.csv (and, optionally, an app.csv whose keys win over the
     pack's), so one app definition serves many stores. Default: the pack's own sample rows."""
     rows_dir = rows_dir or pack
-    app = {r["key"]: r["value"] for r in read_csv(os.path.join(pack, "app.csv"))}
+    app, dictionary, rules, computed, views, docs = load_pack(pack)
     if rows_dir != pack:
         app.update({r["key"]: r["value"] for r in read_csv(os.path.join(rows_dir, "app.csv"), required=False)})
-    dictionary = read_csv(os.path.join(pack, "dictionary.csv"))
     rows = read_csv(os.path.join(rows_dir, "rows.csv"))
     for r in rows:   # the kernel keeps one UTC shape (YYYY-MM-DDTHH:MMZ); packs may leave the Z implied
         if r["learned_at"] and not r["learned_at"].endswith("Z"):
             r["learned_at"] += "Z"
-    rules = read_csv(os.path.join(pack, "rules.csv"), required=False)
-    computed = read_csv(os.path.join(pack, "computed.csv"), required=False)
-    views = read_csv(os.path.join(pack, "views.csv"))
-    docs = read_csv(os.path.join(pack, "docs.csv"), required=False)
     if rows_dir == pack:   # the sample's depth layer: its own fields and views, never mixed into someone's own rows
         dpath = lambda n: os.path.join(pack, n + ".depth.csv")
         app.update({r["key"]: r["value"] for r in read_csv(dpath("app"), required=False)})
-        base = {d["attr"]: d for d in dictionary}
-        for d in read_csv(dpath("dictionary"), required=False):
-            b = base.get(d["attr"])
-            if b is None:
-                dictionary = dictionary + [d]
-                continue
-            same = all(b[k] == d[k] for k in b if k != "allowed")
-            if not (same and b["allowed"] and set(b["allowed"].split("|")) <= set(d["allowed"].split("|"))):
-                raise SystemExit("dictionary.depth.csv changes %s; depth may only add fields or widen allowed values"
-                                 % d["attr"])
-            dictionary = [d if x is b else x for x in dictionary]
+        dictionary = lay_dictionary(dictionary, read_csv(dpath("dictionary"), required=False), "dictionary.depth.csv",
+                                    "depth")
         computed = computed + read_csv(dpath("computed"), required=False)
-        dv = {v["id"]: v for v in read_csv(dpath("views"), required=False)}
-        views = [dv.pop(v["id"], v) for v in views] + list(dv.values())
+        views = lay_views(views, read_csv(dpath("views"), required=False))
     today = app.get("today") or dt.datetime.now(dt.timezone.utc).date().isoformat()   # UTC, as batches are stamped
     for r in computed:
         Expr(r["expr"])

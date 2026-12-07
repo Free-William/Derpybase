@@ -1,0 +1,10 @@
+id,label,kind,entity_kind,group_by,columns,filter,sort,extra
+register,Register,table,statement,,ref|quote|statement_kind|about|status|~status|read_at|rivals|questions,,read_at,"empty=Every statement drawn from your documents, each with its exact words and where it was read. Read a document in, then take an assistant's rows or add your own."
+standing,Where statements stand,board,statement,status,ref|quote|read_at,,,empty=Statements by where they stand. A statement starts as stated and moves only with something to point at.
+force,In force by kind,bars,statement,statement_kind,,in_force != '',,"empty=What is in force today, counted by kind."
+disputes,Side by side,table,statement,,about|ref|quote|read_at|status,rivals > 0,about,empty=Statements that disagree with each other are kept side by side here until a decision settles them. None do.
+questions,Questions,table,question,,asks|subject|standing|answer,,standing,empty=A gap in the documents is held here as a question. Only an answer from outside closes one.
+documents,Documents,table,document,,name|doc_type|owner|revisions,,name,"empty=No documents yet. Read one in: paper_trail.py read FILE"
+revisions,Revisions,table,revision,,name|document|saved|received|passages|statements|file,,-saved,empty=Each copy of a document that arrived is a revision with its own fingerprint.
+passages,Reading cover,board,passage,reading,where|text|drawn,,,empty=Every passage that was read. One nothing was drawn from is still listed so you can see it was read.
+appendix,Statements appendix,doc,revision,,,,,"doc=appendix;empty=An appendix for each revision, written from approved statements only, each line citing its passage."

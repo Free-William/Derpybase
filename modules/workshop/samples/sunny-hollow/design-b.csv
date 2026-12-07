@@ -1,0 +1,43 @@
+entity,attr,value
+design:b,kind,design
+design:b,name,Design read off the mockup
+design:b,basis,mockup
+design:b,sealed,open
+design:b,->after,design:a
+tile:b-rate,kind,tile
+tile:b-rate,name,"ED visits per 1,000 member months"
+tile:b-rate,slot,0 0 .7 .7
+tile:b-rate,->part_of,design:b
+tile:b-rate,->draws,mapping:ed-rate
+tile:b-rate,mark,bar
+tile:b-county,kind,tile
+tile:b-county,name,County
+tile:b-county,slot,.7 0 .3 .35
+tile:b-county,->part_of,design:b
+tile:b-county,->draws,mapping:region-filter
+tile:b-county,mark,filter
+tile:b-total,kind,tile
+tile:b-total,name,Quarter total
+tile:b-total,slot,.7 .35 .3 .35
+tile:b-total,->part_of,design:b
+tile:b-total,->draws,mapping:quarter-rate
+tile:b-total,->proved_by,check:quarter
+tile:b-total,mark,number
+tile:b-link,kind,tile
+tile:b-link,name,Diabetes care gap extract
+tile:b-link,slot,0 .7 1 .3
+tile:b-link,->part_of,design:b
+tile:b-link,->draws,mapping:care-gap-list
+tile:b-link,mark,link
+question:total-or-rate,kind,question
+question:total-or-rate,asks,"The mockup's tile is labelled Quarter total and REQ-03 says to show the quarter total, but the measure is a rate per 1,000. Is the tile the quarter's rate, or a count of visits?"
+question:total-or-rate,standing,open
+question:total-or-rate,->asks_about,tile:b-total
+question:list-or-link,kind,question
+question:list-or-link,asks,"The design from the requirements puts the care gap list on the page; the mockup shows only a link to an extract, which is what REQ-04 asks for. Is the list wanted on the page as well?"
+question:list-or-link,standing,open
+question:list-or-link,->asks_about,tile:b-link
+question:denominator,kind,question
+question:denominator,asks,"The design from the requirements shows member months beside the rate, so a reader can see what the rate is over. The mockup doesn't. Keep it?"
+question:denominator,standing,open
+question:denominator,->asks_about,tile:a-mm

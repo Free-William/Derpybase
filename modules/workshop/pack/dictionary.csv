@@ -1,0 +1,12 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this row is about,code,,document|revision|passage|statement|question|target|mapping|evidence|check|dataset|column|report|design|tile,,Paper Trail
+target_kind,What sort of thing was built to satisfy a statement,code,,setting|rule|control|budget line|feature|other|semantic field|visual,,whoever built it
+property,Which property of the fit a piece of evidence speaks to,code,,meaning|grain|unit|period anchor|filters,,the reader
+hold_reason,Why a mapping is held,code,,definition mismatch|same name different meaning|nothing built|statement not in force|not decided|grain mismatch|period anchor mismatch|relationship not shown|missing filter|built on a held field,it isn't held,the desk
+data_type,A column's type as the SQL gives it,text,,,the SQL doesn't say,the SQL
+grain,What one row of a dataset is,text,,,not stated,whoever owns the dataset
+basis,What a design was drawn from,code,,requirements|mockup,,the designer
+sealed,Whether a design is still open to change. A sealed design is a record of what its designer thought before seeing anything else,code,,open|sealed,,the desk
+mark,How a tile draws its value,code,,bar|number|table|filter|link,,the designer
+slot,"Where a tile sits on the page: left, top, width and height as fractions of it",text,,,,the designer
+by,"The column a tile breaks its measure down by, as dataset.column",text,,,it shows one value,the designer

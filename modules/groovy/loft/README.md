@@ -19,7 +19,7 @@ The second clip is the same studio [built again by prompts](#built-again-by-prom
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 377 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 400 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
 
 ## What it has
 
@@ -178,6 +178,40 @@ Sonnet, Haiku and Opus in turn. What came back, kept as it came:
   the ask. "Saw only the note and the rows" is what each agent was told, not something that was enforced.
 - The team read the draft while it ran. Their bigger ideas (answers that miss on purpose, hearing one sound alone,
   splitting the two-part asks) need the early asks run again and are kept for a third script.
+
+## More songs
+
+A song is rows, so another kind of music is another set of rows. The Browser lists four: the first song, **House**,
+**Techno** and **Dense**. Picking one swaps the song's rows in as one edit, held to the rules like any other, and
+Undo brings the last one back. The panels and the kit stay as they are, so a song opens on the studio the talk run
+built as well.
+
+Each of the three was asked for in a short script ([`receipt/songs/`](receipt/songs)), written down first and
+answered by fresh agents through the same gate, starting from the first run's empty studio:
+
+| Song | What was asked for | What came back |
+|---|---|---|
+| House | set up, the loops, lay it out, make it move, then three asks about loudness | 124 bpm, 60 bars, 1,920 notes: four on the floor, off-beat bass, Am7 to Dm9 stabs, a breakdown, a lead on the return |
+| Techno | set up, the loops, lay it out, make it move, then one ask about loudness | 134 bpm, 64 bars, 2,610 notes: loops of 12, 16, 24 and 32 steps that line up again only every six bars, parts entering one at a time, a break without the kick |
+| Dense | set up, the parts, lay it out, finish the mix | 150 bpm, 76 bars, 6,236 notes: eleven voices, two new sampler instruments (a pluck and a bell), sixteen loops, voices entering like a round |
+
+Sixteen asks were accepted, fifteen on the first try (the house set-up put three tracks in a group that did not exist
+and was refused once). What came back, kept as it came:
+
+- **Nobody has heard these.** Every check is the rules, a note count and an offline render's level.
+- The finished house and techno songs measured far quieter than the first song (rms 0.02 and 0.045 against 0.13).
+  Asked to fix it, one agent raised every fader to its cap and gained 2 dB; the other pushed the master's three tone
+  bands up 6 dB each as a volume knob. The studio had no make-up gain anywhere. That was the studio's gap, so the
+  song volume dial now goes to 4 instead of 1, a render follows that dial, and the output ends in a soft ceiling
+  that leaves anything under 0.8 alone. Asked again, the house agent turned the dial all the way up and the song sat
+  on the ceiling; asked once more it settled at 2. The three songs now read rms 0.06 to 0.12 in their full
+  sections with peaks at or under 0.82.
+- The techno "synth that opens and closes" was read as the bass, which got a filter and a sweep. The riff got none.
+- The house build opens the chords with the strip's high band, because a sound's filter is not a dial automation can
+  reach.
+- The house and techno runs kept the first song's four loops and wrote over or beside them, so a few old loops sit
+  unused in the Browser.
+- The dense piece has no real ending: it stops after bar 76 and the bell rings on.
 
 ## What the page replays
 

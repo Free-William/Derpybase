@@ -57,6 +57,28 @@ jobs:
         run: ~/.derpybase/venv/bin/python ~/.derpybase/app/installer/extras.py --scan
       - name: Tests (with the installed Python, so the Postgres test runs)
         run: cd ~/.derpybase/app && ../venv/bin/python -m unittest installer/test_installer.py -v
+      - name: An agent's install comes straight back, Home runs in the background, two computers connect (Habitat 1000)
+        env:
+          CI: ""
+          DERPY_AGENT: "1"
+        run: |
+          T="$RUNNER_TEMP/agent"
+          export DERPY_HOME="$T/home" DERPY_WORK="$T/work" DERPY_BIN="$T/bin"
+          sh installer/install.sh --source "$PWD" --core < /dev/null
+          D="$T/bin/derpy"
+          $D start
+          $D stop
+          mkdir -p "$T/drive"
+          $D connect --folder "$T/drive" --name derpy
+          DERPY_HOME="$T/home2" DERPY_WORK="$T/work2" $D connect --join --folder "$T/drive" --name beast
+          a=$($D connected --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['digest'], d['held'])")
+          b=$(DERPY_HOME="$T/home2" DERPY_WORK="$T/work2" $D connected --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['digest'], d['held'])")
+          echo "derpy: $a   beast: $b"
+          test "$a" = "$b"
+          $D link-tick
+          $D agents codex
+          $D disconnect
+          DERPY_HOME="$T/home2" DERPY_WORK="$T/work2" $D disconnect
       - name: Uninstall leaves the workspace
         run: |
           ~/.local/bin/derpy uninstall
@@ -116,6 +138,35 @@ jobs:
           Push-Location $App
           & $Py -m unittest installer/test_installer.py -v; if ($LASTEXITCODE) { exit 1 }
           Pop-Location
+      - name: An agent's install comes straight back, Home runs in the background, two computers connect (Habitat 1000)
+        env:
+          CI: ""
+          DERPY_AGENT: "1"
+          DERPY_HOME: ${{ runner.temp }}\agent-home
+          DERPY_WORK: ${{ runner.temp }}\agent-work
+        run: |
+          $ErrorActionPreference = "Continue"
+          $Shell = (Get-Process -Id $PID).Path
+          $p = Start-Process -FilePath $Shell -ArgumentList "-NoProfile","-ExecutionPolicy","Bypass","-File","installer/install.ps1","-Source","$PWD","-Core" -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(900000)) { Write-Host "the agent install didn't come back"; $p.Kill(); exit 1 }
+          if ($p.ExitCode) { exit 1 }
+          $D = Join-Path $env:DERPY_HOME "bin\derpy.cmd"
+          & $D start; if ($LASTEXITCODE) { exit 1 }
+          & $D stop
+          $drive = Join-Path $env:RUNNER_TEMP "drive"; New-Item -ItemType Directory -Force $drive | Out-Null
+          & $D connect --folder $drive --name derpy; if ($LASTEXITCODE) { exit 1 }
+          $a = (& $D connected --json | ConvertFrom-Json)
+          $env:DERPY_HOME = Join-Path $env:RUNNER_TEMP "agent-home2"; $env:DERPY_WORK = Join-Path $env:RUNNER_TEMP "agent-work2"
+          & $D connect --join --folder $drive --name beast; if ($LASTEXITCODE) { exit 1 }
+          $b = (& $D connected --json | ConvertFrom-Json)
+          & $D disconnect
+          $env:DERPY_HOME = Join-Path $env:RUNNER_TEMP "agent-home"; $env:DERPY_WORK = Join-Path $env:RUNNER_TEMP "agent-work"
+          $a = (& $D connected --json | ConvertFrom-Json)
+          Write-Host "derpy: $($a.digest) held $($a.held)   beast: $($b.digest) held $($b.held)"
+          if ($a.digest -ne $b.digest -or $a.held -or $b.held) { exit 1 }
+          & $D link-tick; if ($LASTEXITCODE) { exit 1 }
+          schtasks /Query /TN "DERPYBase link"; if ($LASTEXITCODE) { Write-Host "no scheduled task"; exit 1 }
+          & $D disconnect
       - name: Uninstall leaves the workspace and the database
         run: |
           $H = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }

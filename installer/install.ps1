@@ -27,6 +27,14 @@ if ($env:DERPY_YES)     { $Yes = $true }
 if ($env:DERPY_CORE)    { $Core = $true }
 if ($env:DERPY_NO_OPEN) { $NoOpen = $true }
 if ($env:DERPY_WITH)    { $With += $env:DERPY_WITH }
+# An AI agent's shell, or anything without a person typing: ask nothing, and start Derpy Home in the background
+# at the end instead of holding this shell open (Habitat 1000, the Grandma Gate).
+$Agent = [bool]$env:DERPY_AGENT
+foreach ($v in "CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI", "ANTIGRAVITY_AGENT", "CURSOR_AGENT") {
+  if ([Environment]::GetEnvironmentVariable($v)) { $Agent = $true }
+}
+try { if ([Console]::IsInputRedirected) { $Agent = $true } } catch { }
+if ($Agent) { $Yes = $true }
 $With = @($With | ForEach-Object { $_ -split '[ ,]+' } | Where-Object { $_ })
 $DHome = if ($env:DERPY_HOME) { $env:DERPY_HOME } else { Join-Path $env:LOCALAPPDATA "DERPYBase" }
 $Work  = if ($env:DERPY_WORK) { $env:DERPY_WORK } else { Join-Path $env:USERPROFILE "DERPYBase" }
@@ -241,7 +249,12 @@ Write-Host "  derpy doctor     check everything"
 Write-Host "  derpy help       every command"
 Write-Host "  Or double-click DERPYBase on your desktop." -ForegroundColor DarkGray
 
-if (-not $NoOpen -and -not $env:CI) {
+if ($Agent -and -not $env:CI) {
+  Write-Host ""
+  Arm; & (Join-Path $Bin "derpy.cmd") start
+  if (-not (Ran)) { Note "Derpy Home didn't start by itself: derpy start tries again" }
+  Note "Next: derpy connect links this computer with your others; derpy agents says which app, folder and mode to use."
+} elseif (-not $NoOpen -and -not $env:CI) {
   if (Ask "Open Derpy Home now?" $true) {
     Write-Host ""; Write-Host "  This window will keep Derpy Home running. Leave it open while you use it; close it when you're done." -ForegroundColor White
     & (Join-Path $Bin "derpy.cmd") home

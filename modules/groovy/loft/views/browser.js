@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, the browser: everything you can put into the song, as a tree whose folders are tables (the panel row's
+// Groovy, the browser: everything you can put into the song, as a tree whose folders are tables (the panel row's
 // `tables` column says which). Each item is a row. Click to select it and hear it where it can be heard; drag it onto
 // the arrangement or the mixer (dataTransfer type application/x-loft, JSON {kind, id}); Enter or the menu does the
 // same from the keyboard. The tree is one tab stop: arrows move, Right and Left open and close, letters jump.

@@ -82,10 +82,10 @@ const GOOD = {title: 'Where the money goes', tiles: [
   check('the rules planner is back after a model build', await p.evaluate(() => !/r\.plan/.test(String(agentPlan))));
   check('topN went through', await p.evaluate(() => state.dash.find(t => t.title === 'Claims by status').steps.some(s => s.op === 'set_topn' && s.n === 5)));
   check('dictionary pairs still apply', await p.evaluate(() => state.dash.find(t => t.title === 'PMPM by payer').steps.length >= 4));
-  const req = JSON.parse(p.calls[0].body);
-  check('called chat/completions', /localhost:11434\/v1\/chat\/completions$/.test(p.calls[0].url));
+  const chat0 = p.calls.find(c => /chat\/completions$/.test(c.url)), req = JSON.parse(chat0.body);
+  check('called chat/completions', /localhost:11434\/v1\/chat\/completions$/.test(chat0.url));
   check('temperature 0 and model', req.temperature === 0 && req.model === 'llama3.2');
-  check('no key sent for local', !p.calls[0].headers.authorization);
+  check('no key sent for local', !chat0.headers.authorization);
   const sys = req.messages[0].content;
   check('prompt built from contract rows', await p.evaluate(s => BYOM.rows.contract.every(r => s.includes('- ' + r.key + ' (')), sys));
   check('prompt lists every usable field in the project set', await p.evaluate(s => FIELDS.filter(f => (f.role !== 'measure' || !['deprecated', 'not_built'].includes(f.status)) && PICKER.shows(f.id)).every(f => s.includes('\n' + f.id + ' | ')), sys));
@@ -100,7 +100,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
   // 4. each gate holds its known-bad tile, and the good tile beside it still builds
   const BAD = {title: 'Mixed', tiles: [
     {title: 'Fine one', rows: ['payer'], vals: ['paid'], viz: 'table', why: 'Settled money.'},
-    {title: 'Wrong shelf', rows: ['pmpm'], vals: ['paid'], viz: 'bars', why: 'x'},
+    {title: 'Wrong shelf', rows: ['f_mature'], vals: ['paid'], viz: 'bars', why: 'x'},
     {title: 'Unbuilt', rows: ['payer'], vals: [await p.evaluate(() => FIELDS.find(f => f.role === 'measure' && f.status === 'not_built').id)], viz: 'bars', why: 'x'},
     {title: 'Odd chart, no reason', rows: ['payer'], vals: ['paid'], viz: 'radar'},
     {title: 'Avoided pair', rows: ['provider'], vals: ['pmpm'], viz: 'bars', why: 'x'},
@@ -118,6 +118,33 @@ const GOOD = {title: 'Where the money goes', tiles: [
   check('prompt carries the avoid pairs', /- pmpm by provider: /.test(sys));
   const unit = await p.evaluate(() => [BYOM.check(null).held[0].gate, BYOM.check({tiles: 'no'}).held[0].gate, BYOM.check([]).held[0].gate, BYOM.check({title: 't', tiles: Array(7).fill({title: 'a', vals: ['paid'], viz: 'table', why: 'w'})}).held[0].gate]);
   check('shape gate on null, non-list and array, size on 7 tiles', unit.join() === 'shape,shape,shape,size', unit);
+
+  // 4b. a measure in rows and a dimension in vals (llama3.2:3b's habit on BEAST, Habitat 588) go to their own shelves, and the log says so
+  p.reply = r => r.fulfill(oa(JSON.stringify({title: 'Swapped', tiles: [{title: 'Paid by payer', rows: ['paid'], vals: ['payer'], viz: 'bars', why: 'Money by insurer.'}]})));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'paid by payer');
+  { const t = await titles(p), l = await logText(p), sp = await p.evaluate(() => state.dash[0] && {rows: state.dash[0].rows, vals: state.dash[0].vals});
+    check('misplaced fields are moved and the tile builds', t.length === 1 && sp && sp.rows.join() === 'payer' && sp.vals.join() === 'paid', sp);
+    check('the move is said in the log', /moved Paid amount.* to the numbers/.test(l) && /moved Payer to the categories/.test(l), l.slice(0, 500)); }
+
+  // 4c. the model name isn't installed (Ollama reads llama3.2 as llama3.2:latest): Studio reads /models and uses the closest chat model
+  p.reply = r => { const u = r.request().url();
+    if (/\/models$/.test(u)) return r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({data: [{id: 'nomic-embed-text:latest'}, {id: 'llama3.2:3b'}, {id: 'gemma3:4b'}]})});
+    const m = JSON.parse(r.request().postData() || '{}').model;
+    if (m === 'llama3.2:3b') return r.fulfill(oa(JSON.stringify(GOOD)));
+    return r.fulfill({status: 404, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({error: {message: `model '${m}' not found`}})}); };
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'where does the money go?');
+  { const t = await titles(p), l = await logText(p), sent = p.calls.filter(c => /chat\/completions$/.test(c.url)).slice(-2).map(c => JSON.parse(c.body).model);
+    check('closest installed model used', t.includes('PMPM by payer') && sent.join() === 'llama3.2,llama3.2:3b', sent);
+    check('the swap is said in the log', /llama3\.2 isn't installed, so Studio used llama3\.2:3b/i.test(l), l.slice(0, 400));
+    check('an embedding model is never picked', !sent.includes('nomic-embed-text:latest')); }
+  await p.click('#aiwho');
+  await p.waitForFunction(() => document.querySelectorAll('#ai_ml option').length > 0, null, {timeout: 5000}).catch(() => {});
+  check('Model box offers the installed chat models', (await p.$$eval('#ai_ml option', os => os.map(o => o.value))).join() === 'llama3.2:3b,gemma3:4b');
+  await p.click('#ai_t'); await p.waitForSelector('#ai_s.good, #ai_s.bad');
+  check('Test names the installed models when the name is wrong', /isn't installed\. This server has: llama3\.2:3b, gemma3:4b/.test(await p.textContent('#ai_s')), await p.textContent('#ai_s'));
+  await p.keyboard.press('Escape');
 
   // 5. an unreadable reply falls back to the rules, and says so
   p.reply = r => r.fulfill(oa('I think you should look at costs by payer.'));
@@ -145,7 +172,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
   { const t = await titles(p), l = await logText(p), sv = p.calls.filter(c => /127\.0\.0\.1:8765\/v1\/chat\/completions$/.test(c.url));
     check('savant fallback builds its plan', t.length === 1 && t[0] === 'Paid by payer', t);
     check('savant fallback says why', /Planned by Savant \(savant\), the small fallback model on this computer, because Ollama \(llama3\.2\) didn't answer/.test(l), l.slice(0, 300));
-    check('savant gets the same contract prompt', sv.length >= 1 && JSON.parse(sv[sv.length - 1].body).messages[0].content === JSON.parse(p.calls.find(c => /11434/.test(c.url)).body).messages[0].content); }
+    check('savant gets the same contract prompt', sv.length >= 1 && JSON.parse(sv[sv.length - 1].body).messages[0].content === JSON.parse(p.calls.find(c => /11434\/v1\/chat/.test(c.url)).body).messages[0].content); }
   p.savant = null;
 
   // 7. a refusal is respected: nothing built, the reason shown
@@ -179,9 +206,9 @@ const GOOD = {title: 'Where the money goes', tiles: [
   // 10. a replay never calls the model
   p.reply = r => r.fulfill(oa(JSON.stringify(GOOD)));
   await askFor(p, 'again');
-  const before = p.calls.length;
+  const before = p.calls.filter(c => /chat\/completions$/.test(c.url)).length;
   await p.click('#tiles [data-treplay]'); await p.waitForFunction(() => !AG.running, null, {timeout: 60000});
-  check('replay: no model call', p.calls.length === before);
+  check('replay: no model call', p.calls.filter(c => /chat\/completions$/.test(c.url)).length === before);
   await ctx.close();
 
   // 11. Anthropic: the browser header, the key kept for the tab only unless remembered

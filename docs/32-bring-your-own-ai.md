@@ -56,6 +56,17 @@ Studio on your own data (`derpy studio`) keeps its own plain-words box, without 
 Measure it on your own asks. `BYOM_PROVIDER=ollama BYOM_MODEL=llama3.2 node semantic-layer/ux/byom/test_byom_live.js` serves Studio from 127.0.0.1, sends five asks to a real model, and reports how many tiles each built and which gates held the rest. A model that plans badly is a finding, not a failure.
 
 What has run so far:
-- Every provider path has been checked against stand-in servers in a real browser: 78 checks in `byom/test_byom.js`, and 20 deliberate breaks in `byom/mutations.js`, each one caught.
-- The live check against the real Savant server: of 5 asks, 3 built a tile, Savant declined one it couldn't map, and the pairs gate held one: PMPM by billing provider, because member months have no provider. Savant has since learned to read the avoid pairs and drop that grouping itself.
-- Ollama, LM Studio and the cloud providers haven't yet been run live from here. The sandbox these were built in can't download models or reach the providers. The live check above is the way to try one.
+- Every provider path has been checked against stand-in servers in a real browser: 85 checks in `byom/test_byom.js`, and 23 deliberate breaks in `byom/mutations.js`, each one caught.
+- **Ollama, live on BEAST** (Windows 11, RTX 5060, Ollama 0.40), five asks per model, no page errors in any run:
+
+  | Model | Asks that built a tile | Tiles | What held the rest |
+  |---|---|---|---|
+  | gemma3:4b | 4 of 5 | 7 | the pairs gate, on PMPM by provider |
+  | phi4-mini | 3 of 5 | 3 | an invented field (`total_revenue`) on one ask; it declined PMPM by provider itself |
+  | llama3.2:3b | 2 of 5 | 2 | measures on the categories shelf, on three asks |
+  | Savant | 3 of 5 | 3 | it declined one ask; the pairs gate held one |
+
+  No model got PMPM by provider through. Since that run, a measure on the categories shelf (or a dimension on the numbers shelf) is moved to its own shelf and the log says so, instead of the tile being held, which was llama3.2:3b's only kind of miss. A model name that isn't installed (Ollama reads `llama3.2` as `llama3.2:latest`) now falls to the closest chat model the server has, and the Model box lists the installed ones. Embedding models are left out of both, and out of `derpy ai`.
+- LM Studio and the cloud providers haven't been run live yet. The live check above is the way to try one.
+
+**Our pick for now:** gemma3:4b on a computer with a graphics card, and Savant when nothing else is running. These are early numbers from five asks on one layer, so measure on your own asks.

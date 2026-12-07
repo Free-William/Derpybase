@@ -85,7 +85,7 @@ function parse(text){
 
 // ---------------------------------------------------------------- the gates, read from the contract rows
 function check(obj){
-  const held = [], hold = (gate, what, tile) => held.push({gate, tile, say: `${what} ${GATE[gate] ? GATE[gate].say : ''}`.trim()});
+  const held = [], moved = [], hold = (gate, what, tile) => held.push({gate, tile, say: `${what} ${GATE[gate] ? GATE[gate].say : ''}`.trim()});
   const P = R.contract.filter(r => r.level === 'plan'), T = R.contract.filter(r => r.level === 'tile');
   if (!obj || typeof obj !== 'object' || Array.isArray(obj) || !Array.isArray(obj.tiles)){ hold('shape', 'The reply'); return {plan: null, held}; }
   const plan = {title: String(obj.title || 'your ask').slice(0, 90), tiles: [], refusals: []};
@@ -93,9 +93,19 @@ function check(obj){
   if (obj.tiles.length > tl[1]) hold('size', `${obj.tiles.length} tiles`);
   const rf = P.find(r => r.key === 'refusals');
   if (Array.isArray(obj.refusals)) plan.refusals = obj.refusals.slice(0, (range(rf && rf.limit) || [0, 6])[1]).map(x => String(x).slice(0, 300));
-  obj.tiles.slice(0, tl[1]).forEach((t, i) => {
+  obj.tiles.slice(0, tl[1]).forEach((t0, i) => {
+    let t = t0;
     const name = `Tile ${i + 1}` + (t && t.title ? ` (“${String(t.title).slice(0, 60)}”)` : ''), before = held.length, out = {};
     if (!t || typeof t !== 'object'){ hold('shape', name); return; }
+    // a measure in rows or a dimension in vals goes to its own shelf, read from the contract's allowed roles; the log says so
+    const shelf = Object.fromEntries(T.filter(r => r.type === 'fields').map(r => [r.key, r.allowed.split('|')]));
+    const keys = Object.keys(shelf), arr = k => (Array.isArray(t[k]) ? t[k] : t[k] != null && t[k] !== '' ? [t[k]] : []).map(String);
+    const lists = Object.fromEntries(keys.map(k => [k, arr(k)]));
+    for (const k of keys) for (const id of lists[k].slice()){
+      const f = field(id), home = f && keys.find(o => o !== k && shelf[o].includes(f.role) && !shelf[k].includes(f.role));
+      if (home){ lists[k] = lists[k].filter(x => x !== id); if (!lists[home].includes(id)) lists[home].push(id); moved.push(`${name}: moved ${f.name} to ${home === 'vals' ? 'the numbers' : 'the categories'}, where a ${f.role} goes`); }
+    }
+    t = Object.assign({}, t, lists);
     for (const r of T){
       const v = t[r.key], lim = range(r.limit), has = v != null && v !== '' && !(Array.isArray(v) && !v.length);
       if (!has){ if (r.required === 'yes') hold(r.type === 'fields' ? 'size' : 'reason', `${name}: ${r.key} is missing, so it`); continue; }
@@ -108,7 +118,7 @@ function check(obj){
         for (const id of ids){
           const f = field(id);
           if (!f) hold('reach', `${name}: “${id}”`);
-          else if (!r.allowed.split('|').includes(f.role)) hold('role', `${name}: ${f.name} (${f.role}) in ${r.key}`);
+          else if (!r.allowed.split('|').includes(f.role)) hold('role', `${name}: ${f.name} (${f.role})`);
           else if (f.role === 'measure' && !okMeasure(f)) hold('built', `${name}: ${f.name}`);
           else if (!ok.includes(id)) ok.push(id);
         }
@@ -118,19 +128,39 @@ function check(obj){
     for (const x of avoids()) if ((out.vals || []).includes(x.from) && (out.rows || []).includes(x.to)) hold('pairs', `${name}: ${field(x.from).name} by ${field(x.to).name} (${x.reason})`);
     if (held.length === before) plan.tiles.push(Object.assign({rows: []}, out));
   });
+  plan.moved = moved;
   return {plan, held};
 }
 
 // ---------------------------------------------------------------- ask: model first, then the next ready fallback, then the rules
 let ctl = null;
+const NOT_CHAT = (R.not_chat || []).map(r => r.pattern.toLowerCase());
+const chatty = id => !NOT_CHAT.some(x => String(id).toLowerCase().includes(x));
+// the chat models a local server has: GET /models, embedding and other non-chat models left out (byom/not_chat.csv)
+async function installed(c, signal){
+  const p = byId(c.provider); if (p.kind !== 'local' && p.kind !== 'builtin') return [];
+  try { const r = await fetch((c.base_url || '').replace(/\/+$/, '') + '/models', {signal}); const j = await r.json(); return (j.data || []).map(m => m.id).filter(chatty); } catch (e) { return []; }
+}
+const closest = (want, have) => { const w = String(want || '').split(':')[0]; return have.find(h => h === want) || have.find(h => h.split(':')[0] === w) || have.find(h => w && h.startsWith(w)) || have[0]; };
 const short = (p, c) => p.name.replace(/ \(.*/, '') + (c.model ? ' (' + c.model + ')' : '');
 // one try with one provider: a plan (maybe with held tiles) or a reason it failed
-async function attempt(c, text, limit){
+async function attempt(c0, text, limit){
+  let c = c0;
   const p = byId(c.provider), timer = setTimeout(() => ctl.abort('time'), limit);
   try {
-    const t0 = performance.now(), reply = await call(c, prompt(), text, ctl.signal), ms = Math.round(performance.now() - t0);
-    const {plan, held} = check(parse(reply));
+    let t0 = performance.now(), reply, swap = '';
+    try { reply = await call(c, prompt(), text, ctl.signal); }
+    catch (e){
+      // the model name isn't installed (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
+      if (!/not found|no such model|does not exist|model_not_found/i.test(e.message || '')) throw e;
+      const pick = closest(c.model, await installed(c, ctl.signal));
+      if (!pick || pick === c.model) throw e;
+      swap = `${c.model || 'The default model'} isn't installed, so Studio used ${pick}, the closest one that is`; c = Object.assign({}, c, {model: pick}); t0 = performance.now();
+      reply = await call(c, prompt(), text, ctl.signal);
+    }
+    const ms = Math.round(performance.now() - t0), {plan, held} = check(parse(reply));
     if (!plan) return {why: `${short(p, c)}'s reply wasn't a plan Studio can read`, held};
+    if (swap) plan.moved = [swap, ...(plan.moved || [])];
     return {plan, held, ms, reply, who: short(p, c)};
   } catch (e){
     if (ctl.signal.aborted && ctl.signal.reason !== 'time') return {aborted: true};
@@ -160,6 +190,7 @@ async function ask(text){
     plan.planner = r.via ? `Planned by ${r.who}, the small fallback model on this computer, because ${misses.join('; ')}. Every tile it proposed went through the gates, and Studio computes every number.`
                          : `Planned by ${r.who}, the AI you chose, from your words and the field list. Every tile it proposed went through the gates, and Studio computes every number.`;
     plan.preface = [`${r.who} answered in ${(r.ms / 1000).toFixed(1)} s: ${plan.tiles.length} tile${plan.tiles.length === 1 ? '' : 's'} passed the gates${held.length ? ', ' + held.length + ' held' : ''}.`];
+    plan.preface.push(...(plan.moved || []).map(m => m.charAt(0).toUpperCase() + m.slice(1) + '.'));
     plan.refusals = [...plan.refusals, ...held.map(h => `Held by the ${h.gate} gate: ${h.say}.`)];
     fx(held.length ? 'refuse' : 'done');
     return r;
@@ -221,7 +252,7 @@ function form(c){
     <label>AI <select id="ai_p">${opts}</select></label>
     <p class="about">${esc(p.about)}${p.get_it ? ` <a href="${esc(p.get_it)}" target="_blank" rel="noopener">Get it</a>` : ''}</p>
     ${net ? `<label>Address <input id="ai_u" value="${esc(c.base_url)}" placeholder="http://localhost:11434/v1" spellcheck="false"></label>
-    <label>Model <input id="ai_m" value="${esc(c.model)}" placeholder="${p.kind === 'local' ? 'empty: the one loaded' : 'model name'}" spellcheck="false"></label>
+    <label>Model <input id="ai_m" list="ai_ml" value="${esc(c.model)}" placeholder="${p.kind === 'local' ? 'empty: the one loaded' : 'model name'}" spellcheck="false"><datalist id="ai_ml"></datalist></label>
     ${p.key !== 'no' ? `<label>Key <input id="ai_k" type="password" value="${esc(c.key)}" placeholder="${p.key === 'maybe' ? 'if your server needs one' : 'your own API key'}" autocomplete="off"></label>
     <label class="chk"><input type="checkbox" id="ai_r" ${c.remember ? 'checked' : ''}> Remember the key on this computer (otherwise it's forgotten when this tab closes)</label>` : ''}
     ${p.origin_note ? `<p class="note">${esc(p.origin_note)}</p>` : ''}
@@ -240,6 +271,7 @@ function open(){
     $('#ai_p').onchange = e => { const p = byId(e.target.value); draw({provider: p.id, base_url: p.base_url, model: p.model, key: '', remember: false}); fx('toggle'); };
     $('#ai_ok').onclick = () => { save(read()); close(true); fx('done'); window.toast && toast('Dashboards are planned by ' + byId(cfg().provider).name); };
     const t = $('#ai_t'); if (t) t.onclick = () => test(read());
+    const dl = $('#ai_ml'); if (dl) installed(c).then(ms => { dl.innerHTML = ms.map(m => `<option value="${esc(m)}">`).join(''); BYOM.models = ms; });
   };
   draw(cfg()); pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
   const r = btn.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.right - pop.offsetWidth)) + 'px';
@@ -254,6 +286,8 @@ async function test(c){
     const ms = Math.round(performance.now() - t0);
     s.className = 'good'; s.textContent = `✓ Answered in ${(ms / 1000).toFixed(1)} s` + (out && out.ok === true ? '' : ' (but not as JSON: plans may be held)'); fx('done');
   } catch (e){
+    const have = /not found|no such model|does not exist|model_not_found/i.test(e.message || '') ? await installed(c) : [];
+    if (have.length){ s.className = 'bad'; s.textContent = `✗ ${c.model || 'That model'} isn't installed. This server has: ${have.slice(0, 6).join(', ')}. Pick one in Model.`; fx('refuse'); return; }
     s.className = 'bad'; s.textContent = '✗ ' + (e instanceof TypeError ? 'Couldn\'t reach it. ' + (p.origin_note || 'Is it running, and does it allow this page?') : e.message); fx('refuse');
   } finally { clearTimeout(tm); }
 }

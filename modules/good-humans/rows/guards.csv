@@ -1,0 +1,5 @@
+id,pattern,message
+G1,"(?i)\b(as (mister|mr\.?|fred) rogers,? i\b|i'?m (mister|mr\.?|fred) rogers|hi,? neighbou?r)","Speaks in his voice. Answer in our own voice: no simulated people."
+G2,"(?i)\b(mister|mr\.?|fred) rogers (would|will) (say|approve|agree|endorse|back|sign off|bless)","Claims his approval of a new situation. Say what his documented words point to, not what he would say."
+G3,"(?i)\bbecause (mister|mr\.?|fred) rogers (said|says|did)\b","Uses him as the reason. The reason has to stand on its own; his words only point at the question."
+G4,"(?i)\b(god|scripture|the bible|sin|sinful)\b","Reaches for religious authority. Use reasons anyone can examine (Good Humans v0.1)."

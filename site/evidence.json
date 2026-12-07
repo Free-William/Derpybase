@@ -1,5 +1,5 @@
 {
- "commit": "8044353bd42c3d41cf235576c453727b3d017b47",
+ "commit": "d3d62ae2365c331f4580ddcf5269237c1a9e8461",
  "date": "2026-12-07",
  "tools": {
   "node": "v22.23.5",
@@ -8,11 +8,11 @@
  },
  "figures": [
   {
-   "value": 1611,
+   "value": 1863,
    "label": "browser and engine checks run"
   },
   {
-   "value": "469/469",
+   "value": "522/522",
    "label": "deliberate breaks of the page and engine rules, chosen by the team, each caught by a test"
   },
   {
@@ -229,6 +229,46 @@
    "log": "site/evidence/semantic-layer-ux-dock-test-dock-js.log"
   },
   {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node adapt/test_adapt.js",
+   "last_line": "126 of 126 checks pass",
+   "passed": 126,
+   "of": 126,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-adapt-test-adapt-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node adapt/test_canvas.js",
+   "last_line": "68 of 68 checks pass",
+   "passed": 68,
+   "of": 68,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-adapt-test-canvas-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node adapt/test_tabs.js",
+   "last_line": "24 of 24 checks pass",
+   "passed": 24,
+   "of": 24,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-adapt-test-tabs-js.log"
+  },
+  {
+   "kind": "checks",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node adapt/test_source.js",
+   "last_line": "34 of 34 checks pass",
+   "passed": 34,
+   "of": 34,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-adapt-test-source-js.log"
+  },
+  {
    "kind": "mutations",
    "cwd": "semantic-layer/ux",
    "cmd": "node viz/mutations.js",
@@ -379,10 +419,40 @@
    "log": "site/evidence/semantic-layer-ux-dock-mutations-js.log"
   },
   {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node adapt/mutations.js",
+   "last_line": "24/24 adapt mutations caught",
+   "passed": 24,
+   "of": 24,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-adapt-mutations-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node adapt/mutations_canvas.js",
+   "last_line": "17 of 17 mutations caught",
+   "passed": 17,
+   "of": 17,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-adapt-mutations-canvas-js.log"
+  },
+  {
+   "kind": "mutations",
+   "cwd": "semantic-layer/ux",
+   "cmd": "node adapt/mutations_source.js",
+   "last_line": "12 of 12 mutations caught",
+   "passed": 12,
+   "of": 12,
+   "exit": 0,
+   "log": "site/evidence/semantic-layer-ux-adapt-mutations-source-js.log"
+  },
+  {
    "kind": "tests",
    "cwd": "kernel",
    "cmd": "python3 -m unittest test_derpybase_mini test_semantic_layer test_bi_roundtrip test_bi_flex",
-   "last_line": "Ran 61 tests in 22.673s",
+   "last_line": "Ran 61 tests in 20.976s",
    "passed": 57,
    "of": 57,
    "exit": 0,
@@ -392,7 +462,7 @@
    "kind": "tests",
    "cwd": "semantic-layer/ux",
    "cmd": "python3 -m unittest test_pipeline_bridge test_architecture_bridge test_tall_table_bridge test_studio_feel",
-   "last_line": "Ran 40 tests in 1191.224s",
+   "last_line": "Ran 40 tests in 1201.171s",
    "passed": 40,
    "of": 40,
    "exit": 0,

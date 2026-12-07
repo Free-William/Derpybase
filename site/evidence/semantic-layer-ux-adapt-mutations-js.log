@@ -1,0 +1,28 @@
+$ (cd semantic-layer/ux && node adapt/mutations.js)
+# exit 0
+caught   the floor gate lets anything fold · floor: Data labels cannot fold (Tableau has it at one action) {"ok":true}
+caught   a workspace is not checked against the floor · a workspace that folds a floor-1 tool is refused whole, and kept as a refused row 
+caught   a rule may move a home · steady: nobody but you moves a home {"ok":true}
+caught   any number of changes at once · steady: four changes at once are refused {"ok":true}
+caught   a proposal needs no reason · reason: no reason is refused {"ok":true}
+caught   the strip has no limit · room: the strip holds five [{"ok":true},["compare","wiring","sources","topn"]]
+caught   a copy you keep can be taken away · yours: nobody else takes a copy you keep {"ok":true}
+caught   a copy you sent away comes back · yours: an outside proposer cannot bring it back either {"ok":true}
+caught   a refused proposal is applied anyway · floor: Data labels cannot fold (Tableau has it at one action) {"ok":true}
+caught   undo does nothing · undo takes it off again 
+caught   copies are made for tools already in view · classic: the engine copies nothing, because every home is showing 
+caught   a copy stays when its reason is gone · the date comes off: Calculation leaves, Compare stays because you keep it ["calc","compare","wiring","sources"
+caught   proposals arrive under a moving hand · nothing arrives while the pointer is down, and it does at the next rest [4,["calc","compare","wiring","sources
+caught   off still adapts · off: the engine and outside proposers change nothing 
+caught   ask first does not ask · ask first: nothing arrives, a card asks 
+caught   a copy does not reach its home · a tool at home still runs from the bar (Data table) 
+caught   folded homes still show · Focus: the chart starts higher [475,475]
+caught   nothing is announced · the change is announced once, with its reason 
+caught   reduced motion still pulses · reduced motion: no pulse and no line, a steady outline instead 
+caught   Esc leaves the bar open · Esc closes the bar and gives focus back to the tab 
+caught   your placements are forgotten on reload · a reload remembers the workspace, your placements, the presentations and the docked bar 
+caught   a kit panel is drawn again each time the surface changes · panels already open were moved, not drawn again, and kept what they held 
+caught   a kit's copies follow you to other workspaces · going back restores Studio as it was [475,483]
+caught   a panel you closed is opened again · yours: a panel you closed is not opened again for you {"ok":true}
+24/24 adapt mutations caught
+

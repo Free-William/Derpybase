@@ -54,5 +54,7 @@ L.on('change', d => { if (!d) return; if (isAsk(d.label)){ } else if (!/^(Undo|R
 L.on('panel', d => { if (d && A.shown && A.shown(d.panel) && A.S.panel !== d.panel && A.showPanel) A.showPanel(d.panel, true); });
 document.addEventListener('adapt:change', () => { MOUNTED.forEach(id => { if (L.find('panels', {panel: id})) L.openPanel(id, true); }); L.emit('resize'); });
 L.build.plain();   // Studio opens as Studio: Groovy's store holds no music until its workspace is chosen
+// a link can land on Groovy: ?groovy opens Build with the Groovy workspace chosen, ready for the first ask
+if (new URLSearchParams(location.search).has('groovy')) setTimeout(() => { const t = document.querySelector('[data-tab="build"]'); t && t.click(); A.workspace('groovy'); }, 0);
 window.GROOVY_IN_STUDIO = {signals: () => A.signals && A.signals()};
 })();

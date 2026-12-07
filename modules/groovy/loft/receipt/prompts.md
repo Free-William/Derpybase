@@ -73,3 +73,10 @@ instruments, samples or automation.
 8. **Movement.** Add automation: the bass filter opens slowly through the opening, closes down in the break and is
    wide open at the drop, then closes at the very end. The pad fades in over the opening and fades out over the
    ending. Then set the loop to the drop.
+
+9. **Bubbles.** Can you pull one of those moving bubble things in here?
+
+Prompt 9 was added after the first eight had run, and written down here before it was run. The words are Will's
+(2026-12-07): he wanted the build to feel less like a march, with a person asking for things as they think of them.
+It is asked of the studio as the eight prompts left it. By then the page could draw a Balls panel, and the note the
+agent reads says so; the panel is not in the studio until a row puts it there.

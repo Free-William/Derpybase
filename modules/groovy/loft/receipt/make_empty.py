@@ -26,6 +26,8 @@ for path in sorted(glob.glob(os.path.join(SRC, '*.csv'))):
                 r[2] = '1'
             if r[1] == 'loop_to':
                 r[2] = '4'
+    elif name == 'panels':
+        body = [r for r in body if r[0] != 'balls']   # the Balls panel is asked for later, by a prompt
     elif name not in WHOLE:
         body = []
     with open(os.path.join(OUT, name + '.csv'), 'w', newline='', encoding='utf-8') as f:

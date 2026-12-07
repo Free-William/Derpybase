@@ -81,3 +81,6 @@ balls,size_by,in,none|velocity|gate,size shows the velocity or the gate or nothi
 balls,y_by,in,lane|pitch|velocity,height is the lane the pitch or the velocity
 balls,trail,in,none|gate|comet,a trail is the gate a comet or none
 balls,order,range,1|99|whole,a look's order is a whole number from 1 to 99
+panels,area,in,left|main|dock,a panel sits on the left in the main area or in the dock
+panels,order,range,1|99|whole,a panel's order is a whole number from 1 to 99
+panels,key,key,,

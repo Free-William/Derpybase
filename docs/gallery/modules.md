@@ -78,13 +78,13 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 ## Starters: many worlds, one row shape
 
-<img src="../images/modules-many-worlds.gif" width="720" alt="One line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.">
+<img src="../images/studio-many-worlds.gif" width="720" alt="Built in Studio, then presented full screen: one line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.">
 
-**One line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.**
+**Built in Studio, then presented full screen: one line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.**
 
 Eleven starters each give a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone.
 
-Built with: An illustration, hand-built. Also built from pieces on the hybrids bench..
+Built with: Built in Studio's hybrids bench from a sentence, shown in its Present view..
 
 Read more: [Starters: pick a doorway, or invent one](../../starters/README.md) · added 2026-12-02
 

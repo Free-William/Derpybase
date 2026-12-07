@@ -1,33 +1,44 @@
-tool,title,icon,kind,home,selector,fold,parity,group,about
-undo,Undo,↶,button,buildbar,#undo,,N01,Edit,Take back the last change
-redo,Redo,↷,button,buildbar,#redo,,N01,Edit,Put back what you undid
-pin,Pin to dashboard,📌,button,buildbar,#pin,,,Edit,Save this view as a dashboard tile
-clear,Clear,⌫,button,buildbar,#clear,,,Edit,Empty the drop zones
-wiring,Wiring lines,〰,toggle,buildbar,#wiretoggle,#wiretoggle,,Understand,Draw lines from each piece to the tables that serve it
-sources,Sources in wiring,◧,toggle,buildbar,#srctoggle,#srctoggle,,Understand,Show which payer feeds each line of the wiring
-compare,Compare cutoffs,⇋,select,buildbar,#compare,#compare,,Time,Ask the same question at another knowledge cutoff and see both
-synth,Synthetic preview,◌,toggle,buildbar,"#pmode button[data-p=""synth""]",#buildpane .bar .preview,,Design,Design on staged values without querying the store on every change
-live,Live values,●,toggle,buildbar,"#pmode button[data-p=""live""]",#buildpane .bar .preview,,Design,Go back to values computed from the store
-snapreplay,Snap it together,▶,button,buildbar,#snapreplay,#buildpane .bar .snaptools,,Understand,Clear the sentence and snap it back together piece by piece
-snapmode,Classic shelves,▤,toggle,buildbar,#snapmode,#buildpane .bar .snaptools,,Design,Build on the classic shelves instead of pieces that snap
-keyset,Key set condition,⚿,button,keyset,#kadd,#keyset:not(:has(.kcond)),,Filter,Filter by attribute values on the tall side before the star is joined
-calc,Calculation,ƒ,select,viewbar,"#vizbox select[data-vz=""calc""]","#vizbox .vctl label:has(select[data-vz=""calc""])",F12,Time,"Percent of total, running total, change vs previous, year to date, rolling windows and rank"
-refavg,Average line,―,toggle,viewbar,"#vizbox [data-vzref=""avg""]",,F10,Reference,Draw the average as a reference line
-refmedian,Median line,―,toggle,viewbar,"#vizbox [data-vzref=""median""]",,F10,Reference,Draw the median as a reference line
-reftarget,Target line,◎,toggle,viewbar,"#vizbox [data-vzref=""target""]",,F10,Reference,Draw a target you type as a reference line
-layout,Second dimension,▥,select,viewbar,"#vizbox select[data-vz=""layout""]",,F06,Compare,"Show the second dimension as colour, a nested axis or panels"
-topn,Top N,≡,select,viewbar,"#vizbox select[data-vz=""topN""]","#vizbox .vctl label:has(select[data-vz=""topN""])",,Rank,Keep only the largest few so a long category stays readable
-sortsel,Sort order,⇅,select,viewbar,"#vizbox select[data-vz=""sort""]","#vizbox .vctl label:has(select[data-vz=""sort""])",,Rank,Choose largest first or smallest first by name
-labels,Data labels,𝟏,toggle,viewbar,#vizbox [data-vzlabels],,F07,Read,Write the values on the marks
-sort,Sort,⇅,button,viewbar,#vizbox [data-dsort],,F03,Rank,One press sorts largest first and the next smallest first
-tooltip,Tooltip,💬,button,viewbar,#vizbox [data-dtipbtn],,F08,Read,Choose what the hover card shows
-swap,Swap,⇄,button,viewbar,#vizbox [data-dswap],,F05,Compare,Swap the first two dimensions
-replay,Build it in front of me,▶,button,viewbar,#vizbox [data-vzreplay],#vizbox [data-vzreplay],,Understand,Draw the chart again from an empty picture in recorded time
-table,Data table,▦,toggle,viewbar,#vizbox [data-vztable],#vizbox [data-vztable],C05,Read,Show the numbers behind the chart under it
-exportcsv,Download CSV,⭳,button,viewbar,"#vizbox [data-vzexp=""csv""]",#vizbox .vexp,E02,Share,"Every cell with its state, held count, numerator and denominator"
-exportsvg,Download SVG,⭳,button,viewbar,"#vizbox [data-vzexp=""svg""]",#vizbox .vexp,E02,Share,The picture with the receipt as a footer
-exportpng,Download PNG,⭳,button,viewbar,"#vizbox [data-vzexp=""png""]",#vizbox .vexp,E02,Share,The picture at 2.5 times with the receipt
-full,Full screen,⤢,button,viewbar,#vizbox [data-dfull],,V01,Read,Give the view the whole screen
-listsort,Field list order,↕,seg,panelhead,#sort button,#sort,,Fields,"Order the field list as curated, by most referenced or A to Z"
-viewopts,List view options,⚙,reveal,panelhead,#viewopts > summary,#viewopts,,Fields,"Choose the lens and the cues the field list draws: shade, trust, holds, heat"
-legend,How to read the list,?,button,panelhead,#legendbtn,#legendbtn,,Fields,Explain every mark the field list uses
+tool,title,icon,kind,home,selector,fold,parity,group,about,tab,far
+undo,Undo,↶,button,buildbar,#undo,,N01,Edit,Take back the last change,,
+redo,Redo,↷,button,buildbar,#redo,,N01,Edit,Put back what you undid,,
+pin,Pin to dashboard,📌,button,buildbar,#pin,,,Edit,Save this view as a dashboard tile,,
+clear,Clear,⌫,button,buildbar,#clear,,,Edit,Empty the drop zones,,
+wiring,Wiring lines,〰,toggle,buildbar,#wiretoggle,#wiretoggle,,Understand,Draw lines from each piece to the tables that serve it,,
+sources,Sources in wiring,◧,toggle,buildbar,#srctoggle,#srctoggle,,Understand,Show which payer feeds each line of the wiring,,
+compare,Compare cutoffs,⇋,select,buildbar,#compare,#compare,,Time,Ask the same question at another knowledge cutoff and see both,,
+synth,Synthetic preview,◌,toggle,buildbar,"#pmode button[data-p=""synth""]",#buildpane .bar .preview,,Design,Design on staged values without querying the store on every change,,
+live,Live values,●,toggle,buildbar,"#pmode button[data-p=""live""]",#buildpane .bar .preview,,Design,Go back to values computed from the store,,
+snapreplay,Snap it together,▶,button,buildbar,#snapreplay,#buildpane .bar .snaptools,,Understand,Clear the sentence and snap it back together piece by piece,,
+snapmode,Classic shelves,▤,toggle,buildbar,#snapmode,#buildpane .bar .snaptools,,Design,Build on the classic shelves instead of pieces that snap,,
+keyset,Key set condition,⚿,button,keyset,#kadd,#keyset:not(:has(.kcond)),,Filter,Filter by attribute values on the tall side before the star is joined,,
+calc,Calculation,ƒ,select,viewbar,"#vizbox select[data-vz=""calc""]","#vizbox .vctl label:has(select[data-vz=""calc""])",F12,Time,"Percent of total, running total, change vs previous, year to date, rolling windows and rank",,
+refavg,Average line,―,toggle,viewbar,"#vizbox [data-vzref=""avg""]",,F10,Reference,Draw the average as a reference line,,
+refmedian,Median line,―,toggle,viewbar,"#vizbox [data-vzref=""median""]",,F10,Reference,Draw the median as a reference line,,
+reftarget,Target line,◎,toggle,viewbar,"#vizbox [data-vzref=""target""]",,F10,Reference,Draw a target you type as a reference line,,
+layout,Second dimension,▥,select,viewbar,"#vizbox select[data-vz=""layout""]",,F06,Compare,"Show the second dimension as colour, a nested axis or panels",,
+topn,Top N,≡,select,viewbar,"#vizbox select[data-vz=""topN""]","#vizbox .vctl label:has(select[data-vz=""topN""])",,Rank,Keep only the largest few so a long category stays readable,,
+sortsel,Sort order,⇅,select,viewbar,"#vizbox select[data-vz=""sort""]","#vizbox .vctl label:has(select[data-vz=""sort""])",,Rank,Choose largest first or smallest first by name,,
+labels,Data labels,𝟏,toggle,viewbar,#vizbox [data-vzlabels],,F07,Read,Write the values on the marks,,
+sort,Sort,⇅,button,viewbar,#vizbox [data-dsort],,F03,Rank,One press sorts largest first and the next smallest first,,
+tooltip,Tooltip,💬,button,viewbar,#vizbox [data-dtipbtn],,F08,Read,Choose what the hover card shows,,
+swap,Swap,⇄,button,viewbar,#vizbox [data-dswap],,F05,Compare,Swap the first two dimensions,,
+replay,Build it in front of me,▶,button,viewbar,#vizbox [data-vzreplay],#vizbox [data-vzreplay],,Understand,Draw the chart again from an empty picture in recorded time,,
+table,Data table,▦,toggle,viewbar,#vizbox [data-vztable],#vizbox [data-vztable],C05,Read,Show the numbers behind the chart under it,,
+exportcsv,Download CSV,⭳,button,viewbar,"#vizbox [data-vzexp=""csv""]",#vizbox .vexp,E02,Share,"Every cell with its state, held count, numerator and denominator",,
+exportsvg,Download SVG,⭳,button,viewbar,"#vizbox [data-vzexp=""svg""]",#vizbox .vexp,E02,Share,The picture with the receipt as a footer,,
+exportpng,Download PNG,⭳,button,viewbar,"#vizbox [data-vzexp=""png""]",#vizbox .vexp,E02,Share,The picture at 2.5 times with the receipt,,
+full,Full screen,⤢,button,viewbar,#vizbox [data-dfull],,V01,Read,Give the view the whole screen,,
+listsort,Field list order,↕,seg,panelhead,#sort button,#sort,,Fields,"Order the field list as curated, by most referenced or A to Z",,
+viewopts,List view options,⚙,reveal,panelhead,#viewopts > summary,#viewopts,,Fields,"Choose the lens and the cues the field list draws: shade, trust, holds, heat",,
+legend,How to read the list,?,button,panelhead,#legendbtn,#legendbtn,,Fields,Explain every mark the field list uses,,
+flpin,Pin flow to dashboard,📌,button,flowbar,#v-flows [data-flpin],,,Share,"Add this flow to the Dashboard, where it cross-filters the other tiles",flows,
+flmovers,Only members who moved,⇢,toggle,flowstage,"#v-flows .fl-who [data-flmovers=""1""]",,,Read,"Leave out the members who stayed in one place, so the moves are readable",flows,1
+fleveryone,Everyone,◯,toggle,flowstage,"#v-flows .fl-who [data-flmovers=""0""]",,,Read,"Draw every member again, including those who never moved",flows,1
+flsnap,Snap it together,▶,button,flowpage,#v-flows .skit-tools .chipbtn,,,Understand,Clear the flow sentence and snap it back together piece by piece,flows,1
+flreset,Reset nodes,↺,button,flowpage,#v-flows [data-flreset],,,Nodes,Put the flow nodes back to how they shipped,flows,1
+flcsv,Node rows (CSV),⭳,button,flowpage,#v-flows [data-flcsv],,,Nodes,Download the node rows as you have edited them,flows,1
+flhow,How this is drawn,?,reveal,flowpage,#v-flows .fl-receipt > summary,,,Understand,The receipt for the flow: what each mark counts and where it comes from,flows,1
+flyears,Play the years,▶,button,flowpage,"#v-flows [data-lx=""play""]",,,Time,Play the layered energy flow year by year,flows,1
+dbuild,Build it in front of me,▶,button,dashbar,#askbtn,,,Build,Type what you want to see and watch the dashboard tile get built,dash,
+dslicer,Add a slicer,＋,button,dashbar,#v-dash [data-dsladd],,,Filter,A filter every tile that carries the field can use,dash,
+dlayers,Two layers,ⓘ,button,dashbar,#v-dash [data-dslabout],,,Understand,How slicers and cross-filters stack on a dashboard,dash,

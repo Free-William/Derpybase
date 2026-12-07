@@ -85,10 +85,6 @@ def evidence_html(ev):
     return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/tree/master/site/evidence">Every suite, its command and its full output</a>.</p>'
 
 
-def notyet_html(ev):
-    return '<ul class="plain">' + "".join(f"<li>{html.escape(x)}</li>" for x in ev["not_yet"]) + "</ul>"
-
-
 def hero_html():
     if os.path.exists(os.path.join(ROOT, "docs", "images", "studio-hero.mp4")):
         return ('<video src="images/studio-hero.mp4" poster="images/studio-hero.png" autoplay muted loop playsinline '
@@ -109,9 +105,8 @@ def main(out):
     if stale(ev) and "--allow-stale" not in sys.argv:
         sys.exit(f"site/evidence.json was measured at {ev['commit'][:7]}, and semantic-layer/ or kernel/ changed since "
                  "(or that commit isn't in this checkout): re-run python3 site/evidence.py")
-    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", evidence_html(ev))
-            .replace("<!--NOTYET-->", notyet_html(ev)).replace("<!--HERO-->", hero_html()))
-    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--NOTYET-->", "<!--HERO-->"):
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", evidence_html(ev)).replace("<!--HERO-->", hero_html()))
+    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->"):
         assert marker not in page, marker
     if os.path.exists(out):
         shutil.rmtree(out)

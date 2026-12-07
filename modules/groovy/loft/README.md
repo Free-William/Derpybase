@@ -19,7 +19,7 @@ The second clip is the same studio [built again by prompts](#built-again-by-prom
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 74 whole-page checks, then each view's own file: 293 in all.
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 377 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
 
 ## What it has
 
@@ -131,22 +131,97 @@ What came back, kept as it came:
 - Prompt 8 read "the opening" as bars 1 to 16 for the bass filter and bars 1 to 4 for the pad.
 - Nobody has listened to this song either.
 
-The page replays the run, and starts further back than the run did: from a **plain studio** with nothing about
-music in it. That start has two panels (the rows and the prompts) and no other row. Because the panels are rows, the
-shell is drawn from them: with no music panels there is no arrangement, browser, mixer or transport. A kit of rows
-lands first as one edit (Groovy's sounds, channels, patterns and notes, the studio's rules, dials, effect kinds,
-findings and panels), and the music panels appear because their rows did. The kit was written by hand, not by a
-prompt, and the replay says so. After the kit the studio is exactly the empty studio the prompts were run on.
+## Built by talking
 
-Then the **Prompts** tab (Alt+P) types each prompt, lands its rows as one edit and shows the panel that drew most of
-them. When the last prompt is in, the bar says **Now by hand**: drag a clip, pull a fader, turn a dial, drag one
-strip onto another, and the bar shows each move as the row and column it is changing while you make it, then as the
-one edit it became. `loft.html?start=plain` opens on the plain studio.
+The first script reads like a specification. A person does not talk like that, so there is a second one,
+[`receipt/talk/prompts.md`](receipt/talk/prompts.md): seventeen asks from someone who is not sure what a studio
+needs. They start with "Can you make me a digital audio workstation in here? Nothing fancy to start", look at what
+came back, ask for more, and correct it. The rules of the run are the same (a fresh agent per ask, rows only, the
+page's gate, nothing fixed by hand), with one difference at the start: the kit brings the sounds, rules and dials and
+**no music panel**. A panel is a row, so the arrangement, the mixer and the rest exist only once somebody asks.
 
-Undo walks the prompts back, and "Back to the shipped song" restores
-the first song. It replays the recorded answers and does not call a model. `node receipt/apply.js` replays the steps
-headless and rewrites [`receipt/state/`](receipt/state), the studio as the prompts left it. The Prompts panel's own
-row in `panels.csv` was added after the run; it is the only row in the empty studio that was.
+| # | Ask | Rows that landed |
+|---|---|---|
+| 1 | A workstation | the Arrange panel, 9 tracks, 9 strips, 9 routes |
+| 2 | Where do I mix | the Mixer panel |
+| 3 | The drums as one thing | a Drums group and a Room send with a reverb, 17 routes, 6 tracks moved |
+| 4 | Make it a song | 24 clips, the song set to 26 bars |
+| 5 | Too much too soon | 4 clips removed or moved |
+| 6 | An electric piano | a channel, track, strip, instrument, sample, 6 partials, a zone, 31 params, the Instrument panel |
+| 7 | Softer, and give it a part | 5 dials, 36 notes, 4 clips |
+| 8 | Something soft underneath | a glass pad channel, a pattern, 2 clips |
+| 9 | A big moment | a pattern, 70 notes, 20 clips |
+| 10 | Build up to it | 2 automation points on the bass |
+| 11 | Grittier and wider | a drive on the drums, a chorus on the piano |
+| 12 | Where does the sound go | the Routing and Song charts panels |
+| 13 | Not that one | the Routing panel taken away again |
+| 14 | Faster | the tempo, 100 to 120 |
+| 15 | An ending | 2 automation points: the master fades over the last two bars |
+| 16 | What have I got | the Browser panel |
+| 17 | Bubbles | the Balls panel |
+
+All seventeen were accepted on the first try: 296 rows, no refusals, a 26-bar song of 996 notes. The models were
+Sonnet, Haiku and Opus in turn. What came back, kept as it came:
+
+- Ask 5 ("can the start be emptier?") emptied the first two bars completely. The song starts with silence.
+- Five answers put their panel in the main area, because the note on the tables allows it and says nothing about
+  room. The page keeps the first there and tabs the others below.
+- Ask 15 faded the master out over the big moment that ask 9 built, so the ending is quieter than the person
+  probably wanted. Nobody corrected it.
+- Ask 16 also asked to open a piece of music from a file. The agent said rows could not do that and added only the
+  Browser. The Browser's code already has "Open a score", so the person got it anyway, by luck.
+- Four of the asks (13 to 16) were written after the run began; `prompts.md` says which and why. The bubbles ask was
+  run three times, each on a fresh agent, because asks were added before it. Its three answers named the panel
+  Bubbles, Bubbles and Balls.
+- The agents were started fresh for each ask, but they ran inside one working session, and the last agent's report
+  mentioned something it was not told in its brief. It said it did not act on it, and its rows show nothing beyond
+  the ask. "Saw only the note and the rows" is what each agent was told, not something that was enforced.
+- The team read the draft while it ran. Their bigger ideas (answers that miss on purpose, hearing one sound alone,
+  splitting the two-part asks) need the early asks run again and are kept for a third script.
+
+## What the page replays
+
+The page replays the second run, and starts further back than the run did: from a **plain studio** with nothing
+about music in it. That start has two panels (the rows and the prompts) and no other row. A kit of rows lands first
+as one edit (Groovy's sounds, channels, patterns and notes, the studio's rules, dials and effect kinds). The kit was
+written by hand, not by an ask, and the replay says so. After the kit the studio is exactly the empty studio the
+asks were run on ([`receipt/talk/empty/`](receipt/talk/empty)).
+
+Then the **Prompts** tab (Alt+P) types each ask and lands its rows as one edit, offered as a best guess: "let me know
+if you had something else in mind". Nobody touches anything between asks. When the last one is in, the bar says
+**Now by hand**: drag a clip, pull a fader, turn a dial, drag one strip onto another, and the bar shows each move as
+the row and column it is changing while you make it, then as the one edit it became. "One ask at a time" stops after
+each ask instead, for anyone who wants to work between them. `loft.html?start=plain` opens on the plain studio.
+
+Inside DERPYBase Studio (`build.py --studio`, the live page) the same replay runs in Studio's Build tab, and a panel
+at the left is the developer's view of it: every table of the studio in groups, with its row count and the objects
+in it. After each ask it marks the objects the answer made, the tables a new panel is drawn from, and says what its
+best guess was. Pressing a table opens its rows, where they are edited. The music panels are shown by Studio's
+adaptive layer when their row lands and closed when it goes.
+
+Undo walks the asks back, and "Back to the shipped song" restores the first song. It replays the recorded answers
+and does not call a model. `LOFT_RUN=talk node receipt/apply.js` replays the steps headless and rewrites
+[`receipt/talk/state/`](receipt/talk/state); without `LOFT_RUN` it does the same for the first run, which is kept
+as it was.
+
+## Open a score
+
+The Browser has an **Open a score** button. A MusicXML file (`.musicxml`, `.xml`, `.mxl`) or a MIDI file becomes the
+song, as rows, in one edit that Undo takes back. Groovy's own reader (`../musicxml.js`, unchanged) turns the file into
+notes and says what it could not keep; `views/score.js` lays those rows out as a studio: a track, a mixer strip and a
+route to the master for each part, and a clip wherever a part plays a bar. The studio's rules gate it like any edit.
+
+Tried on a real corpus: the 410 Bach chorales of the music21 corpus (the dataset library's `m21-bach` row; fetched from
+its pinned archive, never committed). All 410 open and pass the rules: 103,308 notes over 7,699 bars. What the reader
+held back, by number of chorales: marks that rows have no column for (407, fermatas and the like), repeats walked out
+into the song order (164), tied notes longer than a bar cut at the bar (24), notes that fall between two sixteenths
+(8), grace notes (2). The score's own instruments are not kept: each part plays a Groovy sound of its kind.
+Nobody has listened to all 410.
+
+**From the library.** When a folder of pieces sits beside the page (`pieces/index.csv` plus one file per piece, as
+`python3 modules/library/music.py extract` writes it), the Browser also offers "From the library": a searchable list
+where picking a piece fetches that one file and opens it. A piece in a format with no reader (ABC today) is listed but
+cannot be opened. With no folder the button stays hidden; nothing from a corpus is in this repository.
 
 ## The gamer check
 

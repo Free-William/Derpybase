@@ -1,3 +1,5 @@
 owner,param,bar,value
 strip:bass,high,21,0
 strip:bass,high,25,8
+strip:master,level,25,0.85
+strip:master,level,27,0

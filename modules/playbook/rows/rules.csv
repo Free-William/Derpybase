@@ -1,0 +1,8 @@
+rule,kind,param,severity,message
+record_is_kept,frozen,actual,hold,"{name}: {clockname} rows are what was recorded on {recorded}; change the plan, not the record"
+known_player,ref,,hold,"{clockname}: frame for {player}, who is not in players.csv"
+on_pitch,bounds,3,hold,{clockname}: {name} at tick {tick} is {off} m off the pitch
+top_speed,speed,11,hold,"{clockname}: {name} would cover {m} m between ticks {from} and {tick}, {mps} m/s; nobody runs faster than {param} m/s"
+every_tick,complete,,hold,{clockname}: {name} has no frame at tick {tick}
+carrier_has_ball,near,2.5,flag,{clockname}: {name} is said to have the ball at tick {tick} but is {m} m from it
+open_lane,lane,2,flag,{clockname}: the pass from {from} to {to} at tick {tick} goes within {m} m of {by}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by modules/playbook/build.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playbook: two clocks made of rows</title>
+<style>/*FEELCSS*/</style>
+<style>/*XCSS*/</style>
+</head>
+<body>
+<a class="pb-skip" href="#pb-move">Skip to the move controls</a>
+<header>
+  <span class="logo">Playbook <small>two clocks made of rows</small></span>
+  <div class="pb-transport" role="group" aria-label="Match clock">
+    <button type="button" class="pb-play" data-act="play" aria-pressed="false">▶ Play the move</button>
+    <label class="pb-scrub"><span class="pb-clock" data-clock>0.0 s</span><input type="range" data-tick min="0" max="40" step="1" value="0" aria-label="Match time, in ticks of half a second"></label>
+    <div class="pb-views" role="radiogroup" aria-label="Which clock">
+      <button type="button" role="radio" data-view="plan" aria-checked="false">Tuesday plan</button>
+      <button type="button" role="radio" data-view="actual" aria-checked="false">Sunday match</button>
+      <button type="button" role="radio" data-view="both" aria-checked="true">Both</button>
+    </div>
+    <button type="button" data-act="undo" title="Undo the last change (Ctrl+Z): writes the opposite rows" aria-label="Undo">↶</button>
+    <button type="button" data-act="download" title="Every table as CSV rows, in one file">Download rows</button>
+  </div>
+  <span class="sp"></span>
+</header>
+<main class="pb-main">
+  <section class="pb-panel pb-pitchwrap" aria-label="The pitch">
+    <h2><span data-viewname>Both clocks</span> <small data-viewabout></small></h2>
+    <div class="pb-share" aria-live="off"></div>
+    <div class="pb-svgwrap"><svg class="pb-pitch" viewBox="-4 -4 113 76" role="img" aria-labelledby="pb-ptitle" tabindex="0"><title id="pb-ptitle">The pitch, top down; Kestrels attack to the right</title></svg><div class="pb-tip" role="tooltip" hidden></div></div>
+    <p class="pb-hint">Drag a player to change their run around this moment (the change feathers over two seconds either side). The gate checks the rows while you drag: <b>amber</b> means it would be held. Only the Tuesday plan can change; Sunday's rows are what the cameras recorded.</p>
+    <div class="pb-opts"><label><input type="checkbox" data-control checked> Pitch control (the part of the pitch each team reaches first)</label><label><input type="checkbox" data-trails checked> Trails</label></div>
+  </section>
+  <section class="pb-panel pb-side" aria-label="Change the plan">
+    <h2>Change the plan <small>every rule is a row of rules.csv</small></h2>
+    <div class="pb-move" id="pb-move" role="group" aria-label="Move a player">
+      <label>Player <select data-mplayer></select></label>
+      <span class="pb-pad" role="group" aria-label="Nudge, one metre a press"><button type="button" data-nudge="-1,0" aria-label="One metre back">←</button><button type="button" data-nudge="0,-1" aria-label="One metre towards the top touchline">↑</button><button type="button" data-nudge="0,1" aria-label="One metre towards the bottom touchline">↓</button><button type="button" data-nudge="1,0" aria-label="One metre forward">→</button></span>
+      <output data-mout>+0, +0 m</output>
+      <button type="button" class="pb-go" data-act="propose" disabled>Propose</button>
+    </div>
+    <p class="pb-preview" aria-live="polite"></p>
+    <h3>Ready-made changes</h3>
+    <div class="pb-props"></div>
+    <label class="pb-gate"><input type="checkbox" data-gate checked> <span><b>Gate on</b>: a change that breaks a rule is held, and the rows stay as they were</span></label>
+    <div class="pb-holdcard" role="alert" hidden></div>
+    <div class="pb-open" hidden></div>
+    <h3>What the rules noticed <small>flags: they don't stop anything</small></h3>
+    <ul class="pb-flags"></ul>
+  </section>
+  <section class="pb-panel pb-drift" aria-label="Plan against match">
+    <h2>Plan against match <small>how far each player was from Tuesday's chalk, every half second</small></h2>
+    <div class="pb-driftlist" role="list"></div>
+  </section>
+  <section class="pb-panel pb-ledger" aria-label="Rows written">
+    <h2>Rows written <small>every change is a batch of frames rows, stamped with when it was written (the second clock)</small></h2>
+    <ol class="pb-batches" reversed></ol>
+  </section>
+</main>
+<script>/*FEELJS*/</script>
+<script>/*ROWS*/</script>
+<script>/*GATE*/</script>
+<script>/*XJS*/</script>
+</body>
+</html>

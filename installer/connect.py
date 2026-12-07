@@ -141,7 +141,7 @@ def schedule(derpy_home, minutes=5, dry=False):
                 '<key>StartInterval</key><integer>%d</integer><key>RunAtLoad</key><true/></dict></plist>\n'
                 % ("".join("<string>%s</string>" % c for c in cmd), minutes * 60))
         if dry:
-            return ["launchctl", "load", str(plist)]
+            return ["launchd", str(plist)] + cmd   # what the plist would run
         plist.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
         plist.write_text(body, "utf-8")

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T15:12Z from commit `f88cb1be` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T15:50Z from commit `e6c08e94` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-cb5acc5acd0bcab02dd8682e03a47138cac502bb1c95bb7bb4c7573958bd4828  README.md
+ebae8f2ef461b245a97c5253a4405a0b6dfb9921d9f23943efaa5f5df35166ea  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -225,7 +225,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Every fact, definition, rule, link and decision is a row in one tall table.** Each row says where it came from, when it was true, when it was learned, and whether it's approved, by which person or policy. Nothing is edited in place. Every table, wiki page, Power BI model and AI packet is generated from that table and can be rebuilt.
 
-![The tower. A spreadsheet row from Bluebonnet's claims file, 24 columns about one claim, tips on its side into tall rows of which claim, which word and what value. Every file stacks up the same way into intake, 22,388 tall rows of the same shape. Three of the row's facts collect tags: where they came from and when they were true at the door, then checked, approved and dated at the gate, while odd values wait for a person. The tags become the columns of one tall table of 21,897 rows, and each report lights up the columns it reads: back to a wide table, what we knew then, approved facts only, trace a number home, and what each word means.](docs/images/tall-table-tower.gif)
+![The tower, built in Studio's hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of.](docs/images/studio-tower.gif)
 
 *One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs. Every count comes from that run, and the [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces it ([how it's built](docs/17-the-whole-architecture.md)).*
 
@@ -267,7 +267,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Start with the doorway that fits what you already have.** Eleven starters (all still proposed) each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), [Groovy](modules/groovy/README.md) the beat maker, the healthcare flagship).
 
-![Six worlds, one after another: Cool Critters, a deck-tuning workbench, a campaign wiki, a family reunion, a messy spreadsheet and the healthcare flagship. Each shows one line of its own sample, such as a beetle sighting, a deck with four copies of a card, a rumour from session 2 or a claim row. The line becomes tall rows of about, word, value and status that fly into one shared table, the world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging on name alone), and the thing it makes lights up: a dex card, a decklist, a player's handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on one table of 12 rows from 6 worlds, and the roster of the other starters.](docs/images/modules-many-worlds.gif)
+![Many worlds, built in Studio's hybrids bench. Show me how snaps the sentence together, then Present gives the picture the whole screen and Build it replays it: six worlds, from Cool Critters' beetle sighting and a deck with four copies of a card to a rumour from session 2 and a claim row, each become the same tall rows of about, word, value and status in one shared table. Each world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging two people on name alone), and the thing it makes lights up: a dex card, a decklist, a handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on 12 rows from 6 worlds, one shape.](docs/images/studio-many-worlds.gif)
 
 *One line from each starter's sample, plus one Stage A input row exactly as it was sent.*
 
@@ -338,7 +338,7 @@ All of it is rows in the [switchboard](modules/switchboard/).
 
 ## Built in front of you
 
-**The charts here come out of the tools in this repository, and more than 20 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Patient journeys, which began as a page of its own, is now a mode of the Flows tab. Four of the 82 are still hand-drawn illustrations. They are named as such.
+**The charts here come out of the tools in this repository, and more than 20 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. The tower, many worlds and same total clips on this page are those Studio builds, shown in the bench's Present view. Patient journeys, which began as a page of its own, is now a mode of the Flows tab. Four of the 82 are still hand-drawn illustrations. They are named as such.
 
 ![Someone types "doctors linked by shared diagnoses, claims against paid" into the hybrids bench and the pieces snap in one by one as the scatter redraws. A second sentence asks for a link that cannot work, and the bench says why and offers the fix.](docs/images/hybrids-build.gif)
 
@@ -348,7 +348,7 @@ All of it is rows in the [switchboard](modules/switchboard/).
 
 Two dashboards show **3 active customers**. In the [five-row example](starters/two-meanings.md), Sales counts Aster, Cobalt and Elm because they ordered recently, and Support counts Aster, Birch and Elm because their contracts are current. **Same total, different people.**
 
-![Two tiles both say 3 active customers. They shrink aside and a table of five customers appears, with last order and contract end. Sales marks Aster, Cobalt and Elm; Support marks Aster, Birch and Elm. Birch and Cobalt light up as the two that differ. Cobalt's blank contract end is traced to row R9 and to rule R2, approved by the Support owner, which says a blank means no recorded contract. A decision card asks the two owners to adopt one definition or rename one measure.](docs/images/same-total.gif)
+![Same total, built in Studio's hybrids bench. Show me how snaps the sentence together, then Present gives the picture the whole screen and Build it replays it: two tiles both say 3 active customers, Sales counting Aster, Cobalt and Elm and Support counting Aster, Birch and Elm. A table of five customers shows why, with Birch and Cobalt marked as the two that differ. Cobalt's blank contract end is traced to row R9 and rule R2, which says a blank means no recorded contract, and a decision card asks the two owners to adopt one definition or rename one measure.](docs/images/studio-same-total.gif)
 
 Each mark traces back to its source rows, a blank counts only where an approved rule says how to read it, and both measures stay until the owners decide how to name or reconcile them. Mark the rows yourself, or ask an assistant to show its work. The same move works for a deck after a rule change, a campaign rumour after a session or a guest list after a name change: [pick a starter](starters/README.md).
 

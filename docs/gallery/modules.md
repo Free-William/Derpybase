@@ -1,8 +1,8 @@
 # DERPYBase features: Modules
 
-Starters and modules: doorways in, and where DERPYBase runs. 14 features, each with its full clip. [Back to the whole gallery](README.md#modules).
+Starters and modules: doorways in, and where DERPYBase runs. 15 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Studio, built by prompts](#the-groovy-studio-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows) · [Groovy inside Studio](#groovy-inside-studio-the-same-interface-becomes-a-music-workspace) · [Groovy: the studio](#the-groovy-studio-finished-and-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Studio, built by prompts](#the-groovy-studio-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows) · [Groovy inside Studio](#groovy-inside-studio-the-same-interface-becomes-a-music-workspace) · [Groovy: the studio](#the-groovy-studio-finished-and-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Crossing the line](#when-each-country-crossed-the-line) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
 
 ## Groovy: a beat maker whose song is rows
 
@@ -123,6 +123,20 @@ Your working life as sourced rows. Nothing is typed twice: the Sankey is read fr
 Built with: The row-app engine, from a folder of CSV.
 
 Read more: [Dossier: your working life as sourced rows](../../modules/dossier/README.md) · added 2026-12-04
+
+## When each country crossed the line
+
+> **In review, [PR 148](https://github.com/Free-William/Derpybase/pull/148).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/library-world.gif" width="720" alt="Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.">
+
+**Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.**
+
+Outside datasets are library rows: the source, its licence, a pinned digest and its place in a taxonomy. The lines worth crossing are rows too (a measure, a threshold, how many bad years to forgive), so a new milestone is a new row and the page draws it. Data credit: based on free material from GAPMINDER.ORG, CC-BY LICENSE.
+
+Built with: The dataset library's own page (modules/library), drawn from its rows.
+
+Read more: [PR 148](https://github.com/Free-William/Derpybase/pull/148) · added 2026-12-07
 
 ## Data in and out, through one gate
 

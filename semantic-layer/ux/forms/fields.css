@@ -1,0 +1,36 @@
+/* Field rows: how much each field in the Data panel says about itself (family "fields", forms/forms.csv + tokens.csv).
+   name  only the name. The small marks (source stripe, layer dot, sparkline, spread, usage bar, badges) stay in the page
+         for screen readers and tooltips but take no room, so hundreds of fields scan at a glance.
+   rich  as Studio ships (no rule here).
+   card  each field is a small card on the same element, so it drags and opens its menu as a row does. fields.js writes
+         its type, its meaning in a sentence, where it comes from and its status into it, only for the rows in view. */
+.fm-vh{position:absolute !important;width:1px !important;height:1px !important;overflow:hidden !important;clip:rect(0 0 0 0) !important;clip-path:inset(50%) !important;margin:-1px !important;padding:0 !important;border:0 !important;white-space:nowrap}
+
+/* ---- name */
+body[data-fm-fields="name"] #tree .obj{min-height:var(--fm-fields-rowh,24px);height:var(--fm-fields-rowh,24px);padding-top:0;padding-bottom:0;gap:5px;transition:background-color .12s ease}
+body[data-fm-fields="name"] #tree .obj :is(.sb, .lyr, .spark, .distr, .use, .hier, .badge){position:absolute !important;width:1px !important;height:1px !important;overflow:hidden !important;clip:rect(0 0 0 0) !important;clip-path:inset(50%) !important;margin:-1px !important;padding:0 !important;border:0 !important;white-space:nowrap}
+body[data-fm-fields="name"] #tree .obj .vtog{flex:none;margin-left:auto}
+body[data-fm-fields="name"] #tree .folder>.fh .mix{position:absolute !important;width:1px !important;height:1px !important;overflow:hidden !important;clip:rect(0 0 0 0) !important;margin:-1px !important}
+body[data-fm-fields="name"] #tree .fh{min-height:24px}
+
+/* ---- card */
+body[data-fm-fields="card"] #tree .obj{flex-wrap:wrap;align-items:center;row-gap:3px;min-height:var(--fm-fields-rowh,58px);margin:4px 8px;padding-top:7px;padding-bottom:7px;padding-right:10px;padding-left:calc(10px + var(--d) * 10px);border:1px solid var(--line,#e3e3ea);border-left-width:4px;border-radius:10px;background:var(--panel,#fff);content-visibility:auto;contain-intrinsic-size:auto 78px;transition:transform .14s cubic-bezier(.2,.8,.3,1),box-shadow .14s ease,background-color .12s ease}
+body[data-fm-fields="card"] #tree .obj:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(20,20,40,.12)}
+body[data-fm-fields="card"] #tree .obj:active{transform:translateY(1px) scale(.995)}
+body[data-fm-fields="card"] #tree .obj.sel{border-color:var(--accent,#4b3fd1);border-left-color:var(--accent,#4b3fd1)}
+body[data-fm-fields="card"] #tree .obj:focus-visible{outline:2px solid var(--accent,#4b3fd1);outline-offset:2px}
+body[data-fm-fields="card"] #tree .obj :is(.spark, .distr, .use){position:absolute !important;width:1px !important;height:1px !important;overflow:hidden !important;clip:rect(0 0 0 0) !important;clip-path:inset(50%) !important;margin:-1px !important;padding:0 !important;border:0 !important}
+body[data-fm-fields="card"] #tree .obj .vtog{flex:none;order:2}
+body[data-fm-fields="card"] #tree .obj .nm{font-weight:600;flex:1 1 40%}
+body[data-fm-fields="card"] #tree .obj .fm-fc{flex:1 0 100%;order:5;display:grid;grid-template-columns:1fr auto;gap:1px 8px;font-size:11.5px;line-height:1.35;color:var(--ink2,#55555f);min-width:0;padding-left:23px}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-mean{grid-column:1 / -1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink,#16161c);white-space:normal;word-break:break-word}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-type{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-src{grid-column:1;color:var(--muted,#6b6b7b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-st{grid-column:2;grid-row:1 / span 1;justify-self:end;font-weight:700;white-space:nowrap;padding:0 6px;border-radius:999px;border:1px solid currentColor;font-size:10.5px;line-height:1.5}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-st.s-ok{color:color-mix(in srgb,#1f9d63 55%,var(--ink,#16161c))}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-st.s-prop{color:color-mix(in srgb,#d98a00 55%,var(--ink,#16161c))}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-st.s-off{color:color-mix(in srgb,#d0402e 55%,var(--ink,#16161c))}
+body[data-fm-fields="card"] #tree .obj .fm-fc .fc-st.s-new{color:var(--ink2,#55555f)}
+body[data-fm-fields="card"] #tree .obj.dlay{display:none}
+body[data-fm-fields="card"] #tree .fh{min-height:24px}
+@media (prefers-reduced-motion:reduce){body[data-fm-fields="card"] #tree .obj,body[data-fm-fields="name"] #tree .obj{transition:none}body[data-fm-fields="card"] #tree .obj:hover,body[data-fm-fields="card"] #tree .obj:active{transform:none}}

@@ -1,0 +1,6 @@
+{"dataset": {"dataset": "plants-in-danger", "title": "Plants in danger (IUCN Red List 2020-1)", "publisher": "IUCN, prepared by Florent Lavergne (via TidyTuesday 2020-08-18)",
+  "landing": "https://www.iucnredlist.org/", "url": "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-08-18/plants.csv", "format": "csv",
+  "licence": "proprietary", "credit": "IUCN Red List of Threatened Species, version 2020-1", "place": "world",
+  "about": "Threatened plant species with binomial names, threats and Red List categories. The IUCN's terms do not allow redistribution, so the licence row is proprietary",
+  "found_by": "claude-opus-5.5"},
+ "columns": [{"dataset": "plants-in-danger", "column": "binomial_name", "kind": "taxon_name", "level": "", "about": ""}]}

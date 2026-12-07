@@ -86,7 +86,8 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
-        for f, local in (("derpy.py", {"extras"}), ("extras.py", {"io_core"})):
+        for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
+                         ("connect.py", {"switchboard"})):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -182,6 +183,83 @@ class Launcher(unittest.TestCase):
         text = (HERE / "install.ps1").read_text("utf-8")
         # Windows PowerShell 5.1 reads a file without a BOM as ANSI: keep the script ASCII.
         self.assertEqual([c for c in text if ord(c) > 127], [])
+
+
+class Link(unittest.TestCase):
+    """derpy connect: two computers, one shared folder, the same digest (Habitat 1000, the Grandma Gate)."""
+
+    def setUp(self):
+        import connect
+        self.c = connect
+        self.d = Path(tempfile.mkdtemp(dir=TMP))
+        (self.d / "drive").mkdir()
+        (self.d / "a").mkdir()
+        (self.d / "b").mkdir()
+
+    def join(self, who, name, join=False):
+        return self.c.connect({}, self.d / who, name=name, folder=str(self.d / "drive"), join=join, wait=0,
+                              schedule_it=False, say=lambda m: None)
+
+    def test_two_computers_fold_to_the_same_digest(self):
+        a = self.join("a", "Derpy")
+        b = self.join("b", "beast", join=True)
+        self.assertEqual(a["link_path"], b["link_path"])
+        self.assertEqual((a["link_writer"], b["link_writer"]), ("box-derpy", "box-beast"))
+        sa, sb_ = self.c.status(a), self.c.status(b)
+        self.assertEqual(sa["digest"], sb_["digest"])
+        self.assertEqual(sa["held"], 0, sa["held_why"])
+        on = {x["box"] for x in sa["boxes"] if x["connected"]}
+        self.assertEqual(on, {"box:derpy", "box:beast"})
+
+    def test_a_declared_box_keeps_its_name(self):
+        b = self.join("a", "beast")
+        names = {x["box"]: x["name"] for x in self.c.status(b)["boxes"]}
+        self.assertEqual(names["box:beast"], "The Beast's Machine")
+
+    def test_connecting_twice_adds_nothing_new(self):
+        a = self.join("a", "derpy")
+        before = len(os.listdir(a["link_path"]))
+        self.join("a", "derpy")
+        self.assertEqual(len(os.listdir(a["link_path"])), before + 1)   # only a beat
+
+    def test_join_never_makes_a_second_link(self):
+        with self.assertRaises(SystemExit):
+            self.join("b", "beast", join=True)
+        self.assertEqual(os.listdir(self.d / "drive"), [])
+
+    def test_no_shared_folder_says_what_to_do(self):
+        with self.assertRaises(SystemExit) as e:
+            self.c.connect({}, self.d / "a", folder=str(self.d / "nowhere"), schedule_it=False, say=lambda m: None)
+        self.assertIn("no folder", str(e.exception))
+
+    def test_an_existing_team_bus_is_joined_first(self):
+        (self.d / "drive" / "DERPYBase Link").mkdir()
+        (self.d / "drive" / "Switchboard Bus").mkdir()
+        self.assertTrue(self.c.existing_link([("x", str(self.d / "drive"))]).endswith("Switchboard Bus"))
+
+    def test_places_are_rows_for_every_system(self):
+        for s in ("windows", "darwin", "linux"):
+            self.assertTrue(self.c.places(s), s)
+        self.assertEqual(self.c._expand("%DERPY_SURELY_UNSET%\\x"), [])
+        self.assertIn("G:\\My Drive", self.c._expand("{drive}:\\My Drive"))
+
+    def test_every_agent_app_says_folder_mode_and_its_one_approval(self):
+        rows = derpy.agent_apps()
+        self.assertEqual({r["app"] for r in rows} >= {"codex", "antigravity", "claude", "chatgpt"}, True)
+        for r in rows:
+            for k in ("get_it", "open_this_folder", "mode", "why_this_mode", "the_one_approval", "checked"):
+                self.assertTrue(r[k].strip(), (r["app"], k))
+            self.assertTrue(r["checked"].startswith("https://"), r["app"])
+
+    def test_agents_guide_names_the_install_page(self):
+        page = (HERE / "FOR-AGENTS.md").read_text("utf-8")
+        for needle in ("DERPY_AGENT=1", "derpy connect --join", "derpy connected", "derpy agents"):
+            self.assertIn(needle, page)
+
+    def test_scheduler_line_runs_link_tick(self):
+        cmd = self.c.schedule(self.d / "a", dry=True)
+        if cmd:
+            self.assertIn("link-tick", " ".join(cmd))
 
 
 class HomeServer(unittest.TestCase):

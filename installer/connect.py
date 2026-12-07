@@ -1,0 +1,285 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""derpy connect: link your computers through a folder they already share. No addresses, no ports, no accounts.
+
+Every computer with DERPYBase writes small signed-by-chain batch files into one folder that Google Drive, OneDrive,
+Dropbox or Syncthing keeps in step between them (the Switchboard bus). Each computer folds the whole folder through
+the kernel's gate, so every computer ends with the same store and the same digest. Nothing listens on the network.
+
+  derpy connect                 find the shared folder, make or join the link, add this computer, keep it in step
+  derpy connect --join          join only: wait for a link another computer made (never make a second one)
+  derpy connect --name beast    the name this computer goes by (default: its computer name)
+  derpy connect --folder PATH   use this folder as the shared folder (when the search can't find it)
+  derpy connected               who's linked, when each computer last checked in, and the digest to compare
+  derpy disconnect              stop keeping this computer in step (the link and its history stay)
+
+Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
+"""
+import csv
+import json
+import os
+import platform
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(REPO / "modules" / "switchboard"))
+
+LINK_NAMES = ("Switchboard Bus", "Switchboard bus", "DERPYBase Link")   # joined in this order; the last is made
+NEW_LINK = LINK_NAMES[-1]
+TASK = "DERPYBase link"
+
+
+def system():
+    s = platform.system().lower()
+    return "windows" if s.startswith("win") else s   # windows, darwin, linux
+
+
+def sb():
+    import switchboard
+    return switchboard
+
+
+# ------------------------------------------------------------------------------------------- finding the folder
+
+def _expand(path):
+    path = re.sub(r"%(\w+)%", lambda m: os.environ.get(m.group(1), "\0"), path)
+    if "\0" in path:
+        return []   # an environment variable that isn't set
+    path = os.path.expanduser(path)
+    if "{drive}" in path:
+        import string
+        return [path.replace("{drive}", d) for d in string.ascii_uppercase[3:]]
+    if any(c in path for c in "*?["):
+        import glob
+        return sorted(glob.glob(path))
+    return [path]
+
+
+def places(os_name=None):
+    """The rows of link-places.csv for this computer, in order."""
+    os_name = os_name or system()
+    with open(HERE / "link-places.csv", newline="", encoding="utf-8") as fh:
+        return [r for r in csv.DictReader(fh) if r["os"] in (os_name, "any")]
+
+
+def shared_folders(os_name=None):
+    """[(provider, folder)] that exist on this computer, in the order the rows give."""
+    out, seen = [], set()
+    for r in places(os_name):
+        for p in _expand(r["path"]):
+            key = os.path.normcase(os.path.abspath(p))
+            if key not in seen and os.path.isdir(p):
+                seen.add(key)
+                out.append((r["provider"], p))
+    return out
+
+
+def existing_link(roots):
+    """The first link folder (by LINK_NAMES order) found directly in any shared folder."""
+    for name in LINK_NAMES:
+        for _prov, root in roots:
+            p = os.path.join(root, name)
+            if os.path.isdir(p):
+                return p
+    return None
+
+
+# ----------------------------------------------------------------------------------------------- identity
+
+def slug(name):
+    s = re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")
+    return s[:24] or "computer"
+
+
+def box_rows(name, writer, joined, known=False):
+    """The rows that add this computer: the box (unless the link already declares it) and its own writer."""
+    box = "box:" + name
+    nice = name.replace("-", " ").title()
+    rows = [] if known else [
+        (box, "kind", "box", "supplied"), (box, "name", nice, "supplied"),
+        (box, "os", "%s %s" % (platform.system(), platform.release()), "supplied"),
+        (box, "can", "DERPYBase, linked with derpy connect", "supplied")]
+    return rows + [("member:" + writer, "kind", "member", "supplied"),
+            ("member:" + writer, "name", "%s (this computer's DERPYBase)" % nice, "supplied"),
+            ("member:" + writer, "family", "tool", "supplied"),
+            ("member:" + writer, "writer", "yes", "supplied"),
+            ("member:" + writer, "home", "community:green", "supplied"),
+            ("member:" + writer, "box", box, "supplied"),
+            ("member:" + writer, "joined", joined, "supplied")]
+
+
+# ------------------------------------------------------------------------------------------- keeping in step
+
+def _task_command(derpy_home):
+    """What the scheduler runs: the private Python's windowless twin on Windows, so no console flashes."""
+    py = Path(sys.executable)
+    if system() == "windows":
+        w = py.with_name("pythonw.exe")
+        py = w if w.exists() else py
+    return [str(py), str(HERE / "derpy.py"), "link-tick"]
+
+
+def schedule(derpy_home, minutes=5, dry=False):
+    """Run `derpy link-tick` every few minutes while you're signed in. No administrator needed."""
+    cmd = _task_command(derpy_home)
+    s = system()
+    if s == "windows":
+        tr = " ".join('"%s"' % c for c in cmd)
+        args = ["schtasks", "/Create", "/F", "/SC", "MINUTE", "/MO", str(minutes), "/TN", TASK, "/TR", tr]
+    elif s == "darwin":
+        plist = Path.home() / "Library" / "LaunchAgents" / "com.derpybase.link.plist"
+        body = ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+                '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>'
+                '<key>Label</key><string>com.derpybase.link</string><key>ProgramArguments</key><array>%s</array>'
+                '<key>StartInterval</key><integer>%d</integer><key>RunAtLoad</key><true/></dict></plist>\n'
+                % ("".join("<string>%s</string>" % c for c in cmd), minutes * 60))
+        if dry:
+            return ["launchctl", "load", str(plist)]
+        plist.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+        plist.write_text(body, "utf-8")
+        args = ["launchctl", "load", str(plist)]
+    else:
+        if not shutil.which("crontab"):
+            return None
+        line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join("'%s'" % c for c in cmd), TASK)
+        if dry:
+            return ["crontab", line]
+        old = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+        keep = [l for l in old.splitlines() if TASK not in l]
+        subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n", text=True, check=True)
+        return ["crontab", line]
+    if dry:
+        return args
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout).strip())
+    return args
+
+
+def unschedule():
+    s = system()
+    if s == "windows":
+        subprocess.run(["schtasks", "/Delete", "/F", "/TN", TASK], capture_output=True)
+    elif s == "darwin":
+        plist = Path.home() / "Library" / "LaunchAgents" / "com.derpybase.link.plist"
+        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+        if plist.exists():
+            plist.unlink()
+    elif shutil.which("crontab"):
+        old = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+        keep = [l for l in old.splitlines() if TASK not in l]
+        subprocess.run(["crontab", "-"], input="\n".join(keep) + "\n", text=True)
+
+
+# ---------------------------------------------------------------------------------------------- the commands
+
+def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, schedule_it=True, say=print,
+            now=None):
+    """Make or join the link, add this computer, beat, keep it in step. Returns the config keys to save."""
+    S = sb()
+    roots = [("your folder", folder)] if folder else shared_folders()
+    if folder and not os.path.isdir(folder):
+        raise SystemExit("There's no folder at %s." % folder)
+    if not roots:
+        raise SystemExit(
+            "I couldn't find a folder that your computers share.\n"
+            "  Install Google Drive for desktop (or OneDrive, Dropbox, Syncthing) on each computer and sign in with the\n"
+            "  same account, then run derpy connect again. Or tell me the folder: derpy connect --folder PATH")
+    link = existing_link(roots)
+    if not link and join:
+        say("  waiting for the link another computer made to show up (up to %d minutes)..." % (wait // 60))
+        until = time.time() + wait
+        while not link and time.time() < until:
+            time.sleep(10)
+            link = existing_link(roots)
+    if not link:
+        if join:
+            raise SystemExit("No link showed up in %s. Run derpy connect (without --join) on the first computer, "
+                             "wait a minute for it to sync, then try again." % roots[0][1])
+        link = os.path.join(roots[0][1], NEW_LINK)
+        say("  making a new link: %s (%s)" % (link, roots[0][0]))
+    else:
+        say("  found your link: %s" % link)
+    bus = S.FolderBus(link)
+    state = str(Path(derpy_home) / "link-state.json")
+    f = S.fold(bus.entries())
+    root = f.app.get("root_writer", "will")
+    ents = S.current(f)
+    name = slug(name or cfg.get("link_name") or socket.gethostname())
+    writer = "box-" + name
+    today = S.utc(now)[:10]
+    if not bus.entries():
+        if join:
+            raise SystemExit("The link folder is empty: start it from the first computer.")
+        gen = S.genesis_rows(today)
+        known = any(r[0] == "box:" + name for r in gen)
+        S.publish(bus, root, gen + box_rows(name, writer, today, known=known), state_path=state,
+                  note="link started by derpy connect on %s" % name, written_at=S.utc(now))
+        say("  started the link and added this computer as box:%s" % name)
+    elif ("member:" + writer) not in ents:
+        S.publish(bus, root, box_rows(name, writer, today, known=("box:" + name) in ents), state_path=state,
+                  note="box:%s joined with derpy connect" % name, written_at=S.utc(now))
+        say("  added this computer to the link as box:%s" % name)
+    else:
+        say("  this computer is already in the link as box:%s" % name)
+    S.publish(bus, writer, [], state_path=state, note="connected", written_at=S.utc(now))
+    if schedule_it:
+        try:
+            how = schedule(derpy_home)
+            say("  keeping in step every 5 minutes while you're signed in" if how else
+                "  (no scheduler here: run derpy link-tick now and then, or leave Derpy Home open)")
+        except Exception as e:   # the link works without it; say so plainly
+            say("  (couldn't set up the every-5-minutes check: %s. derpy link-tick does one by hand.)" % e)
+    return {"link_path": link, "link_name": name, "link_writer": writer}
+
+
+def tick(cfg, derpy_home, now=None):
+    S = sb()
+    bus = S.FolderBus(cfg["link_path"])
+    return S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+
+
+def status(cfg, now=None):
+    """Every linked computer, when it last checked in, and this computer's digest of the whole link."""
+    S = sb()
+    f = S.fold(S.FolderBus(cfg["link_path"]).entries())
+    ents = S.current(f)
+    t = now if now is not None else time.time()
+    fresh = float(f.app.get("beat_minutes", 15)) * 60 * 2
+    boxes = []
+    for eid, e in sorted(ents.items()):
+        if e.get("kind") != "box":
+            continue
+        writers = [m[7:] for m, me in ents.items() if me.get("kind") == "member" and me.get("box") == eid
+                   and me.get("writer") == "yes"]
+        pulses = [ents.get("beat:" + w, {}).get("_since", {}).get("pulse") for w in writers]
+        pulses = [p for p in pulses if p]
+        last = max(pulses, key=S.parse_time) if pulses else None
+        boxes.append({"box": eid, "name": e.get("name", eid), "last_seen": last,
+                      "connected": bool(last and t - S.parse_time(last) <= fresh),
+                      "this_computer": eid == "box:" + cfg.get("link_name", "")})
+    held = [r for r in f.ledger if r["state"] != "admitted"]
+    return {"link": cfg["link_path"], "digest": f.digest, "files": len(f.ledger), "held": len(held),
+            "held_why": [(r["name"], r["why"]) for r in held[:5]], "boxes": boxes}
+
+
+def show(st, say=print):
+    say("  link: %s" % st["link"])
+    for b in st["boxes"]:
+        dot = "●" if b["connected"] else "○"
+        say("  %s %-28s %s%s" % (dot, b["name"], "connected" if b["connected"] else
+                                 ("last seen %s" % b["last_seen"] if b["last_seen"] else "not seen yet"),
+                                 "  (this computer)" if b["this_computer"] else ""))
+    say("  digest %s over %d files%s" % (st["digest"][:12], st["files"],
+                                         ", %d held (see below)" % st["held"] if st["held"] else ""))
+    for n, why in st["held_why"]:
+        say("    held %s: %s" % (n, why))
+    say("  Two computers are in step when both show the same digest.")

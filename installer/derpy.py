@@ -17,6 +17,11 @@
   derpy demo io|blend        run the data in/out road or the Tableau blend demo into your workspace
   derpy postgres start|stop|status|url    a private local PostgreSQL (installed with the Postgres option)
   derpy add postgres|everything           add an option later, without running the installer again
+  derpy start | stop         run Derpy Home in the background (for AI agents and shortcuts) and print its address
+  derpy connect [--join]     link this computer with your others through a folder they share (Google Drive...)
+  derpy connected            which computers are linked, and the digest to compare between them
+  derpy disconnect           stop keeping this computer in step (the link and its history stay)
+  derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
@@ -1058,7 +1063,7 @@ def serve(port=8765, open_browser=True):
     port = free_port(want)
     if port != want:
         note("port %d is busy (another program is using it), so Home is on %d this time and will go back to %d when it is free" % (want, port, want))
-    cfg.update(home_port=want, home_token=token, home_live_port=port)
+    cfg.update(home_port=want, home_token=token, home_live_port=port, home_pid=os.getpid())
     save_config(cfg)
     Home.token = token
     Home.port = port
@@ -1257,6 +1262,138 @@ def _job_cli(steps, title):
     return 0
 
 
+def _home_url(cfg):
+    port = cfg.get("home_live_port") or cfg.get("home_port")
+    return "http://127.0.0.1:%d/?t=%s" % (int(port), cfg["home_token"]) if port and cfg.get("home_token") else ""
+
+
+def start_background(wait=30):
+    """Start Derpy Home on its own, detached from this window, and return once it answers. An AI agent's shell
+    never waits on it, and closing the window doesn't stop it (derpy stop does)."""
+    cfg = load_config()
+    for p in {int(cfg.get("home_port") or 8765), int(cfg.get("home_live_port") or 0)} - {0}:
+        if cfg.get("home_token") and _home_running(p, cfg["home_token"]):
+            ok("Derpy Home is already running at http://127.0.0.1:%d/?t=%s" % (p, cfg["home_token"]))
+            return 0
+    setup(quiet=True)
+    log = HOME / "home.log"
+    kw = {}
+    if os.name == "nt":
+        flags = 0x00000008 | 0x00000200 | 0x08000000   # DETACHED_PROCESS, CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW
+        kw["creationflags"] = flags | 0x01000000       # CREATE_BREAKAWAY_FROM_JOB: outlive an agent's job object
+    else:
+        kw["start_new_session"] = True
+    py = Path(sys.executable)
+    if os.name == "nt" and py.with_name("pythonw.exe").exists():
+        py = py.with_name("pythonw.exe")
+    args = [str(py), str(Path(__file__).resolve()), "home", "--no-open"]
+    with open(log, "ab") as out:
+        try:
+            subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=out, stderr=out, close_fds=True, **kw)
+        except OSError:
+            if os.name != "nt":
+                raise
+            kw["creationflags"] &= ~0x01000000          # the job doesn't allow breaking away: start it inside
+            subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=out, stderr=out, close_fds=True, **kw)
+    until = time.time() + wait
+    while time.time() < until:
+        time.sleep(0.5)
+        cfg = load_config()
+        url = _home_url(cfg)
+        if url and _home_running(int(cfg.get("home_live_port") or cfg["home_port"]), cfg["home_token"]):
+            ok("Derpy Home is running at %s" % url)
+            note("It keeps running in the background. derpy stop stops it; the DERPYBase icon opens it.")
+            return 0
+    say("  {r}Derpy Home didn't answer within %d seconds.{x} What it said is in %s" % (wait, log))
+    return 1
+
+
+def stop_background():
+    cfg = load_config()
+    pid = cfg.get("home_pid")
+    if not pid:
+        note("Derpy Home isn't running in the background")
+        return 0
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+        else:
+            import signal
+            os.kill(int(pid), signal.SIGTERM)
+    except (OSError, ProcessLookupError):
+        pass
+    cfg.pop("home_pid", None)
+    save_config(cfg)
+    ok("Derpy Home stopped")
+    return 0
+
+
+def agent_apps():
+    with open(HERE / "agent-apps.csv", newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def agents_cli(argv):
+    """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
+    rows = agent_apps()
+    if argv:
+        rows = [r for r in rows if r["app"] == argv[0].lower()]
+        if not rows:
+            raise SystemExit("derpy agents [%s]" % "|".join(r["app"] for r in agent_apps()))
+    for r in rows:
+        say("")
+        say("{o}{b}%s{x} {d}(%s){x}" % (r["app"], r["vendor"]))
+        say("  %s" % r["what_it_is"])
+        for label, key in (("Get it", "get_it"), ("Use it for", "use_it_for"), ("Open", "open_this_folder"),
+                           ("Mode", "mode"), ("Why", "why_this_mode"), ("Once", "the_one_approval"),
+                           ("First message", "first_message")):
+            say("  {b}%-13s{x} %s" % (label, r[key].replace("{work}", str(WORK))))
+        note("  checked against %s" % r["checked"])
+    return 0
+
+
+def link_cli(cmd, argv):
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    cfg = load_config()
+    if cmd == "connect":
+        a = {"name": None, "folder": None, "join": False}
+        while argv:
+            flag = argv.pop(0)
+            if flag == "--join":
+                a["join"] = True
+            elif flag in ("--name", "--folder") and argv:
+                a[flag[2:]] = argv.pop(0)
+            else:
+                raise SystemExit("derpy connect [--join] [--name NAME] [--folder PATH]")
+        say("{b}Connecting this computer{x}")
+        cfg.update(link.connect(cfg, HOME, say=print, **a))
+        save_config(cfg)
+        print()
+        link.show(link.status(cfg), say=print)
+        note("On your other computer: derpy connect --join. Then derpy connected on both: the digests match.")
+        return 0
+    if not cfg.get("link_path"):
+        raise SystemExit("This computer isn't linked yet: derpy connect")
+    if cmd == "connected":
+        st = link.status(cfg)
+        if "--json" in argv:
+            print(json.dumps(st, indent=1))
+        else:
+            link.show(st, say=print)
+        return 0
+    if cmd == "link-tick":
+        print(json.dumps(link.tick(cfg, HOME)))
+        return 0
+    if cmd == "disconnect":
+        link.unschedule()
+        for k in ("link_path", "link_writer"):
+            cfg.pop(k, None)
+        save_config(cfg)
+        ok("this computer no longer keeps in step; the link folder and its history stay where they are")
+        return 0
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     cmd = argv.pop(0) if argv else "home"
@@ -1273,6 +1410,14 @@ def main(argv=None):
         port = int(os.environ.get("DERPY_PORT", "8765"))
         serve(port, "--no-open" not in argv)
         return 0
+    if cmd == "agents":
+        return agents_cli(argv)
+    if cmd == "start":
+        return start_background()
+    if cmd == "stop":
+        return stop_background()
+    if cmd in ("connect", "connected", "disconnect", "link-tick"):
+        return link_cli(cmd, argv)
     if cmd == "setup":
         setup()
         return 0

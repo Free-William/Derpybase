@@ -54,9 +54,9 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio: Themes are rows
 
 ## Slicers and click to cross-filter
 
-<img src="../images/studio-slicers.gif" width="720" alt="A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why.">
+<img src="../images/studio-slicers.gif" width="720" alt="A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why. Taken in the Ledger work style; the Tools tab at the right edge opens the Dashboard's tools with guidance.">
 
-**A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why.**
+**A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why. Taken in the Ledger work style; the Tools tab at the right edge opens the Dashboard's tools with guidance.**
 
 Slicers sit above the dashboard's tiles, and clicking a mark filters the other tiles on every dimension it stands for. A tile is either fully filtered or untouched: when a dimension can't reach every fact a tile reads, the tile keeps its numbers and its badge names the reason, because filtering one side of a ratio like PMPM would give a number that looks right and isn't.
 
@@ -234,9 +234,9 @@ Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-pati
 
 ## The Flows tab
 
-<img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.">
+<img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging. After the merge, at rest, the adaptive For this task strip brings Reset nodes and Node rows up from the bottom of the page, and a card says where their home is. Taken in the Playful work style.">
 
-**One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.**
+**One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging. After the merge, at rest, the adaptive For this task strip brings Reset nodes and Node rows up from the bottom of the page, and a card says where their home is. Taken in the Playful work style.**
 
 The Flows tab draws where members go between care settings: a person edits one thing, the nodes, and each field snapped onto them changes what the same rows are drawn as. It reads the settled claim chains Studio already has, so nothing new is computed for it.
 

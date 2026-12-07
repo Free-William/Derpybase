@@ -1,0 +1,12 @@
+channel,name,kind,sound,color,poly,root,low,high,order,swing
+kick,Kick,drum,kick_round,#b8401f,0,,,,1,0
+snare,Snare,drum,snare_soft,#9a5a00,0,,,,2,1
+clap,Clap,drum,clap_triple,#7d6a00,0,,,,3,1
+hat,Hat,drum,hat_closed,#2e7a3c,0,,,,4,1
+ohat,Open hat,drum,hat_open,#1d7468,0,,,,5,1
+shaker,Shaker,drum,shaker,#22689e,0,,,,6,1
+bass,Bass,bass,bass_pluck,#5b45c9,0,A2,E1,E3,7,1
+chords,Chords,chords,chord_chime,#93378a,1,A3,C3,C5,8,1
+lead,Lead,lead,lead_mallet,#bd2f63,0,A4,A3,A5,9,1
+pluck,Pluck,lead,,#8a6d1f,1,C4,C3,C6,10,0
+bell,Bell,chords,,#2a6f9e,1,C5,C4,C7,11,0

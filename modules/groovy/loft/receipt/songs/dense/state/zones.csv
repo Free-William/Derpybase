@@ -1,0 +1,3 @@
+instrument,zone,sample,low,high,start,end,gain
+pluck_inst,1,pluck_string,C3,C6,0,1,1
+bell_inst,1,bell_glass,C4,C7,0,1,1

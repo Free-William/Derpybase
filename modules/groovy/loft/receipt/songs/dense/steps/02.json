@@ -1,0 +1,10705 @@
+{
+ "n": 2,
+ "title": "The parts",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "patterns": 16,
+  "notes": 753
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_intro",
+     "name": "Dense intro",
+     "steps": "32",
+     "color": "#3f5fbf"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "kick",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "kick",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "kick",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "kick",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "kick",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "kick",
+     "step": "25",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "kick",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "27",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "snare",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "24",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "hat",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "clap",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "0",
+     "pitch": "A1",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "3",
+     "pitch": "A2",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "6",
+     "pitch": "E2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "8",
+     "pitch": "G2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "10",
+     "pitch": "A2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "11",
+     "pitch": "C3",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "14",
+     "pitch": "G2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "16",
+     "pitch": "F1",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "19",
+     "pitch": "F2",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "22",
+     "pitch": "C2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "24",
+     "pitch": "E2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "26",
+     "pitch": "F2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "27",
+     "pitch": "A2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "30",
+     "pitch": "G2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bass",
+     "step": "31",
+     "pitch": "E2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "G3",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "B3",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "C4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "E4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "A3",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "C4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "E4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "G4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "14",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bell",
+     "step": "4",
+     "pitch": "E5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bell",
+     "step": "7",
+     "pitch": "G5",
+     "velocity": "0.35",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bell",
+     "step": "12",
+     "pitch": "A5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "4",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bell",
+     "step": "20",
+     "pitch": "C6",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bell",
+     "step": "23",
+     "pitch": "A5",
+     "velocity": "0.35",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro",
+     "channel": "bell",
+     "step": "28",
+     "pitch": "G5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "4",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_intro_arp",
+     "name": "Dense intro arp (12)",
+     "steps": "12",
+     "color": "#5a78d6"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "0",
+     "pitch": "A3",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "1",
+     "pitch": "E4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "2",
+     "pitch": "G4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "3",
+     "pitch": "C5",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "4",
+     "pitch": "A4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "5",
+     "pitch": "E4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "6",
+     "pitch": "C4",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "7",
+     "pitch": "G4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "8",
+     "pitch": "A4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "9",
+     "pitch": "E5",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "10",
+     "pitch": "C5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_arp",
+     "channel": "pluck",
+     "step": "11",
+     "pitch": "G4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_intro_perc",
+     "name": "Dense intro perc (24)",
+     "steps": "24",
+     "color": "#7a90e0"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "1",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "17",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "shaker",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "ohat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_intro_perc",
+     "channel": "ohat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_verse",
+     "name": "Dense verse",
+     "steps": "32",
+     "color": "#b8401f"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "kick",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "25",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "snare",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "24",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "27",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "hat",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "0",
+     "pitch": "A1",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "2",
+     "pitch": "A2",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "3",
+     "pitch": "E2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "5",
+     "pitch": "G2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "6",
+     "pitch": "A2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "8",
+     "pitch": "C3",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "9",
+     "pitch": "A2",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "11",
+     "pitch": "E2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "12",
+     "pitch": "G2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "14",
+     "pitch": "B1",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "15",
+     "pitch": "C2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "16",
+     "pitch": "D2",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "18",
+     "pitch": "D3",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "19",
+     "pitch": "A2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "21",
+     "pitch": "C3",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "22",
+     "pitch": "D3",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "24",
+     "pitch": "F2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "25",
+     "pitch": "A2",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "27",
+     "pitch": "C3",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "28",
+     "pitch": "A2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "30",
+     "pitch": "F2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bass",
+     "step": "31",
+     "pitch": "E2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "G3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "3",
+     "pitch": "G3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "3",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "3",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "7",
+     "pitch": "G3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "7",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "7",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "G3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "14",
+     "pitch": "G3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "14",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "14",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "F3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "A3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "F3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "A3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "23",
+     "pitch": "F3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "23",
+     "pitch": "A3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "23",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "23",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "F3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "A3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "F3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "A3",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "C4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "E4",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "0",
+     "pitch": "E5",
+     "velocity": "0.75",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "2",
+     "pitch": "D5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "3",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "6",
+     "pitch": "A4",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "7",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "16",
+     "pitch": "F5",
+     "velocity": "0.75",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "18",
+     "pitch": "E5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "19",
+     "pitch": "D5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "22",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "lead",
+     "step": "23",
+     "pitch": "A4",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "10",
+     "pitch": "G5",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "11",
+     "pitch": "A5",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "12",
+     "pitch": "C6",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "14",
+     "pitch": "E6",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "26",
+     "pitch": "A5",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "27",
+     "pitch": "C6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "28",
+     "pitch": "D6",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "30",
+     "pitch": "F6",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse",
+     "channel": "bell",
+     "step": "31",
+     "pitch": "E6",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_verse_arp",
+     "name": "Dense verse arp (24)",
+     "steps": "24",
+     "color": "#d0603a"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "0",
+     "pitch": "A3",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "1",
+     "pitch": "C4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "2",
+     "pitch": "E4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "3",
+     "pitch": "A4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "4",
+     "pitch": "C5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "5",
+     "pitch": "E5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "6",
+     "pitch": "D5",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "7",
+     "pitch": "C5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "8",
+     "pitch": "A4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "9",
+     "pitch": "E4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "10",
+     "pitch": "C4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "11",
+     "pitch": "G3",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "12",
+     "pitch": "E4",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "13",
+     "pitch": "A4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "14",
+     "pitch": "C5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "15",
+     "pitch": "E5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "16",
+     "pitch": "G5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "17",
+     "pitch": "E5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "18",
+     "pitch": "D5",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "19",
+     "pitch": "C5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "20",
+     "pitch": "A4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "21",
+     "pitch": "G4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "22",
+     "pitch": "E4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_arp",
+     "channel": "pluck",
+     "step": "23",
+     "pitch": "C4",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_verse_perc",
+     "name": "Dense verse perc (12)",
+     "steps": "12",
+     "color": "#e08a5e"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "1",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "shaker",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "ohat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_verse_perc",
+     "channel": "ohat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_drive",
+     "name": "Dense drive",
+     "steps": "32",
+     "color": "#2e7a3c"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "kick",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "25",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "27",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "snare",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "clap",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "clap",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "1",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "17",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "24",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "25",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "27",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "hat",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "0",
+     "pitch": "F1",
+     "velocity": "0.9",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "2",
+     "pitch": "F2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "3",
+     "pitch": "C2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "5",
+     "pitch": "E2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "6",
+     "pitch": "F2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "8",
+     "pitch": "A2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "10",
+     "pitch": "G2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "11",
+     "pitch": "F2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "13",
+     "pitch": "C2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "14",
+     "pitch": "D2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "15",
+     "pitch": "E2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "16",
+     "pitch": "E1",
+     "velocity": "0.9",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "18",
+     "pitch": "E2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "19",
+     "pitch": "G2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "21",
+     "pitch": "C3",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "22",
+     "pitch": "A2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "24",
+     "pitch": "G2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "26",
+     "pitch": "E2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "27",
+     "pitch": "C2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "29",
+     "pitch": "D2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "30",
+     "pitch": "E2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bass",
+     "step": "31",
+     "pitch": "E2",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "3",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "3",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "3",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "3",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "12",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "12",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "12",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "12",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "A4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "19",
+     "pitch": "A4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "A4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "A4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "28",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "28",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "28",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "chords",
+     "step": "28",
+     "pitch": "A4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "0",
+     "pitch": "A4",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "2",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "3",
+     "pitch": "E5",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "6",
+     "pitch": "F5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "7",
+     "pitch": "E5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "8",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "16",
+     "pitch": "G5",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "18",
+     "pitch": "E5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "19",
+     "pitch": "D5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "20",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "23",
+     "pitch": "A4",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "lead",
+     "step": "24",
+     "pitch": "G4",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "10",
+     "pitch": "A5",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "11",
+     "pitch": "C6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "12",
+     "pitch": "E6",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "14",
+     "pitch": "G6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "28",
+     "pitch": "C6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "29",
+     "pitch": "A5",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "30",
+     "pitch": "G5",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive",
+     "channel": "bell",
+     "step": "31",
+     "pitch": "E5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_drive_arp",
+     "name": "Dense drive arp (12)",
+     "steps": "12",
+     "color": "#4f9a5c"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "0",
+     "pitch": "C4",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "1",
+     "pitch": "E4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "2",
+     "pitch": "G4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "3",
+     "pitch": "A4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "4",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "5",
+     "pitch": "E5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "6",
+     "pitch": "G5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "7",
+     "pitch": "E5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "8",
+     "pitch": "C5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "9",
+     "pitch": "A4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "10",
+     "pitch": "G4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_arp",
+     "channel": "pluck",
+     "step": "11",
+     "pitch": "E4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_drive_perc",
+     "name": "Dense drive perc (24)",
+     "steps": "24",
+     "color": "#7bb886"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "1",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "17",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "shaker",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "ohat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "ohat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "ohat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "ohat",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "ohat",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_drive_perc",
+     "channel": "ohat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_break",
+     "name": "Dense break",
+     "steps": "32",
+     "color": "#93378a"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "kick",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "24",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "25",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "27",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "snare",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "24",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "hat",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "0",
+     "pitch": "D2",
+     "velocity": "0.75",
+     "semi": "0",
+     "gate": "4",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "6",
+     "pitch": "A1",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "10",
+     "pitch": "C2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "14",
+     "pitch": "E2",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "16",
+     "pitch": "A#1",
+     "velocity": "0.75",
+     "semi": "0",
+     "gate": "4",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "22",
+     "pitch": "F2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "26",
+     "pitch": "A2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bass",
+     "step": "30",
+     "pitch": "C3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "F3",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "A3",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "C4",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "0",
+     "pitch": "E4",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "A#3",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "D4",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "F4",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "chords",
+     "step": "16",
+     "pitch": "A4",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "15.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "lead",
+     "step": "0",
+     "pitch": "A4",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "lead",
+     "step": "3",
+     "pitch": "C5",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "lead",
+     "step": "4",
+     "pitch": "D5",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "4",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "lead",
+     "step": "16",
+     "pitch": "F5",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "lead",
+     "step": "19",
+     "pitch": "D5",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "lead",
+     "step": "20",
+     "pitch": "C5",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "4",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bell",
+     "step": "9",
+     "pitch": "F5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bell",
+     "step": "10",
+     "pitch": "A5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bell",
+     "step": "12",
+     "pitch": "C6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bell",
+     "step": "25",
+     "pitch": "D6",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bell",
+     "step": "26",
+     "pitch": "C6",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bell",
+     "step": "28",
+     "pitch": "A5",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break",
+     "channel": "bell",
+     "step": "30",
+     "pitch": "F5",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_break_arp",
+     "name": "Dense break arp (24)",
+     "steps": "24",
+     "color": "#b25aa9"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "0",
+     "pitch": "D4",
+     "velocity": "0.57",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "1",
+     "pitch": "F4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "2",
+     "pitch": "A4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "3",
+     "pitch": "C5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "4",
+     "pitch": "D5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "5",
+     "pitch": "C5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "6",
+     "pitch": "A4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "7",
+     "pitch": "F4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "8",
+     "pitch": "A3",
+     "velocity": "0.57",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "9",
+     "pitch": "D4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "10",
+     "pitch": "F4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "11",
+     "pitch": "A4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "12",
+     "pitch": "C5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "13",
+     "pitch": "F5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "14",
+     "pitch": "A5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "15",
+     "pitch": "F5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "16",
+     "pitch": "C5",
+     "velocity": "0.57",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "17",
+     "pitch": "A4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "18",
+     "pitch": "F4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "19",
+     "pitch": "D4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "20",
+     "pitch": "C4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "21",
+     "pitch": "F4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "22",
+     "pitch": "A4",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_arp",
+     "channel": "pluck",
+     "step": "23",
+     "pitch": "D5",
+     "velocity": "0.32",
+     "semi": "0",
+     "gate": "0.8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_break_perc",
+     "name": "Dense break perc (12)",
+     "steps": "12",
+     "color": "#c98cc2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "1",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_break_perc",
+     "channel": "shaker",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_peak",
+     "name": "Dense peak",
+     "steps": "32",
+     "color": "#bd2f63"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "24",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "kick",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "25",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "27",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "snare",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "clap",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "clap",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "clap",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "1",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "17",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "24",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "25",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "26",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "27",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "28",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "29",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "30",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "hat",
+     "step": "31",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "0",
+     "pitch": "F1",
+     "velocity": "0.9",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "2",
+     "pitch": "F2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "3",
+     "pitch": "C2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "5",
+     "pitch": "A2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "6",
+     "pitch": "F2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "8",
+     "pitch": "C3",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "9",
+     "pitch": "A2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "11",
+     "pitch": "G2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "12",
+     "pitch": "F2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "14",
+     "pitch": "E2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "15",
+     "pitch": "F2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "16",
+     "pitch": "E1",
+     "velocity": "0.9",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "18",
+     "pitch": "E2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "19",
+     "pitch": "B1",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "21",
+     "pitch": "D2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "22",
+     "pitch": "E2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "24",
+     "pitch": "G2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "25",
+     "pitch": "B2",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "0.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "27",
+     "pitch": "A2",
+     "velocity": "0.65",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "28",
+     "pitch": "G2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "30",
+     "pitch": "D2",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bass",
+     "step": "31",
+     "pitch": "E2",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "2",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "2",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "2",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "2",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "6",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "10",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "14",
+     "pitch": "A3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "14",
+     "pitch": "C4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "14",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "14",
+     "pitch": "G4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "18",
+     "pitch": "G3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "18",
+     "pitch": "B3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "18",
+     "pitch": "D4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "18",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "G3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "B3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "D4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "22",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "G3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "B3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "D4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "26",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "G3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "B3",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "D4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "chords",
+     "step": "30",
+     "pitch": "E4",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1.5",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "0",
+     "pitch": "G5",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "1",
+     "pitch": "A5",
+     "velocity": "0.9",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "3",
+     "pitch": "G5",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "4",
+     "pitch": "E5",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "6",
+     "pitch": "C5",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "7",
+     "pitch": "D5",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "8",
+     "pitch": "E5",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "16",
+     "pitch": "D5",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "17",
+     "pitch": "E5",
+     "velocity": "0.9",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "19",
+     "pitch": "D5",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "20",
+     "pitch": "B4",
+     "velocity": "0.85",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "22",
+     "pitch": "G4",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "23",
+     "pitch": "A4",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "lead",
+     "step": "24",
+     "pitch": "B4",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "10",
+     "pitch": "A5",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "11",
+     "pitch": "C6",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "12",
+     "pitch": "E6",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "13",
+     "pitch": "D6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "14",
+     "pitch": "C6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "26",
+     "pitch": "G5",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "27",
+     "pitch": "B5",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "28",
+     "pitch": "E6",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak",
+     "channel": "bell",
+     "step": "30",
+     "pitch": "D6",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_peak_arp",
+     "name": "Dense peak arp (12)",
+     "steps": "12",
+     "color": "#d4567f"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "0",
+     "pitch": "D4",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "1",
+     "pitch": "E4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "2",
+     "pitch": "A4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "3",
+     "pitch": "G4",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "4",
+     "pitch": "D5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "5",
+     "pitch": "E5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "6",
+     "pitch": "A5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "7",
+     "pitch": "G5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "8",
+     "pitch": "E5",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "9",
+     "pitch": "D5",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "10",
+     "pitch": "A4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_arp",
+     "channel": "pluck",
+     "step": "11",
+     "pitch": "E4",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "0.7",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_peak_perc",
+     "name": "Dense peak perc (24)",
+     "steps": "24",
+     "color": "#e386a5"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "1",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "5",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "16",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "17",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "19",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "20",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "21",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "shaker",
+     "step": "23",
+     "pitch": "",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "ohat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "ohat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "ohat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "ohat",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "ohat",
+     "step": "18",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_peak_perc",
+     "channel": "ohat",
+     "step": "22",
+     "pitch": "",
+     "velocity": "0.42",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "d_fill",
+     "name": "Dense fill",
+     "steps": "16",
+     "color": "#6b6b75"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "kick",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.98",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "kick",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "kick",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.18",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "9",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.62",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "13",
+     "pitch": "",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "snare",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "hat",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "hat",
+     "step": "2",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "hat",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "hat",
+     "step": "6",
+     "pitch": "",
+     "velocity": "0.78",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "hat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "d_fill",
+     "channel": "hat",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

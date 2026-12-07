@@ -66,9 +66,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## Crosstab with totals by meaning
 
-<img src="../images/studio-crosstab.gif" width="720" alt="Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last.">
+<img src="../images/studio-crosstab.gif" width="720" alt="Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last. Taken in the Deep focus work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last.**
+**Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last. Taken in the Deep focus work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 The crosstab computes totals by what each measure means, never by adding up what's on screen: an additive measure sums the cells that have a value, and a ratio like PMPM is re-divided from its summed parts. Every cell shows its state with the same cues as the charts (no result, partial, incomplete).
 
@@ -90,9 +90,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## The AI builds a dashboard from words
 
-<img src="../images/semantic-motion-ai-builds.gif" width="720" alt="A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile.">
+<img src="../images/semantic-motion-ai-builds.gif" width="720" alt="A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile. Taken in the Presenter work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile.**
+**A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile. Taken in the Presenter work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 Studio plans the dashboard from the words and the dictionary, live and without a language model: a word it can't match is named, never guessed. The AI builds through the same field list and shelves you use, so you can watch, stop and edit any step.
 
@@ -102,9 +102,9 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 ## Snap pieces
 
-<img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty.">
+<img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty. Taken in the Learner work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty.**
+**A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty. Taken in the Learner work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 Build reads as one sentence: Show measures by dimensions only filters as chart. Each piece's teeth are drawn from the join graph, so a piece fits exactly when Studio's own rule says the view is sound, and a refusal comes with one plain sentence and a fix button.
 
@@ -114,9 +114,9 @@ Read more: [Snap pieces (`snap.js`, `snap.css`)](../../semantic-layer/ux/snap/RE
 
 ## Choose your pieces from the whole semantic layer
 
-<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree.">
+<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Storyteller work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches "nights" and "age", presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree.**
+**Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches "nights" and "age", presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Storyteller work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 A project works with a manageable slice of a bigger semantic layer. Search reads names, meanings and caveats, ticks choose single fields or whole folders, and a field that is on the shelves cannot be unticked until it is taken off the board.
 
@@ -126,9 +126,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## Parameters and hierarchy stacks
 
-<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy.">
+<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Ledger work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy.**
+**A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Ledger work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 A parameter is a value you pick once, wired into every piece that uses it: change it and the filter, the calculation and every pinned sheet follow. Hierarchy stacks drill by stacking dimension pieces from the declared roll-ups, and each level keeps its own sockets, so you can see reach narrow as you drill.
 
@@ -138,9 +138,9 @@ Read more: [Snap pieces (`snap.js`, `snap.css`): Parameters and hierarchy stacks
 
 ## Pull lines and Member's attributes
 
-<img src="../images/studio-pull.gif" width="720" alt="Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread.">
+<img src="../images/studio-pull.gif" width="720" alt="Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread. Taken in the Night owl work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread.**
+**Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread. Taken in the Night owl work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 While you hold a piece, up to four faint lines run to its strongest partners, each with its reason: a dictionary pairing, a declared roll-up, sheets that used both, or how much PMPM spreads across an attribute. With Member on the board, a drawer lists its attributes grouped by where each is recorded.
 

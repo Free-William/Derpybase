@@ -95,6 +95,13 @@ else {
   Note "downloading uv from astral.sh (MIT or Apache-2.0)"
   $env:UV_INSTALL_DIR = $Bin; $env:UV_NO_MODIFY_PATH = "1"; $env:INSTALLER_NO_MODIFY_PATH = "1"
   try { $script = Invoke-RestMethod https://astral.sh/uv/install.ps1 -ErrorAction Stop } catch { Die "couldn't download uv (are you online?)" }
+  # uv's installer refuses to run under Windows' default Restricted policy. Allow scripts for this PowerShell window
+  # only (Scope Process): nothing on the computer changes, and it ends when the window closes.
+  $policy = Get-ExecutionPolicy
+  if (@("Unrestricted", "RemoteSigned", "Bypass") -notcontains "$policy") {
+    try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction Stop; Note "allowed scripts for this window only (was $policy)" }
+    catch { Die "Windows won't allow scripts here, even for this window (policy $policy, set by your organization?)" }
+  }
   try { & ([scriptblock]::Create($script)) | Out-Null } catch { Die "uv's installer failed: $_" }
   $Uv = Join-Path $Bin "uv.exe"
   if (-not (Test-Path $Uv)) { Die "uv didn't land in $Bin" }

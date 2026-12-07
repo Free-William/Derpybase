@@ -1,0 +1,10 @@
+kind,title,glyph,placed,sentence,about
+belt,Belt,›,yes,carry every row onward,Moves rows one square. Two belts into one square add their rows together.
+sieve,Sieve,▼,yes,{mode} rows where {col} {test} {val},Takes rows off the line. Nothing it drops reaches the gate.
+mapper,Mapper,✎,yes,"where {col} is {val}, write {to}",Staging work: rewrites one word as another before the gate sees it.
+joiner,Joiner,⋈,yes,"match on {col}; pass on {emit}; with no match, {miss}","Rows come in from behind. Rows from the side sit on its shelf. Each row leaves once per match, carrying the shelf row with it."
+picker,Picker,↥,yes,"per {col}, keep the {pick} by {col2}","When a correction sits beside the original, this chooses which one to read."
+counter,Counter,#,yes,"one row per {col}, with a count",Collapses the delivery to one row per value.
+dock,Dock,IN,no,unload the delivery,"Intake. Everything lands here first, unchecked."
+gate,Gate,GATE,no,"when a word is not in the dictionary, {miss}",The only door into the store. It checks every word of every row against the dictionary.
+store,Store,STORE,no,take the delivery only if it matches the order,Rows here are never edited. The store takes the whole delivery or none of it.

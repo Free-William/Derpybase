@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowyard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* SPDX-License-Identifier: Apache-2.0 */
+/* DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. */
+:root {
+  /* layout: a yard plan on the left (brief, tools, board, sentence), the paperwork on the right (order, yard, dictionary) */
+  --paper: #e9eef3; --panel: #ffffff; --ink: #14223a; --muted: #55657e; --line: #c9d2de; --soft: #f3f6f9;
+  --belt: #17807f; --belt-ink: #ffffff; --made: #b02a78; --hold: #a85a00; --good: #23794a; --bad: #b83232;
+  --dock: #14223a; --dock-ink: #ffffff; --focus: #2b4fd8;
+  --display: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Consolas, monospace;
+  --cell: 56px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0e1521; --panel: #172131; --ink: #e7edf6; --muted: #9eadc3; --line: #2c3a50; --soft: #1d2a3d;
+  --belt: #2a9d9b; --belt-ink: #06181a; --made: #ee7fbd; --hold: #f2a53a; --good: #63c890; --bad: #f47c7c;
+  --dock: #dfe7f2; --dock-ink: #0e1521; --focus: #8fa8ff; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0e1521; --panel: #172131; --ink: #e7edf6; --muted: #9eadc3; --line: #2c3a50; --soft: #1d2a3d;
+  --belt: #2a9d9b; --belt-ink: #06181a; --made: #ee7fbd; --hold: #f2a53a; --good: #63c890; --bad: #f47c7c;
+  --dock: #dfe7f2; --dock-ink: #0e1521; --focus: #8fa8ff; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--body); padding: 16px clamp(16px, 3vw, 32px) 48px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; letter-spacing: -.01em; }
+h2 { font-size: 22px; }
+h3 { font-size: 15px; letter-spacing: .02em; }
+p { margin: 0; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.top .tag { color: var(--muted); flex: 1 1 220px; }
+.toggles { display: flex; gap: 8px; }
+.btn { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; min-height: 38px; transition: transform .08s ease, background .15s ease, border-color .15s ease; }
+.btn:hover { border-color: var(--ink); }
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.primary { background: var(--belt); color: var(--belt-ink); border-color: var(--belt); font-weight: 600; padding: 9px 18px; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn[disabled] { opacity: .45; cursor: default; }
+
+#levels { display: flex; gap: 6px; overflow-x: auto; padding: 14px 0 10px; }
+.lv { flex: 0 0 auto; background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; min-height: 36px; color: var(--muted); white-space: nowrap; }
+.lv b { font-family: var(--mono); font-weight: 500; margin-right: 6px; }
+.lv.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.lv.won b::after { content: " \2713"; color: var(--good); }
+.lv.on.won b::after { color: inherit; }
+
+main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+.yard, .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.brief p { max-width: 65ch; margin-top: 4px; }
+.brief details { margin-top: 6px; color: var(--muted); }
+.brief summary { cursor: pointer; width: max-content; }
+
+#tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.tool { display: flex; align-items: center; gap: 7px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; min-height: 40px; transition: transform .08s ease, border-color .15s ease; }
+.tool:hover { border-color: var(--ink); }
+.tool:active { transform: scale(.96); }
+.tool .g { font-family: var(--mono); font-size: 17px; width: 20px; text-align: center; }
+.tool kbd { font: 11px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.tool[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tool[aria-pressed="true"] kbd { color: inherit; border-color: currentColor; }
+
+#boardwrap { position: relative; width: max-content; max-width: 100%; }
+#board { display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: var(--cell); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; gap: 0;
+  background-image: radial-gradient(var(--line) 1px, transparent 1.5px); background-size: var(--cell) var(--cell); background-position: calc(6px + var(--cell) / 2) calc(6px + var(--cell) / 2); }
+#board.painting { touch-action: none; }
+#fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cell { position: relative; border: 0; background: transparent; padding: 0; border-radius: 9px; display: grid; place-items: center; color: var(--ink); min-width: 0; }
+.cell:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.cell.empty[data-ghost]:hover::before { content: attr(data-ghost); font: 20px var(--mono); color: var(--muted); opacity: .7; }
+.cell .body { position: absolute; inset: 4px; border-radius: 8px; display: grid; place-items: center; font: 600 calc(var(--cell) * .38) var(--mono); transition: transform .12s cubic-bezier(.3, 1.6, .5, 1), box-shadow .15s ease; }
+.cell.belt .body { inset: calc(var(--cell) * .24) 0; border-radius: 0; background: var(--belt); color: var(--belt-ink); overflow: hidden; }
+.cell.belt.dir-S .body, .cell.belt.dir-N .body { inset: 0 calc(var(--cell) * .24); }
+.cell.belt .body::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 9px, color-mix(in srgb, var(--belt-ink) 28%, transparent) 9px 11px); animation: march .9s linear infinite; }
+.cell.belt.dir-W .body::before { animation-direction: reverse; }
+.cell.belt.dir-S .body::before, .cell.belt.dir-N .body::before { background: repeating-linear-gradient(180deg, transparent 0 9px, color-mix(in srgb, var(--belt-ink) 28%, transparent) 9px 11px); animation-name: marchv; }
+.cell.belt.dir-N .body::before { animation-direction: reverse; }
+@keyframes march { to { background-position: 11px 0; } }
+@keyframes marchv { to { background-position: 0 11px; } }
+.cell .arrow { position: relative; display: inline-block; }
+.cell.dir-S .arrow { transform: rotate(90deg); } .cell.dir-W .arrow { transform: rotate(180deg); } .cell.dir-N .arrow { transform: rotate(-90deg); }
+.cell.machine .body { background: var(--soft); border: 2px solid var(--ink); }
+.cell.machine.unset .body { border-style: dashed; border-color: var(--hold); }
+.cell.machine .exit { position: absolute; width: 0; height: 0; border: 6px solid transparent; }
+.cell.dir-E .exit { right: -3px; top: calc(50% - 6px); border-left-color: var(--ink); }
+.cell.dir-W .exit { left: -3px; top: calc(50% - 6px); border-right-color: var(--ink); }
+.cell.dir-S .exit { bottom: -3px; left: calc(50% - 6px); border-top-color: var(--ink); }
+.cell.dir-N .exit { top: -3px; left: calc(50% - 6px); border-bottom-color: var(--ink); }
+.cell.dock .body, .cell.store .body { background: var(--dock); color: var(--dock-ink); font: 700 calc(var(--cell) * .2) var(--display); letter-spacing: .06em; line-height: 1.15; text-align: center; }
+.cell.dock .body small, .cell.store .body small { display: block; font: 500 calc(var(--cell) * .17) var(--mono); letter-spacing: 0; opacity: .85; }
+.cell.dock .exit { border-left-color: var(--dock); border-top-color: transparent; }
+.cell.dock.dir-S .exit { border-top-color: var(--dock); border-left-color: transparent; }
+.cell.gate .body { background: var(--panel); border: 2px solid var(--hold); color: var(--hold); font: 700 calc(var(--cell) * .2) var(--display); letter-spacing: .06em; }
+.cell.gate .exit { border-left-color: var(--hold); }
+.cell.sel .body { box-shadow: 0 0 0 3px var(--focus); }
+.cell .badge { position: absolute; left: 2px; bottom: 0; font: 500 10px var(--mono); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 0 3px; z-index: 2; white-space: nowrap; }
+.cell .badge.made { color: var(--made); border-color: var(--made); }
+.cell .badge.less { color: var(--hold); border-color: var(--hold); }
+.cell.pop .body { animation: pop .28s cubic-bezier(.3, 1.6, .5, 1); }
+.cell.pulse .body { animation: pulse .42s ease-out; }
+.cell.shake .body { animation: shake .4s ease; }
+.cell.winflash .body { animation: winflash .9s ease-out; }
+@keyframes pop { from { transform: scale(.6); } to { transform: scale(1); } }
+@keyframes pulse { 30% { transform: scale(1.12); } }
+@keyframes shake { 20% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 80% { transform: translateX(-2px); } }
+@keyframes winflash { 0% { box-shadow: 0 0 0 0 var(--good); } 100% { box-shadow: 0 0 0 16px transparent; } }
+
+.runbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#edits { color: var(--muted); font: 13px var(--mono); }
+#caption { min-height: 1.5em; font-weight: 500; }
+#caption.good { color: var(--good); } #caption.bad { color: var(--bad); }
+
+#inspector .about { color: var(--muted); margin: 2px 0 10px; max-width: 65ch; }
+.sentence { font-size: 17px; line-height: 2.2; }
+.sentence select, .sentence input { font: 500 15px var(--mono); background: var(--soft); border: 1px solid var(--ink); border-radius: 6px; padding: 4px 6px; min-height: 34px; max-width: 100%; }
+.sentence .blank { border-style: dashed; border-color: var(--hold); }
+.ledger { font: 13px var(--mono); color: var(--muted); margin-top: 8px; }
+.ledger b { color: var(--made); font-weight: 600; } .ledger i { color: var(--hold); font-style: normal; font-weight: 600; }
+.insbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.say { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.say input { flex: 1 1 200px; min-width: 0; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 38px; }
+.proposal { margin-top: 10px; border: 1px dashed var(--made); border-radius: 8px; padding: 10px; }
+.proposal .st { font: 12px var(--mono); color: var(--made); }
+
+.side h3 { margin-bottom: 8px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.sum { font: 13px var(--mono); color: var(--muted); margin-bottom: 6px; }
+.scroll { overflow-x: auto; }
+table.rows { border-collapse: collapse; width: 100%; font: 13px var(--mono); font-variant-numeric: tabular-nums; }
+table.rows th { text-align: left; color: var(--muted); font-weight: 500; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); }
+table.rows td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.rows tr.missing td { color: var(--bad); }
+table.rows tr.extra td, table.rows tr.copied td { color: var(--hold); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: baseline; }
+.dot.blank { background: transparent !important; border: 1px dashed var(--muted); }
+.st { font: 600 11px var(--mono); border-radius: 4px; padding: 1px 5px; border: 1px solid currentColor; text-transform: uppercase; letter-spacing: .04em; }
+.st.ok { color: var(--good); } .st.missing { color: var(--bad); } .st.extra, .st.copied, .st.held { color: var(--hold); } .st.want { color: var(--muted); }
+.linkish { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline dotted; font: inherit; }
+#lineage { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 1.4em; }
+.heldrow { border-top: 1px solid var(--line); padding: 8px 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.heldrow:first-child { border-top: 0; padding-top: 0; }
+.heldrow code, .dictrow code { font: 13px var(--mono); }
+.quiet { color: var(--muted); }
+.dictrow { display: flex; gap: 6px 8px; flex-wrap: wrap; align-items: center; padding: 4px 0; }
+.dictrow .attr { font: 600 13px var(--mono); min-width: 64px; }
+.word { font: 13px var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; display: inline-flex; align-items: center; gap: 4px; }
+.word.mine { border-color: var(--made); color: var(--made); }
+.word button { background: none; border: 0; color: inherit; padding: 0 2px; min-width: 24px; min-height: 24px; }
+#csv { width: 100%; min-height: 120px; font: 12px var(--mono); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; }
+details summary { cursor: pointer; }
+
+#menu { position: absolute; z-index: 20; background: var(--panel); border: 1px solid var(--ink); border-radius: 10px; padding: 4px; min-width: 180px; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); display: flex; flex-direction: column; }
+#menu[hidden] { display: none; }
+#menu button { text-align: left; background: none; border: 0; border-radius: 6px; padding: 8px 10px; min-height: 36px; }
+#menu button:hover, #menu button:focus-visible { background: var(--soft); }
+
+.calm .cell .body, .calm .cell .body::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .cell .body, .cell .body::before { animation: none !important; transition: none !important; } .btn, .tool { transition: none; } }
+
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Rowyard</h1>
+  <p class="tag">A factory yard where every item on the belt is a row, and every machine is a sentence you can reword.</p>
+  <div class="toggles">
+    <button class="btn" id="sound" aria-pressed="false">Sound is off</button>
+    <button class="btn" id="calm" aria-pressed="false">Less motion</button>
+  </div>
+</header>
+<nav id="levels" aria-label="Levels"></nav>
+<main>
+  <div class="yard">
+    <section class="card brief">
+      <h2 id="ltitle"></h2>
+      <p id="lbrief"></p>
+      <details id="hintbox"><summary>Hint</summary><p id="lhint"></p></details>
+    </section>
+    <div id="tools" role="toolbar" aria-label="Tools"></div>
+    <div id="boardwrap"><div id="board" role="group" aria-label="The yard"></div><canvas id="fx" aria-hidden="true"></canvas></div>
+    <div class="runbar">
+      <button class="btn primary" id="run">Run the delivery</button>
+      <button class="btn" id="next" hidden>Next level</button>
+      <button class="btn" id="undo">Undo</button>
+      <button class="btn" id="redo">Redo</button>
+      <button class="btn" id="replay">Replay my build</button>
+      <button class="btn" id="clear">Clear my build</button>
+      <span id="edits"></span>
+    </div>
+    <p id="caption" role="status" aria-live="polite"></p>
+    <section class="card" id="inspector" aria-label="The selected square"></section>
+  </div>
+  <aside class="side">
+    <section class="card" id="orderbox"><h3>The order, and what arrived</h3><div class="tabs" id="dtabs"></div><div id="order"></div><div id="lineage"></div></section>
+    <section class="card" id="yardbox"><h3>Holding yard</h3><div id="held"></div></section>
+    <section class="card" id="dictbox"><h3>Dictionary</h3><div id="dict"></div></section>
+    <section class="card" id="rowsbox"><details><summary>My build as rows</summary>
+      <textarea id="csv" spellcheck="false" aria-label="My build as CSV rows"></textarea>
+      <div class="insbtns"><button class="btn" id="copy">Copy</button><button class="btn" id="load">Load these rows</button></div></details></section>
+  </aside>
+</main>
+<div id="menu" role="menu" hidden></div>
+<script>
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Rowyard's engine. It knows nothing about any level: levels, machines, the words in their sentences, the dictionary,
+// the orders and the player's own layout all arrive as rows. A delivery is worked out as a dataflow over the tiles
+// (the factory is a query plan you can walk around in), so the answer never depends on animation timing.
+// Runs in a browser (window.RowyardCore) and in node (require).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(); else root.RowyardCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const DIRS = {E: [1, 0], S: [0, 1], W: [-1, 0], N: [0, -1]}, TURN = ['E', 'S', 'W', 'N'], OPP = {E: 'W', W: 'E', N: 'S', S: 'N'};
+  const key = (x, y) => x + ',' + y;
+
+  function parseCSV(text) {
+    const out = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) { const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.length > 1 || row[0] !== '') out.push(row); row = []; }
+      else cell += c; }
+    if (cell !== '' || row.length) { row.push(cell); out.push(row); }
+    if (!out.length) return [];
+    const head = out[0]; return out.slice(1).map(r => { const o = {}; head.forEach((h, i) => { o[h] = r[i] === undefined ? '' : r[i]; }); return o; });
+  }
+  function toCSV(cols, rows) {
+    const esc = v => { v = v === undefined || v === null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return [cols.join(',')].concat(rows.map(r => cols.map(c => esc(r[c])).join(','))).join('\n') + '\n';
+  }
+
+  // ---- the model: every table of rows folded into one object the page and the tests read
+  function sentenceParts(s) { const parts = []; let last = 0; s.replace(/\{(\w+)\}/g, (m, name, at) => { if (at > last) parts.push({text: s.slice(last, at)}); parts.push({slot: name}); last = at + m.length; return m; });
+    if (last < s.length) parts.push({text: s.slice(last)}); return parts; }
+  function model(R) {
+    const verbs = {}; for (const v of R.verbs) { ((verbs[v.kind] = verbs[v.kind] || {})[v.slot] = verbs[v.kind][v.slot] || []).push({word: v.word, means: v.means}); }
+    const machines = {}; for (const m of R.machines) { const parts = sentenceParts(m.sentence);
+      machines[m.kind] = {kind: m.kind, title: m.title, glyph: m.glyph, placed: m.placed === 'yes', about: m.about, parts,
+        slots: parts.filter(p => p.slot).map(p => ({name: p.slot, type: (verbs[m.kind] || {})[p.slot] ? 'word' : /^col/.test(p.slot) ? 'col' : p.slot === 'val' ? 'val' : 'text', words: ((verbs[m.kind] || {})[p.slot] || []).map(w => w.word)}))}; }
+    const levels = R.levels.map(l => ({id: l.level, n: +l.n, title: l.title, brief: l.brief, hint: l.hint, w: +l.w, h: +l.h, tools: l.tools.split('|').filter(Boolean), deliveries: +l.deliveries,
+      fixed: R.tiles.filter(t => t.level === l.level).map(t => ({x: +t.x, y: +t.y, kind: t.kind, dir: t.dir, name: t.name, fixed: true, set: {}})),
+      sources: {}, orders: [], dict: {}})).sort((a, b) => a.n - b.n);
+    const by = {}; levels.forEach(l => { by[l.id] = l; });
+    for (const s of R.source_rows) { const l = by[s.level]; if (!l) continue; const t = l.sources[s.source] = l.sources[s.source] || []; let r = t.find(x => x.row === s.row);
+      if (!r) t.push(r = {row: s.row, since: +s.delivery || 1, v: {}}); r.v[s.attr] = s.value; }
+    for (const o of R.orders) { const l = by[o.level]; if (!l) continue; let r = l.orders.find(x => x.row === o.row && x.delivery === o.delivery);
+      if (!r) l.orders.push(r = {row: o.row, delivery: o.delivery, v: {}}); r.v[o.attr] = o.value; }
+    for (const d of R.dictionary) { const l = by[d.level]; if (!l) continue; if (d.value === '*') l.dict[d.attr] = '*'; else if (l.dict[d.attr] !== '*') (l.dict[d.attr] = l.dict[d.attr] || []).push(d.value); }
+    const swatch = {}; for (const v of (R.values || [])) swatch[v.attr + '=' + v.value] = v.swatch;
+    return {levels, by, machines, verbs, swatch};
+  }
+  function means(M, kind, slot, word) { const list = (M.verbs[kind] || {})[slot] || []; const hit = list.find(w => w.word === word) || list[0]; return hit ? hit.means : ''; }
+
+  // ---- the player's build is an edit log; the layout is what the log folds to (so undo, replay and export are free)
+  function fold(level, log) {
+    const tiles = {}, fixedSet = {}, defs = []; const fixed = {}; level.fixed.forEach(t => { fixed[key(t.x, t.y)] = t; });
+    for (const e of log) { const k = key(+e.x, +e.y), inside = +e.x >= 0 && +e.y >= 0 && +e.x < level.w && +e.y < level.h;
+      if (e.act === 'place') { if (inside && !fixed[k] && level.tools.indexOf(e.kind) >= 0 && DIRS[e.dir]) tiles[k] = {x: +e.x, y: +e.y, kind: e.kind, dir: e.dir, set: {}}; }
+      else if (e.act === 'remove') delete tiles[k];
+      else if (e.act === 'turn') { if (tiles[k] && DIRS[e.dir]) tiles[k].dir = e.dir; }
+      else if (e.act === 'set') { if (tiles[k]) tiles[k].set[e.key] = e.value; else if (fixed[k]) (fixedSet[k] = fixedSet[k] || {})[e.key] = e.value; }
+      else if (e.act === 'define') { if (!defs.some(d => d.attr === e.key && d.value === e.value)) defs.push({attr: e.key, value: e.value}); }
+      else if (e.act === 'retire') { const i = defs.findIndex(d => d.attr === e.key && d.value === e.value); if (i >= 0) defs.splice(i, 1); } }
+    return {tiles, fixedSet, defs};
+  }
+  function tileMap(level, state) { const map = {}; for (const t of level.fixed) map[key(t.x, t.y)] = Object.assign({}, t, {set: Object.assign({}, state.fixedSet[key(t.x, t.y)] || {})});
+    for (const k in state.tiles) map[k] = state.tiles[k]; return map; }
+  function dictOf(level, state) { const d = {}; for (const a in level.dict) d[a] = level.dict[a] === '*' ? '*' : level.dict[a].slice();
+    for (const x of state.defs) { if (d[x.attr] === '*') continue; (d[x.attr] = d[x.attr] || []).push(x.value); } return d; }
+
+  // ---- one delivery through the yard
+  const cmp = (a, b) => { const na = Number(a), nb = Number(b); return a !== '' && b !== '' && !isNaN(na) && !isNaN(nb) ? na - nb : a < b ? -1 : a > b ? 1 : 0; };
+  function evaluate(M, level, state, delivery) {
+    const map = tileMap(level, state), dict = dictOf(level, state), feeders = {}, info = {}, spills = [], errors = [], held = [], unset = [];
+    for (const k in map) info[k] = {tile: map[k], main: [], side: [], out: null, dropped: [], held: [], to: null, depth: 0};
+    for (const k in map) { const t = map[k]; if (t.kind === 'store') continue; const d = DIRS[t.dir], tk = key(t.x + d[0], t.y + d[1]), n = map[tk];
+      if (!n || n.kind === 'dock') { info[k].spill = n ? 'into a dock' : 'off the end'; continue; }
+      if (n.kind !== 'store' && n.dir === OPP[t.dir]) { info[k].spill = 'head-on into the ' + M.machines[n.kind].title.toLowerCase(); continue; }
+      info[k].to = tk; (feeders[tk] = feeders[tk] || []).push({from: k, role: n.kind === 'joiner' && t.dir !== n.dir ? 'side' : 'main', order: TURN.indexOf(t.dir)}); }
+    for (const k in feeders) feeders[k].sort((a, b) => a.order - b.order || (a.from < b.from ? -1 : 1));
+    const visiting = {};
+    const need = (t, slots) => { const miss = slots.some(s => t.set[s] === undefined || t.set[s] === ''); if (miss) unset.push(key(t.x, t.y)); return !miss; };
+    function out(k) { const I = info[k]; if (I.out) return I.out; if (visiting[k]) { if (errors.indexOf('The belts make a loop. Rows on it never arrive.') < 0) errors.push('The belts make a loop. Rows on it never arrive.'); return []; }
+      visiting[k] = true; const t = I.tile; let depth = 0;
+      for (const f of (feeders[k] || [])) { const rows = out(f.from); depth = Math.max(depth, info[f.from].depth + 1); (f.role === 'side' ? I.side : I.main).push.apply(f.role === 'side' ? I.side : I.main, rows); }
+      I.depth = depth; let o = I.main; const w = (slot) => means(M, t.kind, slot, t.set[slot]);
+      if (t.kind === 'dock') o = (level.sources[t.name] || []).filter(r => r.since <= delivery).map(r => ({id: t.name + ' row ' + r.row, v: Object.assign({}, r.v), src: [t.name + ' row ' + r.row]}));
+      else if (t.kind === 'sieve') { if (need(t, ['col', 'val'])) { const keep = w('mode') === 'keep', eq = w('test') === 'eq'; o = [];
+        for (const r of I.main) { const hit = ((r.v[t.set.col] === undefined ? '' : r.v[t.set.col]) === t.set.val) === eq; if (hit === keep) o.push(r); else I.dropped.push(r); } } }
+      else if (t.kind === 'mapper') { if (need(t, ['col', 'val', 'to'])) o = I.main.map(r => r.v[t.set.col] === t.set.val ? {id: r.id, v: Object.assign({}, r.v, {[t.set.col]: t.set.to}), src: r.src, was: t.set.val} : r); }
+      else if (t.kind === 'joiner') { if (need(t, ['col'])) { const c = t.set.col, first = w('emit') === 'first', blank = w('miss') === 'blank'; o = [];
+        const extra = []; for (const s of I.side) for (const a in s.v) if (a !== c && extra.indexOf(a) < 0) extra.push(a);
+        for (const r of I.main) { let hits = I.side.filter(s => s.v[c] !== undefined && s.v[c] === r.v[c]); if (first) hits = hits.slice(0, 1);
+          if (!hits.length) { if (blank) { const v = Object.assign({}, r.v); extra.forEach(a => { if (!(a in v)) v[a] = ''; }); o.push({id: r.id, v, src: r.src}); } else I.dropped.push(r); }
+          for (const s of hits) { const v = Object.assign({}, r.v); for (const a in s.v) if (!(a in v)) v[a] = s.v[a]; o.push({id: r.id + ' + ' + s.id, v, src: r.src.concat(s.src)}); } } } }
+      else if (t.kind === 'picker') { if (need(t, ['col', 'col2'])) { const best = {}, max = w('pick') === 'max', order = [];
+        for (const r of I.main) { const g = r.v[t.set.col] === undefined ? '' : r.v[t.set.col]; if (!(g in best)) { best[g] = r; order.push(g); } else { const d = cmp(r.v[t.set.col2] || '', best[g].v[t.set.col2] || ''); if (max ? d > 0 : d < 0) best[g] = r; } }
+        o = order.map(g => best[g]); for (const r of I.main) if (o.indexOf(r) < 0) I.dropped.push(r); } }
+      else if (t.kind === 'counter') { if (need(t, ['col'])) { const groups = {}, order = [];
+        for (const r of I.main) { const g = r.v[t.set.col] === undefined ? '' : r.v[t.set.col]; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(r); }
+        o = order.map(g => ({id: 'count of ' + t.set.col + ' ' + g, v: {[t.set.col]: g, count: String(groups[g].length)}, src: [].concat.apply([], groups[g].map(r => r.src))})); } }
+      else if (t.kind === 'gate') { o = []; const bad = [];
+        for (const r of I.main) { let why = null; for (const a in r.v) { const d = dict[a]; if (!d) { why = {attr: a, value: null, reason: 'nobody has defined the column "' + a + '"'}; break; }
+            if (r.v[a] !== '' && d !== '*' && d.indexOf(r.v[a]) < 0) { why = {attr: a, value: r.v[a], reason: '"' + r.v[a] + '" is not a known ' + a}; break; } }
+          if (why) bad.push(Object.assign({row: r, at: k}, why)); else o.push(r); }
+        if (bad.length && w('miss') === 'refuse') { for (const r of o) bad.push({row: r, at: k, attr: null, value: null, reason: 'the whole delivery was refused'}); o = []; }
+        I.held = bad; held.push.apply(held, bad); }
+      else if (t.kind === 'store') o = I.main;
+      I.out = o; visiting[k] = false; return o; }
+    for (const k in map) out(k);
+    for (const k in info) if (info[k].spill && info[k].out.length) spills.push({at: k, n: info[k].out.length, how: info[k].spill});
+    const storeKey = Object.keys(map).find(k => map[k].kind === 'store');
+    return {info, arrived: storeKey ? info[storeKey].out : [], held, spills, errors, unset, dict, storeKey};
+  }
+
+  // ---- does what arrived equal the order? (compared as tables: same rows, same number of each, nothing else)
+  const canon = v => Object.keys(v).sort().map(a => a + '=' + v[a]).join('|');
+  function wanted(level, delivery) { return level.orders.filter(o => o.delivery === '' || +o.delivery === delivery); }
+  function judge(level, res, delivery) {
+    const want = wanted(level, delivery), left = {}; want.forEach(o => { const c = canon(o.v); left[c] = (left[c] || 0) + 1; });
+    const inOrder = {}; want.forEach(o => { inOrder[canon(o.v)] = true; });
+    const rows = []; let extra = 0, copied = 0;
+    for (const r of res.arrived) { const c = canon(r.v); if (left[c] > 0) { left[c]--; rows.push({v: r.v, status: 'ok', row: r}); } else if (inOrder[c]) { copied++; rows.push({v: r.v, status: 'copied', row: r}); } else { extra++; rows.push({v: r.v, status: 'extra', row: r}); } }
+    let missing = 0; const seen = {}; for (const o of want) { const c = canon(o.v); seen[c] = (seen[c] || 0); if (left[c] > seen[c]) { seen[c]++; missing++; rows.push({v: o.v, status: 'missing'}); } }
+    const spilled = res.spills.reduce((n, s) => n + s.n, 0);
+    return {ok: !missing && !extra && !copied && !spilled && !res.errors.length, rows, missing, extra, copied, spilled, want: want.length, got: res.arrived.length, held: res.held.length};
+  }
+  function runAll(M, level, state) { const deliveries = []; let won = true;
+    for (let d = 1; d <= level.deliveries; d++) { const res = evaluate(M, level, state, d), verdict = judge(level, res, d); deliveries.push({n: d, res, verdict}); if (!verdict.ok) won = false; }
+    return {deliveries, won}; }
+
+  // ---- "say it": words typed in plain text become a proposed setting for one machine. Nothing is applied here;
+  // the page shows the proposal and the player approves it. A small model could fill the same shape.
+  function propose(M, kind, text, cols, valuesOf) {
+    const m = M.machines[kind], t = ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9\- ]+/g, ' ').replace(/\s+/g, ' ') + ' ', set = {}; if (!m) return set;
+    const at = w => t.indexOf(' ' + String(w).toLowerCase() + ' ');
+    for (const s of m.slots) if (s.type === 'word') { const hit = s.words.filter(w => at(w) >= 0).sort((a, b) => b.length - a.length)[0]; if (hit) set[s.name] = hit; }
+    const found = (cols || []).filter(c => at(c) >= 0).sort((a, b) => at(a) - at(b)); const colSlots = m.slots.filter(s => s.type === 'col');
+    colSlots.forEach((s, i) => { if (found[i]) set[s.name] = found[i]; });
+    if (m.slots.some(s => s.name === 'val')) { const pool = set.col ? (valuesOf(set.col) || []) : []; let hit = pool.filter(v => v !== '' && at(v) >= 0).sort((a, b) => at(a) - at(b))[0];
+      if (!hit && !set.col) for (const c of (cols || [])) { const h = (valuesOf(c) || []).filter(v => v !== '' && at(v) >= 0)[0]; if (h) { set.col = c; hit = h; break; } }
+      if (hit) set.val = hit; }
+    if (m.slots.some(s => s.name === 'to')) { const mm = /\b(?:write|as|to|into)\s+([a-z0-9\-]+)\s*$/.exec(t.trim()); if (mm) set.to = mm[1]; }
+    return set;
+  }
+
+  return {DIRS, TURN, OPP, key, parseCSV, toCSV, model, means, fold, tileMap, dictOf, evaluate, judge, wanted, runAll, propose, canon};
+});
+
+</script>
+<script>
+window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First delivery","brief":"Three kites wait on the dock. Lay belts so all three reach the store. Every row passes the gate on its way in.","hint":"Pick Belt, then drag from the dock to the gate.","w":"7","h":"3","tools":"belt","deliveries":"1"},{"level":"sieve","n":"2","title":"Nobody ordered grey","brief":"The order lists three kites and none of them is grey. Take the grey ones off the belt before the gate.","hint":"Place a Sieve on the line, select it, and finish its sentence.","w":"8","h":"3","tools":"belt|sieve","deliveries":"1"},{"level":"define","n":"3","title":"A word nobody defined","brief":"The order wants all four jobs. The gate holds any row with a word the dictionary does not know. Run it, then look in the holding yard.","hint":"Nothing is wrong with the row. Define the word and run again.","w":"7","h":"3","tools":"belt","deliveries":"1"},{"level":"staging","n":"4","title":"Clean it in staging","brief":"Someone typed bleu. The order wants blue, and the dictionary should not learn a typo. Fix the word before the gate.","hint":"A Mapper rewrites one word as another. Defining bleu lets the typo into the store, and the order still fails.","w":"8","h":"3","tools":"belt|sieve|mapper","deliveries":"1"},{"level":"twelve","n":"5","title":"One of each, twelve wanted","brief":"You have three frames and four tails. The order wants every frame with every tail. A Joiner copies a row once for each match on its shelf.","hint":"Bring frames in from behind the Joiner and tails in from its side. Match on kit.","w":"7","h":"4","tools":"belt|sieve|mapper|joiner","deliveries":"1"},{"level":"blanks","n":"6","title":"The kite with no tag","brief":"Three kites, two tags. The order still wants all three kites, one with an empty tag. Change one word in the Joiner.","hint":"With no match, the Joiner drops the row unless its sentence says otherwise.","w":"7","h":"4","tools":"belt|sieve|mapper|joiner","deliveries":"1"},{"level":"mind","n":"7","title":"The join that changed its mind","brief":"Each kite goes out with its tag. The first delivery is easy. In the second, a new tag arrives for a kite that already has one, and the old tag stays on file.","hint":"The order wants the newest tag. A Picker on the tag line keeps the latest row per kite.","w":"8","h":"5","tools":"belt|sieve|mapper|joiner|picker","deliveries":"2"},{"level":"count","n":"8","title":"Count the yard","brief":"The order is a summary: one row per colour with how many kites, and no grey.","hint":"Sieve first, then a Counter.","w":"9","h":"3","tools":"belt|sieve|mapper|joiner|picker|counter","deliveries":"1"}],"tiles":[{"level":"first","x":"0","y":"1","kind":"dock","dir":"E","name":"kites"},{"level":"first","x":"5","y":"1","kind":"gate","dir":"E","name":""},{"level":"first","x":"6","y":"1","kind":"store","dir":"E","name":""},{"level":"define","x":"0","y":"1","kind":"dock","dir":"E","name":"jobs"},{"level":"define","x":"5","y":"1","kind":"gate","dir":"E","name":""},{"level":"define","x":"6","y":"1","kind":"store","dir":"E","name":""},{"level":"sieve","x":"0","y":"1","kind":"dock","dir":"E","name":"kites"},{"level":"sieve","x":"6","y":"1","kind":"gate","dir":"E","name":""},{"level":"sieve","x":"7","y":"1","kind":"store","dir":"E","name":""},{"level":"staging","x":"0","y":"1","kind":"dock","dir":"E","name":"kites"},{"level":"staging","x":"6","y":"1","kind":"gate","dir":"E","name":""},{"level":"staging","x":"7","y":"1","kind":"store","dir":"E","name":""},{"level":"count","x":"0","y":"1","kind":"dock","dir":"E","name":"kites"},{"level":"count","x":"7","y":"1","kind":"gate","dir":"E","name":""},{"level":"count","x":"8","y":"1","kind":"store","dir":"E","name":""},{"level":"twelve","x":"0","y":"2","kind":"dock","dir":"E","name":"frames"},{"level":"twelve","x":"3","y":"0","kind":"dock","dir":"S","name":"tails"},{"level":"twelve","x":"5","y":"2","kind":"gate","dir":"E","name":""},{"level":"twelve","x":"6","y":"2","kind":"store","dir":"E","name":""},{"level":"blanks","x":"0","y":"2","kind":"dock","dir":"E","name":"kites"},{"level":"blanks","x":"3","y":"0","kind":"dock","dir":"S","name":"tags"},{"level":"blanks","x":"5","y":"2","kind":"gate","dir":"E","name":""},{"level":"blanks","x":"6","y":"2","kind":"store","dir":"E","name":""},{"level":"mind","x":"0","y":"3","kind":"dock","dir":"E","name":"kites"},{"level":"mind","x":"4","y":"0","kind":"dock","dir":"S","name":"tags"},{"level":"mind","x":"6","y":"3","kind":"gate","dir":"E","name":""},{"level":"mind","x":"7","y":"3","kind":"store","dir":"E","name":""}],"source_rows":[{"level":"first","source":"kites","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"first","source":"kites","delivery":"1","row":"1","attr":"colour","value":"red"},{"level":"first","source":"kites","delivery":"1","row":"1","attr":"shape","value":"diamond"},{"level":"first","source":"kites","delivery":"1","row":"2","attr":"kite","value":"Jay"},{"level":"first","source":"kites","delivery":"1","row":"2","attr":"colour","value":"blue"},{"level":"first","source":"kites","delivery":"1","row":"2","attr":"shape","value":"box"},{"level":"first","source":"kites","delivery":"1","row":"3","attr":"kite","value":"Finch"},{"level":"first","source":"kites","delivery":"1","row":"3","attr":"colour","value":"green"},{"level":"first","source":"kites","delivery":"1","row":"3","attr":"shape","value":"delta"},{"level":"sieve","source":"kites","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"sieve","source":"kites","delivery":"1","row":"1","attr":"colour","value":"red"},{"level":"sieve","source":"kites","delivery":"1","row":"2","attr":"kite","value":"Ash"},{"level":"sieve","source":"kites","delivery":"1","row":"2","attr":"colour","value":"grey"},{"level":"sieve","source":"kites","delivery":"1","row":"3","attr":"kite","value":"Jay"},{"level":"sieve","source":"kites","delivery":"1","row":"3","attr":"colour","value":"blue"},{"level":"sieve","source":"kites","delivery":"1","row":"4","attr":"kite","value":"Slate"},{"level":"sieve","source":"kites","delivery":"1","row":"4","attr":"colour","value":"grey"},{"level":"sieve","source":"kites","delivery":"1","row":"5","attr":"kite","value":"Finch"},{"level":"sieve","source":"kites","delivery":"1","row":"5","attr":"colour","value":"green"},{"level":"define","source":"jobs","delivery":"1","row":"1","attr":"job","value":"J1"},{"level":"define","source":"jobs","delivery":"1","row":"1","attr":"task","value":"mend"},{"level":"define","source":"jobs","delivery":"1","row":"1","attr":"status","value":"open"},{"level":"define","source":"jobs","delivery":"1","row":"2","attr":"job","value":"J2"},{"level":"define","source":"jobs","delivery":"1","row":"2","attr":"task","value":"paint"},{"level":"define","source":"jobs","delivery":"1","row":"2","attr":"status","value":"open"},{"level":"define","source":"jobs","delivery":"1","row":"3","attr":"job","value":"J3"},{"level":"define","source":"jobs","delivery":"1","row":"3","attr":"task","value":"restring"},{"level":"define","source":"jobs","delivery":"1","row":"3","attr":"status","value":"paused"},{"level":"define","source":"jobs","delivery":"1","row":"4","attr":"job","value":"J4"},{"level":"define","source":"jobs","delivery":"1","row":"4","attr":"task","value":"varnish"},{"level":"define","source":"jobs","delivery":"1","row":"4","attr":"status","value":"closed"},{"level":"staging","source":"kites","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"staging","source":"kites","delivery":"1","row":"1","attr":"colour","value":"blue"},{"level":"staging","source":"kites","delivery":"1","row":"2","attr":"kite","value":"Jay"},{"level":"staging","source":"kites","delivery":"1","row":"2","attr":"colour","value":"bleu"},{"level":"staging","source":"kites","delivery":"1","row":"3","attr":"kite","value":"Robin"},{"level":"staging","source":"kites","delivery":"1","row":"3","attr":"colour","value":"red"},{"level":"staging","source":"kites","delivery":"1","row":"4","attr":"kite","value":"Kestrel"},{"level":"staging","source":"kites","delivery":"1","row":"4","attr":"colour","value":"blue"},{"level":"twelve","source":"frames","delivery":"1","row":"1","attr":"kit","value":"A"},{"level":"twelve","source":"frames","delivery":"1","row":"1","attr":"frame","value":"diamond"},{"level":"twelve","source":"frames","delivery":"1","row":"2","attr":"kit","value":"A"},{"level":"twelve","source":"frames","delivery":"1","row":"2","attr":"frame","value":"box"},{"level":"twelve","source":"frames","delivery":"1","row":"3","attr":"kit","value":"A"},{"level":"twelve","source":"frames","delivery":"1","row":"3","attr":"frame","value":"delta"},{"level":"twelve","source":"tails","delivery":"1","row":"1","attr":"kit","value":"A"},{"level":"twelve","source":"tails","delivery":"1","row":"1","attr":"tail","value":"ribbon"},{"level":"twelve","source":"tails","delivery":"1","row":"2","attr":"kit","value":"A"},{"level":"twelve","source":"tails","delivery":"1","row":"2","attr":"tail","value":"bows"},{"level":"twelve","source":"tails","delivery":"1","row":"3","attr":"kit","value":"A"},{"level":"twelve","source":"tails","delivery":"1","row":"3","attr":"tail","value":"streamer"},{"level":"twelve","source":"tails","delivery":"1","row":"4","attr":"kit","value":"A"},{"level":"twelve","source":"tails","delivery":"1","row":"4","attr":"tail","value":"drogue"},{"level":"blanks","source":"kites","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"blanks","source":"kites","delivery":"1","row":"1","attr":"colour","value":"red"},{"level":"blanks","source":"kites","delivery":"1","row":"2","attr":"kite","value":"Jay"},{"level":"blanks","source":"kites","delivery":"1","row":"2","attr":"colour","value":"blue"},{"level":"blanks","source":"kites","delivery":"1","row":"3","attr":"kite","value":"Finch"},{"level":"blanks","source":"kites","delivery":"1","row":"3","attr":"colour","value":"green"},{"level":"blanks","source":"tags","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"blanks","source":"tags","delivery":"1","row":"1","attr":"tag","value":"T1"},{"level":"blanks","source":"tags","delivery":"1","row":"2","attr":"kite","value":"Jay"},{"level":"blanks","source":"tags","delivery":"1","row":"2","attr":"tag","value":"T2"},{"level":"mind","source":"kites","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"mind","source":"kites","delivery":"1","row":"1","attr":"colour","value":"red"},{"level":"mind","source":"kites","delivery":"1","row":"2","attr":"kite","value":"Jay"},{"level":"mind","source":"kites","delivery":"1","row":"2","attr":"colour","value":"blue"},{"level":"mind","source":"kites","delivery":"1","row":"3","attr":"kite","value":"Finch"},{"level":"mind","source":"kites","delivery":"1","row":"3","attr":"colour","value":"green"},{"level":"mind","source":"tags","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"mind","source":"tags","delivery":"1","row":"1","attr":"tag","value":"T1"},{"level":"mind","source":"tags","delivery":"1","row":"1","attr":"issued","value":"2026-01-05"},{"level":"mind","source":"tags","delivery":"1","row":"2","attr":"kite","value":"Jay"},{"level":"mind","source":"tags","delivery":"1","row":"2","attr":"tag","value":"T2"},{"level":"mind","source":"tags","delivery":"1","row":"2","attr":"issued","value":"2026-01-09"},{"level":"mind","source":"tags","delivery":"1","row":"3","attr":"kite","value":"Finch"},{"level":"mind","source":"tags","delivery":"1","row":"3","attr":"tag","value":"T3"},{"level":"mind","source":"tags","delivery":"1","row":"3","attr":"issued","value":"2026-01-12"},{"level":"mind","source":"tags","delivery":"2","row":"4","attr":"kite","value":"Jay"},{"level":"mind","source":"tags","delivery":"2","row":"4","attr":"tag","value":"T9"},{"level":"mind","source":"tags","delivery":"2","row":"4","attr":"issued","value":"2026-03-02"},{"level":"count","source":"kites","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"count","source":"kites","delivery":"1","row":"1","attr":"colour","value":"red"},{"level":"count","source":"kites","delivery":"1","row":"2","attr":"kite","value":"Robin"},{"level":"count","source":"kites","delivery":"1","row":"2","attr":"colour","value":"red"},{"level":"count","source":"kites","delivery":"1","row":"3","attr":"kite","value":"Cardinal"},{"level":"count","source":"kites","delivery":"1","row":"3","attr":"colour","value":"red"},{"level":"count","source":"kites","delivery":"1","row":"4","attr":"kite","value":"Jay"},{"level":"count","source":"kites","delivery":"1","row":"4","attr":"colour","value":"blue"},{"level":"count","source":"kites","delivery":"1","row":"5","attr":"kite","value":"Kestrel"},{"level":"count","source":"kites","delivery":"1","row":"5","attr":"colour","value":"blue"},{"level":"count","source":"kites","delivery":"1","row":"6","attr":"kite","value":"Ash"},{"level":"count","source":"kites","delivery":"1","row":"6","attr":"colour","value":"grey"},{"level":"count","source":"kites","delivery":"1","row":"7","attr":"kite","value":"Finch"},{"level":"count","source":"kites","delivery":"1","row":"7","attr":"colour","value":"green"}],"orders":[{"level":"first","delivery":"","row":"1","attr":"kite","value":"Wren"},{"level":"first","delivery":"","row":"1","attr":"colour","value":"red"},{"level":"first","delivery":"","row":"1","attr":"shape","value":"diamond"},{"level":"first","delivery":"","row":"2","attr":"kite","value":"Jay"},{"level":"first","delivery":"","row":"2","attr":"colour","value":"blue"},{"level":"first","delivery":"","row":"2","attr":"shape","value":"box"},{"level":"first","delivery":"","row":"3","attr":"kite","value":"Finch"},{"level":"first","delivery":"","row":"3","attr":"colour","value":"green"},{"level":"first","delivery":"","row":"3","attr":"shape","value":"delta"},{"level":"sieve","delivery":"","row":"1","attr":"kite","value":"Wren"},{"level":"sieve","delivery":"","row":"1","attr":"colour","value":"red"},{"level":"sieve","delivery":"","row":"2","attr":"kite","value":"Jay"},{"level":"sieve","delivery":"","row":"2","attr":"colour","value":"blue"},{"level":"sieve","delivery":"","row":"3","attr":"kite","value":"Finch"},{"level":"sieve","delivery":"","row":"3","attr":"colour","value":"green"},{"level":"define","delivery":"","row":"1","attr":"job","value":"J1"},{"level":"define","delivery":"","row":"1","attr":"task","value":"mend"},{"level":"define","delivery":"","row":"1","attr":"status","value":"open"},{"level":"define","delivery":"","row":"2","attr":"job","value":"J2"},{"level":"define","delivery":"","row":"2","attr":"task","value":"paint"},{"level":"define","delivery":"","row":"2","attr":"status","value":"open"},{"level":"define","delivery":"","row":"3","attr":"job","value":"J3"},{"level":"define","delivery":"","row":"3","attr":"task","value":"restring"},{"level":"define","delivery":"","row":"3","attr":"status","value":"paused"},{"level":"define","delivery":"","row":"4","attr":"job","value":"J4"},{"level":"define","delivery":"","row":"4","attr":"task","value":"varnish"},{"level":"define","delivery":"","row":"4","attr":"status","value":"closed"},{"level":"staging","delivery":"","row":"1","attr":"kite","value":"Wren"},{"level":"staging","delivery":"","row":"1","attr":"colour","value":"blue"},{"level":"staging","delivery":"","row":"2","attr":"kite","value":"Jay"},{"level":"staging","delivery":"","row":"2","attr":"colour","value":"blue"},{"level":"staging","delivery":"","row":"3","attr":"kite","value":"Robin"},{"level":"staging","delivery":"","row":"3","attr":"colour","value":"red"},{"level":"staging","delivery":"","row":"4","attr":"kite","value":"Kestrel"},{"level":"staging","delivery":"","row":"4","attr":"colour","value":"blue"},{"level":"twelve","delivery":"","row":"1","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"1","attr":"frame","value":"diamond"},{"level":"twelve","delivery":"","row":"1","attr":"tail","value":"ribbon"},{"level":"twelve","delivery":"","row":"2","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"2","attr":"frame","value":"diamond"},{"level":"twelve","delivery":"","row":"2","attr":"tail","value":"bows"},{"level":"twelve","delivery":"","row":"3","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"3","attr":"frame","value":"diamond"},{"level":"twelve","delivery":"","row":"3","attr":"tail","value":"streamer"},{"level":"twelve","delivery":"","row":"4","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"4","attr":"frame","value":"diamond"},{"level":"twelve","delivery":"","row":"4","attr":"tail","value":"drogue"},{"level":"twelve","delivery":"","row":"5","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"5","attr":"frame","value":"box"},{"level":"twelve","delivery":"","row":"5","attr":"tail","value":"ribbon"},{"level":"twelve","delivery":"","row":"6","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"6","attr":"frame","value":"box"},{"level":"twelve","delivery":"","row":"6","attr":"tail","value":"bows"},{"level":"twelve","delivery":"","row":"7","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"7","attr":"frame","value":"box"},{"level":"twelve","delivery":"","row":"7","attr":"tail","value":"streamer"},{"level":"twelve","delivery":"","row":"8","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"8","attr":"frame","value":"box"},{"level":"twelve","delivery":"","row":"8","attr":"tail","value":"drogue"},{"level":"twelve","delivery":"","row":"9","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"9","attr":"frame","value":"delta"},{"level":"twelve","delivery":"","row":"9","attr":"tail","value":"ribbon"},{"level":"twelve","delivery":"","row":"10","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"10","attr":"frame","value":"delta"},{"level":"twelve","delivery":"","row":"10","attr":"tail","value":"bows"},{"level":"twelve","delivery":"","row":"11","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"11","attr":"frame","value":"delta"},{"level":"twelve","delivery":"","row":"11","attr":"tail","value":"streamer"},{"level":"twelve","delivery":"","row":"12","attr":"kit","value":"A"},{"level":"twelve","delivery":"","row":"12","attr":"frame","value":"delta"},{"level":"twelve","delivery":"","row":"12","attr":"tail","value":"drogue"},{"level":"blanks","delivery":"","row":"1","attr":"kite","value":"Wren"},{"level":"blanks","delivery":"","row":"1","attr":"colour","value":"red"},{"level":"blanks","delivery":"","row":"1","attr":"tag","value":"T1"},{"level":"blanks","delivery":"","row":"2","attr":"kite","value":"Jay"},{"level":"blanks","delivery":"","row":"2","attr":"colour","value":"blue"},{"level":"blanks","delivery":"","row":"2","attr":"tag","value":"T2"},{"level":"blanks","delivery":"","row":"3","attr":"kite","value":"Finch"},{"level":"blanks","delivery":"","row":"3","attr":"colour","value":"green"},{"level":"blanks","delivery":"","row":"3","attr":"tag","value":""},{"level":"mind","delivery":"1","row":"1","attr":"kite","value":"Wren"},{"level":"mind","delivery":"1","row":"1","attr":"colour","value":"red"},{"level":"mind","delivery":"1","row":"1","attr":"tag","value":"T1"},{"level":"mind","delivery":"1","row":"1","attr":"issued","value":"2026-01-05"},{"level":"mind","delivery":"1","row":"2","attr":"kite","value":"Jay"},{"level":"mind","delivery":"1","row":"2","attr":"colour","value":"blue"},{"level":"mind","delivery":"1","row":"2","attr":"tag","value":"T2"},{"level":"mind","delivery":"1","row":"2","attr":"issued","value":"2026-01-09"},{"level":"mind","delivery":"1","row":"3","attr":"kite","value":"Finch"},{"level":"mind","delivery":"1","row":"3","attr":"colour","value":"green"},{"level":"mind","delivery":"1","row":"3","attr":"tag","value":"T3"},{"level":"mind","delivery":"1","row":"3","attr":"issued","value":"2026-01-12"},{"level":"mind","delivery":"2","row":"1","attr":"kite","value":"Wren"},{"level":"mind","delivery":"2","row":"1","attr":"colour","value":"red"},{"level":"mind","delivery":"2","row":"1","attr":"tag","value":"T1"},{"level":"mind","delivery":"2","row":"1","attr":"issued","value":"2026-01-05"},{"level":"mind","delivery":"2","row":"2","attr":"kite","value":"Jay"},{"level":"mind","delivery":"2","row":"2","attr":"colour","value":"blue"},{"level":"mind","delivery":"2","row":"2","attr":"tag","value":"T9"},{"level":"mind","delivery":"2","row":"2","attr":"issued","value":"2026-03-02"},{"level":"mind","delivery":"2","row":"3","attr":"kite","value":"Finch"},{"level":"mind","delivery":"2","row":"3","attr":"colour","value":"green"},{"level":"mind","delivery":"2","row":"3","attr":"tag","value":"T3"},{"level":"mind","delivery":"2","row":"3","attr":"issued","value":"2026-01-12"},{"level":"count","delivery":"","row":"1","attr":"colour","value":"red"},{"level":"count","delivery":"","row":"1","attr":"count","value":"3"},{"level":"count","delivery":"","row":"2","attr":"colour","value":"blue"},{"level":"count","delivery":"","row":"2","attr":"count","value":"2"},{"level":"count","delivery":"","row":"3","attr":"colour","value":"green"},{"level":"count","delivery":"","row":"3","attr":"count","value":"1"}],"dictionary":[{"level":"first","attr":"kite","value":"*"},{"level":"first","attr":"colour","value":"red"},{"level":"first","attr":"colour","value":"blue"},{"level":"first","attr":"colour","value":"green"},{"level":"first","attr":"shape","value":"diamond"},{"level":"first","attr":"shape","value":"box"},{"level":"first","attr":"shape","value":"delta"},{"level":"sieve","attr":"kite","value":"*"},{"level":"sieve","attr":"colour","value":"red"},{"level":"sieve","attr":"colour","value":"blue"},{"level":"sieve","attr":"colour","value":"green"},{"level":"sieve","attr":"colour","value":"grey"},{"level":"define","attr":"job","value":"*"},{"level":"define","attr":"task","value":"*"},{"level":"define","attr":"status","value":"open"},{"level":"define","attr":"status","value":"closed"},{"level":"staging","attr":"kite","value":"*"},{"level":"staging","attr":"colour","value":"red"},{"level":"staging","attr":"colour","value":"blue"},{"level":"staging","attr":"colour","value":"green"},{"level":"twelve","attr":"kit","value":"A"},{"level":"twelve","attr":"frame","value":"diamond"},{"level":"twelve","attr":"frame","value":"box"},{"level":"twelve","attr":"frame","value":"delta"},{"level":"twelve","attr":"tail","value":"ribbon"},{"level":"twelve","attr":"tail","value":"bows"},{"level":"twelve","attr":"tail","value":"streamer"},{"level":"twelve","attr":"tail","value":"drogue"},{"level":"blanks","attr":"kite","value":"*"},{"level":"blanks","attr":"colour","value":"red"},{"level":"blanks","attr":"colour","value":"blue"},{"level":"blanks","attr":"colour","value":"green"},{"level":"blanks","attr":"tag","value":"*"},{"level":"mind","attr":"kite","value":"*"},{"level":"mind","attr":"colour","value":"red"},{"level":"mind","attr":"colour","value":"blue"},{"level":"mind","attr":"colour","value":"green"},{"level":"mind","attr":"tag","value":"*"},{"level":"mind","attr":"issued","value":"*"},{"level":"count","attr":"kite","value":"*"},{"level":"count","attr":"colour","value":"red"},{"level":"count","attr":"colour","value":"blue"},{"level":"count","attr":"colour","value":"green"},{"level":"count","attr":"colour","value":"grey"},{"level":"count","attr":"count","value":"*"}],"machines":[{"kind":"belt","title":"Belt","glyph":"›","placed":"yes","sentence":"carry every row onward","about":"Moves rows one square. Two belts into one square add their rows together."},{"kind":"sieve","title":"Sieve","glyph":"▼","placed":"yes","sentence":"{mode} rows where {col} {test} {val}","about":"Takes rows off the line. Nothing it drops reaches the gate."},{"kind":"mapper","title":"Mapper","glyph":"✎","placed":"yes","sentence":"where {col} is {val}, write {to}","about":"Staging work: rewrites one word as another before the gate sees it."},{"kind":"joiner","title":"Joiner","glyph":"⋈","placed":"yes","sentence":"match on {col}; pass on {emit}; with no match, {miss}","about":"Rows come in from behind. Rows from the side sit on its shelf. Each row leaves once per match, carrying the shelf row with it."},{"kind":"picker","title":"Picker","glyph":"↥","placed":"yes","sentence":"per {col}, keep the {pick} by {col2}","about":"When a correction sits beside the original, this chooses which one to read."},{"kind":"counter","title":"Counter","glyph":"#","placed":"yes","sentence":"one row per {col}, with a count","about":"Collapses the delivery to one row per value."},{"kind":"dock","title":"Dock","glyph":"IN","placed":"no","sentence":"unload the delivery","about":"Intake. Everything lands here first, unchecked."},{"kind":"gate","title":"Gate","glyph":"GATE","placed":"no","sentence":"when a word is not in the dictionary, {miss}","about":"The only door into the store. It checks every word of every row against the dictionary."},{"kind":"store","title":"Store","glyph":"STORE","placed":"no","sentence":"take the delivery only if it matches the order","about":"Rows here are never edited. The store takes the whole delivery or none of it."}],"verbs":[{"kind":"sieve","slot":"mode","word":"drop","means":"drop"},{"kind":"sieve","slot":"mode","word":"keep","means":"keep"},{"kind":"sieve","slot":"test","word":"is","means":"eq"},{"kind":"sieve","slot":"test","word":"is not","means":"ne"},{"kind":"joiner","slot":"emit","word":"every match","means":"all"},{"kind":"joiner","slot":"emit","word":"only the first match","means":"first"},{"kind":"joiner","slot":"miss","word":"drop the row","means":"drop"},{"kind":"joiner","slot":"miss","word":"keep it with blanks","means":"blank"},{"kind":"picker","slot":"pick","word":"latest","means":"max"},{"kind":"picker","slot":"pick","word":"earliest","means":"min"},{"kind":"gate","slot":"miss","word":"hold the row","means":"hold"},{"kind":"gate","slot":"miss","word":"refuse the whole delivery","means":"refuse"}],"values":[{"attr":"colour","value":"red","swatch":"#d6453d"},{"attr":"colour","value":"blue","swatch":"#3a78d6"},{"attr":"colour","value":"green","swatch":"#3f9b62"},{"attr":"colour","value":"grey","swatch":"#8b93a1"},{"attr":"colour","value":"bleu","swatch":"#7aa0e6"}]};
+</script>
+<script>
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Rowyard's page. It draws whatever the rows say (levels, machines, sentences, dictionary, orders) and turns every
+// click into one edit row. The yard on screen is always the fold of the edit log, so undo, replay and export are the
+// same thing. Core (core.js) does all the working out; this file draws, animates and plays quiet sounds.
+(function () {
+  'use strict';
+  const C = window.RowyardCore, M = C.model(window.ROWYARD_ROWS), $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const DIRNAME = {E: 'east', S: 'south', W: 'west', N: 'north'}, STKEY = 'rowyard-v1';
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(STKEY) || '{}') || {}; } catch (e) { saved = {}; }
+  saved.logs = saved.logs || {}; saved.won = saved.won || {};
+  const S = {level: M.by[saved.level] || M.levels[0], log: [], redo: [], sel: null, tool: 'select', dir: 'E', result: null, d: 1, busy: false, proposal: null};
+  const sysCalm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let calm = saved.calm === undefined ? sysCalm : saved.calm, soundOn = !!saved.sound;
+  const save = () => { saved.level = S.level.id; saved.logs[S.level.id] = S.log; saved.calm = calm; saved.sound = soundOn; try { localStorage.setItem(STKEY, JSON.stringify(saved)); } catch (e) {} };
+
+  // ---- sound: synthesised, off until asked for, low and low-passed; every sound also has a caption line
+  let AC = null, bus = null;
+  function audio() { if (AC) return AC; const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+    try { AC = new A(); const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; bus = AC.createGain(); bus.gain.value = .12; bus.connect(lp); lp.connect(AC.destination); } catch (e) { AC = null; } return AC; }
+  function tone(freq, delay, dur, type) { if (!soundOn || !audio()) return; try { const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.8, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + (dur || .16)); o.connect(g); g.connect(bus); o.start(t); o.stop(t + (dur || .16) + .02); } catch (e) {} }
+  const PENTA = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
+  const SND = {place: () => tone(523, 0, .09, 'triangle'), turn: () => tone(440, 0, .07, 'triangle'), remove: () => tone(247, 0, .1, 'triangle'), word: () => { tone(587, 0, .08); tone(784, .06, .1); },
+    step: d => tone(PENTA[d % PENTA.length], 0, .14), made: () => { tone(659, 0, .1); tone(784, .07, .1); tone(988, .14, .16); }, held: () => { tone(196, 0, .2, 'triangle'); tone(175, .12, .24, 'triangle'); },
+    lost: () => { tone(220, 0, .2, 'triangle'); tone(185, .16, .3, 'triangle'); }, won: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .4)); }, define: () => { tone(392, 0, .1); tone(523, .08, .1); tone(659, .16, .2); }};
+  function say(text, tone_) { const c = $('caption'); c.textContent = text; c.className = tone_ || ''; }
+
+  // ---- state
+  const state = () => C.fold(S.level, S.log);
+  const tileAt = (x, y) => C.tileMap(S.level, state())[C.key(x, y)];
+  let live = null; // the yard worked out quietly after every edit: feeds the sentence pickers and the in/out ledger
+  function push(e, quiet) { S.log.push(e); S.redo = []; changed(quiet); }
+  function changed(keepResult) { if (!keepResult) { S.result = null; S.proposal = null; } live = C.runAll(M, S.level, state()); save(); render(); }
+  function openLevel(L) { S.level = L; S.log = (saved.logs[L.id] || []).slice(); S.redo = []; S.sel = null; S.dir = 'E'; S.tool = L.tools.length === 1 ? L.tools[0] : 'select'; S.result = null; S.d = 1; S.proposal = null;
+    buildBoard(); changed(); say(''); }
+
+  // ---- board
+  const cells = {};
+  function buildBoard() { const b = $('board'); b.textContent = ''; b.style.setProperty('--w', S.level.w); for (const k in cells) delete cells[k];
+    for (let y = 0; y < S.level.h; y++) for (let x = 0; x < S.level.w; x++) { const c = el('button', 'cell'); c.type = 'button'; c.dataset.x = x; c.dataset.y = y; c.tabIndex = x === 0 && y === 0 ? 0 : -1; cells[C.key(x, y)] = c; b.appendChild(c); }
+    size(); }
+  function size() { const wrap = $('boardwrap').parentElement, avail = wrap.clientWidth - 14; const cell = Math.max(34, Math.min(64, Math.floor(avail / S.level.w)));
+    document.documentElement.style.setProperty('--cell', cell + 'px'); const cv = $('fx'), r = $('board').getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  function glyphOf(t) { const m = M.machines[t.kind]; return m ? m.glyph : '?'; }
+  function drawCell(k, t, d) { const c = cells[k], x = +c.dataset.x, y = +c.dataset.y; const keep = ['pop', 'pulse', 'shake', 'winflash'].filter(n => c.classList.contains(n));
+    c.className = 'cell ' + keep.join(' '); c.textContent = ''; c.removeAttribute('data-ghost');
+    const where = 'Column ' + (x + 1) + ', row ' + (y + 1) + ': ';
+    if (!t) { c.classList.add('empty'); const m = M.machines[S.tool]; if (m) c.dataset.ghost = m.glyph; c.setAttribute('aria-label', where + 'empty'); }
+    else { const m = M.machines[t.kind]; c.classList.add(t.kind, 'dir-' + t.dir); if (t.kind !== 'belt') c.classList.add(t.fixed ? 'fixed' : 'machine');
+      const body = el('span', 'body');
+      if (t.kind === 'belt') { const a = el('span', 'arrow', '›'); body.appendChild(a); }
+      else if (t.kind === 'dock') { body.appendChild(document.createTextNode('IN')); body.appendChild(el('small', '', t.name)); }
+      else if (t.kind === 'store' || t.kind === 'gate') body.textContent = m.glyph;
+      else body.textContent = m.glyph;
+      c.appendChild(body); if (t.kind !== 'belt' && t.kind !== 'store') c.appendChild(el('span', 'exit'));
+      const I = d && d.res.info[k]; if (d && d.res.unset.indexOf(k) >= 0) c.classList.add('unset');
+      if (I && S.result && t.kind !== 'belt' && t.kind !== 'dock') { const nin = I.main.length, nout = I.out.length; if (t.kind === 'store' || nin !== nout || I.side.length) { const bd = el('span', 'badge' + (nout > nin ? ' made' : nout < nin ? ' less' : ''), t.kind === 'store' ? String(nin) : nin + '›' + nout); c.appendChild(bd); } }
+      c.setAttribute('aria-label', where + m.title.toLowerCase() + (t.name ? ' ' + t.name : '') + (t.kind === 'store' ? '' : ', sending ' + DIRNAME[t.dir]) + (t.fixed ? ', fixed' : '')); }
+    if (S.sel && S.sel.x === x && S.sel.y === y) c.classList.add('sel'); }
+  function shownDelivery() { const src = S.result || live; return src && (src.deliveries[S.d - 1] || src.deliveries[0]); }
+  function renderBoard() { const map = C.tileMap(S.level, state()), d = shownDelivery(); for (const k in cells) drawCell(k, map[k], d); $('board').classList.toggle('painting', S.tool === 'belt'); }
+
+  // ---- tools
+  function renderTools() { const bar = $('tools'); bar.textContent = ''; const list = ['select'].concat(S.level.tools, ['erase']);
+    list.forEach((k, i) => { const m = M.machines[k], b = el('button', 'tool'); b.type = 'button'; b.dataset.tool = k; b.setAttribute('aria-pressed', String(S.tool === k));
+      b.appendChild(el('span', 'g', m ? m.glyph : k === 'select' ? '↖' : '×')); b.appendChild(el('span', '', m ? m.title : k === 'select' ? 'Select' : 'Erase')); b.appendChild(el('kbd', '', String(i + 1)));
+      b.title = m ? m.about : k === 'select' ? 'Select a square to read or reword its sentence' : 'Remove what you placed'; b.onclick = () => { S.tool = k; render(); }; bar.appendChild(b); }); }
+
+  // ---- edits from the board
+  function place(x, y, kind, dir) { push({act: 'place', x, y, kind, dir}); S.sel = {x, y}; bump(x, y, 'pop'); SND.place(); render(); }
+  function turn(x, y) { const t = tileAt(x, y); if (!t || t.fixed) return; const dir = C.TURN[(C.TURN.indexOf(t.dir) + 1) % 4]; S.dir = dir; push({act: 'turn', x, y, dir}); bump(x, y, 'pop'); SND.turn(); say(M.machines[t.kind].title + ' now sends ' + DIRNAME[dir] + '.'); }
+  function removeAt(x, y) { const t = tileAt(x, y); if (!t) return; if (t.fixed) { bump(x, y, 'shake'); say('The ' + M.machines[t.kind].title.toLowerCase() + ' is part of the yard and stays where it is.', 'bad'); return; }
+    push({act: 'remove', x, y}); if (S.sel && S.sel.x === x && S.sel.y === y) S.sel = null; SND.remove(); render(); }
+  function bump(x, y, cls) { const c = cells[C.key(x, y)]; if (!c || calm) return; c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 900); }
+  function act(x, y) { const t = tileAt(x, y);
+    if (t) { if (S.tool === 'erase') return removeAt(x, y); if (S.sel && S.sel.x === x && S.sel.y === y && !t.fixed && S.tool === t.kind) return turn(x, y); S.sel = {x, y}; S.proposal = null; render(); return; }
+    if (M.machines[S.tool]) return place(x, y, S.tool, S.dir); S.sel = null; render(); }
+  let drag = null, longPress = null, suppressClick = false;
+  const cellFrom = ev => { const e = document.elementFromPoint(ev.clientX, ev.clientY); return e && e.closest ? e.closest('.cell') : null; };
+  $('board').addEventListener('pointerdown', ev => { const c = ev.target.closest('.cell'); if (!c || ev.button === 2) return; suppressClick = false;
+    if (S.tool === 'belt') drag = {x: +c.dataset.x, y: +c.dataset.y, moved: false};
+    if (ev.pointerType === 'touch') { clearTimeout(longPress); longPress = setTimeout(() => { suppressClick = true; drag = null; openMenu(+c.dataset.x, +c.dataset.y); }, 550); } });
+  window.addEventListener('pointermove', ev => { if (!drag) return; const c = cellFrom(ev); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y, dx = x - drag.x, dy = y - drag.y; if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+    clearTimeout(longPress); const dir = dx === 1 ? 'E' : dx === -1 ? 'W' : dy === 1 ? 'S' : 'N'; S.dir = dir; const a = tileAt(drag.x, drag.y), b = tileAt(x, y);
+    if (!a) push({act: 'place', x: drag.x, y: drag.y, kind: 'belt', dir}); else if (a.kind === 'belt' && a.dir !== dir) push({act: 'turn', x: drag.x, y: drag.y, dir});
+    if (!b) { push({act: 'place', x, y, kind: 'belt', dir}); bump(x, y, 'pop'); SND.place(); }
+    drag = {x, y, moved: true}; suppressClick = true; });
+  window.addEventListener('pointerup', () => { clearTimeout(longPress); drag = null; });
+  window.addEventListener('pointercancel', () => { clearTimeout(longPress); drag = null; });
+  $('board').addEventListener('click', ev => { const c = ev.target.closest('.cell'); if (!c) return; if (suppressClick) { suppressClick = false; return; } act(+c.dataset.x, +c.dataset.y); });
+  $('board').addEventListener('contextmenu', ev => { const c = ev.target.closest('.cell'); if (!c) return; ev.preventDefault(); openMenu(+c.dataset.x, +c.dataset.y); });
+  $('board').addEventListener('keydown', ev => { const c = ev.target.closest('.cell'); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y; const mv = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1]}[ev.key];
+    if (mv) { const n = cells[C.key(x + mv[0], y + mv[1])]; if (n) { c.tabIndex = -1; n.tabIndex = 0; n.focus(); } ev.preventDefault(); }
+    else if (ev.key === 'r' || ev.key === 'R') { turn(x, y); ev.preventDefault(); }
+    else if (ev.key === 'Delete' || ev.key === 'Backspace') { removeAt(x, y); ev.preventDefault(); } });
+  document.addEventListener('keydown', ev => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
+    if (ev.key === 'Escape') closeMenu();
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const list = ['select'].concat(S.level.tools, ['erase']), i = +ev.key - 1; if (ev.key.length === 1 && i >= 0 && i < list.length) { S.tool = list[i]; render(); } });
+
+  // ---- right-click menu (also long-press, and the keyboard's menu key)
+  function openMenu(x, y) { const m = $('menu'), t = tileAt(x, y); m.textContent = ''; const add = (label, fn) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.onclick = () => { closeMenu(); fn(); }; m.appendChild(b); };
+    if (t) { add('Read its sentence', () => { S.sel = {x, y}; render(); $('inspector').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}); });
+      if (!t.fixed) { add('Turn it', () => { S.sel = {x, y}; turn(x, y); }); add('Remove it', () => removeAt(x, y)); } }
+    else S.level.tools.forEach(k => add('Place a ' + M.machines[k].title.toLowerCase() + ' here', () => place(x, y, k, S.dir)));
+    const r = cells[C.key(x, y)].getBoundingClientRect(); m.hidden = false; m.style.left = Math.min(window.scrollX + r.left + r.width / 2, window.scrollX + document.documentElement.clientWidth - 200) + 'px'; m.style.top = (window.scrollY + r.top + r.height / 2) + 'px';
+    m.dataset.x = x; m.dataset.y = y; const first = m.querySelector('button'); if (first) first.focus(); }
+  function closeMenu() { const m = $('menu'); if (m.hidden) return; m.hidden = true; const c = cells[C.key(m.dataset.x, m.dataset.y)]; if (c) c.focus(); }
+  document.addEventListener('pointerdown', ev => { if (!$('menu').hidden && !ev.target.closest('#menu')) $('menu').hidden = true; });
+  $('menu').addEventListener('keydown', ev => { const items = Array.from($('menu').querySelectorAll('button')), i = items.indexOf(document.activeElement);
+    if (ev.key === 'ArrowDown') { items[(i + 1) % items.length].focus(); ev.preventDefault(); } else if (ev.key === 'ArrowUp') { items[(i - 1 + items.length) % items.length].focus(); ev.preventDefault(); } });
+
+  // ---- the inspector: the selected square's sentence, with its words as controls
+  function arriving(k) { const cols = [], vals = {}; const src = live ? live.deliveries : [];
+    for (const d of src) { const I = d.res.info[k]; if (!I) continue; for (const r of I.main.concat(I.side)) for (const a in r.v) { if (cols.indexOf(a) < 0) cols.push(a); const v = vals[a] = vals[a] || []; if (r.v[a] !== '' && v.indexOf(r.v[a]) < 0) v.push(r.v[a]); } }
+    if (!cols.length) for (const n in S.level.sources) for (const r of S.level.sources[n]) for (const a in r.v) { if (cols.indexOf(a) < 0) cols.push(a); const v = vals[a] = vals[a] || []; if (r.v[a] !== '' && v.indexOf(r.v[a]) < 0) v.push(r.v[a]); }
+    return {cols, vals}; }
+  function sentenceText(m, set) { return m.parts.map(p => p.text !== undefined ? p.text : (set[p.slot] !== undefined && set[p.slot] !== '' ? set[p.slot] : (m.slots.find(s => s.name === p.slot).words[0] || '…'))).join(''); }
+  function renderInspector() { const box = $('inspector'); box.textContent = ''; if (!S.sel) { box.appendChild(el('h3', '', 'Nothing selected')); box.appendChild(el('p', 'about', 'Select a square to read its sentence. Every machine is one sentence, and changing a word changes what it does.')); return; }
+    const {x, y} = S.sel, k = C.key(x, y), t = tileAt(x, y); if (!t) { S.sel = null; return renderInspector(); }
+    const m = M.machines[t.kind]; box.appendChild(el('h3', '', m.title + (t.name ? ': ' + t.name : ''))); box.appendChild(el('p', 'about', m.about));
+    const A = arriving(k), s = el('p', 'sentence');
+    for (const p of m.parts) { if (p.text !== undefined) { s.appendChild(document.createTextNode(p.text)); continue; }
+      const slot = m.slots.find(q => q.name === p.slot), cur = t.set[p.slot]; let ctl;
+      if (slot.type === 'text') { ctl = el('input'); ctl.type = 'text'; ctl.size = 8; ctl.value = cur || ''; ctl.placeholder = 'a word'; ctl.setAttribute('list', 'words-' + p.slot);
+        const dl = el('datalist'); dl.id = 'words-' + p.slot; const pool = live && live.deliveries[0].res.dict[t.set.col]; (Array.isArray(pool) ? pool : []).forEach(w => { const o = el('option'); o.value = w; dl.appendChild(o); }); s.appendChild(dl); }
+      else { ctl = el('select'); let opts = slot.type === 'word' ? slot.words : slot.type === 'col' ? A.cols : (A.vals[t.set.col] || []); opts = opts.slice(); if (cur && opts.indexOf(cur) < 0) opts.push(cur);
+        if (slot.type !== 'word') { const o = el('option', '', 'choose…'); o.value = ''; ctl.appendChild(o); }
+        opts.forEach(w => { const o = el('option', '', w); o.value = w; ctl.appendChild(o); }); ctl.value = cur !== undefined ? cur : slot.type === 'word' ? slot.words[0] : ''; }
+      ctl.id = 'slot-' + p.slot; ctl.setAttribute('aria-label', p.slot === 'col' || p.slot === 'col2' ? 'column' : p.slot === 'val' ? 'word to match' : p.slot === 'to' ? 'word to write' : 'word: ' + p.slot);
+      if (slot.type !== 'word' && !cur) ctl.classList.add('blank');
+      ctl.onchange = () => { push({act: 'set', x, y, key: p.slot, value: ctl.value}); SND.word(); say(m.title + ' now reads: ' + sentenceText(m, tileAt(x, y).set) + '.'); const again = $('slot-' + p.slot); if (again) again.focus(); };
+      s.appendChild(ctl); }
+    s.appendChild(document.createTextNode('.')); box.appendChild(s);
+    const d = shownDelivery(), I = d && d.res.info[k];
+    if (I && t.kind !== 'store') { const L = el('p', 'ledger'), nin = I.main.length, nout = I.out.length; L.appendChild(document.createTextNode((S.level.deliveries > 1 ? 'Delivery ' + d.n + ': ' : '') + (t.kind === 'dock' ? 'unloads ' + nout : 'in ' + nin + (I.side.length ? ' (shelf ' + I.side.length + ')' : '') + ' · out ' + nout)));
+      if (nout > nin && t.kind !== 'dock') { L.appendChild(document.createTextNode(' · ')); L.appendChild(el('b', '', 'made here ' + (nout - nin))); }
+      if (I.dropped.length) { L.appendChild(document.createTextNode(' · ')); L.appendChild(el('i', '', 'dropped ' + I.dropped.length)); }
+      if (I.held.length) { L.appendChild(document.createTextNode(' · ')); L.appendChild(el('i', '', 'held ' + I.held.length)); }
+      if (I.spill && nout) { L.appendChild(document.createTextNode(' · ')); L.appendChild(el('i', '', nout + ' spill ' + I.spill)); }
+      box.appendChild(L); }
+    if (t.kind === 'dock' && d) { const rows = d.res.info[k].out; box.appendChild(rowTable(rows.map(r => ({v: r.v})), false)); const later = (S.level.sources[t.name] || []).filter(r => r.since > d.n).length; if (later) box.appendChild(el('p', 'quiet', later + ' more ' + (later === 1 ? 'row arrives' : 'rows arrive') + ' in a later delivery.')); }
+    if (!t.fixed) { const bs = el('div', 'insbtns'); const b1 = el('button', 'btn', 'Turn (R)'); b1.onclick = () => turn(x, y); const b2 = el('button', 'btn', 'Remove (Del)'); b2.onclick = () => removeAt(x, y); bs.appendChild(b1); bs.appendChild(b2); box.appendChild(bs); }
+    if (m.slots.length) { const f = el('form', 'say'), inp = el('input'); inp.type = 'text'; inp.id = 'sayit'; inp.placeholder = 'Or say it: ' + sentenceText(m, exampleSet(m, A)); inp.setAttribute('aria-label', 'Say what this machine should do');
+      const go = el('button', 'btn', 'Propose'); go.type = 'submit'; f.appendChild(inp); f.appendChild(go);
+      f.onsubmit = ev => { ev.preventDefault(); const set = C.propose(M, t.kind, inp.value, A.cols, c => A.vals[c] || []); S.proposal = {k, set, text: inp.value, heard: Object.keys(set).length}; renderInspector(); const a = $('approve'); if (a) a.focus(); };
+      box.appendChild(f);
+      if (S.proposal && S.proposal.k === k) { const P = el('div', 'proposal');
+        if (!S.proposal.heard) P.appendChild(el('p', '', 'No word in that matched this machine. Try the words in its sentence.'));
+        else { P.appendChild(el('span', 'st', 'proposed, from your words')); P.appendChild(el('p', '', sentenceText(m, Object.assign({}, t.set, S.proposal.set)) + '.'));
+          const bs = el('div', 'insbtns'), ok = el('button', 'btn primary', 'Approve'); ok.id = 'approve'; ok.onclick = () => { const set = S.proposal.set; S.proposal = null; Object.keys(set).forEach((key, i, all) => { S.log.push({act: 'set', x, y, key, value: set[key]}); }); S.redo = []; changed(); SND.word(); say(m.title + ' now reads: ' + sentenceText(m, tileAt(x, y).set) + '.'); };
+          const no = el('button', 'btn', 'Dismiss'); no.onclick = () => { S.proposal = null; renderInspector(); }; bs.appendChild(ok); bs.appendChild(no); P.appendChild(bs); }
+        box.appendChild(P); } } }
+  function exampleSet(m, A) { const set = {}; for (const s of m.slots) { if (s.type === 'word') set[s.name] = s.words[s.words.length - 1]; else if (s.type === 'col') set[s.name] = A.cols[s.name === 'col2' ? A.cols.length - 1 : Math.min(1, A.cols.length - 1)] || 'column'; }
+    if (m.slots.some(s => s.name === 'val')) set.val = (A.vals[set.col] || [])[0] || 'word'; if (m.slots.some(s => s.name === 'to')) set.to = 'word'; return set; }
+
+  // ---- paperwork: the order and what arrived, the holding yard, the dictionary, the build as rows
+  const HUES = ['#7b61c9', '#c9772e', '#2f8f9d', '#b0497f', '#5d8f2f', '#4a6fd0', '#a85f5f', '#77808f'];
+  function swatch(attr, value) { if (M.swatch[attr + '=' + value]) return M.swatch[attr + '=' + value]; let h = 0; const s = attr + '=' + value; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return HUES[h % HUES.length]; }
+  function rowTable(rows, withStatus, onPick) { const cols = []; rows.forEach(r => { for (const a in r.v) if (cols.indexOf(a) < 0) cols.push(a); }); const wrap = el('div', 'scroll'), tb = el('table', 'rows'), hr = el('tr');
+    if (withStatus) hr.appendChild(el('th', '', '')); cols.forEach(c => hr.appendChild(el('th', '', c))); tb.appendChild(hr);
+    rows.forEach(r => { const tr = el('tr', r.status || ''); if (withStatus) { const td = el('td'); td.appendChild(el('span', 'st ' + (r.status || 'want'), {ok: 'arrived', missing: 'missing', extra: 'not ordered', copied: 'one too many', want: 'wanted'}[r.status || 'want'])); tr.appendChild(td); }
+      cols.forEach((c, i) => { const td = el('td'), v = r.v[c]; const dot = el('span', 'dot' + (v === '' || v === undefined ? ' blank' : '')); if (v) dot.style.background = swatch(c, v); td.appendChild(dot);
+        if (i === 0 && r.row && onPick) { const b = el('button', 'linkish', v === '' ? '(blank)' : v); b.type = 'button'; b.title = 'Show where this row came from'; b.onclick = () => onPick(r.row); td.appendChild(b); } else td.appendChild(document.createTextNode(v === '' ? '(blank)' : v === undefined ? '' : v)); tr.appendChild(td); });
+      tb.appendChild(tr); }); wrap.appendChild(tb); return wrap; }
+  function renderPaperwork() { const tabs = $('dtabs'); tabs.textContent = ''; if (S.level.deliveries > 1) for (let n = 1; n <= S.level.deliveries; n++) { const b = el('button', 'btn', 'Delivery ' + n); b.setAttribute('aria-pressed', String(S.d === n)); b.onclick = () => { S.d = n; render(); }; tabs.appendChild(b); }
+    const o = $('order'); o.textContent = ''; $('lineage').textContent = ''; const d = S.result && S.result.deliveries[S.d - 1];
+    if (!d) { const want = C.wanted(S.level, S.d); o.appendChild(el('p', 'sum', 'Wanted ' + want.length + (want.length === 1 ? ' row' : ' rows') + '. Nothing has run yet.')); o.appendChild(rowTable(want.map(w => ({v: w.v})), true)); }
+    else { const v = d.verdict, bits = ['wanted ' + v.want, 'arrived ' + v.got]; if (v.missing) bits.push('missing ' + v.missing); if (v.extra) bits.push('not ordered ' + v.extra); if (v.copied) bits.push('too many ' + v.copied); if (v.spilled) bits.push('spilled ' + v.spilled); if (v.held) bits.push('held ' + v.held);
+      o.appendChild(el('p', 'sum', (v.ok ? 'Taken. ' : 'Refused. ') + bits.join(' · '))); o.appendChild(rowTable(v.rows, true, row => { $('lineage').textContent = 'Made from ' + row.src.join(' and ') + (row.was ? ', with "' + row.was + '" rewritten in staging' : '') + '.'; }));
+      if (v.rows.some(r => r.row)) $('lineage').textContent = 'Select an arrived row to see which source rows made it.'; }
+    const h = $('held'); h.textContent = ''; const heldNow = d ? d.res.held : [];
+    if (!d) h.appendChild(el('p', 'quiet', 'Rows the gate will not admit wait here, each with its reason.')); else if (!heldNow.length) h.appendChild(el('p', 'quiet', 'Nothing was held in this delivery.'));
+    heldNow.forEach(x => { const r = el('div', 'heldrow'); r.appendChild(el('code', '', Object.keys(x.row.v).map(a => a + ' ' + (x.row.v[a] === '' ? '(blank)' : x.row.v[a])).join(' · '))); const why = el('span'); why.appendChild(el('span', 'st held', 'held')); why.appendChild(document.createTextNode(' ' + x.reason)); r.appendChild(why);
+      if (x.attr && x.value !== null) { const b = el('button', 'btn', 'Define "' + x.value + '" as a ' + x.attr); b.onclick = () => { push({act: 'define', key: x.attr, value: x.value}); SND.define(); say('You defined "' + x.value + '" as a ' + x.attr + '. The gate will know it on the next run.'); }; r.appendChild(b); } h.appendChild(r); });
+    const dc = $('dict'); dc.textContent = ''; const st = state(), full = C.dictOf(S.level, st);
+    Object.keys(full).forEach(a => { const r = el('div', 'dictrow'); r.appendChild(el('span', 'attr', a)); if (full[a] === '*') r.appendChild(el('span', 'quiet', 'any word'));
+      else full[a].forEach(w => { const mine = st.defs.some(x => x.attr === a && x.value === w), chip = el('span', 'word' + (mine ? ' mine' : ''), w); if (mine) { chip.title = 'Supplied and approved by you'; const b = el('button', '', '×'); b.setAttribute('aria-label', 'Retire your definition of ' + w); b.onclick = () => { push({act: 'retire', key: a, value: w}); SND.remove(); say('You retired "' + w + '".'); }; chip.appendChild(b); } r.appendChild(chip); }); dc.appendChild(r); });
+    if (document.activeElement !== $('csv')) $('csv').value = C.toCSV(['act', 'x', 'y', 'kind', 'dir', 'key', 'value'], S.log); }
+
+  // ---- header, level list, run bar
+  function renderChrome() { const nav = $('levels'); nav.textContent = ''; M.levels.forEach(L => { const b = el('button', 'lv' + (L === S.level ? ' on' : '') + (saved.won[L.id] ? ' won' : '')); b.type = 'button'; b.appendChild(el('b', '', String(L.n))); b.appendChild(document.createTextNode(L.title)); if (L === S.level) b.setAttribute('aria-current', 'true'); b.onclick = () => openLevel(L); nav.appendChild(b); });
+    $('ltitle').textContent = S.level.n + '. ' + S.level.title; $('lbrief').textContent = S.level.brief; $('lhint').textContent = S.level.hint;
+    $('run').textContent = S.level.deliveries > 1 ? 'Run both deliveries' : 'Run the delivery'; $('run').disabled = S.busy; $('undo').disabled = !S.log.length; $('redo').disabled = !S.redo.length; $('clear').disabled = !S.log.length; $('replay').disabled = !S.log.length || S.busy;
+    $('edits').textContent = S.log.length + (S.log.length === 1 ? ' edit row' : ' edit rows'); const i = M.levels.indexOf(S.level); $('next').hidden = !(S.result && S.result.won && i < M.levels.length - 1);
+    $('sound').setAttribute('aria-pressed', String(soundOn)); $('sound').textContent = soundOn ? 'Sound is on' : 'Sound is off'; $('calm').setAttribute('aria-pressed', String(calm)); document.body.classList.toggle('calm', calm); }
+  function render() { renderChrome(); renderTools(); renderBoard(); renderInspector(); renderPaperwork(); }
+
+  function undo() { if (!S.log.length || S.busy) return; S.redo.push(S.log.pop()); changed(); say('Undone.'); }
+  function redo() { if (!S.redo.length || S.busy) return; S.log.push(S.redo.pop()); changed(); say('Redone.'); }
+  $('undo').onclick = undo; $('redo').onclick = redo;
+  $('clear').onclick = () => { if (S.busy) return; const old = S.log; S.log = []; S.redo = old.slice().reverse(); S.sel = null; changed(); say('Cleared. Redo brings it back one edit at a time.'); };
+  $('replay').onclick = () => { if (S.busy || !S.log.length) return; const full = S.log, sel = S.sel; S.busy = true; S.sel = null; let i = 0; const step = () => { S.log = full.slice(0, i); live = C.runAll(M, S.level, state()); S.result = null; render(); say('Replaying edit ' + i + ' of ' + full.length + '.'); if (i < full.length) { i++; setTimeout(step, calm ? 0 : 140); } else { S.busy = false; S.sel = sel; changed(); say('Replayed ' + full.length + ' edit rows from an empty yard.'); } }; step(); };
+  $('next').onclick = () => { const i = M.levels.indexOf(S.level); if (M.levels[i + 1]) openLevel(M.levels[i + 1]); $('ltitle').scrollIntoView({block: 'nearest'}); };
+  $('sound').onclick = () => { soundOn = !soundOn; if (soundOn) { audio(); if (AC && AC.state === 'suspended') AC.resume(); SND.word(); } save(); renderChrome(); say(soundOn ? 'Sound is on. It stays quiet.' : 'Sound is off.'); };
+  $('calm').onclick = () => { calm = !calm; save(); renderChrome(); say(calm ? 'Less motion: deliveries show their result at once.' : 'Motion is on.'); };
+  $('copy').onclick = () => { const t = $('csv'); const done = () => say('Copied your build as ' + S.log.length + ' rows.'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, () => { t.select(); say('Select the rows and copy them.'); }); else { t.select(); say('Select the rows and copy them.'); } };
+  $('load').onclick = () => { if (S.busy) return; let rows; try { rows = C.parseCSV($('csv').value); } catch (e) { rows = null; } const ACTS = ['place', 'remove', 'turn', 'set', 'define', 'retire'];
+    if (!rows || rows.some(r => ACTS.indexOf(r.act) < 0)) { say('Those rows were not loaded: every row needs an act of place, remove, turn, set, define or retire.', 'bad'); return; } S.log = rows; S.redo = []; S.sel = null; changed(); say('Loaded ' + rows.length + ' edit rows.'); };
+
+  // ---- running a delivery: the answer comes from Core at once; the animation only shows it
+  const ctx = () => $('fx').getContext('2d');
+  function centre(k) { const c = cells[k], b = $('board').getBoundingClientRect(), r = c.getBoundingClientRect(); return {x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, s: r.width}; }
+  function strip(g, row, x, y, s, alpha, ring) { const attrs = Object.keys(row.v).slice(0, 4), cw = Math.max(5, Math.min(9, s * .15)), w = attrs.length * cw + 4, h = cw + 4; g.globalAlpha = alpha; g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--panel'); g.strokeStyle = ring || getComputedStyle(document.documentElement).getPropertyValue('--ink'); g.lineWidth = 1;
+    g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.stroke(); attrs.forEach((a, i) => { const v = row.v[a]; if (v === '') return; g.fillStyle = swatch(a, v); g.fillRect(x - w / 2 + 2 + i * cw, y - h / 2 + 2, cw - 1, cw); }); g.globalAlpha = 1; }
+  function animate(d, done) { if (calm) return done(); const T = 430, items = [], cues = []; let maxDepth = 0; const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    for (const k in d.res.info) { const I = d.res.info[k]; if (!I.out.length && !I.dropped.length && !I.held.length) continue; const c = centre(k), t0 = I.depth * T; maxDepth = Math.max(maxDepth, I.depth); const dir = C.DIRS[I.tile.dir];
+      if (I.tile.kind !== 'store') { const to = I.to ? centre(I.to) : {x: c.x + dir[0] * c.s * .7, y: c.y + dir[1] * c.s * .7}; I.out.forEach((r, i) => items.push({r, a: c, b: to, t0: t0 + (i / Math.max(1, I.out.length)) * T * .6, dur: T * .85, fade: !I.to, ring: I.to ? null : css('--bad')})); }
+      I.dropped.forEach((r, i) => items.push({r, a: c, b: {x: c.x, y: c.y + c.s * .75}, t0: t0 + i * 40, dur: T, fade: true, ring: css('--hold')}));
+      I.held.forEach((h, i) => items.push({r: h.row, a: c, b: {x: c.x, y: c.y - c.s * .8}, t0: t0 + i * 40, dur: T * 1.2, fade: true, ring: css('--hold')}));
+      const nin = I.main.length, nout = I.out.length, kind = I.tile.kind; let label = '', col = css('--ink'), snd = () => SND.step(I.depth);
+      if (I.held.length) { label = 'held ' + I.held.length; col = css('--hold'); snd = SND.held; } else if (kind !== 'dock' && kind !== 'store' && nout > nin) { label = '+' + (nout - nin); col = css('--made'); snd = SND.made; } else if (kind !== 'dock' && nout < nin) { label = '−' + (nin - nout); col = css('--hold'); }
+      cues.push({k, t: t0, label, col, snd, c, fired: false, quiet: kind === 'belt'}); }
+    const total = (maxDepth + 1) * T + 350, g = ctx(), cv = $('fx'), dpr = window.devicePixelRatio || 1, start = performance.now(); const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    (function frame(now) { const t = now - start; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      for (const q of cues) { if (!q.fired && t >= q.t) { q.fired = true; if (!q.quiet) { bump.apply(null, q.k.split(',').map(Number).concat(['pulse'])); q.snd(); } }
+        if (q.label && t >= q.t && t < q.t + 900) { const u = (t - q.t) / 900; g.globalAlpha = 1 - u * u; g.fillStyle = q.col; g.font = '600 14px ' + css('--mono'); g.textAlign = 'center'; g.fillText(q.label, q.c.x, q.c.y - q.c.s * .42 - u * 14); g.globalAlpha = 1; } }
+      for (const it of items) { const u = (t - it.t0) / it.dur; if (u < 0 || u > 1) continue; const e = ease(u); strip(g, it.r, it.a.x + (it.b.x - it.a.x) * e, it.a.y + (it.b.y - it.a.y) * e, it.a.s, it.fade ? 1 - e : 1, it.ring); }
+      if (t < total) requestAnimationFrame(frame); else { g.clearRect(0, 0, cv.width, cv.height); done(); } })(start); }
+  function run() { if (S.busy) return; closeMenu(); const result = C.runAll(M, S.level, state()); S.busy = true; S.result = null; S.proposal = null; renderChrome(); let i = 0;
+    const finish = () => { S.busy = false; S.result = result; const bad = result.deliveries.find(d => !d.verdict.ok); S.d = bad ? bad.n : result.deliveries.length; render(); const sk = result.deliveries[0].res.storeKey.split(',').map(Number);
+      if (result.won) { saved.won[S.level.id] = true; save(); renderChrome(); SND.won(); bump(sk[0], sk[1], 'winflash'); say('The store took ' + (S.level.deliveries > 1 ? 'every delivery' : 'the delivery') + '. ' + S.level.title + ' is done.', 'good'); if (!$('next').hidden) $('next').focus(); }
+      else { const v = bad.verdict, r = bad.res, why = r.errors[0] || (r.unset.length ? 'A machine has a blank in its sentence, so it passes every row.' : v.spilled ? v.spilled + (v.spilled === 1 ? ' row fell' : ' rows fell') + ' off a belt.' : v.held && v.missing ? 'The gate held ' + v.held + (v.held === 1 ? ' row' : ' rows') + '. Look in the holding yard.' : v.copied ? v.copied + (v.copied === 1 ? ' row arrived' : ' rows arrived') + ' more often than ordered.' : v.extra ? v.extra + (v.extra === 1 ? ' row' : ' rows') + ' arrived that nobody ordered.' : v.missing + (v.missing === 1 ? ' ordered row' : ' ordered rows') + ' did not arrive.');
+        SND.lost(); bump(sk[0], sk[1], 'shake'); say('The store refused ' + (S.level.deliveries > 1 ? 'delivery ' + bad.n : 'the delivery') + (bad.n > 1 ? ', after taking the one before' : '') + '. ' + why, 'bad'); } };
+    const next = () => { const d = result.deliveries[i]; if (!d) return finish(); S.d = d.n; if (S.level.deliveries > 1) say('Delivery ' + d.n + ' is on the belts.'); animate(d, () => { i++; if (!d.verdict.ok) finish(); else next(); }); }; next(); }
+  $('run').onclick = run;
+  window.addEventListener('resize', () => { size(); });
+
+  window.ROWYARD = {C, M, S, run, push, openLevel, state, get live() { return live; }, get calm() { return calm; }, get sound() { return soundOn; }, get audio() { return AC; }};
+  openLevel(S.level);
+})();
+
+</script>
+</body>
+</html>

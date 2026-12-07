@@ -1,0 +1,13 @@
+kind,slot,word,means
+sieve,mode,drop,drop
+sieve,mode,keep,keep
+sieve,test,is,eq
+sieve,test,is not,ne
+joiner,emit,every match,all
+joiner,emit,only the first match,first
+joiner,miss,drop the row,drop
+joiner,miss,keep it with blanks,blank
+picker,pick,latest,max
+picker,pick,earliest,min
+gate,miss,hold the row,hold
+gate,miss,refuse the whole delivery,refuse

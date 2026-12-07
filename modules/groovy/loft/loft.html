@@ -539,6 +539,15 @@ body.feel-calm .lf-menu,body.feel-calm .lf-transport .lf-play.lf-beat{animation:
 .lf-plain .lf-grip,.lf-plain .lf-dockwrap{grid-column:1}
 .lf-nodock .lf-dockwrap,.lf-nodock .lf-grip{display:none}
 
+/* hosted: another page holds the panels (LOFT.mount). The shell keeps only the row lens and the toast */
+.lf-app.lf-hosted{position:fixed;left:0;right:0;bottom:0;height:auto;min-height:0;display:block;z-index:150;pointer-events:none}
+.lf-hosted > header,.lf-hosted .lf-body,.lf-hosted .lf-quiet,.lf-hosted .lf-skip{display:none}
+.lf-hosted.lf-plain .lf-lens{display:none}
+.lf-hosted .lf-lens,.lf-hosted .lf-toast,.lf-hosted .pb-bar{pointer-events:auto}
+.lf-host{display:flex;flex-direction:column;min-height:0;min-width:0}
+.lf-host > .lf-panel{flex:1}
+.lf-host-bar .lf-transport{display:flex}
+
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Groovy, the arrangement. A sheet that scrolls both ways inside the panel: track heads stick to the left, the
    ruler sticks to the top. Clip colours are the pattern's colour (data); track chips are the channel's colour. */
@@ -3978,32 +3987,38 @@ function select(kind, id){ if (sel[kind] === id) return; sel[kind] = id; if (kin
 // ------------------------------------------------------------------ the page: panels are rows; views register a draw
 const VIEWS = {}, DRAWN = {};
 function view(id, draw){ VIEWS[id] = draw; if (document.readyState !== 'loading' && document.querySelector('.lf-app[data-ready]')) openPanel(id, true); }
-const panelEl = id => document.querySelector('[data-panel="' + id + '"] .lf-panel-b');
+const panelEl = id => document.querySelector('#lf-' + id + ' .lf-panel-b');
 function drawPanel(id){ const body = panelEl(id), f = VIEWS[id]; if (!body || body.closest('[hidden]')) return; if (!f){ if (!body.firstChild) body.appendChild(h('p.lf-hint', {text: 'This panel is not built yet.'})); return; }
   if (!DRAWN[id]){ while (body.firstChild) body.removeChild(body.firstChild); OWNER = id; try { DRAWN[id] = f(body) || {}; } finally { OWNER = null; } } }
 let dockTab = null;
 function openPanel(id, quiet){ const p = find('panels', {panel: id}); if (!p) return;
-  if (p.area === 'dock'){ dockTab = id; document.querySelectorAll('.lf-dock [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== id; }); document.querySelectorAll('.lf-tabs [role=tab]').forEach(b => { const onb = b.dataset.tab === id; b.setAttribute('aria-selected', String(onb)); b.tabIndex = onb ? 0 : -1; }); try { localStorage.setItem(KEYSTORE + '-tab', id); } catch (e) {} if (!quiet) FEEL.play('tab'); }
+  if (p.area === 'dock' && !HOST[id]){ dockTab = id; document.querySelectorAll('.lf-dock [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== id; }); document.querySelectorAll('.lf-tabs [role=tab]').forEach(b => { const onb = b.dataset.tab === id; b.setAttribute('aria-selected', String(onb)); b.tabIndex = onb ? 0 : -1; }); try { localStorage.setItem(KEYSTORE + '-tab', id); } catch (e) {} if (!quiet) FEEL.play('tab'); }
   drawPanel(id); if (DRAWN[id] && DRAWN[id].show) DRAWN[id].show(); emit('panel', {panel: id}); }
 function badge(p){ const ts = p.tables ? p.tables.split('|') : []; if (!ts.length) return null; const b = h('button.lf-badge', {type: 'button', title: 'Drawn from ' + ts.join(', ') + '. Press to see those rows', onclick: () => { openPanel('rows'); emit('showtable', {table: ts[0]}); }});
   const paint = () => { b.textContent = ts.reduce((n, t) => n + (R[t] || []).length, 0) + ' rows'; }; paint(); on('change', paint); return b; }
 // the shell is drawn from the panels rows, and again whenever they change: a panel is a row, so a studio with no music
 // panels is a plain workspace, and adding the rows adds the panels. A section is made once and kept, so a view draws once.
-const SECS = {}; let panelSig = null;
+const SECS = {}, HOST = {}; let panelSig = null;   // HOST: panel id -> an element of another page that holds that panel (see mount)
 function layout(){ const app = document.querySelector('.lf-app'), areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
   const plain = !R.sounds.length, logo = app.querySelector('header .logo'); app.classList.toggle('lf-plain', plain); if (logo && logo.dataset.plain !== String(plain)){ logo.dataset.plain = String(plain); logo.firstChild.nodeValue = plain ? 'A plain studio ' : 'Groovy '; logo.querySelector('small').textContent = plain ? 'a workspace made of rows' : 'a music studio made of rows'; }
-  const ps = R.panels.filter(p => areas[p.area]).sort((a, b) => a.order - b.order), sig = ps.map(p => [p.panel, p.area, p.order, p.title, p.key].join(':')).join('|'); if (sig === panelSig) return; panelSig = sig;
+  const hosted = app.classList.contains('lf-hosted'), ps = R.panels.filter(p => areas[p.area] && (!hosted || HOST[p.panel])).sort((a, b) => a.order - b.order), sig = ps.map(p => [p.panel, p.area, p.order, p.title, p.key].join(':')).join('|') + (hosted ? '|' + Object.keys(HOST).join() : ''); if (sig === panelSig) return; panelSig = sig;
+  Object.keys(SECS).forEach(id => { if (SECS[id].parentNode && SECS[id].parentNode.classList.contains('lf-host')) SECS[id].remove(); });
   [areas.left, areas.main, areas.dock, tabs].forEach(el => { while (el.firstChild) el.removeChild(el.firstChild); });
   const back = ps.some(p => DRAWN[p.panel] && !SHOWN.has(p.panel)); SHOWN.clear(); ps.forEach(p => SHOWN.add(p.panel));
   ps.forEach(p => { const sec = SECS[p.panel] || (SECS[p.panel] = h('section.lf-panel', {'data-panel': p.panel, 'aria-label': p.title, id: 'lf-' + p.panel}, h('div.lf-panel-h', {}, h('h2', {text: p.title}), h('span.lf-panel-about', {text: p.about}), badge(p)), h('div.lf-panel-b')));
+    if (HOST[p.panel]){ sec.removeAttribute('role'); sec.hidden = false; HOST[p.panel].classList.add('lf-host'); HOST[p.panel].appendChild(sec); return; }
     if (p.area === 'dock'){ sec.setAttribute('role', 'tabpanel'); sec.hidden = true; tabs.appendChild(h('button', {type: 'button', role: 'tab', 'data-tab': p.panel, 'aria-controls': 'lf-' + p.panel, 'aria-selected': 'false', tabindex: -1, title: p.about + ' (Alt+' + p.key.toUpperCase() + ')', onclick: () => openPanel(p.panel)}, p.title)); }
     else { sec.removeAttribute('role'); sec.hidden = false; }
     areas[p.area].appendChild(sec); });
   app.classList.toggle('lf-nodock', !ps.some(p => p.area === 'dock'));
-  ps.forEach(p => { if (p.area !== 'dock') openPanel(p.panel, true); });
-  const dock = ps.filter(p => p.area === 'dock'); if (dock.length) openPanel(dock.some(p => p.panel === dockTab) ? dockTab : dock[0].panel, true);
+  ps.forEach(p => { if (p.area !== 'dock' || HOST[p.panel]) openPanel(p.panel, true); });
+  const dock = ps.filter(p => p.area === 'dock' && !HOST[p.panel]); if (dock.length) openPanel(dock.some(p => p.panel === dockTab) ? dockTab : dock[0].panel, true);
   if (back) emit('change', {tables: new Set(Object.keys(COLS)), label: 'The panels changed'});   // a panel that was out comes back to a studio it has not seen
   emit('resize'); }
+// another page can hold the panels: mount(id, el) puts that panel (or 'transport') in el, and unmount takes it out.
+// In a hosted page (.lf-app.lf-hosted) only mounted panels are drawn; the host decides which, and when.
+function mount(id, el){ if (id === 'transport'){ const tp = document.querySelector('.lf-transport'); if (tp && el){ el.classList.add('lf-host-bar'); el.appendChild(tp); } return; } HOST[id] = el; if (document.querySelector('.lf-app[data-ready]')) layout(); }
+function unmount(id){ delete HOST[id]; if (document.querySelector('.lf-app[data-ready]')) layout(); }
 function boot(){ const app = document.querySelector('.lf-app'); if (!app) return; restore();
   const areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
   tabs.addEventListener('keydown', e => { const bs = [...tabs.querySelectorAll('[role=tab]')], i = bs.indexOf(document.activeElement); if (i < 0) return; const j = e.key === 'ArrowRight' ? (i + 1) % bs.length : e.key === 'ArrowLeft' ? (i - 1 + bs.length) % bs.length : e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : -1; if (j >= 0){ e.preventDefault(); bs[j].focus(); bs[j].click(); } });
@@ -4026,7 +4041,7 @@ function boot(){ const app = document.querySelector('.lf-app'); if (!app) return
     if (FEEL.sound !== lastSound){ lastSound = FEEL.sound; paintT(); if (T.on){ const at = Math.floor(p); clearInterval(T.timer); T.on = false; play(at); } }
     emit('frame', {pos: p, on: T.on}); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
   on('step', d => { if (d.abs % 4 === 0 && !calm()){ playB.classList.remove('lf-beat'); void playB.offsetWidth; playB.classList.add('lf-beat'); } });
-  document.addEventListener('keydown', e => { const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'select' || tag === 'textarea';
+  document.addEventListener('keydown', e => { if (app.classList.contains('lf-hosted') && !(e.target.closest && e.target.closest('.lf-panel, .lf-transport, .pb-bar'))) return; const tag = (e.target.tagName || '').toLowerCase(), typing = tag === 'input' || tag === 'select' || tag === 'textarea';
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
     if (e.altKey && !e.ctrlKey){ const p = R.panels.find(x => x.key === e.key.toLowerCase()); if (p){ e.preventDefault(); openPanel(p.panel); const s = document.getElementById('lf-' + p.panel); if (s){ s.tabIndex = -1; s.focus(); } return; } }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -4070,7 +4085,7 @@ view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: '
 
 Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, load, history: H,
   val, setVal, where, stepDur, notesAt, autoAt, songRange, play, stop, pos, seek, audition, meter, spectrum, render, wave, WSR, wavOf, download, toCSV, editsCSV, engine, toNorm, fromNorm, dragging: null,
-  sel, select, propose, changing: () => (pending ? diff(JSON.parse(pending), R) : []), toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
+  sel, select, mount, unmount, propose, changing: () => (pending ? diff(JSON.parse(pending), R) : []), toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
 // live values (the rows object is replaced when an edit is refused, so these must be read through, never copied)
 Object.defineProperties(LOFT, {R: {get: () => R, enumerable: true}, playing: {get: () => T.on, enumerable: true}, graph: {get: () => A, enumerable: true}, auto: {get: () => AUTO, enumerable: true}});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

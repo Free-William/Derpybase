@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T16:08Z from commit `40d6e650` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T16:09Z from commit `88f01865` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-a2ee148a06861cc203352cb324a96ecdf39de6a54e1c64c7602f880c630eae5e  README.md
+ac0c7ab532340c961bf5a050b425635b07d2eb08b06379a5441c59d3cb88e220  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -340,21 +340,19 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img align="right" width="176" height="110" src="docs/gallery/thumbs/what-survives-export.gif" alt="Studio's export panel: picking Power BI or Tableau shows which cues are kept, changed or lost."></a>
 
-**Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio is a working prototype on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent. Next up: audience filtering, interactions, and edits coming back as proposals ([details](docs/24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it)).
+**Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio is a working prototype on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent.
 
 <br clear="right">
 
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img align="right" width="176" height="110" src="docs/gallery/thumbs/evidence-ladder.gif" alt="The project's status replays as an evidence ladder: each item climbs only as far as its evidence rows carry it."></a>
 
-**Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped. The three-way comparison is next.
+**Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 
 <br clear="right">
 
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img align="right" width="176" height="110" src="docs/gallery/thumbs/switchboard.gif" alt="A night of the team's messages replays over the village of five homes and the square."></a>
 
-**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Groovy](modules/groovy/README.md), [its full studio](modules/groovy/loft/README.md) and its Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
-
-**In review, not on master.** Two drafts are far enough along to name. The small helper models ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)) are experiments with their misses kept. Approvals signed from a phone ([PR 107](https://github.com/Free-William/Derpybase/pull/107)) let the owner of a machine approve a risky action with a PIN or a fingerprint, on one shared page that only passes signed approvals, while routine work stays free. Its first outside security review found issues. They are fixed, and it stays switched off for real actions until the re-review is done.
+**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Groovy](modules/groovy/README.md), [its full studio](modules/groovy/loft/README.md) and its Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps.
 
 ## Where this is going
 

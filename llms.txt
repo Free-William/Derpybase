@@ -1,6 +1,6 @@
 # DERPYBase
 
-> DERPYBase is a Universal Data Curation System for people and AIs. It makes data curation practical with an AI assistant. Give it approved sources, then ask it to draft and source definitions, propose mappings, run declared checks, and surface disagreements for review. Keep the approved decisions beside the data so the next report or assistant can reuse them. What people use is what the store makes: documents (character sheets, recaps, guest lists, meeting explainers), downloadable spreadsheets and tables for their other tools, and answers that cite the rows behind them, with unsettled facts held rather than guessed. A saved store lets any assistant pick the work up later. The repo has a one-page brief, paste-in starters and an invented healthcare stress test. The design and test are proposed, with end-to-end results pending.
+> DERPYBase is a Universal Data Curation System for people and AIs. It makes data curation practical with an AI assistant. Give it approved sources, then ask it to draft and source definitions, propose mappings, run declared checks, and surface disagreements for review. Keep the approved decisions beside the data so the next report or assistant can reuse them. What people use is what the store makes: documents (character sheets, recaps, guest lists, meeting explainers), downloadable spreadsheets and tables for their other tools, and answers that cite the rows behind them, with unsettled facts held rather than guessed. A saved store lets any assistant pick the work up later. The repo has a one-page brief, paste-in starters, a reference kernel, DERPYBase Studio with Power BI and Tableau exports opened in both desktop tools on invented data, and an invented healthcare stress test. The spec is proposed, and the flagship's first three-way comparison hasn't run yet.
 
 If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or DERPYBASE-ESSENTIALS.md (the core). Read AGENTS.md for assistant guidance. To show the idea in one minute, work through the five invented rows in the [active-customer example](starters/two-meanings.md). Both definitions return three, with different members. Explain the rule behind each result, then offer one example suited to the person.
 
@@ -16,7 +16,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [Starters](starters/README.md): doorways with paste-in prompts
 - [Invent your own](starters/invent-your-own.md)
 - [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
-- [Reference kernel](kernel/README.md): the core rules in about 630 lines of Python and SQLite, with 113 witness checks and 43 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
+- [Reference kernel](kernel/README.md): the core rules in about 650 lines of Python and SQLite, with 145 witness checks and 47 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
 - [Cool Critters](starters/cool-critters.md)
 - [Deck-tuning workbench](starters/deck-workbench.md)
 - [Campaign Wiki](starters/campaign-wiki.md)

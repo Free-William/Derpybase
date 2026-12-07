@@ -1,0 +1,91 @@
+pattern,name,steps,color
+intro_arp_1,intro arp 1,32,#b8401f
+lead_1,Lead 1,32,#9a5a00
+lead_2,Lead 2,32,#9a5a00
+lead_3,Lead 3,32,#9a5a00
+lead_4,Lead 4,32,#9a5a00
+lead_5,Lead 5,32,#9a5a00
+lead_6,Lead 6,32,#9a5a00
+trans_notes_fadein_1,trans notes fadein 1,32,#7d6a00
+trans_notes_fadeou_1,trans notes fadeout 1,32,#2e7a3c
+alt_melody_1,alt melody 1,32,#1f7a70
+alt_melody_2,alt melody 2,32,#1f7a70
+alt_melody_3,alt melody 3,32,#1f7a70
+siney_accent_thing_1,siney accent thing 1,32,#2a6f9e
+siney_accent_thing_2,siney accent thing 2,32,#2a6f9e
+siney_accent_thing_3,siney accent thing 3,32,#2a6f9e
+siney_accent_thing_4,siney accent thing 4,32,#2a6f9e
+rebuild_lead_1,rebuild lead 1,32,#4b3fd1
+rebuild_lead_2,rebuild lead 2,32,#4b3fd1
+rebuild_lead_3,rebuild lead 3,32,#4b3fd1
+rebuild_lower_1,rebuild lower 1,32,#5b45c9
+rebuild_lower_2,rebuild lower 2,32,#5b45c9
+rebuild_lower_3,rebuild lower 3,32,#5b45c9
+rbld_ld_1,Rbld Ld 1,32,#93378a
+rbld_ld_2,Rbld Ld 2,32,#93378a
+rbld_ld_3,Rbld Ld 3,32,#93378a
+noise_to_be_combed_1,Noise to be combed 1,32,#bd2f63
+noise_to_be_combed_2,Noise to be combed 2,32,#bd2f63
+another_chords_1,another chords 1,32,#8a6d1f
+another_chords_2,another chords 2,32,#8a6d1f
+build_chords_1,Build Chords 1,32,#5a6b2a
+build_chords_2,Build Chords 2,32,#5a6b2a
+build_chords_3,Build Chords 3,32,#5a6b2a
+build_chords_4,Build Chords 4,32,#5a6b2a
+build_chords_5,Build Chords 5,32,#5a6b2a
+build_chords_6,Build Chords 6,32,#5a6b2a
+build_chords_7,Build Chords 7,32,#5a6b2a
+build_chords_8,Build Chords 8,32,#5a6b2a
+chords_1,Chords 1,32,#b8401f
+chords_2,Chords 2,32,#b8401f
+kick_1,Kick 1,32,#9a5a00
+bass_1,Bass 1,32,#7d6a00
+bass_2,Bass 2,32,#7d6a00
+bass_3,Bass 3,32,#7d6a00
+bass_4,Bass 4,32,#7d6a00
+bass_5,Bass 5,32,#7d6a00
+bass_6,Bass 6,32,#7d6a00
+bass_7,Bass 7,32,#7d6a00
+plucky_bass_1,Plucky Bass 1,32,#2e7a3c
+plucky_bass_2,Plucky Bass 2,32,#2e7a3c
+sub_1,Sub 1,32,#1f7a70
+sub_2,Sub 2,32,#1f7a70
+sub_3,Sub 3,32,#1f7a70
+sub_4,Sub 4,32,#1f7a70
+sub_5,Sub 5,32,#1f7a70
+sub_6,Sub 6,32,#1f7a70
+sub_7,Sub 7,32,#1f7a70
+sub_8,Sub 8,32,#1f7a70
+sub_9,Sub 9,32,#1f7a70
+sub_10,Sub 10,32,#1f7a70
+sub_11,Sub 11,32,#1f7a70
+sub_12,Sub 12,32,#1f7a70
+sub_13,Sub 13,32,#1f7a70
+sub_14,Sub 14,32,#1f7a70
+sub_15,Sub 15,32,#1f7a70
+build_snare_main_1,Build Snare Main 1,32,#2a6f9e
+build_snare_main_2,Build Snare Main 2,32,#2a6f9e
+build_snare_main_3,Build Snare Main 3,32,#2a6f9e
+thanks_fr_0zz_3n_x_1,Thanks Fr 0Zz 3N X 1,32,#4b3fd1
+thanks_fr_0zz_3n_x_2,Thanks Fr 0Zz 3N X 2,32,#4b3fd1
+thanks_fr_0zz_3n_x_3,Thanks Fr 0Zz 3N X 3,32,#4b3fd1
+build_snare_fluff_1,Build Snare Fluff 1,32,#5b45c9
+build_snare_fluff_2,Build Snare Fluff 2,32,#5b45c9
+build_snare_fluff_3,Build Snare Fluff 3,32,#5b45c9
+build_snare_1,Build Snare 1,32,#93378a
+build_snare_2,Build Snare 2,32,#93378a
+build_snare_3,Build Snare 3,32,#93378a
+kick_2_1,Kick #2 1,32,#bd2f63
+kick_2_2,Kick #2 2,32,#bd2f63
+kick_2_3,Kick #2 3,32,#bd2f63
+kick_2_4,Kick #2 4,32,#bd2f63
+kick_2_5,Kick #2 5,32,#bd2f63
+kick_2_6,Kick #2 6,32,#bd2f63
+kick_2_7,Kick #2 7,32,#bd2f63
+snareclap_1,Snareclap 1,32,#8a6d1f
+snareclap_2,Snareclap 2,32,#8a6d1f
+snareclap_3,Snareclap 3,32,#8a6d1f
+hats_1,Hats 1,32,#5a6b2a
+hats_2,Hats 2,32,#5a6b2a
+hats_3,Hats 3,32,#5a6b2a
+hats_4,Hats 4,32,#5a6b2a

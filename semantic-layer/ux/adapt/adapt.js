@@ -36,7 +36,7 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'
 const q = new URLSearchParams(location.search);
 const S = {
   ws: WS[q.get('adapt')] ? q.get('adapt') : WS[saved.ws] ? saved.ws : 'classic',
-  level: ['off', 'suggest', 'ask'].includes(saved.level) ? saved.level : 'suggest',
+  level: ['off', 'suggest', 'ask'].includes(q.get('adaptlevel')) ? q.get('adaptlevel') : ['off', 'suggest', 'ask'].includes(saved.level) ? saved.level : 'suggest',
   pres: Object.assign(Object.fromEntries(ROWS.presentations.filter(p => p.default).map(p => [p.family, p.presentation])), saved.pres || {}),
   dock: !!saved.dock, open: false,
   log: [], seq: 0,          // placement rows: {id, op: put|take|reset, ws, tool, place, origin: default|you|proposed, supersedes, by}
@@ -177,7 +177,7 @@ function signals(){
   const foot = $('#foot'), held = foot && /Held chains at/.test(foot.textContent) ? 1 : 0;
   const used = Object.entries(S.uses), n = k => used.reduce((a, [, u]) => a + (u[k] || 0), 0);
   const foldable = ROWS.placements.filter(p => p.workspace === 'focus').map(p => p.tool);
-  const share = S.asks.filter(a => /\b(share|export|download|send|email|slide|deck|print)\b/i.test(a));
+  const share = S.asks.filter(a => /\b(share|present|show|send|email|slide|deck|meeting|demo)\b/i.test(a));
   const rows = [
     {signal: 'time', value: time.length, from: time.length ? 'on by: ' + time.map(nm).join(', ') : 'no date on by'},
     {signal: 'category', value: cat.length, from: cat.length ? 'on by: ' + cat.map(nm).join(', ') : 'no category on by'},
@@ -237,7 +237,7 @@ function think(){
 }
 // rest points: nothing is proposed under a moving hand, an open menu, typing, or the AI's own build
 const resting = {
-  h: 0, down: false, wait: 900,
+  h: 0, down: false, wait: +q.get('adaptrest') || 900,   // ?adaptrest=ms: how long a rest is (recorders and checks set it)
   busy: () => resting.down || (typeof AG !== 'undefined' && AG.running) || !!document.querySelector('#ctxmenu:not([hidden]), #cmdk.on, .dragging') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'checkbox' && document.activeElement.id !== 'adq',
   soon: () => { clearTimeout(resting.h); resting.h = setTimeout(() => { if (resting.busy()) resting.soon(); else think(); }, resting.wait); }
 };
@@ -413,7 +413,10 @@ function surface(){
   left.forEach(pn => m.querySelector('.adleft').appendChild(el(pn)));
   if (main){ const s = el(main); s.classList.add('admainp'); m.querySelector('.adshell').appendChild(s); }
   docks.forEach(pn => { const s = el(pn); s.hidden = pn.panel !== S.kdock; m.querySelector('.adkdock').appendChild(s); });
+  onShown(K);
 }
+// hooks.shown[panel](el, row): called each time a panel comes into view with real size (first show, or its dock tab)
+function onShown(K){ if (!K || !K.hooks.shown || !K.els) return; Object.entries(K.els).forEach(([id, s]) => { const f = K.hooks.shown[id]; if (f && s.isConnected && !s.hidden) try { f(s.querySelector('.adkb'), (K.rows.panels || []).find(pn => pn.panel === id)); } catch (e) {} }); }
 const place = id => { for (const k of Object.values(KITS)) if (k.els && k.els[id]) return k.els[id].querySelector('.adkb'); return id === 'strip' ? strip : null; };
 
 // ------------------------------------------------------------------ events
@@ -437,7 +440,7 @@ document.addEventListener('click', e => {
   if (T('[data-adno]')) return answer(false);
   if ((b = T('[data-adpanel]'))) return void showPanel(b.dataset.adpanel);
   if ((b = T('[data-adkpanel]'))){ const id = 'panel:' + b.dataset.adkpanel; propose({changes: [{op: shown(b.dataset.adkpanel) ? 'hide' : 'show', tool: id}]}, 'you'); return; }
-  if ((b = T('[data-adkdock]'))){ S.kdock = b.dataset.adkdock; $$('#admain .adkdock [data-adkp]').forEach(x => { x.hidden = x.dataset.adkp !== S.kdock; }); $$('#admain [data-adkdock]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.adkdock === S.kdock))); play('tab'); changed(); resting.soon(); return; }
+  if ((b = T('[data-adkdock]'))){ S.kdock = b.dataset.adkdock; $$('#admain .adkdock [data-adkp]').forEach(x => { x.hidden = x.dataset.adkp !== S.kdock; }); $$('#admain [data-adkdock]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.adkdock === S.kdock))); play('tab'); onShown(KITS[WS[S.ws].kit]); changed(); resting.soon(); return; }
   if ((b = T('[data-adshow]'))){ S.panel = b.dataset.adshow; return void showPanel(S.panel, true); }
   if (S.open && !S.dock && !T('#adbar') && !T('#adcard')) open(false, false);
 });
@@ -459,7 +462,9 @@ const baseBuild = renderBuild; renderBuild = function(){ const r = baseBuild.app
 const baseAll = renderAll; renderAll = function(){ const r = baseAll.apply(this, arguments); try { body.classList.toggle('on-build', state.tab === 'build'); if (state.tab !== 'build'){ cardEl.hidden = true; } else if (S.pending) cardEl.hidden = false; } catch (e) {} return r; };
 if (typeof runAgent === 'function'){ const baseAgent = runAgent; runAgent = function(ask, replay){ if (ask && !replay){ S.asks.push(String(ask)); resting.soon(); } return baseAgent.apply(this, arguments); }; }
 
-window.ADAPT = {kit, place, shown, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
+// for recorders and checks: put asks and uses in as if they had happened, so a take is the same every time
+function seed(o){ (o && o.asks || []).forEach(a => S.asks.push(String(a))); Object.entries(o && o.uses || {}).forEach(([t, u]) => { if (TOOLS[t]){ S.uses[t] = Object.assign(S.uses[t] || {}, u); S.tried[t] = 1; } }); resting.soon(); return signals(); }
+window.ADAPT = {kit, place, shown, seed, workspace: ws => ws ? setWorkspace(ws) : S.ws, rest: () => resting.soon(), S, ROWS, TOOLS, live, depth, floorOf, folded, check, propose, undo, reset, think, signals, setWorkspace, open, run, addPanel, showPanel, resting,
   onStrip: () => onStrip().map(r => r.tool), sig: () => sig(live()), level: v => { if (v){ S.level = v; persist(); } return S.level; }};
 foldSheet(); body.classList.toggle('addock', S.dock); if (S.dock) S.open = true;
 try { paint(); if (S.ws !== 'classic') redraw(); resting.soon(); } catch (e) {}

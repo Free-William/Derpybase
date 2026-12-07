@@ -41,3 +41,9 @@ or,stop
 and,stop
 to,stop
 with,stop
+average,agg
+avg,agg
+mean,agg
+number,stop
+count,agg
+often,stop

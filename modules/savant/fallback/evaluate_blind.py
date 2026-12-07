@@ -2,7 +2,7 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Score question answerers on blind_examples.csv (four example layers). A cell may list alternatives with '|'.
 
-  python fallback/evaluate_blind.py EXAMPLES_DIR [-v]       EXAMPLES_DIR = data/examples
+  python fallback/evaluate_blind.py EXAMPLES_DIR [CASES.csv] [-v]       EXAMPLES_DIR = data/examples
 """
 import csv
 import os
@@ -23,8 +23,8 @@ def right(got, want):
     return True
 
 
-def run(examples, answerers, verbose=False):
-    with open(os.path.join(HERE, "blind_examples.csv"), newline="", encoding="utf-8") as f:
+def run(examples, answerers, verbose=False, cases="blind_examples.csv"):
+    with open(os.path.join(HERE, cases), newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     cache = {}
     out = {}
@@ -51,4 +51,5 @@ def run(examples, answerers, verbose=False):
 
 if __name__ == "__main__":
     a = Q.Asker()
-    run(sys.argv[1], {"rules": Q.rules_ask, "model": a.ask}, "-v" in sys.argv)
+    cases = next((x for x in sys.argv[2:] if x.endswith(".csv")), "blind_examples.csv")
+    run(sys.argv[1], {"rules": Q.rules_ask, "model": a.ask}, "-v" in sys.argv, cases)

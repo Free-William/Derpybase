@@ -33,18 +33,31 @@ for r in csv.DictReader(open(os.path.join(HERE, "qwords.csv"), encoding="utf-8")
 TEMPLATES = list(csv.DictReader(open(os.path.join(HERE, "templates.csv"), encoding="utf-8")))
 
 
+STEMS = list(csv.DictReader(open(os.path.join(HERE, "stems.csv"), encoding="utf-8")))
+SYN = {r["word"]: r["means"] for r in csv.DictReader(open(os.path.join(HERE, "synonyms.csv"), encoding="utf-8"))}
+
+
 def toks(s):
-    return [stem(w) for w in re.findall(r"[a-z0-9]+", s.lower().replace("'s", ""))]
+    s = re.sub(r"(\d),(\d{3})\b", r"\1\2", s.lower().replace("'s", ""))       # 1,000 -> 1000
+    return [stem(w) for w in re.findall(r"[a-z0-9]+", s)]
 
 
 def stem(w):
-    return w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+    """Suffix rules are rows (stems.csv); synonyms are rows (synonyms.csv), applied before stemming."""
+    w = SYN.get(w, w)
+    for r in STEMS:
+        suf = r["suffix"]
+        if w.endswith(suf) and len(w) - len(suf) >= int(r["min_stem"]):
+            if suf == "s" and (w.endswith("ss") or w.endswith("us") or w.endswith("is")):
+                continue
+            return w[:len(w) - len(suf)] + r["replace"]
+    return w
 
 
 def content(s):
     """A caption's content words: no parenthetical, no stop or cue words."""
     s = re.sub(r"\([^)]*\)", " ", s)
-    return [t for t in toks(s) if QW.get(t) not in ("stop",)]
+    return [t for t in toks(s) if QW.get(t) not in ("stop", "agg") and not t.isdigit()]
 
 
 # ------------------------------------------------------------------------------------------------ layers
@@ -58,10 +71,11 @@ def layer_from_truth(wh):
         if not s.startswith("column:") or "caption" not in a:
             continue
         if a.get("role") == "measure":
-            fields.append({"subject": s, "kind": "measure", "caption": a["caption"]})
+            fields.append({"subject": s, "kind": "measure", "caption": a["caption"],
+                           "description": a.get("description", "")})
         elif a.get("role") in ("dimension", "key") and a.get("hidden") != "true":
             fields.append({"subject": s, "kind": "dimension", "caption": a["caption"],
-                           "values": sorted(set(vals.get(s, [])))[:60]})
+                           "description": a.get("description", ""), "values": sorted(set(vals.get(s, [])))[:60]})
     return {"fields": fields}
 
 
@@ -76,14 +90,16 @@ def layer_from_metadata(meta_csv, db):
     fields = []
     for s, a in by.items():
         if s.startswith("measure:") and a.get("caption"):
-            fields.append({"subject": s, "kind": "measure", "caption": a["caption"]})
+            fields.append({"subject": s, "kind": "measure", "caption": a["caption"],
+                           "description": a.get("description", "")})
         elif s.startswith("column:") and a.get("caption") and a.get("hidden") != "true" and "summarize" not in a:
             t, c = s.split(":", 1)[1].split(".")
             try:
                 v = [str(x[0]) for x in con.execute('select distinct "%s" from "%s" limit 60' % (c, t))]
             except Exception:
                 v = []
-            fields.append({"subject": s, "kind": "dimension", "caption": a["caption"], "values": v})
+            fields.append({"subject": s, "kind": "dimension", "caption": a["caption"], "values": v,
+                           "description": a.get("description", "")})
     return {"fields": fields}
 
 
@@ -119,6 +135,14 @@ def pair_features(q, f, slot):
     if pos and any(QW.get(t) == "top_cue" for t in qt):
         tops = [i for i, t in enumerate(qt) if QW.get(t) == "top_cue"]
         f_["right_after_top"] = float(any(0 < p - t <= 3 for p in pos for t in tops))
+    f_["hits>=2"] = float(len(hit) >= 2)
+    # the field's description: words a person may use instead of the caption ('Day of the week' for weekday)
+    dt = [t for t in content(f.get("description", "")) if t not in ct]
+    if dt:
+        dh = [t for t in dt if t in qs]
+        f_["desc_hit"] = float(bool(dh))
+        f_["desc_hits>=2"] = float(len(dh) >= 2)
+        f_["desc_hit&no_caption_hit"] = float(bool(dh) and not hit)
     f_["slot=" + slot + "&kind=" + f["kind"]] = 1.0
     return f_
 
@@ -147,8 +171,8 @@ def practice(layer, rnd, foreign):
         for _ in range(2):
             m, d = rnd.choice(ms), rnd.choice(ds)
             spec = {"measure": m["subject"], "by": d["subject"], "filter": "", "top": ""}
-            fill = {"agg": rnd.choice(["total", "", "the total", "sum of"]), "m": say(m["caption"], rnd),
-                    "d": say(d["caption"], rnd), "n": str(rnd.randint(3, 10)), "x": rnd.choice(foreign)}
+            fill = {"agg": rnd.choice(["total", "", "the total", "sum of"]), "m": say_field(m, rnd),
+                    "d": say_field(d, rnd), "n": str(rnd.randint(3, 10)), "x": rnd.choice(foreign)}
             if t["shape"] == "top":
                 spec["top"] = fill["n"]
             if t["shape"] == "single":
@@ -169,6 +193,14 @@ def practice(layer, rnd, foreign):
                                                              ("agg", "m", "d", "n", "v", "x")})).strip()
             out.append({"question": q, "spec": spec, "shape": t["shape"]})
     return out
+
+
+def say_field(f, rnd):
+    """A field as people say it: usually its caption, sometimes a few words of its description."""
+    d = [w for w in re.findall(r"[A-Za-z]+", f.get("description", "")) if QW.get(stem(w.lower())) not in ("stop", "agg")]
+    if d and rnd.random() < 0.15:
+        return " ".join(d[:rnd.randint(1, min(3, len(d)))]).lower()
+    return say(f["caption"], rnd)
 
 
 def say(caption, rnd):
@@ -193,10 +225,18 @@ class Asker:
         self.th_m, self.th_d = th.get("measure", 0.5), th.get("by", 0.5)
 
     def ask(self, layer, q):
-        def best(model, kind, slot):
+        qs = set(toks(q))
+
+        def used(f):        # the question words a field's caption or description accounts for
+            return {t for t in content(f["caption"]) + content(f.get("description", "")) if t in qs}
+
+        def best(model, kind, slot, taken=frozenset()):
             cands = []
             for f in layer["fields"]:
                 if f["kind"] != kind:
+                    continue
+                u = used(f)
+                if taken and u and u <= taken:      # the same words can't fill two slots ('count of species')
                     continue
                 pf = pair_features(q, f, slot)
                 cands.append((float(model.proba(pf)[model.labels.index("yes")]), f["subject"], pf))
@@ -215,7 +255,9 @@ class Asker:
             spec["filter"] = "%s=%s" % (flt[0], flt[1])
         else:
             flt = None
-        pd, d, df = best(self.d, "dimension", "by")
+        mfield = next(f for f in layer["fields"] if f["subject"] == m)
+        taken = {t for t in content(mfield["caption"]) if t in qs}
+        pd, d, df = best(self.d, "dimension", "by", frozenset(taken))
         if pd >= self.th_d and (not flt or d != flt[0]):
             spec["by"] = d
         mt = re.search(r"\b(?:top|which|the)?\s*(\d+)\b", q.lower())

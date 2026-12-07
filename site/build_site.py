@@ -22,6 +22,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 PAGES = ["studio.html", "pipeline.html", "explain.html", "architecture.html", "tall_table.html"]
+GROOVY = "groovy.html"
 IMAGES = ["card-snap.png", "card-states.png", "card-export.png", "tall-table-tower.gif"]
 GROUPS = [("view", "Views"), ("calc", "Calculations"), ("feature", "Features")]
 LEVEL_WORD = {"native": "built in", "extension": "add-on or extra file", "drawn": "drawn by us"}
@@ -118,6 +119,11 @@ def main(out):
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
     for p in PAGES:
         shutil.copy(os.path.join(UX, p), os.path.join(out, p))
+    # Groovy inside Studio: the same Studio page with the Groovy workspace added, built here so it is never stale.
+    # It sits beside studio.html, so Studio's own relative links keep working. groovy.html?groovy opens on the workspace.
+    subprocess.run([sys.executable, os.path.join(ROOT, "modules", "groovy", "loft", "build.py"), "--studio"], cwd=ROOT, check=True,
+                   env=dict(os.environ, LOFT_STUDIO_OUT=os.path.join(os.path.abspath(out), GROOVY)), stdout=subprocess.DEVNULL)
+    assert os.path.getsize(os.path.join(out, GROOVY)) > 1_000_000, "groovy.html was not built"
     imgs = set(IMAGES) | {"semantic-motion-ai-builds.gif"}
     for extra in ("studio-hero.mp4", "studio-hero.png", "og-card.png"):
         if os.path.exists(os.path.join(ROOT, "docs", "images", extra)):
@@ -125,7 +131,7 @@ def main(out):
     for i in sorted(imgs):
         shutil.copy(os.path.join(ROOT, "docs", "images", i), os.path.join(out, "images", i))
     open(os.path.join(out, ".nojekyll"), "w").close()
-    print(f"wrote {out}: index.html, {len(PAGES)} pages, {len(imgs)} images")
+    print(f"wrote {out}: index.html, {len(PAGES)} pages, {GROOVY}, {len(imgs)} images")
 
 
 if __name__ == "__main__":

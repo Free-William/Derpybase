@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft's arrangement and browser, checked in a real browser on a page built with only those two views. Each
+// Groovy's arrangement and browser, checked in a real browser on a page built with only those two views. Each
 // check has its known-bad case beside it: a move that must write one edit sits next to an overlapping move that must
 // write none. Run: node modules/groovy/loft/views/test_arrange.js
 'use strict';
@@ -183,7 +183,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   const cells0 = mini.cells; await ev(() => LOFT.edit('test', R => { R.clips = R.clips.filter(c => c.track !== 'hat'); })); await p.waitForTimeout(50);
   ok((await ev(() => document.querySelectorAll('.ar-minichart svg [class*=dv-cell]').length)) < cells0, 'and it is redrawn when the rows change');
   const no = await ev(() => { const el = document.createElement('div'); const r = LOFT.chart(el, [{track: 'a', bar: '1', bars: 4}], {dims: ['track', 'bar'], meas: ['bars']}, {mark: 'interval', y: ['bars']}); return [r.refused, LOFT.refusals.length]; });
-  ok(!!no[0] && no[1] === mini.n + 1, 'known-bad: asked for an interval mark, the engine says no in words and the Loft keeps the refusal', no);
+  ok(!!no[0] && no[1] === mini.n + 1, 'known-bad: asked for an interval mark, the engine says no in words and the studio keeps the refusal', no);
   await reset();
   const vb = await p.locator('.ar-miniwrap').boundingBox(); await ev(() => LOFT.arrange.zoom(80)); await p.mouse.click(vb.x + vb.width * .8, vb.y + 20);
   ok((await ev(() => document.querySelector('.ar-scroll').scrollLeft)) > 500 && Math.abs((await ev(() => LOFT.pos())) / 16 - 25) <= 1, 'a click on the map scrolls the lanes there and moves the playhead', [await ev(() => document.querySelector('.ar-scroll').scrollLeft), await ev(() => LOFT.pos())]);

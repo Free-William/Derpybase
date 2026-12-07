@@ -14,5 +14,5 @@ command,python3 modules/rowyard/build.py
 tests,node modules/rowyard/test_core.js && node modules/rowyard/test_page.js
 status_design,proposed
 status_source,first pass (prototype on its own branch)
-status_run,"68 engine checks in node and 86 browser checks pass in a cloud container; not yet played by a person"
+status_run,"68 engine checks in node and 89 browser checks pass in a cloud container; not yet played by a person"
 audience,user

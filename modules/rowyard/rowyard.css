@@ -102,6 +102,9 @@ main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr)
 .cell .badge { position: absolute; left: 2px; bottom: 0; font: 500 10px var(--mono); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 0 3px; z-index: 2; white-space: nowrap; }
 .cell .badge.made { color: var(--made); border-color: var(--made); }
 .cell .badge.less { color: var(--hold); border-color: var(--hold); }
+.cell.lit { background: color-mix(in srgb, var(--made) 22%, transparent); }
+.cell.lit .body { box-shadow: 0 0 0 2px var(--made); }
+.preview .alt { color: var(--ink); font-weight: 600; }
 .cell.pop .body { animation: pop .28s cubic-bezier(.3, 1.6, .5, 1); }
 .cell.pulse .body { animation: pulse .42s ease-out; }
 .cell.shake .body { animation: shake .4s ease; }
@@ -120,7 +123,7 @@ main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr)
 .sentence { font-size: 17px; line-height: 2.2; }
 .sentence select, .sentence input { font: 500 15px var(--mono); background: var(--soft); border: 1px solid var(--ink); border-radius: 6px; padding: 4px 6px; min-height: 34px; max-width: 100%; }
 .sentence .blank { border-style: dashed; border-color: var(--hold); }
-.ledger { font: 13px var(--mono); color: var(--muted); margin-top: 8px; }
+.ledger, .preview { font: 13px var(--mono); color: var(--muted); margin-top: 8px; }
 .ledger b { color: var(--made); font-weight: 600; } .ledger i { color: var(--hold); font-style: normal; font-weight: 600; }
 .insbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .say { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }

@@ -47,7 +47,7 @@ async function closer(id, from, to){ const c = LOFT.credits.by(id), H0 = S.heard
 function paint(){ const box = S.box; if (!box) return; box.textContent = ''; box.appendChild(h('b', {text: 'Hear it, then rebuild it by ear'}));
   can.forEach(c => { const on = S.playing === c.song, done = !!S.heard[c.song];
     box.appendChild(h('div.ls-row', {'data-song': c.song}, h('button.ls-play', {type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': (on ? 'Stop ' : 'Hear ') + c.title + ' by ' + c.artist, title: c.audio_says || 'The artist\'s own recording', onclick: () => preview(c.song)}, on ? '■' : '▶'),
-      h('span.ls-what', {}, h('strong', {text: c.title}), h('small', {text: 'by ' + c.artist + ' · ' + c.licence})),
+      h('button.ls-what', {type: 'button', title: 'Who made this? The artist, their pages, the licence and what people say', 'aria-label': c.title + ' by ' + c.artist + ', ' + c.licence + '. Who made this?', onclick: () => LOFT.credits.show({song: c.song})}, h('strong', {text: c.title}), h('small', {text: 'by ' + c.artist + ' · ' + c.licence})),
       h('button.ls-pick', {type: 'button', title: 'Listen to the recording and write down the notes it hears, as rows, in one edit. A rough first pass', onclick: e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Listening…'; setTimeout(() => first(c.song), 30); }}, done ? 'Listen again' : 'Rebuild it by ear')));
     if (done){ const H = S.heard[c.song], f = h('input', {type: 'text', value: '0:20', size: 5, 'aria-label': 'The cool bit starts at'}), t = h('input', {type: 'text', value: '0:30', size: 5, 'aria-label': 'The cool bit ends at'});
       const bp = h('input', {type: 'text', value: H.bpm, size: 5, 'aria-label': 'The tempo, if it heard it wrong'});

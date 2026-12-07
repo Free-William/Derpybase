@@ -37,6 +37,36 @@
    "approval": "approved"
   },
   {
+   "attr": "break_got",
+   "meaning": "What the break gave the last time it was run",
+   "type": "text",
+   "unit": null,
+   "allowed": null,
+   "blank_meaning": "not run or no break",
+   "owner": "the prover",
+   "approval": "approved"
+  },
+  {
+   "attr": "break_name",
+   "meaning": "The tempting wrong way a check must catch, in words",
+   "type": "text",
+   "unit": null,
+   "allowed": null,
+   "blank_meaning": null,
+   "owner": "whoever wrote the check",
+   "approval": "approved"
+  },
+  {
+   "attr": "break_query",
+   "meaning": "The wrong way as SQL. It must give something other than the expected value",
+   "type": "text",
+   "unit": null,
+   "allowed": null,
+   "blank_meaning": "no break written yet",
+   "owner": "whoever wrote the check",
+   "approval": "approved"
+  },
+  {
    "attr": "doc_type",
    "meaning": "What sort of document it is",
    "type": "code",
@@ -44,6 +74,16 @@
    "allowed": "requirements|policy|contract|handbook|notes|interface|mockup|other",
    "blank_meaning": null,
    "owner": "whoever supplied it",
+   "approval": "approved"
+  },
+  {
+   "attr": "expects",
+   "meaning": "The value a check must give",
+   "type": "text",
+   "unit": null,
+   "allowed": null,
+   "blank_meaning": null,
+   "owner": "whoever wrote the check",
    "approval": "approved"
   },
   {
@@ -87,6 +127,16 @@
    "approval": "approved"
   },
   {
+   "attr": "got",
+   "meaning": "What the check gave the last time it was run",
+   "type": "text",
+   "unit": null,
+   "allowed": null,
+   "blank_meaning": "it gave nothing",
+   "owner": "the prover",
+   "approval": "approved"
+  },
+  {
    "attr": "hold_reason",
    "meaning": "Why a mapping is held",
    "type": "code",
@@ -101,7 +151,7 @@
    "meaning": "What sort of thing this row is about",
    "type": "code",
    "unit": null,
-   "allowed": "document|revision|passage|statement|question|target|mapping|evidence",
+   "allowed": "document|revision|passage|statement|question|target|mapping|evidence|check",
    "blank_meaning": null,
    "owner": "Paper Trail",
    "approval": "approved"
@@ -147,6 +197,16 @@
    "approval": "approved"
   },
   {
+   "attr": "query",
+   "meaning": "What a check runs, as SQL over the tables it is proved against",
+   "type": "text",
+   "unit": null,
+   "allowed": null,
+   "blank_meaning": "it is checked by hand",
+   "owner": "whoever wrote the check",
+   "approval": "approved"
+  },
+  {
    "attr": "quote",
    "meaning": "The statement's exact words",
    "type": "text",
@@ -174,6 +234,26 @@
    "allowed": null,
    "blank_meaning": "the document gives it no label",
    "owner": "the reader",
+   "approval": "approved"
+  },
+  {
+   "attr": "result",
+   "meaning": "Where a check stands",
+   "type": "code",
+   "unit": null,
+   "allowed": "not run|passed|failed",
+   "blank_meaning": null,
+   "owner": "the prover",
+   "approval": "approved"
+  },
+  {
+   "attr": "route",
+   "meaning": "How the expected value was worked out",
+   "type": "code",
+   "unit": null,
+   "allowed": "hand count|second route|reconciliation",
+   "blank_meaning": null,
+   "owner": "whoever wrote the check",
    "approval": "approved"
   },
   {
@@ -259,7 +339,7 @@
  ],
  "store": [
   {
-   "id": 92,
+   "id": 122,
    "entity": "document:travel-policy",
    "attr": "doc_type",
    "value": "policy",
@@ -271,7 +351,7 @@
    "valid_from": null
   },
   {
-   "id": 93,
+   "id": 123,
    "entity": "document:travel-policy",
    "attr": "kind",
    "value": "document",
@@ -283,7 +363,7 @@
    "valid_from": null
   },
   {
-   "id": 94,
+   "id": 124,
    "entity": "document:travel-policy",
    "attr": "name",
    "value": "Staff travel policy",
@@ -295,7 +375,7 @@
    "valid_from": null
   },
   {
-   "id": 95,
+   "id": 125,
    "entity": "document:travel-policy",
    "attr": "owner",
    "value": "Finance Manager",
@@ -307,7 +387,7 @@
    "valid_from": null
   },
   {
-   "id": 96,
+   "id": 126,
    "entity": "edge:passage:travel-policy.2025.001:part_of:revision:travel-policy.2025",
    "attr": "from",
    "value": "passage:travel-policy.2025.001",
@@ -319,7 +399,7 @@
    "valid_from": null
   },
   {
-   "id": 97,
+   "id": 127,
    "entity": "edge:passage:travel-policy.2025.001:part_of:revision:travel-policy.2025",
    "attr": "kind",
    "value": "part_of",
@@ -331,7 +411,7 @@
    "valid_from": null
   },
   {
-   "id": 98,
+   "id": 128,
    "entity": "edge:passage:travel-policy.2025.001:part_of:revision:travel-policy.2025",
    "attr": "rule",
    "value": "set by the loader",
@@ -343,7 +423,7 @@
    "valid_from": null
   },
   {
-   "id": 99,
+   "id": 129,
    "entity": "edge:passage:travel-policy.2025.001:part_of:revision:travel-policy.2025",
    "attr": "to",
    "value": "revision:travel-policy.2025",
@@ -355,7 +435,7 @@
    "valid_from": null
   },
   {
-   "id": 100,
+   "id": 130,
    "entity": "edge:passage:travel-policy.2025.002:part_of:revision:travel-policy.2025",
    "attr": "from",
    "value": "passage:travel-policy.2025.002",
@@ -367,7 +447,7 @@
    "valid_from": null
   },
   {
-   "id": 101,
+   "id": 131,
    "entity": "edge:passage:travel-policy.2025.002:part_of:revision:travel-policy.2025",
    "attr": "kind",
    "value": "part_of",
@@ -379,7 +459,7 @@
    "valid_from": null
   },
   {
-   "id": 102,
+   "id": 132,
    "entity": "edge:passage:travel-policy.2025.002:part_of:revision:travel-policy.2025",
    "attr": "rule",
    "value": "set by the loader",
@@ -391,7 +471,7 @@
    "valid_from": null
   },
   {
-   "id": 103,
+   "id": 133,
    "entity": "edge:passage:travel-policy.2025.002:part_of:revision:travel-policy.2025",
    "attr": "to",
    "value": "revision:travel-policy.2025",
@@ -403,7 +483,7 @@
    "valid_from": null
   },
   {
-   "id": 104,
+   "id": 134,
    "entity": "edge:passage:travel-policy.2025.003:part_of:revision:travel-policy.2025",
    "attr": "from",
    "value": "passage:travel-policy.2025.003",
@@ -415,7 +495,7 @@
    "valid_from": null
   },
   {
-   "id": 105,
+   "id": 135,
    "entity": "edge:passage:travel-policy.2025.003:part_of:revision:travel-policy.2025",
    "attr": "kind",
    "value": "part_of",
@@ -427,7 +507,7 @@
    "valid_from": null
   },
   {
-   "id": 106,
+   "id": 136,
    "entity": "edge:passage:travel-policy.2025.003:part_of:revision:travel-policy.2025",
    "attr": "rule",
    "value": "set by the loader",
@@ -439,7 +519,7 @@
    "valid_from": null
   },
   {
-   "id": 107,
+   "id": 137,
    "entity": "edge:passage:travel-policy.2025.003:part_of:revision:travel-policy.2025",
    "attr": "to",
    "value": "revision:travel-policy.2025",
@@ -451,7 +531,7 @@
    "valid_from": null
   },
   {
-   "id": 108,
+   "id": 138,
    "entity": "edge:passage:travel-policy.2025.004:part_of:revision:travel-policy.2025",
    "attr": "from",
    "value": "passage:travel-policy.2025.004",
@@ -463,7 +543,7 @@
    "valid_from": null
   },
   {
-   "id": 109,
+   "id": 139,
    "entity": "edge:passage:travel-policy.2025.004:part_of:revision:travel-policy.2025",
    "attr": "kind",
    "value": "part_of",
@@ -475,7 +555,7 @@
    "valid_from": null
   },
   {
-   "id": 110,
+   "id": 140,
    "entity": "edge:passage:travel-policy.2025.004:part_of:revision:travel-policy.2025",
    "attr": "rule",
    "value": "set by the loader",
@@ -487,7 +567,7 @@
    "valid_from": null
   },
   {
-   "id": 111,
+   "id": 141,
    "entity": "edge:passage:travel-policy.2025.004:part_of:revision:travel-policy.2025",
    "attr": "to",
    "value": "revision:travel-policy.2025",
@@ -499,7 +579,7 @@
    "valid_from": null
   },
   {
-   "id": 112,
+   "id": 142,
    "entity": "edge:revision:travel-policy.2025:revision_of:document:travel-policy",
    "attr": "from",
    "value": "revision:travel-policy.2025",
@@ -511,7 +591,7 @@
    "valid_from": null
   },
   {
-   "id": 113,
+   "id": 143,
    "entity": "edge:revision:travel-policy.2025:revision_of:document:travel-policy",
    "attr": "kind",
    "value": "revision_of",
@@ -523,7 +603,7 @@
    "valid_from": null
   },
   {
-   "id": 114,
+   "id": 144,
    "entity": "edge:revision:travel-policy.2025:revision_of:document:travel-policy",
    "attr": "rule",
    "value": "set by the loader",
@@ -535,7 +615,7 @@
    "valid_from": null
   },
   {
-   "id": 115,
+   "id": 145,
    "entity": "edge:revision:travel-policy.2025:revision_of:document:travel-policy",
    "attr": "to",
    "value": "document:travel-policy",
@@ -547,7 +627,7 @@
    "valid_from": null
   },
   {
-   "id": 116,
+   "id": 146,
    "entity": "passage:travel-policy.2025.001",
    "attr": "kind",
    "value": "passage",
@@ -559,7 +639,7 @@
    "valid_from": null
   },
   {
-   "id": 117,
+   "id": 147,
    "entity": "passage:travel-policy.2025.001",
    "attr": "text",
    "value": "Adopted September 2025. Invented for DERPYBase; Larkspur Community Trust does not exist.",
@@ -571,7 +651,7 @@
    "valid_from": null
   },
   {
-   "id": 118,
+   "id": 148,
    "entity": "passage:travel-policy.2025.001",
    "attr": "where",
    "value": "section \u201cLarkspur Community Trust: Staff Travel Policy\u201d, paragraph 1",
@@ -583,7 +663,7 @@
    "valid_from": null
   },
   {
-   "id": 119,
+   "id": 149,
    "entity": "passage:travel-policy.2025.002",
    "attr": "kind",
    "value": "passage",
@@ -595,7 +675,7 @@
    "valid_from": null
   },
   {
-   "id": 120,
+   "id": 150,
    "entity": "passage:travel-policy.2025.002",
    "attr": "text",
    "value": "Staff who drive their own car on Trust business are reimbursed 58 cents per mile.",
@@ -607,7 +687,7 @@
    "valid_from": null
   },
   {
-   "id": 121,
+   "id": 151,
    "entity": "passage:travel-policy.2025.002",
    "attr": "where",
    "value": "section \u201cMileage\u201d, paragraph 1",
@@ -619,7 +699,7 @@
    "valid_from": null
   },
   {
-   "id": 122,
+   "id": 152,
    "entity": "passage:travel-policy.2025.003",
    "attr": "kind",
    "value": "passage",
@@ -631,7 +711,7 @@
    "valid_from": null
   },
   {
-   "id": 123,
+   "id": 153,
    "entity": "passage:travel-policy.2025.003",
    "attr": "text",
    "value": "A receipt is required for any single expense over $25.",
@@ -643,7 +723,7 @@
    "valid_from": null
   },
   {
-   "id": 124,
+   "id": 154,
    "entity": "passage:travel-policy.2025.003",
    "attr": "where",
    "value": "section \u201cReceipts\u201d, paragraph 1",
@@ -655,7 +735,7 @@
    "valid_from": null
   },
   {
-   "id": 125,
+   "id": 155,
    "entity": "passage:travel-policy.2025.004",
    "attr": "kind",
    "value": "passage",
@@ -667,7 +747,7 @@
    "valid_from": null
   },
   {
-   "id": 126,
+   "id": 156,
    "entity": "passage:travel-policy.2025.004",
    "attr": "text",
    "value": "Claims must be submitted within 60 days of the trip.",
@@ -679,7 +759,7 @@
    "valid_from": null
   },
   {
-   "id": 127,
+   "id": 157,
    "entity": "passage:travel-policy.2025.004",
    "attr": "where",
    "value": "section \u201cClaims\u201d, paragraph 1",
@@ -691,7 +771,7 @@
    "valid_from": null
   },
   {
-   "id": 128,
+   "id": 158,
    "entity": "revision:travel-policy.2025",
    "attr": "file",
    "value": "travel-policy-2025.md",
@@ -703,7 +783,7 @@
    "valid_from": null
   },
   {
-   "id": 129,
+   "id": 159,
    "entity": "revision:travel-policy.2025",
    "attr": "fingerprint",
    "value": "f4a5d0d7abd5c29c6d38af81699b1670500daf11540b14c1bcde0bf94aab3170",
@@ -715,7 +795,7 @@
    "valid_from": null
   },
   {
-   "id": 130,
+   "id": 160,
    "entity": "revision:travel-policy.2025",
    "attr": "kind",
    "value": "revision",
@@ -727,7 +807,7 @@
    "valid_from": null
   },
   {
-   "id": 131,
+   "id": 161,
    "entity": "revision:travel-policy.2025",
    "attr": "name",
    "value": "Staff travel policy, revision 2025",
@@ -739,7 +819,7 @@
    "valid_from": null
   },
   {
-   "id": 132,
+   "id": 162,
    "entity": "revision:travel-policy.2025",
    "attr": "received",
    "value": "2025-09-20",
@@ -751,7 +831,7 @@
    "valid_from": null
   },
   {
-   "id": 133,
+   "id": 163,
    "entity": "revision:travel-policy.2025",
    "attr": "saved",
    "value": "2025-09-15",
@@ -763,7 +843,7 @@
    "valid_from": null
   },
   {
-   "id": 134,
+   "id": 164,
    "entity": "document:travel-policy",
    "attr": "doc_type",
    "value": "policy",
@@ -775,7 +855,7 @@
    "valid_from": null
   },
   {
-   "id": 135,
+   "id": 165,
    "entity": "document:travel-policy",
    "attr": "kind",
    "value": "document",
@@ -787,7 +867,7 @@
    "valid_from": null
   },
   {
-   "id": 136,
+   "id": 166,
    "entity": "document:travel-policy",
    "attr": "name",
    "value": "Staff travel policy",
@@ -799,7 +879,7 @@
    "valid_from": null
   },
   {
-   "id": 137,
+   "id": 167,
    "entity": "document:travel-policy",
    "attr": "owner",
    "value": "Finance Manager",
@@ -811,7 +891,7 @@
    "valid_from": null
   },
   {
-   "id": 138,
+   "id": 168,
    "entity": "edge:passage:travel-policy.2026.001:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.001",
@@ -823,7 +903,7 @@
    "valid_from": null
   },
   {
-   "id": 139,
+   "id": 169,
    "entity": "edge:passage:travel-policy.2026.001:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -835,7 +915,7 @@
    "valid_from": null
   },
   {
-   "id": 140,
+   "id": 170,
    "entity": "edge:passage:travel-policy.2026.001:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -847,7 +927,7 @@
    "valid_from": null
   },
   {
-   "id": 141,
+   "id": 171,
    "entity": "edge:passage:travel-policy.2026.001:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -859,7 +939,7 @@
    "valid_from": null
   },
   {
-   "id": 142,
+   "id": 172,
    "entity": "edge:passage:travel-policy.2026.002:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.002",
@@ -871,7 +951,7 @@
    "valid_from": null
   },
   {
-   "id": 143,
+   "id": 173,
    "entity": "edge:passage:travel-policy.2026.002:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -883,7 +963,7 @@
    "valid_from": null
   },
   {
-   "id": 144,
+   "id": 174,
    "entity": "edge:passage:travel-policy.2026.002:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -895,7 +975,7 @@
    "valid_from": null
   },
   {
-   "id": 145,
+   "id": 175,
    "entity": "edge:passage:travel-policy.2026.002:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -907,7 +987,7 @@
    "valid_from": null
   },
   {
-   "id": 146,
+   "id": 176,
    "entity": "edge:passage:travel-policy.2026.003:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.003",
@@ -919,7 +999,7 @@
    "valid_from": null
   },
   {
-   "id": 147,
+   "id": 177,
    "entity": "edge:passage:travel-policy.2026.003:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -931,7 +1011,7 @@
    "valid_from": null
   },
   {
-   "id": 148,
+   "id": 178,
    "entity": "edge:passage:travel-policy.2026.003:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -943,7 +1023,7 @@
    "valid_from": null
   },
   {
-   "id": 149,
+   "id": 179,
    "entity": "edge:passage:travel-policy.2026.003:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -955,7 +1035,7 @@
    "valid_from": null
   },
   {
-   "id": 150,
+   "id": 180,
    "entity": "edge:passage:travel-policy.2026.004:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.004",
@@ -967,7 +1047,7 @@
    "valid_from": null
   },
   {
-   "id": 151,
+   "id": 181,
    "entity": "edge:passage:travel-policy.2026.004:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -979,7 +1059,7 @@
    "valid_from": null
   },
   {
-   "id": 152,
+   "id": 182,
    "entity": "edge:passage:travel-policy.2026.004:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -991,7 +1071,7 @@
    "valid_from": null
   },
   {
-   "id": 153,
+   "id": 183,
    "entity": "edge:passage:travel-policy.2026.004:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -1003,7 +1083,7 @@
    "valid_from": null
   },
   {
-   "id": 154,
+   "id": 184,
    "entity": "edge:passage:travel-policy.2026.005:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.005",
@@ -1015,7 +1095,7 @@
    "valid_from": null
   },
   {
-   "id": 155,
+   "id": 185,
    "entity": "edge:passage:travel-policy.2026.005:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -1027,7 +1107,7 @@
    "valid_from": null
   },
   {
-   "id": 156,
+   "id": 186,
    "entity": "edge:passage:travel-policy.2026.005:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -1039,7 +1119,7 @@
    "valid_from": null
   },
   {
-   "id": 157,
+   "id": 187,
    "entity": "edge:passage:travel-policy.2026.005:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -1051,7 +1131,7 @@
    "valid_from": null
   },
   {
-   "id": 158,
+   "id": 188,
    "entity": "edge:passage:travel-policy.2026.006:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.006",
@@ -1063,7 +1143,7 @@
    "valid_from": null
   },
   {
-   "id": 159,
+   "id": 189,
    "entity": "edge:passage:travel-policy.2026.006:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -1075,7 +1155,7 @@
    "valid_from": null
   },
   {
-   "id": 160,
+   "id": 190,
    "entity": "edge:passage:travel-policy.2026.006:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -1087,7 +1167,7 @@
    "valid_from": null
   },
   {
-   "id": 161,
+   "id": 191,
    "entity": "edge:passage:travel-policy.2026.006:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -1099,7 +1179,7 @@
    "valid_from": null
   },
   {
-   "id": 162,
+   "id": 192,
    "entity": "edge:passage:travel-policy.2026.007:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.007",
@@ -1111,7 +1191,7 @@
    "valid_from": null
   },
   {
-   "id": 163,
+   "id": 193,
    "entity": "edge:passage:travel-policy.2026.007:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -1123,7 +1203,7 @@
    "valid_from": null
   },
   {
-   "id": 164,
+   "id": 194,
    "entity": "edge:passage:travel-policy.2026.007:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -1135,7 +1215,7 @@
    "valid_from": null
   },
   {
-   "id": 165,
+   "id": 195,
    "entity": "edge:passage:travel-policy.2026.007:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -1147,7 +1227,7 @@
    "valid_from": null
   },
   {
-   "id": 166,
+   "id": 196,
    "entity": "edge:passage:travel-policy.2026.008:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.008",
@@ -1159,7 +1239,7 @@
    "valid_from": null
   },
   {
-   "id": 167,
+   "id": 197,
    "entity": "edge:passage:travel-policy.2026.008:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -1171,7 +1251,7 @@
    "valid_from": null
   },
   {
-   "id": 168,
+   "id": 198,
    "entity": "edge:passage:travel-policy.2026.008:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -1183,7 +1263,7 @@
    "valid_from": null
   },
   {
-   "id": 169,
+   "id": 199,
    "entity": "edge:passage:travel-policy.2026.008:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -1195,7 +1275,7 @@
    "valid_from": null
   },
   {
-   "id": 170,
+   "id": 200,
    "entity": "edge:passage:travel-policy.2026.009:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.009",
@@ -1207,7 +1287,7 @@
    "valid_from": null
   },
   {
-   "id": 171,
+   "id": 201,
    "entity": "edge:passage:travel-policy.2026.009:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -1219,7 +1299,7 @@
    "valid_from": null
   },
   {
-   "id": 172,
+   "id": 202,
    "entity": "edge:passage:travel-policy.2026.009:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -1231,7 +1311,7 @@
    "valid_from": null
   },
   {
-   "id": 173,
+   "id": 203,
    "entity": "edge:passage:travel-policy.2026.009:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -1243,7 +1323,7 @@
    "valid_from": null
   },
   {
-   "id": 174,
+   "id": 204,
    "entity": "edge:passage:travel-policy.2026.010:part_of:revision:travel-policy.2026",
    "attr": "from",
    "value": "passage:travel-policy.2026.010",
@@ -1255,7 +1335,7 @@
    "valid_from": null
   },
   {
-   "id": 175,
+   "id": 205,
    "entity": "edge:passage:travel-policy.2026.010:part_of:revision:travel-policy.2026",
    "attr": "kind",
    "value": "part_of",
@@ -1267,7 +1347,7 @@
    "valid_from": null
   },
   {
-   "id": 176,
+   "id": 206,
    "entity": "edge:passage:travel-policy.2026.010:part_of:revision:travel-policy.2026",
    "attr": "rule",
    "value": "set by the loader",
@@ -1279,7 +1359,7 @@
    "valid_from": null
   },
   {
-   "id": 177,
+   "id": 207,
    "entity": "edge:passage:travel-policy.2026.010:part_of:revision:travel-policy.2026",
    "attr": "to",
    "value": "revision:travel-policy.2026",
@@ -1291,7 +1371,7 @@
    "valid_from": null
   },
   {
-   "id": 178,
+   "id": 208,
    "entity": "edge:revision:travel-policy.2026:revision_of:document:travel-policy",
    "attr": "from",
    "value": "revision:travel-policy.2026",
@@ -1303,7 +1383,7 @@
    "valid_from": null
   },
   {
-   "id": 179,
+   "id": 209,
    "entity": "edge:revision:travel-policy.2026:revision_of:document:travel-policy",
    "attr": "kind",
    "value": "revision_of",
@@ -1315,7 +1395,7 @@
    "valid_from": null
   },
   {
-   "id": 180,
+   "id": 210,
    "entity": "edge:revision:travel-policy.2026:revision_of:document:travel-policy",
    "attr": "rule",
    "value": "set by the loader",
@@ -1327,7 +1407,7 @@
    "valid_from": null
   },
   {
-   "id": 181,
+   "id": 211,
    "entity": "edge:revision:travel-policy.2026:revision_of:document:travel-policy",
    "attr": "to",
    "value": "document:travel-policy",
@@ -1339,7 +1419,7 @@
    "valid_from": null
   },
   {
-   "id": 182,
+   "id": 212,
    "entity": "passage:travel-policy.2026.001",
    "attr": "kind",
    "value": "passage",
@@ -1351,7 +1431,7 @@
    "valid_from": null
   },
   {
-   "id": 183,
+   "id": 213,
    "entity": "passage:travel-policy.2026.001",
    "attr": "text",
    "value": "Adopted September 2026. Replaces the 2025 policy. Invented for DERPYBase; Larkspur Community Trust does not exist.",
@@ -1363,7 +1443,7 @@
    "valid_from": null
   },
   {
-   "id": 184,
+   "id": 214,
    "entity": "passage:travel-policy.2026.001",
    "attr": "where",
    "value": "section \u201cLarkspur Community Trust: Staff Travel Policy\u201d, paragraph 1",
@@ -1375,7 +1455,7 @@
    "valid_from": null
   },
   {
-   "id": 185,
+   "id": 215,
    "entity": "passage:travel-policy.2026.002",
    "attr": "kind",
    "value": "passage",
@@ -1387,7 +1467,7 @@
    "valid_from": null
   },
   {
-   "id": 186,
+   "id": 216,
    "entity": "passage:travel-policy.2026.002",
    "attr": "text",
    "value": "Local travel means a round trip of under 50 miles.",
@@ -1399,7 +1479,7 @@
    "valid_from": null
   },
   {
-   "id": 187,
+   "id": 217,
    "entity": "passage:travel-policy.2026.002",
    "attr": "where",
    "value": "section \u201cDefinitions\u201d, paragraph 1",
@@ -1411,7 +1491,7 @@
    "valid_from": null
   },
   {
-   "id": 188,
+   "id": 218,
    "entity": "passage:travel-policy.2026.003",
    "attr": "kind",
    "value": "passage",
@@ -1423,7 +1503,7 @@
    "valid_from": null
   },
   {
-   "id": 189,
+   "id": 219,
    "entity": "passage:travel-policy.2026.003",
    "attr": "text",
    "value": "Staff who drive their own car on Trust business are reimbursed 62 cents per mile.",
@@ -1435,7 +1515,7 @@
    "valid_from": null
   },
   {
-   "id": 190,
+   "id": 220,
    "entity": "passage:travel-policy.2026.003",
    "attr": "where",
    "value": "section \u201cMileage\u201d, paragraph 1",
@@ -1447,7 +1527,7 @@
    "valid_from": null
   },
   {
-   "id": 191,
+   "id": 221,
    "entity": "passage:travel-policy.2026.004",
    "attr": "kind",
    "value": "passage",
@@ -1459,7 +1539,7 @@
    "valid_from": null
   },
   {
-   "id": 192,
+   "id": 222,
    "entity": "passage:travel-policy.2026.004",
    "attr": "text",
    "value": "Local travel is not reimbursed unless a manager approves it beforehand.",
@@ -1471,7 +1551,7 @@
    "valid_from": null
   },
   {
-   "id": 193,
+   "id": 223,
    "entity": "passage:travel-policy.2026.004",
    "attr": "where",
    "value": "section \u201cMileage\u201d, paragraph 2",
@@ -1483,7 +1563,7 @@
    "valid_from": null
   },
   {
-   "id": 194,
+   "id": 224,
    "entity": "passage:travel-policy.2026.005",
    "attr": "kind",
    "value": "passage",
@@ -1495,7 +1575,7 @@
    "valid_from": null
   },
   {
-   "id": 195,
+   "id": 225,
    "entity": "passage:travel-policy.2026.005",
    "attr": "text",
    "value": "A receipt is required for any single expense over $25.",
@@ -1507,7 +1587,7 @@
    "valid_from": null
   },
   {
-   "id": 196,
+   "id": 226,
    "entity": "passage:travel-policy.2026.005",
    "attr": "where",
    "value": "section \u201cReceipts\u201d, paragraph 1",
@@ -1519,7 +1599,7 @@
    "valid_from": null
   },
   {
-   "id": 197,
+   "id": 227,
    "entity": "passage:travel-policy.2026.006",
    "attr": "kind",
    "value": "passage",
@@ -1531,7 +1611,7 @@
    "valid_from": null
   },
   {
-   "id": 198,
+   "id": 228,
    "entity": "passage:travel-policy.2026.006",
    "attr": "text",
    "value": "Claims must be submitted within 30 days of the trip.",
@@ -1543,7 +1623,7 @@
    "valid_from": null
   },
   {
-   "id": 199,
+   "id": 229,
    "entity": "passage:travel-policy.2026.006",
    "attr": "where",
    "value": "section \u201cClaims\u201d, paragraph 1",
@@ -1555,7 +1635,7 @@
    "valid_from": null
   },
   {
-   "id": 200,
+   "id": 230,
    "entity": "passage:travel-policy.2026.007",
    "attr": "kind",
    "value": "passage",
@@ -1567,7 +1647,7 @@
    "valid_from": null
   },
   {
-   "id": 201,
+   "id": 231,
    "entity": "passage:travel-policy.2026.007",
    "attr": "text",
    "value": "The Finance Manager reviews this policy every September.",
@@ -1579,7 +1659,7 @@
    "valid_from": null
   },
   {
-   "id": 202,
+   "id": 232,
    "entity": "passage:travel-policy.2026.007",
    "attr": "where",
    "value": "section \u201cClaims\u201d, paragraph 2",
@@ -1591,7 +1671,7 @@
    "valid_from": null
   },
   {
-   "id": 203,
+   "id": 233,
    "entity": "passage:travel-policy.2026.008",
    "attr": "kind",
    "value": "passage",
@@ -1603,7 +1683,7 @@
    "valid_from": null
   },
   {
-   "id": 204,
+   "id": 234,
    "entity": "passage:travel-policy.2026.008",
    "attr": "text",
    "value": "Attach a receipt for every expense of $50 or more.",
@@ -1615,7 +1695,7 @@
    "valid_from": null
   },
   {
-   "id": 205,
+   "id": 235,
    "entity": "passage:travel-policy.2026.008",
    "attr": "where",
    "value": "section \u201cAppendix: claim checklist\u201d, item 1",
@@ -1627,7 +1707,7 @@
    "valid_from": null
   },
   {
-   "id": 206,
+   "id": 236,
    "entity": "passage:travel-policy.2026.009",
    "attr": "kind",
    "value": "passage",
@@ -1639,7 +1719,7 @@
    "valid_from": null
   },
   {
-   "id": 207,
+   "id": 237,
    "entity": "passage:travel-policy.2026.009",
    "attr": "text",
    "value": "Record the miles driven and the purpose of each trip.",
@@ -1651,7 +1731,7 @@
    "valid_from": null
   },
   {
-   "id": 208,
+   "id": 238,
    "entity": "passage:travel-policy.2026.009",
    "attr": "where",
    "value": "section \u201cAppendix: claim checklist\u201d, item 2",
@@ -1663,7 +1743,7 @@
    "valid_from": null
   },
   {
-   "id": 209,
+   "id": 239,
    "entity": "passage:travel-policy.2026.010",
    "attr": "kind",
    "value": "passage",
@@ -1675,7 +1755,7 @@
    "valid_from": null
   },
   {
-   "id": 210,
+   "id": 240,
    "entity": "passage:travel-policy.2026.010",
    "attr": "text",
    "value": "Send the claim to finance@larkspur.example.",
@@ -1687,7 +1767,7 @@
    "valid_from": null
   },
   {
-   "id": 211,
+   "id": 241,
    "entity": "passage:travel-policy.2026.010",
    "attr": "where",
    "value": "section \u201cAppendix: claim checklist\u201d, item 3",
@@ -1699,7 +1779,7 @@
    "valid_from": null
   },
   {
-   "id": 212,
+   "id": 242,
    "entity": "revision:travel-policy.2026",
    "attr": "file",
    "value": "travel-policy-2026.md",
@@ -1711,7 +1791,7 @@
    "valid_from": null
   },
   {
-   "id": 213,
+   "id": 243,
    "entity": "revision:travel-policy.2026",
    "attr": "fingerprint",
    "value": "1d08609adc6a90df899a018e3f9e0919c88d494b3a3b454c1de9f07fe37cda4a",
@@ -1723,7 +1803,7 @@
    "valid_from": null
   },
   {
-   "id": 214,
+   "id": 244,
    "entity": "revision:travel-policy.2026",
    "attr": "kind",
    "value": "revision",
@@ -1735,7 +1815,7 @@
    "valid_from": null
   },
   {
-   "id": 215,
+   "id": 245,
    "entity": "revision:travel-policy.2026",
    "attr": "name",
    "value": "Staff travel policy, revision 2026",
@@ -1747,7 +1827,7 @@
    "valid_from": null
   },
   {
-   "id": 216,
+   "id": 246,
    "entity": "revision:travel-policy.2026",
    "attr": "received",
    "value": "2026-09-21",
@@ -1759,7 +1839,7 @@
    "valid_from": null
   },
   {
-   "id": 217,
+   "id": 247,
    "entity": "revision:travel-policy.2026",
    "attr": "saved",
    "value": "2026-09-14",
@@ -1771,7 +1851,7 @@
    "valid_from": null
   },
   {
-   "id": 218,
+   "id": 248,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "from",
    "value": "question:receipt-threshold",
@@ -1783,7 +1863,7 @@
    "valid_from": null
   },
   {
-   "id": 219,
+   "id": 249,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "kind",
    "value": "asks_about",
@@ -1795,7 +1875,7 @@
    "valid_from": null
   },
   {
-   "id": 220,
+   "id": 250,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -1807,7 +1887,7 @@
    "valid_from": null
   },
   {
-   "id": 221,
+   "id": 251,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "to",
    "value": "statement:receipts-2026",
@@ -1819,7 +1899,7 @@
    "valid_from": null
   },
   {
-   "id": 222,
+   "id": 252,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "from",
    "value": "statement:deadline-2025",
@@ -1831,7 +1911,7 @@
    "valid_from": null
   },
   {
-   "id": 223,
+   "id": 253,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "kind",
    "value": "read_from",
@@ -1843,7 +1923,7 @@
    "valid_from": null
   },
   {
-   "id": 224,
+   "id": 254,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -1855,7 +1935,7 @@
    "valid_from": null
   },
   {
-   "id": 225,
+   "id": 255,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "to",
    "value": "passage:travel-policy.2025.004",
@@ -1867,7 +1947,7 @@
    "valid_from": null
   },
   {
-   "id": 226,
+   "id": 256,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "from",
    "value": "statement:deadline-2026",
@@ -1879,7 +1959,7 @@
    "valid_from": null
   },
   {
-   "id": 227,
+   "id": 257,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "kind",
    "value": "read_from",
@@ -1891,7 +1971,7 @@
    "valid_from": null
   },
   {
-   "id": 228,
+   "id": 258,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -1903,7 +1983,7 @@
    "valid_from": null
   },
   {
-   "id": 229,
+   "id": 259,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "to",
    "value": "passage:travel-policy.2026.006",
@@ -1915,7 +1995,7 @@
    "valid_from": null
   },
   {
-   "id": 230,
+   "id": 260,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "from",
    "value": "statement:deadline-2026",
@@ -1927,7 +2007,7 @@
    "valid_from": null
   },
   {
-   "id": 231,
+   "id": 261,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "kind",
    "value": "replaces",
@@ -1939,7 +2019,7 @@
    "valid_from": null
   },
   {
-   "id": 232,
+   "id": 262,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -1951,7 +2031,7 @@
    "valid_from": null
   },
   {
-   "id": 233,
+   "id": 263,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "to",
    "value": "statement:deadline-2025",
@@ -1963,7 +2043,7 @@
    "valid_from": null
   },
   {
-   "id": 234,
+   "id": 264,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "from",
    "value": "statement:local-approval",
@@ -1975,7 +2055,7 @@
    "valid_from": null
   },
   {
-   "id": 235,
+   "id": 265,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "kind",
    "value": "read_from",
@@ -1987,7 +2067,7 @@
    "valid_from": null
   },
   {
-   "id": 236,
+   "id": 266,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -1999,7 +2079,7 @@
    "valid_from": null
   },
   {
-   "id": 237,
+   "id": 267,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "to",
    "value": "passage:travel-policy.2026.004",
@@ -2011,7 +2091,7 @@
    "valid_from": null
   },
   {
-   "id": 238,
+   "id": 268,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "from",
    "value": "statement:local-travel",
@@ -2023,7 +2103,7 @@
    "valid_from": null
   },
   {
-   "id": 239,
+   "id": 269,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "kind",
    "value": "read_from",
@@ -2035,7 +2115,7 @@
    "valid_from": null
   },
   {
-   "id": 240,
+   "id": 270,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2047,7 +2127,7 @@
    "valid_from": null
   },
   {
-   "id": 241,
+   "id": 271,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "to",
    "value": "passage:travel-policy.2026.002",
@@ -2059,7 +2139,7 @@
    "valid_from": null
   },
   {
-   "id": 242,
+   "id": 272,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "from",
    "value": "statement:mileage-2025",
@@ -2071,7 +2151,7 @@
    "valid_from": null
   },
   {
-   "id": 243,
+   "id": 273,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "kind",
    "value": "read_from",
@@ -2083,7 +2163,7 @@
    "valid_from": null
   },
   {
-   "id": 244,
+   "id": 274,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2095,7 +2175,7 @@
    "valid_from": null
   },
   {
-   "id": 245,
+   "id": 275,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "to",
    "value": "passage:travel-policy.2025.002",
@@ -2107,7 +2187,7 @@
    "valid_from": null
   },
   {
-   "id": 246,
+   "id": 276,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "from",
    "value": "statement:mileage-2026",
@@ -2119,7 +2199,7 @@
    "valid_from": null
   },
   {
-   "id": 247,
+   "id": 277,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "kind",
    "value": "read_from",
@@ -2131,7 +2211,7 @@
    "valid_from": null
   },
   {
-   "id": 248,
+   "id": 278,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2143,7 +2223,7 @@
    "valid_from": null
   },
   {
-   "id": 249,
+   "id": 279,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "to",
    "value": "passage:travel-policy.2026.003",
@@ -2155,7 +2235,7 @@
    "valid_from": null
   },
   {
-   "id": 250,
+   "id": 280,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "from",
    "value": "statement:mileage-2026",
@@ -2167,7 +2247,7 @@
    "valid_from": null
   },
   {
-   "id": 251,
+   "id": 281,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "kind",
    "value": "replaces",
@@ -2179,7 +2259,7 @@
    "valid_from": null
   },
   {
-   "id": 252,
+   "id": 282,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2191,7 +2271,7 @@
    "valid_from": null
   },
   {
-   "id": 253,
+   "id": 283,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "to",
    "value": "statement:mileage-2025",
@@ -2203,7 +2283,7 @@
    "valid_from": null
   },
   {
-   "id": 254,
+   "id": 284,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "from",
    "value": "statement:miles-record",
@@ -2215,7 +2295,7 @@
    "valid_from": null
   },
   {
-   "id": 255,
+   "id": 285,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "kind",
    "value": "read_from",
@@ -2227,7 +2307,7 @@
    "valid_from": null
   },
   {
-   "id": 256,
+   "id": 286,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2239,7 +2319,7 @@
    "valid_from": null
   },
   {
-   "id": 257,
+   "id": 287,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "to",
    "value": "passage:travel-policy.2026.009",
@@ -2251,7 +2331,7 @@
    "valid_from": null
   },
   {
-   "id": 258,
+   "id": 288,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "from",
    "value": "statement:receipts-2025",
@@ -2263,7 +2343,7 @@
    "valid_from": null
   },
   {
-   "id": 259,
+   "id": 289,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "kind",
    "value": "read_from",
@@ -2275,7 +2355,7 @@
    "valid_from": null
   },
   {
-   "id": 260,
+   "id": 290,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2287,7 +2367,7 @@
    "valid_from": null
   },
   {
-   "id": 261,
+   "id": 291,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "to",
    "value": "passage:travel-policy.2025.003",
@@ -2299,7 +2379,7 @@
    "valid_from": null
   },
   {
-   "id": 262,
+   "id": 292,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "from",
    "value": "statement:receipts-2026",
@@ -2311,7 +2391,7 @@
    "valid_from": null
   },
   {
-   "id": 263,
+   "id": 293,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "kind",
    "value": "read_from",
@@ -2323,7 +2403,7 @@
    "valid_from": null
   },
   {
-   "id": 264,
+   "id": 294,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2335,7 +2415,7 @@
    "valid_from": null
   },
   {
-   "id": 265,
+   "id": 295,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "to",
    "value": "passage:travel-policy.2026.005",
@@ -2347,7 +2427,7 @@
    "valid_from": null
   },
   {
-   "id": 266,
+   "id": 296,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "from",
    "value": "statement:receipts-2026",
@@ -2359,7 +2439,7 @@
    "valid_from": null
   },
   {
-   "id": 267,
+   "id": 297,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "kind",
    "value": "replaces",
@@ -2371,7 +2451,7 @@
    "valid_from": null
   },
   {
-   "id": 268,
+   "id": 298,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2383,7 +2463,7 @@
    "valid_from": null
   },
   {
-   "id": 269,
+   "id": 299,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "to",
    "value": "statement:receipts-2025",
@@ -2395,7 +2475,7 @@
    "valid_from": null
   },
   {
-   "id": 270,
+   "id": 300,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "from",
    "value": "statement:receipts-checklist",
@@ -2407,7 +2487,7 @@
    "valid_from": null
   },
   {
-   "id": 271,
+   "id": 301,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "kind",
    "value": "disputes",
@@ -2419,7 +2499,7 @@
    "valid_from": null
   },
   {
-   "id": 272,
+   "id": 302,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2431,7 +2511,7 @@
    "valid_from": null
   },
   {
-   "id": 273,
+   "id": 303,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "to",
    "value": "statement:receipts-2026",
@@ -2443,7 +2523,7 @@
    "valid_from": null
   },
   {
-   "id": 274,
+   "id": 304,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "from",
    "value": "statement:receipts-checklist",
@@ -2455,7 +2535,7 @@
    "valid_from": null
   },
   {
-   "id": 275,
+   "id": 305,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "kind",
    "value": "read_from",
@@ -2467,7 +2547,7 @@
    "valid_from": null
   },
   {
-   "id": 276,
+   "id": 306,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2479,7 +2559,7 @@
    "valid_from": null
   },
   {
-   "id": 277,
+   "id": 307,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "to",
    "value": "passage:travel-policy.2026.008",
@@ -2491,7 +2571,7 @@
    "valid_from": null
   },
   {
-   "id": 278,
+   "id": 308,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "from",
    "value": "statement:review",
@@ -2503,7 +2583,7 @@
    "valid_from": null
   },
   {
-   "id": 279,
+   "id": 309,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "kind",
    "value": "read_from",
@@ -2515,7 +2595,7 @@
    "valid_from": null
   },
   {
-   "id": 280,
+   "id": 310,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -2527,7 +2607,7 @@
    "valid_from": null
   },
   {
-   "id": 281,
+   "id": 311,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "to",
    "value": "passage:travel-policy.2026.007",
@@ -2539,7 +2619,7 @@
    "valid_from": null
   },
   {
-   "id": 282,
+   "id": 312,
    "entity": "question:receipt-threshold",
    "attr": "asks",
    "value": "Is a receipt needed over $25 (the Receipts section) or from $50 (the claim checklist)? The 2026 policy says both.",
@@ -2551,7 +2631,7 @@
    "valid_from": null
   },
   {
-   "id": 283,
+   "id": 313,
    "entity": "question:receipt-threshold",
    "attr": "kind",
    "value": "question",
@@ -2563,7 +2643,7 @@
    "valid_from": null
   },
   {
-   "id": 284,
+   "id": 314,
    "entity": "question:receipt-threshold",
    "attr": "standing",
    "value": "open",
@@ -2575,370 +2655,10 @@
    "valid_from": null
   },
   {
-   "id": 285,
-   "entity": "statement:deadline-2025",
-   "attr": "about",
-   "value": "claim deadline",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 286,
-   "entity": "statement:deadline-2025",
-   "attr": "kind",
-   "value": "statement",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 287,
-   "entity": "statement:deadline-2025",
-   "attr": "quote",
-   "value": "Claims must be submitted within 60 days of the trip.",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 288,
-   "entity": "statement:deadline-2025",
-   "attr": "statement_kind",
-   "value": "obligation",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 289,
-   "entity": "statement:deadline-2025",
-   "attr": "status",
-   "value": "stated",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 290,
-   "entity": "statement:deadline-2026",
-   "attr": "about",
-   "value": "claim deadline",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 291,
-   "entity": "statement:deadline-2026",
-   "attr": "kind",
-   "value": "statement",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 292,
-   "entity": "statement:deadline-2026",
-   "attr": "quote",
-   "value": "Claims must be submitted within 30 days of the trip.",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 293,
-   "entity": "statement:deadline-2026",
-   "attr": "statement_kind",
-   "value": "obligation",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 294,
-   "entity": "statement:deadline-2026",
-   "attr": "status",
-   "value": "stated",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 295,
-   "entity": "statement:local-approval",
-   "attr": "about",
-   "value": "local travel",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 296,
-   "entity": "statement:local-approval",
-   "attr": "kind",
-   "value": "statement",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 297,
-   "entity": "statement:local-approval",
-   "attr": "quote",
-   "value": "Local travel is not reimbursed unless a manager approves it beforehand.",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 298,
-   "entity": "statement:local-approval",
-   "attr": "statement_kind",
-   "value": "policy",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 299,
-   "entity": "statement:local-approval",
-   "attr": "status",
-   "value": "stated",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 300,
-   "entity": "statement:local-travel",
-   "attr": "about",
-   "value": "local travel",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 301,
-   "entity": "statement:local-travel",
-   "attr": "kind",
-   "value": "statement",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 302,
-   "entity": "statement:local-travel",
-   "attr": "quote",
-   "value": "Local travel means a round trip of under 50 miles.",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 303,
-   "entity": "statement:local-travel",
-   "attr": "statement_kind",
-   "value": "definition",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 304,
-   "entity": "statement:local-travel",
-   "attr": "status",
-   "value": "stated",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 305,
-   "entity": "statement:mileage-2025",
-   "attr": "about",
-   "value": "mileage rate",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 306,
-   "entity": "statement:mileage-2025",
-   "attr": "kind",
-   "value": "statement",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 307,
-   "entity": "statement:mileage-2025",
-   "attr": "quote",
-   "value": "Staff who drive their own car on Trust business are reimbursed 58 cents per mile.",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 308,
-   "entity": "statement:mileage-2025",
-   "attr": "statement_kind",
-   "value": "policy",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 309,
-   "entity": "statement:mileage-2025",
-   "attr": "status",
-   "value": "stated",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 310,
-   "entity": "statement:mileage-2026",
-   "attr": "about",
-   "value": "mileage rate",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 311,
-   "entity": "statement:mileage-2026",
-   "attr": "kind",
-   "value": "statement",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 312,
-   "entity": "statement:mileage-2026",
-   "attr": "quote",
-   "value": "Staff who drive their own car on Trust business are reimbursed 62 cents per mile.",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 313,
-   "entity": "statement:mileage-2026",
-   "attr": "statement_kind",
-   "value": "policy",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
-   "id": 314,
-   "entity": "statement:mileage-2026",
-   "attr": "status",
-   "value": "stated",
-   "source": "assistant, first reading",
-   "origin": "inferred",
-   "approval": "proposed",
-   "learned_at": "2026-09-21T10:00Z",
-   "superseded_at": "2026-09-22T09:00Z",
-   "valid_from": null
-  },
-  {
    "id": 315,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "about",
-   "value": "claim contents",
+   "value": "claim deadline",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -2948,7 +2668,7 @@
   },
   {
    "id": 316,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "kind",
    "value": "statement",
    "source": "assistant, first reading",
@@ -2960,9 +2680,9 @@
   },
   {
    "id": 317,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "quote",
-   "value": "Record the miles driven and the purpose of each trip.",
+   "value": "Claims must be submitted within 60 days of the trip.",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -2972,7 +2692,7 @@
   },
   {
    "id": 318,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "statement_kind",
    "value": "obligation",
    "source": "assistant, first reading",
@@ -2984,7 +2704,7 @@
   },
   {
    "id": 319,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "status",
    "value": "stated",
    "source": "assistant, first reading",
@@ -2996,9 +2716,9 @@
   },
   {
    "id": 320,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "about",
-   "value": "receipt threshold",
+   "value": "claim deadline",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3008,7 +2728,7 @@
   },
   {
    "id": 321,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "kind",
    "value": "statement",
    "source": "assistant, first reading",
@@ -3020,9 +2740,9 @@
   },
   {
    "id": 322,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "quote",
-   "value": "A receipt is required for any single expense over $25.",
+   "value": "Claims must be submitted within 30 days of the trip.",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3032,9 +2752,9 @@
   },
   {
    "id": 323,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "statement_kind",
-   "value": "policy",
+   "value": "obligation",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3044,7 +2764,7 @@
   },
   {
    "id": 324,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "status",
    "value": "stated",
    "source": "assistant, first reading",
@@ -3056,9 +2776,9 @@
   },
   {
    "id": 325,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "about",
-   "value": "receipt threshold",
+   "value": "local travel",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3068,7 +2788,7 @@
   },
   {
    "id": 326,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "kind",
    "value": "statement",
    "source": "assistant, first reading",
@@ -3080,9 +2800,9 @@
   },
   {
    "id": 327,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "quote",
-   "value": "A receipt is required for any single expense over $25.",
+   "value": "Local travel is not reimbursed unless a manager approves it beforehand.",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3092,7 +2812,7 @@
   },
   {
    "id": 328,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "statement_kind",
    "value": "policy",
    "source": "assistant, first reading",
@@ -3104,7 +2824,7 @@
   },
   {
    "id": 329,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "status",
    "value": "stated",
    "source": "assistant, first reading",
@@ -3116,9 +2836,9 @@
   },
   {
    "id": 330,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "about",
-   "value": "receipt threshold",
+   "value": "local travel",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3128,7 +2848,7 @@
   },
   {
    "id": 331,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "kind",
    "value": "statement",
    "source": "assistant, first reading",
@@ -3140,9 +2860,9 @@
   },
   {
    "id": 332,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "quote",
-   "value": "Attach a receipt for every expense of $50 or more.",
+   "value": "Local travel means a round trip of under 50 miles.",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3152,9 +2872,9 @@
   },
   {
    "id": 333,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "statement_kind",
-   "value": "obligation",
+   "value": "definition",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3164,7 +2884,7 @@
   },
   {
    "id": 334,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "status",
    "value": "stated",
    "source": "assistant, first reading",
@@ -3176,9 +2896,9 @@
   },
   {
    "id": 335,
-   "entity": "statement:review",
+   "entity": "statement:mileage-2025",
    "attr": "about",
-   "value": "policy review",
+   "value": "mileage rate",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3188,7 +2908,7 @@
   },
   {
    "id": 336,
-   "entity": "statement:review",
+   "entity": "statement:mileage-2025",
    "attr": "kind",
    "value": "statement",
    "source": "assistant, first reading",
@@ -3200,9 +2920,9 @@
   },
   {
    "id": 337,
-   "entity": "statement:review",
+   "entity": "statement:mileage-2025",
    "attr": "quote",
-   "value": "The Finance Manager reviews this policy every September.",
+   "value": "Staff who drive their own car on Trust business are reimbursed 58 cents per mile.",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3212,9 +2932,9 @@
   },
   {
    "id": 338,
-   "entity": "statement:review",
+   "entity": "statement:mileage-2025",
    "attr": "statement_kind",
-   "value": "obligation",
+   "value": "policy",
    "source": "assistant, first reading",
    "origin": "inferred",
    "approval": "proposed",
@@ -3224,7 +2944,7 @@
   },
   {
    "id": 339,
-   "entity": "statement:review",
+   "entity": "statement:mileage-2025",
    "attr": "status",
    "value": "stated",
    "source": "assistant, first reading",
@@ -3236,6 +2956,366 @@
   },
   {
    "id": 340,
+   "entity": "statement:mileage-2026",
+   "attr": "about",
+   "value": "mileage rate",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 341,
+   "entity": "statement:mileage-2026",
+   "attr": "kind",
+   "value": "statement",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 342,
+   "entity": "statement:mileage-2026",
+   "attr": "quote",
+   "value": "Staff who drive their own car on Trust business are reimbursed 62 cents per mile.",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 343,
+   "entity": "statement:mileage-2026",
+   "attr": "statement_kind",
+   "value": "policy",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 344,
+   "entity": "statement:mileage-2026",
+   "attr": "status",
+   "value": "stated",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 345,
+   "entity": "statement:miles-record",
+   "attr": "about",
+   "value": "claim contents",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 346,
+   "entity": "statement:miles-record",
+   "attr": "kind",
+   "value": "statement",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 347,
+   "entity": "statement:miles-record",
+   "attr": "quote",
+   "value": "Record the miles driven and the purpose of each trip.",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 348,
+   "entity": "statement:miles-record",
+   "attr": "statement_kind",
+   "value": "obligation",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 349,
+   "entity": "statement:miles-record",
+   "attr": "status",
+   "value": "stated",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 350,
+   "entity": "statement:receipts-2025",
+   "attr": "about",
+   "value": "receipt threshold",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 351,
+   "entity": "statement:receipts-2025",
+   "attr": "kind",
+   "value": "statement",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 352,
+   "entity": "statement:receipts-2025",
+   "attr": "quote",
+   "value": "A receipt is required for any single expense over $25.",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 353,
+   "entity": "statement:receipts-2025",
+   "attr": "statement_kind",
+   "value": "policy",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 354,
+   "entity": "statement:receipts-2025",
+   "attr": "status",
+   "value": "stated",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 355,
+   "entity": "statement:receipts-2026",
+   "attr": "about",
+   "value": "receipt threshold",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 356,
+   "entity": "statement:receipts-2026",
+   "attr": "kind",
+   "value": "statement",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 357,
+   "entity": "statement:receipts-2026",
+   "attr": "quote",
+   "value": "A receipt is required for any single expense over $25.",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 358,
+   "entity": "statement:receipts-2026",
+   "attr": "statement_kind",
+   "value": "policy",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 359,
+   "entity": "statement:receipts-2026",
+   "attr": "status",
+   "value": "stated",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 360,
+   "entity": "statement:receipts-checklist",
+   "attr": "about",
+   "value": "receipt threshold",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 361,
+   "entity": "statement:receipts-checklist",
+   "attr": "kind",
+   "value": "statement",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 362,
+   "entity": "statement:receipts-checklist",
+   "attr": "quote",
+   "value": "Attach a receipt for every expense of $50 or more.",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 363,
+   "entity": "statement:receipts-checklist",
+   "attr": "statement_kind",
+   "value": "obligation",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 364,
+   "entity": "statement:receipts-checklist",
+   "attr": "status",
+   "value": "stated",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 365,
+   "entity": "statement:review",
+   "attr": "about",
+   "value": "policy review",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 366,
+   "entity": "statement:review",
+   "attr": "kind",
+   "value": "statement",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 367,
+   "entity": "statement:review",
+   "attr": "quote",
+   "value": "The Finance Manager reviews this policy every September.",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 368,
+   "entity": "statement:review",
+   "attr": "statement_kind",
+   "value": "obligation",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 369,
+   "entity": "statement:review",
+   "attr": "status",
+   "value": "stated",
+   "source": "assistant, first reading",
+   "origin": "inferred",
+   "approval": "proposed",
+   "learned_at": "2026-09-21T10:00Z",
+   "superseded_at": "2026-09-22T09:00Z",
+   "valid_from": null
+  },
+  {
+   "id": 370,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "from",
    "value": "question:receipt-threshold",
@@ -3247,7 +3327,7 @@
    "valid_from": null
   },
   {
-   "id": 341,
+   "id": 371,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "kind",
    "value": "asks_about",
@@ -3259,7 +3339,7 @@
    "valid_from": null
   },
   {
-   "id": 342,
+   "id": 372,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3271,7 +3351,7 @@
    "valid_from": null
   },
   {
-   "id": 343,
+   "id": 373,
    "entity": "edge:question:receipt-threshold:asks_about:statement:receipts-2026",
    "attr": "to",
    "value": "statement:receipts-2026",
@@ -3283,7 +3363,7 @@
    "valid_from": null
   },
   {
-   "id": 344,
+   "id": 374,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "from",
    "value": "statement:deadline-2025",
@@ -3295,7 +3375,7 @@
    "valid_from": null
   },
   {
-   "id": 345,
+   "id": 375,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "kind",
    "value": "read_from",
@@ -3307,7 +3387,7 @@
    "valid_from": null
   },
   {
-   "id": 346,
+   "id": 376,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3319,7 +3399,7 @@
    "valid_from": null
   },
   {
-   "id": 347,
+   "id": 377,
    "entity": "edge:statement:deadline-2025:read_from:passage:travel-policy.2025.004",
    "attr": "to",
    "value": "passage:travel-policy.2025.004",
@@ -3331,7 +3411,7 @@
    "valid_from": null
   },
   {
-   "id": 348,
+   "id": 378,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "from",
    "value": "statement:deadline-2026",
@@ -3343,7 +3423,7 @@
    "valid_from": null
   },
   {
-   "id": 349,
+   "id": 379,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "kind",
    "value": "read_from",
@@ -3355,7 +3435,7 @@
    "valid_from": null
   },
   {
-   "id": 350,
+   "id": 380,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3367,7 +3447,7 @@
    "valid_from": null
   },
   {
-   "id": 351,
+   "id": 381,
    "entity": "edge:statement:deadline-2026:read_from:passage:travel-policy.2026.006",
    "attr": "to",
    "value": "passage:travel-policy.2026.006",
@@ -3379,7 +3459,7 @@
    "valid_from": null
   },
   {
-   "id": 352,
+   "id": 382,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "from",
    "value": "statement:deadline-2026",
@@ -3391,7 +3471,7 @@
    "valid_from": null
   },
   {
-   "id": 353,
+   "id": 383,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "kind",
    "value": "replaces",
@@ -3403,7 +3483,7 @@
    "valid_from": null
   },
   {
-   "id": 354,
+   "id": 384,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3415,7 +3495,7 @@
    "valid_from": null
   },
   {
-   "id": 355,
+   "id": 385,
    "entity": "edge:statement:deadline-2026:replaces:statement:deadline-2025",
    "attr": "to",
    "value": "statement:deadline-2025",
@@ -3427,7 +3507,7 @@
    "valid_from": null
   },
   {
-   "id": 356,
+   "id": 386,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "from",
    "value": "statement:local-approval",
@@ -3439,7 +3519,7 @@
    "valid_from": null
   },
   {
-   "id": 357,
+   "id": 387,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "kind",
    "value": "read_from",
@@ -3451,7 +3531,7 @@
    "valid_from": null
   },
   {
-   "id": 358,
+   "id": 388,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3463,7 +3543,7 @@
    "valid_from": null
   },
   {
-   "id": 359,
+   "id": 389,
    "entity": "edge:statement:local-approval:read_from:passage:travel-policy.2026.004",
    "attr": "to",
    "value": "passage:travel-policy.2026.004",
@@ -3475,7 +3555,7 @@
    "valid_from": null
   },
   {
-   "id": 360,
+   "id": 390,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "from",
    "value": "statement:local-travel",
@@ -3487,7 +3567,7 @@
    "valid_from": null
   },
   {
-   "id": 361,
+   "id": 391,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "kind",
    "value": "read_from",
@@ -3499,7 +3579,7 @@
    "valid_from": null
   },
   {
-   "id": 362,
+   "id": 392,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3511,7 +3591,7 @@
    "valid_from": null
   },
   {
-   "id": 363,
+   "id": 393,
    "entity": "edge:statement:local-travel:read_from:passage:travel-policy.2026.002",
    "attr": "to",
    "value": "passage:travel-policy.2026.002",
@@ -3523,7 +3603,7 @@
    "valid_from": null
   },
   {
-   "id": 364,
+   "id": 394,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "from",
    "value": "statement:mileage-2025",
@@ -3535,7 +3615,7 @@
    "valid_from": null
   },
   {
-   "id": 365,
+   "id": 395,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "kind",
    "value": "read_from",
@@ -3547,7 +3627,7 @@
    "valid_from": null
   },
   {
-   "id": 366,
+   "id": 396,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3559,7 +3639,7 @@
    "valid_from": null
   },
   {
-   "id": 367,
+   "id": 397,
    "entity": "edge:statement:mileage-2025:read_from:passage:travel-policy.2025.002",
    "attr": "to",
    "value": "passage:travel-policy.2025.002",
@@ -3571,7 +3651,7 @@
    "valid_from": null
   },
   {
-   "id": 368,
+   "id": 398,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "from",
    "value": "statement:mileage-2026",
@@ -3583,7 +3663,7 @@
    "valid_from": null
   },
   {
-   "id": 369,
+   "id": 399,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "kind",
    "value": "read_from",
@@ -3595,7 +3675,7 @@
    "valid_from": null
   },
   {
-   "id": 370,
+   "id": 400,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3607,7 +3687,7 @@
    "valid_from": null
   },
   {
-   "id": 371,
+   "id": 401,
    "entity": "edge:statement:mileage-2026:read_from:passage:travel-policy.2026.003",
    "attr": "to",
    "value": "passage:travel-policy.2026.003",
@@ -3619,7 +3699,7 @@
    "valid_from": null
   },
   {
-   "id": 372,
+   "id": 402,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "from",
    "value": "statement:mileage-2026",
@@ -3631,7 +3711,7 @@
    "valid_from": null
   },
   {
-   "id": 373,
+   "id": 403,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "kind",
    "value": "replaces",
@@ -3643,7 +3723,7 @@
    "valid_from": null
   },
   {
-   "id": 374,
+   "id": 404,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3655,7 +3735,7 @@
    "valid_from": null
   },
   {
-   "id": 375,
+   "id": 405,
    "entity": "edge:statement:mileage-2026:replaces:statement:mileage-2025",
    "attr": "to",
    "value": "statement:mileage-2025",
@@ -3667,7 +3747,7 @@
    "valid_from": null
   },
   {
-   "id": 376,
+   "id": 406,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "from",
    "value": "statement:miles-record",
@@ -3679,7 +3759,7 @@
    "valid_from": null
   },
   {
-   "id": 377,
+   "id": 407,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "kind",
    "value": "read_from",
@@ -3691,7 +3771,7 @@
    "valid_from": null
   },
   {
-   "id": 378,
+   "id": 408,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3703,7 +3783,7 @@
    "valid_from": null
   },
   {
-   "id": 379,
+   "id": 409,
    "entity": "edge:statement:miles-record:read_from:passage:travel-policy.2026.009",
    "attr": "to",
    "value": "passage:travel-policy.2026.009",
@@ -3715,7 +3795,7 @@
    "valid_from": null
   },
   {
-   "id": 380,
+   "id": 410,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "from",
    "value": "statement:receipts-2025",
@@ -3727,7 +3807,7 @@
    "valid_from": null
   },
   {
-   "id": 381,
+   "id": 411,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "kind",
    "value": "read_from",
@@ -3739,7 +3819,7 @@
    "valid_from": null
   },
   {
-   "id": 382,
+   "id": 412,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3751,7 +3831,7 @@
    "valid_from": null
   },
   {
-   "id": 383,
+   "id": 413,
    "entity": "edge:statement:receipts-2025:read_from:passage:travel-policy.2025.003",
    "attr": "to",
    "value": "passage:travel-policy.2025.003",
@@ -3763,7 +3843,7 @@
    "valid_from": null
   },
   {
-   "id": 384,
+   "id": 414,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "from",
    "value": "statement:receipts-2026",
@@ -3775,7 +3855,7 @@
    "valid_from": null
   },
   {
-   "id": 385,
+   "id": 415,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "kind",
    "value": "read_from",
@@ -3787,7 +3867,7 @@
    "valid_from": null
   },
   {
-   "id": 386,
+   "id": 416,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3799,7 +3879,7 @@
    "valid_from": null
   },
   {
-   "id": 387,
+   "id": 417,
    "entity": "edge:statement:receipts-2026:read_from:passage:travel-policy.2026.005",
    "attr": "to",
    "value": "passage:travel-policy.2026.005",
@@ -3811,7 +3891,7 @@
    "valid_from": null
   },
   {
-   "id": 388,
+   "id": 418,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "from",
    "value": "statement:receipts-2026",
@@ -3823,7 +3903,7 @@
    "valid_from": null
   },
   {
-   "id": 389,
+   "id": 419,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "kind",
    "value": "replaces",
@@ -3835,7 +3915,7 @@
    "valid_from": null
   },
   {
-   "id": 390,
+   "id": 420,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3847,7 +3927,7 @@
    "valid_from": null
   },
   {
-   "id": 391,
+   "id": 421,
    "entity": "edge:statement:receipts-2026:replaces:statement:receipts-2025",
    "attr": "to",
    "value": "statement:receipts-2025",
@@ -3859,7 +3939,7 @@
    "valid_from": null
   },
   {
-   "id": 392,
+   "id": 422,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "from",
    "value": "statement:receipts-checklist",
@@ -3871,7 +3951,7 @@
    "valid_from": null
   },
   {
-   "id": 393,
+   "id": 423,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "kind",
    "value": "disputes",
@@ -3883,7 +3963,7 @@
    "valid_from": null
   },
   {
-   "id": 394,
+   "id": 424,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3895,7 +3975,7 @@
    "valid_from": null
   },
   {
-   "id": 395,
+   "id": 425,
    "entity": "edge:statement:receipts-checklist:disputes:statement:receipts-2026",
    "attr": "to",
    "value": "statement:receipts-2026",
@@ -3907,7 +3987,7 @@
    "valid_from": null
   },
   {
-   "id": 396,
+   "id": 426,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "from",
    "value": "statement:receipts-checklist",
@@ -3919,7 +3999,7 @@
    "valid_from": null
   },
   {
-   "id": 397,
+   "id": 427,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "kind",
    "value": "read_from",
@@ -3931,7 +4011,7 @@
    "valid_from": null
   },
   {
-   "id": 398,
+   "id": 428,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3943,7 +4023,7 @@
    "valid_from": null
   },
   {
-   "id": 399,
+   "id": 429,
    "entity": "edge:statement:receipts-checklist:read_from:passage:travel-policy.2026.008",
    "attr": "to",
    "value": "passage:travel-policy.2026.008",
@@ -3955,7 +4035,7 @@
    "valid_from": null
   },
   {
-   "id": 400,
+   "id": 430,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "from",
    "value": "statement:review",
@@ -3967,7 +4047,7 @@
    "valid_from": null
   },
   {
-   "id": 401,
+   "id": 431,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "kind",
    "value": "read_from",
@@ -3979,7 +4059,7 @@
    "valid_from": null
   },
   {
-   "id": 402,
+   "id": 432,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "rule",
    "value": "set by assistant, first reading",
@@ -3991,7 +4071,7 @@
    "valid_from": null
   },
   {
-   "id": 403,
+   "id": 433,
    "entity": "edge:statement:review:read_from:passage:travel-policy.2026.007",
    "attr": "to",
    "value": "passage:travel-policy.2026.007",
@@ -4003,7 +4083,7 @@
    "valid_from": null
   },
   {
-   "id": 404,
+   "id": 434,
    "entity": "question:receipt-threshold",
    "attr": "asks",
    "value": "Is a receipt needed over $25 (the Receipts section) or from $50 (the claim checklist)? The 2026 policy says both.",
@@ -4015,7 +4095,7 @@
    "valid_from": null
   },
   {
-   "id": 405,
+   "id": 435,
    "entity": "question:receipt-threshold",
    "attr": "kind",
    "value": "question",
@@ -4027,7 +4107,7 @@
    "valid_from": null
   },
   {
-   "id": 406,
+   "id": 436,
    "entity": "question:receipt-threshold",
    "attr": "standing",
    "value": "open",
@@ -4039,370 +4119,10 @@
    "valid_from": null
   },
   {
-   "id": 407,
-   "entity": "statement:deadline-2025",
-   "attr": "about",
-   "value": "claim deadline",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 408,
-   "entity": "statement:deadline-2025",
-   "attr": "kind",
-   "value": "statement",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 409,
-   "entity": "statement:deadline-2025",
-   "attr": "quote",
-   "value": "Claims must be submitted within 60 days of the trip.",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 410,
-   "entity": "statement:deadline-2025",
-   "attr": "statement_kind",
-   "value": "obligation",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 411,
-   "entity": "statement:deadline-2025",
-   "attr": "status",
-   "value": "stated",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": "2026-09-22T09:12Z",
-   "valid_from": null
-  },
-  {
-   "id": 412,
-   "entity": "statement:deadline-2026",
-   "attr": "about",
-   "value": "claim deadline",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 413,
-   "entity": "statement:deadline-2026",
-   "attr": "kind",
-   "value": "statement",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 414,
-   "entity": "statement:deadline-2026",
-   "attr": "quote",
-   "value": "Claims must be submitted within 30 days of the trip.",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 415,
-   "entity": "statement:deadline-2026",
-   "attr": "statement_kind",
-   "value": "obligation",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 416,
-   "entity": "statement:deadline-2026",
-   "attr": "status",
-   "value": "stated",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 417,
-   "entity": "statement:local-approval",
-   "attr": "about",
-   "value": "local travel",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 418,
-   "entity": "statement:local-approval",
-   "attr": "kind",
-   "value": "statement",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 419,
-   "entity": "statement:local-approval",
-   "attr": "quote",
-   "value": "Local travel is not reimbursed unless a manager approves it beforehand.",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 420,
-   "entity": "statement:local-approval",
-   "attr": "statement_kind",
-   "value": "policy",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 421,
-   "entity": "statement:local-approval",
-   "attr": "status",
-   "value": "stated",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 422,
-   "entity": "statement:local-travel",
-   "attr": "about",
-   "value": "local travel",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 423,
-   "entity": "statement:local-travel",
-   "attr": "kind",
-   "value": "statement",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 424,
-   "entity": "statement:local-travel",
-   "attr": "quote",
-   "value": "Local travel means a round trip of under 50 miles.",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 425,
-   "entity": "statement:local-travel",
-   "attr": "statement_kind",
-   "value": "definition",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 426,
-   "entity": "statement:local-travel",
-   "attr": "status",
-   "value": "stated",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 427,
-   "entity": "statement:mileage-2025",
-   "attr": "about",
-   "value": "mileage rate",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 428,
-   "entity": "statement:mileage-2025",
-   "attr": "kind",
-   "value": "statement",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 429,
-   "entity": "statement:mileage-2025",
-   "attr": "quote",
-   "value": "Staff who drive their own car on Trust business are reimbursed 58 cents per mile.",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 430,
-   "entity": "statement:mileage-2025",
-   "attr": "statement_kind",
-   "value": "policy",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 431,
-   "entity": "statement:mileage-2025",
-   "attr": "status",
-   "value": "stated",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": "2026-09-22T09:10Z",
-   "valid_from": null
-  },
-  {
-   "id": 432,
-   "entity": "statement:mileage-2026",
-   "attr": "about",
-   "value": "mileage rate",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 433,
-   "entity": "statement:mileage-2026",
-   "attr": "kind",
-   "value": "statement",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 434,
-   "entity": "statement:mileage-2026",
-   "attr": "quote",
-   "value": "Staff who drive their own car on Trust business are reimbursed 62 cents per mile.",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 435,
-   "entity": "statement:mileage-2026",
-   "attr": "statement_kind",
-   "value": "policy",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
-   "id": 436,
-   "entity": "statement:mileage-2026",
-   "attr": "status",
-   "value": "stated",
-   "source": "office manager at the desk",
-   "origin": "supplied",
-   "approval": "approved",
-   "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
-   "valid_from": null
-  },
-  {
    "id": 437,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "about",
-   "value": "claim contents",
+   "value": "claim deadline",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4412,7 +4132,7 @@
   },
   {
    "id": 438,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "kind",
    "value": "statement",
    "source": "office manager at the desk",
@@ -4424,9 +4144,9 @@
   },
   {
    "id": 439,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "quote",
-   "value": "Record the miles driven and the purpose of each trip.",
+   "value": "Claims must be submitted within 60 days of the trip.",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4436,7 +4156,7 @@
   },
   {
    "id": 440,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "statement_kind",
    "value": "obligation",
    "source": "office manager at the desk",
@@ -4448,21 +4168,21 @@
   },
   {
    "id": 441,
-   "entity": "statement:miles-record",
+   "entity": "statement:deadline-2025",
    "attr": "status",
    "value": "stated",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
    "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": null,
+   "superseded_at": "2026-09-22T09:12Z",
    "valid_from": null
   },
   {
    "id": 442,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "about",
-   "value": "receipt threshold",
+   "value": "claim deadline",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4472,7 +4192,7 @@
   },
   {
    "id": 443,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "kind",
    "value": "statement",
    "source": "office manager at the desk",
@@ -4484,9 +4204,9 @@
   },
   {
    "id": 444,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "quote",
-   "value": "A receipt is required for any single expense over $25.",
+   "value": "Claims must be submitted within 30 days of the trip.",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4496,9 +4216,9 @@
   },
   {
    "id": 445,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "statement_kind",
-   "value": "policy",
+   "value": "obligation",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4508,21 +4228,21 @@
   },
   {
    "id": 446,
-   "entity": "statement:receipts-2025",
+   "entity": "statement:deadline-2026",
    "attr": "status",
    "value": "stated",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
    "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": "2026-09-22T09:11Z",
+   "superseded_at": null,
    "valid_from": null
   },
   {
    "id": 447,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "about",
-   "value": "receipt threshold",
+   "value": "local travel",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4532,7 +4252,7 @@
   },
   {
    "id": 448,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "kind",
    "value": "statement",
    "source": "office manager at the desk",
@@ -4544,9 +4264,9 @@
   },
   {
    "id": 449,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "quote",
-   "value": "A receipt is required for any single expense over $25.",
+   "value": "Local travel is not reimbursed unless a manager approves it beforehand.",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4556,7 +4276,7 @@
   },
   {
    "id": 450,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "statement_kind",
    "value": "policy",
    "source": "office manager at the desk",
@@ -4568,21 +4288,21 @@
   },
   {
    "id": 451,
-   "entity": "statement:receipts-2026",
+   "entity": "statement:local-approval",
    "attr": "status",
    "value": "stated",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
    "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": "2026-09-22T09:13Z",
+   "superseded_at": null,
    "valid_from": null
   },
   {
    "id": 452,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "about",
-   "value": "receipt threshold",
+   "value": "local travel",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4592,7 +4312,7 @@
   },
   {
    "id": 453,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "kind",
    "value": "statement",
    "source": "office manager at the desk",
@@ -4604,9 +4324,9 @@
   },
   {
    "id": 454,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "quote",
-   "value": "Attach a receipt for every expense of $50 or more.",
+   "value": "Local travel means a round trip of under 50 miles.",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4616,9 +4336,9 @@
   },
   {
    "id": 455,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "statement_kind",
-   "value": "obligation",
+   "value": "definition",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4628,21 +4348,21 @@
   },
   {
    "id": 456,
-   "entity": "statement:receipts-checklist",
+   "entity": "statement:local-travel",
    "attr": "status",
    "value": "stated",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
    "learned_at": "2026-09-22T09:00Z",
-   "superseded_at": "2026-09-22T09:14Z",
+   "superseded_at": null,
    "valid_from": null
   },
   {
    "id": 457,
-   "entity": "statement:review",
+   "entity": "statement:mileage-2025",
    "attr": "about",
-   "value": "policy review",
+   "value": "mileage rate",
    "source": "office manager at the desk",
    "origin": "supplied",
    "approval": "approved",
@@ -4652,7 +4372,7 @@
   },
   {
    "id": 458,
-   "entity": "statement:review",
+   "entity": "statement:mileage-2025",
    "attr": "kind",
    "value": "statement",
    "source": "office manager at the desk",
@@ -4664,6 +4384,366 @@
   },
   {
    "id": 459,
+   "entity": "statement:mileage-2025",
+   "attr": "quote",
+   "value": "Staff who drive their own car on Trust business are reimbursed 58 cents per mile.",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 460,
+   "entity": "statement:mileage-2025",
+   "attr": "statement_kind",
+   "value": "policy",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 461,
+   "entity": "statement:mileage-2025",
+   "attr": "status",
+   "value": "stated",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": "2026-09-22T09:10Z",
+   "valid_from": null
+  },
+  {
+   "id": 462,
+   "entity": "statement:mileage-2026",
+   "attr": "about",
+   "value": "mileage rate",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 463,
+   "entity": "statement:mileage-2026",
+   "attr": "kind",
+   "value": "statement",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 464,
+   "entity": "statement:mileage-2026",
+   "attr": "quote",
+   "value": "Staff who drive their own car on Trust business are reimbursed 62 cents per mile.",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 465,
+   "entity": "statement:mileage-2026",
+   "attr": "statement_kind",
+   "value": "policy",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 466,
+   "entity": "statement:mileage-2026",
+   "attr": "status",
+   "value": "stated",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 467,
+   "entity": "statement:miles-record",
+   "attr": "about",
+   "value": "claim contents",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 468,
+   "entity": "statement:miles-record",
+   "attr": "kind",
+   "value": "statement",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 469,
+   "entity": "statement:miles-record",
+   "attr": "quote",
+   "value": "Record the miles driven and the purpose of each trip.",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 470,
+   "entity": "statement:miles-record",
+   "attr": "statement_kind",
+   "value": "obligation",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 471,
+   "entity": "statement:miles-record",
+   "attr": "status",
+   "value": "stated",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 472,
+   "entity": "statement:receipts-2025",
+   "attr": "about",
+   "value": "receipt threshold",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 473,
+   "entity": "statement:receipts-2025",
+   "attr": "kind",
+   "value": "statement",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 474,
+   "entity": "statement:receipts-2025",
+   "attr": "quote",
+   "value": "A receipt is required for any single expense over $25.",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 475,
+   "entity": "statement:receipts-2025",
+   "attr": "statement_kind",
+   "value": "policy",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 476,
+   "entity": "statement:receipts-2025",
+   "attr": "status",
+   "value": "stated",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": "2026-09-22T09:11Z",
+   "valid_from": null
+  },
+  {
+   "id": 477,
+   "entity": "statement:receipts-2026",
+   "attr": "about",
+   "value": "receipt threshold",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 478,
+   "entity": "statement:receipts-2026",
+   "attr": "kind",
+   "value": "statement",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 479,
+   "entity": "statement:receipts-2026",
+   "attr": "quote",
+   "value": "A receipt is required for any single expense over $25.",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 480,
+   "entity": "statement:receipts-2026",
+   "attr": "statement_kind",
+   "value": "policy",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 481,
+   "entity": "statement:receipts-2026",
+   "attr": "status",
+   "value": "stated",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": "2026-09-22T09:13Z",
+   "valid_from": null
+  },
+  {
+   "id": 482,
+   "entity": "statement:receipts-checklist",
+   "attr": "about",
+   "value": "receipt threshold",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 483,
+   "entity": "statement:receipts-checklist",
+   "attr": "kind",
+   "value": "statement",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 484,
+   "entity": "statement:receipts-checklist",
+   "attr": "quote",
+   "value": "Attach a receipt for every expense of $50 or more.",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 485,
+   "entity": "statement:receipts-checklist",
+   "attr": "statement_kind",
+   "value": "obligation",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 486,
+   "entity": "statement:receipts-checklist",
+   "attr": "status",
+   "value": "stated",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": "2026-09-22T09:14Z",
+   "valid_from": null
+  },
+  {
+   "id": 487,
+   "entity": "statement:review",
+   "attr": "about",
+   "value": "policy review",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 488,
+   "entity": "statement:review",
+   "attr": "kind",
+   "value": "statement",
+   "source": "office manager at the desk",
+   "origin": "supplied",
+   "approval": "approved",
+   "learned_at": "2026-09-22T09:00Z",
+   "superseded_at": null,
+   "valid_from": null
+  },
+  {
+   "id": 489,
    "entity": "statement:review",
    "attr": "quote",
    "value": "The Finance Manager reviews this policy every September.",
@@ -4675,7 +4755,7 @@
    "valid_from": null
   },
   {
-   "id": 460,
+   "id": 490,
    "entity": "statement:review",
    "attr": "statement_kind",
    "value": "obligation",
@@ -4687,7 +4767,7 @@
    "valid_from": null
   },
   {
-   "id": 461,
+   "id": 491,
    "entity": "statement:review",
    "attr": "status",
    "value": "stated",
@@ -4699,7 +4779,7 @@
    "valid_from": null
   },
   {
-   "id": 462,
+   "id": 492,
    "entity": "statement:mileage-2025",
    "attr": "status",
    "value": "superseded",
@@ -4711,7 +4791,7 @@
    "valid_from": null
   },
   {
-   "id": 463,
+   "id": 493,
    "entity": "statement:receipts-2025",
    "attr": "status",
    "value": "superseded",
@@ -4723,7 +4803,7 @@
    "valid_from": null
   },
   {
-   "id": 464,
+   "id": 494,
    "entity": "statement:deadline-2025",
    "attr": "status",
    "value": "superseded",
@@ -4735,7 +4815,7 @@
    "valid_from": null
   },
   {
-   "id": 465,
+   "id": 495,
    "entity": "statement:receipts-2026",
    "attr": "status",
    "value": "in dispute",
@@ -4747,7 +4827,7 @@
    "valid_from": null
   },
   {
-   "id": 466,
+   "id": 496,
    "entity": "statement:receipts-checklist",
    "attr": "status",
    "value": "in dispute",
@@ -4759,7 +4839,7 @@
    "valid_from": null
   },
   {
-   "id": 467,
+   "id": 497,
    "entity": "edge:statement:bad-merge:read_from:passage:travel-policy.2026.005",
    "attr": "from",
    "value": "statement:bad-merge",
@@ -4771,7 +4851,7 @@
    "valid_from": null
   },
   {
-   "id": 468,
+   "id": 498,
    "entity": "edge:statement:bad-merge:read_from:passage:travel-policy.2026.005",
    "attr": "kind",
    "value": "read_from",
@@ -4783,7 +4863,7 @@
    "valid_from": null
   },
   {
-   "id": 469,
+   "id": 499,
    "entity": "edge:statement:bad-merge:read_from:passage:travel-policy.2026.005",
    "attr": "rule",
    "value": "set by assistant, careless second pass",
@@ -4795,7 +4875,7 @@
    "valid_from": null
   },
   {
-   "id": 470,
+   "id": 500,
    "entity": "edge:statement:bad-merge:read_from:passage:travel-policy.2026.005",
    "attr": "to",
    "value": "passage:travel-policy.2026.005",
@@ -4807,7 +4887,7 @@
    "valid_from": null
   },
   {
-   "id": 471,
+   "id": 501,
    "entity": "document:expense-form",
    "attr": "doc_type",
    "value": "other",
@@ -4819,7 +4899,7 @@
    "valid_from": null
   },
   {
-   "id": 472,
+   "id": 502,
    "entity": "document:expense-form",
    "attr": "kind",
    "value": "document",
@@ -4831,7 +4911,7 @@
    "valid_from": null
   },
   {
-   "id": 473,
+   "id": 503,
    "entity": "document:expense-form",
    "attr": "name",
    "value": "Expense form settings",
@@ -4843,7 +4923,7 @@
    "valid_from": null
   },
   {
-   "id": 474,
+   "id": 504,
    "entity": "document:expense-form",
    "attr": "owner",
    "value": "Office manager",
@@ -4855,7 +4935,7 @@
    "valid_from": null
   },
   {
-   "id": 475,
+   "id": 505,
    "entity": "edge:passage:expense-form.2026-09-28.001:part_of:revision:expense-form.2026-09-28",
    "attr": "from",
    "value": "passage:expense-form.2026-09-28.001",
@@ -4867,7 +4947,7 @@
    "valid_from": null
   },
   {
-   "id": 476,
+   "id": 506,
    "entity": "edge:passage:expense-form.2026-09-28.001:part_of:revision:expense-form.2026-09-28",
    "attr": "kind",
    "value": "part_of",
@@ -4879,7 +4959,7 @@
    "valid_from": null
   },
   {
-   "id": 477,
+   "id": 507,
    "entity": "edge:passage:expense-form.2026-09-28.001:part_of:revision:expense-form.2026-09-28",
    "attr": "rule",
    "value": "set by the loader",
@@ -4891,7 +4971,7 @@
    "valid_from": null
   },
   {
-   "id": 478,
+   "id": 508,
    "entity": "edge:passage:expense-form.2026-09-28.001:part_of:revision:expense-form.2026-09-28",
    "attr": "to",
    "value": "revision:expense-form.2026-09-28",
@@ -4903,7 +4983,7 @@
    "valid_from": null
   },
   {
-   "id": 479,
+   "id": 509,
    "entity": "edge:passage:expense-form.2026-09-28.002:part_of:revision:expense-form.2026-09-28",
    "attr": "from",
    "value": "passage:expense-form.2026-09-28.002",
@@ -4915,7 +4995,7 @@
    "valid_from": null
   },
   {
-   "id": 480,
+   "id": 510,
    "entity": "edge:passage:expense-form.2026-09-28.002:part_of:revision:expense-form.2026-09-28",
    "attr": "kind",
    "value": "part_of",
@@ -4927,7 +5007,7 @@
    "valid_from": null
   },
   {
-   "id": 481,
+   "id": 511,
    "entity": "edge:passage:expense-form.2026-09-28.002:part_of:revision:expense-form.2026-09-28",
    "attr": "rule",
    "value": "set by the loader",
@@ -4939,7 +5019,7 @@
    "valid_from": null
   },
   {
-   "id": 482,
+   "id": 512,
    "entity": "edge:passage:expense-form.2026-09-28.002:part_of:revision:expense-form.2026-09-28",
    "attr": "to",
    "value": "revision:expense-form.2026-09-28",
@@ -4951,7 +5031,7 @@
    "valid_from": null
   },
   {
-   "id": 483,
+   "id": 513,
    "entity": "edge:passage:expense-form.2026-09-28.003:part_of:revision:expense-form.2026-09-28",
    "attr": "from",
    "value": "passage:expense-form.2026-09-28.003",
@@ -4963,7 +5043,7 @@
    "valid_from": null
   },
   {
-   "id": 484,
+   "id": 514,
    "entity": "edge:passage:expense-form.2026-09-28.003:part_of:revision:expense-form.2026-09-28",
    "attr": "kind",
    "value": "part_of",
@@ -4975,7 +5055,7 @@
    "valid_from": null
   },
   {
-   "id": 485,
+   "id": 515,
    "entity": "edge:passage:expense-form.2026-09-28.003:part_of:revision:expense-form.2026-09-28",
    "attr": "rule",
    "value": "set by the loader",
@@ -4987,7 +5067,7 @@
    "valid_from": null
   },
   {
-   "id": 486,
+   "id": 516,
    "entity": "edge:passage:expense-form.2026-09-28.003:part_of:revision:expense-form.2026-09-28",
    "attr": "to",
    "value": "revision:expense-form.2026-09-28",
@@ -4999,7 +5079,7 @@
    "valid_from": null
   },
   {
-   "id": 487,
+   "id": 517,
    "entity": "edge:passage:expense-form.2026-09-28.004:part_of:revision:expense-form.2026-09-28",
    "attr": "from",
    "value": "passage:expense-form.2026-09-28.004",
@@ -5011,7 +5091,7 @@
    "valid_from": null
   },
   {
-   "id": 488,
+   "id": 518,
    "entity": "edge:passage:expense-form.2026-09-28.004:part_of:revision:expense-form.2026-09-28",
    "attr": "kind",
    "value": "part_of",
@@ -5023,7 +5103,7 @@
    "valid_from": null
   },
   {
-   "id": 489,
+   "id": 519,
    "entity": "edge:passage:expense-form.2026-09-28.004:part_of:revision:expense-form.2026-09-28",
    "attr": "rule",
    "value": "set by the loader",
@@ -5035,7 +5115,7 @@
    "valid_from": null
   },
   {
-   "id": 490,
+   "id": 520,
    "entity": "edge:passage:expense-form.2026-09-28.004:part_of:revision:expense-form.2026-09-28",
    "attr": "to",
    "value": "revision:expense-form.2026-09-28",
@@ -5047,7 +5127,7 @@
    "valid_from": null
   },
   {
-   "id": 491,
+   "id": 521,
    "entity": "edge:passage:expense-form.2026-09-28.005:part_of:revision:expense-form.2026-09-28",
    "attr": "from",
    "value": "passage:expense-form.2026-09-28.005",
@@ -5059,7 +5139,7 @@
    "valid_from": null
   },
   {
-   "id": 492,
+   "id": 522,
    "entity": "edge:passage:expense-form.2026-09-28.005:part_of:revision:expense-form.2026-09-28",
    "attr": "kind",
    "value": "part_of",
@@ -5071,7 +5151,7 @@
    "valid_from": null
   },
   {
-   "id": 493,
+   "id": 523,
    "entity": "edge:passage:expense-form.2026-09-28.005:part_of:revision:expense-form.2026-09-28",
    "attr": "rule",
    "value": "set by the loader",
@@ -5083,7 +5163,7 @@
    "valid_from": null
   },
   {
-   "id": 494,
+   "id": 524,
    "entity": "edge:passage:expense-form.2026-09-28.005:part_of:revision:expense-form.2026-09-28",
    "attr": "to",
    "value": "revision:expense-form.2026-09-28",
@@ -5095,7 +5175,7 @@
    "valid_from": null
   },
   {
-   "id": 495,
+   "id": 525,
    "entity": "edge:revision:expense-form.2026-09-28:revision_of:document:expense-form",
    "attr": "from",
    "value": "revision:expense-form.2026-09-28",
@@ -5107,7 +5187,7 @@
    "valid_from": null
   },
   {
-   "id": 496,
+   "id": 526,
    "entity": "edge:revision:expense-form.2026-09-28:revision_of:document:expense-form",
    "attr": "kind",
    "value": "revision_of",
@@ -5119,7 +5199,7 @@
    "valid_from": null
   },
   {
-   "id": 497,
+   "id": 527,
    "entity": "edge:revision:expense-form.2026-09-28:revision_of:document:expense-form",
    "attr": "rule",
    "value": "set by the loader",
@@ -5131,7 +5211,7 @@
    "valid_from": null
   },
   {
-   "id": 498,
+   "id": 528,
    "entity": "edge:revision:expense-form.2026-09-28:revision_of:document:expense-form",
    "attr": "to",
    "value": "document:expense-form",
@@ -5143,7 +5223,7 @@
    "valid_from": null
   },
   {
-   "id": 499,
+   "id": 529,
    "entity": "passage:expense-form.2026-09-28.001",
    "attr": "kind",
    "value": "passage",
@@ -5155,7 +5235,7 @@
    "valid_from": null
   },
   {
-   "id": 500,
+   "id": 530,
    "entity": "passage:expense-form.2026-09-28.001",
    "attr": "text",
    "value": "Exported from the expense form on 28 September 2026. Invented for DERPYBase.",
@@ -5167,7 +5247,7 @@
    "valid_from": null
   },
   {
-   "id": 501,
+   "id": 531,
    "entity": "passage:expense-form.2026-09-28.001",
    "attr": "where",
    "value": "section \u201cLarkspur Community Trust: expense form settings\u201d, paragraph 1",
@@ -5179,7 +5259,7 @@
    "valid_from": null
   },
   {
-   "id": 502,
+   "id": 532,
    "entity": "passage:expense-form.2026-09-28.002",
    "attr": "kind",
    "value": "passage",
@@ -5191,7 +5271,7 @@
    "valid_from": null
   },
   {
-   "id": 503,
+   "id": 533,
    "entity": "passage:expense-form.2026-09-28.002",
    "attr": "text",
    "value": "Mileage rate: 62 cents per mile.",
@@ -5203,7 +5283,7 @@
    "valid_from": null
   },
   {
-   "id": 504,
+   "id": 534,
    "entity": "passage:expense-form.2026-09-28.002",
    "attr": "where",
    "value": "section \u201cSettings\u201d, item 1",
@@ -5215,7 +5295,7 @@
    "valid_from": null
   },
   {
-   "id": 505,
+   "id": 535,
    "entity": "passage:expense-form.2026-09-28.003",
    "attr": "kind",
    "value": "passage",
@@ -5227,7 +5307,7 @@
    "valid_from": null
   },
   {
-   "id": 506,
+   "id": 536,
    "entity": "passage:expense-form.2026-09-28.003",
    "attr": "text",
    "value": "Receipt upload is required when an expense is over $25.",
@@ -5239,7 +5319,7 @@
    "valid_from": null
   },
   {
-   "id": 507,
+   "id": 537,
    "entity": "passage:expense-form.2026-09-28.003",
    "attr": "where",
    "value": "section \u201cSettings\u201d, item 2",
@@ -5251,7 +5331,7 @@
    "valid_from": null
   },
   {
-   "id": 508,
+   "id": 538,
    "entity": "passage:expense-form.2026-09-28.004",
    "attr": "kind",
    "value": "passage",
@@ -5263,7 +5343,7 @@
    "valid_from": null
   },
   {
-   "id": 509,
+   "id": 539,
    "entity": "passage:expense-form.2026-09-28.004",
    "attr": "text",
    "value": "Claims older than 60 days are rejected.",
@@ -5275,7 +5355,7 @@
    "valid_from": null
   },
   {
-   "id": 510,
+   "id": 540,
    "entity": "passage:expense-form.2026-09-28.004",
    "attr": "where",
    "value": "section \u201cSettings\u201d, item 3",
@@ -5287,7 +5367,7 @@
    "valid_from": null
   },
   {
-   "id": 511,
+   "id": 541,
    "entity": "passage:expense-form.2026-09-28.005",
    "attr": "kind",
    "value": "passage",
@@ -5299,7 +5379,7 @@
    "valid_from": null
   },
   {
-   "id": 512,
+   "id": 542,
    "entity": "passage:expense-form.2026-09-28.005",
    "attr": "text",
    "value": "Local trips under 50 miles are paid without approval.",
@@ -5311,7 +5391,7 @@
    "valid_from": null
   },
   {
-   "id": 513,
+   "id": 543,
    "entity": "passage:expense-form.2026-09-28.005",
    "attr": "where",
    "value": "section \u201cSettings\u201d, item 4",
@@ -5323,7 +5403,7 @@
    "valid_from": null
   },
   {
-   "id": 514,
+   "id": 544,
    "entity": "revision:expense-form.2026-09-28",
    "attr": "file",
    "value": "expense-form-settings.md",
@@ -5335,7 +5415,7 @@
    "valid_from": null
   },
   {
-   "id": 515,
+   "id": 545,
    "entity": "revision:expense-form.2026-09-28",
    "attr": "fingerprint",
    "value": "d0542e2638f31ef6697e3ba07b875731343ea3bc4811ba8765136b01f10ea014",
@@ -5347,7 +5427,7 @@
    "valid_from": null
   },
   {
-   "id": 516,
+   "id": 546,
    "entity": "revision:expense-form.2026-09-28",
    "attr": "kind",
    "value": "revision",
@@ -5359,7 +5439,7 @@
    "valid_from": null
   },
   {
-   "id": 517,
+   "id": 547,
    "entity": "revision:expense-form.2026-09-28",
    "attr": "name",
    "value": "Expense form settings, revision 2026-09-28",
@@ -5371,7 +5451,7 @@
    "valid_from": null
   },
   {
-   "id": 518,
+   "id": 548,
    "entity": "revision:expense-form.2026-09-28",
    "attr": "received",
    "value": "2026-09-28",
@@ -5383,7 +5463,7 @@
    "valid_from": null
   },
   {
-   "id": 519,
+   "id": 549,
    "entity": "revision:expense-form.2026-09-28",
    "attr": "saved",
    "value": "2026-09-28",
@@ -5395,7 +5475,7 @@
    "valid_from": null
   },
   {
-   "id": 520,
+   "id": 550,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "from",
    "value": "evidence:deadline-form",
@@ -5407,7 +5487,7 @@
    "valid_from": null
   },
   {
-   "id": 521,
+   "id": 551,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "kind",
    "value": "backs",
@@ -5419,7 +5499,7 @@
    "valid_from": null
   },
   {
-   "id": 522,
+   "id": 552,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5431,7 +5511,7 @@
    "valid_from": null
   },
   {
-   "id": 523,
+   "id": 553,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "to",
    "value": "mapping:deadline",
@@ -5443,7 +5523,7 @@
    "valid_from": null
   },
   {
-   "id": 524,
+   "id": 554,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "from",
    "value": "evidence:deadline-form",
@@ -5455,7 +5535,7 @@
    "valid_from": null
   },
   {
-   "id": 525,
+   "id": 555,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "kind",
    "value": "quoted_from",
@@ -5467,7 +5547,7 @@
    "valid_from": null
   },
   {
-   "id": 526,
+   "id": 556,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5479,7 +5559,7 @@
    "valid_from": null
   },
   {
-   "id": 527,
+   "id": 557,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.004",
@@ -5491,7 +5571,7 @@
    "valid_from": null
   },
   {
-   "id": 528,
+   "id": 558,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "from",
    "value": "evidence:local-form",
@@ -5503,7 +5583,7 @@
    "valid_from": null
   },
   {
-   "id": 529,
+   "id": 559,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "kind",
    "value": "backs",
@@ -5515,7 +5595,7 @@
    "valid_from": null
   },
   {
-   "id": 530,
+   "id": 560,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5527,7 +5607,7 @@
    "valid_from": null
   },
   {
-   "id": 531,
+   "id": 561,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "to",
    "value": "mapping:local",
@@ -5539,7 +5619,7 @@
    "valid_from": null
   },
   {
-   "id": 532,
+   "id": 562,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "from",
    "value": "evidence:local-form",
@@ -5551,7 +5631,7 @@
    "valid_from": null
   },
   {
-   "id": 533,
+   "id": 563,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "kind",
    "value": "quoted_from",
@@ -5563,7 +5643,7 @@
    "valid_from": null
   },
   {
-   "id": 534,
+   "id": 564,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5575,7 +5655,7 @@
    "valid_from": null
   },
   {
-   "id": 535,
+   "id": 565,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.005",
@@ -5587,7 +5667,7 @@
    "valid_from": null
   },
   {
-   "id": 536,
+   "id": 566,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "from",
    "value": "evidence:mileage-form",
@@ -5599,7 +5679,7 @@
    "valid_from": null
   },
   {
-   "id": 537,
+   "id": 567,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "kind",
    "value": "backs",
@@ -5611,7 +5691,7 @@
    "valid_from": null
   },
   {
-   "id": 538,
+   "id": 568,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5623,7 +5703,7 @@
    "valid_from": null
   },
   {
-   "id": 539,
+   "id": 569,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "to",
    "value": "mapping:mileage",
@@ -5635,7 +5715,7 @@
    "valid_from": null
   },
   {
-   "id": 540,
+   "id": 570,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "from",
    "value": "evidence:mileage-form",
@@ -5647,7 +5727,7 @@
    "valid_from": null
   },
   {
-   "id": 541,
+   "id": 571,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "kind",
    "value": "quoted_from",
@@ -5659,7 +5739,7 @@
    "valid_from": null
   },
   {
-   "id": 542,
+   "id": 572,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5671,7 +5751,7 @@
    "valid_from": null
   },
   {
-   "id": 543,
+   "id": 573,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.002",
@@ -5683,7 +5763,7 @@
    "valid_from": null
   },
   {
-   "id": 544,
+   "id": 574,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "from",
    "value": "evidence:receipt-form",
@@ -5695,7 +5775,7 @@
    "valid_from": null
   },
   {
-   "id": 545,
+   "id": 575,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "kind",
    "value": "backs",
@@ -5707,7 +5787,7 @@
    "valid_from": null
   },
   {
-   "id": 546,
+   "id": 576,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5719,7 +5799,7 @@
    "valid_from": null
   },
   {
-   "id": 547,
+   "id": 577,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "to",
    "value": "mapping:receipt",
@@ -5731,7 +5811,7 @@
    "valid_from": null
   },
   {
-   "id": 548,
+   "id": 578,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "from",
    "value": "evidence:receipt-form",
@@ -5743,7 +5823,7 @@
    "valid_from": null
   },
   {
-   "id": 549,
+   "id": 579,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "kind",
    "value": "quoted_from",
@@ -5755,7 +5835,7 @@
    "valid_from": null
   },
   {
-   "id": 550,
+   "id": 580,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5767,7 +5847,7 @@
    "valid_from": null
   },
   {
-   "id": 551,
+   "id": 581,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.003",
@@ -5779,7 +5859,7 @@
    "valid_from": null
   },
   {
-   "id": 552,
+   "id": 582,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "from",
    "value": "mapping:deadline",
@@ -5791,7 +5871,7 @@
    "valid_from": null
   },
   {
-   "id": 553,
+   "id": 583,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "kind",
    "value": "built_as",
@@ -5803,7 +5883,7 @@
    "valid_from": null
   },
   {
-   "id": 554,
+   "id": 584,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5815,7 +5895,7 @@
    "valid_from": null
   },
   {
-   "id": 555,
+   "id": 585,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "to",
    "value": "target:form-deadline",
@@ -5827,7 +5907,7 @@
    "valid_from": null
   },
   {
-   "id": 556,
+   "id": 586,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "from",
    "value": "mapping:deadline",
@@ -5839,7 +5919,7 @@
    "valid_from": null
   },
   {
-   "id": 557,
+   "id": 587,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "kind",
    "value": "satisfies",
@@ -5851,7 +5931,7 @@
    "valid_from": null
   },
   {
-   "id": 558,
+   "id": 588,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5863,7 +5943,7 @@
    "valid_from": null
   },
   {
-   "id": 559,
+   "id": 589,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "to",
    "value": "statement:deadline-2026",
@@ -5875,7 +5955,7 @@
    "valid_from": null
   },
   {
-   "id": 560,
+   "id": 590,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "from",
    "value": "mapping:local",
@@ -5887,7 +5967,7 @@
    "valid_from": null
   },
   {
-   "id": 561,
+   "id": 591,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "kind",
    "value": "built_as",
@@ -5899,7 +5979,7 @@
    "valid_from": null
   },
   {
-   "id": 562,
+   "id": 592,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5911,7 +5991,7 @@
    "valid_from": null
   },
   {
-   "id": 563,
+   "id": 593,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "to",
    "value": "target:form-local",
@@ -5923,7 +6003,7 @@
    "valid_from": null
   },
   {
-   "id": 564,
+   "id": 594,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "from",
    "value": "mapping:local",
@@ -5935,7 +6015,7 @@
    "valid_from": null
   },
   {
-   "id": 565,
+   "id": 595,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "kind",
    "value": "satisfies",
@@ -5947,7 +6027,7 @@
    "valid_from": null
   },
   {
-   "id": 566,
+   "id": 596,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -5959,7 +6039,7 @@
    "valid_from": null
   },
   {
-   "id": 567,
+   "id": 597,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "to",
    "value": "statement:local-approval",
@@ -5971,7 +6051,7 @@
    "valid_from": null
   },
   {
-   "id": 568,
+   "id": 598,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "from",
    "value": "mapping:mileage",
@@ -5983,7 +6063,7 @@
    "valid_from": null
   },
   {
-   "id": 569,
+   "id": 599,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "kind",
    "value": "built_as",
@@ -5995,7 +6075,7 @@
    "valid_from": null
   },
   {
-   "id": 570,
+   "id": 600,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -6007,7 +6087,7 @@
    "valid_from": null
   },
   {
-   "id": 571,
+   "id": 601,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "to",
    "value": "target:form-mileage",
@@ -6019,7 +6099,7 @@
    "valid_from": null
   },
   {
-   "id": 572,
+   "id": 602,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "from",
    "value": "mapping:mileage",
@@ -6031,7 +6111,7 @@
    "valid_from": null
   },
   {
-   "id": 573,
+   "id": 603,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "kind",
    "value": "satisfies",
@@ -6043,7 +6123,7 @@
    "valid_from": null
   },
   {
-   "id": 574,
+   "id": 604,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -6055,7 +6135,7 @@
    "valid_from": null
   },
   {
-   "id": 575,
+   "id": 605,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "to",
    "value": "statement:mileage-2026",
@@ -6067,7 +6147,7 @@
    "valid_from": null
   },
   {
-   "id": 576,
+   "id": 606,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "from",
    "value": "mapping:receipt",
@@ -6079,7 +6159,7 @@
    "valid_from": null
   },
   {
-   "id": 577,
+   "id": 607,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "kind",
    "value": "built_as",
@@ -6091,7 +6171,7 @@
    "valid_from": null
   },
   {
-   "id": 578,
+   "id": 608,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -6103,7 +6183,7 @@
    "valid_from": null
   },
   {
-   "id": 579,
+   "id": 609,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "to",
    "value": "target:form-receipt",
@@ -6115,7 +6195,7 @@
    "valid_from": null
   },
   {
-   "id": 580,
+   "id": 610,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "from",
    "value": "mapping:receipt",
@@ -6127,7 +6207,7 @@
    "valid_from": null
   },
   {
-   "id": 581,
+   "id": 611,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "kind",
    "value": "satisfies",
@@ -6139,7 +6219,7 @@
    "valid_from": null
   },
   {
-   "id": 582,
+   "id": 612,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -6151,7 +6231,7 @@
    "valid_from": null
   },
   {
-   "id": 583,
+   "id": 613,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "to",
    "value": "statement:receipts-2026",
@@ -6163,7 +6243,7 @@
    "valid_from": null
   },
   {
-   "id": 584,
+   "id": 614,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "from",
    "value": "mapping:review",
@@ -6175,7 +6255,7 @@
    "valid_from": null
   },
   {
-   "id": 585,
+   "id": 615,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "kind",
    "value": "satisfies",
@@ -6187,7 +6267,7 @@
    "valid_from": null
   },
   {
-   "id": 586,
+   "id": 616,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -6199,7 +6279,7 @@
    "valid_from": null
   },
   {
-   "id": 587,
+   "id": 617,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "to",
    "value": "statement:review",
@@ -6211,7 +6291,7 @@
    "valid_from": null
   },
   {
-   "id": 588,
+   "id": 618,
    "entity": "evidence:deadline-form",
    "attr": "kind",
    "value": "evidence",
@@ -6223,7 +6303,7 @@
    "valid_from": null
   },
   {
-   "id": 589,
+   "id": 619,
    "entity": "evidence:deadline-form",
    "attr": "property",
    "value": "meaning",
@@ -6235,7 +6315,7 @@
    "valid_from": null
   },
   {
-   "id": 590,
+   "id": 620,
    "entity": "evidence:deadline-form",
    "attr": "quote",
    "value": "Claims older than 60 days are rejected.",
@@ -6247,7 +6327,7 @@
    "valid_from": null
   },
   {
-   "id": 591,
+   "id": 621,
    "entity": "evidence:deadline-form",
    "attr": "says",
    "value": "differs",
@@ -6259,7 +6339,7 @@
    "valid_from": null
   },
   {
-   "id": 592,
+   "id": 622,
    "entity": "evidence:local-form",
    "attr": "kind",
    "value": "evidence",
@@ -6271,7 +6351,7 @@
    "valid_from": null
   },
   {
-   "id": 593,
+   "id": 623,
    "entity": "evidence:local-form",
    "attr": "property",
    "value": "meaning",
@@ -6283,7 +6363,7 @@
    "valid_from": null
   },
   {
-   "id": 594,
+   "id": 624,
    "entity": "evidence:local-form",
    "attr": "quote",
    "value": "Local trips under 50 miles are paid without approval.",
@@ -6295,7 +6375,7 @@
    "valid_from": null
   },
   {
-   "id": 595,
+   "id": 625,
    "entity": "evidence:local-form",
    "attr": "says",
    "value": "differs",
@@ -6307,7 +6387,7 @@
    "valid_from": null
   },
   {
-   "id": 596,
+   "id": 626,
    "entity": "evidence:mileage-form",
    "attr": "kind",
    "value": "evidence",
@@ -6319,7 +6399,7 @@
    "valid_from": null
   },
   {
-   "id": 597,
+   "id": 627,
    "entity": "evidence:mileage-form",
    "attr": "property",
    "value": "meaning",
@@ -6331,7 +6411,7 @@
    "valid_from": null
   },
   {
-   "id": 598,
+   "id": 628,
    "entity": "evidence:mileage-form",
    "attr": "quote",
    "value": "Mileage rate: 62 cents per mile.",
@@ -6343,7 +6423,7 @@
    "valid_from": null
   },
   {
-   "id": 599,
+   "id": 629,
    "entity": "evidence:mileage-form",
    "attr": "says",
    "value": "agrees",
@@ -6355,7 +6435,7 @@
    "valid_from": null
   },
   {
-   "id": 600,
+   "id": 630,
    "entity": "evidence:receipt-form",
    "attr": "kind",
    "value": "evidence",
@@ -6367,7 +6447,7 @@
    "valid_from": null
   },
   {
-   "id": 601,
+   "id": 631,
    "entity": "evidence:receipt-form",
    "attr": "property",
    "value": "meaning",
@@ -6379,7 +6459,7 @@
    "valid_from": null
   },
   {
-   "id": 602,
+   "id": 632,
    "entity": "evidence:receipt-form",
    "attr": "quote",
    "value": "Receipt upload is required when an expense is over $25.",
@@ -6391,7 +6471,7 @@
    "valid_from": null
   },
   {
-   "id": 603,
+   "id": 633,
    "entity": "evidence:receipt-form",
    "attr": "says",
    "value": "agrees",
@@ -6403,7 +6483,7 @@
    "valid_from": null
   },
   {
-   "id": 604,
+   "id": 634,
    "entity": "mapping:deadline",
    "attr": "fit",
    "value": "held",
@@ -6415,7 +6495,7 @@
    "valid_from": null
   },
   {
-   "id": 605,
+   "id": 635,
    "entity": "mapping:deadline",
    "attr": "hold_reason",
    "value": "definition mismatch",
@@ -6427,7 +6507,7 @@
    "valid_from": null
   },
   {
-   "id": 606,
+   "id": 636,
    "entity": "mapping:deadline",
    "attr": "kind",
    "value": "mapping",
@@ -6439,7 +6519,7 @@
    "valid_from": null
   },
   {
-   "id": 607,
+   "id": 637,
    "entity": "mapping:deadline",
    "attr": "name",
    "value": "Claim deadline",
@@ -6451,7 +6531,7 @@
    "valid_from": null
   },
   {
-   "id": 608,
+   "id": 638,
    "entity": "mapping:deadline",
    "attr": "note",
    "value": "The form still rejects at 60 days, the 2025 rule. The 2026 policy says 30.",
@@ -6463,7 +6543,7 @@
    "valid_from": null
   },
   {
-   "id": 609,
+   "id": 639,
    "entity": "mapping:local",
    "attr": "fit",
    "value": "held",
@@ -6475,7 +6555,7 @@
    "valid_from": null
   },
   {
-   "id": 610,
+   "id": 640,
    "entity": "mapping:local",
    "attr": "hold_reason",
    "value": "definition mismatch",
@@ -6487,7 +6567,7 @@
    "valid_from": null
   },
   {
-   "id": 611,
+   "id": 641,
    "entity": "mapping:local",
    "attr": "kind",
    "value": "mapping",
@@ -6499,7 +6579,7 @@
    "valid_from": null
   },
   {
-   "id": 612,
+   "id": 642,
    "entity": "mapping:local",
    "attr": "name",
    "value": "Local travel approval",
@@ -6511,7 +6591,7 @@
    "valid_from": null
   },
   {
-   "id": 613,
+   "id": 643,
    "entity": "mapping:local",
    "attr": "note",
    "value": "The policy needs a manager's approval beforehand. The form pays without one.",
@@ -6523,7 +6603,7 @@
    "valid_from": null
   },
   {
-   "id": 614,
+   "id": 644,
    "entity": "mapping:mileage",
    "attr": "fit",
    "value": "proposed",
@@ -6535,7 +6615,7 @@
    "valid_from": null
   },
   {
-   "id": 615,
+   "id": 645,
    "entity": "mapping:mileage",
    "attr": "kind",
    "value": "mapping",
@@ -6547,7 +6627,7 @@
    "valid_from": null
   },
   {
-   "id": 616,
+   "id": 646,
    "entity": "mapping:mileage",
    "attr": "name",
    "value": "Mileage rate",
@@ -6559,7 +6639,7 @@
    "valid_from": null
   },
   {
-   "id": 617,
+   "id": 647,
    "entity": "mapping:receipt",
    "attr": "fit",
    "value": "held",
@@ -6571,7 +6651,7 @@
    "valid_from": null
   },
   {
-   "id": 618,
+   "id": 648,
    "entity": "mapping:receipt",
    "attr": "hold_reason",
    "value": "statement not in force",
@@ -6583,7 +6663,7 @@
    "valid_from": null
   },
   {
-   "id": 619,
+   "id": 649,
    "entity": "mapping:receipt",
    "attr": "kind",
    "value": "mapping",
@@ -6595,7 +6675,7 @@
    "valid_from": null
   },
   {
-   "id": 620,
+   "id": 650,
    "entity": "mapping:receipt",
    "attr": "name",
    "value": "Receipt threshold",
@@ -6607,7 +6687,7 @@
    "valid_from": null
   },
   {
-   "id": 621,
+   "id": 651,
    "entity": "mapping:receipt",
    "attr": "note",
    "value": "The form matches the $25 rule, but the policy also says $50 and nobody has decided.",
@@ -6619,7 +6699,7 @@
    "valid_from": null
   },
   {
-   "id": 622,
+   "id": 652,
    "entity": "mapping:review",
    "attr": "fit",
    "value": "held",
@@ -6631,7 +6711,7 @@
    "valid_from": null
   },
   {
-   "id": 623,
+   "id": 653,
    "entity": "mapping:review",
    "attr": "hold_reason",
    "value": "nothing built",
@@ -6643,7 +6723,7 @@
    "valid_from": null
   },
   {
-   "id": 624,
+   "id": 654,
    "entity": "mapping:review",
    "attr": "kind",
    "value": "mapping",
@@ -6655,7 +6735,7 @@
    "valid_from": null
   },
   {
-   "id": 625,
+   "id": 655,
    "entity": "mapping:review",
    "attr": "name",
    "value": "Yearly review",
@@ -6667,7 +6747,7 @@
    "valid_from": null
   },
   {
-   "id": 626,
+   "id": 656,
    "entity": "mapping:review",
    "attr": "note",
    "value": "Nothing in the form or the calendar carries the September review.",
@@ -6679,7 +6759,7 @@
    "valid_from": null
   },
   {
-   "id": 627,
+   "id": 657,
    "entity": "target:form-deadline",
    "attr": "expression",
    "value": "Claims older than 60 days are rejected.",
@@ -6691,7 +6771,7 @@
    "valid_from": null
   },
   {
-   "id": 628,
+   "id": 658,
    "entity": "target:form-deadline",
    "attr": "kind",
    "value": "target",
@@ -6703,7 +6783,7 @@
    "valid_from": null
   },
   {
-   "id": 629,
+   "id": 659,
    "entity": "target:form-deadline",
    "attr": "name",
    "value": "Claim age limit",
@@ -6715,7 +6795,7 @@
    "valid_from": null
   },
   {
-   "id": 630,
+   "id": 660,
    "entity": "target:form-deadline",
    "attr": "target_kind",
    "value": "setting",
@@ -6727,7 +6807,7 @@
    "valid_from": null
   },
   {
-   "id": 631,
+   "id": 661,
    "entity": "target:form-local",
    "attr": "expression",
    "value": "Local trips under 50 miles are paid without approval.",
@@ -6739,7 +6819,7 @@
    "valid_from": null
   },
   {
-   "id": 632,
+   "id": 662,
    "entity": "target:form-local",
    "attr": "kind",
    "value": "target",
@@ -6751,7 +6831,7 @@
    "valid_from": null
   },
   {
-   "id": 633,
+   "id": 663,
    "entity": "target:form-local",
    "attr": "name",
    "value": "Local trip rule",
@@ -6763,7 +6843,7 @@
    "valid_from": null
   },
   {
-   "id": 634,
+   "id": 664,
    "entity": "target:form-local",
    "attr": "target_kind",
    "value": "rule",
@@ -6775,7 +6855,7 @@
    "valid_from": null
   },
   {
-   "id": 635,
+   "id": 665,
    "entity": "target:form-mileage",
    "attr": "expression",
    "value": "Mileage rate: 62 cents per mile.",
@@ -6787,7 +6867,7 @@
    "valid_from": null
   },
   {
-   "id": 636,
+   "id": 666,
    "entity": "target:form-mileage",
    "attr": "kind",
    "value": "target",
@@ -6799,7 +6879,7 @@
    "valid_from": null
   },
   {
-   "id": 637,
+   "id": 667,
    "entity": "target:form-mileage",
    "attr": "name",
    "value": "Mileage rate setting",
@@ -6811,7 +6891,7 @@
    "valid_from": null
   },
   {
-   "id": 638,
+   "id": 668,
    "entity": "target:form-mileage",
    "attr": "target_kind",
    "value": "setting",
@@ -6823,7 +6903,7 @@
    "valid_from": null
   },
   {
-   "id": 639,
+   "id": 669,
    "entity": "target:form-receipt",
    "attr": "expression",
    "value": "Receipt upload is required when an expense is over $25.",
@@ -6835,7 +6915,7 @@
    "valid_from": null
   },
   {
-   "id": 640,
+   "id": 670,
    "entity": "target:form-receipt",
    "attr": "kind",
    "value": "target",
@@ -6847,7 +6927,7 @@
    "valid_from": null
   },
   {
-   "id": 641,
+   "id": 671,
    "entity": "target:form-receipt",
    "attr": "name",
    "value": "Receipt upload rule",
@@ -6859,7 +6939,7 @@
    "valid_from": null
   },
   {
-   "id": 642,
+   "id": 672,
    "entity": "target:form-receipt",
    "attr": "target_kind",
    "value": "rule",
@@ -6871,7 +6951,7 @@
    "valid_from": null
   },
   {
-   "id": 643,
+   "id": 673,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "from",
    "value": "evidence:deadline-form",
@@ -6883,7 +6963,7 @@
    "valid_from": null
   },
   {
-   "id": 644,
+   "id": 674,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "kind",
    "value": "backs",
@@ -6895,7 +6975,7 @@
    "valid_from": null
   },
   {
-   "id": 645,
+   "id": 675,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -6907,7 +6987,7 @@
    "valid_from": null
   },
   {
-   "id": 646,
+   "id": 676,
    "entity": "edge:evidence:deadline-form:backs:mapping:deadline",
    "attr": "to",
    "value": "mapping:deadline",
@@ -6919,7 +6999,7 @@
    "valid_from": null
   },
   {
-   "id": 647,
+   "id": 677,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "from",
    "value": "evidence:deadline-form",
@@ -6931,7 +7011,7 @@
    "valid_from": null
   },
   {
-   "id": 648,
+   "id": 678,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "kind",
    "value": "quoted_from",
@@ -6943,7 +7023,7 @@
    "valid_from": null
   },
   {
-   "id": 649,
+   "id": 679,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -6955,7 +7035,7 @@
    "valid_from": null
   },
   {
-   "id": 650,
+   "id": 680,
    "entity": "edge:evidence:deadline-form:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.004",
@@ -6967,7 +7047,7 @@
    "valid_from": null
   },
   {
-   "id": 651,
+   "id": 681,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "from",
    "value": "evidence:local-form",
@@ -6979,7 +7059,7 @@
    "valid_from": null
   },
   {
-   "id": 652,
+   "id": 682,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "kind",
    "value": "backs",
@@ -6991,7 +7071,7 @@
    "valid_from": null
   },
   {
-   "id": 653,
+   "id": 683,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7003,7 +7083,7 @@
    "valid_from": null
   },
   {
-   "id": 654,
+   "id": 684,
    "entity": "edge:evidence:local-form:backs:mapping:local",
    "attr": "to",
    "value": "mapping:local",
@@ -7015,7 +7095,7 @@
    "valid_from": null
   },
   {
-   "id": 655,
+   "id": 685,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "from",
    "value": "evidence:local-form",
@@ -7027,7 +7107,7 @@
    "valid_from": null
   },
   {
-   "id": 656,
+   "id": 686,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "kind",
    "value": "quoted_from",
@@ -7039,7 +7119,7 @@
    "valid_from": null
   },
   {
-   "id": 657,
+   "id": 687,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7051,7 +7131,7 @@
    "valid_from": null
   },
   {
-   "id": 658,
+   "id": 688,
    "entity": "edge:evidence:local-form:quoted_from:passage:expense-form.2026-09-28.005",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.005",
@@ -7063,7 +7143,7 @@
    "valid_from": null
   },
   {
-   "id": 659,
+   "id": 689,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "from",
    "value": "evidence:mileage-form",
@@ -7075,7 +7155,7 @@
    "valid_from": null
   },
   {
-   "id": 660,
+   "id": 690,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "kind",
    "value": "backs",
@@ -7087,7 +7167,7 @@
    "valid_from": null
   },
   {
-   "id": 661,
+   "id": 691,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7099,7 +7179,7 @@
    "valid_from": null
   },
   {
-   "id": 662,
+   "id": 692,
    "entity": "edge:evidence:mileage-form:backs:mapping:mileage",
    "attr": "to",
    "value": "mapping:mileage",
@@ -7111,7 +7191,7 @@
    "valid_from": null
   },
   {
-   "id": 663,
+   "id": 693,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "from",
    "value": "evidence:mileage-form",
@@ -7123,7 +7203,7 @@
    "valid_from": null
   },
   {
-   "id": 664,
+   "id": 694,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "kind",
    "value": "quoted_from",
@@ -7135,7 +7215,7 @@
    "valid_from": null
   },
   {
-   "id": 665,
+   "id": 695,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7147,7 +7227,7 @@
    "valid_from": null
   },
   {
-   "id": 666,
+   "id": 696,
    "entity": "edge:evidence:mileage-form:quoted_from:passage:expense-form.2026-09-28.002",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.002",
@@ -7159,7 +7239,7 @@
    "valid_from": null
   },
   {
-   "id": 667,
+   "id": 697,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "from",
    "value": "evidence:receipt-form",
@@ -7171,7 +7251,7 @@
    "valid_from": null
   },
   {
-   "id": 668,
+   "id": 698,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "kind",
    "value": "backs",
@@ -7183,7 +7263,7 @@
    "valid_from": null
   },
   {
-   "id": 669,
+   "id": 699,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7195,7 +7275,7 @@
    "valid_from": null
   },
   {
-   "id": 670,
+   "id": 700,
    "entity": "edge:evidence:receipt-form:backs:mapping:receipt",
    "attr": "to",
    "value": "mapping:receipt",
@@ -7207,7 +7287,7 @@
    "valid_from": null
   },
   {
-   "id": 671,
+   "id": 701,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "from",
    "value": "evidence:receipt-form",
@@ -7219,7 +7299,7 @@
    "valid_from": null
   },
   {
-   "id": 672,
+   "id": 702,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "kind",
    "value": "quoted_from",
@@ -7231,7 +7311,7 @@
    "valid_from": null
   },
   {
-   "id": 673,
+   "id": 703,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7243,7 +7323,7 @@
    "valid_from": null
   },
   {
-   "id": 674,
+   "id": 704,
    "entity": "edge:evidence:receipt-form:quoted_from:passage:expense-form.2026-09-28.003",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.003",
@@ -7255,7 +7335,7 @@
    "valid_from": null
   },
   {
-   "id": 675,
+   "id": 705,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "from",
    "value": "mapping:deadline",
@@ -7267,7 +7347,7 @@
    "valid_from": null
   },
   {
-   "id": 676,
+   "id": 706,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "kind",
    "value": "built_as",
@@ -7279,7 +7359,7 @@
    "valid_from": null
   },
   {
-   "id": 677,
+   "id": 707,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7291,7 +7371,7 @@
    "valid_from": null
   },
   {
-   "id": 678,
+   "id": 708,
    "entity": "edge:mapping:deadline:built_as:target:form-deadline",
    "attr": "to",
    "value": "target:form-deadline",
@@ -7303,7 +7383,7 @@
    "valid_from": null
   },
   {
-   "id": 679,
+   "id": 709,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "from",
    "value": "mapping:deadline",
@@ -7315,7 +7395,7 @@
    "valid_from": null
   },
   {
-   "id": 680,
+   "id": 710,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "kind",
    "value": "satisfies",
@@ -7327,7 +7407,7 @@
    "valid_from": null
   },
   {
-   "id": 681,
+   "id": 711,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7339,7 +7419,7 @@
    "valid_from": null
   },
   {
-   "id": 682,
+   "id": 712,
    "entity": "edge:mapping:deadline:satisfies:statement:deadline-2026",
    "attr": "to",
    "value": "statement:deadline-2026",
@@ -7351,7 +7431,7 @@
    "valid_from": null
   },
   {
-   "id": 683,
+   "id": 713,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "from",
    "value": "mapping:local",
@@ -7363,7 +7443,7 @@
    "valid_from": null
   },
   {
-   "id": 684,
+   "id": 714,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "kind",
    "value": "built_as",
@@ -7375,7 +7455,7 @@
    "valid_from": null
   },
   {
-   "id": 685,
+   "id": 715,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7387,7 +7467,7 @@
    "valid_from": null
   },
   {
-   "id": 686,
+   "id": 716,
    "entity": "edge:mapping:local:built_as:target:form-local",
    "attr": "to",
    "value": "target:form-local",
@@ -7399,7 +7479,7 @@
    "valid_from": null
   },
   {
-   "id": 687,
+   "id": 717,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "from",
    "value": "mapping:local",
@@ -7411,7 +7491,7 @@
    "valid_from": null
   },
   {
-   "id": 688,
+   "id": 718,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "kind",
    "value": "satisfies",
@@ -7423,7 +7503,7 @@
    "valid_from": null
   },
   {
-   "id": 689,
+   "id": 719,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7435,7 +7515,7 @@
    "valid_from": null
   },
   {
-   "id": 690,
+   "id": 720,
    "entity": "edge:mapping:local:satisfies:statement:local-approval",
    "attr": "to",
    "value": "statement:local-approval",
@@ -7447,7 +7527,7 @@
    "valid_from": null
   },
   {
-   "id": 691,
+   "id": 721,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "from",
    "value": "mapping:mileage",
@@ -7459,7 +7539,7 @@
    "valid_from": null
   },
   {
-   "id": 692,
+   "id": 722,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "kind",
    "value": "built_as",
@@ -7471,7 +7551,7 @@
    "valid_from": null
   },
   {
-   "id": 693,
+   "id": 723,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7483,7 +7563,7 @@
    "valid_from": null
   },
   {
-   "id": 694,
+   "id": 724,
    "entity": "edge:mapping:mileage:built_as:target:form-mileage",
    "attr": "to",
    "value": "target:form-mileage",
@@ -7495,7 +7575,7 @@
    "valid_from": null
   },
   {
-   "id": 695,
+   "id": 725,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "from",
    "value": "mapping:mileage",
@@ -7507,7 +7587,7 @@
    "valid_from": null
   },
   {
-   "id": 696,
+   "id": 726,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "kind",
    "value": "satisfies",
@@ -7519,7 +7599,7 @@
    "valid_from": null
   },
   {
-   "id": 697,
+   "id": 727,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7531,7 +7611,7 @@
    "valid_from": null
   },
   {
-   "id": 698,
+   "id": 728,
    "entity": "edge:mapping:mileage:satisfies:statement:mileage-2026",
    "attr": "to",
    "value": "statement:mileage-2026",
@@ -7543,7 +7623,7 @@
    "valid_from": null
   },
   {
-   "id": 699,
+   "id": 729,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "from",
    "value": "mapping:receipt",
@@ -7555,7 +7635,7 @@
    "valid_from": null
   },
   {
-   "id": 700,
+   "id": 730,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "kind",
    "value": "built_as",
@@ -7567,7 +7647,7 @@
    "valid_from": null
   },
   {
-   "id": 701,
+   "id": 731,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7579,7 +7659,7 @@
    "valid_from": null
   },
   {
-   "id": 702,
+   "id": 732,
    "entity": "edge:mapping:receipt:built_as:target:form-receipt",
    "attr": "to",
    "value": "target:form-receipt",
@@ -7591,7 +7671,7 @@
    "valid_from": null
   },
   {
-   "id": 703,
+   "id": 733,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "from",
    "value": "mapping:receipt",
@@ -7603,7 +7683,7 @@
    "valid_from": null
   },
   {
-   "id": 704,
+   "id": 734,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "kind",
    "value": "satisfies",
@@ -7615,7 +7695,7 @@
    "valid_from": null
   },
   {
-   "id": 705,
+   "id": 735,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7627,7 +7707,7 @@
    "valid_from": null
   },
   {
-   "id": 706,
+   "id": 736,
    "entity": "edge:mapping:receipt:satisfies:statement:receipts-2026",
    "attr": "to",
    "value": "statement:receipts-2026",
@@ -7639,7 +7719,7 @@
    "valid_from": null
   },
   {
-   "id": 707,
+   "id": 737,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "from",
    "value": "mapping:review",
@@ -7651,7 +7731,7 @@
    "valid_from": null
   },
   {
-   "id": 708,
+   "id": 738,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "kind",
    "value": "satisfies",
@@ -7663,7 +7743,7 @@
    "valid_from": null
   },
   {
-   "id": 709,
+   "id": 739,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "rule",
    "value": "set by assistant, mapping pass",
@@ -7675,7 +7755,7 @@
    "valid_from": null
   },
   {
-   "id": 710,
+   "id": 740,
    "entity": "edge:mapping:review:satisfies:statement:review",
    "attr": "to",
    "value": "statement:review",
@@ -7687,7 +7767,7 @@
    "valid_from": null
   },
   {
-   "id": 711,
+   "id": 741,
    "entity": "evidence:deadline-form",
    "attr": "kind",
    "value": "evidence",
@@ -7699,7 +7779,7 @@
    "valid_from": null
   },
   {
-   "id": 712,
+   "id": 742,
    "entity": "evidence:deadline-form",
    "attr": "property",
    "value": "meaning",
@@ -7711,7 +7791,7 @@
    "valid_from": null
   },
   {
-   "id": 713,
+   "id": 743,
    "entity": "evidence:deadline-form",
    "attr": "quote",
    "value": "Claims older than 60 days are rejected.",
@@ -7723,7 +7803,7 @@
    "valid_from": null
   },
   {
-   "id": 714,
+   "id": 744,
    "entity": "evidence:deadline-form",
    "attr": "says",
    "value": "differs",
@@ -7735,7 +7815,7 @@
    "valid_from": null
   },
   {
-   "id": 715,
+   "id": 745,
    "entity": "evidence:local-form",
    "attr": "kind",
    "value": "evidence",
@@ -7747,7 +7827,7 @@
    "valid_from": null
   },
   {
-   "id": 716,
+   "id": 746,
    "entity": "evidence:local-form",
    "attr": "property",
    "value": "meaning",
@@ -7759,7 +7839,7 @@
    "valid_from": null
   },
   {
-   "id": 717,
+   "id": 747,
    "entity": "evidence:local-form",
    "attr": "quote",
    "value": "Local trips under 50 miles are paid without approval.",
@@ -7771,7 +7851,7 @@
    "valid_from": null
   },
   {
-   "id": 718,
+   "id": 748,
    "entity": "evidence:local-form",
    "attr": "says",
    "value": "differs",
@@ -7783,7 +7863,7 @@
    "valid_from": null
   },
   {
-   "id": 719,
+   "id": 749,
    "entity": "evidence:mileage-form",
    "attr": "kind",
    "value": "evidence",
@@ -7795,7 +7875,7 @@
    "valid_from": null
   },
   {
-   "id": 720,
+   "id": 750,
    "entity": "evidence:mileage-form",
    "attr": "property",
    "value": "meaning",
@@ -7807,7 +7887,7 @@
    "valid_from": null
   },
   {
-   "id": 721,
+   "id": 751,
    "entity": "evidence:mileage-form",
    "attr": "quote",
    "value": "Mileage rate: 62 cents per mile.",
@@ -7819,7 +7899,7 @@
    "valid_from": null
   },
   {
-   "id": 722,
+   "id": 752,
    "entity": "evidence:mileage-form",
    "attr": "says",
    "value": "agrees",
@@ -7831,7 +7911,7 @@
    "valid_from": null
   },
   {
-   "id": 723,
+   "id": 753,
    "entity": "evidence:receipt-form",
    "attr": "kind",
    "value": "evidence",
@@ -7843,7 +7923,7 @@
    "valid_from": null
   },
   {
-   "id": 724,
+   "id": 754,
    "entity": "evidence:receipt-form",
    "attr": "property",
    "value": "meaning",
@@ -7855,7 +7935,7 @@
    "valid_from": null
   },
   {
-   "id": 725,
+   "id": 755,
    "entity": "evidence:receipt-form",
    "attr": "quote",
    "value": "Receipt upload is required when an expense is over $25.",
@@ -7867,7 +7947,7 @@
    "valid_from": null
   },
   {
-   "id": 726,
+   "id": 756,
    "entity": "evidence:receipt-form",
    "attr": "says",
    "value": "agrees",
@@ -7879,7 +7959,7 @@
    "valid_from": null
   },
   {
-   "id": 727,
+   "id": 757,
    "entity": "mapping:deadline",
    "attr": "fit",
    "value": "held",
@@ -7891,7 +7971,7 @@
    "valid_from": null
   },
   {
-   "id": 728,
+   "id": 758,
    "entity": "mapping:deadline",
    "attr": "hold_reason",
    "value": "definition mismatch",
@@ -7903,7 +7983,7 @@
    "valid_from": null
   },
   {
-   "id": 729,
+   "id": 759,
    "entity": "mapping:deadline",
    "attr": "kind",
    "value": "mapping",
@@ -7915,7 +7995,7 @@
    "valid_from": null
   },
   {
-   "id": 730,
+   "id": 760,
    "entity": "mapping:deadline",
    "attr": "name",
    "value": "Claim deadline",
@@ -7927,7 +8007,7 @@
    "valid_from": null
   },
   {
-   "id": 731,
+   "id": 761,
    "entity": "mapping:deadline",
    "attr": "note",
    "value": "The form still rejects at 60 days, the 2025 rule. The 2026 policy says 30.",
@@ -7939,7 +8019,7 @@
    "valid_from": null
   },
   {
-   "id": 732,
+   "id": 762,
    "entity": "mapping:local",
    "attr": "fit",
    "value": "held",
@@ -7951,7 +8031,7 @@
    "valid_from": null
   },
   {
-   "id": 733,
+   "id": 763,
    "entity": "mapping:local",
    "attr": "hold_reason",
    "value": "definition mismatch",
@@ -7963,7 +8043,7 @@
    "valid_from": null
   },
   {
-   "id": 734,
+   "id": 764,
    "entity": "mapping:local",
    "attr": "kind",
    "value": "mapping",
@@ -7975,7 +8055,7 @@
    "valid_from": null
   },
   {
-   "id": 735,
+   "id": 765,
    "entity": "mapping:local",
    "attr": "name",
    "value": "Local travel approval",
@@ -7987,7 +8067,7 @@
    "valid_from": null
   },
   {
-   "id": 736,
+   "id": 766,
    "entity": "mapping:local",
    "attr": "note",
    "value": "The policy needs a manager's approval beforehand. The form pays without one.",
@@ -7999,7 +8079,7 @@
    "valid_from": null
   },
   {
-   "id": 737,
+   "id": 767,
    "entity": "mapping:mileage",
    "attr": "fit",
    "value": "proposed",
@@ -8011,7 +8091,7 @@
    "valid_from": null
   },
   {
-   "id": 738,
+   "id": 768,
    "entity": "mapping:mileage",
    "attr": "kind",
    "value": "mapping",
@@ -8023,7 +8103,7 @@
    "valid_from": null
   },
   {
-   "id": 739,
+   "id": 769,
    "entity": "mapping:mileage",
    "attr": "name",
    "value": "Mileage rate",
@@ -8035,7 +8115,7 @@
    "valid_from": null
   },
   {
-   "id": 740,
+   "id": 770,
    "entity": "mapping:receipt",
    "attr": "fit",
    "value": "held",
@@ -8047,7 +8127,7 @@
    "valid_from": null
   },
   {
-   "id": 741,
+   "id": 771,
    "entity": "mapping:receipt",
    "attr": "hold_reason",
    "value": "statement not in force",
@@ -8059,7 +8139,7 @@
    "valid_from": null
   },
   {
-   "id": 742,
+   "id": 772,
    "entity": "mapping:receipt",
    "attr": "kind",
    "value": "mapping",
@@ -8071,7 +8151,7 @@
    "valid_from": null
   },
   {
-   "id": 743,
+   "id": 773,
    "entity": "mapping:receipt",
    "attr": "name",
    "value": "Receipt threshold",
@@ -8083,7 +8163,7 @@
    "valid_from": null
   },
   {
-   "id": 744,
+   "id": 774,
    "entity": "mapping:receipt",
    "attr": "note",
    "value": "The form matches the $25 rule, but the policy also says $50 and nobody has decided.",
@@ -8095,7 +8175,7 @@
    "valid_from": null
   },
   {
-   "id": 745,
+   "id": 775,
    "entity": "mapping:review",
    "attr": "fit",
    "value": "held",
@@ -8107,7 +8187,7 @@
    "valid_from": null
   },
   {
-   "id": 746,
+   "id": 776,
    "entity": "mapping:review",
    "attr": "hold_reason",
    "value": "nothing built",
@@ -8119,7 +8199,7 @@
    "valid_from": null
   },
   {
-   "id": 747,
+   "id": 777,
    "entity": "mapping:review",
    "attr": "kind",
    "value": "mapping",
@@ -8131,7 +8211,7 @@
    "valid_from": null
   },
   {
-   "id": 748,
+   "id": 778,
    "entity": "mapping:review",
    "attr": "name",
    "value": "Yearly review",
@@ -8143,7 +8223,7 @@
    "valid_from": null
   },
   {
-   "id": 749,
+   "id": 779,
    "entity": "mapping:review",
    "attr": "note",
    "value": "Nothing in the form or the calendar carries the September review.",
@@ -8155,7 +8235,7 @@
    "valid_from": null
   },
   {
-   "id": 750,
+   "id": 780,
    "entity": "target:form-deadline",
    "attr": "expression",
    "value": "Claims older than 60 days are rejected.",
@@ -8167,7 +8247,7 @@
    "valid_from": null
   },
   {
-   "id": 751,
+   "id": 781,
    "entity": "target:form-deadline",
    "attr": "kind",
    "value": "target",
@@ -8179,7 +8259,7 @@
    "valid_from": null
   },
   {
-   "id": 752,
+   "id": 782,
    "entity": "target:form-deadline",
    "attr": "name",
    "value": "Claim age limit",
@@ -8191,7 +8271,7 @@
    "valid_from": null
   },
   {
-   "id": 753,
+   "id": 783,
    "entity": "target:form-deadline",
    "attr": "target_kind",
    "value": "setting",
@@ -8203,7 +8283,7 @@
    "valid_from": null
   },
   {
-   "id": 754,
+   "id": 784,
    "entity": "target:form-local",
    "attr": "expression",
    "value": "Local trips under 50 miles are paid without approval.",
@@ -8215,7 +8295,7 @@
    "valid_from": null
   },
   {
-   "id": 755,
+   "id": 785,
    "entity": "target:form-local",
    "attr": "kind",
    "value": "target",
@@ -8227,7 +8307,7 @@
    "valid_from": null
   },
   {
-   "id": 756,
+   "id": 786,
    "entity": "target:form-local",
    "attr": "name",
    "value": "Local trip rule",
@@ -8239,7 +8319,7 @@
    "valid_from": null
   },
   {
-   "id": 757,
+   "id": 787,
    "entity": "target:form-local",
    "attr": "target_kind",
    "value": "rule",
@@ -8251,7 +8331,7 @@
    "valid_from": null
   },
   {
-   "id": 758,
+   "id": 788,
    "entity": "target:form-mileage",
    "attr": "expression",
    "value": "Mileage rate: 62 cents per mile.",
@@ -8263,7 +8343,7 @@
    "valid_from": null
   },
   {
-   "id": 759,
+   "id": 789,
    "entity": "target:form-mileage",
    "attr": "kind",
    "value": "target",
@@ -8275,7 +8355,7 @@
    "valid_from": null
   },
   {
-   "id": 760,
+   "id": 790,
    "entity": "target:form-mileage",
    "attr": "name",
    "value": "Mileage rate setting",
@@ -8287,7 +8367,7 @@
    "valid_from": null
   },
   {
-   "id": 761,
+   "id": 791,
    "entity": "target:form-mileage",
    "attr": "target_kind",
    "value": "setting",
@@ -8299,7 +8379,7 @@
    "valid_from": null
   },
   {
-   "id": 762,
+   "id": 792,
    "entity": "target:form-receipt",
    "attr": "expression",
    "value": "Receipt upload is required when an expense is over $25.",
@@ -8311,7 +8391,7 @@
    "valid_from": null
   },
   {
-   "id": 763,
+   "id": 793,
    "entity": "target:form-receipt",
    "attr": "kind",
    "value": "target",
@@ -8323,7 +8403,7 @@
    "valid_from": null
   },
   {
-   "id": 764,
+   "id": 794,
    "entity": "target:form-receipt",
    "attr": "name",
    "value": "Receipt upload rule",
@@ -8335,7 +8415,7 @@
    "valid_from": null
   },
   {
-   "id": 765,
+   "id": 795,
    "entity": "target:form-receipt",
    "attr": "target_kind",
    "value": "rule",
@@ -8347,7 +8427,7 @@
    "valid_from": null
   },
   {
-   "id": 766,
+   "id": 796,
    "entity": "mapping:mileage",
    "attr": "fit",
    "value": "clean",
@@ -8359,7 +8439,7 @@
    "valid_from": null
   },
   {
-   "id": 767,
+   "id": 797,
    "entity": "edge:evidence:invented:backs:mapping:deadline",
    "attr": "from",
    "value": "evidence:invented",
@@ -8371,7 +8451,7 @@
    "valid_from": null
   },
   {
-   "id": 768,
+   "id": 798,
    "entity": "edge:evidence:invented:backs:mapping:deadline",
    "attr": "kind",
    "value": "backs",
@@ -8383,7 +8463,7 @@
    "valid_from": null
   },
   {
-   "id": 769,
+   "id": 799,
    "entity": "edge:evidence:invented:backs:mapping:deadline",
    "attr": "rule",
    "value": "set by assistant, careless second pass",
@@ -8395,7 +8475,7 @@
    "valid_from": null
   },
   {
-   "id": 770,
+   "id": 800,
    "entity": "edge:evidence:invented:backs:mapping:deadline",
    "attr": "to",
    "value": "mapping:deadline",
@@ -8407,7 +8487,7 @@
    "valid_from": null
   },
   {
-   "id": 771,
+   "id": 801,
    "entity": "edge:evidence:invented:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "from",
    "value": "evidence:invented",
@@ -8419,7 +8499,7 @@
    "valid_from": null
   },
   {
-   "id": 772,
+   "id": 802,
    "entity": "edge:evidence:invented:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "kind",
    "value": "quoted_from",
@@ -8431,7 +8511,7 @@
    "valid_from": null
   },
   {
-   "id": 773,
+   "id": 803,
    "entity": "edge:evidence:invented:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "rule",
    "value": "set by assistant, careless second pass",
@@ -8443,7 +8523,7 @@
    "valid_from": null
   },
   {
-   "id": 774,
+   "id": 804,
    "entity": "edge:evidence:invented:quoted_from:passage:expense-form.2026-09-28.004",
    "attr": "to",
    "value": "passage:expense-form.2026-09-28.004",
@@ -8455,7 +8535,7 @@
    "valid_from": null
   },
   {
-   "id": 775,
+   "id": 805,
    "entity": "edge:mapping:names-match:satisfies:statement:miles-record",
    "attr": "from",
    "value": "mapping:names-match",
@@ -8467,7 +8547,7 @@
    "valid_from": null
   },
   {
-   "id": 776,
+   "id": 806,
    "entity": "edge:mapping:names-match:satisfies:statement:miles-record",
    "attr": "kind",
    "value": "satisfies",
@@ -8479,7 +8559,7 @@
    "valid_from": null
   },
   {
-   "id": 777,
+   "id": 807,
    "entity": "edge:mapping:names-match:satisfies:statement:miles-record",
    "attr": "rule",
    "value": "set by assistant, careless second pass",
@@ -8491,7 +8571,7 @@
    "valid_from": null
   },
   {
-   "id": 778,
+   "id": 808,
    "entity": "edge:mapping:names-match:satisfies:statement:miles-record",
    "attr": "to",
    "value": "statement:miles-record",
@@ -8831,6 +8911,62 @@
    "requires": "count_in('backs', 'says', 'differs') == 0",
    "message": "a mapping with approved evidence that differs can't be clean: a hold is never a pass",
    "mode": "guard"
+  },
+  {
+   "attr": "result",
+   "from": "(new)",
+   "to": "not run",
+   "requires": "",
+   "message": "",
+   "mode": ""
+  },
+  {
+   "attr": "result",
+   "from": "not run",
+   "to": "passed",
+   "requires": "got == expects and break_got != '' and break_got != expects",
+   "message": "a check passes only when it gives the expected value and its break was shown to give a different one",
+   "mode": ""
+  },
+  {
+   "attr": "result",
+   "from": "failed",
+   "to": "passed",
+   "requires": "got == expects and break_got != '' and break_got != expects",
+   "message": "a check passes only when it gives the expected value and its break was shown to give a different one",
+   "mode": ""
+  },
+  {
+   "attr": "result",
+   "from": "not run",
+   "to": "failed",
+   "requires": "",
+   "message": "",
+   "mode": ""
+  },
+  {
+   "attr": "result",
+   "from": "passed",
+   "to": "failed",
+   "requires": "",
+   "message": "",
+   "mode": ""
+  },
+  {
+   "attr": "result",
+   "from": "passed",
+   "to": "not run",
+   "requires": "",
+   "message": "",
+   "mode": ""
+  },
+  {
+   "attr": "result",
+   "from": "failed",
+   "to": "not run",
+   "requires": "",
+   "message": "",
+   "mode": ""
   }
  ],
  "computed": [
@@ -9001,6 +9137,24 @@
    "name": "cover",
    "label": "Cover",
    "expr": "iff(in_force == '', 'not in force', iff(mappings == 0, 'nothing mapped', iff(clean == mappings, 'clean', 'held or open')))"
+  },
+  {
+   "kind": "check",
+   "name": "verifies",
+   "label": "Verifies",
+   "expr": "out('verifies')"
+  },
+  {
+   "kind": "statement",
+   "name": "checks",
+   "label": "Checks",
+   "expr": "incoming('verifies')"
+  },
+  {
+   "kind": "statement",
+   "name": "proved",
+   "label": "Checks passed",
+   "expr": "count_in('verifies', 'result', 'passed')"
   }
  ],
  "views": [
@@ -9157,6 +9311,17 @@
    "filter": "",
    "sort": "name",
    "extra": "empty=The settings, rules or fields that are meant to satisfy the statements."
+  },
+  {
+   "id": "kit",
+   "label": "Test kit",
+   "kind": "table",
+   "entity_kind": "check",
+   "group_by": "",
+   "columns": "name|verifies|route|expects|got|break_name|break_got|result|~result",
+   "filter": "",
+   "sort": "name",
+   "extra": "empty=Each check with the value it expects, what it gave, and the wrong way it must catch. A check that was never shown failing isn't one."
   }
  ],
  "batches": [
@@ -9738,7 +9903,7 @@
    "name": "read intake",
    "check": "batch is not empty",
    "result": "pass",
-   "detail": "91 rows"
+   "detail": "121 rows"
   },
   {
    "run": "run:dictionary",
@@ -9762,7 +9927,7 @@
    "name": "commit admission unit",
    "check": "all or nothing",
    "result": "pass",
-   "detail": "91 admitted, 0 held"
+   "detail": "121 admitted, 0 held"
   }
  ],
  "docs": {

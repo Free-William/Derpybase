@@ -1,0 +1,13 @@
+entity,attr,value
+check:no-break,kind,check
+check:no-break,name,Quarter rate with no break written
+check:no-break,route,second route
+check:no-break,expects,437.5
+check:no-break,got,437.5
+check:no-break,result,not run
+check:no-break,->verifies,statement:req-03
+check:born-passed,kind,check
+check:born-passed,name,A check that says it passed
+check:born-passed,expects,7
+check:born-passed,result,passed
+check:born-passed,->verifies,statement:req-01

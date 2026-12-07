@@ -14,4 +14,4 @@ command,"python modules/paper-trail/paper_trail.py build --pack modules/trace/pa
 tests,"python modules/trace/test_trace.py"
 status_design,proposed
 status_source,first pass
-status_run,"checks pass in a cloud container on one invented example"
+status_run,"checks pass in a cloud container on two invented examples"

@@ -15,14 +15,14 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import paper_trail  # noqa: E402
 
 
-def steps(src, out, pack):
+def steps(src, out, pack, commands=None):
     here = os.getcwd()
     os.chdir(src)   # steps name their files relative to the sample
     try:
         with open("steps.csv", newline="", encoding="utf-8") as f:
             for step in csv.DictReader(f):
                 if step["command"] == "start_from":   # another sample's steps first: a stack's sample builds on the one below
-                    steps(os.path.abspath(step["args"]), out, pack)
+                    steps(os.path.abspath(step["args"]), out, pack, commands)
                     os.chdir(src)
                     continue
                 args = []
@@ -32,26 +32,29 @@ def steps(src, out, pack):
                             args += list(dict.fromkeys(r["entity"] for r in csv.DictReader(g)))
                     else:
                         args.append(a)
-                code = paper_trail.main([step["command"]] + args + ["--dir", out, "--at", step["at"]] +
-                                        (["--pack", pack] if pack else []))
+                tail = ["--dir", out, "--at", step["at"]] + (["--pack", pack] if pack else [])
+                if step["command"] in (commands or {}):   # a command a pack higher in the stack brings, such as prove
+                    code = commands[step["command"]](args + tail)
+                else:
+                    code = paper_trail.main([step["command"]] + args + tail)
                 if code not in (0, 1):
                     raise SystemExit("step failed: %s %s" % (step["command"], step["args"]))
     finally:
         os.chdir(here)
 
 
-def run(sample, out, pack=None):
+def run(sample, out, pack=None, commands=None):
     """sample: a folder name beside this file, or any folder with a steps.csv. pack: a pack that extends Paper Trail."""
     src = os.path.join(HERE, sample) if not os.path.isabs(sample) else sample
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    steps(src, out, pack)
+    steps(src, out, pack, commands)
     return out
 
 
-def commit(src, pack=None):
+def commit(src, pack=None, commands=None):
     """The committed sample: rows.csv and the page beside the inputs."""
-    out = run(src, os.path.join(src, "store"), pack)
+    out = run(src, os.path.join(src, "store"), pack, commands)
     shutil.copy(os.path.join(out, "rows.csv"), os.path.join(src, "rows.csv"))
     shutil.rmtree(os.path.join(src, "out"), ignore_errors=True)
     shutil.copytree(os.path.join(out, "out"), os.path.join(src, "out"))

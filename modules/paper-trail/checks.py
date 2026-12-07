@@ -33,12 +33,12 @@ def refused(fn, *a):
     return ""
 
 
-def built(sample, pack=None, name=None):
+def built(sample, pack=None, name=None, commands=None):
     """Run a sample's steps through the door into a scratch folder; check the committed rows.csv is what they give.
     Returns (folder, data, entities with computed fields)."""
     pack = pack or pt.PACK
     name = name or os.path.basename(sample)
-    out = make_samples.run(sample, os.path.join(TMP, name), pack)
+    out = make_samples.run(sample, os.path.join(TMP, name), pack, commands)
     with open(os.path.join(out, "rows.csv"), encoding="utf-8") as a, open(os.path.join(sample, "rows.csv"), encoding="utf-8") as b:
         check(a.read() == b.read(), "%s: the committed rows.csv is exactly what its steps.csv produces through the door" % name)
     conn, data = rowapp.build(pack, out)

@@ -1,5 +1,5 @@
 attr,meaning,type,unit,allowed,blank_meaning,owner
-kind,What sort of thing this row is about,code,,document|revision|passage|statement|question|target|mapping|evidence|dataset|column|report,,Paper Trail
+kind,What sort of thing this row is about,code,,document|revision|passage|statement|question|target|mapping|evidence|check|dataset|column|report,,Paper Trail
 target_kind,What sort of thing was built to satisfy a statement,code,,setting|rule|control|budget line|feature|other|semantic field|visual,,whoever built it
 property,Which property of the fit a piece of evidence speaks to,code,,meaning|grain|unit|period anchor|filters,,the reader
 hold_reason,Why a mapping is held,code,,definition mismatch|same name different meaning|nothing built|statement not in force|not decided|grain mismatch|period anchor mismatch|relationship not shown|missing filter|built on a held field,it isn't held,the desk

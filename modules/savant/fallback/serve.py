@@ -3,7 +3,7 @@
 """The savant as a local, no-download model for Studio's Ask box (EXPERIMENT).
 
 Speaks the same OpenAI-shaped protocol the Ask box uses for any provider: POST /v1/chat/completions with a system
-message (the contract + the field list: one 'id | role | name | grain | meaning' line per field) and a user message
+message (the contract + the field list: one 'id | role | name | grain | approval | meaning' line per field) and a user message
 (the question). It answers with ONE JSON object in choices[0].message.content:
 
   {"title": ..., "tiles": [{"title", "rows": [dimension ids], "vals": [measure ids], "viz", "why", "topN"?, "sort"?}],
@@ -32,7 +32,7 @@ sys.path[:0] = [os.path.join(os.path.dirname(HERE), "questions"), os.path.join(o
 import questions as Q  # noqa: E402
 
 MEASURE_ROLES = {"measure", "metric", "value"}
-DIM_ROLES = {"dimension", "attribute", "date", "time", "category", "key", "fk"}
+DIM_ROLES = {"dimension", "attribute", "date", "time", "category"}
 ASKER = None
 
 
@@ -44,10 +44,13 @@ def asker():
 
 
 def fields_from_prompt(text):
-    """Field lines 'id | role | name | grain | meaning' (extra or missing trailing parts tolerated)."""
+    """Field lines 'id | role | name | grain | approval | meaning' (Studio's Ask box) or the five-column shape without
+    approval: the last column is the meaning. Roles other than measure and the dimension kinds (e.g. 'filter') are
+    left out, since the Ask box offers them neither as rows nor as vals."""
     fields = []
     for line in text.splitlines():
-        parts = [p.strip() for p in line.strip().strip("-* ").split("|")]
+        # a column break is a '|' with a space on either side; value lists inside a meaning use a bare 'A|B'
+        parts = [p.strip() for p in re.split(r"\s+\|\s*|\s*\|\s+", line.strip().strip("-* "))]
         if len(parts) < 3 or not parts[0] or " " in parts[0]:
             continue
         role = parts[1].lower()
@@ -55,7 +58,7 @@ def fields_from_prompt(text):
         if not kind:
             continue
         f = {"subject": parts[0], "kind": kind, "caption": parts[2] or parts[0],
-             "description": parts[4] if len(parts) > 4 else ""}
+             "description": parts[-1] if len(parts) > 3 else ""}
         vals = re.search(r"(?:values?|allowed)\s*[:=]\s*(.+)$", f["description"], re.I)
         f["values"] = [v.strip() for v in re.split(r"[|,]", vals.group(1))] if vals else []
         fields.append(f)

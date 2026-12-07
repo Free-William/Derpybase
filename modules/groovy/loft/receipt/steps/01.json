@@ -1,0 +1,549 @@
+{
+ "n": 1,
+ "title": "A mixer",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "inserts": 3,
+  "params": 8,
+  "routes": 24,
+  "strips": 13
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "strips",
+    "row": {
+     "strip": "kick",
+     "name": "Kick",
+     "kind": "channel",
+     "color": "#b8401f",
+     "order": "1",
+     "level": "0.85",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "snare",
+     "name": "Snare",
+     "kind": "channel",
+     "color": "#9a5a00",
+     "order": "2",
+     "level": "0.7",
+     "pan": "-0.1",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "clap",
+     "name": "Clap",
+     "kind": "channel",
+     "color": "#7d6a00",
+     "order": "3",
+     "level": "0.6",
+     "pan": "0.15",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "hat",
+     "name": "Hat",
+     "kind": "channel",
+     "color": "#2e7a3c",
+     "order": "4",
+     "level": "0.55",
+     "pan": "0.3",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "ohat",
+     "name": "Open hat",
+     "kind": "channel",
+     "color": "#1d7468",
+     "order": "5",
+     "level": "0.5",
+     "pan": "-0.3",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "shaker",
+     "name": "Shaker",
+     "kind": "channel",
+     "color": "#22689e",
+     "order": "6",
+     "level": "0.45",
+     "pan": "0.4",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "bass",
+     "name": "Bass",
+     "kind": "channel",
+     "color": "#5b45c9",
+     "order": "7",
+     "level": "0.75",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "chords",
+     "name": "Chords",
+     "kind": "channel",
+     "color": "#93378a",
+     "order": "8",
+     "level": "0.6",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "lead",
+     "name": "Lead",
+     "kind": "channel",
+     "color": "#bd2f63",
+     "order": "9",
+     "level": "0.65",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "drums",
+     "name": "Drums",
+     "kind": "group",
+     "color": "#8a4a1a",
+     "order": "10",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "music",
+     "name": "Music",
+     "kind": "group",
+     "color": "#6a3a8a",
+     "order": "11",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "echo",
+     "name": "Echo",
+     "kind": "send",
+     "color": "#2a6a8a",
+     "order": "12",
+     "level": "0.6",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "room",
+     "name": "Room",
+     "kind": "send",
+     "color": "#3a7a6a",
+     "order": "13",
+     "level": "0.6",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "kick",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "snare",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "clap",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "hat",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "ohat",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "shaker",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "bass",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "chords",
+     "to": "music",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "lead",
+     "to": "music",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "drums",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "music",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "echo",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "room",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "snare",
+     "to": "echo",
+     "kind": "send",
+     "amount": "0.15"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "clap",
+     "to": "echo",
+     "kind": "send",
+     "amount": "0.15"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "chords",
+     "to": "echo",
+     "kind": "send",
+     "amount": "0.15"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "lead",
+     "to": "echo",
+     "kind": "send",
+     "amount": "0.2"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "snare",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.2"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "clap",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.2"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "chords",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.2"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "lead",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.2"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "hat",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.08"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "ohat",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.08"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "shaker",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.08"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "echo",
+     "slot": "1",
+     "unit": "delay",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "echo#1",
+     "param": "steps",
+     "value": "3"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "echo#1",
+     "param": "feedback",
+     "value": "0.35"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "echo#1",
+     "param": "tone",
+     "value": "3500"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "echo#1",
+     "param": "mix",
+     "value": "1"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "room",
+     "slot": "1",
+     "unit": "reverb",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#1",
+     "param": "seconds",
+     "value": "1.6"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#1",
+     "param": "mix",
+     "value": "1"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "master",
+     "slot": "1",
+     "unit": "limit",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "threshold",
+     "value": "-3"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "release",
+     "value": "0.2"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

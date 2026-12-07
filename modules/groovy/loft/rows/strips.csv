@@ -1,0 +1,17 @@
+strip,name,kind,color,order,level,pan,mute,solo,low,mid,high
+kick,Kick,channel,#b8401f,1,0.9,0,0,0,0,0,0
+snare,Snare,channel,#9a5a00,2,0.75,-0.1,0,0,0,0,0
+clap,Clap,channel,#7d6a00,3,0.6,0.15,0,0,0,0,0
+hat,Hat,channel,#2e7a3c,4,0.5,0.3,0,0,0,0,0
+ohat,Open hat,channel,#1d7468,5,0.45,-0.3,0,0,0,0,0
+shaker,Shaker,channel,#22689e,6,0.45,0.4,0,0,0,0,0
+bass,Bass,channel,#5b45c9,7,0.8,0,0,0,0,0,0
+chords,Chords,channel,#93378a,8,0.55,-0.2,0,0,0,0,0
+lead,Lead,channel,#bd2f63,9,0.6,0.2,0,0,0,0,0
+keys,Keys,channel,#0f7a8c,10,0.62,0.25,0,0,0,0,0
+pad,Pad,channel,#6a5a2c,11,0.5,-0.15,0,0,0,0,0
+drums,Drums,group,#8a4a1c,20,0.9,0,0,0,0,0,0
+music,Music,group,#5b45c9,21,0.85,0,0,0,0,0,0
+echo,Echo,send,#1d7468,22,0.7,0,0,0,0,0,0
+room,Room,send,#22689e,23,0.7,0,0,0,0,0,0
+master,Master,master,#33333c,24,0.85,0,0,0,0,0,0

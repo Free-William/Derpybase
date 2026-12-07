@@ -1,0 +1,3 @@
+instrument,name,kind,channel
+tine_keys,Tine keys,sampler,tine
+glass_pad,Glass pad,sampler,pad

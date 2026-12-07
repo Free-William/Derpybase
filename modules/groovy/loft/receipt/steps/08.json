@@ -1,0 +1,158 @@
+{
+ "n": 8,
+ "title": "Movement",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "automation": 12,
+  "params": 3
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "1",
+     "value": "250"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "17",
+     "value": "2000"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "18",
+     "value": "350"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "20",
+     "value": "350"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "21",
+     "value": "9000"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "29",
+     "value": "9000"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "31",
+     "value": "2500"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "33",
+     "value": "200"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:pad",
+     "param": "level",
+     "bar": "1",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:pad",
+     "param": "level",
+     "bar": "5",
+     "value": "0.5"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:pad",
+     "param": "level",
+     "bar": "29",
+     "value": "0.5"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:pad",
+     "param": "level",
+     "bar": "33",
+     "value": "0"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "loop"
+    },
+    "to": {
+     "value": "1"
+    }
+   },
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "loop_from"
+    },
+    "to": {
+     "value": "21"
+    }
+   },
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "loop_to"
+    },
+    "to": {
+     "value": "28"
+    }
+   }
+  ],
+  "remove": []
+ }
+}

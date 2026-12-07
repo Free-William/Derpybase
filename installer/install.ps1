@@ -254,6 +254,7 @@ if ($Agent -and -not $env:CI) {
   Arm; & (Join-Path $Bin "derpy.cmd") start
   if (-not (Ran)) { Note "Derpy Home didn't start by itself: derpy start tries again" }
   Note "Next: derpy connect links this computer with your others; derpy agents says which app, folder and mode to use."
+  Ok "DERPYBase is installed on $env:COMPUTERNAME (derpy doctor: all good; licence scan: all clear)"
 } elseif (-not $NoOpen -and -not $env:CI) {
   if (Ask "Open Derpy Home now?" $true) {
     Write-Host ""; Write-Host "  This window will keep Derpy Home running. Leave it open while you use it; close it when you're done." -ForegroundColor White

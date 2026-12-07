@@ -1,0 +1,5 @@
+draft,name,shafts,treadles,max_float,ends,picks,about
+twill,Plain 2/2 twill,4,4,3,48,48,"The classic diagonal: four shafts, four treadles, each pick lifts two shafts"
+dogtooth,Dogtooth check,4,4,3,48,48,"The same twill, with four dark and four light threads in both directions"
+sett,Hillside sett,4,4,3,64,64,An invented tartan: a mirrored stripe count in warp and weft over the twill
+star,Jacquard star,32,32,3,32,32,"Every end on its own shaft, so the tie-up is the picture: damask, one face for the star and the other for the ground"

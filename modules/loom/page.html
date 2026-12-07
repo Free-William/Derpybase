@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by modules/loom/build.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loom: cloth made of rows</title>
+<style>/*FEELCSS*/</style>
+<style>/*LOOMCSS*/</style>
+</head>
+<body>
+<a class="lm-skip" href="#lm-draft">Skip to the draft</a>
+<header>
+  <span class="logo">Loom <small>cloth made of rows</small></span>
+  <div class="lm-transport" role="group" aria-label="Weaving">
+    <button type="button" class="lm-play" data-act="weave" aria-pressed="false">▶ Weave</button>
+    <label class="lm-num" title="How many picks the loom weaves a second">Speed <input type="range" data-speed min="4" max="40" step="1" value="14"> <output data-speedout>14/s</output></label>
+    <span class="lm-undo"><button type="button" data-act="undo" title="Undo the last change (Ctrl+Z): writes the opposite rows" aria-label="Undo">↶</button></span>
+    <button type="button" data-act="download" title="Every table as CSV rows, in one file">Download rows</button>
+  </div>
+  <span class="sp"></span>
+</header>
+<main class="lm-main">
+  <section class="lm-panel lm-pick" aria-label="Drafts and yarns">
+    <div class="lm-drafts" role="radiogroup" aria-label="Draft"></div>
+    <div class="lm-yarns" role="radiogroup" aria-label="Yarn to paint with"></div>
+  </section>
+  <section class="lm-panel lm-draftwrap" aria-label="The draft">
+    <h2>The draft <small data-about></small></h2>
+    <p class="lm-hint">Top: the <b>threading</b> (which shaft each warp end goes through). Right: the <b>tie-up</b> (which shafts each treadle lifts) and the <b>treadling</b> (which treadle each pick presses). Middle: the <b>cloth</b>, which is nothing but those three tables joined. Click or drag to change a row; click the cloth to flip the tie-up that decides it; paint the coloured strips with the yarn you picked.</p>
+    <div class="lm-canvaswrap"><canvas id="lm-draft" tabindex="0" aria-label="Weaving draft. Arrow keys move between cells, Space or Enter changes the row under the cursor." aria-describedby="lm-cellsay"></canvas><div class="lm-tip" role="tooltip" hidden></div></div>
+    <p class="lm-cellsay" id="lm-cellsay" aria-live="polite"></p>
+  </section>
+  <section class="lm-panel lm-boltwrap" aria-label="The cloth">
+    <h2>The cloth <small>the draft, woven and repeated</small></h2>
+    <canvas class="lm-bolt" aria-hidden="true"></canvas>
+    <div class="lm-join" aria-live="polite"></div>
+  </section>
+  <section class="lm-panel lm-break" aria-label="Try to break it">
+    <h2>Try to break it <small>every check is a row of checks.csv</small></h2>
+    <label class="lm-gate"><input type="checkbox" data-gate checked> <span><b>Gate on</b>: a change that breaks a check is held, and the cloth stays as it was</span></label>
+    <div class="lm-breaks"></div>
+    <div class="lm-holdcard" role="alert" hidden></div>
+    <div class="lm-open" hidden></div>
+  </section>
+  <section class="lm-panel lm-ledger" aria-label="Rows written">
+    <h2>Rows written <small>every change is a batch of rows</small></h2>
+    <ol class="lm-batches" reversed></ol>
+  </section>
+</main>
+<script>/*FEELJS*/</script>
+<script>/*ROWS*/</script>
+<script>/*GATE*/</script>
+<script>/*LOOMJS*/</script>
+</body>
+</html>

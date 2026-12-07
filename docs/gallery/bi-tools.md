@@ -6,9 +6,9 @@ Power BI and Tableau: what Studio exports, and modules that work on the Tableau 
 
 ## See what survives, before you export
 
-<img src="../images/flex-motion-what-survives.gif" width="720" alt="Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost.">
+<img src="../images/flex-motion-what-survives.gif" width="720" alt="Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost.**
+**Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 Studio exports native Power BI and Tableau files. Before you export, this panel lists every cue Studio draws and what becomes of it in each tool, so nothing is lost silently.
 

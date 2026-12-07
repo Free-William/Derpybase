@@ -1,0 +1,3 @@
+{"dataset": {"dataset": "thesession-tunes", "title": "TheSession.org tunes (ABC)", "publisher": "TheSession.org (Jeremy Keith)", "landing": "https://thesession.org/",
+ "url": "https://raw.githubusercontent.com/adactio/TheSession-data/main/csv/tunes.csv", "format": "csv", "licence": "TheSession-no-LLM",
+ "credit": "TheSession.org", "place": "world", "about": "About 155,000 settings of traditional tunes in ABC notation. Its licence forbids processing with LLM tools, so the library refuses it", "found_by": "claude-opus-5.5"}}

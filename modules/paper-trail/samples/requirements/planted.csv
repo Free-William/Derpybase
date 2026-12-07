@@ -1,0 +1,16 @@
+entity,attr,value
+statement:bad-paraphrase,kind,statement
+statement:bad-paraphrase,statement_kind,requirement
+statement:bad-paraphrase,ref,REQ-01
+statement:bad-paraphrase,quote,Show ED visits per 1000 members each month.
+statement:bad-paraphrase,about,ED visit rate
+statement:bad-paraphrase,status,stated
+statement:bad-paraphrase,->read_from,passage:sunny-hollow-requirements.r2.005
+statement:bad-wish,kind,statement
+statement:bad-wish,statement_kind,requirement
+statement:bad-wish,quote,Pharmacy claims are not part of this release.
+statement:bad-wish,about,scope
+statement:bad-wish,status,confirmed
+statement:bad-wish,->read_from,passage:sunny-hollow-requirements.r2.010
+statement:req-03,status,confirmed
+question:admitted-visits,standing,answered

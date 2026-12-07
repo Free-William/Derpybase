@@ -1,0 +1,19 @@
+attr,meaning,type,unit,allowed,blank_meaning,owner
+kind,What sort of thing this row is about,code,,document|revision|passage|statement|question,,Paper Trail
+name,What people call it,text,,,,whoever supplied it
+doc_type,What sort of document it is,code,,requirements|policy|contract|handbook|notes|interface|mockup|other,,whoever supplied it
+owner,The person or team who answers for it,text,,,nobody named,whoever supplied it
+file,The file a revision was read from,text,,,,the loader
+fingerprint,"The SHA-256 of the file as received, so a changed copy is never mistaken for the same one",text,,,,the loader
+saved,The day the revision says it was written or saved,date,,,the copy carries no date,whoever supplied it
+received,The day this copy arrived,date,,,,the loader
+where,"Where in the revision a passage sits, in words a reader can follow",text,,,,the loader
+text,The words of a passage exactly as they were read,text,,,,the loader
+statement_kind,What a statement is,code,,requirement|policy|obligation|definition|decision|ask,,the reader
+ref,"The document's own label for a statement, such as REQ-01. A label is not an identity: a new revision may renumber",text,,,the document gives it no label,the reader
+quote,The statement's exact words,text,,,,the reader
+about,"What a statement is about, in a word or two, so statements on one subject can be put side by side",text,,,,the reader
+status,Where a statement stands,code,,stated|confirmed|in dispute|superseded|withdrawn,,the desk
+asks,What a question asks,text,,,,the reader
+answer,The answer someone outside gave,text,,,not answered yet,whoever answered
+standing,Where a question stands,code,,open|answered,,the desk

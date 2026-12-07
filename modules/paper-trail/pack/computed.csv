@@ -1,0 +1,17 @@
+kind,name,label,expr
+revision,document,Document,out('revision_of')
+revision,passages,Passages,incoming('part_of')
+document,revisions,Revisions,incoming('revision_of')
+passage,revision,Revision,out('part_of')
+passage,drawn,Statements drawn from it,incoming('read_from')
+passage,reading,Reading,"iff(drawn > 0, 'quoted', 'read, nothing drawn')"
+statement,passage,Passage,out('read_from')
+statement,revision,Revision,"get(passage, 'revision')"
+statement,read_at,Where it was read,"concat(get(revision, 'name'), ', ', get(passage, 'where'))"
+statement,confirmed_by,Confirmed by,incoming('confirms')
+statement,rivals,Disagrees with,incoming('disputes') + count_out('disputes')
+statement,replaced_by,Replaced by,incoming('replaces')
+statement,questions,Open questions,"count_in('asks_about', 'standing', 'open')"
+statement,in_force,In force,"iff(status == 'stated' or status == 'confirmed', 'yes', '')"
+revision,statements,Statements,"sum_in('part_of', 'drawn')"
+question,subject,About,out('asks_about')

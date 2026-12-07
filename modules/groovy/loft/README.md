@@ -244,7 +244,8 @@ how it is meant to sound. Each song's `held.csv` counts what could not be kept: 
 parts doubled in the file and kept once, one-pitch sweeps, automation and effects. Nobody has listened to these
 renditions yet; they were checked against the authors' recordings by measurement, which is how an octave error in the
 first import was found and fixed. None of the three artists has a picture of their own on the pages we found, so the picture is a
-cover drawn from the song's own clips with their initials; a `thumbnail` link in the credits row replaces it.
+cover drawn from the song's own clips with their initials; a `thumbnail` link in the credits row replaces it. A `video` link (the artist's own music video, a public interview or
+their music page, linked and never copied) adds "See the artist in their own video" to the card.
 
 ## What the page replays
 

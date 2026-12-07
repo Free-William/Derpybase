@@ -39,6 +39,7 @@ function show(o){ o = o || {}; const c = o.song ? by(o.song) : now(); close();
       h('button.cr-x', {type: 'button', 'aria-label': 'Close', text: '×', onclick: close})),
     o.brief ? null : h('p.cr-cheer', {text: c.cheer}), factEl,
     o.brief ? null : h('div.cr-links', {}, link('Hear and get the original', c.source_url), c.artist_url && c.artist_url !== c.source_url ? link('The artist\'s own words', c.artist_url) : null, link('Licence: ' + c.licence, c.licence_url),
+      c.video ? link(c.video_says || 'See the artist in their own video', c.video) : null,   // only their own music videos, public interviews or music pages, linked and never copied
       F.length > 1 ? h('button', {type: 'button', text: 'Another one', onclick: () => { at[c.song] = (at[c.song] + 1) % F.length; put(F[at[c.song]]); }}) : null),
     o.brief ? null : h('p.cr-changes', {text: c.changes}));
   (document.querySelector('.lf-app') || document.body).appendChild(el); if (o.brief) hideT = setTimeout(close, 9000); return el; }

@@ -109,6 +109,24 @@ edited, so a module's own tests still find its CSS in the page byte for byte.
 
 Chart marks keep their data colours in every theme. A theme changes the room, not the data.
 
+## Work styles
+
+A work style is one row in `work_styles.csv` that names a theme, an Adapt workspace (`adapt/workspaces.csv`), the two Adapt presentations (tool buttons and the Tools bar) and a spacing. People pick how they like to work rather than a colour alone, and the adaptive layer starts from that style. `styles.js` only reads the rows and hands each value to the piece that owns it; the Feel menu lists the styles above the themes, and `studio.html?style=<id>` opens one without saving it (for recorders and gallery clips).
+
+| Style | Theme | Workspace, buttons, Tools bar | Spacing | Suits |
+| --- | --- | --- | --- | --- |
+| Studio default | Studio | Everything out, words, guide | regular | How Studio ships |
+| Deep focus | Ink (new) | Focus, icons, grid | compact | Heads-down building, fewest controls at rest |
+| Cockpit | Terminal (new) | Everything out, both, grid | compact | Every tool in view |
+| Presenter | Stage (new) | Focus, words, guide | roomy | Building live in front of a room |
+| Learner | Chalkboard (new) | Everything out, words, guide | roomy | Students and first-week users |
+| Storyteller | Paper | Focus, words, guide | regular | Writing a report or a data story |
+| Ledger | Ledger (new) | Everything out, words, guide | compact | People coming from spreadsheets |
+| Night owl | Night shift | Focus, icons, grid | regular | Late work in low light |
+| Playful | 8-bit | Focus, icons, grid | regular | Idle time and demos |
+
+Choosing another theme afterwards keeps the layout and makes the style your own. Every style passes `FEEL.audit` with no contrast failures on Dashboard, Build and Flows (`node feel/test_styles.js`). Open: a colour-blind-safe style needs the chart palette as rows first.
+
 ## Accessibility
 
 - **Reduced motion.** The system setting, or "Less motion" in the menu, removes everything that moves: lines, rings,

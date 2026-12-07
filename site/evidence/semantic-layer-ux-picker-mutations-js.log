@@ -13,8 +13,8 @@ caught   / opens the palette while picking · / while picking focuses the layer 
 caught   Escape does not close the picker · the first Escape clears the search and keeps the picker open {"open":true,"q":"","rows":44,"msg":"The whole la
 caught   Escape closes the picker even with a search typed · the first Escape clears the search and keeps the picker open {"open":false,"q":"zzqx","rows":0,"msg":"16 of 38
 caught   the empty search offers no way out · a search with no match says so, suggests a meaning, and offers to clear it and drop the filters {"text":"No fi
-caught   the pick step ignores prefers-reduced-motion · reduced motion: the replay's pick step skips the typing and is short {"rm":{"a":"none","dt":2264},"tFull":2325
-caught   the tick pulse plays under reduced motion · reduced motion: a tick does not pulse {"a":"pkpulse","dt":356.30000000074506}
+caught   the pick step ignores prefers-reduced-motion · reduced motion: the replay's pick step skips the typing and is short {"rm":{"a":"none","dt":2265.199999999255}
+caught   the tick pulse plays under reduced motion · reduced motion: a tick does not pulse {"a":"pkpulse","dt":342.70000000018626}
 caught   the mute is not remembered · the sound switch turns sound on, shared with the snap sound, and saves it {"store":"off","cap":"♪ piece untick
 caught   a sound plays without its caption · each sound shows its caption {"store":"on","cap":"","snap":true,"pressed":"true"}
 caught   the AI build skips the pick step · the AI build picks the pieces it needs into the project, shown ticked first {"had":[false,false],"now":[false,

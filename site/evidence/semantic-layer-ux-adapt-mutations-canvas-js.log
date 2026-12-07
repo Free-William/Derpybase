@@ -1,0 +1,21 @@
+$ (cd semantic-layer/ux && node adapt/mutations_canvas.js)
+# exit 0
+caught   a refused move is made anyway
+caught   a move skips the gates
+caught   tools that share a fold move alone
+caught   a tool with no fold can be sent to the bar
+caught   the ghost is the change
+caught   no ghost on buttons
+caught   a drag is also a press
+caught   cards never lock
+caught   Esc closes every card at once
+caught   chips ignore peeks.csv
+caught   gates fire with reduced motion
+caught   X-ray takes presses
+caught   X-ray is silent
+caught   a quick Alt flashes X-ray
+caught   the wheel zooms the wrong way
+caught   marks do not show use
+caught   undoing a fold forgets the home you set
+17 of 17 mutations caught
+

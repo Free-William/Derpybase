@@ -40,6 +40,8 @@ const over = k => [...holds(k), E[k].tab].some(e => { const r = e.getBoundingCli
 const kept = k => E[k].pin || dragging || menuOpen() || byKeys(k);
 function show(k, on, pin){
   const e = E[k]; clearTimeout(e.t); e.t = 0; e.open = !!on; e.pin = !!(on && pin);
+  // two open at once cover each other and the chart's own bar: opening one puts the other away, unless a drag needs both
+  if (on && !dragging) for (const o in E) if (o !== k && E[o].open && !E[o].pin) show(o, false);
   body.classList.toggle('shl-' + k, e.open);
   e.tab.setAttribute('aria-expanded', String(e.open)); e.tab.setAttribute('aria-pressed', String(e.pin));
   e.tab.title = e.row.about + (e.pin ? ' (kept open: press to put it away)' : e.open ? ' (press to keep it open)' : '');
@@ -135,8 +137,9 @@ function cockpit(on){
   try {
     if (on){
       const was = store.get() || {drawer: !!state.drawer, dock: !!(A && A.S.dock), open: !!(A && A.S.open)}; store.set(was);
-      if (!state.drawer) openDrawer(true);
-      if (A && !A.S.dock){ A.S.dock = true; A.open(true, false); }
+      const room = innerWidth >= +F.token('shell', 'wide-min', 1400);   // the two side lists join only where there is room for them beside the chart
+      if (!state.drawer && room) openDrawer(true);
+      if (A && !A.S.dock && room){ A.S.dock = true; A.open(true, false); }
     } else {
       const was = store.get(); store.set(null); if (!was) return;
       if (!!state.drawer !== was.drawer) openDrawer(was.drawer);

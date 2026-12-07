@@ -76,7 +76,8 @@ function elOf(id){
 const shown = e => !!e && e.getClientRects().length > 0;
 const rect = e => { const r = e.getBoundingClientRect(); return {x: r.left, y: r.top, w: r.width, h: r.height}; };
 const inside = (p, r) => r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
-const active = () => typeof state !== 'undefined' && state.tab === 'build' && innerWidth >= tune('min_width', 1000) && !body.classList.contains('dfull');
+const staged = () => body.getAttribute('data-fm-shell') === 'stage';   // Stage keeps the panels behind its two edge tabs, so nothing is carried there
+const active = () => typeof state !== 'undefined' && state.tab === 'build' && innerWidth >= tune('min_width', 1000) && !body.classList.contains('dfull') && !staged();
 // the column of the window the Build page stands in, from under the header to the window's foot
 function frame(){
   const pane = $('.pane.center'), main = $('.main'); if (!pane || !main) return null;
@@ -333,7 +334,7 @@ function track(){
 function arrange(on, byKey){
   if (OFF) return false;
   on = on == null ? !S.arrange : !!on;
-  if (on && !active()){ note(typeof state !== 'undefined' && state.tab === 'build' ? 'The window is too narrow to arrange panels' : 'Arrange works on the Build tab'); return false; }
+  if (on && !active()){ note(typeof state === 'undefined' || state.tab !== 'build' ? 'Arrange works on the Build tab' : staged() ? 'The Stage layout keeps its panels at the edges. Pick another layout (Forms) to arrange them' : 'The window is too narrow to arrange panels'); return false; }
   if (on === S.arrange) return on;
   if (!on){ if (S.kb) kbCancel(true); if (S.drag) endDrag(null, true); }
   S.arrange = on; calmClass(); body.classList.toggle('mvarrange', on); hud.hidden = !on; layer.hidden = !on; hideHover();
@@ -629,6 +630,7 @@ if (typeof window.switchTab === 'function'){
   const bt = window.switchTab;
   window.switchTab = function(t){ if (t !== 'build'){ if (S.arrange) arrange(false); hideHover(); pill.hidden = true; } const r = bt.apply(this, arguments); try { layout(); } catch (e) {} return r; };
 }
+if (window.FORMS.on) window.FORMS.on(f => { if (f !== 'shell') return; requestAnimationFrame(() => { try { relayout(); } catch (e) {} if (S.arrange && !active()) arrange(false); }); });
 let rz = 0; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { try { relayout(); } catch (e) {} if (S.arrange && !active()) arrange(false); }); });
 // strips that come and go (the Tools strip) or are redrawn are placed again as soon as they appear
 const bp = $('#buildpane');

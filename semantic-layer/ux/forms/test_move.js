@@ -517,7 +517,18 @@ const BOXES = ['header', '.pane.left', '.pane.center', '#buildpane>.bar', '#buil
   await p.context().close();
 
   check('no page errors', errs.length === 0, errs);
+  // ---- the Stage layout keeps its panels behind edge tabs: nothing is carried there, and saved moves wait at home
+  { const c = await b.newContext({viewport: {width: 1440, height: 900}}); const q = await c.newPage(); const er = []; q.on('pageerror', e => er.push(e.message));
+    await q.goto(URL + '#build'); await q.waitForFunction(() => window.FORMS && FORMS.move); await q.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
+    await q.evaluate(() => FORMS.move.place('sentence', 'bottom')); await q.waitForTimeout(400);
+    await q.evaluate(() => FORMS.set('shell', 'stage')); await q.waitForTimeout(500);
+    const st = await q.evaluate(() => ({arr: FORMS.move.arrange(true), frames: document.querySelectorAll('.mvframe').length, pane: document.getElementById('buildpane').getBoundingClientRect().width, box: document.getElementById('vizbox').getBoundingClientRect().width, kept: FORMS.move.where('sentence')}));
+    check('stage: Arrange is refused with a reason, and no outlines are drawn', st.arr === false && st.frames === 0, st);
+    check('stage: the chart keeps the page (a saved move does not squeeze it)', st.pane > 1200 && st.box > 1200, st);
+    await q.evaluate(() => FORMS.set('shell', 'desk')); await q.waitForTimeout(500);
+    check('stage: back on desk the saved move is where it was left', await q.evaluate(() => { const w = FORMS.move.where('sentence'); return (w && (w.zone || w)) === 'bottom' || JSON.stringify(w).includes('bottom'); }), st.kept);
+    check('stage: no page errors', er.length === 0, er.slice(0, 2)); await c.close(); }
   await b.close();
-  console.log(`${n - failed.length} of ${n} checks pass`);
+    console.log(`${n - failed.length} of ${n} checks pass`);
   process.exit(failed.length ? 1 : 0);
 })();

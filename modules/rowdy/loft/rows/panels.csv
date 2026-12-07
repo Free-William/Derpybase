@@ -1,0 +1,9 @@
+panel,title,area,order,key,tables,about
+browser,Browser,left,1,b,patterns|samples|instruments|units|sounds,Everything you can drag into the song. Each folder is a table
+arrange,Arrangement,main,1,a,tracks|clips|automation,Tracks down the side and bars across. A clip is one row: a track playing a pattern for some bars
+mixer,Mixer,dock,1,m,strips|routes|inserts,One strip per channel and bus. Level pan and tone are columns and effects are insert rows
+instrument,Instrument,dock,2,i,instruments|zones|samples|partials|params|controls,A sampler whose samples are recipes of partials. Every dial is a control row and a params row
+routing,Routing,dock,3,r,routes|strips,Where the sound goes. Each ribbon is a route row
+insight,Song charts,dock,4,c,notes|clips|strips,The song read as data with Studio's chart engine
+rows,Rows,dock,5,w,,Every table as it stands now and every edit you have made
+findings,Findings,dock,6,f,findings,What building this asked of DERPYBase's UX and chart pieces and what they could not do yet

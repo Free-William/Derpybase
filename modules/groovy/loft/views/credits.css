@@ -17,3 +17,4 @@
 .cr-pop p{margin:0}.cr-pop a{color:#1d3fa8;font-weight:700}.cr-pop svg,.cr-pop img{flex:none;border-radius:6px}
 @keyframes cr-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.cr-pop{animation:none}}
+.cr-card q,.cr-pop q{font-style:italic;font-weight:600}

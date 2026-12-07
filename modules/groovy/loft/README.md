@@ -19,7 +19,7 @@ The second clip is the same studio [built again by prompts](#built-again-by-prom
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 425 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 427 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
 
 ## What it has
 
@@ -232,9 +232,10 @@ and carry their licences, not this repository's.
 **The credit is part of the studio.** The moment one of these becomes the song, a card opens with the artist's name
 and picture, a link to the original, the licence, and what Groovy changed. "Who made this?" in the Browser opens it
 again. The artist's picture and name sit in the header of every chart. While the song plays, facts about the artist
-pop up over the chart, silently, and go away by themselves. Credits and facts are rows
-([`songs/credits.csv`](songs/credits.csv), [`songs/facts.csv`](songs/facts.csv)); every fact carries the link it
-came from.
+and what listeners said about the song pop up over the chart, silently, and go away by themselves. Credits, facts
+and quotes are rows ([`songs/credits.csv`](songs/credits.csv), [`songs/facts.csv`](songs/facts.csv),
+[`songs/quotes.csv`](songs/quotes.csv)); every fact and quote carries the link it came from, quotes are word for
+word, and the people quoted are not named.
 
 **What is theirs and what is not.** [`songs/from_lmms.py`](songs/from_lmms.py) reads a project file and writes
 Groovy rows; the project file itself is never copied here. The notes are the author's. The sounds are not: each

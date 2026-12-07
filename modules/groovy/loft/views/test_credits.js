@@ -17,6 +17,7 @@ const csv = f => { const L = fs.readFileSync(path.join(LOFTDIR, 'songs', f), 'ut
   ok(ids.length >= 3 && ids.every(id => fs.existsSync(path.join(LOFTDIR, 'songs', id, 'notes.csv'))), 'every credited song has its rows', ids);
   ok(F.text.every(l => /,https:\/\/\S+$/.test(l)), 'every fact ends in a source link');
   ok(ids.every(id => F.text.some(l => l.startsWith(id + ','))), 'every credited song has at least one fact');
+  const Q = csv('quotes.csv'); ok(Q.n >= 2 && Q.text.every(l => /,https:\/\/\S+$/.test(l)) && Q.head.join() === 'song,quote,who,source', 'every listener\'s quote ends in a source link, and names no one');
   ok(C.text.every(l => /CC BY(-SA)?[ ,]/.test(l) && !/-N[CD]/.test(l)), 'every licence allows building on the song with credit');
   ok(ids.every(id => !fs.readdirSync(path.join(LOFTDIR, 'songs', id)).some(f => /\.mmpz?$/.test(f))), 'no author\'s project file is kept here, only rows');
   const built = spawnSync('python3', [path.join(LOFTDIR, 'build.py')], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_OUT: PAGE})});
@@ -32,16 +33,18 @@ const csv = f => { const L = fs.readFileSync(path.join(LOFTDIR, 'songs', f), 'ut
     ok(r.ok && r.one && r.bad === 0, id + ' opens as one edit that breaks no rule', r);
     ok(r.rms > 0.03 && r.pk < 0.98, id + ' renders to real, unclipped sound', {rms: r.rms, pk: r.pk});
     ok(r.text.includes(r.artist) && r.pic && r.links.includes(r.src) && r.links.includes(r.lic) && r.text.includes(r.changes), id + ': the card names the artist, shows a picture, links the original and the licence, and says what changed', r);
-    ok(/Did you know\?/.test(r.text) && r.links.length >= 3, id + ': the card carries a fact with its source');
+    ok((/Did you know\?/.test(r.text) || r.text.includes('“')) && r.links.length >= 3, id + ': the card carries a fact or a quote with its source');
   }
   const again = await E(() => { LOFT.credits.close(); const gone = !document.querySelector('.cr-card'); LOFT.credits.ask().click(); return {gone, back: !!document.querySelector('.cr-card:not(.cr-brief)')}; });
   ok(again.gone && again.back, '"Who made this?" opens the card again', again);
-  const next = await E(() => { const a = document.querySelector('.cr-fact').innerText; [...document.querySelectorAll('.cr-links button')].find(b => /Another fact/.test(b.textContent)).click(); return a !== document.querySelector('.cr-fact').innerText; });
-  ok(next, '"Another fact" shows a different fact');
+  const next = await E(() => { const a = document.querySelector('.cr-fact').innerText; [...document.querySelectorAll('.cr-links button')].find(b => /Another one/.test(b.textContent)).click(); return a !== document.querySelector('.cr-fact').innerText; });
+  ok(next, '"Another one" shows a different fact or quote');
   const pop = await E(async () => { LOFT.credits.close(); LOFT.play(); await new Promise(r => setTimeout(r, 300)); const b = document.querySelector('.cr-pop'), t = b ? b.innerText : '', src = b ? !!b.querySelector('a[href^="https://"]') : false, pic = b ? !!b.querySelector('svg,img') : false; LOFT.stop(); return {t, src, pic, card: !!document.querySelector('.cr-card')}; });
   ok(pop.t.length > 20 && pop.src && pop.pic && !pop.card, 'while the song plays a fact pops up over the chart, with its source and the artist\'s picture, and no card in the way', pop);
   const badge = await E(() => { const b = document.querySelector('#lf-arrange .lf-panel-h .cr-badge'); if (!b) return null; const t = b.innerText, pic = !!b.querySelector('svg,img'); b.click(); return {t, pic, card: !!document.querySelector('.cr-card:not(.cr-brief)')}; });
   ok(badge && badge.pic && /by /.test(badge.t) && badge.card, 'the arrangement\'s header carries the artist\'s picture and name, and a click opens the card', badge);
+  const q = await E(() => { LOFT.songs.open('tectonic'); const all = LOFT.credits.factsOf('tectonic'); LOFT.credits.close(); let seen = ''; for (let i = 0; i < all.length; i++){ const b = LOFT.credits.pop(); seen += b.innerText + '|'; } LOFT.credits.unpop(); LOFT.undo(); return {seen, want: LOFT.credits.quotes.filter(x => x.song === 'tectonic').map(x => x.quote)}; });
+  ok(q.want.length && q.want.every(w => q.seen.includes(w)), 'what listeners said pops up too, word for word', q);
   const un = await E(() => { LOFT.undo(); return {card: !!document.querySelector('.cr-card:not(.cr-brief)'), now: LOFT.credits.now() && LOFT.credits.now().song}; });
   ok(un.now !== ids[ids.length - 1], 'Undo brings the last song back and the card follows the song', un);
   ok(errs.length === 0, 'no page errors', errs.slice(0, 5));

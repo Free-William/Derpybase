@@ -119,6 +119,17 @@ def main(out):
     subprocess.run([sys.executable, os.path.join(ROOT, "modules", "groovy", "loft", "build.py"), "--studio"], cwd=ROOT, check=True,
                    env=dict(os.environ, LOFT_STUDIO_OUT=os.path.join(os.path.abspath(out), GROOVY)), stdout=subprocess.DEVNULL)
     assert os.path.getsize(os.path.join(out, GROOVY)) > 1_000_000, "groovy.html was not built"
+    # Pieces for Groovy's "From the library" picker: the Bach chorales of the music21 corpus, fetched now from the
+    # archive the dataset library points at (sha256 pinned on its row) and written beside groovy.html. Nothing from the
+    # corpus is in the repository. If the fetch fails the site deploys without the folder and Groovy hides the button.
+    try:
+        subprocess.run([sys.executable, os.path.join(ROOT, "modules", "library", "music.py"), "extract",
+                        os.path.join(os.path.abspath(out), "pieces"), "m21-bach"], cwd=ROOT, check=True, timeout=300, stdout=subprocess.DEVNULL)
+        n = len(os.listdir(os.path.join(out, "pieces", "m21-bach")))
+        print("pieces: %d Bach chorales beside %s" % (n, GROOVY))
+    except Exception as e:  # network, a changed archive, a missing library: the site still deploys
+        shutil.rmtree(os.path.join(out, "pieces"), ignore_errors=True)
+        print("pieces: not fetched (%s); deploying without them, Groovy hides the library button" % type(e).__name__)
     imgs = set(IMAGES) | {"semantic-motion-ai-builds.gif"}
     for extra in ("studio-hero.mp4", "studio-hero.png", "og-card.png"):
         if os.path.exists(os.path.join(ROOT, "docs", "images", extra)):

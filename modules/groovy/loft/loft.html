@@ -575,7 +575,7 @@ body.gv-fit #admain .adkdock .bl-stage{min-height:90px}
 
 /* the developer's view inside Studio (host_studio.js): tables, counts and objects, with the last answer's marked */
 .ob{font-size:12.5px;line-height:1.35;padding:4px 2px 10px;overflow:auto;max-height:calc(var(--gv-shell,520px) - 44px)}
-.ob-guess{margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px solid var(--f-accent,#4b3fd1);background:color-mix(in srgb,var(--f-accent,#4b3fd1) 12%,transparent)}
+.ob-guess{position:sticky;top:0;z-index:1;background-color:var(--panel,#fff);margin:0 0 8px;padding:8px 10px;border-radius:8px;border:1px solid var(--f-accent,#4b3fd1);background-image:linear-gradient(color-mix(in srgb,var(--f-accent,#4b3fd1) 12%,transparent),color-mix(in srgb,var(--f-accent,#4b3fd1) 12%,transparent))}
 .ob-guess span{display:block;margin-top:3px;opacity:.85;font-style:italic}
 .ob-guess.ob-quiet{border-color:transparent;background:none;opacity:.75;padding:2px 4px}
 .ob-g h4{margin:8px 0 2px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
@@ -5743,7 +5743,7 @@ async function run(o){ o = o || {}; if (busy) return false; const to = Math.min(
     if (quick || s.kit){ B.text.textContent = s.prompt; if (!quick) await sleep(2200); } else { const per = Math.max(2, Math.ceil(s.prompt.length / 150)); for (let c = 0; c <= s.prompt.length && !halt; c += per){ B.text.textContent = s.prompt.slice(0, c); await sleep(16); } B.text.textContent = s.prompt; await sleep(350); }
     if (halt) break; const r = land(i); if (!r){ ok = false; break; }
     B.land.textContent = '+ ' + rowsText(r.rows) + '. ' + (s.kit ? 'One edit; Undo takes it back.' : 'One edit, and a best guess: let me know if you had something else in mind.'); B.el.classList.add('pb-landed'); if (!fast){ FEEL.play('drop'); const p = showFor(s); if (p) LOFT.openPanel(p); }
-    paintList(); if (!quick) await sleep(s.kit ? 2600 : 1900);
+    paintList(); if (!quick) await sleep(s.kit ? 2600 : 2500);   // long enough to read what the answer made
     if (o.step && i < to - 1 && !halt){ hands = true; B.el.classList.add('pb-hands'); B.el.classList.remove('pb-landed'); B.more.hidden = false; B.n.textContent = (s.kit ? s.title : 'Ask ' + s.n) + ' is in. Your move'; B.text.textContent = 'Move, add or change anything by hand, then ask for the next thing. A card below can be landed out of turn; the rules say if it fits.'; await new Promise(r => { next = r; }); next = null; B.more.hidden = true; } }
   busy = false; hands = false; B.more.hidden = true; B.el.classList.remove('pb-kit', 'pb-hands'); B.stop.hidden = true; B.close.hidden = false; paintList();
   if (ok && !halt && landed.size === seq.length){ B.n.textContent = 'Built by talking: ' + steps.length + ' asks'; B.text.textContent = 'A kit of rows, then ' + steps.length + ' asks whose answers wrote rows and nothing else: ' + steps.reduce((n, s) => n + total(s.rows), 0) + ' rows in ' + steps.length + ' edits.'; B.land.textContent = ''; B.el.classList.remove('pb-landed'); if (!fast) FEEL.play('done'); if (!quick) await sleep(2600); if (!fast || o.hands) handsOn(); }

@@ -141,6 +141,7 @@ function undo(id){
   // an undone add is a "no" from you: the rule won't bring that copy back in this session
   e.changes.filter(c => c.op === 'add').forEach(c => { const s = at(c.tool, STRIP.place); if (!s || s.op !== 'put') row({op: 'take', ws: null, tool: c.tool, place: STRIP.place, origin: 'you', supersedes: s ? s.id : null, by: 'undo ' + id}); });
   if (e.ws){ S.ws = e.ws.from; tuckFor(); redraw(); }
+  if (typeof e.back === 'function') try { e.back(); } catch (x) {}   // an entry may carry more to put back (a start from a source: the view and the field list)
   e.changes.filter(c => c.op === 'show').forEach(c => { const s = at(c.tool, SURF); if (!s || s.op !== 'put') row({op: 'take', ws: null, tool: c.tool, place: SURF, origin: 'you', supersedes: s ? s.id : null, by: 'undo ' + id}); });
   e.status = 'undone'; persist(); foldSheet(); paint(); changed(); live$(`Undone: ${e.reason || names(e.changes)}`); play('unsnap');
   return true;
@@ -197,10 +198,12 @@ function signals(){
     {signal: 'ask_share', value: share.length, from: share.length ? 'you asked: “' + share[share.length - 1] + '”' : 'no ask about sharing'},
     {signal: 'workspace', value: S.ws, from: 'the workspace you are in'},
     {signal: 'tab', value: state.tab, from: 'the tab you are on'},
+    {signal: 'source', value: S.source || '', from: S.source ? 'the source you started from' : 'no source chosen'},
     {signal: 'always', value: 1, from: 'always true'}
   ];
   try { if (state.tab === 'flows' && window.FLOWS){ const B = FLOWS.board || {}; rows.push({signal: 'node_edits', value: (FLOWS.hist || []).length, from: 'changes you made to the flow\'s nodes'}, {signal: 'flow_links', value: (B.links || []).length, from: 'link pieces on the flow'}, {signal: 'flow_movers', value: FLOWS.movers ? 1 : 0, from: FLOWS.movers ? 'only members who moved are drawn' : 'everyone is drawn'}); }
     if (state.tab === 'dash') rows.push({signal: 'tiles', value: (state.dash || []).length, from: 'tiles on the dashboard'}, {signal: 'slicers', value: (state.slicers || []).length, from: 'slicers on the dashboard'}); } catch (e) {}
+  (S.sourceKinds || []).forEach(k => rows.push({signal: k, value: 1, from: 'a kind of key the source you started from carries'}));
   const K = KITS[WS[S.ws].kit]; if (K && K.hooks.signals){ let ks = {}; try { ks = K.hooks.signals() || {}; } catch (e) {} Object.entries(ks).forEach(([k, v]) => rows.push({signal: k, value: v, from: `the ${K.rows.kit} kit`})); (K.rows.panels || []).forEach(pn => rows.push({signal: pn.panel + '_open', value: shown(pn.panel) ? 1 : 0, from: `the ${pn.title} panel`})); }
   S.signals = rows; return Object.fromEntries(rows.map(r => [r.signal, r.value]));
 }

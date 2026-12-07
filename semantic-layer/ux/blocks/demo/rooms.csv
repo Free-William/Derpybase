@@ -1,0 +1,5 @@
+room,name,target,fan,mode,frost,boost
+living,Living room,21,40,1,1,0
+kitchen,Kitchen,19,60,1,1,0
+bedroom,Bedroom,15,20,2,1,0
+study,Study,20,30,0,0,0

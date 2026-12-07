@@ -299,7 +299,7 @@ for (const mark of ['bar', 'line', 'area']) {
   // pinned: every entry's level in each tool (t = Tableau, p = Power BI; n native, e extension, d drawn). A change here is a
   // claim about the tools, so it has to be made in this table on purpose.
   const PIN = {
-    view: 'table:nn line:nn area:nn bar:nn combo:nn point:nn heat:nn kpi:nn box:ne hist:nn treemap:nn waterfall:en pie:en tree:dd sankey:ee graph:dd ' +
+    view: 'table:nn line:nn area:nn bar:nn combo:nn point:nn heat:nn kpi:nn box:ne hist:nn treemap:nn span:ne waterfall:en pie:en tree:dd sankey:ee graph:dd ' +
       'crosstab:nn map:ee belief:ee',
     calc: 'pct_total:nn running:nn pop:nn pop_pct:nn sply:nn ytd:nn rolling3:nn rolling12:nn rank:nn',
     feature: 'ref_avg:nn ref_median:nn ref_target:nn ref_iqr:nd ghost:dd nest:nn facet:nn top_n:ee labels:nn replay:dd suppress:dd slicer:nn ' +
@@ -482,6 +482,35 @@ for (const mark of ['bar', 'line', 'area']) {
 }
 // 15. compact axis numbers
 check('compact numbers read like a BI axis', DV.compact(1500, '$') === '$1.5K' && DV.compact(80000) === '80K' && DV.compact(-2500000, '$') === '−$2.5M' && DV.compact(0) === '0');
+
+// 16. spans, a fixed axis, and marks that say how they can be worked (the Loft's findings F01, F05 and F02)
+{
+  const rows = [{lane: 'Kick', id: 'c1', what: 'Intro', from: 1, to: 5}, {lane: 'Kick', id: 'c2', what: 'Groove', from: 5, to: 13}, {lane: 'Hat', id: 'c3', what: 'Intro', from: 1, to: 5}];
+  const F = DV.fromRows(rows, {dims: ['lane', 'id', 'what'], meas: ['from', 'to'], fields: {lane: {name: 'Track', order: ['Hat', 'Kick']}, from: {name: 'From bar'}, to: {name: 'To bar'}}});
+  const S = {mark: 'span', x: 'lane', color: 'what', y: ['from', 'to']}, r = DV.render(F, S, {});
+  const rects = [...r.html.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"[^>]*data-dv="(\d+)"/g)].map(m => ({x: +m[1], y: +m[2], w: +m[3], i: +m[4]}));
+  check('span: one mark per row, drawn from plain rows', !r.refused && r.marks.length === 3 && rects.length === 3);
+  check('span: a span\'s width is its length on a shared axis', Math.abs(rects[1].w / rects[0].w - 2) < .05 && Math.abs(rects[1].x - (rects[0].x + rects[0].w)) < .2 && rects[0].x === rects[2].x);
+  check('span: lanes follow the declared order (Hat above Kick)', rects[2].y < rects[0].y && rects[0].y === rects[1].y);
+  check('span: each mark names its lane, its start and its end', /Kick/.test(r.marks[0].lines[0]) && r.marks[0].lines[1] === 'From bar: 1' && r.marks[0].lines[2] === 'To bar: 5');
+  check('span: refused in words with one measure', /two measures: where each span starts and where it ends/.test(DV.render(F, Object.assign({}, S, {y: ['from']}), {}).refused || ''));
+  check('span: refused in words with no lane dimension', /dimension for the lanes/.test(DV.render(DV.fromRows([{from: 1, to: 2}], {dims: [], meas: ['from', 'to']}), {mark: 'span', y: ['from', 'to']}, {}).refused || ''));
+  check('span: a span that ends before it starts is refused, not drawn backwards', /ends before it starts/.test(DV.render(DV.fromRows([{lane: 'a', from: 5, to: 2}], {dims: ['lane'], meas: ['from', 'to']}), {mark: 'span', x: 'lane', y: ['from', 'to']}, {}).refused || ''));
+  check('span: rows with no start or end are refused, never drawn at zero', /no row with both a start and an end/.test(DV.render(DV.fromRows([{lane: 'a', from: '', to: ''}], {dims: ['lane'], meas: ['from', 'to']}), {mark: 'span', x: 'lane', y: ['from', 'to']}, {}).refused || ''));
+  check('span: the picker offers it with its reason like any other mark', DV.options(F, S).some(o => o.id === 'span' && o.ok) && DV.options(F, {x: 'lane', y: ['from']}).some(o => o.id === 'span' && !o.ok && /two measures/.test(o.why || o.reason || JSON.stringify(o))));
+  const fx = DV.render(F, Object.assign({}, S, {domain: {x: [1, 33]}}), {});
+  check('fixed axis: a span chart keeps the range it is given', fx.marks[0].edit.scale.lo === 1 && fx.marks[0].edit.scale.hi === 33 && r.marks[0].edit.scale.hi < 33);
+  const B = DV.fromRows([{s: 'a', v: .5}, {s: 'b', v: .8}], {dims: ['s'], meas: ['v']});
+  const free = DV.render(B, {mark: 'bar', x: 's', y: ['v']}, {}), pin = DV.render(B, {mark: 'bar', x: 's', y: ['v'], domain: {y: [0, 2]}}, {});
+  const hOf = res => +/<rect[^>]*height="([\d.]+)"[^>]*data-dv="0"/.exec(res.html)[1];
+  check('fixed axis: bars are drawn against the range given, not the data\'s own', pin.marks[0].edit.scale.hi === 2 && free.marks[0].edit.scale.hi < 2 && Math.abs(hOf(free) / hOf(pin) - 2 / free.marks[0].edit.scale.hi) < .05);
+  check('fixed axis: a range that is not two rising numbers is refused in words', /fixed y axis needs two numbers, the lower first/.test(DV.render(B, {mark: 'bar', x: 's', y: ['v'], domain: {y: [2, 0]}}, {}).refused || '') && /fixed x axis/.test(DV.render(F, Object.assign({}, S, {domain: {x: ['a', 3]}}), {}).refused || ''));
+  check('workable marks: a plain bar says which measure it changes and on what scale', free.marks[0].edit && free.marks[0].edit.type === 'bar' && free.marks[0].edit.m === 'v' && free.marks[0].edit.cell.kv.s === 'a');
+  const St = DV.fromRows([{s: 'a', g: 'x', v: 1}, {s: 'a', g: 'y', v: 2}], {dims: ['s', 'g'], meas: ['v']});
+  check('workable marks: a stacked bar is not offered for dragging (its top is not its value)', DV.render(St, {mark: 'bar', x: 's', color: 'g', y: ['v']}, {}).marks.every(m => !m.edit));
+  check('workable marks: a span says its two measures', r.marks[1].edit.type === 'span' && r.marks[1].edit.ms.join() === 'from,to' && r.marks[1].edit.cell.kv.id === 'c2');
+  check('editable and mount do nothing, quietly, where there is no page', DV.editable(null, r) === null && DV.mount(null, F, S) === null);
+}
 
 console.log(`${n} checks, ${failed.length} failed`);
 process.exit(failed.length || !n ? 1 : 0);

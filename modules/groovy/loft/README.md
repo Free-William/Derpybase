@@ -1,6 +1,6 @@
-# Groovy Loft: a music studio made of rows
+# Groovy: a music studio made of rows
 
-Groovy is a beat toy whose song is rows. The Loft is the same idea taken as far as it would go in one pass: an
+Groovy is a beat toy whose song is rows. The studio is the same idea taken as far as it would go in one pass: an
 arrangement of clips on tracks, a mixer with group and send buses, a browser, and a sampler instrument with a
 waveform, envelopes, a filter, an LFO, effects and a keyboard. All of it is data. The song, the mixer's wiring, the
 instrument's samples, every dial on every panel, the panels themselves, the rules the rows are held to, and the list
@@ -8,9 +8,9 @@ of what this build found missing in DERPYBase are 21 tables of CSV. The code is 
 interpreter, a sound engine and the drawing.
 
 It was also built as a stress test. A music studio asks things of a UX and chart layer that dashboards never do, so
-every place the Loft could have used a DERPYBase piece it tried to, and wrote down each "no" as a row.
+every place the studio could have used a DERPYBase piece it tried to, and wrote down each "no" as a row.
 
-![The Loft plays the end of the break into the drop. The routing picture shows light travelling along each route, the sampler's keys and the mixer's meters follow, then a pan dial and a filter dial are turned, and the song charts, the rows and the findings are opened](../../../docs/images/groovy-loft.gif)
+![The studio plays the end of the break into the drop. The routing picture shows light travelling along each route, the sampler's keys and the mixer's meters follow, then a pan dial and a filter dial are turned, and the song charts, the rows and the findings are opened](../../../docs/images/groovy-loft.gif)
 
 ![It starts as a plain studio with nothing about music in it. A kit of rows lands and the music panels appear. Eight prompts are typed one at a time and each lands as rows in one edit. Then a fader, a dial, a clip and a route are worked by hand, each shown as the row it changes, and the drop plays.](../../../docs/images/groovy-loft-built-by-prompts.gif)
 
@@ -50,7 +50,7 @@ build with a bad row, naming each one. Then it writes `loft.html`.
 
 | | |
 |---|---|
-| Rows the Loft adds | 598 lines of CSV in 19 files (`rows/`), on top of Groovy's own sounds, tones, channels, patterns and notes |
+| Rows the studio adds | 598 lines of CSV in 19 files (`rows/`), on top of Groovy's own sounds, tones, channels, patterns and notes |
 | Code | 1,551 lines of JavaScript (`core.js` and seven views), 655 of CSS, 2 Python scripts |
 
 | Table | What a row is |
@@ -65,7 +65,7 @@ build with a bad row, naming each one. Then it writes `loft.html`.
 | `automation` | one point on a dial's line through the song |
 | `panels` | one panel of the page: its title, where it sits, its key, the tables it is drawn from |
 | `rules` | one rule the rows are held to: a key, a reference, a range or a list of allowed values |
-| `findings` | one thing this build asked of DERPYBase, what it got, and what the Loft does instead |
+| `findings` | one thing this build asked of DERPYBase, what it got, and what the studio does instead |
 
 Three things show the mantra (data first, code last) paying off:
 
@@ -93,12 +93,12 @@ edit. That and three smaller ones were fixed before the views met on one page.
 
 ## Built again by prompts
 
-The Loft's code and its first song were made as described above. A second run asked the other question: given this
+The studio's code and its first song were made as described above. A second run asked the other question: given this
 studio, can a song and its whole setup be built by prompts that only ever write rows?
 
 The words went down first: [`receipt/prompts.md`](receipt/prompts.md) holds eight prompts and the rules of the run,
 committed before any was run. The start was an empty studio ([`receipt/empty/`](receipt/empty)): Groovy's sounds,
-channels, patterns and notes, the Loft's rules, dials, effect kinds and panels, one master strip, and nothing else.
+channels, patterns and notes, the studio's rules, dials, effect kinds and panels, one master strip, and nothing else.
 Each prompt went to a fresh agent that could read only a one-page note on the tables
 ([`receipt/HARNESS.md`](receipt/HARNESS.md)) and the studio as the prompts before it had left it. It answered with a
 list of rows to add, change or remove, and [`receipt/apply.js`](receipt/apply.js) put that list through
@@ -134,7 +134,7 @@ What came back, kept as it came:
 The page replays the run, and starts further back than the run did: from a **plain studio** with nothing about
 music in it. That start has two panels (the rows and the prompts) and no other row. Because the panels are rows, the
 shell is drawn from them: with no music panels there is no arrangement, browser, mixer or transport. A kit of rows
-lands first as one edit (Groovy's sounds, channels, patterns and notes, the Loft's rules, dials, effect kinds,
+lands first as one edit (Groovy's sounds, channels, patterns and notes, the studio's rules, dials, effect kinds,
 findings and panels), and the music panels appear because their rows did. The kit was written by hand, not by a
 prompt, and the replay says so. After the kit the studio is exactly the empty studio the prompts were run on.
 
@@ -169,20 +169,20 @@ prompts land at once with no typing.
 - **The chart engine has no mark for a span** (a clip from bar 5 to bar 12; also a stay, an episode, a schedule),
   **no way to drag a mark** to change its row, **no update call** for anything that moves, **no log axis** and
   **no fixed axis range**. So the arrangement, every editor, the meters, the spectrum and the filter curve are the
-  Loft's own drawing. It did draw the song charts well, and its refusals read well.
+  studio's own drawing. It did draw the song charts well, and its refusals read well.
 - **A histogram or box plot can't be made from plain rows:** they need row-level values and `fromRows` has no way
   to hand them over.
 - **Studio's crosstab breaks in a dark theme outside Studio:** fixed light cells, themed text, contrast near 1.
 - **The flow pieces don't travel.** FlowLoops is one process line with its title, unit and story sentence written
   into the code: our mixer came back as "133% of the wood's energy leaves as gas".
-- **The dock's menu, resizable panel and tree only run inside Studio.** The Loft rebuilt all three.
+- **The dock's menu, resizable panel and tree only run inside Studio.** The studio rebuilt all three.
 - **The feel layer's cues are one-shot** (nothing for a drag in flight or a meter), its output bus is private, and
   its less-motion class is not written down anywhere a module would find it.
 
 ## Not done yet
 
 - **Listening:** nobody has listened to it. Every sound check measures an offline render or a meter.
-- **Notes are still edited in Groovy.** The Loft arranges patterns; it has no piano roll or step grid of its own.
+- **Notes are still edited in Groovy.** The studio arranges patterns; it has no piano roll or step grid of its own.
 - **No recorded audio:** samples are recipes. A sample's root note and length can't be edited on the page yet.
 - **No pitch-bend or mod wheel**, no MIDI in, no multi-select of clips, no long-press menu on touch.
 - **Splitting a clip** restarts its pattern at the cut, which is only exact for 16-step patterns.

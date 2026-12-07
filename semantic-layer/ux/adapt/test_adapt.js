@@ -76,7 +76,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('refused proposals changed nothing', await p.evaluate(() => ADAPT.sig()) === sig0);
   check('refused proposals are kept as rows, with their gate', await p.evaluate(() => ADAPT.S.proposals.filter(x => x.status === 'refused' && x.gate && x.why).length) >= 9);
   check('every focus fold passes the floor', await p.evaluate(() => ADAPT.ROWS.placements.filter(x => x.workspace === 'focus').every(x => ADAPT.floorOf(x.tool) >= 2)));
-  check('a workspace that folds a floor-1 tool is refused whole', await p.evaluate(() => { ADAPT.ROWS.workspaces.push({workspace: 'bad', title: 'Bad', about: ''}); ADAPT.ROWS.placements.push({workspace: 'bad', tool: 'sort', place: 'toolsbar', order: '1'}); const WSok = ADAPT.setWorkspace('bad'); ADAPT.ROWS.placements.pop(); ADAPT.ROWS.workspaces.pop(); return WSok === false && ADAPT.S.ws === 'classic'; }));
+  check('a workspace that folds a floor-1 tool is refused whole, and kept as a refused row', await p.evaluate(() => { ADAPT.kit({kit: 'badkit', workspaces: [{workspace: 'bad', title: 'Bad', about: 'Folds Sort, which the floor does not allow'}], placements: [{workspace: 'bad', tool: 'sort', place: 'toolsbar', order: '1'}]}); const ok = ADAPT.workspace('bad'); return ok === false && ADAPT.S.ws === 'classic' && ADAPT.S.proposals.some(x => x.who === 'workspace' && x.gate === 'floor' && /F03/.test(x.why)); }));
   await ctx.close();
 
   // ---- 3. Focus: what folds, what it gives back, and every folded tool still two actions away
@@ -87,28 +87,27 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('the bar pops over the page without moving it', await chartTop(p) === top0 && await p.evaluate(() => document.querySelector('.app').getBoundingClientRect().right >= innerWidth - 1));
   await p.click('#adbar [data-adws="focus"]'); await p.waitForTimeout(250);
   const folded = await p.evaluate(() => ADAPT.ROWS.tools.filter(t => ADAPT.folded(t.tool)).map(t => t.tool));
-  check('Focus folds 19 tools', folded.length === 19, folded);
+  check('Focus folds 14 tools', folded.length === 14, folded);
   check('Focus: folded homes are not showing', await p.evaluate(f => f.filter(t => { const e = document.querySelector(ADAPT.TOOLS[t].selector); return e && e.getBoundingClientRect().width > 0; }), folded).then(a => a.length === 0 || a));
-  check('Focus: floor-1 tools keep their homes (sort, swap, labels, tooltip, full screen, undo, reference lines)', await p.evaluate(() => ['undo', 'labels', 'tooltip', 'swap', 'full', 'refavg', 'layout'].filter(t => { const e = document.querySelector(ADAPT.TOOLS[t].selector); return !e || !(e.getBoundingClientRect().width > 0); })).then(a => a.length === 0 || a));
+  check('Focus: floor-1 tools and the ones the probe measures at home keep their homes', await p.evaluate(() => ['undo', 'labels', 'tooltip', 'swap', 'full', 'refavg', 'layout', 'table', 'exportcsv'].filter(t => { const e = document.querySelector(ADAPT.TOOLS[t].selector); return !e || !(e.getBoundingClientRect().width > 0); })).then(a => a.length === 0 || a));
   await p.keyboard.press('Escape'); await p.waitForTimeout(80);
   check('Esc closes the bar and gives focus back to the tab', !(await vis(p, '#adbar')) && await p.evaluate(() => document.activeElement.id === 'adtab'));
   const top1 = await chartTop(p), rest1 = await atRest(p);
   check('Focus: the chart starts higher', top1 <= top0 - 30, [top0, top1]);
   check('Focus: at least 15 fewer controls at rest', rest1 <= rest0 - 15, [rest0, rest1]);
+  check('a tool at home still runs from the bar (Data table)', await p.evaluate(() => { ADAPT.run('table', 'bar'); const on = state.vzTable === true; ADAPT.run('table', 'bar'); return on && state.vzTable === false; }));
   console.log(`   measured at 1440x900: chart top ${top0} -> ${top1} px, controls at rest ${rest0} -> ${rest1}`);
   // two actions: open the bar, press the tool. With an effect on the page.
   await p.keyboard.press('Control+.'); await p.waitForTimeout(80);
   check('Ctrl+. opens the bar', await vis(p, '#adbar'));
-  await p.click('#adbar [data-adrow="table"] [data-adtool="table"]'); await p.waitForTimeout(120);
-  check('Data table runs from the bar in two actions', await p.evaluate(() => state.vzTable === true && !!document.querySelector('#vizbox .vtable')));
-  check('the bar shows the tool as on', await p.evaluate(() => document.querySelector('#adbar [data-adrow="table"] [data-adtool]').getAttribute('aria-pressed')) === 'true');
-  await p.click('#adbar [data-adrow="table"] [data-adtool="table"]'); await p.waitForTimeout(80);
   await p.selectOption('#adbar [data-adrow="calc"] select', 'running'); await p.waitForTimeout(120);
-  check('Calculation runs from the bar', await p.evaluate(() => state.vz.calc) === 'running');
+  check('Calculation runs from the bar in two actions', await p.evaluate(() => state.vz.calc) === 'running');
+  check('the bar shows the state of the home', await p.evaluate(() => document.querySelector('#adbar [data-adrow="calc"] select').value) === 'running');
   await p.selectOption('#adbar [data-adrow="calc"] select', ''); await p.waitForTimeout(80);
   await p.click('#adbar [data-adrow="wiring"] [data-adtool]'); await p.waitForTimeout(80);
   const w1 = await p.evaluate(() => state.wiring); await p.click('#adbar [data-adrow="wiring"] [data-adtool]'); await p.waitForTimeout(80);
   check('Wiring lines toggles from the bar', w1 !== await p.evaluate(() => state.wiring));
+  await p.evaluate(() => { ADAPT.S.uses = {}; });
   await p.click('#adbar [data-adrow="viewopts"] [data-adtool]'); await p.waitForTimeout(100);
   check('List view options shows its own panel at its home while you use it', await vis(p, '#viewopts') && await p.evaluate(() => document.getElementById('viewopts').open));
   await p.click('#adbar [data-adrow="viewopts"] [data-adtool]'); await p.waitForTimeout(80);
@@ -116,7 +115,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await p.click('#adbar [data-adrow="keyset"] [data-adtool]'); await p.waitForTimeout(120);
   check('a folded row with something in it shows itself (key set)', await p.evaluate(() => state.keyset.length === 1) && await vis(p, '#keyset'));
   await p.evaluate(() => { state.keyset = []; renderBuild(); });
-  check('tools never tried are marked, tried ones are not', await p.evaluate(() => document.querySelector('#adbar [data-adrow="replay"]').classList.contains('adnew') && !document.querySelector('#adbar [data-adrow="table"]').classList.contains('adnew')));
+  check('tools never tried are marked, tried ones are not', await p.evaluate(() => document.querySelector('#adbar [data-adrow="replay"]').classList.contains('adnew') && !document.querySelector('#adbar [data-adrow="wiring"]').classList.contains('adnew')));
   await p.fill('#adq', 'download'); await p.waitForTimeout(80);
   check('search narrows the bar by what a tool is for', await p.evaluate(() => [...document.querySelectorAll('#adbar .adrow[data-adrow]')].map(e => e.dataset.adrow).sort().join()) === 'exportcsv,exportpng,exportsvg');
   check('search keeps focus while you type', await p.evaluate(() => document.activeElement.id === 'adq'));
@@ -136,20 +135,20 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('a line shows where it came from', await p.evaluate(() => !!document.querySelector('#adline path')));
   await think(p); await think(p); await think(p);
   strip = await p.evaluate(() => ADAPT.onStrip());
-  check('a ratio brings the data table, held chains bring sources', strip.join() === 'calc,compare,table,sources', strip);
-  check('each change is in the ledger with its rule and signals', await p.evaluate(() => ADAPT.S.ledger.filter(l => l.status === 'applied').every(l => l.rule && l.reason && l.signals.length)) && await p.evaluate(() => ADAPT.S.ledger.filter(l => l.status === 'applied').length) === 3);
+  check('a ratio brings the wiring lines, held chains bring sources', strip.join() === 'calc,compare,wiring,sources', strip);
+  check('each change is in the ledger with its rule and signals', await p.evaluate(() => ADAPT.S.ledger.filter(l => l.status === 'applied' && l.changes.length).every(l => l.rule && l.reason && l.signals.length)) && await p.evaluate(() => ADAPT.S.ledger.filter(l => l.status === 'applied' && l.changes.length).length) === 3);
   check('the engine never proposes more than three changes', await p.evaluate(() => ADAPT.S.proposals.filter(x => x.who === 'rule').every(x => x.changes.length <= 3)));
   check('a copy has its reason on it', await p.evaluate(() => /A date is on by/.test(document.querySelector('#adstrip [data-adcopy="calc"]').title)));
-  check('homes did not move: the folded set is the same', await p.evaluate(() => ADAPT.ROWS.tools.filter(t => ADAPT.folded(t.tool)).length) === 19);
+  check('homes did not move: the folded set is the same', await p.evaluate(() => ADAPT.ROWS.tools.filter(t => ADAPT.folded(t.tool)).length) === 14);
   // a copy works, and a use from the strip is counted as such
   await p.selectOption('#adstrip [data-adcopy="calc"] select', 'pop'); await p.waitForTimeout(150);
   check('the copy of Calculation changes the chart', await p.evaluate(() => state.vz.calc) === 'pop');
   check('the copy shows the state of its home', await p.evaluate(() => document.querySelector('#adstrip [data-adcopy="calc"] select').value) === 'pop');
   check('the use is counted from the strip', await p.evaluate(() => (ADAPT.S.uses.calc || {}).strip) === 1);
   await p.selectOption('#adstrip [data-adcopy="calc"] select', ''); await p.waitForTimeout(80);
-  await p.click('#adstrip [data-adcopy="table"] .adtool'); await p.waitForTimeout(120);
-  check('the copy of Data table works and shows as on', await p.evaluate(() => state.vzTable === true && document.querySelector('#adstrip [data-adcopy="table"] .adtool').getAttribute('aria-pressed') === 'true'));
-  await p.click('#adstrip [data-adcopy="table"] .adtool'); await p.waitForTimeout(80);
+  await p.click('#adstrip [data-adcopy="wiring"] .adtool'); await p.waitForTimeout(120);
+  check('the copy of Wiring lines works and shows the state of its home', await p.evaluate(() => String(state.wiring) === document.querySelector('#adstrip [data-adcopy="wiring"] .adtool').getAttribute('aria-pressed') && document.querySelector('#wiretoggle').classList.contains('on') === state.wiring));
+  await p.click('#adstrip [data-adcopy="wiring"] .adtool'); await p.waitForTimeout(80);
   check('strip targets are at least 24 px tall', await p.evaluate(() => [...document.querySelectorAll('#adstrip .adtool')].every(e => e.getBoundingClientRect().height >= 24)));
 
   // ---- 5. a copy leaves when its reason does; yours stay
@@ -161,8 +160,8 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   r = await G({changes: [{op: 'remove', tool: 'compare'}], reason: 'tidy', signals: ['always']});
   check('yours: nobody else takes a copy you keep', !r.ok && r.gate === 'yours', r);
   await think(p); strip = await p.evaluate(() => ADAPT.onStrip());
-  check('a category with no date brings Top N and Sort order', strip.includes('topn') && strip.includes('sortsel'), strip);
-  r = await G({changes: [{op: 'add', tool: 'replay'}, {op: 'add', tool: 'wiring'}], reason: 'more', signals: ['always']});
+  check('a category with no date brings Top N', strip.includes('topn'), strip);
+  r = await G({changes: [{op: 'add', tool: 'replay'}, {op: 'add', tool: 'synth'}, {op: 'add', tool: 'legend'}], reason: 'more', signals: ['always']});
   check('room: the strip holds five', !r.ok && r.gate === 'room', [r, strip]);
 
   // ---- 6. dismiss, undo, reset
@@ -194,9 +193,9 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('?adapt=focus opens in Focus', await p.evaluate(() => ADAPT.S.ws) === 'focus');
   await p.evaluate(() => { state.rows = []; state.vals = ['paid']; renderBuild(); }); await think(p); await think(p);
   await p.click('#adtab'); await p.waitForTimeout(80);
-  await p.click('#adbar [data-adrow="wiring"] [data-adtool]'); await p.click('#adbar [data-adrow="wiring"] [data-adtool]'); await p.waitForTimeout(60);
+  await p.click('#adbar [data-adrow="synth"] [data-adtool]'); await p.click('#adbar [data-adrow="live"] [data-adtool]'); await p.click('#adbar [data-adrow="synth"] [data-adtool]'); await p.click('#adbar [data-adrow="live"] [data-adtool]'); await p.waitForTimeout(60);
   await think(p);
-  check('a tool run twice from the bar gets a copy', (await p.evaluate(() => ADAPT.onStrip())).includes('wiring'), await p.evaluate(() => ADAPT.onStrip()));
+  check('a tool run twice from the bar gets a copy', (await p.evaluate(() => ADAPT.onStrip())).includes('synth'), await p.evaluate(() => ADAPT.onStrip()));
   await p.click('#adbar [data-adrow="legend"] [data-adhome]'); await p.waitForTimeout(150);
   check('⌂ puts a tool back at its home, as yours', await vis(p, '#legendbtn') && !(await p.evaluate(() => ADAPT.folded('legend'))));
   await p.click('#adbar [data-adrow="listsort"] [data-adadd]'); await p.waitForTimeout(80);
@@ -209,7 +208,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('📌 keeps the bar open beside the page, and the page makes room', await vis(p, '#adbar') && await p.evaluate(() => document.querySelector('.main').getBoundingClientRect().right <= innerWidth - 300));
   const p2 = await ctx.newPage(); await p2.goto(URL + '#build'); await p2.waitForFunction(() => window.ADAPT); await p2.waitForTimeout(200);
   check('a reload remembers the workspace, your placements, the presentations and the docked bar', await p2.evaluate(() => ADAPT.S.ws === 'focus' && !ADAPT.folded('legend') && ADAPT.onStrip().includes('listsort') && ADAPT.S.pres.toolbuttons === 'icons' && ADAPT.S.pres.toolsbar === 'grid' && ADAPT.S.dock === true));
-  check('a reload does not remember the engine\'s copies: it reads the task again', !(await p2.evaluate(() => ADAPT.onStrip())).includes('wiring'));
+  check('a reload does not remember the engine\'s copies: it reads the task again', !(await p2.evaluate(() => ADAPT.onStrip())).includes('synth'));
   await ctx.close();
 
   // ---- 8. keyboard on the strip; reduced motion; ask first; off; the card for Focus
@@ -236,19 +235,83 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   await think(p);
   check('in classic, after six uses that leave most tools untouched, a card offers Focus', await vis(p, '#adcard') && await p.evaluate(() => /Try the Focus workspace\?/.test(document.getElementById('adcard').textContent)) && await p.evaluate(() => ADAPT.S.ws) === 'classic');
   await p.click('#adcard [data-adyes]'); await p.waitForTimeout(250);
-  check('accepting the card changes the homes, and only then', await p.evaluate(() => ADAPT.S.ws) === 'focus' && await p.evaluate(() => ADAPT.ROWS.tools.filter(t => ADAPT.folded(t.tool)).length) === 19);
+  check('accepting the card changes the homes, and only then', await p.evaluate(() => ADAPT.S.ws) === 'focus' && await p.evaluate(() => ADAPT.ROWS.tools.filter(t => ADAPT.folded(t.tool)).length) === 14);
   // nothing appears under a moving hand
   await p.evaluate(() => { ADAPT.resting.wait = 120; }); await p.mouse.move(700, 600); await p.mouse.down(); await p.evaluate(() => ADAPT.resting.soon()); await p.waitForTimeout(400);
   const held = await p.evaluate(() => ADAPT.onStrip().length); await p.mouse.up(); await p.waitForTimeout(500);
   check('nothing arrives while the pointer is down, and it does at the next rest', held === 0 && (await p.evaluate(() => ADAPT.onStrip())).length > 0, [held, await p.evaluate(() => ADAPT.onStrip())]);
   // an ask in words is a signal
-  await p.evaluate(() => { ADAPT.resting.wait = 1e7; ADAPT.S.asks.push('export this for my slide deck'); }); await think(p); await think(p); await think(p);
-  check('asking to share brings the downloads', (await p.evaluate(() => ADAPT.onStrip())).some(t => /^export/.test(t)), await p.evaluate(() => ADAPT.onStrip()));
+  await p.evaluate(() => { ADAPT.resting.wait = 1e7; ADAPT.seed({asks: ['get this ready for my slide deck']}); }); await think(p); await think(p); await think(p);
+  check('asking to present brings the replay', (await p.evaluate(() => ADAPT.onStrip())).includes('replay'), await p.evaluate(() => ADAPT.onStrip()));
   // a kit's panel
   check('a kit mounts a panel from a row', await p.evaluate(() => { let m = 0; const ok = ADAPT.addPanel({panel: 'demo', title: 'Demo panel', area: 'dock', order: 1, about: 'A panel a kit brought'}, el => { m++; el.textContent = 'hello from a kit'; }); ADAPT.showPanel('demo', true); ADAPT.showPanel('demo', false); ADAPT.showPanel('demo', true); return ok && m === 1 && /hello from a kit/.test(document.getElementById('addock').textContent) && !ADAPT.addPanel({panel: 'demo', title: 'x'}, () => {}); }));
   await ctx.close();
 
-  // ---- 9. a small window, and no page errors
+  // ---- 9. a kit: a module's rows turn Build into its own workspace, panel by panel, through the same gates
+  ({ctx, p} = await fresh());
+  const kitOk = await p.evaluate(() => {
+    window.K = {beats: 0, loop: false, tempo: 120, ran: [], mounts: {}, events: []};
+    document.addEventListener('adapt:change', e => K.events.push(e.detail));
+    return ADAPT.kit({kit: 'demo',
+      workspaces: [{workspace: 'demo', title: 'Demo kit', about: 'A kit used by the checks', main: 'stage', tuck: 1}],
+      panels: [{panel: 'shelf', title: 'Shelf', area: 'left', order: 1, about: 'Things to drag', shown: 1}, {panel: 'stage', title: 'Stage', area: 'main', order: 1, about: 'The main view', shown: 1}, {panel: 'desk', title: 'Desk', area: 'dock', order: 1, about: 'Levels'}, {panel: 'wires', title: 'Wires', area: 'dock', order: 2, about: 'Where it goes'}],
+      tools: [{tool: 'd_play', title: 'Play', icon: '▶', kind: 'action', about: 'Play it'}, {tool: 'd_loop', title: 'Loop', icon: '⟳', kind: 'toggle', about: 'Go round'}, {tool: 'd_tempo', title: 'Tempo', kind: 'select', about: 'How fast'}, {tool: 'd_meter', title: 'Level', kind: 'view', about: 'A tool drawn as a small chart'}],
+      placements: [{workspace: 'demo', tool: 'd_play', place: 'strip'}],
+      rules: [{rule: 'D-DESK', when: 'beats>=2', op: 'show', tools: 'desk', reason: 'Two beats are in, so their levels need a desk'}, {rule: 'D-LOOP', when: 'beats>=1', op: 'add', tools: 'd_loop|d_meter', reason: 'A beat is in, so looping and its level apply'}]
+    }, {
+      mount: {shelf: el => { K.mounts.shelf = (K.mounts.shelf || 0) + 1; el.textContent = 'shelf'; }, stage: el => { K.mounts.stage = (K.mounts.stage || 0) + 1; el.innerHTML = '<input id="kin">'; }, desk: el => { K.mounts.desk = (K.mounts.desk || 0) + 1; el.textContent = 'desk'; }, wires: el => { K.mounts.wires = (K.mounts.wires || 0) + 1; el.textContent = 'wires'; }},
+      run: {d_play: () => K.ran.push('play'), d_loop: () => { K.loop = !K.loop; }, d_tempo: v => { K.tempo = +v; }},
+      state: {d_loop: () => K.loop, d_tempo: () => K.tempo}, options: {d_tempo: () => [[90, '90'], [120, '120'], [140, '140']]},
+      view: {d_meter: el => { el.innerHTML = '<svg width="60" height="16" role="img" aria-label="level"><rect width="' + (10 + K.beats * 10) + '" height="16"></rect></svg>'; }},
+      shown: {desk: el => { K.deskW = el.getBoundingClientRect().width; K.deskShown = (K.deskShown || 0) + 1; }},
+      signals: () => ({beats: K.beats})
+    });
+  });
+  check('a kit registers after the page has loaded', kitOk === true && await p.evaluate(() => !ADAPT.kit({kit: 'demo'})));
+  check('the kit changes nothing until its workspace is chosen', await p.evaluate(() => ADAPT.S.ws === 'classic' && !document.getElementById('admain') && Object.keys(K.mounts).length === 0) && Math.abs(await chartTop(p) - top0) <= 1);
+  await p.evaluate(() => ADAPT.workspace('demo')); await p.waitForTimeout(250);
+  check('choosing it shows its panels in place of the BI view, drawn from rows', await vis(p, '#admain [data-adkp="stage"]') && await vis(p, '#admain .adleft [data-adkp="shelf"]') && !(await vis(p, '#vizbox')) && !(await vis(p, '#buildpane .shelves')));
+  check('a panel the rows do not show yet is not mounted', await p.evaluate(() => K.mounts.shelf === 1 && K.mounts.stage === 1 && !K.mounts.desk));
+  check('mount gets an element with real size', await p.evaluate(() => ADAPT.place('stage').getBoundingClientRect().width > 300));
+  check('the workspace row tucks the Data panel away', await p.evaluate(() => document.body.classList.contains('dtuck')));
+  check('the kit\'s default copy is on the strip, and runs the kit\'s hook', (await p.evaluate(() => ADAPT.onStrip())).join() === 'd_play' && await vis(p, '#admain #adstrip'));
+  await p.click('#adstrip [data-adcopy="d_play"] .adtool'); check('a kit tool runs through its hook', await p.evaluate(() => K.ran.join()) === 'play');
+  await think(p); check('with no beats the engine proposes nothing', (await p.evaluate(() => ADAPT.onStrip())).join() === 'd_play' && !(await p.evaluate(() => ADAPT.shown('desk'))));
+  await p.fill('#kin', 'kept');
+  check('nothing is proposed while you are typing', (await p.evaluate(() => { K.beats = 1; return ADAPT.think(); })) === null);
+  await p.evaluate(() => document.activeElement.blur()); r = await think(p);
+  check('a kit signal brings kit tools to the strip with the kit\'s reason', r && r.ok && (await p.evaluate(() => ADAPT.onStrip())).join() === 'd_play,d_loop,d_meter' && await p.evaluate(() => /A beat is in/.test(ADAPT.S.said)));
+  check('a tool can be a small visualization', await p.evaluate(() => !!document.querySelector('#adstrip [data-adview="d_meter"] svg rect')));
+  await p.click('#adstrip [data-adcopy="d_loop"] .adtool'); await p.waitForTimeout(60);
+  check('a kit toggle shows its state', await p.evaluate(() => K.loop === true && document.querySelector('#adstrip [data-adcopy="d_loop"] .adtool').getAttribute('aria-pressed') === 'true'));
+  await p.evaluate(() => { K.beats = 2; }); r = await think(p); await p.waitForTimeout(60);
+  check('a kit rule opens a panel through the gates, with its reason', r && r.ok && await p.evaluate(() => ADAPT.shown('desk')) && await vis(p, '#admain .adkdock [data-adkp="desk"]') && await p.evaluate(() => /Opened Desk\. Two beats are in/.test(ADAPT.S.said)), await p.evaluate(() => ADAPT.S.said));
+  check('panels already open were moved, not drawn again, and kept what they held', await p.evaluate(() => K.mounts.stage === 1 && K.mounts.shelf === 1 && K.mounts.desk === 1 && document.getElementById('kin').value === 'kept'));
+  check('the panel\'s arrival is in the ledger with rule and signal', await p.evaluate(() => { const l = ADAPT.S.ledger[ADAPT.S.ledger.length - 1]; return l.rule === 'D-DESK' && l.signals.join() === 'beats' && l.changes[0].op === 'show'; }));
+  check('an open panel is a signal and an event', await p.evaluate(() => ADAPT.signals().desk_open === 1 && ADAPT.signals().wires_open === 0 && K.events[K.events.length - 1].panels.includes('desk')));
+  r = await G({changes: [{op: 'show', tool: 'panel:wires'}], reason: 'You asked for the wires', signals: ['ask']}, 'demo kit');
+  check('a prompt can land a panel row through the gate', r.ok && await p.evaluate(() => ADAPT.shown('wires')) && await vis(p, '#admain [data-adkp="wires"]'), r);
+  check('the newest dock panel is in front, and tabs switch', await p.evaluate(() => { const before = document.querySelector('#admain [data-adkp="desk"]').hidden; document.querySelector('#admain [data-adkdock="desk"]').click(); return before && !document.querySelector('#admain [data-adkp="desk"]').hidden && document.querySelector('#admain [data-adkp="wires"]').hidden; }));
+  check('a panel is told each time it comes into view, with real size', await p.evaluate(() => K.deskShown >= 2 && K.deskW > 300), await p.evaluate(() => [K.deskShown, K.deskW]));
+  r = await G({changes: [{op: 'show', tool: 'calc'}], reason: 'x', signals: ['beats']});
+  check('reach: show is only for panels', !r.ok && r.gate === 'reach', r);
+  const wl = await p.evaluate(() => ADAPT.S.ledger.filter(l => l.changes.some(c => c.tool === 'panel:wires')).pop().id);
+  await p.evaluate(id => ADAPT.undo(id), wl); await p.waitForTimeout(60);
+  check('undo closes the panel again', !(await p.evaluate(() => ADAPT.shown('wires'))) && !(await vis(p, '#admain [data-adkp="wires"]')));
+  r = await G({changes: [{op: 'show', tool: 'panel:wires'}], reason: 'again', signals: ['ask']}, 'demo kit');
+  check('yours: a panel you closed is not opened again for you', !r.ok && r.gate === 'yours', r);
+  await p.keyboard.press('Control+.'); await p.waitForTimeout(80);
+  check('the Tools bar lists the kit\'s tools and panels, not the BI tools', await p.evaluate(() => { const ids = [...document.querySelectorAll('#adbar .adrow[data-adrow]')].map(e => e.dataset.adrow); return ids.includes('d_tempo') && !ids.includes('calc') && document.querySelectorAll('#adbar [data-adkpanel]').length === 4; }));
+  await p.selectOption('#adbar [data-adrow="d_tempo"] select', '140'); check('a kit select runs with its value', await p.evaluate(() => K.tempo) === 140);
+  await p.click('#adbar [data-adkpanel="wires"]'); await p.waitForTimeout(60);
+  check('you can open a panel yourself from the bar', await p.evaluate(() => ADAPT.shown('wires')));
+  await p.keyboard.press('Escape');
+  await p.evaluate(() => ADAPT.workspace('classic')); await p.waitForTimeout(300);
+  check('going back restores Studio as it was', !(await p.evaluate(() => !!document.getElementById('admain'))) && await vis(p, '#vizbox') && await vis(p, '#buildpane .shelves') && !(await p.evaluate(() => document.body.classList.contains('dtuck'))) && Math.abs(await chartTop(p) - top0) <= 1, [top0, await chartTop(p)]);
+  check('and the kit\'s copies do not follow you there', !(await vis(p, '#adstrip')) || !(await p.evaluate(() => !!document.querySelector('#adstrip [data-adcopy="d_loop"]'))));
+  await ctx.close();
+
+  // ---- 10. a small window, and no page errors
   ({ctx, p} = await fresh('?adapt=focus', {ctxOpts: {viewport: {width: 1280, height: 800}}}));
   await think(p); await think(p);
   check('1280x800: the strip stays inside the view bar and on screen', await p.evaluate(() => { const s = document.getElementById('adstrip').getBoundingClientRect(), v = document.querySelector('#vizbox').getBoundingClientRect(); return s.left >= v.left && s.right <= v.right + 1 && s.right <= innerWidth; }));

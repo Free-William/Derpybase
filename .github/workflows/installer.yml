@@ -66,19 +66,21 @@ jobs:
           export DERPY_HOME="$T/home" DERPY_WORK="$T/work" DERPY_BIN="$T/bin"
           sh installer/install.sh --source "$PWD" --core < /dev/null
           D="$T/bin/derpy"
+          # the launcher pins its own DERPY_HOME, so the second computer runs derpy.py with a home of its own
+          D2() { DERPY_HOME="$T/home2" DERPY_WORK="$T/work2" "$T/home/venv/bin/python" "$T/home/app/installer/derpy.py" "$@"; }
           $D start
           $D stop
           mkdir -p "$T/drive"
           $D connect --folder "$T/drive" --name derpy
-          DERPY_HOME="$T/home2" DERPY_WORK="$T/work2" $D connect --join --folder "$T/drive" --name beast
+          D2 connect --join --folder "$T/drive" --name beast
           a=$($D connected --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['digest'], d['held'])")
-          b=$(DERPY_HOME="$T/home2" DERPY_WORK="$T/work2" $D connected --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['digest'], d['held'])")
+          b=$(D2 connected --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['digest'], d['held'])")
           echo "derpy: $a   beast: $b"
           test "$a" = "$b"
           $D link-tick
           $D agents codex
           $D disconnect
-          DERPY_HOME="$T/home2" DERPY_WORK="$T/work2" $D disconnect
+          D2 disconnect
       - name: Uninstall leaves the workspace
         run: |
           ~/.local/bin/derpy uninstall
@@ -156,10 +158,12 @@ jobs:
           $drive = Join-Path $env:RUNNER_TEMP "drive"; New-Item -ItemType Directory -Force $drive | Out-Null
           & $D connect --folder $drive --name derpy; if ($LASTEXITCODE) { exit 1 }
           $a = (& $D connected --json | ConvertFrom-Json)
+          # the launcher pins its own DERPY_HOME, so the second computer runs derpy.py with a home of its own
+          $Py = Join-Path $env:DERPY_HOME "venv\Scripts\python.exe"; $Dp = Join-Path $env:DERPY_HOME "app\installer\derpy.py"
           $env:DERPY_HOME = Join-Path $env:RUNNER_TEMP "agent-home2"; $env:DERPY_WORK = Join-Path $env:RUNNER_TEMP "agent-work2"
-          & $D connect --join --folder $drive --name beast; if ($LASTEXITCODE) { exit 1 }
-          $b = (& $D connected --json | ConvertFrom-Json)
-          & $D disconnect
+          & $Py $Dp connect --join --folder $drive --name beast; if ($LASTEXITCODE) { exit 1 }
+          $b = (& $Py $Dp connected --json | ConvertFrom-Json)
+          & $Py $Dp disconnect
           $env:DERPY_HOME = Join-Path $env:RUNNER_TEMP "agent-home"; $env:DERPY_WORK = Join-Path $env:RUNNER_TEMP "agent-work"
           $a = (& $D connected --json | ConvertFrom-Json)
           Write-Host "derpy: $($a.digest) held $($a.held)   beast: $($b.digest) held $($b.held)"

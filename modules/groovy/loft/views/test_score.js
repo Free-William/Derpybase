@@ -30,5 +30,18 @@ const XML = `<?xml version="1.0"?><score-partwise version="4.0"><work><work-titl
   const peak = await p.evaluate(async () => { const buf = await LOFT.render({fromBar: 1, toBar: 1, tail: 0}), d = buf.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i += 5) pk = Math.max(pk, Math.abs(d[i])); return pk; });
   ok(peak > 0.01, 'its first bar renders to sound', peak);
   await p.evaluate(() => LOFT.undo()); ok(await p.evaluate(o => LOFT.R.clips.length === o.clips && LOFT.R.tracks.length === o.tracks, before), 'one Undo brings the old song back');
+  ok(await p.evaluate(() => document.querySelector('#lf-browser .br-lib').hidden), 'with no pieces folder beside the page, the library button stays hidden');
+  // the library: the same page served beside a pieces folder (an index and one file, written here)
+  const http = require('http'), fs = require('fs'), html = fs.readFileSync(path.join(__dirname, '..', 'loft.html'));
+  const files = {'/loft.html': html, '/pieces/index.csv': 'dataset,path,title,key,meter,voices,bars,format,file\nt,x,"Two lines, again",C major,4/4,2,3,musicxml,t/two.musicxml\nt,y,A reel,D,4/4,1,16,abc,t/reel.abc\n', '/pieces/t/two.musicxml': XML};
+  const srv = http.createServer((q, s) => { const f = files[q.url.split('?')[0]]; if (f == null){ s.writeHead(404); s.end(); } else { s.writeHead(200); s.end(f); } }); await new Promise(r => srv.listen(0, '127.0.0.1', r));
+  const p2 = await b.newPage({viewport: {width: 1280, height: 800}}); p2.on('pageerror', e => errs.push(e.message)); await p2.goto('http://127.0.0.1:' + srv.address().port + '/loft.html'); await p2.waitForFunction(() => document.querySelector('.lf-app[data-ready]') && LOFT.score.library.rows.length === 2);
+  ok(await p2.evaluate(() => { const x = document.querySelector('#lf-browser .br-lib'); return !x.hidden && /\(2\)/.test(x.textContent); }), 'beside a pieces folder, the Browser offers the library and counts its pieces');
+  await p2.click('#lf-browser .br-lib'); const opts = await p2.evaluate(() => [...document.querySelectorAll('.sc-piece')].map(x => ({t: x.querySelector('b').textContent, off: x.disabled})));
+  ok(opts.length === 2 && opts[0].t === 'Two lines, again' && !opts[0].off && opts[1].off, 'the list shows each piece, and a format with no reader is listed but cannot be opened', opts);
+  await p2.fill('.sc-lib input', 'reel'); ok(await p2.evaluate(() => document.querySelectorAll('.sc-piece').length === 1), 'typing narrows the list');
+  await p2.fill('.sc-lib input', ''); await p2.locator('.sc-piece').first().click(); await p2.waitForFunction(() => !document.querySelector('.sc-lib'));
+  ok(await p2.evaluate(() => LOFT.history.groups[LOFT.history.head - 1].label === 'Opened Two lines, again' && LOFT.R.tracks.length === 2 && LOFT.problems(LOFT.R).length === 0), 'picking a piece fetches it and opens it as one edit under its library title');
+  srv.close();
   ok(errs.length === 0, 'no page errors', errs.slice(0, 3));
   await b.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); })();

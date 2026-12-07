@@ -1,0 +1,383 @@
+{
+ "n": 1,
+ "title": "Set up",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "channels": 2,
+  "inserts": 2,
+  "params": 6,
+  "routes": 9,
+  "strips": 8,
+  "tracks": 6
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "tracks",
+    "row": {
+     "track": "kick",
+     "group": "drums",
+     "height": "1",
+     "order": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "clap",
+     "group": "drums",
+     "height": "1",
+     "order": "2"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "hat",
+     "group": "drums",
+     "height": "1",
+     "order": "3"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "ohat",
+     "group": "drums",
+     "height": "1",
+     "order": "4"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "bass",
+     "group": "bass",
+     "height": "1",
+     "order": "5"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "lead",
+     "group": "lead",
+     "height": "1",
+     "order": "6"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "kick",
+     "name": "Kick",
+     "kind": "channel",
+     "color": "#b8401f",
+     "order": "1",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "clap",
+     "name": "Clap",
+     "kind": "channel",
+     "color": "#7d6a00",
+     "order": "2",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "hat",
+     "name": "Hat",
+     "kind": "channel",
+     "color": "#2e7a3c",
+     "order": "3",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "ohat",
+     "name": "Ohat",
+     "kind": "channel",
+     "color": "#1d7468",
+     "order": "4",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "bass",
+     "name": "Bass",
+     "kind": "channel",
+     "color": "#5b45c9",
+     "order": "5",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "lead",
+     "name": "Lead",
+     "kind": "channel",
+     "color": "#bd2f63",
+     "order": "6",
+     "level": "0.7",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "drums",
+     "name": "Drums",
+     "kind": "group",
+     "color": "#b8401f",
+     "order": "7",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "room",
+     "name": "Dark room",
+     "kind": "send",
+     "color": "#33333c",
+     "order": "8",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "-8"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "kick",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "clap",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "hat",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "ohat",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "drums",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "bass",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "lead",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "room",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "lead",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.5"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "drums",
+     "slot": "1",
+     "unit": "drive",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "drums#1",
+     "param": "amount",
+     "value": "0.45"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "drums#1",
+     "param": "tone",
+     "value": "6000"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "room",
+     "slot": "1",
+     "unit": "reverb",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#1",
+     "param": "seconds",
+     "value": "5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#1",
+     "param": "mix",
+     "value": "1"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "bpm"
+    },
+    "to": {
+     "value": "134"
+    }
+   },
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "swing"
+    },
+    "to": {
+     "value": "50"
+    }
+   },
+   {
+    "table": "channels",
+    "where": {
+     "channel": "kick"
+    },
+    "to": {
+     "sound": "kick_deep"
+    }
+   },
+   {
+    "table": "channels",
+    "where": {
+     "channel": "bass"
+    },
+    "to": {
+     "sound": "bass_squelch"
+    }
+   }
+  ],
+  "remove": []
+ }
+}

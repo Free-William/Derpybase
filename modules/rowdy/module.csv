@@ -1,0 +1,18 @@
+key,value
+id,rowdy
+version,0.2.0
+kind,pack
+title,Rowdy
+for,"A beat-making toy whose song is rows: sounds, channels, mixer, effects, patterns, notes and song sections as CSV, played with Studio's own synthesised voices"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,rowdy.html|Rowdy|preview
+command,python3 modules/rowdy/build.py
+tests,node modules/rowdy/test_page.js && node modules/rowdy/test_toyview.js
+status_design,proposed
+status_source,second pass (round two: eight prompts)
+status_run,"197 browser checks (page, after the review fixes) and 78 (ToyView, the portable player) pass in a cloud container; not yet listened to by a person"
+audience,user

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ToyView: Rowdy as a portable player</title>
+<style>body{margin:0;padding:16px;background:#eef2fa;font:14px system-ui,sans-serif;color:#1b2340}#a,#b{height:340px;margin-bottom:16px;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px #0002}</style>
+</head><body>
+<h1 style="font-size:18px">ToyView: Rowdy as a portable player</h1>
+<p>Top: Rowdy's shipped rows, sound after a click. Bottom: Studio's music-toy note shape, visual only (as a host that blocks sound would show it).</p>
+<div id="a"></div><div id="b"></div>
+<script src="toyview.js"></script>
+<script>
+window.A = ToyView.draw(document.getElementById('a'), ToyView.SHIPPED, {audio: 'on-click', onSound: s => { window.SOUND = s; }});
+const toy = [];
+[0, 4, 8, 12].forEach(s => toy.push({player: 'Beat', pad: 'kick', step: s, velocity: .9}));
+[4, 12].forEach(s => toy.push({player: 'Beat', pad: 'snare', step: s, velocity: .8}));
+[2, 6, 10, 14].forEach(s => toy.push({player: 'Tops', pad: 'hat', step: s, velocity: .6}));
+[0, 3, 7, 10].forEach((s, i) => toy.push({player: 'Lead', pad: ['la', 'do', 'mi', 'so'][i], step: s, velocity: .7}));
+window.B = ToyView.draw(document.getElementById('b'), {notes: toy, pads: [{pad: 'la', voice: 'note', hz: 440}, {pad: 'do', voice: 'note', hz: 523.25}, {pad: 'mi', voice: 'note', hz: 659.25}, {pad: 'so', voice: 'note', hz: 783.99}]}, {audio: null, onStep: i => { window.STEP = i; }});
+</script>
+</body></html>

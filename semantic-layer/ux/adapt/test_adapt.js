@@ -202,7 +202,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   check('＋ puts a copy on the strip yourself', (await p.evaluate(() => ADAPT.onStrip())).includes('listsort'));
   await p.click('#adbar .adh [data-adpres="toolbuttons"]'); await p.waitForTimeout(60);
   check('tool buttons: one press switches words to icons, and names stay for screen readers', await p.evaluate(() => { const s = document.getElementById('adstrip'), t = s.querySelector('.adtool .adt'), i = s.querySelector('.adtool .adi'); return s.dataset.adpres === 'icons' && t.getBoundingClientRect().width <= 1 && i.getBoundingClientRect().width > 0 && !!s.querySelector('.adtool').getAttribute('aria-label'); }));
-  await p.click('#adbar .adh [data-adpres="toolsbar"]'); await p.waitForTimeout(60);
+  await p.click('#adbar [data-adzoom="grid"]'); await p.waitForTimeout(60);
   check('the Tools bar: one press switches the list to a grid', await p.evaluate(() => document.getElementById('adbar').dataset.pres === 'grid' && getComputedStyle(document.querySelector('#adbar .adgroup')).display === 'grid'));
   await p.click('#adbar [data-addock]'); await p.waitForTimeout(200);
   check('📌 keeps the bar open beside the page, and the page makes room', await vis(p, '#adbar') && await p.evaluate(() => document.querySelector('.main').getBoundingClientRect().right <= innerWidth - 300));

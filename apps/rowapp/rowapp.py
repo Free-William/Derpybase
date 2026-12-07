@@ -379,14 +379,21 @@ def transition_gate(conn, staged, rules, today, terms=None, computed=None, app=N
     after = {i: allents[i] for i in after}
     keep, held = [], []
     for r in staged:
-        if r["source_row"] not in kheld and r["attr"] in ruled and (r["entity"] not in ents or r["attr"] not in ents[r["entity"]]):
-            # the first value of a ruled attr must match a '(new)' rule, if the pack has any: on a new entity, and on
-            # one that already exists without it, or a record could be made bare and given the value a batch later
+        first = r["entity"] not in ents or r["attr"] not in ents[r["entity"]]
+        if r["source_row"] not in kheld and r["attr"] in ruled and first:
+            # a first value of a ruled attr must match a '(new)' rule, if the pack has any, and pass every '(new)'
+            # guard. "First" is per attribute, not per entity: a record made in one batch without its status, then
+            # given status in the next, starts there too (it used to skip both the start rules and the transitions).
             starts = [x for x in rules if x["attr"] == r["attr"] and x["from"] == "(new)" and x.get("mode") != "guard"]
             if starts and not any(x["to"] in (r["value"], "*") and (not x["requires"] or
                                   Expr(x["requires"])(after.get(r["entity"], {}), ctx)) for x in starts):
                 why = next((x["message"] for x in starts if x["to"] in (r["value"], "*") and x.get("message")), "")
                 held.append((r, why or "a record can't start with %s %r" % (r["attr"], r["value"])))
+                continue
+            bad = next((x for x in rules if x["attr"] == r["attr"] and x["from"] == "(new)" and x.get("mode") == "guard"
+                        and x["to"] in (r["value"], "*") and not Expr(x["requires"])(after.get(r["entity"], {}), ctx)), None)
+            if bad:
+                held.append((r, bad["message"] or "requires %s" % bad["requires"]))
                 continue
         if r["source_row"] in kheld or r["attr"] not in ruled or r["entity"] not in ents \
                 or r["attr"] not in ents[r["entity"]]:
@@ -547,9 +554,9 @@ def write_page(pack, data, out=None):
                                                        .replace("&", "&amp;").replace("<", "&lt;"))
     out = out or os.path.join(pack, "out")
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "app.html"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "app.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
-    with open(os.path.join(out, "store.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out, "store.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=1)
     return os.path.join(out, "app.html")
 

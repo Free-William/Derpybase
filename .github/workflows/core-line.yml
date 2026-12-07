@@ -1,0 +1,27 @@
+# The module-boundary gate (tools/core-line): every module.csv is complete and true, and nothing crosses the core
+# line except what the baseline records with a reason. No CI ran it before, so two new findings reached master
+# unseen (found by an outside review, 12-06). It runs on every pull request now.
+name: core-line
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Gate (no finding outside the baseline)
+        run: python tools/core-line/check.py
+      - name: The gate's own tests
+        run: python -W ignore tools/core-line/test_check.py

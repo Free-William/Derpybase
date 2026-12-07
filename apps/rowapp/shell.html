@@ -253,8 +253,9 @@ function gate(entity,attr,value){const d=DIC[attr];
   if(!m.length)return{ok:false,code:'HOLD-TRANSITION',why:`no rule allows ${attr} from '${old}' to '${value}'`};
   const bad=guards.find(r=>!ev(X(r.requires),after,S));if(bad)return{ok:false,code:'HOLD-TRANSITION',why:bad.message||'requires '+bad.requires};
   const fail=m.filter(r=>r.requires&&!ev(X(r.requires),after,S));if(fail.length==m.length)return{ok:false,code:'HOLD-TRANSITION',why:fail[0].message||'requires '+fail[0].requires}}
- else if((!e||e[attr]===undefined)&&rules.length){const starts=rules.filter(r=>r.from=='(new)'&&r.mode!='guard');const after={...(e||{}),id:entity,[attr]:value};
-  if(starts.length&&!starts.some(r=>(r.to==value||r.to=='*')&&(!r.requires||ev(X(r.requires),after,S))))return{ok:false,code:'HOLD-TRANSITION',why:(starts.find(r=>(r.to==value||r.to=='*')&&r.message)||{}).message||`a record can't start with ${attr} '${value}'`}}
+ else if((!e||e[attr]===undefined)&&rules.length){const starts=rules.filter(r=>r.from=='(new)'&&r.mode!='guard');const after={...(e||{id:entity}),[attr]:value};
+  if(starts.length&&!starts.some(r=>(r.to==value||r.to=='*')&&(!r.requires||ev(X(r.requires),after,S))))return{ok:false,code:'HOLD-TRANSITION',why:(starts.find(r=>(r.to==value||r.to=='*')&&r.message)||{}).message||`a record can't start with ${attr} '${value}'`};
+  const bad=rules.find(r=>r.from=='(new)'&&r.mode=='guard'&&(r.to==value||r.to=='*')&&!ev(X(r.requires),after,S));if(bad)return{ok:false,code:'HOLD-TRANSITION',why:bad.message||'requires '+bad.requires}}
  return{ok:true,why:'passes the dictionary and the rules: it would be admitted, origin supplied'}}
 function propose(entity,attr,value){const g=gate(entity,attr,value);
  if(g.ok){PENDING.push({entity,attr,value,source:'this page',origin:'supplied',approval:'pending'});renderPending();rerender()}

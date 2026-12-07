@@ -110,12 +110,6 @@ def test_types():
     db.stage(conn, "bn-ok", [row("r1", "cust:fig", "qty", "-42"), row("r2", "cust:fig", "amount", "-.5"),
                              row("r3", "cust:gum", "amount", "3."), row("r4", "cust:gum", "qty", "0")])
     check("positive control: -42, -.5, 3. and 0 are admitted", db.admit(conn, "bn-ok", "2026-02-01T00:00Z")["admitted"] == 4)
-    # a reversed valid interval is true on no day: refused, not stored as a row nobody can reach
-    db.stage(conn, "b2r", [row("r1", "cust:fig", "status", "OPEN", vf="2026-12-31", vt="2026-01-01")])
-    err = refused(db.admit, conn, "b2r", "2026-02-01T00:00Z") or ""
-    check("a valid interval that ends before it starts refuses", "is after valid_to" in err, err)
-    db.stage(conn, "b2s", [row("r1", "cust:fig", "status", "OPEN", vf="2026-01-01", vt="2026-01-01")])
-    check("positive control: a one-day interval (from = to) is admitted", db.admit(conn, "b2s", "2026-02-01T00:00Z")["admitted"] == 1)
     db.stage(conn, "d-bad", [row("t1", "term:weight", "meaning", "parcel weight", "steward", "supplied"),
                              row("t2", "term:weight", "type", "kilograms", "steward", "supplied")])
     err = refused(db.admit, conn, "d-bad", "2026-02-01T00:00Z")

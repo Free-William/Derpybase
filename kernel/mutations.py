@@ -105,8 +105,6 @@ MUTATIONS = [
      'INT_RE = re.compile(r"-?[0-9]+", re.ASCII)', 'INT_RE = re.compile(r"-?\\d+")'),
     ("v0.5: a minus may follow the decimal point",
      'DEC_RE = re.compile(r"-?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)", re.ASCII)', 'DEC_RE = re.compile(r"-?(?:[0-9]+(?:\\.[0-9]*)?|\\.-?[0-9]+)", re.ASCII)'),
-    ("v0.5: a reversed valid interval is let through",
-     'if vf is not None and vt is not None and vf > vt:', 'if False:'),
     ("v0.3.2: one store may mix time shapes",
      'if len(latest) != len(at):', 'if False:'),
     ("v0.3.2: valid intervals aren't checked",

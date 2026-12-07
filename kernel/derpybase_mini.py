@@ -373,12 +373,6 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
                     refusals.append("%s: valid interval %r on '%s' isn't a calendar date (YYYY-MM-DD); reported once"
                                     " per source row" % (srow, bad[0], attr))
                 continue
-            if vf is not None and vt is not None and vf > vt:
-                if srow not in bad_interval:
-                    bad_interval.add(srow)
-                    refusals.append("%s: valid_from %r is after valid_to %r on '%s'; a reversed interval is true on no"
-                                    " day; reported once per source row" % (srow, vf, vt, attr))
-                continue
             if (ent, attr, vf) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",
                               "sources disagree in one batch about %s.%s; this one (%s) says %r" % (ent, attr, source, value), learned_at)

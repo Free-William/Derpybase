@@ -44,29 +44,7 @@ main{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;paddi
 .crumbs button:last-child{color:var(--ink);font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink2);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.lt{position:relative;height:640px;overflow:auto;border-radius:10px;background:var(--surface)}
-.lt-svg{display:block;width:100%;transition:opacity .25s}
-.lt-link{fill:none;stroke:var(--line);stroke-width:1.4}.lt-link.mine{stroke:color-mix(in srgb,var(--accent) 55%,var(--line));stroke-width:2}
-.lt-link.flow{stroke:var(--accent);stroke-width:2.4;stroke-dasharray:6 5;animation:flow 0.9s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-22}}
-.lt-node{cursor:pointer}.lt-hit{fill:transparent}.lt-dot{stroke-width:2;transition:r .15s}
-.lt-node:hover .lt-dot,.lt-node.focus .lt-dot{stroke-width:3.5}
-.lt-node.focus .lt-hit{fill:color-mix(in srgb,var(--accent) 16%,transparent)}
-.lt-pulse{fill:none;stroke-width:2;opacity:.5;transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
-@keyframes pulse{0%{transform:scale(.8);opacity:.6}100%{transform:scale(1.9);opacity:0}}
-.lt-heldring{fill:none;stroke:var(--held);stroke-width:2;stroke-dasharray:3 3}
-.lt-lab{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--surface);stroke-width:3px;pointer-events:none}
-.lt-lab.mine{fill:var(--ink);font-weight:600}.lt-lab.it{font-style:italic}
-.lt-count{fill:var(--ink2);font-weight:400;font-style:normal;font-size:11px}
-.lt-rank{font-size:11px;fill:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
-.lt-col{stroke:var(--line);stroke-dasharray:2 4}.lt-ring{fill:none;stroke:var(--line);stroke-dasharray:2 4}
-.lt-cell{stroke:var(--surface);stroke-width:1.5;cursor:pointer;transition:opacity .2s}
-.lt-cell.dim{opacity:.22}.lt-cell.on{stroke:var(--ink);stroke-width:2}.lt-cell.mine{opacity:1}
-.lt-cell.held{stroke:var(--held);stroke-width:2.5;stroke-dasharray:4 3}
-.lt-clab{font-size:11px;fill:#fff;pointer-events:none;font-weight:600;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
-.lt-sub{font-weight:400;opacity:.9}
-.lt-tip{position:absolute;left:0;top:0;max-width:280px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:var(--shadow);font-size:12px;pointer-events:none;z-index:3}
-.lt-tip span{color:var(--ink2)}.lt-tipnum{margin-top:3px}.lt-tippath{color:var(--ink2);margin-top:3px}.lt-tipmine{color:var(--accent);margin-top:3px}
+/*TREECSS*/
 .link{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .link:last-child{border-bottom:0}.link code{font-size:11px;color:var(--ink2)}
 .st{font-size:11px;border-radius:99px;padding:0 7px;border:1px solid}.st.linked{color:var(--s6);border-color:currentColor}.st.held,.st.proposed{color:var(--held);border-color:currentColor}.st.you{color:var(--accent);border-color:currentColor}

@@ -71,5 +71,19 @@ check('missing Step role: says which fields to add', r.tables === null && /Chann
 r = R.fromHost(Array.from({length: 9}, (_, i) => ({Channel: 'nope', Step: i})), ROLES, SHIPPED);
 check('many refusals are summarised, not listed forever', r.refused.length === 6 && /4 more/.test(r.refused[5]));
 
+// One contract for a step's dials: the host adapter's ranges are Rowdy's own (modules/rowdy/build.py STEPDIALS). They
+// drifted once (Rowdy's gate went to 16 and the adapter kept 4), so a long note lost its gate in Tableau and Power BI.
+{
+  const py = fs.readFileSync(path.join(__dirname, '..', 'rowdy', 'build.py'), 'utf8'), m = /STEPDIALS = \{([^}]*)\}/.exec(py), rowdy = {};
+  for (const d of (m ? m[1] : '').matchAll(/'(\w+)': \(([-\d.]+), ([-\d.]+), (True|False)\)/g)) rowdy[d[1]] = [+d[2], +d[3], d[4] === 'True'];
+  check("the adapter's step dials are Rowdy's own (names, ranges, whole numbers)", Object.keys(rowdy).length === 4 && JSON.stringify(R.DIALS) === JSON.stringify(rowdy));
+  for (const g of [8, 16]) {
+    const x = R.fromHost([{Channel: 'lead', Step: 0, Pitch: 'C4', Velocity: .8, gate: g}], {channel: 'Channel', step: 'Step', pitch: 'Pitch', velocity: 'Velocity', extras: ['gate']}, SHIPPED);
+    check(`a gate of ${g} (a long note Rowdy plays) passes through the adapter whole`, x.refused.length === 0 && x.tables.notes[0] && x.tables.notes[0].gate === String(g));
+  }
+  const over = R.fromHost([{Channel: 'lead', Step: 0, Pitch: 'C4', Velocity: .8, gate: 17}], {channel: 'Channel', step: 'Step', pitch: 'Pitch', velocity: 'Velocity', extras: ['gate']}, SHIPPED);
+  check('a gate past a whole bar (17) is still not passed as if it played', !(over.tables && over.tables.notes[0] && over.tables.notes[0].gate === '17'));
+}
+
 console.log(`${pass}/${pass + fail} rowdy row checks passed`);
 process.exit(fail ? 1 : 0);

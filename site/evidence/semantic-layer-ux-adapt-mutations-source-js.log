@@ -1,0 +1,16 @@
+$ (cd semantic-layer/ux && node adapt/mutations_source.js)
+# exit 0
+caught   a start draws by a person key
+caught   a table nothing can draw starts anyway
+caught   offers ignore what fits
+caught   more than the row allows is offered
+caught   undo forgets the view
+caught   undo keeps the source
+caught   the start leaves the workspace alone
+caught   the field list is not regrouped
+caught   Tab leaves the dialog
+caught   Esc does not return focus
+caught   key kinds are not signals
+caught   a second source with the same id is taken
+12 of 12 mutations caught
+

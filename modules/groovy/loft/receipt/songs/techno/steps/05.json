@@ -1,0 +1,67 @@
+{
+ "n": 5,
+ "title": "Louder",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "inserts": 1,
+  "params": 3,
+  "strips": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "master",
+     "slot": "1",
+     "unit": "limit",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "threshold",
+     "value": "-1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "release",
+     "value": "0.1"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "strips",
+    "where": {
+     "strip": "master"
+    },
+    "to": {
+     "level": "1",
+     "low": "6",
+     "mid": "6",
+     "high": "6"
+    }
+   },
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "volume"
+    },
+    "to": {
+     "value": "1"
+    }
+   }
+  ]
+ }
+}

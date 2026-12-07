@@ -175,7 +175,7 @@ const audible = s => s.mute !== '1' && !(s.kind === 'channel' && anySolo() && s.
 const shape = () => JSON.stringify([R.strips.map(s => s.strip), R.routes.map(r => [r.from, r.to]), R.inserts.map(i => [i.strip, i.slot, i.unit, i.on])]);
 function graph(C, offline){
   const G = {C, offline: !!offline, s: {}, ap: {}, units: {}, routes: {}, live: {}, buf: {}, shape: shape()};
-  G.out = C.createGain(); G.an = C.createAnalyser(); G.an.fftSize = 2048; G.out.connect(G.an); G.an.connect(C.destination);
+  G.out = C.createGain(); G.an = C.createAnalyser(); G.an.fftSize = 2048; G.guard = C.createWaveShaper(); G.guard.curve = GUARD; G.half = C.createGain(); G.half.gain.value = .5; G.out.connect(G.half); G.half.connect(G.guard); G.guard.connect(G.an); G.an.connect(C.destination);
   const bq = (type, f) => { const b = C.createBiquadFilter(); b.type = type; b.frequency.value = f; return b; };
   R.strips.forEach(row => { const id = row.strip, s = {inp: C.createGain(), low: bq('lowshelf', 200), mid: bq('peaking', 1000), high: bq('highshelf', 5000), lvl: C.createGain(), gate: C.createGain(), pan: C.createStereoPanner(), an: C.createAnalyser()};
     s.an.fftSize = 512; s.mid.Q.value = .8; s.inp.connect(s.low); s.low.connect(s.mid); s.mid.connect(s.high); let tail = s.high;
@@ -304,8 +304,12 @@ function spectrum(){ if (!A || !FEEL.sound) return null; const d = new Uint8Arra
 // The song (or some bars of it, or one track of it) rendered offline through the same rows. Resolves to an AudioBuffer.
 // A long render is done four bars at a time and laid end to end, each piece with its tail (echoes, the room) added
 // into the next: one long offline pass gets slower and slower as its notes pile up, and pieces also give progress.
+// the output guard: the song's volume dial goes above 1 to lift a quiet mix, so the very end of the chain is a soft
+// ceiling. Below 0.8 it changes nothing; above, the signal bends toward 1 and never passes it. A shaper reads its input
+// between -1 and 1, so the signal is halved on the way in and the curve is drawn for twice that range.
+const GUARD = (() => { const N = 4097, c = new Float32Array(N), K = .8; for (let i = 0; i < N; i++){ const x = (i / (N - 1)) * 4 - 2, a = Math.abs(x); c[i] = Math.sign(x) * (a <= K ? a : K + (1 - K) * Math.tanh((a - K) / (1 - K))); } return c; })();
 function renderPiece(from, to, tail, o){ const sd = stepDur(), sr = o.rate || 44100;
-  const C = new OfflineAudioContext(2, Math.ceil(((to - from) * sd + tail) * sr), sr), keep = AUTO; AUTO = autoAt(from / 16 + 1); const G = graph(C, true); G.out.gain.value = o.gain == null ? .8 : o.gain;
+  const C = new OfflineAudioContext(2, Math.ceil(((to - from) * sd + tail) * sr), sr), keep = AUTO; AUTO = autoAt(from / 16 + 1); const G = graph(C, true); G.out.gain.value = o.gain == null ? .8 * (val('song', 'volume') || .85) / .85 : o.gain;   // a render follows the song's volume dial; the shipped song's .85 renders as it always did
   if (o.only) R.strips.forEach(s => { if (s.kind === 'channel' && s.strip !== o.only) G.s[s.strip].gate.gain.value = 0; });
   for (let abs = from; abs < to; abs++){ const t = (abs - from) * sd, au = autoAt(abs / 16 + 1); for (const k in au) if (G.ap[k]) G.ap[k].setValueAtTime(au[k], t);
     notesAt(abs).forEach(n => { if (!o.only || n.channel === o.only) playNote(G, n.channel, n.midi, n.vel, t + n.at, n.hold, n.semi); }); }

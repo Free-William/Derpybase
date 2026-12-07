@@ -173,13 +173,19 @@ function order(ms, receipt){
 function build(P, order, bpm, title, receipt, base, opt){
   const held = (m, part, what, why) => receipt.push({measure: m, part, what, why}), ms = P[0].measures;
   // channels: drum parts give a channel per drum; a pitched part with chords is chords, the lowest other part bass, the rest leads
-  const tmpl = kind => base.channels.find(c => c.kind === kind && (kind !== 'drum')) || base.channels.find(c => c.kind === kind);
-  const drumT = id => base.channels.find(c => c.channel === id) || (base.sounds.some(x => x.sound === id) ? Object.assign({}, base.channels.find(c => c.kind === 'drum'), {sound: id, channel: (base.channels.find(c => c.kind === 'drum') || {}).channel}) : base.channels.find(c => c.kind === 'drum'));
+  // Templates come from the current song, but an import replaces its channels, so a kind it lacks (a chords-only song,
+  // then a drum file) falls back to the sound rows, which every song keeps: never to an undefined channel.
+  const soundT = (kind, id) => { const s = base.sounds.find(x => x.sound === id) || base.sounds.find(x => x.sound === DRUM_SOUND[id]) || base.sounds.find(x => x.kind === kind) || base.sounds[0];
+    return {sound: s.sound, channel: null}; };
+  const tmpl = kind => base.channels.find(c => c.kind === kind) || soundT(kind);
+  const drumT = id => { const ch = base.channels.find(c => c.channel === id); if (ch) return ch; const d = base.channels.find(c => c.kind === 'drum');
+    if (base.sounds.some(x => x.sound === id)) return Object.assign({}, d || {}, {sound: id, channel: d ? d.channel : null});
+    return d ? Object.assign({}, d, {sound: (soundT('drum', id)).sound}) : soundT('drum', id); };
   const T = {sounds: base.sounds.map(r => Object.assign({}, r)), channels: [], tones: [], mixer: [], effects: base.effects.map(r => Object.assign({}, r)), patterns: [], notes: [], song: []};
   const used = new Set(), chOf = {};
   const add = (key, kind, name, t, ext) => { let id = slug(name); while (used.has(id)) id = id + '2'; used.add(id); chOf[key] = id;
     T.channels.push(Object.assign({channel: id, name: String(name).slice(0, 24), kind, sound: t.sound, color: COLORS[T.channels.length % COLORS.length], poly: kind === 'chords' ? '1' : '0', root: '', low: '', high: '', order: String(T.channels.length + 1), swing: '1'}, ext || {}));
-    const tr = base.tones.filter(x => x.channel === t.channel).sort((a, b) => +b.rev - +a.rev)[0] || {}; T.tones.push(Object.assign({}, tr, {channel: id, rev: '1'}));
+    const tr = base.tones.filter(x => x.channel === t.channel).sort((a, b) => +b.rev - +a.rev)[0] || TONE0(kind); T.tones.push(Object.assign({}, tr, {channel: id, rev: '1'}));
     const mx = base.mixer.find(x => x.channel === t.channel) || {level: .8, pan: 0, mute: 0, solo: 0, echo: 0, reverb: .1}; T.mixer.push(Object.assign({}, mx, {channel: id, mute: '0', solo: '0'})); };
   const pitched = P.filter(p => !p.perc), avg = p => { const a = p.measures.flatMap(m => m.notes).map(n => n.midi); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 60; };
   const lowest = pitched.filter(p => !p.measures.some(m => m.notes.some((n, i) => m.notes.some((o, j) => j !== i && o.step === n.step)))).sort((a, b) => avg(a) - avg(b))[0];
@@ -201,7 +207,7 @@ function build(P, order, bpm, title, receipt, base, opt){
       rows.push({channel: ch, step: n.step, pitch: n.midi != null ? nameOf(n.midi) : '', velocity: String(r3(Math.max(.05, n.vel))), semi: '0', gate: String(r3(Math.max(.1, Math.min(16, (n.len > 16 && cut16++, n.len))))), chance: '1', ratchet: String(n.ratchet || 1)}); }); });
     // one note per channel per step, except chords
     const seen = new Set(); rows = rows.filter(r => { const c = T.channels.find(x => x.channel === r.channel), k = r.channel + '|' + r.step + (c.poly === '1' ? '|' + r.pitch : ''); if (seen.has(k)){ held(P[0].measures[i].num, c.name, `${r.pitch || c.name} at step ${r.step + 1}`, 'the channel already plays a note on that step (two voices in one part)'); return false; } seen.add(k); return true; });
-    const key = steps + '#' + rows.map(r => [r.channel, r.step, r.pitch, r.velocity, r.gate].join(':')).sort().join(',');
+    const key = steps + '#' + rows.map(r => [r.channel, r.step, r.pitch, r.velocity, r.semi, r.gate, r.chance, r.ratchet].join(':')).sort().join(',');
     if (!pats[key]){ pn++; const id = 'm' + P[0].measures[i].num.replace(/[^0-9a-z]/gi, ''), pid = T.patterns.some(p => p.pattern === id) ? id + '_' + pn : id;
       pats[key] = pid; T.patterns.push({pattern: pid, name: 'Bar ' + P[0].measures[i].num, steps: String(steps), color: COLORS[(pn - 1) % COLORS.length]});
       rows.forEach(r => T.notes.push(Object.assign({pattern: pid}, r))); }
@@ -211,10 +217,11 @@ function build(P, order, bpm, title, receipt, base, opt){
   });
   if (T.song.length > 999) return {bad: ['the score is longer than Rowdy\'s song can hold']};
   const fx = (u, p, v) => { const r = T.effects.find(e => e.unit === u && e.param === p); if (r) r.value = String(v); };
-  if (bpm) fx('transport', 'bpm', Math.round(Math.max(40, Math.min(240, bpm))));
+  const plays = bpm ? Math.round(Math.max(40, Math.min(240, bpm))) : null;
+  if (bpm){ fx('transport', 'bpm', plays); if (plays !== Math.round(bpm)) receipt.push({measure: '', part: '', what: `a tempo of ${Math.round(bpm)} bpm`, why: `Rowdy plays 40 to 240 bpm, so it plays at ${plays}`}); }
   fx('transport', 'swing', (opt && opt.swing) || 50); fx('groove', 'humanize', 0); fx('song', 'loop', 0); fx('song', 'from', 1); fx('song', 'to', 1);
   const longs = cut16; if (longs) receipt.push({measure: '', part: '', what: `${longs} notes longer than a 4/4 bar`, why: 'a gate holds at most 16 sixteenths (a 4/4 bar), so longer tied notes are cut there'});
-  return {T, receipt, title, bpm, measures: ms.length, played: order.length};
+  return {T, receipt, title, bpm: plays, written: bpm, measures: ms.length, played: order.length};
 }
 
 // ------------------------------------------------------------------ in, from a Standard MIDI File (type 0 or 1)
@@ -225,6 +232,16 @@ const GM_KIT = {35: 'kick', 36: 'kick', 37: 'snare', 38: 'snare', 40: 'snare', 3
   41: 'tom_low', 43: 'tom_low', 45: 'tom_mid', 47: 'tom_mid', 48: 'tom_high', 50: 'tom_high', 49: 'crash', 52: 'crash', 55: 'crash', 57: 'crash', 51: 'ride', 53: 'ride', 59: 'ride',
   56: 'cowbell', 60: 'conga', 61: 'conga', 62: 'conga', 63: 'conga', 64: 'conga', 54: 'tambourine', 75: 'clap'};
 // a drum Rowdy's shipped channels don't have gets a channel of its own, sounding the sound row of the same name
+// the neutral tone dials (Rowdy's shipped defaults) for a channel made from a sound row alone
+const TONE0 = kind => ({tune: '0', decay: '1', cutoff: kind === 'drum' ? '4800' : kind === 'bass' ? '1900' : '3000', resonance: '0.7', drive: '0',
+  attack: kind === 'drum' ? '' : '0.005', release: kind === 'drum' ? '' : kind === 'chords' ? '1.4' : '0.6'});
+const DRUM_SOUND = {kick: 'kick_round', snare: 'snare_soft', clap: 'clap_triple', hat: 'hat_closed', ohat: 'hat_open', shaker: 'shaker'};
+// out: the General MIDI key of a drum sound. A sound's own id says what it is (a tom reuses the kick's synth voice but
+// is still a tom); the voice is only the fallback for a sound this list doesn't know.
+const GM_OUT = {kick_round: 36, kick_deep: 36, snare_soft: 38, snare_tight: 38, clap_triple: 39, hat_closed: 42, hat_open: 46, shaker: 70,
+  tom_low: 41, tom_mid: 47, tom_high: 50, crash: 49, ride: 51, cowbell: 56, conga: 63, tambourine: 54};
+const GM_VOICE = {kick: 36, snare: 38, clap: 39, hat: 42, ohat: 46, shake: 70};
+const gmKey = (R, soundId) => { const s = R.sounds.find(x => x.sound === soundId) || {}; return GM_OUT[soundId] || GM_VOICE[s.voice] || 38; };
 const DRUM_NAME = {kick: 'Kick', snare: 'Snare', clap: 'Clap', hat: 'Hat', ohat: 'Open hat', shaker: 'Shaker', tom_low: 'Low tom', tom_mid: 'Mid tom', tom_high: 'High tom', crash: 'Crash', ride: 'Ride', cowbell: 'Cowbell', conga: 'Conga', tambourine: 'Tambourine'};
 function readMidi(buf, base, fname){
   const b = new Uint8Array(buf), receipt = [], held = (m, part, what, why) => receipt.push({measure: m, part, what, why});
@@ -310,16 +327,18 @@ function readMidi(buf, base, fname){
 
 // ------------------------------------------------------------------ out
 // R: Rowdy's rows; list: the song as [{pattern, bars}]; esc for XML text.
-function write(R, list, title){
+function write(R, list, title, receipt){
+  const lost = {ratchet: 0, chance: 0, tune: 0};
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&apos;'}[c]));
   const bpm = +(R.effects.find(e => e.unit === 'transport' && e.param === 'bpm') || {value: 120}).value;
   const chans = R.channels.slice().sort((a, b) => +a.order - +b.order).filter(c => R.notes.some(n => n.channel === c.channel));
-  const DISP = {kick: ['F', 4], snare: ['C', 5], clap: ['D', 5], hat: ['G', 5], ohat: ['A', 5], shaker: ['E', 5]};
+  // where each General MIDI drum sits on a percussion staff
+  const DISP = {36: ['F', 4], 38: ['C', 5], 39: ['D', 5], 42: ['G', 5], 46: ['A', 5], 70: ['E', 5], 41: ['A', 4], 47: ['D', 5], 50: ['E', 5], 49: ['A', 5], 51: ['F', 5], 56: ['B', 4], 63: ['E', 4], 54: ['B', 5]};
+  const toneOf = c => +((R.tones || []).filter(t => t.channel === c.channel).sort((a, b) => +b.rev - +a.rev)[0] || {tune: 0}).tune || 0;
   const TYPES = [[16, 'whole', 0], [12, 'half', 1], [8, 'half', 0], [6, 'quarter', 1], [4, 'quarter', 0], [3, 'eighth', 1], [2, 'eighth', 0], [1, '16th', 0]];
   const bars = []; list.forEach(s => { for (let b = 0; b < +s.bars; b++) bars.push(s.pattern); });
   let out = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0">\n  <work><work-title>${esc(title || 'Rowdy song')}</work-title></work>\n  <identification><encoding><software>Rowdy (DERPYBase)</software></encoding></identification>\n  <part-list>\n`;
-  const GMOUT = {kick: 36, snare: 38, clap: 39, hat: 42, ohat: 46, shake: 70};
-  const gmOf = c => { const snd = R.sounds.find(x => x.sound === c.sound) || {}; return GMOUT[snd.voice] || 38; };
+  const gmOf = c => gmKey(R, c.sound);
   chans.forEach((c, i) => { out += c.kind === 'drum'
     ? `    <score-part id="P${i + 1}"><part-name>${esc(c.name)}</part-name><score-instrument id="P${i + 1}-I1"><instrument-name>${esc(c.name)}</instrument-name></score-instrument><midi-instrument id="P${i + 1}-I1"><midi-channel>10</midi-channel><midi-unpitched>${gmOf(c) + 1}</midi-unpitched></midi-instrument></score-part>\n`
     : `    <score-part id="P${i + 1}"><part-name>${esc(c.name)}</part-name></score-part>\n`; });
@@ -327,8 +346,8 @@ function write(R, list, title){
   // a run of sixteenths written as tied note values that fit
   const pieces = n => { const o = []; while (n > 0){ const t = TYPES.find(x => x[0] <= n); o.push(t); n -= t[0]; } return o; };
   const noteXML = (c, pitch, len, chord, tieS, tieE, vel) => { let body = ''; const insRef = c.kind === 'drum' ? `<instrument id="P${chans.indexOf(c) + 1}-I1"/>` : '';
-    if (c.kind === 'drum'){ const d = DISP[c.channel] || ['C', 5]; body = `<unpitched><display-step>${d[0]}</display-step><display-octave>${d[1]}</display-octave></unpitched>`; }
-    else { const m = /^([A-G])(#|b)?(-?\d)$/.exec(pitch || c.root || 'C4'); body = `<pitch><step>${m[1]}</step>${m[2] ? `<alter>${m[2] === '#' ? 1 : -1}</alter>` : ''}<octave>${m[3]}</octave></pitch>`; }
+    if (c.kind === 'drum'){ const d = DISP[gmOf(c)] || ['C', 5]; body = `<unpitched><display-step>${d[0]}</display-step><display-octave>${d[1]}</display-octave></unpitched>`; }
+    else { const m = /^([A-G])(#|b)?(-?\d)$/.exec(pitch || c.root || 'C4') || /^([A-G])(#|b)?(-?\d)$/.exec('C4'); body = `<pitch><step>${m[1]}</step>${m[2] ? `<alter>${m[2] === '#' ? 1 : -1}</alter>` : ''}<octave>${m[3]}</octave></pitch>`; }
     const t = TYPES.find(x => x[0] === len) || pieces(len)[0];
     return `<note${vel != null ? ` dynamics="${Math.round(vel / .9 * 100)}"` : ''}>${chord ? '<chord/>' : ''}${body}<duration>${len}</duration>${tieE ? '<tie type="stop"/>' : ''}${tieS ? '<tie type="start"/>' : ''}${insRef}<voice>1</voice><type>${t[1]}</type>${t[2] ? '<dot/>' : ''}${tieS || tieE ? `<notations>${tieE ? '<tied type="stop"/>' : ''}${tieS ? '<tied type="start"/>' : ''}</notations>` : ''}</note>`; };
   const rest = len => pieces(len).map(t => `<note><rest/><duration>${t[0]}</duration><voice>1</voice><type>${t[1]}</type>${t[2] ? '<dot/>' : ''}</note>`).join('');
@@ -343,15 +362,25 @@ function write(R, list, title){
       on.forEach((s, k) => { if (s > at) m += rest(s - at); const here = ns.filter(x => +x.step === s), next = k + 1 < on.length ? on[k + 1] : n;
         const len = Math.max(1, Math.min(next - s, Math.round(Math.min(...here.map(x => +x.gate || 1))) || 1));
         const ps = pieces(len); let first = true;
-        ps.forEach((t, pi) => { here.forEach((x, hi) => { m += noteXML(c, x.pitch, t[0], hi > 0, pi < ps.length - 1, pi > 0, first ? +x.velocity : null); }); first = false; });
+        // the pitch that plays: the written pitch, the step's semitones and the channel's whole-semitone tune
+        const tune = toneOf(c), eff = x => { const by = (+x.semi || 0) + Math.round(tune), w = midiOf(x.pitch) != null ? x.pitch : (c.root || 'C4');
+          return by ? nameOf(Math.max(0, Math.min(127, (midiOf(w) != null ? midiOf(w) : 60) + by))) : w; };   // unchanged pitches keep their spelling
+        here.forEach(x => { if ((+x.ratchet || 1) > 1) lost.ratchet++; if (x.chance !== undefined && x.chance !== '' && +x.chance < 1) lost.chance++; });
+        if (c.kind !== 'drum' && tune !== Math.round(tune)) lost.tune++;
+        ps.forEach((t, pi) => { here.forEach((x, hi) => { m += noteXML(c, c.kind === 'drum' ? null : eff(x), t[0], hi > 0, pi < ps.length - 1, pi > 0, first ? +x.velocity : null); }); first = false; });
         at = s + len; });
       if (at < n) m += rest(n - at);
       out += m + '</measure>\n';
     });
     out += '  </part>\n';
   });
+  if (receipt){
+    if (lost.ratchet) receipt.push({measure: '', part: '', what: `${lost.ratchet} ratcheted steps`, why: 'written as one attack each: this MusicXML is on a sixteenth grid, so 2 to 4 hits inside one step don\'t fit'});
+    if (lost.chance) receipt.push({measure: '', part: '', what: `${lost.chance} notes with a chance below 100%`, why: 'written as always playing; sheet music has no chance'});
+    if (lost.tune) receipt.push({measure: '', part: '', what: 'a channel tuned between semitones', why: 'written at the nearest semitone'});
+  }
   return out + '</score-partwise>\n';
 }
 
-window.ROWDY_MXL = {read, readMidi, write, unzipScore, midiOf};
+window.ROWDY_MXL = {read, readMidi, write, unzipScore, midiOf, gmKey};
 })();

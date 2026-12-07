@@ -233,11 +233,23 @@ def _latest_time(conn):
                         " FROM admitted_batches)").fetchone()[0]
 
 
+def _real_time(at):
+    """True when a TIME_RE-shaped time names a day and minute that exist (no month 13, no Feb 30, no 25:00).
+    Times compare as text, so one impossible time would block every real one after it."""
+    try:
+        datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ" if len(at) == 20 else "%Y-%m-%dT%H:%MZ")
+    except ValueError:
+        return False
+    return True
+
+
 def _time_problem(conn, at):
     """Why recorded time `at` can't be used, or None. Times are compared as text, so a store keeps one UTC shape
     (YYYY-MM-DDTHH:MMZ, or with seconds), and a new time may not be earlier than anything already recorded."""
     if not isinstance(at, str) or not TIME_RE.fullmatch(at):
         return "recorded time %r isn't a UTC time of the form YYYY-MM-DDTHH:MMZ (or with seconds)" % (at,)
+    if not _real_time(at):
+        return "recorded time %s has the right shape but isn't a real calendar date and clock time" % (at,)
     latest = _latest_time(conn)
     if latest is None:
         return None

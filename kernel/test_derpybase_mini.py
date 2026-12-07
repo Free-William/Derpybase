@@ -511,6 +511,34 @@ def test_recorded_time_moves_forward():
         check("a recorded time %r is refused (%s)" % (bad, why), err and why in err, str(err))
     check("positive control: a later time in the store's shape is accepted",
           db.admit(conn, "t5-zzz", "2026-07-01T00:00Z")["admitted"] == 1)
+    # The right shape isn't enough: an impossible day or minute, once recorded, would sort after every real time
+    # and block all later work as "backdated". Each public writer refuses it and changes nothing.
+    for bad in ("2026-99-99T99:99Z", "2026-13-01T00:00Z", "2026-02-30T00:00Z", "2026-07-32T00:00Z",
+                "2026-07-02T24:00Z", "2026-07-02T12:60Z", "2027-02-29T00:00Z"):
+        before = snapshot(conn)
+        db.stage(conn, "t6-" + bad, [row("r1", "cust:elm", "status", "CLOSED")])
+        err = refused(db.admit, conn, "t6-" + bad, bad)
+        check("an impossible recorded time %s is refused by admit" % bad, err and "isn't a real calendar" in err, str(err))
+        check("...and admit changes nothing", snapshot(conn) == before)
+    db.stage(conn, "t6-proposed", [row("r1", "cust:fir", "customer_name", "Fir", "ai-draft", "inferred")])
+    db.admit(conn, "t6-proposed", "2026-07-01T00:00Z")
+    db.decide(conn, "D-RETRY", "term:status", "note", "why", "owner", "2026-07-01T00:00Z")
+    for name, call in (("decide", lambda at: db.decide(conn, "D-BAD", "term:status", "note", "why", "owner", at)),
+                       ("approve", lambda at: db.approve(conn, "cust:fir", "owner", "D-BAD2", at)),
+                       ("retry_holds", lambda at: db.retry_holds(conn, "t6-retry", at, "D-RETRY"))):
+        before = snapshot(conn)
+        err = refused(call, "2026-99-99T99:99Z")
+        check("an impossible recorded time is refused by %s" % name, err and "isn't a real calendar" in err, str(err))
+        check("...and %s changes nothing" % name, snapshot(conn) == before)
+    db.stage(conn, "t7", [row("r1", "cust:elm", "status", "CLOSED")])
+    check("positive control: a real leap day is accepted", db.admit(conn, "t7", "2028-02-29T23:59Z")["admitted"] == 1)
+    secs = db.connect()
+    dictionary_batch(secs, at="2026-01-01T00:00:00Z")
+    db.stage(secs, "s1", [row("r1", "cust:elm", "status", "OPEN")])
+    err = refused(db.admit, secs, "s1", "2026-07-02T12:00:60Z")
+    check("an impossible second (:60) is refused in a seconds-shaped store", err and "isn't a real calendar" in err, str(err))
+    check("positive control: a real seconds-shaped time is accepted",
+          db.admit(secs, "s1", "2026-07-02T12:00:59Z")["admitted"] == 1)
 
 
 # 18. D1, actual interruption: a worker killed from outside (SIGKILL) at random moments, often inside a unit, leaves

@@ -97,6 +97,8 @@ MUTATIONS = [
      '"SELECT MAX(t) FROM (SELECT NULL AS t FROM store UNION ALL SELECT NULL"'),
     ("v0.3.2: a malformed recorded time is let through",
      'if not isinstance(at, str) or not TIME_RE.fullmatch(at):', 'if False:'),
+    ("v0.5: an impossible calendar time is let through",
+     '    if not _real_time(at):\n', '    if False:\n'),
     ("v0.3.2: one store may mix time shapes",
      'if len(latest) != len(at):', 'if False:'),
     ("v0.3.2: valid intervals aren't checked",

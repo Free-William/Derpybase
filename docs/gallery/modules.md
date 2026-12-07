@@ -2,7 +2,7 @@
 
 Starters and modules: doorways in, and where DERPYBase runs. 13 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Loft, built by prompts](#groovy-loft-a-music-studio-built-by-eight-prompts-that-only-write-rows) · [Loft: the studio](#groovy-loft-the-finished-studio-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Loft, built by prompts](#groovy-loft-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows) · [Loft: the studio](#groovy-loft-the-finished-studio-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
 
 ## Groovy: a beat maker whose song is rows
 
@@ -16,13 +16,13 @@ Built with: Groovy's own page (modules/groovy), drawn from its CSV rows.
 
 Read more: [Groovy: beats made of rows](../../modules/groovy/README.md) · added 2026-12-07
 
-## Groovy Loft: a music studio built by eight prompts that only write rows
+## Groovy Loft: from a plain studio to a song, built by prompts that only write rows
 
-<img src="../images/groovy-loft-built-by-prompts.gif" width="720" alt="The studio is emptied, then eight prompts are typed one at a time. Each lands as rows in one edit while the mixer, the arrangement, the instruments and the song charts grow from them, and then the drop plays.">
+<img src="../images/groovy-loft-built-by-prompts.gif" width="720" alt="A plain studio with nothing about music in it. A kit of rows lands and the music panels appear. Eight prompts are typed one at a time and each lands as rows in one edit. Then a clip, a fader, a dial and a route are worked by hand, each shown as the row it changes, and the drop plays.">
 
-**The studio is emptied, then eight prompts are typed one at a time. Each lands as rows in one edit while the mixer, the arrangement, the instruments and the song charts grow from them, and then the drop plays.**
+**A plain studio with nothing about music in it. A kit of rows lands and the music panels appear. Eight prompts are typed one at a time and each lands as rows in one edit. Then a clip, a fader, a dial and a route are worked by hand, each shown as the row it changes, and the drop plays.**
 
-Groovy Loft is Groovy taken further: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. In this run each prompt went to a fresh agent that could only propose rows. The page's own rules accepted all eight on the first try, 360 rows in all, and built a 32-bar song with its whole studio setup. The studio's code and its first song were written by hand. The replay shows the recorded answers and does not call a model, and nobody has listened to the song yet.
+Groovy Loft is Groovy taken further: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. In this run each prompt went to a fresh agent that could only propose rows. The page's own rules accepted all eight on the first try, 360 rows in all, and built a 32-bar song with its whole studio setup. The studio's code and the kit of rows were written by hand, and the plain start is the Loft's own shell, not Studio's Build page. The replay shows the recorded answers and does not call a model, and nobody has listened to the song yet.
 
 Built with: Groovy Loft's own page (modules/groovy/loft), its Prompts panel replaying the run.
 

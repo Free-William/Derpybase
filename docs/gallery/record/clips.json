@@ -2044,5 +2044,92 @@
     900
    ]
   ]
+ },
+ "rowdy": {
+  "page": "modules/rowdy/rowdy.html",
+  "w": 1200,
+  "h": 750,
+  "pre": [
+   [
+    "click",
+    "[data-act=\"pat\"][data-pat=\"groove\"]"
+   ],
+   [
+    "wait",
+    500
+   ]
+  ],
+  "steps": [
+   [
+    "click",
+    "[data-act=\"play\"]"
+   ],
+   [
+    "wait",
+    3400
+   ],
+   [
+    "click",
+    ".rw-step[aria-label=\"Lead step 3\"]"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    ".rw-step[aria-label=\"Lead step 7\"]"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    ".rw-step[aria-label=\"Clap step 15\"]"
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "click",
+    "[data-mode=\"song\"]"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "eval",
+    "document.querySelector('.rw-rows').open=true"
+   ],
+   [
+    "scroll",
+    1790,
+    1100
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    "[data-act=\"rowstab\"][data-t=\"notes\"]"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "scroll",
+    0,
+    1000
+   ],
+   [
+    "wait",
+    2600
+   ]
+  ]
  }
 }

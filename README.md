@@ -47,7 +47,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#take-the-hubs-out-step-by-step"><img src="docs/gallery/thumbs/bramble-hub-fragility.gif" width="88" height="55" alt="Take the hubs out, step by step" title="Take the hubs out, step by step"></a>
 <a href="docs/gallery/studio.md#a-scatter-that-keeps-its-links-step-by-step"><img src="docs/gallery/thumbs/opus-scatter-net.gif" width="88" height="55" alt="A scatter that keeps its links, step by step" title="A scatter that keeps its links, step by step"></a>
 <a href="docs/gallery/studio.md#seen-next-after-the-er-step-by-step"><img src="docs/gallery/thumbs/ember-er-handoff.gif" width="88" height="55" alt="Seen next after the ER, step by step" title="Seen next after the ER, step by step"></a>
-<a href="docs/gallery/studio.md#payer-exit-test-step-by-step"><img src="docs/gallery/thumbs/bramble-payer-exit.gif" width="88" height="55" alt="Payer exit test, step by step" title="Payer exit test, step by step"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
 <a href="docs/gallery/studio.md#layered-energy-flow-of-the-us-one-layer-per-year"><img src="docs/gallery/thumbs/flow-layers.gif" width="88" height="55" alt="Layered energy flow of the US, one layer per year" title="Layered energy flow of the US, one layer per year"></a>
@@ -56,7 +55,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/bi-tools.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
 <a href="docs/gallery/bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="docs/gallery/thumbs/plugin-in-power-bi.gif" width="88" height="55" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table" title="Our Sankey inside Power BI Desktop, cross-filtering a native table"></a>
 <a href="docs/gallery/bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="docs/gallery/thumbs/plugin-in-tableau.gif" width="88" height="55" alt="Our Sankey inside Tableau Desktop, filtering a native sheet" title="Our Sankey inside Tableau Desktop, filtering a native sheet"></a>
-<a href="docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img src="docs/gallery/thumbs/your-layer-dashboard-out.gif" width="88" height="55" alt="Your Tableau or Power BI layer in, a better one and a dashboard out (in review, PR 109)" title="Your Tableau or Power BI layer in, a better one and a dashboard out (in review, PR 109)"></a>
+<a href="docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img src="docs/gallery/thumbs/your-layer-dashboard-out.gif" width="88" height="55" alt="Your Tableau or Power BI layer in, a better one and a dashboard out" title="Your Tableau or Power BI layer in, a better one and a dashboard out"></a>
 <a href="docs/gallery/pipeline.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="88" height="55" alt="Drop a file, get suggested mappings" title="Drop a file, get suggested mappings"></a>
 <a href="docs/gallery/pipeline.md#staging-every-column-wired-to-its-key"><img src="docs/gallery/thumbs/staging-wires.gif" width="88" height="55" alt="Staging: every column wired to its key" title="Staging: every column wired to its key"></a>
 <a href="docs/gallery/pipeline.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="88" height="55" alt="Curate: the AI works the hold queue" title="Curate: the AI works the hold queue"></a>
@@ -68,6 +67,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/architecture.md#tall-rows-and-wide-tables-are-the-same-facts"><img src="docs/gallery/thumbs/tall-and-wide.gif" width="88" height="55" alt="Tall rows and wide tables are the same facts" title="Tall rows and wide tables are the same facts"></a>
 <a href="docs/gallery/architecture.md#star-or-one-big-table-what-a-join-repeats"><img src="docs/gallery/thumbs/star-or-big-table.gif" width="88" height="55" alt="Star or one big table: what a join repeats" title="Star or one big table: what a join repeats"></a>
 <a href="docs/gallery/architecture.md#the-core-line"><img src="docs/gallery/thumbs/core-line.gif" width="88" height="55" alt="The core line" title="The core line"></a>
+<a href="docs/gallery/modules.md#rowdy-a-beat-maker-whose-song-is-rows"><img src="docs/gallery/thumbs/rowdy.gif" width="88" height="55" alt="Rowdy: a beat maker whose song is rows" title="Rowdy: a beat maker whose song is rows"></a>
 <a href="docs/gallery/modules.md#same-total-different-people-built-from-a-sentence"><img src="docs/gallery/thumbs/build-same-total.gif" width="88" height="55" alt="Same total, different people, built from a sentence" title="Same total, different people, built from a sentence"></a>
 <a href="docs/gallery/modules.md#starters-many-worlds-one-row-shape"><img src="docs/gallery/thumbs/many-worlds.gif" width="88" height="55" alt="Starters: many worlds, one row shape" title="Starters: many worlds, one row shape"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="88" height="55" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
@@ -81,7 +81,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store" title="Two boxes, one store"></a>
 </p>
 
-<p align="center"><b>The best 56 of 78. <a href="docs/gallery/README.md">Browse the whole gallery: all 78 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 56 of 79. <a href="docs/gallery/README.md">Browse the whole gallery: all 79 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -106,6 +106,14 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 *A rule-based planner builds this tile from the typed words and the dictionary, with no language model: a word it can't match is named, never guessed. It works through the same field list and shelves you use, and every number is computed live from the store. [More of Studio](docs/24-studio-in-depth.md).*
 
+**Start from the layer your team already has.** Import your own Tableau data source or Power BI model and its metadata is drawn for you: a model map, health meters with the issues behind them, and the data pane before and after. Take the captions, meanings and folders it proposes, or write your own, lay out a dashboard, and save native files back. Every field, table and measure name is kept.
+
+<a href="docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img align="right" width="176" height="110" src="docs/gallery/thumbs/your-layer-dashboard-out.gif" alt="A team's own Tableau data source is imported and drawn as a model map, proposals are taken, a field is renamed, three sheets are laid out and a workbook is saved; then the same for a Power BI model."></a>
+
+*[Your layer in, a better one and a dashboard out](modules/bi-your-layer/README.md). Tableau Desktop and Power BI Desktop both open the saved files as shipped. Power BI may need a second Refresh the first time.*
+
+<br clear="right">
+
 **It goes beyond dashboards.** The Flows tab draws where members go between care settings. You edit one thing, the nodes, and each field you snap onto them turns the same rows into a map, bubbles, a Sankey, an alluvial chart or moving dots. Patient journeys takes the moving dots further: a week at an emergency department, one dot per patient, on the calendar clock.
 
 ![The Flows tab: one set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.](docs/images/flows.gif)
@@ -118,7 +126,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 3. Modules: many doorways, one store
 
-**Start with the doorway that fits what you already have.** Eleven starters (all still proposed) each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), the healthcare flagship).
+**Start with the doorway that fits what you already have.** Eleven starters (all still proposed) each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), [Rowdy](modules/rowdy/README.md) the beat maker, the healthcare flagship).
 
 ![Six worlds, one after another: Cool Critters, a deck-tuning workbench, a campaign wiki, a family reunion, a messy spreadsheet and the healthcare flagship. Each shows one line of its own sample, such as a beetle sighting, a deck with four copies of a card, a rumour from session 2 or a claim row. The line becomes tall rows of about, word, value and status that fly into one shared table, the world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging on name alone), and the thing it makes lights up: a dex card, a decklist, a player's handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on one table of 12 rows from 6 worlds, and the roster of the other starters.](docs/images/modules-many-worlds.gif)
 
@@ -127,6 +135,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 ### 4. AI process and memory
 
 **Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The evidence so far is a hint, not a result: in the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53)), telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, on small samples where every builder and scorer was Claude ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
+
+**The first custom models are small, and they are rows too.** In review ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)): the semantic layer savant reads a warehouse and proposes its semantic layer as rows: roles, joins, totals, captions and folders. It only proposes. A person or a rule approves. The model is four logistic regressions and a word table, stored as about 2,900 rows of weights, and it trains in about five seconds on a CPU. On four example models whose answers were committed before any run, it found 11 of 13 joins with no false ones, where plain rules found 1. Its first blind test, on TPC-DS, failed, and that result is kept beside the fix. Three more helpers follow it: questions in plain language, explanations that are checked against the rows, and data-quality hunches.
 
 **An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
@@ -137,6 +147,14 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 ![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
 The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e). The [field notes](field-notes/README.md) describe what changed for the assistants that built this project.
+
+## Past the dashboard: Rowdy
+
+**The same way of keeping data makes a beat maker.** Rowdy is a step sequencer with a piano roll, a mixer and a song timeline, and the song is data: every sound, channel, dial, pattern, note and song section is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay of your whole session from empty come from the data, the way history does for a claim. It doesn't run on the kernel. It uses the pattern, with Studio's own synthesised voices and look, and that was enough.
+
+![Rowdy plays its Groove pattern: nine channels of steps, with a ball for each channel arcing from hit to hit. Two lead notes and a clap are clicked in while it plays, the toy switches from looping the pattern to playing the whole song, and the page scrolls down to the notes table, where the same song is 141 rows of pattern, channel, step, pitch and velocity.](docs/images/rowdy.gif)
+
+*[Rowdy](modules/rowdy/README.md) was built from one prompt, then eight more, [all written down before any build](modules/rowdy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. Sound in the Power BI service hasn't been tested.*
 
 ## A statement from Team Derpy on AI use
 
@@ -165,11 +183,11 @@ All of it is rows in the [switchboard](modules/switchboard/).
 
 ## Built in front of you
 
-**The charts here come out of the tools in this repository, and 20 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Patient journeys, which began as a page of its own, is now a mode of the Flows tab. Four of the 68 are still hand-drawn illustrations. They are named as such.
+**The charts here come out of the tools in this repository, and more than 20 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Patient journeys, which began as a page of its own, is now a mode of the Flows tab. Four of the 79 are still hand-drawn illustrations. They are named as such.
 
 ![Someone types "doctors linked by shared diagnoses, claims against paid" into the hybrids bench and the pieces snap in one by one as the scatter redraws. A second sentence asks for a link that cannot work, and the bench says why and offers the fix.](docs/images/hybrids-build.gif)
 
-*In review ([PR 63](https://github.com/Free-William/Derpybase/pull/63)): ten network and chart hybrids, each built independently by a different Claude agent (Haiku, Sonnet or Opus) from the same 785 invented claim rows. Each one is a sentence of pieces, so it can be rebuilt by picking pieces or by typing the view you want, planned in the page. [See all ten](docs/gallery/studio.md#ten-network-and-chart-hybrids).*
+*The [hybrids bench](semantic-layer/ux/hybrids/) holds 18 forms. Ten are network and chart hybrids, each built independently by a different Claude agent (Haiku, Sonnet or Opus) from the same 785 invented claim rows, and an eleventh came from BEAST-Claude on another machine. The other seven are the explainers above. Each one is a sentence of pieces, so it can be rebuilt by picking pieces or by typing the view you want, planned in the page. [See the first ten](docs/gallery/studio.md#ten-network-and-chart-hybrids).*
 
 ## Try it in a minute
 
@@ -195,7 +213,19 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img align="right" width="176" height="110" src="docs/gallery/thumbs/switchboard.gif" alt="A night of the team's messages replays over the village of five homes and the square."></a>
 
-**Now on master, and newest:** the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
+**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Rowdy](modules/rowdy/README.md) and its Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
+
+**In review, not on master.** Two drafts are far enough along to name. The small helper models ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)) are experiments with their misses kept. Approvals signed from a phone ([PR 107](https://github.com/Free-William/Derpybase/pull/107)) let the owner of a machine approve a risky action with a PIN or a fingerprint, on one shared page that only passes signed approvals, while routine work stays free. Its first outside security review found issues. They are fixed, and it stays switched off for real actions until the re-review is done.
+
+## Where this is going
+
+**Free tools that work, so nobody has to keep rebuilding the same things.** The aim is that every school, university and nonprofit can have something better than the BI tool it pays for, at no cost, with an easy way off that tool and full compatibility for as long as it stays. Designing for them produces every piece anyone else needs, so it's for small businesses and public agencies too. That is an aim, not a measurement: nothing here yet compares Studio with Tableau or Power BI head to head. The floor we build to is never less than they do and never more clicks to reach it ([the usability floor](testing/usability/README.md)).
+
+**One kind of tool at a time.** BI comes first, Tableau and then Power BI: match what they do to set the bar, then go where they don't, into tall tables, flows and networks. Every module either blends with what you already run or fills a gap. Analytics and data mining are next.
+
+**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, and code is for what's left. Rows explain themselves, read the same in every tool and can be checked from the database. Code can hide a problem that the data never shows. When the two are close we take rows, even at a small cost in speed. Rowdy and the helper models are that rule pushed further: a toy and a model, both made of rows.
+
+**Fewer, smaller models.** Process carries more than people expect, so the models worth making are the small, custom ones that fill a real gap and explain themselves.
 
 ## Where to go next
 
@@ -221,6 +251,8 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | Run something | [The reference kernel](kernel/README.md): about 630 lines of Python and SQLite, with 113 witness checks | 10 min |
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
+| Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
+| Make a beat out of rows | [Rowdy](modules/rowdy/README.md): open `modules/rowdy/rowdy.html` from disk | 5 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |
@@ -277,7 +309,7 @@ cast/                      the flagship's members: original puppet-world charact
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 630 lines of Python and SQLite, with witness tests
 semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
-modules/                   modules that blend with tools you run: Tableau on your database, import and export
+modules/                   modules that blend with tools you run or fill a gap: Tableau and Power BI, import and export, the switchboard, Rowdy
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
 bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
 semantic-layer/ux/journeys/

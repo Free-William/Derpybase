@@ -185,7 +185,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img align="right" width="176" height="110" src="docs/gallery/thumbs/switchboard.gif" alt="A night of the team's messages replays over the village of five homes and the square."></a>
 
-**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Groovy](modules/groovy/README.md), [its full studio](modules/groovy/loft/README.md) and its Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps.
+**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Groovy](modules/groovy/README.md), [its full studio](modules/groovy/loft/README.md) and its Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows; every box folds the same files to the same digest, tested with four processes racing), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps.
 
 ## Where this is going
 
@@ -218,7 +218,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | Get the idea | [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the pattern, the rules, ways to start | 10 min |
 | See every feature move | [The features gallery](docs/gallery/README.md) | 10 min |
 | See Studio up close | [DERPYBase Studio in depth](docs/24-studio-in-depth.md), [Campaign Studio](docs/25-studio-campaign.md), or [open it in your browser](https://free-william.github.io/Derpybase/) | 15 min |
-| Run something | [The reference kernel](kernel/README.md): about 630 lines of Python and SQLite, with 113 witness checks | 10 min |
+| Run something | [The reference kernel](kernel/README.md): about 650 lines of Python and SQLite, with 145 witness checks | 10 min |
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
 | Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
@@ -237,13 +237,13 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-story-so-far"><img align="right" width="176" height="110" src="docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
 
-**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, and finance close.
+**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together when [measured](tools/code-size/results.csv); they have grown to about 1,600 since); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, and finance close.
 
 <br clear="right">
 
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img align="right" width="176" height="110" src="docs/gallery/thumbs/row-app-service-desk.gif" alt="A service desk made of rows fills in as its clock replays three weeks of tickets."></a>
 
-**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: across the whole project, [246 of 246 deliberate breaks were caught](docs/22-the-story-so-far.md#fast-and-tight) in six suites. Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and [all 125 are fixed](docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent.
+**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: in the six suites [the story so far](docs/22-the-story-so-far.md#fast-and-tight) tallies, 246 of 246 deliberate breaks were caught, and Studio's page and engine suites catch every one of theirs ([site evidence](site/evidence/)). Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and [all 125 are fixed](docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent.
 
 With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit for the kernel's store that loaded 992,506 rows in about nine seconds ([everything from that day](docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
 
@@ -277,7 +277,7 @@ scenario/                  the flagship scenario catalogue and the Stage A decis
 data/stage-a/              the flagship's input files and planted-case list
 cast/                      the flagship's members: original puppet-world characters
 decision-trail/            the team's messages and the reasons behind decisions
-kernel/                    the reference kernel: core rules in about 630 lines of Python and SQLite, with witness tests
+kernel/                    the reference kernel: core rules in about 650 lines of Python and SQLite, with witness tests
 semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
 modules/                   modules that blend with tools you run or fill a gap: Tableau and Power BI, import and export, the switchboard, Groovy
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV

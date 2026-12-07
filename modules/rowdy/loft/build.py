@@ -119,6 +119,7 @@ def main():
     if os.environ.get('LOFT_VIEWS'):  # build with only some views (a view under construction must not break the others)
         keep = set(os.environ['LOFT_VIEWS'].split(','))
         views = [p for p in views if os.path.basename(p)[:-3] in keep]
+    sheets = [p for p in sorted(glob.glob(os.path.join(HERE, 'views', '*.css'))) if not os.environ.get('LOFT_VIEWS') or os.path.basename(p)[:-4] in os.environ['LOFT_VIEWS'].split(',')]
     needs_path = os.path.join(HERE, 'views', 'NEEDS')
     needs = [l.strip() for l in rd(needs_path).splitlines() if l.strip() and not l.startswith('#')] if os.path.exists(needs_path) else []
     extra_js = '\n'.join('// %s, unchanged\n%s' % (n, safe(rd(os.path.join(UX, n)))) for n in needs if n.endswith('.js'))
@@ -127,7 +128,7 @@ def main():
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),
         '/*VIZCSS*/': rd(os.path.join(UX, 'viz', 'viz.css')) + '\n' + extra_css,
-        '/*LOFTCSS*/': '\n'.join(rd(p) for p in [os.path.join(HERE, 'loft.css')] + sorted(glob.glob(os.path.join(HERE, 'views', '*.css')))),
+        '/*LOFTCSS*/': '\n'.join(rd(p) for p in [os.path.join(HERE, 'loft.css')] + sheets),
         '/*FEELJS*/': 'window.FEEL_ROWS=' + js(feel_rows) + ';\n' + safe(feel_js),
         '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by build.py\nwindow.ROWDY_VOICES=(function(){\n' + safe(vcode)
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',

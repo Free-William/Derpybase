@@ -225,5 +225,32 @@ class RealData(unittest.TestCase):
             self.assertFalse(L.fetch(lib, d)['receipt'].get('changed'), d)
 
 
+class WorldRows(unittest.TestCase):
+    """world.py's row check: each known-bad milestone or preset row must be refused, and the shipped rows must pass."""
+    M = {'lex', 'pop'}
+    def ok_rows(self):
+        return ([{'milestone': 'm1', 'measure': 'lex', 'op': '>=', 'threshold': '60', 'forgive': '3'}],
+                [{'preset': 'p1', 'view': 'crossings', 'target': 'm1', 'from': '1800', 'to': '2025'},
+                 {'preset': 'p2', 'view': 'bands', 'target': 'lex', 'from': '1800', 'to': '2025'}])
+
+    def test_good_rows_pass(self):
+        import world; self.assertEqual(world.check(*self.ok_rows(), self.M), [])
+
+    def test_shipped_rows_pass(self):
+        import world
+        ms = [r for r in L.rows('milestones') if r['collection'] == 'world']; ps = [r for r in L.rows('presets') if r['collection'] == 'world']
+        measures = {r['column'] for r in L.rows('collections') if r['collection'] == 'world' and r['role'] == 'measure'}
+        self.assertEqual(world.check(ms, ps, measures), [])
+
+    def test_known_bad_rows_refused(self):
+        import world
+        bad = [('m', 'measure', 'nope'), ('m', 'op', '>'), ('m', 'threshold', 'sixty'), ('m', 'forgive', ''),
+               ('p', 'view', 'bubbles'), ('p', 'target', 'lex'), ('p', 'from', '2030')]
+        for kind, key, val in bad:
+            ms, ps = copy.deepcopy(self.ok_rows())
+            (ms[0] if kind == 'm' else ps[0])[key] = val
+            self.assertTrue(world.check(ms, ps, self.M), f'{kind} {key}={val} should be refused')
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)

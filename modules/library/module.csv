@@ -10,7 +10,7 @@ depends,
 core_contract,merge-5
 licence,Apache-2.0
 panel,page.html|Dataset library|preview
-panel,world.html|The world, year by year|preview
+panel,world.html|When each country crossed the line|preview
 command,python3 modules/library/library.py build
 tests,python3 modules/library/test_library.py && python3 modules/library/mutate.py && node modules/library/test_page.js && node modules/library/test_world.js
 status_design,proposed

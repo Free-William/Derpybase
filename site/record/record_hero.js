@@ -6,7 +6,8 @@
 //   node record_hero.js         all three
 // The clip: the Dashboard as a first visit opens it; a Payer slicer set to Heronwood; a click on a specialty block in the
 // icicle cross-filters the other tiles while the PMPM tile stays untouched and its badge says why; Build, where Paid
-// amount and Specialty snap into a bar chart, PMPM is refused next to Specialty and the offered fix snaps in instead;
+// amount and Specialty snap into a bar chart, one press on Sort puts the biggest first, a right-click on a bar opens its
+// menu, PMPM is refused next to Specialty and the offered fix snaps in instead;
 // then the Flows tab's Sankey. 1600x1000 at deviceScaleFactor 2 through Chromium's screencast, a drawn pointer (headless
 // Chromium paints none) that moves with ease-in-out, real clicks, and synthetic drag events (the screencast can't see the
 // operating system's drag image, so the held piece is drawn too, as in record_snap.js). Needs ffmpeg; pngquant if present.
@@ -89,7 +90,7 @@ async function clip(){
   // (down the gutter between the tiles, so the pointer crosses no field chip; a chip lights its hover links)
   await move(955, 200, 500); await move(955, 345, 450);
   const blk = await p.$('#tiles .tile[data-ti="1"] [data-cfd="specialty"]');
-  await click(blk, {fx: .5, fy: .5}); await wait(1000);
+  await click(blk, {fx: .5, fy: .22}); await wait(1000);   // above the block's label: the label text isn't part of the mark
   const badge = await p.$('#tiles .tile[data-ti="0"] [data-dslnot="cf"]');
   if (!badge) console.log('no cross-filter badge'); else { const b = await badge.boundingBox(); await move(955, b.y + b.height / 2, 700); }
   await wait(1000);
@@ -143,6 +144,12 @@ async function clip(){
   // take the suggested chart, then bring the chart up into view
   await click('#vizbar .vcard[data-viz="bars"]', {pause: 200}); await wait(450);
   await showChart(); await move(1250, 560, 800); await wait(900);
+  // 3b. one press on Sort puts the biggest first; a right-click on a bar opens the menu of what it can do
+  mark('3b. Sort, then a bar menu');
+  await click('#vizbox [data-dsort]', {pause: 220}); await wait(1100);
+  { const bars = await p.$$('#vizbox svg rect[data-dv]'); if (bars.length) { const b = await bars[0].boundingBox();
+    await move(b.x + b.width / 2, b.y + Math.min(30, b.height / 2), 650); await wait(200);
+    await p.mouse.click(pos.x, pos.y, {button: 'right'}); await wait(1500); await p.keyboard.press('Escape'); await wait(400); } }
   // 4. PMPM by specialty: refused, with the reason and the fix
   mark('4. PMPM by specialty: refused, w');
   await p.evaluate(() => { document.querySelector('section.pane.center').scrollTo({top: 0, behavior: 'smooth'}); }); await wait(500);
@@ -202,7 +209,7 @@ async function poster(){
   await p.click('[data-dslpick="payer"]'); await p.waitForTimeout(400);
   await p.click('.dsl-list [data-dslv="HW"]'); await p.waitForTimeout(400);
   await p.keyboard.press('Escape'); await p.waitForTimeout(500);
-  const blk = await p.$('#tiles .tile[data-ti="1"] [data-cfd="specialty"]'); await blk.click(); await p.waitForTimeout(900);
+  const blk = await p.$('#tiles .tile[data-ti="1"] [data-cfd="specialty"]'); const bb = await blk.boundingBox(); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height * .22); await p.waitForTimeout(900);
   await p.mouse.move(W - 2, H - 2); await p.waitForTimeout(400);
   const tmp = path.join(__dirname, 'frames', 'studio-hero.raw.png'); fs.mkdirSync(path.dirname(tmp), {recursive: true});
   await p.screenshot({path: tmp});

@@ -32,7 +32,7 @@ HYBRIDS.push((() => {
     title: 'Seen next after the ER',
     by: {agent: 'Ember (Claude Sonnet)', community: 'Ember', model: 'claude-sonnet-5-5'},
     finding: 'Of 26 patients with an ER visit, 18 had no office or outpatient visit in the next 45 days; the 8 who did were seen next by 7 different providers, and by facility, 11 of Copperbeech Regional Hospital\'s 17 ER patients and 7 of Thistledown Medical Center\'s 9 had no such visit.',
-    prompt: 'For every patient with an ER visit, show their timeline with the 45 days after it, and draw who they went to next as a network, with a node for nobody.',
+    prompt: 'For everyone who went to the emergency room, show the 45 days after the visit and who they saw next as a network, with a spot for people who saw nobody.',
     words: ['seen next', 'follow-up', 'after the ER', 'handoff', 'timeline', 'who went where next', 'no follow-up', 'within days'],
     recipe: {
       nodes: {by: 'provider'},

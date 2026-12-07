@@ -1,0 +1,1470 @@
+dataset,path,title,key,meter,voices,bars,format
+m21-bach,music21/corpus/bach/bwv1.6.mxl,Chorale BWV 1.6,F major,4/4,5,21,musicxml
+m21-bach,music21/corpus/bach/bwv10.7.mxl,Chorale BWV 10.7,G minor,4/4,4,22,musicxml
+m21-bach,music21/corpus/bach/bwv101.7.mxl,Chorale BWV 101.7,D minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv102.7.mxl,Chorale BWV 102.7,G minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv103.6.mxl,Chorale BWV 103.6,B minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv104.6.mxl,Chorale BWV 104.6,A major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv108.6.mxl,Chorale BWV 108.6,B minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv11.6.mxl,Chorale BWV 11.6,D major,3/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv110.7.mxl,Chorale BWV 110.7,B minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv111.6.mxl,Chorale BWV 111.6,A minor,4/4,4,21,musicxml
+m21-bach,music21/corpus/bach/bwv112.5-sc.mxl,Chorale BWV 112.5-SC,G major,4/4,7,12,musicxml
+m21-bach,music21/corpus/bach/bwv112.5.mxl,Chorale BWV 112.5,G major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv113.8.mxl,Chorale BWV 113.8,B minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv114.7.mxl,Chorale BWV 114.7,G minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv115.6.mxl,Chorale BWV 115.6,G major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv116.6.mxl,Chorale BWV 116.6,A major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv117.4.mxl,Chorale BWV 117.4,G major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv119.9.mxl,Chorale BWV 119.9,C major,4/4,4,21,musicxml
+m21-bach,music21/corpus/bach/bwv12.7.mxl,Chorale BWV 12.7,Bb major,4/4,5,15,musicxml
+m21-bach,music21/corpus/bach/bwv120.6.mxl,Chorale BWV 120.6,B minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv120.8-a.mxl,Chorale BWV 120.8-A,D major,3/4,8,28,musicxml
+m21-bach,music21/corpus/bach/bwv121.6.mxl,Chorale BWV 121.6,B minor,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv122.6.mxl,Chorale BWV 122.6,G minor,3/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv123.6.mxl,Chorale BWV 123.6,B minor,3/2,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv124.6.mxl,Chorale BWV 124.6,E major,4/4,5,13,musicxml
+m21-bach,music21/corpus/bach/bwv125.6.mxl,Chorale BWV 125.6,E minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv126.6.mxl,Chorale BWV 126.6,A minor,4/4,4,30,musicxml
+m21-bach,music21/corpus/bach/bwv127.5.mxl,Chorale BWV 127.5,F major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv128.5.mxl,Chorale BWV 128.5,G major,4/4,6,17,musicxml
+m21-bach,music21/corpus/bach/bwv13.6.mxl,Chorale BWV 13.6,Bb major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv130.6.mxl,Chorale BWV 130.6,C major,3/4,8,17,musicxml
+m21-bach,music21/corpus/bach/bwv133.6.mxl,Chorale BWV 133.6,D major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv135.6.mxl,Chorale BWV 135.6,A minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv136.6.mxl,Chorale BWV 136.6,B minor,4/4,5,13,musicxml
+m21-bach,music21/corpus/bach/bwv137.5.mxl,Chorale BWV 137.5,C major,3/4,8,18,musicxml
+m21-bach,music21/corpus/bach/bwv139.6.mxl,Chorale BWV 139.6,E major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv14.5.mxl,Chorale BWV 14.5,G minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv140.7.mxl,Chorale BWV 140.7,Eb major,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv144.3.mxl,Chorale BWV 144.3,G major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv144.6.mxl,Chorale BWV 144.6,B minor,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv145-a.mxl,Chorale BWV 145-A,D major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv145.5.mxl,Chorale BWV 145.5,B minor,3/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv146.8.mxl,Chorale BWV 146.8,F major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv148.6.mxl,Chorale BWV 148.6,F# minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv149.7.mxl,Chorale BWV 149.7,C major,4/4,8,27,musicxml
+m21-bach,music21/corpus/bach/bwv151.5.mxl,Chorale BWV 151.5,G major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv153.1.mxl,Chorale BWV 153.1,E minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv153.5.mxl,Chorale BWV 153.5,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv153.9.mxl,Chorale BWV 153.9,C major,3/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv154.3.mxl,Chorale BWV 154.3,A major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv154.8.mxl,Chorale BWV 154.8,D major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv155.5.mxl,Chorale BWV 155.5,F major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv156.6.mxl,Chorale BWV 156.6,C major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv157.5.mxl,Chorale BWV 157.5,D major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv158.4.mxl,Chorale BWV 158.4,E minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv159.5.mxl,Chorale BWV 159.5,Eb major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv16.6.mxl,Chorale BWV 16.6,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv161.6.mxl,Chorale BWV 161.6,A minor,4/4,5,14,musicxml
+m21-bach,music21/corpus/bach/bwv162.6-lpz.mxl,Chorale BWV 162.6-LPZ,B minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv164.6.mxl,Chorale BWV 164.6,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv165.6.mxl,Chorale BWV 165.6,G major,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv166.6.mxl,Chorale BWV 166.6,Bb major,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv168.6.mxl,Chorale BWV 168.6,B minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv169.7.mxl,Chorale BWV 169.7,A major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv17.7.mxl,Chorale BWV 17.7,A major,3/4,4,42,musicxml
+m21-bach,music21/corpus/bach/bwv171.6.mxl,Chorale BWV 171.6,D major,4/4,8,48,musicxml
+m21-bach,music21/corpus/bach/bwv172.6.mxl,Chorale BWV 172.6,F major,4/4,5,16,musicxml
+m21-bach,music21/corpus/bach/bwv174.5.mxl,Chorale BWV 174.5,D major,4/4,4,21,musicxml
+m21-bach,music21/corpus/bach/bwv175.7.mxl,Chorale BWV 175.7,G major,4/4,7,29,musicxml
+m21-bach,music21/corpus/bach/bwv176.6.mxl,Chorale BWV 176.6,G minor,4/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv177.4.mxl,Chorale BWV 177.4,G major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv177.5.mxl,Chorale BWV 177.5,G minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv178.7.mxl,Chorale BWV 178.7,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv179.6.mxl,Chorale BWV 179.6,A minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv18.5-lz.mxl,Chorale BWV 18.5-LZ,A minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv18.5-w.mxl,Chorale BWV 18.5-W,G minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv180.7.mxl,Chorale BWV 180.7,F major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv183.5.mxl,Chorale BWV 183.5,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv184.5.mxl,Chorale BWV 184.5,D major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv185.6.mxl,Chorale BWV 185.6,G minor,4/4,5,18,musicxml
+m21-bach,music21/corpus/bach/bwv187.7.mxl,Chorale BWV 187.7,G minor,3/4,4,28,musicxml
+m21-bach,music21/corpus/bach/bwv188.6.mxl,Chorale BWV 188.6,A minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv19.7.mxl,Chorale BWV 19.7,C major,3/4,8,27,musicxml
+m21-bach,music21/corpus/bach/bwv190.7-inst.mxl,Chorale BWV 190.7-INST,D major,4/4,15,33,musicxml
+m21-bach,music21/corpus/bach/bwv190.7.mxl,Chorale BWV 190.7,D major,4/4,4,33,musicxml
+m21-bach,music21/corpus/bach/bwv194.12.mxl,Chorale BWV 194.12,Bb major,3/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv194.6.mxl,Chorale BWV 194.6,Bb major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv195.6.mxl,Chorale BWV 195.6,G major,4/4,8,11,musicxml
+m21-bach,music21/corpus/bach/bwv197.10.mxl,Chorale BWV 197.10,B minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv197.5.mxl,Chorale BWV 197.5,A major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv197.7-a.mxl,Chorale BWV 197.7-A,D major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv2.6.mxl,Chorale BWV 2.6,D minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv20.11.mxl,Chorale BWV 20.11,F major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv20.7.mxl,Chorale BWV 20.7,F major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv226.2.mxl,Chorale BWV 226.2,Bb major,4/4,4,28,musicxml
+m21-bach,music21/corpus/bach/bwv227.1.mxl,Chorale BWV 227.1,E minor,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv227.11.mxl,Chorale BWV 227.11,E minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv227.3.mxl,Chorale BWV 227.3,E minor,4/4,5,19,musicxml
+m21-bach,music21/corpus/bach/bwv227.7.mxl,Chorale BWV 227.7,E minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv229.2.mxl,Chorale BWV 229.2,G minor,3/4,4,28,musicxml
+m21-bach,music21/corpus/bach/bwv24.6.mxl,Chorale BWV 24.6,F major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv244.10.mxl,Chorale BWV 244.10,Ab major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv244.15.mxl,Chorale BWV 244.15,E major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv244.17.mxl,Chorale BWV 244.17,Eb major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv244.25.mxl,Chorale BWV 244.25,B minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv244.29-a.mxl,Chorale BWV 244.29-A,E major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv244.3.mxl,Chorale BWV 244.3,B minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv244.32.mxl,Chorale BWV 244.32,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv244.37.mxl,Chorale BWV 244.37,F major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv244.40.mxl,Chorale BWV 244.40,F# minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv244.44.mxl,Chorale BWV 244.44,D major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv244.46.mxl,Chorale BWV 244.46,B minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv244.54.mxl,Chorale BWV 244.54,D minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv244.62.mxl,Chorale BWV 244.62,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv245.11.mxl,Chorale BWV 245.11,A major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv245.14.mxl,Chorale BWV 245.14,A major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv245.15.mxl,Chorale BWV 245.15,A minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv245.17.mxl,Chorale BWV 245.17,A minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv245.22.mxl,Chorale BWV 245.22,E major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv245.26.mxl,Chorale BWV 245.26,Eb major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv245.28.mxl,Chorale BWV 245.28,A major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv245.3.mxl,Chorale BWV 245.3,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv245.37.mxl,Chorale BWV 245.37,C minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv245.40.mxl,Chorale BWV 245.40,Eb major,4/4,4,29,musicxml
+m21-bach,music21/corpus/bach/bwv245.5.mxl,Chorale BWV 245.5,D minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv248.12-2.mxl,Chorale BWV 248.12-2,G major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv248.17.mxl,Chorale BWV 248.17,C major,4/4,5,9,musicxml
+m21-bach,music21/corpus/bach/bwv248.23-2.mxl,Chorale BWV 248.23-2,G major,12/8,8,15,musicxml
+m21-bach,music21/corpus/bach/bwv248.23-s.mxl,Chorale BWV 248.23-S,G major,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv248.28.mxl,Chorale BWV 248.28,D major,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv248.33-3.mxl,Chorale BWV 248.33-3,G major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv248.35-3.mxl,Chorale BWV 248.35-3,F# minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv248.35-3c.mxl,Chorale BWV 248.35-3C,F# minor,4/4,5,12,musicxml
+m21-bach,music21/corpus/bach/bwv248.42-4.mxl,Chorale BWV 248.42-4,F major,3/4,12,53,musicxml
+m21-bach,music21/corpus/bach/bwv248.42-s.mxl,Chorale BWV 248.42-S,F major,3/4,4,28,musicxml
+m21-bach,music21/corpus/bach/bwv248.46-5.mxl,Chorale BWV 248.46-5,A major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv248.5.mxl,Chorale BWV 248.5,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv248.53-5.mxl,Chorale BWV 248.53-5,A major,4/4,4,8,musicxml
+m21-bach,music21/corpus/bach/bwv248.59-6.mxl,Chorale BWV 248.59-6,G major,4/4,5,12,musicxml
+m21-bach,music21/corpus/bach/bwv248.64-6.mxl,Chorale BWV 248.64-6,D major,4/4,14,69,musicxml
+m21-bach,music21/corpus/bach/bwv248.64-s.mxl,Chorale BWV 248.64-S,D major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv248.9-1.mxl,Chorale BWV 248.9-1,D major,4/4,8,16,musicxml
+m21-bach,music21/corpus/bach/bwv248.9-s.mxl,Chorale BWV 248.9-S,D major,4/4,5,9,musicxml
+m21-bach,music21/corpus/bach/bwv25.6.mxl,Chorale BWV 25.6,C major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv250.mxl,Chorale BWV 250,G major,4/4,6,12,musicxml
+m21-bach,music21/corpus/bach/bwv251.mxl,Chorale BWV 251,G major,4/4,6,12,musicxml
+m21-bach,music21/corpus/bach/bwv252.mxl,Chorale BWV 252,G major,4/4,6,15,musicxml
+m21-bach,music21/corpus/bach/bwv253.mxl,Chorale BWV 253,A major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv254.mxl,Chorale BWV 254,A minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv255.mxl,Chorale BWV 255,C major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv256.mxl,Chorale BWV 256,A minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv257.mxl,Chorale BWV 257,A minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv258.mxl,Chorale BWV 258,B minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv259.mxl,Chorale BWV 259,E minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv26.6.mxl,Chorale BWV 26.6,A minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv260.mxl,Chorale BWV 260,G major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv261.mxl,Chorale BWV 261,B minor,4/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv262.mxl,Chorale BWV 262,D major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv263.mxl,Chorale BWV 263,G major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv264.mxl,Chorale BWV 264,G major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv265.mxl,Chorale BWV 265,A minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv266.mxl,Chorale BWV 266,E minor,3/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv267.mxl,Chorale BWV 267,G major,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv268.mxl,Chorale BWV 268,G major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv269.mxl,Chorale BWV 269,G major,3/4,4,24,musicxml
+m21-bach,music21/corpus/bach/bwv27.6.mxl,Chorale BWV 27.6,Bb major,4/4,5,22,musicxml
+m21-bach,music21/corpus/bach/bwv270.mxl,Chorale BWV 270,B minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv271.mxl,Chorale BWV 271,D major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv272.mxl,Chorale BWV 272,D minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv273.mxl,Chorale BWV 273,G minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv274.mxl,Chorale BWV 274,Bb major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv275.mxl,Chorale BWV 275,A minor,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv276.mxl,Chorale BWV 276,C major,4/4,4,32,musicxml
+m21-bach,music21/corpus/bach/bwv277.mxl,Chorale BWV 277,A minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv278.mxl,Chorale BWV 278,E minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv279.mxl,Chorale BWV 279,E minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv28.6.mxl,Chorale BWV 28.6,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv280.mxl,Chorale BWV 280,A minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv281.mxl,Chorale BWV 281,F major,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv282.mxl,Chorale BWV 282,G major,3/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv283.mxl,Chorale BWV 283,A minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv284.mxl,Chorale BWV 284,C major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv285.mxl,Chorale BWV 285,C minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv286.mxl,Chorale BWV 286,A minor,4/4,4,8,musicxml
+m21-bach,music21/corpus/bach/bwv287.mxl,Chorale BWV 287,F major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv288.mxl,Chorale BWV 288,A minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv289.mxl,Chorale BWV 289,E minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv29.8.mxl,Chorale BWV 29.8,D major,3/4,8,41,musicxml
+m21-bach,music21/corpus/bach/bwv290.mxl,Chorale BWV 290,F major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv291.mxl,Chorale BWV 291,D minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv292.mxl,Chorale BWV 292,C major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv293.mxl,Chorale BWV 293,C major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv294.mxl,Chorale BWV 294,G major,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv295.mxl,Chorale BWV 295,D minor,3/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv296.mxl,Chorale BWV 296,C major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv297.mxl,Chorale BWV 297,A minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv298.mxl,Chorale BWV 298,C major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv299.mxl,Chorale BWV 299,Bb major,3/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv3.6.mxl,Chorale BWV 3.6,A major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv30.6.mxl,Chorale BWV 30.6,A major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv300.mxl,Chorale BWV 300,E minor,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv301.mxl,Chorale BWV 301,D minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv302.mxl,Chorale BWV 302,D major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv303.mxl,Chorale BWV 303,D major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv304.mxl,Chorale BWV 304,D major,4/4,4,25,musicxml
+m21-bach,music21/corpus/bach/bwv305.mxl,Chorale BWV 305,A minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv306.mxl,Chorale BWV 306,F major,3/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv307.mxl,Chorale BWV 307,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv308.mxl,Chorale BWV 308,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv309.mxl,Chorale BWV 309,D minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv31.9.mxl,Chorale BWV 31.9,C major,4/4,5,16,musicxml
+m21-bach,music21/corpus/bach/bwv310.mxl,Chorale BWV 310,E minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv311.mxl,Chorale BWV 311,B minor,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv312.mxl,Chorale BWV 312,A minor,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv313.mxl,Chorale BWV 313,G minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv314.mxl,Chorale BWV 314,B minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv315.mxl,Chorale BWV 315,E minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv316.mxl,Chorale BWV 316,G minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv317.mxl,Chorale BWV 317,D major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv318.mxl,Chorale BWV 318,G major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv319.mxl,Chorale BWV 319,E minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv32.6.mxl,Chorale BWV 32.6,G major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv320.mxl,Chorale BWV 320,F major,3/4,4,38,musicxml
+m21-bach,music21/corpus/bach/bwv321.mxl,Chorale BWV 321,Bb major,3/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv322.mxl,Chorale BWV 322,C major,4/4,4,22,musicxml
+m21-bach,music21/corpus/bach/bwv323.mxl,Chorale BWV 323,F# minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv324.mxl,Chorale BWV 324,E minor,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv325.mxl,Chorale BWV 325,F major,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv326.mxl,Chorale BWV 326,Bb major,3/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv327.mxl,Chorale BWV 327,D major,3/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv328.mxl,Chorale BWV 328,A minor,4/4,4,57,musicxml
+m21-bach,music21/corpus/bach/bwv329.mxl,Chorale BWV 329,Eb major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv33.6.mxl,Chorale BWV 33.6,C major,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv330.mxl,Chorale BWV 330,A minor,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv331.mxl,Chorale BWV 331,A minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv332.mxl,Chorale BWV 332,G major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv333.mxl,Chorale BWV 333,G minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv334.mxl,Chorale BWV 334,G minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv335.mxl,Chorale BWV 335,E minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv336.mxl,Chorale BWV 336,A major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv337.mxl,Chorale BWV 337,A minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv338.mxl,Chorale BWV 338,A minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv339.mxl,Chorale BWV 339,A major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv340.mxl,Chorale BWV 340,C major,4/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv341.mxl,Chorale BWV 341,D minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv342.mxl,Chorale BWV 342,A minor,3/4,4,24,musicxml
+m21-bach,music21/corpus/bach/bwv343.mxl,Chorale BWV 343,D minor,3/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv344.mxl,Chorale BWV 344,D minor,3/4,4,24,musicxml
+m21-bach,music21/corpus/bach/bwv345.mxl,Chorale BWV 345,G minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv346.mxl,Chorale BWV 346,C major,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv347.mxl,Chorale BWV 347,A major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv348.mxl,Chorale BWV 348,Bb major,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv349.mxl,Chorale BWV 349,F major,3/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv350.mxl,Chorale BWV 350,G minor,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv351.mxl,Chorale BWV 351,D minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv352.mxl,Chorale BWV 352,A minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv353.mxl,Chorale BWV 353,G minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv354.mxl,Chorale BWV 354,F minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv355.mxl,Chorale BWV 355,A major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv356.mxl,Chorale BWV 356,G minor,3/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv357.mxl,Chorale BWV 357,G minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv358.mxl,Chorale BWV 358,D minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv359.mxl,Chorale BWV 359,A major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv36.4-2.mxl,Chorale BWV 36.4-2,D major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv36.8-2.mxl,Chorale BWV 36.8-2,B minor,4/4,4,8,musicxml
+m21-bach,music21/corpus/bach/bwv360.mxl,Chorale BWV 360,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv361.mxl,Chorale BWV 361,Bb major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv362.mxl,Chorale BWV 362,Bb major,4/4,4,32,musicxml
+m21-bach,music21/corpus/bach/bwv363.mxl,Chorale BWV 363,E minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv364.mxl,Chorale BWV 364,D minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv365.mxl,Chorale BWV 365,C major,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv366.mxl,Chorale BWV 366,D minor,3/4,4,24,musicxml
+m21-bach,music21/corpus/bach/bwv367.mxl,Chorale BWV 367,C major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv368.mxl,Chorale BWV 368,F major,3/4,4,33,musicxml
+m21-bach,music21/corpus/bach/bwv369.mxl,Chorale BWV 369,E minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv37.6.mxl,Chorale BWV 37.6,A major,4/4,4,21,musicxml
+m21-bach,music21/corpus/bach/bwv370.mxl,Chorale BWV 370,C major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv371.mxl,Chorale BWV 371,C major,4/4,4,42,musicxml
+m21-bach,music21/corpus/bach/bwv372.mxl,Chorale BWV 372,D minor,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv373.mxl,Chorale BWV 373,G major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv374.mxl,Chorale BWV 374,D minor,4/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv375.mxl,Chorale BWV 375,G major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv376.mxl,Chorale BWV 376,A major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv377.mxl,Chorale BWV 377,D major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv378.mxl,Chorale BWV 378,G major,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv379.mxl,Chorale BWV 379,G major,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv38.6.mxl,Chorale BWV 38.6,A minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv380.mxl,Chorale BWV 380,Eb major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv381.mxl,Chorale BWV 381,E minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv382.mxl,Chorale BWV 382,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv383.mxl,Chorale BWV 383,A minor,4/4,4,30,musicxml
+m21-bach,music21/corpus/bach/bwv384.mxl,Chorale BWV 384,Eb major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv385.mxl,Chorale BWV 385,A major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv386.mxl,Chorale BWV 386,A major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv387.mxl,Chorale BWV 387,C major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv388.mxl,Chorale BWV 388,G major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv389.mxl,Chorale BWV 389,C major,4/4,4,21,musicxml
+m21-bach,music21/corpus/bach/bwv39.7.mxl,Chorale BWV 39.7,Bb major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv390.mxl,Chorale BWV 390,C major,3/4,4,41,musicxml
+m21-bach,music21/corpus/bach/bwv391.mxl,Chorale BWV 391,G major,3/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv392.mxl,Chorale BWV 392,Bb major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv393.mxl,Chorale BWV 393,A major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv394.mxl,Chorale BWV 394,A major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv395.mxl,Chorale BWV 395,A major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv396.mxl,Chorale BWV 396,A minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv397.mxl,Chorale BWV 397,F major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv398.mxl,Chorale BWV 398,D major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv399.mxl,Chorale BWV 399,E minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv4.8.mxl,Chorale BWV 4.8,E minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv40.3.mxl,Chorale BWV 40.3,D minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv40.6.mxl,Chorale BWV 40.6,D minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv40.8.mxl,Chorale BWV 40.8,C minor,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv400.mxl,Chorale BWV 400,Eb major,3/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv401.mxl,Chorale BWV 401,F major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv402.mxl,Chorale BWV 402,Eb major,4/4,4,22,musicxml
+m21-bach,music21/corpus/bach/bwv403.mxl,Chorale BWV 403,D minor,3/4,4,22,musicxml
+m21-bach,music21/corpus/bach/bwv404.mxl,Chorale BWV 404,A minor,4/4,4,9,musicxml
+m21-bach,music21/corpus/bach/bwv405.mxl,Chorale BWV 405,D minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv406.mxl,Chorale BWV 406,D minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv407.mxl,Chorale BWV 407,D major,4/4,4,27,musicxml
+m21-bach,music21/corpus/bach/bwv408.mxl,Chorale BWV 408,D minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv409.mxl,Chorale BWV 409,A major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv41.6.mxl,Chorale BWV 41.6,C major,4/4,9,39,musicxml
+m21-bach,music21/corpus/bach/bwv410.mxl,Chorale BWV 410,G minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv411.mxl,Chorale BWV 411,G major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv412.mxl,Chorale BWV 412,D minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv413.mxl,Chorale BWV 413,D minor,3/4,4,32,musicxml
+m21-bach,music21/corpus/bach/bwv414.mxl,Chorale BWV 414,G major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv415.mxl,Chorale BWV 415,D major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv416.mxl,Chorale BWV 416,D minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv417.mxl,Chorale BWV 417,B minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv418.mxl,Chorale BWV 418,A minor,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv419.mxl,Chorale BWV 419,A minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv42.7.mxl,Chorale BWV 42.7,F# minor,4/4,4,31,musicxml
+m21-bach,music21/corpus/bach/bwv420.mxl,Chorale BWV 420,A minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv421.mxl,Chorale BWV 421,A minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv422.mxl,Chorale BWV 422,C major,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv423.mxl,Chorale BWV 423,D minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv424.mxl,Chorale BWV 424,A minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv425.mxl,Chorale BWV 425,A minor,4/4,4,30,musicxml
+m21-bach,music21/corpus/bach/bwv426.mxl,Chorale BWV 426,C major,4/4,4,18,musicxml
+m21-bach,music21/corpus/bach/bwv427.mxl,Chorale BWV 427,Eb major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv428.mxl,Chorale BWV 428,G major,4/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv429.mxl,Chorale BWV 429,A major,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv43.11.mxl,Chorale BWV 43.11,G major,3/4,4,23,musicxml
+m21-bach,music21/corpus/bach/bwv430.mxl,Chorale BWV 430,A major,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv431.mxl,Chorale BWV 431,F major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv432.mxl,Chorale BWV 432,G major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv433.mxl,Chorale BWV 433,G major,4/4,4,21,musicxml
+m21-bach,music21/corpus/bach/bwv434.mxl,Chorale BWV 434,A minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv435.mxl,Chorale BWV 435,E minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv436.mxl,Chorale BWV 436,E major,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv437.mxl,Chorale BWV 437,A minor,4/4,4,32,musicxml
+m21-bach,music21/corpus/bach/bwv438.mxl,Chorale BWV 438,F major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv44.7.mxl,Chorale BWV 44.7,Bb major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv45.7.mxl,Chorale BWV 45.7,E major,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv46.6.mxl,Chorale BWV 46.6,F major,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv47.5.mxl,Chorale BWV 47.5,G minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv48.3.mxl,Chorale BWV 48.3,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv48.7.mxl,Chorale BWV 48.7,G minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv5.7.mxl,Chorale BWV 5.7,G minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv52.6.mxl,Chorale BWV 52.6,F major,4/4,6,15,musicxml
+m21-bach,music21/corpus/bach/bwv55.5.mxl,Chorale BWV 55.5,Bb major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv56.5.mxl,Chorale BWV 56.5,G minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv57.8.mxl,Chorale BWV 57.8,Bb major,3/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv59.3.mxl,Chorale BWV 59.3,G major,4/4,7,29,musicxml
+m21-bach,music21/corpus/bach/bwv6.6.mxl,Chorale BWV 6.6,G minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv60.5.mxl,Chorale BWV 60.5,A major,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv62.6.mxl,Chorale BWV 62.6,C major,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv64.2.mxl,Chorale BWV 64.2,A minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv64.4.mxl,Chorale BWV 64.4,D major,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv64.8.mxl,Chorale BWV 64.8,E minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv65.2.mxl,Chorale BWV 65.2,C major,3/4,4,17,musicxml
+m21-bach,music21/corpus/bach/bwv65.7.mxl,Chorale BWV 65.7,A minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv66.6.mxl,Chorale BWV 66.6,F# minor,4/4,4,10,musicxml
+m21-bach,music21/corpus/bach/bwv67.4.xml,Chorale BWV 67.4,E major,3/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv67.7.mxl,Chorale BWV 67.7,A major,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv69.6-a.mxl,Chorale BWV 69.6-A,G major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv69.6.xml,Chorale BWV 69.6,D major,4/4,8,24,musicxml
+m21-bach,music21/corpus/bach/bwv7.7.mxl,Chorale BWV 7.7,B minor,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv70.11.mxl,Chorale BWV 70.11,C major,4/4,7,13,musicxml
+m21-bach,music21/corpus/bach/bwv70.7.mxl,Chorale BWV 70.7,G major,3/4,4,34,musicxml
+m21-bach,music21/corpus/bach/bwv72.6.mxl,Chorale BWV 72.6,A minor,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv73.5.mxl,Chorale BWV 73.5,G minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv74.8.mxl,Chorale BWV 74.8,A minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv77.6.mxl,Chorale BWV 77.6,D minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv78.7.mxl,Chorale BWV 78.7,G minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv79.3.mxl,Chorale BWV 79.3,G major,4/4,8,62,musicxml
+m21-bach,music21/corpus/bach/bwv79.6.mxl,Chorale BWV 79.6,G major,3/4,7,17,musicxml
+m21-bach,music21/corpus/bach/bwv8.6.mxl,Chorale BWV 8.6,E major,4/4,5,16,musicxml
+m21-bach,music21/corpus/bach/bwv80.8.mxl,Chorale BWV 80.8,D major,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv81.7.mxl,Chorale BWV 81.7,E minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv83.5.mxl,Chorale BWV 83.5,A minor,4/4,4,14,musicxml
+m21-bach,music21/corpus/bach/bwv84.5.mxl,Chorale BWV 84.5,B minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv846.mxl,Chorale BWV 846,C major,4/4,1,34,musicxml
+m21-bach,music21/corpus/bach/bwv85.6.mxl,Chorale BWV 85.6,G minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv86.6.mxl,Chorale BWV 86.6,E major,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv87.7.mxl,Chorale BWV 87.7,A minor,4/4,4,13,musicxml
+m21-bach,music21/corpus/bach/bwv88.7.mxl,Chorale BWV 88.7,B minor,4/4,4,11,musicxml
+m21-bach,music21/corpus/bach/bwv89.6.mxl,Chorale BWV 89.6,G minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv9.7.mxl,Chorale BWV 9.7,E major,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv90.5.mxl,Chorale BWV 90.5,D minor,4/4,4,15,musicxml
+m21-bach,music21/corpus/bach/bwv91.6.mxl,Chorale BWV 91.6,G major,4/4,7,11,musicxml
+m21-bach,music21/corpus/bach/bwv92.9.mxl,Chorale BWV 92.9,B minor,4/4,4,20,musicxml
+m21-bach,music21/corpus/bach/bwv93.7.mxl,Chorale BWV 93.7,G minor,4/4,4,16,musicxml
+m21-bach,music21/corpus/bach/bwv94.8.mxl,Chorale BWV 94.8,D major,4/4,4,19,musicxml
+m21-bach,music21/corpus/bach/bwv95.7.mxl,Chorale BWV 95.7,G major,4/4,5,16,musicxml
+m21-bach,music21/corpus/bach/bwv96.6.mxl,Chorale BWV 96.6,D minor,4/4,4,12,musicxml
+m21-bach,music21/corpus/bach/bwv97.9.mxl,Chorale BWV 97.9,Bb major,4/4,7,13,musicxml
+m21-bach,music21/corpus/bach/bwv99.6.mxl,Chorale BWV 99.6,G major,4/4,4,15,musicxml
+m21-ryans,music21/corpus/ryansMammoth/42dHighlandRegimentStrathspey.abc,42d Highland Regiment -- Strathspey,Am,4/4,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/7thRegimentReel.abc,7th Regiment -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/AWillieWeHaveMissdYouStrathspey.abc,"A'WILLIE, WE HAVE MISS'D YOU -- STRATHSPEY",Edor,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/AbithaMugginsFavoriteReel.abc,Abitha Muggins' Favorite -- Reel,Glyd,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/AcaciaReel.abc,Acacia -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AcrobatsHornpipe.abc,ACROBAT'S -- HORNPIPE,Bb,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/AdmiralsHornpipe.abc,ADMIRAL'S -- HORNPIPE,G,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/AfterTheHareReel.abc,After the Hare -- Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/AlbemarleHornpipe.abc,Albemarle -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AldridgesHornpipe.abc,Aldridges -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AlhambraReel.abc,The Alhambra -- Reel,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/AlistairMaclalastairStrathspey.abc,ALISTAIR MACLALASTAIR -- STRATHSPEY,Gm,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/AllAboardReel.abc,"""All Aboard"" -- Reel",D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AllTheGoReel.abc,"""All the Go"" -- Reel",Bm,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/AllTheRageReel.abc,All the Rage -- Reel,G,2/2,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/AllTheWayToGalwayReel.abc,ALL THE WAY TO GALWAY -- REEL,G,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/AllyCroakersFavoriteReel.abc,ALLY CROAKER'S FAVORITE -- REEL,Ador,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/AlmacksHornpipe.abc,Almack's -- Hornpipe,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AmateurHornpipe.abc,Amat:eur -- Hornpipe,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/AmazonHornpipe.abc,AMAZON -- HORNPIPE,G,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/AmericanHornpipe.abc,American -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AmericanRifleTeamHornpipe.abc,AMERICAN RIFLE TEAM -- HORNPIPE,D,2/4,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/AndrewCareysSlipjig.abc,Andrew Carey's -- Slipjig,D,9/8,1,7,abc
+m21-ryans,music21/corpus/ryansMammoth/AnnieHughesJig.abc,ANNIE HUGHES' -- JIG,Bb,2/4,1,23,abc
+m21-ryans,music21/corpus/ryansMammoth/ApolloClubHornpipe.abc,Apollo Club -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ArbanaReel.abc,Arbana -- Reel,Bb,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ArielHornpipe.abc,Ariel -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ArkansasTravellerReel.abc,ARKANSAS TRAVELLER -- REEL,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ArmyAndNavyReel.abc,Army and Navy -- Reel,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AroundTheWorldReel.abc,Around the World -- Reel,C,2/2,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/AspinwallHornpipe.abc,Aspinwall -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/AtlantaHornpipe.abc,Atlanta -- Hornpipe,F,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/AutographHornpipe.abc,Autograph -- Hornpipe,Bb,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/AvalancheLancashireClog.abc,Avalanche (Lancashire) -- Clog,A,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BabbitsHornpipe.abc,Babbit's -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BagOfMealThe.abc,"BAG OF MEAL, THE",D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BalkanHornpipe.abc,Balkan -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BallAndPinHornpipe.abc,BALL AND PIN -- HORNPIPE,A,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/BamfordHornpipe.abc,Bamford -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BanishMisfortune.abc,"BAG OF MEAL, THE",D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BanjoReel.abc,BANJO -- REEL,G,2/2,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/BanksOfEnvernessReel.abc,The Banks of Enverness -- Reel,D,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/BannocksOBarleyMealJig.abc,BANNOCKS' O' BARLEY MEAL- JIG,D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BarneyBrallagansJig.abc,Barney Brallagan's -- Jig,D,9/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BarneysGoatJig.abc,BARNEY'S GOAT -- JIG,Em,9/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BattleTheCashJig.abc,BATTLE THE CASH -- JIG,G,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BeautifulSwaneeRiverHornpipe.abc,Beautiful Swanee River -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BeauxOfOakHillReel.abc,BEAUX OF OAK HILL -- REEL,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/BecauseHeWasABonnieLadReel.abc,Because He Was a Bonnie Lad -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BeebesHornpipe.abc,T:Beebe's -- Hornpipe,Bb,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BeesWingsHornpipe.abc,Bee's Wings -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BellaUnionReel.abc,Bella Union -- Reel,E,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BelleOfBostonReel.abc,Belle of Boston -- Reel,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BelleOfClaremontHornpipe.abc,Belle of Claremont -- Hornpipe,C,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BelleOfTheBallHornpipe.abc,Belle of the Ball -- Hornpipe,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BelleOfTheKitchenJig.abc,BELLE OF THE KITCHEN -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BelleOfTheStageLancashireClog.abc,Belle of the Stage (Lancashire) -- Clog,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BellesOfCampbelltownStrathspey.abc,BELLES OF CAMPBELLTOWN -- STRATHSPEY,D,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BellesOfEdinboroHighlandFling.abc,BELLES OF EDINBORO' -- HIGHLAND FLING,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/BellesOfOmahaReel.abc,Belles of Omaha -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BellesOfSouthBostonHornpipe.abc,Belles of South Boston -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BellesOfTipperaryReel.abc,BELLES OF TIPPERARY -- REEL,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BellsOfLewistonReel.abc,Bells of Lewiston -- Reel,D,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/BelvidereHornpipe.abc,Belvidere -- Hornpipe,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BenButlersReel.abc,Ben Butler's -- Reel,Bb,2/4,1,23,abc
+m21-ryans,music21/corpus/ryansMammoth/BenLowrysReel.abc,Ben Lowry's -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BennetsFavoriteReel.abc,Bennet's Favorite -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BernadosFavoriteLancashireClog.abc,Bernado's Favorite (Lancashire) -- Clog,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BestShotHornpipe.abc,Best Shot -- Hornpipe,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BettyPringlesPigReel.abc,Betty Pringle's Pig -- Reel,F,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BillyORourkesJig.abc,BILLY O'ROURKE'S -- JIG,EM,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/BillyPattersonsFavoriteJig.abc,Billy Pat:terson's Favorite -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BillyTheBarberShavedHisFatherJig.abc,Billy the Barber Shaved His Fat:her -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BillyTheKids.abc,"Billy, The Kid's",A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BirdOnTheWingJig.abc,Bird on the Wing -- Jig,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BirminghamHornpipe.abc,Birmingham -- Hornpipe,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BlackEyedLassieReelThe.abc,"BLACK-EYED LASSIE -- REEL., THE",Bb,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BlackSheepJig.abc,Black Sheep -- Jig,D,2/4,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/BlackberryBlossomReel.abc,Blackberry Blossom -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BlackwaterReel.abc,Blackwat:er -- Reel,G,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/BlanchardsHornpipe.abc,Blanchard's -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BlindNorrysReel.abc,Blind Norry's -- Reel,C,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/BlivensFavoriteJig.abc,BLIVEN'S FAVORITE -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BlodgettsReel.abc,BLODGETT'S -- REEL,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BloomingMeadowsJig.abc,The Blooming Meadows -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BlueBirdReel.abc,Blue Bird -- Reel,F,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BlueEyedLassieReel.abc,Blue-Eyed Lassie -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BlueStockingClog.abc,Blue Stocking -- Clog,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BlueVelvetClog.abc,Blue Velvet -- Clog,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BluffReel.abc,Bluff -- Reel,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BoatieRowsStrathspey.abc,THE BOATIE ROWS -- STRATHSPEY,G,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/BobChadducksJig.abc,Bob Chadduck's -- Jig,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BobTaylorsClog.abc,Bob Taylor's -- Clog,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BobbingForEelsJig.abc,BOBBING FOR EELS -- JIG,A,6/8,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/BonanzaHornpipe.abc,BONANZA -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/BonnieAnnieClog.abc,Bonnie Annie -- Clog,E,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BonnieKatesReel.abc,BONNIE KATE'S -- REEL,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BonnieLadReel.abc,The Bonnie Lad -- Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BonnieLassieStrathspey.abc,BONNIE LASSIE -- STRATHSPEY,Am,4/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/BonniestLassInAyerStrathspey.abc,BONNIEST LASS IN AYER -- STRATHSPEY,D,4/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BosonRattlersReel.abc,Boson Rat:tlers' -- Reel,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BossJig.abc,"THE ""BOSS"" -- JIG",Bb,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BostonBoysReel.abc,THE BOSTON BOYS' -- REEL,C,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BostonCaledonianClubsJig.abc,BOSTON CALEDONIAN CLUB'S -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BostonReel.abc,The Boston -- Reel,F,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BottleOfBrandyJig.abc,THE BOTTLE OF BRANDY -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BoyInTheGapReel.abc,BOY IN THE GAP -- REEL,D,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/BoyleOReillysReel.abc,Boyle O'Reilly's -- Reel,Em,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BoyneHuntReel.abc,THE BOYNE HUNT -- REEL,D,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/BoysInBlueReel.abc,BOYS IN BLUE -- REEL,G,2/4,1,28,abc
+m21-ryans,music21/corpus/ryansMammoth/BoysOfBockhillJig.abc,THE BOYS OF BOCKHILL - JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BraesOfAuchentyreReel.abc,Braes of Auchentyre -- Reel,C,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BraesOfDumblaneReel.abc,Braes of Dumblane -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BrazenMaskReel.abc,BRAZEN MASK -- REEL,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BricklayersHornpipe.abc,Bricklayer's -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BridalJig.abc,The Bridal -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BrideOfKildareReel.abc,BRIDE OF KILDARE -- REEL,D,2/2,1,25,abc
+m21-ryans,music21/corpus/ryansMammoth/BrightestEyesReel.abc,Brightest Eyes' -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BriskYoungLadsJig.abc,Brisk Young Lad's -- Jig,Amin,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BrokenLanternJig.abc,THE BROKEN LANTERN -- JIG,C,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/BrokenSixpenceReel.abc,The Broken Sixpence -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BrooklynLassesReel.abc,Brooklyn Lasses -- Reel,Edor,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/BrooksideHornpipe.abc,Brookside -- Hornpipe,Bb,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/BuckleysFavoriteReel.abc,Buckley's Favorite -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BuckleysHornpipe.abc,BUCKLEY'S -- HORNPIPE,Eb,2/4,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/BuenaVistaHornpipe.abc,Buena Vista -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BullDozerReel.abc,Bull-Dozer -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/BullyForYouJig.abc,"""BULLY FOR YOU"" -- JIG.",D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BunchOfRosesReel.abc,Bunch of Roses -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/BundleAndGoJig.abc,Bundle and Go -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/BurnsIrishHornpipe.abc,BURNS' IRISH -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ButcherBoyJig.abc,THE BUTCHER BOY -- JIG,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ButchersMarchJig.abc,THE BUTCHERS' MARCH -- JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ButterMilkAndPrateesJig.abc,BUTTER-MILK AND PRATEES -- JIG,D,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ButterMilkMarysJig.abc,BUTTER-MILK MARY'S -- JIG.,A,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ByrnesFavoriteHornpipe.abc,Byrne's Favorite -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CaleSmithsPastimeReel.abc,CALE SMITH'S PASTIME -- REEL,A,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/CaledonianClubStrathspey.abc,CALEDONIAN CLUB -- STRATHSPEY,D,4/4,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/CaledonianHuntStrathspey.abc,CALEDONIAN HUNT -- STRATHSPEY,D,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CaledonianLaddieHornpipe.abc,Caledonian Laddie -- Hornpipe,D,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/CaliforniaHornpipe.abc,California -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CaliforniaReel.abc,California -- Reel,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CalisthenicHornpipe.abc,Calisthenic -- Hornpipe,Bb,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/CameronianReel.abc,CAMERONIAN -- REEL,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CameronsFavoriteLancashireClog.abc,Cameron's Favorite (Lancashire) -- Clog,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CampMeetingHornpipe.abc,Camp Meeting -- Hornpipe,C,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CampMeetingJig.abc,CAMP MEETING -- JIG.,A,2/4,1,28,abc
+m21-ryans,music21/corpus/ryansMammoth/CampMeetingJigNo2.abc,CAMP-MEETING -- JIG No.2.,A,2/2,1,34,abc
+m21-ryans,music21/corpus/ryansMammoth/CapeCodReel.abc,Cape Cod -- Reel,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/CaptainHolmesJig.abc,CAPTAIN HOLMES' -- JIG,Edor,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CaptainKelleysReel.abc,Captain Kelley's -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CarmichaelsStrathspey.abc,CARMICHAEL'S -- STRATHSPEY,C,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/CarnivalHornpipe.abc,CARNIVAL -- HORNPIPE,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/CastleGardenJig.abc,CASTLE GARDEN -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CastleHornpipe.abc,CASTLE -- HORNPIPE,A,2/4,1,30,abc
+m21-ryans,music21/corpus/ryansMammoth/CastlesInTheAirJig.abc,Castles in the Air -- Jig,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CatInTheHopperJig.abc,CAT IN THE HOPPER -- JIG,Gdor,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CatchClubJig.abc,CATCH CLUB -- JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CatholicBillsJig.abc,Cat:holic Bill's -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CatholicBoysJig.abc,CATHOLIC BOYS -- JIG,C,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CelebratedStopHornpipe.abc,Celebrat:ed Stop -- Hornpipe,Bb,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CentennialHornpipe.abc,Centennial -- Hornpipe,Bb,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ChampionHornpipe.abc,Champion -- Hornpipe,Bb,2/2,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/ChandlersHornpipe.abc,Chandler's -- Hornpipe,C,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CharmingKatysReel.abc,Charming Kat:y's -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/CharmingMolliesReel.abc,Charming Mollie's -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CharterOakReel.abc,Charter Oak -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/CheeseItReel.abc,"""CHEESE IT!"" -- REEL.",D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CherishTheLadiesJig.abc,CHERISH THE LADIES -- JIG,D,6/8,1,34,abc
+m21-ryans,music21/corpus/ryansMammoth/ChorusJig.abc,CHORUS -- JIG,G,2/4,1,36,abc
+m21-ryans,music21/corpus/ryansMammoth/ChristmasHornpipe.abc,Christmas -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CincinnatiLancashireClog.abc,Cincinnat:i (Lancashire) -- Clog,G,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/CinncinnatiHornpipe.abc,Cinncinnat:i -- Hornpipe,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/CityLifeClog.abc,City Life -- Clog,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CityOfSavannahHornpipe.abc,City of Savannah -- Hornpipe,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ClearTheTrackHornpipe.abc,Clear the Track -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ClemensReel.abc,CLEMENS' -- REEL.,F,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/CloseToTheFloorJig.abc,Close to the Floor -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ClydeSideLassiesReel.abc,"CLYDE-SIDE LASSIES, -- REEL.",F,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/CockAndTheHenJig.abc,THE COCK AND THE HEN -- JIG,G,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/ColMcBainsReel.abc,COL. McBAIN'S -- REEL.,Gm,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ColberthsHornpipe.abc,COLBERTH'S -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/CollegeHornpipe.abc,College -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ColumbiaHornpipe.abc,Columbia -- Hornpipe,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ComeTillTheBottleHouseReel.abc,"COME, TILL THE BOTTLE-HOUSE -- REEL",A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ComeToTheRaffleJig.abc,Come to the Raffle -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ComeToYourTayReel.abc,COME TO YOUR TAY -- REEL,D,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ComeUnderMyDimityJig.abc,COME UNDER MY DIMITY -- JIG.,D,6/8,1,14,abc
+m21-ryans,music21/corpus/ryansMammoth/ComeUnderMyPladdieJig.abc,COME UNDER MY PLADDIE -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CongressParkReel.abc,Congress Park -- Reel,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ConnaughtLassesReel.abc,CONNAUGHT LASS'ES -- REEL,D,2/4,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/ConnaughtMansRambleJig.abc,Connaught-Man's Ramble -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ConnellysAleJig.abc,Connelly's Ale -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ConnemarasPetReel.abc,Connemara's Pet -- Reel,A,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/ConstitutionHornpipe.abc,Constitution -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CopenhagenHornpipe.abc,COPENHAGEN -- HORNPIPE,E,2/2,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/CoquetteHornpipe.abc,Coquette -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CorinthianHornpipe.abc,Corinthian -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CorkonianReel.abc,Corkonian -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/CorneyIsComing.abc,"""CHEESE IT!"" -- REEL.",D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CorporalCaseysFancyReel.abc,Corporal Casey's Fancy -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/CosmopolitanHornpipe.abc,Cosmopolitan -- Hornpipe,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CosmopoliteReelThe.abc,"COSMOPOLITE -- REEL., THE",D,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/CottageMaidsFling.abc,THE COTTAGE MAIDS' -- FLING,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/CountessOfLoudensReel.abc,The Countess of Louden's -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CowBoysJig.abc,The Cow-Boy's -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CrabsInTheSkilletJig.abc,Crabs in the Skillet -- Jig,Cdor,6/8,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/CroppiesLieDownJig.abc,"CROPPIES, LIE DOWN -- JIG",G,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/CrossRoad.abc,Cross Road,Bdor,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CrotonHornpipe.abc,CROTON -- HORNPIPE,C,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/CuckooHornpipe.abc,Cuckoo -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CupOfTeaReel.abc,The Cup of Tea -- Reel,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/CupidoHornpipe.abc,Cupido -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CupidsFrolicHornpipe.abc,Cupid's Frolic -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/CurtLawrencesHornpipe.abc,CURT LAWRENCE'S -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/CustomHouseJig.abc,The Custom House -- Jig,Dmix % one sharp in the book,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/CzarOfRussiasFavoriteHornpipe.abc,Czar of Russia's Favorite -- Hornpipe,F,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DaffyDontYouReel.abc,"Daffy, Don't You -- Reel",Bb,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DanBackusFavoriteReel.abc,DAN BACKUS' FAVORITE -- REEL.,F,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DandyMikesReel.abc,DANDY MIKE'S -- REEL.,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DanishHornpipe.abc,DANISH -- HORNPIPE,C,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/DarkHairedLassReel.abc,DARK HAIRED LASS -- REEL,Ador,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/DarsSugarInDeGourdJig.abc,Dar's Sugar in de Gourd -- Jig,Am,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DaysOfLangSyneJig.abc,Days of 'Lang Syne -- Jig,Dmix,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/DeGolyerHornpipe.abc,De Golyer -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DeerFootHornpipe.abc,Deer-Foot -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DefianceHornpipe.abc,Defiance -- Hornpipe,A,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/DelawareHornpipe.abc,DELAWARE -- HORNPIPE,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DemocraticHornpipe.abc,Democrat:ic -- Hornpipe,Gm,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DemocraticRageHornpipe.abc,DEMOCRATIC RAGE -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/DerbyHornpipe.abc,Derby -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DevilAmongTheTailorsReel.abc,The Devil Among the Tailors -- Reel,A,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/DevilsDreamReel.abc,DEVIL'S DREAM -- REEL.,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/DevilsOwnShotJig.abc,The Devil's Own Shot -- Jig,D,6/8,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/DevinesHornpipe.abc,Devine's -- Hornpipe,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/DewDropHornpipe.abc,Dew-Drop -- Hornpipe,A,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/DiamondJig.abc,The Diamond -- Jig,Dmix %D Minor?,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DiamondReel.abc,Diamond -- Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/DickCarrolsClog.abc,Dick Carrol's -- Clog,Eb,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/DickSandsHornpipe.abc,DICK SAND'S -- HORNPIPE,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/DickieRogersPedestalClog.abc,Dickie Rogers' Pedestal -- Clog,F,2/2,1,38,abc
+m21-ryans,music21/corpus/ryansMammoth/DimenDruDeelishReel.abc,Dimen Dru Deelish -- Reel,Ador,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/DistantGreetingReel.abc,Distant Greeting -- Reel,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DominionReel.abc,Dominion -- Reel,C,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DominoHighlandFling.abc,DOMINO -- HIGHLAND FLING,G,2/2,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/DonegallBoysReel.abc,Donegall Boys' -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/DoubleHeadJig.abc,THE DOUBLE HEAD -- JIG,Adorian,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DouglasFavoriteHornpipe.abc,DOUGLAS' FAVORITE -- HORNPIPE,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DownfallOfWaterStreetJig.abc,Downfall of Wat:er Street -- Jig,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DrinkOfBrandySlipjig.abc,Drink of Brandy -- Slipjig,G,9/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DropOfWhiskeySlipjig.abc,A Drop of Whiskey -- slipjig,G,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/DrunkenGangersTheJig.abc,Drunken Ganger's The -- Jig,A,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/DublinBoysJig.abc,THE DUBLIN BOY'S -- JIG,EM,9/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DublinLassesReel.abc,Dublin Lasses -- Reel,F,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/DuchessOfAtholsStrathspey.abc,DUCHESS OF ATHOL'S -- STRATHSPEY,A,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/DuncanDavidsonStrathspey.abc,DUNCAN DAVIDSON -- STRATHSPEY,D,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/DundeeHornpipe.abc,Dundee -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/DurangsHornpipe.abc,Durang's -- Hornpipe,D,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/DustyBobsJig.abc,Dusty Bob's -- Jig,G,6/8,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/DustyMillersJig.abc,THE DUSTY MILLER'S -- JIG,G,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/DuxburyHornpipe.abc,DUXBURY -- HORNPIPE,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EarlyMornLancashireClog.abc,Early Morn (Lancashire) -- Clog,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EbbTideHornpipe.abc,Ebb Tide -- Hornpipe,C,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/EchoesFromForestGardenReel.abc,Echoes From Forest Garden -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/EclipseHighlandFling.abc,ECLIPSE -- HIGHLAND FLING,G,2/2,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/EclipseHornpipe.abc,Eclipse -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EileenAlannaReel.abc,Eileen Alanna - Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ElectricHornpipe.abc,Electric -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ElksFestivalHornpipe.abc,ELKS' FESTIVAL -- HORNPIPE,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EmigrantsReel.abc,Emigrant's -- Reel,F,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/EmonAcnuckJig.abc,Emon Acnuck -- Jig,Am,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EmpressClog.abc,Empress -- Clog,Dm,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ErieHornpipe.abc,Erie -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EssenceOfCinnamonSeed.abc,ESSENCE OF CINNAMON SEED.,D,4/4,1,14,abc
+m21-ryans,music21/corpus/ryansMammoth/EssenceOfOldKentucky.abc,ESSENCE OF OLD KENTUCKY.,F,6/8,1,34,abc
+m21-ryans,music21/corpus/ryansMammoth/EssenceOfOldVirginny.abc,ESSENCE OF OLD VIRGINNY.,G,6/8,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/EssenceOfSugarCane.abc,ESSENCE OF SUGAR CANE.,C,4/4,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/EurekaHornpipe.abc,Eureka -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EvansvilleReel.abc,Evansville -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/EvergreenLassesReel.abc,Evergreen Lasses - Reel,Em,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/EveryBodysHornpipe.abc,Every-Body's -- Hornpipe,C,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/Eviction.abc,THE EVICTION -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ExcelsiorHornpipe.abc,Excelsior -- Hornpipe,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ExilesLamentJig.abc,Exile's Lament -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/EyesRight.abc,Eyes Right,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/FaganAndFentonsClog.abc,Fagan and Fenton's -- Clog,D,2/2,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/FaginsHolidayJig.abc,FAGIN'S HOLIDAY -- JIG,F,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FairyDanceReel.abc,THE FAIRY DANCE -- REEL,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FantasticHornpipe.abc,Fantastic -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FarewellSweetNoraJig.abc,"Farewell, Sweet Nora -- Jig",G,6/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/FarewellToErinReel.abc,FAREWELL TO ERIN -- REEL,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FarrellOGarasFavoriteReel.abc,Farrell O'Gara's Favorite -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FastenTheWigOnHerJig.abc,FASTEN THE WIG ON HER -- JIG,Dmix,6/8,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/FavoriteHornpipe.abc,FAVORITE -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/FerryBridgeHornpipe.abc,FERRY BRIDGE -- HORNPIPE,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FifeHuntReel.abc,FIFE HUNT -- REEL.,C,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FightAboutTheFiresideReel.abc,Fight About the Fireside -- Reel,C,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/FijiyamaHornpipe.abc,Fijiyama -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FillUpTheBowlReel.abc,Fill Up The Bowl -- Reel,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FireFlyReel.abc,Fire-Fly -- Reel,D,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/FireHimOutReel.abc,"""FIRE HIM OUT"" -- REEL",A,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/FirstFlirtationFling.abc,FIRST FLIRTATION -- FLING,A,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/FirstNightInLeadvilleReel.abc,First Night in Leadville -- Reel,E,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/FirstOfMayReel.abc,The First of May -- Reel,AMin,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FishermansFrolicLancashireClog.abc,Fishermans' Frolic (Lancashire) -- Clog,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FishersHornpipe.abc,FISHER'S -- HORNPIPE,F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/FiveLeavedCloverReel.abc,Five Leaved Clover -- Reel,Amin,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FlamingOFlanigansJig.abc,FLAMING O'FLANIGAN'S -- JIG,C,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FlatFootReel.abc,Flat: Foot -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FleeAsABird.abc,Flee as a Bird,G,4/4,1,43,abc
+m21-ryans,music21/corpus/ryansMammoth/FletchersDelightReel.abc,Fletcher's Delight -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FlingDangReel.abc,FLING-DANG -- REEL.,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/FlipMcGildersReel.abc,Flip McGilder's -- Reel,Am,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FlirtationReel.abc,Flirtat:ion -- Reel,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FlocktonsHornpipe.abc,Flocktons -- Hornpipe,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FloggingReel.abc,FLOGGING -- REEL,G,2/2,1,25,abc
+m21-ryans,music21/corpus/ryansMammoth/FloridaCrackersHornpipe.abc,FLORIDA CRACKERS' -- HORNPIPE,F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/FlowersOfCahirciveenReel.abc,Flowers of Cahirciveen -- Reel,Bb,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FlowersOfEdinburgReel.abc,FLOWERS OF EDINBURG -- REEL,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FlowersOfLimerickReel.abc,FLOWERS OF LIMERICK -- REEL.,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FlowersOfMichiganReel.abc,Flowers of Michigan -- Reel,Amix,4/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FlowersOfStPetersburgReel.abc,FLOWERS OF ST. PETERSBURG -- REEL,F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/FlowingTideThe.abc,PICNIC -- REEL.,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FlyByNightLancashireClog.abc,Fly-By-Night (Lancashire) -- Clog,Bb,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ForestFlowerHighlandFling.abc,FOREST FLOWER -- HIGHLAND FLING,A,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ForestersHornpipe.abc,Foresters -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ForgetMeNot.abc,Forget Me Not,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FoxHuntersJig.abc,Fox Hunters' -- Jig,D,9/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FoxieMaryReel.abc,Foxie Mary -- Reel,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FrazersJig.abc,Frazer's -- Jig,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/FredWilsonsHornpipe.abc,Fred Wilson's -- Hornpipe,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/FrogsFrolicJig.abc,FROGS' FROLIC -- JIG,Em,6/8,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/FromNightTillMornReel.abc,From Night Till Morn -- Reel,G,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/FromShoreToShoreReel.abc,From Shore to Shore -- Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/GameCockReel.abc,GAME COCK -- REEL,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/GarryOwenJig.abc,Garry Owen -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/GarthlandsStrathspey.abc,GARTHLAND'S -- STRATHSPEY,G,4/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/GeeseInTheBogJig.abc,GEESE IN THE BOG -- JIG,D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/GemOfIreland.abc,Gem of Ireland,D,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/GenLongstreetsReel.abc,Gen Longstreet's -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/GenSheridansReel.abc,GEN. SHERIDAN'S -- REEL.,F,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/GeorgiaCrackersHornpipe.abc,"""GEORGIA CRACKERS"" -- HORNPIPE",F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/GetOnTheTrainJig.abc,"""Get on the Train"" -- Jig",A,2/2,1,28,abc
+m21-ryans,music21/corpus/ryansMammoth/GirlILeftBehindMe.abc,THE GIRL I LEFT BEHIND ME,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GladiatorReel.abc,Gladiat:or -- Reel,G,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/GlobeHornpipe.abc,Globe -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GlobeTrottersHornpipe.abc,Globe Trotter's -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoAsYouPleaseHornpipe.abc,Go As You Please -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoToTheDevilAndShakeYourselfJig.abc,GO TO THE DEVIL AND SHAKE YOURSELF -- JIG,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/GobbyOJigOrJeffersonAndLiberty.abc,The Gobby O -- Jig (or Jefferson and Liberty),Am,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoldenEagleHornpipe.abc,Golden Eagle -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoldenGateReel.abc,Golden Gat:e -- Reel,G,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/GoldenTressesHornpipe.abc,Golden Tresses -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoldenWeddingHornpipe.abc,Golden Wedding -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoldenWreathHornpipe.abc,GOLDEN WREATH -- HORNPIPE,D,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/GollihersFolicJig.abc,Golliher's Folic -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoodByeSweetheartReel.abc,"Good-bye, Sweetheart -- Reel",C,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/GoodForTheTongueHornpipe.abc,Good For the Tongue -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GoodGirlThe.abc,"""GOOD GIRL"", THE",D,2/4,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/GoodMorrowToYourNightCapJig.abc,Good Morrow to Your Night-Cap -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GrandSpyReel.abc,The Grand Spy -- Reel,D,2/2,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/GrapeVineTwiseJig.abc,GRAPE-VINE TWISE -- JIG,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/GraysOperaHouseClog.abc,Gray's Opera House -- Clog,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GreatEasternReel.abc,Great: Eastern -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GreatWesternLancashireClog.abc,Great: Western (Lancashire) -- Clog,D,2/2,1,29,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenFieldsOfAmericaReel.abc,Green Fields of America -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenFlagIsFlyingReel.abc,The Green Flag is Flying -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenForeverJig.abc,The Green Forever -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenGrovesOfErinReel.abc,Green Groves of Erin -- Reel,A,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenGrowTheRushesOReel.abc,GREEN GROW THE RUSHES O -- REEL,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenHillsOfTyrolReel.abc,Green Hills of Tyrol -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenSleevesJig.abc,GREEN SLEEVES -- JIG.,C,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/GreenTreesOfAtholReel.abc,Green Trees of Athol -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/GreetingToIrelandReel.abc,Greeting to Ireland -- Reel,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HOnTheWabashJig.abc,H -- ' on the Wabash -- Jig,Am,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HalfPennyReel.abc,HALF-PENNY -- REEL,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HandOrganHornpipe.abc,Hand Organ -- Hornpipe,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/HangFireJig.abc,Hang Fire -- Jig,A,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/HappyToMeetSorryToPart.abc,"Happy to Meet, Sorry to Part",G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HareInTheCornJig.abc,Hare in the Corn -- Jig,D,6/8,1,29,abc
+m21-ryans,music21/corpus/ryansMammoth/HarlequinHornpipe.abc,Harlequin -- Hornpipe,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HarringtonsHallJig.abc,Harrington's Hall -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HarrisonsCelebratedReel.abc,Harrison's Celebrat:ed -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HarryBloodgoodsFamousJig.abc,Harry Bloodgood's Famous -- Jig,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HasteToTheWeddingJig.abc,HASTE TO THE WEDDING -- JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HaveADrinkWithMe.abc,VAUGHAN's FAVORITE -- JIG.,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HeadLightReel.abc,The Head-Light -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HeadlightJig.abc,THE HEADLIGHT -- JIG,Gm,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/HenriettaHornpipe.abc,HENRIETTA -- HORNPIPE,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HereAndThereHornpipe.abc,Here and There -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HereAwaHighlandFling.abc,HERE AWA' -- HIGHLAND FLING,G,2/2,1,12,abc
+m21-ryans,music21/corpus/ryansMammoth/HewitsonsHornpipe.abc,Hewitson's -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HeyCaThroJig.abc,"HEY, CA' THRO' -- JIG",D,9/8,1,8,abc
+m21-ryans,music21/corpus/ryansMammoth/HiawathaHornpipe.abc,Hiawat:ha -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HiberniasPrideReel.abc,HIBERNIA'S PRIDE -- REEL.,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/HigginsBestHornpipe.abc,PICNIC -- REEL.,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HighlandHornpipe.abc,Highland -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HighlandSkipReel.abc,HIGHLAND SKIP -- REEL,Emix,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HighwayToDublinJig.abc,HIGHWAY TO DUBLIN -- JIG.,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HillsOfGlenurchieJig.abc,Hills of Glenurchie -- Jig,Em,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/HippodromeReel.abc,Hippodrome -- Reel,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HitOrMissReel.abc,Hit or Miss -- Reel,C,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HobbleTheBoutchesReel.abc,Hobble the Boutches -- Reel,C,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HobbsFavoriteReel.abc,Hobb's Favorite -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HoleInTheWallJig.abc,HOLE IN THE WALL -- JIG,C,2/2,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/HolmesHornpipe.abc,Holme's -- Hornpipe,Eb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HoneyMoonReel.abc,Honey-Moon -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/HoopDeDooDenDooJig.abc,HOOP-DE-DOO-DEN-DOO -- JIG,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/HopJig.abc,HOP -- JIG,D,9/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/HopkinsHornpipe.abc,Hopkin's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HoughsFavoriteReel.abc,Hough's Favorite -- Reel,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/HowardReel.abc,HOWARD -- REEL.,A,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/HullsVictoryHornpipe.abc,HULL'S VICTORY -- HORNPIPE,F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/HumorsOfCastleLyonJig.abc,HUMORS OF CASTLE LYON -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HumorsOfGlendartThe.abc,SHINS AROUND THE FIRESIDE -- JIG,D,6/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/HumorsOfTuftsStreetReel.abc,Humors of Tufts Street -- Reel,Edor,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HumourOfGlenJig.abc,HUMOUR OF GLEN- JIG,Bm,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/HumoursOfBostonHornpipe.abc,Humours of Boston -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HumoursOfRockstownReel.abc,Humours of Rockstown -- Reel,Em,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/HumphreysHornpipe.abc,Humphrey's -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/HuntTheFoxJig.abc,HUNT THE FOX -- JIG,Dmix,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/HuntingTheHareJig.abc,HUNTING THE HARE -- JIG,D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/HuntsmansHornpipe.abc,HUNTSMANS' -- HORNPIPE,C,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/IdlewildJig.abc,Idlewild -- Jig,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/IdylHornpipe.abc,IDYL -- HORNPIPE,E,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ImOerYoungToMarryYetStrathspey.abc,I'M O'ER YOUNG TO MARRY YET -- STRATHSPEY,D,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/ImOverYoungToMarryYetReel.abc,I'm Over Young to Marry Yet -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/IndeedThenYouShantJig.abc,"""Indeed! Then You Shant"" -- Jig",G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/IndianRiverHornpipe.abc,Indian River -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/IndysFavoriteReel.abc,Indy's Favorite -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/InimitableReel.abc,Inimitable -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/InmanLineReel.abc,INMAN LINE -- REEL,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishAmericanJig.abc,IRISH AMERICAN -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishAmericanReel.abc,IRISH-AMERICAN -- REEL,F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishHornpipe.abc,IRISH -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishRoversReel.abc,The Irish Rover's -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishShowBoyJig.abc,IRISH SHOW BOY -- JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishWashWomanJig.abc,Irish Wash-Woman -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishmansHeartToTheLadiesJig.abc,Irishman's Heart to the Ladies -- Jig,A,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/IrishmansLoveReel.abc,The Irishman's Love -- Reel,G,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/IsItThePriestYouWantJig.abc,"""IS IT THE PRIEST YOU WANT?"" -- JIG",G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/IvyLeafReel.abc,IVY LEAF -- REEL.,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JabeMeadowHornpipe.abc,Jabe Meadow -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JackOnTheGreenJig.abc,JACK ON THE GREEN -- JIG,G,9/8,1,12,abc
+m21-ryans,music21/corpus/ryansMammoth/JackSmithsFavoriteReel.abc,Jack Smith's Favorite -- Reel,C,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JacksAliveHornpipe.abc,JACK'S ALIVE -- HORNPIPE,G,2/4,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/JacksonsBottleOfBrandyJig.abc,Jackson's Bottle of Brandy -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/JacksonsFancyJig.abc,JACKSON'S FANCY -- JIG.,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/JacksonsMorningBrushJig.abc,Jackson's Morning Brush -- Jig,D,6/8,1,29,abc
+m21-ryans,music21/corpus/ryansMammoth/JacksonsRollingJig.abc,Jackson's Rolling -- JIG,G,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/JamesLeesFavoriteJig.abc,James Lee's Favorite -- Jig,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/JarnovichesStrathspey.abc,JARNOVICHES' -- STRATHSPEY,G,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/JauntingCarHornpipe.abc,Jaunting Car -- Hornpipe,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JenningsChampionClog.abc,Jennings' Champion -- Clog,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JennyDangedTheWeaverReel.abc,JENNY DANGED THE WEAVER -- REEL,D,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/JennyNettlesFancyReel.abc,Jenny Nettle's Fancy -- Reel,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/JennysBabyReel.abc,Jenny's Baby -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/JennysWeddingReel.abc,Jenny's Wedding -- Reel,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/JerseyLightningJig.abc,Jersey Lightning -- Jig,Am,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JimClarksHornpipe.abc,Jim Clark's -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JimmyHolmesFavoriteReel.abc,Jimmy Holmes' Favorite -- Reel,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/JimmyLinnsHornpipe.abc,Jimmy Linn's -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JinrikishaHornpipe.abc,Jinrikisha -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JockTamsonsHornpipe.abc,Jock Tamson's -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JoeKennedysJig.abc,JOE KENNEDY'S -- JIG,Em,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JoeTanzysReel.abc,JOE TANZY'S -- REEL,D,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/JohnieQueensClog.abc,Johnie Queen's -- Clog,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JohnnyHandsJig.abc,JOHNNY HAND'S -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JohnnysGoneToFranceReel.abc,Johnny's Gone to France -- Reel,G,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/JollyClamDiggersReel.abc,The Jolly Clam-Digger's Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/JollyPedlersSlipjig.abc,The Jolly Pedler's -- SlipJig,G,9/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/JollySevenReel.abc,THE JOLLY SEVEN -- REEL,Ador,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JollyTinkersReel.abc,The Jolly Tinker's Reel,Ador,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JoysOfWedlockJig.abc,The Joys of Wedlock -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/JudyMaleysReel.abc,JUDY MALEY'S -- REEL,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/JudyMcFaddensJig.abc,Judy McFadden's -- Jig,A,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/JudysReel.abc,JUDY'S -- REEL,D,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/JuniataHornpipe.abc,JUNIATA -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/KantschukoffReel.abc,KANTSCHUKOFF -- REEL,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/KatyIsWaitingJig.abc,Kat:y is Waiting -- Jig,Edor,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/KatysRamblesJig.abc,Kat:y's Rambles -- Jig,Dm,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/KeelRowReel.abc,The Keel Row -- Reel,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/KeltonsReel.abc,KELTON'S -- REEL,G,2/4,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/KenmuresOnAndAwaJig.abc,Kenmure's on and Awa' -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/KeyWestHornpipe.abc,KEY WEST -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/KileysReel.abc,Kiley's -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/KilkennyBoysReel.abc,Kilkenny Boy's -- Reel,D,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/KilkennyRoversJig.abc,KILKENNY ROVER'S - JIG,C,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/KilwinningsSteepleReel.abc,KILWINNING'S STEEPLE -- REEL.,A,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/KingPinJig.abc,King-Pin -- Jig,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/KissMeJoeReel.abc,"Kiss me, Joe -- Reel",G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/KissTheBrideReel.abc,Kiss the Bride -- Reel,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/KittyCloversReel.abc,Kitty Clover's -- Reel,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/KittyClydesReel.abc,Kitty Clyde's -- Reel,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/KittyInTheLaneReel.abc,Kitty in the Lane -- Reel,Dmix,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/KittyONeilsChampionJig.abc,Kitty O'Neil's Champion -- Jig,A,2/4,1,64,abc
+m21-ryans,music21/corpus/ryansMammoth/KittyOfOulartJig.abc,KITTY OF OULART -- JIG.,F,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/KittySharpsChampionJig.abc,Kitty Sharp's Champion -- Jig,G,2/2,1,49,abc
+m21-ryans,music21/corpus/ryansMammoth/KittyTirrellsJig.abc,KITTY TIRRELL'S -- JIG.,Bb,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LadiesDelightReel.abc,THE LADIES' DELIGHT -- REEL,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LadiesPandelettsReel.abc,Ladies' Pandeletts -- Reel,Gm,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LadiesTriumph.abc,Lord Moira's -- Hornpipe,F,2/4,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/LadusReel.abc,The Ladus -- Reel,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyAmiStewartsStrathspey.abc,LADY AMI STEWART'S -- STRATHSPEY,Bb,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyBairdsStrathspey.abc,Lady Baird's -- Strathspey,D,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyBelhavensReel.abc,LADY BELHAVEN'S -- REEL.,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyCawdorsJig.abc,LADY CAWDOR'S -- JIG,D,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyCharlottOfBraidsStrathspey.abc,LADY CHARLOTTE OF BRAID'S -- STRATHSPEY,D,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyEdmontonsReel.abc,Lady Edmonton's -- Reel,Bb,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyElginsCourtshipReel.abc,Lady Elgin's Courtship -- Reel,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyForbesReel.abc,Lady Forbe's Reel,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyGardnersReel.abc,LADY GARDNER'S -- REEL,G,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyHarrietsReel.abc,Lady Harriet's -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyJaneGraysReel.abc,Lady Jane Gray's -- Reel,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyLoudensStrathspey.abc,LADY LOUDEN'S -- STRATHSPEY,C,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyMaryRamsaysStrathspey.abc,LADY MARY RAMSAY'S -- STRATHSPEY,D,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyMontgomerysReel.abc,Lady Montgomery's -- Reel,D,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyTempletonsClog.abc,Lady Templeton's -- Clog,F,2/2,1,34,abc
+m21-ryans,music21/corpus/ryansMammoth/LadyWalpolesReel.abc,LADY WALPOLE'S -- REEL,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LafricansJig.abc,LAFRICAN'S -- JIG,D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LampLightersHornpipe.abc,Lamp-Lighter's -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LamsonsHornpipe.abc,LAMSON'S -- HORNPIPE,F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/LandLeague.abc,Land League,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LandLeagueJig.abc,LAND LEAGUE -- JIG,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LandOfSweetErinJig.abc,LAND OF SWEET ERIN -- JIG,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LanigansBallJig.abc,LANIGAN'S BALL -- JIG,Em,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LardnersReel.abc,Lardners' -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LarkInTheMorningJig.abc,Lark in the Morning -- Jig,Em,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LarryDownsReel.abc,Larry Downs' -- Reel,E,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LarryGrogansJig.abc,LARRY GROGAN'S -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LarryOGaffJig.abc,Larry O'Gaff -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LarryONielsClog.abc,Larry O'Niel's -- Clog,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LassWithTheYellowCoateeStrathspey.abc,THE LASS WITH THE YELLOW COATEE -- STRATHSPEY,G,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/LastNightsFunReel.abc,LAST NIGHT'S FUN -- REEL,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LavensFavorite.abc,Laven's Favorite,D,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/LavinderGirl.abc,Lavinder Girl,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/LePetresHornpipe.abc,Le Petre's -- Hornpipe,D,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/LeagueAndSlasherReel.abc,League and Slasher -- Reel,Edor,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/LeapYearReel.abc,LEAP YEAR -- REEL,D,2/4,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/LeatherTheWigJig.abc,LEATHER THE WIG- JIG,Gm,9/8,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/LeesDoubleClog.abc,Lee's Double -- Clog,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LegacyJig.abc,The Legacy -- Jig,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LetsBeGay.abc,Let's be Gay,G,2/2,1,7,abc
+m21-ryans,music21/corpus/ryansMammoth/LevantinesBarrelReel.abc,Levantine's Barrel -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LeviathanHornpipe.abc,Leviat:han -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LightAndAiryJig.abc,LIGHT AND AIRY -- JIG,G,6/8,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/LillibulleroOrProtestantBoys.abc,"LILLIBULLERO, or PROTESTANT BOYS' -- JIG",G,6/8,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/LimberUpReel.abc,"""Limber Up"" -- Reel",G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LimerickJig.abc,LIMERICK -- JIG,F,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/LimerickLassJig.abc,THE LIMERICK LASS -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/LimerickLassesReel.abc,Limerick Lasses -- Reel,D,2/4,1,25,abc
+m21-ryans,music21/corpus/ryansMammoth/LincolnsHornpipe.abc,LINCOLN'S -- HORNPIPE,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/LittleBrownJugJig.abc,LITTLE BROWN JUG - JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LittleDiamondJig.abc,LITTLE DIAMOND -- JIG,A,2/4,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/LittleDukesReel.abc,Little Dukes -- Reel,G,2/2,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/LittleHouseRoundTheCornerJig.abc,Little House Round the Corner -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LittleHouseUnderTheHillJig.abc,Little House Under the Hill -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LittlePeggysJig.abc,LITTLE PEGGY'S -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LiverpoolHornpipe.abc,Liverpool -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LiverpoolJacksReel.abc,Liverpool Jack's -- Reel,F,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/LochNaGarStrathspey.abc,LOCH-NA GAR -- STRATHSPEY,D,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LockersHornpipe.abc,Locker's -- Hornpipe,Bb,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/LondonHornpipe.abc,London -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LondonLassesReel.abc,The London Lasses -- Reel,Bphr,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LookBeforeYouStrathspey.abc,LOOK BEFORE YOU! -- STRATHSPEY,D,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LooneyMcTwolterJig.abc,LOONEY McTWOLTER -- JIG.,G,6/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/LordAlexanderGordonsStrathspey.abc,LORD ALEXANDER GORDON'S -- STRATHSPEY,A,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/LordByronsFavoriteStrathspey.abc,LORD BYRON'S FAVORITE -- STRATHSPEY,Em,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LordDalhousiesReel.abc,Lord Dalhousie's -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LordGordonsReel.abc,LORD GORDON'S -- REEL,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LordJamesMurraysReel.abc,Lord James Murray's -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LordJohnCampbellsStrathspey.abc,LORD JOHN CAMPBELL'S -- STRATHSPEY,G,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/LordMoirasHornpipe.abc,Lord Moira's -- Hornpipe,F,2/4,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/LottasFavoriteJig.abc,Lotta's Favorite -- Jig,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LotusClubLancashireClog.abc,Lotus Club (Lancashire) -- Clog,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LouisvilleClog.abc,Louisville -- Clog,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/LoveLinksJig.abc,Love-Links' -- Jig,A,6/8,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/LuckieBawdinsReel.abc,LUCKIE BAWDINS' -- REEL.,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/LucyCampbellsReel.abc,Lucy Campbell's -- Reel,D,2/2,1,25,abc
+m21-ryans,music21/corpus/ryansMammoth/MadameDelCarosHornpipe.abc,Madame Del Caro's -- Hornpipe,G,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MaggieBrownsFavoriteJig.abc,MAGGIE BROWN'S FAVORITE -- JIG,G,6/8,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/MaggiePickingCockelsReel.abc,MAGGIE PICKING COCKELS -- REEL,Dmix,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MagicSlipperReel.abc,MAGIC SLIPPER -- REEL.,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MagnoliaReel.abc,Magnolia -- Reel,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MaguinnisDelightReel.abc,Maguinnis' Delight -- Reel,F,2/2,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidInThePumpRoomHornpipe.abc,Maid in the Pump-Room -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidMarianHornpipe.abc,MAID MARIAN -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidOfArgylesReel.abc,The Maid of Argyle's -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidOfAthensReel.abc,Maid of Athens -- Reel,D,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidOfIslaStrathspey.abc,MAID OF ISLA -- STRATHSPEY,Amix,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidOfSelmaJig.abc,Maid of Selma -- Jig,G,6/8,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidOnTheGreenJig.abc,Maid on the Green -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MaidsComplaintJig.abc,THE MAID'S COMPLAINT -- JIG,F,9/8,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/MaloneysFancyJig.abc,Maloney's Fancy -- Jig,D,6/8,1,29,abc
+m21-ryans,music21/corpus/ryansMammoth/ManchesterReel.abc,Manchester -- Reel,Emix,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ManhattanHornpipe.abc,MANHATTAN -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/MarchionessOfHuntlysStrathspey.abc,MARCHIONESS OF HUNTLY'S -- STRATHSPEY,A,4/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MardiGrasReel.abc,Mardi Gras -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MargerysFavoriteReel.abc,Margery's Favorite -- Reel,F,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MarketGirlsJig.abc,THE MARKET GIRL'S -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MarquisHansleysReel.abc,Marquis Hansley's -- Reel,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MarquisOfBowmontReel.abc,MARQUIS OF BOWMONT -- REEL.,Bb,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MarquisOfHuntleysHighlandFling.abc,MARQUIS OF HUNTLEY'S -- HIGHLAND FLING,D,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/MarquisOfHuntlysStrathspey.abc,MARQUIS OF HUNTLY'S -- STRATHSPEY,Gm,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/MarshallHillsHornpipe.abc,MARSHALL HILL'S -- HORNPIPE,Bb,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/MasonsApronReel.abc,Masons' Apron -- Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MasonsCapReel.abc,The Mason's Cap -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MassasoitHornpipe.abc,Massasoit -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MaudeMillar.abc,MAGIC SLIPPER -- REEL.,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MayPoleReel.abc,May-Pole -- Reel,G,2/4,1,25,abc
+m21-ryans,music21/corpus/ryansMammoth/MazeppaHornpipe.abc,Mazeppa -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/McDonaldsReel.abc,McDonald's -- Reel,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/McGuffumsReel.abc,McGuffum's -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MerryLadsOfAyerReel.abc,MERRY LADS OF AYER -- REEL.,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MerryNightAtTumbleBrigReel.abc,MERRY NIGHT AT TUMBLE BRIG -- REEL.,Em,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MillTownMaidReel.abc,Mill-Town Maid -- Reel,Amix,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MillerOfDroneStrathspey.abc,THE MILLER OF DRONE -- STRATHSPEY,A,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MillersMaid.abc,The Miller's Maid,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MillersReel.abc,MILLER'S -- REEL.,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MineapolisHornpipe.abc,MINEAPOLIS -- HORNPIPE,Bb,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/MinnieFostersClog.abc,Minnie Foster's -- Clog,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MinstrelsFancyClog.abc,Minstrel's Fancy -- Clog,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MissBarkersHornpipe.abc,Miss Barker's -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MissBrownsReel.abc,Miss Brown's -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MissCampbellsReel.abc,Miss Campbell's -- Reel,C,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MissCorbettsReel.abc,Miss Corbett's -- Reel,Dmix,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MissDalysJig.abc,MISS DALY'S - JIG,Am,2/2,1,32,abc
+m21-ryans,music21/corpus/ryansMammoth/MissDalysReel.abc,Miss Daly's Reel,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MissDrummondOfPerthStrathspey.abc,MISS DRUMMOND OF PERTH -- STRATHSPEY,Am,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MissGaysReel.abc,Miss Gay's -- Reel,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MissGunningsFancyReel.abc,Miss Gunning's Fancy -- Reel,A,2/2,1,34,abc
+m21-ryans,music21/corpus/ryansMammoth/MissHorgansReel.abc,Miss Horgan's -- Reel,C,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MissJessWatsonsHornpipe.abc,Miss Jess. Wat:son's -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MissJohnsonsHornpipe.abc,MISS JOHNSON'S -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/MissJohnsonsReel.abc,MISS JOHNSON'S -- REEL,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MissKellysReel.abc,Miss Kelly's -- Reel,Dlyd,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MissMcCloudsReel.abc,Miss McCloud's -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MissMcDonaldsReel.abc,MISS McDONALD'S -- REEL,G,2/4,1,32,abc
+m21-ryans,music21/corpus/ryansMammoth/MissMcGuinness.abc,DAN BACKUS' FAVORITE -- REEL.,F,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MissMountanHornpipe.abc,Miss Mountan -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MissPlaudysReel.abc,Miss Plaudy's -- Reel,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MissStuartsStrathspey.abc,Miss Stuart's -- Strathspey,G,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MississippiHornpipe.abc,MISSISSIPPI -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/MollInTheWadJig.abc,Moll in the Wad -- Jig,G,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MollRoe.abc,COME UNDER MY DIMITY -- JIG.,D,6/8,1,14,abc
+m21-ryans,music21/corpus/ryansMammoth/MollRoeInTheMorningJig.abc,MOLL ROE IN THE MORNING -- JIG,D,9/8,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/MollRoesJig.abc,MOLL ROE'S -- JIG,Gm,9/8,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/MollShurkiesJig.abc,Moll Shurkie's -- Jig,Ador,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MollyBawnsReel.abc,MOLLY BAWN'S -- REEL,Gmix,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MollyMcGuiresReel.abc,Molly McGuire's -- Reel,E,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MonarchClog.abc,The Monarch -- Clog,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MoneyInAdvanceClog.abc,"""Money in Advance"" -- Clog",F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MoneyMuskReel.abc,MONEY MUSK -- REEL.,A,2/4,1,29,abc
+m21-ryans,music21/corpus/ryansMammoth/MoneyMuskStrathspey.abc,MONEY MUSK -- STRATHSPEY,Ador,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/MonogramHornpipe.abc,Monogram -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MorganRattlerJig.abc,MORGAN RATTLER -- JIG,D,6/8,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/MorningfairHornpipe.abc,MorningFair -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MorpethHornpipe.abc,Morpeth -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MorpethsHornpipe.abc,Morpeth's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MortonsReel.abc,Morton's -- Reel,G,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MountYourBaggageJig.abc,MOUNT YOUR BAGGAGE -- JIG,Am,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MountainRangerHornpipe.abc,MOUNTAIN RANGER -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/MountainReel.abc,MOUNTAIN -- REEL,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MountainSpriteJig.abc,THE MOUNTAIN SPRITE -- JIG,C,2/2,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/MrWorthlandsStrathspey.abc,Mr. Worthland's -- Strathspey,Amin,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MrsAdyesStrathspey.abc,MRS. ADYE'S -- STRATHSPEY,Bb,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MrsHogansGooseJig.abc,Mrs Hogan's Goose -- jig,Bm,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MrsKinlochsReel.abc,Mrs. Kinloch's -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MrsMonroesJig.abc,Mrs. Monroe's -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MugbyJimsHighlandFling.abc,MUGBY JIM'S -- HIGHLAND FLING.,A,2/2,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/MuldoonsFavoriteReel.abc,Muldoon's Favorite -- Reel,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/MullinsFavoriteReel.abc,Mullin's Favorite -- Reel,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MunciesFavoriteLancashireClog.abc,Muncie's Favorite (Lancashire) -- Clog,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MunsterLassJig.abc,The Munster Lass -- Jig,F,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MyBonnieLaddieHighlandFling.abc,MY BONNIE LADDIE -- HIGHLAND FLING,G,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/MyLadysGoonHasGairsOntStrathspey.abc,MY LADY'S GOON HAS GAIRS ON'T -- STRATHSPEY,C,4/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MyLoveIsFarAwayReel.abc,My Love Is Far Away -- Reel,Ador,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/MyLoveIsInAmericaReel.abc,MY LOVE IS IN AMERICA -- REEL,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MyLoveIsLikeTheRedRedRoseStrathspey.abc,"MY LOVE IS LIKE THE RED, RED ROSE -- STRATHSPEY",D,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/MyLoveIsOnTheOceanReel.abc,MY LOVE IS ON THE OCEAN -- REEL.,D,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/MyPrettyFairMaidJig.abc,"MY PRETTY, FAIR MAID -- JIG",G,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MyopiaHornpipe.abc,Myopia -- Hornpipe,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/MysteriesOfKnockJig.abc,MYSTERIES OF KNOCK -- JIG,D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/NInWoodPileJig.abc,N...... IN DE WOOD PILE -- JIG.,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/NaglesLastJig.abc,NAGLE'S LAST -- JIG,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/NapoleonHornpipe.abc,NAPOLEON -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/NationalGuardsHornpipe.abc,NATIONAL GUARDS' -- HORNPIPE,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/NationalHornpipe.abc,Nat:ional -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NationalLancersHornpipe.abc,Nat:ional Lancers' -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NealGowsWifeStrathspey.abc,NEAL GOW'S WIFE -- STRATHSPEY,Gm,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/NeapolitanThreshersJig.abc,NEAPOLITAN THRESHERS' -- JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NeathTheMoonlightReel.abc,'NEATH THE MOONLIGHT -- REEL,A,2/4,1,13,abc
+m21-ryans,music21/corpus/ryansMammoth/NedKendallsFavoriteReel.abc,Ned Kendall's Favorite -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/NedKendallsHornpipe.abc,Ned Kendall's -- Hornpipe,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NelsonsVictoryHornpipe.abc,Nelson's Victory -- Hornpipe,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/Neumedia.abc,NEUMEDIA.,F,2/4,1,29,abc
+m21-ryans,music21/corpus/ryansMammoth/NewBedfordReel.abc,New Bedford -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NewBostonSicillianCircle.abc,NEW BOSTON SICILLIAN CIRCLE.,G,2/4,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/NewBrigOfGlasgowStrathspey.abc,THE NEW BRIG OF GLASGOW -- STRATHSPEY,GM,4/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/NewCenturyHornpipe.abc,New Century -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NewLineReel.abc,NEW LINE -- REEL,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NewOrleansLancashireClog.abc,New Orleans (Lancashire) -- Clog,Bb,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/NewPolicemansReel.abc,New Policeman's -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/NewWeddingReel.abc,New Wedding -- Reel,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/NewYorkReel.abc,New York -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NewsBoysHornpipe.abc,News Boys' -- Hornpipe,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NiagaraHornpipe.abc,NIAGARA -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/NicodemusJohnsons.abc,Nicodemus Johnson's,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/NielGowsReel.abc,Niel Gow's Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/NightOfFunJigThe.abc,"NIGHT OF FUN -- JIG., THE",G,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/NightOfTheFairJig.abc,NIGHT OF THE FAIR -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NightingaleClog.abc,Nightingale -- Clog,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NimbleFingersReel.abc,NIMBLE FINGER'S -- REEL.,C,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/NoraCreinasJig.abc,NORA CREINA'S -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/NorfolkHornpipe.abc,Norfolk -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NorthEndReel.abc,North End -- Reel,F,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/NorthStarHornpipe.abc,North Star -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NorthernLightReel.abc,The Northern Light -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NortonsFavoriteHornpipe.abc,Norton's Favorite -- Hornpipe,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/NoveltyLancashireClog.abc,Novelty (Lancashire) -- Clog,A,2/2,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/NymrodHornpipe.abc,NYMROD -- HORNPIPE,Bb,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/OConnellsWelcomeJig.abc,O'CONNELL'S WELCOME -- JIG,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/OaklandGardenJig.abc,OAKLAND GARDEN -- JIG,C,2/2,1,29,abc
+m21-ryans,music21/corpus/ryansMammoth/ObeliskHornpipe.abc,Obelisk -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OccidentalHornpipe.abc,OCCIDENTAL -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/OerTheMoorAmongTheHeatherStrathspey.abc,"OE'R THE MOOR, AMONG THE HEATHER -- STRATHSPEY",G,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/OfAwTheAirtsTheWindsCanBlowStrathspey.abc,OF AW THE AIRTS THE WINDS CAN BLOW -- STRATHSPEY,A,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/OffSheGoesJig.abc,Off She Goes -- Jig,D,12/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/OffToDonnybrookJig.abc,Off to Donnybrook -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OhGangWithMeToYonTownReel.abc,"Oh, Gang With Me To Yon Town -- Reel",A,2/4,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/OldBachelorsReel.abc,OLD BACHELORS' -- REEL,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/OldDutchChurnJig.abc,THE OLD DUTCH CHURN -- JIG,Gm,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/OldFigaryOJig.abc,OLD FIGARY O' -- JIG,D,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/OldGraniteStateReel.abc,Old Granite Stat:e -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OldIronsidesLancashireClog.abc,Old Ironsides (Lancashire) -- Clog,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OldJoeSifesReel.abc,OLD JOE SIFE'S -- REEL.,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OldMaidsOfGalwayReel.abc,Old Maids of Galway -- Reel,Edor,2/2,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/OldMotherGooseSlipjig.abc,Old Mother Goose -- SlipJig,G,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/OldNationalTheatreJig.abc,OLD NATIONAL THEATRE -- JIG,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OldSportReel.abc,OLD SPORT -- REEL,A,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/OldTanglefootHornpipe.abc,Old Tanglefoot -- Hornpipe,A,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/OldTempleHouseReel.abc,OLD TEMPLE HOUSE -- REEL,Em,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/OldWallsOfLiscarrollJig.abc,Old Walls of Liscarroll -- Jig,Amix,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OldZipCoonReel_A.abc,OLD ZIP COON -- REEL,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OldZipCoonReel_G.abc,OLD ZIP COON -- REEL,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/OliveBranchHornpipe.abc,Olive-Branch -- Hornpipe,A,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/OlympicHornpipe.abc,Olympic -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OnTheRoadClog.abc,"""On the Road"" -- Clog",D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/OnceUponMyCheekReel.abc,Once Upon My Cheek -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/OneBottleMoreJig.abc,ONE BOTTLE MORE -- JIG,Ador,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OperaReel.abc,OPERA -- REEL.,D,2/4,1,30,abc
+m21-ryans,music21/corpus/ryansMammoth/OrientalHornpipe.abc,Oriental -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OstinellisReel.abc,Ostinelli's -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OurBoysJig.abc,OUR BOYS' -- JIG,G,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/OurBoysReel.abc,OUR BOYS -- REEL,A,2/4,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/OverLandAndSeaJig.abc,OVER LAND AND SEA -- JIG,Dmix,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OwnysBestJig.abc,OWNY'S BEST -- JIG,E,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/OysterGirlsJigThe.abc,"OYSTER GIRL'S -- JIG., THE",G,6/8,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/OysterRiverHornpipe.abc,Oyster River -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PacificSlopeReel.abc,Pacific Slope -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyCareysFortuneJig.abc,PADDY CAREY'S FORTUNE -- JIG.,C,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyHandlysGooseReel.abc,PADDY HANDLY'S GOOSE -- REEL,G,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyMcFaddensReel.abc,Paddy McFadden's -- Reel,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyMilesFricasseeReel.abc,PADDY MILES' FRICASSEE -- REEL.,G,2/2,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyMurphysWife.abc,PAT CARNEY'S -- REEL.,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyNowWontYouBeEasyJig.abc,"PADDY, NOW WONT YOU BE EASY? -- JIG",D,9/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyOCarrolsJig.abc,PADDY O'CARROL'S -- JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyORaffertysJig.abc,Paddy O'Rafferty's -- Jig,Glyd,6/8,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyOnTheRailroadReel.abc,PADDY ON THE RAILROAD -- REEL,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyOnTheTurnpikeReel.abc,Paddy on the Turnpike -- Reel,Gm,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyThePiperReel.abc,PADDY THE PIPER -- REEL,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyWasUpToGangerJig.abc,Paddy Was up to Ganger -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddyWhackJig.abc,Paddy Whack -- Jig,A,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddysFarewellToAmericaJig.abc,PADDY'S FAREWELL TO AMERICA -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PaddysTheBoyJig.abc,"""PADDY'S THE BOY""- JIG",Gmix,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PainesReel.abc,Paine's -- Reel,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PalermoHornpipe.abc,Palermo -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PalmettoHornpipe.abc,Palmetto -- Hornpipe,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PandeenORaffertyJig.abc,PANDEEN O'RAFFERTY -- JIG,A,6/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/PanderDanceJig.abc,Pander Dance -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PantomimeReel.abc,PANTOMIME -- REEL,F,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ParasottHornpipe.abc,PARASOTT -- HORNPIPE,C,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ParnellAndIrelandJig.abc,PARNELL AND IRELAND -- JIG,D,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ParnellsReel.abc,PARNELL'S -- REEL,G,2/4,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/ParrysHornpipe.abc,Parry's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PassaicHornpipe.abc,Passaic -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PassionFlowerHornpipe.abc,Passion-Flower -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PatCarneysReel.abc,PAT CARNEY'S -- REEL.,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PatInHisGloryJig.abc,Pat: in His Glory -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PausteenFawnJig.abc,THE PAUSTEEN FAWN -- JIG,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PeaPatchJig.abc,PEA PATCH -- JIG.,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PeachBlossomHornpipe.abc,Peach Blossom -- Hornpipe,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PeasantsDanceHornpipe.abc,Peasants' Dance -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PeelersJacketReel.abc,PEELER'S JACKET -- REEL,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PeepODayReel.abc,Peep O' Day -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PeerlessHornpipe.abc,Peerless -- Hornpipe,C,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PeggyWhifflesReel.abc,Peggy Whiffle's -- Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PeterStreetReel.abc,Peter Street -- Reel,A,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/Petronella.abc,PETRONELLA,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PhilIsaacsJig.abc,Phil Isaac's -- Jig,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PicnicReel.abc,PICNIC -- REEL.,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PigTownFling.abc,KELTON'S -- REEL,G,2/4,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/PigeonOnTheGateReel.abc,Pigeon on the Gat:e -- Reel,Ador,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PinkEyedLassieReel.abc,Pink Eyed Lassie -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PipersLassReel.abc,The Piper's Lass -- Reel,D,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/PivotBrigJig.abc,THE PIVOT BRIG -- JIG,A,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/PoloReel.abc,Polo -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PomonaHornpipe.abc,Pomona -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PopGoesTheWeasel.abc,"""POP GOES THE WEASEL.""",G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PoppyLeafHornpipe.abc,POPPY LEAF -- HORNPIPE,G,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/PortsmouthHornpipe.abc,Portsmouth -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PostHornReel.abc,Post Horn -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PothougeJig.abc,POTHOUGE - JIG,C,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/PratiesAreDugAndTheFrostIsAllOverJig.abc,"Prat:ies are Dug, and the Frost is All Over -- Jig",D,6/8,1,28,abc
+m21-ryans,music21/corpus/ryansMammoth/PresidentGarfieldsHornpipe.abc,PRESIDENT GARFIELD'S -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/PresidentGrantsHornpipe.abc,PRESIDENT GRANT'S -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/PrettyJanesReel.abc,Pretty Jane's -- Reel,A,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PrideOfTheBallReel.abc,Pride  of the Ball -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PrideOfTheStageFling.abc,PRIDE OF THE STAGE -- FLING,Bb,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/PriestInHisBootsJig.abc,THE PRIEST IN HIS BOOTS -- JIG,G,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PrimaDonnaHornpipe.abc,PRIMA DONNA -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/PrimroseLassReel.abc,THE PRIMROSE LASS -- REEL,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PrinceAlbertsHornpipe.abc,Prince Alberts -- Hornpipe,C,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PrinceCharlesJig.abc,Prince Charles' Jig,Amix,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PrinceRegentsHornpipe.abc,Prince Regent's -- Hornpipe,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/PrincessHornpipe.abc,Princess -- Hornpipe,Bb,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PulaskiGuardsReel.abc,Pulaski Guards' -- Reel,Bb,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PullDownYourVestReel.abc,Pull Down Your Vest -- Reel,D,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/PushAboutTheJorumStrathspey.abc,Push About the Jorum -- Strathspey,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/PusheesHornpipe.abc,Pushee's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/PussInTheCornerJig.abc,Puss in the Corner -- Jig,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/QueenOfClubsReel.abc,Queen of Club's -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/QueenOfTheWestHornpipe.abc,QUEEN OF THE WEST -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/QueeniesOwnReel.abc,Queenie's Own -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/QueensGuardsReel.abc,Queen's Guards -- Reel,A,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/QuindaroHornpipe.abc,Quindaro -- hornpipe,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/RackettyJacksReel.abc,Racketty Jack's -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RakesOfKildareJig.abc,Rakes of Kildare -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RakesOfWestmeathJig.abc,THE RAKES OF WESTMEATH -- JIG,D,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/RakishHighlanderReel.abc,THE RAKISH HIGHLANDER -- REEL,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RamblerFromClareJig.abc,The Rambler from Clare -- Jig,Am,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RandallsHornpipe.abc,Randall's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RandyWifeOfGreenlawReel.abc,RANDY WIFE OF GREENLAW -- REEL.,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RatCatchersReel.abc,Rat:-Cat:cher's -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RathkealeHuntReel.abc,Rat:hkeale Hunt -- Reel,D,2/4,1,25,abc
+m21-ryans,music21/corpus/ryansMammoth/RattleTheBottlesReel.abc,Rat:tle the Bottles -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RattleTheCashJig.abc,Rat:tle the Cash -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ReUnionReel.abc,Re-union -- Reel,C,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RecreationReel.abc,RECREATION -- REEL.,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RedCrossHornpipe.abc,Red Cross -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RedLionHornpipe.abc,Red Lion -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RedStockingsJig.abc,RED STOCKINGS' -- JIG.,D,9/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ReedsFavoriteReel.abc,Reed's Favorite -- Reel,C,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/ReillysReel.abc,Reilly's -- Reel,G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/RememberanceOfDublinClog.abc,Rememberance of Dublin -- Clog,G,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/RepealOfTheUnionReel.abc,Repeal of the Union -- Reel,D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/RialtoHornpipe.abc,Rialto -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RickersHornpipe.abc,RICKER'S -- HORNPIPE,D,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/RickettsHornpipe.abc,Rickett's -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RideAMileSlipjig.abc,RIDE A MILE -- SLIPJIG,G,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/RidingOnAHandCarJig.abc,Riding on a Hand-Car -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RileysFavorite.abc,Riley's Favorite,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RisingSunReel.abc,Rising Sun -- Reel,D,2/4,1,26,abc
+m21-ryans,music21/corpus/ryansMammoth/RivalReelThe.abc,"RIVAL -- REEL., THE",G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RoaringWilliesJig.abc,Roaring Willie's -- Jig,A,9/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/RocksOfCashelReel.abc,The Rocks of Cashel -- Reel,C,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RockyRoadToDublinJig.abc,ROCKY ROAD TO DUBLIN -- JIG.,EDor,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/RollingOffALogJig.abc,Rolling off a Log -- Jig,C,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RootHogOrDieJig.abc,"Root, Hog or Die - Jig",A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RoryOMoreJig.abc,RORY O'MORE -- JIG,A,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/RoseBudReel.abc,Rose-Bud - Reel,Bb,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RoseBushJig.abc,ROSE-BUSH -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RoseOfTheValleyReel.abc,Rose of the Valley -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/RossReel.abc,Ross' -- Reel,E,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/RoughDiamondJig.abc,ROUGH DIAMOND -- JIG.,G,6/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/RovingBachelorReel.abc,The Roving Bachelor -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RowanTreeReel.abc,The Rowan Tree -- Reel,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RoysWifeHighlandFling.abc,ROY'S WIFE -- HIGHLAND FLING,G,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/RoysWifeOfAldivalloch.abc,ROY'S WIFE OF ALDIVALLOCH.,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RoysWifeStrathspey.abc,ROY'S WIFE -- STRATHSPEY,D,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/RubTheBagJig.abc,Rub the Bag -- Jig,Am,6/8,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/RumAndOnionsJig.abc,RUM AND ONIONS -- JIG,G,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/RusticReel.abc,Rustic -- Reel,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SaddleThePonyJig.abc,SADDLE THE PONY -- JIG,Amix,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SailorsRansomReel.abc,The Sailor's Ransom -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SalamancaReel.abc,SALAMANCA -- REEL,D,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SalemHornpipe.abc,Salem -- Hornpipe,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SallyGrowlerHornpipe.abc,"""Sally Growler"" -- Hornpipe",G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SamHidesJig.abc,Sam. Hide's -- Jig,A,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SanSouciHornpipe.abc,San Souci -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SandyBuchanansStrathspey.abc,SANDY BUCHANAN'S -- STRATHSPEY,A Minor,4/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/SaratogaHornpipe.abc,SARATOGA -- HORNPIPE,F,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SaratogaReel.abc,Sarat:oga -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ScotchHornpipe.abc,Scotch -- Hornpipe,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ScotchPatriotsReel.abc,THE SCOTCH PATRIOT'S -- REEL,D,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ScottishAmericanHighlandFling.abc,SCOTTISH AMERICAN -- HIGHLAND FLING,A,2/2,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/SebastapolHornpipe.abc,Sebastapol -- Hornpipe,E,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/SentinelHornpipe.abc,Sentinel -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SevenUpReel.abc,"""Seven Up"" -- Reel",G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ShawsReel.abc,Shaw's -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SheeLaNaQuiraJig.abc,SHEE LA NA QUIRA -- JIG,G,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SheriffMuldoonsJig.abc,SHERIFF MULDOON'S -- JIG,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ShinsAroundTheFiresideJig.abc,SHINS AROUND THE FIRESIDE -- JIG,D,6/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/ShippenStreetLandLadysReel.abc,Shippen Street Land-Lady's -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ShipsAreSailingReel.abc,Ships are Sailing -- Reel,Edor,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ShortGrass.abc,Short Grass,C,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/ShuffleAndCutJig.abc,SHUFFLE AND CUT -- JIG,D,9/8,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/ShuffleReel.abc,SHUFFLE -- REEL.,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/ShunstersHornpipe.abc,SHUNSTER'S -- HORNPIPE,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SilverClusterReel.abc,SILVER CLUSTER -- REEL,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SilverStarHornpipe.abc,SILVER STAR -- HORNPIPE,G,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SinkHimDoddieHighlandFling.abc,"SINK HIM, DODDIE -- HIGHLAND FLING",A,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/SirGeorgeClargsStrathspey.abc,SIR GEORGE CLARK'S -- STRATHSPEY,G,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/SirRogerDeCoverlyJig.abc,SIR ROGER DE COVERLY -- JIG,Glydian,9/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SkinThePeelerJig.abc,SKIN THE PEELER -- JIG,G,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/SkipRopeClog.abc,Skip Rope -- Clog,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/SkiverTheQuiltJig.abc,SKIVER THE QUILT -- JIG,A,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SleepingOnADoorStepJig.abc,Sleeping on a Door-Step -- Jig,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SleepyMaggieReel.abc,Sleepy Maggie -- Reel,Bm,2/2,1,13,abc
+m21-ryans,music21/corpus/ryansMammoth/SmashTheWindowsJig.abc,Smash the Windows -- Jig,D,6/8,1,28,abc
+m21-ryans,music21/corpus/ryansMammoth/SmashTheWindowsReel.abc,SMASH THE WINDOWS -- REEL,G,2/2,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/SmithsDelightReel.abc,Smith's Delight -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/SmithsHornpipe.abc,Smith's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SmithsReel.abc,Smith's -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SmugglersReel.abc,The Smuggler's -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SnowFlakeHornpipe.abc,Snow-Flake -- Hornpipe,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SoldiersCloakJig.abc,The Soldier's Cloak -- Jig,D,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/SoldiersJoy.abc,SOLDIERS' JOY.,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SouvenirDeVeniceHornpipe.abc,Souvenir de Venice -- Hornpipe,Eb,2/4,1,35,abc
+m21-ryans,music21/corpus/ryansMammoth/SouvenirLancashireClog.abc,Souvenir (Lancashire) -- Clog,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SpeedThePloughReel.abc,Speed the Plough -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/SpiritOf1880Reel.abc,Spirit of 1880 -- Reel,A,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/SpiritOf1881Hornpipe.abc,Spirit of 1881 -- Hornpipe,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/SpiritsOfWhiskyJig.abc,SPIRITS OF WHISKY -- JIG,Ador,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SpirvinsFancy.abc,Spirvins' Fancy,Gm,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/SpitFireReel.abc,Spit-Fire -- Reel,Bb,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/SportingBoysJig.abc,The Sporting Boy's -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/StBotolphHornpipe.abc,St. Botolph -- Hornpipe,A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/StClairsHornpipe.abc,St Clair's -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/StElmoHornpipe.abc,ST. ELMO -- HORNPIPE,A,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/StPatricksDayInTheMorningJig.abc,ST. PATRICK'S DAY IN THE MORNING -- JIG,G,6/8,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/StPierreHornpipe.abc,St. Pierre -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/StarOfTheEastHornpipe.abc,Star of the East -- Hornpipe,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/StatenIslandHornpipe.abc,STATEN ISLAND -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/StatueClog.abc,Stat:ue -- Clog,A,2/2,1,31,abc
+m21-ryans,music21/corpus/ryansMammoth/SteamboatHornpipe.abc,STEAMBOAT -- HORNPIPE,G,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SteepleChaseReel.abc,STEEPLE CHASE -- REEL.,Am,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/StickItInTheAshesReel.abc,STICK IT IN THE ASHES -- REEL,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/StrathearnStrathspey.abc,STRATHEARN -- STRATHSPEY,Am,4/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/StropTheRazorJig.abc,Strop the Razor -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/SukeyBidsMeReel.abc,Sukey Bids Me -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/SumnersHornpipe.abc,Sumner's -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SundayIsMyWeddingDayJig.abc,SUNDAY IS MY WEDDING-DAY -- JIG,Em,6/8,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/SwallowSloopOfWarReel.abc,"""Swallow"" Sloop of War -- Reel",D,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/SwallowTailJig.abc,SWALLOW-TAIL -- JIG,Em,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SwallowsTailThe.abc,STEEPLE CHASE -- REEL.,Am,2/2,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/SweetEllenOrFigureEight.abc,"SWEET ELLEN, (or Figure Eight.)",D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/SwimmingInTheGutterJig.abc,SWIMMING IN THE GUTTER -- JIG,Dm,6/8,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/SynthaReel.abc,Syntha -- Reel,D,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TammanyRingClog.abc,Tammany Ring -- Clog,Bb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TatterJackWelchJig.abc,Tat:ter Jack Welch -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TeaInTheMorningJig.abc,TEA IN THE MORNING -- Jig.,G,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/TeddyMalosJig.abc,Teddy Malos' -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TeetotalJig.abc,TEETOTAL -- JIG,Am,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/TeetotalersReel.abc,Teetotaler's Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TelegraphHornpipe.abc,TELEGRAPH -- HORNPIPE,G,2/4,1,24,abc
+m21-ryans,music21/corpus/ryansMammoth/TelephoneHornpipe.abc,Telephone -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TelephoneReel.abc,Telephone -- Reel,Gm,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TellHerIAmJig.abc,Tell Her I Am -- Jig,G,6/8,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/TemperanceReel.abc,TEMPERANCE -- REEL,G,2/4,1,22,abc
+m21-ryans,music21/corpus/ryansMammoth/TempestJig.abc,THE TEMPEST -- JIG,G,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/TerencesRambleReel.abc,TERENCE'S RAMBLE -- REEL,F,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TerpsichoreanHornpipe.abc,Terpsichorean -- Hornpipe,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TerryHeighJig.abc,TERRY HEIGH - JIG,G,9/8,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/TeteATeteHornpipe.abc,Tete-a-Tete -- Hornpipe,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TexarkanaHornpipe.abc,TEXARKANA -- HORNPIPE,D,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ThreeLittleDrummersJig.abc,THREE LITTLE DRUMMERS' -- JIG,Amix,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ThreeMerrySistersReel.abc,THREE MERRY SISTERS -- REEL,EDorian,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/ThunderHornpipe.abc,THUNDER -- HORNPIPE,Eb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TibbleInglisFancyFling.abc,TIBBIE INGLIS' FANCY -- FLING,D,2/2,1,12,abc
+m21-ryans,music21/corpus/ryansMammoth/TidalWaveJig.abc,Tidal Wave -- Jig,F,2/4,1,42,abc
+m21-ryans,music21/corpus/ryansMammoth/TimeOfDayJig.abc,The Time of Day Jig,Em,9/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/TinWareLassReel.abc,The Tin-Ware Lass -- Reel,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TinWeddingHornpipe.abc,TIN WEDDING -- HORNPIPE,C,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/TivoliJig.abc,Tivoli -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ToCashellImGoingJig.abc,TO CASHELL I'M GOING -- JIG,Dmix,6/8,1,30,abc
+m21-ryans,music21/corpus/ryansMammoth/TomAndJerryReel.abc,TOM AND JERRY -- REEL.,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/TomBriggsJig.abc,Tom Brigg's -- Jig,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/TomDeeringsRamblesReel.abc,Tom Deering's Rambles -- Reel,G,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TopOfCorkRoadJig.abc,Top of Cork Road -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TornadoReel.abc,Tornado -- Reel,A,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/TrafalgarHornpipe.abc,Trafalgar -- Hornpipe,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TripToGalwayJig.abc,TRIP TO GALWAY -- JIG,Dm,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TripToTheCottageJig.abc,Trip to the Cottage -- Jig,Glyd % Two sharps in the book,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/TullochReel.abc,Tulloch -- Reel,A,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TullochgorumReel.abc,TULLOCHGORUM -- REEL,G,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/TurnpikeReel.abc,Turnpike -- Reel,A,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/TwinKatysReel.abc,TWIN KATY'S -- REEL,G,2/4,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/TwoAndSixpennyGirlTheJig.abc,Two and Sixpenny Girl The -- Jig,G,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/TwoFortyReel.abc,Two Forty -- Reel,G,2/2,1,9,abc
+m21-ryans,music21/corpus/ryansMammoth/TwoPennyPostmansJig.abc,TWO-PENNY POSTMAN'S -- JIG.,A,9/8,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/UncleTomsBestJig.abc,Uncle Tom's Best -- Jig,G,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/UnfortunateRakeJig.abc,The Unfortunat:e Rake -- Jig,Em,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/UnionHornpipe.abc,Union -- Hornpipe,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/UnknownReel.abc,"The ""Unknown"" -- Reel",A,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/UpAndWaurThemAWillieStrathspey.abc,UP AND WAUR THEM A' WILLIE -- STRATHSPEY,A,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/VaughansFavoriteJig.abc,VAUGHAN's FAVORITE -- JIG.,G,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/VelocipedeHornpipe.abc,VELOCIPEDE -- HORNPIPE,Bb,2/2,1,23,abc
+m21-ryans,music21/corpus/ryansMammoth/VendomeHornpipe.abc,Vendome -- Hornpipe,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/VestrisHornpipe.abc,VESTRI'S -- HORNPIPE,D,2/2,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/VictoriaHornpipe.abc,Victoria -- Hornpipe,A,2/2,1,20,abc
+m21-ryans,music21/corpus/ryansMammoth/VillageBellsHighlandFling.abc,VILLAGE BELLS -- HIGHLAND FLING,D,2/2,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/VillageBellsHornpipe.abc,Village Bells -- Hornpipe,Eb,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/VillageHornpipe.abc,Village -- Hornpipe,D,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/VintonsHornpipe.abc,Vintons -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/ViolettaHornpipe.abc,Violetta -- Hornpipe,F,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WadeHamptonsHornpipe.abc,WADE HAMPTON'S -- HORNPIPE,Bb,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/WakeUpSusanReel.abc,"""Wake up, Susan"" -- Reel",A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkAroundBrudderBones.abc,"WALK AROUND. -- ""BRUDDER BONES.""",Bb,2/4,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkAroundCarryTheNewsToMary.abc,WALK AROUND. -- CARRY THE NEWS TO MARY.,A,2/4,1,30,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkAroundCarveDatPossum.abc,"WALK AROUND. -- ""CARVE DAT POSSUM.""",G,2/4,1,28,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkAroundChawRoastBeef.abc,WALK AROUND. -- CHAW ROAST BEEF.,C,2/4,1,30,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkAroundDontGetWeary.abc,WALK AROUND. -- DON'T GET WEARY.,G,4/4,1,28,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkAroundGwineToDeShow.abc,WALK AROUND. -- GWINE TO DE SHOW.,Amix,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkAroundHeyDaddy.abc,"WALK AROUND. -- ""HEY, DADDY.""",Bm,2/4,1,38,abc
+m21-ryans,music21/corpus/ryansMammoth/WalkerStreetReel.abc,WALKER STREET -- REEL.,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WaterlooReel.abc,Wat:erloo -- Reel,D,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WeddingRingReelThe.abc,"WEDDING RING -- REEL., THE",Bb,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/WeeBitReel.abc,Wee Bit -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/WeelMayTheKeelRowReel.abc,Weel May the Keel Row -- Reel,D,2/2,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/WelcomeHereAgainReel.abc,WELCOME HERE AGAIN -- REEL,D,2/2,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/WesternGemReel.abc,Western Gem -- Reel,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WhatTheDeilAilsYouStrathspey.abc,WHAT THE DE'IL AILS YOU? -- STRATHSPEY,Am,4/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/WhiddonsFavoriteReel.abc,WHIDDON'S FAVORITE -- REEL,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WhiddonsHornpipe.abc,Whiddon's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WhimOfAMomentJigThe.abc,"WHIM OF A MOMENT -- JIG., THE",Am,6/8,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/WhipplesHornpipe.abc,Whipple's -- Hornpipe,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WhiskeyAndBeer.abc,Whiskey and Beer,D,9/8,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/WhiteStarReel.abc,White Star -- Reel,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/WhoMadeYourBreechesReel.abc,WHO MADE YOUR BREECHES? -- REEL,D,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/WideAwakeReel.abc,Wide Awake -- Reel,A,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/WidowMachree.abc,Widow Machree,D,6/8,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/WildIrishReel.abc,Wild Irish -- Reel,Bb,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WilliamsAndSullivansJig.abc,Williams and Sullivan's -- Jig,G,2/2,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WillottsHornpipe.abc,Willott's -- Hornpipe,A,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WindThatShakesTheBarleyReel.abc,Wind That: Shakes the Barley -- Reel,D,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/WindUpReel.abc,The Wind Up -- Reel,Dm,2/4,1,15,abc
+m21-ryans,music21/corpus/ryansMammoth/WinkOfHerEyeJig.abc,The Wink of Her Eye -- Jig,D,6/8,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WinnicksFavoriteJig.abc,WINNICK'S FAVORITE -- JIG.,D,2/4,1,11,abc
+m21-ryans,music21/corpus/ryansMammoth/WinnieGreensFavoriteReel.abc,WINNIE GREEN'S FAVORITE -- REEL,C,2/4,1,27,abc
+m21-ryans,music21/corpus/ryansMammoth/WitchOfTheWaveReel.abc,WITCH OF THE WAVE -- REEL,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/WithinAMileOfClonburReel.abc,WITHIN A MILE OF CLONBUR -- REEL,G,2/2,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/YachtClubReel.abc,Yacht Club -- Reel,G,2/4,1,19,abc
+m21-ryans,music21/corpus/ryansMammoth/YellowHairdLaddieReel.abc,Yellow Hair'd Laddie -- Reel,G,2/4,1,18,abc
+m21-ryans,music21/corpus/ryansMammoth/YellowStockingsJig.abc,YELLOW STOCKINGS' -- JIG,D,9/8,1,10,abc
+m21-ryans,music21/corpus/ryansMammoth/YorkshireBiteReel.abc,The Yorkshire Bite -- Reel,Ador,2/4,1,17,abc
+m21-ryans,music21/corpus/ryansMammoth/YouBetReel.abc,"""You Bet"" -- Reel",G,2/4,1,16,abc
+m21-ryans,music21/corpus/ryansMammoth/YoungAmericaHornpipe.abc,YOUNG AMERICA -- HORNPIPE,A,2/4,1,21,abc
+m21-ryans,music21/corpus/ryansMammoth/YpsilantiHornpipe.abc,YPSILANTI -- HORNPIPE,Bb,2/4,1,21,abc

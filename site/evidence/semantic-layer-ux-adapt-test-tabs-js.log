@@ -1,0 +1,4 @@
+$ (cd semantic-layer/ux && node adapt/test_tabs.js)
+# exit 0
+24 of 24 checks pass
+

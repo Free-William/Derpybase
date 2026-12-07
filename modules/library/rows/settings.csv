@@ -1,0 +1,2 @@
+key,value,about
+colour_rank,order,"Colour follows this rank (the biggest seven groups get the categorical slots, the rest fold into Other); if the view holds only one group at that rank, the next rank down that splits it is used"

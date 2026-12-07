@@ -1,0 +1,6 @@
+path,why_it_cannot_change_a_result
+semantic-layer/**/README.md,Documentation. No suite and no page builder reads it
+kernel/README.md,Documentation. No suite and no page builder reads it
+semantic-layer/ux/record/record_*.js,A clip recorder. It drives the built page to make a video and no suite loads it
+semantic-layer/ux/record/*.sh,A video encoding script used only by the clip recorders
+semantic-layer/ux/journeys/record_*.js,A clip recorder. It drives the built page to make a video and no suite loads it

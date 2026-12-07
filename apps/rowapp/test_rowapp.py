@@ -88,7 +88,7 @@ console.log(JSON.stringify({...out,errs}));await b.close()})();
 """
 BAD = {   # (entity, attr, value, expected code) proposals the page's gate must hold
     "work-tracking": [("issue:LAN-101", "priority", "Urgent!!", "HOLD-UNKNOWN-CODE"), ("issue:LAN-101", "points", "five", "REFUSED"),
-                      ("issue:LAN-101", "points", " 5", None), ("issue:LAN-101", "points", "--5", None),
+                      ("issue:LAN-101", "points", " 5", None), ("issue:LAN-101", "points", "--5", "REFUSED"), ("issue:LAN-101", "points", "\u00b2", "REFUSED"),
                       ("issue:LAN-101", "due", "2026-1-5", "REFUSED"), ("issue:LAN-101", "due", "2026-13-40", "REFUSED"),
                       ("issue:LAN-101", "title", "   ", "HOLD-BLANK"), ("issue:LAN-101", "status", "Backlog", "HOLD-TRANSITION")],
     "service-desk": [("ticket:INC-1001", "priority", "P0", "HOLD-UNKNOWN-CODE")],
@@ -152,8 +152,8 @@ TRICKY = ["1 < 3 < 2", "num('12abc')", "num('2026-01-05')", "num(' 7 ')", "conca
           "days('2026-02-31', '2026-03-01')", "days('2026-02-28', '2026-03-01')", "1e3", "not 1 == 2 and 3 > 2",
           "-2 * 3 + 1", "10 / 0", "'' == 0", "coalesce('', 'x')", "hours('2026-11-02T09:15', '2026-11-03T10:45')"]
 # 4b. the kernel's own type check, for the same values the page is asked about
-for t, v, ok in (("integer", " 5", True), ("integer", "--5", True), ("date", "2026-1-5", False), ("date", "2026-13-40", False),
-                 ("decimal", "1.", True), ("decimal", "-.5", True)):
+for t, v, ok in (("integer", " 5", True), ("integer", "--5", False), ("integer", "\u00b2", False), ("date", "2026-1-5", False),
+                 ("date", "2026-13-40", False), ("decimal", "1.", True), ("decimal", "-.5", True), ("decimal", ".-14", False)):
     check(rowapp.k._type_ok(t, v) == ok, "kernel type check: %s %r -> %s" % (t, v, ok))
 
 

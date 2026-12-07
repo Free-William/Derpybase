@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Witness tests for derpybase_mini (v0.3.3). Plain Python, no test framework: run `python3 test_derpybase_mini.py`.
+"""Witness tests for derpybase_mini (v0.3.4). Plain Python, no test framework: run `python3 test_derpybase_mini.py`.
 
 Each check is paired with a known-bad input it must reject, or with a positive control it must accept (spec 13.3:
 a check that can't fail is decoration). Where a gate guards an action, the gate is forced to fail once to confirm the
@@ -99,6 +99,23 @@ def test_types():
           err.count("valid interval") == 1 and ("'status'" in err or "'customer_name'" in err), err)
     db.stage(conn, "b2f", [row("r1", "cust:birch", "last_order", "2024-02-29")])
     check("positive control: a leap day is admitted", db.admit(conn, "b2f", "2026-02-01T00:00Z")["admitted"] == 1)
+    # numbers: one optional minus and ASCII digits (isdigit() took "---42" and "\u00b2", and int("\u00b2") fails)
+    db.stage(conn, "d-qty", [row("t1", "term:qty", "meaning", "units ordered", "steward", "supplied"),
+                             row("t2", "term:qty", "type", "integer", "steward", "supplied")])
+    db.admit(conn, "d-qty", "2026-02-01T00:00Z")
+    for i, (attr, bad) in enumerate((("qty", "---42"), ("qty", "\u00b2"), ("qty", "\u0663"), ("qty", "4-2"),
+                                     ("amount", "---3.14"), ("amount", ".-14"), ("amount", "\u00b2.5"), ("amount", "1.2.3"))):
+        db.stage(conn, "bn%d" % i, [row("r1", "cust:fig", attr, bad)])
+        check("a malformed %s %r refuses" % (attr, bad), refused(db.admit, conn, "bn%d" % i, "2026-02-01T00:00Z"))
+    db.stage(conn, "bn-ok", [row("r1", "cust:fig", "qty", "-42"), row("r2", "cust:fig", "amount", "-.5"),
+                             row("r3", "cust:gum", "amount", "3."), row("r4", "cust:gum", "qty", "0")])
+    check("positive control: -42, -.5, 3. and 0 are admitted", db.admit(conn, "bn-ok", "2026-02-01T00:00Z")["admitted"] == 4)
+    # a reversed valid interval is true on no day: refused, not stored as a row nobody can reach
+    db.stage(conn, "b2r", [row("r1", "cust:fig", "status", "OPEN", vf="2026-12-31", vt="2026-01-01")])
+    err = refused(db.admit, conn, "b2r", "2026-02-01T00:00Z") or ""
+    check("a valid interval that ends before it starts refuses", "is after valid_to" in err, err)
+    db.stage(conn, "b2s", [row("r1", "cust:fig", "status", "OPEN", vf="2026-01-01", vt="2026-01-01")])
+    check("positive control: a one-day interval (from = to) is admitted", db.admit(conn, "b2s", "2026-02-01T00:00Z")["admitted"] == 1)
     db.stage(conn, "d-bad", [row("t1", "term:weight", "meaning", "parcel weight", "steward", "supplied"),
                              row("t2", "term:weight", "type", "kilograms", "steward", "supplied")])
     err = refused(db.admit, conn, "d-bad", "2026-02-01T00:00Z")

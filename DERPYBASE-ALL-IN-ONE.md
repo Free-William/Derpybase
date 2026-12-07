@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T06:58Z from commit `ca59ba15` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T15:50Z from commit `85b2650a` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-6281ffda2c752ee3e724595b1fe20ddab0a5d1510e3c1d6881b212de6db18229  README.md
+55068f815eb6dea099c3e0361f627f4595ac16d9e2b0238fc6b75aae922c33cc  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -47,8 +47,8 @@ c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-8acd141940f5e2dd34e2c6b1c4153ddb7a6a5c900f480d7a407af6a38dd26f63  kernel/README.md
-349b2ba0f1be08d5c8564cdee7dda26541a60526219133760220b791fcc1bd0b  kernel/derpybase_mini.py
+7a5728bf71c590a75d9e879d0f4bbf8f940b204385024f13bc67f69fa9e54e80  kernel/README.md
+b384d4a21d61f85d4bc2b16f0d25f10d68cb75110dfc2b3370a6e6cdc4c35e84  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 168501480224c9e350f01ec1776a7ae021d9b4b937a028b5d1e2d1d00e24fbb2  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -195,7 +195,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#crosstab-with-totals-by-meaning"><img src="docs/gallery/thumbs/studio-crosstab.gif" width="128" height="80" alt="Crosstab with totals by meaning" title="Crosstab with totals by meaning"></a>
 <a href="docs/gallery/studio.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="128" height="80" alt="ZIP3 map with small-cell suppression" title="ZIP3 map with small-cell suppression"></a>
 <a href="docs/gallery/studio.md#the-ai-builds-a-dashboard-from-words"><img src="docs/gallery/thumbs/ai-builds-a-dashboard.gif" width="128" height="80" alt="The AI builds a dashboard from words" title="The AI builds a dashboard from words"></a>
-<a href="docs/gallery/studio.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="128" height="80" alt="Patient journeys: the calendar week" title="Patient journeys: the calendar week"></a>
 <a href="docs/gallery/studio.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="128" height="80" alt="The Flows tab" title="The Flows tab"></a>
 <a href="docs/gallery/studio.md#handoff-loom-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-loom.gif" width="128" height="80" alt="Handoff loom, built piece by piece" title="Handoff loom, built piece by piece"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="128" height="80" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
@@ -209,14 +208,15 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/architecture.md#the-tower-built-from-a-sentence"><img src="docs/gallery/thumbs/build-tower.gif" width="128" height="80" alt="The tower, built from a sentence" title="The tower, built from a sentence"></a>
 <a href="docs/gallery/architecture.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="128" height="80" alt="The whole architecture: the hourglass" title="The whole architecture: the hourglass"></a>
 <a href="docs/gallery/modules.md#groovy-a-beat-maker-whose-song-is-rows"><img src="docs/gallery/thumbs/groovy.gif" width="128" height="80" alt="Groovy: a beat maker whose song is rows" title="Groovy: a beat maker whose song is rows"></a>
-<a href="docs/gallery/modules.md#groovy-inside-studio-the-same-interface-becomes-a-music-workspace"><img src="docs/gallery/thumbs/groovy-in-studio.gif" width="128" height="80" alt="Groovy inside Studio: the same interface becomes a music workspace (in review, PR 142)" title="Groovy inside Studio: the same interface becomes a music workspace (in review, PR 142)"></a>
+<a href="docs/gallery/modules.md#groovy-inside-studio-the-same-interface-becomes-a-music-workspace"><img src="docs/gallery/thumbs/groovy-in-studio.gif" width="128" height="80" alt="Groovy inside Studio: the same interface becomes a music workspace" title="Groovy inside Studio: the same interface becomes a music workspace"></a>
 <a href="docs/gallery/modules.md#many-worlds-built-from-a-sentence"><img src="docs/gallery/thumbs/build-many-worlds.gif" width="128" height="80" alt="Many worlds, built from a sentence" title="Many worlds, built from a sentence"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="128" height="80" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
 <a href="docs/gallery/modules.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="128" height="80" alt="The dossier builder" title="The dossier builder"></a>
+<a href="docs/gallery/modules.md#when-each-country-crossed-the-line"><img src="docs/gallery/thumbs/library-world.gif" width="128" height="80" alt="When each country crossed the line (in review, PR 148)" title="When each country crossed the line (in review, PR 148)"></a>
 <a href="docs/gallery/modules.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="128" height="80" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
 </p>
 
-<p align="center"><b>The best 24 of 82. <a href="docs/gallery/README.md">Browse the whole gallery: all 82 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 24 of 83. <a href="docs/gallery/README.md">Browse the whole gallery: all 83 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -303,7 +303,9 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 ![DERPYBase Studio opens on its usual dashboard. The Groovy workspace is picked from the Tools bar and a kit of rows lands. Asks are typed one at a time and each lands as rows, while a person moves a fader, pans a channel, drags a clip, changes the tempo and undoes a change between them. The mixer, the arrangement, the instrument, the song charts and the routing come forward as their rows arrive, a Bubbles panel opens where every note is a ball on a stream, and the song plays.](docs/images/groovy-in-studio.gif)
 
-*In review ([PR 142](https://github.com/Free-William/Derpybase/pull/142)), so the page isn't on master yet. The clip replays recorded answers and doesn't call a model. The rules that bring each panel forward are rows written by hand for this kit, and nobody has listened to the song yet.*
+**[Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy)**: press "Replay the build" to watch it get made, or "One ask at a time" to step through and change things by hand between asks. Nothing to install, and sound stays off until you turn it on.
+
+*The replay shows recorded answers and doesn't call a model. The rules that bring each panel forward are rows written by hand for this kit, and nobody has listened to the song yet.*
 
 ## A statement from Team Derpy on AI use
 
@@ -401,7 +403,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
 | Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
-| Make a beat out of rows | [Groovy](modules/groovy/README.md): open `modules/groovy/groovy.html` from disk. Then [the whole studio](modules/groovy/loft/README.md): `modules/groovy/loft/loft.html` | 5 min |
+| Make a beat out of rows | [Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy), or [Groovy](modules/groovy/README.md) on its own: open `modules/groovy/groovy.html` from disk. Then [the whole studio](modules/groovy/loft/README.md): `modules/groovy/loft/loft.html` | 5 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |
@@ -1860,7 +1862,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 and v0.3.3 await review. The history below is the team's own record; skip it unless you want the detail.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2, v0.3.3 and v0.3.4 await review. The history below is the team's own record; skip it unless you want the detail.
 
 **Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
@@ -1920,6 +1922,23 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.4: three input checks that took the shape for the thing (2026-12-07)
+
+Two outside reviews of master 8330dd18 (Web ChatGPT's release review and Antigravity Carbon's tabula rasa run,
+Habitat 576) each found inputs the gate accepted because they *looked* right:
+
+| Gap | v0.3.4 change | Witness |
+|---|---|---|
+| A recorded time only had to match the pattern, so `2026-99-99T99:99Z` was stored. Times compare as text, so it sorted after every real time and every later write was refused as backdated | One validator checks that the day and minute exist, for `admit`, `decide`, `approve` and `retry_holds`. A refusal changes nothing | test 17: seven impossible times refused by admit, plus one each by decide, approve and retry_holds, with the store unchanged; a real leap day and a seconds-shaped time pass |
+| `"---42"` was an integer and `".-14"` a decimal (`lstrip("-")` took every minus) | One optional minus, then ASCII digits (`INT_RE`, `DEC_RE`) | test 2 |
+| `"²"` and `"٣"` were integers (`isdigit()` takes Unicode digits; `int("²")` fails) | Same: ASCII only, like dates | test 2 |
+
+Each change has a mutation in `mutations.py` that the suite kills. Carbon also found that a reversed valid interval
+(`2026-12-31` to `2026-01-01`) is stored. Refusing it was tried and broke the flagship: decision F-F3 says a reversed
+eligibility span is *held* (`HOLD-REVERSED-SPAN`) and confers no coverage, not refused with its whole batch. So it
+stays open until the kernel gains that hold code (with the page gates that mirror it). The row-app page's own type check (`apps/rowapp/shell.html`)
+now matches, and `apps/rowapp/test_rowapp.py` checks the two agree.
 
 ## What changed in v0.3.3: D1, durability
 
@@ -2096,7 +2115,7 @@ Every limit is a good first contribution. A change that needs more than rows, ru
 
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.3: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.4: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
@@ -2150,6 +2169,8 @@ DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "sup
 STORE_VERSION = 1   # PRAGMA user_version of a file store with this schema
 BUSY_MS = 10000     # how long a writer waits for another process's unit to finish before giving up
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+INT_RE = re.compile(r"-?[0-9]+", re.ASCII)                            # one optional minus, ASCII digits only
+DEC_RE = re.compile(r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", re.ASCII)
 TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z", re.ASCII)
 
 SCHEMA = """
@@ -2307,9 +2328,9 @@ def _type_ok(typ, value):
         return True
     s = value.strip()
     if typ == "integer":
-        return s.lstrip("-").isdigit()
+        return bool(INT_RE.fullmatch(s))   # not "---42", not "²" (isdigit() took both; int() can't read "²")
     if typ == "decimal":
-        return s.count(".") <= 1 and s.replace(".", "", 1).lstrip("-").isdigit()
+        return bool(DEC_RE.fullmatch(s))   # not ".-14", not "---3.14"
     if typ == "date":   # YYYY-MM-DD, and a real calendar day (31 February is refused)
         if not DATE_RE.fullmatch(s):
             return False
@@ -2329,11 +2350,23 @@ def _latest_time(conn):
                         " FROM admitted_batches)").fetchone()[0]
 
 
+def _real_time(at):
+    """True when a TIME_RE-shaped time names a day and minute that exist (no month 13, no Feb 30, no 25:00).
+    Times compare as text, so one impossible time would block every real one after it."""
+    try:
+        datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%SZ" if len(at) == 20 else "%Y-%m-%dT%H:%MZ")
+    except ValueError:
+        return False
+    return True
+
+
 def _time_problem(conn, at):
     """Why recorded time `at` can't be used, or None. Times are compared as text, so a store keeps one UTC shape
     (YYYY-MM-DDTHH:MMZ, or with seconds), and a new time may not be earlier than anything already recorded."""
     if not isinstance(at, str) or not TIME_RE.fullmatch(at):
         return "recorded time %r isn't a UTC time of the form YYYY-MM-DDTHH:MMZ (or with seconds)" % (at,)
+    if not _real_time(at):
+        return "recorded time %s has the right shape but isn't a real calendar date and clock time" % (at,)
     latest = _latest_time(conn)
     if latest is None:
         return None

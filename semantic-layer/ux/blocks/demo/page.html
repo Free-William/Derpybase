@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by semantic-layer/ux/blocks/build_demo.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks: a house's heating, worked as rows</title>
+<style>/*BLOCKSCSS*/</style>
+<style>
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f4ef;color:#1c1c21}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}
+.lede{margin:0 0 14px;color:#45454d;max-width:760px}
+#house{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.room{background:#fff;border:1px solid #e4e2dc;border-radius:10px;padding:10px 12px}
+.room h2{font-size:14px;margin:0 0 6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.hint{font-size:11.5px;color:#5f5f68;margin:8px 0 3px}
+.bk-cell{min-width:0;min-height:26px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#16161b;color:#f4f3ef;border-radius:10px;padding:8px 12px;margin:0 0 12px}
+#edit{flex:1;min-width:240px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:1.4em;color:#8be0a8}
+#edit[data-state=live]{color:#f3c969}
+#edit[data-state=no]{color:#ff9d94}
+.bar button{background:#26262d;color:#f4f3ef;border:1px solid #4a4a56;border-radius:6px;padding:4px 12px;min-height:30px}
+.bar button:disabled{opacity:.5}
+.bar .bk-meter{color:#f4f3ef}.bar .bk output{color:#c9c7d6}
+table{border-collapse:collapse;background:#fff;border:1px solid #e4e2dc;border-radius:8px;margin-top:14px;font-size:13px}
+th,td{padding:4px 10px;border-bottom:1px solid #eeece6;text-align:left;font-variant-numeric:tabular-nums}
+td.hit{background:#fff1c9;font-weight:700}
+h3{font-size:13px;margin:16px 0 0}
+.scroll{overflow-x:auto}
+#house{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+</style>
+</head>
+<body>
+<main>
+<h1>A house's heating, worked as rows</h1>
+<p class="lede">Every dial, slider, switch and square here is one shared block (<code>blocks.js</code>) drawn from a row of <code>controls.csv</code> and bound to a column of <code>rooms.csv</code> or <code>hours.csv</code>. The bar shows the row and column each move is changing while you make it, then the one edit it became. Two rule rows can refuse you: a room that is Away can't be held above 16 °C, and the boiler heats at most 40 room-hours a day.</p>
+<div class="bar" role="group" aria-label="What is changing"><span id="edit" role="status" aria-live="polite" data-state="done">Nothing changed yet. Turn something.</span><span id="meter"></span><span id="edits">0 edits</span><button type="button" id="undo" disabled>Undo</button></div>
+<div id="house"></div>
+<h3>rooms.csv, as it stands</h3>
+<div class="scroll"><table id="rows"><thead><tr></tr></thead><tbody></tbody></table></div>
+</main>
+<script>/*ROWS*/</script>
+<script>/*BLOCKSJS*/</script>
+<script>/*DEMOJS*/</script>
+</body>
+</html>

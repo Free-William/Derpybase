@@ -66,8 +66,6 @@ Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modul
 
 ## Your Tableau or Power BI layer in, a better one and a dashboard out
 
-> **In review, [PR 109](https://github.com/Free-William/Derpybase/pull/109).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/bi-your-layer.gif" width="720" alt="A team's own Tableau data source is imported and shown as pictures, our layer and the plain rules are taken, a field is renamed in place, three native sheets are laid out on a dashboard, and a .twbx is saved; then the same for a Power BI model.">
 
 **A team's own Tableau data source is imported and shown as pictures, our layer and the plain rules are taken, a field is renamed in place, three native sheets are laid out on a dashboard, and a .twbx is saved; then the same for a Power BI model.**

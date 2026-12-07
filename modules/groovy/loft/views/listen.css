@@ -1,0 +1,8 @@
+/* Groovy, by ear: the shelf of songs to hear and rebuild */
+.ls-shelf{margin:10px 10px 0;display:flex;flex-direction:column;gap:6px}.ls-shelf > b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.ls-row{display:flex;align-items:center;gap:8px}.ls-what{display:flex;flex-direction:column;min-width:0;flex:1}.ls-what small{opacity:.75;font-size:11px}
+.ls-play{width:32px;height:32px;border-radius:50%;border:0;background:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);cursor:pointer;flex:none}
+.ls-play[aria-pressed=true]{outline:3px solid color-mix(in srgb,var(--f-accent,#4b3fd1) 35%,transparent)}
+.ls-pick,.ls-closer button{border:1px solid currentColor;background:none;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px;white-space:nowrap}
+.ls-closer{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--f-accent,#4b3fd1) 8%,transparent)}
+.ls-closer input{width:52px;min-height:28px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:5px;padding:2px 6px;background:var(--panel,#fff);color:inherit}

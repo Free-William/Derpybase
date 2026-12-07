@@ -8,10 +8,14 @@ Nothing on the landing page is typed twice:
     the same list Studio's view picker reads;
   - the evidence figures come from site/evidence.json, which `python3 site/evidence.py` writes by running
     the suites and recording what they printed, with the commit they ran on.
+    The build refuses figures measured on an older tree: anything under semantic-layer/ or kernel/ that changed
+    since that commit makes them stale, except the paths in site/evidence_scope.csv, which nothing under test
+    loads (site/test_evidence_scope.py checks that).
 The Studio pages themselves are copied as committed (they are rebuilt from the store by their bridges).
 
 Run from the repository root:   python3 site/build_site.py [out_dir]     (needs node on PATH)
 """
+import csv
 import html
 import json
 import os
@@ -85,10 +89,6 @@ def evidence_html(ev):
     return f'<div class="figs">{figs}</div><p class="cap" style="margin:-14px 0 22px">{when} <a href="https://github.com/Free-William/Derpybase/tree/master/site/evidence">Every suite, its command and its full output</a>.</p>'
 
 
-def notyet_html(ev):
-    return '<ul class="plain">' + "".join(f"<li>{html.escape(x)}</li>" for x in ev["not_yet"]) + "</ul>"
-
-
 def hero_html():
     if os.path.exists(os.path.join(ROOT, "docs", "images", "studio-hero.mp4")):
         return ('<video src="images/studio-hero.mp4" poster="images/studio-hero.png" autoplay muted loop playsinline '
@@ -97,9 +97,18 @@ def hero_html():
     return '<img src="images/semantic-motion-ai-builds.gif" alt="An AI pointer builds a dashboard tile in Studio from a typed request.">'
 
 
+def scope():
+    """Paths under semantic-layer/ and kernel/ that no suite and no page builder loads (site/evidence_scope.csv).
+    A change to one of them cannot change a suite's result, so it does not make the figures stale.
+    site/test_evidence_scope.py fails if anything under test starts loading one."""
+    with open(os.path.join(ROOT, "site", "evidence_scope.csv"), encoding="utf-8", newline="") as f:
+        return [r["path"] for r in csv.DictReader(f)]
+
+
 def stale(ev):
     """The figures describe the page only if nothing they tested changed since the commit they ran on."""
-    p = subprocess.run(["git", "diff", "--quiet", ev["commit"], "HEAD", "--", "semantic-layer", "kernel"], cwd=ROOT)
+    spec = ["semantic-layer", "kernel"] + [":(exclude,glob)" + p for p in scope()]
+    p = subprocess.run(["git", "diff", "--quiet", ev["commit"], "HEAD", "--"] + spec, cwd=ROOT)
     return p.returncode != 0
 
 
@@ -108,10 +117,9 @@ def main(out):
     ev = json.load(open(os.path.join(ROOT, "site", "evidence.json"), encoding="utf-8"))
     if stale(ev) and "--allow-stale" not in sys.argv:
         sys.exit(f"site/evidence.json was measured at {ev['commit'][:7]}, and semantic-layer/ or kernel/ changed since "
-                 "(or that commit isn't in this checkout): re-run python3 site/evidence.py")
-    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", evidence_html(ev))
-            .replace("<!--NOTYET-->", notyet_html(ev)).replace("<!--HERO-->", hero_html()))
-    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--NOTYET-->", "<!--HERO-->"):
+                 "outside site/evidence_scope.csv (or that commit isn't in this checkout): re-run python3 site/evidence.py")
+    page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", evidence_html(ev)).replace("<!--HERO-->", hero_html()))
+    for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->"):
         assert marker not in page, marker
     if os.path.exists(out):
         shutil.rmtree(out)
@@ -124,6 +132,17 @@ def main(out):
     subprocess.run([sys.executable, os.path.join(ROOT, "modules", "groovy", "loft", "build.py"), "--studio"], cwd=ROOT, check=True,
                    env=dict(os.environ, LOFT_STUDIO_OUT=os.path.join(os.path.abspath(out), GROOVY)), stdout=subprocess.DEVNULL)
     assert os.path.getsize(os.path.join(out, GROOVY)) > 1_000_000, "groovy.html was not built"
+    # Pieces for Groovy's "From the library" picker: the Bach chorales of the music21 corpus, fetched now from the
+    # archive the dataset library points at (sha256 pinned on its row) and written beside groovy.html. Nothing from the
+    # corpus is in the repository. If the fetch fails the site deploys without the folder and Groovy hides the button.
+    try:
+        subprocess.run([sys.executable, os.path.join(ROOT, "modules", "library", "music.py"), "extract",
+                        os.path.join(os.path.abspath(out), "pieces"), "m21-bach"], cwd=ROOT, check=True, timeout=300, stdout=subprocess.DEVNULL)
+        n = len(os.listdir(os.path.join(out, "pieces", "m21-bach")))
+        print("pieces: %d Bach chorales beside %s" % (n, GROOVY))
+    except Exception as e:  # network, a changed archive, a missing library: the site still deploys
+        shutil.rmtree(os.path.join(out, "pieces"), ignore_errors=True)
+        print("pieces: not fetched (%s); deploying without them, Groovy hides the library button" % type(e).__name__)
     imgs = set(IMAGES) | {"semantic-motion-ai-builds.gif"}
     for extra in ("studio-hero.mp4", "studio-hero.png", "og-card.png"):
         if os.path.exists(os.path.join(ROOT, "docs", "images", extra)):

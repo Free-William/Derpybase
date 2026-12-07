@@ -1,0 +1,5 @@
+rule,order,from_kind,to_kind,test,status,reason
+L1,1,taxon_name,taxon_name,same-name,linked,The name is spelled exactly as the taxonomy's accepted name
+L2,2,taxon_name,taxon_synonyms,older-name,proposed,The name is an older name the taxonomy now files under another species
+L3,3,taxon_name,range,range-covers-place,held,"The name matches, but the taxonomy's range for that species does not cover the place the data comes from: a split may have moved these animals to another species"
+L4,4,taxon_name,,no-match,held,The taxonomy has no species of that name

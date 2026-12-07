@@ -355,44 +355,15 @@ function closeMenu(){ const m = document.querySelector('.lf-menu'); if (!m) retu
 function menuOn(el, make){ el.addEventListener('contextmenu', e => { const spec = make(e); if (!spec) return; e.preventDefault(); e.stopPropagation(); menu(e.clientX, e.clientY, spec); });
   el.addEventListener('keydown', e => { if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)){ const spec = make(e); if (!spec) return; e.preventDefault(); e.stopPropagation(); const r = (e.target.closest('[tabindex]') || el).getBoundingClientRect(); menu(r.left + 8, r.bottom - 4, spec); } }); }
 
-// ---- controls: a knob, fader, select or number box, drawn from a control row and bound to a dial's value
-const LIVE = [];
-function fmtVal(c, v){ if (c.kind === 'select') return (c.options.split('|')[Math.round(v)] || ''); const st = +c.step, dp = st >= 1 ? 0 : st >= .1 ? 1 : st >= .01 ? 2 : 3;
-  if (c.unit === 'Hz') return v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 1 : 2) + ' kHz' : Math.round(v) + ' Hz';
-  if (c.unit === 's' && v < 1) return Math.round(v * 1000) + ' ms';
-  return (+v.toFixed(dp)) + (c.unit ? ' ' + c.unit : ''); }
-const toNorm = (c, v) => c.curve === 'log' ? Math.log(v / c.lo) / Math.log(c.hi / c.lo) : (v - c.lo) / (c.hi - c.lo);
-function fromNorm(c, n){ n = clamp(n, 0, 1); let v = c.curve === 'log' ? c.lo * Math.pow(c.hi / c.lo, n) : +c.lo + n * (c.hi - c.lo); const st = +c.step; if (c.curve !== 'log' || st >= 1) v = Math.round(v / st) * st; else v = +v.toPrecision(3); return clamp(+v.toFixed(4), +c.lo, +c.hi); }
+// ---- controls: a control row picks a shared block (semantic-layer/ux/blocks: dial, slider, select, number) and this
+// binds it to the dial's value. The block does the drawing, dragging and keys; the Loft says where the value lives.
+const LIVE = [], BK = window.BLOCKS;
+const fmtVal = (c, v) => BK.fmt(c, v), toNorm = (c, v) => BK.toNorm(c, v), fromNorm = (c, n) => BK.fromNorm(c, n);
 function control(c, owner, opts){ opts = opts || {};
   const name = (opts.who ? opts.who + ' ' : '') + c.label.toLowerCase(), get = () => val(owner, c.param), w = () => where(owner, c.param);
   const show = () => lens({table: w().table, key: w().key, col: w().col, value: fmtVal(c, get()), note: (AUTO[owner + '|' + c.param] != null ? 'automation is riding this' : '')});
-  let el, paint;
-  const put = (v, done) => { begin(); setVal(owner, c.param, v); if (done) commit(name + ' ' + fmtVal(c, v)); else live([w().table]); paint(); show(); };
-  if (c.kind === 'select'){ el = h('label.lf-ctl.lf-sel', {title: c.tip}, h('span', {text: c.label}));
-    const s = h('select', {'aria-label': name, onchange: () => { put(+s.value, true); FEEL.play('toggle'); }, onfocus: show, onpointerenter: show}, c.options.split('|').map((o, i) => h('option', {value: i, text: o}))); el.appendChild(s); paint = () => { const v = get(); if (!isNaN(v)) s.value = String(Math.round(v)); }; }
-  else if (c.kind === 'number'){ el = h('label.lf-ctl.lf-numbox', {title: c.tip}, h('span', {text: c.label}));
-    const i = h('input', {type: 'number', min: c.lo, max: c.hi, step: c.step, inputmode: 'decimal', 'aria-label': name, onchange: () => put(clamp(+i.value || +c.lo, +c.lo, +c.hi), true), onfocus: show}); el.appendChild(i); if (c.unit) el.appendChild(h('small', {text: c.unit})); paint = () => { const v = get(); if (!isNaN(v) && document.activeElement !== i) i.value = v; }; }
-  else { const fader = c.kind === 'fader'; let arc, dot, thumb, fill;
-    const face = fader ? h('span.lf-fader-t', {}, fill = h('i'), thumb = h('b')) : h('svg', {viewBox: '0 0 40 40', 'aria-hidden': 'true'}, h('circle', {cx: 20, cy: 20, r: 15, class: 'lf-knob-bg'}), arc = h('path', {class: 'lf-knob-arc'}), dot = h('line', {class: 'lf-knob-dot', x1: 20, y1: 20, x2: 20, y2: 8}));
-    const out = h('output', {'aria-hidden': 'true'});
-    el = h('div.lf-ctl.' + (fader ? 'lf-fader' : 'lf-knob'), {role: 'slider', tabindex: 0, 'aria-label': name, 'aria-valuemin': c.lo, 'aria-valuemax': c.hi, 'aria-orientation': 'vertical', title: c.tip + ' (drag up or down; Shift is fine; double-click puts it back)'}, face, h('span.lf-ctl-l', {text: c.label}), out);
-    paint = () => { const v = get(); if (isNaN(v)) return; const n = clamp(toNorm(c, v), 0, 1); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', fmtVal(c, v)); out.textContent = fmtVal(c, v);
-      if (fader){ thumb.style.bottom = n * 100 + '%'; fill.style.height = n * 100 + '%'; }
-      else { const mid = +c.lo < 0 ? clamp(toNorm(c, 0), 0, 1) : 0, ang = t => (-135 + t * 270) * Math.PI / 180, pt = t => [20 + 15 * Math.sin(ang(t)), 20 - 15 * Math.cos(ang(t))], a = pt(Math.min(mid, n)), b = pt(Math.max(mid, n));
-        arc.setAttribute('d', `M${a[0].toFixed(2)} ${a[1].toFixed(2)} A15 15 0 ${Math.abs(n - mid) * 270 > 180 ? 1 : 0} 1 ${b[0].toFixed(2)} ${b[1].toFixed(2)}`); dot.setAttribute('transform', `rotate(${-135 + n * 270} 20 20)`); } };
-    let drag = null;
-    el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); el.focus(); el.setPointerCapture(e.pointerId); drag = {y: e.clientY, n: toNorm(c, get()), moved: false}; begin(); el.classList.add('on'); });
-    el.addEventListener('pointermove', e => { if (!drag) return; const dn = (drag.y - e.clientY) / (e.shiftKey ? 900 : fader ? 120 : 170); if (Math.abs(drag.y - e.clientY) > 1) drag.moved = true; const v = fromNorm(c, drag.n + dn); if (v !== get()) put(v, false); });
-    const up = () => { if (!drag) return; const m = drag.moved; drag = null; el.classList.remove('on'); if (m){ if (commit(name + ' ' + fmtVal(c, get()))) FEEL.play('tick'); } else { pending = null; } };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-    el.addEventListener('dblclick', () => { const s = shippedVal(owner, c.param); if (s != null){ put(s, true); FEEL.play('clear'); } });
-    el.addEventListener('wheel', e => { if (document.activeElement !== el) return; e.preventDefault(); put(fromNorm(c, toNorm(c, get()) - Math.sign(e.deltaY) * (e.shiftKey ? .005 : .02)), true); }, {passive: false});
-    el.addEventListener('keydown', e => { const n = toNorm(c, get()), small = Math.max(1 / 200, +c.step / (c.hi - c.lo)), d = {ArrowUp: small, ArrowRight: small, ArrowDown: -small, ArrowLeft: -small, PageUp: .1, PageDown: -.1}[e.key];
-      if (d != null){ e.preventDefault(); let v = fromNorm(c, n + d); if (v === get() && c.curve !== 'log') v = clamp(get() + Math.sign(d) * +c.step, +c.lo, +c.hi); put(v, true); }
-      else if (e.key === 'Home'){ e.preventDefault(); put(+c.lo, true); } else if (e.key === 'End'){ e.preventDefault(); put(+c.hi, true); }
-      else if (e.key === 'Delete' || e.key === 'Backspace'){ const s = shippedVal(owner, c.param); if (s != null){ e.preventDefault(); put(s, true); } } });
-    el.addEventListener('focus', show); el.addEventListener('pointerenter', show); }
-  el.dataset.owner = owner; el.dataset.param = c.param; paint(); LIVE.push({el, paint}); return el; }
+  const el = BK.make(Object.assign({}, c, {name, prefix: 'lf'}), {get, set: v => setVal(owner, c.param, v), begin, live: () => live([w().table]), commit, cancel: () => { pending = null; }, reset: () => shippedVal(owner, c.param), show, cue: n => FEEL.play(n)});
+  el.dataset.owner = owner; el.dataset.param = c.param; LIVE.push({el, paint: el.bkPaint}); return el; }
 // every control row of a panel (and section) for one owner, in order
 function controls(panel, section, owner, opts){ return R.controls.filter(c => c.panel === panel && (section == null || c.section === section)).sort((a, b) => a.order - b.order).map(c => control(c, owner, opts)); }
 function repaintControls(){ for (let i = LIVE.length - 1; i >= 0; i--){ if (!LIVE[i].el.isConnected) LIVE.splice(i, 1); else LIVE[i].paint(); } }
@@ -498,7 +469,7 @@ view('rows', body => { let cur = 'clips';
     if (!H.head) hist.appendChild(h('p.lf-hint', {text: 'Nothing yet. Every change you make lands here as rows, and Undo walks them back.'}));
     hist.appendChild(h('ol', {}, H.groups.slice(0, H.head).reverse().slice(0, 60).map(g => h('li', {}, h('b', {text: g.label}), h('small', {text: ' ' + g.ops.length + (g.ops.length === 1 ? ' row in ' : ' rows in ') + [...new Set(g.ops.map(o => o.t))].join(', ')}))))); }
   paint(); on('change', paint); on('showtable', d => { if (COLS[d.table]){ cur = d.table; paint(); } }); return {}; });
-view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: 'Rough', held: 'Held up'};
+view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: 'Rough', held: 'Held up', closed: 'Closed since'};
   body.appendChild(h('p.lf-hint', {text: 'Building a music studio from rows asks things of DERPYBase that dashboards never did. Each row here is one ask, what we got, and what the Loft does instead. Findings are data: findings.csv.'}));
   const live = h('div.lf-livefind'); body.appendChild(live);
   body.appendChild(h('div.lf-tablewrap', {}, h('table.lf-table.lf-find', {}, h('thead', {}, h('tr', {}, ['', 'Piece', 'We asked for', 'What we got', 'What the Loft does instead'].map(c => h('th', {scope: 'col', text: c})))),

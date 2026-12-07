@@ -50,7 +50,7 @@ for (const [table, edit, says, name] of [
     panels: [...document.querySelectorAll('[data-panel]')].map(x => x.dataset.panel).sort(), want: LOFT.R.panels.map(x => x.panel).sort(), tabs: [...document.querySelectorAll('.lf-tabs [role=tab]')].map(b => b.textContent), dock: LOFT.R.panels.filter(x => x.area === 'dock').sort((a, b) => a.order - b.order).map(x => x.title),
     song: document.querySelectorAll('.lf-transport .lf-ctl').length, songRows: LOFT.R.controls.filter(c => c.panel === 'song').length, graph: LOFT.graph === null, sound: FEEL.sound}));
   ok(first.problems.length === 0, 'the shipped rows pass every rule, the ones that span rows included', first.problems);
-  ok(first.tables === 21 && first.rows > 700, 'the page holds 21 tables', [first.tables, first.rows]);
+  ok(first.tables === 22 && first.rows > 700, 'the page holds 22 tables', [first.tables, first.rows]);
   ok(JSON.stringify(first.panels) === JSON.stringify(first.want) && JSON.stringify(first.tabs) === JSON.stringify(first.dock), 'the panels and the dock tabs are the panels rows, in their order', [first.panels, first.tabs]);
   ok(first.song === first.songRows && first.song >= 4, 'the transport dials are the control rows of panel "song"', [first.song, first.songRows]);
   ok(first.graph && !first.sound, 'sound is off on first open and nothing audio exists yet');
@@ -151,11 +151,11 @@ for (const [table, edit, says, name] of [
   const calm = await p.evaluate(() => ({calm: LOFT.calm(), cls: document.body.classList.contains('feel-calm'), beat: !!document.querySelector('.lf-play.lf-beat'), knob: getComputedStyle(document.querySelector('.lf-knob svg')).transitionDuration})); await p.evaluate(() => LOFT.stop());
   ok(calm.calm && calm.cls && !calm.beat && /^0s/.test(calm.knob), 'with less motion asked for, nothing pulses or eases', calm);
   await p.close(); p = await open(); const themes = await p.evaluate(() => window.FEEL_ROWS.themes.map(t => t.theme)), failing = [];
-  for (const tab of ['mixer', 'instrument', 'routing', 'insight', 'rows', 'findings', 'prompts']){ await p.evaluate(t => LOFT.openPanel(t), tab); await p.waitForTimeout(200);
+  for (const tab of ['mixer', 'instrument', 'routing', 'insight', 'rows', 'findings', 'prompts', 'balls']){ await p.evaluate(t => LOFT.openPanel(t), tab); await p.waitForTimeout(200);
     for (const t of themes){ await p.evaluate(t => FEEL.setTheme(t), t); await p.waitForTimeout(650); const a = await p.evaluate(() => FEEL.audit()); if (a.length) failing.push([tab, t, a.length, a[0]]); } }
   ok(themes.length >= 15 && !failing.length, `text passes Studio's contrast audit on every panel in all ${themes.length} themes`, failing.slice(0, 4));
   await p.close(); p = await open({viewport: {width: 390, height: 800}}); await p.waitForTimeout(300);
-  const phone = []; for (const tab of ['mixer', 'instrument', 'routing', 'insight', 'rows', 'findings', 'prompts']){ await p.evaluate(t => LOFT.openPanel(t), tab); await p.waitForTimeout(200); const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > 392) phone.push([tab, w]); }
+  const phone = []; for (const tab of ['mixer', 'instrument', 'routing', 'insight', 'rows', 'findings', 'prompts', 'balls']){ await p.evaluate(t => LOFT.openPanel(t), tab); await p.waitForTimeout(200); const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > 392) phone.push([tab, w]); }
   ok(!phone.length, 'at phone width no panel makes the page scroll sideways', phone);
   ok(errs.length === 0, 'no page errors anywhere', errs.slice(0, 5));
   await browser.close();

@@ -67,6 +67,7 @@ for (const [table, edit, says, name] of [
   ok(await page.locator('.lv.won').count() === 1 && await page.locator('#next').isVisible(), 'the level is ticked and Next level appears');
   ok(await page.locator('#order .st.ok').count() === 3, 'each arrived row is marked against the order');
   await page.locator('#order .linkish').first().click(); ok(/Made from kites row 1/.test(await page.locator('#lineage').textContent()), 'an arrived row names the source row it came from');
+  ok(await page.locator('.cell.lit').count() === 7 && await R(() => window.ROWYARD.S.log.length) === 4, 'selecting an arrived row lights the seven squares it passed through and writes no edit row');
   ok(await R(() => window.__audio) === 0, 'still no audio after a whole run with sound off');
   // undo, redo, replay, clear
   await page.keyboard.press('Control+z'); ok(await R(() => Object.keys(window.ROWYARD.state().tiles).length) === 3 && await R(() => window.ROWYARD.S.result) === null, 'Ctrl+Z takes back one edit and clears the old verdict');
@@ -91,6 +92,7 @@ for (const [table, edit, says, name] of [
   await page.selectOption('#slot-col', 'colour'); ok((await page.locator('#slot-val option').allTextContents()).join() === 'choose…,red,grey,blue,green', 'choosing the column fills the words to match');
   await page.selectOption('#slot-val', 'grey'); ok(/Sieve now reads: drop rows where colour is grey\./.test(await caption()), 'each change is captioned as the new sentence', await caption());
   ok(/in 5 · out 3/.test(await page.locator('.ledger').textContent()) && /dropped 2/.test(await page.locator('.ledger').textContent()), 'the ledger reports in, out and dropped without judging', await page.locator('.ledger').textContent());
+  ok(/If it read “keep”: out 2/.test(await page.locator('#preview').textContent()) && await R(() => window.ROWYARD.state().tiles['3,1'].set.mode) === undefined, 'before a word is changed, the sentence shows what the machine would send out under the other word', await page.locator('#preview').textContent());
   await page.click('#run'); await waitRun(); ok(await R(() => window.ROWYARD.S.result.won), 'level 2 is won by hand');
   ok(await cell(3, 1).locator('.badge').textContent() === '5›3', 'after a run each machine wears its in and out count');
   await page.selectOption('#slot-mode', 'keep'); await page.click('#run'); await waitRun();
@@ -129,6 +131,7 @@ for (const [table, edit, says, name] of [
   await page.fill('#csv', 'act,x,y\nexplode,1,1\n'); await page.click('#load'); ok(/were not loaded/.test(await caption()), 'rows with an unknown act are refused, with the reason');
   await R(() => window.ROWYARD.openLevel(window.ROWYARD.M.by.twelve)); await cell(3, 2).click();
   ok(/in 3 \(shelf 4\) · out 12/.test(await page.locator('.ledger').textContent()) && /made here 9/.test(await page.locator('.ledger b').textContent()), 'the joiner\'s ledger reads in 3, shelf 4, out 12, made here 9', await page.locator('.ledger').textContent());
+  ok(/“only the first match”: out 3/.test(await page.locator('#preview').textContent()) && /“keep it with blanks”: out 12/.test(await page.locator('#preview').textContent()), 'the joiner previews both of its other words', await page.locator('#preview').textContent());
   await page.click('#calm');
   await R(() => { const Y = window.ROWYARD; Y.openLevel(Y.M.by.mind); Y.push({act: 'remove', x: 4, y: 2}); Y.push({act: 'place', x: 4, y: 2, kind: 'belt', dir: 'S'}); });
   await page.click('#run'); await waitRun();

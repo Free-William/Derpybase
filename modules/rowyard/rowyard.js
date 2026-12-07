@@ -33,7 +33,7 @@
   const tileAt = (x, y) => C.tileMap(S.level, state())[C.key(x, y)];
   let live = null; // the yard worked out quietly after every edit: feeds the sentence pickers and the in/out ledger
   function push(e, quiet) { S.log.push(e); S.redo = []; changed(quiet); }
-  function changed(keepResult) { if (!keepResult) { S.result = null; S.proposal = null; } live = C.runAll(M, S.level, state()); save(); render(); }
+  function changed(keepResult) { if (!keepResult) { S.result = null; S.proposal = null; } for (const k in cells) cells[k].classList.remove('lit'); live = C.runAll(M, S.level, state()); save(); render(); }
   function openLevel(L) { S.level = L; S.log = (saved.logs[L.id] || []).slice(); S.redo = []; S.sel = null; S.dir = 'E'; S.tool = L.tools.length === 1 ? L.tools[0] : 'select'; S.result = null; S.d = 1; S.proposal = null;
     buildBoard(); changed(); say(''); }
 
@@ -45,7 +45,7 @@
   function size() { const wrap = $('boardwrap').parentElement, avail = wrap.clientWidth - 14; const cell = Math.max(34, Math.min(64, Math.floor(avail / S.level.w)));
     document.documentElement.style.setProperty('--cell', cell + 'px'); const cv = $('fx'), r = $('board').getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
   function glyphOf(t) { const m = M.machines[t.kind]; return m ? m.glyph : '?'; }
-  function drawCell(k, t, d) { const c = cells[k], x = +c.dataset.x, y = +c.dataset.y; const keep = ['pop', 'pulse', 'shake', 'winflash'].filter(n => c.classList.contains(n));
+  function drawCell(k, t, d) { const c = cells[k], x = +c.dataset.x, y = +c.dataset.y; const keep = ['pop', 'pulse', 'shake', 'winflash', 'lit'].filter(n => c.classList.contains(n));
     c.className = 'cell ' + keep.join(' '); c.textContent = ''; c.removeAttribute('data-ghost');
     const where = 'Column ' + (x + 1) + ', row ' + (y + 1) + ': ';
     if (!t) { c.classList.add('empty'); const m = M.machines[S.tool]; if (m) c.dataset.ghost = m.glyph; c.setAttribute('aria-label', where + 'empty'); }
@@ -137,6 +137,11 @@
       s.appendChild(ctl); }
     s.appendChild(document.createTextNode('.')); box.appendChild(s);
     const d = shownDelivery(), I = d && d.res.info[k];
+    // before you commit: what this machine would send out under each other word, worked out without changing anything
+    if (I && m.slots.some(q => q.type === 'word') && !(d.res.unset.indexOf(k) >= 0)) { const alts = [];
+      for (const q of m.slots) { if (q.type !== 'word') continue; const now = t.set[q.name] !== undefined ? t.set[q.name] : q.words[0];
+        for (const w of q.words) { if (w === now) continue; const trial = C.fold(S.level, S.log.concat([{act: 'set', x, y, key: q.name, value: w}])), r = C.evaluate(M, S.level, trial, d.n).info[k]; alts.push({w, out: r.out.length, held: r.held.length}); } }
+      if (alts.length) { const P = el('p', 'preview'); P.id = 'preview'; P.appendChild(document.createTextNode('If it read ')); alts.forEach((a, i) => { if (i) P.appendChild(document.createTextNode(', or ')); P.appendChild(el('span', 'alt', '“' + a.w + '”')); P.appendChild(document.createTextNode(': out ' + a.out + (a.held ? ', held ' + a.held : ''))); }); P.appendChild(document.createTextNode('. Nothing changes until you pick the word.')); box.appendChild(P); } }
     if (I && t.kind !== 'store') { const L = el('p', 'ledger'), nin = I.main.length, nout = I.out.length; L.appendChild(document.createTextNode((S.level.deliveries > 1 ? 'Delivery ' + d.n + ': ' : '') + (t.kind === 'dock' ? 'unloads ' + nout : 'in ' + nin + (I.side.length ? ' (shelf ' + I.side.length + ')' : '') + ' · out ' + nout)));
       if (nout > nin && t.kind !== 'dock') { L.appendChild(document.createTextNode(' · ')); L.appendChild(el('b', '', 'made here ' + (nout - nin))); }
       if (I.dropped.length) { L.appendChild(document.createTextNode(' · ')); L.appendChild(el('i', '', 'dropped ' + I.dropped.length)); }
@@ -171,7 +176,7 @@
     const o = $('order'); o.textContent = ''; $('lineage').textContent = ''; const d = S.result && S.result.deliveries[S.d - 1];
     if (!d) { const want = C.wanted(S.level, S.d); o.appendChild(el('p', 'sum', 'Wanted ' + want.length + (want.length === 1 ? ' row' : ' rows') + '. Nothing has run yet.')); o.appendChild(rowTable(want.map(w => ({v: w.v})), true)); }
     else { const v = d.verdict, bits = ['wanted ' + v.want, 'arrived ' + v.got]; if (v.missing) bits.push('missing ' + v.missing); if (v.extra) bits.push('not ordered ' + v.extra); if (v.copied) bits.push('too many ' + v.copied); if (v.spilled) bits.push('spilled ' + v.spilled); if (v.held) bits.push('held ' + v.held);
-      o.appendChild(el('p', 'sum', (v.ok ? 'Taken. ' : 'Refused. ') + bits.join(' · '))); o.appendChild(rowTable(v.rows, true, row => { $('lineage').textContent = 'Made from ' + row.src.join(' and ') + (row.was ? ', with "' + row.was + '" rewritten in staging' : '') + '.'; }));
+      o.appendChild(el('p', 'sum', (v.ok ? 'Taken. ' : 'Refused. ') + bits.join(' · '))); o.appendChild(rowTable(v.rows, true, row => { light(row, d); $('lineage').textContent = 'Made from ' + row.src.join(' and ') + (row.was ? ', with "' + row.was + '" rewritten in staging' : '') + '.'; }));
       if (v.rows.some(r => r.row)) $('lineage').textContent = 'Select an arrived row to see which source rows made it.'; }
     const h = $('held'); h.textContent = ''; const heldNow = d ? d.res.held : [];
     if (!d) h.appendChild(el('p', 'quiet', 'Rows the gate will not admit wait here, each with its reason.')); else if (!heldNow.length) h.appendChild(el('p', 'quiet', 'Nothing was held in this delivery.'));
@@ -182,6 +187,9 @@
       else full[a].forEach(w => { const mine = st.defs.some(x => x.attr === a && x.value === w), chip = el('span', 'word' + (mine ? ' mine' : ''), w); if (mine) { chip.title = 'Supplied and approved by you'; const b = el('button', '', '×'); b.setAttribute('aria-label', 'Retire your definition of ' + w); b.onclick = () => { push({act: 'retire', key: a, value: w}); SND.remove(); say('You retired "' + w + '".'); }; chip.appendChild(b); } r.appendChild(chip); }); dc.appendChild(r); });
     if (document.activeElement !== $('csv')) $('csv').value = C.toCSV(['act', 'x', 'y', 'kind', 'dir', 'key', 'value'], S.log); }
 
+  // looking, not changing: light every square a row (or the source rows that made it) passed through
+  function light(row, d) { for (const k in cells) cells[k].classList.remove('lit'); if (!row) return; const mine = id => row.src.indexOf(id) >= 0; let n = 0;
+    for (const k in d.res.info) { const I = d.res.info[k]; if (I.out.concat(I.main, I.side).some(r => r.src.some(mine))) { cells[k].classList.add('lit'); n++; } } return n; }
   // ---- header, level list, run bar
   function renderChrome() { const nav = $('levels'); nav.textContent = ''; M.levels.forEach(L => { const b = el('button', 'lv' + (L === S.level ? ' on' : '') + (saved.won[L.id] ? ' won' : '')); b.type = 'button'; b.appendChild(el('b', '', String(L.n))); b.appendChild(document.createTextNode(L.title)); if (L === S.level) b.setAttribute('aria-current', 'true'); b.onclick = () => openLevel(L); nav.appendChild(b); });
     $('ltitle').textContent = S.level.n + '. ' + S.level.title; $('lbrief').textContent = S.level.brief; $('lhint').textContent = S.level.hint;

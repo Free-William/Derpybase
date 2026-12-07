@@ -9,7 +9,7 @@ is fun to play on. Nobody has played it yet.
 `rowyard.html`.
 **Test it:**
 - `node modules/rowyard/test_core.js` runs 68 checks on the engine in plain node.
-- `node modules/rowyard/test_page.js` runs 86 checks on the built page in a browser.
+- `node modules/rowyard/test_page.js` runs 89 checks on the built page in a browser.
 
 ## Where it comes from
 
@@ -94,6 +94,8 @@ shares no names, art, levels or content with any of them.
 | Placing and turning | The tile pops, a short tick plays, and the caption says what changed. An empty square shows a ghost of the tool in hand. |
 | Flow | Belts march in their direction. On a run, rows travel the belts as strips of coloured cells. |
 | A machine working | It pulses and shows what it did: `+9` in the "made here" colour, `−2` for drops, `held 1` at the gate. |
+| Before you commit | Under a sentence, each other word shows what the machine would send out if you chose it. Nothing changes until you do. |
+| Looking without changing | Selecting an arrived row lights every square it passed through. It writes no edit row. |
 | State at a glance | After a run each machine wears its in and out count. A machine with a blank in its sentence has a dashed border. |
 | Losing | The store shakes, a low two-note plays, and one sentence says why. The order table marks each row. |
 | Winning | The store flashes, a quiet rising chord plays, the level is ticked and Next level takes focus. |

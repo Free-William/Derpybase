@@ -1,0 +1,18 @@
+key,value
+id,tasks
+version,0.1.0
+kind,pack
+title,Tasks
+for,"What needs you and everything the team is working on, as one append-only log of rows folded through a gate of move rows: Needs you, Board, List, Tree and Timeline"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,tasks.html|Tasks|preview
+command,python3 modules/tasks/tasks.py build
+tests,python3 modules/tasks/test_tasks.py && python3 modules/tasks/mutate.py && node modules/tasks/test_page.js
+status_design,proposed
+status_source,first pass
+status_run,"62 browser checks, 26 gate checks and 19 of 19 deliberate breaks caught in a cloud container; seeded with the project's real threads, PRs and asks of 7 December; not yet used by the team"
+audience,user

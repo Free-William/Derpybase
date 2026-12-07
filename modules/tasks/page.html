@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks · DERPYBase</title>
+<!-- SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. Built by modules/tasks/tasks.py from rows/*.csv; edit the rows, not this file. -->
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the work</a>
+<header class="top">
+  <div class="brand"><span class="dot" aria-hidden="true"></span><h1 id="title">Tasks</h1></div>
+  <nav class="views" id="views" role="tablist" aria-label="Views"></nav>
+  <div class="tools">
+    <button class="search" id="openPalette" aria-label="Search and commands"><span aria-hidden="true">⌕</span> Search or do anything <kbd id="modk">Ctrl K</kbd></button>
+    <button id="newBtn" class="btn primary" aria-label="New item (C)">+ New</button>
+    <label class="actor" title="Who you are acting as: the gate checks every move against them"><span class="sr">Acting as</span><span class="av" id="actorAv"></span><select id="actor"></select></label>
+    <button id="pending" class="btn ghost" hidden aria-label="Your changes not yet shared"></button>
+    <button id="soundBtn" class="icon" aria-pressed="false" aria-label="Sound (M)">♪</button>
+    <button id="themeBtn" class="icon" aria-label="Light or dark (T)">◐</button>
+    <button id="helpBtn" class="icon" aria-label="Keys (?)">?</button>
+  </div>
+</header>
+<div class="shell">
+  <aside class="side" aria-label="Goals and people">
+    <h2>Goals</h2>
+    <ul id="areas" class="areas"></ul>
+    <h2>People and guilds</h2>
+    <div id="people" class="people"></div>
+    <button id="heldBtn" class="held-btn" hidden></button>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+  <aside id="drawer" class="drawer" aria-label="Item" hidden></aside>
+</div>
+<div id="tracker" class="tracker" hidden aria-live="polite"></div>
+<div id="captions" class="captions" aria-live="polite"></div>
+<div id="fx" class="fx" aria-hidden="true"></div>
+<div id="modal" class="modal" hidden></div>
+<script>/*ROWS*/</script>
+<script>/*VOICES*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

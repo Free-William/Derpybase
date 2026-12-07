@@ -1,0 +1,662 @@
+at,by,item,attr,value
+2026-11-30T01:31:00Z,will,explore,title,Explore what's interesting in derpybase
+2026-11-30T01:31:00Z,will,explore,area,ideas
+2026-11-30T01:31:00Z,will,explore,guild,wick
+2026-11-30T01:31:00Z,claude,explore,status,running
+2026-11-30T01:31:00Z,claude,explore,owner,claude
+2026-11-30T16:48:00Z,will,semarch,title,Design DERPYbase semantic layer architecture
+2026-11-30T16:48:00Z,will,semarch,area,studio
+2026-11-30T16:48:00Z,will,semarch,guild,wick
+2026-11-30T16:48:00Z,claude,semarch,status,running
+2026-11-30T16:48:00Z,claude,semarch,owner,claude
+2026-11-30T16:48:00Z,will,semux,title,Design semantic layer developer UX
+2026-11-30T16:48:00Z,will,semux,area,studio
+2026-11-30T16:48:00Z,will,semux,guild,skye
+2026-11-30T16:48:00Z,claude,semux,status,running
+2026-11-30T16:48:00Z,claude,semux,owner,claude
+2026-11-30T19:13:00Z,will,roundtrip,title,Build Studio round-trip to Power BI and Tableau
+2026-11-30T19:13:00Z,will,roundtrip,area,bi
+2026-11-30T19:13:00Z,will,roundtrip,guild,rivet
+2026-11-30T19:13:00Z,claude,roundtrip,status,running
+2026-11-30T19:13:00Z,claude,roundtrip,owner,claude
+2026-11-30T20:12:00Z,will,projectrows,title,Run the project itself on DERPYbase
+2026-11-30T20:12:00Z,will,projectrows,area,team
+2026-11-30T20:12:00Z,will,projectrows,guild,bramble
+2026-11-30T20:12:00Z,claude,projectrows,status,running
+2026-11-30T20:12:00Z,claude,projectrows,owner,claude
+2026-11-30T20:12:00Z,will,bench,title,Publish flagship test as AI agent benchmark
+2026-11-30T20:12:00Z,will,bench,area,data
+2026-11-30T20:12:00Z,will,bench,guild,rivet
+2026-11-30T20:12:00Z,claude,bench,status,running
+2026-11-30T20:12:00Z,claude,bench,owner,claude
+2026-11-30T20:12:00Z,will,campaign,title,Build D&D campaign semantic layer example
+2026-11-30T20:12:00Z,will,campaign,area,ideas
+2026-11-30T20:12:00Z,will,campaign,guild,skye
+2026-11-30T20:12:00Z,claude,campaign,status,running
+2026-11-30T20:12:00Z,claude,campaign,owner,claude
+2026-11-30T20:23:00Z,claude,bench,result,Finished in its thread
+2026-11-30T20:23:00Z,claude,bench,status,done
+2026-11-30T20:23:00Z,will,bench,status,checked
+2026-11-30T20:43:00Z,claude,campaign,result,Finished in its thread
+2026-11-30T20:43:00Z,claude,campaign,status,done
+2026-11-30T20:43:00Z,will,campaign,status,checked
+2026-11-30T21:04:00Z,will,pipeline,title,Bring Studio visuals to the whole pipeline
+2026-11-30T21:04:00Z,will,pipeline,area,studio
+2026-11-30T21:04:00Z,will,pipeline,guild,skye
+2026-11-30T21:04:00Z,claude,pipeline,status,running
+2026-11-30T21:04:00Z,claude,pipeline,owner,claude
+2026-11-30T22:23:00Z,will,specsec,title,Draft semantic layer spec section
+2026-11-30T22:23:00Z,will,specsec,area,studio
+2026-11-30T22:23:00Z,will,specsec,guild,wick
+2026-11-30T22:23:00Z,claude,specsec,status,running
+2026-11-30T22:23:00Z,claude,specsec,owner,claude
+2026-11-30T23:41:00Z,claude,specsec,result,Finished in its thread
+2026-11-30T23:41:00Z,claude,specsec,status,done
+2026-12-01T01:06:00Z,claude,projectrows,result,Finished in its thread
+2026-12-01T01:06:00Z,claude,projectrows,status,done
+2026-12-01T19:19:00Z,claude,roundtrip,result,Finished in its thread
+2026-12-01T19:19:00Z,claude,roundtrip,status,done
+2026-12-01T19:33:00Z,will,fourpieces,title,Restructure the README around four pieces
+2026-12-01T19:33:00Z,will,fourpieces,area,launch
+2026-12-01T19:33:00Z,will,fourpieces,guild,bramble
+2026-12-01T19:33:00Z,claude,fourpieces,status,running
+2026-12-01T19:33:00Z,claude,fourpieces,owner,claude
+2026-12-01T19:38:00Z,claude,pipeline,result,Finished in its thread
+2026-12-01T19:38:00Z,claude,pipeline,status,done
+2026-12-01T19:51:00Z,claude,semux,result,Finished in its thread
+2026-12-01T19:51:00Z,claude,semux,status,done
+2026-12-02T04:21:00Z,will,archanim,title,Animate the whole DERPYbase architecture
+2026-12-02T04:21:00Z,will,archanim,area,launch
+2026-12-02T04:21:00Z,will,archanim,guild,skye
+2026-12-02T04:21:00Z,claude,archanim,status,running
+2026-12-02T04:21:00Z,claude,archanim,owner,claude
+2026-12-02T05:18:00Z,will,datadriven,title,Make the whole UX data-driven
+2026-12-02T05:18:00Z,will,datadriven,area,studio
+2026-12-02T05:18:00Z,will,datadriven,guild,bramble
+2026-12-02T05:18:00Z,claude,datadriven,status,running
+2026-12-02T05:18:00Z,claude,datadriven,owner,claude
+2026-12-02T05:18:00Z,will,vizplan,title,Plan dataviz to surpass Tableau and Power BI
+2026-12-02T05:18:00Z,will,vizplan,area,studio
+2026-12-02T05:18:00Z,will,vizplan,guild,bramble
+2026-12-02T05:18:00Z,claude,vizplan,status,running
+2026-12-02T05:18:00Z,claude,vizplan,owner,claude
+2026-12-02T05:20:00Z,will,dotflow,title,Build a triage journey dot-flow viz
+2026-12-02T05:20:00Z,will,dotflow,area,studio
+2026-12-02T05:20:00Z,will,dotflow,guild,skye
+2026-12-02T05:20:00Z,claude,dotflow,status,running
+2026-12-02T05:20:00Z,claude,dotflow,owner,claude
+2026-12-02T05:36:00Z,will,rename,title,Rename to DERPYBase everywhere
+2026-12-02T05:36:00Z,will,rename,area,launch
+2026-12-02T05:36:00Z,will,rename,guild,rivet
+2026-12-02T05:36:00Z,claude,rename,status,running
+2026-12-02T05:36:00Z,claude,rename,owner,claude
+2026-12-02T15:57:00Z,claude,rename,result,Finished in its thread
+2026-12-02T15:57:00Z,claude,rename,status,done
+2026-12-02T15:57:00Z,will,rename,status,checked
+2026-12-02T16:13:00Z,claude,fourpieces,result,Finished in its thread
+2026-12-02T16:13:00Z,claude,fourpieces,status,done
+2026-12-02T16:13:00Z,will,fourpieces,status,checked
+2026-12-02T17:01:00Z,will,caveats,title,Resolve the caveats across all docs
+2026-12-02T17:01:00Z,will,caveats,area,launch
+2026-12-02T17:01:00Z,will,caveats,guild,rivet
+2026-12-02T17:01:00Z,claude,caveats,status,running
+2026-12-02T17:01:00Z,claude,caveats,owner,claude
+2026-12-02T17:33:00Z,will,bimodules,title,Build modules to take on BI tools
+2026-12-02T17:33:00Z,will,bimodules,area,bi
+2026-12-02T17:33:00Z,will,bimodules,guild,bramble
+2026-12-02T17:33:00Z,claude,bimodules,status,running
+2026-12-02T17:33:00Z,claude,bimodules,owner,claude
+2026-12-02T17:33:00Z,claude,bimodules,link,pr:90
+2026-12-02T18:41:00Z,claude,explore,result,Finished in its thread
+2026-12-02T18:41:00Z,claude,explore,status,done
+2026-12-02T18:41:00Z,will,explore,status,checked
+2026-12-03T02:49:00Z,will,rowapps,title,Prototype apps built from rows
+2026-12-03T02:49:00Z,will,rowapps,area,ideas
+2026-12-03T02:49:00Z,will,rowapps,guild,bramble
+2026-12-03T02:49:00Z,claude,rowapps,status,running
+2026-12-03T02:49:00Z,claude,rowapps,owner,claude
+2026-12-03T03:32:00Z,will,dataio,title,Build import and export modules
+2026-12-03T03:32:00Z,will,dataio,area,data
+2026-12-03T03:32:00Z,will,dataio,guild,wick
+2026-12-03T03:32:00Z,claude,dataio,status,running
+2026-12-03T03:32:00Z,claude,dataio,owner,claude
+2026-12-03T04:14:00Z,will,gaps,title,Close the remaining gaps on master
+2026-12-03T04:14:00Z,will,gaps,area,launch
+2026-12-03T04:14:00Z,will,gaps,guild,rivet
+2026-12-03T04:14:00Z,claude,gaps,status,running
+2026-12-03T04:14:00Z,claude,gaps,owner,claude
+2026-12-03T04:17:00Z,will,installer,title,Build a DERPY installer
+2026-12-03T04:17:00Z,will,installer,area,team
+2026-12-03T04:17:00Z,will,installer,guild,ember
+2026-12-03T04:17:00Z,claude,installer,status,running
+2026-12-03T04:17:00Z,claude,installer,owner,claude
+2026-12-03T04:20:00Z,will,steward,title,Unblock the steward and Habitat coordination
+2026-12-03T04:20:00Z,will,steward,area,team
+2026-12-03T04:20:00Z,will,steward,guild,bramble
+2026-12-03T04:20:00Z,claude,steward,status,running
+2026-12-03T04:20:00Z,claude,steward,owner,claude
+2026-12-03T04:20:00Z,will,stagea,title,Finish Stage A and kernel durability
+2026-12-03T04:20:00Z,will,stagea,area,data
+2026-12-03T04:20:00Z,will,stagea,guild,rivet
+2026-12-03T04:20:00Z,claude,stagea,status,running
+2026-12-03T04:20:00Z,claude,stagea,owner,claude
+2026-12-03T04:20:00Z,will,cold,title,Prepare cold outside-human test runs
+2026-12-03T04:20:00Z,will,cold,area,launch
+2026-12-03T04:20:00Z,will,cold,guild,rivet
+2026-12-03T04:20:00Z,claude,cold,status,running
+2026-12-03T04:20:00Z,claude,cold,owner,claude
+2026-12-03T04:44:00Z,claude,datadriven,result,Finished in its thread
+2026-12-03T04:44:00Z,claude,datadriven,status,done
+2026-12-03T04:44:00Z,will,datadriven,status,checked
+2026-12-03T04:44:00Z,claude,dotflow,result,Finished in its thread
+2026-12-03T04:44:00Z,claude,dotflow,status,done
+2026-12-03T04:44:00Z,will,dotflow,status,checked
+2026-12-03T04:44:00Z,claude,caveats,result,Finished in its thread
+2026-12-03T04:44:00Z,claude,caveats,status,done
+2026-12-03T04:44:00Z,will,caveats,status,checked
+2026-12-03T04:44:00Z,claude,vizplan,result,Finished in its thread
+2026-12-03T04:44:00Z,claude,vizplan,status,done
+2026-12-03T04:44:00Z,will,vizplan,status,checked
+2026-12-03T04:44:00Z,claude,archanim,result,Finished in its thread
+2026-12-03T04:44:00Z,claude,archanim,status,done
+2026-12-03T04:44:00Z,will,archanim,status,checked
+2026-12-03T04:45:00Z,claude,semarch,result,Finished in its thread
+2026-12-03T04:45:00Z,claude,semarch,status,done
+2026-12-03T04:45:00Z,will,semarch,status,checked
+2026-12-03T05:06:00Z,will,story,title,"Write ""the story so far"""
+2026-12-03T05:06:00Z,will,story,area,launch
+2026-12-03T05:06:00Z,will,story,guild,ember
+2026-12-03T05:06:00Z,claude,story,status,running
+2026-12-03T05:06:00Z,claude,story,owner,claude
+2026-12-03T05:06:00Z,claude,story,link,pr:104
+2026-12-03T06:05:00Z,will,visualfirst,title,Extend visual-first UX across DERPYBase
+2026-12-03T06:05:00Z,will,visualfirst,area,studio
+2026-12-03T06:05:00Z,will,visualfirst,guild,skye
+2026-12-03T06:05:00Z,claude,visualfirst,status,running
+2026-12-03T06:05:00Z,claude,visualfirst,owner,claude
+2026-12-03T06:05:00Z,will,docs,title,Read the docs with fresh eyes
+2026-12-03T06:05:00Z,will,docs,area,launch
+2026-12-03T06:05:00Z,will,docs,guild,ember
+2026-12-03T06:05:00Z,claude,docs,status,running
+2026-12-03T06:05:00Z,claude,docs,owner,claude
+2026-12-03T06:06:00Z,will,polish,title,Polish the README flex animations
+2026-12-03T06:06:00Z,will,polish,area,launch
+2026-12-03T06:06:00Z,will,polish,guild,skye
+2026-12-03T06:06:00Z,claude,polish,status,running
+2026-12-03T06:06:00Z,claude,polish,owner,claude
+2026-12-03T06:19:00Z,will,dossier,title,Build a dossier builder module
+2026-12-03T06:19:00Z,will,dossier,area,ideas
+2026-12-03T06:19:00Z,will,dossier,guild,ember
+2026-12-03T06:19:00Z,claude,dossier,status,running
+2026-12-03T06:19:00Z,claude,dossier,owner,claude
+2026-12-03T15:19:00Z,will,land,title,Land the overnight drafts on master
+2026-12-03T15:19:00Z,will,land,area,team
+2026-12-03T15:19:00Z,will,land,guild,rivet
+2026-12-03T15:19:00Z,claude,land,status,running
+2026-12-03T15:19:00Z,claude,land,owner,claude
+2026-12-03T15:31:00Z,will,charts,title,Build Studio charts to beat Tableau and Power BI
+2026-12-03T15:31:00Z,will,charts,area,studio
+2026-12-03T15:31:00Z,will,charts,guild,rivet
+2026-12-03T15:31:00Z,claude,charts,status,running
+2026-12-03T15:31:00Z,claude,charts,owner,claude
+2026-12-03T15:32:00Z,will,bidash,title,Bring DERPY dashboards into Tableau and Power BI
+2026-12-03T15:32:00Z,will,bidash,area,bi
+2026-12-03T15:32:00Z,will,bidash,guild,rivet
+2026-12-03T15:32:00Z,claude,bidash,status,running
+2026-12-03T15:32:00Z,claude,bidash,owner,claude
+2026-12-03T16:10:00Z,claude,steward,result,Finished in its thread
+2026-12-03T16:10:00Z,claude,steward,status,done
+2026-12-03T16:10:00Z,will,steward,status,checked
+2026-12-03T16:10:00Z,claude,stagea,result,Finished in its thread
+2026-12-03T16:10:00Z,claude,stagea,status,done
+2026-12-03T16:10:00Z,will,stagea,status,checked
+2026-12-03T16:10:00Z,claude,cold,result,Finished in its thread
+2026-12-03T16:10:00Z,claude,cold,status,done
+2026-12-03T16:10:00Z,will,cold,status,checked
+2026-12-03T16:10:00Z,claude,docs,result,Finished in its thread
+2026-12-03T16:10:00Z,claude,docs,status,done
+2026-12-03T16:10:00Z,will,docs,status,checked
+2026-12-03T16:10:00Z,claude,rowapps,result,Finished in its thread
+2026-12-03T16:10:00Z,claude,rowapps,status,done
+2026-12-03T16:10:00Z,will,rowapps,status,checked
+2026-12-03T16:10:00Z,claude,installer,result,Finished in its thread
+2026-12-03T16:10:00Z,claude,installer,status,done
+2026-12-03T16:10:00Z,will,installer,status,checked
+2026-12-03T16:11:00Z,claude,land,result,Finished in its thread
+2026-12-03T16:11:00Z,claude,land,status,done
+2026-12-03T16:11:00Z,will,land,status,checked
+2026-12-03T16:42:00Z,claude,visualfirst,result,Finished in its thread
+2026-12-03T16:42:00Z,claude,visualfirst,status,done
+2026-12-03T16:42:00Z,claude,dataio,result,Finished in its thread
+2026-12-03T16:42:00Z,claude,dataio,status,done
+2026-12-03T16:42:00Z,will,dataio,status,checked
+2026-12-03T16:43:00Z,claude,dossier,result,Finished in its thread
+2026-12-03T16:43:00Z,claude,dossier,status,done
+2026-12-03T16:43:00Z,will,dossier,status,checked
+2026-12-03T17:23:00Z,will,snap,title,Make Studio feel like snap-together puzzle pieces
+2026-12-03T17:23:00Z,will,snap,area,studio
+2026-12-03T17:23:00Z,will,snap,guild,skye
+2026-12-03T17:23:00Z,claude,snap,status,running
+2026-12-03T17:23:00Z,claude,snap,owner,claude
+2026-12-03T19:39:00Z,will,blind,title,Strengthen the blind blend result
+2026-12-03T19:39:00Z,will,blind,area,data
+2026-12-03T19:39:00Z,will,blind,guild,rivet
+2026-12-03T19:39:00Z,claude,blind,status,running
+2026-12-03T19:39:00Z,claude,blind,owner,claude
+2026-12-03T19:52:00Z,will,snapkit,title,"Bring snap pieces to intake, curation and explainers"
+2026-12-03T19:52:00Z,will,snapkit,area,studio
+2026-12-03T19:52:00Z,will,snapkit,guild,skye
+2026-12-03T19:52:00Z,claude,snapkit,status,running
+2026-12-03T19:52:00Z,claude,snapkit,owner,claude
+2026-12-04T03:06:00Z,will,approvals,title,Sign Will's approvals for BEAST from phone
+2026-12-04T03:06:00Z,will,approvals,area,team
+2026-12-04T03:06:00Z,will,approvals,guild,rivet
+2026-12-04T03:06:00Z,claude,approvals,status,running
+2026-12-04T03:06:00Z,claude,approvals,owner,claude
+2026-12-04T03:06:00Z,claude,approvals,link,pr:107
+2026-12-04T18:01:00Z,will,vms,title,Spin up Linux VMs automatically
+2026-12-04T18:01:00Z,will,vms,area,team
+2026-12-04T18:01:00Z,will,vms,guild,rivet
+2026-12-04T18:01:00Z,claude,vms,status,running
+2026-12-04T18:01:00Z,claude,vms,owner,claude
+2026-12-04T18:02:00Z,claude,charts,result,Finished in its thread
+2026-12-04T18:02:00Z,claude,charts,status,done
+2026-12-04T18:02:00Z,will,charts,status,checked
+2026-12-04T18:03:00Z,claude,snap,result,Finished in its thread
+2026-12-04T18:03:00Z,claude,snap,status,done
+2026-12-04T18:03:00Z,will,snap,status,checked
+2026-12-04T18:05:00Z,will,launchready,title,Make Studio launch-ready for Monday
+2026-12-04T18:05:00Z,will,launchready,area,launch
+2026-12-04T18:05:00Z,will,launchready,guild,bramble
+2026-12-04T18:05:00Z,claude,launchready,status,running
+2026-12-04T18:05:00Z,claude,launchready,owner,claude
+2026-12-04T19:14:00Z,will,flows,title,Build editable flow charts from nodes
+2026-12-04T19:14:00Z,will,flows,area,studio
+2026-12-04T19:14:00Z,will,flows,guild,skye
+2026-12-04T19:14:00Z,claude,flows,status,running
+2026-12-04T19:14:00Z,claude,flows,owner,claude
+2026-12-04T19:16:00Z,will,hybrids,title,Explore network and chart hybrid vizzes
+2026-12-04T19:16:00Z,will,hybrids,area,studio
+2026-12-04T19:16:00Z,will,hybrids,guild,skye
+2026-12-04T19:16:00Z,claude,hybrids,status,running
+2026-12-04T19:16:00Z,claude,hybrids,owner,claude
+2026-12-04T20:02:00Z,will,coreline,title,Define the core and module line
+2026-12-04T20:02:00Z,will,coreline,area,team
+2026-12-04T20:02:00Z,will,coreline,guild,bramble
+2026-12-04T20:02:00Z,claude,coreline,status,running
+2026-12-04T20:02:00Z,claude,coreline,owner,claude
+2026-12-04T21:31:00Z,will,handover,title,Hand over to ChatGPT and Antigravity
+2026-12-04T21:31:00Z,will,handover,area,team
+2026-12-04T21:31:00Z,will,handover,guild,bramble
+2026-12-04T21:31:00Z,claude,handover,status,running
+2026-12-04T21:31:00Z,claude,handover,owner,claude
+2026-12-04T22:09:00Z,will,animreadme,title,Rebuild the README around animated features
+2026-12-04T22:09:00Z,will,animreadme,area,launch
+2026-12-04T22:09:00Z,will,animreadme,guild,skye
+2026-12-04T22:09:00Z,claude,animreadme,status,running
+2026-12-04T22:09:00Z,claude,animreadme,owner,claude
+2026-12-04T23:05:00Z,will,feel,title,Give Studio a game-feel pass
+2026-12-04T23:05:00Z,will,feel,area,studio
+2026-12-04T23:05:00Z,will,feel,guild,skye
+2026-12-04T23:05:00Z,claude,feel,status,running
+2026-12-04T23:05:00Z,claude,feel,owner,claude
+2026-12-04T23:22:00Z,will,green,title,Plan a green Derpy
+2026-12-04T23:22:00Z,will,green,area,team
+2026-12-04T23:22:00Z,will,green,guild,ember
+2026-12-04T23:22:00Z,claude,green,status,running
+2026-12-04T23:22:00Z,claude,green,owner,claude
+2026-12-04T23:50:00Z,claude,green,result,Finished in its thread
+2026-12-04T23:50:00Z,claude,green,status,done
+2026-12-04T23:50:00Z,will,green,status,checked
+2026-12-05T00:23:00Z,will,cost,title,Estimate what DERPYBase would cost to build
+2026-12-05T00:23:00Z,will,cost,area,launch
+2026-12-05T00:23:00Z,will,cost,guild,wick
+2026-12-05T00:23:00Z,claude,cost,status,running
+2026-12-05T00:23:00Z,claude,cost,owner,claude
+2026-12-05T00:45:00Z,will,communities,title,Sharpen each community's agents and selves
+2026-12-05T00:45:00Z,will,communities,area,team
+2026-12-05T00:45:00Z,will,communities,guild,ember
+2026-12-05T00:45:00Z,claude,communities,status,running
+2026-12-05T00:45:00Z,claude,communities,owner,claude
+2026-12-05T06:31:00Z,claude,animreadme,result,Finished in its thread
+2026-12-05T06:31:00Z,claude,animreadme,status,done
+2026-12-05T07:51:00Z,will,triage,title,Triage stale PRs down to what needs Will
+2026-12-05T07:51:00Z,will,triage,area,team
+2026-12-05T07:51:00Z,will,triage,guild,bramble
+2026-12-05T07:51:00Z,claude,triage,status,running
+2026-12-05T07:51:00Z,claude,triage,owner,claude
+2026-12-05T08:07:00Z,claude,coreline,result,Finished in its thread
+2026-12-05T08:07:00Z,claude,coreline,status,done
+2026-12-05T08:28:00Z,claude,vms,result,Finished in its thread
+2026-12-05T08:28:00Z,claude,vms,status,done
+2026-12-05T08:28:00Z,will,vms,after,handover
+2026-12-05T08:33:00Z,will,vizideas,title,Mine FlowingData and IIB for viz ideas
+2026-12-05T08:33:00Z,will,vizideas,area,ideas
+2026-12-05T08:33:00Z,will,vizideas,guild,wick
+2026-12-05T08:33:00Z,claude,vizideas,status,running
+2026-12-05T08:33:00Z,claude,vizideas,owner,claude
+2026-12-05T08:33:00Z,claude,vizideas,link,pr:88
+2026-12-05T08:48:00Z,claude,vizideas,result,Finished in its thread with PR 88
+2026-12-05T08:48:00Z,claude,vizideas,status,done
+2026-12-05T08:49:00Z,claude,blind,result,Finished in its thread
+2026-12-05T08:49:00Z,claude,blind,status,done
+2026-12-05T08:49:00Z,will,blind,status,checked
+2026-12-05T08:52:00Z,claude,polish,result,Finished in its thread
+2026-12-05T08:52:00Z,claude,polish,status,done
+2026-12-05T08:52:00Z,will,polish,status,checked
+2026-12-05T08:52:00Z,claude,gaps,result,Finished in its thread
+2026-12-05T08:52:00Z,claude,gaps,status,done
+2026-12-05T08:53:00Z,claude,snapkit,result,Finished in its thread
+2026-12-05T08:53:00Z,claude,snapkit,status,done
+2026-12-05T08:53:00Z,will,snapkit,status,checked
+2026-12-05T08:53:00Z,will,snapkit,after,snap
+2026-12-05T09:22:00Z,will,ossie,title,Make our spec work with the Apache semantic layer standard
+2026-12-05T09:22:00Z,will,ossie,area,data
+2026-12-05T09:22:00Z,will,ossie,guild,wick
+2026-12-05T09:22:00Z,claude,ossie,status,running
+2026-12-05T09:22:00Z,claude,ossie,owner,claude
+2026-12-05T09:53:00Z,claude,feel,result,Finished in its thread
+2026-12-05T09:53:00Z,claude,feel,status,done
+2026-12-05T09:53:00Z,will,feel,status,checked
+2026-12-05T09:53:00Z,claude,cost,result,Finished in its thread
+2026-12-05T09:53:00Z,claude,cost,status,done
+2026-12-05T09:53:00Z,will,feel,after,snap
+2026-12-05T09:54:00Z,claude,bimodules,result,Finished in its thread with PR 90
+2026-12-05T09:54:00Z,claude,bimodules,status,done
+2026-12-05T09:54:00Z,will,bimodules,status,checked
+2026-12-05T18:23:00Z,claude,flows,result,Finished in its thread
+2026-12-05T18:23:00Z,claude,flows,status,done
+2026-12-05T18:23:00Z,will,flows,status,checked
+2026-12-05T18:44:00Z,will,usability,title,Fix why UX checks missed basic usability
+2026-12-05T18:44:00Z,will,usability,area,studio
+2026-12-05T18:44:00Z,will,usability,guild,rivet
+2026-12-05T18:44:00Z,claude,usability,status,running
+2026-12-05T18:44:00Z,claude,usability,owner,claude
+2026-12-05T18:57:00Z,will,synthetic,title,Add synthetic data to thin examples
+2026-12-05T18:57:00Z,will,synthetic,area,data
+2026-12-05T18:57:00Z,will,synthetic,guild,wick
+2026-12-05T18:57:00Z,claude,synthetic,status,running
+2026-12-05T18:57:00Z,claude,synthetic,owner,claude
+2026-12-05T20:00:00Z,will,pokemon,title,Build a stats explorer from the Pokémon data
+2026-12-05T20:00:00Z,will,pokemon,area,data
+2026-12-05T20:00:00Z,will,pokemon,guild,skye
+2026-12-05T20:00:00Z,claude,pokemon,status,running
+2026-12-05T20:00:00Z,claude,pokemon,owner,claude
+2026-12-05T21:23:00Z,claude,usability,result,Finished in its thread
+2026-12-05T21:23:00Z,claude,usability,status,done
+2026-12-05T21:23:00Z,will,usability,status,checked
+2026-12-05T22:37:00Z,claude,ossie,result,Finished in its thread
+2026-12-05T22:37:00Z,claude,ossie,status,done
+2026-12-05T22:37:00Z,will,ossie,status,checked
+2026-12-05T23:53:00Z,claude,pokemon,result,Finished in its thread
+2026-12-05T23:53:00Z,claude,pokemon,status,done
+2026-12-05T23:53:00Z,will,pokemon,status,checked
+2026-12-06T00:06:00Z,claude,synthetic,result,Finished in its thread
+2026-12-06T00:06:00Z,claude,synthetic,status,done
+2026-12-06T00:06:00Z,will,synthetic,status,checked
+2026-12-06T00:26:00Z,will,narrow,title,Demo a tall-to-dashboard workbook
+2026-12-06T00:26:00Z,will,narrow,area,bi
+2026-12-06T00:26:00Z,will,narrow,guild,wick
+2026-12-06T00:26:00Z,claude,narrow,status,running
+2026-12-06T00:26:00Z,claude,narrow,owner,claude
+2026-12-06T00:26:00Z,claude,narrow,link,pr:102
+2026-12-06T00:56:00Z,will,musictoy,title,Build the music toy as data
+2026-12-06T00:56:00Z,will,musictoy,area,groovy
+2026-12-06T00:56:00Z,will,musictoy,guild,skye
+2026-12-06T00:56:00Z,claude,musictoy,status,running
+2026-12-06T00:56:00Z,claude,musictoy,owner,claude
+2026-12-06T01:25:00Z,claude,narrow,result,Finished in its thread with PR 102
+2026-12-06T01:25:00Z,claude,narrow,status,done
+2026-12-06T01:51:00Z,claude,story,result,Finished in its thread with PR 104
+2026-12-06T01:51:00Z,claude,story,status,done
+2026-12-06T01:51:00Z,will,story,status,checked
+2026-12-06T02:19:00Z,claude,triage,result,Finished in its thread
+2026-12-06T02:19:00Z,claude,triage,status,done
+2026-12-06T02:19:00Z,will,triage,status,checked
+2026-12-06T02:22:00Z,will,semimprove,title,Demo improving a Tableau or Power BI semantic layer
+2026-12-06T02:22:00Z,will,semimprove,area,bi
+2026-12-06T02:22:00Z,will,semimprove,guild,bramble
+2026-12-06T02:22:00Z,claude,semimprove,status,running
+2026-12-06T02:22:00Z,claude,semimprove,owner,claude
+2026-12-06T05:35:00Z,will,consolidate,title,Consolidate duplicate code outside the kernel
+2026-12-06T05:35:00Z,will,consolidate,area,team
+2026-12-06T05:35:00Z,will,consolidate,guild,rivet
+2026-12-06T05:35:00Z,claude,consolidate,status,running
+2026-12-06T05:35:00Z,claude,consolidate,owner,claude
+2026-12-06T05:35:00Z,claude,consolidate,link,pr:111
+2026-12-06T05:35:00Z,claude,consolidate,link,pr:112
+2026-12-06T06:17:00Z,will,smallmodels,title,Experiment with small helper models
+2026-12-06T06:17:00Z,will,smallmodels,area,models
+2026-12-06T06:17:00Z,will,smallmodels,guild,wick
+2026-12-06T06:17:00Z,claude,smallmodels,status,running
+2026-12-06T06:17:00Z,claude,smallmodels,owner,claude
+2026-12-06T06:17:00Z,claude,smallmodels,link,pr:113
+2026-12-06T06:17:00Z,claude,smallmodels,link,pr:120
+2026-12-06T06:17:00Z,claude,smallmodels,link,pr:168
+2026-12-06T18:09:00Z,claude,launchready,result,Finished in its thread
+2026-12-06T18:09:00Z,claude,launchready,status,done
+2026-12-06T18:09:00Z,will,launchready,status,checked
+2026-12-06T18:32:00Z,claude,hybrids,result,Finished in its thread
+2026-12-06T18:32:00Z,claude,hybrids,status,done
+2026-12-06T18:32:00Z,will,hybrids,status,checked
+2026-12-06T19:32:00Z,will,fresheyes,title,Fold in fresh-eyes reviews from Habitat
+2026-12-06T19:32:00Z,will,fresheyes,area,launch
+2026-12-06T19:32:00Z,will,fresheyes,guild,rivet
+2026-12-06T19:32:00Z,claude,fresheyes,status,running
+2026-12-06T19:32:00Z,claude,fresheyes,owner,claude
+2026-12-06T19:48:00Z,claude,consolidate,result,Finished in its thread with PR 112
+2026-12-06T19:48:00Z,claude,consolidate,status,done
+2026-12-07T00:18:00Z,claude,semimprove,result,Finished in its thread
+2026-12-07T00:18:00Z,claude,semimprove,status,done
+2026-12-07T00:18:00Z,will,semimprove,status,checked
+2026-12-07T00:18:00Z,will,semimprove,after,bimodules
+2026-12-07T00:19:00Z,claude,bidash,result,Finished in its thread
+2026-12-07T00:19:00Z,claude,bidash,status,done
+2026-12-07T00:19:00Z,will,bidash,status,checked
+2026-12-07T00:19:00Z,will,bidash,after,roundtrip
+2026-12-07T01:45:00Z,will,readme,title,Refresh the README for launch
+2026-12-07T01:45:00Z,will,readme,area,launch
+2026-12-07T01:45:00Z,will,readme,guild,bramble
+2026-12-07T01:45:00Z,claude,readme,status,running
+2026-12-07T01:45:00Z,claude,readme,owner,claude
+2026-12-07T01:45:00Z,claude,readme,link,pr:163
+2026-12-07T01:45:00Z,will,purge,title,Prepare repo description and history purge plan
+2026-12-07T01:45:00Z,will,purge,area,launch
+2026-12-07T01:45:00Z,will,purge,guild,rivet
+2026-12-07T01:45:00Z,claude,purge,status,running
+2026-12-07T01:45:00Z,claude,purge,owner,claude
+2026-12-07T01:49:00Z,claude,purge,needs,will
+2026-12-07T01:49:00Z,claude,purge,ask,"Paste the repo description, website and topics on GitHub (the About gear). Only your account can change repo settings."
+2026-12-07T01:49:00Z,claude,purge,options,Done|Later
+2026-12-07T01:49:00Z,claude,purgego,title,Purge old history from the repo
+2026-12-07T01:49:00Z,claude,purgego,area,launch
+2026-12-07T01:49:00Z,claude,purgego,guild,rivet
+2026-12-07T01:49:00Z,claude,purgego,status,open
+2026-12-07T01:49:00Z,claude,purgego,after,purge
+2026-12-07T01:49:00Z,claude,purgego,needs,will
+2026-12-07T01:49:00Z,claude,purgego,ask,"Tested on a full copy: 546 to 521 MiB, master identical, 0 forks. Stripping old GIF and video versions too gets 265 MiB but breaks images on old commits."
+2026-12-07T01:49:00Z,claude,purgego,options,Purge now|Purge and strip old media|Not yet
+2026-12-07T01:49:00Z,will,purgego,after,purge
+2026-12-07T01:50:00Z,claude,purge,blocked_on,Will
+2026-12-07T01:50:00Z,claude,purge,status,blocked
+2026-12-07T02:49:00Z,claude,handover,result,Finished in its thread
+2026-12-07T02:49:00Z,claude,handover,status,done
+2026-12-07T03:23:00Z,will,reports,title,Plan modules that turn requirements into dashboards
+2026-12-07T03:23:00Z,will,reports,area,bi
+2026-12-07T03:23:00Z,will,reports,guild,bramble
+2026-12-07T03:23:00Z,claude,reports,status,running
+2026-12-07T03:23:00Z,claude,reports,owner,claude
+2026-12-07T03:23:00Z,claude,reports,link,pr:127
+2026-12-07T03:23:00Z,will,histories,title,Write daily Habitat histories
+2026-12-07T03:23:00Z,will,histories,area,team
+2026-12-07T03:23:00Z,will,histories,guild,ember
+2026-12-07T03:23:00Z,claude,histories,status,running
+2026-12-07T03:23:00Z,claude,histories,owner,claude
+2026-12-07T03:30:00Z,will,broader,title,Find what existing code could serve more broadly
+2026-12-07T03:30:00Z,will,broader,area,ideas
+2026-12-07T03:30:00Z,will,broader,guild,wick
+2026-12-07T03:30:00Z,claude,broader,status,running
+2026-12-07T03:30:00Z,claude,broader,owner,claude
+2026-12-07T03:37:00Z,claude,broader,result,Finished in its thread
+2026-12-07T03:37:00Z,claude,broader,status,done
+2026-12-07T03:51:00Z,will,credits,title,Bring credited artists' songs into Groovy
+2026-12-07T03:51:00Z,will,credits,area,groovy
+2026-12-07T03:51:00Z,will,credits,guild,skye
+2026-12-07T03:51:00Z,claude,credits,status,running
+2026-12-07T03:51:00Z,claude,credits,owner,claude
+2026-12-07T04:22:00Z,will,games,title,Design games built on DERPYBase data
+2026-12-07T04:22:00Z,will,games,area,ideas
+2026-12-07T04:22:00Z,will,games,guild,skye
+2026-12-07T04:22:00Z,claude,games,status,running
+2026-12-07T04:22:00Z,claude,games,owner,claude
+2026-12-07T04:26:00Z,will,carbon,title,Build Carbon's four things made of data
+2026-12-07T04:26:00Z,will,carbon,area,ideas
+2026-12-07T04:26:00Z,will,carbon,guild,skye
+2026-12-07T04:26:00Z,claude,carbon,status,running
+2026-12-07T04:26:00Z,claude,carbon,owner,claude
+2026-12-07T04:26:00Z,claude,carbon,link,pr:130
+2026-12-07T04:26:00Z,claude,carbon,link,pr:131
+2026-12-07T04:26:00Z,claude,carbon,link,pr:133
+2026-12-07T04:26:00Z,claude,carbon,link,pr:134
+2026-12-07T05:12:00Z,claude,musictoy,result,Finished in its thread
+2026-12-07T05:12:00Z,claude,musictoy,status,done
+2026-12-07T05:12:00Z,will,musictoy,status,checked
+2026-12-07T05:23:00Z,claude,carbon,result,Finished in its thread with PR 134
+2026-12-07T05:23:00Z,claude,carbon,status,done
+2026-12-07T05:54:00Z,will,adapt,title,Make Studio's UX adapt to the task
+2026-12-07T05:54:00Z,will,adapt,area,studio
+2026-12-07T05:54:00Z,will,adapt,guild,skye
+2026-12-07T05:54:00Z,claude,adapt,status,running
+2026-12-07T05:54:00Z,claude,adapt,owner,claude
+2026-12-07T05:54:00Z,claude,adapt,link,pr:152
+2026-12-07T05:54:00Z,claude,adapt,step,Workspace as rows
+2026-12-07T05:54:00Z,claude,adapt,step,Seven gates
+2026-12-07T05:54:00Z,claude,adapt,step,Work styles as whole interfaces
+2026-12-07T05:54:00Z,claude,adapt,step,Radial and controller menus
+2026-12-07T05:54:00Z,claude,adapt,step,Movable snapping panels
+2026-12-07T05:54:00Z,claude,adapt,step,Try with people
+2026-12-07T06:19:00Z,will,clips,title,Re-record all clips with the adaptive interface
+2026-12-07T06:19:00Z,will,clips,area,launch
+2026-12-07T06:19:00Z,will,clips,guild,skye
+2026-12-07T06:19:00Z,claude,clips,status,running
+2026-12-07T06:19:00Z,claude,clips,owner,claude
+2026-12-07T07:54:00Z,will,library,title,Build a library of external datasets
+2026-12-07T07:54:00Z,will,library,area,data
+2026-12-07T07:54:00Z,will,library,guild,wick
+2026-12-07T07:54:00Z,claude,library,status,running
+2026-12-07T07:54:00Z,claude,library,owner,claude
+2026-12-07T07:54:00Z,claude,library,link,pr:169
+2026-12-07T07:54:00Z,claude,library,step,Datasets as rows
+2026-12-07T07:54:00Z,claude,library,step,Taxonomy tree
+2026-12-07T07:54:00Z,claude,library,step,Creator credits
+2026-12-07T07:54:00Z,claude,library,step,Playlist and drum kits
+2026-12-07T07:54:00Z,claude,library,step,Merge PR 169
+2026-12-07T07:59:00Z,claude,communities,result,Finished in its thread
+2026-12-07T07:59:00Z,claude,communities,status,done
+2026-12-07T07:59:00Z,will,communities,status,checked
+2026-12-07T07:59:00Z,claude,approvals,result,Finished in its thread with PR 107
+2026-12-07T07:59:00Z,claude,approvals,status,done
+2026-12-07T07:59:00Z,will,approvals,after,vms
+2026-12-07T08:26:00Z,will,approvals,note,Security and approvals wait until portable DERPYBase is installed on our own boxes
+2026-12-07T08:26:00Z,will,approvals,after,grandma
+2026-12-07T09:12:00Z,claude,games,result,Finished in its thread
+2026-12-07T09:12:00Z,claude,games,status,done
+2026-12-07T09:12:00Z,will,games,after,musictoy
+2026-12-07T11:27:00Z,claude,histories,result,Finished in its thread
+2026-12-07T11:27:00Z,claude,histories,status,done
+2026-12-07T12:19:00Z,claude,reports,result,Finished in its thread with PR 127
+2026-12-07T12:19:00Z,claude,reports,status,done
+2026-12-07T12:19:00Z,will,reports,after,bimodules
+2026-12-07T15:10:00Z,claude,fresheyes,result,Finished in its thread
+2026-12-07T15:10:00Z,claude,fresheyes,status,done
+2026-12-07T15:10:00Z,will,fresheyes,status,checked
+2026-12-07T16:32:00Z,will,tighten,title,Run a final team tightening pass
+2026-12-07T16:32:00Z,will,tighten,area,launch
+2026-12-07T16:32:00Z,will,tighten,guild,rivet
+2026-12-07T16:32:00Z,claude,tighten,status,running
+2026-12-07T16:32:00Z,claude,tighten,owner,claude
+2026-12-07T17:06:00Z,will,rogers,title,Add a Mister Rogers test for what good is
+2026-12-07T17:06:00Z,will,rogers,area,team
+2026-12-07T17:06:00Z,will,rogers,guild,ember
+2026-12-07T17:06:00Z,claude,rogers,status,running
+2026-12-07T17:06:00Z,claude,rogers,owner,claude
+2026-12-07T17:06:00Z,claude,rogers,link,pr:164
+2026-12-07T17:27:00Z,claude,rogers,result,Finished in its thread with PR 164
+2026-12-07T17:27:00Z,claude,rogers,status,done
+2026-12-07T17:27:00Z,claude,rogers,needs,will
+2026-12-07T17:27:00Z,claude,rogers,ask,PR 164 Good Humans and the kindergarten test is ready. Merge it?
+2026-12-07T17:27:00Z,claude,rogers,options,Merge|Changes first|Later
+2026-12-07T20:23:00Z,claude,readme,needs,will
+2026-12-07T20:23:00Z,claude,readme,ask,Should the music-first rewind video (2 min 21 s) replace the README Groovy clip?
+2026-12-07T20:23:00Z,claude,readme,options,Replace|Keep current
+2026-12-07T20:25:00Z,claude,readme,blocked_on,Will
+2026-12-07T20:25:00Z,claude,readme,status,blocked
+2026-12-07T20:25:00Z,will,readme,after,clips
+2026-12-07T21:07:00Z,will,byom,title,Make it easy to bring your own AI model
+2026-12-07T21:07:00Z,will,byom,area,models
+2026-12-07T21:07:00Z,will,byom,guild,bramble
+2026-12-07T21:07:00Z,claude,byom,status,running
+2026-12-07T21:07:00Z,claude,byom,owner,claude
+2026-12-07T21:07:00Z,claude,byom,link,pr:172
+2026-12-07T21:51:00Z,claude,tighten,result,Finished in its thread
+2026-12-07T21:51:00Z,claude,tighten,status,done
+2026-12-07T21:51:00Z,will,tighten,status,checked
+2026-12-07T22:10:00Z,claude,smallmodels,result,Finished in its thread with PR 168
+2026-12-07T22:10:00Z,claude,smallmodels,status,done
+2026-12-07T22:10:00Z,claude,library,needs,will
+2026-12-07T22:10:00Z,claude,library,ask,"PR 169 credits the artists and drum-kit makers (13 songs, 2 Bach chorales, 6 kits). Merge it?"
+2026-12-07T22:10:00Z,claude,library,options,Merge|Changes first|Later
+2026-12-07T22:16:00Z,claude,byom,blocked_on,PR 172 checks are failing; the owner fixes them before review
+2026-12-07T22:16:00Z,claude,byom,status,blocked
+2026-12-07T22:16:00Z,will,byom,after,smallmodels
+2026-12-07T22:22:00Z,claude,library,blocked_on,Will
+2026-12-07T22:22:00Z,claude,library,status,blocked
+2026-12-07T22:22:00Z,will,library,after,synthetic
+2026-12-07T22:22:00Z,claude,library,stepdone,Datasets as rows
+2026-12-07T22:22:00Z,claude,library,stepdone,Taxonomy tree
+2026-12-07T22:22:00Z,claude,library,stepdone,Creator credits
+2026-12-07T22:22:00Z,claude,library,stepdone,Playlist and drum kits
+2026-12-07T22:36:00Z,claude,clips,result,Finished in its thread
+2026-12-07T22:36:00Z,claude,clips,status,done
+2026-12-07T22:36:00Z,will,clips,after,adapt
+2026-12-07T22:36:00Z,will,clips,after,animreadme
+2026-12-07T22:46:00Z,will,grandma,title,Make portable DERPYBase install grandma-easy
+2026-12-07T22:46:00Z,will,grandma,area,team
+2026-12-07T22:46:00Z,will,grandma,guild,ember
+2026-12-07T22:46:00Z,claude,grandma,status,running
+2026-12-07T22:46:00Z,claude,grandma,owner,claude
+2026-12-07T22:46:00Z,claude,grandma,link,pr:174
+2026-12-07T22:46:00Z,claude,grandma,step,Agent-safe install
+2026-12-07T22:46:00Z,claude,grandma,step,derpy connect
+2026-12-07T22:46:00Z,claude,grandma,step,derpy agents
+2026-12-07T22:46:00Z,claude,grandma,step,Try it on both boxes
+2026-12-07T23:10:00Z,claude,credits,result,Finished in its thread
+2026-12-07T23:10:00Z,claude,credits,status,done
+2026-12-07T23:10:00Z,claude,credits,needs,will
+2026-12-07T23:10:00Z,claude,credits,ask,Groovy songs by other artists: review the credit card and the pop-up facts.
+2026-12-07T23:10:00Z,claude,credits,options,Looks good|Changes first
+2026-12-07T23:10:00Z,will,credits,after,library
+2026-12-07T23:10:00Z,will,credits,after,musictoy
+2026-12-07T23:28:00Z,will,adapt,after,feel
+2026-12-07T23:28:00Z,claude,adapt,stepdone,Workspace as rows
+2026-12-07T23:28:00Z,claude,adapt,stepdone,Seven gates
+2026-12-07T23:28:00Z,claude,adapt,stepdone,Work styles as whole interfaces
+2026-12-07T23:28:00Z,claude,adapt,stepdone,Radial and controller menus
+2026-12-07T23:28:00Z,claude,adapt,stepdone,Movable snapping panels
+2026-12-07T23:29:00Z,will,tasks,title,Build a far better task and work UX
+2026-12-07T23:29:00Z,will,tasks,area,team
+2026-12-07T23:29:00Z,will,tasks,guild,skye
+2026-12-07T23:29:00Z,claude,tasks,status,running
+2026-12-07T23:29:00Z,claude,tasks,owner,claude
+2026-12-07T23:29:00Z,will,grandma,after,handover
+2026-12-07T23:29:00Z,will,tasks,after,grandma
+2026-12-07T23:29:00Z,claude,tasks,step,Read what we use now
+2026-12-07T23:29:00Z,claude,tasks,step,Gamer-check best-of task interfaces
+2026-12-07T23:29:00Z,claude,tasks,step,Tasks as rows
+2026-12-07T23:29:00Z,claude,tasks,step,Seed with our real work
+2026-12-07T23:29:00Z,claude,tasks,step,Build the page
+2026-12-07T23:29:00Z,claude,tasks,step,Browser tests and gamer check
+2026-12-07T23:29:00Z,claude,tasks,step,Draft PR
+2026-12-07T23:29:00Z,claude,tasks,stepdone,Read what we use now
+2026-12-07T23:29:00Z,claude,tasks,stepdone,Gamer-check best-of task interfaces
+2026-12-07T23:29:00Z,claude,grandma,stepdone,Agent-safe install

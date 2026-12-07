@@ -160,7 +160,8 @@ def main():
     # who made each song (songs/credits.csv) and things worth knowing about them (songs/facts.csv, one source a fact)
     credits = 'null'
     if os.path.exists(os.path.join(HERE, 'songs', 'credits.csv')) and not os.environ.get('LOFT_ROWS'):
-        credits = js({'credits': table(os.path.join(HERE, 'songs', 'credits.csv'))[1], 'facts': table(os.path.join(HERE, 'songs', 'facts.csv'))[1]})
+        credits = js({'credits': table(os.path.join(HERE, 'songs', 'credits.csv'))[1], 'facts': table(os.path.join(HERE, 'songs', 'facts.csv'))[1],
+                      'quotes': table(os.path.join(HERE, 'songs', 'quotes.csv'))[1] if os.path.exists(os.path.join(HERE, 'songs', 'quotes.csv')) else []})
     page = rd(os.path.join(HERE, 'page.html'))
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),

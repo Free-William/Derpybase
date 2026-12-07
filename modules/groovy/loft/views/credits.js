@@ -9,7 +9,11 @@
 'use strict';
 (function(){
 const LOFT = window.LOFT, D = window.LOFT_CREDITS; if (!LOFT || !D || !D.credits || !D.credits.length) return;
-const h = LOFT.h, by = id => D.credits.find(c => c.song === id), factsOf = id => D.facts.filter(f => f.song === id);
+const h = LOFT.h, by = id => D.credits.find(c => c.song === id), quotes = D.quotes || [],
+  // what pops up about a song: its facts, and what listeners said about it in their own words, turn and turn about
+  factsOf = id => { const F = D.facts.filter(f => f.song === id), Q = quotes.filter(q => q.song === id).map(q => ({song: id, quote: q.quote, who: q.who, source: q.source})), out = [];
+    for (let i = 0; i < Math.max(F.length, Q.length); i++){ if (F[i]) out.push(F[i]); if (Q[i]) out.push(Q[i]); } return out; },
+  say = (box, f, lead) => { box.textContent = ''; if (!f) return; if (f.quote) box.append(h('q', {text: f.quote}), ' ' + f.who + '. ', link('Source', f.source)); else box.append(h('b', {text: lead}), f.fact + ' ', link('Source', f.source)); };
 // which credited song is the song right now: the one whose channels are exactly the channels here
 function now(){ const S = (LOFT.songs && LOFT.songs.all) || [], here = LOFT.R.channels.map(c => c.channel).join('|');
   const s = S.find(s => by(s.song) && s.rows.channels.map(c => c.channel).join('|') === here && s.rows.notes.length === LOFT.R.notes.length); return s ? by(s.song) : null; }
@@ -27,7 +31,7 @@ function close(){ if (el){ el.remove(); el = null; } clearTimeout(hideT); }
 function show(o){ o = o || {}; const c = o.song ? by(o.song) : now(); close();
   if (!c){ LOFT.toast && LOFT.toast('This song was written here, by the people and agents the README names'); return null; }
   const F = factsOf(c.song), i = at[c.song] = ((at[c.song] == null ? -1 : at[c.song]) + 1) % Math.max(1, F.length), fact = F[i];
-  const factEl = h('p.cr-fact', {'aria-live': 'polite'}), put = f => { factEl.textContent = ''; if (!f) return; factEl.append(h('b', {text: 'Did you know? '}), f.fact + ' ', link('Source', f.source)); };
+  const factEl = h('p.cr-fact', {'aria-live': 'polite'}), put = f => say(factEl, f, 'Did you know? ');
   put(fact);
   el = h('aside.cr-card' + (o.brief ? '.cr-brief' : ''), {role: 'dialog', 'aria-label': 'Who made this song', 'data-song': c.song},
     h('div.cr-top', {}, cover(c),
@@ -35,7 +39,7 @@ function show(o){ o = o || {}; const c = o.song ? by(o.song) : now(); close();
       h('button.cr-x', {type: 'button', 'aria-label': 'Close', text: '×', onclick: close})),
     o.brief ? null : h('p.cr-cheer', {text: c.cheer}), factEl,
     o.brief ? null : h('div.cr-links', {}, link('Hear and get the original', c.source_url), c.artist_url && c.artist_url !== c.source_url ? link('The artist\'s own words', c.artist_url) : null, link('Licence: ' + c.licence, c.licence_url),
-      F.length > 1 ? h('button', {type: 'button', text: 'Another fact', onclick: () => { at[c.song] = (at[c.song] + 1) % F.length; put(F[at[c.song]]); }}) : null),
+      F.length > 1 ? h('button', {type: 'button', text: 'Another one', onclick: () => { at[c.song] = (at[c.song] + 1) % F.length; put(F[at[c.song]]); }}) : null),
     o.brief ? null : h('p.cr-changes', {text: c.changes}));
   (document.querySelector('.lf-app') || document.body).appendChild(el); if (o.brief) hideT = setTimeout(close, 9000); return el; }
 // the Browser's "Who made this?" and the artist under each song's name
@@ -52,10 +56,10 @@ const SPOTS = [[.62, .12], [.08, .55], [.55, .6], [.1, .1]]; let popEl = null, p
 function unpop(){ if (popEl){ popEl.remove(); popEl = null; } clearTimeout(popT); }
 function pop(){ const c = now(); unpop(); if (!c) return null; const F = factsOf(c.song); if (!F.length) return null; const i = at[c.song] = ((at[c.song] == null ? -1 : at[c.song]) + 1) % F.length, f = F[i];
   const host = CHARTS.map(id => document.querySelector('#lf-' + id + ' .lf-panel-b')).find(e => e && e.getBoundingClientRect().height > 60) || document.querySelector('.lf-app'), r = host.getBoundingClientRect(), sp = SPOTS[popN++ % SPOTS.length];
-  popEl = h('div.cr-pop', {role: 'note', 'data-song': c.song}, cover(c, 30), h('p', {}, h('b', {text: c.artist + ': '}), f.fact + ' ', link('Source', f.source)));
+  const body = h('p'); say(body, f, c.artist + ': '); popEl = h('div.cr-pop', {role: 'note', 'data-song': c.song}, cover(c, 30), body);
   popEl.style.left = Math.round(Math.min(innerWidth - 320, Math.max(8, r.left + sp[0] * r.width))) + 'px'; popEl.style.top = Math.round(Math.min(innerHeight - 120, Math.max(8, r.top + sp[1] * Math.max(120, r.height)))) + 'px';
   document.body.appendChild(popEl); popT = setTimeout(unpop, 7000); return popEl; }
-LOFT.credits = {all: D.credits, facts: D.facts, by, now, show, close, ask, pop, unpop, badges};
+LOFT.credits = {all: D.credits, facts: D.facts, quotes, factsOf, by, now, show, close, ask, pop, unpop, badges};
 let last = '';
 LOFT.on('change', () => { const c = now(), id = c ? c.song : ''; if (id !== last){ last = id; unpop(); if (c) show(); else close(); } badges(); });
 LOFT.on('panel', badges); LOFT.on('ready', badges);

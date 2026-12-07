@@ -163,3 +163,33 @@ duplicates. Those hand-written buttons are the natural next thing to turn into r
 
 Evidence: `node adapt/test_tabs.js` (24 checks). Not covered: the other tabs, per-tile tools, and the parity probe on
 Flows (the probe's tasks are Build's).
+
+## Start from a source
+
+Will, 2026-12-07: "add an option in the studio to just choose a data source and then have the experience build
+contextually from that source." `source.js` does that for the store Studio has loaded.
+
+- **The picker** (top of the Tools bar, the welcome card, or `?source=pick`) lists the store's tables that have built
+  fields. Each card is a small picture of its fields (a dot per measure, a square per dimension), says what one row
+  is, and says what it would start with before you pick it. A table that no built measure reaches is listed, says
+  so, and refuses.
+- **Picking one** makes a first view from the table's own fields (a plain measure before a ratio, by month where a
+  date fits, never by a person key or a restricted field), groups the field list by table, turns on Focus, and puts
+  a line beside the chart with up to four next fields from the same source that fit the view. A table of dimensions
+  (Provider, Payer) starts from a measure that can be cut by it. What "fits" is the page's own `dimOK`, so a start
+  cannot make a view the page would refuse.
+- **Then the workspace adapts as usual**: the rule engine reads the view the start made and fills the strip.
+- **One ledger entry** holds the whole start, and undoing it puts back the view, the field list and the workspace.
+  Build's own Undo steps the view back too.
+- `starts.csv` holds the four steps (fields, view, workspace, next); removing a row turns that step off.
+- **Other modules can add sources**: `ADAPT.source.add({source, title, grain, about, kinds, start()})`. The `kinds`
+  become signals (value 1) while that source is current, so a rule like `taxon>=1` can bring that module's tools
+  forward. The page also fires `adapt:source` with `{source, kinds}`.
+
+Evidence: `node adapt/test_source.js` (34 checks) and `node adapt/mutations_source.js` (12 rule breaks, each caught).
+One gap in the checks: in this store Month fits every measure, so "the first dimension must fit the measure" is only
+exercised by the tables of dimensions. A store where a date does not fit would test it properly.
+
+What this is not yet: Studio holds one store, so the sources are that store's tables. Choosing between whole
+datasets (hotel bookings, energy, the species library) needs a store that can be swapped in the page, and
+`ADAPT.source.add` is the hook for it.

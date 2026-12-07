@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Rowdy Loft: Studio's room through the feel layer's look variables, so every Studio theme recolours it. The shell is
+/* Groovy Loft: Studio's room through the feel layer's look variables, so every Studio theme recolours it. The shell is
    a fixed frame: a header, a browser on the left, the arrangement, and a dock of tabbed panels whose height you drag.
    Track, pattern and strip colours are data and stay as they are. Each view adds its own sheet in views/. */
 *{box-sizing:border-box}

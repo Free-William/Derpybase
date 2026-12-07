@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Rowdy Loft, the browser: a tree whose folders are tables. Colours come from the rows where a row has one. */
+/* Groovy Loft, the browser: a tree whose folders are tables. Colours come from the rows where a row has one. */
 .br-body.lf-panel-b{padding:8px 6px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .lf-panel input.br-search{flex:none;width:100%;min-height:30px;padding:4px 8px;border-radius:8px}
 .br-count{flex:none;margin:0;min-height:0}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft, the Instrument panel: a sampler drawn from rows. The wave is the sample's partials rows rendered by the
+// Groovy Loft, the Instrument panel: a sampler drawn from rows. The wave is the sample's partials rows rendered by the
 // core; the flags on it are a zones row's start and end; the recipe is the partials rows as bars you can drag; each
 // envelope picture is four params rows (attack, decay, sustain, release) with handles; the filter curve is computed
 // from the cutoff, resonance and shape rows; the effects are the channel strip's inserts rows; the keyboard plays the
@@ -217,7 +217,7 @@ L.view('instrument', body => {
       onclick: () => { voiceTrack = null; inst = i.instrument; zoneN = null; L.select('instrument', inst); FEEL.play('tab'); refresh(true); }, onfocus: () => L.lens({table: 'instruments', key: 'instrument=' + i.instrument, col: 'channel', value: i.channel, note: i.kind})}, h('i'), i.name); }));
     const top = h('div.in-top', {}, pick); root.appendChild(top);
     if (voiceTrack){ const c = L.find('channels', {channel: voiceTrack}), s = c && L.find('sounds', {sound: c.sound});
-      root.appendChild(h('div.in-voice', {role: 'note'}, h('h3', {text: (c ? c.name : voiceTrack) + ' has no sampler'}), h('p', {}, 'It is played by one of Rowdy\'s own synthesised voices: the sounds row ', h('b', {text: c ? c.sound : '?'}), s ? ' (' + s.name + ', voice "' + s.voice + '": ' + s.about + ').' : '.', ' Its dials are the tones rows in Rowdy. Pick an instrument above to see a sampler.'),
+      root.appendChild(h('div.in-voice', {role: 'note'}, h('h3', {text: (c ? c.name : voiceTrack) + ' has no sampler'}), h('p', {}, 'It is played by one of Groovy\'s own synthesised voices: the sounds row ', h('b', {text: c ? c.sound : '?'}), s ? ' (' + s.name + ', voice "' + s.voice + '": ' + s.about + ').' : '.', ' Its dials are the tones rows in Groovy. Pick an instrument above to see a sampler.'),
         s ? h('div.lf-tablewrap', {}, h('table.lf-table', {}, h('thead', {}, h('tr', {}, L.COLS.sounds.map(k => h('th', {scope: 'col', text: k})))), h('tbody', {}, h('tr', {}, L.COLS.sounds.map(k => h('td', {text: s[k]})))))) : null)); return; }
     if (!I()){ root.appendChild(h('p.lf-hint', {text: 'There are no instruments rows.'})); return; }
     const it = I(), ch = L.find('channels', {channel: it.channel}); top.appendChild(h('span.in-what', {}, 'plays the ', h('b', {text: ch.name}), ' channel'));

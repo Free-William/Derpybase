@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft's arrangement and browser, checked in a real browser on a page built with only those two views. Each
+// Groovy Loft's arrangement and browser, checked in a real browser on a page built with only those two views. Each
 // check has its known-bad case beside it: a move that must write one edit sits next to an overlapping move that must
 // write none. Run: node modules/rowdy/loft/views/test_arrange.js
 'use strict';

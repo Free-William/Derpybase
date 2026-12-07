@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Rowdy Loft: how its first rows were made (run once; the rows are edited by hand and by the page after that).
+"""Groovy Loft: how its first rows were made (run once; the rows are edited by hand and by the page after that).
 
     python3 modules/rowdy/loft/seed.py            -> modules/rowdy/loft/rows/*.csv
 
-It reads Rowdy's own rows (../rows) and writes the Loft's tables beside them: two more channels played by sampler
+It reads Groovy's own rows (../rows) and writes the Loft's tables beside them: two more channels played by sampler
 instruments, two more patterns, a 32-bar arrangement of clips, a mixer of strips with group and send buses joined by
 route rows, insert effects, instruments whose samples are recipes of partials, a tall table of every dial's value and
 the control rows the panels are drawn from. Running it again overwrites hand edits, so it refuses unless --force.

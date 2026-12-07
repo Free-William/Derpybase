@@ -76,13 +76,24 @@ GAPMINDER.ORG, CC-BY LICENSE*.
 
 ## The people who make the art
 
+**The playlist and sample kits** (`rows/tracks.csv`) are built only from featured creators: 13 songs (Kevin MacLeod,
+Ketsa, Josh Woodward, HoliznaCC0, Komiku), two Bach chorales from the music21 corpus, and six drum kits for Groovy
+(Karoryfer Samples' CC0 kits and the DrumGizmo team's CC BY kits). Each row carries the exact credit line and the page
+it lives on; no audio is stored. `creators.gate_track` refuses a track whose creator isn't featured, whose licence we
+can't use or differs from the creator row, or whose page isn't https (or a library `dataset:`). The same rows are a
+prebuilt data set, `data/examples/playlist` (tables, semantic layer, holds), that Studio and Savant read like the other
+examples.
+
 For music, art and games, the library ranks sources by the people behind them, and in two passes:
 
 - **Loved and shared**: what people demonstrably love and pass around, by counted signals (`rows/signals.csv`: itch.io
   ratings and comments, Free Music Archive favourites, downloads and plays, plays inside videos people made). Each count
   is a row in `rows/observations.csv` with the page it came from and the date.
 - **Lift-up**: creators with less reach (under `lift_reach_max` in `rows/settings.csv`, or unmeasured for a solo
-  creator) whom the people who find them love (at least `lift_love_min`).
+  creator) whom the people who find them love (at least `lift_love_min`). `loved_reach_min` equals `lift_reach_max`,
+  so nobody falls between the two passes.
+- **Welcome, love not counted yet**: creators who said yes but whose love we haven't found a count for (two sample
+  library makers so far). They are featured and credited; an observation row moves them up.
 
 The general rule is three rows in `rows/creator_rules.csv`: include anyone who has already put themselves out there in
 a way that fits (C1); leave out anyone who fails the Mister Rogers test, demeaning or dehumanising people (C2, using

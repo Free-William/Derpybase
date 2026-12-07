@@ -5,3 +5,4 @@ fma_favorites,love,favorites,50,Free Music Archive favorites on a release
 fma_downloads,love,downloads,5000,Free Music Archive downloads of a release: people taking the music home
 fma_plays,reach,plays,,Free Music Archive plays of a release
 short_video_plays,reach,plays,,Plays inside short videos people made and shared (as reported by a cited source)
+github_stars,love,stars,100,Stars on the repository a free library ships from: people bookmarking it to use again

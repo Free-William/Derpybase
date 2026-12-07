@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowyard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*ROWYARD_CSS*/
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Rowyard</h1>
+  <p class="tag">A factory yard where every item on the belt is a row, and every machine is a sentence you can reword.</p>
+  <div class="toggles">
+    <button class="btn" id="sound" aria-pressed="false">Sound is off</button>
+    <button class="btn" id="calm" aria-pressed="false">Less motion</button>
+  </div>
+</header>
+<nav id="levels" aria-label="Levels"></nav>
+<main>
+  <div class="yard">
+    <section class="card brief">
+      <h2 id="ltitle"></h2>
+      <p id="lbrief"></p>
+      <details id="hintbox"><summary>Hint</summary><p id="lhint"></p></details>
+    </section>
+    <div id="tools" role="toolbar" aria-label="Tools"></div>
+    <div id="boardwrap"><div id="board" role="group" aria-label="The yard"></div><canvas id="fx" aria-hidden="true"></canvas></div>
+    <div class="runbar">
+      <button class="btn primary" id="run">Run the delivery</button>
+      <button class="btn" id="next" hidden>Next level</button>
+      <button class="btn" id="undo">Undo</button>
+      <button class="btn" id="redo">Redo</button>
+      <button class="btn" id="replay">Replay my build</button>
+      <button class="btn" id="clear">Clear my build</button>
+      <span id="edits"></span>
+    </div>
+    <p id="caption" role="status" aria-live="polite"></p>
+    <section class="card" id="inspector" aria-label="The selected square"></section>
+  </div>
+  <aside class="side">
+    <section class="card" id="orderbox"><h3>The order, and what arrived</h3><div class="tabs" id="dtabs"></div><div id="order"></div><div id="lineage"></div></section>
+    <section class="card" id="yardbox"><h3>Holding yard</h3><div id="held"></div></section>
+    <section class="card" id="dictbox"><h3>Dictionary</h3><div id="dict"></div></section>
+    <section class="card" id="rowsbox"><details><summary>My build as rows</summary>
+      <textarea id="csv" spellcheck="false" aria-label="My build as CSV rows"></textarea>
+      <div class="insbtns"><button class="btn" id="copy">Copy</button><button class="btn" id="load">Load these rows</button></div></details></section>
+  </aside>
+</main>
+<div id="menu" role="menu" hidden></div>
+<script>
+/*ROWYARD_CORE*/
+</script>
+<script>
+window.ROWYARD_ROWS = /*ROWYARD_ROWS*/;
+</script>
+<script>
+/*ROWYARD_JS*/
+</script>
+</body>
+</html>

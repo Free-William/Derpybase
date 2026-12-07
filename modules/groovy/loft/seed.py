@@ -233,7 +233,7 @@ def main():
     ctl('song', '', 'bpm', 'number', 'Tempo', 40, 240, 1, 'bpm', 'lin', 'Beats a minute; a step is a sixteenth note')
     ctl('song', '', 'swing', 'knob', 'Swing', 50, 75, 1, '%', 'lin', 'Delays every second sixteenth, from 50% (straight) to 75%')
     ctl('song', '', 'humanize', 'knob', 'Humanize', 0, 1, .05, '', 'lin', 'A small, seeded wobble in timing and velocity')
-    ctl('song', '', 'volume', 'knob', 'Volume', 0, 1, .01, '', 'lin', 'The whole mix')
+    ctl('song', '', 'volume', 'knob', 'Volume', 0, 1, .01, '', 'lin', 'The whole mix. Above 1 it lifts a quiet mix')
     write('controls', ['panel', 'section', 'param', 'kind', 'label', 'lo', 'hi', 'step', 'unit', 'curve', 'options', 'tip', 'order'], C)
 
     # ---- automation: a dial that moves with the song is points on a line

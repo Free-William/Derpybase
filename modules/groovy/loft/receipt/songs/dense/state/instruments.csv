@@ -1,0 +1,3 @@
+instrument,name,kind,channel
+pluck_inst,Pluck,sampler,pluck
+bell_inst,Bell,sampler,bell

@@ -124,8 +124,9 @@ def main():
     needs = [l.strip() for l in rd(needs_path).splitlines() if l.strip() and not l.startswith('#')] if os.path.exists(needs_path) else []
     extra_js = '\n'.join('// %s, unchanged\n%s' % (n, safe(rd(os.path.join(UX, n)))) for n in needs if n.endswith('.js'))
     extra_css = '\n'.join(rd(os.path.join(UX, n)) for n in needs if n.endswith('.css'))
+    extra_js += '\n// Groovy\'s score reader (modules/groovy/musicxml.js), unchanged\n' + safe(rd(os.path.join(HERE, '..', 'musicxml.js')))
     # the build by prompts (receipt/): the empty studio, the prompts as they were written down, and each accepted step's rows
-    rc, run = os.path.join(HERE, 'receipt'), 'null'
+    rc, run = os.path.join(HERE, 'receipt', 'talk'), 'null'   # the second script, built by talking (the first, receipt/prompts.md, stays as it was run)
     if os.path.isdir(os.path.join(rc, 'steps')) and not os.environ.get('LOFT_ROWS'):
         words = {int(m.group(1)): (m.group(2), ' '.join(m.group(3).split())) for m in
                  re.finditer(r'^(\d+)\. \*\*(.+?)\.\*\* (.*?)(?=\n\n|\Z)', rd(os.path.join(rc, 'prompts.md')).split('## The prompts')[1], re.M | re.S)}
@@ -144,6 +145,17 @@ def main():
         kit = {'remove': [{'table': 'panels', 'where': {'panel': 'rows'}}, {'table': 'panels', 'where': {'panel': 'prompts'}}],
                'add': [{'table': t, 'row': r} for t in empty for r in empty[t]]}
         run = js({'bare': bare, 'kit': kit, 'empty': empty, 'steps': steps})
+    # more songs (receipt/songs/): the rows each song's run left, and the shipped song, for the Browser's list
+    songs, sdir = 'null', os.path.join(HERE, 'receipt', 'songs')
+    if os.path.exists(os.path.join(sdir, 'songs.csv')) and not os.environ.get('LOFT_ROWS'):
+        import csv as _csv
+        keep = ['channels', 'tones', 'patterns', 'notes', 'tracks', 'clips', 'routes', 'inserts', 'instruments', 'samples', 'partials', 'zones', 'automation', 'strips', 'params']
+        out = []
+        for s in _csv.DictReader(open(os.path.join(sdir, 'songs.csv'), encoding='utf-8')):
+            st = os.path.join(sdir, s['song'], 'state')   # a run's state holds whole tables, so they are read as they are
+            src = T if s['song'] == 'first' else {t: table(os.path.join(st, t + '.csv'))[1] for t in keep} if os.path.isdir(st) else None
+            if src: out.append({'song': s['song'], 'title': s['title'], 'about': s['about'], 'rows': {t: src[t] for t in keep}})
+        songs = js(out)
     page = rd(os.path.join(HERE, 'page.html'))
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),
@@ -156,7 +168,7 @@ def main():
         '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
-        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';',
+        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';',
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
     }
     for k, v in parts.items():
@@ -182,7 +194,7 @@ def studio_page():
     S = dict(zip(names, scripts))
     shell = grab('<body>', '<script>').replace('<div class="lf-app">', '<div class="lf-app lf-hosted">', 1)
     add = ('\n<!-- Groovy, as a module in this page (modules/groovy/loft/build.py --studio) -->\n<style>' + styles[-2] + '\n' + styles[-1] + '</style>\n' + shell
-           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
+           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + open(os.path.join(HERE, '..', 'musicxml.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
            + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
     i = studio.rindex('</body>')
     out = os.environ.get('LOFT_STUDIO_OUT') or os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')   # LOFT_STUDIO_OUT: write it elsewhere (the site build)

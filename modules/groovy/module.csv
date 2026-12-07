@@ -1,0 +1,18 @@
+key,value
+id,groovy
+version,0.2.0
+kind,pack
+title,Groovy
+for,"A beat-making toy whose song is rows: sounds, channels, mixer, effects, patterns, notes and song sections as CSV, played with Studio's own synthesised voices"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,groovy.html|Groovy|preview
+command,python3 modules/groovy/build.py
+tests,node modules/groovy/test_page.js && node modules/groovy/test_toyview.js && node modules/groovy/test_scores.js
+status_design,proposed
+status_source,second pass (round two: eight prompts)
+status_run,"197 browser checks (page, after the review fixes), 78 (ToyView, the portable player) and 48 (sheet music and MIDI import/export) pass in a cloud container; not yet listened to by a person"
+audience,user

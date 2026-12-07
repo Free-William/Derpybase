@@ -1,0 +1,7 @@
+{"dataset": {"dataset": "frogid", "title": "FrogID frog call records (2023)", "publisher": "Australian Museum (via TidyTuesday 2025-09-02)",
+  "landing": "https://www.gbif.org/dataset/47c9fee2-619a-481c-a114-386bc4748256",
+  "url": "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-09-02/frogID_data.csv", "format": "csv",
+  "licence": "CC-BY-NC-4.0", "credit": "Rowley JJL & Callaghan CT (2020), The FrogID dataset, ZooKeys 912; Australian Museum", "place": "world",
+  "about": "Expert-checked frog call records from Australian citizen scientists, with the frog's scientific name: a second taxon_name source for the library (GBIF lists the licence as CC BY-NC 4.0)",
+  "found_by": "claude-opus-5.5"},
+ "columns": [{"dataset": "frogid", "column": "scientificName", "kind": "taxon_name", "level": "", "about": ""}]}

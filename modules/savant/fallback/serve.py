@@ -65,7 +65,22 @@ def fields_from_prompt(text):
     return {"fields": fields}
 
 
-def answer(layer, question):
+def avoid_pairs(text):
+    """Lines '- MEASURE by FIELD: reason' under the 'Never group a number by a field ... avoid it with' block."""
+    out, on = {}, False
+    for line in text.splitlines():
+        if re.match(r"\s*never group a number by", line, re.I):
+            on = True
+            continue
+        m = re.match(r"\s*-\s*(\S+)\s+by\s+(\S+?)\s*:\s*(.*)$", line) if on else None
+        if m:
+            out[(m.group(1), m.group(2))] = m.group(3).strip()
+        elif on and line.strip() and not line.strip().startswith("-"):
+            on = False
+    return out
+
+
+def answer(layer, question, avoid=None):
     spec = asker().ask(layer, question)
     if spec["measure"] == "refuse" or not layer["fields"]:
         why = spec.get("why") or "no fields"
@@ -73,10 +88,14 @@ def answer(layer, question):
                 "refusals": ["No measure in this layer fits the question (%s). The savant only builds charts from "
                              "the layer's own fields; a language model may help with this one." % why]}
     cap = {f["subject"]: f["caption"] for f in layer["fields"]}
+    held = None
+    if spec["by"] and (spec["measure"], spec["by"]) in (avoid or {}):
+        held = "Not grouped by %s: %s" % (cap[spec["by"]], avoid[(spec["measure"], spec["by"])])
+        spec = dict(spec, by="")
     tile = {"title": cap[spec["measure"]] + (" by " + cap[spec["by"]] if spec["by"] else ""),
             "rows": [spec["by"]] if spec["by"] else [], "vals": [spec["measure"]],
             "viz": "bars" if spec["by"] else "table", "why": "savant: " + spec.get("why", "")}
-    out = {"title": tile["title"], "tiles": [tile], "refusals": []}
+    out = {"title": tile["title"], "tiles": [tile], "refusals": [held] if held else []}
     if spec["top"]:
         tile["topN"] = max(1, min(50, int(spec["top"])))
         tile["sort"] = "desc"
@@ -107,7 +126,7 @@ def completion(body):
     if system.lower().startswith("explain"):
         content = explain_rows(user)
     else:
-        content = json.dumps(answer(fields_from_prompt(system), user), ensure_ascii=False)
+        content = json.dumps(answer(fields_from_prompt(system), user, avoid_pairs(system)), ensure_ascii=False)
     return {"id": "savant-%d" % int(time.time() * 1000), "object": "chat.completion", "created": int(time.time()),
             "model": "savant", "choices": [{"index": 0, "finish_reason": "stop",
                                              "message": {"role": "assistant", "content": content}}],

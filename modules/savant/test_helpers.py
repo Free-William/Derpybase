@@ -262,6 +262,15 @@ paid_only | filter | Paid only | | approved | a saved filter
         five = self.serve.fields_from_prompt("sales | measure | Sales amount | | money in")
         self.assertEqual(five["fields"][0]["description"], "money in")
 
+    def test_avoid_with_pairs_are_not_grouped(self):
+        prompt = ("Never group a number by a field the dictionary says to avoid it with:\n"
+                  "- units by region: units are counted nationally\n\n" + self.PROMPT)
+        body = {"messages": [{"role": "system", "content": prompt}, {"role": "user", "content": "units sold by region"}]}
+        a = json.loads(self.serve.completion(body)["choices"][0]["message"]["content"])
+        self.assertEqual(a["tiles"][0]["rows"], [])
+        self.assertTrue(any("counted nationally" in r for r in a["refusals"]))
+        self.assertEqual(self.ask("units sold by region")["tiles"][0]["rows"], ["region"])
+
     def test_only_listed_fields(self):
         ids = {"sales", "units", "region", "product"}
         for q in ("sales by product", "top 2 regions by sales", "weather tomorrow", "units"):

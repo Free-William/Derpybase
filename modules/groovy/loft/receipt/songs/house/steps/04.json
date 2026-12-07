@@ -1,0 +1,91 @@
+{
+ "n": 4,
+ "title": "Make it move",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "automation": 7,
+  "routes": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "routes",
+    "row": {
+     "from": "clap",
+     "to": "echo",
+     "kind": "send",
+     "amount": "0.5"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:chords",
+     "param": "high",
+     "bar": "45",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:chords",
+     "param": "high",
+     "bar": "52.9",
+     "value": "6"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:chords",
+     "param": "high",
+     "bar": "53",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "29",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "37",
+     "value": "0.25"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "44.9",
+     "value": "0.25"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "45",
+     "value": "0.8"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

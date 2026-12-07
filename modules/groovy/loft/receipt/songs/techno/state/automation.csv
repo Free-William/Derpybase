@@ -1,0 +1,16 @@
+owner,param,bar,value
+bass#1,cutoff,1,300
+bass#1,cutoff,8,1400
+bass#1,cutoff,16,400
+bass#1,cutoff,24,2200
+bass#1,cutoff,32,500
+bass#1,cutoff,40,2800
+bass#1,cutoff,48,600
+bass#1,cutoff,56,2000
+bass#1,cutoff,64,700
+strip:room,level,1,0.8
+strip:room,level,25,0.45
+strip:room,level,33,1
+strip:room,level,40,0.6
+strip:room,level,48,0.8
+strip:room,level,64,0.8

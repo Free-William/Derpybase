@@ -1,2 +1,14 @@
 strip,name,kind,color,order,level,pan,mute,solo,low,mid,high
 master,Master,master,#33333c,24,0.85,0,0,0,0,0,0
+kick,Kick,channel,#b8401f,1,0.85,0,0,0,0,0,0
+snare,Snare,channel,#9a5a00,2,0.7,0,0,0,0,0,0
+clap,Clap,channel,#7d6a00,3,0.65,0,0,0,0,0,0
+hat,Hat,channel,#2e7a3c,4,0.55,0.15,0,0,0,0,0
+ohat,Ohat,channel,#1d7468,5,0.5,-0.2,0,0,0,0,0
+shaker,Shaker,channel,#22689e,6,0.45,0.3,0,0,0,0,0
+bass,Bass,channel,#5b45c9,7,0.8,0,0,0,0,0,0
+chords,Chords,channel,#93378a,8,0.6,0,0,0,0,0,0
+lead,Lead,channel,#bd2f63,9,0.6,0,0,0,0,0,0
+drums,Drums,group,#b8401f,10,0.85,0,0,0,0,0,0
+room,Room,send,#1d7468,11,0.8,0,0,0,0,0,0
+echo,Echo,send,#22689e,12,0.8,0,0,0,0,0,0

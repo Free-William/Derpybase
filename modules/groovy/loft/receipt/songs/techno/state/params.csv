@@ -1,0 +1,17 @@
+owner,param,value
+song,bpm,134
+song,swing,50
+song,bars,64
+song,loop,0
+song,loop_from,1
+song,loop_to,4
+song,humanize,0.25
+song,seed,2026
+song,volume,0.85
+drums#1,amount,0.45
+drums#1,tone,6000
+room#1,seconds,5
+room#1,mix,1
+bass#1,type,0
+bass#1,cutoff,300
+bass#1,res,4

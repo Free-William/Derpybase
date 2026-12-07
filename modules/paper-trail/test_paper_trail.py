@@ -20,7 +20,7 @@ own = own_holds(data)
 check(len(st) == 12 and sum(1 for e in ents.values() if e.get("kind") == "passage") == 15, "12 statements drawn from 15 passages")
 check(own == [("question:admitted-visits", "standing", "a question closes only with the answer someone gave"),
               ("statement:bad-paraphrase", "status", "the quote must stand word for word in the passage it says it was read from"),
-              ("statement:bad-wish", "status", "a new record can't start with status 'confirmed'"),
+              ("statement:bad-wish", "status", "a record can't start with status 'confirmed'"),
               ("statement:req-03", "status", "a statement is confirmed only by another statement that confirms it: name it")],
       "the four planted bad changes are each held for their own reason, and nothing else is")
 check("statement:bad-paraphrase" not in ents and "statement:bad-wish" not in ents, "a paraphrase and a wish that starts confirmed never reach the store")

@@ -8671,7 +8671,7 @@
    "attr": "fit",
    "value": "clean",
    "code": "HOLD-TRANSITION",
-   "reason": "a new record can't start with fit 'clean'",
+   "reason": "a record can't start with fit 'clean'",
    "held_at": "2026-09-29T09:00Z"
   },
   {
@@ -8691,7 +8691,7 @@
    "attr": "kind",
    "value": "mapping",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with fit 'clean'",
+   "reason": "waits with this entity's held change: a record can't start with fit 'clean'",
    "held_at": "2026-09-29T09:00Z"
   },
   {
@@ -8701,7 +8701,7 @@
    "attr": "name",
    "value": "Records of miles",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with fit 'clean'",
+   "reason": "waits with this entity's held change: a record can't start with fit 'clean'",
    "held_at": "2026-09-29T09:00Z"
   },
   {
@@ -8833,6 +8833,14 @@
    "mode": ""
   },
   {
+   "attr": "quote",
+   "from": "*",
+   "to": "*",
+   "requires": "1 == 0",
+   "message": "a quote never changes: write a new statement or new evidence",
+   "mode": ""
+  },
+  {
    "attr": "says",
    "from": "(new)",
    "to": "agrees",
@@ -8924,16 +8932,16 @@
    "attr": "result",
    "from": "not run",
    "to": "passed",
-   "requires": "got == expects and break_got != '' and break_got != expects",
-   "message": "a check passes only when it gives the expected value and its break was shown to give a different one",
+   "requires": "got == expects and break_got != '' and break_got != expects and not found('could not run', break_got)",
+   "message": "a check passes only when it gives the expected value and its break ran and gave a different one",
    "mode": ""
   },
   {
    "attr": "result",
    "from": "failed",
    "to": "passed",
-   "requires": "got == expects and break_got != '' and break_got != expects",
-   "message": "a check passes only when it gives the expected value and its break was shown to give a different one",
+   "requires": "got == expects and break_got != '' and break_got != expects and not found('could not run', break_got)",
+   "message": "a check passes only when it gives the expected value and its break ran and gave a different one",
    "mode": ""
   },
   {
@@ -8966,6 +8974,38 @@
    "to": "not run",
    "requires": "",
    "message": "",
+   "mode": ""
+  },
+  {
+   "attr": "query",
+   "from": "*",
+   "to": "*",
+   "requires": "got == ''",
+   "message": "a check that has been run keeps its terms: write a new check",
+   "mode": ""
+  },
+  {
+   "attr": "expects",
+   "from": "*",
+   "to": "*",
+   "requires": "got == ''",
+   "message": "a check that has been run keeps its terms: write a new check",
+   "mode": ""
+  },
+  {
+   "attr": "break_query",
+   "from": "*",
+   "to": "*",
+   "requires": "got == ''",
+   "message": "a check that has been run keeps its terms: write a new check",
+   "mode": ""
+  },
+  {
+   "attr": "property",
+   "from": "*",
+   "to": "*",
+   "requires": "1 == 0",
+   "message": "evidence speaks to the property it was read for: write new evidence",
    "mode": ""
   }
  ],

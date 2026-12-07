@@ -379,13 +379,14 @@ def transition_gate(conn, staged, rules, today, terms=None, computed=None, app=N
     after = {i: allents[i] for i in after}
     keep, held = [], []
     for r in staged:
-        if r["source_row"] not in kheld and r["attr"] in ruled and r["entity"] not in ents:
-            # a new entity's first value of a ruled attr must match a '(new)' rule, if the pack has any
+        if r["source_row"] not in kheld and r["attr"] in ruled and (r["entity"] not in ents or r["attr"] not in ents[r["entity"]]):
+            # the first value of a ruled attr must match a '(new)' rule, if the pack has any: on a new entity, and on
+            # one that already exists without it, or a record could be made bare and given the value a batch later
             starts = [x for x in rules if x["attr"] == r["attr"] and x["from"] == "(new)" and x.get("mode") != "guard"]
             if starts and not any(x["to"] in (r["value"], "*") and (not x["requires"] or
                                   Expr(x["requires"])(after.get(r["entity"], {}), ctx)) for x in starts):
                 why = next((x["message"] for x in starts if x["to"] in (r["value"], "*") and x.get("message")), "")
-                held.append((r, why or "a new record can't start with %s %r" % (r["attr"], r["value"])))
+                held.append((r, why or "a record can't start with %s %r" % (r["attr"], r["value"])))
                 continue
         if r["source_row"] in kheld or r["attr"] not in ruled or r["entity"] not in ents \
                 or r["attr"] not in ents[r["entity"]]:

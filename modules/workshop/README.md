@@ -1,8 +1,8 @@
 # Report Workshop: requirements, source SQL and mockups to a clean semantic layer
 
-**Status: first pass, 7 December 2026. All five stages run on one invented example,** with 26 checks passing in a cloud container (browser included). Build draws the dashboard in the pack's own page; it doesn't write Tableau or Power BI files yet. Nothing here has been opened in Tableau or Power BI.
+**Status: first pass, 7 December 2026. All five stages run on one invented example,** with 33 checks passing in a cloud container (browser included). Build draws the dashboard in the pack's own page; it doesn't write Tableau or Power BI files yet. Nothing here has been opened in Tableau or Power BI.
 
-This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 67 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
+This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 68 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
 
 What it adds is only what is special about reports:
 
@@ -48,7 +48,7 @@ The first three breaks are exactly what the held fields do, so the kit shows in 
 
 **Design.** An assistant drafts a design from the requirements alone: five tiles, each with a mark and a slot. A person approves and seals it. Only then can a design read off the mockup be written; one started early is held, and so is a tile added to the sealed design. Each difference between the two designs is an open question on a tile (is "Quarter total" a rate or a count?), not a silent choice. The mockup file itself was already read for the Map stage, so what the seal protects is the first design, not the designer's eyes.
 
-**Build.** Whether a tile may be drawn is a computed field, not something anyone sets: its mapping must be clean and its check must have passed. A tile that may be drawn shows what its check gave, so the number on the page is the number that was proved. Any other tile says why. On Sunny Hollow that gives two tiles drawn and three not. The quarter tile shows the point: its check passed at 437.5, but the field built for it averages months, so it stays undrawn until the field is fixed. Nothing can go stale, because nothing is stored.
+**Build.** Whether a tile may be drawn is a computed field, not something anyone sets: its mapping must be clean and its check must have passed. A tile that may be drawn shows what its check gave, so the number on the page is the number that was proved. Any other tile says why. On Sunny Hollow that gives two tiles drawn and three not. The quarter tile shows the point: its check passed at 437.5, but the field built for it averages months, so it stays undrawn until the field is fixed. Whether a tile is drawn can't go stale, because it isn't stored; and once a check has run, its query, expected value and break can't be edited.
 
 The dashboard is one row in `views.csv`, using a `tiles` view kind added to the row-app page for every pack.
 
@@ -61,6 +61,7 @@ python modules/workshop/test_workshop.py
 - **Prove, the rest:** the care gap list's checks, the assumption ladder as switches, the requirements and source-to-target appendices, and the request to the owner of the SQL.
 - **Build, the rest:** the same tile rows written as a Tableau workbook and a Power BI report through [bi-your-layer](../bi-your-layer/README.md)'s writers, and shown in Studio. That needs Sunny Hollow's layer as a real `.tds` or `.pbip`, and then opening the files on BEAST or the Derpy box.
 - No check yet for the monthly rate (600, 400, 333.3), so the main tile would stay undrawn even with its field fixed.
+- **Known gaps from the fresh review (7 December):** links aren't gated, so a tile's `draws` or `proved_by` link can still be added after its design is sealed; a person can type a check's `got` by hand; `found` matches inside a word, so a one-letter quote passes; a tile label containing ` | ` or `; ` is split wrongly.
 - The mockup is text an assistant read off a picture; the picture itself isn't in the sample.
 - Lineage is proposed by the reader and approved by a person. A second, deterministic route from the SQL (sqlglot) isn't wired.
 - Scoped decisions, assumptions with alternatives, returned workbooks and lessons (Habitat 345 sections 8, W9, W10).

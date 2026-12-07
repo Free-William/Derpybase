@@ -1,1 +1,3 @@
 owner,param,bar,value
+strip:bass,high,21,0
+strip:bass,high,25,8

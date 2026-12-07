@@ -1,3 +1,9 @@
 panel,title,area,order,key,tables,about
 rows,Rows,dock,5,w,,Every table as it stands now and every edit you have made
 prompts,Prompts,dock,7,p,,The song built again from an empty studio by asks that only write rows. Each answer lands as one edit
+arrange,Arrange,main,1,a,tracks|clips|patterns,"Lay your loops out in time, one lane per sound"
+mixer,Mixer,main,2,m,strips|routes,"Set each strip's level, pan, mute, solo and tone, and see where its sound goes"
+instrument,Instrument,main,3,i,instruments|zones|samples|partials|params,"Shape an instrument's sound: its recipe of partials, its key zones and its dials"
+routing,Routing,main,4,r,strips|routes,"See where every strip's sound goes, on to a group, a send or the master"
+insight,Song charts,main,5,c,clips|tracks|patterns|notes|strips,"Charts of the whole song: where each loop plays, how busy it is and how loud each strip is"
+balls,Bubbles,main,6,b,clips|tracks|patterns|notes|strips,"The song as balls and bubbles moving along a timeline, so you can watch each note and how loud each strip is"

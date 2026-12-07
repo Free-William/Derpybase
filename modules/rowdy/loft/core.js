@@ -26,7 +26,7 @@ function h(sel, attrs){
   if (attrs && typeof attrs === 'object' && !(attrs instanceof Node) && !Array.isArray(attrs)){ start = 2;
     for (const k in attrs){ const v = attrs[k]; if (v == null || v === false) continue;
       if (k === 'text') el.textContent = v; else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
-      else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v); else el.setAttribute(k, v === true ? '' : v); } }
+      else if (k === 'style' && typeof v === 'object'){ for (const p in v){ if (p.slice(0, 2) === '--') el.style.setProperty(p, v[p]); else el.style[p] = v[p]; } } else el.setAttribute(k, v === true ? '' : v); } }
   for (let i = start; i < arguments.length; i++){ const add = k => { if (k == null || k === false) return; if (Array.isArray(k)) k.forEach(add); else el.appendChild(k instanceof Node ? k : document.createTextNode(String(k))); }; add(arguments[i]); }
   return el;
 }
@@ -341,14 +341,14 @@ function control(c, owner, opts){ opts = opts || {};
   let el, paint;
   const put = (v, done) => { begin(); setVal(owner, c.param, v); if (done) commit(name + ' ' + fmtVal(c, v)); else live([w().table]); paint(); show(); };
   if (c.kind === 'select'){ el = h('label.lf-ctl.lf-sel', {title: c.tip}, h('span', {text: c.label}));
-    const s = h('select', {'aria-label': name, onchange: () => { put(+s.value, true); FEEL.play('toggle'); }, onfocus: show, onpointerenter: show}, c.options.split('|').map((o, i) => h('option', {value: i, text: o}))); el.appendChild(s); paint = () => { s.value = String(Math.round(get())); }; }
+    const s = h('select', {'aria-label': name, onchange: () => { put(+s.value, true); FEEL.play('toggle'); }, onfocus: show, onpointerenter: show}, c.options.split('|').map((o, i) => h('option', {value: i, text: o}))); el.appendChild(s); paint = () => { const v = get(); if (!isNaN(v)) s.value = String(Math.round(v)); }; }
   else if (c.kind === 'number'){ el = h('label.lf-ctl.lf-numbox', {title: c.tip}, h('span', {text: c.label}));
-    const i = h('input', {type: 'number', min: c.lo, max: c.hi, step: c.step, inputmode: 'decimal', 'aria-label': name, onchange: () => put(clamp(+i.value || +c.lo, +c.lo, +c.hi), true), onfocus: show}); el.appendChild(i); if (c.unit) el.appendChild(h('small', {text: c.unit})); paint = () => { if (document.activeElement !== i) i.value = get(); }; }
+    const i = h('input', {type: 'number', min: c.lo, max: c.hi, step: c.step, inputmode: 'decimal', 'aria-label': name, onchange: () => put(clamp(+i.value || +c.lo, +c.lo, +c.hi), true), onfocus: show}); el.appendChild(i); if (c.unit) el.appendChild(h('small', {text: c.unit})); paint = () => { const v = get(); if (!isNaN(v) && document.activeElement !== i) i.value = v; }; }
   else { const fader = c.kind === 'fader'; let arc, dot, thumb, fill;
     const face = fader ? h('span.lf-fader-t', {}, fill = h('i'), thumb = h('b')) : h('svg', {viewBox: '0 0 40 40', 'aria-hidden': 'true'}, h('circle', {cx: 20, cy: 20, r: 15, class: 'lf-knob-bg'}), arc = h('path', {class: 'lf-knob-arc'}), dot = h('line', {class: 'lf-knob-dot', x1: 20, y1: 20, x2: 20, y2: 8}));
     const out = h('output', {'aria-hidden': 'true'});
     el = h('div.lf-ctl.' + (fader ? 'lf-fader' : 'lf-knob'), {role: 'slider', tabindex: 0, 'aria-label': name, 'aria-valuemin': c.lo, 'aria-valuemax': c.hi, 'aria-orientation': 'vertical', title: c.tip + ' (drag up or down; Shift is fine; double-click puts it back)'}, face, h('span.lf-ctl-l', {text: c.label}), out);
-    paint = () => { const v = get(), n = clamp(toNorm(c, v), 0, 1); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', fmtVal(c, v)); out.textContent = fmtVal(c, v);
+    paint = () => { const v = get(); if (isNaN(v)) return; const n = clamp(toNorm(c, v), 0, 1); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', fmtVal(c, v)); out.textContent = fmtVal(c, v);
       if (fader){ thumb.style.bottom = n * 100 + '%'; fill.style.height = n * 100 + '%'; }
       else { const mid = +c.lo < 0 ? clamp(toNorm(c, 0), 0, 1) : 0, ang = t => (-135 + t * 270) * Math.PI / 180, pt = t => [20 + 15 * Math.sin(ang(t)), 20 - 15 * Math.cos(ang(t))], a = pt(Math.min(mid, n)), b = pt(Math.max(mid, n));
         arc.setAttribute('d', `M${a[0].toFixed(2)} ${a[1].toFixed(2)} A15 15 0 ${Math.abs(n - mid) * 270 > 180 ? 1 : 0} 1 ${b[0].toFixed(2)} ${b[1].toFixed(2)}`); dot.setAttribute('transform', `rotate(${-135 + n * 270} 20 20)`); } };
@@ -465,8 +465,10 @@ view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: '
     live.appendChild(h('h3', {text: 'Said no on this page, just now (' + seen.size + ')'})); live.appendChild(h('ul', {}, [...seen.values()].map(r => h('li', {}, h('b', {text: r.mark + ': '}), r.why)))); };
   paint(); on('refused', paint); return {show: paint}; });
 
-Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, get R(){ return R; }, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, history: H,
-  val, setVal, where, stepDur, notesAt, autoAt, songRange, play, stop, pos, seek, get playing(){ return T.on; }, audition, meter, spectrum, render, wave, WSR, wavOf, download, toCSV, editsCSV, engine, get graph(){ return A; },
-  sel, select, toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl, get auto(){ return AUTO; }});
+Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, history: H,
+  val, setVal, where, stepDur, notesAt, autoAt, songRange, play, stop, pos, seek, audition, meter, spectrum, render, wave, WSR, wavOf, download, toCSV, editsCSV, engine, toNorm, fromNorm, dragging: null,
+  sel, select, toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
+// live values (the rows object is replaced when an edit is refused, so these must be read through, never copied)
+Object.defineProperties(LOFT, {R: {get: () => R, enumerable: true}, playing: {get: () => T.on, enumerable: true}, graph: {get: () => A, enumerable: true}, auto: {get: () => AUTO, enumerable: true}});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

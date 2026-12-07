@@ -6,7 +6,7 @@
 html,body{margin:0;height:100%;background:var(--f-bg,#f6f5f2);color:var(--f-ink,#1c1c21);font:13px/1.4 var(--f-font,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.lf-app{--dock-h:44vh;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:520px}
+.lf-app{--dock-h:42vh;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:520px}
 .lf-skip{position:absolute;left:-999px;top:4px;z-index:99;background:#fff;color:#1c1c21;padding:6px 10px;border-radius:6px}
 .lf-skip:focus{left:8px}
 header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 12px;background:var(--f-hbg,#16161c);color:var(--f-hink,#f2f2f5);border-bottom:1px solid #000}
@@ -131,7 +131,7 @@ kbd{border:1px solid var(--f-line,#d9d6ce);border-bottom-width:2px;border-radius
 @media (max-width:760px){
   .lf-app{height:auto;min-height:100vh}
   .lf-body{display:flex;flex-direction:column;gap:8px}
-  .lf-left{max-height:220px}
+  .lf-left{max-height:300px}
   .lf-main{min-height:340px}
   .lf-dockwrap{min-height:420px}
   .lf-grip{display:none}
@@ -140,5 +140,5 @@ kbd{border:1px solid var(--f-line,#d9d6ce);border-bottom-width:2px;border-radius
   .lf-panel-about{display:none}
 }
 @media (prefers-reduced-motion:reduce){.lf-knob svg,.lf-fader-t b{transition:none}.lf-menu{animation:none}.lf-transport .lf-play.lf-beat{animation:none}}
-body.feel-less .lf-knob svg,body.feel-less .lf-fader-t b{transition:none}
-body.feel-less .lf-menu,body.feel-less .lf-transport .lf-play.lf-beat{animation:none}
+body.feel-calm .lf-knob svg,body.feel-calm .lf-fader-t b{transition:none}
+body.feel-calm .lf-menu,body.feel-calm .lf-transport .lf-play.lf-beat{animation:none}

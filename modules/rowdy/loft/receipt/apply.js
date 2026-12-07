@@ -16,18 +16,8 @@ let chromium; try { ({chromium} = require('playwright')); } catch (e) { ({chromi
 const HERE = __dirname, LOFT = path.dirname(HERE), STEPS = path.join(HERE, 'steps'), STATE = path.join(HERE, 'state');
 const nn = n => String(n).padStart(2, '0'), stepFile = n => path.join(STEPS, nn(n) + '.json'), read = f => JSON.parse(fs.readFileSync(f, 'utf-8'));
 const n = process.argv[2] ? +process.argv[2] : 0;
-// run inside the page: apply one set of ops as one edit; hand back the refusal sentence or what changed
-function applyOps(arg){ const L = window.LOFT, ops = arg.ops, bad = [];
-  const cols = t => L.COLS[t], match = (r, w) => Object.keys(w).every(k => String(r[k]) === String(w[k]));
-  for (const a of ops.add || []){ if (!cols(a.table)){ bad.push('there is no table called ' + a.table); continue; } const miss = cols(a.table).filter(c => !(c in (a.row || {}))), extra = Object.keys(a.row || {}).filter(c => !cols(a.table).includes(c));
-    if (miss.length) bad.push('a new ' + a.table + ' row lacks ' + miss.join(', ')); if (extra.length) bad.push(a.table + ' has no column ' + extra.join(', ')); }
-  for (const s of (ops.set || []).concat(ops.remove || [])){ if (!cols(s.table)){ bad.push('there is no table called ' + s.table); continue; } if (!L.R[s.table].some(r => match(r, s.where || {}))) bad.push('no ' + s.table + ' row matches ' + JSON.stringify(s.where)); const extra = Object.keys(s.to || {}).filter(c => !cols(s.table).includes(c)); if (extra.length) bad.push(s.table + ' has no column ' + extra.join(', ')); }
-  if (bad.length) return {ok: false, why: bad.slice(0, 8)};
-  const before = L.history.head, done = L.edit(arg.label, R => { (ops.remove || []).forEach(s => { R[s.table] = R[s.table].filter(r => !match(r, s.where)); }); (ops.set || []).forEach(s => R[s.table].forEach(r => { if (match(r, s.where)) for (const k in s.to) r[k] = String(s.to[k]); }));
-    (ops.add || []).forEach(a => { const row = {}; cols(a.table).forEach(c => row[c] = String(a.row[c] == null ? '' : a.row[c])); R[a.table].push(row); }); });
-  if (!done){ const all = L.problems((() => { const T = JSON.parse(JSON.stringify(L.R)); (ops.remove || []).forEach(s => { T[s.table] = T[s.table].filter(r => !match(r, s.where)); }); (ops.set || []).forEach(s => T[s.table].forEach(r => { if (match(r, s.where)) for (const k in s.to) r[k] = String(s.to[k]); })); (ops.add || []).forEach(a => { const row = {}; cols(a.table).forEach(c => row[c] = String(a.row[c] == null ? '' : a.row[c])); T[a.table].push(row); }); return T; })());
-    return {ok: false, why: all.length ? all.slice(0, 8) : ['nothing changed: these rows are already there']}; }
-  const g = L.history.groups[L.history.head - 1], by = {}; g.ops.forEach(o => { by[o.t] = (by[o.t] || 0) + 1; }); return {ok: L.history.head === before + 1, rows: by}; }
+// run inside the page: one set of proposed rows as one edit (LOFT.propose, the same call the page's Prompts panel makes)
+function applyOps(arg){ return window.LOFT.propose(arg.ops, arg.label); }
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loft-gate-')), page = path.join(tmp, 'loft.html');
   const b = spawnSync('python3', [path.join(LOFT, 'build.py')], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_ROWS: path.join(HERE, 'empty'), LOFT_OUT: page, LOFT_NOBUILDLOG: '1'})});

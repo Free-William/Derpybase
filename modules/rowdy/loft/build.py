@@ -34,7 +34,7 @@ def table(path):
         return list(r.fieldnames or []), [{c: (row.get(c) or '').strip() for c in r.fieldnames} for row in r]
 
 
-def load():
+def load(ROWS=ROWS):
     T, COLS = {}, {}
     for name in BASE:
         COLS[name], T[name] = table(os.path.join(ROWDY, 'rows', name + '.csv'))
@@ -124,6 +124,18 @@ def main():
     needs = [l.strip() for l in rd(needs_path).splitlines() if l.strip() and not l.startswith('#')] if os.path.exists(needs_path) else []
     extra_js = '\n'.join('// %s, unchanged\n%s' % (n, safe(rd(os.path.join(UX, n)))) for n in needs if n.endswith('.js'))
     extra_css = '\n'.join(rd(os.path.join(UX, n)) for n in needs if n.endswith('.css'))
+    # the build by prompts (receipt/): the empty studio, the prompts as they were written down, and each accepted step's rows
+    rc, run = os.path.join(HERE, 'receipt'), 'null'
+    if os.path.isdir(os.path.join(rc, 'steps')) and not os.environ.get('LOFT_ROWS'):
+        words = {int(m.group(1)): (m.group(2), ' '.join(m.group(3).split())) for m in
+                 re.finditer(r'^(\d+)\. \*\*(.+?)\.\*\* (.*?)(?=\n\n|\Z)', rd(os.path.join(rc, 'prompts.md')).split('## The prompts')[1], re.M | re.S)}
+        steps = []
+        for f in sorted(glob.glob(os.path.join(rc, 'steps', '[0-9][0-9].json'))):
+            d = json.load(open(f, encoding='utf-8'))
+            if 'ops' in d:
+                steps.append({'n': d['n'], 'title': words[d['n']][0], 'prompt': words[d['n']][1], 'tries': len(d['tries']),
+                              'refused': [t['refused'] for t in d['tries'] if t.get('refused')], 'rows': d['rows'], 'ops': d['ops']})
+        run = js({'empty': load(os.path.join(rc, 'empty'))[0], 'steps': steps})
     page = rd(os.path.join(HERE, 'page.html'))
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),
@@ -134,7 +146,7 @@ def main():
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
-        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';',
+        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';',
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
     }
     for k, v in parts.items():

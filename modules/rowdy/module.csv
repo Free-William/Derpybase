@@ -10,7 +10,7 @@ depends,
 core_contract,merge-5
 licence,Apache-2.0
 panel,rowdy.html|Rowdy|preview
-panel,loft/loft.html|Rowdy Loft|preview
+panel,loft/loft.html|Groovy Loft|preview
 command,python3 modules/rowdy/build.py
 tests,node modules/rowdy/test_page.js && node modules/rowdy/test_toyview.js && node modules/rowdy/test_scores.js && node modules/rowdy/loft/test_loft.js
 status_design,proposed

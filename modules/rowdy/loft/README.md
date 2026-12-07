@@ -10,12 +10,16 @@ interpreter, a sound engine and the drawing.
 It was also built as a stress test. A music studio asks things of a UX and chart layer that dashboards never do, so
 every place the Loft could have used a DERPYBase piece it tried to, and wrote down each "no" as a row.
 
-![The Loft plays the end of the break into the drop. The routing picture shows light travelling along each route, the sampler's keys and the mixer's meters follow, then a pan dial and a filter dial are turned, and the song charts, the rows and the findings are opened](../../../docs/images/rowdy-loft.gif)
+![The Loft plays the end of the break into the drop. The routing picture shows light travelling along each route, the sampler's keys and the mixer's meters follow, then a pan dial and a filter dial are turned, and the song charts, the rows and the findings are opened](../../../docs/images/groovy-loft.gif)
+
+![The studio is emptied, then eight prompts are typed one at a time. Each lands as rows in one edit and the mixer, arrangement, instrument and charts grow from them.](../../../docs/images/groovy-loft-built-by-prompts.gif)
+
+The second clip is the same studio [built again by prompts](#built-again-by-prompts) that only write rows.
 
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/rowdy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/rowdy/loft/test_loft.js` runs 73 whole-page checks, then each view's own file: 252 in all.
+**Test it:** `node modules/rowdy/loft/test_loft.js` runs 74 whole-page checks, then each view's own file: 283 in all.
 
 ## What it has
 
@@ -87,6 +91,52 @@ checks with known-bad cases and reported its findings as rows. All three reporte
 four live values (the rows among them) had been handed out as copies, so a view kept the old rows after a refused
 edit. That and three smaller ones were fixed before the views met on one page.
 
+## Built again by prompts
+
+The Loft's code and its first song were made as described above. A second run asked the other question: given this
+studio, can a song and its whole setup be built by prompts that only ever write rows?
+
+The words went down first: [`receipt/prompts.md`](receipt/prompts.md) holds eight prompts and the rules of the run,
+committed before any was run. The start was an empty studio ([`receipt/empty/`](receipt/empty)): Groovy's sounds,
+channels, patterns and notes, the Loft's rules, dials, effect kinds and panels, one master strip, and nothing else.
+Each prompt went to a fresh agent that could read only a one-page note on the tables
+([`receipt/HARNESS.md`](receipt/HARNESS.md)) and the studio as the prompts before it had left it. It answered with a
+list of rows to add, change or remove, and [`receipt/apply.js`](receipt/apply.js) put that list through
+`LOFT.propose` on the real page: one edit, held to `rules.csv` and the cross-row rules, or refused in the page's own
+words with nothing changed. Nothing was edited by hand afterwards.
+
+| # | Prompt | Model | Rows that landed | Tries |
+|---|---|---|---|---|
+| 1 | A mixer | Opus | 13 strips, 24 routes, 3 inserts, 8 params | 1 |
+| 2 | An arrangement | Sonnet | 9 tracks, 35 clips | 1 |
+| 3 | A keyboard instrument | Opus | a channel, track, strip, 3 routes, an instrument, 2 samples, 8 partials, 2 zones, 31 params | 1 |
+| 4 | A part for the keys | Sonnet | 24 notes, 3 clips | 1 |
+| 5 | A pad | Opus | a channel, track, strip, 2 routes, an instrument, 2 samples, 9 partials, 2 zones, 31 params, 18 notes, 4 clips | 1 |
+| 6 | A drop | Sonnet | a pattern, 70 notes, 11 clips added and 7 removed | 1 |
+| 7 | Effects | Haiku | 4 inserts, 11 params | 1 |
+| 8 | Movement | Opus | 12 automation points, 3 song settings | 1 |
+
+All eight were accepted on the first try: 360 rows, no refusals, and a 32-bar song of 1,521 notes that renders to
+sound. The gate did less work than expected, so read that result with two things beside it. The note on the tables
+is specific (it says which dials an effect or an instrument needs), and before the run seven rules were added so that
+a half-made instrument, a colour that is not a colour or automation on a dial that does not exist would be refused
+instead of landing silently. The gate's own known-bad cases are in `views/test_prompts.js`.
+
+What came back, kept as it came:
+
+- Prompt 2 could not put "everything in" for the second groove: Groovy's groove pattern has no open hat or lead, and
+  the prompt did not ask for notes. Prompt 6's drop pattern filled that section later.
+- Prompt 4 wrote the keys an arpeggio for the break pattern that no clip plays.
+- Prompt 6 was told "every track", so the open hat and shaker have drop clips with no notes in them.
+- Prompt 8 read "the opening" as bars 1 to 16 for the bass filter and bars 1 to 4 for the pad.
+- Nobody has listened to this song either.
+
+The page replays the run. The **Prompts** tab (Alt+P) empties the studio, types each prompt, lands its rows as one
+edit and shows the panel that drew most of them; Undo walks the prompts back, and "Back to the shipped song" restores
+the first song. It replays the recorded answers and does not call a model. `node receipt/apply.js` replays the steps
+headless and rewrites [`receipt/state/`](receipt/state), the studio as the prompts left it. The Prompts panel's own
+row in `panels.csv` was added after the run; it is the only row in the empty studio that was.
+
 ## The gamer check
 
 Every action has feedback: dials lift under the pointer and grow when held, clips and effects snap with a sound,
@@ -97,7 +147,9 @@ the playhead steps, meters show numbers and the LFO preview is still. Text passe
 panel in all 15 themes. The builders checked their feel against Factorio (ghost placement with a reason when it
 can't go there, drag from one thing to another to connect), Mini Metro (line weight and colour carry the meaning),
 Hades (a short spring on press), Into the Breach (state at a glance), Stardew Valley (a landing bounce), Celeste's
-assist menu (a calm path that loses nothing) and rhythm games (pulse on the hit, a steady playhead).
+assist menu (a calm path that loses nothing) and rhythm games (pulse on the hit, a steady playhead). The replay of the
+prompts types each one, lands its rows with a sound and a glow, and can be stopped; with less motion asked for the
+prompts land at once with no typing.
 
 ## What it found
 

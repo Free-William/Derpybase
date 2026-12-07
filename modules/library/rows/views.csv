@@ -1,0 +1,5 @@
+view,title,needs,order,about
+tidy,Tree,taxon,1,Branches left to right; press a branch to fold or open it
+radial,Radial tree,taxon,2,The same tree wrapped round a circle: good for many leaves
+icicle,Icicle,taxon,3,Each rank is a band; width is how much sits under it
+sunburst,Sunburst,taxon,4,The icicle wrapped round a circle

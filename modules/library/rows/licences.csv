@@ -1,0 +1,12 @@
+licence,use,about
+CC0-1.0,derive,Public domain dedication: fetch it and keep derived rows
+CC-BY-4.0,derive,Fetch it and keep derived rows; the credit goes on every page that shows them
+CC-BY-SA-4.0,derive-share,Derived rows must carry the same licence
+ODbL-1.0,derive-share,Derived databases must carry the same licence
+Apache-2.0,derive,
+MIT,derive,
+CC-BY-NC-4.0,point,Non-commercial: the library may point at it but DERPYBase pages do not show it
+unknown,refuse,No licence found: point at nothing until a person finds one
+proprietary,refuse,Not ours to fetch
+TheSession-no-LLM,refuse,"TheSession.org data: its licence forbids any processing with large language models, which is what we are"
+music21-corpus,derive,"Works out of copyright, encoded and distributed with music21 with the encoders' permission; a file with its own rights line follows that line"

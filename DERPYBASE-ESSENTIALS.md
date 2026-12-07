@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-07T15:50Z from commit `85b2650a` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T15:57Z from commit `f5128c8c` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-55068f815eb6dea099c3e0361f627f4595ac16d9e2b0238fc6b75aae922c33cc  README.md
+88012a64fa9991f3cd22bf858a29c6b8af18c4d29a0ce9e37611d9b444ec47b7  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -266,27 +266,15 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 ## Past the dashboard: Groovy
 
-**The same way of keeping data makes a beat maker.** Groovy is a step sequencer with a piano roll, a mixer and a song timeline, and the song is data: every sound, channel, dial, pattern, note and song section is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay of your whole session from empty come from the data, the way history does for a claim. It doesn't run on the kernel. It uses the pattern, with Studio's own synthesised voices and look, and that was enough.
-
-![Groovy plays its Groove pattern: nine channels of steps, with a ball for each channel arcing from hit to hit. Two lead notes and a clap are clicked in while it plays, the toy switches from looping the pattern to playing the whole song, and the page scrolls down to the notes table, where the same song is 141 rows of pattern, channel, step, pitch and velocity.](docs/images/groovy.gif)
-
-*[Groovy](modules/groovy/README.md) was built from one prompt, then eight more, [all written down before any build](modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. Sound in the Power BI service hasn't been tested.*
-
-**Then it grew into a studio, and prompts built a song in it.** The Groovy studio takes the same idea as far as one pass would go: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. Built again from a plain studio, eight prompts each proposed only rows, the page's own rules accepted all eight on the first try, 360 rows in all, and the result is a 32-bar song with its whole studio setup.
-
-<a href="docs/gallery/modules.md#the-groovy-studio-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows"><img align="right" width="176" height="110" src="docs/gallery/thumbs/groovy-loft.gif" alt="The Groovy studio: a plain studio, a kit of rows, eight prompts landing as rows, then a clip, a fader, a dial and a route worked by hand."></a>
-
-*[The Groovy studio](modules/groovy/loft/README.md), [built again by prompts](modules/groovy/loft/README.md#built-again-by-prompts). The studio's code and the kit of rows were written by hand, the replay shows recorded answers and doesn't call a model, and nobody has listened to the song yet. Every place it asked for a DERPYBase piece and didn't get one is written down as a row.*
-
-<br clear="right">
-
-**And then Studio itself became the music workspace.** DERPYBase Studio opens as it always does, on the Build tab with its claims dashboard. The Groovy workspace is chosen, a kit of rows lands, and the same interface brings forward a mixer, a loop, tempo, an instrument, song charts and routing as the rows that need them arrive. Nine asks follow, one at a time, with a person changing things by hand in between: a fader, a pan, a clip, the tempo, an undo, a new send. One ask is "Can you pull one of those moving bubble things in here?", and a Bubbles panel opens. Then it plays.
+**The same Studio that builds a claims dashboard becomes a music workspace.** DERPYBase Studio opens as it always does, on the Build tab. The Groovy workspace is chosen, a kit of rows lands, and the same interface brings forward a mixer, a loop, tempo, an instrument, song charts and routing as the rows that need them arrive. Nine asks follow, one at a time, each proposing only rows that the page's own rules accept or refuse, with a person changing things by hand in between: a fader, a pan, a clip, the tempo, an undo, a new send. One ask is "Can you pull one of those moving bubble things in here?", and a Bubbles panel opens. Then it plays a 32-bar song.
 
 ![DERPYBase Studio opens on its usual dashboard. The Groovy workspace is picked from the Tools bar and a kit of rows lands. Asks are typed one at a time and each lands as rows, while a person moves a fader, pans a channel, drags a clip, changes the tempo and undoes a change between them. The mixer, the arrangement, the instrument, the song charts and the routing come forward as their rows arrive, a Bubbles panel opens where every note is a ball on a stream, and the song plays.](docs/images/groovy-in-studio.gif)
 
 **[Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy)**: press "Replay the build" to watch it get made, or "One ask at a time" to step through and change things by hand between asks. Nothing to install, and sound stays off until you turn it on.
 
-*The replay shows recorded answers and doesn't call a model. The rules that bring each panel forward are rows written by hand for this kit, and nobody has listened to the song yet.*
+**The song is data.** Every sound, channel, dial, pattern, note, clip, route and panel is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay of the whole session from empty come from the data, the way history does for a claim. It doesn't run on the kernel. It uses the pattern, with Studio's own synthesised voices and look, and that was enough.
+
+*[Groovy](modules/groovy/loft/README.md) started as [a step sequencer](modules/groovy/README.md) built from one prompt, then eight more, [all written down before any build](modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. Sound in the Power BI service hasn't been tested. The replay shows recorded answers and doesn't call a model, and the rules that bring each panel forward are rows written by hand for this kit.*
 
 ## A statement from Team Derpy on AI use
 

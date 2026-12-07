@@ -1,0 +1,7 @@
+signal,kind,unit,loved_at,about
+itch_ratings,love,ratings,200,"People who rated a page on itch.io: they downloaded it and cared enough to say so"
+itch_comments,love,comments,300,"Comments on an itch.io page: people showing what they made with it"
+fma_favorites,love,favorites,50,Free Music Archive favorites on a release
+fma_downloads,love,downloads,5000,Free Music Archive downloads of a release: people taking the music home
+fma_plays,reach,plays,,Free Music Archive plays of a release
+short_video_plays,reach,plays,,Plays inside short videos people made and shared (as reported by a cited source)

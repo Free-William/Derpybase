@@ -244,6 +244,69 @@ class MusicExtract(unittest.TestCase):
         finally: shutil.rmtree(out)
 
 
+class Creators(unittest.TestCase):
+    """creators.py: every known-bad creator or count row is refused; the passes follow the rows."""
+    def book(self):
+        import creators as CR
+        d = fixture_dir(); self.addCleanup(shutil.rmtree, d); return CR, CR.Book(d)
+
+    def good(self, **kw):
+        r = {'creator': 'zed', 'name': 'Zed', 'kind': 'music', 'size': 'solo', 'homepage': 'https://zed.example/', 'links': 'https://zed.example/a',
+             'thumbnail': '', 'thumbnail_from': '', 'licence': 'CC0-1.0', 'credit_line': 'Zed', 'welcome': 'own-words',
+             'welcome_evidence': 'https://zed.example/: use it how you like', 'ai_ok': 'unasked', 'ai_evidence': '', 'support': '',
+             'contact': '', 'status': 'approved', 'found_by': 'test', 'checked_at': '2026-12-07'}
+        r.update(kw); return r
+
+    def test_shipped_rows_pass(self):
+        CR, b = self.book(); self.assertEqual(CR.check(b), [])
+
+    def test_known_bad_creators_refused(self):
+        CR, b = self.book()
+        for kw in ({'name': ''}, {'kind': 'spreadsheets'}, {'size': 'huge'}, {'homepage': 'http://zed.example/'}, {'welcome': 'maybe'},
+                   {'ai_ok': 'sure'}, {'welcome_evidence': 'they said so'}, {'ai_ok': 'no', 'ai_evidence': 'they said no'},
+                   {'licence': 'made-up'}, {'thumbnail': 'https://zed.example/t.png'}, {'status': 'loved'}):
+            r = self.good(**kw); b.creators.append(r)
+            self.assertTrue(CR.gate(b, r), f'{kw} should be refused'); b.creators.remove(r)
+        b.creators += [self.good(), self.good()]
+        self.assertIn('twice', CR.gate(b, b.creators[-1]))
+
+    def test_known_bad_counts_refused(self):
+        CR, b = self.book()
+        o = {'creator': 'komiku', 'signal': 'fma_plays', 'value': '10', 'source': 'https://x.example/', 'observed_at': '2026-12-07', 'note': ''}
+        self.assertEqual(CR.gate_obs(b, o), '')
+        for k, v in (('creator', 'nobody'), ('signal', 'vibes'), ('value', 'lots'), ('value', '-1'), ('source', 'a friend'), ('observed_at', 'today')):
+            self.assertTrue(CR.gate_obs(b, dict(o, **{k: v})), f'{k}={v} should be refused')
+
+    def test_passes_follow_the_rows(self):
+        CR, b = self.book(); p = CR.passes(b)
+        self.assertEqual([c['creator'] for c in p['loved']][:1], ['macleod'])          # the biggest reach leads
+        self.assertIn('0x72', [c['creator'] for c in p['lift']])                        # solo, unmeasured reach, loved
+        ask = {c['creator']: c['why_not'] for c in p['ask']}
+        self.assertIn('ai-rights', ask['thefatrat']); self.assertIn('AI/Machine Learning', ask['abstraction'])
+        for c in b.creators:
+            if c['creator'] == 'holizna': c['ai_ok'] = 'no'; c['ai_evidence'] = 'https://x.example/: no AI please'
+        self.assertIn('holizna', [c['creator'] for c in CR.passes(b)['ask']])          # a creator's no takes them off at once
+        for c in b.creators:
+            if c['creator'] == 'komiku': c['welcome'] = 'reserved'; c['welcome_evidence'] = 'https://x.example/: all rights reserved'
+        self.assertIn('komiku', [c['creator'] for c in CR.passes(b)['ask']])           # reserved rights, even with no word on AI
+
+    def test_lift_reach_cap_is_a_row(self):
+        CR, b = self.book()
+        for s in b.lib.t['settings']:
+            if s['key'] == 'lift_reach_max': s['value'] = '100000'
+        b.set = {s['key']: s['value'] for s in b.lib.t['settings']}
+        self.assertNotIn('holizna', [c['creator'] for c in CR.passes(b)['lift']])       # 275,600 plays is over the new cap
+
+    def test_ai_proposals_land_proposed_or_refused(self):
+        CR, b = self.book(); n = len(b.lib.t['proposals'])
+        rec = CR.propose(b, self.good(creator='newbie', status='approved'), [{'signal': 'itch_ratings', 'value': '12', 'source': 'https://x.example/', 'observed_at': '2026-12-07', 'note': ''}])
+        self.assertEqual(rec['status'], 'proposed'); self.assertIn('waiting for a person', rec['why'])
+        self.assertEqual(next(c for c in b.creators if c['creator'] == 'newbie')['status'], 'proposed')
+        rec = CR.propose(b, self.good(creator='bad', welcome_evidence='trust me'))
+        self.assertEqual(rec['status'], 'refused'); self.assertNotIn('bad', [c['creator'] for c in b.creators])
+        self.assertEqual(len(b.lib.t['proposals']), n + 2)
+
+
 class WorldRows(unittest.TestCase):
     """world.py's row check: each known-bad milestone or preset row must be refused, and the shipped rows must pass."""
     M = {'lex', 'pop'}

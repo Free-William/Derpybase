@@ -49,17 +49,20 @@
 
   // mapping: {x, color?, y: [measure names]} plus companions found by name: '<y> state' and '<y> held'
   P.companions = function (columns, y) {
-    const by = {}, loose = {};
+    const by = {}, loose = {}, alike = {};
     columns.forEach(c => { by[P.bare(c).toLowerCase()] = c; });
-    columns.forEach(c => { const k = unsummarized(c).toLowerCase(); if (!(k in by) && !(k in loose)) loose[k] = c; });
-    const find = name => by[name.toLowerCase()] || loose[name.toLowerCase()];
+    columns.forEach(c => { const k = unsummarized(c).toLowerCase(); if (k in by) return; if (!(k in loose)) loose[k] = c; (alike[k] = alike[k] || []).push(c); });
+    // two well fields that are one field summarized two ways ("First Paid state" and "Last Paid state") could each be
+    // the companion: the first is used, and the pair is said out loud, since on real data they may differ (BEAST-Claude 554)
+    const ambiguous = [];
+    const find = name => { const k = name.toLowerCase(); if (by[k]) return by[k]; if (loose[k] && alike[k].length > 1 && !ambiguous.some(a => a[0] === alike[k][0])) ambiguous.push(alike[k]); return loose[k]; };
     const state = {}, held = {};
     y.forEach(m => {
       const s = find(P.bare(m) + ' state') || find(unsummarized(m) + ' state'), h = find(P.bare(m) + ' held') || find(unsummarized(m) + ' held');
       if (s) state[m] = s;
       if (h) held[m] = h;
     });
-    return {state, held};
+    return {state, held, ambiguous};
   };
 
   // numbers as the host formats them: thousands separators, the currency symbol the host's own format shows, and short
@@ -82,6 +85,7 @@
     const comp = m.state && m.held ? {state: m.state, held: m.held} : P.companions(Object.keys(rows[0] || {}), y);
     const missing = y.filter(v => !comp.state[v]);
     if (missing.length) notes.push(`No state field for ${missing.map(P.bare).join(', ')}: blanks show as "no eligible result", and held values can't be marked partial. Add '${unsummarized(missing[0])} state' (P1 and T1 write it) to Tooltip or Detail in Tableau, or to the 'States and held counts' well in Power BI.`);
+    (comp.ambiguous || []).forEach(a => notes.push(`${a.map(c => `'${P.bare(c)}'`).join(' and ')} could each be the same companion; used ${`'${P.bare(a[0])}'`}. Keep one of them in the well, since they can differ when a point has more than one row.`));
     if (m.color && y.length > 1) notes.push(`With a series on the legend, one measure is drawn: ${P.bare(y[0])}. ${y.slice(1).map(P.bare).join(', ')} left out; remove the series to compare measures.`);
     if (m.truncated) notes.push(`The host sent the first ${m.truncated} rows only; the chart may be missing data. Filter the view to fewer rows.`);
     const xs = [], seen = new Set();

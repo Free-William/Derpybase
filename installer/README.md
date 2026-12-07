@@ -37,7 +37,7 @@ Derpy can live inside a Linux VM of its own, so everything it installs (and anyt
 
 ![Your data: every column proposed until you approve it, the blank held, the export read back](../docs/images/installer-your-data.png)
 
-Derpy Home listens only on `127.0.0.1`, refuses requests for any other host name, and needs a token that changes every time you start it. Closing the terminal closes it.
+Derpy Home listens only on `127.0.0.1`, refuses requests for any other host name, and needs a token (made once, then saved in `config.json` so a bookmarked Home keeps working; delete that line to get a new one). Closing the terminal closes it.
 
 ## The two questions
 

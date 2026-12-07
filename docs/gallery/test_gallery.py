@@ -32,15 +32,17 @@ class Rows(unittest.TestCase):
             self.assertIn(want, probs)
 
     def test_in_review_rows_say_so_on_both_pages(self):
-        front = {r['id'] for r in g.front_rows(ROWS)}   # the README shows the best once the grid is full
-        self.assertTrue(any(g.pr_of(r) and r['id'] in front for r in ROWS))
-        for r in (r for r in ROWS if g.pr_of(r)):
-            if r['id'] in front:
-                self.assertIn(f'{r["title"]} (in review, PR {g.pr_of(r)})'.replace("'", "'"), g.readme_block(ROWS).replace('&quot;', '"'))
-            self.assertIn(f'(in review, <a href="{g.REPO}/pull/{g.pr_of(r)}">PR {g.pr_of(r)}</a>)', PAGE)
-            self.assertIn(f'**In review, [PR {g.pr_of(r)}]', PAGES[g.AREA_FILE[r['area']]])
+        # Every feature may be on master (as on 2026-12-06), so mark one front-page row in review on a copy.
+        rows = copy.deepcopy(ROWS)
+        front = {r['id'] for r in g.front_rows(rows)}   # the README shows the best once the grid is full
+        r = next(x for x in rows if x['id'] in front)
+        r['status'] = 'in review, PR 999'
+        self.assertEqual(g.pr_of(r), '999')
+        self.assertIn(f'{r["title"]} (in review, PR 999)', g.readme_block(rows).replace('&quot;', '"').replace('&#x27;', "'"))
+        self.assertIn(f'(in review, <a href="{g.REPO}/pull/999">PR 999</a>)', g.gallery_page(rows))
+        self.assertIn('**In review, [PR 999]', g.area_pages(rows)[g.AREA_FILE[r['area']]])
         # known-bad: the same row marked on master gets no note
-        r = copy.deepcopy(next(r for r in ROWS if g.pr_of(r))); r['status'] = 'on master'
+        r['status'] = 'on master'
         self.assertNotIn('**In review', ''.join(g.area_pages([r]).values())); self.assertNotIn('in review', g.gallery_page([r]))
 
 

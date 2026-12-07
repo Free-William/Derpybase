@@ -9,7 +9,7 @@ Kept in part: strips (the master only) and params (the song's own dials, loop of
 import csv, glob, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC, OUT = os.path.join(os.path.dirname(HERE), 'rows'), os.path.join(HERE, 'empty')
-WHOLE = {'rules', 'controls', 'units', 'panels', 'findings'}
+WHOLE = {'rules', 'controls', 'units', 'panels', 'findings', 'balls'}
 os.makedirs(OUT, exist_ok=True)
 for path in sorted(glob.glob(os.path.join(SRC, '*.csv'))):
     name = os.path.basename(path)[:-4]

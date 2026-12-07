@@ -152,6 +152,8 @@ def main():
         '/*FEELJS*/': 'window.FEEL_ROWS=' + js(feel_rows) + ';\n' + safe(feel_js),
         '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by build.py\nwindow.GROOVY_VOICES=(function(){\n' + safe(vcode)
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
+        '/*BLOCKSCSS*/': rd(os.path.join(UX, 'blocks', 'blocks.css')),
+        '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
         '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';',

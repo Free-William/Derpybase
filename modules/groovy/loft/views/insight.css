@@ -19,3 +19,10 @@
 .in-chart .dv-xt{--ink:#1c1c21;--ink2:#45454d;--muted:#5f5f69;--line:#e4e2dc;--accent:#4b3fd1;color:#1c1c21}
 .in-chart .dv-xt .dv-xn{color:#5f5f69}
 .in-chart .dv-xt td,.in-chart .dv-xt th{color:#1c1c21}
+/* the two workable charts: the clips as spans (full width) and the strip levels */
+.in-hands{margin-bottom:10px}
+.in-wide{grid-column:1 / -1}
+.in-hand{min-height:0}
+.in-hand svg{max-width:none;width:100%}
+.in-tag{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;background:var(--f-accent-soft,#eeecff);color:var(--f-accent,#4b3fd1)}
+.in-hand .dv-spanlab{fill:#fff}

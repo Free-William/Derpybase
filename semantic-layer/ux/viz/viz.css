@@ -196,3 +196,15 @@ line.dv-seg.dv-in{animation-name:dvFade}
 .dv-tv{font-weight:500}
 .dv-offl{cursor:default}
 .dv-xtt svg.dv-xb{width:11px!important;height:11px!important;display:inline-block!important;vertical-align:-1px}
+
+/* marks a person can work (DV.editable): a bar's top is dragged, a span is moved and stretched */
+.dv-edit .dv-can-bar{cursor:ns-resize}
+.dv-edit .dv-can-span{cursor:grab}
+.dv-edit .dv-dragging{filter:brightness(1.12);stroke:#1c1c21;stroke-width:1.6;transition:none}
+.dv-working{user-select:none;-webkit-user-select:none;touch-action:none}
+.dv-edit .dv-can{touch-action:none}
+.dv-spanlab{fill:#fff;font-weight:600;font-size:10.5px}
+.dv-refused{animation:dvNo .32s ease-in-out}
+@keyframes dvNo{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.dv-refusal{margin:0;padding:8px 10px;color:var(--ink2,#45454d);font-size:12.5px}
+@media (prefers-reduced-motion: reduce){.dv-refused{animation:none;outline:2px solid #c4321f}}

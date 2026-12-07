@@ -2,7 +2,7 @@
 
 Starters and modules: doorways in, and where DERPYBase runs. 15 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Studio, built by prompts](#the-groovy-studio-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows) · [Groovy inside Studio](#groovy-inside-studio-the-same-interface-becomes-a-music-workspace) · [Groovy: the studio](#the-groovy-studio-finished-and-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Crossing the line](#when-each-country-crossed-the-line) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Groovy, by prompts](#the-groovy-studio-built-by-prompts-that-only-write-rows) · [Groovy inside Studio](#groovy-inside-studio-one-interface-a-music-workspace) · [Groovy: the studio](#the-groovy-studio-finished-and-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Crossing the line](#when-each-country-crossed-the-line) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
 
 ## Groovy: a beat maker whose song is rows
 
@@ -16,25 +16,25 @@ Built with: Groovy's own page (modules/groovy), drawn from its CSV rows.
 
 Read more: [Groovy: beats made of rows](../../modules/groovy/README.md) · added 2026-12-07
 
-## The Groovy studio: from a plain studio to a song, built by prompts that only write rows
+## The Groovy studio, built by prompts that only write rows
 
 <img src="../images/groovy-loft-built-by-prompts.gif" width="720" alt="A plain studio with nothing about music in it. A kit of rows lands and the music panels appear. Eight prompts are typed one at a time and each lands as rows in one edit. Then a clip, a fader, a dial and a route are worked by hand, each shown as the row it changes, and the drop plays.">
 
 **A plain studio with nothing about music in it. A kit of rows lands and the music panels appear. Eight prompts are typed one at a time and each lands as rows in one edit. Then a clip, a fader, a dial and a route are worked by hand, each shown as the row it changes, and the drop plays.**
 
-The Groovy studio is Groovy taken further: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. In this run each prompt went to a fresh agent that could only propose rows. The page's own rules accepted all eight on the first try, 360 rows in all, and built a 32-bar song with its whole studio setup. The studio's code and the kit of rows were written by hand, and the plain start is the studio's own shell, not Studio's Build page. The replay shows the recorded answers and does not call a model, and nobody has listened to the song yet.
+The Groovy studio is Groovy taken further: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. In this run each prompt went to a fresh agent that could only propose rows. The page's own rules accepted all eight on the first try, 360 rows in all, and built a 32-bar song with its whole studio setup. The studio's code and the kit of rows were written by hand, and the plain start is the studio's own shell, not Studio's Build page. The replay shows the recorded answers and does not call a model.
 
 Built with: The Groovy studio's own page (modules/groovy/loft), its Prompts panel replaying the run.
 
 Read more: [Groovy: a music studio made of rows: Built again by prompts](../../modules/groovy/loft/README.md#built-again-by-prompts) · added 2026-12-07
 
-## Groovy inside Studio: the same interface becomes a music workspace
+## Groovy inside Studio: one interface, a music workspace
 
 <img src="../images/groovy-in-studio.gif" width="720" alt="Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.">
 
 **Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.**
 
-Studio's adaptive layer decides which panels to bring forward from the rows that are there, so the claims workspace and the music workspace are the same interface over different rows. The replay shows recorded answers from the receipt and does not call a model. The rules that bring panels forward are rows written by hand for this kit, and nobody has listened to the song yet.
+Studio's adaptive layer decides which panels to bring forward from the rows that are there, so the claims workspace and the music workspace are the same interface over different rows. The replay shows recorded answers from the receipt and does not call a model. The rules that bring panels forward are rows written by hand for this kit.
 
 Built with: DERPYBase Studio's Build tab with the Groovy workspace.
 

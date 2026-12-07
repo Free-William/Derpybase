@@ -283,6 +283,7 @@ class Creators(unittest.TestCase):
         self.assertIn('0x72', [c['creator'] for c in p['lift']])                        # solo, unmeasured reach, loved
         ask = {c['creator']: c['why_not'] for c in p['ask']}
         self.assertIn('ai-rights', ask['thefatrat']); self.assertIn('AI/Machine Learning', ask['abstraction'])
+        self.assertIn('welcome', ask['kenney'])                                          # concerned about AI: ask first
         for c in b.creators:
             if c['creator'] == 'holizna': c['ai_ok'] = 'no'; c['ai_evidence'] = 'https://x.example/: no AI please'
         self.assertIn('holizna', [c['creator'] for c in CR.passes(b)['ask']])          # a creator's no takes them off at once

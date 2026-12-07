@@ -234,7 +234,7 @@ $('#studio').innerHTML = `<p class="note">Studio reads the same rows: a column o
   const big = v => v >= 1e9 ? (v / 1e9).toFixed(1).replace(/\.0$/, '') + ' billion' : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + ' million' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : Math.round(v).toLocaleString();
   const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
   const short = u => { try { const x = new URL(u), p = x.pathname.replace(/\/$/, ''); const t = x.hostname.replace(/^www\./, '') + (p ? p.slice(p.lastIndexOf('/')) : ''); return t.length > 30 ? t.slice(0, 29) + '…' : t; } catch (e) { return u; } };
-  const cite = t => { const m = String(t).match(/^(https:\/\/\S+?):\s*(.*)$/); return m ? `<a href="${esc(m[1])}" target="_blank" rel="noopener">${esc(host(m[1]))}</a>: ${esc(m[2])}` : esc(t); };
+  const cite = t => String(t).split(/(https:\/\/[^\s:]+(?::\d+)?[^\s]*?)(?=:\s|\s|$)/).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener">${esc(host(x))}</a>` : esc(x)).join('');
   const mono = c => { let h = 0; for (const ch of c.creator) h = (h * 31 + ch.charCodeAt(0)) % 7; return `<div class="mk-thumb" style="background:color-mix(in srgb,var(--s${h + 1}) 26%,var(--surface));box-shadow:inset 0 0 0 2px var(--s${h + 1})" aria-hidden="true">${esc((c.name.match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase())}</div>`; };
   const thumb = c => c.thumbnail ? `<img class="mk-thumb" src="${esc(c.thumbnail)}" alt="" title="${esc(c.thumbnail_from)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.mono" data-mono="${esc(mono(c))}">` : mono(c);
   const why = c => c.evidence.slice().sort((a, b) => (b.kind === 'reach') - (a.kind === 'reach') || b.value - a.value).slice(0, 2)
@@ -242,7 +242,6 @@ $('#studio').innerHTML = `<p class="note">Studio reads the same rows: a column o
   const card = c => `<article class="mk ${esc(c.pass)}" data-creator="${esc(c.creator)}">${thumb(c)}<div><b>${esc(c.name)}</b><span class="meta">${esc(c.kind)} · ${esc(c.licence)}${c.size === 'solo' ? ' · solo creator' : ''}</span>
     <div class="why">${why(c) || '<span class="meta">counts not gathered yet</span>'}</div>
     <div class="acts"><a href="${esc(c.homepage)}" target="_blank" rel="noopener">Visit ${esc(host(c.homepage))}</a>${c.links.split('|').filter(Boolean).filter(u => u !== c.homepage && u !== c.support).slice(0, 2).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(short(u))}</a>`).join('')}${c.support ? `<a class="support" href="${esc(c.support)}" target="_blank" rel="noopener">♥ Support them</a>` : ''}</div>
-    ${c.ai_ok === 'concerned' ? `<div class="meta mk-note">${cite(c.ai_evidence)}</div>` : ''}
     <div class="credit">Credit: ${esc(c.credit_line)}</div>
     ${c.check && c.check.result === 'clear' ? `<div class="mk-check" title="Searched: ${esc(c.check.searched)}. ${esc(c.check.finding)}">✓ Mister Rogers check, ${esc(c.check.checked_at)}</div>` : ''}</div></article>`;
   $('#mk').innerHTML =

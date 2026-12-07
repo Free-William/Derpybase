@@ -22,7 +22,7 @@ import library as L
 FIELDS = ['creator', 'name', 'kind', 'size', 'homepage', 'links', 'thumbnail', 'thumbnail_from', 'licence', 'credit_line',
           'welcome', 'welcome_evidence', 'ai_ok', 'ai_evidence', 'support', 'contact', 'status', 'found_by', 'checked_at']
 WELCOME = {'own-words', 'open-licence', 'reserved', 'unknown'}
-AI_OK = {'yes', 'no', 'unasked', 'concerned'}   # concerned: they spoke up about AI; we only credit and link
+AI_OK = {'yes', 'no', 'unasked', 'concerned'}   # concerned: they spoke up about AI; we wait until we know we're welcome
 RESULTS = {'clear', 'fail', 'unclear'}
 SIZES = {'solo', 'studio', 'org'}
 
@@ -94,6 +94,7 @@ def featured(book, c):
     """'' when the creator can be featured, else the reason (in their words where we have them)."""
     if c['status'] != 'approved': return 'waiting for a person to approve the row'
     if c['ai_ok'] == 'no': return c['ai_evidence']
+    if c['ai_ok'] == 'concerned': return 'spoke up about AI, so we wait until we know we are welcome (Will, 2026-12-07): ' + c['ai_evidence']
     if c['welcome'] == 'reserved': return c['welcome_evidence']
     if c['welcome'] == 'unknown': return 'no word yet on whether they want this; ask first'
     use = {l['licence']: l['use'] for l in book.lib.t['licences']}.get(c['licence'])

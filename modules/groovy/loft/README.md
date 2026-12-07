@@ -162,6 +162,11 @@ into the song order (164), tied notes longer than a bar cut at the bar (24), not
 (8), grace notes (2). The score's own instruments are not kept: each part plays a Groovy sound of its kind.
 Nobody has listened to all 410.
 
+**From the library.** When a folder of pieces sits beside the page (`pieces/index.csv` plus one file per piece, as
+`python3 modules/library/music.py extract` writes it), the Browser also offers "From the library": a searchable list
+where picking a piece fetches that one file and opens it. A piece in a format with no reader (ABC today) is listed but
+cannot be opened. With no folder the button stays hidden; nothing from a corpus is in this repository.
+
 ## The gamer check
 
 Every action has feedback: dials lift under the pointer and grow when held, clips and effects snap with a sound,

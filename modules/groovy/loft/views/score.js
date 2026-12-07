@@ -32,16 +32,34 @@ function ops(T, bpm){ const R = LOFT.R, C = LOFT.COLS, o = {add: [], set: [], re
   const song = (p, v) => { if (LOFT.find('params', {owner: 'song', param: p})) o.set.push({table: 'params', where: {owner: 'song', param: p}, to: {value: v}}); };
   song('bars', bar - 1); song('loop', 0); song('swing', 50); if (bpm) song('bpm', bpm);
   return {ops: o, bars: bar - 1, parts: chans.length}; }
-async function open(file){ const name = file.name || 'score', buf = await file.arrayBuffer(); let r;
+async function open(file, as){ const name = file.name || 'score', buf = await file.arrayBuffer(); let r;
   try { if (/\.midi?$/i.test(name)) r = MXL.readMidi(buf, base(), name); else { const xml = /\.mxl$/i.test(name) ? await MXL.unzipScore(buf) : new TextDecoder().decode(buf); r = MXL.read(xml, base()); } }
   catch (e){ return {ok: false, why: ['this file could not be read as a score: ' + e.message]}; }
   if (!r || r.bad) return {ok: false, why: (r && r.bad) || ['this file could not be read as a score']};
-  const made = ops(r.T, r.bpm), title = (r.title && !/^(score|untitled)$/i.test(r.title) ? r.title : name).replace(/\.[a-z]+$/i, ''), res = LOFT.propose(made.ops, 'Opened ' + title);
+  const made = ops(r.T, r.bpm), title = as || (r.title && !/^(score|untitled)$/i.test(r.title) ? r.title : name).replace(/\.[a-z]+$/i, ''), res = LOFT.propose(made.ops, 'Opened ' + title);
   if (res.ok) LOFT.seek && LOFT.seek(0);
   return Object.assign(res, {title, held: r.receipt || [], bars: made.bars, parts: made.parts, notes: r.T.notes.length}); }
 function pick(){ const inp = LOFT.h('input', {type: 'file', accept: '.musicxml,.xml,.mxl,.mid,.midi', style: {display: 'none'}}); document.body.appendChild(inp);
   inp.onchange = async () => { const f = inp.files[0]; inp.remove(); if (!f) return; const r = await open(f);
-    LOFT.say && LOFT.say(r.ok ? `Opened ${r.title}: ${r.parts} parts, ${r.bars} bars, ${r.notes} notes${r.held.length ? `; ${r.held.length} things it could not keep` : ''}. Undo takes it back.` : 'Not opened: ' + r.why[0]); };
+    tell(r); };
   inp.click(); }
-LOFT.score = {open, pick, ops, base};
+// the library: when a folder of pieces sits beside the page (pieces/index.csv, written by the dataset library's
+// `music.py extract`), the Browser offers them in a list. The page never holds the pieces; it fetches the one you pick.
+const LIB = {rows: [], dir: 'pieces/', btns: []};
+const csv = t => { const out = []; let row = [], cell = '', q = false; for (let i = 0; i < t.length; i++){ const c = t[i]; if (q){ if (c === '"'){ if (t[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += c; } else if (c === '"') q = true; else if (c === ','){ row.push(cell); cell = ''; } else if (c === '\n' || c === '\r'){ if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.length > 1 || row[0]) out.push(row); row = []; } else cell += c; }
+  if (cell || row.length){ row.push(cell); out.push(row); } const head = out.shift() || []; return out.map(r => Object.fromEntries(head.map((k, i) => [k, r[i] || '']))); };
+const tell = r => LOFT.say && LOFT.say(r.ok ? `Opened ${r.title}: ${r.parts} parts, ${r.bars} bars, ${r.notes} notes${r.held.length ? `; ${r.held.length} things it could not keep` : ''}. Undo takes it back.` : 'Not opened: ' + r.why[0]);
+async function fromLibrary(row){ let res; try { res = await fetch(LIB.dir + row.file); } catch (e){ res = null; } if (!res || !res.ok) return {ok: false, why: ['the piece could not be fetched']};
+  return open(new File([await res.arrayBuffer()], row.file.split('/').pop()), row.title || ''); }
+function browse(){ const h = LOFT.h, dlg = h('dialog.sc-lib', {'aria-label': 'Pieces from the library'}), q = h('input', {type: 'search', placeholder: 'Find a piece by title or key…', 'aria-label': 'Find a piece'}), list = h('div.sc-list', {role: 'listbox', 'aria-label': 'Pieces'}), count = h('small.sc-count');
+  const paint = () => { const w = q.value.trim().toLowerCase(), rows = LIB.rows.filter(r => !w || (r.title + ' ' + r.key + ' ' + r.dataset).toLowerCase().includes(w)); list.textContent = ''; count.textContent = rows.length + ' of ' + LIB.rows.length + ' pieces';
+    rows.slice(0, 200).forEach(r => { const can = r.format === 'musicxml' || r.format === 'midi'; list.appendChild(h('button.sc-piece', {type: 'button', role: 'option', disabled: can ? null : '', title: can ? 'Open it as the song, in one edit' : 'Groovy has no reader for ' + r.format + ' yet',
+      onclick: async () => { dlg.classList.add('sc-busy'); const res = await fromLibrary(r); dlg.close(); dlg.remove(); tell(res); }},
+      h('b', {text: r.title || r.file}), h('span', {text: [r.key, r.meter, r.voices && r.voices + ' parts', r.bars && r.bars + ' bars', can ? '' : r.format + ', no reader yet'].filter(Boolean).join(' · ')}))); }); };
+  q.oninput = paint; dlg.append(h('div.sc-head', {}, h('b', {text: 'From the library'}), count, h('button', {type: 'button', text: 'Close', onclick: () => { dlg.close(); dlg.remove(); }})), q, list,
+    h('p.sc-note', {text: 'Pieces are fetched one at a time from the dataset library\'s folder. Each part plays a Groovy sound of its kind.'}));
+  document.body.appendChild(dlg); paint(); dlg.showModal(); q.focus(); }
+function button(){ const b = LOFT.h('button.br-open.br-lib', {type: 'button', hidden: LIB.rows.length ? null : '', text: 'From the library (' + LIB.rows.length + ')…', title: 'Pick a piece from the dataset library', onclick: browse}); LIB.btns.push(b); return b; }
+if (/^https?:$/.test(location.protocol)) fetch(LIB.dir + 'index.csv').then(r => r.ok ? r.text() : '').then(t => { LIB.rows = t ? csv(t).filter(r => r.file) : []; LIB.btns = LIB.btns.filter(b => b.isConnected); LIB.btns.forEach(b => { b.hidden = !LIB.rows.length; b.textContent = 'From the library (' + LIB.rows.length + ')…'; }); }).catch(() => {});
+LOFT.score = {open, pick, ops, base, library: LIB, fromLibrary, browse, button};
 })();

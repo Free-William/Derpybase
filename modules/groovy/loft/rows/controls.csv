@@ -55,4 +55,4 @@ route,,amount,knob,Send,0,1,0.01,,lin,,How much of this strip goes down this rou
 song,,bpm,number,Tempo,40,240,1,bpm,lin,,Beats a minute; a step is a sixteenth note,54
 song,,swing,knob,Swing,50,75,1,%,lin,,"Delays every second sixteenth, from 50% (straight) to 75%",55
 song,,humanize,knob,Humanize,0,1,0.05,,lin,,"A small, seeded wobble in timing and velocity",56
-song,,volume,knob,Volume,0,1,0.01,,lin,,The whole mix,57
+song,,volume,knob,Volume,0,4,0.01,,lin,,The whole mix. Above 1 it lifts a quiet mix,57

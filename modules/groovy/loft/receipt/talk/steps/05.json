@@ -1,0 +1,47 @@
+{
+ "n": 5,
+ "title": "Too much too soon",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "clips": 4
+ },
+ "ops": {
+  "add": [],
+  "set": [
+   {
+    "table": "clips",
+    "where": {
+     "clip": "s02"
+    },
+    "to": {
+     "bar": "5",
+     "bars": "4"
+    }
+   }
+  ],
+  "remove": [
+   {
+    "table": "clips",
+    "where": {
+     "clip": "s01"
+    }
+   },
+   {
+    "table": "clips",
+    "where": {
+     "clip": "s12"
+    }
+   },
+   {
+    "table": "clips",
+    "where": {
+     "clip": "s15"
+    }
+   }
+  ]
+ }
+}

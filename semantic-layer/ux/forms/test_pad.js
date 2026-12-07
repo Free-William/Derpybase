@@ -7,7 +7,7 @@
 //  - the D-pad and the stick move focus in all four directions, the ring follows, held directions repeat, the dead zone holds;
 //  - A adds a field, X opens the menu, A picks, B closes; bumpers switch tabs, triggers jump regions, Start opens the
 //    Form chooser, Select the palette, Y the Tools bar; text fields are never a trap;
-//  - a ring (radial) menu is steered by the stick's angle (against a fixture, since menu.js is another module's);
+//  - a ring (radial) menu is steered by the stick's angle (menu.js lays the ring out);
 //  - the keyboard twin (Alt+Shift+...) does the same; the legend changes with context; the mouse hides ring and legend;
 //    reduced motion makes the ring jump; no page errors.
 // Run: node forms/test_pad.js [path/to/studio.html]     (shots go to /tmp/pad-shots/)
@@ -215,10 +215,10 @@ const FAKE = () => {
   check('unplugging stops the loop and clears the ring and legend', await p.evaluate(() => !FORMS.pad.running()) && !(await shown(p, '#fmhints')) && !(await shown(p, '#fmring')));
   await p.context().close();
 
-  // ---------------------------------------------------------------- 10. a ring menu, steered by angle (a fixture: menu.js is another module's)
+  // ---------------------------------------------------------------- 10. a ring menu, steered by angle (menu.js lays the ring out; the items here are stand-ins)
   p = await open(); await connect(p);
   const fix = await p.evaluate(() => {
-    document.body.setAttribute('data-fm-menu', 'radial');
+    FORMS.set('menu', 'radial');   // menu.js dresses whatever is in #ctxmenu as a ring, so these are its own slots and angles
     const m = document.getElementById('ctxmenu'); m.hidden = false; m.innerHTML = ''; window.__hit = -1;
     for (let i = 0; i < 8; i++) { const e = document.createElement('button'); e.setAttribute('role', 'menuitem'); e.tabIndex = -1; e.setAttribute('data-fm-slot', i); e.setAttribute('data-fm-angle', i * 45); e.textContent = 'slot ' + i; e.style.cssText = 'position:fixed;left:' + (500 + 90 * Math.sin(i * Math.PI / 4)) + 'px;top:' + (400 - 90 * Math.cos(i * Math.PI / 4)) + 'px;width:60px;height:30px'; e.addEventListener('click', () => { window.__hit = i; }); m.appendChild(e); }
     m.style.cssText = 'position:fixed;left:0;top:0;width:900px;height:700px'; return m.children.length;
@@ -238,7 +238,7 @@ const FAKE = () => {
   check('radial: A activates the focused ring item', await p.evaluate(() => __hit) === 6, await p.evaluate(() => __hit));
   await tap(p, UP);
   check('radial: the D-pad picks by direction too', await slot() === '0', await slot());
-  await p.evaluate(() => { document.body.removeAttribute('data-fm-menu'); const m = document.getElementById('ctxmenu'); m.hidden = true; m.innerHTML = ''; m.style.cssText = ''; });
+  await p.evaluate(() => { FORMS.set('menu', 'list'); const m = document.getElementById('ctxmenu'); m.hidden = true; m.innerHTML = ''; m.style.cssText = ''; });
   await p.context().close();
 
   // ---------------------------------------------------------------- 11. the keyboard twin: same actions, no pad

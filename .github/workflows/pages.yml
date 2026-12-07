@@ -6,7 +6,7 @@ name: pages
 on:
   push:
     branches: [master]
-    paths: ["site/**", "semantic-layer/ux/*.html", "semantic-layer/ux/viz/viz.js", "docs/images/**", "modules/groovy/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "semantic-layer/ux/*.html", "semantic-layer/ux/viz/viz.js", "docs/images/**", "modules/groovy/**", "modules/library/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

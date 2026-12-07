@@ -1,0 +1,7 @@
+entity,attr,value
+tile:a-late,kind,tile
+tile:a-late,name,A tile added after the mockup was seen
+tile:a-late,slot,0 .9 1 .1
+tile:a-late,->part_of,design:a
+tile:a-late,->draws,mapping:care-gap-list
+tile:a-late,mark,link

@@ -13,5 +13,5 @@ panel,"samples/sunny-hollow/out/app.html|Report Workshop|Sunny Hollow"
 command,"python modules/paper-trail/paper_trail.py build --pack modules/workshop/pack --dir my-workshop"
 tests,"python modules/workshop/test_workshop.py"
 status_design,proposed
-status_source,"first pass: Read, Map and Prove; Design and Build are rows in stages.csv, not built"
+status_source,"first pass: all five stages run on one invented example; Build draws in the pack's page and writes no Tableau or Power BI file yet"
 status_run,"checks pass in a cloud container on one invented example"

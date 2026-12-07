@@ -1,8 +1,8 @@
 # Report Workshop: requirements, source SQL and mockups to a clean semantic layer
 
-**Status: first pass, 7 December 2026. Read, Map and Prove.** One invented example, 19 checks passing in a cloud container (browser included). Design and Build are rows in `pack/stages.csv` and aren't built. Nothing here has been opened in Tableau or Power BI.
+**Status: first pass, 7 December 2026. All five stages run on one invented example,** with 26 checks passing in a cloud container (browser included). Build draws the dashboard in the pack's own page; it doesn't write Tableau or Power BI files yet. Nothing here has been opened in Tableau or Power BI.
 
-This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 41 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
+This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 67 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
 
 What it adds is only what is special about reports:
 
@@ -10,6 +10,7 @@ What it adds is only what is special about reports:
 - a mapping is clean only with approved, quoted evidence on **meaning, grain, unit, period anchor and filters** (one guard row in `rules.csv`);
 - the report hold reasons (grain mismatch, period anchor mismatch, relationship not shown, missing filter, built on a held field);
 - **datasets and columns** for the SQL's lineage, with the data catalog pack's kind and link names (`dataset`, `column`, `fed_by`, `column_of`), so one meaning has one name;
+- **designs and tiles**: a design is drawn from the requirements or from the mockup, and a tile has a mark and a slot, draws a mapping and is proved by a check;
 - the five **stages** and two **lanes** as rows.
 
 ## The example: Sunny Hollow
@@ -33,13 +34,23 @@ Six check rows, run by Trace's prover against `samples/sunny-hollow/data/` (the 
 | Check | Expects | The break | The break gives |
 |---|---|---|---|
 | ED visits counted in the quarter | 7 | Join claims to eligibility on the member alone | 21 |
-| ED visits by service month | 3; 2; 2 | Take the month from the paid date | 1; 3; 3; 1 |
+| ED visits by service month | July 3, August 2, September 2 | Take the month from the paid date | July 1, August 3, September 3, October 1 |
 | Quarter rate per 1,000, pooled | 437.5 | Average the three monthly rates | 444.4 |
 | Every ED claim is counted or listed | 8 | Drop a claim outside enrollment without listing it | 7 |
-| ED visits in the quarter, North then South | 3; 4 | Use the member's latest region | 2; 5 |
-| Member months by month | 5; 5; 6 | Count members instead of member months | 7 |
+| ED visits in the quarter by region | North 3, South 4 | Use the member's latest region | North 2, South 5 |
+| Member months by month | July 5, August 5, September 6 | Count members instead of member months | 7 |
 
 The first three breaks are exactly what the held fields do, so the kit shows in numbers why those mappings are held.
+
+## The dashboard that only draws what is proved
+
+![The Sunny Hollow dashboard: two tiles drawn, three saying why they aren't](dashboard.png)
+
+**Design.** An assistant drafts a design from the requirements alone: five tiles, each with a mark and a slot. A person approves and seals it. Only then can a design read off the mockup be written; one started early is held, and so is a tile added to the sealed design. Each difference between the two designs is an open question on a tile (is "Quarter total" a rate or a count?), not a silent choice. The mockup file itself was already read for the Map stage, so what the seal protects is the first design, not the designer's eyes.
+
+**Build.** Whether a tile may be drawn is a computed field, not something anyone sets: its mapping must be clean and its check must have passed. A tile that may be drawn shows what its check gave, so the number on the page is the number that was proved. Any other tile says why. On Sunny Hollow that gives two tiles drawn and three not. The quarter tile shows the point: its check passed at 437.5, but the field built for it averages months, so it stays undrawn until the field is fixed. Nothing can go stale, because nothing is stored.
+
+The dashboard is one row in `views.csv`, using a `tiles` view kind added to the row-app page for every pack.
 
 ```
 python modules/workshop/test_workshop.py
@@ -48,7 +59,8 @@ python modules/workshop/test_workshop.py
 ## Not built yet
 
 - **Prove, the rest:** the care gap list's checks, the assumption ladder as switches, the requirements and source-to-target appendices, and the request to the owner of the SQL.
-- **Design and Build:** design A sealed before the mockup is read; tile and layout rows; the dashboard in Studio and as Tableau and Power BI files through [bi-your-layer](../bi-your-layer/README.md)'s writers.
+- **Build, the rest:** the same tile rows written as a Tableau workbook and a Power BI report through [bi-your-layer](../bi-your-layer/README.md)'s writers, and shown in Studio. That needs Sunny Hollow's layer as a real `.tds` or `.pbip`, and then opening the files on BEAST or the Derpy box.
+- No check yet for the monthly rate (600, 400, 333.3), so the main tile would stay undrawn even with its field fixed.
 - The mockup is text an assistant read off a picture; the picture itself isn't in the sample.
 - Lineage is proposed by the reader and approved by a person. A second, deterministic route from the SQL (sqlglot) isn't wired.
 - Scoped decisions, assumptions with alternatives, returned workbooks and lessons (Habitat 345 sections 8, W9, W10).

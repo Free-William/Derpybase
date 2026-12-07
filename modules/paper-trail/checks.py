@@ -63,6 +63,7 @@ const {chromium} = require('playwright');
     await p.goto('file://' + file); await p.waitForTimeout(300);
     out[name] = {errs, rows: await p.locator('tbody tr, .card').count(),
       evals: await p.evaluate(cs => cs.map(([src, ent]) => window.rowappEval(src, ent, {})), evals),
+      tiles: await p.evaluate(() => Object.fromEntries(Object.values(window.rowappState().ents).filter(e => e.kind == 'tile').map(e => [e.id.slice(5), [e.shown, e.why_held]]))),
       gates: await p.evaluate(gs => gs.map(x => window.rowappGate(x[0], x[1], x[2])), gates)};
     await p.close();
   }
@@ -73,7 +74,7 @@ const {chromium} = require('playwright');
 
 def pages(jobs):
     """jobs: [(name, folder, [(expression, entity), ...], [(entity, attr, value), ...])]. Returns {name: {errs, rows,
-    evals, gates}} from the real page, or None (and a failed check) when no browser could be run."""
+    evals, tiles, gates}} from the real page, or None (and a failed check) when no browser could be run."""
     js = os.path.join(TMP, "page.js")
     with open(js, "w", encoding="utf-8") as f:
         f.write(JS)

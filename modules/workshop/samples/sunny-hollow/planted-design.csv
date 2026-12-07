@@ -1,0 +1,6 @@
+entity,attr,value
+design:too-early,kind,design
+design:too-early,name,"Design read off the mockup, started early"
+design:too-early,basis,mockup
+design:too-early,sealed,open
+design:too-early,->after,design:a

@@ -227,8 +227,8 @@ const bare=c=>c.replace(/^[~%]/,''),head=c=>label(bare(c))+(c[0]=='~'?' so far':
 
 /* ---- the gate, client side: dictionary, domain, transition rules ---- */
 function typeOk(t,v){const x=v.trim();if(t=='text'||t=='code')return true;
- if(t=='integer')return /^-*\d+$/.test(x);
- if(t=='decimal'){if((x.match(/\./g)||[]).length>1)return false;return /^-*\d+$/.test(x.replace('.',''))}
+ if(t=='integer')return /^-?[0-9]+$/.test(x);
+ if(t=='decimal')return /^-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/.test(x);
  if(t=='date'){if(!/^\d{4}-\d{2}-\d{2}$/.test(x))return false;const p=x.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return d.getUTCFullYear()==p[0]&&d.getUTCMonth()==p[1]-1&&d.getUTCDate()==p[2]}
  return false}
 function gate(entity,attr,value){const d=DIC[attr];

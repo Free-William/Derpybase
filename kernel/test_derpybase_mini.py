@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Witness tests for derpybase_mini (v0.3.3). Plain Python, no test framework: run `python3 test_derpybase_mini.py`.
+"""Witness tests for derpybase_mini (v0.3.4). Plain Python, no test framework: run `python3 test_derpybase_mini.py`.
 
 Each check is paired with a known-bad input it must reject, or with a positive control it must accept (spec 13.3:
 a check that can't fail is decoration). Where a gate guards an action, the gate is forced to fail once to confirm the
@@ -99,6 +99,17 @@ def test_types():
           err.count("valid interval") == 1 and ("'status'" in err or "'customer_name'" in err), err)
     db.stage(conn, "b2f", [row("r1", "cust:birch", "last_order", "2024-02-29")])
     check("positive control: a leap day is admitted", db.admit(conn, "b2f", "2026-02-01T00:00Z")["admitted"] == 1)
+    # numbers: one optional minus and ASCII digits (isdigit() took "---42" and "\u00b2", and int("\u00b2") fails)
+    db.stage(conn, "d-qty", [row("t1", "term:qty", "meaning", "units ordered", "steward", "supplied"),
+                             row("t2", "term:qty", "type", "integer", "steward", "supplied")])
+    db.admit(conn, "d-qty", "2026-02-01T00:00Z")
+    for i, (attr, bad) in enumerate((("qty", "---42"), ("qty", "\u00b2"), ("qty", "\u0663"), ("qty", "4-2"),
+                                     ("amount", "---3.14"), ("amount", ".-14"), ("amount", "\u00b2.5"), ("amount", "1.2.3"))):
+        db.stage(conn, "bn%d" % i, [row("r1", "cust:fig", attr, bad)])
+        check("a malformed %s %r refuses" % (attr, bad), refused(db.admit, conn, "bn%d" % i, "2026-02-01T00:00Z"))
+    db.stage(conn, "bn-ok", [row("r1", "cust:fig", "qty", "-42"), row("r2", "cust:fig", "amount", "-.5"),
+                             row("r3", "cust:gum", "amount", "3."), row("r4", "cust:gum", "qty", "0")])
+    check("positive control: -42, -.5, 3. and 0 are admitted", db.admit(conn, "bn-ok", "2026-02-01T00:00Z")["admitted"] == 4)
     db.stage(conn, "d-bad", [row("t1", "term:weight", "meaning", "parcel weight", "steward", "supplied"),
                              row("t2", "term:weight", "type", "kilograms", "steward", "supplied")])
     err = refused(db.admit, conn, "d-bad", "2026-02-01T00:00Z")
@@ -511,6 +522,34 @@ def test_recorded_time_moves_forward():
         check("a recorded time %r is refused (%s)" % (bad, why), err and why in err, str(err))
     check("positive control: a later time in the store's shape is accepted",
           db.admit(conn, "t5-zzz", "2026-07-01T00:00Z")["admitted"] == 1)
+    # The right shape isn't enough: an impossible day or minute, once recorded, would sort after every real time
+    # and block all later work as "backdated". Each public writer refuses it and changes nothing.
+    for bad in ("2026-99-99T99:99Z", "2026-13-01T00:00Z", "2026-02-30T00:00Z", "2026-07-32T00:00Z",
+                "2026-07-02T24:00Z", "2026-07-02T12:60Z", "2027-02-29T00:00Z"):
+        before = snapshot(conn)
+        db.stage(conn, "t6-" + bad, [row("r1", "cust:elm", "status", "CLOSED")])
+        err = refused(db.admit, conn, "t6-" + bad, bad)
+        check("an impossible recorded time %s is refused by admit" % bad, err and "isn't a real calendar" in err, str(err))
+        check("...and admit changes nothing", snapshot(conn) == before)
+    db.stage(conn, "t6-proposed", [row("r1", "cust:fir", "customer_name", "Fir", "ai-draft", "inferred")])
+    db.admit(conn, "t6-proposed", "2026-07-01T00:00Z")
+    db.decide(conn, "D-RETRY", "term:status", "note", "why", "owner", "2026-07-01T00:00Z")
+    for name, call in (("decide", lambda at: db.decide(conn, "D-BAD", "term:status", "note", "why", "owner", at)),
+                       ("approve", lambda at: db.approve(conn, "cust:fir", "owner", "D-BAD2", at)),
+                       ("retry_holds", lambda at: db.retry_holds(conn, "t6-retry", at, "D-RETRY"))):
+        before = snapshot(conn)
+        err = refused(call, "2026-99-99T99:99Z")
+        check("an impossible recorded time is refused by %s" % name, err and "isn't a real calendar" in err, str(err))
+        check("...and %s changes nothing" % name, snapshot(conn) == before)
+    db.stage(conn, "t7", [row("r1", "cust:elm", "status", "CLOSED")])
+    check("positive control: a real leap day is accepted", db.admit(conn, "t7", "2028-02-29T23:59Z")["admitted"] == 1)
+    secs = db.connect()
+    dictionary_batch(secs, at="2026-01-01T00:00:00Z")
+    db.stage(secs, "s1", [row("r1", "cust:elm", "status", "OPEN")])
+    err = refused(db.admit, secs, "s1", "2026-07-02T12:00:60Z")
+    check("an impossible second (:60) is refused in a seconds-shaped store", err and "isn't a real calendar" in err, str(err))
+    check("positive control: a real seconds-shaped time is accepted",
+          db.admit(secs, "s1", "2026-07-02T12:00:59Z")["admitted"] == 1)
 
 
 # 18. D1, actual interruption: a worker killed from outside (SIGKILL) at random moments, often inside a unit, leaves

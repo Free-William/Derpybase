@@ -540,13 +540,16 @@ body.feel-calm .lf-menu,body.feel-calm .lf-transport .lf-play.lf-beat{animation:
 .lf-nodock .lf-dockwrap,.lf-nodock .lf-grip{display:none}
 
 /* hosted: another page holds the panels (LOFT.mount). The shell keeps only the row lens and the toast */
-.lf-app.lf-hosted{position:fixed;left:0;right:0;bottom:0;height:auto;min-height:0;display:block;z-index:150;pointer-events:none}
+.lf-app.lf-hosted{position:fixed;left:0;right:0;bottom:0;height:auto;min-height:0;display:block;z-index:39;pointer-events:none}
 .lf-hosted > header,.lf-hosted .lf-body,.lf-hosted .lf-quiet,.lf-hosted .lf-skip{display:none}
 .lf-hosted.lf-plain .lf-lens{display:none}
 .lf-hosted .lf-lens,.lf-hosted .lf-toast,.lf-hosted .pb-bar{pointer-events:auto}
 .lf-host{display:flex;flex-direction:column;min-height:0;min-width:0}
 .lf-host > .lf-panel{flex:1}
 .lf-host-bar .lf-transport{display:flex}
+.lf-host > .lf-panel{border:0;border-radius:0;background:none}
+.lf-host > .lf-panel > .lf-panel-h{display:none}
+.lf-hosted .pb-bar{left:auto;right:16px;top:88px;transform:none;width:min(620px,60vw)}
 
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Groovy, the arrangement. A sheet that scrolls both ways inside the panel: track heads stick to the left, the
@@ -5286,7 +5289,8 @@ function land(i){ const s = seq[i]; if (i && !landed.has(0)){ LOFT.toast('The mu
 async function run(o){ o = o || {}; if (busy) return false; const to = Math.min(o.to == null ? steps.length : o.to, steps.length) + 1,   // to: -1 stops at the plain studio
     fast = o.fast, quick = fast || FEEL.calm(); busy = true; halt = false;
   const B = floatBar(); B.el.hidden = !!fast; B.stop.hidden = false; B.play.hidden = B.close.hidden = true; B.land.textContent = ''; B.text.textContent = ''; B.n.textContent = 'A plain studio';
-  let ok = plain(); paintList(); if (ok && !quick){ B.text.textContent = 'Nothing here is about music. Two panels, the rows and the prompts, and no other row.'; await sleep(2400); }
+  const keep = o.keep && at >= 0;   // keep: go on from the studio as it stands (inside a host page, where the kit is already in)
+  let ok = keep || plain(); paintList(); if (ok && !quick && !keep){ B.text.textContent = 'Nothing here is about music. Two panels, the rows and the prompts, and no other row.'; await sleep(2400); }
   for (let i = 0; ok && i < to && !halt; i++){ if (landed.has(i)) continue; const s = seq[i]; hands = false; B.more.hidden = true; B.el.classList.remove('pb-hands', 'pb-live'); B.n.textContent = s.kit ? s.title : 'Prompt ' + s.n + ' of ' + steps.length + ': ' + s.title; B.land.textContent = ''; B.el.classList.remove('pb-landed'); B.el.classList.toggle('pb-kit', !!s.kit);
     if (quick || s.kit){ B.text.textContent = s.prompt; if (!quick) await sleep(2200); } else { const per = Math.max(2, Math.ceil(s.prompt.length / 150)); for (let c = 0; c <= s.prompt.length && !halt; c += per){ B.text.textContent = s.prompt.slice(0, c); await sleep(16); } B.text.textContent = s.prompt; await sleep(350); }
     if (halt) break; const r = land(i); if (!r){ ok = false; break; }
@@ -5300,15 +5304,16 @@ async function run(o){ o = o || {}; if (busy) return false; const to = Math.min(
 // loft.html?start=plain opens on the plain studio (for a clip, or to see the start without replaying)
 if (/[?&]start=plain\b/.test(location.search)){ const go = () => { plain(); paintList(); }; if (document.querySelector('.lf-app[data-ready]')) go(); else LOFT.on('ready', go); }
 // land one card now, whatever its turn (a person asking for something as they think of it). The gate decides
-function landNow(i){ if (landed.has(i) || at < 0) return false; const B = floatBar(), s = seq[i], r = land(i); if (!r){ FEEL.play('refuse'); return false; } B.el.hidden = false; B.land.textContent = (s.kit ? s.title : 'Prompt ' + s.n + ', ' + s.title) + ': + ' + rowsText(r.rows) + '. One edit.'; FEEL.play('drop'); const p = showFor(s); if (p) LOFT.openPanel(p); paintList(); return true; }
-LOFT.build = {steps, seq, run, landNow, handsOn, opText, get at(){ return at; }, get busy(){ return busy; }, get hands(){ return hands; }, showFor};
+function landNow(i){ if (landed.has(i) || at < 0) return false; const B = floatBar(), s = seq[i], r = land(i); if (!r){ FEEL.play('refuse'); return false; } B.el.hidden = false; if (!busy){ B.stop.hidden = true; B.close.hidden = false; B.n.textContent = s.kit ? s.title : 'Prompt ' + s.n + ': ' + s.title; B.text.textContent = s.prompt; B.el.classList.toggle('pb-kit', !!s.kit); B.el.classList.add('pb-landed'); } B.land.textContent = (s.kit ? s.title : 'Prompt ' + s.n + ', ' + s.title) + ': + ' + rowsText(r.rows) + '. One edit.'; FEEL.play('drop'); const p = showFor(s); if (p) LOFT.openPanel(p); paintList(); return true; }
+LOFT.build = {steps, seq, run, plain, landNow, handsOn, opText, get at(){ return at; }, get busy(){ return busy; }, get hands(){ return hands; }, showFor};
 
+const hosted = () => !!document.querySelector('.lf-app.lf-hosted');
 LOFT.view('prompts', body => { body.classList.add('pb-body');
   const sum = steps.reduce((n, s) => n + total(s.rows), 0), refusals = steps.reduce((n, s) => n + s.refused.length, 0);
   body.appendChild(h('div.pb-intro', {},
     h('p', {}, h('b', {text: 'This studio can be built again from a plain one. '}), 'It starts with nothing about music. A kit of rows brings the sounds, rules, dials and panels. Then ' + steps.length + ' prompts, each written down before it was run, each went to a fresh agent that could only propose rows, and the page\'s own rules accepted or refused them: ' + sum + ' rows, ' + (refusals ? refusals + ' refusals kept' : 'no refusals') + '. Then it is yours to work by hand.'),
     h('p.lf-hint', {text: 'What this is not: the studio\'s code, the kit and the song it ships with were written by hand, by agents working from briefs. The replay shows the recorded answers; it does not call a model. Replaying replaces your own edits; "Back to the shipped song" brings the first song back.'}),
-    h('div.pb-acts', {}, h('button.pb-go', {type: 'button', 'data-run': 'all', text: '▶ Replay the build', onclick: () => run()}), h('button', {type: 'button', 'data-run': 'step', text: 'One ask at a time', title: 'Land the kit, then stop after each prompt so you can work by hand before the next', onclick: () => run({step: true})}), h('button', {type: 'button', 'data-run': 'fast', text: 'Build it at once', title: 'The kit and all eight prompts with no typing or pauses', onclick: () => run({fast: true, hands: true})}), h('button', {type: 'button', 'data-run': 'back', text: 'Back to the shipped song', onclick: () => { if (busy) return; LOFT.reset(); at = -1; landed.clear(); if (bar) bar.hide(); paintList(); }}))));
+    h('div.pb-acts', {}, h('button.pb-go', {type: 'button', 'data-run': 'all', text: '▶ Replay the build', onclick: () => run({keep: hosted()})}), h('button', {type: 'button', 'data-run': 'step', text: 'One ask at a time', title: 'Land the kit, then stop after each prompt so you can work by hand before the next', onclick: () => run({step: true, keep: hosted()})}), h('button', {type: 'button', 'data-run': 'fast', text: 'Build it at once', title: 'The kit and all eight prompts with no typing or pauses', onclick: () => run({fast: true, hands: true})}), h('button', {type: 'button', 'data-run': 'back', text: 'Back to the shipped song', onclick: () => { if (busy) return; LOFT.reset(); at = -1; landed.clear(); if (bar) bar.hide(); paintList(); }}))));
   const list = h('ol.pb-list'); body.appendChild(list);
   paintList = () => { while (list.firstChild) list.removeChild(list.firstChild);
     const upNext = seq.findIndex((s, i) => !landed.has(i)); seq.forEach((s, i) => { const done = at >= 0 && landed.has(i), li = h('li', {class: (done ? 'pb-done' : at >= 0 && upNext === i ? 'pb-next' : '') + (s.kit ? ' pb-kitcard' : '') || null, 'data-step': s.kit ? 'kit' : s.n},

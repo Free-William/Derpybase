@@ -19475,7 +19475,10 @@ function surface(){
   left.forEach(pn => m.querySelector('.adleft').appendChild(el(pn)));
   if (main){ const s = el(main); s.classList.add('admainp'); m.querySelector('.adshell').appendChild(s); }
   docks.forEach(pn => { const s = el(pn); s.hidden = pn.panel !== S.kdock; m.querySelector('.adkdock').appendChild(s); });
+  onShown(K);
 }
+// hooks.shown[panel](el, row): called each time a panel comes into view with real size (first show, or its dock tab)
+function onShown(K){ if (!K || !K.hooks.shown || !K.els) return; Object.entries(K.els).forEach(([id, s]) => { const f = K.hooks.shown[id]; if (f && s.isConnected && !s.hidden) try { f(s.querySelector('.adkb'), (K.rows.panels || []).find(pn => pn.panel === id)); } catch (e) {} }); }
 const place = id => { for (const k of Object.values(KITS)) if (k.els && k.els[id]) return k.els[id].querySelector('.adkb'); return id === 'strip' ? strip : null; };
 
 // ------------------------------------------------------------------ events
@@ -19499,7 +19502,7 @@ document.addEventListener('click', e => {
   if (T('[data-adno]')) return answer(false);
   if ((b = T('[data-adpanel]'))) return void showPanel(b.dataset.adpanel);
   if ((b = T('[data-adkpanel]'))){ const id = 'panel:' + b.dataset.adkpanel; propose({changes: [{op: shown(b.dataset.adkpanel) ? 'hide' : 'show', tool: id}]}, 'you'); return; }
-  if ((b = T('[data-adkdock]'))){ S.kdock = b.dataset.adkdock; $$('#admain .adkdock [data-adkp]').forEach(x => { x.hidden = x.dataset.adkp !== S.kdock; }); $$('#admain [data-adkdock]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.adkdock === S.kdock))); play('tab'); changed(); resting.soon(); return; }
+  if ((b = T('[data-adkdock]'))){ S.kdock = b.dataset.adkdock; $$('#admain .adkdock [data-adkp]').forEach(x => { x.hidden = x.dataset.adkp !== S.kdock; }); $$('#admain [data-adkdock]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.adkdock === S.kdock))); play('tab'); onShown(KITS[WS[S.ws].kit]); changed(); resting.soon(); return; }
   if ((b = T('[data-adshow]'))){ S.panel = b.dataset.adshow; return void showPanel(S.panel, true); }
   if (S.open && !S.dock && !T('#adbar') && !T('#adcard')) open(false, false);
 });

@@ -77,6 +77,10 @@ Nothing changes until its workspace is chosen (`ADAPT.workspace(id)`), and going
 - The kit's `signals()` are read at each rest point, each open panel is a signal (`<panel>_open`), and the page fires
   `adapt:change` with the workspace, the strip and the open panels.
 
+- A copy a rule brought leaves when the rule's `when` stops holding, so a signal meant to keep a tool should not
+  fall back. A panel behind another dock tab has no size: `hooks.shown[panel](el, row)` is called each time one comes
+  into view.
+
 Section 9 of `test_adapt.js` is a worked kit.
 
 ## For recorders and checks
@@ -85,7 +89,7 @@ Section 9 of `test_adapt.js` is a worked kit.
 
 ## Evidence
 
-- `node adapt/test_adapt.js` runs 125 checks, each gate with a known-bad proposal it must refuse.
+- `node adapt/test_adapt.js` runs 126 checks, each gate with a known-bad proposal it must refuse.
 - `node adapt/mutations.js` makes 24 deliberate breaks, and each one is caught.
 - `node testing/usability/probe_workspace.js` passes 45 of 45 probes as shipped, and again in Focus with
   `PROBE_QUERY='?adapt=focus'`. `check_floor.py --gate` is clean. `dock/test_dock.js` still passes 90 of 90.

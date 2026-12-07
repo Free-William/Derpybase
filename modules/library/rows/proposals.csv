@@ -1,0 +1,3 @@
+proposal,dataset,by,at,status,gate,why
+P1,frogid,claude-opus-5.5,2026-12-07,proposed,,point only: Non-commercial: the library may point at it but DERPYBase pages do not show it
+P2,plants-in-danger,claude-opus-5.5,2026-12-07,refused,licence,licence 'proprietary' is refused: Not ours to fetch

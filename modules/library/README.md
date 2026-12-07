@@ -74,6 +74,26 @@ milestone and preset rows (known-bad rows in `test_library.py`), fetches each da
 pinned on its row) and writes `world.html`. The credit is worded as Gapminder asks: *Based on free material from
 GAPMINDER.ORG, CC-BY LICENSE*.
 
+## The people who make the art
+
+For music, art and games, the library ranks sources by the people behind them, and in two passes:
+
+- **Loved and shared**: what people demonstrably love and pass around, by counted signals (`rows/signals.csv`: itch.io
+  ratings and comments, Free Music Archive favourites, downloads and plays, plays inside videos people made). Each count
+  is a row in `rows/observations.csv` with the page it came from and the date.
+- **Lift-up**: creators with less reach (under `lift_reach_max` in `rows/settings.csv`, or unmeasured for a solo
+  creator) whom the people who find them love (at least `lift_love_min`).
+
+A creator (`rows/creators.csv`) is featured only when they welcome it, in their own words or through the open licence
+they chose, and haven't asked to be kept out of AI projects; every yes or no cites the page it came from, and a
+person approves the row. Everyone else is listed with the reason and how to ask. The first run found two of those:
+TheFatRat's AI rights statement reserves "linking to or ingesting" the works without written permission, and
+Abstraction's CC0 music loops "do not endorse" AI/ML projects, so both wait until someone asks them. The cards on the
+library page credit each featured creator with their name, a thumbnail (their own published art, or a monogram where
+there's none we may use, as with Kenney's logo), links, a support link where they have one, and the credit line they
+ask for. `library.py propose` takes `{"creator": {...}, "observations": [...]}` for an AI-found creator: it lands as
+proposed, or is refused with a ledger line.
+
 ## Music for Groovy
 
 `m21-bach` (410 Bach chorales as MusicXML: 408 compressed `.mxl` plus `bwv67.4.xml` and `bwv69.6.xml`, which the
@@ -93,11 +113,12 @@ python3 modules/library/library.py check            # every gate over every row
 python3 modules/library/library.py build            # fetch (or reuse .cache/), link, write page.html
 python3 modules/library/world.py                    # world.html from the Gapminder rows
 python3 modules/library/music.py                    # rows/pieces.csv from the music21 corpus
+python3 modules/library/creators.py                 # the loved and lift-up passes, and who to ask first
 python3 modules/library/library.py link portal-species mdd
 python3 modules/library/library.py propose modules/library/proposals/frogid.json
-python3 modules/library/test_library.py             # 43 tests; known-bad rows for every gate
-python3 modules/library/mutate.py                   # 21 deliberate breaks, all must be caught
-node modules/library/test_page.js                   # 39 browser checks (Playwright + Chrome)
+python3 modules/library/test_library.py             # 49 tests; known-bad rows for every gate
+python3 modules/library/mutate.py                   # 29 deliberate breaks, all must be caught
+node modules/library/test_page.js                   # 45 browser checks (Playwright + Chrome)
 node modules/library/test_world.js                  # 33 browser checks on world.html
 ```
 
@@ -116,6 +137,7 @@ node modules/library/test_world.js                  # 33 browser checks on world
 | `rows/places.csv`, `rows/settings.csv` | places a dataset can describe; the rank colour follows |
 | `rows/proposals.csv` | the ledger of every proposal, passed or refused |
 | `rows/collections.csv`, `rows/milestones.csv`, `rows/presets.csv` | which datasets play which role in a view; a line worth crossing (measure, op, threshold, forgive years); a starting view |
+| `rows/creators.csv`, `rows/signals.csv`, `rows/observations.csv` | a creator behind artistic work (credit, thumbnail, links, support, welcome and AI stance with evidence); a love or reach signal; one counted value with its source and date |
 | `rows/pieces.csv` | one piece of music inside a library archive, with its header facts |
 | `proposals/*.json` | the specs the AI proposed with |
 

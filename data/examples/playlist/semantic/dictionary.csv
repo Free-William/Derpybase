@@ -1,0 +1,34 @@
+table,field,meaning,type,unit,allowed,role,blank_meaning,source_field
+dim_creator,creator,One creator (person or studio) behind artistic work in the library,code,,,key,,creators.creator
+dim_creator,name,Their name as they use it,text,,,attribute,,creators.name
+dim_creator,kind,What they make,code,,music|art|games|film|writing|palettes|samples,dimension,,creators.kind
+dim_creator,size,A solo creator or a studio or organisation,code,,solo|studio|org,dimension,,creators.size
+dim_creator,licence,The licence they chose for the work we point at,code,,,dimension,,creators.licence
+dim_creator,welcome,How we know they welcome use: their own words or the open licence they chose (or public domain),code,,own-words|open-licence|reserved|unknown|public-domain,dimension,,creators.welcome
+dim_creator,ai_ok,Whether they welcome AI projects: unasked means they haven't said,code,,yes|no|unasked|concerned,dimension,not applicable (public domain),creators.ai_ok
+dim_creator,list,"Which list they are on: loved (most reach or love), lift (loved by those who find them, less reach), welcome (welcome, love not counted yet), ask (not featured: we ask first), public-domain",code,,loved|lift|welcome|ask|public-domain,dimension,,creators.passes()
+dim_creator,love,"Love score 0 to 1: mean of log(count+1)/log(loved_at+1) over love signals, capped at 1",decimal,score,,attribute,no love signal counted yet,observations + signals
+dim_creator,reach,Largest reach count (plays and the like),integer,plays,,attribute,no reach counted yet,observations + signals
+dim_creator,check_result,The Mister Rogers neighbour check (rule C2),code,,clear|fail|unclear,dimension,no check yet,neighbour_checks.result
+dim_creator,credit_line,The credit line to show,text,,,attribute,,creators.credit_line
+dim_creator,homepage,Their page,text,,,attribute,none,creators.homepage
+dim_creator,support,Where to support them,text,,,attribute,no support link published,creators.support
+dim_creator,why_not,Why they are not featured (in their words where we have them),text,,,attribute,featured,creators.passes()
+fact_track,track,One track or sample kit,code,,,key,,tracks.track
+fact_track,creator,Who made it,code,,,dimension,,tracks.creator
+fact_track,title,Its title,text,,,attribute,,tracks.title
+fact_track,kind,"A song, a sample kit or a score",code,,song|kit|score,dimension,,tracks.kind
+fact_track,set,"Which set it belongs to: the playlist, drum kits, or Bach chorales",code,,playlist|kit|bach,dimension,,tracks.set
+fact_track,genre,Genre (our tag),text,,,dimension,,tracks.genre
+fact_track,mood,Mood (our tag),text,,,dimension,,tracks.mood
+fact_track,length_s,Length in seconds,integer,seconds,,attribute,"not a song (kits and scores), or held: the page doesn't give it",tracks.length
+fact_track,licence,Licence of the track,code,,,dimension,,tracks.licence
+fact_track,page,The page the track or kit lives on (or dataset:<id>),text,,,attribute,,tracks.page
+fact_track,credit,The exact credit line to show with it,text,,,attribute,,tracks.credit
+fact_observation,observation,One counted value,code,,,key,,(row order)
+fact_observation,creator,Whose work was counted,code,,,dimension,,observations.creator
+fact_observation,signal,What was counted,code,,,dimension,,observations.signal
+fact_observation,signal_kind,Love (people taking it home or saying so) or reach (plays),code,,love|reach,dimension,,signals.kind
+fact_observation,value,The count,decimal,,,attribute,,observations.value
+fact_observation,source,The page the count came from,text,,,attribute,,observations.source
+fact_observation,observed_at,When it was read,date,,,date,,observations.observed_at

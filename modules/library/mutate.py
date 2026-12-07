@@ -18,6 +18,10 @@ CREATORS = [
     ('no check needed', "if not k: return 'no neighbour check yet", "if False: return 'no neighbour check yet"),
     ('failed check featured', "if k['result'] == 'fail': return 'fails the Mister Rogers", "if False: return 'fails the Mister Rogers"),
     ('fail needs no lens', "if not k['lens'] or any(x not in lens", "if False and (x not in lens"),
+    ('track of unfeatured creator', "if why: return f'{c[\"name\"]} is not featured", "if False: return f'{c[\"name\"]} is not featured"),
+    ('track licence unchecked', "if use not in ('derive', 'derive-share'): return", "if False: return"),
+    ('welcome pass dropped', "card['pass'] = 'welcome'; welcome.append(card)", "card['pass'] = 'welcome'"),
+    ('track dataset unchecked', "not in {d['dataset'] for d in book.lib.t['datasets']}: return", "and False: return"),
 ]
 MUTANTS = [
     ('https gate off', "return '' if r['url'].startswith('https://') else", "return '' if True else"),

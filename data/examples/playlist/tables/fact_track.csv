@@ -1,0 +1,22 @@
+track,creator,title,kind,set,genre,mood,length_s,licence,page,credit
+macleod-monkeys,macleod,Monkeys Spinning Monkeys,song,playlist,comedy,playful,,CC-BY-4.0,https://incompetech.com/music/royalty-free/,"Monkeys Spinning Monkeys Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0"
+ketsa-night-jazz,ketsa,Night Jazz,song,playlist,jazz,calm,216,CC-BY-4.0,https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/night-jazz/,"Night Jazz by Ketsa, CC BY 4.0"
+ketsa-brazilian-sunsets,ketsa,Brazilian Sunsets,song,playlist,bossa nova,warm,212,CC-BY-4.0,https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/brazilian-sunsets/,"Brazilian Sunsets by Ketsa, CC BY 4.0"
+ketsa-funk-trunk,ketsa,Funk Trunk,song,playlist,funk,upbeat,180,CC-BY-4.0,https://freemusicarchive.org/music/Ketsa/cc-by-free-to-use-for-anything/funk-trunk/,"Funk Trunk by Ketsa, CC BY 4.0"
+josh-release,joshwoodward,Release,song,playlist,folk pop,hopeful,230,CC-BY-4.0,https://freemusicarchive.org/music/Josh_Woodward/Addressed_to_the_Stars_1995/JoshWoodward-AttS-01-Release_1841/,"Music - ""Release"" by Josh Woodward. Free download: https://www.joshwoodward.com/"
+josh-knock,joshwoodward,Knock,song,playlist,folk pop,bright,174,CC-BY-4.0,https://freemusicarchive.org/music/Josh_Woodward/Addressed_to_the_Stars_1995/JoshWoodward-AttS-02-Knock_1426/,"Music - ""Knock"" by Josh Woodward. Free download: https://www.joshwoodward.com/"
+josh-after-the-flames-inst,joshwoodward,After the Flames (Instrumental Version),song,playlist,folk pop,reflective,193,CC-BY-4.0,https://freemusicarchive.org/music/Josh_Woodward/Addressed_to_the_Stars_1995/JoshWoodward-AfterTheFlames-NoVox_1243/,"Music - ""After the Flames (Instrumental Version)"" by Josh Woodward. Free download: https://www.joshwoodward.com/"
+holizna-washed-up,holizna,Washed Up,song,playlist,lo-fi,chill,234,CC0-1.0,https://freemusicarchive.org/music/holiznacc0/ocean-memory-lo-fi-chill/washed-up/,HoliznaCC0 (freemusicarchive.org)
+holizna-roof-tops,holizna,Roof Tops,song,playlist,lo-fi,warm,214,CC0-1.0,https://freemusicarchive.org/music/holiznacc0/summer-air-lo-fi/roof-tops/,HoliznaCC0 (freemusicarchive.org)
+holizna-one-night-in-france,holizna,One Night In France,song,playlist,lo-fi,nostalgic,194,CC0-1.0,https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/one-night-in-france-lofi-nostalgic-chill/,HoliznaCC0 (freemusicarchive.org)
+komiku-cliff-road-chill,komiku,Cliff Road Chill,song,playlist,game soundtrack,chill,88,CC0-1.0,https://freemusicarchive.org/music/Komiku/Helice_Awesome_Dance_Adventure_/cliff-road-chill/,Komiku (freemusicarchive.org)
+komiku-the-test,komiku,The Test,song,playlist,game soundtrack,tense,106,CC0-1.0,https://freemusicarchive.org/music/Komiku/Helice_Awesome_Dance_Adventure_/the-test/,Komiku (freemusicarchive.org)
+komiku-rosas-theme,komiku,Rosa's Theme,song,playlist,game soundtrack,gentle,76,CC0-1.0,https://freemusicarchive.org/music/Komiku/Helice_Awesome_Dance_Adventure_/rosas-theme/,Komiku (freemusicarchive.org)
+bach-bwv1-6,bach,Chorale BWV 1.6,score,bach,chorale,stately,,music21-corpus,dataset:m21-bach,"Johann Sebastian Bach (1685-1750), chorale edition from the music21 corpus"
+bach-bwv10-7,bach,Chorale BWV 10.7,score,bach,chorale,solemn,,music21-corpus,dataset:m21-bach,"Johann Sebastian Bach (1685-1750), chorale edition from the music21 corpus"
+karoryfer-unruly-drums,karoryfer,Unruly Drums,kit,kit,acoustic drums,gritty,,CC0-1.0,https://shop.karoryfer.com/pages/free-unruly-drums,"Unruly Drums by Karoryfer Samples, CC0"
+karoryfer-big-rusty-drums,karoryfer,Big Rusty Drums,kit,kit,acoustic drums,vintage,,CC0-1.0,https://shop.karoryfer.com/pages/free-big-rusty-drums,"Big Rusty Drums by Karoryfer Samples, CC0"
+karoryfer-swirly-drums,karoryfer,Swirly Drums,kit,kit,brushed drums,soft,,CC0-1.0,https://shop.karoryfer.com/pages/free-swirly-drums,"Swirly Drums by Karoryfer Samples, CC0"
+karoryfer-frankensnare,karoryfer,Frankensnare,kit,kit,snares,punchy,,CC0-1.0,https://shop.karoryfer.com/pages/free-frankensnare,"Frankensnare by Karoryfer Samples, CC0"
+drumgizmo-drskit,drumgizmo,DRSKit,kit,kit,acoustic drums,full,,CC-BY-4.0,https://sfzinstruments.github.io/drums/drs_kit,"DRSKit by the DrumGizmo team and Jes Eiler (DRSDrums), CC BY 4.0; SFZ mapping by kinwie"
+drumgizmo-muldjord,drumgizmo,Muldjord Kit,kit,kit,acoustic drums,roomy,,CC-BY-4.0,https://sfzinstruments.github.io/drums/muldjord_kit,"Muldjord Kit by the DrumGizmo team, CC BY 4.0"

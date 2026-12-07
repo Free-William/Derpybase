@@ -38,7 +38,7 @@ const say = t => { try { typeof toast === 'function' && toast(t); } catch (e) {}
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
 const q = new URLSearchParams(location.search);
 const S = {
-  ws: WS[q.get('adapt')] ? q.get('adapt') : WS[saved.ws] ? saved.ws : 'classic',
+  ws: WS[q.get('adapt')] ? q.get('adapt') : WS[saved.ws] ? saved.ws : (ROWS.workspaces.find(w => +w.default) || {workspace: 'classic'}).workspace,
   level: ['off', 'suggest', 'ask'].includes(q.get('adaptlevel')) ? q.get('adaptlevel') : ['off', 'suggest', 'ask'].includes(saved.level) ? saved.level : 'suggest',
   pres: Object.assign(Object.fromEntries(ROWS.presentations.filter(p => p.default).map(p => [p.family, p.presentation])), saved.pres || {}),
   dock: !!saved.dock, open: false,

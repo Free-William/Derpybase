@@ -193,8 +193,7 @@ class Link(unittest.TestCase):
         self.c = connect
         self.d = Path(tempfile.mkdtemp(dir=TMP))
         (self.d / "drive").mkdir()
-        (self.d / "a").mkdir()
-        (self.d / "b").mkdir()
+        (self.d / "a").mkdir()   # b stays missing: a fresh home on the second computer
 
     def join(self, who, name, join=False):
         return self.c.connect({}, self.d / who, name=name, folder=str(self.d / "drive"), join=join, wait=0,

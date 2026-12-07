@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-07T05:42Z from commit `7563485f` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T05:48Z from commit `761c45f5` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-df4ea7d4ad527cc7839a134307412d1f9acfd48d6232f9b11b647e9562c1915e  README.md
+2ad174e42c996d9f8ae239a572df6e37032935b3d24d751026dbf01b7a6a6b7d  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -190,7 +190,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/architecture.md#the-tower-built-from-a-sentence"><img src="docs/gallery/thumbs/build-tower.gif" width="128" height="80" alt="The tower, built from a sentence" title="The tower, built from a sentence"></a>
 <a href="docs/gallery/architecture.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="128" height="80" alt="The whole architecture: the hourglass" title="The whole architecture: the hourglass"></a>
 <a href="docs/gallery/modules.md#groovy-a-beat-maker-whose-song-is-rows"><img src="docs/gallery/thumbs/groovy.gif" width="128" height="80" alt="Groovy: a beat maker whose song is rows" title="Groovy: a beat maker whose song is rows"></a>
-<a href="docs/gallery/modules.md#groovy-loft-a-music-studio-built-by-eight-prompts-that-only-write-rows"><img src="docs/gallery/thumbs/groovy-loft.gif" width="128" height="80" alt="Groovy Loft: a music studio built by eight prompts that only write rows" title="Groovy Loft: a music studio built by eight prompts that only write rows"></a>
+<a href="docs/gallery/modules.md#groovy-loft-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows"><img src="docs/gallery/thumbs/groovy-loft.gif" width="128" height="80" alt="Groovy Loft: from a plain studio to a song, built by prompts that only write rows" title="Groovy Loft: from a plain studio to a song, built by prompts that only write rows"></a>
 <a href="docs/gallery/modules.md#many-worlds-built-from-a-sentence"><img src="docs/gallery/thumbs/build-many-worlds.gif" width="128" height="80" alt="Many worlds, built from a sentence" title="Many worlds, built from a sentence"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="128" height="80" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
 <a href="docs/gallery/modules.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="128" height="80" alt="The dossier builder" title="The dossier builder"></a>
@@ -272,11 +272,11 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 *[Groovy](modules/groovy/README.md) was built from one prompt, then eight more, [all written down before any build](modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. Sound in the Power BI service hasn't been tested.*
 
-**Then it grew into a studio, and prompts built a song in it.** Groovy Loft takes the same idea as far as one pass would go: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. Then the studio was emptied and eight prompts were run, each by a fresh agent that could only propose rows. The page's own rules accepted all eight on the first try, 360 rows in all, and the result is a 32-bar song with its whole studio setup.
+**Then it grew into a studio, and prompts built a song in it.** Groovy Loft takes the same idea as far as one pass would go: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. Then it was built again from a plain studio with nothing about music in it. A kit of rows lands and the music panels appear, because the panels are rows too. Eight prompts follow, each run by a fresh agent that could only propose rows. The page's own rules accepted all eight on the first try, 360 rows in all, and the result is a 32-bar song with its whole studio setup.
 
-![The Loft is emptied, then eight prompts are typed one at a time: a mixer, an arrangement, a keyboard instrument, a part for the keys, and on to a drop. Each lands as rows in one edit while the mixer strips, the arrangement, the instruments and the song charts grow from them, and then the drop plays.](docs/images/groovy-loft-built-by-prompts.gif)
+![The clip starts on a plain studio: two panels, the rows and the prompts, and nothing about music. A kit of rows lands and the browser, arrangement and mixer panels appear. Eight prompts are typed one at a time, from a mixer and an arrangement to a pad and a drop, and each lands as rows in one edit while the studio fills in. Then a clip, a fader, a dial and a route are worked by hand, each shown as the row it changes, and the drop plays.](docs/images/groovy-loft-built-by-prompts.gif)
 
-*[Groovy Loft](modules/groovy/loft/README.md), [built again by prompts](modules/groovy/loft/README.md#built-again-by-prompts). The studio's code and its first song were written by hand. The clip replays the recorded answers and doesn't call a model, and nobody has listened to the song yet. Building it was also a stress test: every place it asked for a DERPYBase piece and didn't get one is written down as a row.*
+*[Groovy Loft](modules/groovy/loft/README.md), [built again by prompts](modules/groovy/loft/README.md#built-again-by-prompts). The studio's code and the kit of rows were written by hand, and the plain start is the Loft's own shell, not Studio's Build page. The clip replays the recorded answers and doesn't call a model, and nobody has listened to the song yet. Building it was also a stress test: every place it asked for a DERPYBase piece and didn't get one is written down as a row.*
 
 ## A statement from Team Derpy on AI use
 

@@ -2,7 +2,7 @@
 
 One tall table, told several ways, and the shapes it turns into. 10 features, each with its full clip. [Back to the whole gallery](README.md#architecture).
 
-[Typed: the tower](#the-tower-built-from-a-sentence) · [Typed: the hourglass](#the-hourglass-built-from-a-sentence) · [Typed: pivot](#pivot-and-unpivot-built-from-a-sentence) · [The tall table](#one-tall-table-the-tower) · [The hourglass](#the-whole-architecture-the-hourglass) · [Baggage tags](#the-tall-table-as-baggage-tags) · [Index cards](#the-tall-table-as-index-cards) · [Tall and wide](#tall-rows-and-wide-tables-are-the-same-facts) · [Star or one big table](#star-or-one-big-table-what-a-join-repeats) · [The core line](#the-core-line)
+[Typed: the tower](#the-tower-built-from-a-sentence) · [Typed: the hourglass](#the-hourglass-built-from-a-sentence) · [Typed: pivot](#pivot-and-unpivot-built-from-a-sentence) · [The tall table](#one-tall-table-the-tower) · [The hourglass](#the-whole-architecture-the-hourglass) · [Baggage tags](#the-tall-table-as-baggage-tags) · [Index cards](#the-tall-table-as-index-cards) · [Tall and wide](#tall-rows-and-wide-tables-are-the-same-facts) · [Star or one big table](#star-or-one-big-table-what-a-join-repeats) · [The core line](#the-core-line-core-packs-and-adapters-on-one-map)
 
 ## The tower, built from a sentence
 
@@ -112,7 +112,7 @@ Built with: Snap boards.
 
 Read more: [How DERPYBase works, in pieces: Star or one big table: what a join repeats](../28-how-it-works-in-pieces.md#star-or-one-big-table-what-a-join-repeats) · added 2026-12-03
 
-## The core line
+## The core line: core, packs and adapters on one map
 
 <img src="../images/core-line.gif" width="720" alt="The map builds up: the core in the middle, packs on the left, adapters on the right, Studio as the workbench over all of it, then the red arrows that point the wrong way today, and the known crossings, each with its fix.">
 

@@ -2,13 +2,14 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """Tests for the three helpers beside the savant: hunches, questions, explain. Run: python test_helpers.py"""
 import csv
+import json
 import os
 import random
 import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-for d in ("", "hunches", "questions", "explain", "tree"):
+for d in ("", "hunches", "questions", "explain", "tree", "fallback"):
     sys.path.insert(0, os.path.join(HERE, d))
 import distill as D  # noqa: E402
 import faithful as F  # noqa: E402
@@ -218,6 +219,89 @@ class Tree(unittest.TestCase):
         cases = [({"x": 1.0}, "measure", "key", "a")] * 30 + [({}, "key", "measure", "b")] * 30
         tree = D.grow(cases, depth=2, min_leaf=5, min_count=5)
         self.assertEqual(D.walk(tree, {"x": 1.0})[0], "key")
+
+
+class Fallback(unittest.TestCase):
+    PROMPT = """You answer with one JSON object.
+Fields (id | role | name | grain | meaning):
+sales | measure | Sales amount | | money in
+units | measure | Units sold | | items
+region | dimension | Region | | where values: North|South
+product | dimension | Product name | | what was sold
+"""
+
+    def setUp(self):
+        import serve
+        self.serve = serve
+
+    def ask(self, q):
+        body = {"messages": [{"role": "system", "content": self.PROMPT}, {"role": "user", "content": q}]}
+        return json.loads(self.serve.completion(body)["choices"][0]["message"]["content"])
+
+    def test_tile_contract(self):
+        a = self.ask("top 3 product names by units sold")
+        t = a["tiles"][0]
+        self.assertEqual((t["vals"], t["rows"], t["topN"], t["sort"], t["viz"]), (["units"], ["product"], 3, "desc", "bars"))
+        self.assertTrue(t["why"].startswith("savant: "))
+
+    def test_refuses_with_no_tiles(self):
+        a = self.ask("average patient wait time")
+        self.assertEqual(a["tiles"], [])
+        self.assertTrue(a["refusals"])
+
+    def test_filter_is_said_not_dropped(self):
+        a = self.ask("units sold in North by product")
+        self.assertEqual(a["tiles"][0]["vals"], ["units"])
+        self.assertTrue(any("North" in r for r in a["refusals"]))
+
+    def test_only_listed_fields(self):
+        ids = {"sales", "units", "region", "product"}
+        for q in ("sales by product", "top 2 regions by sales", "weather tomorrow", "units"):
+            for t in self.ask(q)["tiles"]:
+                self.assertLessEqual(set(t["rows"]) | set(t["vals"]), ids, q)
+
+    def test_http_round_trip(self):
+        import threading
+        import urllib.request
+        srv = self.serve.serve(0)
+        port = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            body = json.dumps({"model": "savant", "messages": [{"role": "system", "content": self.PROMPT},
+                                                               {"role": "user", "content": "sales by region"}]}).encode()
+            req = urllib.request.Request("http://127.0.0.1:%d/v1/chat/completions" % port, data=body,
+                                         headers={"Content-Type": "application/json"})
+            out = json.loads(urllib.request.urlopen(req, timeout=10).read())
+            tile = json.loads(out["choices"][0]["message"]["content"])["tiles"][0]
+            self.assertEqual((tile["vals"], tile["rows"]), (["sales"], ["region"]))
+            models = json.loads(urllib.request.urlopen("http://127.0.0.1:%d/v1/models" % port, timeout=10).read())
+            self.assertEqual(models["data"][0]["id"], "savant")
+        finally:
+            srv.shutdown()
+
+    def test_explain_requests_get_faithful_templates(self):
+        rows = read("explain/case_rows.csv")
+        paid = [r for r in rows if r["subject"] == "column:fct_claim.paid_amt"]
+        user = "\n".join("%s | %s | %s | %s" % (r["subject"], r["attr"], r["value"], r["note"]) for r in paid)
+        out = self.serve.completion({"messages": [{"role": "system", "content": "Explain these rows."},
+                                                  {"role": "user", "content": user}]})
+        text = out["choices"][0]["message"]["content"]
+        self.assertIn("measure", text)
+        self.assertTrue(F.check(text, paid)[0], text)
+
+    def test_bench_parse_and_score(self):
+        import bench
+        self.assertEqual(bench.parse('Sure! ```json\n{"tiles": []}\n``` hope that helps'), {"tiles": []})
+        self.assertIsNone(bench.parse("I think sales by region"))
+        want = {"measure": "sales", "by": "region", "top": ""}
+        ok, why = bench.score_tile({"tiles": [{"vals": ["sales"], "rows": ["region"]}]}, want, {"sales", "region"})
+        self.assertTrue(ok)
+        ok, why = bench.score_tile({"tiles": [{"vals": ["revenue"], "rows": []}]}, want, {"sales", "region"})
+        self.assertFalse(ok)
+        self.assertIn("not in the list", why)
+        refuse = {"measure": "refuse", "by": "", "top": ""}
+        self.assertTrue(bench.score_tile({"tiles": []}, refuse, set())[0])
+        self.assertFalse(bench.score_tile({"tiles": [{"vals": ["sales"], "rows": []}]}, refuse, {"sales"})[0])
 
 
 if __name__ == "__main__":

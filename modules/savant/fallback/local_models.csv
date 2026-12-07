@@ -1,0 +1,7 @@
+tag,family,params,why_in_the_list
+qwen3.5:0.8b,Qwen3.5,0.8B,smallest current instruction model; runs on anything
+qwen3.5:2b,Qwen3.5,2B,best instruction following of the very small set (2026 reviews)
+qwen3.5:4b,Qwen3.5,4B,most-recommended small model for JSON extraction on CPU
+phi4-mini,Phi-4,3.8B,named for structured output and function calling
+gemma4:e2b,Gemma 4,2.3B effective,newest small Gemma
+llama3.2:3b,Llama 3.2,3B,already on the DERPY box as the 'derpy' model's base

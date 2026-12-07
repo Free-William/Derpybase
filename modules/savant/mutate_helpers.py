@@ -24,6 +24,11 @@ M = [
  ("questions/questions.py", '        if pm < self.th_m:', '        if False:'),
  ("questions/questions.py", '        if flt and not set(toks(flt[2])) <= mcap:', '        if False:'),
  ("questions/questions.py", '        if pd >= self.th_d and (not flt or d != flt[0]):', '        if pd >= 0.5 and (not flt or d != flt[0]):'),
+ ("fallback/serve.py", '    if spec["filter"]:\n        out["refusals"].append(', '    if False:\n        out["refusals"].append('),
+ ("fallback/serve.py", '        tile["sort"] = "desc"', '        pass'),
+ ("fallback/serve.py", '    if system.lower().startswith("explain"):', '    if False:'),
+ ("fallback/bench.py", '        return (not tiles), ("answered a question the layer can\'t" if tiles else "")', '        return True, ""'),
+ ("fallback/bench.py", '    bad = [x for t in tiles for x in (t.get("rows") or []) + (t.get("vals") or []) if x not in ids]', '    bad = []'),
 ]
 # a same-size edit within one second leaves a stale .pyc that looks fresh, so never write or read bytecode here
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")

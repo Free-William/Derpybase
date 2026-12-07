@@ -22,3 +22,11 @@ is the first run's empty studio ([`../../empty/`](../../empty/)).
 4. **Make it move.** Add movement. The synth should open and close over many bars, and the room should swell in the
    break.
 
+5. **Louder.** It is much quieter than the first song. The meter reads about 0.045 for this one where the first song
+   sits around 0.13. Bring the whole track up to about the same loudness without it distorting, and keep the balance
+   between the parts as it is.
+
+## Written after the run began
+
+Ask 5 was added after the four above had run: the finished song was measured by offline render and came out far
+quieter than the song the studio ships with. Nobody had heard it; the numbers in the ask are that measurement.

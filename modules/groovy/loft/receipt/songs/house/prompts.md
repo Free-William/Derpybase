@@ -23,3 +23,25 @@ is the first run's empty studio ([`../../empty/`](../../empty/)).
 4. **Make it move.** Make it move. Open the chords up slowly through the build, put some echo on the claps, and pull
    the bass down in the breakdown.
 
+5. **Louder.** It is much quieter than the first song. The meter reads about 0.02 for this one where the first song
+   sits around 0.13. Bring the whole track up to about the same loudness without it distorting, and keep the balance
+   between the parts as it is.
+
+6. **Still too quiet.** That barely moved it: the meter says 0.025 now, against 0.13 for the first song. The studio's
+   volume dial has more room than it did, so use it, and put something on the end that stops it clipping.
+
+7. **Too hot.** Loud enough now, but it is hitting the ceiling on every kick: the meter's peak reads 1.0 nearly all
+   the way through. Back it off until the peaks stay under about 0.8, even if that leaves it a little quieter than
+   the first song.
+
+## Written after the run began
+
+Ask 5 was added after the four above had run: the finished song was measured by offline render and came out far
+quieter than the song the studio ships with. Nobody had heard it; the numbers in the ask are that measurement.
+
+Ask 6 followed ask 5's answer, which raised every fader to its cap and gained only about 2 dB: the studio had no
+make-up gain anywhere. That is a gap in the studio, not in the answer, so the song volume dial's range was widened
+from 1 to 4 (one `controls` row) and the ask was made again.
+
+Ask 7 followed ask 6's answer, which turned the volume dial all the way up. Measured again, the song was as loud as
+the first one and its peaks sat on the output's soft ceiling throughout.

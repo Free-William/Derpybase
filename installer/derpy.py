@@ -747,8 +747,17 @@ def ai_rows():
         return sorted(csv.DictReader(f), key=lambda r: int(r["order"] or 99))
 
 
+def ai_chatty(model_id):
+    """False for embedding and other models that can't write a plan (Studio's byom/not_chat.csv)."""
+    path = AI_ROWS.parent / "not_chat.csv"
+    if not path.is_file():
+        return True
+    with path.open(newline="", encoding="utf-8") as f:
+        return not any(r["pattern"].lower() in str(model_id).lower() for r in csv.DictReader(f))
+
+
 def ai_probe(row, timeout=1.0):
-    """The model ids a local server lists, or None when nothing answers. Loopback only."""
+    """The chat models a local server lists ([] if it has none), or None when nothing answers. Loopback only."""
     url = (row.get("base_url") or "").rstrip("/")
     host = urllib.parse.urlsplit(url).hostname
     if not url or host not in ("localhost", "127.0.0.1", "::1"):
@@ -756,7 +765,7 @@ def ai_probe(row, timeout=1.0):
     try:
         with urllib.request.urlopen(url + "/models", timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8") or "{}")
-        return [m.get("id", "?") for m in data.get("data", [])]
+        return [m.get("id", "?") for m in data.get("data", []) if ai_chatty(m.get("id", ""))]
     except (OSError, ValueError):
         return None
 
@@ -775,7 +784,11 @@ def ai_report():
     say("On this computer:")
     for r, models in ai_local():
         if models is not None:
-            ok("%-38s running at %s%s" % (r["name"], r["base_url"], (": " + ", ".join(models[:4])) if models else ""))
+            ok("%-38s running at %s%s" % (r["name"], r["base_url"], (": " + ", ".join(models[:6])) if models else ""))
+            if r["kind"] == "local" and not models:
+                note("    → it has no chat model yet (embedding models can't plan): ollama pull %s" % (r["model"] or "a chat model"))
+            elif r["model"] and models and r["model"] not in models:
+                note("    → %s isn't installed; Studio will use the closest one it has: pick it in Studio's Model box" % r["model"])
         else:
             say("  {y}○{x} %-38s not running%s" % (r["name"], (" (" + r["get_it"] + ")") if r["get_it"] else ""))
             if r["id"] == "savant":

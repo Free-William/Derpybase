@@ -1,7 +1,7 @@
 gate,order,refuses,say
 shape,1,"a reply that isn't one JSON object with a title and a tiles list","The reply wasn't a plan Studio can read"
 reach,2,a field id the dictionary doesn't have,"isn't a field in this semantic layer"
-role,3,"a field on the wrong shelf: a measure to group by, or a dimension as a number","is on the wrong shelf"
+role,3,"a field that fits neither shelf (a filter). A measure in rows or a dimension in vals is moved to its own shelf, and the log says so","fits neither shelf"
 built,4,a measure that is deprecated or not built,"isn't built, so it can't be shown"
 choice,5,a chart type or sort Studio doesn't have,"isn't one of Studio's choices"
 size,6,more tiles or fields than the contract allows,"is more than the contract allows"

@@ -11,6 +11,7 @@ The choices, the reply contract and the gates are rows. `byom.js` only reads the
 | `providers.csv` | a choice: kind, API shape, address, default model, whether it needs a key, its fallback order, and the note on letting a browser page call it |
 | `contract.csv` | a key a plan or tile may carry: its type, allowed values, limit, and the line the prompt gives the model about it |
 | `gates.csv` | a gate and what it refuses |
+| `not_chat.csv` | a name pattern for models that can't plan (embedding, reranking, speech), left out of the Model box and `derpy ai` |
 
 How a plan travels: the prompt is written from `contract.csv`, the field list (names, roles, grains, approvals,
 meanings of the fields in your project set, never data rows) and the dictionary's avoid pairs. The reply is read as one JSON object, each tile passes or
@@ -21,11 +22,12 @@ model's plan stands in for `agentPlan` only for that one build.
 
 ## Evidence
 
-- `node byom/test_byom.js`: 78 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
-- `node byom/mutations.js`: 20 deliberate breaks, each one caught.
+- `node byom/test_byom.js`: 85 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
+- `node byom/mutations.js`: 23 deliberate breaks, each one caught.
 - `BYOM_PROVIDER=savant node byom/test_byom_live.js`: the same page, served from 127.0.0.1, against a real model server.
   Against Savant (`modules/savant/fallback/serve.py`), 3 of 5 asks built a tile, one was declined, and the pairs gate
   held PMPM by billing provider.
+- Live on BEAST with Ollama (Habitat 588): gemma3:4b built tiles for 4 of 5 asks, phi4-mini 3, llama3.2:3b 2. There were no page errors, and PMPM by provider never got through. Its three findings are in: misplaced fields are moved to their own shelf, an uninstalled model name falls to the closest installed chat model, and embedding models are hidden (`not_chat.csv`).
 - `python -m unittest installer.test_installer.LocalAI`: `derpy ai` reads these rows and looks only at loopback addresses.
 
 ## The gamer check
@@ -42,7 +44,7 @@ quick bar (the choice sits where you work, one press away), and Hades' restraint
 
 ## What this does not show yet
 
-- Ollama, LM Studio and the cloud providers haven't been run live from here (the build sandbox can't download models or reach them). The live check is ready for anyone who can.
+- LM Studio and the cloud providers haven't been run live yet. The live check is ready for anyone who can run one.
 - The picker covers the Dashboard's ask box. The adaptive workspace's proposals (`ADAPT.propose`) and the Flows and Hybrids routes still come from rules.
 - Studio on your own data (`derpy studio`) has no model: that page is cut off from the network on purpose, and reaching a model through Home waits for a security review.
 - The picker uses its own light colours, not the theme's.

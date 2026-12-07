@@ -198,7 +198,7 @@ class LocalAI(unittest.TestCase):
 
         class H(hs.BaseHTTPRequestHandler):
             def do_GET(self):
-                body = json.dumps({"data": [{"id": "llama3.2"}]}).encode()
+                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}]}).encode()
                 self.send_response(200 if self.path == "/v1/models" else 404)
                 self.end_headers()
                 self.wfile.write(body)
@@ -210,6 +210,7 @@ class LocalAI(unittest.TestCase):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         try:
             port = srv.server_address[1]
+            # embedding models are left out: they can't plan a dashboard
             self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
             self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
             # a cloud address is never called, even if it would answer

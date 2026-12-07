@@ -30,11 +30,11 @@ Read more: [Groovy: a music studio made of rows: Built again by prompts](../../m
 
 ## Groovy inside Studio: one interface, a music workspace
 
-<img src="../images/groovy-in-studio.gif" width="720" alt="Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.">
+<img src="../images/groovy-in-studio.gif" width="720" alt="Studio opens on its usual dashboard and a kit of rows lands with no music panel in it. Seventeen asks are typed in plain words, some of them corrections, and each answer lands as rows: a mixer, a drum group, a song, an electric piano, a big moment, an ending. A developer's view marks the tables each answer wrote, a Bubbles panel opens, and then a person plays it by hand.">
 
-**Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.**
+**Studio opens on its usual dashboard and a kit of rows lands with no music panel in it. Seventeen asks are typed in plain words, some of them corrections, and each answer lands as rows: a mixer, a drum group, a song, an electric piano, a big moment, an ending. A developer's view marks the tables each answer wrote, a Bubbles panel opens, and then a person plays it by hand.**
 
-Studio's adaptive layer decides which panels to bring forward from the rows that are there, so the claims workspace and the music workspace are the same interface over different rows. The replay shows recorded answers from the receipt and does not call a model. The rules that bring panels forward are rows written by hand for this kit.
+A panel is a row, so the claims workspace and the music workspace are the same interface over different rows: a music panel exists once an answer adds its row and goes when the row goes. Each ask went to a fresh agent that could only propose rows, and the page's rules accepted all seventeen: 296 rows, a 26-bar song of 996 notes.
 
 Built with: DERPYBase Studio's Build tab with the Groovy workspace.
 

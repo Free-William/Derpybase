@@ -1,0 +1,17 @@
+key,value
+id,pbi-blend
+version,0.1.0
+kind,adapter
+title,Power BI metadata on your database
+for,"Give Power BI display folders, descriptions and relationships from your rows, on a database you already run"
+needs,power-bi
+python,
+depends,bi-roundtrip pbi-improve
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/pbi-blend/pbi_blend.py --help
+tests,python modules/pbi-blend/test_pbi_blend.py
+status_design,proposed
+status_source,reviewed by fresh-context Claude checkers
+status_run,its tests pass in a cloud container; manifest added 2026-12-06 after a fresh-eyes review found its dependencies undeclared

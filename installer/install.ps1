@@ -41,6 +41,11 @@ function Die($t) {
   Write-Host "  Fix what it says and run me again; it picks up where it stopped. 'derpy uninstall', or deleting $DHome, undoes it." -ForegroundColor DarkGray
   throw "DERPYBase install stopped: $t"
 }
+# When Windows refuses to START a program (Smart App Control, an unsigned or damaged file), PowerShell writes an
+# error, carries on, and leaves $LASTEXITCODE at the last program's value: a stale 0 that reads as success (Habitat
+# 493). So every native call below runs after Arm, and a step counts only if the program really ran and returned 0.
+function Arm { $global:LASTEXITCODE = -1 }
+function Ran { return ($global:LASTEXITCODE -eq 0) }
 function Ask($q, $default) {
   if ($Yes -or -not [Environment]::UserInteractive -or $env:CI) { return $default }
   $hint = if ($default) { "Y/n" } else { "y/N" }
@@ -76,8 +81,8 @@ $env:UV_CACHE_DIR = Join-Path $DHome "cache"
 $env:UV_PYTHON_INSTALL_DIR = Join-Path $DHome "python"
 $env:UV_NO_CONFIG = "1"
 $Uv = (Get-Command uv -ErrorAction SilentlyContinue).Source
-if ($Uv) { Ok "using your uv: $(& $Uv --version)" }
-elseif (Test-Path (Join-Path $Bin "uv.exe")) { $Uv = Join-Path $Bin "uv.exe"; Ok "using DERPYBase's uv: $(& $Uv --version)" }
+if (-not $Uv -and (Test-Path (Join-Path $Bin "uv.exe"))) { $Uv = Join-Path $Bin "uv.exe" }
+if ($Uv) { Arm; $uvv = & $Uv --version; if (-not (Ran)) { Die "Windows couldn't start uv ($Uv)" }; Ok "using uv: $uvv" }
 else {
   Note "downloading uv from astral.sh (MIT or Apache-2.0)"
   $env:UV_INSTALL_DIR = $Bin; $env:UV_NO_MODIFY_PATH = "1"; $env:INSTALLER_NO_MODIFY_PATH = "1"
@@ -85,20 +90,35 @@ else {
   try { & ([scriptblock]::Create($script)) | Out-Null } catch { Die "uv's installer failed: $_" }
   $Uv = Join-Path $Bin "uv.exe"
   if (-not (Test-Path $Uv)) { Die "uv didn't land in $Bin" }
-  Ok "$(& $Uv --version)"
+  Arm; $uvv = & $Uv --version; if (-not (Ran)) { Die "Windows couldn't start uv ($Uv)" }
+  Ok "$uvv"
 }
 
 # ---------------------------------------------------------------------------------- 2. Python
 Step "2." "a private Python 3.12 (check: it imports sqlite3)"
 $Venv = Join-Path $DHome "venv"
 $Py = Join-Path $Venv "Scripts\python.exe"
+function PyRuns { Arm; & $Py -c "import sqlite3, sys; assert sys.version_info >= (3, 9)"; return (Ran) }
 if (-not (Test-Path $Py)) {
-  & $Uv venv --quiet --python 3.12 --managed-python $Venv 2>$null
-  if ($LASTEXITCODE -ne 0) { & $Uv venv --quiet --python 3.12 $Venv; if ($LASTEXITCODE -ne 0) { Die "couldn't set up Python 3.12" } }
+  Arm; & $Uv venv --quiet --python 3.12 --managed-python $Venv 2>$null
+  if (-not (Ran)) { Arm; & $Uv venv --quiet --python 3.12 $Venv; if (-not (Ran)) { Die "couldn't set up Python 3.12" } }
 }
-& $Py -c "import sqlite3, sys; assert sys.version_info >= (3, 9)"
-if ($LASTEXITCODE -ne 0) { Die "the Python in $Venv is broken; delete $DHome and run me again" }
-Ok "Python $(& $Py -c 'import platform; print(platform.python_version())')"
+if (-not (PyRuns)) {
+  # uv's own Python is unsigned, and Smart App Control blocks it with no "run anyway". Leave that protection on;
+  # try a signed Python that is already installed (python.org's builds are signed), and check it really runs.
+  Note "Windows didn't run the Python uv downloaded (Smart App Control blocks unsigned programs; leave it on)."
+  Note "trying a Python 3.12 that's already installed on this computer instead"
+  Remove-Item -Recurse -Force $Venv -ErrorAction SilentlyContinue
+  Arm; & $Uv venv --quiet --python 3.12 --no-managed-python $Venv 2>$null
+  if (-not ((Ran) -and (PyRuns))) {
+    Remove-Item -Recurse -Force $Venv -ErrorAction SilentlyContinue
+    Die ("Windows blocked the Python that uv downloaded, and no signed Python 3.12 was found. Keep Smart App Control on: " +
+         "install Python 3.12 from https://www.python.org/downloads/windows/ (its builds are signed), then run me again")
+  }
+}
+Arm; $pyv = & $Py -c 'import platform; print(platform.python_version())'
+if (-not (Ran)) { Die "the Python in $Venv is broken; delete $DHome and run me again" }
+Ok "Python $pyv"
 
 # ---------------------------------------------------------------------------------- 3. files
 Step "3." "DERPYBase's files (check: the kernel and the launcher are there)"
@@ -138,17 +158,17 @@ Ok "DERPYBase $($short)in $App"
 # ---------------------------------------------------------------------------------- 4. packages
 $label = if ($Extras.Count) { $Extras -join " " } else { "none, standard library only" }
 Step "4." "packages: $label (check: every one is licence-cleared)"
-$Pkgs = & $Py (Join-Path $App "installer\extras.py") @Extras
-if ($LASTEXITCODE -ne 0) { Die "a package failed the licence check (see above)" }
+Arm; $Pkgs = & $Py (Join-Path $App "installer\extras.py") @Extras
+if (-not (Ran)) { Die "a package failed the licence check (see above)" }
 if ($Pkgs) {
   Note "installing $Pkgs"
-  & $Uv pip install --quiet --python $Py @($Pkgs -split ' ')
-  if ($LASTEXITCODE -ne 0) { Die "couldn't install $Pkgs" }
-  & $Py (Join-Path $App "installer\extras.py") --verify @Extras
-  if ($LASTEXITCODE -ne 0) { Die "a package installed but doesn't import" }
+  Arm; & $Uv pip install --quiet --python $Py @($Pkgs -split ' ')
+  if (-not (Ran)) { Die "couldn't install $Pkgs" }
+  Arm; & $Py (Join-Path $App "installer\extras.py") --verify @Extras
+  if (-not (Ran)) { Die "a package installed but doesn't import" }
   # The licence rule, on this computer: every installed distribution, dependencies included.
-  $scan = & $Py (Join-Path $App "installer\extras.py") --scan 2>&1
-  $scanCode = $LASTEXITCODE
+  Arm; $scan = & $Py (Join-Path $App "installer\extras.py") --scan 2>&1
+  $scanCode = $global:LASTEXITCODE
   $scan | Set-Content -Path (Join-Path $DHome "licences.txt") -Encoding ASCII
   if ($scanCode -ne 0) { $scan | Where-Object { "$_" -like "refused*" } | ForEach-Object { Write-Host "    $_" }; Die "an installed package has a licence DERPYBase never installs (above)" }
   Note "licence scan: $($scan | Select-Object -Last 1)"
@@ -173,17 +193,30 @@ $cfg["ref"] = $Ref; $cfg["commit"] = "$Commit"; $cfg["extras"] = @($Extras); $cf
 # UTF-8 without a BOM (Set-Content -Encoding UTF8 adds one on Windows PowerShell 5.1)
 [IO.File]::WriteAllText($cfgPath, ($cfg | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding($false)))
 $env:DERPY_HOME = $DHome; $env:DERPY_WORK = $Work
-$setupOut = & $Py (Join-Path $App "installer\derpy.py") setup 2>&1
-if ($LASTEXITCODE -ne 0) { $setupOut | ForEach-Object { Write-Host "    $_" }; Die "derpy setup failed" }
+Arm; $setupOut = & $Py (Join-Path $App "installer\derpy.py") setup 2>&1
+if (-not (Ran)) { $setupOut | ForEach-Object { Write-Host "    $_" }; Die "derpy setup failed" }
 Ok "workspace in $Work"
 
-$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+# The doctor runs before anything outside $DHome changes, so a failed install leaves no PATH entry or shortcuts.
+$env:Path = "$Bin;$env:Path"
+Arm; & $Py (Join-Path $App "installer\derpy.py") doctor *> (Join-Path $DHome "doctor.txt")
+if (-not (Ran)) { Get-Content (Join-Path $DHome "doctor.txt"); Die "derpy doctor found a problem" }
+Ok "derpy doctor: all good"
+
+# The user PATH, written through the registry so it keeps its kind: a default user PATH is REG_EXPAND_SZ with
+# %USERPROFILE% entries, and [Environment]::SetEnvironmentVariable on Windows PowerShell 5.1 would store it as a
+# plain string and stop them expanding.
+$envKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey("Environment", $true)
+$userPath = $envKey.GetValue("Path", "", [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
 if (-not $userPath) { $userPath = "" }
 if (($userPath -split ';') -notcontains $Bin) {
-  [Environment]::SetEnvironmentVariable("Path", (($userPath.TrimEnd(';') + ";" + $Bin).TrimStart(';')), "User")
+  $kind = if ($envKey.GetValueNames() -contains "Path") { $envKey.GetValueKind("Path") } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
+  $envKey.SetValue("Path", (($userPath.TrimEnd(';') + ";" + $Bin).TrimStart(';')), $kind)
+  # tell Explorer the environment changed (clearing an unused variable broadcasts WM_SETTINGCHANGE)
+  [Environment]::SetEnvironmentVariable("DERPY_PATH_REFRESH", $null, "User")
   Note "added $Bin to your PATH (new terminals pick it up)"
 }
-$env:Path = "$Bin;$env:Path"
+$envKey.Close()
 
 # Start menu and desktop shortcuts: double-click to open Derpy Home
 try {
@@ -199,10 +232,6 @@ try {
   }
   Note "added DERPYBase to the Start menu and your desktop"
 } catch { Note "(couldn't add shortcuts: $_)" }
-
-& $Py (Join-Path $App "installer\derpy.py") doctor *> (Join-Path $DHome "doctor.txt")
-if ($LASTEXITCODE -ne 0) { Get-Content (Join-Path $DHome "doctor.txt"); Die "derpy doctor found a problem" }
-Ok "derpy doctor: all good"
 
 Write-Host ""
 Write-Host "  All set!  " -ForegroundColor Green -NoNewline; Write-Host "(=^.^)/" -ForegroundColor DarkYellow

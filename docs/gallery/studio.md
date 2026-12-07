@@ -6,8 +6,6 @@ The semantic layer and the dashboards, charts and views drawn on it. 40 features
 
 ## Game feel: a filter you can watch and hear
 
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/studio-feel.gif" width="720" alt="With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.">
 
 **With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.**
@@ -19,8 +17,6 @@ Built with: Studio: the Dashboard tab, with Sound on.
 Read more: [Feel: sound, motion and themes for DERPYBase Studio](../../semantic-layer/ux/feel/README.md) · added 2026-12-05
 
 ## Themes: a look, a sound pack and a motion set
-
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/studio-themes.gif" width="720" alt="The Feel menu steps through all fifteen themes on one dashboard, from Boardroom and Paper to Amber, 8-bit, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.">
 
@@ -34,8 +30,6 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio: Themes are rows
 
 ## The 8-bit theme, with a small voice doing the sounds
 
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/studio-feel-8bit.gif" width="720" alt="The same dashboard as a dark 8-bit console: a slicer, a cross-filter and a refusal, each answered by a small synthesised voice going &quot;zoooom&quot;, &quot;pew&quot;, &quot;la la la&quot; and &quot;uh-oh&quot;.">
 
 **The same dashboard as a dark 8-bit console: a slicer, a cross-filter and a refusal, each answered by a small synthesised voice going "zoooom", "pew", "la la la" and "uh-oh".**
@@ -47,8 +41,6 @@ Built with: Studio: Feel menu, 8-bit.
 Read more: [Feel: sound, motion and themes for DERPYBase Studio: Sound](../../semantic-layer/ux/feel/README.md#sound) · added 2026-12-05
 
 ## Music toy: a step mixer whose beats are rows
-
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/studio-music-toy.gif" width="720" alt="A beat plays in a step grid while four dots, one per player, move between drum, bass and lead pads on a flow chart of the same rows. The lead is muted and brought back, two snare hits are clicked in, and four more beats are chosen.">
 
@@ -188,7 +180,7 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 The tall side and the star hold the same facts in two shapes. Transposing gives one row per member with a column per attribute, which joins to the facts on the member key; the semantic layer then names each column and marks what a measure needs, such as PMPM needing Month or Year.
 
-Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
@@ -200,7 +192,7 @@ Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../2
 
 The tall side finds who, and the star counts how much. Conditions on attributes combine cheaply on tall rows, and the resulting key set is semi-joined into the facts, where measures are computed as usual.
 
-Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 

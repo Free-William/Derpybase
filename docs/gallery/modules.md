@@ -36,7 +36,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Eleven starters each give a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone.
 
-Built with: An illustration, hand-built. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An illustration, hand-built. Also built from pieces on the hybrids bench..
 
 Read more: [Starters: pick a doorway, or invent one](../../starters/README.md) · added 2026-12-02
 
@@ -102,8 +102,6 @@ Read more: [Install DERPYBase (no AI agents needed)](../../installer/README.md) 
 
 ## Derpy in a box
 
-> **In review, [PR 60](https://github.com/Free-William/Derpybase/pull/60).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/derpy-in-a-box.gif" width="720" alt="One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. The box is a sandbox you can install Postgres, data tools or a local model into, and stopping it keeps everything in it.">
 
 **One command makes a Linux VM, installs DERPYBase inside it and opens Derpy Home in your own browser. The box is a sandbox you can install Postgres, data tools or a local model into, and stopping it keeps everything in it.**
@@ -115,8 +113,6 @@ Built with: An illustration of box.py, with its real output.
 Read more: [PR 60](https://github.com/Free-William/Derpybase/pull/60) · added 2026-12-04
 
 ## Fleet: Linux VMs as rows
-
-> **In review, [PR 60](https://github.com/Free-William/Derpybase/pull/60).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/fleet.gif" width="720" alt="A host with no fleet gets its grant, two VMs are made on it and turn from making to running, and the panel shows how much of the grant is in use and two requests held at the gate with HOLD-SCOPE and HOLD-QUOTA.">
 

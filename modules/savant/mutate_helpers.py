@@ -29,6 +29,7 @@ M = [
  ("fallback/serve.py", '    if system.lower().startswith("explain"):', '    if False:'),
  ("fallback/bench.py", '        return (not tiles), ("answered a question the layer can\'t" if tiles else "")', '        return True, ""'),
  ("fallback/bench.py", '    bad = [x for t in tiles for x in (t.get("rows") or []) + (t.get("vals") or []) if x not in ids]', '    bad = []'),
+ ("fallback/serve.py", '    if spec["by"] and (spec["measure"], spec["by"]) in (avoid or {}):', '    if False:'),
 ]
 # a same-size edit within one second leaves a stale .pyc that looks fresh, so never write or read bytecode here
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")

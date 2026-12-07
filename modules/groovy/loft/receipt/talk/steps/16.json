@@ -1,6 +1,6 @@
 {
  "n": 16,
- "title": "Bubbles",
+ "title": "What have I got",
  "tries": [
   {
    "refused": null
@@ -14,13 +14,13 @@
    {
     "table": "panels",
     "row": {
-     "panel": "balls",
-     "title": "Bubbles",
-     "area": "main",
-     "order": "4",
+     "panel": "browser",
+     "title": "Browser",
+     "area": "left",
+     "order": 1,
      "key": "b",
-     "tables": "tracks|clips|patterns|notes|strips",
-     "about": "The song as balls and bubbles moving along a timeline, so you can watch it play"
+     "tables": "sounds|samples|instruments|patterns",
+     "about": "Everything you have: the sounds, instruments and loops"
     }
    }
   ]

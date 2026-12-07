@@ -5,4 +5,5 @@ arrange,Arrange,main,1,a,tracks|clips|patterns,"Lay your loops out in time, one 
 mixer,Mixer,main,2,m,strips|routes,"Set each strip's level, pan, mute, solo and tone, and see where its sound goes"
 instrument,Instrument,main,3,i,instruments|zones|samples|partials|params,"Shape an instrument's sound: its recipe of partials, its key zones and its dials"
 insight,Song charts,main,5,c,clips|tracks|patterns|notes|strips,"Charts of the whole song: where each loop plays, how busy it is and how loud each strip is"
-balls,Bubbles,main,4,b,tracks|clips|patterns|notes|strips,"The song as balls and bubbles moving along a timeline, so you can watch it play"
+browser,Browser,left,1,b,sounds|samples|instruments|patterns,"Everything you have: the sounds, instruments and loops"
+balls,Balls,main,4,l,balls|notes|channels|strips,"The song as balls and bubbles moving along a timeline: pick a look to see every note, or each strip's loudness, as it plays"

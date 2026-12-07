@@ -1,0 +1,5 @@
+badge,on,text,about
+home,home,{depth} · home,A tool at its home and the actions it takes from rest
+copy,copy,copy · {rule},A copy on the strip and the rule or person that put it there
+tab,tab,{folded} folded · 2,Tools that wait in the Tools bar and the two actions each takes
+floor,home,floor {floor},The most actions the parity floor allows for it

@@ -45,3 +45,7 @@ body.feel-calm .br-caret,body.feel-calm .br-item{transition:none}
 .sc-piece:hover,.sc-piece:focus-visible{background:var(--accent-soft,#e8ebff)}
 .sc-piece span{font-size:12px;opacity:.72}.sc-piece[disabled]{opacity:.5;cursor:default}
 .sc-busy{opacity:.6;pointer-events:none}.sc-note{margin:0;font-size:12px;opacity:.7}
+
+/* the list of songs (views/songs.js) */
+.br-songs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 10px 0}
+.br-songs b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;flex-basis:100%}

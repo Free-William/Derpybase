@@ -1,0 +1,6 @@
+family,presentation,title,suits,default
+toolbuttons,words,Words,While you are learning what each tool is,1
+toolbuttons,icons,Icons,Once you know them and want the room,
+toolbuttons,both,Icons and words,When you want both,
+toolsbar,guide,List with guidance,Exploring: each tool says what it is for,1
+toolsbar,grid,Compact grid,Speed: more tools in view,

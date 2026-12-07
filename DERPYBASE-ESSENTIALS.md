@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-07T16:06Z from commit `3539df70` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T16:08Z from commit `40d6e650` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-6b9d4d392f75828b2906dfbce4299cdd9ef8cd1bc1b3426ae1ef77a0c5f485e7  README.md
+a2ee148a06861cc203352cb324a96ecdf39de6a54e1c64c7602f880c630eae5e  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -226,7 +226,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 <a href="docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img align="right" width="176" height="110" src="docs/gallery/thumbs/your-layer-dashboard-out.gif" alt="A team's own Tableau data source is imported and drawn as a model map, proposals are taken, a field is renamed, three sheets are laid out and a workbook is saved; then the same for a Power BI model."></a>
 
-*[Your layer in, a better one and a dashboard out](modules/bi-your-layer/README.md). Tableau Desktop and Power BI Desktop both open the saved files as shipped. Power BI may need a second Refresh the first time.*
+*[Your layer in, a better one and a dashboard out](modules/bi-your-layer/README.md). Tableau Desktop and Power BI Desktop both open the saved files as shipped.*
 
 <br clear="right">
 
@@ -242,7 +242,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 3. Modules: many doorways, one store
 
-**Start with the doorway that fits what you already have.** Eleven starters (all still proposed) each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), [Groovy](modules/groovy/README.md) the beat maker, the healthcare flagship).
+**Start with the doorway that fits what you already have.** Eleven starters each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), [Groovy](modules/groovy/README.md) the beat maker, the healthcare flagship).
 
 ![Six worlds, one after another: Cool Critters, a deck-tuning workbench, a campaign wiki, a family reunion, a messy spreadsheet and the healthcare flagship. Each shows one line of its own sample, such as a beetle sighting, a deck with four copies of a card, a rumour from session 2 or a claim row. The line becomes tall rows of about, word, value and status that fly into one shared table, the world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging on name alone), and the thing it makes lights up: a dex card, a decklist, a player's handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on one table of 12 rows from 6 worlds, and the roster of the other starters.](docs/images/modules-many-worlds.gif)
 
@@ -250,7 +250,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 4. AI process and memory
 
-**Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The evidence so far is a hint, not a result: in the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53)), telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, on small samples where every builder and scorer was Claude ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
+**Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The first evidence is the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): in small blind builds, each built and scored by Claude models, telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
 
 **The first custom models are small, and they are rows too.** In review ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)): the semantic layer savant reads a warehouse and proposes its semantic layer as rows: roles, joins, totals, captions and folders. It only proposes. A person or a rule approves. The model is four logistic regressions and a word table, stored as about 2,900 rows of weights, and it trains in about five seconds on a CPU. On four example models whose answers were committed before any run, it found 11 of 13 joins with no false ones, where plain rules found 1. Its first blind test, on TPC-DS, failed, and that result is kept beside the fix. Three more helpers follow it: questions in plain language, explanations that are checked against the rows, and data-quality hunches.
 
@@ -297,13 +297,13 @@ Around them is a framework in which each agent and each team has a standard of l
 - **Itches.** A member records what bugs or fascinates it and chases it in play. The page lists every itch and the play spent on it.
 - **Selves travel.** A community is exported with its persona, its kit and only the memories its members chose to share, and another DERPYBase brings it in.
 
-Where this might lead is a hope, not a claim about today. One day there may be a single Derpy, or one for each community, or even a future person whose line goes all the way back to these characters.
+The hope is that one day there may be a single Derpy, or one for each community, or even a future person whose line goes all the way back to these characters.
 
 All of it is rows in the [switchboard](modules/switchboard/).
 
 ## Built in front of you
 
-**The charts here come out of the tools in this repository, and more than 20 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Patient journeys, which began as a page of its own, is now a mode of the Flows tab. Four of the 82 are still hand-drawn illustrations. They are named as such.
+**Of the 83 clips here, 79 come out of the tools in this repository, four are illustrations, and more than 20 show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Patient journeys, which began as a page of its own, is now a mode of the Flows tab.
 
 ![Someone types "doctors linked by shared diagnoses, claims against paid" into the hybrids bench and the pieces snap in one by one as the scatter redraws. A second sentence asks for a link that cannot work, and the bench says why and offers the fix.](docs/images/hybrids-build.gif)
 
@@ -339,7 +339,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 ## Where this is going
 
-**Free tools that work, so nobody has to keep rebuilding the same things.** The aim is that every school, university and nonprofit can have something better than the BI tool it pays for, at no cost, with an easy way off that tool and full compatibility for as long as it stays. Designing for them produces every piece anyone else needs, so it's for small businesses and public agencies too. That is an aim, not a measurement: nothing here yet compares Studio with Tableau or Power BI head to head. The floor we build to is never less than they do and never more clicks to reach it ([the usability floor](testing/usability/README.md)).
+**Free tools that work, so nobody has to keep rebuilding the same things.** The aim is that every school, university and nonprofit can have something better than the BI tool it pays for, at no cost, with an easy way off that tool and full compatibility for as long as it stays. Designing for them produces every piece anyone else needs, so it's for small businesses and public agencies too. The floor we build to is never less than they do and never more clicks to reach it ([the usability floor](testing/usability/README.md)).
 
 **One kind of tool at a time.** BI comes first, Tableau and then Power BI: match what they do to set the bar, then go where they don't, into tall tables, flows and networks. Every module either blends with what you already run or fills a gap. Analytics and data mining are next.
 

@@ -6,6 +6,9 @@
   K.init = function (data) {
     const D = K.D = data;
     K.months = D.months; K.NM = D.months.length; K.NP = D.dict.payer.length;
+    // real calendar days: the first day of each month as days since the first month began (no month * 31 shortcuts)
+    const d0 = Date.UTC(+D.months[0].slice(0, 4), +D.months[0].slice(5, 7) - 1, 1);
+    K.mStart = D.months.map(ym => Math.round((Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1, 1) - d0) / 864e5));
     K.kindG = D.dict.bill_kind.map(n => own(KGRP, n) ? KGRP[n] : 5);
     K.R = D.rows.map((a, i) => ({i, p:a[0], pr:a[1], sp:a[2], m:a[3], py:a[4], mo:a[5], day:a[6], paid:a[7], dx:a[8], k:a[9], held:a[10]}));
     K.R.forEach(r => { r.kg = K.kindG[r.k]; r.ch = chapter(D.dict.dx[r.dx]); });
@@ -14,6 +17,7 @@
   };
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  K.dayOf = r => K.mStart[r.mo] + r.day - 1; // a row's day, counted from the first day of the first month
   K.mLab = i => { const [y, m] = K.months[i].split('-'); return MON[m - 1] + ' ' + y; };
   K.esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   K.short = (s, n) => s.length > n ? s.slice(0, n - 1).trim() + '…' : s;

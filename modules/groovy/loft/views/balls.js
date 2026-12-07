@@ -27,7 +27,9 @@ function eventsAt(abs){ if (cache.has(abs)) return cache.get(abs); const sd = LO
     T('notes').forEach(n => { if (n.pattern !== c.pattern || n.channel !== c.track || +n.step !== st || !(+n.chance < 1)) return; if (out.some(e => !e.ghost && e.channel === n.channel && e.pitch === n.pitch && e.clip === c.clip)) return;
       out.push({abs, t: abs, channel: n.channel, clip: c.clip, pattern: c.pattern, step: st, midi: LOFT.midi(n.pitch), pitch: n.pitch, vel: +n.velocity, hold: Math.max(.25, +n.gate), k: 0, ghost: true}); }); });
   cache.set(abs, out); return out; }
-const looks = () => T('balls').filter(b => LAYOUTS.includes(b.layout)).sort((a, b) => a.order - b.order);
+// A look can also come from outside the song (LOFT.balls.add): it is offered with every song, after the song's own. A layout can too (LOFT.balls.layout).
+const EXTRA = [], EXT = {};
+const looks = () => { const own = T('balls'); return own.concat(EXTRA.filter(x => !own.some(b => b.look === x.look))).filter(b => LAYOUTS.includes(b.layout)).sort((a, b) => a.order - b.order); };
 
 // ---- what a look's columns mean (pure): the lanes, and a ball's lane, colour, shape and size
 function lanesFor(look){ const tracks = T('tracks').slice().sort((a, b) => a.order - b.order), ch = c => LOFT.find('channels', {channel: c}) || {}, by = look.lane_by;
@@ -64,10 +66,11 @@ LOFT.view('balls', body => { body.classList.add('bl-body');
   body.appendChild(h('div.bl-bar', {}, picker, about)); stage.appendChild(cv); stage.appendChild(empty); body.appendChild(stage); body.appendChild(legend);
   let cur = null, rd = null, W = 0, H = 0, hits = [], ink = {}, tick = 0, lastStep = -1, lastKey = '', cursor = null, levels = {}, forced = null, drag = null;
   try { cur = localStorage.getItem(KEY); } catch (e) {}
-  const look = () => { const ls = looks(); return ls.find(l => l.look === cur) || ls[0] || null; };
+  let worn = null;   /* a look put on from outside (LOFT.balls.wear): drawn in place of the picked one until it is taken off */
+  const look = () => { if (worn) return worn; const ls = looks(); return ls.find(l => l.look === cur) || ls[0] || null; };
   const css = () => { const s = getComputedStyle(body), v = (n, d) => (s.getPropertyValue(n) || '').trim() || d; ink = {ink: v('--f-ink', '#1c1c21'), muted: v('--f-muted', '#6b6b74'), line: v('--f-line', '#e4e2dc'), panel: v('--f-panel', '#ffffff'), accent: v('--f-accent', '#4b3fd1')}; };
   function size(){ const r = stage.getBoundingClientRect(), d = window.devicePixelRatio || 1, w = Math.max(0, Math.floor(r.width)), hh = Math.max(0, Math.floor(r.height)); if (!w || !hh) return false; if (w !== W || hh !== H){ W = w; H = hh; cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.width = W + 'px'; cv.style.height = H + 'px'; } g.setTransform(d, 0, 0, d, 0, 0); return true; }
-  function pick(id, quiet){ cur = id; try { localStorage.setItem(KEY, id); } catch (e) {} if (!quiet) FEEL.play('tab'); paint(); }
+  function pick(id, quiet){ cur = id; worn = null; try { localStorage.setItem(KEY, id); } catch (e) {} if (!quiet) FEEL.play('tab'); paint(); }
   function paint(){ const ls = looks(), L = look(); rd = L ? reader(L) : null; cache.clear();
     while (picker.firstChild) picker.removeChild(picker.firstChild);
     ls.forEach(l => picker.appendChild(h('button', {type: 'button', role: 'radio', 'aria-checked': String(!!L && l.look === L.look), 'data-look': l.look, title: l.about, onclick: () => pick(l.look)}, l.title)));
@@ -158,7 +161,7 @@ LOFT.view('balls', body => { body.classList.add('bl-body');
   const DRAW = {stream, orbit, fall, clock, bubbles};
   let sc = null;
   function draw(at){ const L = look(); if (!L || cv.hidden || !size()) return false; if (!rd) rd = reader(L); if (tick++ % 40 === 0 || !ink.ink) css(); const calm = LOFT.calm(), raw = at != null ? at : forced != null ? forced : LOFT.pos(), pos = calm ? Math.floor(raw) : raw;
-    hits = []; g.clearRect(0, 0, W, H); sc = DRAW[L.layout](L, pos, calm) || null;
+    hits = []; g.clearRect(0, 0, W, H); sc = (DRAW[L.layout] ? DRAW[L.layout](L, pos, calm) : EXT[L.layout]({g, W, H, L, pos, calm, rd, ink, text, window_, ball, hits, tick, pitchSpan, T, eventsAt})) || null;
     const st = Math.floor(pos); if (st !== lastStep || L.look !== lastKey){ lastStep = st; lastKey = L.look; const now = eventsAt(st).filter(e => !e.ghost), names = [...new Set(now.map(e => (rd.chan[e.channel] || {}).name || e.channel))];
       cv.setAttribute('aria-label', L.title + '. Bar ' + (Math.floor(st / 16) + 1) + ' of ' + (LOFT.val('song', 'bars') || 0) + ', step ' + (st % 16 + 1) + '. ' + (now.length ? now.length + (now.length === 1 ? ' note: ' : ' notes: ') + names.join(', ') : 'No notes on this step') + '. Arrow keys step through the balls.'); }
     return true; }
@@ -166,10 +169,10 @@ LOFT.view('balls', body => { body.classList.add('bl-body');
 
   // ---- pointing: the row behind a ball; pressing selects its track and clip; dragging the stream scrubs the song
   const near = (x, y) => { let best = null, bd = 1e9; hits.forEach(hh => { const d = Math.hypot(hh.x - x, hh.y - y) - hh.r; if (d < 7 && d < bd){ bd = d; best = hh; } }); return best; };
-  function lensOf(hh){ if (!hh) return LOFT.lens(null); if (hh.strip){ const s = LOFT.find('strips', {strip: hh.strip}); if (s) LOFT.lens({table: 'strips', key: 'strip=' + s.strip, col: 'level', value: s.level, note: s.kind}); return; }
+  function lensOf(hh){ if (!hh) return LOFT.lens(null); if (hh.act || (!hh.e && !hh.strip)) return LOFT.lens(null); if (hh.strip){ const s = LOFT.find('strips', {strip: hh.strip}); if (s) LOFT.lens({table: 'strips', key: 'strip=' + s.strip, col: 'level', value: s.level, note: s.kind}); return; }
     const e = hh.e, n = LOFT.find('notes', e.pitch ? {pattern: e.pattern, channel: e.channel, step: e.step, pitch: e.pitch} : {pattern: e.pattern, channel: e.channel, step: e.step});
     LOFT.lens({table: 'notes', key: 'pattern=' + e.pattern + ' · channel=' + e.channel + ' · step=' + e.step + (e.pitch ? ' · pitch=' + e.pitch : ''), col: 'velocity', value: n ? n.velocity : e.vel.toFixed(2), note: 'bar ' + (Math.floor(e.abs / 16) + 1) + (e.ghost ? ', did not play this time (chance ' + (n ? n.chance : '') + ')' : e.k ? ', repeat ' + (e.k + 1) : '')}); }
-  function choose(hh){ if (!hh) return; if (hh.strip){ LOFT.select('strip', hh.strip); FEEL.play('tap'); return lensOf(hh); } const e = hh.e; cursor = e; if (LOFT.find('tracks', {track: e.channel})) LOFT.select('track', e.channel); LOFT.select('clip', e.clip); FEEL.play('tap'); lensOf(hh);
+  function choose(hh){ if (!hh) return; if (hh.act){ hh.act(); FEEL.play('tap'); return draw(); } if (!hh.e && !hh.strip) return; if (hh.strip){ LOFT.select('strip', hh.strip); FEEL.play('tap'); return lensOf(hh); } const e = hh.e; cursor = e; if (LOFT.find('tracks', {track: e.channel})) LOFT.select('track', e.channel); LOFT.select('clip', e.clip); FEEL.play('tap'); lensOf(hh);
     LOFT.say(((rd.chan[e.channel] || {}).name || e.channel) + (e.pitch ? ' ' + e.pitch : '') + ', bar ' + (Math.floor(e.abs / 16) + 1) + ', step ' + (e.abs % 16 + 1)); draw(); }
   const xy = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
   cv.addEventListener('pointermove', ev => { const [x, y] = xy(ev); if (drag){ const dx = x - drag.x; if (Math.abs(dx) > 4) drag.moved = true; if (drag.moved && sc && sc.pps){ const bars = LOFT.val('song', 'bars') || 1; LOFT.seek(clamp(Math.round(drag.pos - dx / sc.pps), 0, bars * 16 - 1)); } return; } const hh = near(x, y); cv.style.cursor = hh ? 'pointer' : sc && sc.pps ? 'ew-resize' : 'default'; lensOf(hh); });
@@ -183,8 +186,11 @@ LOFT.view('balls', body => { body.classList.add('bl-body');
   picker.addEventListener('keydown', ev => { const bs = [...picker.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (i < 0) return; const j = ev.key === 'ArrowRight' ? (i + 1) % bs.length : ev.key === 'ArrowLeft' ? (i - 1 + bs.length) % bs.length : -1; if (j >= 0){ ev.preventDefault(); bs[j].click(); picker.querySelectorAll('button')[j].focus(); } });
 
   paint(); LOFT.on('change', paint); LOFT.on('resize', () => draw()); LOFT.on('seek', () => { lastStep = -1; draw(); });
-  LOFT.balls = Object.assign(LOFT.balls || {}, {draw: at => { forced = at == null ? null : at; lastStep = -1; return draw(at); }, pick, hits: () => hits.slice(), get look(){ const L = look(); return L ? L.look : null; },
+  LOFT.balls = Object.assign(LOFT.balls || {}, {wear: row => { worn = row || null; ink = {}; paint(); }, wearing: () => worn, draw: at => { forced = at == null ? null : at; lastStep = -1; return draw(at); }, pick, hits: () => hits.slice(),
     drawnAt: abs => hits.filter(hh => hh.e && !hh.e.ghost && hh.e.abs === abs).length, press: i => choose(hits.filter(hh => hh.e)[i])});
+  Object.defineProperty(LOFT.balls, 'look', {configurable: true, get: () => { const L = look(); return L ? L.look : null; }});   /* a getter copied by Object.assign would freeze at its first value */
   return {show: () => { lastStep = -1; requestAnimationFrame(() => draw()); }}; });
-LOFT.balls = Object.assign(LOFT.balls || {}, {eventsAt, looks, lanesFor, LAYOUTS});
+LOFT.balls = Object.assign(LOFT.balls || {}, {eventsAt, looks, lanesFor, LAYOUTS, shape,
+  layout: (name, fn) => { EXT[name] = fn; if (!LAYOUTS.includes(name)) LAYOUTS.push(name); },
+  add: row => { if (!EXTRA.some(x => x.look === row.look)) EXTRA.push(row); }});
 })();

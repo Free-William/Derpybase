@@ -1,0 +1,9 @@
+wild,kind,face,title,layout,lane_by,color_by,shape_by,size_by,y_by,trail,order,skin,about
+strings,look,,Strings,strings,channel,channel,none,velocity,lane,gate,9,,The timeline is an instrument. Each channel is a string and every note is a bead that slides down it and plucks it as it passes the bridge
+cats,look,,Cat choir,cats,channel,channel,none,velocity,lane,none,10,,One cat per channel. A cat sings when its channel sounds and the notes it sang float away
+meat,wild,1,All meat,grill,kind,velocity,none,velocity,lane,none,1,meat,The whole studio is meat. Drums bass chords and lead each get a skewer and every note is a chunk that browns as it nears the fire
+crossing,wild,2,The crossing,walkers,none,channel,none,velocity,pitch,none,2,,A game. The notes are the ground and a rest is a gap. Press a gap to lay a plank before the sprouts reach it or they float over on a balloon
+fireworks,wild,3,Fireworks,fireworks,none,pitch,none,velocity,pitch,none,3,night,Every note is a rocket. It bursts on the beat it sounds and higher notes burst higher
+sea,wild,4,Under the sea,sea,kind,channel,none,velocity,lane,none,4,sea,A fish each for the drums the bass the chords and the lead. A note drifts in as a crumb and the fish that eats it blows a bubble
+dance,wild,5,The studio dances,bubbles,none,channel,none,none,lane,none,5,dance,Every panel bops on the beat. With less motion asked for the panels flash their edge and stay put
+garden,wild,6,Garden,garden,kind,pitch,none,velocity,lane,none,6,garden,Drums bass chords and lead each get a bed and every note is a flower that opens when it sounds. Taller is higher

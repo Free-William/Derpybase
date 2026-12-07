@@ -19,7 +19,7 @@ The second clip is the same studio [built again by prompts](#built-again-by-prom
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 74 whole-page checks, then each view's own file: 293 in all.
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 371 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
 
 ## What it has
 
@@ -147,6 +147,25 @@ Undo walks the prompts back, and "Back to the shipped song" restores
 the first song. It replays the recorded answers and does not call a model. `node receipt/apply.js` replays the steps
 headless and rewrites [`receipt/state/`](receipt/state), the studio as the prompts left it. The Prompts panel's own
 row in `panels.csv` was added after the run; it is the only row in the empty studio that was.
+
+## Open a score
+
+The Browser has an **Open a score** button. A MusicXML file (`.musicxml`, `.xml`, `.mxl`) or a MIDI file becomes the
+song, as rows, in one edit that Undo takes back. Groovy's own reader (`../musicxml.js`, unchanged) turns the file into
+notes and says what it could not keep; `views/score.js` lays those rows out as a studio: a track, a mixer strip and a
+route to the master for each part, and a clip wherever a part plays a bar. The studio's rules gate it like any edit.
+
+Tried on a real corpus: the 410 Bach chorales of the music21 corpus (the dataset library's `m21-bach` row; fetched from
+its pinned archive, never committed). All 410 open and pass the rules: 103,308 notes over 7,699 bars. What the reader
+held back, by number of chorales: marks that rows have no column for (407, fermatas and the like), repeats walked out
+into the song order (164), tied notes longer than a bar cut at the bar (24), notes that fall between two sixteenths
+(8), grace notes (2). The score's own instruments are not kept: each part plays a Groovy sound of its kind.
+Nobody has listened to all 410.
+
+**From the library.** When a folder of pieces sits beside the page (`pieces/index.csv` plus one file per piece, as
+`python3 modules/library/music.py extract` writes it), the Browser also offers "From the library": a searchable list
+where picking a piece fetches that one file and opens it. A piece in a format with no reader (ABC today) is listed but
+cannot be opened. With no folder the button stays hidden; nothing from a corpus is in this repository.
 
 ## The gamer check
 

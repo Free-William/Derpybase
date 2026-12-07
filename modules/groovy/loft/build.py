@@ -124,6 +124,7 @@ def main():
     needs = [l.strip() for l in rd(needs_path).splitlines() if l.strip() and not l.startswith('#')] if os.path.exists(needs_path) else []
     extra_js = '\n'.join('// %s, unchanged\n%s' % (n, safe(rd(os.path.join(UX, n)))) for n in needs if n.endswith('.js'))
     extra_css = '\n'.join(rd(os.path.join(UX, n)) for n in needs if n.endswith('.css'))
+    extra_js += '\n// Groovy\'s score reader (modules/groovy/musicxml.js), unchanged\n' + safe(rd(os.path.join(HERE, '..', 'musicxml.js')))
     # the build by prompts (receipt/): the empty studio, the prompts as they were written down, and each accepted step's rows
     rc, run = os.path.join(HERE, 'receipt'), 'null'
     if os.path.isdir(os.path.join(rc, 'steps')) and not os.environ.get('LOFT_ROWS'):
@@ -182,7 +183,7 @@ def studio_page():
     S = dict(zip(names, scripts))
     shell = grab('<body>', '<script>').replace('<div class="lf-app">', '<div class="lf-app lf-hosted">', 1)
     add = ('\n<!-- Groovy, as a module in this page (modules/groovy/loft/build.py --studio) -->\n<style>' + styles[-2] + '\n' + styles[-1] + '</style>\n' + shell
-           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
+           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + open(os.path.join(HERE, '..', 'musicxml.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
            + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
     i = studio.rindex('</body>')
     out = os.environ.get('LOFT_STUDIO_OUT') or os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')   # LOFT_STUDIO_OUT: write it elsewhere (the site build)

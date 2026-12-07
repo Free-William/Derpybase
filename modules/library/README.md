@@ -49,17 +49,30 @@ moves the leaf in every view, and Undo puts it back.
 An AI also proposed IUCN's *Plants in danger* (TidyTuesday 2020-08-18). It was refused at the licence gate, because the
 Red List's terms don't allow redistribution, and that refusal is the first line of the ledger after FrogID's.
 
-## The world, year by year (Gapminder's Fast Track)
+## When each country crossed the line (Gapminder's Fast Track)
 
-![Countries as bubbles from 1800 to today: income against life expectancy, then child mortality against babies per woman, then getting online](../../docs/images/library-world.gif)
+![Region lanes filling with a dot per country as the years sweep past, the share of the world's people living past the line climbing above them, then each region's spread of incomes as bands](../../docs/images/library-world.gif)
 
-Seven of Gapminder's Fast Track indicators and its country table are library rows (`gm-*`). `rows/collections.csv`
-says which plays which role (one bubble per country, colour by world region, measures with their scale and default
-axis), and `rows/presets.csv` holds four starting views: health and wealth, smaller families, carbon and income, and
-getting online. `world.py` fetches each one through the library (sha256 pinned on its row), cuts it to the years it
-has, and writes `world.html`: play, scrub, follow a country's trail, hide a region, swap any axis for any other library
-measure, and run on into the source's own projections (drawn with a dashed edge). The credit is worded as Gapminder
-asks: *Based on free material from GAPMINDER.ORG, CC-BY LICENSE*.
+Seven of Gapminder's Fast Track indicators and its country table are library rows (`gm-*`); `rows/collections.csv`
+says which plays which role. Rather than redraw Gapminder's own famous chart, `world.html` asks two questions of the
+same rows:
+
+- **When each crossed.** `rows/milestones.csv` holds lines worth crossing (life expectancy reaches 60, fewer than 1
+  child in 20 dies before five, families under 2.5 children, half the people online, average income past $10,000),
+  each a measure, `>=` or `<=`, a threshold and a `forgive` number of years. A country gets a dot in its region's lane
+  at the first year from which it stays across. A fall back of up to `forgive` years (a pandemic year) is a dip and
+  keeps the year; a longer one (a war, an epidemic) moves it, and the dot gets a dashed edge. Above the lanes, the
+  share of the world's people living past the line, weighted by each year's population. Press play and the dots leave
+  the "not there yet" pile for their lanes, each with a soft note.
+- **How far apart.** For any measure, each region's countries as bands (the middle half, the middle 80%), the region
+  median, the world median for reference, and any followed country's own line. Hover reads one year across every
+  region.
+
+Follow a country in either view and a card lists the year it crossed every milestone. `rows/presets.csv` holds six
+starting views. Only observed years are drawn (to 2025), never the source's projections. `world.py` checks the
+milestone and preset rows (known-bad rows in `test_library.py`), fetches each dataset through the library (sha256
+pinned on its row) and writes `world.html`. The credit is worded as Gapminder asks: *Based on free material from
+GAPMINDER.ORG, CC-BY LICENSE*.
 
 ## Music for Groovy
 
@@ -79,10 +92,10 @@ python3 modules/library/world.py                    # world.html from the Gapmin
 python3 modules/library/music.py                    # rows/pieces.csv from the music21 corpus
 python3 modules/library/library.py link portal-species mdd
 python3 modules/library/library.py propose modules/library/proposals/frogid.json
-python3 modules/library/test_library.py             # 38 tests; known-bad rows for every gate
+python3 modules/library/test_library.py             # 41 tests; known-bad rows for every gate
 python3 modules/library/mutate.py                   # 21 deliberate breaks, all must be caught
 node modules/library/test_page.js                   # 39 browser checks (Playwright + Chrome)
-node modules/library/test_world.js                  # 24 browser checks on world.html
+node modules/library/test_world.js                  # 33 browser checks on world.html
 ```
 
 ## Files
@@ -99,7 +112,7 @@ node modules/library/test_world.js                  # 24 browser checks on world
 | `rows/views.csv` | a view a signal brings |
 | `rows/places.csv`, `rows/settings.csv` | places a dataset can describe; the rank colour follows |
 | `rows/proposals.csv` | the ledger of every proposal, passed or refused |
-| `rows/collections.csv`, `rows/presets.csv` | which datasets play which role in a view; its starting views |
+| `rows/collections.csv`, `rows/milestones.csv`, `rows/presets.csv` | which datasets play which role in a view; a line worth crossing (measure, op, threshold, forgive years); a starting view |
 | `rows/pieces.csv` | one piece of music inside a library archive, with its header facts |
 | `proposals/*.json` | the specs the AI proposed with |
 

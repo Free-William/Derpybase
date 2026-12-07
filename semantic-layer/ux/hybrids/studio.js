@@ -123,8 +123,8 @@
     // Present: the picture alone, as large as the window allows (the forms, the sentence and the side notes step out of
     // the way), so a view built here can stand in for a hand-made explainer. Esc or the same button comes back.
     function present(on) {
-      rootEl.classList.toggle('hs-presenting', !!on); const b = $('.hs-present'); b.setAttribute('aria-pressed', !!on); b.textContent = on ? '⤡ Back to building' : '⤢ Present';
-      draw(); if (on) rootEl.scrollIntoView({block: 'start'}); say(on ? `${S.h.title}, presented. Escape comes back.` : 'Back to building.');
+      rootEl.classList.toggle('hs-presenting', !!on); if (!on) { drawEl.style.height = ''; drawEl.style.overflow = ''; } const b = $('.hs-present'); b.setAttribute('aria-pressed', !!on); b.textContent = on ? '⤡ Back to building' : '⤢ Present';
+      if (on) rootEl.scrollIntoView({block: 'start'}); draw(); if (on) rootEl.scrollIntoView({block: 'start'}); say(on ? `${S.h.title}, presented. Escape comes back.` : 'Back to building.');
     }
     // ---------------------------------------------------------------- drawing
     function draw() {
@@ -134,6 +134,23 @@
       try { h.render(d, K, clone(S.recipe)); }
       catch (e) { K.mount(d, `<div class="hs-err">This view failed to draw: ${esc(e && e.message || e)}</div>`); if (root.console) console.error(h.id, e); }
       $('.hs-json').textContent = J(S.recipe, null, 2);
+      if (rootEl.classList.contains('hs-presenting')) fit(d);
+    }
+    // In Present the whole picture fits one screen, the way Groovy's lanes shrink to make room: a picture taller than
+    // the window is drawn again wider and scaled down until it fits, so nothing waits below the fold.
+    function fit(d) {
+      const room = Math.max(240, (root.innerHeight || 800) - (drawEl.getBoundingClientRect().top - rootEl.getBoundingClientRect().top) - 16), W = drawEl.clientWidth;
+      // how tall the picture really is: the lowest edge of anything drawn, which can run past the canvas's own box
+      const tall = () => { const t = d.getBoundingClientRect().top; let m = 0; d.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom - t > m) m = r.bottom - t; }); [...d.querySelectorAll('*')].forEach(e => { if (e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflowY !== 'visible') m = Math.max(m, e.getBoundingClientRect().top - t + e.scrollHeight); }); return Math.ceil(m); };
+      let H = tall(); if (H <= room + 1) return;
+      // the largest scale at which the picture, drawn that much wider, fits the window (a wider picture is shorter)
+      const at = k => { d.style.width = Math.round(W / k) + 'px'; d.style.height = Math.round(room / k) + 'px';
+        d.replaceChildren(); try { S.h.render(d, K, clone(S.recipe)); } catch (e) {} return tall() * k <= room + 1; };
+      let k = .4;
+      for (let t = .95; t > .4; t -= .05) if (at(t)) { k = t; break; }
+      if (k === .4) at(k);
+      d.style.transformOrigin = '0 0'; d.style.transform = `scale(${k})`;
+      drawEl.style.height = Math.ceil(d.offsetHeight * k) + 'px'; drawEl.style.overflow = 'hidden';
     }
 
     // ---------------------------------------------------------------- the sentence of pieces

@@ -63,7 +63,8 @@ const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) * (1 - t);
 LOFT.view('balls', body => { body.classList.add('bl-body');
   const picker = h('div.bl-looks', {role: 'radiogroup', 'aria-label': 'How to draw the song'}), about = h('p.bl-about.lf-hint'), stage = h('div.bl-stage'), legend = h('div.bl-legend', {'aria-label': 'What the balls stand for'}), empty = h('p.bl-empty.lf-hint', {hidden: true});
   const cv = h('canvas.bl-cv', {tabindex: 0, role: 'img', 'aria-label': 'The song as balls'}), g = cv.getContext('2d');
-  body.appendChild(h('div.bl-bar', {}, picker, about)); stage.appendChild(cv); stage.appendChild(empty); body.appendChild(stage); body.appendChild(legend);
+  const grow = h('button.bl-grow', {type: 'button', 'aria-pressed': 'false', title: 'Give the picture more room', onclick: () => { const big = !body.classList.contains('bl-big'); body.classList.toggle('bl-big', big); grow.setAttribute('aria-pressed', String(big)); grow.textContent = big ? 'Smaller' : 'Bigger'; FEEL.play('tab'); lastStep = -1; requestAnimationFrame(() => draw()); }}, 'Bigger');
+  body.appendChild(h('div.bl-bar', {}, picker, about, grow)); stage.appendChild(cv); stage.appendChild(empty); body.appendChild(stage); body.appendChild(legend);
   let cur = null, rd = null, W = 0, H = 0, hits = [], ink = {}, tick = 0, lastStep = -1, lastKey = '', cursor = null, levels = {}, forced = null, drag = null;
   try { cur = localStorage.getItem(KEY); } catch (e) {}
   let worn = null;   /* a look put on from outside (LOFT.balls.wear): drawn in place of the picked one until it is taken off */

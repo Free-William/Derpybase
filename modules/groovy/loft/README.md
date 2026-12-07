@@ -19,7 +19,7 @@ The second clip is the same studio [built again by prompts](#built-again-by-prom
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 476 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 479 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
 
 ## What it has
 
@@ -304,7 +304,8 @@ reaches Studio's own panels too). **Roll again** rolls again and **Back to norma
 | 6 Garden | A bed each for drums, bass, chords and lead. A note is a bud that opens on its beat |
 
 The roll is the browser's own random numbers (`crypto.getRandomValues`, with the uneven remainder thrown away so every
-face is as likely as the next). Nothing picks the face ahead of time: the test swaps the random numbers for known ones
+face is as likely as the next). Roll again is a roll among the other faces, so it always changes something. Nothing
+picks the face ahead of time: the test swaps the random numbers for known ones
 and the roll follows them. Every face draws the notes the song plays, handed over by the Bubbles view, so none keeps a
 song of its own; a plank in the crossing is never a row of the song. With less motion asked for the die shows its face
 at once, nothing sways or tumbles, and the dancing studio stays put.

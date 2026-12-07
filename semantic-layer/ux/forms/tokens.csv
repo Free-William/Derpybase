@@ -2,10 +2,12 @@ family,form,token,value
 shape,pill,r,999px
 shape,pill,b,1px
 shape,pill,w,600
-shape,pill,t,34px
+shape,pill,t,36px
 shape,pill,pad,14px
 shape,pill,case,none
 shape,pill,ls,0
+shape,pill,rs,18px
+shape,pill,rowh,32px
 shape,block,r,0px
 shape,block,b,2px
 shape,block,w,700
@@ -13,6 +15,8 @@ shape,block,t,32px
 shape,block,pad,10px
 shape,block,case,uppercase
 shape,block,ls,.04em
+shape,block,rs,0px
+shape,block,rowh,30px
 shape,line,r,0px
 shape,line,b,0px
 shape,line,w,500
@@ -20,15 +24,33 @@ shape,line,t,28px
 shape,line,pad,6px
 shape,line,case,none
 shape,line,ls,0
+shape,line,rs,0px
+shape,line,rowh,26px
+shape,line,u,1px
 drill,glance,depth,0
 drill,glance,lock,0
+drill,glance,more,1
+drill,glance,lines,1
 drill,card,depth,9
 drill,card,lock,1
+drill,card,more,0
+drill,card,lines,3
 drill,deep,depth,9
 drill,deep,lock,1
 drill,deep,open,why>rule
+drill,deep,lines,3
+drill,deep,field-open,rule>rows
+drill,deep,rows,3
 menu,radial,ring,8
 menu,radial,radius,104
 shell,guide,step-rows,Split it by
 shell,guide,step-vals,Pick what to show
 shell,guide,step-filters,Keep only
+fields,name,rowh,22px
+fields,name,marks,0
+fields,name,meaning,0
+fields,rich,marks,1
+fields,rich,meaning,0
+fields,card,marks,1
+fields,card,meaning,1
+fields,card,rowh,58px

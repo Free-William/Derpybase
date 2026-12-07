@@ -1,8 +1,8 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 41 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 45 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Energy flow with loops](#energy-flow-with-loops) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Pick how you work](#work-styles-pick-how-you-like-to-work)
+[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Energy flow with loops](#energy-flow-with-loops) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Pick how you work](#work-styles-pick-how-you-like-to-work) · [Studio adapts to tasks](#the-workspace-adapts-to-the-task) · [Start from a source](#start-from-a-source) · [Tools follow the task](#one-question-changes-shape-and-the-tools-follow) · [Refused, with the reason](#a-model-proposes-the-gates-decide)
 
 ## Game feel: a filter you can watch and hear
 
@@ -497,6 +497,58 @@ A work style is one row that names a theme, an adaptive workspace, two presentat
 Built with: Studio: the Feel menu in the header, Work style.
 
 Read more: [Feel: sound, motion and themes for DERPYBase Studio: Work styles](../../semantic-layer/ux/feel/README.md#work-styles) · added 2026-12-07
+
+## The workspace adapts to the task
+
+<img src="../images/studio-adapt.gif" width="720" alt="Build as Studio ships, then a ghost of what Focus would fold before it is chosen, Focus itself, the For this task strip filling for a date on by, a card on a copy that opens down to the gates it passed, the workspace map with one drag that lands and one the parity floor holds back, X-ray, and Reset.">
+
+**Build as Studio ships, then a ghost of what Focus would fold before it is chosen, Focus itself, the For this task strip filling for a date on by, a card on a copy that opens down to the gates it passed, the workspace map with one drag that lands and one the parity floor holds back, X-ray, and Reset.**
+
+The workspace is rows: places, tools, placements, workspaces, presentations and rules. A rule or a model may only propose rows; each proposal passes gates (the parity floor, steadiness, a reason and a signal) or nothing changes. Homes never move by themselves, copies carry their reason, and every change is one press to undo.
+
+Built with: Studio: the Build tab with the Tools bar open.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
+
+## Start from a source
+
+<img src="../images/studio-source.gif" width="720" alt="The picker opens from the Tools bar and Claim event is chosen. Build makes a first view from it, the field list regroups by table, Focus folds the rest, the For this task strip fills at rest, a next field comes from the line beside the chart, and the source changes to Provider.">
+
+**The picker opens from the Tools bar and Claim event is chosen. Build makes a first view from it, the field list regroups by table, Focus folds the rest, the For this task strip fills at rest, a next field comes from the line beside the chart, and the source changes to Provider.**
+
+Starting from a source is another way in: pick the table you care about and Studio makes a first view and arranges the workspace around it. ?source=pick opens the picker and ?source=<id> starts from one source directly.
+
+Built with: Studio: the source picker.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
+
+## One question changes shape, and the tools follow
+
+> **In review, [PR 146](https://github.com/Free-William/Derpybase/pull/146).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/adapt-task-shape.gif" width="720" alt="In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Deep focus work style.">
+
+**In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Deep focus work style.**
+
+Each copy on the strip names the rule and the signals that brought it, and leaves when its reason does. A tool you send away stays away. The ledger is append-only: every change is a row that names the row it supersedes.
+
+Built with: Studio: the Build tab, Focus workspace.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
+
+## A model proposes; the gates decide
+
+> **In review, [PR 146](https://github.com/Free-William/Derpybase/pull/146).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/adapt-refused.gif" width="720" alt="A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Night owl work style.">
+
+**A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Night owl work style.**
+
+Anything that proposes, a rule or a model, writes rows through ADAPT.propose, and the rows pass the gates or nothing changes. Refused proposals are kept with the gate that refused them, so the record shows what was asked as well as what happened.
+
+Built with: Studio: the Tools bar, Changes to the workspace.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
 
 ---
 

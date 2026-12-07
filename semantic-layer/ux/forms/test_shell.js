@@ -160,7 +160,7 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
       check('cockpit: the chart\'s picture starts above the table, not behind it', (await box(p, '#vizbox .vchart')).y < T.y - 40);
       check('cockpit: the field pages and the Tools bar share the right-hand column without overlapping, and neither covers the chart', apart(R, A) && apart(R, vb) && apart(A, vb) && apart(L, vb) && Math.abs(R.x - A.x) <= 1 && R.r <= 1441 && A.b <= 901, {R, A, vb});
       check('cockpit: the Tools bar lists the tools (more than twenty, each a button that runs it)', await p.evaluate(() => document.querySelectorAll('#adbar [data-adtool]').length) > 20);
-      check('cockpit: denser than desk: the drop zones start higher', (await box(p, '#buildpane>.shelves')).y < deskBox.shelves.y);
+      check('cockpit: "only" has its own row and does not run under "as"', await p.evaluate(() => { const f = document.querySelector('.shelf[data-shelf="filters"]'), a = document.querySelector('#snapas'); if (!f || !a || !a.offsetParent) return true; const x = f.getBoundingClientRect(), y = a.getBoundingClientRect(); return x.bottom <= y.top + 1 || y.bottom <= x.top + 1 || x.right <= y.left + 1 || y.right <= x.left + 1; }));
       await p.click('#adbar [data-adtool="clear"]'); await settle(p, 400);
       check('cockpit: a tool run from the list works (Clear empties the sentence)', await p.evaluate(() => !state.rows.length && !state.vals.length));
       await p.evaluate(() => { restore(-1); renderAll(); }); await settle(p, 400);
@@ -284,7 +284,13 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
       if (form === 'stage') check(`stage at ${w}x${h}: the chart is at least 1.4 times desk's height`, vb.h >= dv.h * 1.4, {stage: vb.h, desk: dv.h});
       if (form === 'ledger') check(`ledger at ${w}x${h}: table and chart side by side, neither clipped by the page`, await shown(p, '#reswrap') && apart(await box(p, '#reswrap'), vb) && inside(await box(p, '#reswrap'), pane, 2));
       if (form === 'guide') check(`guide at ${w}x${h}: four steps, the chart beside them`, await p.evaluate(() => document.querySelectorAll('#buildpane>.shelves>[data-shl-n]').length === 4) && vb.x > (await box(p, '#buildpane>.shelves')).r);
-      if (form === 'cockpit') check(`cockpit at ${w}x${h}: Data panel, chart, table, field pages and Tools bar all on screen, none over the chart`, await shown(p, '#tree') && await shown(p, '#reswrap') && await shown(p, '#wiki') && await shown(p, '#adbar') && apart(await box(p, '.pane.right'), vb) && apart(await box(p, '#adbar'), vb) && apart(await box(p, '.pane.right'), await box(p, '#adbar')));
+      if (form === 'cockpit'){
+        const wide = w >= 1400, pic = await box(p, '#vizbox .vchart'), tb = await box(p, '#reswrap');
+        if (wide) check(`cockpit at ${w}x${h}: Data panel, chart, table, field pages and Tools bar all on screen, none over the chart`, await shown(p, '#tree') && await shown(p, '#reswrap') && await shown(p, '#wiki') && await shown(p, '#adbar') && apart(await box(p, '.pane.right'), vb) && apart(await box(p, '#adbar'), vb) && apart(await box(p, '.pane.right'), await box(p, '#adbar')));
+        else check(`cockpit at ${w}x${h}: too narrow for the side lists, so Data panel, chart and table show and the lists wait one press away`, await shown(p, '#tree') && await shown(p, '#reswrap') && await p.evaluate(() => !document.body.classList.contains('addock') && !document.body.classList.contains('drawer')) && vb.w >= 800, vb);
+        check(`cockpit at ${w}x${h}: at least 150 px of the picture shows above the table`, tb.y - pic.y >= 150, {pic, tb});
+        check(`cockpit at ${w}x${h}: no toolbar control is cut off`, await p.evaluate(() => { const b = document.querySelector('#buildpane>.bar'), r = b.getBoundingClientRect(); return [...b.children].every(c => { const q = c.getBoundingClientRect(); return !q.width || (q.right <= r.right + 1 && q.left >= r.left - 1); }); }));
+      }
       await p.screenshot({path: path.join(SHOTS, `test-${form}-${w}.png`)});
       await p.context().close();
     }

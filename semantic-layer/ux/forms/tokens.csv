@@ -54,3 +54,8 @@ fields,rich,meaning,0
 fields,card,marks,1
 fields,card,meaning,1
 fields,card,rowh,58px
+menu,radial,edge,102
+menu,radial,arm,10
+menu,radial,hold,220
+menu,radial,dead,26
+shell,cockpit,wide-min,1400

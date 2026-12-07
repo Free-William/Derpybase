@@ -117,3 +117,7 @@ body[data-fm-shape="block"] aside.pane.left :is(button, select){font-size: 11.5p
   :is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab], #tree .obj){transition: none !important}
   :is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab]):hover, :is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab]):active{transform: none !important}
 }
+
+/* wider shapes (capitals, bigger targets) wrap rows instead of clipping them */
+body[data-fm-shape]:not([data-fm-shape="studio"]) #buildpane>.bar{flex-wrap:wrap;overflow:visible}
+body[data-fm-shape]:not([data-fm-shape="studio"]) header nav,body[data-fm-shape]:not([data-fm-shape="studio"]) #tabs{flex-wrap:wrap}

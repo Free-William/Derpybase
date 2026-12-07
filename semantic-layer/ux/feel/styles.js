@@ -33,13 +33,13 @@ function apply(id, quiet){
   const A = window.ADAPT;
   if (A){ try { A.setWorkspace(s.workspace, true); present('toolbuttons', s.toolbuttons); present('toolsbar', s.toolsbar); } catch (e) {} }
   // the forms module owns the shape of the page: a style names one form per family, and FORMS does the rest
-  const F = window.FORMS; if (F){ busy = true; try { for (const f of FAMS) if (s[f] && F.get(f) !== s[f]) F.set(f, s[f], true); } finally { busy = false; } }
+  const F = window.FORMS; if (F){ busy = true; try { for (const f of FAMS) if (s[f] && !q.get('form.' + f) && F.get(f) !== s[f]) F.set(f, s[f], true); } finally { busy = false; } }
   if (!quiet) FEEL.announce(`Work style: ${s.name}. ${s.suits}.`);
   paint();
   return true;
 }
 // a style holds while its theme does; another theme from the menu makes the style "your own"
-const live = () => cur && STY[cur] && STY[cur].theme === FEEL.theme && (!window.FORMS || FAMS.every(f => !STY[cur][f] || FORMS.get(f) === STY[cur][f])) ? cur : null;
+const live = () => cur && STY[cur] && STY[cur].theme === FEEL.theme && (!window.FORMS || FAMS.every(f => !STY[cur][f] || q.get('form.' + f) || FORMS.get(f) === STY[cur][f])) ? cur : null;
 function html(){
   const on = live();
   return `<div class="feel-styles"><h4>Work style <small>a whole interface for how you like to work: layout, menus, detail, shape and theme</small></h4><div class="feel-sts" role="radiogroup" aria-label="Work style">${

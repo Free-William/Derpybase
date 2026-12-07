@@ -120,6 +120,17 @@ function commit(label){ if (!pending) return false; const before = JSON.parse(pe
 function edit(label, fn){ begin(); try { fn(R); } catch (e) { R = JSON.parse(pending); pending = null; throw e; } return commit(label); }
 function undo(){ if (!H.head) return toast('Nothing to undo'); const g = H.groups[--H.head]; applyOps(g.ops, true); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Undo: ' + g.label}); toast('Undid: ' + g.label); }
 function redo(){ if (H.head >= H.groups.length) return toast('Nothing to redo'); const g = H.groups[H.head++]; applyOps(g.ops, false); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Redo: ' + g.label}); toast('Redid: ' + g.label); }
+// rows proposed from outside (a prompt's answer, a file): {add: [{table, row}], set: [{table, where, to}], remove: [{table, where}]}.
+// They land as ONE edit, held to the same rules as an edit made by hand, or not at all; the answer is {ok, rows: {table: n}} or {ok: false, why: [sentences]}.
+function propose(ops, label){ const bad = [], match = (r, w) => Object.keys(w || {}).every(k => String(r[k]) === String(w[k]));
+  for (const a of ops.add || []){ if (!COLS[a.table]){ bad.push('there is no table called ' + a.table); continue; } const miss = COLS[a.table].filter(c => !(c in (a.row || {}))), extra = Object.keys(a.row || {}).filter(c => !COLS[a.table].includes(c));
+    if (miss.length) bad.push('a new ' + a.table + ' row lacks ' + miss.join(', ')); if (extra.length) bad.push(a.table + ' has no column ' + extra.join(', ')); }
+  for (const x of (ops.set || []).concat(ops.remove || [])){ if (!COLS[x.table]){ bad.push('there is no table called ' + x.table); continue; } if (!R[x.table].some(r => match(r, x.where))) bad.push('no ' + x.table + ' row matches ' + JSON.stringify(x.where)); const extra = Object.keys(x.to || {}).filter(c => !COLS[x.table].includes(c)); if (extra.length) bad.push(x.table + ' has no column ' + extra.join(', ')); }
+  if (bad.length) return {ok: false, why: bad.slice(0, 8)};
+  const put = T => { (ops.remove || []).forEach(x => { T[x.table] = T[x.table].filter(r => !match(r, x.where)); }); (ops.set || []).forEach(x => T[x.table].forEach(r => { if (match(r, x.where)) for (const k in x.to) r[k] = String(x.to[k]); }));
+    (ops.add || []).forEach(a => { const row = {}; COLS[a.table].forEach(c => row[c] = String(a.row[c] == null ? '' : a.row[c])); T[a.table].push(row); }); return T; };
+  const before = H.head; if (!edit(label, put) || H.head !== before + 1){ const all = problems(put(clone(R))); return {ok: false, why: all.length ? all.slice(0, 8) : ['nothing changed: these rows are already there']}; }
+  const by = {}; H.groups[H.head - 1].ops.forEach(o => { by[o.t] = (by[o.t] || 0) + 1; }); return {ok: true, rows: by}; }
 function reset(){ R = clone(SHIPPED); H.groups = []; H.head = 0; save(); engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), label: 'Back to the shipped song'}); }
 // replace every table at once (the build-by-prompts replay starts from an empty studio); history starts again
 function load(tables, label){ const keep = R; R = clone(tables); const bad = problems(R); if (bad.length){ R = keep; toast('Not loaded: ' + bad[0]); return false; } pending = null; H.groups = []; H.head = 0; save(); AUTO = {}; engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), label: label || 'Loaded'}); return true; }
@@ -481,7 +492,7 @@ view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: '
 
 Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, load, history: H,
   val, setVal, where, stepDur, notesAt, autoAt, songRange, play, stop, pos, seek, audition, meter, spectrum, render, wave, WSR, wavOf, download, toCSV, editsCSV, engine, toNorm, fromNorm, dragging: null,
-  sel, select, toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
+  sel, select, propose, toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
 // live values (the rows object is replaced when an edit is refused, so these must be read through, never copied)
 Object.defineProperties(LOFT, {R: {get: () => R, enumerable: true}, playing: {get: () => T.on, enumerable: true}, graph: {get: () => A, enumerable: true}, auto: {get: () => AUTO, enumerable: true}});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

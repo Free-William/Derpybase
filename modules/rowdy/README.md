@@ -116,11 +116,12 @@ its part and the reason, and one Undo takes the whole import back. You can save 
   [`scores/ode-to-joy.musicxml`](scores/ode-to-joy.musicxml), made by `scores/make_ode.py`. The checks are in
   `test_scores.js` (48).
 
-## Rowdy Loft: the same idea as a whole studio
+## Groovy Loft: the same idea as a whole studio
 
 [`loft/`](loft/README.md) takes Rowdy as far as it would go in one pass: an arrangement of clips, a mixer with buses
 and sends, a browser and a sampler instrument, in 21 tables. It plays Rowdy's own rows and lays its own on top. It was
-also a stress test of DERPYBase's UX and chart pieces, and its 24 findings are rows too.
+also a stress test of DERPYBase's UX and chart pieces, and its 24 findings are rows too. Its song was then built
+again from an empty studio by eight prompts that only write rows; the page replays that run.
 
 ## Not done yet
 

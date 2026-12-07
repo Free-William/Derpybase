@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-06T00:22Z from commit `67379bb2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T01:52Z from commit `4b8d524` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,10 +27,10 @@
 
 ```
 9212a90b6c3bd6ffdbf32319a022ac8496d1e4144bca0a602deaaaca13d18edb  AGENTS.md
-e0e82a9e083980dd45b5e6742ddfddbd5b1fc4885f7caf74ab6275af81d52942  README.md
+2da36c832fcae5ff197a1f783ea3605ef03b9318ebadc8213cc7ed69274fe6fd  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
-75d98ffe1a46053ed74ea1772931bc1dd064cb201788bb9d3388554f4098c2bc  STATUS.md
+3ec332322c7543d12c1d90327f6f38a191d36eb43e82214316b536957d7e6876  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
@@ -171,8 +171,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <!-- gallery:start -->
 <!-- Drawn from docs/gallery/features.csv by docs/gallery/build_gallery.py. Edit the CSV and rerun; don't edit this block. -->
 <p align="center">
-<a href="docs/gallery/studio.md#game-feel-a-filter-you-can-watch-and-hear"><img src="docs/gallery/thumbs/studio-feel.gif" width="88" height="55" alt="Game feel: a filter you can watch and hear (in review, PR 80)" title="Game feel: a filter you can watch and hear (in review, PR 80)"></a>
-<a href="docs/gallery/studio.md#themes-a-look-a-sound-pack-and-a-motion-set"><img src="docs/gallery/thumbs/studio-themes.gif" width="88" height="55" alt="Themes: a look, a sound pack and a motion set (in review, PR 80)" title="Themes: a look, a sound pack and a motion set (in review, PR 80)"></a>
+<a href="docs/gallery/studio.md#game-feel-a-filter-you-can-watch-and-hear"><img src="docs/gallery/thumbs/studio-feel.gif" width="88" height="55" alt="Game feel: a filter you can watch and hear" title="Game feel: a filter you can watch and hear"></a>
+<a href="docs/gallery/studio.md#themes-a-look-a-sound-pack-and-a-motion-set"><img src="docs/gallery/thumbs/studio-themes.gif" width="88" height="55" alt="Themes: a look, a sound pack and a motion set" title="Themes: a look, a sound pack and a motion set"></a>
 <a href="docs/gallery/studio.md#slicers-and-click-to-cross-filter"><img src="docs/gallery/thumbs/studio-slicers.gif" width="88" height="55" alt="Slicers and click to cross-filter" title="Slicers and click to cross-filter"></a>
 <a href="docs/gallery/studio.md#crosstab-with-totals-by-meaning"><img src="docs/gallery/thumbs/studio-crosstab.gif" width="88" height="55" alt="Crosstab with totals by meaning" title="Crosstab with totals by meaning"></a>
 <a href="docs/gallery/studio.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="88" height="55" alt="ZIP3 map with small-cell suppression" title="ZIP3 map with small-cell suppression"></a>
@@ -195,15 +195,15 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/studio.md#take-the-hubs-out-step-by-step"><img src="docs/gallery/thumbs/bramble-hub-fragility.gif" width="88" height="55" alt="Take the hubs out, step by step" title="Take the hubs out, step by step"></a>
 <a href="docs/gallery/studio.md#a-scatter-that-keeps-its-links-step-by-step"><img src="docs/gallery/thumbs/opus-scatter-net.gif" width="88" height="55" alt="A scatter that keeps its links, step by step" title="A scatter that keeps its links, step by step"></a>
 <a href="docs/gallery/studio.md#seen-next-after-the-er-step-by-step"><img src="docs/gallery/thumbs/ember-er-handoff.gif" width="88" height="55" alt="Seen next after the ER, step by step" title="Seen next after the ER, step by step"></a>
-<a href="docs/gallery/studio.md#payer-exit-test-step-by-step"><img src="docs/gallery/thumbs/bramble-payer-exit.gif" width="88" height="55" alt="Payer exit test, step by step" title="Payer exit test, step by step"></a>
 <a href="docs/gallery/studio.md#the-hybrid-layer-built-from-a-sentence"><img src="docs/gallery/thumbs/build-hybrid-layer.gif" width="88" height="55" alt="The hybrid layer, built from a sentence" title="The hybrid layer, built from a sentence"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="88" height="55" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
 <a href="docs/gallery/studio.md#layered-energy-flow-of-the-us-one-layer-per-year"><img src="docs/gallery/thumbs/flow-layers.gif" width="88" height="55" alt="Layered energy flow of the US, one layer per year" title="Layered energy flow of the US, one layer per year"></a>
 <a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="88" height="55" alt="See what survives, before you export" title="See what survives, before you export"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="88" height="55" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1b-your-data-source-improved"><img src="docs/gallery/thumbs/tableau-improved.gif" width="88" height="55" alt="Tableau T1b: your data source, improved" title="Tableau T1b: your data source, improved"></a>
-<a href="docs/gallery/bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="docs/gallery/thumbs/plugin-in-power-bi.gif" width="88" height="55" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table (in review, PR 95)" title="Our Sankey inside Power BI Desktop, cross-filtering a native table (in review, PR 95)"></a>
-<a href="docs/gallery/bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="docs/gallery/thumbs/plugin-in-tableau.gif" width="88" height="55" alt="Our Sankey inside Tableau Desktop, filtering a native sheet (in review, PR 95)" title="Our Sankey inside Tableau Desktop, filtering a native sheet (in review, PR 95)"></a>
+<a href="docs/gallery/bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="docs/gallery/thumbs/plugin-in-power-bi.gif" width="88" height="55" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table" title="Our Sankey inside Power BI Desktop, cross-filtering a native table"></a>
+<a href="docs/gallery/bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="docs/gallery/thumbs/plugin-in-tableau.gif" width="88" height="55" alt="Our Sankey inside Tableau Desktop, filtering a native sheet" title="Our Sankey inside Tableau Desktop, filtering a native sheet"></a>
+<a href="docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img src="docs/gallery/thumbs/your-layer-dashboard-out.gif" width="88" height="55" alt="Your Tableau or Power BI layer in, a better one and a dashboard out" title="Your Tableau or Power BI layer in, a better one and a dashboard out"></a>
 <a href="docs/gallery/pipeline.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="88" height="55" alt="Drop a file, get suggested mappings" title="Drop a file, get suggested mappings"></a>
 <a href="docs/gallery/pipeline.md#staging-every-column-wired-to-its-key"><img src="docs/gallery/thumbs/staging-wires.gif" width="88" height="55" alt="Staging: every column wired to its key" title="Staging: every column wired to its key"></a>
 <a href="docs/gallery/pipeline.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="88" height="55" alt="Curate: the AI works the hold queue" title="Curate: the AI works the hold queue"></a>
@@ -214,7 +214,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/architecture.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="88" height="55" alt="The whole architecture: the hourglass" title="The whole architecture: the hourglass"></a>
 <a href="docs/gallery/architecture.md#tall-rows-and-wide-tables-are-the-same-facts"><img src="docs/gallery/thumbs/tall-and-wide.gif" width="88" height="55" alt="Tall rows and wide tables are the same facts" title="Tall rows and wide tables are the same facts"></a>
 <a href="docs/gallery/architecture.md#star-or-one-big-table-what-a-join-repeats"><img src="docs/gallery/thumbs/star-or-big-table.gif" width="88" height="55" alt="Star or one big table: what a join repeats" title="Star or one big table: what a join repeats"></a>
-<a href="docs/gallery/architecture.md#the-core-line"><img src="docs/gallery/thumbs/core-line.gif" width="88" height="55" alt="The core line (in review, PR 62)" title="The core line (in review, PR 62)"></a>
+<a href="docs/gallery/architecture.md#the-core-line"><img src="docs/gallery/thumbs/core-line.gif" width="88" height="55" alt="The core line" title="The core line"></a>
+<a href="docs/gallery/modules.md#rowdy-a-beat-maker-whose-song-is-rows"><img src="docs/gallery/thumbs/rowdy.gif" width="88" height="55" alt="Rowdy: a beat maker whose song is rows" title="Rowdy: a beat maker whose song is rows"></a>
 <a href="docs/gallery/modules.md#same-total-different-people-built-from-a-sentence"><img src="docs/gallery/thumbs/build-same-total.gif" width="88" height="55" alt="Same total, different people, built from a sentence" title="Same total, different people, built from a sentence"></a>
 <a href="docs/gallery/modules.md#starters-many-worlds-one-row-shape"><img src="docs/gallery/thumbs/many-worlds.gif" width="88" height="55" alt="Starters: many worlds, one row shape" title="Starters: many worlds, one row shape"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="88" height="55" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
@@ -222,14 +223,13 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/modules.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="88" height="55" alt="The dossier builder" title="The dossier builder"></a>
 <a href="docs/gallery/modules.md#data-in-and-out-through-one-gate"><img src="docs/gallery/thumbs/data-in-and-out.gif" width="88" height="55" alt="Data in and out, through one gate" title="Data in and out, through one gate"></a>
 <a href="docs/gallery/modules.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="88" height="55" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
-<a href="docs/gallery/modules.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.gif" width="88" height="55" alt="Derpy in a box (in review, PR 60)" title="Derpy in a box (in review, PR 60)"></a>
-<a href="docs/gallery/modules.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.gif" width="88" height="55" alt="Fleet: Linux VMs as rows (in review, PR 60)" title="Fleet: Linux VMs as rows (in review, PR 60)"></a>
-<a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="88" height="55" alt="The switchboard: the village (in review, PR 56)" title="The switchboard: the village (in review, PR 56)"></a>
-<a href="docs/gallery/team-and-ai.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store (in review, PR 56)" title="Two boxes, one store (in review, PR 56)"></a>
-<a href="docs/gallery/team-and-ai.md#ai-process-and-memory"><img src="docs/gallery/thumbs/process-and-memory.gif" width="88" height="55" alt="AI process and memory" title="AI process and memory"></a>
+<a href="docs/gallery/modules.md#derpy-in-a-box"><img src="docs/gallery/thumbs/derpy-in-a-box.gif" width="88" height="55" alt="Derpy in a box" title="Derpy in a box"></a>
+<a href="docs/gallery/modules.md#fleet-linux-vms-as-rows"><img src="docs/gallery/thumbs/fleet.gif" width="88" height="55" alt="Fleet: Linux VMs as rows" title="Fleet: Linux VMs as rows"></a>
+<a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="88" height="55" alt="The switchboard: the village" title="The switchboard: the village"></a>
+<a href="docs/gallery/team-and-ai.md#two-boxes-one-store"><img src="docs/gallery/thumbs/switchboard-boxes.gif" width="88" height="55" alt="Two boxes, one store" title="Two boxes, one store"></a>
 </p>
 
-<p align="center"><b>The best 56 of 77. <a href="docs/gallery/README.md">Browse the whole gallery: all 77 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 56 of 79. <a href="docs/gallery/README.md">Browse the whole gallery: all 79 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces
@@ -254,6 +254,14 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 *A rule-based planner builds this tile from the typed words and the dictionary, with no language model: a word it can't match is named, never guessed. It works through the same field list and shelves you use, and every number is computed live from the store. [More of Studio](docs/24-studio-in-depth.md).*
 
+**Start from the layer your team already has.** Import your own Tableau data source or Power BI model and its metadata is drawn for you: a model map, health meters with the issues behind them, and the data pane before and after. Take the captions, meanings and folders it proposes, or write your own, lay out a dashboard, and save native files back. Every field, table and measure name is kept.
+
+<a href="docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img align="right" width="176" height="110" src="docs/gallery/thumbs/your-layer-dashboard-out.gif" alt="A team's own Tableau data source is imported and drawn as a model map, proposals are taken, a field is renamed, three sheets are laid out and a workbook is saved; then the same for a Power BI model."></a>
+
+*[Your layer in, a better one and a dashboard out](modules/bi-your-layer/README.md). Tableau Desktop and Power BI Desktop both open the saved files as shipped. Power BI may need a second Refresh the first time.*
+
+<br clear="right">
+
 **It goes beyond dashboards.** The Flows tab draws where members go between care settings. You edit one thing, the nodes, and each field you snap onto them turns the same rows into a map, bubbles, a Sankey, an alluvial chart or moving dots. Patient journeys takes the moving dots further: a week at an emergency department, one dot per patient, on the calendar clock.
 
 ![The Flows tab: one set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.](docs/images/flows.gif)
@@ -266,7 +274,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 3. Modules: many doorways, one store
 
-**Start with the doorway that fits what you already have.** Eleven starters (all still proposed) each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), the healthcare flagship).
+**Start with the doorway that fits what you already have.** Eleven starters (all still proposed) each give you a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer. Bigger modules blend with tools you already run ([Tableau on your database](modules/README.md), [data in and out](docs/20-data-in-and-out.md)) or fill a gap ([apps made of rows](apps/rowapp/README.md), a [dossier builder](modules/dossier/README.md), [Campaign Studio](docs/25-studio-campaign.md), [Rowdy](modules/rowdy/README.md) the beat maker, the healthcare flagship).
 
 ![Six worlds, one after another: Cool Critters, a deck-tuning workbench, a campaign wiki, a family reunion, a messy spreadsheet and the healthcare flagship. Each shows one line of its own sample, such as a beetle sighting, a deck with four copies of a card, a rumour from session 2 or a claim row. The line becomes tall rows of about, word, value and status that fly into one shared table, the world's refusal is stamped beside it (a stag beetle stored as a beetle, an illegal deck held rather than trimmed, never merging on name alone), and the thing it makes lights up: a dex card, a decklist, a player's handout, the caterer's counts, a clean sheet, PMPM by payer. It ends on one table of 12 rows from 6 worlds, and the roster of the other starters.](docs/images/modules-many-worlds.gif)
 
@@ -274,7 +282,9 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 ### 4. AI process and memory
 
-**Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The evidence so far is a hint, not a result: in the blind blends (in review, [PR 53](https://github.com/Free-William/Derpybase/pull/53)), telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, on small samples where every builder and scorer was Claude ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
+**Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The evidence so far is a hint, not a result: in the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53)), telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, on small samples where every builder and scorer was Claude ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
+
+**The first custom models are small, and they are rows too.** In review ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)): the semantic layer savant reads a warehouse and proposes its semantic layer as rows: roles, joins, totals, captions and folders. It only proposes. A person or a rule approves. The model is four logistic regressions and a word table, stored as about 2,900 rows of weights, and it trains in about five seconds on a CPU. On four example models whose answers were committed before any run, it found 11 of 13 joins with no false ones, where plain rules found 1. Its first blind test, on TPC-DS, failed, and that result is kept beside the fix. Three more helpers follow it: questions in plain language, explanations that are checked against the rows, and data-quality hunches.
 
 **An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
@@ -285,6 +295,14 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 ![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
 The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e). The [field notes](field-notes/README.md) describe what changed for the assistants that built this project.
+
+## Past the dashboard: Rowdy
+
+**The same way of keeping data makes a beat maker.** Rowdy is a step sequencer with a piano roll, a mixer and a song timeline, and the song is data: every sound, channel, dial, pattern, note and song section is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay of your whole session from empty come from the data, the way history does for a claim. It doesn't run on the kernel. It uses the pattern, with Studio's own synthesised voices and look, and that was enough.
+
+![Rowdy plays its Groove pattern: nine channels of steps, with a ball for each channel arcing from hit to hit. Two lead notes and a clap are clicked in while it plays, the toy switches from looping the pattern to playing the whole song, and the page scrolls down to the notes table, where the same song is 141 rows of pattern, channel, step, pitch and velocity.](docs/images/rowdy.gif)
+
+*[Rowdy](modules/rowdy/README.md) was built from one prompt, then eight more, [all written down before any build](modules/rowdy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. Sound in the Power BI service hasn't been tested.*
 
 ## A statement from Team Derpy on AI use
 
@@ -309,15 +327,15 @@ Around them is a framework in which each agent and each team has a standard of l
 
 Where this might lead is a hope, not a claim about today. One day there may be a single Derpy, or one for each community, or even a future person whose line goes all the way back to these characters.
 
-All of it is rows in the switchboard, which is in review in [PR 56](https://github.com/Free-William/Derpybase/pull/56).
+All of it is rows in the [switchboard](modules/switchboard/).
 
 ## Built in front of you
 
-**The charts here come out of the tools in this repository, and 20 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Patient journeys, which began as a page of its own, is now a mode of the Flows tab. Four of the 68 are still hand-drawn illustrations. They are named as such.
+**The charts here come out of the tools in this repository, and more than 20 of the clips show the build itself.** Studio's Build tab snaps fields into a sentence and draws it. The Flows tab turns one set of rows into seven kinds of picture by editing nodes. The row apps, the dossier and the evidence ladder replay their own stores from empty. The gallery says, for every feature, which tool builds it. The explainers that began as hand-written pages (the tower, the hourglass, tall to star, the hybrid layer, same total, many worlds) can now be typed into the hybrids bench as a sentence, and the gallery shows each one built that way. Patient journeys, which began as a page of its own, is now a mode of the Flows tab. Four of the 79 are still hand-drawn illustrations. They are named as such.
 
 ![Someone types "doctors linked by shared diagnoses, claims against paid" into the hybrids bench and the pieces snap in one by one as the scatter redraws. A second sentence asks for a link that cannot work, and the bench says why and offers the fix.](docs/images/hybrids-build.gif)
 
-*In review ([PR 63](https://github.com/Free-William/Derpybase/pull/63)): ten network and chart hybrids, each built independently by a different Claude agent (Haiku, Sonnet or Opus) from the same 785 invented claim rows. Each one is a sentence of pieces, so it can be rebuilt by picking pieces or by typing the view you want, planned in the page. [See all ten](docs/gallery/studio.md#ten-network-and-chart-hybrids).*
+*The [hybrids bench](semantic-layer/ux/hybrids/) holds 18 forms. Ten are network and chart hybrids, each built independently by a different Claude agent (Haiku, Sonnet or Opus) from the same 785 invented claim rows, and an eleventh came from BEAST-Claude on another machine. The other seven are the explainers above. Each one is a sentence of pieces, so it can be rebuilt by picking pieces or by typing the view you want, planned in the page. [See the first ten](docs/gallery/studio.md#ten-network-and-chart-hybrids).*
 
 ## Try it in a minute
 
@@ -343,7 +361,19 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img align="right" width="176" height="110" src="docs/gallery/thumbs/switchboard.gif" alt="A night of the team's messages replays over the village of five homes and the square."></a>
 
-**In review, and marked as preview in the gallery:** the [hybrids](https://github.com/Free-William/Derpybase/pull/63), the [switchboard](https://github.com/Free-William/Derpybase/pull/56) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](https://github.com/Free-William/Derpybase/pull/60), the [core line](https://github.com/Free-William/Derpybase/pull/62), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
+**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Rowdy](modules/rowdy/README.md) and its Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
+
+**In review, not on master.** Two drafts are far enough along to name. The small helper models ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)) are experiments with their misses kept. Approvals signed from a phone ([PR 107](https://github.com/Free-William/Derpybase/pull/107)) let the owner of a machine approve a risky action with a PIN or a fingerprint, on one shared page that only passes signed approvals, while routine work stays free. Its first outside security review found issues. They are fixed, and it stays switched off for real actions until the re-review is done.
+
+## Where this is going
+
+**Free tools that work, so nobody has to keep rebuilding the same things.** The aim is that every school, university and nonprofit can have something better than the BI tool it pays for, at no cost, with an easy way off that tool and full compatibility for as long as it stays. Designing for them produces every piece anyone else needs, so it's for small businesses and public agencies too. That is an aim, not a measurement: nothing here yet compares Studio with Tableau or Power BI head to head. The floor we build to is never less than they do and never more clicks to reach it ([the usability floor](testing/usability/README.md)).
+
+**One kind of tool at a time.** BI comes first, Tableau and then Power BI: match what they do to set the bar, then go where they don't, into tall tables, flows and networks. Every module either blends with what you already run or fills a gap. Analytics and data mining are next.
+
+**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, and code is for what's left. Rows explain themselves, read the same in every tool and can be checked from the database. Code can hide a problem that the data never shows. When the two are close we take rows, even at a small cost in speed. Rowdy and the helper models are that rule pushed further: a toy and a model, both made of rows.
+
+**Fewer, smaller models.** Process carries more than people expect, so the models worth making are the small, custom ones that fill a real gap and explain themselves.
 
 ## Where to go next
 
@@ -369,6 +399,8 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | Run something | [The reference kernel](kernel/README.md): about 630 lines of Python and SQLite, with 113 witness checks | 10 min |
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
+| Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
+| Make a beat out of rows | [Rowdy](modules/rowdy/README.md): open `modules/rowdy/rowdy.html` from disk | 5 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |
@@ -425,7 +457,7 @@ cast/                      the flagship's members: original puppet-world charact
 decision-trail/            the team's messages and the reasons behind decisions
 kernel/                    the reference kernel: core rules in about 630 lines of Python and SQLite, with witness tests
 semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
-modules/                   modules that blend with tools you run: Tableau on your database, import and export
+modules/                   modules that blend with tools you run or fill a gap: Tableau and Power BI, import and export, the switchboard, Rowdy
 apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
 bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
 semantic-layer/ux/journeys/
@@ -738,9 +770,19 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 ## File: `STATUS.md`
 
-# Status, honestly (updated 2026-12-03, UTC)
+# Status, honestly (updated 2026-12-06, UTC)
 
 **What this page covers:** everything on `master` as of 2026-12-03. The open pull requests for Studio, the semantic layer, the BI round trip and modules, the pipeline visuals, Campaign Studio, Patient journeys, Pinwheel Bench, apps made of rows, the caveat pay-off and kernel v0.3.2 landed together that morning (PR 34). The overnight drafts landed the same way that afternoon: PRs 30 to 45, with [PR 4](https://github.com/Free-William/Derpybase/pull/4) (the project run on DERPYBase) underneath PR 43. That brought in kernel v0.3.3, the installer and Derpy Home, the dossier builder, coordination and project status as rows, Studio for newcomers, and the row apps drawn from their own rows. Message numbers below are Habitat posts and team commons messages; those after the first validation round aren't in the repository yet.
+
+**Since 2026-12-03, on `master`** (each line is a merged pull request. The table below still describes things as of 12-03 unless a row says otherwise):
+- **Studio launch** ([PR 58](https://github.com/Free-William/Derpybase/pull/58)), then polish: every tab readable with a field page open ([93](https://github.com/Free-William/Derpybase/pull/93)), the Tableau/Power BI-shaped Build workspace and the parity floor gate ([96](https://github.com/Free-William/Derpybase/pull/96), [108](https://github.com/Free-William/Derpybase/pull/108); 43 of 43 task probes, with the competitors' click depths taken from their documentation, not measured), charts against the Tableau and Power BI bar ([50](https://github.com/Free-William/Derpybase/pull/50)), snap pieces ([52](https://github.com/Free-William/Derpybase/pull/52), [54](https://github.com/Free-William/Derpybase/pull/54)), Flows on a phone ([92](https://github.com/Free-William/Derpybase/pull/92)).
+- **Inside Tableau and Power BI:** the bi-plugin ([51](https://github.com/Free-William/Derpybase/pull/51), [65](https://github.com/Free-William/Derpybase/pull/65), [95](https://github.com/Free-William/Derpybase/pull/95), [103](https://github.com/Free-William/Derpybase/pull/103), [110](https://github.com/Free-William/Derpybase/pull/110)), Power BI P1/P1b and Tableau T6/T7 ([49](https://github.com/Free-William/Derpybase/pull/49)), and "bring your Tableau layer, leave three ways" ([82](https://github.com/Free-William/Derpybase/pull/82)), opened in both Desktops by BEAST-Claude.
+- **Interchange:** Apache Ossie to and from the open standard ([91](https://github.com/Free-William/Derpybase/pull/91)).
+- **Team and modules:** switchboard ([56](https://github.com/Free-William/Derpybase/pull/56)), fleet and Derpy in a box ([60](https://github.com/Free-William/Derpybase/pull/60)), the core line ([62](https://github.com/Free-William/Derpybase/pull/62)), communities ([79](https://github.com/Free-William/Derpybase/pull/79), [97](https://github.com/Free-William/Derpybase/pull/97)), Green Derpy ([73](https://github.com/Free-William/Derpybase/pull/73)).
+- **Evidence and examples:** blind blends rounds 2 and 3 ([53](https://github.com/Free-William/Derpybase/pull/53)), the blind vendor cost estimate ([76](https://github.com/Free-William/Derpybase/pull/76)), real non-healthcare example data and synthetic depth ([98](https://github.com/Free-William/Derpybase/pull/98)), the Field Guide ([99](https://github.com/Free-William/Derpybase/pull/99)), the hybrids gallery ([63](https://github.com/Free-William/Derpybase/pull/63), [94](https://github.com/Free-William/Derpybase/pull/94)).
+- **Rowdy and your own layer (merged 2026-12-07):** Rowdy the beat maker and its Tableau and Power BI plugins ([105](https://github.com/Free-William/Derpybase/pull/105)), its sheet music and MIDI import ([122](https://github.com/Free-William/Derpybase/pull/122)), and the your-layer round trip ([109](https://github.com/Free-William/Derpybase/pull/109)).
+- **Still open as drafts:** approvals signed from a phone ([107](https://github.com/Free-William/Derpybase/pull/107); its fresh security review, Habitat 567, found issues to close first), the savant helper model ([113](https://github.com/Free-William/Derpybase/pull/113)) and three more helpers ([120](https://github.com/Free-William/Derpybase/pull/120)), the shared mutation runner ([111](https://github.com/Free-William/Derpybase/pull/111), [112](https://github.com/Free-William/Derpybase/pull/112)).
+
 
 The team uses an **evidence ladder**: proposed → built → run → checked independently (on a copy, or against the real source) → opened and read in the target tool. Every row below says how far its item has got, who checked it, and how far that check reached.
 
@@ -771,7 +813,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Architecture pictures ([doc 17](docs/17-the-whole-architecture.md)) | **Built, from one kernel run** | The hourglass and the tall-table tower; every count comes from one run of the reference kernel on the frozen Stage A inputs (22,388 intake rows, 21,897 store rows, reproduced on 2026-12-02). 12 bridge tests pass. Not the flagship build. |
 | Pinwheel Bench ([doc 15](docs/15-pinwheel-bench.md), [`bench/`](bench/README.md)) | **Proposed; harness built and run by the steward; no agent run, no results** | Drafted 2026-11-30 at our human's request. 53 witness checks pass on an invented miniature key, and a 12-way mutation pass on the scorer is fully caught; not reviewed. It opened no sealed file. v1 can freeze only after stage-A reconciliation is published. |
 | Apps made of rows ([`apps/rowapp/`](apps/rowapp/README.md)) | **Built; six first-pass apps on invented data** | One engine and six packs (work tracking, service desk, data catalogue, CRM, equipment loans, finance close), each a folder of CSV rows through the kernel's gate, with a plain-prompt baseline beside them. Plain-prompt baselines and blend builds for two rules-heavy apps (finance close, data catalog): each blend enforced 8 of 8 rules against 5 and 3.5 for the plain builds, in half the app code or less. Its 122 checks pass, including the page gate matching the kernel's type checks and the drawn rules map matching the store's history (2026-12-03; [doc 23](docs/23-drawn-from-rows.md)). Not reviewed by another family. |
-| Installer and Derpy Home ([`installer/`](installer/README.md)) | **Built; installs run on macOS, Ubuntu and Windows in CI** | One command (`curl … \| sh`, or PowerShell's `irm … \| iex`) or a double-click installs a private Python, the licence-checked packages and a `derpy` command, then opens Derpy Home on 127.0.0.1 (a per-run token and a Host check). 34 tests; the workflow installs on macOS, Ubuntu, Windows PowerShell 5.1 and PowerShell 7 (including a non-ASCII path), all green. Two fresh-context reviews, 30 findings applied. A real Windows run by BEAST-Claude and a source review by Codex or Argon were asked for (Habitat 492). |
+| Installer and Derpy Home ([`installer/`](installer/README.md)) | **Built; installs run on macOS, Ubuntu and Windows in CI** | One command (`curl … \| sh`, or PowerShell's `irm … \| iex`) or a double-click installs a private Python, the licence-checked packages and a `derpy` command, then opens Derpy Home on 127.0.0.1 (a saved token and a Host check). 34 tests; the workflow installs on macOS, Ubuntu, Windows PowerShell 5.1 and PowerShell 7 (including a non-ASCII path), all green. Two fresh-context reviews, 30 findings applied. A real Windows 11 run with Smart App Control on (BEAST-Claude, Habitat 493) found a blocked Python reported as success; this change stops on it, and the same pinned rerun on that box is next. A source review of Home by Codex or Argon is still asked for (Habitat 492). |
 | Dossier builder ([`modules/dossier/`](modules/dossier/README.md)) | **Built; first pass on an invented person** | A working life as sourced rows on the row-app engine: job-hunt pictures (flow, history, lanes, skill bubbles), a resume written per posting from approved rows only, and a blueprint that ranks the closest DERPYBase examples for an idea and writes a starter row app. Runs from Derpy Home. 65 checks; two fresh reviews (code and security, and a first-time user), every finding fixed. No real user yet. |
 | Switchboard ([`modules/switchboard/`](modules/switchboard/README.md), [doc 29](docs/29-switchboard.md)) | **Built; first pass on a demo night, not yet used by the team** | The team's messages, work, claims, memories, time and community Selves as rows. Each writer appends hash-chained batch files to one bus folder, and every box folds the bus through the kernel's gate into its own store; given the same files, the same listing and the same code, the stores match (same digest). Five characters and the square (our human's working pick), with personas, residents and kits that travel as row sets. 10 MB stores growing to 100 MB. Play fills idle time. 56 tests pass, and 74 of 74 deliberate breaks are caught, in a Claude Code cloud container, including a four-process race and folds from made-up Drive and rclone listings and a sync-app copy (no real Drive run yet). Built by a cloud DERPY-Claude session; Codex's source review, BEAST-Claude's Windows and rclone run, and a sandbox fold by the steward are owed. |
 | Fleet and Derpy in a box ([`modules/fleet/`](modules/fleet/README.md)) | **Built; real VMs run in a cloud container, not yet on BEAST** | Linux VMs as rows on the switchboard: our human signs one grant per box, any member asks for a VM, the host makes it, it joins the bus as a box of its own, does its work and is taken down, with no human step. Real Ubuntu VMs under QEMU (no KVM) were made, joined, ran the kernel's witness suite and were taken down unattended in a Claude Code cloud container; Derpy in a box (your own DERPYBase inside a VM, opened in your browser) answered from inside a real QEMU VM and came back after a restart. 42 tests pass. The WSL path for BEAST and Windows boxes runs in CI on hosted Windows (WSL 1), not on BEAST yet; the Mac path hasn't booted. Codex's or Argon's source review is owed. |

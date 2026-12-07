@@ -2,7 +2,7 @@
 
 The semantic layer and the dashboards, charts and views drawn on it. 40 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
+[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Energy flow with loops](#energy-flow-with-loops) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year)
 
 ## Game feel: a filter you can watch and hear
 
@@ -460,18 +460,6 @@ Built with: Studio: the Build tab, driven by a scripted build.
 
 Read more: [DERPYBase Studio, second example: a level-up advisor for a tabletop campaign](../25-studio-campaign.md) · added 2026-12-04
 
-## Layered energy flow of the US, one layer per year
-
-<img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.">
-
-**The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.**
-
-Real data from the US Energy Information Administration (Monthly Energy Review Tables 2.2-2.6, consumption by sector): every band is a published series, every sector and the electric power sector balance against EIA's totals, and each source matches Table 1.3. One Sankey per year on one scale with node slots that never move, so widths compare across years. Built from snap pieces or a typed ask.
-
-Built with: Studio: the Flows tab, layered board.
-
-Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
-
 ## Energy flow with loops
 
 <img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.">
@@ -481,6 +469,18 @@ Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2
 Published figures from a PSI/EPFL energy-flow diagram of a wood-to-synthetic-natural-gas process, per MJ of wood: heat lost at each step rises off the line, and the steam network sends heat and electricity back to earlier steps. Every step balances within the published rounding, and the test checks it. Built from snap pieces or a typed ask.
 
 Built with: Studio: the Flows tab, energy flow board.
+
+Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
+
+## Layered energy flow of the US, one layer per year
+
+<img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.">
+
+**The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.**
+
+Real data from the US Energy Information Administration (Monthly Energy Review Tables 2.2-2.6, consumption by sector): every band is a published series, every sector and the electric power sector balance against EIA's totals, and each source matches Table 1.3. One Sankey per year on one scale with node slots that never move, so widths compare across years. Built from snap pieces or a typed ask.
+
+Built with: Studio: the Flows tab, layered board.
 
 Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
 

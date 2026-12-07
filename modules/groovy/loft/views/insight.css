@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Groovy Loft, song charts: stat tiles and a grid of chart cards. The charts themselves are Studio's (viz.css). */
+/* Groovy, song charts: stat tiles and a grid of chart cards. The charts themselves are Studio's (viz.css). */
 .in-stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .in-stat{display:flex;align-items:baseline;gap:6px;padding:4px 12px;border:1px solid var(--f-line,#e4e2dc);border-radius:99px;background:var(--f-bg,#f6f5f2)}
 .in-stat b{font-size:15px;font-variant-numeric:tabular-nums}

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft's Song charts, checked in a real browser on a page built with only that view: the two charts a person can
+// Groovy's Song charts, checked in a real browser on a page built with only that view: the two charts a person can
 // work. They are Studio's chart engine (semantic-layer/ux/viz) with its span mark, fixed axis, DViz.editable and
-// DViz.mount; the Loft only writes the rows. Each check has a known-bad case beside it where one fits.
+// DViz.mount; the studio only writes the rows. Each check has a known-bad case beside it where one fits.
 // Run: node modules/groovy/loft/views/test_insight.js
 'use strict';
 const path = require('path'), fs = require('fs'), os = require('os'), {spawnSync} = require('child_process');

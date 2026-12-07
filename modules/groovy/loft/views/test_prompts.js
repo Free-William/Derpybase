@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft's build by prompts, checked in a real browser: the Prompts panel shows the prompts as they were written
+// Groovy's build by prompts, checked in a real browser: the Prompts panel shows the prompts as they were written
 // down; replaying them from the empty studio lands each as one edit and ends at exactly the rows the run left
 // (receipt/state); Undo walks the prompts back; proposed rows that break a rule are refused in words and change
 // nothing; the built song sounds; less motion gets no typing.
@@ -43,7 +43,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   ok(await E(() => LOFT.build.run({fast: true, to: 0})), 'the kit lands on the plain studio');
   const kit = await E(() => ({tabs: [...document.querySelectorAll('.lf-tabs [role=tab]')].map(b => b.textContent), main: [...document.querySelectorAll('.lf-main [data-panel]')].map(s => s.dataset.panel), left: document.querySelectorAll('.lf-left [data-panel]').length, transport: getComputedStyle(document.querySelector('.lf-transport')).display, logo: document.querySelector('header .logo').textContent, head: LOFT.history.head, label: LOFT.history.groups[0].label}));
   const emptyDir = path.join(RC, 'empty'), kitRows = await count(), lines = t => fs.existsSync(path.join(emptyDir, t + '.csv')) ? fs.readFileSync(path.join(emptyDir, t + '.csv'), 'utf-8').trim().split('\n').length - 1 : null;
-  ok(kit.tabs.length === 7 && kit.main.join() === 'arrange' && kit.left === 1 && kit.transport !== 'none' && /Groovy Loft/.test(kit.logo) && kit.head === 1 && kit.label === 'The music kit', 'the kit is one edit, and the music panels, browser and transport arrive with its rows', kit);
+  ok(kit.tabs.length === 8 && kit.main.join() === 'arrange' && kit.left === 1 && kit.transport !== 'none' && /Groovy/.test(kit.logo) && kit.head === 1 && kit.label === 'The music kit', 'the kit is one edit, and the music panels, browser and transport arrive with its rows', kit);
   ok(['tracks', 'clips', 'routes', 'inserts', 'instruments', 'automation', 'strips', 'rules', 'controls', 'panels'].every(t => kitRows[t] === lines(t)) && kitRows.sounds === shipped.sounds, 'after the kit the studio is exactly the empty studio the prompts were run on', kitRows);
 
   // ---- one prompt from the empty studio
@@ -88,7 +88,7 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
   const undone = await E(() => { for (let i = 0; i < 9; i++) LOFT.undo(); const o = {}; Object.keys(LOFT.COLS).forEach(t => o[t] = LOFT.R[t].length); o.tabs = document.querySelectorAll('.lf-tabs [role=tab]').length; return o; });
   ok(undone.strips === 0 && undone.clips === 0 && undone.sounds === 0 && undone.panels === 2 && undone.tabs === 1, 'nine Undos walk back to the plain studio, panels and all', undone);
   await E(() => { LOFT.openPanel('prompts'); document.querySelector('[data-run="back"]').click(); });
-  ok(JSON.stringify(await count()) === JSON.stringify(shipped) && await E(() => LOFT.build.at === -1 && !document.querySelector('.pb-done') && document.querySelectorAll('.lf-tabs [role=tab]').length === 7), 'Back to the shipped song brings the first song back');
+  ok(JSON.stringify(await count()) === JSON.stringify(shipped) && await E(() => LOFT.build.at === -1 && !document.querySelector('.pb-done') && document.querySelectorAll('.lf-tabs [role=tab]').length === 8), 'Back to the shipped song brings the first song back');
 
   // ---- the typed replay: the prompt arrives before its rows; Stop stops; less motion gets no typing
   await E(() => { LOFT.build.run({to: 2}); }); await p.waitForFunction(() => LOFT.build.at === 1, null, {timeout: 15000}); await p.waitForTimeout(3400);

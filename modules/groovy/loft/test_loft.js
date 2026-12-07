@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, checked in a real browser on the built page. It builds the page first (and checks that bad rows stop
+// Groovy, checked in a real browser on the built page. It builds the page first (and checks that bad rows stop
 // the build, each named), then checks the whole thing together: every panel is drawn from rows; the rules refuse a bad
 // edit and nothing changes; what the song plays is a pure reading of the rows; every edit is rows and undo walks them;
 // the sound engine renders real, unclipped audio offline from the rows and follows mute, effects and automation; sound
@@ -129,7 +129,7 @@ for (const [table, edit, says, name] of [
 
   // ---- 7. Studio's chart engine on the song: it draws, and its refusals are words that are kept
   await p.evaluate(() => LOFT.openPanel('insight')); await p.waitForTimeout(300);
-  const ch = await p.evaluate(() => { const cards = [...document.querySelectorAll('.in-card')], res = {drawn: cards.filter(c => c.querySelector('svg, table')).length, n: cards.length};
+  const ch = await p.evaluate(() => { const cards = [...document.querySelectorAll('.in-card')].filter(c => !c.closest('.in-hands')), res = {drawn: cards.filter(c => c.querySelector('svg, table')).length, n: cards.length};
     const c = cards[0], s = c.querySelector('select'); s.value = 'hist'; s.dispatchEvent(new Event('change')); res.no = (c.querySelector('.lf-refused') || {}).textContent; res.kept = LOFT.refusals.some(r => r.mark === 'hist'); s.value = 'area'; s.dispatchEvent(new Event('change')); res.back = !!c.querySelector('svg') && !c.querySelector('.lf-refused');
     const tot = [...document.querySelectorAll('.in-stat')].map(x => x.textContent); let n = 0; for (let a = 0; a < LOFT.val('song', 'bars') * 16; a++) n += LOFT.notesAt(a).length; res.stat = tot.some(t => t.indexOf(String(n)) === 0); res.marks = s.options.length; return res; });
   ok(ch.n === 5 && ch.drawn >= 4 && ch.marks >= 12, 'four song charts are drawn by Studio\'s engine (the fifth waits to be measured), each offering every mark', ch);

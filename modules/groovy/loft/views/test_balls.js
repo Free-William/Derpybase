@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft's Balls panel, checked in a real browser on a page built with only the views it needs. The looks are
+// Groovy's Balls panel, checked in a real browser on a page built with only the views it needs. The looks are
 // rows; every ball is a note the song plays; a new row is a new look and a bad row is refused in words; an empty song
 // says so; less motion is still; a ball leads to its row. Each check has a known-bad case beside it where one fits.
 // Run: node modules/groovy/loft/views/test_balls.js

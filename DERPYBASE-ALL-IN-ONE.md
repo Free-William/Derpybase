@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T07:44Z from commit `81c5f3bc` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T07:48Z from commit `649063e4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-6281ffda2c752ee3e724595b1fe20ddab0a5d1510e3c1d6881b212de6db18229  README.md
+401fcdba25c65fb34ea633817601666f7f5fc79e250486291eefca3bde65a950  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -216,7 +216,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/modules.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="128" height="80" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
 </p>
 
-<p align="center"><b>The best 24 of 82. <a href="docs/gallery/README.md">Browse the whole gallery: all 82 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 24 of 83. <a href="docs/gallery/README.md">Browse the whole gallery: all 83 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces

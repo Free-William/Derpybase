@@ -282,12 +282,20 @@ function meter(strip){ if (!A || !FEEL.sound) return null; const an = strip === 
   let pk = 0, sq = 0; for (let i = 0; i < buf.length; i++){ const v = Math.abs(buf[i]); if (v > pk) pk = v; sq += v * v; } return {peak: pk, rms: Math.sqrt(sq / buf.length)}; }
 function spectrum(){ if (!A || !FEEL.sound) return null; const d = new Uint8Array(A.an.frequencyBinCount); A.an.getByteFrequencyData(d); return {data: d, hzPerBin: A.C.sampleRate / A.an.fftSize}; }
 // The song (or some bars of it, or one track of it) rendered offline through the same rows. Resolves to an AudioBuffer.
-function render(o){ o = o || {}; const from = ((o.fromBar || 1) - 1) * 16, to = (o.toBar || val('song', 'bars')) * 16, sd = stepDur(), sr = o.rate || 44100, tail = o.tail == null ? 2 : o.tail;
+// A long render is done four bars at a time and laid end to end, each piece with its tail (echoes, the room) added
+// into the next: one long offline pass gets slower and slower as its notes pile up, and pieces also give progress.
+function renderPiece(from, to, tail, o){ const sd = stepDur(), sr = o.rate || 44100;
   const C = new OfflineAudioContext(2, Math.ceil(((to - from) * sd + tail) * sr), sr), keep = AUTO; AUTO = autoAt(from / 16 + 1); const G = graph(C, true); G.out.gain.value = o.gain == null ? .8 : o.gain;
   if (o.only) R.strips.forEach(s => { if (s.kind === 'channel' && s.strip !== o.only) G.s[s.strip].gate.gain.value = 0; });
   for (let abs = from; abs < to; abs++){ const t = (abs - from) * sd, au = autoAt(abs / 16 + 1); for (const k in au) if (G.ap[k]) G.ap[k].setValueAtTime(au[k], t);
-    notesAt(abs).forEach(n => playNote(G, n.channel, n.midi, n.vel, t + n.at, n.hold, n.semi)); }
+    notesAt(abs).forEach(n => { if (!o.only || n.channel === o.only) playNote(G, n.channel, n.midi, n.vel, t + n.at, n.hold, n.semi); }); }
   AUTO = keep; return C.startRendering(); }
+async function render(o){ o = o || {}; const from = ((o.fromBar || 1) - 1) * 16, to = (o.toBar || val('song', 'bars')) * 16, sd = stepDur(), sr = o.rate || 44100, tail = o.tail == null ? 2 : o.tail, PIECE = 64;
+  if (to - from <= PIECE) return renderPiece(from, to, tail, o);
+  const total = Math.ceil(((to - from) * sd + tail) * sr), L = new Float32Array(total), Rr = new Float32Array(total);
+  for (let a = from; a < to; a += PIECE){ const b = Math.min(to, a + PIECE), buf = await renderPiece(a, b, Math.max(tail, 3), o), at = Math.round((a - from) * sd * sr), l = buf.getChannelData(0), r = buf.getChannelData(1), n = Math.min(l.length, total - at);
+    for (let i = 0; i < n; i++){ L[at + i] += l[i]; Rr[at + i] += r[i]; } if (o.progress) o.progress((b - from) / (to - from), {fromBar: a / 16 + 1, toBar: b / 16, L, R: Rr, rate: sr}); }
+  const out = new AudioBuffer({length: total, numberOfChannels: 2, sampleRate: sr}); out.getChannelData(0).set(L); out.getChannelData(1).set(Rr); return out; }
 const engine = {apply: () => { if (A && A.shape !== shape() && FEEL.sound) audio(); else apply(A); }, units: UNITS};
 
 // ------------------------------------------------------------------ files: every table as CSV, and the song as WAV

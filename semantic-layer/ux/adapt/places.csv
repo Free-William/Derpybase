@@ -1,0 +1,7 @@
+place,title,area,order,kind,capacity,about
+viewbar,View controls,main,1,home,,The bar on top of the chart. Tools that live here are always in view
+buildbar,Build bar,main,2,home,,The bar on top of the drop zones
+panelhead,Data panel head,left,1,home,,The top of the Data panel
+keyset,Key set row,main,3,home,,The row under the drop zones for tall-side conditions
+strip,For this task,main,4,strip,5,Copies of tools the task calls for. Their homes stay where they are
+toolsbar,Tools,right,1,popout,,Every Build tool with what it is for. One press opens it and one more runs a tool

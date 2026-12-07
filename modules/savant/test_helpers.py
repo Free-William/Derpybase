@@ -223,11 +223,12 @@ class Tree(unittest.TestCase):
 
 class Fallback(unittest.TestCase):
     PROMPT = """You answer with one JSON object.
-Fields (id | role | name | grain | meaning):
-sales | measure | Sales amount | | money in
-units | measure | Units sold | | items
-region | dimension | Region | | where values: North|South
-product | dimension | Product name | | what was sold
+Fields (id | role | name | grain | approval | meaning):
+sales | measure | Sales amount | derived | approved | money in
+units | measure | Units sold | derived | approved | items
+region | dimension | Region | one row per region | approved | where values: North|South
+product | dimension | Product name | one row per product | approved | what was sold
+paid_only | filter | Paid only | | approved | a saved filter
 """
 
     def setUp(self):
@@ -253,6 +254,13 @@ product | dimension | Product name | | what was sold
         a = self.ask("units sold in North by product")
         self.assertEqual(a["tiles"][0]["vals"], ["units"])
         self.assertTrue(any("North" in r for r in a["refusals"]))
+
+    def test_five_column_lines_and_filters_left_out(self):
+        layer = self.serve.fields_from_prompt(self.PROMPT)
+        self.assertEqual([f["subject"] for f in layer["fields"]], ["sales", "units", "region", "product"])
+        self.assertEqual(layer["fields"][2]["values"], ["North", "South"])
+        five = self.serve.fields_from_prompt("sales | measure | Sales amount | | money in")
+        self.assertEqual(five["fields"][0]["description"], "money in")
 
     def test_only_listed_fields(self):
         ids = {"sales", "units", "region", "product"}

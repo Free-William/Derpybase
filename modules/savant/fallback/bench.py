@@ -5,7 +5,7 @@ model, or the savant's own server, all on the same footing.
 
 Task A, questions -> Ask-box tiles: blind_examples.csv + blind_examples_2.csv (four example layers) and, when its
 files are given, Heronwood. The model gets the same kind of system prompt the Ask box sends (the contract + one
-'id | role | name | grain | meaning' line per field). Scored like the savant: measure, first row field and topN must
+'id | role | name | grain | approval | meaning' line per field). Scored like the savant: measure, first row field and topN must
 match (any listed alternative counts); a question the layer can't answer must come back with no tiles. Filters are
 not scored (tiles carry none). Also counted: replies that aren't one JSON object, and fields that aren't in the
 list (a gate would hold those).
@@ -39,7 +39,7 @@ Answer with ONE JSON object and nothing else:
  "refusals": [str]}
 Use only field ids from the list below. If no measure in the list answers the question, return "tiles": [] and say
 why in "refusals". Never invent a field.
-Fields (id | role | name | grain | meaning):
+Fields (id | role | name | grain | approval | meaning):
 """
 
 
@@ -47,7 +47,7 @@ def system_prompt(layer, contract=CONTRACT):
     lines = []
     for f in layer["fields"]:
         d = f.get("description", "") + ((" values: " + "|".join(f["values"])) if f.get("values") else "")
-        lines.append("%s | %s | %s | | %s" % (f["subject"], f["kind"], f["caption"], d))
+        lines.append("%s | %s | %s | | approved | %s" % (f["subject"], f["kind"], f["caption"], d[:160]))
     return contract + "\n".join(lines)
 
 

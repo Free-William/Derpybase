@@ -263,6 +263,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
       run: {d_play: () => K.ran.push('play'), d_loop: () => { K.loop = !K.loop; }, d_tempo: v => { K.tempo = +v; }},
       state: {d_loop: () => K.loop, d_tempo: () => K.tempo}, options: {d_tempo: () => [[90, '90'], [120, '120'], [140, '140']]},
       view: {d_meter: el => { el.innerHTML = '<svg width="60" height="16" role="img" aria-label="level"><rect width="' + (10 + K.beats * 10) + '" height="16"></rect></svg>'; }},
+      shown: {desk: el => { K.deskW = el.getBoundingClientRect().width; K.deskShown = (K.deskShown || 0) + 1; }},
       signals: () => ({beats: K.beats})
     });
   });
@@ -291,6 +292,7 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   r = await G({changes: [{op: 'show', tool: 'panel:wires'}], reason: 'You asked for the wires', signals: ['ask']}, 'demo kit');
   check('a prompt can land a panel row through the gate', r.ok && await p.evaluate(() => ADAPT.shown('wires')) && await vis(p, '#admain [data-adkp="wires"]'), r);
   check('the newest dock panel is in front, and tabs switch', await p.evaluate(() => { const before = document.querySelector('#admain [data-adkp="desk"]').hidden; document.querySelector('#admain [data-adkdock="desk"]').click(); return before && !document.querySelector('#admain [data-adkp="desk"]').hidden && document.querySelector('#admain [data-adkp="wires"]').hidden; }));
+  check('a panel is told each time it comes into view, with real size', await p.evaluate(() => K.deskShown >= 2 && K.deskW > 300), await p.evaluate(() => [K.deskShown, K.deskW]));
   r = await G({changes: [{op: 'show', tool: 'calc'}], reason: 'x', signals: ['beats']});
   check('reach: show is only for panels', !r.ok && r.gate === 'reach', r);
   const wl = await p.evaluate(() => ADAPT.S.ledger.filter(l => l.changes.some(c => c.tool === 'panel:wires')).pop().id);

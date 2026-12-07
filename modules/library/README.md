@@ -49,16 +49,39 @@ moves the leaf in every view, and Undo puts it back.
 An AI also proposed IUCN's *Plants in danger* (TidyTuesday 2020-08-18). It was refused at the licence gate, because the
 Red List's terms don't allow redistribution, and that refusal is the first line of the ledger after FrogID's.
 
+## The world, year by year (Gapminder's Fast Track)
+
+![Countries as bubbles from 1800 to today: income against life expectancy, then child mortality against babies per woman, then getting online](../../docs/images/library-world.gif)
+
+Seven of Gapminder's Fast Track indicators and its country table are library rows (`gm-*`). `rows/collections.csv`
+says which plays which role (one bubble per country, colour by world region, measures with their scale and default
+axis), and `rows/presets.csv` holds four starting views: health and wealth, smaller families, carbon and income, and
+getting online. `world.py` fetches each one through the library (sha256 pinned on its row), cuts it to the years it
+has, and writes `world.html`: play, scrub, follow a country's trail, hide a region, swap any axis for any other library
+measure, and run on into the source's own projections (drawn with a dashed edge). The credit is worded as Gapminder
+asks: *Based on free material from GAPMINDER.ORG, CC-BY LICENSE*.
+
+## Music for Groovy
+
+`m21-bach` (433 Bach chorales as MusicXML) and `m21-ryans` (Ryan's Mammoth Collection, 1883, about a thousand fiddle
+tunes in ABC) point into the music21 wheel on PyPI. `music.py` reads only each piece's header and writes
+`rows/pieces.csv` (dataset, path inside the archive, title, key, metre, voices, bars, format), so a player can list and
+pick without downloading everything. TheSession.org's tunes were proposed and **refused**: its licence forbids any
+processing with large language models.
+
 ## Run it
 
 ```
 python3 modules/library/library.py check            # every gate over every row
 python3 modules/library/library.py build            # fetch (or reuse .cache/), link, write page.html
+python3 modules/library/world.py                    # world.html from the Gapminder rows
+python3 modules/library/music.py                    # rows/pieces.csv from the music21 corpus
 python3 modules/library/library.py link portal-species mdd
 python3 modules/library/library.py propose modules/library/proposals/frogid.json
 python3 modules/library/test_library.py             # 38 tests; known-bad rows for every gate
 python3 modules/library/mutate.py                   # 21 deliberate breaks, all must be caught
 node modules/library/test_page.js                   # 39 browser checks (Playwright + Chrome)
+node modules/library/test_world.js                  # 24 browser checks on world.html
 ```
 
 ## Files
@@ -75,6 +98,8 @@ node modules/library/test_page.js                   # 39 browser checks (Playwri
 | `rows/views.csv` | a view a signal brings |
 | `rows/places.csv`, `rows/settings.csv` | places a dataset can describe; the rank colour follows |
 | `rows/proposals.csv` | the ledger of every proposal, passed or refused |
+| `rows/collections.csv`, `rows/presets.csv` | which datasets play which role in a view; its starting views |
+| `rows/pieces.csv` | one piece of music inside a library archive, with its header facts |
 | `proposals/*.json` | the specs the AI proposed with |
 
 ## Not done yet

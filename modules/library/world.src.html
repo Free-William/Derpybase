@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The world, year by year</title>
+<style>
+/* VOICE: a graphics-desk explainer, calm and exact. IDEA: a wall chart you can scrub through two centuries.
+   PICTURE: the bubble field fills the first screen, the year large behind it. COLOUR: white ground, four region hues.
+   TYPE: Libre Franklin for headings, system sans for the rest. LAYOUT: presets on top, chart main, library rows below. */
+:root{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#1a1817;--ink2:#5f5a55;--line:#e8e4df;--accent:#0d7680;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--other:#b9b6ad;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--bg:#151413;--surface:#151413;--ink:#efece8;--ink2:#a6a09a;--line:#2e2b29;--accent:#38b2bc;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--other:#555350}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151413;--surface:#151413;--ink:#efece8;--ink2:#a6a09a;--line:#2e2b29;--accent:#38b2bc;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--other:#555350}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:22px max(3vw,14px) 40px}
+h1{font:800 clamp(26px,3.4vw,40px)/1.08 "Libre Franklin",system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--ink2);margin:0 0 14px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button,select,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s,background .15s;min-height:38px}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}.btn:active{transform:scale(.96)}
+.btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.pick{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}
+select,input[type=search]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--surface);min-height:36px;max-width:260px}
+.play{display:flex;gap:10px;align-items:center;margin:8px 0}
+.play .btn{width:46px;height:46px;padding:0;font-size:18px}
+input[type=range]{flex:1;accent-color:var(--accent)}
+.chart{position:relative;height:min(64vh,620px);min-height:380px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.wb{position:absolute;inset:0}.wb-svg{width:100%;height:100%;display:block}
+.wb-year{font:800 clamp(80px,14vw,170px)/1 "Libre Franklin",system-ui,sans-serif;fill:var(--ink);opacity:.07;pointer-events:none}
+.wb-proj{font-size:18px;fill:var(--ink2);letter-spacing:.04em;opacity:.8}
+.wb-grid{stroke:var(--line)}.wb-tick{font-size:11px;fill:var(--ink2)}.wb-axis{font-size:12px;fill:var(--ink2);font-weight:600}
+.wb-b{stroke:var(--surface);stroke-width:1;opacity:.82;cursor:pointer;transition:opacity .2s}
+.wb-b.off{opacity:.08}.wb-b.hov{stroke:var(--ink);stroke-width:2;opacity:1}.wb-b.follow{stroke:var(--ink);stroke-width:1.6;opacity:1}
+.wb-b.proj{stroke-dasharray:3 2;stroke:var(--ink2)}
+.wb-trail{fill:none;stroke-width:2;opacity:.75;stroke-linejoin:round}
+.wb-lab{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px;pointer-events:none}
+.wb-tip{position:absolute;left:0;top:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);pointer-events:none;max-width:260px;z-index:2}
+.wb-tip span{color:var(--ink2);text-transform:capitalize}.wb-tiphint{color:var(--accent);margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.legend .btn{display:flex;gap:6px;align-items:center;text-transform:capitalize}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.legend .btn[aria-pressed=false]{opacity:.45}
+.about{font-size:13px;color:var(--ink2);margin:6px 0 0}
+.follow{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.follow .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer;background:var(--surface)}
+.follow .chip:hover{border-color:var(--accent)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink2)}.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:11px}
+.credit{font-size:13px;color:var(--ink2);margin-top:16px}.credit a{color:var(--accent)}
+@media (max-width:600px){.chart{height:440px}label.pick{width:100%}select{max-width:none;flex:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Two centuries of countries getting richer and living longer</h1>
+  <p class="lede" id="lede">Each bubble is a country, sized by population. Press play, drag the year, or press a bubble to follow its trail. Every axis is a dataset in the library, so you can swap any of them.</p>
+  <div class="bar" id="presets" role="group" aria-label="Starting views"></div>
+  <div class="bar">
+    <label class="pick">Across <select id="x" aria-label="Horizontal axis"></select></label>
+    <label class="pick">Up <select id="y" aria-label="Vertical axis"></select></label>
+    <label class="pick">Size <select id="size" aria-label="Bubble size"></select></label>
+    <input type="search" id="find" placeholder="Follow a country…" aria-label="Follow a country by name" list="cn"><datalist id="cn"></datalist>
+    <button class="btn" id="sound" aria-pressed="true" title="Sound on or off">♪</button>
+  </div>
+  <div class="chart"><div id="chart"></div></div>
+  <div class="play">
+    <button class="btn" id="playbtn" aria-label="Play">▶</button>
+    <input type="range" id="year" aria-label="Year" step="1">
+    <b id="yearlab" style="min-width:4.5em;text-align:right"></b>
+    <button class="btn" id="proj" aria-pressed="false" title="Run on past today into the source's own projections">Projections</button>
+  </div>
+  <div class="bar"><div class="legend" id="legend" role="group" aria-label="Regions: press to show or hide"></div><div class="follow" id="following"></div></div>
+  <p class="about" id="note"></p>
+  <details><summary>The rows behind this</summary>
+    <p class="about">The chart is drawn from library rows. Each dataset below is fetched from where it lives, checked against the sha256 on its row, and cut to the years it covers.</p>
+    <div class="scroll"><table id="rows"></table></div>
+  </details>
+  <p class="credit" id="credit"></p>
+</div>
+<script>/*DATA*/</script>
+<script>/*WORLDJS*/</script>
+<script>
+{
+const W = window.WORLD, $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const view = BUBBLES.mount($('#chart'), W, {onDraw: sync, onPlay: on => { $('#playbtn').textContent = on ? '❚❚' : '▶'; $('#playbtn').setAttribute('aria-label', on ? 'Pause' : 'Play'); }});
+const opt = (sel, v) => W.measures.map(m => `<option value="${esc(m.id)}"${m.id === v ? ' selected' : ''}>${esc(m.title)}</option>`).join('');
+function fill(){ const s = view.state; $('#x').innerHTML = opt('x', s.x); $('#y').innerHTML = opt('y', s.y); $('#size').innerHTML = opt('size', s.size);
+  $('#year').min = s.from; $('#year').max = s.to; }
+function sync(){ const s = view.state; $('#year').value = Math.floor(s.year); $('#yearlab').textContent = Math.floor(s.year) + (s.year > W.today ? ' (projected)' : '');
+  $('#following').innerHTML = [...s.follow].map(id => { const c = view.countries.find(c => c.id === id); return c ? `<button class="chip" data-unfollow="${esc(id)}" title="Stop following">${esc(c.name)} ✕</button>` : ''; }).join(''); }
+$('#presets').innerHTML = W.presets.map((p, i) => `<button class="btn" data-preset="${esc(p.preset)}" aria-pressed="${i === 0}">${esc(p.title)}</button>`).join('');
+$('#legend').innerHTML = W.regions.map(r => `<button class="btn" data-region="${esc(r)}" aria-pressed="true"><i style="background:${view.colour(r)}"></i>${esc(r)}</button>`).join('');
+$('#cn').innerHTML = view.countries.map(c => `<option value="${esc(c.name)}">`).join('');
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.preset){ view.preset(b.dataset.preset); $('#proj').setAttribute('aria-pressed', 'false'); document.querySelectorAll('[data-preset]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); const p = W.presets.find(x => x.preset === b.dataset.preset); $('#title').textContent = p.about; fill(); }
+  else if (b.dataset.region){ view.region(b.dataset.region); b.setAttribute('aria-pressed', String(view.state.regions.has(b.dataset.region))); }
+  else if (b.dataset.unfollow){ view.follow(b.dataset.unfollow); }
+});
+['x', 'y', 'size'].forEach(k => $('#' + k).addEventListener('change', e => { view.set(k, e.target.value); document.querySelectorAll('[data-preset]').forEach(x => x.setAttribute('aria-pressed', 'false')); fill(); }));
+$('#year').addEventListener('input', e => { view.play(false); view.year(e.target.value); });
+$('#playbtn').addEventListener('click', () => view.play());
+$('#proj').addEventListener('click', () => { const on = $('#proj').getAttribute('aria-pressed') !== 'true'; view.projections(on); $('#proj').setAttribute('aria-pressed', String(on)); fill(); sync(); });
+document.addEventListener('keydown', e => { if (e.target.matches('input,select')) return; if (e.key === ' '){ e.preventDefault(); view.play(); } if (e.key === 'ArrowRight') view.year(view.state.year + 1); if (e.key === 'ArrowLeft') view.year(view.state.year - 1); });
+$('#find').addEventListener('keydown', e => { if (e.key === 'Enter'){ const c = view.find(e.target.value); if (c){ e.target.value = ''; } } });
+$('#sound').setAttribute('aria-pressed', String(view.sound.on)); $('#sound').onclick = () => $('#sound').setAttribute('aria-pressed', String(view.sound.toggle()));
+$('#title').textContent = (W.presets[0] || {}).about || $('#title').textContent;
+$('#note').textContent = `${view.countries.length} countries and territories. Years after ${W.today} are the source's own projections and are drawn with a dashed edge. Colour is the region; the legend and the labels on followed countries name it too. Space plays, and the arrow keys step a year.`;
+const rows = W.library.map(d => ({dataset: d.dataset, title: d.title, licence: d.licence, sha256: (d.sha256 || '').slice(0, 12), source: d.landing}));
+$('#rows').innerHTML = `<tr>${Object.keys(rows[0]).map(k => `<th>${k}</th>`).join('')}</tr>` + rows.map(r => `<tr>${Object.entries(r).map(([k, v]) => `<td>${k === 'source' ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : `<code>${esc(v)}</code>`}</td>`).join('')}</tr>`).join('');
+$('#credit').innerHTML = 'Based on free material from <a href="https://www.gapminder.org/data/" target="_blank" rel="noopener">GAPMINDER.ORG</a>, CC-BY LICENSE (Fast Track dataset via open-numbers). Drawn from the rows by DERPYBase.';
+fill(); sync();
+window.WORLDPAGE = {view};
+}
+</script>
+</body>
+</html>

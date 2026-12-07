@@ -137,10 +137,13 @@ def main(argv):
          "x": round(20 + s[0] * 1240), "y": round(20 + s[1] * 680), "w": round(s[2] * 1240) - 10, "h": round(s[3] * 680) - 10}
         for t, s in zip(tiles, slots)]}]})
     with open(os.path.join(out, "receipt.md"), "w", encoding="utf-8") as f:
-        f.write("# %s: what was written\n\nFrom approved rows only. Not opened in Tableau or Power BI Desktop yet.\n\n| Tile | | Why |\n|---|---|---|\n" % ir["name"])
+        f.write("# %s: what was written\n\nFrom approved rows only. Not opened in Tableau or Power BI Desktop yet.\n\n| Tile | | Mapping | Check | Why |\n|---|---|---|---|---|\n" % ir["name"])
         for t, what, why in sorted(receipt, key=lambda x: x[0]["id"]):
-            f.write("| %s | %s | %s |\n" % (t["name"], what, why.replace("|", "/")))
+            f.write("| %s | %s | %s | %s | %s |\n" % (t["name"], what, t.get("mapping") or "none", t.get("check") or "none", why.replace("|", "/")))
             print("%-8s %s: %s" % (what, t["id"], why))
+        f.write("\n## What the files connect to\n\nNothing outside themselves. The Tableau workbook reads only the CSV packed inside it (%s). "
+                "The Power BI project carries the same rows inside its model, so it reads no file and no server. Neither holds a login, a server name or a live query.\n"
+                % ", ".join(sorted(b.tableau_data_files(ir))))
     print("files: %s" % out)
     return 0
 

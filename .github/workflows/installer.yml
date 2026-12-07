@@ -163,13 +163,14 @@ jobs:
           $env:DERPY_HOME = Join-Path $env:RUNNER_TEMP "agent-home2"; $env:DERPY_WORK = Join-Path $env:RUNNER_TEMP "agent-work2"
           & $Py $Dp connect --join --folder $drive --name beast; if ($LASTEXITCODE) { exit 1 }
           $b = (& $Py $Dp connected --json | ConvertFrom-Json)
+          # both stand-in computers share this runner's one scheduled task, so look before either one disconnects
+          schtasks /Query /TN "DERPYBase link"; if ($LASTEXITCODE) { Write-Host "no scheduled task"; exit 1 }
           & $Py $Dp disconnect
           $env:DERPY_HOME = Join-Path $env:RUNNER_TEMP "agent-home"; $env:DERPY_WORK = Join-Path $env:RUNNER_TEMP "agent-work"
           $a = (& $D connected --json | ConvertFrom-Json)
           Write-Host "derpy: $($a.digest) held $($a.held)   beast: $($b.digest) held $($b.held)"
           if ($a.digest -ne $b.digest -or $a.held -or $b.held) { exit 1 }
           & $D link-tick; if ($LASTEXITCODE) { exit 1 }
-          schtasks /Query /TN "DERPYBase link"; if ($LASTEXITCODE) { Write-Host "no scheduled task"; exit 1 }
           & $D disconnect
       - name: Uninstall leaves the workspace and the database
         run: |

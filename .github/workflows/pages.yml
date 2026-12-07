@@ -32,6 +32,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check the evidence scope (nothing under test loads a path the gate leaves out)
+        run: python3 site/test_evidence_scope.py
       - name: Build the site
         run: python3 site/build_site.py _site
       - uses: actions/configure-pages@v5

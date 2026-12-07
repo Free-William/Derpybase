@@ -9,7 +9,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "paper-trail"))
 sys.path.insert(0, os.path.join(HERE, "..", "trace"))
-from checks import built, check, done, own_holds, pages, pt, rowapp  # noqa: E402
+from checks import built, check, done, own_holds, pages, pt, refused, rowapp  # noqa: E402
 import prove  # noqa: E402
 
 PACK = os.path.join(HERE, "pack")
@@ -106,6 +106,27 @@ if got:
     check({k: [g["state"]["tile:" + k][f] for f in ("shown", "why_held")] for k in t} == {k: [v["shown"], v["why_held"]] for k, v in t.items()},
           "the page agrees, tile by tile, on what the dashboard may draw and why the others aren't drawn")
     check([x.get("code") for x in g["gates"]] == ["HOLD-TRANSITION"] * 2, "the page's gate refuses to call either held field clean")
+
+# ---- a second example outside healthcare, whose rows another model wrote cold from the READMEs and the first sample
+mf_out, mf_data, mf = built(os.path.join(HERE, "samples", "maple-fork"), PACK, commands={"prove": prove.main})
+mm = {i[8:]: e for i, e in mf.items() if e.get("kind") == "mapping"}
+check(sorted(k for k, v in mm.items() if v["fit"] == "clean") == ["grade-band", "student-months"] and len(mm) == 7 and not mf_data["holds"],
+      "Maple Fork (school attendance): two of seven mappings clean, and the door held none of the cold reader's rows")
+check({k: v["hold_reason"] for k, v in mm.items() if v["fit"] == "held"} == {
+    "chronic-students": "grain mismatch", "chronic-rate": "built on a held field", "district-rate": "definition mismatch",
+    "grade-filter": "same name different meaning", "student-list": "nothing built"} and mm["chronic-students"]["against"] == 3,
+      "the cold reader found each mismatch: unexcused only, the join on the student alone, the recorded date, and the averaged district rate")
+mc = {i[6:]: e for i, e in mf.items() if e.get("kind") == "check"}
+check(len(mc) == 8 and all(v["result"] == "passed" for v in mc.values()) and mc["district"]["got"] == "45.5" and mc["district"]["break_got"] == "45.0"
+      and mc["rate-school-month"]["got"] == "Alder | 2026-09 | 66.7; Alder | 2026-10 | 0.0; Birch | 2026-09 | 50.0; Birch | 2026-10 | 50.0",
+      "its eight checks pass and each break gives something else: the builder's own hand numbers (66.7, 0, 50, 50 and 45.5), reached independently")
+check(sorted(i for i, e in mf.items() if e.get("kind") == "tile" and e["certified"] == "yes") == ["tile:a-grade", "tile:a-sm"]
+      and mf["design:a"]["sealed"] == "sealed" and mf["design:b"]["drawn"] == 0, "its dashboard draws two tiles of five, and none of the mockup's four")
+briefs = {n: open(pt.brief(PACK, mf_out, n), encoding="utf-8").read() for n in ("read", "map", "prove", "design")}
+check("You are reading documents" in briefs["read"] and "REPORTS." in briefs["map"] and briefs["map"].index("You are mapping") < briefs["map"].index("REPORTS.")
+      and "[statement:req-01]" in briefs["map"] and "expects must be written exactly" in briefs["prove"] and "Do not look at any mockup" in briefs["design"],
+      "the briefs stack like the packs: read from Paper Trail, map and prove from Trace with the Workshop's lines after, design from the Workshop")
+check("no brief called" in refused(pt.brief, PACK, mf_out, "nope"), "a brief nobody wrote is refused by name")
 
 # ---- what the fresh review found (Sonnet, 7 December): each bypass tried for real, after the page checks
 def do(*args):

@@ -9,8 +9,9 @@ file into passages a reader can find again, and naming the commands. Nothing her
   python paper_trail.py read FILE --doc ID [--rev ID] [--name ...] [--type policy] [--owner ...] [--saved DATE]
                                              a document's copy becomes a revision and its passages, each with where
                                              it sits; nothing is interpreted. Markdown, plain text and .sql today
-  python paper_trail.py brief                what to hand any assistant: the rules, the only shape an answer may
-                                             take, and the passages with their ids
+  python paper_trail.py brief [NAME]         what to hand any assistant: the rules, the only shape an answer may
+                                             take, and the passages with their ids. NAME is read (the default) or
+                                             a brief an extending pack adds, such as map, prove or design
   python paper_trail.py take FILE.csv [--ai] rows of entity,attr,value (a link is one row: entity,->kind,target).
                                              --ai marks them inferred, so they stay proposed until you approve them
   python paper_trail.py approve ENTITY ...   make what is proposed about each entity yours
@@ -116,14 +117,24 @@ def read_facts(path, doc, rev=None, name=None, doc_type="other", owner="", saved
 
 def brief(pack, d, name="read"):
     """A plain file a person can hand to any assistant. Whatever comes back is loaded as inferred, so it stays proposed."""
-    rows = [r for p in (PACK, pack) for r in rowapp.read_csv(os.path.join(p, "briefs.csv"), required=False) if r["brief"] == name]
-    seen, lines = set(), []
-    for r in sorted(rows, key=lambda r: int(r["line"])):
-        if r["text"] not in seen:
-            seen.add(r["text"])
-            lines.append(r["text"])
+    stack, p = [], os.path.abspath(pack)
+    while p not in stack:   # this pack and every pack it extends, the lowest first, so each adds to the brief below it
+        stack.insert(0, p)
+        below = {r["key"]: r["value"] for r in rowapp.read_csv(os.path.join(p, "app.csv"))}.get("extends")
+        if not below:
+            break
+        p = os.path.abspath(os.path.join(p, below))
+    lines = [r["text"] for p in stack for r in sorted((r for r in rowapp.read_csv(os.path.join(p, "briefs.csv"), required=False)
+                                                      if r["brief"] == name), key=lambda r: int(r["line"]))]
+    if not lines:
+        names = sorted({r["brief"] for p in stack for r in rowapp.read_csv(os.path.join(p, "briefs.csv"), required=False)})
+        raise ValueError("no brief called %r: this pack has %s" % (name, ", ".join(names) or "none"))
     conn, _ = rowapp.build(pack, d)
     ents = rowapp.state(conn)[0]
+    if name != "read":   # a later brief works from what is already in the store: each thing's id and its words
+        lines += ["", "IN THE STORE"]
+        for e in sorted((e for e in ents.values() if e.get("kind") not in (None, "passage", "document", "revision")), key=lambda e: e["id"]):
+            lines.append("[%s] %s" % (e["id"], e.get("quote") or e.get("name") or e.get("asks") or ""))
     lines += ["", "PASSAGES"]
     for e in sorted((e for e in ents.values() if e.get("kind") == "passage"), key=lambda e: e["id"]):
         lines += ["", "[%s] %s" % (e["id"], e.get("where", "")), e.get("text", "")]
@@ -168,7 +179,8 @@ def main(argv):
         who = opt.get("source") or ("assistant (%s)" % name if ai else name)
         facts = door.facts_from_csv(args[0], who)
         page, held = save(facts, who, "inferred" if ai else "supplied")
-        print("%d rows taken%s" % (len(facts), ": all proposed until you approve them" if ai else ""))
+        links = sum(1 for f in facts if f[0].startswith("edge:")) // 4
+        print("%d values and %d links taken%s" % (len(facts) - links * 4, links, ": all proposed until you approve them" if ai else ""))
     elif cmd == "approve" and args:
         data = rowapp.build(pack, d)[1]
         facts = [f for e in args for f in door.proposed(data, e)]

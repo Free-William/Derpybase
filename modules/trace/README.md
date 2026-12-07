@@ -2,7 +2,7 @@
 
 **Status: first pass, 7 December 2026.** Two invented examples (the second through the Report Workshop), 10 checks of its own passing in a cloud container (browser included). No real use yet.
 
-Trace is 69 lines of CSV stacked on [Paper Trail](../paper-trail/README.md) with one `extends` row. Paper Trail's script runs it (`--pack modules/trace/pack`). Its only code is `prove.py`, about 95 lines, which runs check rows.
+Trace is 113 lines of CSV stacked on [Paper Trail](../paper-trail/README.md) with one `extends` row. Paper Trail's script runs it (`--pack modules/trace/pack`). Its only code is `prove.py`, about 95 lines, which runs check rows.
 
 It adds four kinds. A **target** is whatever was built to satisfy a statement: a setting, a rule, a control, a budget line, a field. A **mapping** ties a statement to a target and is proposed, clean or held. **Evidence** is a quoted line that backs a mapping or contradicts it. A **check** verifies a statement: a query, the value it expects, how that value was worked out, and a break (the tempting wrong way) that must give something else.
 

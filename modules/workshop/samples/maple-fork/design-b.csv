@@ -1,0 +1,53 @@
+entity,attr,value
+design:b,kind,design
+design:b,name,Design read off the mockup
+design:b,basis,mockup
+design:b,sealed,open
+design:b,->after,design:a
+tile:b-lines,kind,tile
+tile:b-lines,name,Chronic absence rate
+tile:b-lines,slot,0 0 .7 .6
+tile:b-lines,by,v_student_month.month
+tile:b-lines,->part_of,design:b
+tile:b-lines,->draws,mapping:chronic-rate
+tile:b-lines,->proved_by,check:rate-school-month
+tile:b-lines,mark,bar
+tile:b-grade,kind,tile
+tile:b-grade,name,Grade
+tile:b-grade,slot,.7 0 .3 .3
+tile:b-grade,->part_of,design:b
+tile:b-grade,->draws,mapping:grade-filter
+tile:b-grade,mark,filter
+tile:b-district,kind,tile
+tile:b-district,name,District average
+tile:b-district,slot,.7 .3 .3 .3
+tile:b-district,->part_of,design:b
+tile:b-district,->draws,mapping:district-rate
+tile:b-district,->proved_by,check:district
+tile:b-district,mark,number
+tile:b-calls,kind,tile
+tile:b-calls,name,Students to call
+tile:b-calls,slot,0 .6 1 .4
+tile:b-calls,->part_of,design:b
+tile:b-calls,->draws,mapping:student-list
+tile:b-calls,mark,table
+question:grade-or-band,kind,question
+question:grade-or-band,asks,"The mockup's filter is labelled Grade and REQ-02 says grade band. The data only has bands (K-5, 6-8). Is the filter by band, or by individual grade?"
+question:grade-or-band,standing,open
+question:grade-or-band,->asks_about,tile:b-grade
+question:average-or-pooled,kind,question
+question:average-or-pooled,asks,"The mockup's tile is labelled District average, but the notes say the district rate is not an average of the school rates. Is the tile the pooled rate for the term, as REQ-03 and the notes say?"
+question:average-or-pooled,standing,open
+question:average-or-pooled,->asks_about,tile:b-district
+question:line-or-bar,kind,question
+question:line-or-bar,asks,The mockup draws one line per school; the design from the requirements leaves the mark open and drew bars. Are lines wanted?
+question:line-or-bar,standing,open
+question:line-or-bar,->asks_about,tile:b-lines
+question:student-months-tile,kind,question
+question:student-months-tile,asks,"The design from the requirements shows student months beside the rate, so a reader can see what the rate is over. The mockup does not. Keep it?"
+question:student-months-tile,standing,open
+question:student-months-tile,->asks_about,tile:a-sm
+question:calls-or-list,kind,question
+question:calls-or-list,asks,"The mockup titles the table Students to call; REQ-04 asks for a list of students with five or more unexcused absences in a row. Is the table that list, or a wider call list?"
+question:calls-or-list,standing,open
+question:calls-or-list,->asks_about,tile:b-calls

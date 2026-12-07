@@ -1,0 +1,12 @@
+student_id,school,month,grade_band,days_enrolled
+S01,Alder,2026-09,K-5,20
+S01,Alder,2026-10,K-5,22
+S02,Alder,2026-09,K-5,20
+S02,Alder,2026-10,K-5,22
+S03,Alder,2026-09,6-8,20
+S03,Birch,2026-10,6-8,22
+S04,Birch,2026-09,6-8,20
+S04,Birch,2026-10,6-8,22
+S05,Birch,2026-09,6-8,20
+S05,Birch,2026-10,6-8,22
+S06,Birch,2026-10,K-5,22

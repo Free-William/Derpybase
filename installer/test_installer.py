@@ -184,6 +184,45 @@ class Launcher(unittest.TestCase):
         self.assertEqual([c for c in text if ord(c) > 127], [])
 
 
+class LocalAI(unittest.TestCase):
+    """derpy ai: the choices come from Studio's provider rows; derpy only looks at loopback, never a cloud address."""
+
+    def test_rows_are_studios(self):
+        ids = [r["id"] for r in derpy.ai_rows()]
+        self.assertEqual(ids[0], "rules")
+        self.assertIn("ollama", ids)
+        self.assertIn("savant", ids)
+
+    def test_probe_finds_a_running_server_and_only_on_loopback(self):
+        import http.server as hs
+
+        class H(hs.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps({"data": [{"id": "llama3.2"}]}).encode()
+                self.send_response(200 if self.path == "/v1/models" else 404)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        srv = hs.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            port = srv.server_address[1]
+            self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
+            self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
+            # a cloud address is never called, even if it would answer
+            self.assertIsNone(derpy.ai_probe({"base_url": "https://api.openai.com/v1"}))
+            self.assertIsNone(derpy.ai_probe({"base_url": ""}))
+        finally:
+            srv.shutdown()
+
+    def test_doctor_has_a_local_ai_line(self):
+        names = [c["name"] for c in derpy.doctor_checks()]
+        self.assertIn("Local AI", names)
+
+
 class HomeServer(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

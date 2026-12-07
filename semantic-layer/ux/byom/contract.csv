@@ -1,0 +1,11 @@
+key,level,type,allowed,required,limit,about
+title,plan,text,,yes,90,A short name for the whole dashboard
+tiles,plan,list,,yes,0..6,"The tiles to build, in order. An empty list is fine when the ask can't be met: say why in refusals"
+refusals,plan,texts,,no,0..6,What was asked for and not built, and why
+title,tile,text,,yes,90,What the tile shows, in plain words
+rows,tile,fields,dimension|attribute,no,0..3,Field ids to group by (dimensions or attributes)
+vals,tile,fields,measure,yes,1..4,Field ids of the numbers to show (measures that are built)
+viz,tile,choice,bars|table|sankey|tree|pie|graph,yes,,How to draw it
+why,tile,text,,yes,240,One sentence on why this tile answers the ask
+topN,tile,number,,no,1..50,Keep only the largest N values of the first row field
+sort,tile,choice,desc|asc,no,,Sort largest first (desc) or smallest first (asc)

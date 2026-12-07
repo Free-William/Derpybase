@@ -25,3 +25,30 @@ portal-surveys,plot,category,,
 gbif-match,scientificName,taxon_name,,The name sent
 gbif-match,classification,lineage,,The ranks it returns
 frogid,scientificName,taxon_name,,
+gm-countries,country,geo,,Gapminder's lower-case country id
+gm-countries,name,label,,
+gm-countries,world_4region,category,,"africa, americas, asia, europe"
+gm-countries,income_groups,category,,
+gm-lex,country,geo,,
+gm-lex,time,year,,
+gm-lex,lex,measure,,years
+gm-gdp,country,geo,,
+gm-gdp,time,year,,
+gm-gdp,gdp_pcap,measure,,$
+gm-pop,country,geo,,
+gm-pop,time,year,,
+gm-pop,pop,measure,,people
+gm-tfr,country,geo,,
+gm-tfr,time,year,,
+gm-tfr,children_per_woman_total_fertility,measure,,babies
+gm-u5mr,country,geo,,
+gm-u5mr,time,year,,
+gm-u5mr,child_mortality_0_5_year_olds_dying_per_1000_born,measure,,"per 1,000"
+gm-co2,country,geo,,
+gm-co2,time,year,,
+gm-co2,co2_pcap_cons,measure,,tonnes
+gm-net,country,geo,,
+gm-net,time,year,,
+gm-net,net_users_prc,measure,,%
+m21-bach,path,piece,,Path of one piece inside the archive (rows/pieces.csv)
+m21-ryans,path,piece,,

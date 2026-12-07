@@ -1,0 +1,186 @@
+{
+ "n": 4,
+ "title": "Make it move",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "automation": 15,
+  "inserts": 1,
+  "params": 3
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "bass",
+     "slot": "1",
+     "unit": "filter",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "bass#1",
+     "param": "type",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "value": "300"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "bass#1",
+     "param": "res",
+     "value": "4"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "1",
+     "value": "300"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "8",
+     "value": "1400"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "16",
+     "value": "400"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "24",
+     "value": "2200"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "32",
+     "value": "500"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "40",
+     "value": "2800"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "48",
+     "value": "600"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "56",
+     "value": "2000"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "bass#1",
+     "param": "cutoff",
+     "bar": "64",
+     "value": "700"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:room",
+     "param": "level",
+     "bar": "1",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:room",
+     "param": "level",
+     "bar": "25",
+     "value": "0.45"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:room",
+     "param": "level",
+     "bar": "33",
+     "value": "1"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:room",
+     "param": "level",
+     "bar": "40",
+     "value": "0.6"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:room",
+     "param": "level",
+     "bar": "48",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:room",
+     "param": "level",
+     "bar": "64",
+     "value": "0.8"
+    }
+   }
+  ]
+ }
+}

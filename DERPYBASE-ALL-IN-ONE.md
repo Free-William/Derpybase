@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T05:21Z from commit `bc02a7a2` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T05:37Z from commit `3b41cd1b` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-2a2b6245eabf31bfe8b4b7b36ddb2d483eee4add55fbdfb46bd4239d0b76d616  README.md
+f16f345efa327daff2cd4499ab12ecefe785104399c4240e5957002f1a427b1b  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -190,30 +190,30 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <!-- gallery:start -->
 <!-- Drawn from docs/gallery/features.csv by docs/gallery/build_gallery.py. Edit the CSV and rerun; don't edit this block. -->
 <p align="center">
-<a href="docs/gallery/studio.md#game-feel-a-filter-you-can-watch-and-hear"><img src="docs/gallery/thumbs/studio-feel.gif" width="128" height="80" alt="Game feel: a filter you can watch and hear" title="Game feel: a filter you can watch and hear"></a>
+<a href="docs/gallery/studio.md#themes-a-look-a-sound-pack-and-a-motion-set"><img src="docs/gallery/thumbs/studio-themes.gif" width="128" height="80" alt="Themes: a look, a sound pack and a motion set" title="Themes: a look, a sound pack and a motion set"></a>
 <a href="docs/gallery/studio.md#slicers-and-click-to-cross-filter"><img src="docs/gallery/thumbs/studio-slicers.gif" width="128" height="80" alt="Slicers and click to cross-filter" title="Slicers and click to cross-filter"></a>
+<a href="docs/gallery/studio.md#crosstab-with-totals-by-meaning"><img src="docs/gallery/thumbs/studio-crosstab.gif" width="128" height="80" alt="Crosstab with totals by meaning" title="Crosstab with totals by meaning"></a>
 <a href="docs/gallery/studio.md#zip3-map-with-small-cell-suppression"><img src="docs/gallery/thumbs/studio-map.gif" width="128" height="80" alt="ZIP3 map with small-cell suppression" title="ZIP3 map with small-cell suppression"></a>
 <a href="docs/gallery/studio.md#the-ai-builds-a-dashboard-from-words"><img src="docs/gallery/thumbs/ai-builds-a-dashboard.gif" width="128" height="80" alt="The AI builds a dashboard from words" title="The AI builds a dashboard from words"></a>
-<a href="docs/gallery/studio.md#snap-pieces"><img src="docs/gallery/thumbs/snap-pieces.gif" width="128" height="80" alt="Snap pieces" title="Snap pieces"></a>
 <a href="docs/gallery/studio.md#patient-journeys-the-calendar-week"><img src="docs/gallery/thumbs/journeys-week.gif" width="128" height="80" alt="Patient journeys: the calendar week" title="Patient journeys: the calendar week"></a>
 <a href="docs/gallery/studio.md#the-flows-tab"><img src="docs/gallery/thumbs/flows-tab.gif" width="128" height="80" alt="The Flows tab" title="The Flows tab"></a>
-<a href="docs/gallery/studio.md#a-hybrid-chart-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build.gif" width="128" height="80" alt="A hybrid chart, built piece by piece" title="A hybrid chart, built piece by piece"></a>
+<a href="docs/gallery/studio.md#handoff-loom-built-piece-by-piece"><img src="docs/gallery/thumbs/hybrids-build-loom.gif" width="128" height="80" alt="Handoff loom, built piece by piece" title="Handoff loom, built piece by piece"></a>
 <a href="docs/gallery/studio.md#campaign-studio-builds-a-level-up-advisor"><img src="docs/gallery/thumbs/campaign-studio.gif" width="128" height="80" alt="Campaign Studio builds a level-up advisor" title="Campaign Studio builds a level-up advisor"></a>
 <a href="docs/gallery/studio.md#layered-energy-flow-of-the-us-one-layer-per-year"><img src="docs/gallery/thumbs/flow-layers.gif" width="128" height="80" alt="Layered energy flow of the US, one layer per year" title="Layered energy flow of the US, one layer per year"></a>
+<a href="docs/gallery/bi-tools.md#see-what-survives-before-you-export"><img src="docs/gallery/thumbs/what-survives-export.gif" width="128" height="80" alt="See what survives, before you export" title="See what survives, before you export"></a>
 <a href="docs/gallery/bi-tools.md#tableau-t1-our-semantic-layer-on-your-database"><img src="docs/gallery/thumbs/tableau-on-your-database.gif" width="128" height="80" alt="Tableau T1: our semantic layer on your database" title="Tableau T1: our semantic layer on your database"></a>
 <a href="docs/gallery/bi-tools.md#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table"><img src="docs/gallery/thumbs/plugin-in-power-bi.gif" width="128" height="80" alt="Our Sankey inside Power BI Desktop, cross-filtering a native table" title="Our Sankey inside Power BI Desktop, cross-filtering a native table"></a>
-<a href="docs/gallery/bi-tools.md#our-sankey-inside-tableau-desktop-filtering-a-native-sheet"><img src="docs/gallery/thumbs/plugin-in-tableau.gif" width="128" height="80" alt="Our Sankey inside Tableau Desktop, filtering a native sheet" title="Our Sankey inside Tableau Desktop, filtering a native sheet"></a>
 <a href="docs/gallery/bi-tools.md#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out"><img src="docs/gallery/thumbs/your-layer-dashboard-out.gif" width="128" height="80" alt="Your Tableau or Power BI layer in, a better one and a dashboard out" title="Your Tableau or Power BI layer in, a better one and a dashboard out"></a>
-<a href="docs/gallery/pipeline.md#drop-a-file-get-suggested-mappings"><img src="docs/gallery/thumbs/drop-a-file.gif" width="128" height="80" alt="Drop a file, get suggested mappings" title="Drop a file, get suggested mappings"></a>
 <a href="docs/gallery/pipeline.md#curate-the-ai-works-the-hold-queue"><img src="docs/gallery/thumbs/curate-holds.gif" width="128" height="80" alt="Curate: the AI works the hold queue" title="Curate: the AI works the hold queue"></a>
 <a href="docs/gallery/pipeline.md#every-row-drawn-as-itself"><img src="docs/gallery/thumbs/every-row.gif" width="128" height="80" alt="Every row, drawn as itself" title="Every row, drawn as itself"></a>
-<a href="docs/gallery/architecture.md#one-tall-table-the-tower"><img src="docs/gallery/thumbs/the-tower.gif" width="128" height="80" alt="One tall table: the tower" title="One tall table: the tower"></a>
+<a href="docs/gallery/architecture.md#the-tower-built-from-a-sentence"><img src="docs/gallery/thumbs/build-tower.gif" width="128" height="80" alt="The tower, built from a sentence" title="The tower, built from a sentence"></a>
+<a href="docs/gallery/architecture.md#the-whole-architecture-the-hourglass"><img src="docs/gallery/thumbs/the-hourglass.gif" width="128" height="80" alt="The whole architecture: the hourglass" title="The whole architecture: the hourglass"></a>
 <a href="docs/gallery/modules.md#groovy-a-beat-maker-whose-song-is-rows"><img src="docs/gallery/thumbs/groovy.gif" width="128" height="80" alt="Groovy: a beat maker whose song is rows" title="Groovy: a beat maker whose song is rows"></a>
 <a href="docs/gallery/modules.md#groovy-loft-a-music-studio-built-by-eight-prompts-that-only-write-rows"><img src="docs/gallery/thumbs/groovy-loft.gif" width="128" height="80" alt="Groovy Loft: a music studio built by eight prompts that only write rows" title="Groovy Loft: a music studio built by eight prompts that only write rows"></a>
+<a href="docs/gallery/modules.md#many-worlds-built-from-a-sentence"><img src="docs/gallery/thumbs/build-many-worlds.gif" width="128" height="80" alt="Many worlds, built from a sentence" title="Many worlds, built from a sentence"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="128" height="80" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
 <a href="docs/gallery/modules.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="128" height="80" alt="The dossier builder" title="The dossier builder"></a>
 <a href="docs/gallery/modules.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="128" height="80" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
-<a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img src="docs/gallery/thumbs/switchboard.gif" width="128" height="80" alt="The switchboard: the village" title="The switchboard: the village"></a>
 </p>
 
 <p align="center"><b>The best 24 of 81. <a href="docs/gallery/README.md">Browse the whole gallery: all 81 features, each with its clip and what it shows &rarr;</a></b></p>

@@ -87,7 +87,7 @@ class Links(unittest.TestCase):
         self.assertIn('href="docs/gallery/README.md">Browse the whole gallery', block)
 
     def test_a_broken_anchor_is_caught(self):
-        r = ROWS[0]
+        r = g.front_rows(ROWS)[0]   # a row the front page shows, whichever is first among the best
         f = g.AREA_FILE[r['area']]
         broken = dict(PAGES, **{f: PAGES[f].replace(f'## {r["title"]}\n', '## Renamed heading\n', 1)})
         probs = g.check_links(FRONT, broken)
@@ -106,7 +106,8 @@ class Fresh(unittest.TestCase):
         self.assertEqual(g.splice(FRONT, g.readme_block(ROWS)), FRONT)  # rebuilding changes nothing
 
     def test_a_stale_block_or_page_is_caught(self):
-        edited = copy.deepcopy(ROWS); edited[0]['title'] = 'Something else'
+        edited = copy.deepcopy(ROWS)
+        next(r for r in edited if r['id'] == g.front_rows(ROWS)[0]['id'])['title'] = 'Something else'   # a front-page row
         probs = ' | '.join(g.check_fresh(edited, FRONT, PAGES))
         self.assertIn('README gallery block is out of date', probs)
         self.assertIn('docs/gallery/README.md is out of date', probs)

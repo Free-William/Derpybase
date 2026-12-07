@@ -1,0 +1,5 @@
+collection,preset,title,x,y,size,from,to,follow,about
+world,wealth,Health and wealth,gdp_pcap,lex,pop,1800,2025,chn|ind|usa|nga,"Two centuries of countries getting richer and living longer, and how unevenly"
+world,families,Smaller families,child_mortality_0_5_year_olds_dying_per_1000_born,children_per_woman_total_fertility,pop,1900,2025,bgd|kor|bra|nga,"As fewer children die, families get smaller"
+world,carbon,Carbon and income,gdp_pcap,co2_pcap_cons,pop,1900,2022,chn|usa|ind|gbr,"Richer countries emit more per person, including what they import"
+world,online,Getting online,gdp_pcap,net_users_prc,pop,1990,2024,kor|chn|ind|nga,"From almost nobody to most people in thirty years"

@@ -100,7 +100,7 @@ def gate_recipe(lib, r):
 
 def gate_columns(lib, r):
     kinds = {k['kind'] for k in lib.t['key_kinds']} | {'taxon_id', 'common_name', 'taxon_synonyms', 'range', 'rank', 'note',
-                                                       'measure', 'category', 'lineage'}
+                                                       'measure', 'category', 'lineage', 'label', 'piece'}
     bad = [c for c in lib.cols(r['dataset']) if c['kind'] not in kinds]
     if bad: return f'column {bad[0]["column"]!r} has unknown kind {bad[0]["kind"]!r}'
     lv = sorted(int(c['level']) for c in lib.cols(r['dataset'], 'rank'))
@@ -148,7 +148,7 @@ def http_get(url):
 
 def op_fetch(lib, d, state, s):
     r = lib.ds(d)
-    path = os.path.join(CACHE, d + '.' + (r['format'].split('-')[0] or 'bin'))
+    path = os.path.join(CACHE, d + '.' + (r['format'].split('-')[0] or 'bin'))  # zip, csv, json
     if lib.fetcher is http_get and os.path.exists(path) and r['sha256']:
         data = open(path, 'rb').read()
     else:
@@ -184,11 +184,16 @@ def op_count(lib, d, state, s):
     state['table'] = [{s['arg']: k, 'n': str(v)} for k, v in sorted(n.items())]
 
 
+def op_zip_members(lib, d, state, s):
+    # keep the archive in memory; music.py lists the members under arg (a folder inside it)
+    state['zip'] = state.pop('bytes'); state['prefix'] = s['arg']
+
+
 def op_per_name(lib, d, state, s):
     state['live'] = True  # called per name by link(); nothing to read up front
 
 
-OPS = {'fetch': op_fetch, 'csv': op_csv, 'replace': op_replace, 'blank': op_blank, 'count': op_count, 'per-name': op_per_name}
+OPS = {'zip-members': op_zip_members, 'fetch': op_fetch, 'csv': op_csv, 'replace': op_replace, 'blank': op_blank, 'count': op_count, 'per-name': op_per_name}
 
 
 def fetch(lib, d):

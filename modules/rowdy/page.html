@@ -26,7 +26,7 @@
     <label class="rw-num" title="Humanize: a small, seeded wobble in timing and velocity">Humanize <input type="range" data-fx="groove.humanize" min="0" max="1" step="0.05"> <output data-out="groove.humanize"></output></label>
     <span class="rw-num rw-seed"><label title="Chance and humanize draw from this seed, so the same song always plays the same way">Seed <input type="number" data-fx="groove.seed" min="1" max="999999" step="1" inputmode="numeric"></label><button type="button" data-act="reseed" title="A new seed: chance and humanize fall a new way" aria-label="New seed">🎲</button></span>
     <span class="rw-undo"><button type="button" data-act="undo" title="Undo the last edit (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↷</button></span>
-    <span class="rw-xwrap"><button type="button" class="rw-xbtn" data-act="xmenu" aria-haspopup="menu" aria-expanded="false" aria-controls="rw-xmenu" title="Export the song as CSV rows, WAV or MIDI, or import a song CSV">Export ▾</button><div class="rw-xmenu" id="rw-xmenu" role="menu" aria-label="Export and import" hidden><button type="button" role="menuitem" tabindex="-1" data-act="xcsv">CSV rows <small>every table in one file</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xwav">WAV <small>the whole song, rendered</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xmidi">MIDI <small>a track per channel</small></button><button type="button" role="menuitem" tabindex="-1" data-act="ximport">Import CSV… <small>a song exported from Rowdy</small></button></div><input type="file" accept=".csv,text/csv" data-ximport hidden tabindex="-1" aria-hidden="true"></span>
+    <span class="rw-xwrap"><button type="button" class="rw-xbtn" data-act="xmenu" aria-haspopup="menu" aria-expanded="false" aria-controls="rw-xmenu" title="Export the song as CSV rows, WAV, MIDI or MusicXML; import a song CSV, sheet music or a MIDI file">Export ▾</button><div class="rw-xmenu" id="rw-xmenu" role="menu" aria-label="Export and import" hidden><button type="button" role="menuitem" tabindex="-1" data-act="xcsv">CSV rows <small>every table in one file</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xwav">WAV <small>the whole song, rendered</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xmidi">MIDI <small>a track per channel</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xmxl">MusicXML <small>sheet music, a part per channel</small></button><button type="button" role="menuitem" tabindex="-1" data-act="ximport">Import CSV… <small>a song exported from Rowdy</small></button><button type="button" role="menuitem" tabindex="-1" data-act="xscore">Import sheet music or MIDI… <small>.musicxml, .mxl, .mid</small></button></div><input type="file" accept=".csv,text/csv" data-ximport hidden tabindex="-1" aria-hidden="true"><input type="file" accept=".musicxml,.xml,.mxl,.mid,.midi,application/vnd.recordare.musicxml+xml,audio/midi" data-xscore hidden tabindex="-1" aria-hidden="true"></span>
     <button type="button" class="rw-help" data-act="keys" aria-haspopup="dialog" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
   </div>
   <span class="sp"></span>
@@ -40,6 +40,13 @@
   <details class="rw-panel rw-history"><summary></summary><div class="rw-histbody"></div></details>
   <details class="rw-panel rw-rows"><summary></summary><div class="rw-rowsbody"></div></details>
 </main>
+<dialog class="rw-sheet rw-receipt" aria-labelledby="rw-receipt-h">
+  <h2 id="rw-receipt-h">Imported</h2>
+  <p class="rw-receipt-sum"></p>
+  <div class="rw-receipt-list"></div>
+  <p class="rw-hint">Held means left out and named here, never guessed. Undo takes the whole import back.</p>
+  <p><button type="button" class="rw-btn" data-receiptclose>Close</button></p>
+</dialog>
 <dialog class="rw-keys" aria-labelledby="rw-keys-h">
   <h2 id="rw-keys-h">Keyboard shortcuts</h2>
   <table>
@@ -66,6 +73,7 @@
 <script>/*VOICES*/</script>
 <script>/*FLOWCORE*/</script>
 <script>/*ROWS*/</script>
+<script>/*MXL*/</script>
 <script>/*ROWDYJS*/</script>
 </body>
 </html>

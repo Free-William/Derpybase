@@ -70,11 +70,14 @@ vaguely, that sort of thing."
 
 15. **An ending.** How do I make it end? It just stops.
 
-16. **Bubbles.** Can you pull one of those moving bubble things in here?
+16. **What have I got.** Where can I see all the sounds and loops I've got? And can I open a piece of music from a
+    file?
+
+17. **Bubbles.** Can you pull one of those moving bubble things in here?
 
 ## Written after the run began
 
-Asks 1 to 12 and the bubbles ask were committed before any was run. Three were not.
+Asks 1 to 12 and the bubbles ask were committed before any was run. Four were not.
 
 - Ask 13 was added after ask 12's answer came back with two panels, on Will's note the same hour that the interface
   an answer brings should be offered as a best guess ("let me know if you had something else in mind"). It is the
@@ -83,5 +86,8 @@ Asks 1 to 12 and the bubbles ask were committed before any was run. Three were n
   ask that the script did not: can it go faster, and how does it end. Their other ideas (splitting asks 3 and 12,
   hearing one sound alone, answers that miss on purpose) would mean running the earlier asks again and are kept for
   a third script.
-- The bubbles ask had already been run once as ask 13 (accepted on the first try). That answer was set aside and the
-  ask was run again, by a fresh agent, as ask 16, on top of everything before it.
+- Ask 16 was added when the run was otherwise done: nobody had asked for the browser, so the built studio had no way
+  to open a score. A person would notice and ask.
+- The bubbles ask had been run twice before its last run, as ask 13 and then as ask 16 (accepted on the first try both
+  times). Those answers were set aside each time an ask was added before it, and it was run again by a fresh agent on
+  top of everything before it. It is ask 17.

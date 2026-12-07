@@ -209,6 +209,7 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
     else:
         say("  found your link: %s" % link)
     bus = S.FolderBus(link)
+    Path(derpy_home).mkdir(parents=True, exist_ok=True)   # the cursor lives here; a fresh home may not exist yet
     state = str(Path(derpy_home) / "link-state.json")
     f = S.fold(bus.entries())
     root = f.app.get("root_writer", "will")

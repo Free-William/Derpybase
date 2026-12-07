@@ -25,6 +25,9 @@ from datetime import datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.environ.get("DERPY_APPROVAL_ROWS", os.path.join(HERE, "rows"))
+# The replay ledger lives with the rows, in the box's protected folder. No command line or caller picks it: a ledger the
+# caller could choose is a ledger the caller could make fresh, and then one signed token would run again and again.
+LEDGER = os.path.join(ROWS, "ledger", "used.csv")
 VERSION = "derpy-approve/1"
 PREFIX = "derpy-approval:"
 MAX_HOURS = 24
@@ -283,20 +286,28 @@ def guarded(cmd):
     return None
 
 
-RUN_RE = re.compile(r"^\s*(?:python3?|py)\s+\S*approvals\.py\s+run\s+(\S+)\s*$")
+RUN_RE = re.compile(r"^\s*(?:python3?|py)\s+(\S*approvals\.py)\s+run\s+(\S+)\s*$")
+# Any other way of reaching the approval runner: extra options, an env prefix, a pipe, a copy imported as a module.
+RUNNER_RE = re.compile(r"approvals\.py['\"]?\s+run\b|\b(import|from)\s+approvals\b|__import__\(\s*['\"]approvals|runpy")
 
 
-def hook_decision(call, box, ledger, at=None):
+def hook_decision(call, box, ledger=None, at=None):
     """(allow, reason) for one Claude Code tool call. Only Bash is guarded here."""
     if call.get("tool_name") != "Bash": return True, ""
     cmd = (call.get("tool_input") or {}).get("command", "")
     m = RUN_RE.match(cmd)
     if m:
+        script = os.path.join(call.get("cwd") or os.getcwd(), m.group(1).replace("\\", os.sep))
+        if os.path.realpath(script) != os.path.realpath(__file__):   # a copy could run anything once the hook said yes
+            return False, "approval refused: run the box's own approvals.py, not a copy"
         try:
-            req = check(load_token(m.group(1)), box=box, at=at, ledger=ledger)
+            req = check(load_token(m.group(2)), box=box, at=at, ledger=ledger or LEDGER)
         except Refused as e:
             return False, f"approval refused: {e}"
         return True, f"approved by {req['owner']} ({req['verb']} {req['target']}): runs exactly {req['cmd']}"
+    if RUNNER_RE.search(cmd):
+        return False, ("an approval runs only as the bare line: python approvals.py run TOKEN, with nothing added "
+                       "(no options, no other commands, no environment settings)")
     g = guarded(cmd)
     if g:
         return False, (f"'{g['what']}' needs the owner's signed approval. Ask for one with approvals.py request, "
@@ -414,11 +425,8 @@ def main(argv=None):
     r.add_argument("--by", required=True); r.add_argument("--hours", type=float, default=1.0)
     r.add_argument("--param", action="append", default=[], help="k=v, shown on the page")
     v = sub.add_parser("verify"); v.add_argument("token"); v.add_argument("--box", default=os.environ.get("DERPY_BOX"))
-    v.add_argument("--ledger", default=os.environ.get("DERPY_APPROVAL_LEDGER"))
-    u = sub.add_parser("run"); u.add_argument("token")   # the box's name comes only from its environment (DERPY_BOX)
-    u.add_argument("--ledger", default=os.environ.get("DERPY_APPROVAL_LEDGER", os.path.join(HERE, "used.csv")))
+    u = sub.add_parser("run"); u.add_argument("token")   # the box's name comes only from its environment; the ledger is LEDGER
     h = sub.add_parser("hook"); h.add_argument("--box", default=os.environ.get("DERPY_BOX"))
-    h.add_argument("--ledger", default=os.environ.get("DERPY_APPROVAL_LEDGER", os.path.join(HERE, "used.csv")))
     bp = sub.add_parser("build-page"); bp.add_argument("--rp-id", default="derpybase.org"); bp.add_argument("--out", required=True)
     nb = sub.add_parser("new-box"); nb.add_argument("--box", required=True); nb.add_argument("--owner", required=True)
     fe = sub.add_parser("fetch"); fe.add_argument("--box", required=True); fe.add_argument("--into", required=True)
@@ -437,15 +445,15 @@ def main(argv=None):
         print(render(req)); print(request_link(req)); return 0
     if a.cmd == "verify":
         try:
-            req = check(load_token(a.token), box=a.box, ledger=a.ledger)
+            req = check(load_token(a.token), box=a.box, ledger=LEDGER)
         except Refused as e:
             print("REFUSED:", e); return 1
         print("OK:", req["owner"], "approved", render(req), "| id", req["id"], "| expires", req["expires"]); return 0
     if a.cmd == "run":
         if rest: print("REFUSED: run takes only the token; it runs exactly the command the owner approved"); return 2
         try:
-            req = check(load_token(a.token), box=os.environ.get("DERPY_BOX"), ledger=a.ledger)
-            consume(a.ledger, req)
+            req = check(load_token(a.token), box=os.environ.get("DERPY_BOX"), ledger=LEDGER)
+            consume(LEDGER, req)
         except Refused as e:
             print("REFUSED:", e); return 1
         print(f"approved by {req['owner']}: {render(req)}: {req['cmd']}", file=sys.stderr)
@@ -458,7 +466,7 @@ def main(argv=None):
             call = json.load(sys.stdin)
         except json.JSONDecodeError:
             print("approval hook: unreadable tool call", file=sys.stderr); return 2
-        ok, why = hook_decision(call, a.box, a.ledger)
+        ok, why = hook_decision(call, a.box)
         if not ok: print(why, file=sys.stderr); return 2
         return 0
     if a.cmd == "build-page":

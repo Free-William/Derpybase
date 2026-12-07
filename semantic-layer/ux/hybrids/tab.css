@@ -137,3 +137,8 @@
 @keyframes hsPop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @keyframes hsFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion: reduce){.hstudio *{animation:none!important;transition:none!important}.hstudio .hs-piece.hs-snapin::after{display:none}}
+
+/* Present (studio.js present()): only the title, the tools and the picture stay */
+.hstudio.hs-presenting>:is(.hs-forms,.hs-ask,.hs-hint),.hstudio.hs-presenting .hs-board>:not(.hs-head),.hstudio.hs-presenting .hs-side,.hstudio.hs-presenting .hs-back{display:none}
+.hstudio.hs-presenting .hs-main{grid-template-columns:minmax(0,1fr)}
+.hstudio.hs-presenting .hs-title{font-size:20px}

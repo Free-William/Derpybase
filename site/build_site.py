@@ -8,10 +8,14 @@ Nothing on the landing page is typed twice:
     the same list Studio's view picker reads;
   - the evidence figures come from site/evidence.json, which `python3 site/evidence.py` writes by running
     the suites and recording what they printed, with the commit they ran on.
+    The build refuses figures measured on an older tree: anything under semantic-layer/ or kernel/ that changed
+    since that commit makes them stale, except the paths in site/evidence_scope.csv, which nothing under test
+    loads (site/test_evidence_scope.py checks that).
 The Studio pages themselves are copied as committed (they are rebuilt from the store by their bridges).
 
 Run from the repository root:   python3 site/build_site.py [out_dir]     (needs node on PATH)
 """
+import csv
 import html
 import json
 import os
@@ -93,9 +97,18 @@ def hero_html():
     return '<img src="images/semantic-motion-ai-builds.gif" alt="An AI pointer builds a dashboard tile in Studio from a typed request.">'
 
 
+def scope():
+    """Paths under semantic-layer/ and kernel/ that no suite and no page builder loads (site/evidence_scope.csv).
+    A change to one of them cannot change a suite's result, so it does not make the figures stale.
+    site/test_evidence_scope.py fails if anything under test starts loading one."""
+    with open(os.path.join(ROOT, "site", "evidence_scope.csv"), encoding="utf-8", newline="") as f:
+        return [r["path"] for r in csv.DictReader(f)]
+
+
 def stale(ev):
     """The figures describe the page only if nothing they tested changed since the commit they ran on."""
-    p = subprocess.run(["git", "diff", "--quiet", ev["commit"], "HEAD", "--", "semantic-layer", "kernel"], cwd=ROOT)
+    spec = ["semantic-layer", "kernel"] + [":(exclude,glob)" + p for p in scope()]
+    p = subprocess.run(["git", "diff", "--quiet", ev["commit"], "HEAD", "--"] + spec, cwd=ROOT)
     return p.returncode != 0
 
 
@@ -104,7 +117,7 @@ def main(out):
     ev = json.load(open(os.path.join(ROOT, "site", "evidence.json"), encoding="utf-8"))
     if stale(ev) and "--allow-stale" not in sys.argv:
         sys.exit(f"site/evidence.json was measured at {ev['commit'][:7]}, and semantic-layer/ or kernel/ changed since "
-                 "(or that commit isn't in this checkout): re-run python3 site/evidence.py")
+                 "outside site/evidence_scope.csv (or that commit isn't in this checkout): re-run python3 site/evidence.py")
     page = (src.replace("<!--NATIVE-->", (nt := native_table(native()))[0]).replace('>Show all</button>', f' data-all="Show all {nt[1]}">Show all {nt[1]}</button>').replace("<!--EVIDENCE-->", evidence_html(ev)).replace("<!--HERO-->", hero_html()))
     for marker in ("<!--NATIVE-->", "<!--EVIDENCE-->", "<!--HERO-->"):
         assert marker not in page, marker

@@ -22,6 +22,6 @@ function open(id){ const S = SONGS.find(s => s.song === id); if (!S) return {ok:
   const r = LOFT.propose(ops(S), 'Song: ' + S.title); if (r.ok){ LOFT.seek && LOFT.seek(0); LOFT.say && LOFT.say(S.title + ' is the song now: ' + S.about + '. Undo brings the last one back.'); } else LOFT.toast && LOFT.toast(S.title + ' did not open: ' + r.why[0]); return r; }
 // the Browser's list of songs: one button each
 function list(){ const h = LOFT.h, box = h('div.br-songs', {role: 'group', 'aria-label': 'Songs'}, h('b', {text: 'Songs'}));
-  SONGS.forEach(S => box.appendChild(h('button.br-song', {type: 'button', 'data-song': S.song, title: S.about + '. Swaps the song\'s rows in as one edit', onclick: () => open(S.song)}, S.title))); return box; }
+  SONGS.forEach(S => box.appendChild(h('button.br-song', {type: 'button', 'data-song': S.song, title: S.about + '. Swaps the song\'s rows in as one edit', onclick: () => open(S.song)}, S.title, LOFT.credits && LOFT.credits.by(S.song) ? h('small', {text: 'by ' + LOFT.credits.by(S.song).artist}) : null))); if (LOFT.credits) box.appendChild(LOFT.credits.ask()); return box; }
 LOFT.songs = {all: SONGS, ops, open, list};
 })();

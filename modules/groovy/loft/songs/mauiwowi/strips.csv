@@ -1,0 +1,16 @@
+strip,name,kind,color,order,level,pan,mute,solo,low,mid,high
+keys,Keys,channel,#b8401f,1,0.48,0.0,0,0,0,0,0
+bass,Bass,channel,#9a5a00,2,0.32,0.0,0,0,0,0,0
+guitar,guitar,channel,#7d6a00,3,0.4,0.0,0,0,0,0,0
+keys_2,Keys #2,channel,#2e7a3c,4,0.8,0.0,0,0,0,0,0
+hat,Hat,channel,#1f7a70,5,0.2,0.0,0,0,0,0,0
+wood,Wood,channel,#2a6f9e,6,0.16,0.0,0,0,0,0,0
+snare,Snare,channel,#4b3fd1,7,0.26,0.0,0,0,0,0,0
+kick,Kick,channel,#5b45c9,8,0.16,0.0,0,0,0,0,0
+crash,Crash,channel,#93378a,9,0.12,0.0,0,0,0,0,0
+lead,Lead,channel,#bd2f63,10,0.48,0.0,0,0,0,0,0
+ride,Ride,channel,#8a6d1f,11,0.16,0.0,0,0,0,0,0
+snare_2,Snare #2,channel,#5a6b2a,12,0.24,0.0,0,0,0,0,0
+kick_2,Kick #2,channel,#b8401f,13,0.36,0.0,0,0,0,0,0
+wood_2,Wood #2,channel,#9a5a00,14,0.3,0.0,0,0,0,0,0
+master,Master,master,#33333c,15,1,0,0,0,0,0,0

@@ -90,6 +90,38 @@ const b64 = f => fs.readFileSync(f).toString('base64');
   for (const [x, re, w] of [['<score-timewise/>', /timewise/, 'a timewise score'], ['<nope>', /well-formed/, 'broken XML'], ['<html/>', /not a MusicXML/, 'not a score']]){
     const r = await p.evaluate(x => ROWDY_MXL.read(x, ROWDY.rows()), x); ok(r.bad && re.test(r.bad[0]), `${w} is refused in words`, r.bad); }
 
+  // ---- meaning kept across entry points (Web ChatGPT's release review, 12-06): what plays is what comes out
+  const smf = t => Buffer.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, (t.length >>> 24) & 255, (t.length >>> 16) & 255, (t.length >>> 8) & 255, t.length & 255, ...t]);
+  const vlq = n => { const a = [n & 127]; while (n >>= 7) a.unshift((n & 127) | 128); return a; };
+  const mid = (bytes, name) => p.evaluate(async ([d, name]) => { const bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const r = ROWDY_MXL.readMidi(u.buffer, JSON.parse(JSON.stringify(ROWDY.rows())), name); return r.bad ? {bad: r.bad} : {T: r.T, receipt: r.receipt, bpm: r.bpm}; }, [bytes.toString('base64'), name]);
+  // a second import uses the first song's rows as templates, as the page does; a kind the first lacked must not break it
+  const seq = await p.evaluate(async ([a, b]) => { const u = d => { const bin = atob(d), x = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) x[i] = bin.charCodeAt(i); return x.buffer; };
+    const out = []; for (const [f, g] of [[a, b], [b, a]]){ const one = ROWDY_MXL.readMidi(u(f), JSON.parse(JSON.stringify(ROWDY.rows())), '1.mid'); let two;
+      try { two = ROWDY_MXL.readMidi(u(g), one.T, '2.mid'); } catch (e) { two = {bad: [String(e.message)]}; }
+      out.push({first: one.T.channels.map(c => c.kind).join(), bad: two.bad || null, rules: two.T ? ROWDY.problems(two.T) : null, kinds: two.T ? [...new Set(two.T.channels.map(c => c.kind))].join() : ''}); }
+    return out; }, [b64(path.join(HERE, 'corpus', 'midi', 'odd-notes.mid')), b64(path.join(HERE, 'corpus', 'midi', 'gm-full-kit.mid'))]);
+  ok(seq[0].first === 'chords' && !seq[0].bad && seq[0].rules && !seq[0].rules.length && /drum/.test(seq[0].kinds), 'a drum file imports after a chords-only song (no channel to copy from)', seq[0]);
+  ok(!seq[1].bad && seq[1].rules && !seq[1].rules.length && /chords/.test(seq[1].kinds), 'and a chords file imports after a drums-only song', seq[1]);
+  // bar 1: two 32nd C4 hits (one note, ratchet 2); bar 2: one C4 sixteenth. They differ only in ratchet: two patterns.
+  const alt = await mid(smf([0, 0x90, 60, 100, 60, 0x80, 60, 0, 0, 0x90, 60, 100, 60, 0x80, 60, 0, ...vlq(1800), 0x90, 60, 100, 120, 0x80, 60, 0, 0, 255, 47, 0]), 'alt.mid');
+  const hits = alt.T ? alt.T.song.flatMap(x => Array(+x.bars).fill(x.pattern)).map(pid => alt.T.notes.filter(x => x.pattern === pid).reduce((a, x) => a + +x.ratchet, 0)) : [];
+  ok(hits.join() === '2,1', 'bars that differ only in ratchet stay two patterns: 2 hits, then 1 (no extra hit)', hits);
+  const fast = await mid(smf([0, 255, 81, 3, 3, 13, 64, 0, 0x90, 60, 100, 120, 0x80, 60, 0, 0, 255, 47, 0]), '300.mid');
+  ok(fast.T && fast.bpm === 240 && fast.T.effects.find(e => e.param === 'bpm').value === '240' && why(fast, /300 bpm/), 'a 300 bpm file says it plays at 240, and the summary has the tempo that plays', fast.bpm);
+  // export: the pitch that plays (semi), what MusicXML can't hold named, and each drum still itself
+  const xo = await p.evaluate(() => { const R = JSON.parse(JSON.stringify(ROWDY.rows())), pat = R.patterns[0].pattern;
+    R.song = [{order: '1', pattern: pat, bars: '1', label: 'w'}]; R.notes = [{pattern: pat, channel: 'lead', step: '0', pitch: 'C4', velocity: '.8', semi: '12', gate: '8', chance: '1', ratchet: '2'}];
+    const lost = [], x = ROWDY_MXL.write(R, R.song, 'w', lost); const back = ROWDY_MXL.read(x, R);
+    return {pitches: [...x.matchAll(/<pitch>(.*?)<\/pitch>/g)].map(m => m[1]), lost: lost.map(r => r.what + ' ' + r.why), backPitch: back.T && back.T.notes[0].pitch}; });
+  ok(xo.pitches.length === 1 && /<step>C<\/step><octave>5<\/octave>/.test(xo.pitches[0]) && xo.backPitch === 'C5', 'a C4 played 12 semitones up is written as C5', xo);
+  ok(xo.lost.some(w => /ratchet/.test(w)), 'a ratchet MusicXML can\'t hold is named on the export receipt, not dropped silently', xo.lost);
+  const kx = await p.evaluate(d => { const bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const k = ROWDY_MXL.readMidi(u.buffer, JSON.parse(JSON.stringify(ROWDY.rows())), 'kit.mid'), x = ROWDY_MXL.write(k.T, k.T.song, 'kit'), back = ROWDY_MXL.read(x, k.T);
+    const sounds = T => T.channels.filter(c => c.kind === 'drum').map(c => c.sound).sort().join();
+    return {in: sounds(k.T), back: back.T ? sounds(back.T) : String(back.bad)}; }, b64(path.join(HERE, 'corpus', 'midi', 'gm-full-kit.mid')));
+  ok(kx.in === kx.back && /tom_low/.test(kx.back) && /cowbell/.test(kx.back) && /ride/.test(kx.back), 'the General MIDI kit through MusicXML and back: toms stay toms, cowbell a cowbell, ride a ride', kx);
+
   // ---- as a person: the Export menu, a file, the receipt, Undo
   const before = await p.evaluate(() => ROWDY.rows().notes.length);
   await p.click('[data-act="xmenu"]'); ok(await p.isVisible('[data-act="xscore"]') && await p.isVisible('[data-act="xmxl"]'), 'the Export menu offers sheet music and MIDI import and MusicXML export');

@@ -52,6 +52,15 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+# An AI agent's shell, or anything without a person at a terminal: ask nothing, and start Derpy Home in the
+# background at the end instead of holding this shell open (Habitat 1000, the Grandma Gate).
+AGENT="${DERPY_AGENT:-}"
+for v in CLAUDECODE CODEX_SANDBOX CODEX_SANDBOX_NETWORK_DISABLED GEMINI_CLI ANTIGRAVITY_AGENT CURSOR_AGENT; do
+  eval "[ -n \"\${$v:-}\" ]" && AGENT=1
+done
+if ! [ -r /dev/tty ] || ! (: </dev/tty) 2>/dev/null; then AGENT=1; fi
+[ -n "$AGENT" ] && YES=1
+
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
   O="$(printf '\033[38;5;208m')"; G="$(printf '\033[32m')"; R="$(printf '\033[31m')"; B="$(printf '\033[1m')"
   D="$(printf '\033[2m')"; P="$(printf '\033[38;5;99m')"; X="$(printf '\033[0m')"
@@ -255,7 +264,11 @@ $G$B  All set!$X  ${O}(=^･ω･^)ﾉ$X
 EOF
 [ -z "$ONPATH" ] && note "In this terminal, run it as $BIN/derpy (or open a new terminal first)."
 
-if [ -n "$OPEN" ] && [ -z "${CI:-}" ]; then
+if [ -n "$AGENT" ] && [ -z "${CI:-}" ]; then
+  say ""
+  "$BIN/derpy" start || note "Derpy Home didn't start by itself: derpy start tries again"
+  note "Next: derpy connect links this computer with your others; derpy agents says which app, folder and mode to use."
+elif [ -n "$OPEN" ] && [ -z "${CI:-}" ]; then
   if ask "Open Derpy Home now?" y; then
     say ""
     say "  ${B}This window will keep Derpy Home running.${X} Leave it open while you use it; close it when you're done."

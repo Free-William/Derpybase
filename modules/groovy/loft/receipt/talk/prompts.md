@@ -10,8 +10,8 @@ like a person who is not sure what a studio needs. They ask, look at what came b
 ## What is the same
 
 The rules of the run are the first script's, word for word: a fresh agent per ask, rows only, through the page's own
-gate, in order, each on top of the last, refusals kept, nothing fixed by hand afterwards. The start is the same empty
-studio ([`../empty/`](../empty/)). The first run is kept as it is, beside this one.
+gate, in order, each on top of the last, refusals kept, nothing fixed by hand afterwards. The start is the first run's
+empty studio with its music panels taken out ([`empty/`](empty/)). The first run is kept as it is, beside this one.
 
 ## What is different
 
@@ -63,4 +63,25 @@ vaguely, that sort of thing."
 12. **Where does the sound go.** I've lost track of what's plugged into what. Can I see where the sound goes? And
     some charts of the whole song would be nice.
 
-13. **Bubbles.** Can you pull one of those moving bubble things in here?
+13. **Not that one.** The charts are great. The plugged-in picture is more than I wanted though, I only wanted to
+    check the drums go through the room. Can you take that one away again?
+
+14. **Faster.** Can the whole thing go a bit faster? It drags.
+
+15. **An ending.** How do I make it end? It just stops.
+
+16. **Bubbles.** Can you pull one of those moving bubble things in here?
+
+## Written after the run began
+
+Asks 1 to 12 and the bubbles ask were committed before any was run. Three were not.
+
+- Ask 13 was added after ask 12's answer came back with two panels, on Will's note the same hour that the interface
+  an answer brings should be offered as a best guess ("let me know if you had something else in mind"). It is the
+  person saying they had something else in mind.
+- Asks 14 and 15 came from the team, who read the draft while it ran (Habitat 584) and named what a beginner would
+  ask that the script did not: can it go faster, and how does it end. Their other ideas (splitting asks 3 and 12,
+  hearing one sound alone, answers that miss on purpose) would mean running the earlier asks again and are kept for
+  a third script.
+- The bubbles ask had already been run once as ask 13 (accepted on the first try). That answer was set aside and the
+  ask was run again, by a fresh agent, as ask 16, on top of everything before it.

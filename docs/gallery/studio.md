@@ -2,7 +2,7 @@
 
 The semantic layer and the dashboards, charts and views drawn on it. 40 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Energy flow with loops](#energy-flow-with-loops) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year)
+[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces-a-measure-fits-or-is-refused-with-a-reason) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links-a-field-lights-the-tiles-it-feeds) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys-one-dot-per-person) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Energy flow with loops](#energy-flow-with-loops) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year)
 
 ## Game feel: a filter you can watch and hear
 
@@ -100,7 +100,7 @@ Built with: Studio: typed words, read by the rule-based planner.
 
 Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
 
-## Snap pieces
+## Snap pieces: a measure fits, or is refused with a reason
 
 <img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty.">
 
@@ -148,7 +148,7 @@ Built with: Studio: the Build tab.
 
 Read more: [Snap pieces (`snap.js`, `snap.css`): Pull lines and Member's attributes (pull.js)](../../semantic-layer/ux/snap/README.md#pull-lines-and-members-attributes-pulljs) · added 2026-12-03
 
-## Hover links
+## Hover links: a field lights the tiles it feeds
 
 <img src="../images/semantic-motion-hover-links.gif" width="720" alt="Hovering a field draws lines to every dashboard tile that uses it, and the tiles that don't use it dim.">
 
@@ -196,7 +196,7 @@ Built with: An explainer page, drawn from the Studio sample. Also built from pie
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
-## Patient journeys
+## Patient journeys: one dot per person
 
 <img src="../images/patient-journeys.gif" width="720" alt="Dots leave home through five ways in, fill the ER, switch to swim-lanes by way in, follow one early step-down back to the ER, and end on the day-30 card.">
 

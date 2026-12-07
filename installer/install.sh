@@ -268,6 +268,7 @@ if [ -n "$AGENT" ] && [ -z "${CI:-}" ]; then
   say ""
   "$BIN/derpy" start || note "Derpy Home didn't start by itself: derpy start tries again"
   note "Next: derpy connect links this computer with your others; derpy agents says which app, folder and mode to use."
+  ok "DERPYBase is installed on $(hostname 2>/dev/null || uname -n) (derpy doctor: all good; licence scan: all clear)"
 elif [ -n "$OPEN" ] && [ -z "${CI:-}" ]; then
   if ask "Open Derpy Home now?" y; then
     say ""

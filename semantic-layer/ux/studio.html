@@ -3303,8 +3303,10 @@ body[data-feel-look=musictoy]{background-image:radial-gradient(circle at 20px 20
 .feel-st.on{border-color:var(--accent,#4b3fd1);box-shadow:inset 0 0 0 1px var(--accent,#4b3fd1)}
 .feel-st input{margin:2px 0 0;accent-color:var(--accent,#4b3fd1)}
 .feel-st small{display:block;color:var(--muted,#6b6b74);font-size:11px;line-height:1.25}
-body[data-density=compact]{zoom:.93}
-body[data-density=roomy]{zoom:1.12}
+/* spacing: a style's density tightens or opens the chrome around the work (bars and chips), never the chart itself,
+   because charts measure their own boxes (a page-wide zoom squashed the map) */
+body[data-density=compact] :is(.bar,.vctl,#adbar .adh) button{padding-top:2px;padding-bottom:2px}
+body[data-density=roomy] :is(.bar,.vctl,#adbar .adh) button{padding-top:6px;padding-bottom:6px}
 /* Ledger: green-bar rows on every data table */
 [data-feel-look=ledger] :is(table.res,.dv-table,.dv-xtt) tbody tr:nth-child(even) td{background:var(--f-panel2)}
 [data-feel-look=ledger] :is(table.res,.dv-table,.dv-xtt) td{border-bottom:1px solid var(--f-line2)}

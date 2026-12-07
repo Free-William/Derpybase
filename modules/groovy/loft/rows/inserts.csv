@@ -1,0 +1,10 @@
+strip,slot,unit,on
+drums,1,drive,1
+bass,1,filter,1
+keys,1,chorus,1
+keys,2,delay,1
+pad,1,chorus,1
+pad,2,reverb,0
+echo,1,delay,1
+room,1,reverb,1
+master,1,limit,1

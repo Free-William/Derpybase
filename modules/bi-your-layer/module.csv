@@ -6,10 +6,10 @@ title,"Your semantic layer in, a better one and a dashboard out"
 for,"Import a team's Tableau data source or Power BI model, see it as pictures, enrich it, build a dashboard, and save a workbook or project the tool opens"
 needs,tableau powerbi
 python,
-depends,bi-improve pbi-improve bi-three-ways
+depends,bi-improve pbi-improve bi-three-ways bi-blend bi-roundtrip
 core_contract,merge-5
 licence,Apache-2.0
-panel,"your_layer.html|Your semantic layer, made more useful|BI module · Tableau and Power BI"
+panel,
 command,"python modules/bi-your-layer/your_layer.py build OUT && python modules/bi-your-layer/make_page.py OUT"
 tests,"node modules/bi-your-layer/test_your_layer.js OUT; node modules/bi-your-layer/test_twin.js OUT 40; node modules/bi-your-layer/mutations.js OUT"
 status_design,proposed

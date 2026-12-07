@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Groovy Loft: how its first rows were made (run once; the rows are edited by hand and by the page after that).
+"""Groovy: how its first rows were made (run once; the rows are edited by hand and by the page after that).
 
     python3 modules/groovy/loft/seed.py            -> modules/groovy/loft/rows/*.csv
 
-It reads Groovy's own rows (../rows) and writes the Loft's tables beside them: two more channels played by sampler
+It reads Groovy's own rows (../rows) and writes the studio's tables beside them: two more channels played by sampler
 instruments, two more patterns, a 32-bar arrangement of clips, a mixer of strips with group and send buses joined by
 route rows, insert effects, instruments whose samples are recipes of partials, a tall table of every dial's value and
 the control rows the panels are drawn from. Running it again overwrites hand edits, so it refuses unless --force.
@@ -32,7 +32,7 @@ def write(name, cols, rows):
 
 def main():
     if os.path.exists(os.path.join(OUT, 'clips.csv')) and '--force' not in sys.argv:
-        raise SystemExit('rows/ already holds the Loft\'s rows; --force overwrites them (and any edits made by hand)')
+        raise SystemExit('rows/ already holds the studio\'s rows; --force overwrites them (and any edits made by hand)')
     os.makedirs(OUT, exist_ok=True)
     notes, mixer = base('notes'), {r['channel']: r for r in base('mixer')}
     chan = base('channels')

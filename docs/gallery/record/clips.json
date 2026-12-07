@@ -2045,8 +2045,8 @@
    ]
   ]
  },
- "rowdy": {
-  "page": "modules/rowdy/rowdy.html",
+ "groovy": {
+  "page": "modules/groovy/groovy.html",
   "w": 1200,
   "h": 750,
   "pre": [

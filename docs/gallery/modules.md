@@ -2,19 +2,19 @@
 
 Starters and modules: doorways in, and where DERPYBase runs. 11 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Rowdy: beats as rows](#rowdy-a-beat-maker-whose-song-is-rows) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
 
-## Rowdy: a beat maker whose song is rows
+## Groovy: a beat maker whose song is rows
 
-<img src="../images/rowdy.gif" width="720" alt="The Groove pattern plays while a ball per channel arcs from hit to hit. Two lead notes and a clap are clicked in, the toy switches from looping the pattern to playing the song, and the notes table at the bottom of the page shows the same song as rows, now 141 of them.">
+<img src="../images/groovy.gif" width="720" alt="The Groove pattern plays while a ball per channel arcs from hit to hit. Two lead notes and a clap are clicked in, the toy switches from looping the pattern to playing the song, and the notes table at the bottom of the page shows the same song as rows, now 141 of them.">
 
 **The Groove pattern plays while a ball per channel arcs from hit to hit. Two lead notes and a clap are clicked in, the toy switches from looping the pattern to playing the song, and the notes table at the bottom of the page shows the same song as rows, now 141 of them.**
 
-Rowdy is a step sequencer, piano roll, mixer and song timeline where every sound, channel, dial, pattern, note and song section is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay from empty come from the data. The sounds are synthesised in the browser from Studio's own voices, with no samples, and sound stays off until you turn it on. It was built from one prompt and then eight more, all committed before any build.
+Groovy is a step sequencer, piano roll, mixer and song timeline where every sound, channel, dial, pattern, note and song section is a row in a CSV table, and the page is drawn from those rows. Each edit appends rows, so undo, redo and a replay from empty come from the data. The sounds are synthesised in the browser from Studio's own voices, with no samples, and sound stays off until you turn it on. It was built from one prompt and then eight more, all committed before any build.
 
-Built with: Rowdy's own page (modules/rowdy), drawn from its CSV rows.
+Built with: Groovy's own page (modules/groovy), drawn from its CSV rows.
 
-Read more: [Rowdy: beats made of rows](../../modules/rowdy/README.md) · added 2026-12-07
+Read more: [Groovy: beats made of rows](../../modules/groovy/README.md) · added 2026-12-07
 
 ## Same total, different people, built from a sentence
 

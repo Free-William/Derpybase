@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-07T06:57Z from commit `61e4b2c1` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-07T06:58Z from commit `ca59ba15` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 d71d7bba14779570be6e667349afff30cf6fac116009261172ab27a5e188f7f2  AGENTS.md
-1a2b9d19f9291f889168200c7c7fbeca85dd1a747e1e955fef835572d9782152  README.md
+6281ffda2c752ee3e724595b1fe20ddab0a5d1510e3c1d6881b212de6db18229  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 65e4bd7fa568c5997b9914a224343a873999969aab930085506c52364fbf1c66  STATUS.md
@@ -272,11 +272,11 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 *[Groovy](modules/groovy/README.md) was built from one prompt, then eight more, [all written down before any build](modules/groovy/receipt/prompts.md). It opens sheet music (MusicXML) and MIDI files, and what doesn't fit is held and listed on a receipt, never guessed. It also plays [inside Tableau and Power BI](https://github.com/Free-William/Derpybase/pull/105) from the host's own rows: in Power BI Desktop 2.160 and Tableau Desktop 2026.3 it played with sound after a click and kept playing through a filter. Sound in the Power BI service hasn't been tested.*
 
-**Then it grew into a studio, and prompts built a song in it.** Groovy Loft takes the same idea as far as one pass would go: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. Built again from a plain studio, eight prompts each proposed only rows, the page's own rules accepted all eight on the first try, 360 rows in all, and the result is a 32-bar song with its whole studio setup.
+**Then it grew into a studio, and prompts built a song in it.** The Groovy studio takes the same idea as far as one pass would go: an arrangement of clips on tracks, a mixer with buses and routing, a sampler and song charts, all drawn from 21 CSV tables. Built again from a plain studio, eight prompts each proposed only rows, the page's own rules accepted all eight on the first try, 360 rows in all, and the result is a 32-bar song with its whole studio setup.
 
-<a href="docs/gallery/modules.md#groovy-loft-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows"><img align="right" width="176" height="110" src="docs/gallery/thumbs/groovy-loft.gif" alt="Groovy Loft: a plain studio, a kit of rows, eight prompts landing as rows, then a clip, a fader, a dial and a route worked by hand."></a>
+<a href="docs/gallery/modules.md#the-groovy-studio-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows"><img align="right" width="176" height="110" src="docs/gallery/thumbs/groovy-loft.gif" alt="The Groovy studio: a plain studio, a kit of rows, eight prompts landing as rows, then a clip, a fader, a dial and a route worked by hand."></a>
 
-*[Groovy Loft](modules/groovy/loft/README.md), [built again by prompts](modules/groovy/loft/README.md#built-again-by-prompts). The studio's code and the kit of rows were written by hand, the replay shows recorded answers and doesn't call a model, and nobody has listened to the song yet. Every place it asked for a DERPYBase piece and didn't get one is written down as a row.*
+*[The Groovy studio](modules/groovy/loft/README.md), [built again by prompts](modules/groovy/loft/README.md#built-again-by-prompts). The studio's code and the kit of rows were written by hand, the replay shows recorded answers and doesn't call a model, and nobody has listened to the song yet. Every place it asked for a DERPYBase piece and didn't get one is written down as a row.*
 
 <br clear="right">
 
@@ -343,7 +343,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <a href="docs/gallery/team-and-ai.md#the-switchboard-the-village"><img align="right" width="176" height="110" src="docs/gallery/thumbs/switchboard.gif" alt="A night of the team's messages replays over the village of five homes and the square."></a>
 
-**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Groovy](modules/groovy/README.md), [Groovy Loft](modules/groovy/loft/README.md) and Groovy's Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
+**Now on master, and newest:** [your own Tableau or Power BI layer in, a dashboard out](modules/bi-your-layer/README.md), [Groovy](modules/groovy/README.md), [its full studio](modules/groovy/loft/README.md) and its Tableau and Power BI plugins, our charts running [inside Tableau Desktop and Power BI Desktop](modules/bi-plugin/README.md), the [hybrids](semantic-layer/ux/hybrids/), the [switchboard](modules/switchboard/) (the team's talk, work and memory as rows across two machines), the [fleet and Derpy in a box](modules/fleet/), the [core line](tools/core-line/), and blind blends rounds 2 and 3 ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): small blind builds of business apps, where every builder and scorer so far is Claude, so another model family's run is the next test.
 
 **In review, not on master.** Two drafts are far enough along to name. The small helper models ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)) are experiments with their misses kept. Approvals signed from a phone ([PR 107](https://github.com/Free-William/Derpybase/pull/107)) let the owner of a machine approve a risky action with a PIN or a fingerprint, on one shared page that only passes signed approvals, while routine work stays free. Its first outside security review found issues. They are fixed, and it stays switched off for real actions until the re-review is done.
 
@@ -382,7 +382,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
 | Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
-| Make a beat out of rows | [Groovy](modules/groovy/README.md): open `modules/groovy/groovy.html` from disk. Then the whole studio, [Groovy Loft](modules/groovy/loft/README.md): `modules/groovy/loft/loft.html` | 5 min |
+| Make a beat out of rows | [Groovy](modules/groovy/README.md): open `modules/groovy/groovy.html` from disk. Then [the whole studio](modules/groovy/loft/README.md): `modules/groovy/loft/loft.html` | 5 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |

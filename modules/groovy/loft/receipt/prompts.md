@@ -1,4 +1,4 @@
-# Groovy Loft, built by prompts: the prompts, written down first
+# Groovy, built by prompts: the prompts, written down first
 
 Will (2026-12-07): "If we can show it being built by prompts with the UX we'll definitely impress some people."
 
@@ -6,22 +6,22 @@ This file was written and committed before any of these prompts was run. It foll
 ([`../../receipt/prompts.md`](../../receipt/prompts.md)): the words go down first, then fresh agents run them, and
 what came back is kept as it came, refusals included.
 
-Later the same day, before any prompt was run, Will renamed the toy from Rowdy to Groovy. That name is the only word
+Later the same day, before any prompt was run, Will renamed the toy from Rowdy to Groovy. Later still he dropped "Loft" from the studio's name. Those names are the only words
 changed in this file since it was first committed (commit `47649b5`).
 
 ## What is being shown, and what is not
 
-The Loft's code (the store, the rules, the sound engine and the panels) and its first song were built in one session
+The studio's code (the store, the rules, the sound engine and the panels) and its first song were built in one session
 by one agent and three builders working from briefs. That is in the [README](../README.md) and is not what this shows.
 
 This shows the other half: **given that studio, a song and its whole setup can be built by prompts that only ever
-write rows.** The start is an empty studio: Groovy's own sounds, channels, patterns and notes, the Loft's rule rows,
+write rows.** The start is an empty studio: Groovy's own sounds, channels, patterns and notes, the studio's rule rows,
 control rows, effect kinds and panels, one master strip, and nothing else. No tracks, clips, mixer, effects,
 instruments, samples or automation.
 
 ## The rules of the run
 
-1. Each prompt goes to a fresh agent that has never seen the Loft's shipped song. It gets the prompt, the table
+1. Each prompt goes to a fresh agent that has never seen the studio's shipped song. It gets the prompt, the table
    layouts, the rule rows, the studio as the prompts before it left it, and a short harness note saying where to
    write its answer and how to check it.
 2. An agent may only **propose rows**: a list of rows to add, change or remove. It writes no code.
@@ -73,3 +73,10 @@ instruments, samples or automation.
 8. **Movement.** Add automation: the bass filter opens slowly through the opening, closes down in the break and is
    wide open at the drop, then closes at the very end. The pad fades in over the opening and fades out over the
    ending. Then set the loop to the drop.
+
+9. **Bubbles.** Can you pull one of those moving bubble things in here?
+
+Prompt 9 was added after the first eight had run, and written down here before it was run. The words are Will's
+(2026-12-07): he wanted the build to feel less like a march, with a person asking for things as they think of them.
+It is asked of the studio as the eight prompts left it. By then the page could draw a Balls panel, and the note the
+agent reads says so; the panel is not in the studio until a row puts it there.

@@ -1,0 +1,6 @@
+param,kind,label,lo,hi,step,unit,curve,options,tip,order
+target,dial,Target,10,26,0.5,°C,lin,,The temperature this room is held at,1
+fan,slider,Fan,0,100,5,%,lin,,How hard the fan blows,2
+mode,select,Mode,0,2,1,,lin,Eco|Comfort|Away,How the room is run,3
+frost,toggle,Frost guard,0,1,1,,lin,,Never let the room fall below 5 °C,4
+boost,number,Boost,0,120,5,min,lin,,Extra heat for this many minutes,5

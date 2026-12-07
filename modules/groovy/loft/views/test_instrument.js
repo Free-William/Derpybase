@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft's Instrument panel, checked in a real browser on a page built with only this view. Every dial is drawn
+// Groovy's Instrument panel, checked in a real browser on a page built with only this view. Every dial is drawn
 // once from its control row; envelope points, recipe bars, zone flags and key ranges write the rows they stand for
 // (and a bad edit is refused with nothing changed); a partial's row changes the wave; the keyboard plays through the
 // engine and never throws with sound off; a lower cutoff makes the rendered sound duller; undo walks it all back.

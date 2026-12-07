@@ -1,0 +1,18 @@
+check,kind,table,columns,against,limit,severity,message
+end_once,unique,warp,draft|end,,,hold,End {end} of {draft} is threaded twice
+tie_once,unique,tieup,draft|shaft|treadle,,,hold,"Tie-up {shaft}·{treadle} of {draft} is in the rows twice, so every crossing it decides would be counted twice"
+pick_once,unique,treadling,draft|pick,,,hold,Pick {pick} of {draft} is woven twice
+warp_draft,ref,warp,draft,drafts.draft,,hold,"End {end} names a draft, {draft}, that is not in drafts.csv"
+tie_draft,ref,tieup,draft,drafts.draft,,hold,"A tie-up names a draft, {draft}, that is not in drafts.csv"
+pick_draft,ref,treadling,draft,drafts.draft,,hold,"Pick {pick} names a draft, {draft}, that is not in drafts.csv"
+warp_yarn,ref,warp,yarn,yarns.yarn,,hold,"End {end} of {draft} uses a yarn, {yarn}, that is not in yarns.csv"
+pick_yarn,ref,treadling,yarn,yarns.yarn,,hold,"Pick {pick} of {draft} uses a yarn, {yarn}, that is not in yarns.csv"
+end_range,range,warp,end,drafts.ends,,hold,"End {end} is outside {draft}, which has {limit} ends"
+pick_range,range,treadling,pick,drafts.picks,,hold,"Pick {pick} is outside {draft}, which has {limit} picks"
+shaft_range,range,warp,shaft,drafts.shafts,,hold,"End {end} is threaded on shaft {shaft}, but {draft} has {limit} shafts"
+tie_shaft,range,tieup,shaft,drafts.shafts,,hold,Tie-up shaft {shaft} is past the {limit} shafts of {draft}
+tie_treadle,range,tieup,treadle,drafts.treadles,,hold,Tie-up treadle {treadle} is past the {limit} treadles of {draft}
+pick_treadle,range,treadling,treadle,drafts.treadles,,hold,"Pick {pick} presses treadle {treadle}, but {draft} has {limit} treadles"
+every_end,complete,warp,end,drafts.ends,,hold,{draft} has no row for end {end}
+every_pick,complete,treadling,pick,drafts.picks,,hold,{draft} has no row for pick {pick}
+floats,float,cloth,,drafts.max_float,,flag,A {thread} floats over {run} crossings in {draft} (more than {limit}): it would catch on things

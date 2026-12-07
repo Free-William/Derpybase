@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Groovy Loft's build by prompts, checked in a real browser: the Prompts panel shows the prompts as they were written
+// down; replaying them from the empty studio lands each as one edit and ends at exactly the rows the run left
+// (receipt/state); Undo walks the prompts back; proposed rows that break a rule are refused in words and change
+// nothing; the built song sounds; less motion gets no typing.
+// Run: node modules/groovy/loft/views/test_prompts.js
+'use strict';
+const path = require('path'), fs = require('fs'), os = require('os'), {spawnSync} = require('child_process');
+let chromium; try { ({chromium} = require('playwright')); } catch (e) { try { ({chromium} = require('/opt/node22/lib/node_modules/playwright')); } catch (e2) { console.log('SKIP: Playwright is not installed'); process.exit(0); } }
+const LOFTDIR = path.join(__dirname, '..'), RC = path.join(LOFTDIR, 'receipt'), TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'prompts-test-')), PAGE = path.join(TMP, 'loft.html');
+let pass = 0, fail = 0;
+const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAIL ' + name + (detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 600) : '')); } };
+
+(async () => {
+  const built = spawnSync('python3', [path.join(LOFTDIR, 'build.py')], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_OUT: PAGE})});
+  ok(built.status === 0 && fs.existsSync(PAGE), 'the build writes the page with the run inside', built.stdout + built.stderr);
+  if (!fs.existsSync(PAGE)){ console.log(`${pass} passed, ${fail} failed`); process.exit(1); }
+  const words = fs.readFileSync(path.join(RC, 'prompts.md'), 'utf-8').replace(/\s+/g, ' ');
+  const browser = await chromium.launch(), errs = [];
+  const open = async o => { const c = await browser.newContext(o || {viewport: {width: 1440, height: 900}}), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.goto('file://' + PAGE); await p.waitForFunction(() => window.LOFT && document.querySelector('.lf-app[data-ready]')); return p; };
+  let p = await open(); const E = (f, a) => p.evaluate(f, a);
+  const count = () => E(() => { const o = {}; Object.keys(LOFT.COLS).forEach(t => o[t] = LOFT.R[t].length); return o; });
+  const shipped = await count();
+
+  // ---- the panel shows the prompts as written
+  await E(() => LOFT.openPanel('prompts'));
+  const cards = await E(() => [...document.querySelectorAll('.pb-list li')].map(li => ({n: li.dataset.step, title: li.querySelector('h3').textContent, words: li.querySelector('.pb-words').textContent, rows: li.querySelector('.pb-rows').textContent})));
+  ok(cards.length === 8 && cards.every((c, i) => +c.n === i + 1), 'the Prompts panel lists the eight prompts in order', cards.map(c => c.n));
+  ok(cards.every(c => words.includes(c.words)), 'each card shows its prompt word for word as receipt/prompts.md has it', cards.filter(c => !words.includes(c.words)).map(c => c.n));
+  ok(cards.every(c => /accepted on try \d/.test(c.rows) && /^\+ \d+ /.test(c.rows)), 'each card says what rows landed and on which try', cards.map(c => c.rows));
+  ok(await E(() => /not/.test(document.querySelector('.pb-intro .lf-hint').textContent) && /does not call a model/.test(document.querySelector('.pb-intro').textContent)), 'the panel says what the replay is not');
+  const disk = fs.readdirSync(path.join(RC, 'steps')).filter(f => /^\d\d\.json$/.test(f)).map(f => JSON.parse(fs.readFileSync(path.join(RC, 'steps', f), 'utf-8')));
+  ok(disk.length === 8 && disk.every(d => d.ops && d.tries.length && d.tries[d.tries.length - 1].refused === null) && !fs.readdirSync(path.join(RC, 'steps')).some(f => /try/.test(f)), 'every step on disk was accepted, with its tries kept and no try left over');
+
+  // ---- one prompt from the empty studio
+  ok(await E(() => LOFT.build.run({fast: true, to: 1})), 'replaying up to prompt 1 runs');
+  const one = await count();
+  ok(one.strips === 14 && one.routes === 24 && one.tracks === 0 && one.clips === 0 && one.instruments === 0 && one.sounds === shipped.sounds && one.rules === shipped.rules, 'after prompt 1 there is a mixer and still no tracks, clips or instruments', one);
+  ok(await E(() => LOFT.history.head === 1 && LOFT.history.groups[0].label === 'Prompt 1: A mixer'), 'the prompt is one edit, named for the prompt');
+  ok(await E(() => document.querySelectorAll('.pb-done').length === 1 && document.querySelector('.pb-next').dataset.step === '2'), 'the list marks what has landed and what is next');
+
+  // ---- all of them: exactly the rows the run left
+  ok(await E(() => LOFT.build.run({fast: true})), 'replaying all eight runs');
+  const csv = await E(() => { const o = {}; Object.keys(LOFT.COLS).forEach(t => o[t] = LOFT.toCSV(t)); return o; });
+  const differ = Object.keys(csv).filter(t => fs.readFileSync(path.join(RC, 'state', t + '.csv'), 'utf-8') !== csv[t]);
+  ok(!differ.length, 'the replay ends at exactly the rows the run left in receipt/state', differ);
+  ok(await E(() => LOFT.history.head === 8 && LOFT.history.groups.every((g, i) => g.label.indexOf('Prompt ' + (i + 1) + ':') === 0)), 'eight prompts are eight edits');
+  ok(await E(() => LOFT.problems(LOFT.R).length === 0), 'the built studio breaks no rule');
+  const snd = await E(async () => { let n = 0; for (let a = 0; a < 32 * 16; a++) n += LOFT.notesAt(a).length; const b = await LOFT.render({fromBar: 21, toBar: 21, tail: .3}), d = b.getChannelData(0); let s = 0, pk = 0; for (let i = 0; i < d.length; i++){ s += d[i] * d[i]; pk = Math.max(pk, Math.abs(d[i])); } return {n, rms: Math.sqrt(s / d.length), pk}; });
+  ok(snd.n > 1000 && snd.rms > .02 && snd.pk < 1, 'the song the prompts built plays notes and renders real, unclipped sound', snd);
+  const tabs = await E(async () => { const bad = []; for (const t of ['mixer', 'instrument', 'routing', 'insight', 'rows', 'prompts']){ LOFT.openPanel(t); await new Promise(r => setTimeout(r, 250)); if (!document.getElementById('lf-' + t).textContent.trim()) bad.push(t); } return bad; });
+  ok(!tabs.length, 'every panel draws the built studio', tabs);
+
+  // ---- proposed rows are held to the rules: refused in words, nothing changes (the known-bad cases)
+  const refuse = async (ops, says, name) => { const before = JSON.stringify(await count()), r = await E(o => LOFT.propose(o, 'bad'), ops), after = JSON.stringify(await count()); ok(!r.ok && says.test(r.why.join(' ')) && before === after && await E(() => LOFT.history.head === 8), 'a prompt may not ' + name + ': refused in words, nothing changes', r); };
+  await refuse({add: [{table: 'routes', row: {from: 'kick', to: 'nowhere', kind: 'send', amount: '0.2'}}]}, /nowhere/, 'route to a strip that is not there');
+  await refuse({add: [{table: 'clips', row: {clip: 'zz', track: 'kick', pattern: 'groove', bar: '1', bars: '4', mute: '0'}}]}, /overlap/i, 'lay a clip over another');
+  await refuse({add: [{table: 'clips', row: {clip: 'zz', track: 'kick'}}]}, /lacks pattern/, 'leave columns out');
+  await refuse({add: [{table: 'plugins', row: {id: 'x'}}]}, /no table called plugins/, 'invent a table');
+  await refuse({set: [{table: 'strips', where: {strip: 'kick'}, to: {level: '3'}}]}, /level/, 'turn a level past its range');
+  await refuse({remove: [{table: 'strips', where: {strip: 'master'}}]}, /master/, 'remove the master');
+  await refuse({set: [{table: 'strips', where: {strip: 'cowbell'}, to: {level: '.5'}}]}, /no strips row matches/, 'change a row that is not there');
+
+  // ---- Undo walks the prompts back to the empty studio; the shipped song comes back
+  const undone = await E(() => { for (let i = 0; i < 8; i++) LOFT.undo(); const o = {}; Object.keys(LOFT.COLS).forEach(t => o[t] = LOFT.R[t].length); return o; });
+  ok(undone.strips === 1 && undone.clips === 0 && undone.tracks === 0 && undone.automation === 0, 'eight Undos walk back to the empty studio', undone);
+  await E(() => { LOFT.openPanel('prompts'); document.querySelector('[data-run="back"]').click(); });
+  ok(JSON.stringify(await count()) === JSON.stringify(shipped) && await E(() => LOFT.build.at === -1 && !document.querySelector('.pb-done')), 'Back to the shipped song brings the first song back');
+
+  // ---- the typed replay: the prompt arrives before its rows; Stop stops; less motion gets no typing
+  await E(() => { LOFT.build.run({to: 2}); }); await p.waitForTimeout(2300);
+  const mid = await E(() => ({text: document.querySelector('.pb-text').textContent, full: LOFT.build.steps[0].prompt, strips: LOFT.R.strips.length, busy: LOFT.build.busy, shown: !document.querySelector('.pb-bar').hidden}));
+  ok(mid.shown && mid.busy && mid.text.length > 10 && mid.text.length < mid.full.length && mid.full.indexOf(mid.text) === 0 && mid.strips === 1, 'the prompt is typed first, and its rows have not landed yet', mid);
+  await p.waitForFunction(() => LOFT.R.strips.length === 14, null, {timeout: 15000});
+  ok(await E(() => /^\+ \d+ /.test(document.querySelector('.pb-land').textContent) && document.querySelector('.lf-tabs [aria-selected="true"]').dataset.tab === 'mixer'), 'when the rows land the bar says how many and the mixer they drew is shown');
+  await E(() => document.querySelector('.pb-head button').click()); await p.waitForFunction(() => !LOFT.build.busy, null, {timeout: 15000});
+  ok(await E(() => LOFT.build.at === 1 && LOFT.R.tracks.length === 0 && /Stopped/.test(document.querySelector('.pb-n').textContent)), 'Stop stops the replay where it is');
+  await p.context().close(); p = await open({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'});
+  const t0 = Date.now(); await p.evaluate(() => LOFT.build.run()); const took = Date.now() - t0;
+  ok(took < 4000 && await p.evaluate(() => LOFT.build.at === 8 && LOFT.calm() && !document.querySelector('.pb-bar').hidden), 'with less motion asked for the prompts land without typing or waits', took);
+  ok(errs.length === 0, 'no page errors', errs.slice(0, 5));
+  await browser.close(); fs.rmSync(TMP, {recursive: true, force: true});
+  console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error('CRASH', e); process.exit(1); });

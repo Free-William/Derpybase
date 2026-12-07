@@ -180,3 +180,10 @@ body.on-build:not(.adkit)[data-fm-shell="cockpit"] #reswrap table.res tr.tot td{
 body.feel-calm[data-fm-shell] #buildpane{animation:none!important}
 body.feel-calm[data-fm-shell] .shl-h,body.feel-calm[data-fm-shell] .shl-h .shl-g,body.feel-calm[data-fm-shell] .main>.left,body.feel-calm[data-fm-shell] #buildpane>*,body.feel-calm[data-fm-shell] #buildpane>.shelves>*,body.feel-calm[data-fm-shell] #buildpane>.shelves>*::before{transition:none!important;animation:none!important}
 body.feel-calm[data-fm-shell] .shl-h:hover,body.feel-calm[data-fm-shell] .shl-h:active{transform:none!important}
+
+/* outside desk a narrower centre must never cut a control off: the toolbar wraps instead */
+body.on-build:not(.adkit)[data-fm-shell]:not([data-fm-shell="desk"]) #buildpane>.bar{flex-wrap:wrap;overflow:visible}
+/* cockpit: the picture always keeps a readable height above the table (the centre scrolls when the window is short),
+   and "only" gets its own row so it never runs under "as" */
+body.on-build:not(.adkit)[data-fm-shell="cockpit"] #buildpane>#vizbox.on{min-height:calc(var(--shl-th) + 280px)}
+body.snap.on-build:not(.adkit)[data-fm-shell="cockpit"] #buildpane>.shelves{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"vals vals vals" "rows rows rows" "filt filt filt" "as with plate"}

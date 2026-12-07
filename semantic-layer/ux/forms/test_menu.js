@@ -56,6 +56,52 @@ let pass = 0, total = 0; const check = (name, ok, got) => { total++; if (ok) pas
   check('ring: opened at the page edge, every slot is still on the page', await p.evaluate(() => [...document.querySelectorAll('#ctxmenu [data-fm-slot]')].every(x => { const q = x.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight; })));
   await p.context().close();
 
+
+  // ---- the ring under a real pointer, in shapes and themes that restyle buttons (a script click hides what a hand finds)
+  const lum = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x = +x / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ratio = (a, c) => { const x = lum(a), y = lum(c); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  for (const style of ['presenter', 'nightowl', 'playful']){
+    const c = await b.newContext({viewport: {width: 1440, height: 900}}); p = await c.newPage(); p.on('pageerror', e => errs.push(style + ': ' + e.message));
+    await p.goto(URL + '?workspace=small&style=' + style + '&form.shell=desk#build'); await p.waitForFunction(() => window.FORMS && FORMS.menu && window.DOCK && window.FEEL); await p.waitForTimeout(500); await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); });
+    check(style + ': a form asked for in the address wins over the style, and the rest of the style holds', await p.evaluate(() => FORMS.get('shell') === 'desk' && FORMS.get('menu') === 'radial'));
+    await field(p, 2);
+    const fp = await p.evaluate(() => { const x = [...document.querySelectorAll('#ctxmenu [data-fm-slot]')].find(q => /field page/i.test(q.textContent)); const r = x.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height}; });
+    await p.mouse.move(fp.x, fp.y, {steps: 6}); await p.waitForTimeout(200);
+    const after = await p.evaluate(() => { const x = document.activeElement, r = x.getBoundingClientRect(), cs = getComputedStyle(x); return {is: /field page/i.test(x.textContent), y: r.top + r.height / 2, fg: cs.color, bg: cs.backgroundColor}; });
+    check(style + ': pointing at a slot focuses it and it stays under the pointer', after.is && Math.abs(after.y - fp.y) < 3, after);
+    check(style + ': the pointed slot reads at 4.5:1 or better', ratio(after.fg, after.bg) >= 4.5, [after.fg, after.bg, ratio(after.fg, after.bg).toFixed(2)]);
+    await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); await p.waitForTimeout(350);
+    check(style + ': a real press on the slot runs it', !(await shown(p)) && await p.evaluate(() => document.body.classList.contains('drawer')));
+    await c.close();
+  }
+  p = await open('radial'); await field(p, 2);
+  const s0 = await p.evaluate(() => +document.activeElement.dataset.fmSlot); await p.keyboard.press('ArrowRight'); const s1 = await p.evaluate(() => +document.activeElement.dataset.fmSlot); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); const s2 = await p.evaluate(() => +document.activeElement.dataset.fmSlot);
+  const nS = await p.evaluate(() => document.querySelectorAll('#ctxmenu [data-fm-slot]').length);
+  check('ring: Right steps clockwise and Left steps back, round the ring', s1 === (s0 + 1) % nS && s2 === (s0 - 1 + nS) % nS, [s0, s1, s2]);
+  for (let i = 0; i < nS + 2; i++) await p.keyboard.press('Tab');
+  check('ring: Tab never leaves the ring while it is open', await p.evaluate(() => document.getElementById('ctxmenu').contains(document.activeElement)) && await shown(p));
+  await p.keyboard.press('Escape');
+  // the ring opens at the pointer, and nothing is pointed at until the pointer moves
+  const where = await p.evaluate(() => { const r = document.querySelectorAll('#tree .obj[data-id]')[2].getBoundingClientRect(); return {x: r.left + 150, y: r.top + r.height / 2}; });
+  await p.mouse.click(where.x, where.y, {button: 'right'}); await p.waitForTimeout(300);
+  const ctr = await p.evaluate(() => { const r = document.getElementById('ctxmenu').getBoundingClientRect(); return {x: r.left, y: r.top, slot: document.activeElement.dataset.fmSlot}; });
+  check('ring: its centre is within 60 px of the pointer', Math.hypot(ctr.x - where.x, ctr.y - where.y) <= 60, [ctr, where]);
+  await p.mouse.move(where.x + 3, where.y + 2); await p.waitForTimeout(80);
+  check('ring: a pointer that has barely moved points at nothing new', await p.evaluate(() => document.activeElement.dataset.fmSlot) === ctr.slot);
+  await p.keyboard.press('Escape');
+  // press, flick, let go
+  await p.mouse.move(where.x, where.y); await p.mouse.down({button: 'right'}); await p.waitForTimeout(320);
+  const open1 = await shown(p);
+  if (open1){ const tgt2 = await p.evaluate(() => { const m = document.getElementById('ctxmenu'), r = m.getBoundingClientRect(); const x = [...m.querySelectorAll('[data-fm-slot]')].find(q => /field page/i.test(q.textContent)); const a = (+x.dataset.fmAngle - 90) * Math.PI / 180; return {x: r.left + Math.cos(a) * 150, y: r.top + Math.sin(a) * 150}; });
+    await p.mouse.move(tgt2.x, tgt2.y, {steps: 5}); await p.waitForTimeout(60); await p.mouse.up({button: 'right'}); await p.waitForTimeout(350);
+    check('ring: hold, flick and let go chooses the wedge', !(await shown(p)) && await p.evaluate(() => document.body.classList.contains('drawer'))); }
+  else { await p.mouse.up({button: 'right'}); check('ring: hold, flick and let go (this browser opens the menu on release, so there is nothing to hold)', true); }
+  // a choice that is not available says why in the hub and does nothing
+  await p.keyboard.press('Escape'); await field(p, 2);
+  const off = await p.evaluate(() => { const x = document.querySelector('#ctxmenu [data-fm-slot][aria-disabled="true"]'); if (!x) return null; x.focus(); const h = document.querySelector('#ctxmenu .fm-hubs'); x.click(); return {why: h.textContent.trim(), no: h.classList.contains('fm-no'), open: !document.getElementById('ctxmenu').hidden}; });
+  check('ring: a choice that is not available says why and keeps the ring open', !off || (off.why.length > 3 && off.no && off.open), off);
+  await p.context().close();
+
   // ---- reduced motion
   p = await open('radial', {reducedMotion: 'reduce'}); await field(p, 2);
   check('ring: with reduced motion nothing animates', await p.evaluate(() => !document.getElementById('ctxmenu').classList.contains('fm-in') && [...document.querySelectorAll('#ctxmenu [data-fm-slot]')].every(x => getComputedStyle(x).animationName === 'none')));

@@ -18,7 +18,8 @@ const F = window.FORMS; if (!F) return;
 const el = () => document.getElementById('ctxmenu');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const num = (name, d) => { const v = parseFloat(F.token('menu', name, d)); return isFinite(v) ? v : d; };
-let at = {x: 0, y: 0, target: null}, mine = false, more = false;
+let at = {x: 0, y: 0, target: null}, mine = false, more = false, start = {x: 0, y: 0, t: 0, armed: false}, down = 0;
+const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 
 // where the menu was asked for: dock.js clamps its own left/top for a list, so the forms place themselves from this
 document.addEventListener('contextmenu', e => {
@@ -31,7 +32,7 @@ document.addEventListener('contextmenu', e => {
 const items = m => [...m.querySelectorAll('button[role^="menuitem"]')].filter(b => !b.classList.contains('fm-more'));
 const clampTo = (m, x, y, w, h) => { m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px'; };
 
-function plain(m){ m.classList.remove('fm-radial', 'fm-palette', 'fm-strip', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); }); }
+function plain(m){ m.classList.remove('fm-radial', 'fm-palette', 'fm-strip', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('max-width'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); }); }
 
 // ------------------------------------------------------------ radial
 function radial(m){
@@ -56,13 +57,23 @@ function radial(m){
   const hub = document.createElement('div'); hub.className = 'fm-hub'; hub.setAttribute('aria-hidden', 'true');
   const ch = m.querySelector('.ch'); hub.innerHTML = `<span class="fm-hubt">${ch ? ch.innerHTML : ''}</span><span class="fm-hubs"></span>`; m.prepend(hub);
   const c = document.createElement('div'); c.className = 'fm-catch'; c.setAttribute('aria-hidden', 'true'); m.prepend(c);
-  // the anchor is the pointer; keep the whole ring on the page
-  const padX = R + 190, padY = R + 34 + (m.classList.contains('fm-moreopen') ? 150 : 0);
-  m.style.left = Math.max(padX, Math.min(at.x, innerWidth - padX)) + 'px'; m.style.top = Math.max(R + 34, Math.min(at.y, innerHeight - padY)) + 'px';
+  // the anchor is the pointer. Only the ring itself must fit: a label on the edge side is cut to the room there is
+  const edge = R + num('edge', 102), extra = m.classList.contains('fm-moreopen') ? 150 : 0;
+  const cx = Math.max(edge, Math.min(at.x, innerWidth - edge)), cy = Math.max(R + 34, Math.min(at.y, innerHeight - R - 34 - extra));
+  m.style.left = cx + 'px'; m.style.top = cy + 'px';
+  c.style.setProperty('--fm-cx', cx + 'px'); c.style.setProperty('--fm-cy', cy + 'px');
+  slots.forEach(b => { const x = parseFloat(b.style.getPropertyValue('--fm-x')), room = b.dataset.fmSide === 'left' ? cx + x - 6 : b.dataset.fmSide === 'right' ? innerWidth - (cx + x) - 6 : 2 * Math.min(cx + x, innerWidth - cx - x) - 12; b.style.maxWidth = Math.max(72, Math.min(184, room)) + 'px'; });
+  // the pointer may already sit inside a wedge: nothing is pointed at until it has moved a little
+  start = {x: at.x, y: at.y, t: Date.now(), armed: false};
   const first = slots.find(b => b.getAttribute('aria-disabled') !== 'true') || slots[0]; first && first.focus({preventScroll: true});
   say(m);
 }
-const say = m => { const h = m.querySelector('.fm-hubs'), a = document.activeElement; if (h) h.textContent = a && m.contains(a) && a.matches('button') ? (a.querySelector('.tx') || a).textContent.trim() : ''; };
+const say = m => {
+  const h = m.querySelector('.fm-hubs'), a = document.activeElement; if (!h) return;
+  const on = a && m.contains(a) && a.matches('button'), off = on && a.getAttribute('aria-disabled') === 'true';
+  h.textContent = !on ? '' : off ? (a.title || a.getAttribute('aria-description') || 'Not available here') : (a.querySelector('.tx') || a).textContent.trim();
+  h.classList.toggle('fm-no', !!off);
+};
 // pointing: the wedge under the pointer takes focus; inside the dead zone nothing is chosen
 function point(m, x, y){
   const r = m.getBoundingClientRect(), dx = x - r.left, dy = y - r.top, d = Math.hypot(dx, dy);
@@ -78,12 +89,13 @@ function palette(m){
   const q = document.createElement('input'); q.className = 'fmq'; q.type = 'text'; q.setAttribute('aria-label', 'Type to narrow these choices'); q.placeholder = 'Type to narrow…'; q.autocomplete = 'off'; q.spellcheck = false;
   const ch = m.querySelector('.ch'); (ch || m.firstChild).after(q);
   m.style.left = Math.round((innerWidth - Math.min(480, innerWidth - 24)) / 2) + 'px'; m.style.top = Math.round(Math.max(60, innerHeight * .16)) + 'px';
-  q.focus({preventScroll: true});
+  q.focus({preventScroll: true}); mark(m);
 }
+const mark = m => { const L = items(m); L.forEach(b => b.classList.remove('fm-next')); const q = m.querySelector('.fmq'); if (!q || document.activeElement !== q) return; const b = L.find(b => !b.hidden && b.getAttribute('aria-disabled') !== 'true'); b && b.classList.add('fm-next'); };
 function narrow(m){
   const q = m.querySelector('.fmq'); if (!q) return; const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
   let shown = 0; for (const b of items(m)){ const t = b.textContent.toLowerCase(), ok = words.every(w => t.includes(w)); b.hidden = !ok; if (ok) shown++; }
-  m.classList.toggle('fm-none', !shown); m.querySelectorAll('.sep').forEach(s => { s.hidden = !!words.length; });
+  m.classList.toggle('fm-none', !shown); mark(m); m.querySelectorAll('.sep').forEach(s => { s.hidden = !!words.length; });
 }
 
 // ------------------------------------------------------------ strip
@@ -105,23 +117,36 @@ function dress(){
     const form = m.querySelector('.dmin') ? 'list' : F.get('menu');
     m.dataset.fmForm = form;
     if (form === 'radial') radial(m); else if (form === 'palette') palette(m); else if (form === 'strip') strip(m);
+    if (form !== 'list') cue('open');
     if (form !== 'list' && !calm()){ m.classList.remove('fm-in'); void m.offsetWidth; m.classList.add('fm-in'); }
   } finally { Promise.resolve().then(() => { mine = false; }); }
 }
 function watch(){
   const m = el(); if (!m || m.dataset.fmWatch) return; m.dataset.fmWatch = '1';
   new MutationObserver(() => { if (!mine) dress(); }).observe(m, {childList: true, attributes: true, attributeFilter: ['hidden']});
-  m.addEventListener('focusin', () => say(m));
-  m.addEventListener('pointermove', e => { if (!m.classList.contains('fm-radial')) return; if (e.target.closest('.fm-over')) return; const b = point(m, e.clientX, e.clientY); if (b && document.activeElement !== b) b.focus({preventScroll: true}); });
+  m.addEventListener('focusin', () => { say(m); mark(m); });
+  m.addEventListener('pointermove', e => {
+    if (!m.classList.contains('fm-radial') || m.classList.contains('fm-moreopen')) return;
+    if (!start.armed){ if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < num('arm', 10)) return; start.armed = true; }
+    const b = point(m, e.clientX, e.clientY); if (b && document.activeElement !== b){ b.focus({preventScroll: true}); cue('tick'); }
+  });
+  // press, flick, let go: when the button that opened the ring is held and released over a wedge, that wedge is chosen
+  document.addEventListener('pointerdown', e => { if (e.button === 2) down = Date.now(); }, true);
+  document.addEventListener('pointerup', e => {
+    if (e.button !== 2 || m.hidden || !m.classList.contains('fm-radial') || m.classList.contains('fm-moreopen')) return;
+    if (!start.armed || Date.now() - down < num('hold', 220)) return;
+    const b = point(m, e.clientX, e.clientY); if (b){ e.preventDefault(); b.click(); }
+  }, true);
   m.addEventListener('click', e => {
-    if (e.target.closest('.fm-more')){ e.stopPropagation(); more = !more; dress(); const b = m.querySelector(more ? '.fm-over:not([aria-disabled="true"])' : '.fm-more'); b && b.focus({preventScroll: true}); return; }
-    if (e.target.closest('.fm-catch, .fm-hub')){ e.stopPropagation(); const b = point(m, e.clientX, e.clientY); if (b) b.click(); else if (window.DOCK && DOCK.closeMenu) DOCK.closeMenu(true); }
+    { const off = e.target.closest('button[aria-disabled="true"]'); if (off && m.dataset.fmForm !== 'list'){ cue('bonk'); off.classList.remove('fm-nope'); void off.offsetWidth; off.classList.add('fm-nope'); } }
+    if (e.target.closest('.fm-more')){ e.stopPropagation(); more = !more; cue('tap'); dress(); const b = m.querySelector(more ? '.fm-over:not([aria-disabled="true"])' : '.fm-more'); b && b.focus({preventScroll: true}); return; }
+    if (m.classList.contains('fm-radial') && (e.target === m || e.target.closest('.fm-catch, .fm-hub'))){ e.stopPropagation(); const b = point(m, e.clientX, e.clientY); if (b) b.click(); else if (window.DOCK && DOCK.closeMenu) DOCK.closeMenu(true); }
   }, true);
   m.addEventListener('input', e => { if (e.target.classList.contains('fmq')) narrow(m); });
   m.addEventListener('keydown', e => {
     const form = m.dataset.fmForm;
     if (form === 'palette'){
-      const vis = items(m).filter(b => !b.hidden), a = document.activeElement, inQ = a && a.classList.contains('fmq'), i = vis.indexOf(a);
+      const vis = items(m).filter(b => !b.hidden && b.getAttribute('aria-disabled') !== 'true'), a = document.activeElement, inQ = a && a.classList.contains('fmq'), i = vis.indexOf(a);
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); const d = e.key === 'ArrowDown' ? 1 : -1; const n = inQ ? (d > 0 ? vis[0] : vis[vis.length - 1]) : (i + d < 0 || i + d >= vis.length ? m.querySelector('.fmq') : vis[i + d]); n && n.focus({preventScroll: true}); return; }
       if (inQ){ if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); const b = vis.find(b => b.getAttribute('aria-disabled') !== 'true'); b && b.click(); return; } if (e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation(); return; }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && e.key !== ' '){ const q = m.querySelector('.fmq'); if (q){ q.focus(); } }   // typing anywhere goes to the box
@@ -129,6 +154,11 @@ function watch(){
     if (form === 'strip' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.key === 'ArrowLeft' && m.querySelector('[data-mi] .ic[data-ic="←"]'))){
       const L = items(m), i = L.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); e.stopPropagation(); L[(i + (e.key === 'ArrowRight' ? 1 : -1) + L.length) % L.length].focus({preventScroll: true});
     }
+    if (form === 'radial' && !m.classList.contains('fm-moreopen') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Tab')){
+      const L = [...m.querySelectorAll('[data-fm-slot]')], i = L.indexOf(document.activeElement), d = e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
+      e.preventDefault(); e.stopPropagation(); L[((i < 0 ? 0 : i + d) + L.length) % L.length].focus({preventScroll: true}); cue('tick'); return;
+    }
+    if (e.key === 'Tab' && form !== 'list' && form !== 'palette'){ e.preventDefault(); e.stopPropagation(); const L = items(m).filter(b => b.offsetParent), i = L.indexOf(document.activeElement); L.length && L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus({preventScroll: true}); return; }
     if (form === 'radial' && document.activeElement && document.activeElement.classList.contains('fm-more') && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')){ e.preventDefault(); e.stopPropagation(); document.activeElement.click(); }
   }, true);
 }

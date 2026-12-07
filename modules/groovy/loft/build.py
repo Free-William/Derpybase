@@ -126,7 +126,7 @@ def main():
     extra_css = '\n'.join(rd(os.path.join(UX, n)) for n in needs if n.endswith('.css'))
     extra_js += '\n// Groovy\'s score reader (modules/groovy/musicxml.js), unchanged\n' + safe(rd(os.path.join(HERE, '..', 'musicxml.js')))
     # the build by prompts (receipt/): the empty studio, the prompts as they were written down, and each accepted step's rows
-    rc, run = os.path.join(HERE, 'receipt'), 'null'
+    rc, run = os.path.join(HERE, 'receipt', 'talk'), 'null'   # the second script, built by talking (the first, receipt/prompts.md, stays as it was run)
     if os.path.isdir(os.path.join(rc, 'steps')) and not os.environ.get('LOFT_ROWS'):
         words = {int(m.group(1)): (m.group(2), ' '.join(m.group(3).split())) for m in
                  re.finditer(r'^(\d+)\. \*\*(.+?)\.\*\* (.*?)(?=\n\n|\Z)', rd(os.path.join(rc, 'prompts.md')).split('## The prompts')[1], re.M | re.S)}

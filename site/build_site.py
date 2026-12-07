@@ -119,6 +119,12 @@ def main(out):
     subprocess.run([sys.executable, os.path.join(ROOT, "modules", "groovy", "loft", "build.py"), "--studio"], cwd=ROOT, check=True,
                    env=dict(os.environ, LOFT_STUDIO_OUT=os.path.join(os.path.abspath(out), GROOVY)), stdout=subprocess.DEVNULL)
     assert os.path.getsize(os.path.join(out, GROOVY)) > 1_000_000, "groovy.html was not built"
+    # The recordings Groovy's "hear it, then rebuild it by ear" shelf plays: short excerpts, each under its artist's
+    # licence (modules/groovy/loft/songs/credits.csv), copied beside groovy.html at the path the credits rows give.
+    audio = os.path.join(ROOT, "modules", "groovy", "loft", "songs", "audio")
+    if os.path.isdir(audio):
+        shutil.copytree(audio, os.path.join(out, "songs", "audio"), dirs_exist_ok=True)
+        print("songs/audio: %d recordings beside %s" % (len(os.listdir(audio)), GROOVY))
     # Pieces for Groovy's "From the library" picker: the Bach chorales of the music21 corpus, fetched now from the
     # archive the dataset library points at (sha256 pinned on its row) and written beside groovy.html. Nothing from the
     # corpus is in the repository. If the fetch fails the site deploys without the folder and Groovy hides the button.

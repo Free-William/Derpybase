@@ -31,6 +31,7 @@ LOFT.view('browser', body => {
   const count = h('div.br-count.lf-hint', {'aria-live': 'polite'}), tree = h('div.br-tree', {role: 'tree', 'aria-label': 'Everything you can put into the song'});
   body.appendChild(search); body.appendChild(count); body.appendChild(tree);
   if (LOFT.songs) body.appendChild(LOFT.songs.list());
+  if (LOFT.listen) body.appendChild(LOFT.listen.shelf());
   if (LOFT.score) body.appendChild(h('button.br-open', {type: 'button', text: 'Open a score…', title: 'A MusicXML or MIDI file becomes the song, as rows, in one edit', onclick: () => LOFT.score.pick()})), body.appendChild(LOFT.score.button());
 
   const nameOf = (t, r) => r.name || r[KIND[t].id];

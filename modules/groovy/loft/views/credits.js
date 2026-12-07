@@ -9,16 +9,17 @@
 'use strict';
 (function(){
 const LOFT = window.LOFT, D = window.LOFT_CREDITS; if (!LOFT || !D || !D.credits || !D.credits.length) return;
-const h = LOFT.h, by = id => D.credits.find(c => c.song === id), quotes = D.quotes || [],
+const h = LOFT.h, by = id => D.credits.find(c => c.song === String(id).replace(/~ear$/, '')) /* a song rebuilt by ear is still its artist's */, quotes = D.quotes || [],
   // what pops up about a song: its facts, and what listeners said about it in their own words, turn and turn about
   factsOf = id => { const F = D.facts.filter(f => f.song === id), Q = quotes.filter(q => q.song === id).map(q => ({song: id, quote: q.quote, who: q.who, source: q.source})), out = [];
     for (let i = 0; i < Math.max(F.length, Q.length); i++){ if (F[i]) out.push(F[i]); if (Q[i]) out.push(Q[i]); } return out; },
   say = (box, f, lead) => { box.textContent = ''; if (!f) return; if (f.quote) box.append(h('q', {text: f.quote}), ' ' + f.who + '. ', link('Source', f.source)); else box.append(h('b', {text: lead}), f.fact + ' ', link('Source', f.source)); };
 // which credited song is the song right now: the one whose channels are exactly the channels here
 function now(){ const S = (LOFT.songs && LOFT.songs.all) || [], here = LOFT.R.channels.map(c => c.channel).join('|');
-  const s = S.find(s => by(s.song) && s.rows.channels.map(c => c.channel).join('|') === here && s.rows.notes.length === LOFT.R.notes.length); return s ? by(s.song) : null; }
+  const s = S.find(s => by(s.song) && s.rows.channels.map(c => c.channel).join('|') === here && s.rows.notes.length === LOFT.R.notes.length); if (!s) return null; const c = by(s.song);   // by ear, the notes are the studio's guess, and the card must say so
+  return /~ear$/.test(s.song) ? Object.assign({}, c, {ear: true, cheer: 'This is ' + c.artist + '\'s song. What you hear here is only the studio\'s rough guess at it: go and hear the real one.', changes: 'Rebuilt by ear: the studio listened to the recording and wrote down the notes it could make out. They are its best guess, not the artist\'s own notes, and the sounds are Groovy\'s.'}) : c; }
 // the picture: the artist's own when a row gives one, else a cover drawn from the song's rows (its clips, bar by bar) with their initials
-function cover(c, size){ const S = LOFT.songs.all.find(s => s.song === c.song), bars = Math.max(1, ...S.rows.clips.map(k => +k.bar + +k.bars - 1)), tr = S.rows.tracks.map(t => t.track), col = {};
+function cover(c, size){ const S = LOFT.songs.all.find(s => s.song === c.song) || LOFT.songs.all.find(s => by(s.song) === c), bars = Math.max(1, ...S.rows.clips.map(k => +k.bar + +k.bars - 1)), tr = S.rows.tracks.map(t => t.track), col = {};
   S.rows.channels.forEach(ch => { col[ch.channel] = ch.color; }); const W = 72, H = 72, px = size || 72, rh = H / Math.max(1, tr.length);
   const svg = h('svg', {viewBox: `0 0 ${W} ${H}`, width: px, height: px, role: 'img', 'aria-label': 'A cover drawn from the song\'s own clips'}); svg.appendChild(h('rect', {width: W, height: H, rx: 8, fill: '#16161d'}));
   S.rows.clips.forEach(k => { const y = tr.indexOf(k.track); if (y < 0) return; svg.appendChild(h('rect', {x: (+k.bar - 1) / bars * W, y: y * rh, width: Math.max(.6, +k.bars / bars * W), height: Math.max(.8, rh - .4), fill: col[k.track] || '#888', opacity: .9})); });

@@ -118,7 +118,7 @@ its part and the reason, and one Undo takes the whole import back. You can save 
   [`scores/ode-to-joy.musicxml`](scores/ode-to-joy.musicxml), made by `scores/make_ode.py`. The checks are in
   `test_scores.js` (48).
 
-## Groovy Loft: the same idea as a whole studio
+## Groovy as a whole studio
 
 [`loft/`](loft/README.md) takes Groovy as far as it would go in one pass: an arrangement of clips, a mixer with buses
 and sends, a browser and a sampler instrument, in 21 tables. It plays Groovy's own rows and lays its own on top. It was

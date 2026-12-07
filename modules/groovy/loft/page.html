@@ -5,22 +5,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Groovy Loft: a music studio made of rows</title>
+<title>Groovy: a music studio made of rows</title>
 <style>/*FEELCSS*/</style>
 <style>/*VIZCSS*/</style>
+<style>/*BLOCKSCSS*/</style>
 <style>/*LOFTCSS*/</style>
 </head>
 <body>
 <a class="lf-skip" href="#lf-arrange">Skip to the arrangement</a>
 <div class="lf-app">
 <header>
-  <span class="logo">Groovy Loft <small>a music studio made of rows</small></span>
+  <span class="logo">Groovy <small>a music studio made of rows</small></span>
   <div class="lf-transport" role="group" aria-label="Transport"></div>
   <span class="sp"></span>
   <button type="button" class="lf-hbtn" data-act="browser" aria-pressed="true" title="Show or hide the browser">☰ Browser</button>
   <button type="button" class="lf-hbtn" data-act="keys" aria-haspopup="dialog" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
 </header>
-<p class="lf-quiet" hidden>Sound is off, so the Loft plays silently. <button type="button">Turn sound on</button></p>
+<p class="lf-quiet" hidden>Sound is off, so the studio plays silently. <button type="button">Turn sound on</button></p>
 <div class="lf-body">
   <aside class="lf-left" aria-label="Browser"></aside>
   <main class="lf-main"></main>
@@ -36,7 +37,7 @@
   <table>
     <tr><th scope="row"><kbd>Space</kbd></th><td>Play or stop</td></tr>
     <tr><th scope="row"><kbd>L</kbd></th><td>Loop the marked bars</td></tr>
-    <tr><th scope="row"><kbd>Alt</kbd>+<kbd>A</kbd> <kbd>M</kbd> <kbd>I</kbd> <kbd>R</kbd> <kbd>C</kbd> <kbd>W</kbd> <kbd>F</kbd> <kbd>P</kbd> <kbd>B</kbd></th><td>Arrangement, Mixer, Instrument, Routing, Song charts, Rows, Findings, Prompts, Browser</td></tr>
+    <tr><th scope="row"><kbd>Alt</kbd>+<kbd>A</kbd> <kbd>M</kbd> <kbd>I</kbd> <kbd>R</kbd> <kbd>C</kbd> <kbd>W</kbd> <kbd>F</kbd> <kbd>P</kbd> <kbd>L</kbd> <kbd>B</kbd></th><td>Arrangement, Mixer, Instrument, Routing, Song charts, Rows, Findings, Prompts, Balls, Browser</td></tr>
     <tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd> on a dial</th><td>Turn it (<kbd>Page Up</kbd> <kbd>Page Down</kbd> for more, <kbd>Home</kbd> <kbd>End</kbd> for the ends, <kbd>Delete</kbd> puts it back)</td></tr>
     <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> in the arrangement</th><td>Move between clips; with <kbd>Alt</kbd>, move the clip; with <kbd>Shift</kbd>, make it longer or shorter</td></tr>
     <tr><th scope="row"><kbd>Shift</kbd>+<kbd>F10</kbd></th><td>The menu for whatever has focus (the menu key or a right-click too)</td></tr>
@@ -50,6 +51,7 @@
 <script>/*FEELJS*/</script>
 <script>/*VOICES*/</script>
 <script>/*VIZJS*/</script>
+<script>/*BLOCKSJS*/</script>
 <script>/*EXTRA*/</script>
 <script>/*ROWS*/</script>
 <script>/*LOFTJS*/</script>

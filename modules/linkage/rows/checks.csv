@@ -1,0 +1,7 @@
+check,kind,param,severity,message
+known_joint,ref,bars.a|bars.b|cranks.center|cranks.joint|points.from|points.to>joints.joint,hold,{linkage}: {value} is not a joint of this linkage
+one_crank,crank,,hold,"{linkage} needs exactly one crank, with a ground centre and a crank joint; it has {n}"
+no_zero_bar,length,0.5,hold,"{linkage}: the bar from {a} to {b} is {len} long, too short to build"
+determined,determined,,hold,{linkage}: joint {joint} is held by {n} bar(s) to joints already placed; it needs exactly two to be rigid
+full_turn,turns,360,hold,{linkage} locks when the crank reaches {deg}°: joint {joint} can't reach both of its bars
+no_flip,flips,,flag,"{linkage}: joint {joint} snaps to its other position near {deg}°, so the machine would jerk there"

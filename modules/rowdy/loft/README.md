@@ -1,6 +1,6 @@
-# Rowdy Loft: a music studio made of rows
+# Groovy Loft: a music studio made of rows
 
-Rowdy is a beat toy whose song is rows. The Loft is the same idea taken as far as it would go in one pass: an
+Groovy is a beat toy whose song is rows. The Loft is the same idea taken as far as it would go in one pass: an
 arrangement of clips on tracks, a mixer with group and send buses, a browser, and a sampler instrument with a
 waveform, envelopes, a filter, an LFO, effects and a keyboard. All of it is data. The song, the mixer's wiring, the
 instrument's samples, every dial on every panel, the panels themselves, the rules the rows are held to, and the list
@@ -46,7 +46,7 @@ build with a bad row, naming each one. Then it writes `loft.html`.
 
 | | |
 |---|---|
-| Rows the Loft adds | 598 lines of CSV in 19 files (`rows/`), on top of Rowdy's own sounds, tones, channels, patterns and notes |
+| Rows the Loft adds | 598 lines of CSV in 19 files (`rows/`), on top of Groovy's own sounds, tones, channels, patterns and notes |
 | Code | 1,551 lines of JavaScript (`core.js` and seven views), 655 of CSS, 2 Python scripts |
 
 | Table | What a row is |
@@ -119,7 +119,7 @@ assist menu (a calm path that loses nothing) and rhythm games (pulse on the hit,
 ## Not done yet
 
 - **Listening:** nobody has listened to it. Every sound check measures an offline render or a meter.
-- **Notes are still edited in Rowdy.** The Loft arranges patterns; it has no piano roll or step grid of its own.
+- **Notes are still edited in Groovy.** The Loft arranges patterns; it has no piano roll or step grid of its own.
 - **No recorded audio:** samples are recipes. A sample's root note and length can't be edited on the page yet.
 - **No pitch-bend or mod wheel**, no MIDI in, no multi-select of clips, no long-press menu on touch.
 - **Splitting a clip** restarts its pattern at the cut, which is only exact for 16-step patterns.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft, song charts: the song read as data with Studio's own chart engine (DViz, through LOFT.chart). Every chart
+// Groovy Loft, song charts: the song read as data with Studio's own chart engine (DViz, through LOFT.chart). Every chart
 // here is a group-by over the rows the song is made of: what the clips and notes rows will play, bar by bar. Each card
 // has a "draw it as" picker that offers every mark the engine has; a mark that can't draw these rows says why, in the
 // engine's own words, and the reason is kept on the Findings tab. One chart is measured from the sound itself: the

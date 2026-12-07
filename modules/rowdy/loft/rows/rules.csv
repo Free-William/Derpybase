@@ -68,3 +68,7 @@ zones,gain,range,0|2,a zone's loudness runs from 0 to 2
 automation,bar,range,1|1000,an automation point sits on a bar from 1
 controls,kind,in,knob|fader|select|number,a control is a knob a fader a select or a number box
 controls,curve,in,lin|log,a control's curve is lin or log
+channels,kind,in,drum|bass|chords|lead,a channel is a drum a bass chords or a lead
+channels,swing,in,0|1,swing is 1 (follows the swing) or 0 (stays straight)
+channels,poly,in,0|1,poly is 1 (several notes at once) or 0
+automation,value,range,-100000|100000,an automation point needs a number

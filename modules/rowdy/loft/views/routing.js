@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft, routing: where the sound goes, drawn from routes and strips rows. Channels on the left, groups and sends
+// Groovy Loft, routing: where the sound goes, drawn from routes and strips rows. Channels on the left, groups and sends
 // in the middle, the master on the right; a ribbon is one routes row and is as wide as its amount. Studio's own flow
 // piece (flow/loops.js, FlowLoops) was tried first and could not draw this: it lays every step on one line and its
 // words are about one plant (findings M01 to M03), so the picture is the Loft's own SVG. Edits go through the same
@@ -27,7 +27,7 @@ function layout(R, W, availH){
   const gapOf = c => c === 0 ? 7 : 22, need = c => (cols[c] || []).reduce((t, n) => t + n.units, 0), worst = cols.reduce((m, col, c) => Math.max(m, need(c)), 1);
   const gaps = cols.reduce((m, col, c) => Math.max(m, ((col || []).length - 1) * gapOf(c)), 0);
   const U = LOFT.clamp(((availH || 300) - gaps - 34) / worst, 7, 18), bw = 12, left = 78, right = 76;
-  const H = Math.max(...cols.map((col, c) => (col || []).reduce((t, n) => t + Math.max(14, n.units * U), 0) + ((col || []).length - 1) * gapOf(c))) + 34;
+  const H = Math.max(40, ...Array.from(cols, (col, c) => (col || []).reduce((t, n) => t + Math.max(14, n.units * U), 0) + ((col || []).length - 1) * gapOf(c))) + 34;
   const X = c => left + c * (W - left - right - bw) / ncol;
   cols.forEach((col, c) => { if (!col) return; const tot = col.reduce((t, n) => t + Math.max(14, n.units * U), 0) + (col.length - 1) * gapOf(c); let y = (H - tot) / 2 + (c ? 8 : 0);
     col.forEach(n => { n.x = X(c); n.y = y; n.h = Math.max(14, n.units * U); y += n.h + gapOf(c); }); });

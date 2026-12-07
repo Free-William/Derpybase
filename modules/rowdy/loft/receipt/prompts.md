@@ -1,10 +1,13 @@
-# Rowdy Loft, built by prompts: the prompts, written down first
+# Groovy Loft, built by prompts: the prompts, written down first
 
 Will (2026-12-07): "If we can show it being built by prompts with the UX we'll definitely impress some people."
 
-This file was written and committed before any of these prompts was run. It follows Rowdy's own receipt
+This file was written and committed before any of these prompts was run. It follows Groovy's own receipt
 ([`../../receipt/prompts.md`](../../receipt/prompts.md)): the words go down first, then fresh agents run them, and
 what came back is kept as it came, refusals included.
+
+Later the same day, before any prompt was run, Will renamed the toy from Rowdy to Groovy. That name is the only word
+changed in this file since it was first committed (commit `47649b5`).
 
 ## What is being shown, and what is not
 
@@ -12,7 +15,7 @@ The Loft's code (the store, the rules, the sound engine and the panels) and its 
 by one agent and three builders working from briefs. That is in the [README](../README.md) and is not what this shows.
 
 This shows the other half: **given that studio, a song and its whole setup can be built by prompts that only ever
-write rows.** The start is an empty studio: Rowdy's own sounds, channels, patterns and notes, the Loft's rule rows,
+write rows.** The start is an empty studio: Groovy's own sounds, channels, patterns and notes, the Loft's rule rows,
 control rows, effect kinds and panels, one master strip, and nothing else. No tracks, clips, mixer, effects,
 instruments, samples or automation.
 
@@ -31,7 +34,7 @@ instruments, samples or automation.
 
 ## The prompts
 
-1. **A mixer.** Set up the mixer for Rowdy's nine channels. Give each channel a strip. Add a drums group and a music
+1. **A mixer.** Set up the mixer for Groovy's nine channels. Give each channel a strip. Add a drums group and a music
    group, an echo send and a room send, all ending at the master. Drums go to the drums group, the bass goes straight
    to the master and the rest go to the music group. Put a tempo-following echo on the echo strip, a room reverb on
    the room strip and a limiter on the master. Send a little of the snare, clap, chords and lead to the echo and the
@@ -39,7 +42,7 @@ instruments, samples or automation.
    and right a little.
 
 2. **An arrangement.** Make a track for each of the nine channels, in the mixer's order, and arrange a 32-bar song
-   from Rowdy's four patterns: four quiet bars to open, eight bars of the groove, a four-bar lift, a four-bar break
+   from Groovy's four patterns: four quiet bars to open, eight bars of the groove, a four-bar lift, a four-bar break
    with no kick or snare, then the groove again for eight bars with everything in, and four bars to end as it began.
    Not every track plays in every section.
 

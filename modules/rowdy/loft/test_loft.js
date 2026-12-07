@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft, checked in a real browser on the built page. It builds the page first (and checks that bad rows stop
+// Groovy Loft, checked in a real browser on the built page. It builds the page first (and checks that bad rows stop
 // the build, each named), then checks the whole thing together: every panel is drawn from rows; the rules refuse a bad
 // edit and nothing changes; what the song plays is a pure reading of the rows; every edit is rows and undo walks them;
 // the sound engine renders real, unclipped audio offline from the rows and follows mute, effects and automation; sound
@@ -105,7 +105,7 @@ for (const [table, edit, says, name] of [
     const long = await LOFT.render({fromBar: 1, toBar: 8, tail: 1, rate: 22050}); out.long = [long.length, Math.ceil((8 * 16 * LOFT.stepDur() + 1) * 22050)]; const seams = []; const d = long.getChannelData(0), per = Math.round(4 * 16 * LOFT.stepDur() * 22050); let sq = 0; for (let i = per - 200; i < per + 200; i++) sq += d[i] * d[i]; out.seam = Math.sqrt(sq / 400);
     out.same = JSON.stringify(LOFT.R) === JSON.stringify(LOFT.SHIPPED); out.graph = LOFT.graph === null; return out; });
   ok(snd.full.rms > .03 && snd.full.pk < 1 && snd.full.sr === 44100, 'bar 21 renders to real sound that does not clip', snd.full);
-  ok(snd.keys.rms > .005 && snd.kick.rms > .005 && snd.keys.rms < snd.full.rms, 'one track can be rendered alone (the sampler and a Rowdy voice both sound)', [snd.keys.rms, snd.kick.rms]);
+  ok(snd.keys.rms > .005 && snd.kick.rms > .005 && snd.keys.rms < snd.full.rms, 'one track can be rendered alone (the sampler and a Groovy voice both sound)', [snd.keys.rms, snd.kick.rms]);
   ok(snd.keysMuted.rms < 1e-5, 'a muted strip is silent', snd.keysMuted.rms);
   ok(Math.abs(snd.soloKick.rms - snd.kick.rms) / snd.kick.rms < .25, 'solo leaves only that strip (and what its group and sends make of it)', [snd.soloKick.rms, snd.kick.rms]);
   ok(snd.keysDark.rms < snd.keys.rms * .8, 'closing the sampler\'s filter makes it quieter: the dial rows reach the sound', [snd.keysDark.rms, snd.keys.rms]);

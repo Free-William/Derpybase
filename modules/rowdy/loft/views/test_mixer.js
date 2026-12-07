@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft's mixer and routing views, checked in a real browser on a page built with only those two views (so the
+// Groovy Loft's mixer and routing views, checked in a real browser on a page built with only those two views (so the
 // other views can't break this test, or be broken by it). Each check has a known-bad case beside it where one fits.
 // Run: node modules/rowdy/loft/views/test_mixer.js
 'use strict';

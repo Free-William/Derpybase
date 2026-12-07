@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft, the core: a music studio whose song, mixer, instruments and panels are rows. This file holds what rows
+// Groovy Loft, the core: a music studio whose song, mixer, instruments and panels are rows. This file holds what rows
 // can't be: the store (every edit is a diff of rows, so undo, redo and the edit log are free), the rule interpreter
-// (rules.csv), the sound engine (a Web Audio graph built from strips, routes and inserts rows; Rowdy's own voices for
+// (rules.csv), the sound engine (a Web Audio graph built from strips, routes and inserts rows; Groovy's own voices for
 // its channels and a sampler for instrument channels) and the pieces every panel shares (controls drawn from control
 // rows, the context menu, the row lens, the chart wrapper around Studio's chart engine). Panels register themselves
 // with LOFT.view(id, draw) and never touch the audio graph: they edit rows and the engine follows.
@@ -87,6 +87,10 @@ function problems(T){
   const byTrack = {}; T.clips.forEach(c => (byTrack[c.track] = byTrack[c.track] || []).push(c));
   for (const t in byTrack){ const cs = byTrack[t].slice().sort((a, b) => a.bar - b.bar); for (let i = 1; i < cs.length; i++) if (+cs[i].bar < +cs[i - 1].bar + +cs[i - 1].bars) bad.push(`clips ${cs[i - 1].clip} and ${cs[i].clip} overlap on ${t}; a track plays one clip at a time`); }
   T.zones.forEach(z => { const lo = midi(z.low), hi = midi(z.high); if (lo == null || hi == null || lo > hi) bad.push(`zone ${z.instrument} ${z.zone}: low and high must be notes with low at or below high`); if (+z.start >= +z.end) bad.push(`zone ${z.instrument} ${z.zone}: it must start before it ends`); });
+  T.instruments.forEach(x => { if (!T.zones.some(z => z.instrument === x.instrument)) bad.push(`instrument ${x.instrument}: it has no zones, so no key plays anything`);
+    const lack = T.controls.filter(c => c.panel === 'sampler' && !T.params.some(p => p.owner === x.instrument && p.param === c.param)).map(c => c.param); if (lack.length) bad.push(`instrument ${x.instrument}: it needs a params row for every sampler dial; missing ${lack.join(', ')}`); });
+  [['channels', 'channel'], ['patterns', 'pattern'], ['strips', 'strip']].forEach(([t, k]) => T[t].forEach(r => { if (!/^#[0-9a-f]{6}$/i.test(r.color)) bad.push(`${t} ${r[k]}: colour "${r.color}" is not #rrggbb`); }));
+  T.automation.forEach((a, i) => { const o = a.owner, ok = o.slice(0, 6) === 'strip:' ? T.strips.some(s => s.strip === o.slice(6)) && ['level', 'pan', 'low', 'mid', 'high'].includes(a.param) : T.params.some(p => p.owner === o && p.param === a.param); if (!ok) bad.push(`automation row ${i + 2}: nothing called "${o}" has a dial called "${a.param}" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)`); });
   T.samples.forEach(s => { if (midi(s.root) == null) bad.push(`sample ${s.sample}: root must be a note like C4`); if (!T.partials.some(p => p.sample === s.sample)) bad.push(`sample ${s.sample}: it has no partials, so it is silence`); });
   return bad;
 }
@@ -117,6 +121,8 @@ function edit(label, fn){ begin(); try { fn(R); } catch (e) { R = JSON.parse(pen
 function undo(){ if (!H.head) return toast('Nothing to undo'); const g = H.groups[--H.head]; applyOps(g.ops, true); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Undo: ' + g.label}); toast('Undid: ' + g.label); }
 function redo(){ if (H.head >= H.groups.length) return toast('Nothing to redo'); const g = H.groups[H.head++]; applyOps(g.ops, false); save(); engine.apply(); emit('change', {tables: new Set(g.ops.map(o => o.t)), label: 'Redo: ' + g.label}); toast('Redid: ' + g.label); }
 function reset(){ R = clone(SHIPPED); H.groups = []; H.head = 0; save(); engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), label: 'Back to the shipped song'}); }
+// replace every table at once (the build-by-prompts replay starts from an empty studio); history starts again
+function load(tables, label){ const keep = R; R = clone(tables); const bad = problems(R); if (bad.length){ R = keep; toast('Not loaded: ' + bad[0]); return false; } pending = null; H.groups = []; H.head = 0; save(); AUTO = {}; engine.apply(); emit('change', {tables: new Set(Object.keys(COLS)), label: label || 'Loaded'}); return true; }
 function restore(){ try { const s = JSON.parse(localStorage.getItem(KEYSTORE) || 'null'); if (!s || !Array.isArray(s.groups)) return;
     const keep = clone(R); s.groups.slice(0, s.head).forEach(g => applyOps(g.ops, false));
     if (problems(R).length){ R = keep; return; } H.groups = s.groups; H.head = s.head; } catch (e) {} }
@@ -225,7 +231,7 @@ function sampler(G, inst, m, vel, when, hold){
     setTimeout(() => { try { trem.disconnect(); } catch (e) {} }, (end - C.currentTime + .5) * 1000); }
   return true;
 }
-// one note of a Rowdy channel: feel.js's own voice, with the channel's newest tones row (as in Rowdy)
+// one note of a Groovy channel: feel.js's own voice, with the channel's newest tones row (as in Groovy)
 const FVOICE = {kick: 1, snare: 1, clap: 1, hat: 1, ohat: 1, shake: 1, pluck: 1, chime: 1}, VROOT = {};
 const tone = id => all('tones', {channel: id}).sort((a, b) => b.rev - a.rev)[0] || {};
 function rowdyVoice(G, c, m, vel, when, hold, semi){
@@ -473,7 +479,7 @@ view('findings', body => { const sev = {gap: 'Missing', break: 'Broke', rough: '
     live.appendChild(h('h3', {text: 'Said no on this page, just now (' + seen.size + ')'})); live.appendChild(h('ul', {}, [...seen.values()].map(r => h('li', {}, h('b', {text: r.mark + ': '}), r.why)))); };
   paint(); on('refused', paint); return {show: paint}; });
 
-Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, history: H,
+Object.assign(LOFT, {h, on, emit, midi, nameOf, hzOf, clamp, say, calm, draw, COLS, KEYS, SHIPPED, find, all, keyOf, problems, begin, live, commit, edit, undo, redo, reset, load, history: H,
   val, setVal, where, stepDur, notesAt, autoAt, songRange, play, stop, pos, seek, audition, meter, spectrum, render, wave, WSR, wavOf, download, toCSV, editsCSV, engine, toNorm, fromNorm, dragging: null,
   sel, select, toast, lens, menu, menuOn, closeMenu, control, controls, fmtVal, chart, refusals, view, openPanel, panelEl});
 // live values (the rows object is replaced when an edit is refused, so these must be read through, never copied)

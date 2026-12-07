@@ -1,0 +1,74 @@
+table,col,rule,arg,says
+sounds,sound,key,,
+channels,channel,key,,
+tones,channel|rev,key,,
+patterns,pattern,key,,
+notes,pattern|channel|step|pitch,key,,
+tracks,track,key,,
+clips,clip,key,,
+strips,strip,key,,
+routes,from|to,key,,
+units,unit,key,,
+inserts,strip|slot,key,,
+instruments,instrument,key,,
+samples,sample,key,,
+partials,sample|partial,key,,
+zones,instrument|zone,key,,
+params,owner|param,key,,
+controls,panel|param,key,,
+automation,owner|param|bar,key,,
+panels,panel,key,,
+rules,table|col|rule,key,,
+findings,finding,key,,
+notes,pattern,ref,patterns.pattern,a note needs a pattern that exists
+notes,channel,ref,channels.channel,a note needs a channel that exists
+notes,velocity,range,0.01|1,velocity runs from just above 0 to 1
+notes,semi,range,-12|12|whole,a step's pitch dial is whole semitones from -12 to 12
+notes,gate,range,0.1|16,gate runs from a tenth of a step to a whole bar
+notes,chance,range,0|1,chance runs from 0 to 1
+notes,ratchet,range,1|4|whole,a ratchet is 1 to 4 hits
+patterns,steps,in,8|12|16|24|32,a pattern has 8 12 16 24 or 32 steps
+tracks,track,ref,channels.channel,a track plays a channel that exists
+tracks,group,ref,strips.strip,a track's group is a mixer strip
+clips,track,ref,tracks.track,a clip sits on a track that exists
+clips,pattern,ref,patterns.pattern,a clip plays a pattern that exists
+clips,bar,range,1|999|whole,a clip starts on a whole bar from 1
+clips,bars,range,1|64|whole,a clip lasts 1 to 64 whole bars
+clips,mute,in,0|1,mute is 1 or 0
+strips,kind,in,channel|group|send|master,a strip is a channel a group a send or the master
+strips,level,range,0|1,level runs from 0 to 1
+strips,pan,range,-1|1,pan runs from -1 (left) to 1 (right)
+strips,mute,in,0|1,mute is 1 or 0
+strips,solo,in,0|1,solo is 1 or 0
+strips,low,range,-12|12,the low band moves 12 dB either way
+strips,mid,range,-12|12,the mid band moves 12 dB either way
+strips,high,range,-12|12,the high band moves 12 dB either way
+routes,from,ref,strips.strip,a route starts at a strip that exists
+routes,to,ref,strips.strip,a route ends at a strip that exists
+routes,kind,in,main|send,a route is the main path or a send
+routes,amount,range,0|1,a route carries from none to all of the sound
+inserts,strip,ref,strips.strip,an effect sits on a strip that exists
+inserts,unit,ref,units.unit,an effect is one of the units
+inserts,slot,range,1|8|whole,a strip has slots 1 to 8
+inserts,on,in,0|1,on is 1 or 0
+instruments,channel,ref,channels.channel,an instrument plays a channel that exists
+instruments,kind,in,sampler,the only instrument kind so far is the sampler
+samples,seconds,range,0.1|8,a sample lasts a tenth of a second to 8 seconds
+partials,sample,ref,samples.sample,a partial belongs to a sample that exists
+partials,kind,in,sine|noise,a partial is a sine or a band of noise
+partials,ratio,range,0.25|64,a partial sits from a quarter of the note to 64 times it
+partials,amp,range,0|1,a partial's loudness runs from 0 to 1
+partials,decay,range,0.005|8,a partial fades over 5 ms to 8 s
+partials,attack,range,0.0005|4,a partial arrives over half a millisecond to 4 s
+zones,instrument,ref,instruments.instrument,a zone belongs to an instrument that exists
+zones,sample,ref,samples.sample,a zone plays a sample that exists
+zones,start,range,0|1,a zone starts somewhere from the sample's start (0) to its end (1)
+zones,end,range,0|1,a zone ends somewhere from the sample's start (0) to its end (1)
+zones,gain,range,0|2,a zone's loudness runs from 0 to 2
+automation,bar,range,1|1000,an automation point sits on a bar from 1
+controls,kind,in,knob|fader|select|number,a control is a knob a fader a select or a number box
+controls,curve,in,lin|log,a control's curve is lin or log
+channels,kind,in,drum|bass|chords|lead,a channel is a drum a bass chords or a lead
+channels,swing,in,0|1,swing is 1 (follows the swing) or 0 (stays straight)
+channels,poly,in,0|1,poly is 1 (several notes at once) or 0
+automation,value,range,-100000|100000,an automation point needs a number

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Rowdy Loft, the mixer: one strip per strips row. Level, pan and the three tone bands are columns of that row; the
+// Groovy Loft, the mixer: one strip per strips row. Level, pan and the three tone bands are columns of that row; the
 // effects are inserts rows (their dials are tall params rows, drawn from the control rows of panel "unit:<kind>"); a
 // send is a routes row and the output picker rewrites the strip's main routes row. Nothing here touches the sound:
 // it edits rows, and the core's engine follows. Meters read the engine back (LOFT.meter) once a frame.

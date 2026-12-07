@@ -108,3 +108,103 @@ announcement. With reduced motion there is no pulse and no line, only a steady o
 - Two of six presentation families are built.
 - Signals are simple counts read from the page. A richer reading of the task is where a model would help.
 - Accepting a card can switch the workspace. A rule cannot yet propose folding one tool.
+
+## Canvas: the workspace is one chart, and the chart is the control
+
+Will, 2026-12-07: "All of our visualizations are one gigantic UX." `canvas.js` applies that to the workspace itself.
+The tools, places and placements are rows, so they can be drawn as a chart, and every mark on that chart can be
+pressed, dragged and opened. It also carries the five game interface ideas from Carbon's Habitat 582, each scoped to
+the adaptive workspace. Nothing in `canvas.js` writes a placement: every change goes through `ADAPT.propose`, so the
+seven gates and the ledger apply to a drag exactly as they apply to a rule.
+
+| Idea (Habitat 582) | What it is here | Rows |
+|---|---|---|
+| The graphic is the interface, both ways | **Map**: every tool is a mark in the lane where it sits (at home, on the strip, in the Tools bar). Press a mark to run it. Drag it, or use the arrow keys, to move it. Mark size is how often you run it | `tools`, `places`, live placements, uses |
+| Lockable nested tooltips | **Cards**: rest on a copy or a mark and a card opens, then locks. Chips open the next card beside it: why it is here, the rule, the rule's signals, the gates, the parity floor, its row, its placement rows. Esc peels one card | `peeks.csv` (chip, parent, table) |
+| Consequences before you commit | **Ghosts**: a drag in flight, or resting on any button that would change the workspace, shows what would move and what the gates would say. A refusal is amber and says which gate. Letting go on a refusal changes nothing | `ADAPT.check` |
+| Alt-mode overlay, scented controls, watching rules fire | **X-ray**: hold Alt (or the button) and every tool in view is labelled with its depth and floor, each copy with who put it there. Tools bar rows show how often you run each tool. The gates card lists the seven gates in order and they light one after another | `xray.csv` |
+| Semantic zoom | **Zoom**: the Tools bar's presentations in order: map, grid, guidance, rows. At the last level each tool shows the rows that define and place it. Ctrl + wheel steps | `presentations.csv` (zoom column) |
+
+API added: `ADAPT.after(fn)`, `ADAPT.pres(family, presentation)`, `ADAPT.canvas.{verdict, move, foresee, lane, peek, peeked, closePeek, xray, zoom}`.
+
+Evidence: `node adapt/test_canvas.js` (68 checks, including a real pointer drag, keyboard-only moves and cards, and
+reduced motion) and `node adapt/mutations_canvas.js` (17 rule breaks, each caught). `test_adapt.js` still passes 126.
+
+Gamer check, done by the builder and not yet by a fresh reviewer or a person:
+- Feedback before commitment: yes for every workspace change (ghost note, ghost copy, dashed outline on homes that would fold, amber lane on a refusal).
+- Hover, press and drag feel: marks grow on hover, lift on drag and the lane lights. Sounds reuse the Feel cues (`tab`, `toggle`, `refuse`, `snap`) and follow mute.
+- Readable without motion or colour: reduced motion turns off the gate sequence and mark easing; group colour is doubled by the icon and the spoken name; refusals say "Held" in words.
+- Keyboard: arrows move a mark, `?` opens a card, Enter opens a chip, Esc peels. X-ray has a button as well as Alt.
+
+Limits, stated plainly:
+- A fix found on the way: undoing a fold of a tool you had put back at its home did not restore your home row. `inverse()` now restores it, and a mutation guards it.
+- No shipped tool has both a fold and a one-action floor, so the floor refusal on the map is checked by giving Data labels a fold inside the test. With the shipped rows a person meets "always stays in view" instead.
+- X-ray labels crowd where small buttons sit side by side. Marks on the map are not yet reorderable inside a lane.
+- Touch drag is untested. Hover cards have no touch equivalent yet beyond pressing a list mark.
+- The map covers Build's tools only. Chart marks as controls (drag a bar, a node, a clip) are the Groovy thread's work in the shared chart kit, and Dashboard and Flows are not covered.
+
+## Beyond Build: Flows and the Dashboard
+
+`tabs.csv` names the tabs that have a workspace and where each one's strip stands. A tool, a rule or a placement
+with no `tab` is Build's. The Tools bar, the strip, the map, the cards and X-ray then work on that tab with its own
+tools, and copies never cross tabs.
+
+- **Flows** has 8 tools as rows. Six of them have their home far down a long page (`far` = 1), which counts as two
+  actions there (scroll, press). A far tool cannot fold, and it can have a copy on the strip. One rule ships:
+  after you change the flow's nodes, Reset nodes and Node rows (at the bottom of the page) come up to a strip above
+  the flow.
+- **Dashboard** has 3 tools as rows, all in view, so nothing is copied there. It gets the Tools bar with guidance,
+  the ledger and X-ray. The buttons on each tile are not tools yet, because a tool row has one home and a tile
+  button has one per tile.
+
+A finding worth keeping: Flows already wrote two of these by hand ("Show only the N members who moved" and "Undo
+node edit" appear near the picture when they apply). Two rules that copied the same switches were removed as
+duplicates. Those hand-written buttons are the natural next thing to turn into rule rows.
+
+Evidence: `node adapt/test_tabs.js` (24 checks). Not covered: the other tabs, per-tile tools, and the parity probe on
+Flows (the probe's tasks are Build's).
+
+## Start from a source
+
+Will, 2026-12-07: "add an option in the studio to just choose a data source and then have the experience build
+contextually from that source." `source.js` does that for the store Studio has loaded.
+
+- **The picker** (top of the Tools bar, the welcome card, or `?source=pick`) lists the store's tables that have built
+  fields. Each card is a small picture of its fields (a dot per measure, a square per dimension), says what one row
+  is, and says what it would start with before you pick it. A table that no built measure reaches is listed, says
+  so, and refuses.
+- **Picking one** makes a first view from the table's own fields (a plain measure before a ratio, by month where a
+  date fits, never by a person key or a restricted field), groups the field list by table, turns on Focus, and puts
+  a line beside the chart with up to four next fields from the same source that fit the view. A table of dimensions
+  (Provider, Payer) starts from a measure that can be cut by it. What "fits" is the page's own `dimOK`, so a start
+  cannot make a view the page would refuse.
+- **Then the workspace adapts as usual**: the rule engine reads the view the start made and fills the strip.
+- **One ledger entry** holds the whole start, and undoing it puts back the view, the field list and the workspace.
+  Build's own Undo steps the view back too.
+- `starts.csv` holds the four steps (fields, view, workspace, next); removing a row turns that step off.
+- **Other modules can add sources**: `ADAPT.source.add({source, title, grain, about, kinds, start()})`. The `kinds`
+  become signals (value 1) while that source is current, so a rule like `taxon>=1` can bring that module's tools
+  forward. The page also fires `adapt:source` with `{source, kinds}`.
+
+Evidence: `node adapt/test_source.js` (34 checks) and `node adapt/mutations_source.js` (12 rule breaks, each caught).
+One gap in the checks: in this store Month fits every measure, so "the first dimension must fit the measure" is only
+exercised by the tables of dimensions. A store where a date does not fit would test it properly.
+
+What this is not yet: Studio holds one store, so the sources are that store's tables. Choosing between whole
+datasets (hotel bookings, energy, the species library) needs a store that can be swapped in the page, and
+`ADAPT.source.add` is the hook for it.
+
+## Fork tried: Focus as the workspace a new browser gets
+
+Branch `adaptive-default`. The default workspace is now a row (`workspaces.csv`, column `default`), so the fork is a
+one-cell change. With Focus as the default:
+
+- The parity probe still passes 45 of 45 at 1280, 1440 and 1920, and 13 of 15 page suites pass unchanged.
+- `snap/test_snap.js` stops: Focus folds "Snap it together" and the suite presses its home. Every recorder and
+  check that presses one of the 14 folded tools at its home would stop the same way.
+- 11 of this module's own checks fail, because they state that a new browser gets Everything out.
+- It breaks a promise as written: tools fold "only by a workspace you choose". A default nobody chose folds 14.
+
+Kept on the main line: the row-driven default, set to Everything out. Focus arrives by a choice, which is either
+the card that offers it after six uses or starting from a source. Changing the default is one cell and a
+decision about that promise, so it is not made here.

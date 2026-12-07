@@ -22689,7 +22689,7 @@
    "attr": "status",
    "value": "confirmed",
    "code": "HOLD-TRANSITION",
-   "reason": "a new record can't start with status 'confirmed'",
+   "reason": "a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -22769,7 +22769,7 @@
    "attr": "kind",
    "value": "statement",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -22779,7 +22779,7 @@
    "attr": "statement_kind",
    "value": "requirement",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -22789,7 +22789,7 @@
    "attr": "quote",
    "value": "Pharmacy claims are not part of this release.",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -22799,7 +22799,7 @@
    "attr": "about",
    "value": "scope",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -22829,7 +22829,7 @@
    "attr": "fit",
    "value": "clean",
    "code": "HOLD-TRANSITION",
-   "reason": "a new record can't start with fit 'clean'",
+   "reason": "a record can't start with fit 'clean'",
    "held_at": "2026-10-13T09:00Z"
   },
   {
@@ -22849,7 +22849,7 @@
    "attr": "kind",
    "value": "mapping",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with fit 'clean'",
+   "reason": "waits with this entity's held change: a record can't start with fit 'clean'",
    "held_at": "2026-10-13T09:00Z"
   },
   {
@@ -22859,7 +22859,7 @@
    "attr": "name",
    "value": "Region by name",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with fit 'clean'",
+   "reason": "waits with this entity's held change: a record can't start with fit 'clean'",
    "held_at": "2026-10-13T09:00Z"
   },
   {
@@ -22899,7 +22899,7 @@
    "attr": "result",
    "value": "passed",
    "code": "HOLD-TRANSITION",
-   "reason": "a new record can't start with result 'passed'",
+   "reason": "a record can't start with result 'passed'",
    "held_at": "2026-10-15T09:00Z"
   },
   {
@@ -22909,7 +22909,7 @@
    "attr": "kind",
    "value": "check",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with result 'passed'",
+   "reason": "waits with this entity's held change: a record can't start with result 'passed'",
    "held_at": "2026-10-15T09:00Z"
   },
   {
@@ -22919,7 +22919,7 @@
    "attr": "name",
    "value": "A check that says it passed",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with result 'passed'",
+   "reason": "waits with this entity's held change: a record can't start with result 'passed'",
    "held_at": "2026-10-15T09:00Z"
   },
   {
@@ -22929,7 +22929,7 @@
    "attr": "expects",
    "value": "7",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with result 'passed'",
+   "reason": "waits with this entity's held change: a record can't start with result 'passed'",
    "held_at": "2026-10-15T09:00Z"
   },
   {
@@ -22939,7 +22939,7 @@
    "attr": "result",
    "value": "passed",
    "code": "HOLD-TRANSITION",
-   "reason": "a check passes only when it gives the expected value and its break was shown to give a different one",
+   "reason": "a check passes only when it gives the expected value and its break ran and gave a different one",
    "held_at": "2026-10-15T09:40Z"
   },
   {
@@ -23121,6 +23121,14 @@
    "mode": ""
   },
   {
+   "attr": "quote",
+   "from": "*",
+   "to": "*",
+   "requires": "1 == 0",
+   "message": "a quote never changes: write a new statement or new evidence",
+   "mode": ""
+  },
+  {
    "attr": "says",
    "from": "(new)",
    "to": "agrees",
@@ -23212,16 +23220,16 @@
    "attr": "result",
    "from": "not run",
    "to": "passed",
-   "requires": "got == expects and break_got != '' and break_got != expects",
-   "message": "a check passes only when it gives the expected value and its break was shown to give a different one",
+   "requires": "got == expects and break_got != '' and break_got != expects and not found('could not run', break_got)",
+   "message": "a check passes only when it gives the expected value and its break ran and gave a different one",
    "mode": ""
   },
   {
    "attr": "result",
    "from": "failed",
    "to": "passed",
-   "requires": "got == expects and break_got != '' and break_got != expects",
-   "message": "a check passes only when it gives the expected value and its break was shown to give a different one",
+   "requires": "got == expects and break_got != '' and break_got != expects and not found('could not run', break_got)",
+   "message": "a check passes only when it gives the expected value and its break ran and gave a different one",
    "mode": ""
   },
   {
@@ -23254,6 +23262,38 @@
    "to": "not run",
    "requires": "",
    "message": "",
+   "mode": ""
+  },
+  {
+   "attr": "query",
+   "from": "*",
+   "to": "*",
+   "requires": "got == ''",
+   "message": "a check that has been run keeps its terms: write a new check",
+   "mode": ""
+  },
+  {
+   "attr": "expects",
+   "from": "*",
+   "to": "*",
+   "requires": "got == ''",
+   "message": "a check that has been run keeps its terms: write a new check",
+   "mode": ""
+  },
+  {
+   "attr": "break_query",
+   "from": "*",
+   "to": "*",
+   "requires": "got == ''",
+   "message": "a check that has been run keeps its terms: write a new check",
+   "mode": ""
+  },
+  {
+   "attr": "property",
+   "from": "*",
+   "to": "*",
+   "requires": "1 == 0",
+   "message": "evidence speaks to the property it was read for: write new evidence",
    "mode": ""
   },
   {
@@ -23294,6 +23334,14 @@
    "to": "*",
    "requires": "get(out('part_of'), 'sealed') == 'open'",
    "message": "a sealed design doesn't change",
+   "mode": ""
+  },
+  {
+   "attr": "basis",
+   "from": "*",
+   "to": "*",
+   "requires": "1 == 0",
+   "message": "a design keeps the basis it was drawn from",
    "mode": ""
   }
  ],

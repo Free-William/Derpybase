@@ -4895,6 +4895,14 @@
    "requires": "answer != ''",
    "message": "a question closes only with the answer someone gave",
    "mode": ""
+  },
+  {
+   "attr": "quote",
+   "from": "*",
+   "to": "*",
+   "requires": "1 == 0",
+   "message": "a quote never changes: write a new statement or new evidence",
+   "mode": ""
   }
  ],
  "computed": [

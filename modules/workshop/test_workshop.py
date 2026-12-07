@@ -9,7 +9,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "paper-trail"))
 sys.path.insert(0, os.path.join(HERE, "..", "trace"))
-from checks import built, check, done, own_holds, pages  # noqa: E402
+from checks import built, check, done, own_holds, pages, pt, rowapp  # noqa: E402
 import prove  # noqa: E402
 
 PACK = os.path.join(HERE, "pack")
@@ -29,7 +29,7 @@ check(m["ed-visits"]["against"] == 2, "ED visits carries two quoted lines that d
 check(own_holds(data, "mapping:") + own_holds(data, "evidence:") == [
     ("mapping:ed-rate", "fit", "a report mapping is clean only with approved, quoted evidence on meaning, grain, unit, period anchor and filters"),
     ("mapping:ed-visits", "fit", "a mapping with approved evidence that differs can't be clean: a hold is never a pass"),
-    ("mapping:names-match", "fit", "a new record can't start with fit 'clean'"),
+    ("mapping:names-match", "fit", "a record can't start with fit 'clean'"),
     ("evidence:invented", "says", "evidence must be quoted word for word from the passage it names")],
       "the four planted bad changes are each held for their own reason, and no other mapping or evidence is")
 check(ents["question:region-or-county"]["standing"] == "open" and ents["statement:req-02"]["questions"] == 1, "region or county is an open question on REQ-02, not a guess")
@@ -57,8 +57,8 @@ check({k: (v["got"], v["break_got"], v["result"]) for k, v in c.items() if k != 
       "six checks pass and each catches its trap: 7 visits not 21, the quarter 437.5 not 444.4, service months not paid months, "
       "service-month region not latest region, and every ED claim counted or listed")
 check(own_holds(data, "check:") == [
-    ("check:born-passed", "result", "a new record can't start with result 'passed'"),
-    ("check:no-break", "result", "a check passes only when it gives the expected value and its break was shown to give a different one")],
+    ("check:born-passed", "result", "a record can't start with result 'passed'"),
+    ("check:no-break", "result", "a check passes only when it gives the expected value and its break ran and gave a different one")],
       "a check born passed is held, and so is one called passed with no break shown, even by a person")
 check(c["no-break"]["result"] == "not run", "the check with no break stays not run")
 check(ents["statement:req-01"]["proved"] == 2 and ents["statement:req-03"]["checks"] == 2 and ents["statement:req-03"]["proved"] == 1,
@@ -91,7 +91,47 @@ got = pages([("sunny-hollow", out, [], [("mapping:ed-visits", "fit", "clean"), (
 if got:
     g = got["sunny-hollow"]
     check(not g["errs"] and g["rows"] > 0, "the page runs with no errors")
-    check(g["tiles"] == {k: [v["shown"], v["why_held"]] for k, v in t.items()},
+    check({k: [g["state"]["tile:" + k][f] for f in ("shown", "why_held")] for k in t} == {k: [v["shown"], v["why_held"]] for k, v in t.items()},
           "the page agrees, tile by tile, on what the dashboard may draw and why the others aren't drawn")
     check([x.get("code") for x in g["gates"]] == ["HOLD-TRANSITION"] * 2, "the page's gate refuses to call either held field clean")
+
+# ---- what the fresh review found (Sonnet, 7 December): each bypass tried for real, after the page checks
+def do(*args):
+    return pt.main(list(args) + ["--dir", out, "--pack", PACK, "--source", "someone trying it on"])
+
+
+def holds_on(entity):
+    return [h["reason"] for h in rowapp.build(PACK, out)[1]["holds"] if h["entity"] == entity and "waits with" not in h["reason"]]
+
+
+for ent, bare, late, why in [
+        ("mapping:sly", ["kind=mapping", "name=x"], "fit=clean", "a record can't start with fit 'clean'"),
+        ("check:sly", ["kind=check", "name=x"], "result=passed", "a record can't start with result 'passed'"),
+        ("design:sly", ["kind=design", "name=x", "basis=mockup"], "sealed=open", "a design from the mockup starts only after the design from requirements is sealed")]:
+    do("set", ent, *bare)
+    do("set", ent, late)
+    check(holds_on(ent) == [why], "made bare and given its state a batch later, %s is held just the same" % ent.split(":")[0])
+do("set", "tile:sly", "kind=tile", "name=x")
+do("link", "tile:sly", "part_of", "design:a")
+do("set", "tile:sly", "mark=bar")
+check(holds_on("tile:sly") == ["a tile joins a design that is still open: a sealed design takes no new tiles"], "and so is a tile slipped into the sealed design in three steps")
+do("set", "check:broken", "kind=check", "name=A check whose break can't run", "expects=13", "query=SELECT COUNT(*) FROM claims",
+   "break_query=SELECT nope FROM claims", "result=not run")
+prove.main([os.path.join(HERE, "samples", "sunny-hollow", "data"), "--dir", out, "--pack", PACK])
+broken = rowapp.state(rowapp.build(PACK, out)[0])[0]["check:broken"]
+do("set", "check:broken", "result=passed")
+check(broken["got"] == "13" and broken["break_got"].startswith("could not run") and broken["result"] == "failed"
+      and holds_on("check:broken") == ["a check passes only when it gives the expected value and its break ran and gave a different one"],
+      "a break that can't run is not a break: the check fails, and nobody can call it passed")
+do("set", "check:quarter", "expects=999")
+do("set", "check:quarter", "query=SELECT 999")
+do("set", "statement:req-01", "quote=invented words")
+do("set", "design:b", "basis=requirements")
+now = rowapp.state(rowapp.build(PACK, out)[0])[0]
+check(now["check:quarter"]["expects"] == "437.5" and now["check:quarter"]["query"].startswith("SELECT round") and len(holds_on("check:quarter")) == 2
+      and now["statement:req-01"]["quote"].startswith("Show emergency") and now["design:b"]["basis"] == "mockup",
+      "a check that has run keeps its query and expected value, a quote never changes, and a design keeps its basis")
+check(prove.answer(db, "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT COUNT(*) FROM n").startswith("could not run: it ran past its budget")
+      and prove.answer(db, "SELECT length(zeroblob(900000000))").startswith("could not run")
+      and prove.answer(db, "SELECT COUNT(*) FROM claims") == "13", "a query that never ends or asks for a huge value is stopped, and the next one still runs")
 done()

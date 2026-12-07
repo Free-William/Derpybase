@@ -4887,7 +4887,7 @@
    "attr": "status",
    "value": "confirmed",
    "code": "HOLD-TRANSITION",
-   "reason": "a new record can't start with status 'confirmed'",
+   "reason": "a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -4967,7 +4967,7 @@
    "attr": "kind",
    "value": "statement",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -4977,7 +4977,7 @@
    "attr": "statement_kind",
    "value": "requirement",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -4987,7 +4987,7 @@
    "attr": "quote",
    "value": "Pharmacy claims are not part of this release.",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   },
   {
@@ -4997,7 +4997,7 @@
    "attr": "about",
    "value": "scope",
    "code": "HOLD-TRANSITION",
-   "reason": "waits with this entity's held change: a new record can't start with status 'confirmed'",
+   "reason": "waits with this entity's held change: a record can't start with status 'confirmed'",
    "held_at": "2026-10-08T09:00Z"
   }
  ],
@@ -5096,6 +5096,14 @@
    "to": "answered",
    "requires": "answer != ''",
    "message": "a question closes only with the answer someone gave",
+   "mode": ""
+  },
+  {
+   "attr": "quote",
+   "from": "*",
+   "to": "*",
+   "requires": "1 == 0",
+   "message": "a quote never changes: write a new statement or new evidence",
    "mode": ""
   }
  ],

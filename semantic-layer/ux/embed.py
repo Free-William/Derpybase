@@ -41,8 +41,13 @@ for _r in _csv.DictReader(open(os.path.join('..', '..', 'testing', 'usability', 
     if _d: adapt_floor[_r['id']] = min(_d)
 # canvas.js draws the workspace as one chart of its own rows: a map you can drag, cards that lock and nest, a ghost of
 # each change before you make it, an X-ray of where every tool lives, and zoom from groups down to rows.
-page=page.replace('/*ADAPTCSS*/',open(os.path.join('adapt','adapt.css'), encoding='utf-8').read()+open(os.path.join('adapt','canvas.css'), encoding='utf-8').read())
-page=page.replace('<script>/*ADAPTJS*/</script>','<script>window.ADAPT_ROWS='+json.dumps(adapt_rows, ensure_ascii=False).replace('</','<\\/')+';window.ADAPT_FLOOR='+json.dumps(adapt_floor)+';\n'+(open(os.path.join('adapt','adapt.js'), encoding='utf-8').read()+'\n'+open(os.path.join('adapt','canvas.js'), encoding='utf-8').read()+'\n'+open(os.path.join('adapt','source.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
+# Dataset library (modules/library): its datasets with a scientific-name column are cards in "Start from a source", and
+# picking one opens the library's workspace (the taxonomy tree and the links). lib.json is the rows library.py build writes.
+LIB = os.path.join('..', '..', 'modules', 'library')
+library_js = 'window.LIB=' + open(os.path.join(LIB, 'lib.json'), encoding='utf-8').read().replace('</', '<\\/') + ';\n' + open(os.path.join(LIB, 'tree.js'), encoding='utf-8').read() + '\n' + open(os.path.join(LIB, 'studio.js'), encoding='utf-8').read()
+library_css = open(os.path.join(LIB, 'tree.css'), encoding='utf-8').read() + open(os.path.join(LIB, 'studio.css'), encoding='utf-8').read()
+page=page.replace('/*ADAPTCSS*/',open(os.path.join('adapt','adapt.css'), encoding='utf-8').read()+open(os.path.join('adapt','canvas.css'), encoding='utf-8').read()+library_css)
+page=page.replace('<script>/*ADAPTJS*/</script>','<script>window.ADAPT_ROWS='+json.dumps(adapt_rows, ensure_ascii=False).replace('</','<\\/')+';window.ADAPT_FLOOR='+json.dumps(adapt_floor)+';\n'+(open(os.path.join('adapt','adapt.js'), encoding='utf-8').read()+'\n'+open(os.path.join('adapt','canvas.js'), encoding='utf-8').read()+'\n'+open(os.path.join('adapt','source.js'), encoding='utf-8').read()+'\n'+library_js).replace('</script','<\\/script')+'</script>')
 # Hybrids: network and chart hybrids built from pieces or a typed prompt (hybrids/ is the kit, the forms and the workbench;
 # hybtab/tab.js mounts it on Studio's own rows). Each form is its own <script>, as in the gallery, so one that fails to
 # parse leaves the others working. The .hk-tip rule is the gallery's tooltip style, which kit.js's K.tip needs.

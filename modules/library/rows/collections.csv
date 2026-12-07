@@ -1,0 +1,11 @@
+collection,role,dataset,column,scale,default,about
+world,entity,gm-countries,country,,,One bubble per country
+world,label,gm-countries,name,,,
+world,colour,gm-countries,world_4region,,,Four world regions
+world,measure,gm-lex,lex,linear,y,
+world,measure,gm-gdp,gdp_pcap,log,x,
+world,measure,gm-pop,pop,sqrt,size,
+world,measure,gm-tfr,children_per_woman_total_fertility,linear,,
+world,measure,gm-u5mr,child_mortality_0_5_year_olds_dying_per_1000_born,log,,
+world,measure,gm-co2,co2_pcap_cons,log,,
+world,measure,gm-net,net_users_prc,linear,,

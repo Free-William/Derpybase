@@ -175,7 +175,7 @@ const audible = s => s.mute !== '1' && !(s.kind === 'channel' && anySolo() && s.
 const shape = () => JSON.stringify([R.strips.map(s => s.strip), R.routes.map(r => [r.from, r.to]), R.inserts.map(i => [i.strip, i.slot, i.unit, i.on])]);
 function graph(C, offline){
   const G = {C, offline: !!offline, s: {}, ap: {}, units: {}, routes: {}, live: {}, buf: {}, shape: shape()};
-  G.out = C.createGain(); G.an = C.createAnalyser(); G.an.fftSize = 2048; G.out.connect(G.an); G.an.connect(C.destination);
+  G.out = C.createGain(); G.an = C.createAnalyser(); G.an.fftSize = 2048; G.guard = C.createWaveShaper(); G.guard.curve = GUARD; G.half = C.createGain(); G.half.gain.value = .5; G.out.connect(G.half); G.half.connect(G.guard); G.guard.connect(G.an); G.an.connect(C.destination);
   const bq = (type, f) => { const b = C.createBiquadFilter(); b.type = type; b.frequency.value = f; return b; };
   R.strips.forEach(row => { const id = row.strip, s = {inp: C.createGain(), low: bq('lowshelf', 200), mid: bq('peaking', 1000), high: bq('highshelf', 5000), lvl: C.createGain(), gate: C.createGain(), pan: C.createStereoPanner(), an: C.createAnalyser()};
     s.an.fftSize = 512; s.mid.Q.value = .8; s.inp.connect(s.low); s.low.connect(s.mid); s.mid.connect(s.high); let tail = s.high;
@@ -304,8 +304,12 @@ function spectrum(){ if (!A || !FEEL.sound) return null; const d = new Uint8Arra
 // The song (or some bars of it, or one track of it) rendered offline through the same rows. Resolves to an AudioBuffer.
 // A long render is done four bars at a time and laid end to end, each piece with its tail (echoes, the room) added
 // into the next: one long offline pass gets slower and slower as its notes pile up, and pieces also give progress.
+// the output guard: the song's volume dial goes above 1 to lift a quiet mix, so the very end of the chain is a soft
+// ceiling. Below 0.8 it changes nothing; above, the signal bends toward 1 and never passes it. A shaper reads its input
+// between -1 and 1, so the signal is halved on the way in and the curve is drawn for twice that range.
+const GUARD = (() => { const N = 4097, c = new Float32Array(N), K = .8; for (let i = 0; i < N; i++){ const x = (i / (N - 1)) * 4 - 2, a = Math.abs(x); c[i] = Math.sign(x) * (a <= K ? a : K + (1 - K) * Math.tanh((a - K) / (1 - K))); } return c; })();
 function renderPiece(from, to, tail, o){ const sd = stepDur(), sr = o.rate || 44100;
-  const C = new OfflineAudioContext(2, Math.ceil(((to - from) * sd + tail) * sr), sr), keep = AUTO; AUTO = autoAt(from / 16 + 1); const G = graph(C, true); G.out.gain.value = o.gain == null ? .8 : o.gain;
+  const C = new OfflineAudioContext(2, Math.ceil(((to - from) * sd + tail) * sr), sr), keep = AUTO; AUTO = autoAt(from / 16 + 1); const G = graph(C, true); G.out.gain.value = o.gain == null ? .8 * (val('song', 'volume') || .85) / .85 : o.gain;   // a render follows the song's volume dial; the shipped song's .85 renders as it always did
   if (o.only) R.strips.forEach(s => { if (s.kind === 'channel' && s.strip !== o.only) G.s[s.strip].gate.gain.value = 0; });
   for (let abs = from; abs < to; abs++){ const t = (abs - from) * sd, au = autoAt(abs / 16 + 1); for (const k in au) if (G.ap[k]) G.ap[k].setValueAtTime(au[k], t);
     notesAt(abs).forEach(n => { if (!o.only || n.channel === o.only) playNote(G, n.channel, n.midi, n.vel, t + n.at, n.hold, n.semi); }); }
@@ -392,8 +396,10 @@ const panelEl = id => document.querySelector('#lf-' + id + ' .lf-panel-b');
 function drawPanel(id){ const body = panelEl(id), f = VIEWS[id]; if (!body || body.closest('[hidden]')) return; if (!f){ if (!body.firstChild) body.appendChild(h('p.lf-hint', {text: 'This panel is not built yet.'})); return; }
   if (!DRAWN[id]){ while (body.firstChild) body.removeChild(body.firstChild); OWNER = id; try { DRAWN[id] = f(body) || {}; } finally { OWNER = null; } } }
 let dockTab = null;
+// the main area holds one panel, the first by order. Any other panel whose row says main is tabbed below with the dock's
+const AT = {}, spot = p => AT[p.panel] || p.area;
 function openPanel(id, quiet){ const p = find('panels', {panel: id}); if (!p) return;
-  if (p.area === 'dock' && !HOST[id]){ dockTab = id; document.querySelectorAll('.lf-dock [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== id; }); document.querySelectorAll('.lf-tabs [role=tab]').forEach(b => { const onb = b.dataset.tab === id; b.setAttribute('aria-selected', String(onb)); b.tabIndex = onb ? 0 : -1; }); try { localStorage.setItem(KEYSTORE + '-tab', id); } catch (e) {} if (!quiet) FEEL.play('tab'); }
+  if (spot(p) === 'dock' && !HOST[id]){ dockTab = id; document.querySelectorAll('.lf-dock [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== id; }); document.querySelectorAll('.lf-tabs [role=tab]').forEach(b => { const onb = b.dataset.tab === id; b.setAttribute('aria-selected', String(onb)); b.tabIndex = onb ? 0 : -1; }); try { localStorage.setItem(KEYSTORE + '-tab', id); } catch (e) {} if (!quiet) FEEL.play('tab'); }
   drawPanel(id); if (DRAWN[id] && DRAWN[id].show) DRAWN[id].show(); emit('panel', {panel: id}); }
 function badge(p){ const ts = p.tables ? p.tables.split('|') : []; if (!ts.length) return null; const b = h('button.lf-badge', {type: 'button', title: 'Drawn from ' + ts.join(', ') + '. Press to see those rows', onclick: () => { openPanel('rows'); emit('showtable', {table: ts[0]}); }});
   const paint = () => { b.textContent = ts.reduce((n, t) => n + (R[t] || []).length, 0) + ' rows'; }; paint(); on('change', paint); return b; }
@@ -403,17 +409,18 @@ const SECS = {}, HOST = {}; let panelSig = null;   // HOST: panel id -> an eleme
 function layout(){ const app = document.querySelector('.lf-app'), areas = {left: app.querySelector('.lf-left'), main: app.querySelector('.lf-main'), dock: app.querySelector('.lf-dock')}, tabs = app.querySelector('.lf-tabs');
   const plain = !R.sounds.length, logo = app.querySelector('header .logo'); app.classList.toggle('lf-plain', plain); if (logo && logo.dataset.plain !== String(plain)){ logo.dataset.plain = String(plain); logo.firstChild.nodeValue = plain ? 'A plain studio ' : 'Groovy '; logo.querySelector('small').textContent = plain ? 'a workspace made of rows' : 'a music studio made of rows'; }
   const hosted = app.classList.contains('lf-hosted'), ps = R.panels.filter(p => areas[p.area] && (!hosted || HOST[p.panel])).sort((a, b) => a.order - b.order), sig = ps.map(p => [p.panel, p.area, p.order, p.title, p.key].join(':')).join('|') + (hosted ? '|' + Object.keys(HOST).join() : ''); if (sig === panelSig) return; panelSig = sig;
+  { const first = ps.find(p => p.area === 'main'); Object.keys(AT).forEach(k => delete AT[k]); ps.forEach(p => { if (p.area === 'main' && p !== first) AT[p.panel] = 'dock'; }); }
   Object.keys(SECS).forEach(id => { if (SECS[id].parentNode && SECS[id].parentNode.classList.contains('lf-host')) SECS[id].remove(); });
   [areas.left, areas.main, areas.dock, tabs].forEach(el => { while (el.firstChild) el.removeChild(el.firstChild); });
   const back = ps.some(p => DRAWN[p.panel] && !SHOWN.has(p.panel)); SHOWN.clear(); ps.forEach(p => SHOWN.add(p.panel));
   ps.forEach(p => { const sec = SECS[p.panel] || (SECS[p.panel] = h('section.lf-panel', {'data-panel': p.panel, 'aria-label': p.title, id: 'lf-' + p.panel}, h('div.lf-panel-h', {}, h('h2', {text: p.title}), h('span.lf-panel-about', {text: p.about}), badge(p)), h('div.lf-panel-b')));
     if (HOST[p.panel]){ sec.removeAttribute('role'); sec.hidden = false; HOST[p.panel].classList.add('lf-host'); HOST[p.panel].appendChild(sec); return; }
-    if (p.area === 'dock'){ sec.setAttribute('role', 'tabpanel'); sec.hidden = true; tabs.appendChild(h('button', {type: 'button', role: 'tab', 'data-tab': p.panel, 'aria-controls': 'lf-' + p.panel, 'aria-selected': 'false', tabindex: -1, title: p.about + ' (Alt+' + p.key.toUpperCase() + ')', onclick: () => openPanel(p.panel)}, p.title)); }
+    if (spot(p) === 'dock'){ sec.setAttribute('role', 'tabpanel'); sec.hidden = true; tabs.appendChild(h('button', {type: 'button', role: 'tab', 'data-tab': p.panel, 'aria-controls': 'lf-' + p.panel, 'aria-selected': 'false', tabindex: -1, title: p.about + ' (Alt+' + p.key.toUpperCase() + ')', onclick: () => openPanel(p.panel)}, p.title)); }
     else { sec.removeAttribute('role'); sec.hidden = false; }
-    areas[p.area].appendChild(sec); });
-  app.classList.toggle('lf-nodock', !ps.some(p => p.area === 'dock'));
-  ps.forEach(p => { if (p.area !== 'dock' || HOST[p.panel]) openPanel(p.panel, true); });
-  const dock = ps.filter(p => p.area === 'dock' && !HOST[p.panel]); if (dock.length) openPanel(dock.some(p => p.panel === dockTab) ? dockTab : dock[0].panel, true);
+    areas[spot(p)].appendChild(sec); });
+  app.classList.toggle('lf-nodock', !ps.some(p => spot(p) === 'dock'));
+  ps.forEach(p => { if (spot(p) !== 'dock' || HOST[p.panel]) openPanel(p.panel, true); });
+  const dock = ps.filter(p => spot(p) === 'dock' && !HOST[p.panel]); if (dock.length) openPanel(dock.some(p => p.panel === dockTab) ? dockTab : dock[0].panel, true);
   if (back) emit('change', {tables: new Set(Object.keys(COLS)), label: 'The panels changed'});   // a panel that was out comes back to a studio it has not seen
   emit('resize'); }
 // another page can hold the panels: mount(id, el) puts that panel (or 'transport') in el, and unmount takes it out.

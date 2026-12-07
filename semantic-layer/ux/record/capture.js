@@ -15,6 +15,9 @@ async function open(url, {name, W = 1000, H = 625, settle = 800} = {}){
   const ctx = await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 1});
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(e.message));
+  // QUERY="style=cockpit&adaptrest=400" opens the page in a work style (and any other ?key=value) without saving it,
+  // so the same recorder can take the clip in another look or with the adaptive layer tuned for the take
+  if (process.env.QUERY){ const [u, h] = url.split('#'); url = u + (u.includes('?') ? '&' : '?') + process.env.QUERY + (h != null ? '#' + h : ''); }
   await page.goto(url); await page.waitForTimeout(settle);
   const cdp = await ctx.newCDPSession(page);
   const frames = []; let on = false, pos = {x: W/2, y: H/2};
@@ -26,7 +29,10 @@ async function open(url, {name, W = 1000, H = 625, settle = 800} = {}){
     frames.push({file, t: f.metadata.timestamp});
   });
   const cap = {page, W, H, errs, frames, dir,
-    async start(){ on = true; await cdp.send('Page.startScreencast', {format: 'png', everyNthFrame: 1}); await page.waitForTimeout(150); },
+    async start(){ on = true; await cdp.send('Page.startScreencast', {format: 'png', everyNthFrame: 1}); await page.waitForTimeout(150);
+      // ADAPT_AT=<ms> (with QUERY=...adaptlevel=off): the adaptive layer wakes that far into the take, so the clip shows
+      // the "For this task" strip arriving for what is on the shelves instead of opening with it already there
+      if (process.env.ADAPT_AT) setTimeout(() => page.evaluate(() => { if (window.ADAPT){ ADAPT.level('suggest'); ADAPT.think(); } }).catch(() => {}), +process.env.ADAPT_AT); },
     // eased pointer move; ms scales with distance unless given
     async move(x, y, ms){
       const d = Math.hypot(x - pos.x, y - pos.y); ms = ms ?? Math.min(1100, 260 + d * 1.1);

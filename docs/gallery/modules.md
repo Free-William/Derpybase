@@ -1,8 +1,8 @@
 # DERPYBase features: Modules
 
-Starters and modules: doorways in, and where DERPYBase runs. 13 features, each with its full clip. [Back to the whole gallery](README.md#modules).
+Starters and modules: doorways in, and where DERPYBase runs. 14 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Loft, built by prompts](#groovy-loft-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows) · [Loft: the studio](#groovy-loft-the-finished-studio-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Loft, built by prompts](#groovy-loft-from-a-plain-studio-to-a-song-built-by-prompts-that-only-write-rows) · [Groovy inside Studio](#groovy-inside-studio-the-same-interface-becomes-a-music-workspace) · [Loft: the studio](#groovy-loft-the-finished-studio-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
 
 ## Groovy: a beat maker whose song is rows
 
@@ -27,6 +27,20 @@ Groovy Loft is Groovy taken further: an arrangement of clips on tracks, a mixer 
 Built with: Groovy Loft's own page (modules/groovy/loft), its Prompts panel replaying the run.
 
 Read more: [Groovy Loft: a music studio made of rows: Built again by prompts](../../modules/groovy/loft/README.md#built-again-by-prompts) · added 2026-12-07
+
+## Groovy inside Studio: the same interface becomes a music workspace
+
+> **In review, [PR 142](https://github.com/Free-William/Derpybase/pull/142).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/groovy-in-studio.gif" width="720" alt="Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.">
+
+**Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.**
+
+Studio's adaptive layer decides which panels to bring forward from the rows that are there, so the claims workspace and the music workspace are the same interface over different rows. The replay shows recorded answers from the receipt and does not call a model. The rules that bring panels forward are rows written by hand for this kit, and nobody has listened to the song yet.
+
+Built with: DERPYBase Studio's Build tab with the Groovy workspace (in review).
+
+Read more: [PR 142](https://github.com/Free-William/Derpybase/pull/142) · added 2026-12-07
 
 ## Groovy Loft: the finished studio, playing
 

@@ -1,0 +1,15 @@
+unit,param,value,about
+transport,bpm,100,Beats a minute; a step is a sixteenth note
+transport,swing,56,50 is straight; higher delays every second sixteenth
+echo,steps,3,"Echo time in sixteenth steps, so it follows the tempo"
+echo,feedback,0.38,How much of each echo comes back
+echo,tone,0.55,Each repeat gets darker
+reverb,seconds,1.8,How long the room rings
+master,level,0.85,The whole mix
+master,tone,0.62,"One soft low-pass over everything, as in Studio"
+master,limit,-14,"Threshold of the gentle limiter, in dB"
+groove,humanize,0.25,"A small timing and velocity wobble: 0 is exact, 1 is loose"
+groove,seed,2026,"Chance and humanize draw from this seed, so the same song always plays the same way"
+song,loop,0,"1 plays only the loop range of the song, 0 plays all of it"
+song,from,2,The first bar of the loop range
+song,to,5,The last bar of the loop range

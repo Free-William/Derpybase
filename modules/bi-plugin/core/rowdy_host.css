@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0. DERPYBase, by Team DERPY. (c) 2026 Will Holz. */
+/* The thin bar above Rowdy inside a host: where the notes came from, what was not played and why, and the sound state. */
+html, body { margin: 0; height: 100%; }
+.rh-root, #toy { height: 100%; display: flex; flex-direction: column; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; color: #1b2340; }
+.rh-bar { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 4px 14px; padding: 5px 10px; white-space: nowrap; min-width: 0; background: #f4f6fb; border-bottom: 1px solid #dfe4ef; }
+.rh-src { flex: 0 1 auto; font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* the note about rows not played never gets cut off: the source text gives way first (BEAST-Claude 557) */
+.rh-said { flex: 0 0 auto; }
+.rh-said[open] { white-space: normal; }
+.rh-said summary { cursor: pointer; color: #8a4b00; }
+.rh-said ul { margin: 4px 0 2px; padding-left: 18px; color: #3d4560; }
+.rh-stage { flex: 1; min-height: 0; position: relative; }
+.rh-refused { padding: 16px; color: #8a2b14; font-weight: 600; }

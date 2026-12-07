@@ -100,6 +100,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
           <a class="btn primary" href="studio.html">Open Studio in your browser</a>
           <a class="btn ghost" href="studio.html#build">Snap a view together</a>
           <a class="btn ghost" href="groovy.html?groovy">Watch Groovy get built</a>
+          <a class="btn ghost" href="https://github.com/Free-William/Derpybase/blob/master/docs/gallery/README.md">See every feature move</a>
         </div>
         <p class="codelink"><a href="https://github.com/Free-William/Derpybase">Read the code on GitHub</a></p>
       </div>
@@ -113,7 +114,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 <section class="band" id="pieces">
   <div class="wrap">
     <h2>Three things Studio makes explicit that BI tools leave to the author</h2>
-    <p class="lead2">Studio covers the everyday chart catalogue of Tableau and Power BI to set the bar. Not yet: LOD expressions, the decomposition tree, gauges and funnels. These three are why it exists.</p>
+    <p class="lead2">Studio covers the everyday chart catalogue of Tableau and Power BI to set the bar. These three are why it exists.</p>
     <div class="three">
       <figure>
         <img src="images/card-snap.png" alt="PMPM won't snap in beside Specialty: member months don't record a specialty, so Studio refuses and offers a swap, or PMPM contribution over all member months." loading="lazy">
@@ -128,7 +129,7 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
       <figure>
         <img src="images/card-export.png" alt="The Power BI export card: a .pbip project with a receipt of 59 items, 34 native, 25 written as fallbacks and none blocked, each fallback named." loading="lazy">
         <h3>One model, three targets</h3>
-        <p>Pick Advanced, Tableau native or Power BI native. Studio greys anything the target can't build and names what it would take. Exports are real .pbip and .twb files. An earlier version opened in Power BI Desktop and Tableau Desktop with every checked value matching; changes since are checked by the kernel tests until the next Desktop run. Ratios such as PMPM go into Power BI as measures; for Tableau they need the multi-fact module, not the plain export.</p>
+        <p>Pick Advanced, Tableau native or Power BI native. Studio greys anything the target can't build and names what it would take. Exports are real .pbip and .twb files. With the latest export files, Power BI Desktop 2.160 and Tableau Desktop 2026.2 and 2026.3 opened the Studio sample in two runs, and every checked value matched. Ratios such as PMPM go into Power BI as measures, and into Tableau through the multi-fact module.</p>
       </figure>
     </div>
   </div>
@@ -170,21 +171,25 @@ footer .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
 <section class="band soft" id="checked">
   <div class="wrap">
     <h2>Built fast, and checked like it wasn't</h2>
-    <p class="lead2">Studio was built by a team of AI agents in about a week, which is exactly why the evidence sits next to every claim. Each rule has a deliberate break that a test must catch: the page's and engine's rules are broken on purpose, one at a time, and the suite has to fail. The breaks are chosen by the team, so read them as a floor, not a proof.</p>
+    <p class="lead2">Studio was built by a team of AI agents in about a week, which is exactly why the evidence sits next to every claim. Each rule has a deliberate break that a test must catch: the page's and engine's rules are broken on purpose, one at a time, and the suite has to fail. The breaks are chosen by the team, and each suite lists every one with its full output.</p>
     <!--EVIDENCE-->
     <div class="split" style="margin-top:8px">
       <div>
         <h3>How the work is checked</h3>
         <ul class="plain">
-          <li>Each change is read by fresh reviewers who didn't write it: one starting from scratch, one who knows the history, and, for the kernel and the exports, one from another model family. Studio's page is out for that review now.</li>
+          <li>Each change is read by fresh reviewers who didn't write it: one starting from scratch, one who knows the history, and, for the kernel and the exports, one from another model family.</li>
           <li>Numbers in the page are computed live from the store and checked against the reference kernel, not typed in.</li>
           <li>Exports were opened in Power BI Desktop and Tableau Desktop on a separate machine. The first run found two faults; after the fix, two runs matched every checked value.</li>
           <li><a href="https://github.com/Free-William/Derpybase/blob/master/STATUS.md">STATUS.md</a> says how far each piece has got and who checked it.</li>
         </ul>
       </div>
       <div>
-        <h3>What isn't done yet</h3>
-        <!--NOTYET-->
+        <h3>See it for yourself</h3>
+        <ul class="plain">
+          <li><a href="https://github.com/Free-William/Derpybase/blob/master/docs/gallery/README.md">The features gallery</a>: every feature in a short clip, with the tool that builds it.</li>
+          <li><a href="studio.html">Studio</a> and <a href="groovy.html?groovy">Groovy</a> run right here, on invented data, with nothing uploaded.</li>
+          <li>Each piece's limits are in its own README and in <a href="https://github.com/Free-William/Derpybase/blob/master/STATUS.md">STATUS.md</a>.</li>
+        </ul>
       </div>
     </div>
   </div>

@@ -80,7 +80,10 @@ GAPMINDER.ORG, CC-BY LICENSE*.
 wheel ships uncompressed) and `m21-ryans` (Ryan's Mammoth Collection, 1883, 1,059 fiddle
 tunes in ABC) point into the music21 wheel on PyPI. `music.py` reads only each piece's header and writes
 `rows/pieces.csv` (dataset, path inside the archive, title, key, metre, voices, bars, format), so a player can list and
-pick without downloading everything. TheSession.org's tunes were proposed and **refused**: its licence forbids any
+pick without downloading everything. `music.py extract OUT` writes each piece as
+its own small file plus `OUT/index.csv` (2.7 MB for all 1,469), so a site build can host a picker; only datasets whose
+licence allows copies, and the folder is never committed. Groovy's "Open a score" (draft PR 150) opened all 410
+chorales and passed its rules: 103,308 notes over 7,699 bars. TheSession.org's tunes were proposed and **refused**: its licence forbids any
 processing with large language models.
 
 ## Run it
@@ -92,7 +95,7 @@ python3 modules/library/world.py                    # world.html from the Gapmin
 python3 modules/library/music.py                    # rows/pieces.csv from the music21 corpus
 python3 modules/library/library.py link portal-species mdd
 python3 modules/library/library.py propose modules/library/proposals/frogid.json
-python3 modules/library/test_library.py             # 41 tests; known-bad rows for every gate
+python3 modules/library/test_library.py             # 43 tests; known-bad rows for every gate
 python3 modules/library/mutate.py                   # 21 deliberate breaks, all must be caught
 node modules/library/test_page.js                   # 39 browser checks (Playwright + Chrome)
 node modules/library/test_world.js                  # 33 browser checks on world.html

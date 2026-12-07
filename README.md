@@ -49,7 +49,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/modules.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="128" height="80" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
 </p>
 
-<p align="center"><b>The best 24 of 82. <a href="docs/gallery/README.md">Browse the whole gallery: all 82 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 24 of 83. <a href="docs/gallery/README.md">Browse the whole gallery: all 83 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
 
 ## The four pieces

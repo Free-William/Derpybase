@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, the arrangement: tracks down the side, bars across. A clip is one clips row (a track playing a pattern
+// Groovy, the arrangement: tracks down the side, bars across. A clip is one clips row (a track playing a pattern
 // for some bars); moving, stretching, copying, splitting and deleting it are edits to that row. The ruler holds the
 // playhead and the loop range (params rows of the song). A track can open an automation lane: the points of one dial
 // (automation rows) on a line you can drag. The strip above the ruler is the whole song as a heat chart from Studio's

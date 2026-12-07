@@ -123,7 +123,9 @@ const die = k => { const d = h('div.wd-die', {'aria-hidden': 'true'}); for (let 
 function put(id){ const row = FACES.find(f => f.wild === id) || null, a = app(), els = [a, document.body].filter(Boolean); els.forEach(el => [...el.classList].forEach(cl => { if (cl.indexOf('wild-') === 0) el.classList.remove(cl); }));
   on = row; if (row){ if (row.skin) els.forEach(el => el.classList.add('wild-' + row.skin));   /* on the page too, so the skin reaches DERPYBase Studio's own panels when Groovy is hosted there */ if (LOFT.openPanel && !document.querySelector('.bl-cv')) LOFT.openPanel('balls'); if (LOFT.balls.wear) LOFT.balls.wear(Object.assign({look: 'wild:' + row.wild}, row)); } else if (LOFT.balls.wear) LOFT.balls.wear(null);
   bar(); return row; }
-function roll(){ if (rolling || !FACES.length) return Promise.resolve(null); rolling = true; const k = randInt(FACES.length), stage = document.querySelector('.bl-stage') || app() || document.body, calm = LOFT.calm();
+// which face comes up: any of them, each as likely as the next. With a face already on, Roll again is a roll among the others, so it always changes something
+const draw = () => { const pool = FACES.map((f, i) => i).filter(i => !on || FACES[i] !== on || FACES.length < 2); return pool[randInt(pool.length)]; };
+function roll(){ if (rolling || !FACES.length) return Promise.resolve(null); rolling = true; const k = draw(), stage = document.querySelector('.bl-stage') || app() || document.body, calm = LOFT.calm();
   const face = h('div.wd-face'), list = h('ol.wd-list', {}, ...FACES.map(f => h('li', {text: f.title}))), box = h('div.wd-roll', {role: 'status'}, h('p.wd-say', {text: FACES.length === 6 ? 'Rolling a die for it' : 'Spinning for it'}), face, list); stage.appendChild(box);
   const show = i => { while (face.firstChild) face.removeChild(face.firstChild); face.appendChild(die(i)); [...list.children].forEach((li, j) => li.classList.toggle('on', j === i)); };
   return new Promise(done => { const land = () => { show(k); box.classList.add('landed'); box.querySelector('.wd-say').textContent = 'Rolled ' + (k + 1) + ': ' + FACES[k].title; FEEL.play('tap'); LOFT.say('Rolled ' + (k + 1) + ' of ' + FACES.length + ': ' + FACES[k].title + '. ' + FACES[k].about);
@@ -135,5 +137,5 @@ function bar(){ document.querySelectorAll('.bl-bar').forEach(b => { let w = b.qu
 // the studio dances: every panel bops on the beat (the dance skin); with less motion the skin's own css flashes an edge instead
 LOFT.on('step', d => { if (!on || on.skin !== 'dance' || d.abs % 4) return; const a = document.body; a.classList.add('wild-bop'); a.classList.toggle('wild-bop-b', d.abs % 8 === 0); clearTimeout(bopT); bopT = setTimeout(() => a.classList.remove('wild-bop'), 110); });
 ['ready', 'panel', 'change'].forEach(ev => LOFT.on(ev, () => setTimeout(bar, 0))); setTimeout(bar, 0);
-LOFT.wild = {faces: () => FACES.slice(), looks: () => LOOKS.slice(), roll, put, off: () => put(null), get on(){ return on ? on.wild : null; }, get rolling(){ return rolling; }, randInt, planks: () => planks.size, rides: () => game.rides};
+LOFT.wild = {draw, faces: () => FACES.slice(), looks: () => LOOKS.slice(), roll, put, off: () => put(null), get on(){ return on ? on.wild : null; }, get rolling(){ return rolling; }, randInt, planks: () => planks.size, rides: () => game.rides};
 })();

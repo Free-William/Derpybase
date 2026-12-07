@@ -748,6 +748,9 @@ body.feel-calm .ar-clip.ar-dragging{transform:none}
 body.feel-calm .bl-looks button{transition:none}
 @media (prefers-reduced-motion:reduce){.bl-looks button{transition:none}}
 @media (max-width:700px){.bl-stage{min-height:220px}.bl-body{height:auto}}
+.lf-panel .bl-grow{border-radius:999px;padding:3px 12px;min-height:28px}
+.bl-big .bl-stage{min-height:430px}
+.bl-big{height:auto}
 
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Groovy, the browser: a tree whose folders are tables. Colours come from the rows where a row has one. */
@@ -1045,7 +1048,7 @@ body.feel-calm .in-flag b,body.feel-calm .in-envdot,body.feel-calm .in-head,body
 
 /* Groovy, by ear: the shelf of songs to hear and rebuild */
 .ls-shelf{margin:10px 10px 0;display:flex;flex-direction:column;gap:6px}.ls-shelf > b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
-.ls-row{display:flex;align-items:center;gap:8px}.ls-what{display:flex;flex-direction:column;min-width:0;flex:1}.ls-what small{opacity:.75;font-size:11px}
+.ls-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.ls-what{display:flex;flex-direction:column;min-width:0;flex:1 1 100%;order:-1}.lf-panel button.ls-what,button.ls-what{border:0;background:none;padding:2px 4px;text-align:left;align-items:flex-start;border-radius:6px;cursor:pointer;color:inherit;font:inherit}button.ls-what:hover,button.ls-what:focus-visible{background:var(--f-accent-soft,#eeecff)}.ls-what small{opacity:.75;font-size:11px}
 .ls-play{width:32px;height:32px;border-radius:50%;border:0;background:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);cursor:pointer;flex:none}
 .ls-play[aria-pressed=true]{outline:3px solid color-mix(in srgb,var(--f-accent,#4b3fd1) 35%,transparent)}
 .ls-pick,.ls-closer button{border:1px solid currentColor;background:none;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px;white-space:nowrap}
@@ -5030,7 +5033,8 @@ const ease = t => t < 0 ? 0 : t > 1 ? 1 : 1 - (1 - t) * (1 - t);
 LOFT.view('balls', body => { body.classList.add('bl-body');
   const picker = h('div.bl-looks', {role: 'radiogroup', 'aria-label': 'How to draw the song'}), about = h('p.bl-about.lf-hint'), stage = h('div.bl-stage'), legend = h('div.bl-legend', {'aria-label': 'What the balls stand for'}), empty = h('p.bl-empty.lf-hint', {hidden: true});
   const cv = h('canvas.bl-cv', {tabindex: 0, role: 'img', 'aria-label': 'The song as balls'}), g = cv.getContext('2d');
-  body.appendChild(h('div.bl-bar', {}, picker, about)); stage.appendChild(cv); stage.appendChild(empty); body.appendChild(stage); body.appendChild(legend);
+  const grow = h('button.bl-grow', {type: 'button', 'aria-pressed': 'false', title: 'Give the picture more room', onclick: () => { const big = !body.classList.contains('bl-big'); body.classList.toggle('bl-big', big); grow.setAttribute('aria-pressed', String(big)); grow.textContent = big ? 'Smaller' : 'Bigger'; FEEL.play('tab'); lastStep = -1; requestAnimationFrame(() => draw()); }}, 'Bigger');
+  body.appendChild(h('div.bl-bar', {}, picker, about, grow)); stage.appendChild(cv); stage.appendChild(empty); body.appendChild(stage); body.appendChild(legend);
   let cur = null, rd = null, W = 0, H = 0, hits = [], ink = {}, tick = 0, lastStep = -1, lastKey = '', cursor = null, levels = {}, forced = null, drag = null;
   try { cur = localStorage.getItem(KEY); } catch (e) {}
   let worn = null;   /* a look put on from outside (LOFT.balls.wear): drawn in place of the picked one until it is taken off */
@@ -5807,7 +5811,7 @@ async function closer(id, from, to){ const c = LOFT.credits.by(id), H0 = S.heard
 function paint(){ const box = S.box; if (!box) return; box.textContent = ''; box.appendChild(h('b', {text: 'Hear it, then rebuild it by ear'}));
   can.forEach(c => { const on = S.playing === c.song, done = !!S.heard[c.song];
     box.appendChild(h('div.ls-row', {'data-song': c.song}, h('button.ls-play', {type: 'button', 'aria-pressed': on ? 'true' : 'false', 'aria-label': (on ? 'Stop ' : 'Hear ') + c.title + ' by ' + c.artist, title: c.audio_says || 'The artist\'s own recording', onclick: () => preview(c.song)}, on ? '■' : '▶'),
-      h('span.ls-what', {}, h('strong', {text: c.title}), h('small', {text: 'by ' + c.artist + ' · ' + c.licence})),
+      h('button.ls-what', {type: 'button', title: 'Who made this? The artist, their pages, the licence and what people say', 'aria-label': c.title + ' by ' + c.artist + ', ' + c.licence + '. Who made this?', onclick: () => LOFT.credits.show({song: c.song})}, h('strong', {text: c.title}), h('small', {text: 'by ' + c.artist + ' · ' + c.licence})),
       h('button.ls-pick', {type: 'button', title: 'Listen to the recording and write down the notes it hears, as rows, in one edit. A rough first pass', onclick: e => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Listening…'; setTimeout(() => first(c.song), 30); }}, done ? 'Listen again' : 'Rebuild it by ear')));
     if (done){ const H = S.heard[c.song], f = h('input', {type: 'text', value: '0:20', size: 5, 'aria-label': 'The cool bit starts at'}), t = h('input', {type: 'text', value: '0:30', size: 5, 'aria-label': 'The cool bit ends at'});
       const bp = h('input', {type: 'text', value: H.bpm, size: 5, 'aria-label': 'The tempo, if it heard it wrong'});
@@ -6461,7 +6465,9 @@ const die = k => { const d = h('div.wd-die', {'aria-hidden': 'true'}); for (let 
 function put(id){ const row = FACES.find(f => f.wild === id) || null, a = app(), els = [a, document.body].filter(Boolean); els.forEach(el => [...el.classList].forEach(cl => { if (cl.indexOf('wild-') === 0) el.classList.remove(cl); }));
   on = row; if (row){ if (row.skin) els.forEach(el => el.classList.add('wild-' + row.skin));   /* on the page too, so the skin reaches DERPYBase Studio's own panels when Groovy is hosted there */ if (LOFT.openPanel && !document.querySelector('.bl-cv')) LOFT.openPanel('balls'); if (LOFT.balls.wear) LOFT.balls.wear(Object.assign({look: 'wild:' + row.wild}, row)); } else if (LOFT.balls.wear) LOFT.balls.wear(null);
   bar(); return row; }
-function roll(){ if (rolling || !FACES.length) return Promise.resolve(null); rolling = true; const k = randInt(FACES.length), stage = document.querySelector('.bl-stage') || app() || document.body, calm = LOFT.calm();
+// which face comes up: any of them, each as likely as the next. With a face already on, Roll again is a roll among the others, so it always changes something
+const draw = () => { const pool = FACES.map((f, i) => i).filter(i => !on || FACES[i] !== on || FACES.length < 2); return pool[randInt(pool.length)]; };
+function roll(){ if (rolling || !FACES.length) return Promise.resolve(null); rolling = true; const k = draw(), stage = document.querySelector('.bl-stage') || app() || document.body, calm = LOFT.calm();
   const face = h('div.wd-face'), list = h('ol.wd-list', {}, ...FACES.map(f => h('li', {text: f.title}))), box = h('div.wd-roll', {role: 'status'}, h('p.wd-say', {text: FACES.length === 6 ? 'Rolling a die for it' : 'Spinning for it'}), face, list); stage.appendChild(box);
   const show = i => { while (face.firstChild) face.removeChild(face.firstChild); face.appendChild(die(i)); [...list.children].forEach((li, j) => li.classList.toggle('on', j === i)); };
   return new Promise(done => { const land = () => { show(k); box.classList.add('landed'); box.querySelector('.wd-say').textContent = 'Rolled ' + (k + 1) + ': ' + FACES[k].title; FEEL.play('tap'); LOFT.say('Rolled ' + (k + 1) + ' of ' + FACES.length + ': ' + FACES[k].title + '. ' + FACES[k].about);
@@ -6473,7 +6479,7 @@ function bar(){ document.querySelectorAll('.bl-bar').forEach(b => { let w = b.qu
 // the studio dances: every panel bops on the beat (the dance skin); with less motion the skin's own css flashes an edge instead
 LOFT.on('step', d => { if (!on || on.skin !== 'dance' || d.abs % 4) return; const a = document.body; a.classList.add('wild-bop'); a.classList.toggle('wild-bop-b', d.abs % 8 === 0); clearTimeout(bopT); bopT = setTimeout(() => a.classList.remove('wild-bop'), 110); });
 ['ready', 'panel', 'change'].forEach(ev => LOFT.on(ev, () => setTimeout(bar, 0))); setTimeout(bar, 0);
-LOFT.wild = {faces: () => FACES.slice(), looks: () => LOOKS.slice(), roll, put, off: () => put(null), get on(){ return on ? on.wild : null; }, get rolling(){ return rolling; }, randInt, planks: () => planks.size, rides: () => game.rides};
+LOFT.wild = {draw, faces: () => FACES.slice(), looks: () => LOOKS.slice(), roll, put, off: () => put(null), get on(){ return on ? on.wild : null; }, get rolling(){ return rolling; }, randInt, planks: () => planks.size, rides: () => game.rides};
 })();
 </script>
 </body>

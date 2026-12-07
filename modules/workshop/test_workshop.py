@@ -87,6 +87,18 @@ check(sorted(i for i, e in ents.items() if e.get("kind") == "question" and e.get
       ["question:denominator", "question:list-or-link", "question:total-or-rate"] and t["b-total"]["questions"] == 1,
       "each difference between the two designs is an open question on a tile")
 
+# ---- the appendices, written from approved rows by docs.csv
+docs = data["docs"]
+s2t = [x["text"] for x in docs["s2t"]["subjects"]["design:a"]]
+ask = docs["ask"]["subjects"]
+check(sum(t.startswith("Requirement: ") for t in s2t) == 5 and sum(t.endswith("(drawn)") for t in s2t) == 2
+      and any("Expected 437.5, gave 437.5. Average the three monthly rates gives 444.4" in t for t in s2t),
+      "source to target: every tile with its requirement, its field, its quoted evidence and its check")
+check([k for k, v in ask.items() if v] == ["dataset:v_ed_visits"]
+      and any(t.startswith("Differs on grain: “JOIN eligibility e ON e.member_id = c.member_id”") for t in (x["text"] for x in ask["dataset:v_ed_visits"]))
+      and any("gives 7; Join claims to eligibility on the member alone gives 21" in x["text"] for x in ask["dataset:v_ed_visits"]),
+      "the request to the owner is written only for the view with held fields: the quoted join, and 7 against 21")
+
 got = pages([("sunny-hollow", out, [], [("mapping:ed-visits", "fit", "clean"), ("mapping:quarter-rate", "fit", "clean")])])
 if got:
     g = got["sunny-hollow"]

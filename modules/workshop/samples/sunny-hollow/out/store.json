@@ -23645,6 +23645,12 @@
    "name": "follows",
    "label": "Sealed first",
    "expr": "out('after')"
+  },
+  {
+   "kind": "target",
+   "name": "held_fit",
+   "label": "Has a held mapping",
+   "expr": "iff(count_in('built_as', 'fit', 'held') > 0, 'yes', 'no')"
   }
  ],
  "views": [
@@ -23867,6 +23873,28 @@
    "filter": "",
    "sort": "",
    "extra": "empty=Each design and its tiles."
+  },
+  {
+   "id": "s2t",
+   "label": "Source to target",
+   "kind": "doc",
+   "entity_kind": "design",
+   "group_by": "",
+   "columns": "",
+   "filter": "",
+   "sort": "",
+   "extra": "doc=s2t;empty=For each design: every tile with its requirement, the field built for it, the quoted evidence and the check."
+  },
+  {
+   "id": "ask",
+   "label": "Request to the owner",
+   "kind": "doc",
+   "entity_kind": "dataset",
+   "group_by": "",
+   "columns": "",
+   "filter": "",
+   "sort": "",
+   "extra": "doc=ask;empty=For each view with held fields: what to ask its owner, in quoted lines and proved numbers."
   }
  ],
  "batches": [
@@ -25028,6 +25056,312 @@
       "src": "revision:sunny-hollow-sql.v1"
      }
     ]
+   }
+  },
+  "s2t": {
+   "label": "Source to target",
+   "subject_kind": "design",
+   "subjects": {
+    "design:a": [
+     {
+      "block": "h1",
+      "text": "Design from the requirements",
+      "src": "design:a"
+     },
+     {
+      "block": "small",
+      "text": "5 tiles, 2 of them proved and drawn. Written from approved rows only.",
+      "src": "design:a"
+     },
+     {
+      "block": "h2",
+      "text": "Members with diabetes and no HbA1c test in 12 months (not drawn)",
+      "src": "tile:a-gaps"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cProvide a list of members with diabetes who have had no HbA1c test in the last 12 months, as an Excel extract.\u201d Built as : . Stands held, nothing built.",
+      "src": "mapping:care-gap-list"
+     },
+     {
+      "block": "h2",
+      "text": "Member months, by month (drawn)",
+      "src": "tile:a-mm"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cA member month is one member enrolled in one calendar month.\u201d Built as Eligibility[Member Months]: COUNTROWS(v_member_month). Stands clean.",
+      "src": "mapping:member-months"
+     },
+     {
+      "block": "li",
+      "text": "meaning, agrees: \u201cA member month is one member enrolled in one calendar month.\u201d (section \u201cHouse rules\u201d, paragraph 2)",
+      "src": "evidence:member-months-01"
+     },
+     {
+      "block": "li",
+      "text": "grain, agrees: \u201cone row per member per enrolled month\u201d (statement 1 (CREATE VIEW v_member_month), lines 1 to 4)",
+      "src": "evidence:member-months-02"
+     },
+     {
+      "block": "li",
+      "text": "unit, agrees: \u201cCOUNTROWS(v_member_month)\u201d (section \u201cFields\u201d, item 1)",
+      "src": "evidence:member-months-03"
+     },
+     {
+      "block": "li",
+      "text": "period anchor, agrees: \u201cSELECT e.member_id, e.month, e.region\u201d (statement 1 (CREATE VIEW v_member_month), lines 1 to 4)",
+      "src": "evidence:member-months-04"
+     },
+     {
+      "block": "li",
+      "text": "filters, agrees: \u201cFROM eligibility e;\u201d (statement 1 (CREATE VIEW v_member_month), lines 1 to 4)",
+      "src": "evidence:member-months-05"
+     },
+     {
+      "block": "p",
+      "text": "Check: Member months by month. Expected 2026-07 | 5; 2026-08 | 5; 2026-09 | 6, gave 2026-07 | 5; 2026-08 | 5; 2026-09 | 6. Count members instead of member months gives 7. Result: passed.",
+      "src": "check:member-months"
+     },
+     {
+      "block": "p",
+      "text": "Open question: The design from the requirements shows member months beside the rate, so a reader can see what the rate is over. The mockup doesn't. Keep it?",
+      "src": "question:denominator"
+     },
+     {
+      "block": "h2",
+      "text": "Quarter rate per 1,000 (not drawn)",
+      "src": "tile:a-quarter"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cShow the quarter total.\u201d Built as Claims[Quarter ED Rate]: AVERAGEX(VALUES(v_member_month.month), [ED Visits per 1,000]). Stands held, definition mismatch.",
+      "src": "mapping:quarter-rate"
+     },
+     {
+      "block": "li",
+      "text": "meaning, differs: \u201cAVERAGEX(VALUES(v_member_month.month), [ED Visits per 1,000])\u201d (section \u201cFields\u201d, item 5)",
+      "src": "evidence:quarter-rate-15"
+     },
+     {
+      "block": "p",
+      "text": "Check: Quarter rate per 1,000, pooled. Expected 437.5, gave 437.5. Average the three monthly rates gives 444.4. Result: passed.",
+      "src": "check:quarter"
+     },
+     {
+      "block": "h2",
+      "text": "ED visits per 1,000 member months, by month (not drawn)",
+      "src": "tile:a-rate"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cShow emergency department visits per 1,000 member months, by month.\u201d Built as Claims[ED Visits per 1,000]: 1000 * [ED Visits] / [Member Months]. Stands held, built on a held field.",
+      "src": "mapping:ed-rate"
+     },
+     {
+      "block": "li",
+      "text": "unit, agrees: \u201c1000 * [ED Visits] / [Member Months]\u201d (section \u201cFields\u201d, item 4)",
+      "src": "evidence:ed-rate-14"
+     },
+     {
+      "block": "h2",
+      "text": "Region (drawn)",
+      "src": "tile:a-region"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cRegion means the region the member lived in during the service month.\u201d Built as Eligibility[Region]: v_member_month.region. Stands clean.",
+      "src": "mapping:region"
+     },
+     {
+      "block": "li",
+      "text": "meaning, agrees: \u201cthe region the member lived in that month\u201d (statement 1 (CREATE VIEW v_member_month), lines 1 to 4)",
+      "src": "evidence:region-06"
+     },
+     {
+      "block": "li",
+      "text": "grain, agrees: \u201cone row per member per enrolled month\u201d (statement 1 (CREATE VIEW v_member_month), lines 1 to 4)",
+      "src": "evidence:region-07"
+     },
+     {
+      "block": "li",
+      "text": "unit, agrees: \u201cEligibility[Region] = v_member_month.region\u201d (section \u201cFields\u201d, item 2)",
+      "src": "evidence:region-08"
+     },
+     {
+      "block": "li",
+      "text": "period anchor, agrees: \u201cRegion means the region the member lived in during the service month.\u201d (section \u201cDecisions\u201d, item 2)",
+      "src": "evidence:region-09"
+     },
+     {
+      "block": "li",
+      "text": "filters, agrees: \u201cFROM eligibility e;\u201d (statement 1 (CREATE VIEW v_member_month), lines 1 to 4)",
+      "src": "evidence:region-10"
+     },
+     {
+      "block": "p",
+      "text": "Check: ED visits in the quarter, North then South. Expected North | 3; South | 4, gave North | 3; South | 4. Use the member's latest region gives North | 2; South | 5. Result: passed.",
+      "src": "check:region"
+     }
+    ],
+    "design:b": [
+     {
+      "block": "h1",
+      "text": "Design read off the mockup",
+      "src": "design:b"
+     },
+     {
+      "block": "small",
+      "text": "4 tiles, 0 of them proved and drawn. Written from approved rows only.",
+      "src": "design:b"
+     },
+     {
+      "block": "h2",
+      "text": "County (not drawn)",
+      "src": "tile:b-county"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cAllow the user to filter by region.\u201d Built as Filter \u201cCounty\u201d: Filter labelled \u201cCounty\u201d.. Stands held, same name different meaning.",
+      "src": "mapping:region-filter"
+     },
+     {
+      "block": "li",
+      "text": "meaning, differs: \u201cFilter labelled \u201cCounty\u201d.\u201d (section \u201cPage 1\u201d, item 2)",
+      "src": "evidence:region-filter-16"
+     },
+     {
+      "block": "h2",
+      "text": "Diabetes care gap extract (not drawn)",
+      "src": "tile:b-link"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cProvide a list of members with diabetes who have had no HbA1c test in the last 12 months, as an Excel extract.\u201d Built as : . Stands held, nothing built.",
+      "src": "mapping:care-gap-list"
+     },
+     {
+      "block": "p",
+      "text": "Open question: The design from the requirements puts the care gap list on the page; the mockup shows only a link to an extract, which is what REQ-04 asks for. Is the list wanted on the page as well?",
+      "src": "question:list-or-link"
+     },
+     {
+      "block": "h2",
+      "text": "ED visits per 1,000 member months (not drawn)",
+      "src": "tile:b-rate"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cShow emergency department visits per 1,000 member months, by month.\u201d Built as Claims[ED Visits per 1,000]: 1000 * [ED Visits] / [Member Months]. Stands held, built on a held field.",
+      "src": "mapping:ed-rate"
+     },
+     {
+      "block": "li",
+      "text": "unit, agrees: \u201c1000 * [ED Visits] / [Member Months]\u201d (section \u201cFields\u201d, item 4)",
+      "src": "evidence:ed-rate-14"
+     },
+     {
+      "block": "h2",
+      "text": "Quarter total (not drawn)",
+      "src": "tile:b-total"
+     },
+     {
+      "block": "p",
+      "text": "Requirement: \u201cShow the quarter total.\u201d Built as Claims[Quarter ED Rate]: AVERAGEX(VALUES(v_member_month.month), [ED Visits per 1,000]). Stands held, definition mismatch.",
+      "src": "mapping:quarter-rate"
+     },
+     {
+      "block": "li",
+      "text": "meaning, differs: \u201cAVERAGEX(VALUES(v_member_month.month), [ED Visits per 1,000])\u201d (section \u201cFields\u201d, item 5)",
+      "src": "evidence:quarter-rate-15"
+     },
+     {
+      "block": "p",
+      "text": "Check: Quarter rate per 1,000, pooled. Expected 437.5, gave 437.5. Average the three monthly rates gives 444.4. Result: passed.",
+      "src": "check:quarter"
+     },
+     {
+      "block": "p",
+      "text": "Open question: The mockup's tile is labelled Quarter total and REQ-03 says to show the quarter total, but the measure is a rate per 1,000. Is the tile the quarter's rate, or a count of visits?",
+      "src": "question:total-or-rate"
+     }
+    ]
+   }
+  },
+  "ask": {
+   "label": "Request to the owner",
+   "subject_kind": "dataset",
+   "subjects": {
+    "dataset:claims": [],
+    "dataset:eligibility": [],
+    "dataset:v_ed_visits": [
+     {
+      "block": "h1",
+      "text": "Request to whoever owns v_ed_visits",
+      "src": "dataset:v_ed_visits"
+     },
+     {
+      "block": "p",
+      "text": "These fields read v_ed_visits and can't be called clean as it stands. Each line below is quoted from the SQL or the layer, with where it was read.",
+      "src": "dataset:v_ed_visits"
+     },
+     {
+      "block": "h2",
+      "text": "ED visits per 1,000 member months: built on a held field",
+      "src": "mapping:ed-rate"
+     },
+     {
+      "block": "li",
+      "text": "Shown in numbers: ED visits counted in the quarter gives 7; Join claims to eligibility on the member alone gives 21",
+      "src": "check:ed-visits"
+     },
+     {
+      "block": "li",
+      "text": "Shown in numbers: Every ED claim is counted or listed gives 8; Drop a claim outside enrollment without listing it gives 7",
+      "src": "check:reconcile"
+     },
+     {
+      "block": "h2",
+      "text": "ED visits: grain mismatch",
+      "src": "mapping:ed-visits"
+     },
+     {
+      "block": "li",
+      "text": "Differs on grain: \u201cJOIN eligibility e ON e.member_id = c.member_id\u201d (statement 2 (CREATE VIEW v_ed_visits), lines 6 to 11)",
+      "src": "evidence:ed-visits-11"
+     },
+     {
+      "block": "li",
+      "text": "Differs on period anchor: \u201cstrftime('%Y-%m', c.paid_date) AS month\u201d (statement 2 (CREATE VIEW v_ed_visits), lines 6 to 11)",
+      "src": "evidence:ed-visits-12"
+     },
+     {
+      "block": "li",
+      "text": "Shown in numbers: ED visits counted in the quarter gives 7; Join claims to eligibility on the member alone gives 21",
+      "src": "check:ed-visits"
+     },
+     {
+      "block": "li",
+      "text": "Shown in numbers: Every ED claim is counted or listed gives 8; Drop a claim outside enrollment without listing it gives 7",
+      "src": "check:reconcile"
+     },
+     {
+      "block": "h2",
+      "text": "Quarter total: definition mismatch",
+      "src": "mapping:quarter-rate"
+     },
+     {
+      "block": "li",
+      "text": "Differs on meaning: \u201cAVERAGEX(VALUES(v_member_month.month), [ED Visits per 1,000])\u201d (section \u201cFields\u201d, item 5)",
+      "src": "evidence:quarter-rate-15"
+     },
+     {
+      "block": "li",
+      "text": "Shown in numbers: Quarter rate per 1,000, pooled gives 437.5; Average the three monthly rates gives 444.4",
+      "src": "check:quarter"
+     }
+    ],
+    "dataset:v_member_month": []
    }
   }
  }

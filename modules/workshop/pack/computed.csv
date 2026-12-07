@@ -18,3 +18,4 @@ tile,questions,Open questions,"count_in('asks_about', 'standing', 'open')"
 design,tiles,Tiles,incoming('part_of')
 design,drawn,Tiles it may draw,"count_in('part_of', 'certified', 'yes')"
 design,follows,Sealed first,out('after')
+target,held_fit,Has a held mapping,"iff(count_in('built_as', 'fit', 'held') > 0, 'yes', 'no')"

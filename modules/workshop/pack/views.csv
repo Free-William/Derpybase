@@ -7,3 +7,5 @@ columns,Columns,table,column,,name|dataset|data_type,,dataset,empty=Each column 
 dash,Dashboard,tiles,tile,,name|mark,basis == 'requirements',,value=shown;held=why_held;empty=The design from the requirements. A tile is drawn only when its mapping is clean and its check has passed; any other tile says why.
 mock,The mockup's design,tiles,tile,,name|mark,basis == 'mockup',,"value=shown;held=why_held;empty=The design read off the mockup, written only after the design from the requirements was sealed."
 designs,Designs,table,design|tile,,name|basis|sealed|tiles|drawn|design|mark|mapping|check|certified|questions,,,empty=Each design and its tiles.
+s2t,Source to target,doc,design,,,,,"doc=s2t;empty=For each design: every tile with its requirement, the field built for it, the quoted evidence and the check."
+ask,Request to the owner,doc,dataset,,,,,"doc=ask;empty=For each view with held fields: what to ask its owner, in quoted lines and proved numbers."

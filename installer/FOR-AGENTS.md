@@ -70,6 +70,11 @@ which is why a person, not an agent, asks for it.
 `derpy agents` prints the setup for each agent app: where to get it, which folder to open, and which permission mode
 keeps it safe without asking about every command. The answers are rows in [`agent-apps.csv`](agent-apps.csv).
 
+**Picking the folder in an agent app.** Every app's folder picker is a normal Windows or Mac folder window. Click its
+address bar, type `%USERPROFILE%\DERPYBase` (Windows) or `~/DERPYBase` (Mac: press Cmd+Shift+G first), press Enter,
+then Select Folder. The folder exists only after the install, so run the install from the app's plain start (in the
+ChatGPT app: **This computer**, no project), then choose the folder.
+
 ## Where things are
 
 | | Windows | Mac and Linux |

@@ -30,5 +30,6 @@ let pass = 0, fail = 0; const check = (name, ok) => { ok ? pass++ : fail++; cons
   check('going back to Everything out gives Studio its own view back', await p.evaluate(() => { const e = document.querySelector('.lf-host #lf-arrange'); return !e || !e.offsetParent; }));
   const q = await b.newPage({viewport: {width: 1440, height: 900}}); await q.goto('file://' + page + '?groovy'); await q.waitForFunction(() => window.LOFT && LOFT.build.at === 1, null, {timeout: 20000}).catch(() => {});
   check('a ?groovy link lands on Build with the Groovy workspace and the kit in', await q.evaluate(() => ADAPT.workspace() === 'groovy' && LOFT.R.sounds.length === 26 && !!document.querySelector('#lf-prompts [data-run=step]') && !!document.querySelector('#lf-arrange').offsetParent));
+  check('Open a score is there inside Studio too, with Groovy\'s reader loaded', await q.evaluate(() => !!window.GROOVY_MXL && !!LOFT.score && !!document.querySelector('.lf-host .br-open')));
   check('no page errors', errs.length === 0); if (errs.length) console.log(errs.slice(0, 5));
   await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); })();

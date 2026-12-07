@@ -1,0 +1,19 @@
+sound,name,kind,voice,hz,transpose,gain,decay,wave,about
+kick_round,Round kick,drum,kick,52,0,1,1,,A sine that drops from a knock to a hum
+kick_deep,Deep kick,drum,kick,43,0,1.15,1.5,,Lower and longer
+snare_soft,Soft snare,drum,snare,190,0,1,1,,Filtered noise over a falling tone
+snare_tight,Tight snare,drum,snare,240,0,0.9,0.6,,Higher and shorter
+clap_triple,Triple clap,drum,clap,1100,0,1,1,,Three quick bursts of noise
+hat_closed,Closed hat,drum,hat,3200,0,0.8,1,,A tick of bright noise
+hat_open,Open hat,drum,ohat,3000,0,0.7,1,,"The same noise, left ringing"
+shaker,Shaker,drum,shake,2400,0,0.8,1,,Noise with a soft attack
+bass_pluck,Plucked bass,bass,pluck,,0,1,1,triangle,A plucked string with a quiet octave
+bass_buzz,Buzzy bass,bass,pluck,,0,0.55,1.4,sawtooth,The pluck through a saw wave
+bass_squelch,Squelch bass,bass,squelch,,0,1,1,,"A wobbling, filtered growl"
+chord_chime,Chime chords,chords,chime,,0,0.55,1,,A clear tone with a soft octave
+chord_glass,Glass chords,chords,ping,,0,0.9,1,,Two close tones that shimmer
+chord_bell,Bell chords,chords,bell,,0,0.9,1,,Three partials like a small bell
+lead_mallet,Mallet lead,lead,note,,0,1.2,1,,A soft round mallet note
+lead_boop,Boop lead,lead,boop,,0,0.7,1,triangle,A note that slides down into place
+lead_la,Sung lead,lead,la,,0,0.9,1,,A synthesised voice singing la (no recording)
+lead_blip,Blip lead,lead,blip,,0,0.8,1.6,,A square chirp

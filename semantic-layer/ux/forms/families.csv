@@ -1,0 +1,6 @@
+family,title,about
+shell,Layout,"Where the chart, the fields and the tools sit on the page"
+menu,Menus,The form a menu takes when you right-click or press the menu key
+drill,Drill-down,How far a hover or a press opens a thing before you ask for more
+fields,Field rows,How much each field says about itself in the list
+shape,Shape and weight,"The outline, the weight and the size of every control"

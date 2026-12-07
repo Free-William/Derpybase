@@ -1,0 +1,34 @@
+family,form,token,value
+shape,pill,r,999px
+shape,pill,b,1px
+shape,pill,w,600
+shape,pill,t,34px
+shape,pill,pad,14px
+shape,pill,case,none
+shape,pill,ls,0
+shape,block,r,0px
+shape,block,b,2px
+shape,block,w,700
+shape,block,t,32px
+shape,block,pad,10px
+shape,block,case,uppercase
+shape,block,ls,.04em
+shape,line,r,0px
+shape,line,b,0px
+shape,line,w,500
+shape,line,t,28px
+shape,line,pad,6px
+shape,line,case,none
+shape,line,ls,0
+drill,glance,depth,0
+drill,glance,lock,0
+drill,card,depth,9
+drill,card,lock,1
+drill,deep,depth,9
+drill,deep,lock,1
+drill,deep,open,why>rule
+menu,radial,ring,8
+menu,radial,radius,96
+shell,guide,step-rows,Split it by
+shell,guide,step-vals,Pick what to show
+shell,guide,step-filters,Keep only

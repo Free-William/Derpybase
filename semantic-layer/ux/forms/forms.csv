@@ -1,0 +1,20 @@
+family,form,title,suits,default
+shell,desk,Desk,"Fields on the left, the sentence on top, the chart below: the shape Tableau and Power BI users know",1
+shell,stage,Stage,"The chart fills the page and the controls wait at the edges until you reach for them",
+shell,ledger,Ledger,"The table of numbers leads and the chart sits beside it, for people who think in rows",
+shell,guide,Guide,"The sentence becomes numbered steps down the side, each saying what it is for",
+shell,cockpit,Cockpit,"Everything in view at once: fields, chart, and every tool listed beside it",
+menu,list,List,"A plain list under the pointer, as desktop tools do it",1
+menu,radial,Radial,"Choices in a ring around the pointer: a direction is quicker to hit than a row, and works with a stick",
+menu,palette,Palette,"A sheet in the middle of the page that you type into to narrow down",
+menu,strip,Action strip,"The choices as labelled buttons beside the thing itself",
+drill,glance,Glance,"A name and one line, and nothing opens by itself",
+drill,card,Card,"A card that locks, with chips for the next level",1
+drill,deep,Deep,"A card that opens straight down to its rule and its rows",
+fields,name,Names,"Only the names, for scanning hundreds of fields",
+fields,rich,Marks,"A name with its small marks: where it comes from, its shape, how much it is used",1
+fields,card,Cards,"Each field as a card with its meaning in words",
+shape,studio,Studio,"As Studio ships",1
+shape,pill,Pill,"Round, soft and roomy, with bigger targets",
+shape,block,Block,"Square corners, heavy outlines, capitals: reads from across a room",
+shape,line,Line,"No boxes, only a rule under each control: the quietest page",

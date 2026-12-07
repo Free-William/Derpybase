@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""derpybase_mini v0.3.3: a small reference kernel for the DERPYBase pattern.
+"""derpybase_mini v0.3.4: a small reference kernel for the DERPYBase pattern.
 
 What it is: a readable, dependency-free illustration of the core rules (spec section 2), small enough to read in
 one sitting. It is NOT the flagship test's build. It has no ETL view chain, no BI emitters, no access control or
@@ -54,6 +54,8 @@ DEFAULT_POLICY = {"name": "default-casual-v1", "auto_approve": ("observed", "sup
 STORE_VERSION = 1   # PRAGMA user_version of a file store with this schema
 BUSY_MS = 10000     # how long a writer waits for another process's unit to finish before giving up
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+INT_RE = re.compile(r"-?[0-9]+", re.ASCII)                            # one optional minus, ASCII digits only
+DEC_RE = re.compile(r"-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)", re.ASCII)
 TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z", re.ASCII)
 
 SCHEMA = """
@@ -211,9 +213,9 @@ def _type_ok(typ, value):
         return True
     s = value.strip()
     if typ == "integer":
-        return s.lstrip("-").isdigit()
+        return bool(INT_RE.fullmatch(s))   # not "---42", not "²" (isdigit() took both; int() can't read "²")
     if typ == "decimal":
-        return s.count(".") <= 1 and s.replace(".", "", 1).lstrip("-").isdigit()
+        return bool(DEC_RE.fullmatch(s))   # not ".-14", not "---3.14"
     if typ == "date":   # YYYY-MM-DD, and a real calendar day (31 February is refused)
         if not DATE_RE.fullmatch(s):
             return False
@@ -370,6 +372,12 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
                     bad_interval.add(srow)
                     refusals.append("%s: valid interval %r on '%s' isn't a calendar date (YYYY-MM-DD); reported once"
                                     " per source row" % (srow, bad[0], attr))
+                continue
+            if vf is not None and vt is not None and vf > vt:
+                if srow not in bad_interval:
+                    bad_interval.add(srow)
+                    refusals.append("%s: valid_from %r is after valid_to %r on '%s'; a reversed interval is true on no"
+                                    " day; reported once per source row" % (srow, vf, vt, attr))
                 continue
             if (ent, attr, vf) in conflicted:
                 held += _hold(conn, batch_id, srow, ent, attr, value, ev, "HOLD-CONFLICT",

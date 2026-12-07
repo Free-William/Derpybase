@@ -23,7 +23,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 and v0.3.3 await review. The history below is the team's own record; skip it unless you want the detail.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2, v0.3.3 and v0.3.4 await review. The history below is the team's own record; skip it unless you want the detail.
 
 **Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
@@ -83,6 +83,21 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.4: four input checks that took the shape for the thing (2026-12-07)
+
+Two outside reviews of master 8330dd18 (Web ChatGPT's release review and Antigravity Carbon's tabula rasa run,
+Habitat 576) each found inputs the gate accepted because they *looked* right:
+
+| Gap | v0.3.4 change | Witness |
+|---|---|---|
+| A recorded time only had to match the pattern, so `2026-99-99T99:99Z` was stored. Times compare as text, so it sorted after every real time and every later write was refused as backdated | One validator checks that the day and minute exist, for `admit`, `decide`, `approve` and `retry_holds`. A refusal changes nothing | test 17: seven impossible times refused by admit, plus one each by decide, approve and retry_holds, with the store unchanged; a real leap day and a seconds-shaped time pass |
+| `"---42"` was an integer and `".-14"` a decimal (`lstrip("-")` took every minus) | One optional minus, then ASCII digits (`INT_RE`, `DEC_RE`) | test 2 |
+| `"²"` and `"٣"` were integers (`isdigit()` takes Unicode digits; `int("²")` fails) | Same: ASCII only, like dates | test 2 |
+| A valid interval only had to be two calendar dates, so `2026-12-31` to `2026-01-01` was stored: true on no day | Refused when `valid_from` is after `valid_to` (a one-day interval is fine) | test 2 |
+
+Each change has a mutation in `mutations.py` that the suite kills. The row-app page's own type check (`apps/rowapp/shell.html`)
+now matches, and `apps/rowapp/test_rowapp.py` checks the two agree.
 
 ## What changed in v0.3.3: D1, durability
 

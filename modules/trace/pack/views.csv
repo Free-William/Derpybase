@@ -4,3 +4,4 @@ matrix,Mapping matrix,table,mapping,,name|wording|definition|fit|~fit|hold_reaso
 cover,Cover,board,statement,cover,ref|quote|mappings|clean,in_force != '',,empty=Which statements in force have a clean mapping and which have nothing built for them.
 evidence,Evidence,table,evidence,,mapping|property|says|quote|read_at,,mapping,empty=Every quoted line that backs or contradicts a mapping.
 targets,What was built,table,target,,name|target_kind|expression|serves,,name,"empty=The settings, rules or fields that are meant to satisfy the statements."
+kit,Test kit,table,check,,name|verifies|route|expects|got|break_name|break_got|result|~result,,name,"empty=Each check with the value it expects, what it gave, and the wrong way it must catch. A check that was never shown failing isn't one."

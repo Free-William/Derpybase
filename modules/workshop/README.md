@@ -1,8 +1,8 @@
 # Report Workshop: requirements, source SQL and mockups to a clean semantic layer
 
-**Status: first pass, 7 December 2026. Read and Map only.** One invented example, 14 checks passing in a cloud container (browser included). Design, Build and Prove are rows in `pack/stages.csv` and aren't built. Nothing here has been opened in Tableau or Power BI.
+**Status: first pass, 7 December 2026. Read, Map and Prove.** One invented example, 19 checks passing in a cloud container (browser included). Design and Build are rows in `pack/stages.csv` and aren't built. Nothing here has been opened in Tableau or Power BI.
 
-This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 40 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
+This is the running form of BEAST-Claude's Report Workshop profile (Habitat 345, spec 14.1 and 17), whose home is BEAST-Claude, and of the [starter](../../starters/report-workshop.md). It is 41 lines of CSV stacked on [Trace](../trace/README.md), which is stacked on [Paper Trail](../paper-trail/README.md). It has no code of its own.
 
 What it adds is only what is special about reports:
 
@@ -26,13 +26,28 @@ The requirements and notes from Paper Trail's sample, plus source SQL, a five-fi
 | Region filter | held: same name different meaning | The mockup says County; an open question |
 | Care gap list (two) | held: nothing built | No view carries diagnoses or tests |
 
+## The test kit
+
+Six check rows, run by Trace's prover against `samples/sunny-hollow/data/` (the tables from Habitat 345's worked example). Each gives the number BEAST-Claude's script gave on 27 November, and each catches its trap.
+
+| Check | Expects | The break | The break gives |
+|---|---|---|---|
+| ED visits counted in the quarter | 7 | Join claims to eligibility on the member alone | 21 |
+| ED visits by service month | 3; 2; 2 | Take the month from the paid date | 1; 3; 3; 1 |
+| Quarter rate per 1,000, pooled | 437.5 | Average the three monthly rates | 444.4 |
+| Every ED claim is counted or listed | 8 | Drop a claim outside enrollment without listing it | 7 |
+| ED visits in the quarter, North then South | 3; 4 | Use the member's latest region | 2; 5 |
+| Member months by month | 5; 5; 6 | Count members instead of member months | 7 |
+
+The first three breaks are exactly what the held fields do, so the kit shows in numbers why those mappings are held.
+
 ```
 python modules/workshop/test_workshop.py
 ```
 
 ## Not built yet
 
-- **Prove:** check rows with the numbers Habitat 345 ran (quarter 437.5, not 444.4; 7 visits, not 21), each trap as a break the kit must catch; the appendices and the request to the owner.
+- **Prove, the rest:** the care gap list's checks, the assumption ladder as switches, the requirements and source-to-target appendices, and the request to the owner of the SQL.
 - **Design and Build:** design A sealed before the mockup is read; tile and layout rows; the dashboard in Studio and as Tableau and Power BI files through [bi-your-layer](../bi-your-layer/README.md)'s writers.
 - The mockup is text an assistant read off a picture; the picture itself isn't in the sample.
 - Lineage is proposed by the reader and approved by a person. A second, deterministic route from the SQL (sqlglot) isn't wired.

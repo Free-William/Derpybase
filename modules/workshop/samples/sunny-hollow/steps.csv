@@ -8,3 +8,9 @@ at,command,args
 2026-10-12T14:10,set,"mapping:member-months fit=clean --source ""analyst at the desk"""
 2026-10-12T14:11,set,"mapping:region fit=clean --source ""analyst at the desk"""
 2026-10-13T09:00,take,"planted.csv --ai --source ""assistant, careless second pass"""
+2026-10-14T09:00,take,"checks.csv --ai --source ""assistant, test kit"""
+2026-10-14T11:00,approve,"@checks.csv --source ""analyst at the desk"""
+2026-10-14T11:30,prove,data
+2026-10-15T09:00,take,"planted-checks.csv --ai --source ""assistant, careless second pass"""
+2026-10-15T09:30,approve,"check:no-break --source ""analyst at the desk"""
+2026-10-15T09:40,take,"planted-checks-2.csv --source ""a hurried analyst"""

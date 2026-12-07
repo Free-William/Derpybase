@@ -13,7 +13,7 @@ PACK = os.path.join(HERE, "pack")
 out, data, ents = built(os.path.join(HERE, "samples", "policy-form"), PACK)
 m = {i[8:]: e for i, e in ents.items() if e.get("kind") == "mapping"}
 
-check(not [n for n in os.listdir(HERE) if n.endswith(".py") and n != "test_trace.py"], "Trace is rows: no code of its own beside this test")
+check(sorted(n for n in os.listdir(HERE) if n.endswith(".py")) == ["prove.py", "test_trace.py"], "Trace is rows, plus one small prover that runs check rows")
 check({k: v["fit"] for k, v in m.items()} == {"mileage": "clean", "deadline": "held", "local": "held", "receipt": "held", "review": "held"},
       "one mapping is clean and four are held")
 check(m["mileage"]["backed"] == 1 and m["mileage"]["against"] == 0, "the clean one has approved evidence that agrees and none that differs")

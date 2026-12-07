@@ -11,3 +11,6 @@ target,serves,Statements it serves,incoming('built_as')
 statement,mappings,Mappings,incoming('satisfies')
 statement,clean,Clean mappings,"count_in('satisfies', 'fit', 'clean')"
 statement,cover,Cover,"iff(in_force == '', 'not in force', iff(mappings == 0, 'nothing mapped', iff(clean == mappings, 'clean', 'held or open')))"
+check,verifies,Verifies,out('verifies')
+statement,checks,Checks,incoming('verifies')
+statement,proved,Checks passed,"count_in('verifies', 'result', 'passed')"

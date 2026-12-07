@@ -1,5 +1,5 @@
 attr,meaning,type,unit,allowed,blank_meaning,owner
-kind,What sort of thing this row is about,code,,document|revision|passage|statement|question|target|mapping|evidence,,Paper Trail
+kind,What sort of thing this row is about,code,,document|revision|passage|statement|question|target|mapping|evidence|check,,Paper Trail
 target_kind,What sort of thing was built to satisfy a statement,code,,setting|rule|control|budget line|feature|other,,whoever built it
 expression,"How a target is defined, in its own words",text,,,it has no written definition,whoever built it
 fit,Whether what was built satisfies the statement,code,,proposed|clean|held,,the desk
@@ -7,3 +7,11 @@ hold_reason,Why a mapping is held,code,,definition mismatch|same name different 
 note,A sentence a person can read on why,text,,,,whoever wrote it
 property,Which property of the fit a piece of evidence speaks to,code,,meaning,,the reader
 says,Whether the quoted words agree with the statement or differ from it,code,,agrees|differs,,the reader
+expects,The value a check must give,text,,,,whoever wrote the check
+route,How the expected value was worked out,code,,hand count|second route|reconciliation,,whoever wrote the check
+query,"What a check runs, as SQL over the tables it is proved against",text,,,it is checked by hand,whoever wrote the check
+break_name,"The tempting wrong way a check must catch, in words",text,,,,whoever wrote the check
+break_query,The wrong way as SQL. It must give something other than the expected value,text,,,no break written yet,whoever wrote the check
+got,What the check gave the last time it was run,text,,,it gave nothing,the prover
+break_got,What the break gave the last time it was run,text,,,not run or no break,the prover
+result,Where a check stands,code,,not run|passed|failed,,the prover

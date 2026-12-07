@@ -17,7 +17,7 @@ const WANT = {house: {bpm: 124, bars: 60, busy: 40}, techno: {bpm: 134, bars: 64
   const browser = await chromium.launch(), p = await browser.newPage({viewport: {width: 1440, height: 900}}), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto('file://' + PAGE); await p.waitForFunction(() => window.LOFT && document.querySelector('.lf-app[data-ready]'));
   const E = (f, a) => p.evaluate(f, a);
-  ok(await E(() => [...document.querySelectorAll('#lf-browser .br-song')].map(b => b.dataset.song).join() === 'first,house,techno,dense'), 'the Browser lists the first song and the three others');
+  ok(await E(() => [...document.querySelectorAll('#lf-browser .br-song')].map(b => b.dataset.song).join() === 'first,house,techno,dense,buzzer,mauiwowi,tectonic'), 'the Browser lists the first song, the three built by asking and the three by other people');
   const csvOf = () => E(() => { const o = {}; ['channels', 'tones', 'patterns', 'notes', 'tracks', 'clips', 'routes', 'inserts', 'instruments', 'samples', 'partials', 'zones', 'automation', 'strips', 'params'].forEach(t => o[t] = LOFT.toCSV(t)); return o; });
   const shipped = await csvOf(), sorted = s => s.trim().split('\n').sort().join('\n');
   for (const id of Object.keys(WANT)){ const w = WANT[id];

@@ -16,7 +16,7 @@
   const STEPS = [8, 12, 16, 24, 32];
   const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
   // a step's dials besides velocity, with Rowdy's own ranges (modules/rowdy/build.py STEPDIALS): [low, high, whole]
-  const DIALS = {semi: [-12, 12, true], gate: [0.1, 4, false], chance: [0, 1, false], ratchet: [1, 4, true]};
+  const DIALS = {semi: [-12, 12, true], gate: [0.1, 16, false], chance: [0, 1, false], ratchet: [1, 4, true]};
   const PALETTE = ['#4b3fd1', '#b8401f', '#2e7a3c', '#93378a', '#22689e', '#9a5a00'];
   function midi(n) { const m = /^([A-G])(#|b)?(-?\d)$/.exec(String(n || '').trim()); return m ? 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; }
   // a pitch may arrive as a note name (A3) or a MIDI number (57): both are the same note
@@ -119,7 +119,7 @@
     return {tables: keep.length ? T : null, notes, refused, dropped};
   }
 
-  const api = {fromHost, pitchName, midi, STEPS};
+  const api = {fromHost, pitchName, midi, STEPS, DIALS};
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.RowdyRows = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -15,6 +15,8 @@ const path = require('path'), fs = require('fs');
 let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
 const ROOT = path.join(__dirname, '..', '..');
 const PAGE = process.argv[2] || path.join(ROOT, 'semantic-layer', 'ux', 'studio.html');
+// PROBE_QUERY=?adapt=focus measures the same page in another workspace (adapt/): the floor holds in every one
+const QUERY = process.env.PROBE_QUERY || '';
 const OUT = process.argv[3] || path.join(__dirname, 'results', 'probe.json');
 const SIZES = [[1280, 800], [1440, 900], [1920, 1080]];
 // The floor's thresholds. Each is the competitor's resting layout, rounded in their favour. See README.md.
@@ -40,7 +42,7 @@ function verdict(id, pass, detail) {
   const b = await chromium.launch();
   for (const [w, h] of SIZES) {
     const p = await b.newPage({viewport: {width: w, height: h}});
-    await p.goto('file://' + path.resolve(PAGE) + '#build');
+    await p.goto('file://' + path.resolve(PAGE) + QUERY + '#build');
     await p.waitForTimeout(2000);
     // A first-time user sees the welcome line; dismissing it is what any user does, so we do it too.
     await p.evaluate(() => { const g = [...document.querySelectorAll('#welcome button')].find(x => /got it/i.test(x.textContent)); if (g) g.click(); });
@@ -195,7 +197,7 @@ function verdict(id, pass, detail) {
   // their known-bad twin (it must fail them).
   const fresh = async () => {
     const p = await b.newPage({viewport: {width: 1440, height: 900}});
-    await p.goto('file://' + path.resolve(PAGE) + '#build'); await p.waitForTimeout(1800);
+    await p.goto('file://' + path.resolve(PAGE) + QUERY + '#build'); await p.waitForTimeout(1800);
     await p.evaluate(() => { const g = [...document.querySelectorAll('#welcome button')].find(x => /got it/i.test(x.textContent)); if (g) g.click(); if (window.PICKER && PICKER.all) PICKER.all(); });
     await p.waitForTimeout(300); return p;
   };

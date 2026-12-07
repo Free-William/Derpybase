@@ -1,0 +1,48 @@
+# Bring your own AI: the ask box, any model
+
+The Dashboard's ask box can send your words to a model you choose instead of the built-in rules: one on your own
+computer (Savant, Ollama, LM Studio, llama.cpp), a cloud model with your own key (OpenRouter, Claude, OpenAI, Gemini),
+or any OpenAI-compatible server. How to set each one up, and what is sent: [docs/32](../../../docs/32-bring-your-own-ai.md).
+
+The choices, the reply contract and the gates are rows. `byom.js` only reads them.
+
+| File | One row is |
+|---|---|
+| `providers.csv` | a choice: kind, API shape, address, default model, whether it needs a key, its fallback order, and the note on letting a browser page call it |
+| `contract.csv` | a key a plan or tile may carry: its type, allowed values, limit, and the line the prompt gives the model about it |
+| `gates.csv` | a gate and what it refuses |
+
+How a plan travels: the prompt is written from `contract.csv`, the field list (names, roles, grains, approvals,
+meanings of the fields in your project set, never data rows) and the dictionary's avoid pairs. The reply is read as one JSON object, each tile passes or
+is held by the gates on its own, and the passing tiles go through Studio's own `agentSteps()`, so they're built exactly
+as the rules build theirs. If the chosen model fails, the next ready built-in row that speaks a model API (Savant)
+is tried, then the rules. `runAgent` is wrapped last, after the Flows, Hybrids, Adapt and Feel wrappers, and the
+model's plan stands in for `agentPlan` only for that one build.
+
+## Evidence
+
+- `node byom/test_byom.js`: 78 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
+- `node byom/mutations.js`: 20 deliberate breaks, each one caught.
+- `BYOM_PROVIDER=savant node byom/test_byom_live.js`: the same page, served from 127.0.0.1, against a real model server.
+  Against Savant (`modules/savant/fallback/serve.py`), 3 of 5 asks built a tile, one was declined, and the pairs gate
+  held PMPM by billing provider.
+- `python -m unittest installer.test_installer.LocalAI`: `derpy ai` reads these rows and looks only at loopback addresses.
+
+## The gamer check
+
+Checked against Civilization VI's advisor (a suggestion says who made it and why, and can be ignored), Factorio's
+quick bar (the choice sits where you work, one press away), and Hades' restraint (one cue, then quiet).
+
+- The picker shows who plans right on the button: a grey dot for built in, green for your own computer, blue for the cloud. The dot grows on hover.
+- The picker pops in with a short scale-and-fade, and **Test** answers with the time it took or a fix in plain words.
+- While a model thinks, the button says who you're waiting on and that Esc stops it, with a light sweep across it.
+- Sounds reuse Studio's Feel cues (open, toggle, done, refuse, close) and follow its mute.
+- With reduced motion there is no pop-in and no sweep: the busy button gets a steady dashed outline instead.
+- Held tiles are named in words with their gate, never shown by colour alone.
+
+## What this does not show yet
+
+- Ollama, LM Studio and the cloud providers haven't been run live from here (the build sandbox can't download models or reach them). The live check is ready for anyone who can.
+- The picker covers the Dashboard's ask box. The adaptive workspace's proposals (`ADAPT.propose`) and the Flows and Hybrids routes still come from rules.
+- Studio on your own data (`derpy studio`) has no model: that page is cut off from the network on purpose, and reaching a model through Home waits for a security review.
+- The picker uses its own light colours, not the theme's.

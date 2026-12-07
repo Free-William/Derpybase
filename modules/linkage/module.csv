@@ -1,0 +1,18 @@
+key,value
+id,linkage
+version,0.1.0
+kind,pack
+title,Linkage
+for,"Machines whose joints, bars and crank are rows: a crank-and-rocker, Chebyshev's lambda and Theo Jansen's walking leg, solved from the rows each frame; a gate turns the crank all the way round before it lets a change in, so a machine that would lock is held"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,linkage.html|Linkage|preview
+command,python3 modules/linkage/build.py
+tests,node modules/linkage/test_page.js
+status_design,proposed
+status_source,first pass
+status_run,"26 build and browser checks pass in a cloud container (every bar keeps its length at every angle); not yet tried by anyone who builds mechanisms"
+audience,user

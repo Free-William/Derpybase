@@ -1,0 +1,4 @@
+linkage,name,about,trace,speed,walkers
+fourbar,Crank and rocker,"Four bars: a crank turns all the way round, a rocker swings back and forth, and a point on the coupler draws a loop",p,1,0
+lambda,Chebyshev lambda,Four bars where the end of the long arm runs in a near-straight line for half the turn: a foot that slides flat along the ground,f,1,0
+leg,Walking leg,"Theo Jansen's eleven-bar leg: one turning crank, and the foot steps along the ground, lifts and comes back",h,1,6

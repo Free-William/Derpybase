@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by modules/linkage/build.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linkage: machines made of rows</title>
+<style>/*FEELCSS*/</style>
+<style>/*LINKCSS*/</style>
+</head>
+<body>
+<a class="lk-skip" href="#lk-joints">Skip to the joint rows</a>
+<header>
+  <span class="logo">Linkage <small>machines made of rows</small></span>
+  <div class="lk-transport" role="group" aria-label="Crank">
+    <button type="button" class="lk-play" data-act="play" aria-pressed="false">▶ Turn the crank</button>
+    <span class="lk-clock" data-deg>0°</span>
+    <label class="lk-num" title="Turns a minute">Speed <input type="range" data-speed min="4" max="90" step="1" value="30"> <output data-speedout>30 rpm</output></label>
+    <button type="button" data-act="undo" title="Undo the last change (Ctrl+Z): writes the opposite rows" aria-label="Undo">↶</button>
+    <button type="button" data-act="download" title="Every table as CSV rows, in one file">Download rows</button>
+  </div>
+  <span class="sp"></span>
+</header>
+<main class="lk-main">
+  <section class="lk-panel lk-stagewrap" aria-label="The machine">
+    <div class="lk-chips" role="radiogroup" aria-label="Machine"></div>
+    <h2><span data-name></span> <small data-about></small></h2>
+    <svg class="lk-stage" role="img" aria-label="The machine, drawn from its joint and bar rows"></svg>
+    <p class="lk-hint">Drag any joint to move where it sits at rest: the bars it touches change length, and the gate turns the crank all the way round before it lets the change in. A <b>red ghost</b> while you drag means the machine would lock.</p>
+    <p class="lk-preview" aria-live="polite"></p>
+  </section>
+  <section class="lk-panel lk-side" aria-label="Rows">
+    <h2>Joints <small>joints.csv: where each joint sits at rest</small></h2>
+    <table class="lk-joints" id="lk-joints"><thead><tr><th>joint</th><th>kind</th><th>x</th><th>y</th></tr></thead><tbody></tbody></table>
+    <h2>Bars <small>bars.csv: lengths come from the joints</small></h2>
+    <div class="lk-bars"></div>
+    <h2>Try to break it <small>every check is a row of checks.csv</small></h2>
+    <div class="lk-breaks"></div>
+    <label class="lk-gate"><input type="checkbox" data-gate checked> <span><b>Gate on</b>: a change that breaks a check is held, and the machine stays as it was</span></label>
+    <div class="lk-holdcard" role="alert" hidden></div>
+    <div class="lk-open" hidden></div>
+  </section>
+  <section class="lk-panel lk-ledger" aria-label="Rows written">
+    <h2>Rows written <small>every change is a batch of rows</small></h2>
+    <ol class="lk-batches" reversed></ol>
+  </section>
+</main>
+<script>/*FEELJS*/</script>
+<script>/*ROWS*/</script>
+<script>/*GATE*/</script>
+<script>/*LINKJS*/</script>
+</body>
+</html>

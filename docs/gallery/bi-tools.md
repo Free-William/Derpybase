@@ -2,7 +2,7 @@
 
 Power BI and Tableau: what Studio exports, and modules that work on the Tableau you already run. 6 features, each with its full clip. [Back to the whole gallery](README.md#bi-tools).
 
-[What survives export](#see-what-survives-before-you-export) · [T1: layer on your DB](#tableau-t1-our-semantic-layer-on-your-database) · [T1b: improve Tableau](#tableau-t1b-your-data-source-improved) · [Plugin in Power BI](#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table) · [Plugin in Tableau](#our-sankey-inside-tableau-desktop-filtering-a-native-sheet) · [Layer in, dashboard out](#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out)
+[What survives export](#see-what-survives-before-you-export) · [Tableau on your database](#tableau-our-semantic-layer-on-your-database) · [Tableau source, improved](#tableau-your-data-source-improved) · [Plugin in Power BI](#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table) · [Plugin in Tableau](#our-sankey-inside-tableau-desktop-filtering-a-native-sheet) · [Layer in, dashboard out](#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out)
 
 ## See what survives, before you export
 
@@ -16,7 +16,7 @@ Built with: Studio: the export panel.
 
 Read more: [DERPYBase Studio in depth: Make your Power BI and Tableau files from it](../24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it) · added 2026-12-01
 
-## Tableau T1: our semantic layer on your database
+## Tableau: our semantic layer on your database
 
 <img src="../images/bi-blend-metadata-on-your-database.gif" width="720" alt="Five scenes: a cold start, the semantic layer we hold, the database changing, a person approving the remap, and several facts in one data source.">
 
@@ -28,7 +28,7 @@ Built with: The module's own page, drawn from its run.
 
 Read more: [T1 · Metadata on your database (draft)](../../modules/bi-blend/README.md) · added 2026-12-02
 
-## Tableau T1b: your data source, improved
+## Tableau: your data source, improved
 
 <img src="../images/bi-improve-your-tableau-semantic-layer.gif" width="720" alt="Four scenes: a data source as many teams have it, the semantic layer we hold, plain rules, and an LLM filling the rest, with every field name kept.">
 

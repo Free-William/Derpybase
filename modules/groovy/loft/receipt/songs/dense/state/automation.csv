@@ -1,0 +1,16 @@
+owner,param,bar,value
+room#1,seconds,1,1.2
+room#1,seconds,25,2
+room#1,seconds,49,3.5
+room#1,seconds,57,1.8
+room#1,seconds,76,1.8
+strip:lead,pan,1,0.25
+strip:lead,pan,25,0.25
+strip:lead,pan,37,-0.35
+strip:lead,pan,49,0.25
+strip:lead,pan,57,0.55
+strip:lead,pan,76,0.25
+strip:chords,high,1,-2
+strip:chords,high,25,0
+strip:chords,high,57,2
+strip:chords,high,76,2

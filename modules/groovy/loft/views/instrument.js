@@ -207,7 +207,8 @@ L.view('instrument', body => {
 
   // ---------------------------------------------------------------- the panel
   const signature = () => JSON.stringify([inst, voiceTrack, zoneN, recTab, zonesOf().map(z => [z.zone, z.sample]), Z() ? L.all('partials', {sample: Z().sample}).map(p => [p.partial, p.kind]) : 0, I() ? L.all('inserts', {strip: I().channel}).map(x => [x.slot, x.unit]) : 0, rows('instruments').map(i => i.instrument)]);
-  function paintAll(){ paints.forEach(p => { try { p(); } catch (e) { console.error('instrument paint', e); } }); }
+  function paintAll(){ if (!rows('controls').length) return;   // the studio was walked back past its kit: there are no dials to paint
+    paints.forEach(p => { try { p(); } catch (e) { console.error('instrument paint', e); } }); }
   function build(){ const keep = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null, keepSel = keep && (keep.dataset.rectab ? '[data-rectab="' + keep.dataset.rectab + '"]' : keep.dataset.zone && keep.classList.contains('in-zone') ? '.in-zone[data-zone="' + keep.dataset.zone + '"]' : null);
     while (root.firstChild) root.removeChild(root.firstChild); paints = []; sig = signature(); if (!I()) inst = (rows('instruments')[0] || {}).instrument;
     const pick = h('div.in-pick', {role: 'radiogroup', 'aria-label': 'Instrument'}, rows('instruments').map(i => { const ch = L.find('channels', {channel: i.channel}); return h('button', {type: 'button', role: 'radio', 'aria-checked': String(!voiceTrack && i.instrument === inst), 'data-inst': i.instrument, style: '--zc:' + (ch ? ch.color : '#666'), title: i.name + ': a ' + i.kind + ' that plays the ' + (ch ? ch.name : i.channel) + ' channel',

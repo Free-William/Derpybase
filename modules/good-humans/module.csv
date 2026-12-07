@@ -1,0 +1,17 @@
+key,value
+id,good-humans
+version,0.1.0
+kind,pack
+title,"Good Humans: what would Mister Rogers do, and the kindergarten test"
+for,"A small, sourced check for decisions that touch other people: seven questions resting on Fred Rogers' documented words, the kindergarten rules with the grown-up exceptions that break them, guards against speaking for him, and invented cases"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/good-humans/goodhumans.py card
+tests,python modules/good-humans/test_goodhumans.py
+status_design,proposed
+status_source,"first pass, not yet reviewed"
+status_run,49 tests pass and 27 of 27 deliberate breaks are caught in a cloud container; not yet used on a real team decision

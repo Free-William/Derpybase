@@ -15,3 +15,4 @@ workshop,mutations,Mutation scripts: every check has a known-bad input,software,
 workshop,testing,The test kits and cold-start runs,data,testing/cold-start/README.md
 green,story,The story so far,memory,docs/22-the-story-so-far.md
 green,open-bench,"The open bench: anyone may sit, the Listener may pass",ritual,
+green,good-humans,"What would Mister Rogers do? The Good Humans card and the kindergarten test",ritual,modules/good-humans/CARD.md

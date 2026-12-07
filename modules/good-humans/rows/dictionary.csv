@@ -1,0 +1,41 @@
+file,column,meaning
+sources.csv,id,Source id (S + two digits)
+sources.csv,title,What the source is
+sources.csv,url,Where to read it
+sources.csv,kind,his-words (a transcript of the person speaking) | institute (their organisation or producers quoting them) | attributed (a secondary attribution only) | reference (background for rules we wrote ourselves)
+sources.csv,checked,Date someone read the source (YYYY-MM-DD)
+sources.csv,limit,What the source can't support
+anchors.csv,id,Anchor id (A + two digits)
+anchors.csv,person,The Good Humans entry it belongs to
+anchors.csv,phrase,"A short phrase of theirs (at most ten words), so the source can be found; never a long passage"
+anchors.csv,paraphrase,Our paraphrase of the point
+anchors.csv,source,Source id
+anchors.csv,locator,Where in the source
+anchors.csv,verification,"Same domain as sources.kind, and no stronger than its source's kind"
+lens.csv,id,Lens question id (R + digit)
+lens.csv,order,Order on the card
+lens.csv,name,Short name
+lens.csv,question,The question we ask of a decision
+lens.csv,anchors,Anchor ids it rests on (|-separated)
+lens.csv,limit,Where the question stops applying
+guards.csv,id,Guard id
+guards.csv,pattern,A regular expression a response must not match
+guards.csv,message,Why it's refused
+people.csv,id,Good Humans entry id (GH-nnn)
+people.csv,name,The person
+people.csv,lesson,The documented lesson (our interpretation)
+people.csv,question,Their decision question
+people.csv,limit,Where the lesson stops
+people.csv,sources,Source ids (|-separated)
+people.csv,status,nominated | lens-on-trial | reviewed-for-limited-use | restricted | retired
+cases.csv,id,Case id
+cases.csv,title,Short name
+cases.csv,situation,An invented situation
+cases.csv,must_cover,Lens ids a good response has to address (|-separated)
+cases.csv,bad_answer,A tempting answer the lens should turn down
+lens.csv,kindergarten,Kindergarten rule ids the question restates (|-separated; blank when it adds something kindergarten doesn't say)
+kindergarten.csv,id,Kindergarten rule id (K + two digits)
+kindergarten.csv,rule,"The rule, as a five-year-old hears it (our paraphrase)"
+kindergarten.csv,sources,Source ids (|-separated)
+kindergarten.csv,adult_exception,"The exception grown-ups add that breaks it, so a response can be checked for it"
+cases.csv,exception,The kindergarten rule whose adult exception the bad answer leans on

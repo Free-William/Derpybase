@@ -26,6 +26,21 @@ page=page.replace('<script>/*PICKERJS*/</script>','<script>'+open(os.path.join('
 # the top; sticky folder headings) and right-click menus on every object (dock/dock.js runs after the picker).
 page=page.replace('/*DOCKCSS*/',open(os.path.join('dock','dock.css')).read())
 page=page.replace('<script>/*DOCKJS*/</script>','<script>'+open(os.path.join('dock','dock.js')).read().replace('</script','<\\/script')+'</script>')
+# Adapt: Build's workspace as rows (adapt/*.csv): places, tools, placements, workspaces, presentations and rules. The
+# page draws a Tools bar and one strip of copies from them, and a change to the layout is a proposed row that has to
+# pass gates. The parity floor's depths (testing/usability/parity_floor.csv) go in too, for the Floor gate.
+import csv as _csv
+def _adrows(n): return list(_csv.DictReader(open(os.path.join('adapt', n + '.csv'), newline='', encoding='utf-8')))
+adapt_rows = {n: _adrows(n) for n in ('places', 'tools', 'placements', 'workspaces', 'presentations', 'rules')}
+def _depth(v):
+    try: return int(v)
+    except ValueError: return None
+adapt_floor = {}
+for _r in _csv.DictReader(open(os.path.join('..', '..', 'testing', 'usability', 'parity_floor.csv'), newline='', encoding='utf-8')):
+    _d = [d for d in (_depth(_r['tableau_depth']), _depth(_r['powerbi_depth'])) if d is not None]
+    if _d: adapt_floor[_r['id']] = min(_d)
+page=page.replace('/*ADAPTCSS*/',open(os.path.join('adapt','adapt.css'), encoding='utf-8').read())
+page=page.replace('<script>/*ADAPTJS*/</script>','<script>window.ADAPT_ROWS='+json.dumps(adapt_rows, ensure_ascii=False).replace('</','<\\/')+';window.ADAPT_FLOOR='+json.dumps(adapt_floor)+';\n'+open(os.path.join('adapt','adapt.js'), encoding='utf-8').read().replace('</script','<\\/script')+'</script>')
 # Hybrids: network and chart hybrids built from pieces or a typed prompt (hybrids/ is the kit, the forms and the workbench;
 # hybtab/tab.js mounts it on Studio's own rows). Each form is its own <script>, as in the gallery, so one that fails to
 # parse leaves the others working. The .hk-tip rule is the gallery's tooltip style, which kit.js's K.tip needs.

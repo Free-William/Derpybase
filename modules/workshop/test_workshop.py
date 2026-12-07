@@ -45,14 +45,15 @@ with open(os.path.join(PACK, "lanes.csv"), newline="", encoding="utf-8") as f:
     lanes = list(csv.DictReader(f))
 check([s["stage"] for s in stages] == ["Read", "Map", "Design", "Build", "Prove"] and {x["stage"] for x in lanes} <= {s["stage"] for s in stages},
       "five stages as rows, and every lane is an ordered list of them")
-check(all(s["shown_by"] in held for s in stages if s["shown_by"]) and [s["stage"] for s in stages if s["shown_by"]] == ["Read", "Map", "Prove"],
-      "each built stage's refusal is shown by a planted row that is held (Read, Map and Prove; Design and Build aren't built)")
+check(all(s["shown_by"] in held for s in stages if s["stage"] != "Build") and all(s["shown_by"] for s in stages),
+      "each stage's refusal is shown by a row: a planted one that is held for Read, Map, Design and Prove")
 
 # ---- Prove: the numbers Habitat 345 ran, from check rows, each with the trap it must catch
 c = {i[6:]: e for i, e in ents.items() if e.get("kind") == "check"}
 check({k: (v["got"], v["break_got"], v["result"]) for k, v in c.items() if k != "no-break"} == {
-    "member-months": ("5; 5; 6", "7", "passed"), "ed-visits": ("7", "21", "passed"), "ed-by-month": ("3; 2; 2", "1; 3; 3; 1", "passed"),
-    "quarter": ("437.5", "444.4", "passed"), "reconcile": ("8", "7", "passed"), "region": ("3; 4", "2; 5", "passed")},
+    "member-months": ("2026-07 | 5; 2026-08 | 5; 2026-09 | 6", "7", "passed"), "ed-visits": ("7", "21", "passed"),
+    "ed-by-month": ("2026-07 | 3; 2026-08 | 2; 2026-09 | 2", "2026-07 | 1; 2026-08 | 3; 2026-09 | 3; 2026-10 | 1", "passed"),
+    "quarter": ("437.5", "444.4", "passed"), "reconcile": ("8", "7", "passed"), "region": ("North | 3; South | 4", "North | 2; South | 5", "passed")},
       "six checks pass and each catches its trap: 7 visits not 21, the quarter 437.5 not 444.4, service months not paid months, "
       "service-month region not latest region, and every ED claim counted or listed")
 check(own_holds(data, "check:") == [
@@ -66,9 +67,31 @@ db = prove.tables(os.path.join(HERE, "samples", "sunny-hollow", "data"))
 check(prove.answer(db, "DELETE FROM claims").startswith("could not run") and prove.answer(db, "SELECT COUNT(*) FROM claims") == "13",
       "the prover can only read: a check whose query tries to change the tables gives an error, and the tables are untouched")
 
+# ---- Design and Build: two designs as rows, and a dashboard that draws only what is proved
+t = {i[5:]: e for i, e in ents.items() if e.get("kind") == "tile"}
+check(ents["design:a"]["sealed"] == "sealed" and ents["design:a"]["tiles"] == 5 and ents["design:b"]["tiles"] == 4
+      and ents["design:b"]["follows"] == "design:a", "the design from the requirements is sealed with five tiles, and the mockup's design, four tiles, follows it")
+check(own_holds(data, "design:") + own_holds(data, "tile:") == [
+    ("design:too-early", "sealed", "a design from the mockup starts only after the design from requirements is sealed"),
+    ("tile:a-late", "mark", "a tile joins a design that is still open: a sealed design takes no new tiles")],
+      "a design from the mockup started before the first was sealed is held, and so is a tile added to the sealed design")
+check({k: v["shown"] for k, v in t.items() if v["certified"] == "yes"} == {
+    "a-mm": "2026-07 | 5; 2026-08 | 5; 2026-09 | 6", "a-region": "North | 3; South | 4"},
+      "the dashboard draws two tiles, member months and region, each from what its passed check gave")
+check(all(v["shown"] == "" and v["why_held"].startswith("Not drawn: its mapping is held (") for v in t.values() if v["certified"] == "no")
+      and t["a-rate"]["why_held"] == "Not drawn: its mapping is held (built on a held field)" and ents["design:b"]["drawn"] == 0,
+      "every other tile draws nothing and says why; nothing on the mockup's design may be drawn yet")
+check(t["a-quarter"]["check"] == "check:quarter" and ents["check:quarter"]["result"] == "passed" and t["a-quarter"]["certified"] == "no",
+      "a passed check is not enough: the quarter tile's number is proved, but the field built for it averages months, so it isn't drawn")
+check(sorted(i for i, e in ents.items() if e.get("kind") == "question" and e.get("subject", "").startswith("tile:")) ==
+      ["question:denominator", "question:list-or-link", "question:total-or-rate"] and t["b-total"]["questions"] == 1,
+      "each difference between the two designs is an open question on a tile")
+
 got = pages([("sunny-hollow", out, [], [("mapping:ed-visits", "fit", "clean"), ("mapping:quarter-rate", "fit", "clean")])])
 if got:
     g = got["sunny-hollow"]
     check(not g["errs"] and g["rows"] > 0, "the page runs with no errors")
+    check(g["tiles"] == {k: [v["shown"], v["why_held"]] for k, v in t.items()},
+          "the page agrees, tile by tile, on what the dashboard may draw and why the others aren't drawn")
     check([x.get("code") for x in g["gates"]] == ["HOLD-TRANSITION"] * 2, "the page's gate refuses to call either held field clean")
 done()

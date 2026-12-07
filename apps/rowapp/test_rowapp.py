@@ -221,7 +221,7 @@ def extensions():
     if BROWSER:
         ents, incoming, outgoing = rowapp.state(conn)
         ctx = {"today": data["today"], "ents": ents, "incoming": incoming, "outgoing": outgoing, "app": data["app"]}
-        ex = ["abs(-3.5)", "param('max_points') + 1", "concat(me())"]
+        ex = ["abs(-3.5)", "param('max_points') + 1", "concat(me())", "concat('(', 'a', ')', ',', iff(1 == 1, ' (b)', ''))"]
         got = run_page(rowapp.write_page(wt, data), [("issue:LAN-T2", "status", "In progress", "HOLD-TRANSITION"),
                                                      ("issue:LAN-NEW", "status", "Done", "HOLD-TRANSITION"),
                                                      ("issue:LAN-NEW", "status", "To do", None)], ex)

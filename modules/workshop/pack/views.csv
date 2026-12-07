@@ -4,3 +4,6 @@ matrix,Mapping matrix,table,mapping,,name|wording|definition|fit|~fit|hold_reaso
 lineage,Lineage,tree,dataset,,grain|columns|fields,,,"link=fed_by;empty=The SQL as datasets and what feeds what."
 targets,Fields and visuals,table,target,,name|target_kind|expression|dataset|serves,,target_kind,"empty=The semantic layer's fields and the mockup's elements."
 columns,Columns,table,column,,name|dataset|data_type,,dataset,empty=Each column a view reads or gives.
+dash,Dashboard,tiles,tile,,name|mark,basis == 'requirements',,value=shown;held=why_held;empty=The design from the requirements. A tile is drawn only when its mapping is clean and its check has passed; any other tile says why.
+mock,The mockup's design,tiles,tile,,name|mark,basis == 'mockup',,"value=shown;held=why_held;empty=The design read off the mockup, written only after the design from the requirements was sealed."
+designs,Designs,table,design|tile,,name|basis|sealed|tiles|drawn|design|mark|mapping|check|certified|questions,,,empty=Each design and its tiles.

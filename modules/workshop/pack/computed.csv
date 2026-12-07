@@ -7,3 +7,14 @@ column,dataset,Dataset,out('column_of')
 target,dataset,Reads,out('reads')
 mapping,properties,Properties backed,"iff(count_in('backs', 'property', 'meaning') > 0, 1, 0) + iff(count_in('backs', 'property', 'grain') > 0, 1, 0) + iff(count_in('backs', 'property', 'unit') > 0, 1, 0) + iff(count_in('backs', 'property', 'period anchor') > 0, 1, 0) + iff(count_in('backs', 'property', 'filters') > 0, 1, 0)"
 mapping,evidence_cover,Properties backed,properties * 20
+tile,design,Design,out('part_of')
+tile,basis,Drawn from,"get(design, 'basis')"
+tile,mapping,Draws,out('draws')
+tile,check,Proved by,out('proved_by')
+tile,certified,Certified,"iff(get(mapping, 'fit') == 'clean' and get(check, 'result') == 'passed', 'yes', 'no')"
+tile,shown,What it draws,"iff(certified == 'yes', get(check, 'got'), '')"
+tile,why_held,Why it isn't drawn,"iff(certified == 'yes', '', iff(get(mapping, 'fit') != 'clean', concat('Not drawn: its mapping is ', get(mapping, 'fit'), iff(get(mapping, 'hold_reason') == '', '', concat(' (', get(mapping, 'hold_reason'), ')'))), 'Not drawn: no check of it has passed'))"
+tile,questions,Open questions,"count_in('asks_about', 'standing', 'open')"
+design,tiles,Tiles,incoming('part_of')
+design,drawn,Tiles it may draw,"count_in('part_of', 'certified', 'yes')"
+design,follows,Sealed first,out('after')

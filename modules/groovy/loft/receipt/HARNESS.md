@@ -55,7 +55,9 @@ Time: a step is a sixteenth note, 16 steps to a bar. Bars count from 1. Notes ar
 | `params` | one dial's value | tall: `owner`, `param`, `value`. Owners: `song`, an instrument id, or `<strip>#<slot>` for an effect |
 | `controls` | one dial on a panel | fixed. It names every dial (`param`) a `panel` has, with its range `lo` to `hi` and what it does (`tip`). Panel `sampler` lists the dials every instrument needs; `unit:<unit>` the dials every insert of that unit needs; `song` the song's |
 | `automation` | a point on a dial's line through the song | `owner` + `param` name the dial: `strip:<strip>` with level, pan, low, mid or high, or `<strip>#<slot>` with one of that effect's dials; `bar` may be a fraction; straight lines between points |
-| `panels`, `rules`, `findings` | how the studio works | fixed |
+| `panels` | a panel of the studio; the page shows a panel because its row is here | `panel` names something the page can draw: browser, arrange, mixer, instrument, routing, insight (song charts), rows, findings, prompts, or balls (the song as balls and bubbles moving along a timeline). `area` left, main or dock; `order` a whole number; `key` one letter no other panel uses (Alt+key opens it); `tables` the tables it draws, joined by a bar; `about` one sentence |
+| `balls` | one way the Balls panel can draw the song | fixed; each row is a look (how the channel, pitch and loudness are shown) |
+| `rules`, `findings` | how the studio works | fixed |
 
 Song dials (`params` owned by `song`): bpm, swing, bars (the song's length), loop (1 or 0), loop_from and loop_to
 (bars), humanize, seed, volume.

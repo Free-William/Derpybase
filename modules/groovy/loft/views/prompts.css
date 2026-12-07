@@ -1,4 +1,4 @@
-/* Groovy Loft, prompts: the list of prompts in the dock and the bar that floats over the studio while it is rebuilt */
+/* Groovy, prompts: the list of prompts in the dock and the bar that floats over the studio while it is rebuilt */
 .pb-body{padding:10px 14px;overflow:auto}
 .pb-intro{max-width:980px}
 .pb-intro p{margin:0 0 6px;line-height:1.45}
@@ -40,3 +40,5 @@ body.feel-calm .pb-bar{transition:none}
 .pb-live{border-color:#f3c969}
 .pb-live .pb-land{color:#f3c969}
 .pb-kitcard .pb-num{background:var(--f-muted,#6b6b74)}
+.pb-cardacts{display:flex;gap:6px;flex-wrap:wrap}
+.pb-bar .pb-more{background:var(--f-accent,#4b3fd1);border-color:var(--f-accent,#4b3fd1);color:#fff;font-weight:600}

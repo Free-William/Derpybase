@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by modules/groovy/loft/build.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groovy Loft: a music studio made of rows</title>
+<style>/*FEELCSS*/</style>
+<style>/*VIZCSS*/</style>
+<style>/*LOFTCSS*/</style>
+</head>
+<body>
+<a class="lf-skip" href="#lf-arrange">Skip to the arrangement</a>
+<div class="lf-app">
+<header>
+  <span class="logo">Groovy Loft <small>a music studio made of rows</small></span>
+  <div class="lf-transport" role="group" aria-label="Transport"></div>
+  <span class="sp"></span>
+  <button type="button" class="lf-hbtn" data-act="browser" aria-pressed="true" title="Show or hide the browser">☰ Browser</button>
+  <button type="button" class="lf-hbtn" data-act="keys" aria-haspopup="dialog" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button>
+</header>
+<p class="lf-quiet" hidden>Sound is off, so the Loft plays silently. <button type="button">Turn sound on</button></p>
+<div class="lf-body">
+  <aside class="lf-left" aria-label="Browser"></aside>
+  <main class="lf-main"></main>
+  <div class="lf-grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize the lower panels" title="Drag to resize the lower panels (arrows work too; double-click resets)"></div>
+  <div class="lf-dockwrap">
+    <div class="lf-tabs" role="tablist" aria-label="Lower panels"></div>
+    <div class="lf-dock"></div>
+  </div>
+</div>
+<footer class="lf-lens" aria-live="off" aria-label="The row behind what you point at"></footer>
+<dialog class="lf-keys" aria-labelledby="lf-keys-h">
+  <h2 id="lf-keys-h">Keyboard shortcuts</h2>
+  <table>
+    <tr><th scope="row"><kbd>Space</kbd></th><td>Play or stop</td></tr>
+    <tr><th scope="row"><kbd>L</kbd></th><td>Loop the marked bars</td></tr>
+    <tr><th scope="row"><kbd>Alt</kbd>+<kbd>A</kbd> <kbd>M</kbd> <kbd>I</kbd> <kbd>R</kbd> <kbd>C</kbd> <kbd>W</kbd> <kbd>F</kbd> <kbd>P</kbd> <kbd>B</kbd></th><td>Arrangement, Mixer, Instrument, Routing, Song charts, Rows, Findings, Prompts, Browser</td></tr>
+    <tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd> on a dial</th><td>Turn it (<kbd>Page Up</kbd> <kbd>Page Down</kbd> for more, <kbd>Home</kbd> <kbd>End</kbd> for the ends, <kbd>Delete</kbd> puts it back)</td></tr>
+    <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> in the arrangement</th><td>Move between clips; with <kbd>Alt</kbd>, move the clip; with <kbd>Shift</kbd>, make it longer or shorter</td></tr>
+    <tr><th scope="row"><kbd>Shift</kbd>+<kbd>F10</kbd></th><td>The menu for whatever has focus (the menu key or a right-click too)</td></tr>
+    <tr><th scope="row"><kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></th><td>Undo, redo</td></tr>
+    <tr><th scope="row"><kbd>?</kbd></th><td>This sheet</td></tr>
+  </table>
+  <button type="button" data-close>Close</button>
+</dialog>
+<div class="lf-toast" role="status" hidden></div>
+</div>
+<script>/*FEELJS*/</script>
+<script>/*VOICES*/</script>
+<script>/*VIZJS*/</script>
+<script>/*EXTRA*/</script>
+<script>/*ROWS*/</script>
+<script>/*LOFTJS*/</script>
+</body>
+</html>

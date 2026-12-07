@@ -26,11 +26,9 @@ The Groovy studio is Groovy taken further: an arrangement of clips on tracks, a 
 
 Built with: The Groovy studio's own page (modules/groovy/loft), its Prompts panel replaying the run.
 
-Read more: [Groovy Loft: a music studio made of rows: Built again by prompts](../../modules/groovy/loft/README.md#built-again-by-prompts) · added 2026-12-07
+Read more: [Groovy: a music studio made of rows: Built again by prompts](../../modules/groovy/loft/README.md#built-again-by-prompts) · added 2026-12-07
 
 ## Groovy inside Studio: the same interface becomes a music workspace
-
-> **In review, [PR 142](https://github.com/Free-William/Derpybase/pull/142).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/groovy-in-studio.gif" width="720" alt="Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.">
 
@@ -38,9 +36,9 @@ Read more: [Groovy Loft: a music studio made of rows: Built again by prompts](..
 
 Studio's adaptive layer decides which panels to bring forward from the rows that are there, so the claims workspace and the music workspace are the same interface over different rows. The replay shows recorded answers from the receipt and does not call a model. The rules that bring panels forward are rows written by hand for this kit, and nobody has listened to the song yet.
 
-Built with: DERPYBase Studio's Build tab with the Groovy workspace (in review).
+Built with: DERPYBase Studio's Build tab with the Groovy workspace.
 
-Read more: [PR 142](https://github.com/Free-William/Derpybase/pull/142) · added 2026-12-07
+Read more: [Groovy: a music studio made of rows](../../modules/groovy/loft/README.md) · added 2026-12-07
 
 ## The Groovy studio, finished and playing
 
@@ -52,7 +50,7 @@ Arrangement, browser, mixer, routing, a sampler whose samples are recipes of sin
 
 Built with: The Groovy studio's own page (modules/groovy/loft), drawn from its CSV rows.
 
-Read more: [Groovy Loft: a music studio made of rows](../../modules/groovy/loft/README.md) · added 2026-12-07
+Read more: [Groovy: a music studio made of rows](../../modules/groovy/loft/README.md) · added 2026-12-07
 
 ## Same total, different people, built from a sentence
 

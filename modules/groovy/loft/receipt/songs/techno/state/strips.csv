@@ -1,5 +1,5 @@
 strip,name,kind,color,order,level,pan,mute,solo,low,mid,high
-master,Master,master,#33333c,24,0.85,0,0,0,0,0,0
+master,Master,master,#33333c,24,1,0,0,0,6,6,6
 kick,Kick,channel,#b8401f,1,0.8,0,0,0,0,0,0
 clap,Clap,channel,#7d6a00,2,0.8,0,0,0,0,0,0
 hat,Hat,channel,#2e7a3c,3,0.8,0,0,0,0,0,0

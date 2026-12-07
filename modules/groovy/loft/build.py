@@ -145,6 +145,17 @@ def main():
         kit = {'remove': [{'table': 'panels', 'where': {'panel': 'rows'}}, {'table': 'panels', 'where': {'panel': 'prompts'}}],
                'add': [{'table': t, 'row': r} for t in empty for r in empty[t]]}
         run = js({'bare': bare, 'kit': kit, 'empty': empty, 'steps': steps})
+    # more songs (receipt/songs/): the rows each song's run left, and the shipped song, for the Browser's list
+    songs, sdir = 'null', os.path.join(HERE, 'receipt', 'songs')
+    if os.path.exists(os.path.join(sdir, 'songs.csv')) and not os.environ.get('LOFT_ROWS'):
+        import csv as _csv
+        keep = ['channels', 'tones', 'patterns', 'notes', 'tracks', 'clips', 'routes', 'inserts', 'instruments', 'samples', 'partials', 'zones', 'automation', 'strips', 'params']
+        out = []
+        for s in _csv.DictReader(open(os.path.join(sdir, 'songs.csv'), encoding='utf-8')):
+            st = os.path.join(sdir, s['song'], 'state')   # a run's state holds whole tables, so they are read as they are
+            src = T if s['song'] == 'first' else {t: table(os.path.join(st, t + '.csv'))[1] for t in keep} if os.path.isdir(st) else None
+            if src: out.append({'song': s['song'], 'title': s['title'], 'about': s['about'], 'rows': {t: src[t] for t in keep}})
+        songs = js(out)
     page = rd(os.path.join(HERE, 'page.html'))
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),
@@ -157,7 +168,7 @@ def main():
         '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
-        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';',
+        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';',
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
     }
     for k, v in parts.items():

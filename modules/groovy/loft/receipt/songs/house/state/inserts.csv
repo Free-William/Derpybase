@@ -1,3 +1,4 @@
 strip,slot,unit,on
 room,1,reverb,1
 echo,1,delay,1
+master,1,limit,1

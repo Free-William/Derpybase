@@ -541,7 +541,9 @@ function act(a, el){
     case 'keys': keysSheet(true); return;
     case 'ximport': { const f = $('[data-ximport]'); f && f.click(); return; }
     case 'xscore': { const f = $('[data-xscore]'); f && f.click(); return; }
-    case 'xmxl': { const x = window.ROWDY_MXL.write(R, songList(), 'Rowdy song'); download('rowdy-song.musicxml', new Blob([x], {type: 'application/vnd.recordare.musicxml+xml'})); say(`Downloaded the song as MusicXML: ${(x.match(/<score-part /g) || []).length} parts, ${songSteps() ? (x.match(/<measure /g) || []).length / Math.max(1, (x.match(/<score-part /g) || []).length) : 0} measures.`); return; }
+    case 'xmxl': { const lost = [], x = window.ROWDY_MXL.write(R, songList(), 'Rowdy song', lost); download('rowdy-song.musicxml', new Blob([x], {type: 'application/vnd.recordare.musicxml+xml'}));
+      const m = `Downloaded the song as MusicXML: ${(x.match(/<score-part /g) || []).length} parts, ${songSteps() ? (x.match(/<measure /g) || []).length / Math.max(1, (x.match(/<score-part /g) || []).length) : 0} measures.${lost.length ? ' Not carried: ' + lost.map(r => `${r.what} (${r.why})`).join('; ') + '.' : ' Everything carried.'}`;
+      say(m); if (lost.length) toast(m); return; }
     case 'xcsv': download('rowdy-song.csv', new Blob([songCSV()], {type: 'text/csv'})); say('Downloaded the song as CSV rows.'); return;
     case 'xedits': download('rowdy-edits.csv', new Blob([editsCSV()], {type: 'text/csv'})); say('Downloaded the edits as CSV rows.'); return;
     case 'xwav': { const was = el.innerHTML; el.disabled = true; el.textContent = 'Rendering…'; wavFile().then(b => { download('rowdy-song.wav', b.blob); say(`Rendered the song to a WAV file, ${b.seconds.toFixed(1)} seconds.`); }).finally(() => { el.disabled = false; el.innerHTML = was; }); return; }
@@ -906,7 +908,7 @@ function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.ro
   let mch = 0, notes = 0;
   chans().forEach(c => { const ev = sc.ev.filter(e => e.channel === c.channel); if (!ev.length) return; const drum = c.kind === 'drum', T = tone(c.channel); let ch = 9; if (!drum){ if (mch === 9) mch++; ch = mch++; } const E = [{tick: 0, ord: 0, bytes: [0xFF, 0x03, ...vlq(txt(c.name).length), ...txt(c.name)]}];
     if (!drum) E.push({tick: 0, ord: 0, bytes: [0xC0 | ch, GM_PROG[c.kind] || 0]});
-    ev.forEach(e => { const s = SND(c.sound), key = drum ? (GM_DRUM[s.voice] || 37) : Math.max(0, Math.min(127, midi(e.pitch) + Math.round(T.tune) + e.semi)), on = tk(e.t), off = Math.max(on + 1, tk(e.t + e.gate * sc.sd)), vel = Math.max(1, Math.min(127, Math.round(e.vel * 127)));
+    ev.forEach(e => { const s = SND(c.sound), key = drum ? (window.ROWDY_MXL ? window.ROWDY_MXL.gmKey(R, c.sound) : (GM_DRUM[s.voice] || 37)) : Math.max(0, Math.min(127, midi(e.pitch) + Math.round(T.tune) + e.semi)), on = tk(e.t), off = Math.max(on + 1, tk(e.t + e.gate * sc.sd)), vel = Math.max(1, Math.min(127, Math.round(e.vel * 127)));
       E.push({tick: on, ord: 2, bytes: [0x90 | ch, key, vel]}, {tick: off, ord: 1, bytes: [0x80 | ch, key, 0]}); notes++; });
     tracks.push(track(E)); });
   const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }

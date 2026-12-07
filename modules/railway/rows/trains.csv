@@ -1,0 +1,11 @@
+train,name,service,direction
+X1,Express 1,express,down
+L1,Local 1,local,down
+X2,Express 2,express,up
+L2,Local 2,local,up
+F1,Freight 1,freight,down
+L3,Local 3,local,up
+X3,Express 3,express,down
+X4,Express 4,express,up
+L4,Local 4,local,down
+F2,Freight 2,freight,up

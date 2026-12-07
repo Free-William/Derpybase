@@ -107,7 +107,7 @@ def main():
     arrows = [a for a in arrows if a["from"] in SHOW and a["to"] in SHOW]
     finding_rows = "".join(
         '<li><b>%s</b> %s <span class="fix">Fix: %s</span></li>' % (
-            {"R4": "Misplaced", "R1": "Core reaches out", "R2": "Undeclared"}[b["rule"]],
+            {"R4": "Misplaced", "R1": "Core reaches out", "R2": "Undeclared", "R6": "Pack leans on adapter"}[b["rule"]],
             html.escape(b["reason"]), html.escape(b["fix"])) for b in base)
 
     page = TEMPLATE

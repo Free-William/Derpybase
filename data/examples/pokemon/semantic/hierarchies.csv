@@ -1,4 +1,11 @@
-id,name,levels
-H1,evolution,chain_id > stage > species_id > id (form)
-H2,generation,species_generation > species_id > id (form)
-H3,type,type_1 > type_2 > id
+hierarchy,level,table,field
+evolution,1,species,chain_id
+evolution,2,species,stage
+evolution,3,species,species_id
+evolution,4,pokemon,id
+generation,1,pokemon,species_generation
+generation,2,pokemon,species_id
+generation,3,pokemon,id
+type,1,pokemon,type_1
+type,2,pokemon,type_2
+type,3,pokemon,id

@@ -7,7 +7,9 @@
 #adtab .adn{font-size:10.5px;background:var(--accent-soft,#e8e6fb);color:var(--accent);border-radius:8px;padding:1px 5px;min-width:14px;text-align:center}
 #adtab .adn:empty{display:none}
 body.adopen #adtab,body.addock #adtab{display:none}
-body:not(.on-build) #adtab,body:not(.on-build) #adbar,body:not(.on-build) #adcard{display:none}
+body:not(.on-adapt) #adtab,body:not(.on-adapt) #adbar{display:none}body:not(.on-build) #adcard,body:not(.on-build) #adbar .adws{display:none}
+#adbar .adh b span{font-weight:400;font-size:12px;color:var(--muted,#7a7a8c)}
+.view > .adhost,#flowsmount > .adhost,.dash > .adhost{margin:0 0 8px}
 #adbar{position:fixed;right:0;top:var(--adtop,76px);bottom:0;width:320px;z-index:41;background:var(--panel,#fff);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);
   display:none;flex-direction:column;font-size:12.5px;color:var(--ink2)}
 body.adopen #adbar,body.addock #adbar{display:flex}

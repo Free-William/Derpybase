@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Groovy Loft: build the one-file page from the rows.
+"""Groovy: build the one-file page from the rows.
 
     python3 modules/groovy/loft/build.py            -> modules/groovy/loft/loft.html
 
-The Loft is Groovy grown into a studio. It reads Groovy's own rows (../rows: sounds, tones, channels, patterns, notes)
+The studio is Groovy grown into a studio. It reads Groovy's own rows (../rows: sounds, tones, channels, patterns, notes)
 and lays its own on top (rows/*.csv: more channels, patterns and notes, then tracks, clips, strips, routes, inserts,
 instruments, samples, partials, zones, params, controls, automation, panels, rules and findings). The rows are held to
 rules.csv (keys, references, ranges, allowed values) and the build stops, naming every problem, if any row breaks one;
 the page holds its own edits to the same rule rows. Then it writes loft.html with everything inside: the rows, Studio's
-feel layer and its voices (as Groovy has them), Studio's chart engine (semantic-layer/ux/viz) and the Loft's own script
+feel layer and its voices (as Groovy has them), Studio's chart engine (semantic-layer/ux/viz) and the studio's own script
 and style (core.js, views/*.js, loft.css, views/*.css).
 
 LOFT_ROWS and LOFT_OUT (environment) point the build at another rows folder or output file, for the tests.
@@ -22,7 +22,7 @@ REPO = os.path.dirname(os.path.dirname(GROOVY))
 UX = os.path.join(REPO, 'semantic-layer', 'ux')
 ROWS = os.environ.get('LOFT_ROWS') or os.path.join(HERE, 'rows')
 OUT = os.environ.get('LOFT_OUT') or os.path.join(HERE, 'loft.html')
-BASE = ['sounds', 'tones', 'channels', 'patterns', 'notes']   # Groovy's tables the Loft plays; its own rows are added to them
+BASE = ['sounds', 'tones', 'channels', 'patterns', 'notes']   # Groovy's tables the studio plays; its own rows are added to them
 # Studio pieces a view may ask for by name in views/NEEDS (one path per line, relative to semantic-layer/ux)
 sys.path.insert(0, GROOVY)
 import build as groovy  # voice_section: feel.js's voices, copied verbatim
@@ -99,7 +99,7 @@ def main():
     T, COLS = load()
     bad = check(T)
     if bad:
-        print('Groovy Loft: the rows have %d problem(s); nothing was written.' % len(bad))
+        print('Groovy: the rows have %d problem(s); nothing was written.' % len(bad))
         for b in bad:
             print('  - ' + b)
         sys.exit(1)
@@ -152,6 +152,8 @@ def main():
         '/*FEELJS*/': 'window.FEEL_ROWS=' + js(feel_rows) + ';\n' + safe(feel_js),
         '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by build.py\nwindow.GROOVY_VOICES=(function(){\n' + safe(vcode)
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};\n})();',
+        '/*BLOCKSCSS*/': rd(os.path.join(UX, 'blocks', 'blocks.css')),
+        '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
         '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';',
@@ -163,8 +165,33 @@ def main():
         page = page.replace(k, v)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(page)
-    print('Groovy Loft: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
+    print('Groovy: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
+
+
+def studio_page():
+    """Studio's own page with Groovy in it, as an installed module would be: semantic-layer/ux/studio.html plus Groovy's
+    rows, styles, scripts and a hosted shell. Nothing of Studio's is changed. Written beside loft.html; not committed."""
+    built = open(OUT, encoding='utf-8').read()
+    studio = open(os.path.join(UX, 'studio.html'), encoding='utf-8').read()
+    grab = lambda a, b, src=built: src[src.index(a) + len(a):src.index(b, src.index(a))]
+    styles = re.findall(r'<style>(.*?)</style>', built, re.S)          # feel, viz, blocks, the studio's own
+    scripts = re.findall(r'<script>(.*?)</script>', built, re.S)       # feel, voices, viz, extra, blocks, rows, the studio's own
+    names = ['feel', 'voices', 'viz', 'blocks', 'extra', 'rows', 'loft']
+    if len(scripts) != len(names):
+        raise SystemExit('studio page: expected %d scripts in the built page, found %d' % (len(names), len(scripts)))
+    S = dict(zip(names, scripts))
+    shell = grab('<body>', '<script>').replace('<div class="lf-app">', '<div class="lf-app lf-hosted">', 1)
+    add = ('\n<!-- Groovy, as a module in this page (modules/groovy/loft/build.py --studio) -->\n<style>' + styles[-2] + '\n' + styles[-1] + '</style>\n' + shell
+           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
+           + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
+    i = studio.rindex('</body>')
+    out = os.environ.get('LOFT_STUDIO_OUT') or os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')   # LOFT_STUDIO_OUT: write it elsewhere (the site build)
+    with open(out, 'w', encoding='utf-8') as f:
+        f.write(studio[:i] + add + studio[i:])
+    print('Groovy in Studio: wrote %s (%d KB)' % (os.path.relpath(out, REPO) if out.startswith(REPO) else out, (len(studio) + len(add)) // 1024))
 
 
 if __name__ == '__main__':
     main()
+    if '--studio' in sys.argv:
+        studio_page()

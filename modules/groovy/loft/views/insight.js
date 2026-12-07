@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, song charts: the song read as data with Studio's own chart engine (DViz, through LOFT.chart). Every chart
+// Groovy, song charts: the song read as data with Studio's own chart engine (DViz, through LOFT.chart), and two
+// charts you can work: the clips as spans you drag and stretch, the strip levels as bars you pull (DViz.mount with edit). Every chart
 // here is a group-by over the rows the song is made of: what the clips and notes rows will play, bar by bar. Each card
 // has a "draw it as" picker that offers every mark the engine has; a mark that can't draw these rows says why, in the
 // engine's own words, and the reason is kept on the Findings tab. One chart is measured from the sound itself: the
@@ -47,12 +48,47 @@ LOFT.view('insight', body => {
     if (window.FEEL.track) window.FEEL.track(p); }
   function drawStats(){ while (stats.firstChild) stats.removeChild(stats.firstChild); const R = LOFT.R, secs = LOFT.val('song', 'bars') * 16 * LOFT.stepDur(), tile = (n, l) => h('div.in-stat', {}, h('b', {text: n}), h('span', {text: l}));
     [[R.clips.length, 'clips'], [played.length, 'notes played'], [R.tracks.length, 'tracks'], [Math.floor(secs / 60) + ':' + String(Math.round(secs % 60)).padStart(2, '0'), 'long'], [Object.keys(LOFT.COLS).reduce((n, t) => n + R[t].length, 0), 'rows in all']].forEach(([n, l]) => stats.appendChild(tile(String(n), l))); }
-  function drawAll(){ drawStats(); cards.forEach(drawCard); }
+  function drawAll(){ drawStats(); drawHands(); cards.forEach(drawCard); }
   CH.forEach(c => { c.pick = h('select', {'aria-label': c.title + ': draw it as', onchange: () => { drawCard(c); window.FEEL.play('morph'); }}, MARKS.map(m => h('option', {value: m, text: m, selected: m === c.mark})));
     c.host = h('div.in-chart'); cards.push(c);
     grid.appendChild(h('section.in-card', {'aria-label': c.title}, h('div.in-card-h', {}, h('h3', {text: c.title}), h('small', {text: c.sub}), h('label', {}, 'draw it as ', c.pick)), c.host, c.bar ? h('p.in-foot', {text: 'Press a mark to move the playhead to that bar.'}) : null)); });
+  // ---- two charts you can work. They are Studio's own marks made editable (DViz.mount with edit): the engine reports
+  // what a dragged mark would become, in data terms, and the studio writes the row through the store, so the rules, Undo
+  // and every other panel see it. A refused drop goes back, and the store says why.
+  const DV = window.DViz, HANDS = [], calmNow = () => document.body.classList.contains('feel-calm');
+  const chName = t => (LOFT.find('channels', {channel: t}) || {}).name || t, patOf = id => LOFT.find('patterns', {pattern: id}) || {};
+  function clipsData(){ const R = LOFT.R, bars = +LOFT.val('song', 'bars') || 1, has = new Set(R.tracks.map(t => t.track));
+    const rows = R.clips.filter(c => has.has(c.track)).map(c => ({track: chName(c.track), clip: c.clip, pattern: patOf(c.pattern).name || c.pattern, from: +c.bar, to: +c.bar + +c.bars}));
+    return {rows, bars, frame: {dims: ['track', 'clip', 'pattern'], meas: ['from', 'to'], fields: {track: {name: 'Track', order: trackOrder()}, clip: {name: 'Clip'}, pattern: {name: 'Pattern'}, from: {name: 'From bar'}, to: {name: 'Up to bar'}}},
+      spec: {mark: 'span', x: 'track', color: 'pattern', y: ['from', 'to'], domain: {x: [1, bars + 1]}}}; }
+  function levelsData(){ const strips = LOFT.R.strips.slice().sort((a, b) => a.order - b.order);
+    return {rows: strips.map(s => ({strip: s.strip, level: +s.level})), frame: {dims: ['strip'], meas: ['level'], fields: {strip: {name: 'Strip', order: strips.map(s => s.strip)}, level: {name: 'Level', fmt: v => (+v).toFixed(2)}}}, spec: {mark: 'bar', x: 'strip', y: ['level'], domain: {y: [0, 1]}}}; }
+  const patColor = {}; const colorOf = (d, v, i) => { if (d === 'pattern'){ if (!patColor[v]){ const p = LOFT.R.patterns.find(x => x.name === v); patColor[v] = (p && p.color) || null; } if (patColor[v]) return patColor[v]; } return ['#4b3fd1', '#56B4E9', '#E69F00', '#009E73', '#CC79A7', '#0072B2', '#D55E00', '#8f8f9c'][i % 8]; };
+  const stripName = id => (LOFT.find('strips', {strip: id}) || {}).name || id;
+  const clipEdit = {step: 1, min: 1,
+    onLive(e){ const c = LOFT.find('clips', {clip: e.kv.clip}); if (!c) return; LOFT.begin(); c.bar = String(e.values.from); c.bars = String(e.values.to - e.values.from); LOFT.live(['clips']); },
+    onCommit(e){ const c = LOFT.find('clips', {clip: e.kv.clip}); if (!c) return false; LOFT.begin(); c.bar = String(e.values.from); c.bars = String(e.values.to - e.values.from);
+      const done = LOFT.commit((e.part === 'move' ? 'Move ' : 'Stretch ') + e.kv.pattern + ' on ' + e.kv.track + ' to bars ' + e.values.from + ' to ' + (e.values.to - 1)); if (done) window.FEEL.play('snap'); return done; },
+    onCancel(e){ const c = LOFT.find('clips', {clip: e.kv.clip}); if (c){ LOFT.begin(); c.bar = String(e.from.from); c.bars = String(e.from.to - e.from.from); LOFT.commit('cancelled'); LOFT.live(['clips']); } }};
+  const levelEdit = {step: .01, min: 0, max: 1,
+    onLive(e){ const s = LOFT.find('strips', {strip: e.kv.strip}); if (!s) return; LOFT.begin(); s.level = String(e.values.level); LOFT.live(['strips']); },
+    onCommit(e){ const s = LOFT.find('strips', {strip: e.kv.strip}); if (!s) return false; LOFT.begin(); s.level = String(e.values.level); return LOFT.commit(s.name + ' level ' + e.values.level); },
+    onCancel(e){ const s = LOFT.find('strips', {strip: e.kv.strip}); if (s){ LOFT.begin(); s.level = String(e.from.level); LOFT.commit('cancelled'); LOFT.live(['strips']); } }};
+  const HC = [
+    {id: 'clips', wide: true, title: 'Clips on tracks', sub: 'one span per clips row, from its bar for its length', foot: 'Drag a span to move the clip, or an end to stretch it. With the keyboard: arrows pick a span, Shift + Left or Right moves it, Alt + Shift moves its end. A drop the rules refuse goes back.', data: clipsData, edit: clipEdit, lab: (d, v) => String(v)},
+    {id: 'levels', title: 'Strip levels', sub: 'one bar per strips row', foot: 'Drag the top of a bar to set that strip\'s level (Shift + Up or Down on a picked bar). The mixer\'s fader is the same row.', data: levelsData, edit: levelEdit, lab: (d, v) => d === 'strip' ? stripName(v) : String(v)},
+  ];
+  function drawHand(c){ if (!DV || !DV.mount) return; const d = c.data(), F = DV.fromRows(d.rows, d.frame);
+    if (!d.rows.length){ if (c.h){ c.host.removeChild(c.h.host); c.h = null; } if (!c.none){ c.none = h('p.lf-hint', {text: c.id === 'clips' ? 'No clips yet. When there are, each is a span you can drag.' : 'No strips yet.'}); c.host.appendChild(c.none); } return; }
+    if (c.none){ c.host.removeChild(c.none); c.none = null; }
+    if (c.h) c.h.update(F, d.spec); else c.h = DV.mount(c.host, F, d.spec, {height: c.wide ? undefined : 210, anim: !calmNow(), color: colorOf, lab: c.lab}, {edit: c.edit, lab: v => v}); }
+  const handGrid = h('div.in-grid.in-hands');
+  if (DV && DV.mount) HC.forEach(c => { c.host = h('div.in-chart.in-hand', {'data-hand': c.id}); HANDS.push(c);
+    handGrid.appendChild(h('section.in-card' + (c.wide ? '.in-wide' : ''), {'aria-label': c.title}, h('div.in-card-h', {}, h('h3', {text: c.title}), h('small', {text: c.sub}), h('span.in-tag', {text: 'workable'})), c.host, h('p.in-foot', {text: c.foot}))); });
+  const drawHands = () => HANDS.forEach(drawHand);
+  LOFT.on('live', () => { if (!body.closest('[hidden]')) drawHands(); });
   body.appendChild(h('p.lf-hint', {text: 'The song as data. These are Studio\'s own charts over the rows the song plays from; try any mark on any chart, and when the engine says no it says why (kept on the Findings tab).'}));
-  body.appendChild(stats); body.appendChild(grid);
+  body.appendChild(stats); body.appendChild(handGrid); body.appendChild(grid);
   let t = 0, stale = true; const later = () => { stale = true; clearTimeout(t); t = setTimeout(() => { if (!body.closest('[hidden]')){ read(); loud = null; drawAll(); stale = false; } }, 250); };
   LOFT.on('change', later); LOFT.on('resize', () => { if (!body.closest('[hidden]')) drawAll(); });
   read(); drawAll(); stale = false;

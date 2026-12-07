@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by modules/railway/build.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Railway: a timetable made of rows</title>
+<style>/*FEELCSS*/</style>
+<style>/*RAILCSS*/</style>
+</head>
+<body>
+<a class="rl-skip" href="#rl-delay">Skip to the delay controls</a>
+<header>
+  <span class="logo">Railway <small>a timetable made of rows</small></span>
+  <div class="rl-transport" role="group" aria-label="Clock">
+    <button type="button" class="rl-play" data-act="play" aria-pressed="false">▶ Run the morning</button>
+    <span class="rl-clock" aria-live="off" data-clock>06:00</span>
+    <label class="rl-num" title="Minutes of timetable a second">Speed <input type="range" data-speed min="2" max="30" step="1" value="10"> <output data-speedout>10 min/s</output></label>
+    <button type="button" data-act="undo" title="Undo the last change (Ctrl+Z): writes the opposite rows" aria-label="Undo">↶</button>
+    <button type="button" data-act="download" title="Every table as CSV rows, in one file">Download rows</button>
+  </div>
+  <span class="sp"></span>
+</header>
+<main class="rl-main">
+  <section class="rl-panel rl-chartwrap" aria-label="Train graph">
+    <h2>The train graph <small>stations down the side at their real distances, time across; every line is a train's rows in stops.csv</small></h2>
+    <p class="rl-hint">Drag a train's line sideways at a station to hold it there (right) or send it sooner (left). While you drag, the gate checks the change: a <b>dashed amber</b> line means it would be held. Shaded bands are <b>single track</b>, where trains can only pass at a station.</p>
+    <div class="rl-svgwrap"><svg class="rl-marey" role="img" aria-labelledby="rl-mtitle"><title id="rl-mtitle">Train graph</title></svg><div class="rl-tip" role="tooltip" hidden></div></div>
+    <div class="rl-legend"></div>
+  </section>
+  <section class="rl-panel rl-mapwrap" aria-label="The line, now">
+    <h2>The line at <span data-clock2>06:00</span> <small>each train where its rows put it</small></h2>
+    <svg class="rl-map" aria-hidden="true"></svg>
+  </section>
+  <section class="rl-panel rl-side" aria-label="Change the timetable">
+    <h2>Change the timetable <small>every rule is a row of rules.csv</small></h2>
+    <div class="rl-delay" id="rl-delay" role="group" aria-label="Delay a train">
+      <label>Train <select data-dtrain></select></label>
+      <label>at <select data-dstop></select></label>
+      <span class="rl-mins" role="group" aria-label="Minutes"><button type="button" data-dmin="-1" aria-label="One minute sooner">−</button><output data-dminout>+0 min</output><button type="button" data-dmin="1" aria-label="One minute later">+</button></span>
+      <button type="button" class="rl-go" data-act="propose" disabled>Propose</button>
+    </div>
+    <p class="rl-preview" aria-live="polite"></p>
+    <h3>Ready-made changes</h3>
+    <div class="rl-props"></div>
+    <label class="rl-gate"><input type="checkbox" data-gate checked> <span><b>Gate on</b>: a change that breaks a rule is held, and the timetable stays as it was</span></label>
+    <div class="rl-holdcard" role="alert" hidden></div>
+    <div class="rl-open" hidden></div>
+  </section>
+  <section class="rl-panel rl-ledger" aria-label="Rows written">
+    <h2>Rows written <small>every change is a batch of rows, stamped with when it reached the desk</small></h2>
+    <ol class="rl-batches" reversed></ol>
+  </section>
+</main>
+<script>/*FEELJS*/</script>
+<script>/*ROWS*/</script>
+<script>/*GATE*/</script>
+<script>/*RAILJS*/</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+batch,label,clock,player,from_tick,to_tick,dx,dy
+p1,The right winger sets off a second earlier,plan,k9,10,26,3,0
+p2,Put the striker in the box at kick-off,plan,k10,0,3,24,0
+p3,Tidy Sunday's tape so the winger was on time,actual,k9,16,30,3,0
+p4,Push the left back wide to stretch them,plan,k5,6,40,0,16
+p5,Keep the left centre back deeper,plan,k4,10,40,-4,0

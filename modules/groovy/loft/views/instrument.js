@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Groovy Loft, the Instrument panel: a sampler drawn from rows. The wave is the sample's partials rows rendered by the
+// Groovy, the Instrument panel: a sampler drawn from rows. The wave is the sample's partials rows rendered by the
 // core; the flags on it are a zones row's start and end; the recipe is the partials rows as bars you can drag; each
 // envelope picture is four params rows (attack, decay, sustain, release) with handles; the filter curve is computed
 // from the cutoff, resonance and shape rows; the effects are the channel strip's inserts rows; the keyboard plays the
@@ -177,14 +177,11 @@ L.view('instrument', body => {
   function press(m, vel){ const it = I(); if (!it) return false; let ok = false; try { ok = L.audition(it.channel, m, vel, .5); } catch (e) { ok = false; }
     light(m, vel, true); const zs = zonesOf().filter(z => L.midi(z.low) <= m && m <= L.midi(z.high)); root.dataset.last = m + '|' + (+vel).toFixed(2) + '|' + (ok ? 'heard' : 'silent');
     L.lens({table: 'zones', key: 'instrument=' + inst + ' · key=' + L.nameOf(m), col: 'plays', value: zs.length ? zs.map(z => z.sample).join(' + ') : 'nothing (no zone covers it)', note: 'velocity ' + Math.round(vel * 100) + '%' + (ok ? '' : ' · sound is off, so nothing is heard')}); return ok; }
-  function keyboard(){ const nWhite = whiteIndex(HI) + 1, kb = h('div.in-kb', {style: {width: nWhite * WW + 'px'}}), bars = h('div.in-zbars', {style: {width: nWhite * WW + 'px'}, role: 'group', 'aria-label': 'Key range of each zone'}), range = h('i.in-range', {title: 'The keys this channel\'s notes may use in the song'}); keyEls = {};
-    for (let m = LO; m <= HI; m++){ const bl = BLACK[m % 12], k = h('div.in-key' + (bl ? '.b' : '.w'), {'data-midi': m, role: 'button', tabindex: m === focusKey ? 0 : -1, 'aria-label': L.nameOf(m), style: {left: xOf(m) + 'px', width: wOf(m) + 'px'}}, m % 12 === 0 ? h('span', {text: L.nameOf(m)}) : null); keyEls[m] = k; kb.appendChild(k); }
-    let down = false, last = null; const hitKey = e => { const el = document.elementFromPoint(e.clientX, e.clientY), k = el && el.closest && el.closest('.in-key'); if (!k || !kb.contains(k)) return null; const r = k.getBoundingClientRect(); return {m: +k.dataset.midi, vel: clamp(.25 + .75 * (e.clientY - r.top) / r.height, .2, 1)}; };
-    kb.addEventListener('pointerdown', e => { if (e.button) return; const k = hitKey(e); if (!k) return; e.preventDefault(); down = true; last = k.m; try { kb.setPointerCapture(e.pointerId); } catch (err) {} setFocus(k.m, true); press(k.m, k.vel); });
-    kb.addEventListener('pointermove', e => { if (!down) return; const k = hitKey(e); if (k && k.m !== last){ last = k.m; press(k.m, k.vel); } });
-    const up = () => { down = false; last = null; }; kb.addEventListener('pointerup', up); kb.addEventListener('pointercancel', up);
-    const setFocus = (m, quiet) => { m = clamp(m, LO, HI); if (keyEls[focusKey]) keyEls[focusKey].tabIndex = -1; focusKey = m; keyEls[m].tabIndex = 0; if (!quiet || document.activeElement !== keyEls[m]) keyEls[m].focus({preventScroll: quiet}); if (!quiet) keyEls[m].scrollIntoView({block: 'nearest', inline: 'nearest'}); };
-    kb.addEventListener('keydown', e => { const d = {ArrowRight: 1, ArrowLeft: -1, ArrowUp: 12, ArrowDown: -12}[e.key]; if (d != null){ e.preventDefault(); e.stopPropagation(); setFocus(focusKey + d); } else if (e.key === 'Home'){ e.preventDefault(); setFocus(LO); } else if (e.key === 'End'){ e.preventDefault(); setFocus(HI); } else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); press(focusKey, .8); } });
+  // the keyboard is one shared block repeated: a key is a cell (semantic-layer/ux/blocks), and the run of cells gives
+  // one tab stop, arrows (Up and Down are an octave), Home, End, Enter or Space, and a press that glides across keys
+  function keyboard(){ const nWhite = whiteIndex(HI) + 1, bars = h('div.in-zbars', {style: {width: nWhite * WW + 'px'}, role: 'group', 'aria-label': 'Key range of each zone'}), range = h('i.in-range', {title: 'The keys this channel\'s notes may use in the song'}); keyEls = {};
+    const keys = []; for (let m = LO; m <= HI; m++){ const k = window.BLOCKS.cell({name: L.nameOf(m), label: m % 12 === 0 ? L.nameOf(m) : '', cls: 'in-key ' + (BLACK[m % 12] ? 'b' : 'w'), data: {midi: m}, style: {left: xOf(m) + 'px', width: wOf(m) + 'px'}}, {press: s => press(m, s == null ? .8 : clamp(.25 + .75 * s, .2, 1))}); keyEls[m] = k; keys.push(k); }
+    const kb = window.BLOCKS.cells(keys, {cls: 'in-kb', label: 'Keys', style: {width: nWhite * WW + 'px'}, focus: clamp(focusKey, LO, HI) - LO, move: {ArrowUp: 12, ArrowDown: -12}, onfocus: i => { focusKey = LO + i; }});
     kb.addEventListener('focusin', e => { const k = e.target.closest('.in-key'); if (k) L.lens({table: 'zones', key: 'instrument=' + inst + ' · key=' + k.getAttribute('aria-label'), col: 'plays', value: zonesOf().filter(z => L.midi(z.low) <= +k.dataset.midi && +k.dataset.midi <= L.midi(z.high)).map(z => z.sample).join(' + ') || 'nothing', note: 'Enter or Space plays it'}); });
     // zone bars: one per zone, ends draggable to a key
     const midiAt = cx => { const r = kb.getBoundingClientRect(), px = cx - r.left; let best = LO, bd = 1e9; for (let m = LO; m <= HI; m++){ const d = Math.abs(xOf(m) + wOf(m) / 2 - px); if (d < bd - (BLACK[m % 12] ? 0 : .01)){ bd = d; best = m; } } return best; };

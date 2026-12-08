@@ -1,0 +1,36 @@
+{
+ "n": 10,
+ "title": "Build up to it",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "automation": 2
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "high",
+     "bar": "21",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "high",
+     "bar": "25",
+     "value": "8"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

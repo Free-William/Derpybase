@@ -1,0 +1,1 @@
+{"add": [{"table": "automation", "row": {"owner": "strip:bass", "param": "high", "bar": "21", "value": "0"}}, {"table": "automation", "row": {"owner": "strip:bass", "param": "high", "bar": "25", "value": "8"}}]}

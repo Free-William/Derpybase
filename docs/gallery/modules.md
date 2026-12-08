@@ -30,9 +30,9 @@ Read more: [Groovy: a music studio made of rows: Built again by prompts](../../m
 
 ## Groovy inside Studio: one interface, a music workspace
 
-<img src="../images/groovy-in-studio.gif" width="720" alt="A finished song plays in Studio's Groovy workspace, sung by a cat choir, then plucked on strings and spun as bubbles. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.">
+<img src="../images/groovy-in-studio.gif" width="720" alt="A finished song plays in Studio's Groovy workspace for a moment, sung by a cat choir. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.">
 
-**A finished song plays in Studio's Groovy workspace, sung by a cat choir, then plucked on strings and spun as bubbles. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.**
+**A finished song plays in Studio's Groovy workspace for a moment, sung by a cat choir. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.**
 
 Studio's adaptive layer decides which panels to bring forward from the rows that are there, so the claims workspace and the music workspace are the same interface over different rows. The replay shows recorded answers from the receipt and does not call a model. The rules that bring panels forward are rows written by hand for this kit.
 

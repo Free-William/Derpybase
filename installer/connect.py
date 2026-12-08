@@ -940,6 +940,16 @@ def signed_in(row, derpy_home, marks=()):
     return False if (row.get("signed_in_when") or "").strip() else None
 
 
+def helper_tools():
+    """Tools the agents lean on that aren't agents (rows in helper-tools.csv): shown on Derpy Home's helper card
+    with the same Add it and Sign in buttons, never woken."""
+    return _rows("helper-tools.csv")
+
+
+def helper_row(app):
+    return next((r for r in runners() + helper_tools() if r["app"] == app), None)
+
+
 def agent_status(cfg, derpy_home, rows=None):
     """One line per agent app for Derpy Home: is it here, does the timer wake it, is it signed in."""
     out = []
@@ -949,6 +959,12 @@ def agent_status(cfg, derpy_home, rows=None):
                     "wakes": r["app"] in (cfg.get("wake_apps") or []),
                     "signed_in": signed_in(r, derpy_home, cfg.get("agents_signed_in") or ()) if exe else None,
                     "sign_in": r["sign_in"], "install": install_runner(r, run=False)})
+    if rows is None:
+        for r in helper_tools():
+            exe = find_runner(r)
+            out.append({"app": r["app"], "here": bool(exe), "used": uses(r), "exe": exe or "", "wakes": False,
+                        "tool": True, "signed_in": signed_in(r, derpy_home, cfg.get("agents_signed_in") or ())
+                        if exe else None, "sign_in": r["sign_in"], "install": install_runner(r, run=False)})
     return out
 
 

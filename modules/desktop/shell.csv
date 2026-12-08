@@ -1,0 +1,28 @@
+kind,key,label,value,note
+app,name,DERPYBase Studio,,product name on the window and installer
+app,identifier,,org.derpybase.studio,reverse-DNS id the OS keys settings on
+app,version,,0.1.0,
+window,main,DERPYBase Studio,1400x900,width x height
+window,min,,960x640,smallest size
+home,command,,derpy home --no-open,starts Derpy Home without a browser (reuses one already running)
+home,wait_seconds,,20,how long to wait for Home's port before showing help
+home,bring_in,,derpy bring-in,a double-clicked file is handed to this (path appended)
+menu,File/See your data in Studio,See your data in Studio,go:/studio/,
+menu,File/Open my workspace,Open my workspace folder,api:/api/reveal,POSTs to Home with its token; Home opens the folder
+menu,File/Quit,Quit,os:quit,
+menu,View/Derpy Home,Derpy Home,go:/,
+menu,View/Reload,Reload,os:reload,
+menu,View/Full screen,Full screen,os:fullscreen,
+menu,Help/About,About DERPYBase,url:https://github.com/Free-William/Derpybase,
+accel,File/Quit,,CmdOrCtrl+Q,
+accel,View/Reload,,CmdOrCtrl+R,
+accel,View/Full screen,,F11,
+accel,View/Derpy Home,,CmdOrCtrl+H,
+file,csv,Comma-separated values,text/csv,double-click runs derpy bring-in FILE then shows Home
+file,xlsx,Excel workbook,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+file,parquet,Parquet,application/vnd.apache.parquet,
+file,tds,Tableau data source,application/xml,import a team's Tableau layer
+file,twb,Tableau workbook,application/xml,
+link,home,,window,a page on Derpy Home that asks for a new tab opens as a new app window
+link,other,,browser,any other address opens in your normal browser (never inside the app)
+save,folder,,Downloads,"downloads (Studio's CSV, exports) land here, under your user folder"

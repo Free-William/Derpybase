@@ -1,0 +1,92 @@
+{
+  "title": "DERPYBase Studio",
+  "size": [
+    1400,
+    900
+  ],
+  "min": [
+    960,
+    640
+  ],
+  "home_command": [
+    "derpy",
+    "home",
+    "--no-open"
+  ],
+  "bring_in": [
+    "derpy",
+    "bring-in"
+  ],
+  "wait_seconds": 20,
+  "links": {
+    "home": "window",
+    "other": "browser"
+  },
+  "save_folder": "Downloads",
+  "menus": [
+    {
+      "title": "File",
+      "items": [
+        {
+          "id": "File/See your data in Studio",
+          "label": "See your data in Studio",
+          "action": "go:/studio/",
+          "accel": ""
+        },
+        {
+          "id": "File/Open my workspace",
+          "label": "Open my workspace folder",
+          "action": "api:/api/reveal",
+          "accel": ""
+        },
+        {
+          "id": "File/Quit",
+          "label": "Quit",
+          "action": "os:quit",
+          "accel": "CmdOrCtrl+Q"
+        }
+      ]
+    },
+    {
+      "title": "View",
+      "items": [
+        {
+          "id": "View/Derpy Home",
+          "label": "Derpy Home",
+          "action": "go:/",
+          "accel": "CmdOrCtrl+H"
+        },
+        {
+          "id": "View/Reload",
+          "label": "Reload",
+          "action": "os:reload",
+          "accel": "CmdOrCtrl+R"
+        },
+        {
+          "id": "View/Full screen",
+          "label": "Full screen",
+          "action": "os:fullscreen",
+          "accel": "F11"
+        }
+      ]
+    },
+    {
+      "title": "Help",
+      "items": [
+        {
+          "id": "Help/About",
+          "label": "About DERPYBase",
+          "action": "url:https://github.com/Free-William/Derpybase",
+          "accel": ""
+        }
+      ]
+    }
+  ],
+  "file_exts": [
+    "csv",
+    "xlsx",
+    "parquet",
+    "tds",
+    "twb"
+  ]
+}

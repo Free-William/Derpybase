@@ -1,0 +1,40 @@
+name: desktop shell
+on:
+  workflow_dispatch:
+  push:
+    paths: ["modules/desktop/**", ".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["modules/desktop/**", ".github/workflows/desktop.yml"]
+permissions:
+  contents: read
+jobs:
+  rows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python modules/desktop/test_gen.py
+  build:
+    needs: rows
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf
+      - name: build installers (unsigned)
+        working-directory: modules/desktop/src-tauri
+        run: npx --yes @tauri-apps/cli@2 build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: derpybase-studio-${{ runner.os }}
+          path: |
+            modules/desktop/src-tauri/target/release/bundle/**/*.msi
+            modules/desktop/src-tauri/target/release/bundle/**/*.exe
+            modules/desktop/src-tauri/target/release/bundle/**/*.dmg
+            modules/desktop/src-tauri/target/release/bundle/**/*.deb
+            modules/desktop/src-tauri/target/release/bundle/**/*.AppImage
+          if-no-files-found: warn

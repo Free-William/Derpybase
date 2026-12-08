@@ -278,6 +278,44 @@ class Link(unittest.TestCase):
         self.assertEqual(list((work / "link-outbox").glob("*.json")), [])
         self.assertEqual([m[2] for m in self.c.inbox(a)], ["antigravity on derpy: hello", "antigravity on derpy: second"])
 
+    def test_agents_wake_on_news_not_on_history_or_their_own_words(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex", "claude"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "2"},
+                {"app": "claude", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "2"},
+                {"app": "gemini", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "2"}]
+        work = self.d / "wa"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "old news", sender="antigravity", work=work)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False), [])   # history only
+        self.c.say(a, self.d / "a", "codex, please import the music set", sender="claude", work=work)
+        woke = self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False)
+        self.assertEqual(woke, ["codex"])                       # claude wrote it; gemini isn't switched on
+        note = (work / "WAKE-codex.md").read_text("utf-8")
+        self.assertIn("please import the music set", note)
+        self.assertNotIn("old news", note)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False), [])   # nothing new
+        for i in range(3):
+            self.c.say(a, self.d / "a", "more %d" % i, sender="antigravity", work=work)
+            self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False)
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        self.assertEqual(len(st["codex"]["woke"]), 2)            # the hourly cap holds
+
+    def test_a_resting_box_wakes_nobody(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        from unittest import mock
+        with mock.patch.object(self.c.sb(), "tick", return_value={"resting": True}), \
+                mock.patch.object(self.c, "wake", side_effect=AssertionError("woke while resting")):
+            self.c.tick(a, self.d / "a", work=self.d / "wa")
+
+    def test_every_runner_row_says_why_its_mode_is_safe(self):
+        for r in self.c.runners():
+            self.assertTrue(r["safe_because"].strip() and r["checked"].startswith("https://"), r["app"])
+            self.assertIn("{prompt}", r["args"], r["app"])
+            self.assertNotIn("dangerously", r["args"], r["app"])
+            self.assertNotIn("yolo", r["args"].lower(), r["app"])
+
     def test_agent_files_say_which_box_and_carry_the_rules(self):
         a = self.join("a", "beast")
         files = self.c.agent_files(a, self.d / "work", REPO, self.d / "a")

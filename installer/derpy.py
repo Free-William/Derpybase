@@ -22,7 +22,9 @@
   derpy connected            which computers are linked, and the digest to compare between them
   derpy disconnect           stop keeping this computer in step (the link and its history stay)
   derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
-  derpy agents --setup       write AGENTS.md (and CLAUDE.md, GEMINI.md) into your workspace for any agent you open there
+  derpy agents --setup       write AGENTS.md (and CLAUDE.md, GEMINI.md) into your workspace for any agent you open there,
+                             and let the five-minute check wake each agent app when the link has news for it
+  derpy agents --wake [on|off] [APP]      which agents wake by timer (rows: agent-runners.csv)
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
@@ -1356,6 +1358,36 @@ def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
         write_agent_files()
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        cfg = load_config()
+        found = [r["app"] for r in link.runners() if link.find_runner(r)]
+        if "wake_apps" not in cfg:              # first setup: wake every agent app this computer has
+            cfg["wake_apps"] = found
+            save_config(cfg)
+        on = [a for a in cfg["wake_apps"] if a in found]
+        if on:
+            ok("the five-minute check wakes %s when the link has news for them (derpy agents --wake off stops it)"
+               % ", ".join(on))
+        else:
+            note("no agent command line found (claude, codex, agy, gemini), so nothing wakes by timer yet")
+        return 0
+    if argv and argv[0] == "--wake":
+        cfg = load_config()
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        apps = [r["app"] for r in link.runners()]
+        what = argv[1] if len(argv) > 1 else "status"
+        pick = argv[2:] or apps
+        if what == "on":
+            cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | set(pick))
+        elif what == "off":
+            cfg["wake_apps"] = [a for a in (cfg.get("wake_apps") or []) if a not in pick]
+        save_config(cfg)
+        for r in link.runners():
+            exe = link.find_runner(r)
+            say("  %-12s %-4s %s" % (r["app"], "on" if r["app"] in (cfg.get("wake_apps") or []) else "off",
+                                       exe or "(not on this computer)"))
         return 0
     rows = agent_apps()
     if argv:

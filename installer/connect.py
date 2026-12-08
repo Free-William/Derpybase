@@ -247,7 +247,10 @@ def tick(cfg, derpy_home, work=None, now=None):
     if work:
         flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
     bus = S.FolderBus(cfg["link_path"])
-    return S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+    out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+    if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
+        out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
+    return out
 
 
 def status(cfg, now=None):
@@ -423,3 +426,118 @@ def agent_files(cfg, work, repo, home, playbook=None):
     body = "\n".join(lines)
     pointer = "Read AGENTS.md in this folder first: it says where things are, the commands, and the rules.\n"
     return {"AGENTS.md": body, "CLAUDE.md": pointer, "GEMINI.md": pointer}
+
+
+# ------------------------------------------------------------------------------- waking the agents by timer
+
+WAKE_PROMPT = "Read WAKE-{app}.md in this folder and do what it says."
+
+
+def runners(path=None):
+    """The rows of agent-runners.csv: how each agent app runs headless, and why that mode is safe."""
+    with open(path or HERE / "agent-runners.csv", newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def find_runner(row):
+    for exe in row["find"].split("|"):
+        p = shutil.which(exe)
+        if p:
+            return p
+    return None
+
+
+def wake_plan(cfg, derpy_home, now=None, rows=None):
+    """Which agents to wake this check, and with which new messages. An app wakes when the link has messages it
+    hasn't been shown that it didn't write itself, it isn't still running from last time, and it's under its
+    hourly cap. Returns [(row, exe, [messages])]; the cursors live in agent-wake.json."""
+    rows = rows if rows is not None else runners()
+    enabled = cfg.get("wake_apps") or []
+    state_p = Path(derpy_home) / "agent-wake.json"
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    t = now if now is not None else time.time()
+    msgs = inbox(cfg, last=200)
+    plan = []
+    for r in rows:
+        app = r["app"]
+        if app not in enabled:
+            continue
+        exe = find_runner(r)
+        if not exe:
+            continue
+        if app not in state:   # first look: what's already on the link is history, not news
+            state[app] = {"seen": [m[1] for m in msgs], "woke": []}
+            state_p.write_text(json.dumps(state), "utf-8")
+            continue
+        st = state[app]
+        seen = set(st.get("seen", []))
+        mine = "%s on %s:" % (app, cfg.get("link_name", ""))
+        new = [m for m in msgs if m[1] not in seen and not m[2].lower().startswith(mine.lower())]
+        if not new:
+            continue
+        pid = st.get("pid")
+        if pid and _alive(pid):
+            continue
+        recent = [x for x in st.get("woke", []) if t - x < 3600]
+        if len(recent) >= int(r.get("max_wakes_per_hour") or 4):
+            continue
+        plan.append((r, exe, new))
+    return plan
+
+
+def _alive(pid):
+    try:
+        if os.name == "nt":
+            out = subprocess.run(["tasklist", "/FI", "PID eq %d" % int(pid), "/NH"], capture_output=True, text=True)
+            return str(pid) in out.stdout
+        os.kill(int(pid), 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def wake_note(app, cfg, work, new, repo):
+    lines = ["# You were woken by this computer's DERPYBase", "",
+             "Nobody typed to you: the link's five-minute check started you because there are new messages. "
+             "Read AGENTS.md in this folder first if you haven't this session.", "",
+             "## New on the link since you last looked", ""]
+    lines += ["- %s  %s" % (when, body) for when, _mid, body in new]
+    lines += ["", "## What to do", "",
+              "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
+              % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
+              "2. Before you start anything, say what you're taking on: `derpy say \"taking ...\" --from %s`. "
+              "If someone already took it, leave it." % app,
+              "3. When you finish, say what you did and where the result is, the same way.",
+              "4. If nothing needs you, stop without posting. Don't reply just to acknowledge.",
+              "5. Stay within the owner's risk policy: routine and sandboxed work goes ahead; merging, installing on "
+              "the host, spending, or sending anything outside the project waits for their signed approval.",
+              "6. Leave time for play: if `derpy inbox` or the link says you're resting, don't start new work.", ""]
+    return "\n".join(lines)
+
+
+def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
+    """Start each agent that has news, headless, in its safe mode, in the workspace. Returns the apps woken."""
+    t = now if now is not None else time.time()
+    state_p = Path(derpy_home) / "agent-wake.json"
+    plan = wake_plan(cfg, derpy_home, now=t, rows=rows)        # may write first-look cursors, so read after it
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    woke = []
+    for r, exe, new in plan:
+        app = r["app"]
+        (Path(work) / ("WAKE-%s.md" % app)).write_text(wake_note(app, cfg, work, new, repo), "utf-8")
+        args = [a.replace("{prompt}", WAKE_PROMPT.format(app=app)) for a in r["args"].split("|")]
+        cmd = [exe] + args
+        if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
+            cmd = ["cmd", "/c"] + cmd
+        pid = None
+        if launch:
+            log = open(Path(derpy_home) / ("wake-%s.log" % app), "ab")
+            kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
+            pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log, **kw).pid
+        st = state.setdefault(app, {})
+        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new})
+        st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
+        st["pid"] = pid
+        woke.append(app)
+    state_p.write_text(json.dumps(state), "utf-8")
+    return woke

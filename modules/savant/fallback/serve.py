@@ -51,14 +51,17 @@ def fields_from_prompt(text):
     for line in text.splitlines():
         # a column break is a '|' with a space on either side; value lists inside a meaning use a bare 'A|B'
         parts = [p.strip() for p in re.split(r"\s+\|\s*|\s*\|\s+", line.strip().strip("-* "))]
-        if len(parts) < 3 or not parts[0] or " " in parts[0]:
+        if len(parts) < 2 or not parts[0] or " " in parts[0]:
             continue
+        parts += [""] * (3 - len(parts))            # 'id | role' alone (no names): the id stands in for the name
         role = parts[1].lower()
         kind = "measure" if role in MEASURE_ROLES else "dimension" if role in DIM_ROLES else None
         if not kind:
             continue
         f = {"subject": parts[0], "kind": kind, "caption": parts[2] or parts[0],
              "description": parts[-1] if len(parts) > 3 else ""}
+        if f["caption"] == f["subject"]:
+            f["caption"] = f["subject"].split(".")[-1].replace("_", " ")
         vals = re.search(r"(?:values?|allowed)\s*[:=]\s*(.+)$", f["description"], re.I)
         f["values"] = [v.strip() for v in re.split(r"[|,]", vals.group(1))] if vals else []
         fields.append(f)
@@ -129,7 +132,8 @@ def completion(body):
     if system.lower().startswith("explain"):
         content = explain_rows(user)
     else:
-        content = json.dumps(answer(fields_from_prompt(system), user, avoid_pairs(system)), ensure_ascii=False)
+        question = user.strip().split("\n\n")[0]   # the question; anything after a blank line is context for LLMs
+        content = json.dumps(answer(fields_from_prompt(system), question, avoid_pairs(system)), ensure_ascii=False)
     return {"id": "savant-%d" % int(time.time() * 1000), "object": "chat.completion", "created": int(time.time()),
             "model": "savant", "choices": [{"index": 0, "finish_reason": "stop",
                                              "message": {"role": "assistant", "content": content}}],

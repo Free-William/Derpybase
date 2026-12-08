@@ -1,0 +1,6 @@
+level,names,meanings,values,examples,savant_hint,what_the_model_gets
+bare,0,0,0,0,0,field ids and roles only: what a tool sees with no semantic layer
+names,1,0,0,0,0,plus each field's display name
+meanings,1,1,0,0,0,plus grain and meaning: what Studio's Ask box sends today
+rich,1,1,1,3,0,plus allowed values and three worked examples on this layer (question -> correct tiles) built from the layer's own rows
+rich+savant,1,1,1,3,1,plus the savant's own answer offered as a hint the model may use or fix

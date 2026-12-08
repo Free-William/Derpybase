@@ -30,6 +30,9 @@ M = [
  ("fallback/bench.py", '        return (not tiles), ("answered a question the layer can\'t" if tiles else "")', '        return True, ""'),
  ("fallback/bench.py", '    bad = [x for t in tiles for x in (t.get("rows") or []) + (t.get("vals") or []) if x not in ids]', '    bad = []'),
  ("fallback/serve.py", '    if spec["by"] and (spec["measure"], spec["by"]) in (avoid or {}):', '    if False:'),
+ ("fallback/bench.py", '          and (x["spec"]["measure"], x["spec"]["by"]) != avoid_pair]', '          ]'),
+ ("fallback/bench.py", '    if sup["names"] != "1":\n        return "%s | %s" % (f["subject"], role)', '    if False:\n        return "%s | %s" % (f["subject"], role)'),
+ ("fallback/serve.py", '        question = user.strip().split("\\n\\n")[0]', '        question = user'),
 ]
 # a same-size edit within one second leaves a stale .pyc that looks fresh, so never write or read bytecode here
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")

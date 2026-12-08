@@ -1,65 +1,135 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Benchmark any OpenAI-compatible model on our references (EXPERIMENT): small local models through Ollama, a cloud
-model, or the savant's own server, all on the same footing.
+"""Benchmark the minions (EXPERIMENT): any OpenAI-compatible model (small, mid or large local models through Ollama,
+a cloud model, or the savant's own server) at Studio's AI part, on two axes.
 
-Task A, questions -> Ask-box tiles: blind_examples.csv + blind_examples_2.csv (four example layers) and, when its
-files are given, Heronwood. The model gets the same kind of system prompt the Ask box sends (the contract + one
-'id | role | name | grain | approval | meaning' line per field). Scored like the savant: measure, first row field and topN must
-match (any listed alternative counts); a question the layer can't answer must come back with no tiles. Filters are
-not scored (tiles carry none). Also counted: replies that aren't one JSON object, and fields that aren't in the
-list (a gate would hold those).
+Axis 1, the model. Same interface for all: the Ask box's contract and gates, the same questions.
+Axis 2, data support (support.csv rows): how much the layer tells the model, from bare ids up to rich support
+(names, meanings, allowed values, worked examples built from the layer's own rows, and the savant's answer as a hint).
+The question: how much does good data around the tools lift every tier?
 
-Task B, explaining rows: the model explains one subject's proposal rows in two sentences; explain/faithful.py checks
-that every number, name, code and quoted caption is in the rows. Counted: pass rate, and words per explanation.
+Task A, questions -> Ask-box tiles, in slices reported apart: 'set2' (24, written before the savant's fixes), 'set1'
+(40, the savant was fixed after seeing them), and any extra set given. Scored: measure, first row field and topN must
+match (any listed alternative counts); a question the layer can't answer must come back with no tiles. Counted apart:
+replies that aren't one JSON object, invented field ids (a gate would hold them), timeouts. Every attempted question
+stays in the denominator.
 
-  python fallback/bench.py EXAMPLES_DIR --base http://127.0.0.1:11434/v1 --model qwen2.5:3b [--key KEY] [--out DIR]
-  (Ollama serves http://127.0.0.1:11434/v1; the savant: python fallback/serve.py, then --base http://127.0.0.1:8765/v1
-  --model savant --skip-explain)
+Task B, explaining rows: two plain sentences on one subject's proposal rows, judged by explain/faithful.py.
+
+A receipt (receipt-*.json) pins what was run: source revision, sha256 of every case file and of the support rows,
+the model's digest when the endpoint is Ollama, CPU/GPU as given, and the first (cold) answer's time apart from the
+rest.
+
+  python fallback/bench.py EXAMPLES_DIR --base http://127.0.0.1:11434/v1 --model qwen3.5:4b \\
+      [--support meanings] [--schema] [--reasoning-effort none] [--key KEY] [--out DIR] [--hardware "RTX 5060"]
 """
 import argparse
 import csv
+import hashlib
 import json
 import os
+import random
 import re
+import subprocess
 import sys
 import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-sys.path[:0] = [HERE, os.path.join(ROOT, "explain"), ROOT]
+sys.path[:0] = [HERE, os.path.join(ROOT, "explain"), os.path.join(ROOT, "questions"), ROOT]
 import faithful  # noqa: E402
 import layers  # noqa: E402
+
+SETS = [("set1", "blind_examples.csv"), ("set2", "blind_examples_2.csv")]
 
 CONTRACT = """You turn a question about data into chart tiles for DERPYBase Studio.
 Answer with ONE JSON object and nothing else:
 {"title": str, "tiles": [{"title": str, "rows": [0-3 dimension field ids], "vals": [1-4 measure field ids],
  "viz": "bars|table|sankey|tree|pie|graph", "why": str, "topN": optional 1-50, "sort": optional "desc|asc"}],
  "refusals": [str]}
-Use only field ids from the list below. If no measure in the list answers the question, return "tiles": [] and say
-why in "refusals". Never invent a field.
-Fields (id | role | name | grain | approval | meaning):
+Measures go in "vals", dimensions in "rows". Use only field ids from the list below. If no measure in the list answers
+the question, return "tiles": [] and say why in "refusals". Never invent a field.
 """
 
+SCHEMA = {"type": "object", "required": ["title", "tiles"], "properties": {
+    "title": {"type": "string"},
+    "tiles": {"type": "array", "maxItems": 4, "items": {"type": "object", "required": ["title", "rows", "vals", "viz"], "properties": {
+        "title": {"type": "string"}, "rows": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+        "vals": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 4},
+        "viz": {"type": "string", "enum": ["bars", "table", "sankey", "tree", "pie", "graph"]},
+        "why": {"type": "string"}, "topN": {"type": "integer"}, "sort": {"type": "string", "enum": ["desc", "asc"]}}}},
+    "refusals": {"type": "array", "items": {"type": "string"}}}}
 
-def system_prompt(layer, contract=CONTRACT):
-    lines = []
-    for f in layer["fields"]:
-        d = f.get("description", "") + ((" values: " + "|".join(f["values"])) if f.get("values") else "")
-        lines.append("%s | %s | %s | | approved | %s" % (f["subject"], f["kind"], f["caption"], d[:160]))
-    return contract + "\n".join(lines)
+
+def read_csv(p):
+    with open(p, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
 
-def call(base, model, key, system, user, timeout=180):
-    body = json.dumps({"model": model, "temperature": 0, "messages": [{"role": "system", "content": system},
-                                                                     {"role": "user", "content": user}]}).encode()
-    req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=body, method="POST",
+def support_rows():
+    return {r["level"]: r for r in read_csv(os.path.join(HERE, "support.csv"))}
+
+
+def field_line(f, sup):
+    role = "measure" if f["kind"] == "measure" else "dimension"
+    if sup["names"] != "1":
+        return "%s | %s" % (f["subject"], role)
+    if sup["meanings"] != "1":
+        return "%s | %s | %s" % (f["subject"], role, f["caption"])
+    d = f.get("description", "")
+    if sup["values"] == "1" and f.get("values"):
+        d += " values: " + "|".join(f["values"][:20])
+    return "%s | %s | %s | | approved | %s" % (f["subject"], role, f["caption"], d[:160 if sup["values"] != "1" else 400])
+
+
+def system_prompt(layer, sup):
+    head = ("Fields (id | role):" if sup["names"] != "1" else "Fields (id | role | name):" if sup["meanings"] != "1"
+            else "Fields (id | role | name | grain | approval | meaning):")
+    return CONTRACT + head + "\n" + "\n".join(field_line(f, sup) for f in layer["fields"])
+
+
+def worked_examples(layer, n, avoid_pair, seed):
+    """n question -> correct-tiles pairs built from the layer's own rows (questions/templates.csv), never the pair
+    the asked question is about, so the examples teach the format and the layer, not the answer."""
+    if n <= 0:
+        return []
+    import questions as Q
+    rnd = random.Random(seed)
+    qs = [x for x in Q.practice(layer, rnd, ["revenue"]) if x["shape"] in ("total_by", "top", "single")
+          and (x["spec"]["measure"], x["spec"]["by"]) != avoid_pair]
+    rnd.shuffle(qs)
+    out = []
+    cap = {f["subject"]: f["caption"] for f in layer["fields"]}
+    for x in qs[:n]:
+        sp = x["spec"]
+        tile = {"title": cap[sp["measure"]] + (" by " + cap[sp["by"]] if sp["by"] else ""), "rows": [sp["by"]] if sp["by"] else [],
+                "vals": [sp["measure"]], "viz": "bars" if sp["by"] else "table", "why": "from the field list"}
+        if sp["top"]:
+            tile.update(topN=int(sp["top"]), sort="desc")
+        out += [{"role": "user", "content": x["question"]},
+                {"role": "assistant", "content": json.dumps({"title": tile["title"], "tiles": [tile], "refusals": []})}]
+    return out
+
+
+def savant_hint(layer, question):
+    import serve
+    a = serve.answer(layer, question)
+    return "A rules model built into DERPYBase suggests this answer; use it if it fits, fix it if it doesn't:\n" + json.dumps(a)
+
+
+def call(base, model, key, messages, timeout=300, schema=False, effort=None):
+    body = {"model": model, "temperature": 0, "messages": messages}
+    if schema:
+        body["response_format"] = {"type": "json_schema", "json_schema": {"name": "tiles", "schema": SCHEMA}}
+    if effort:
+        body["reasoning_effort"] = effort
+    req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})})
     t = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as r:
         out = json.loads(r.read())
-    return out["choices"][0]["message"]["content"], time.time() - t
+    return out["choices"][0]["message"].get("content") or "", time.time() - t
 
 
 def parse(content):
@@ -92,36 +162,46 @@ def score_tile(obj, want, ids):
     return ok, ("field not in the list: %s" % bad[0]) if bad else ""
 
 
-def task_a(examples, base, model, key, out_rows, extra_sets=()):
-    sets = ["blind_examples.csv", "blind_examples_2.csv"] + list(extra_sets)
-    cache, n, right, notjson, invented, secs = {}, 0, 0, 0, 0, 0.0
-    for cs in sets:
-        with open(os.path.join(HERE, cs), newline="", encoding="utf-8") as f:
-            for r in csv.DictReader(f):
-                if r["layer"] not in cache:
-                    cache[r["layer"]] = layers.layer_from_semantic(os.path.join(examples, r["layer"], "semantic"))
-                L = cache[r["layer"]]
-                try:
-                    content, dt = call(base, model, key, system_prompt(L), r["question"])
-                except Exception as e:      # a timeout or refusal from the endpoint counts as a miss, with its reason
-                    content, dt = "", 0.0
-                    print("  %s: endpoint error %s" % (r["id"], e))
-                obj = parse(content)
-                ok, why = score_tile(obj, r, {f["subject"] for f in L["fields"]})
-                n += 1
-                right += ok
-                notjson += obj is None
-                invented += why.startswith("field not in the list")
-                secs += dt
-                out_rows.append({"task": "tiles", "set": cs, "id": r["id"], "ok": int(ok), "why": why,
-                                 "seconds": "%.1f" % dt, "reply": (content or "")[:400]})
-    return {"tiles right": "%d/%d" % (right, n), "not JSON": notjson, "invented fields": invented,
-            "seconds per answer": "%.1f" % (secs / max(1, n))}
+def task_a(examples, base, model, key, out_rows, level="meanings", schema=False, effort=None, extra_sets=()):
+    sup = support_rows()[level]
+    cache, res, cold = {}, {}, None
+    for sname, cs in SETS + [(os.path.splitext(os.path.basename(p))[0], p) for p in extra_sets]:
+        n = right = notjson = invented = errors = 0
+        secs = []
+        for r in read_csv(cs if os.path.isabs(cs) else os.path.join(HERE, cs)):
+            if r["layer"] not in cache:
+                cache[r["layer"]] = layers.layer_from_semantic(os.path.join(examples, r["layer"], "semantic"))
+            L = cache[r["layer"]]
+            msgs = [{"role": "system", "content": system_prompt(L, sup)}]
+            msgs += worked_examples(L, int(sup["examples"]), (r["measure"], r["by"].split("|")[0]), hash(r["id"]) % 1000)
+            user = r["question"] + (("\n\n" + savant_hint(L, r["question"])) if sup["savant_hint"] == "1" else "")
+            msgs.append({"role": "user", "content": user})
+            try:
+                content, dt = call(base, model, key, msgs, schema=schema, effort=effort)
+            except Exception as e:      # a timeout or an endpoint refusal is a miss, with its reason
+                content, dt = "", 0.0
+                errors += 1
+                print("  %s: endpoint error %s" % (r["id"], e), flush=True)
+            if cold is None:
+                cold = dt
+            else:
+                secs.append(dt)
+            obj = parse(content)
+            ok, why = score_tile(obj, r, {f["subject"] for f in L["fields"]})
+            n += 1
+            right += ok
+            notjson += obj is None
+            invented += why.startswith("field not in the list")
+            out_rows.append({"task": "tiles", "support": level, "set": sname, "id": r["id"], "ok": int(ok), "why": why,
+                             "seconds": "%.1f" % dt, "reply": (content or "")[:400]})
+        res[sname] = {"right": right, "of": n, "not JSON": notjson, "invented fields": invented, "endpoint errors": errors,
+                      "warm seconds per answer": round(sum(secs) / max(1, len(secs)), 2)}
+    res["cold first answer seconds"] = round(cold or 0, 1)
+    return res
 
 
-def task_b(base, model, key, out_rows, limit=30):
-    with open(os.path.join(ROOT, "explain", "sample_proposals.csv"), newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
+def task_b(base, model, key, out_rows, limit=30, effort=None):
+    rows = read_csv(os.path.join(ROOT, "explain", "sample_proposals.csv"))
     by = {}
     for r in rows:
         by.setdefault(r["subject"], []).append(r)
@@ -132,38 +212,80 @@ def task_b(base, model, key, out_rows, limit=30):
     for s in subjects:
         table = "\n".join("%s | %s | %s | %s" % (r["subject"], r["attr"], r["value"], r["note"]) for r in by[s])
         try:
-            content, dt = call(base, model, key, sysm, table)
+            content, dt = call(base, model, key, [{"role": "system", "content": sysm}, {"role": "user", "content": table}],
+                               effort=effort)
         except Exception as e:
             content, dt = "", 0.0
-            print("  %s: endpoint error %s" % (s, e))
+            print("  %s: endpoint error %s" % (s, e), flush=True)
         ok, bad = faithful.check(content, by[s])
         ok = ok and bool(content.strip())
         passed += ok
         words += len(content.split())
-        out_rows.append({"task": "explain", "set": "sample_proposals", "id": s, "ok": int(ok),
+        out_rows.append({"task": "explain", "support": "", "set": "sample_proposals", "id": s, "ok": int(ok),
                          "why": "; ".join("%s %s" % b for b in bad), "seconds": "%.1f" % dt, "reply": content[:400]})
-    return {"explanations faithful": "%d/%d" % (passed, len(subjects)), "words per explanation": round(words / max(1, len(subjects)))}
+    return {"faithful": passed, "of": len(subjects), "words per explanation": round(words / max(1, len(subjects)))}
 
 
-if __name__ == "__main__":
+def sha(p):
+    with open(p, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def receipt(base, model, hardware, extra_sets=()):
+    try:
+        rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip()
+    except OSError:
+        rev = ""
+    digest = ""
+    if base.rstrip("/").endswith("/v1"):
+        try:
+            with urllib.request.urlopen(base.rstrip("/")[:-3] + "/api/tags", timeout=10) as r:
+                tags = json.loads(r.read()).get("models", [])
+            digest = next((m.get("digest", "") for m in tags if m.get("name") == model or m.get("model") == model), "")
+        except Exception:
+            digest = "not an Ollama endpoint, or unreachable"
+    files = [os.path.join(HERE, c) for _, c in SETS] + list(extra_sets) + [
+        os.path.join(HERE, "support.csv"), os.path.join(ROOT, "explain", "sample_proposals.csv"),
+        os.path.join(ROOT, "questions", "question_weights.csv")]
+    return {"source_revision": rev, "model": model, "model_digest": digest, "endpoint": base, "hardware": hardware,
+            "files_sha256": {os.path.relpath(p, ROOT): sha(p) for p in files if os.path.exists(p)},
+            "run_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("examples")
     ap.add_argument("--base", required=True)
     ap.add_argument("--model", required=True)
     ap.add_argument("--key", default=os.environ.get("BENCH_KEY", ""))
     ap.add_argument("--out", default=".")
+    ap.add_argument("--support", default="meanings", help="one or more support.csv levels, comma separated, or 'all'")
+    ap.add_argument("--schema", action="store_true", help="ask the endpoint for schema-constrained JSON")
+    ap.add_argument("--reasoning-effort", default=None)
+    ap.add_argument("--extra-set", action="append", default=[], help="another cases file in the blind_examples shape")
+    ap.add_argument("--hardware", default="")
     ap.add_argument("--skip-explain", action="store_true")
-    x = ap.parse_args()
+    x = ap.parse_args(argv)
+    levels = list(support_rows()) if x.support == "all" else x.support.split(",")
     rows = []
-    res = {"model": x.model, **task_a(x.examples, x.base, x.model, x.key, rows)}
+    res = {"receipt": receipt(x.base, x.model, x.hardware, x.extra_set), "schema": x.schema,
+           "reasoning_effort": x.reasoning_effort, "tiles": {}}
+    for lv in levels:
+        res["tiles"][lv] = task_a(x.examples, x.base, x.model, x.key, rows, lv, x.schema, x.reasoning_effort, x.extra_set)
     if not x.skip_explain:
-        res.update(task_b(x.base, x.model, x.key, rows))
+        res["explain"] = task_b(x.base, x.model, x.key, rows, effort=x.reasoning_effort)
     os.makedirs(x.out, exist_ok=True)
-    tag = re.sub(r"[^A-Za-z0-9.]+", "-", x.model)
+    tag = re.sub(r"[^A-Za-z0-9.]+", "-", x.model) + ("-schema" if x.schema else "") + (
+        "-effort-" + x.reasoning_effort if x.reasoning_effort else "")
     with open(os.path.join(x.out, "bench-%s.csv" % tag), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["task", "set", "id", "ok", "why", "seconds", "reply"])
+        w = csv.DictWriter(f, fieldnames=["task", "support", "set", "id", "ok", "why", "seconds", "reply"])
         w.writeheader()
         w.writerows(rows)
-    with open(os.path.join(x.out, "bench-%s.json" % tag), "w", encoding="utf-8") as f:
+    with open(os.path.join(x.out, "receipt-%s.json" % tag), "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1)
     print(json.dumps(res, indent=1))
+    return res
+
+
+if __name__ == "__main__":
+    main()

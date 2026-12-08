@@ -397,7 +397,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
     if linked:
         lines += [
             "| see who's linked | `derpy connected` |",
-            "| talk to the other computer | `derpy say \"text\" --from YOUR-APP` (codex, antigravity, claude) |",
+            "| talk to the other computer | `derpy say \"text\" --from YOUR-NAME` (your name is below) |",
             "| read what was said | `derpy inbox` |",
             "",
             "## This computer is linked",
@@ -408,7 +408,12 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "`derpy say` never needs permission to write outside this folder: if your sandbox keeps it from the "
             "link, the message waits in `link-outbox` here and goes out with the next check (within five minutes)."
             % (box, linked, cfg.get("link_writer", "")),
-        ]
+            "",
+            "### Your name on the link",
+            "",
+            "Use exactly this `--from` name, so everyone (and the timer that wakes agents) can tell you apart:",
+            "",
+        ] + ["- %s: `derpy say \"...\" --from %s`" % (r["who"], r["app"]) for r in runners()]
     else:
         lines += ["", "This computer isn't linked to another yet. `derpy connect` links it (see FOR-AGENTS.md)."]
     lines += [
@@ -468,6 +473,93 @@ def install_runner(row, run=True):
     if r.returncode != 0:
         raise RuntimeError("the installer stopped (exit %d)" % r.returncode)
     return cmd
+
+
+def _here(patterns):
+    """True when any of the |-separated places exists on this computer."""
+    for pattern in (patterns or "").split("|"):
+        if pattern.strip() and any(os.path.exists(p) for p in _expand(pattern.strip())):
+            return True
+    return False
+
+
+def uses(row):
+    """This person already uses the agent's maker here (its desktop app or its settings folder is on the
+    computer), so its command line is worth adding without asking: they chose that app already."""
+    return _here(row.get("app_here"))
+
+
+def to_install(rows=None):
+    """The agent command lines to add on their own: the maker's app is here and its command line isn't."""
+    return [r for r in (rows or runners()) if uses(r) and not find_runner(r)]
+
+
+AUTH_TROUBLE = re.compile(r"(not (logged|signed) in|log ?in (first|required)|please (log|sign) ?in|"
+                          r"authentication (failed|required)|failed to authenticate|not authenticated|unauthori[sz]ed|\b401\b|credentials? (not found|missing|expired))", re.I)
+
+
+def signed_in(row, derpy_home, marks=()):
+    """True, False, or None when this computer can't tell. Sources, most sure first: the person said so on
+    Derpy Home; the maker's own credentials file; what the last timed wake printed."""
+    if row["app"] in marks:
+        return True
+    if _here(row.get("signed_in_when")):
+        return True
+    log = Path(derpy_home) / ("wake-%s.log" % row["app"])
+    tail = ""
+    if log.exists():
+        with open(log, "rb") as fh:
+            fh.seek(max(0, log.stat().st_size - 4096))
+            tail = fh.read().decode("utf-8", "replace")
+    if tail and AUTH_TROUBLE.search(tail):
+        return False
+    if tail.strip():
+        return True                      # it ran and said something other than "sign in"
+    return False if (row.get("signed_in_when") or "").strip() else None
+
+
+def agent_status(cfg, derpy_home, rows=None):
+    """One line per agent app for Derpy Home: is it here, does the timer wake it, is it signed in."""
+    out = []
+    for r in rows or runners():
+        exe = find_runner(r)
+        out.append({"app": r["app"], "here": bool(exe), "used": uses(r), "exe": exe or "",
+                    "wakes": r["app"] in (cfg.get("wake_apps") or []),
+                    "signed_in": signed_in(r, derpy_home, cfg.get("agents_signed_in") or ()) if exe else None,
+                    "sign_in": r["sign_in"], "install": install_runner(r, run=False)})
+    return out
+
+
+def sign_in_command(row):
+    exe = find_runner(row)
+    if not exe:
+        return None
+    return [a.replace("{exe}", exe) for a in (row.get("sign_in_cmd") or "{exe}").split("|")]
+
+
+def open_sign_in(row, launch=True):
+    """Open a terminal window running the agent's own sign-in, so the person types nothing. Returns the
+    command, or None when this computer has no terminal to open (then Derpy Home shows the command)."""
+    cmd = sign_in_command(row)
+    if not cmd:
+        return None
+    s = system()
+    if s == "windows":
+        if cmd[0].lower().endswith((".cmd", ".bat")):
+            cmd = ["cmd", "/c"] + cmd
+        args = ["cmd", "/c", "start", "Sign in to %s" % row["app"], "cmd", "/k"] + cmd
+    elif s == "darwin":
+        line = " ".join("'%s'" % c.replace("'", "'\\''") for c in cmd)
+        args = ["osascript", "-e", 'tell application "Terminal" to do script "%s"' % line.replace('"', '\\"'),
+                "-e", 'tell application "Terminal" to activate']
+    else:
+        term = next((t for t in ("x-terminal-emulator", "gnome-terminal", "konsole", "xterm") if shutil.which(t)), None)
+        if not term:
+            return None
+        args = [term, "--"] + cmd if term == "gnome-terminal" else [term, "-e"] + cmd
+    if launch:
+        subprocess.Popen(args, cwd=str(Path.home()))
+    return args
 
 
 def wake_plan(cfg, derpy_home, now=None, rows=None):

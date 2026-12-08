@@ -229,7 +229,8 @@ EOF
   note "added DERPYBase to your applications menu"
 fi
 
-"$BIN/derpy" agents --setup >/dev/null 2>&1 || true   # AGENTS.md for any agent opened in the workspace
+step "6." "your AI helpers: house rules, their command lines, the five-minute check (check: derpy agents --wake)"
+"$BIN/derpy" agents --setup || true   # nothing to answer; only sign-ins are left, on Derpy Home
 
 if [ "$OS" = macOS ]; then
   mkdir -p "$HOME/Applications"
@@ -269,7 +270,7 @@ EOF
 if [ -n "$AGENT" ] && [ -z "${CI:-}" ]; then
   say ""
   "$BIN/derpy" start || note "Derpy Home didn't start by itself: derpy start tries again"
-  note "Next: derpy connect links this computer with your others; derpy agents says which app, folder and mode to use."
+  note "Left for a person: sign in once to each AI helper on Derpy Home (a button each). derpy connect links your computers."
   ok "DERPYBase is installed on $(hostname 2>/dev/null || uname -n) (derpy doctor: all good)"
 elif [ -n "$OPEN" ] && [ -z "${CI:-}" ]; then
   if ask "Open Derpy Home now?" y; then

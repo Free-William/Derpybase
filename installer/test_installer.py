@@ -309,8 +309,17 @@ class Link(unittest.TestCase):
                 mock.patch.object(self.c, "wake", side_effect=AssertionError("woke while resting")):
             self.c.tick(a, self.d / "a", work=self.d / "wa")
 
+    def test_a_command_line_outside_the_path_is_found(self):
+        exe = self.d / "agy" / "bin" / "agy.exe"
+        exe.parent.mkdir(parents=True)
+        exe.write_text("x")
+        row = {"find": "surely-not-on-path-agy", "also_look": str(exe)}
+        self.assertEqual(self.c.find_runner(row), str(exe))
+        self.assertIsNone(self.c.find_runner({"find": "surely-not-on-path-agy", "also_look": ""}))
+
     def test_every_runner_row_says_why_its_mode_is_safe(self):
         for r in self.c.runners():
+            self.assertTrue(r["install_windows"] and r["install_unix"] and r["sign_in"], r["app"])
             self.assertTrue(r["safe_because"].strip() and r["checked"].startswith("https://"), r["app"])
             self.assertIn("{prompt}", r["args"], r["app"])
             self.assertNotIn("dangerously", r["args"], r["app"])

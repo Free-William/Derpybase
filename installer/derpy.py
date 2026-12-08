@@ -25,6 +25,7 @@
   derpy agents --setup       write AGENTS.md (and CLAUDE.md, GEMINI.md) into your workspace for any agent you open there,
                              and let the five-minute check wake each agent app when the link has news for it
   derpy agents --wake [on|off] [APP]      which agents wake by timer (rows: agent-runners.csv)
+  derpy agents --install [APP]            add an agent's command line with its maker's installer (claude, codex, antigravity)
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
@@ -1369,8 +1370,33 @@ def agents_cli(argv):
         if on:
             ok("the five-minute check wakes %s when the link has news for them (derpy agents --wake off stops it)"
                % ", ".join(on))
-        else:
-            note("no agent command line found (claude, codex, agy, gemini), so nothing wakes by timer yet")
+        missing = [r for r in link.runners() if r["app"] not in found and r["app"] != "gemini"]
+        if not on:
+            note("no agent command line found yet, so nothing wakes by timer")
+        for r in missing:
+            note("%s: no command line yet. derpy agents --install %s adds it (%s), then: %s"
+                 % (r["app"], r["app"], link.install_runner(r, run=False), r["sign_in"]))
+        return 0
+    if argv and argv[0] == "--install":
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        rows = [r for r in link.runners() if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]
+        cfg = load_config()
+        for r in rows:
+            if link.find_runner(r):
+                ok("%s: already here (%s)" % (r["app"], link.find_runner(r)))
+            else:
+                say("{b}%s{x}: %s" % (r["app"], link.install_runner(r, run=False)))
+                try:
+                    link.install_runner(r)
+                except RuntimeError as e:
+                    say("  {r}%s didn't install:{x} %s" % (r["app"], e))
+                    continue
+                ok("%s installed%s" % (r["app"], "" if link.find_runner(r) else " (open a new terminal if it isn't found yet)"))
+            note("  sign-in: %s" % r["sign_in"])
+            if r["app"] not in (cfg.get("wake_apps") or []):
+                cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | {r["app"]})
+        save_config(cfg)
         return 0
     if argv and argv[0] == "--wake":
         cfg = load_config()

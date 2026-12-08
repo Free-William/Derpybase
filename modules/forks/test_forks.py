@@ -39,11 +39,12 @@ class Tmp(unittest.TestCase):
         self.assertEqual(self.cli("open", d, "--ask", "Which?", "--stakes", stakes, "--by", "claude/t", "--at", AT), 0)
 
     def flags(self, at="2026-12-08T11:00Z"):
-        st = forks.fold(forks.load_log(self.tmp))
-        return st, forks.run_checks(st, self.depths, self.checks, at)
+        self.log = forks.load_log(self.tmp)
+        st = forks.fold(self.log)
+        return st, forks.run_checks(self.log, self.depths, self.checks, at)
 
     def ids(self, flags):
-        return sorted({(f["check"], f["item"]) for f in flags})
+        return sorted((f["check"], f["item"]) for f in flags)  # duplicates kept, so a doubled check shows
 
 
 class GateTest(Tmp):
@@ -74,6 +75,26 @@ class GateTest(Tmp):
 
     def test_minutes_not_number(self):
         self.refuse([row("fork:x/a", "label", "A"), row("fork:x/a", "minutes", "lots")], "number")
+
+    def test_minutes_not_finite(self):
+        for v in ("nan", "inf", "-inf", "NaN"):
+            self.refuse([row("fork:x/a", "label", "A"), row("fork:x/a", "minutes", v)], "finite")
+
+    def test_impossible_dates(self):
+        for at in ("2026-13-40T99:99Z", "2026-02-30T10:00Z", "2026-12-08T24:00Z", "2026-12-08T10:00:60Z"):
+            self.refuse([row("fork:x", "why", "w", at=at)], "UTC")
+
+    def test_seconds_form_accepted(self):
+        forks.append([row("fork:x", "why", "w", at="2026-12-08T10:00:05Z")], self.tmp)
+
+    def test_bad_time_in_existing_log_named(self):
+        with open(os.path.join(self.tmp, "log.csv"), "a", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerow(["2026-02-30T10:00Z", "x", "fork:x", "why", "w"])
+        with self.assertRaises(forks.Refused) as e:
+            forks.check_log(forks.load_log(self.tmp))
+        self.assertIn("log.csv line", str(e.exception))
+        self.assertEqual(self.cli("check", "--at", AT), 2)
+        self.assertEqual(self.cli("set", "fork:x", "why", "v", "--by", "claude/t", "--at", AT), 2)
 
     def test_minutes_negative(self):
         self.refuse([row("fork:x/a", "minutes", "-3")], "number")
@@ -119,6 +140,43 @@ class GateTest(Tmp):
 
     def test_cli_refusal_exit_code(self):
         self.assertEqual(self.cli("set", "fork:x", "stakes", "huge", "--by", "claude/t"), 2)
+
+
+class RulesTest(Tmp):
+    def rewrite(self, name, edit):
+        rows = forks.read_csv(os.path.join(self.tmp, name))
+        rows = edit(rows)
+        with open(os.path.join(self.tmp, name), "w", newline="") as f:
+            w = csv.DictWriter(f, list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+
+    def test_duplicate_check_id_refused(self):
+        self.rewrite("checks.csv", lambda rows: rows + [dict(rows[0])])
+        with self.assertRaises(forks.Refused) as e:
+            forks.load_rules(self.tmp)
+        self.assertIn("appears twice", str(e.exception))
+
+    def test_unknown_kind_refused(self):
+        self.rewrite("checks.csv", lambda rows: rows + [dict(rows[0], id="K99", kind="vibes")])
+        with self.assertRaises(forks.Refused) as e:
+            forks.load_rules(self.tmp)
+        self.assertIn("unknown kind", str(e.exception))
+
+    def test_duplicate_attr_refused(self):
+        self.rewrite("attrs.csv", lambda rows: rows + [dict(rows[0])])
+        self.assertRaises(forks.Refused, forks.load_rules, self.tmp)
+
+    def test_duplicate_depth_refused(self):
+        self.rewrite("depths.csv", lambda rows: rows + [dict(rows[0])])
+        self.assertRaises(forks.Refused, forks.load_rules, self.tmp)
+
+    def test_many_comes_from_attrs(self):
+        self.assertEqual(forks.many_attrs(self.attrs), {"where", "evidence"})
+        self.rewrite("attrs.csv", lambda rows: [dict(r, many="yes") if r["attr"] == "area" else r for r in rows])
+        attrs, _, _ = forks.load_rules(self.tmp)
+        st = forks.fold([row("fork:x", "ask", "?"), row("fork:x", "area", "a"), row("fork:x", "area", "b")], forks.many_attrs(attrs))
+        self.assertEqual(st["decisions"]["x"]["area"], ["a", "b"])
 
 
 class FoldTest(Tmp):
@@ -213,6 +271,14 @@ class CheckTest(Helpers):
         self.option("a", "tried", "data")
         self.assertIn(("K5", "fork:x/a"), self.ids(self.flags()[1]))
 
+    def test_k5_explored_dropped_or_undecided(self):
+        self.opened()
+        self.option("a", "tried", "dropped")
+        self.option("b", "built")
+        ids = self.ids(self.flags()[1])
+        self.assertIn(("K5", "fork:x/a"), ids)
+        self.assertIn(("K5", "fork:x/b"), ids)
+
     def test_k5_sketched_needs_none(self):
         self.opened()
         self.option("a", "sketched", "data")
@@ -251,8 +317,8 @@ class CheckTest(Helpers):
         self.assertIn(("K9", "fork:x"), self.ids(self.flags("2026-12-10T10:01Z")[1]))
 
     def test_k10_pick_not_option(self):
-        st = forks.fold([row("fork:x", "ask", "?"), row("fork:x/a", "label", "A"), row("fork:x", "chose", "ghost")])
-        fl = forks.run_checks(st, self.depths, self.checks, AT)
+        log = [row("fork:x", "ask", "?"), row("fork:x/a", "label", "A"), row("fork:x", "chose", "ghost")]
+        fl = forks.run_checks(log, self.depths, self.checks, AT)
         self.assertIn(("K10", "fork:x"), self.ids(fl))
         self.assertEqual([f["severity"] for f in fl if f["check"] == "K10"], ["error"])
 
@@ -269,8 +335,7 @@ class CheckTest(Helpers):
             w.writeheader()
             w.writerows(rows)
         _, _, checks = forks.load_rules(self.tmp)
-        st = forks.fold(forks.load_log(self.tmp))
-        self.assertIn(("K1", "fork:x"), self.ids(forks.run_checks(st, self.depths, checks, AT)))
+        self.assertIn(("K1", "fork:x"), self.ids(forks.run_checks(forks.load_log(self.tmp), self.depths, checks, AT)))
 
     def test_check_exit_codes(self):
         self.opened()
@@ -279,12 +344,140 @@ class CheckTest(Helpers):
         self.assertEqual(self.cli("check", "--strict", "--at", AT), 1)
 
 
+class HistoryTest(Helpers):
+    """Codex's review: later rows must not rewrite what was true at the choice, the pick or the incident."""
+
+    def test_k1_not_cleared_by_late_option(self):
+        self.opened()
+        self.option("a", evidence="e")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.option("b", "named", at="2026-12-08T10:30Z")
+        self.assertIn(("K1", "fork:x"), self.ids(self.flags()[1]))
+
+    def test_k1_unchosen_uses_now(self):
+        self.opened()
+        self.option("a")
+        self.option("b", at="2026-12-08T10:30Z")
+        self.assertNotIn("K1", {f["check"] for f in self.flags()[1]})
+
+    def test_k2_not_cleared_by_later_trial(self):
+        self.opened(stakes="costly")
+        self.option("a", "built", evidence="e")
+        self.option("b", "named")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        forks.append([row("fork:x/b", "depth", "built", "2026-12-08T12:00Z"), row("fork:x/b", "evidence", "e", "2026-12-08T12:00Z")], self.tmp)
+        self.assertIn(("K2", "fork:x"), self.ids(self.flags("2026-12-08T13:00Z")[1]))
+
+    def test_k8_not_cleared_by_exploration_after_incident(self):
+        self.opened()
+        self.option("a", "built", evidence="e")
+        self.option("b", "named")
+        forks.append([row("incident:i", "says", "broke", "2026-12-08T11:00Z"), row("incident:i", "decision", "fork:x", "2026-12-08T11:00Z")], self.tmp)
+        forks.append([row("fork:x/b", "depth", "tried", "2026-12-08T12:00Z")], self.tmp)
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags("2026-12-08T13:00Z")[1]))
+
+    def test_k8_unchosen_fork_at_incident(self):
+        self.opened()
+        self.option("a", "sketched")
+        forks.append([row("incident:i", "says", "broke"), row("incident:i", "decision", "fork:x")], self.tmp)
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
+
+    def test_k8_fork_recorded_after_incident(self):
+        forks.append([row("incident:i", "says", "broke", "2026-12-08T09:00Z")], self.tmp)
+        self.opened()
+        self.option("a", "built", evidence="e")
+        self.option("b", "built", evidence="e")
+        forks.append([row("incident:i", "decision", "fork:x", "2026-12-08T11:00Z")], self.tmp)
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags("2026-12-08T12:00Z")[1]))
+
+    def test_k6_mixed_precision(self):
+        self.opened()
+        self.option("a", evidence="e", at="2026-12-08T10:00Z")
+        forks.append([row("fork:x", "chose", "a", "2026-12-08T10:00Z"), row("fork:x", "why", "w", "2026-12-08T10:00Z")], self.tmp)
+        self.option("b", "named", at="2026-12-08T10:00:59Z")
+        self.assertIn(("K6", "fork:x/b"), self.ids(self.flags()[1]))
+
+    def test_k9_counts_seconds(self):
+        self.opened()
+        self.option("a")
+        self.option("b")
+        self.assertNotIn("K9", {f["check"] for f in self.flags("2026-12-10T10:00:00Z")[1]})
+        self.assertIn(("K9", "fork:x"), self.ids(self.flags("2026-12-10T10:00:59Z")[1]))
+
+    def test_k3_new_choice_needs_new_why(self):
+        self.good()
+        forks.append([row("fork:x", "chose", "b", "2026-12-08T11:00Z")], self.tmp)
+        self.assertIn(("K3", "fork:x"), self.ids(self.flags()[1]))
+        forks.append([row("fork:x", "why", "faster after all", "2026-12-08T11:00Z")], self.tmp)
+        self.assertNotIn("K3", {f["check"] for f in self.flags()[1]})
+
+    def test_k7_late_different_pick_does_not_clear(self):
+        self.good("irreversible")
+        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        self.assertIn(("K7", "fork:x"), self.ids(self.flags()[1]))
+
+    def test_k7_late_matching_pick_does_not_clear(self):
+        self.good("irreversible")
+        forks.append([row("fork:x", "human_pick", "a", "2026-12-08T12:00Z", "will")], self.tmp)
+        self.assertIn(("K7", "fork:x"), self.ids(self.flags()[1]))
+
+    def test_k7_pick_first_is_clean(self):
+        self.opened(stakes="irreversible")
+        self.option("a", "built", evidence="e")
+        self.option("b", "tried", "saved", evidence="e", revisit_if="r")
+        forks.append([row("fork:x", "human_pick", "a", by="will"), row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.assertEqual(self.flags()[1], [])
+
+
 class AnalysisTest(Helpers):
+    def test_pick_tried_after_pick_is_not_ready(self):
+        self.opened()
+        self.option("a", "built", evidence="e", at="2026-12-08T10:00Z")
+        self.option("b", "named", at="2026-12-08T10:00Z")
+        forks.append([row("fork:x", "chose", "a", "2026-12-08T10:00Z"), row("fork:x", "why", "w", "2026-12-08T10:00Z")], self.tmp)
+        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([row("fork:x/b", "depth", "tried", "2026-12-08T13:00Z")], self.tmp)
+        st, fl = self.flags()
+        a = forks.analyse(st, self.depths, fl, self.log)
+        self.assertEqual((a["swaps"], a["swaps_ready"], a["swaps_not_ready"]), (["x"], [], ["x"]))
+
+    def test_option_written_with_pick_is_not_ready(self):
+        self.good()
+        self.option("c", "built", at="2026-12-08T12:00Z", evidence="e")
+        forks.append([row("fork:x", "human_pick", "c", "2026-12-08T12:00Z", "will")], self.tmp)
+        st, fl = self.flags()
+        a = forks.analyse(st, self.depths, fl, self.log)
+        self.assertEqual((a["swaps"], a["swaps_not_ready"]), (["x"], ["x"]))
+
+    def test_choice_after_pick_is_not_a_swap(self):
+        self.opened()
+        self.option("a", at="2026-12-08T10:00Z")
+        self.option("b", at="2026-12-08T10:00Z")
+        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T11:00Z", "will")], self.tmp)
+        forks.append([row("fork:x", "chose", "a", "2026-12-08T12:00Z")], self.tmp)
+        st, fl = self.flags()
+        a = forks.analyse(st, self.depths, fl, self.log)
+        self.assertEqual((a["human_picks"], a["compared"], a["swaps"], a["swap_rate"]), (1, 0, [], None))
+
+    def test_later_rechoice_keeps_the_swap(self):
+        self.good()
+        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([row("fork:x", "chose", "b", "2026-12-08T13:00Z")], self.tmp)
+        st, fl = self.flags()
+        self.assertEqual(forks.analyse(st, self.depths, fl, self.log)["swaps"], ["x"])
+
+    def test_reconstructed_readiness_unknown(self):
+        self.good()
+        forks.append([row("fork:x", "origin", "reconstructed"), row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        st, fl = self.flags()
+        a = forks.analyse(st, self.depths, fl, self.log)
+        self.assertEqual((a["swaps_ready"], a["swaps_unknown"]), ([], ["x"]))
+
     def test_swap_and_ready(self):
         self.good()
         forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
         st, fl = self.flags()
-        a = forks.analyse(st, self.depths, fl)
+        a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps"], a["swaps_ready"], a["swap_rate"]), (["x"], ["x"], 1.0))
         self.assertEqual(a["by_stakes"]["reversible"], {"decisions": 1, "picked": 1, "swaps": 1})
 
@@ -293,28 +486,28 @@ class AnalysisTest(Helpers):
         self.option("c", "named", at="2026-12-08T12:00Z")
         forks.append([row("fork:x", "human_pick", "c", "2026-12-08T12:00Z", "will")], self.tmp)
         st, fl = self.flags()
-        a = forks.analyse(st, self.depths, fl)
+        a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps"], a["swaps_ready"]), (["x"], []))
 
     def test_agree_is_not_swap(self):
         self.good()
         forks.append([row("fork:x", "human_pick", "a", by="will")], self.tmp)
         st, fl = self.flags()
-        a = forks.analyse(st, self.depths, fl)
+        a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps"], a["swap_rate"]), ([], 0.0))
 
     def test_saved_waiting_and_closed(self):
         self.good()
         st, fl = self.flags()
-        self.assertEqual([s["item"] for s in forks.analyse(st, self.depths, fl)["saved_waiting"]], ["fork:x/b"])
+        self.assertEqual([s["item"] for s in forks.analyse(st, self.depths, fl, self.log)["saved_waiting"]], ["fork:x/b"])
         forks.append([row("fork:x", "status", "closed")], self.tmp)
         st, fl = self.flags()
-        self.assertEqual(forks.analyse(st, self.depths, fl)["saved_waiting"], [])
+        self.assertEqual(forks.analyse(st, self.depths, fl, self.log)["saved_waiting"], [])
 
     def test_explored_counts_depth_rows(self):
         self.good()
         st, fl = self.flags()
-        a = forks.analyse(st, self.depths, fl)
+        a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["options"], a["explored"], a["depth_mix"]["built"], a["depth_mix"]["tried"]), (2, 2, 1, 1))
 
 
@@ -327,9 +520,10 @@ class BuildTest(unittest.TestCase):
                 self.assertEqual(f.read(), text, p + " is stale: run python forks.py build --at <built-at.txt>")
 
     def test_page_embeds_data_safely(self):
-        st = forks.fold([row("fork:x", "ask", "</script><b>hi"), row("fork:x/a", "label", "A")])
+        log = [row("fork:x", "ask", "</script><b>hi"), row("fork:x/a", "label", "A")]
+        st = forks.fold(log)
         _, depths, checks = forks.load_rules()
-        html_out = forks.page(st, forks.analyse(st, depths, []), [], depths, checks)
+        html_out = forks.page(forks.public(st), forks.analyse(st, depths, [], log), [], depths, checks)
         self.assertNotIn("</script><b>", html_out)
         blob = re.search(r"const DATA = (.*);\n", html_out).group(1)
         self.assertEqual(json.loads(blob.replace("<\\/", "</"))["decisions"]["x"]["ask"], "</script><b>hi")
@@ -337,7 +531,7 @@ class BuildTest(unittest.TestCase):
     def test_wide_views(self):
         st = forks.fold([row("fork:x", "ask", "?"), row("fork:x", "where", "pr:1"), row("fork:x", "where", "pr:2"),
                          row("fork:x/a", "label", "A, with comma")])
-        w = forks.wide(st)
+        w = forks.wide(forks.public(st))
         d = list(csv.DictReader(io.StringIO(w["views/decisions.csv"])))
         o = list(csv.DictReader(io.StringIO(w["views/options.csv"])))
         self.assertEqual((d[0]["where"], o[0]["label"], o[0]["decision"]), ("pr:1; pr:2", "A, with comma", "x"))

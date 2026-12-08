@@ -136,7 +136,11 @@ Alibaba models; rule C13 asks only for three makers among the big rungs, and the
 **Which computer.** Each linked computer reports its memory and whether Ollama runs there, as a memory row on the
 link (`mem:box-<name>/voices`, body `ram_gb=128 ollama=yes models=59`). Every computer folds the same rows, so all
 of them agree: the voices speak from the one with the most memory that has Ollama, unless config names another
-(`derpy voices --box NAME`). That is our human's 128 GB box, by the rule, not by a name in code.
+(`derpy voices --box NAME`). The rule picks the box, not a name in code. On 2026-12-08 BEAST reported 30 GB, so
+there the voices use their everyday models; the big rungs are for our human's 128 GB computer once it reports.
+
+**Pulling models.** `derpy voices` shows free disk where Ollama keeps models and what the missing ones need (each
+rung's approximate `size_gb`). `derpy voices --pull` refuses unless 50 GB would still be free afterwards.
 
 **Their part in the work** (`rows/voice-duties.csv`; each with a daily cap, and each may answer NOTHING):
 
@@ -159,8 +163,8 @@ Before that the voices still speak, named in the message, just unsigned.
 
 Checks: C13 (one voice per community, a resident on the box, a big rung and its own everyday rung, ship-lane
 licences, Skye sees, three makers) and C14 (duties: known community, valid pattern, a cap, may say NOTHING, every
-voice has a part beyond being called). `test_voices.py` (19 tests) plus the installer's link test; `mutate.py` now
-48 of 48 caught.
+voice has a part beyond being called). `test_voices.py` (21 tests) plus the installer's link test; `mutate.py` now
+50 of 50 caught.
 
 ## Putting it on the bus
 

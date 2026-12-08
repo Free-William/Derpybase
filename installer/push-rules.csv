@@ -1,0 +1,2 @@
+agent,box,branch_prefix,why
+claude,beast,box/claude-beast/,"Will's yes (12-08 20:49Z): Claude on BEAST pushes its own work branches; master is protected by the repo's ruleset"

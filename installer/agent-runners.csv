@@ -1,0 +1,5 @@
+app,find,args,safe_because,max_wakes_per_hour,checked
+claude,claude,-p|{prompt}|--permission-mode|acceptEdits|--allowedTools|Bash(derpy:*)|Read|Edit|Write|Glob|Grep,"Edits inside the workspace go ahead; the only commands it may run unasked are derpy's own",4,https://code.claude.com/docs/en/permission-modes.md
+codex,codex,exec|--sandbox|workspace-write|--skip-git-repo-check|{prompt},"Codex's own sandbox: writes only inside the workspace, no network; derpy say queues in link-outbox",4,https://developers.openai.com/codex/concepts/sandboxing
+antigravity,agy,-p|{prompt}|--sandbox|--mode|auto,"Terminal sandbox on; headless, anything that would need approval is soft-denied, never auto-approved",4,https://antigravity.google/docs/cli/headless.md
+gemini,gemini,-p|{prompt}|--approval-mode|auto_edit,"Gemini CLI edits files on its own but asks before any shell command, so headless it can't run one",4,https://github.com/google-gemini/gemini-cli

@@ -502,6 +502,8 @@ class Link(unittest.TestCase):
         (out / "Discussions" / "2026-12-08-habitat-codex-beast.md").write_text("long thoughts")
         (out / "handoffs" / "2026-12-08-codex-beast-to-claude-derpy-review.md").write_text("pick up here")
         (out / "stray.md").write_text("not a status file")
+        (out / "handoffs" / "2026-12-08-voices-names-guard.patch").write_text("diff --git a/x b/x")
+        (out / "handoffs" / "notes.exe").write_text("never")
         team = Path(a["link_path"]).parent / "DERPYBase Team"
         (team / "discussions").mkdir(parents=True)       # made by an earlier layout
         (team / "discussions" / "early.md").write_text("first")
@@ -513,7 +515,9 @@ class Link(unittest.TestCase):
         self.assertEqual(root, team)
         self.assertEqual(sorted(r["out"]), ["Discussions/2026-12-08-habitat-codex-beast.md",
                                            "Process/handoffs/2026-12-08-codex-beast-to-claude-derpy-review.md",
+                                           "Process/handoffs/2026-12-08-voices-names-guard.patch",
                                            "status-codex-beast.md"])
+        self.assertTrue((out / "handoffs" / "notes.exe").exists())        # not a kind the rows allow
         self.assertTrue((out / "stray.md").exists())                     # only what the rows name moves
         names = set(os.listdir(root))
         self.assertTrue({"Discussions", "Process", "Shared", "TEAM-TALK.md", "README.md", "switchboard.html"} <= names)

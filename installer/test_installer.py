@@ -389,6 +389,9 @@ class Link(unittest.TestCase):
         wa.mkdir()
         wb.mkdir()
         big = {"gpt-oss:120b", "qwen3.5:122b-a10b", "gemma4:31b-it-q8_0", "qwen3-next:80b", "deepseek-r1:70b"}
+        before = len(os.listdir(a["link_path"]))
+        self.c.voices_report(a, self.d / "a", ram=16, installed=None)
+        self.assertEqual(len(os.listdir(a["link_path"])), before)   # no Ollama, nothing said: no new file
         self.assertEqual(self.c.voices_report(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})["ram_gb"], "64")
         where, _ = self.c.voices_where(b, self.d / "b", ram=128, installed=big)
         self.assertEqual(where, "beast")                       # the most memory with Ollama wins

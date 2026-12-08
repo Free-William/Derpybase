@@ -56,7 +56,7 @@ Studio on your own data (`derpy studio`) keeps its own plain-words box, without 
 Measure it on your own asks. `BYOM_PROVIDER=ollama BYOM_MODEL=llama3.2 node semantic-layer/ux/byom/test_byom_live.js` serves Studio from 127.0.0.1, sends five asks to a real model, and reports how many tiles each built and which gates held the rest. A model that plans badly is a finding, not a failure.
 
 What has run so far:
-- Every provider path has been checked against stand-in servers in a real browser: 85 checks in `byom/test_byom.js`, and 23 deliberate breaks in `byom/mutations.js`, each one caught.
+- Every provider path has been checked against stand-in servers in a real browser: 88 checks in `byom/test_byom.js`, and 25 deliberate breaks in `byom/mutations.js`, each one caught.
 - **Ollama, live on BEAST** (Windows 11, RTX 5060, Ollama 0.40), five asks per model, no page errors in any run:
 
   | Model | Asks that built a tile | Tiles | What held the rest |

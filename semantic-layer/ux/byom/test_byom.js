@@ -173,6 +173,25 @@ const GOOD = {title: 'Where the money goes', tiles: [
     check('savant fallback builds its plan', t.length === 1 && t[0] === 'Paid by payer', t);
     check('savant fallback says why', /Planned by Savant \(savant\), the small fallback model on this computer, because Ollama \(llama3\.2\) didn't answer/.test(l), l.slice(0, 300));
     check('savant gets the same contract prompt', sv.length >= 1 && JSON.parse(sv[sv.length - 1].body).messages[0].content === JSON.parse(p.calls.find(c => /11434\/v1\/chat/.test(c.url)).body).messages[0].content); }
+  // 6c. the AI you chose times out: Savant gets its own clock, not the spent one (Codex on BEAST, PR 172 review)
+  let hang; p.reply = r => new Promise(res => { hang = () => { r.abort('timedout').catch(() => {}); res(); }; });
+  p.savant = r => r.fulfill(oa(JSON.stringify({title: 'Paid by payer', tiles: [{title: 'Paid by payer', rows: ['payer'], vals: ['paid'], viz: 'bars', why: 'Savant heard paid and payer.'}]})));
+  await p.evaluate(() => { state.dash = []; BYOM.limits.chosen = 1500; BYOM.limits.fallback = 4000; });
+  await askFor(p, 'paid by payer'); hang && hang();
+  { const t = await titles(p), l = await logText(p);
+    check('after a timeout, savant still answers', t.length === 1 && t[0] === 'Paid by payer', [t, l.slice(0, 300)]);
+    check('the timeout is named for the AI you chose, not savant', /because Ollama \(llama3\.2\) didn't answer: it took longer than 1\.5 s/.test(l) && !/Savant \(savant\) didn't answer/.test(l), l.slice(0, 400)); }
+  // Esc during the fallback still stops the whole ask
+  let hang2; p.reply = r => new Promise(res => { hang = () => { r.abort('timedout').catch(() => {}); res(); }; });
+  p.savant = r => new Promise(res => { hang2 = () => { r.abort('timedout').catch(() => {}); res(); }; });
+  await p.evaluate(() => { state.dash = []; BYOM.limits.chosen = 800; BYOM.limits.fallback = 20000; });
+  await p.fill('#askq', 'paid by payer'); await p.click('#askbtn');
+  await p.waitForFunction(() => /Savant/.test(document.getElementById('askbtn').textContent), null, {timeout: 10000}).catch(() => {});
+  await p.keyboard.press('Escape');
+  const stopped2 = await p.waitForFunction(() => !document.querySelector('#askbtn.byom-busy'), null, {timeout: 4000}).then(() => true, () => false);
+  hang && hang(); hang2 && hang2(); await p.waitForTimeout(600);
+  check('Esc during the fallback stops the whole ask', stopped2 && (await titles(p)).length === 0 && !(await p.evaluate(() => AG.running)));
+  await p.evaluate(() => { BYOM.limits.chosen = 90000; BYOM.limits.fallback = 15000; });
   p.savant = null;
 
   // 7. a refusal is respected: nothing built, the reason shown

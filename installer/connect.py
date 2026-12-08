@@ -440,11 +440,34 @@ def runners(path=None):
 
 
 def find_runner(row):
+    """The agent's command line: on the PATH, or where its own installer or the app puts it (the scheduled check
+    runs without a terminal's PATH tweaks, so the usual places are rows too)."""
     for exe in row["find"].split("|"):
         p = shutil.which(exe)
         if p:
             return p
+    for pattern in (row.get("also_look") or "").split("|"):
+        for p in _expand(pattern.strip()) if pattern.strip() else []:
+            if os.path.isfile(p):
+                return p
     return None
+
+
+def install_runner(row, run=True):
+    """Install an agent's command line with its maker's own installer (the row says which). Returns the command."""
+    cmd = row["install_windows"] if system() == "windows" else row["install_unix"]
+    if not run:
+        return cmd
+    if cmd.startswith("npm ") and not shutil.which("npm"):
+        raise RuntimeError("needs Node.js (npm) first: https://nodejs.org")
+    if system() == "windows":
+        args = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd]
+    else:
+        args = ["sh", "-c", cmd]
+    r = subprocess.run(args)
+    if r.returncode != 0:
+        raise RuntimeError("the installer stopped (exit %d)" % r.returncode)
+    return cmd
 
 
 def wake_plan(cfg, derpy_home, now=None, rows=None):

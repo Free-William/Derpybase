@@ -242,8 +242,10 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
     return {"link_path": link, "link_name": name, "link_writer": writer}
 
 
-def tick(cfg, derpy_home, now=None):
+def tick(cfg, derpy_home, work=None, now=None):
     S = sb()
+    if work:
+        flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
     bus = S.FolderBus(cfg["link_path"])
     return S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
 
@@ -288,15 +290,54 @@ def show(st, say=print):
 
 # ---------------------------------------------------------------------------------------- talking on the link
 
-def say(cfg, derpy_home, text, sender="", to="", now=None):
+def say(cfg, derpy_home, text, sender="", to="", work=None, now=None):
     """Post a message on the link, signed by this computer's writer. An agent on this computer names itself in
-    sender, so the other computer sees who said it: 'codex on beast: ...'."""
+    sender, so the other computer sees who said it: 'codex on beast: ...'.
+
+    The message is written first into link-outbox in the workspace, the one folder an agent's sandbox lets it
+    write to, then sent at once if this process may reach the link. If the sandbox stops it (the link lives in
+    the Drive folder), it waits in the outbox and the next scheduled check sends it, so an agent never needs an
+    approval prompt to talk. Returns the message id, or None when it's queued."""
+    import secrets as _s
     S = sb()
+    box = Path(work) / "link-outbox"
+    box.mkdir(parents=True, exist_ok=True)
+    item = {"text": text, "sender": sender, "to": to, "at": S.utc(now)}
+    name = "%020d-%s.json" % (time.time_ns(), _s.token_hex(3))   # sorts in the order they were said
+    (box / name).write_text(json.dumps(item), "utf-8")
+    sent = flush(cfg, derpy_home, work, now=now)
+    return sent.get(name)
+
+
+def _send(cfg, derpy_home, item, now=None):
+    S = sb()
+    sender, to = item.get("sender", ""), item.get("to", "")
     who = "%s on %s" % (sender, cfg["link_name"]) if sender else cfg["link_name"]
     to = ("member:" + to) if to and not to.startswith(("member:", "community:")) else to
     kw = {"to": to} if to.startswith("member:") else ({"community": to} if to else {})
-    return S.say(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "%s: %s" % (who, text),
+    return S.say(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "%s: %s" % (who, item["text"]),
                  state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now), **kw)
+
+
+def flush(cfg, derpy_home, work, now=None):
+    """Send what's waiting in the workspace's link-outbox, oldest first. Stops at the first one this process
+    isn't allowed to send (a sandboxed agent), leaving it and the rest for the scheduled check.
+    Returns {outbox file name: message id} for what went."""
+    box = Path(work) / "link-outbox"
+    sent = {}
+    if not box.is_dir():
+        return sent
+    for f in sorted(box.glob("*.json")):
+        try:
+            item = json.loads(f.read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        try:
+            sent[f.name] = _send(cfg, derpy_home, item, now=now)
+        except OSError:
+            break
+        f.unlink()
+    return sent
 
 
 def inbox(cfg, last=10):
@@ -360,7 +401,9 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "",
             "This computer is **box:%s** on the link in `%s`. Everything you post goes out signed by this computer's "
             "writer (`%s`), with your app's name in front, so name yourself with `--from`. Read `derpy inbox` before "
-            "you start, and say what you're taking on so an agent on the other computer doesn't do it too."
+            "you start, and say what you're taking on so an agent on the other computer doesn't do it too. "
+            "`derpy say` never needs permission to write outside this folder: if your sandbox keeps it from the "
+            "link, the message waits in `link-outbox` here and goes out with the next check (within five minutes)."
             % (box, linked, cfg.get("link_writer", "")),
         ]
     else:

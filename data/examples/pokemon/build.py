@@ -148,7 +148,7 @@ def transform(raw):
         gen = '' if na(r['generation_id']) else r['generation_id']
         if gen == '':
             # A form's generation is not its species' generation (a Mega of a Gen 1 species arrived in Gen 6).
-            holds.append({'table': 'pokemon', 'key': r['id'], 'column': 'generation', 'given': r['generation_id'],
+            holds.append({'table': 'pokemon', 'key': r['id'], 'field': 'generation', 'value': r['generation_id'], 'code': 'HOLD-NO-GENERATION',
                           'reason': f'form "{r["pokemon"]}" has no generation in the source; its species is Gen '
                                     f'{s["generation_id"]}, but forms often arrived later (a Mega of a Gen 1 species '
                                     f'arrived in Gen 6), so the species generation is not copied down',
@@ -230,50 +230,76 @@ def check_tables(t):
 
 
 # ---------------------------------------------------------------- semantic rows
+# The shared shape every real set under data/examples/ uses (exlib.DICT_COLS etc.), so data/examples/check.py and any
+# Studio or hybrids reader can treat this set like the others. Columns: table, field, meaning, type, unit, allowed,
+# role, blank_meaning, source_field.
+TYPE_NAMES = 'normal|fighting|flying|poison|ground|rock|bug|ghost|steel|fire|water|grass|electric|psychic|ice|dragon|dark|fairy'
+FORMS = 'default|mega|primal|regional|totem|costume|alternate'
 DICTIONARY = [
-    ('pokemon', 'id', 'int', '', 'source id of the form; equals species_id for the default form', 'given', 'pokemon_df.id'),
-    ('pokemon', 'name', 'text', '', 'lower-case form name as in the source', 'given', 'pokemon_df.pokemon'),
-    ('pokemon', 'species_id', 'int', '', 'species the form belongs to', 'given', 'pokemon_df.species_id'),
-    ('pokemon', 'form_kind', 'text', '', 'default / mega / primal / regional / totem / costume / alternate, from the name', 'derived', 'rule F1 in build.py form_kind()'),
-    ('pokemon', 'type_1', 'text', '', 'primary battle type', 'given', 'pokemon_df.type_1'),
-    ('pokemon', 'type_2', 'text', '', 'secondary battle type; blank when single-typed (source NA)', 'given', 'pokemon_df.type_2'),
-    *[('pokemon', s, 'int', 'points', f'base {s.replace("_", " ")} stat (1-255)', 'given', f'pokemon_df.{s}') for s in STATS],
-    ('pokemon', 'total', 'int', 'points', 'sum of the six base stats', 'derived', 'measure M1'),
-    ('pokemon', 'height_m', 'decimal', 'm', 'height', 'given', 'pokemon_df.height'),
-    ('pokemon', 'weight_kg', 'decimal', 'kg', 'weight', 'given', 'pokemon_df.weight'),
-    ('pokemon', 'base_experience', 'int', 'points', 'experience given when defeated', 'given', 'pokemon_df.base_experience'),
-    ('pokemon', 'egg_group_1', 'text', '', 'primary egg group', 'given', 'pokemon_df.egg_group_1'),
-    ('pokemon', 'egg_group_2', 'text', '', 'secondary egg group; blank when none', 'given', 'pokemon_df.egg_group_2'),
-    ('pokemon', 'generation', 'int', '', 'generation the form arrived in; blank = held (see holds.csv)', 'given/held', 'pokemon_df.generation_id'),
-    ('pokemon', 'species_generation', 'int', '', 'generation the species arrived in (not the form)', 'given', 'pokeapi species.generation_id'),
-    ('pokemon', 'source_row', 'int', '', 'line in raw/pokemon_df.csv (header = 1)', 'derived', 'build.py'),
-    ('species', 'evolves_from', 'int', '', 'species this one evolves from; blank for a line root', 'given', 'pokeapi species.evolves_from_species_id'),
-    ('species', 'chain_id', 'int', '', 'evolution line id', 'given', 'pokeapi species.evolution_chain_id'),
-    ('species', 'stage', 'int', '', '1 = root of its line, 2 = first evolution, 3 = second', 'derived', 'rule S2 in build.py'),
-    ('species', 'is_legendary', 'flag', '', 'legendary species', 'given', 'pokeapi species.is_legendary'),
-    ('species', 'is_mythical', 'flag', '', 'mythical species', 'given', 'pokeapi species.is_mythical'),
-    ('species', 'is_baby', 'flag', '', 'baby species', 'given', 'pokeapi species.is_baby'),
-    ('type_efficacy', 'factor', 'decimal', 'x', 'damage multiplier when attacker type hits defender type (0, 0.5, 1, 2)', 'given', 'pokeapi type_efficacy.damage_factor / 100'),
+    ('pokemon', 'id', 'source id of the form; equals species_id for the default form', 'integer', '', '', 'key', '', 'pokemon_df.id'),
+    ('pokemon', 'name', 'lower-case form name as in the source', 'text', '', '', 'attribute', '', 'pokemon_df.pokemon'),
+    ('pokemon', 'species_id', 'species the form belongs to', 'integer', '', '', 'dimension', '', 'pokemon_df.species_id'),
+    ('pokemon', 'form_kind', 'kind of form, read from the name (rule F1 in build.py form_kind())', 'code', '', FORMS, 'dimension', '', '(derived) name'),
+    ('pokemon', 'type_1', 'primary battle type', 'code', '', TYPE_NAMES, 'dimension', '', 'pokemon_df.type_1'),
+    ('pokemon', 'type_2', 'secondary battle type', 'code', '', TYPE_NAMES, 'dimension', 'single-typed (source NA)', 'pokemon_df.type_2'),
+    *[('pokemon', s, f'base {s.replace("_", " ")} stat (1-255)', 'integer', 'points', '', 'measure', '', f'pokemon_df.{s}') for s in STATS],
+    ('pokemon', 'total', 'sum of the six base stats', 'integer', 'points', '', 'measure', '', '(derived) hp + attack + defense + special_attack + special_defense + speed'),
+    ('pokemon', 'height_m', 'height', 'decimal', 'm', '', 'measure', '', 'pokemon_df.height'),
+    ('pokemon', 'weight_kg', 'weight', 'decimal', 'kg', '', 'measure', '', 'pokemon_df.weight'),
+    ('pokemon', 'base_experience', 'experience given when defeated', 'integer', 'points', '', 'measure', '', 'pokemon_df.base_experience'),
+    ('pokemon', 'egg_group_1', 'primary egg group', 'text', '', '', 'dimension', '', 'pokemon_df.egg_group_1'),
+    ('pokemon', 'egg_group_2', 'secondary egg group', 'text', '', '', 'dimension', 'no second egg group', 'pokemon_df.egg_group_2'),
+    ('pokemon', 'generation', 'generation the form arrived in', 'integer', '', '', 'dimension', 'held: the source has no generation for this form (see holds.csv)', 'pokemon_df.generation_id'),
+    ('pokemon', 'species_generation', 'generation the species arrived in (not the form)', 'integer', '', '', 'dimension', '', 'pokeapi species.generation_id'),
+    ('pokemon', 'source_row', 'line in raw/pokemon_df.csv (header = 1)', 'integer', '', '', 'attribute', '', '(row order)'),
+    ('species', 'species_id', 'one species', 'integer', '', '', 'key', '', 'pokeapi species.id'),
+    ('species', 'name', 'lower-case species name', 'text', '', '', 'attribute', '', 'pokeapi species.identifier'),
+    ('species', 'generation', 'generation the species arrived in', 'integer', '', '', 'dimension', '', 'pokeapi species.generation_id'),
+    ('species', 'evolves_from', 'species this one evolves from', 'integer', '', '', 'dimension', 'a line root (evolves from nothing)', 'pokeapi species.evolves_from_species_id'),
+    ('species', 'chain_id', 'evolution line id', 'integer', '', '', 'dimension', '', 'pokeapi species.evolution_chain_id'),
+    ('species', 'is_baby', 'baby species', 'boolean', '', '', 'dimension', '', 'pokeapi species.is_baby'),
+    ('species', 'is_legendary', 'legendary species', 'boolean', '', '', 'dimension', '', 'pokeapi species.is_legendary'),
+    ('species', 'is_mythical', 'mythical species', 'boolean', '', '', 'dimension', '', 'pokeapi species.is_mythical'),
+    ('species', 'stage', '1 = root of its line, 2 = first evolution, 3 = second (rule S2 in build.py)', 'integer', '', '1|2|3', 'dimension', '', '(derived) evolves_from'),
+    ('type_efficacy', 'attacker', 'attacking type', 'code', '', TYPE_NAMES, 'dimension', '', 'pokeapi type_efficacy.damage_type_id'),
+    ('type_efficacy', 'defender', 'defending type', 'code', '', TYPE_NAMES, 'dimension', '', 'pokeapi type_efficacy.target_type_id'),
+    ('type_efficacy', 'factor', 'damage multiplier when attacker type hits defender type', 'decimal', 'x', '0.0|0.5|1.0|2.0', 'measure', '', 'pokeapi type_efficacy.damage_factor / 100'),
+    ('coverage', 'chain_id', 'evolution line that continues past the dataset', 'integer', '', '', 'key', '', 'pokeapi species.evolution_chain_id'),
+    ('coverage', 'from_species_id', 'last species of the line inside the dataset', 'integer', '', '', 'dimension', '', 'pokeapi species.id'),
+    ('coverage', 'from_name', 'its name', 'text', '', '', 'attribute', '', 'pokeapi species.identifier'),
+    ('coverage', 'next_species_id', 'the next species, outside the dataset', 'integer', '', '', 'attribute', '', 'pokeapi species.id'),
+    ('coverage', 'next_name', 'its name', 'text', '', '', 'attribute', '', 'pokeapi species.identifier'),
+    ('coverage', 'next_generation', 'generation the next species arrived in', 'integer', '', '', 'attribute', '', 'pokeapi species.generation_id'),
+    ('coverage', 'note', 'why the line is shown as continuing', 'text', '', '', 'attribute', '', '(derived)'),
 ]
 RELATIONSHIPS = [
     ('pokemon', 'species_id', 'species', 'species_id', 'many-to-one', 'every form belongs to one species'),
-    ('species', 'evolves_from', 'species', 'species_id', 'many-to-one (self)', 'evolution link; a graph, not a tree level'),
+    ('species', 'evolves_from', 'species', 'species_id', 'many-to-one', 'evolution link (self); a graph, not a tree level'),
     ('pokemon', 'type_1', 'type_efficacy', 'defender', 'many-to-many', 'defence: product over type_1 and type_2'),
     ('pokemon', 'type_2', 'type_efficacy', 'defender', 'many-to-many', 'defence: product over type_1 and type_2'),
     ('pokemon', 'type_1', 'type_efficacy', 'attacker', 'many-to-many', 'offence: best of type_1 and type_2'),
     ('coverage', 'from_species_id', 'species', 'species_id', 'many-to-one', 'lines that continue past the dataset'),
 ]
 MEASURES = [
-    ('M1', 'total', 'hp + attack + defense + special_attack + special_defense + speed', 'base stat total'),
+    ('forms', 'Forms', 'pokemon', 'count(id)', 'forms', 'every form, default or not'),
+    ('avg_total', 'Average base stat total', 'pokemon', 'avg(total)', 'points', 'mean of the six-stat sum'),
+    ('avg_speed', 'Average speed', 'pokemon', 'avg(speed)', 'points', 'mean base speed'),
+    ('species_count', 'Species', 'species', 'count(species_id)', 'species', 'every species in the dataset'),
+    ('legendary_share', 'Legendary share', 'species', 'sum(is_legendary) / count(species_id)', 'share', 'of species, how many are legendary'),
+]
+# Calculations that are not one aggregation over a table (comparisons between rows): kept as rows, outside the
+# shared measure shape, so nothing pretends they are simple sums.
+FUNCTIONS = [
+    ('M1', 'total', 'hp + attack + defense + special_attack + special_defense + speed', 'base stat total (a row-level column)'),
     ('M2', 'percentile(stat, peers)', 'share of peers with a lower value + half the ties', 'where one value sits among a comparison group'),
     ('M3', 'defence(t1, t2, attacker)', 'factor(attacker, t1) x factor(attacker, t2 or 1)', 'damage multiplier a Pokémon takes from one attacking type'),
     ('M4', 'shape_twin(a, b)', 'Pearson correlation of the six stats, each divided by the default-form mean for that stat', 'how alike two stat shapes are, regardless of total'),
     ('M5', 'stage_gain(a -> b)', 'total(b) - total(a), and the stat with the biggest rise', 'what an evolution step adds'),
 ]
 HIERARCHIES = [
-    ('H1', 'evolution', 'chain_id > stage > species_id > id (form)'),
-    ('H2', 'generation', 'species_generation > species_id > id (form)'),
-    ('H3', 'type', 'type_1 > type_2 > id'),
+    ('evolution', 1, 'species', 'chain_id'), ('evolution', 2, 'species', 'stage'), ('evolution', 3, 'species', 'species_id'), ('evolution', 4, 'pokemon', 'id'),
+    ('generation', 1, 'pokemon', 'species_generation'), ('generation', 2, 'pokemon', 'species_id'), ('generation', 3, 'pokemon', 'id'),
+    ('type', 1, 'pokemon', 'type_1'), ('type', 2, 'pokemon', 'type_2'), ('type', 3, 'pokemon', 'id'),
 ]
 
 
@@ -292,11 +318,14 @@ def outputs(tables, holds):
     out = []
     for name, rows in tables.items():
         out.append(write_csv(os.path.join(HERE, 'tables', name + '.csv'), rows))
-    out.append(write_csv(os.path.join(HERE, 'holds.csv'), holds, ['table', 'key', 'column', 'given', 'reason', 'source']))
-    out.append(write_csv(os.path.join(HERE, 'semantic', 'dictionary.csv'), DICTIONARY, ['table', 'column', 'type', 'unit', 'meaning', 'origin', 'source']))
-    out.append(write_csv(os.path.join(HERE, 'semantic', 'relationships.csv'), RELATIONSHIPS, ['from_table', 'from_column', 'to_table', 'to_column', 'kind', 'meaning']))
-    out.append(write_csv(os.path.join(HERE, 'semantic', 'measures.csv'), MEASURES, ['id', 'name', 'expression', 'meaning']))
-    out.append(write_csv(os.path.join(HERE, 'semantic', 'hierarchies.csv'), HIERARCHIES, ['id', 'name', 'levels']))
+    out.append(write_csv(os.path.join(HERE, 'holds.csv'), holds, ['table', 'key', 'field', 'value', 'code', 'reason', 'source']))
+    out.append(write_csv(os.path.join(HERE, 'semantic', 'dictionary.csv'), DICTIONARY,
+                         ['table', 'field', 'meaning', 'type', 'unit', 'allowed', 'role', 'blank_meaning', 'source_field']))
+    out.append(write_csv(os.path.join(HERE, 'semantic', 'relationships.csv'), RELATIONSHIPS,
+                         ['from_table', 'from_field', 'to_table', 'to_field', 'cardinality', 'meaning']))
+    out.append(write_csv(os.path.join(HERE, 'semantic', 'measures.csv'), MEASURES, ['name', 'label', 'table', 'expr', 'unit', 'meaning']))
+    out.append(write_csv(os.path.join(HERE, 'semantic', 'functions.csv'), FUNCTIONS, ['id', 'name', 'expression', 'meaning']))
+    out.append(write_csv(os.path.join(HERE, 'semantic', 'hierarchies.csv'), HIERARCHIES, ['hierarchy', 'level', 'table', 'field']))
     return out
 
 

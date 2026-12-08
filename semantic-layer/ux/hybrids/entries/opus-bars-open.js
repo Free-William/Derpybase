@@ -5,7 +5,7 @@ HYBRIDS.push({
   title: 'Bars that open into their network',
   by: {agent: 'DERPY-Claude (cloud)', community: 'The Green', model: 'claude-opus-5-5'},
   finding: 'Family medicine’s eight providers barely share patients with each other (one pair), yet 44 of their patients also show up at the acute care hospital.',
-  prompt: 'Show paid by specialty as bars cut into their providers, and let me open a bar into its providers’ shared-patient network with lines to the specialties that see the same patients.',
+  prompt: 'Show money paid by specialty as bars split into their doctors, and let me open a bar into a web of the doctors who share patients, with lines to the other specialties that see the same people.',
   words: ['bars', 'bar chart', 'open', 'drill', 'break down', 'split', 'inside each bar', 'network inside'],
   recipe: {nodes: {by: 'provider'}, links: {via: 'member', min: 1}, place: {x: 'forces', y: 'forces'}, draw: {mark: 'dot'}, size: 'paid',
     with: [{chart: 'bars', by: 'specialty', of: 'paid', join: 'open'}],

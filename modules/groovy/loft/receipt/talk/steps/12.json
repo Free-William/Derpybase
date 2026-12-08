@@ -1,0 +1,40 @@
+{
+ "n": 12,
+ "title": "Where does the sound go",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "panels": 2
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "panels",
+    "row": {
+     "panel": "routing",
+     "title": "Routing",
+     "area": "main",
+     "order": 4,
+     "key": "r",
+     "tables": "strips|routes",
+     "about": "See where every strip's sound goes, on to a group, a send or the master"
+    }
+   },
+   {
+    "table": "panels",
+    "row": {
+     "panel": "insight",
+     "title": "Song charts",
+     "area": "main",
+     "order": 5,
+     "key": "c",
+     "tables": "clips|tracks|patterns|notes|strips",
+     "about": "Charts of the whole song: where each loop plays, how busy it is and how loud each strip is"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,120 @@
+/* Adapt: the workspace as rows. A Tools bar that pops out on the right, one marked strip of copies for the task,
+   and the fold sheet that adapt.js writes from the placement rows. Nothing here moves a tool's home. */
+#adtab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:6px;
+  border:1px solid var(--line);border-right:0;background:var(--panel,#fff);color:var(--ink);border-radius:10px 0 0 10px;padding:10px 5px;min-width:30px;min-height:44px;cursor:pointer;font-size:12px;box-shadow:-2px 2px 10px rgba(0,0,0,.08)}
+#adtab:hover,#adtab:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px var(--accent-soft,#e8e6fb)}
+#adtab .adl{writing-mode:vertical-rl;font-weight:600;letter-spacing:.04em}
+#adtab .adn{font-size:10.5px;background:var(--accent-soft,#e8e6fb);color:var(--accent);border-radius:8px;padding:1px 5px;min-width:14px;text-align:center}
+#adtab .adn:empty{display:none}
+body.adopen #adtab,body.addock #adtab{display:none}
+body:not(.on-adapt) #adtab,body:not(.on-adapt) #adbar{display:none}body:not(.on-build) #adcard,body:not(.on-build) #adbar .adws{display:none}
+#adbar .adh b span{font-weight:400;font-size:12px;color:var(--muted,#7a7a8c)}
+.view > .adhost,#flowsmount > .adhost,.dash > .adhost{margin:0 0 8px}
+/* Beyond Build the view scrolls under the strip, so a copy that arrives while you are far down the page is still in sight */
+.view > .adhost,#flowsmount > .adhost,.dash > .adhost{position:sticky;top:0;z-index:6;pointer-events:none}
+.view > .adhost > *,#flowsmount > .adhost > *,.dash > .adhost > *{pointer-events:auto}
+.view > .adhost #adstrip,#flowsmount > .adhost #adstrip,.dash > .adhost #adstrip{background:color-mix(in srgb,var(--accent-soft,#e8e6fb) 45%,var(--panel,#fff));box-shadow:0 1px 5px rgba(20,20,40,.14)}
+#adbar{position:fixed;right:0;top:var(--adtop,76px);bottom:0;width:320px;z-index:41;background:var(--panel,#fff);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);
+  display:none;flex-direction:column;font-size:12.5px;color:var(--ink2)}
+body.adopen #adbar,body.addock #adbar{display:flex}
+body.addock #adbar{box-shadow:none}
+body.addock .app{padding-right:320px;box-sizing:border-box}
+#adbar .adh{display:flex;align-items:center;gap:6px;padding:10px 10px 6px}
+#adbar .adh b{font-size:14px;color:var(--ink);flex:1}
+#adbar button,#adbar select,#adbar input{font:inherit}
+#adbar .adib{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:28px;min-height:28px;padding:2px 7px;color:var(--ink2);cursor:pointer}
+#adbar .adib[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#adbar .adib:hover,#adbar .adib:focus-visible,.adtool:focus-visible,.adx:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px var(--accent-soft,#e8e6fb)}
+#adq{margin:0 10px 8px;padding:6px 9px;border:1px solid var(--line);border-radius:8px}
+#adbar .adws{display:flex;gap:0;margin:0 10px 8px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+#adbar .adws button{flex:1;border:0;background:#fff;padding:6px 4px;color:var(--ink2);cursor:pointer}
+#adbar .adws button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+#adbody{flex:1;overflow:auto;padding:0 10px 10px}
+#adbody h5{margin:12px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#7a7a8c);font-weight:600;display:flex;gap:6px;align-items:center}
+#adbody h5 span{font-weight:400;text-transform:none;letter-spacing:0}
+.adrow{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;padding:6px 6px;border-radius:8px;border:1px solid transparent}
+.adrow:hover{background:var(--accent-soft,#f3f2fd)}
+.adrow .adtool{justify-self:start}
+.adrow .adabout{grid-column:1/-1;font-size:11.5px;color:var(--muted,#7a7a8c);line-height:1.35}
+.adrow .adwhy{grid-column:1/-1;font-size:11.5px;color:var(--accent)}
+.adrow .adside{display:flex;gap:4px;align-items:center}
+.adrow.adnew .adtool::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.adrow.adoff{opacity:.55}
+#adbar[data-pres="grid"] #adbody .adgroup{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#adbar[data-pres="grid"] .adrow{grid-template-columns:1fr;padding:3px}
+#adbar[data-pres="grid"] .adrow .adabout,#adbar[data-pres="grid"] .adrow .adside{display:none}
+.adtool{border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 9px;font-size:11.5px;color:var(--ink2);cursor:pointer;display:inline-flex;gap:5px;align-items:center;min-height:24px;white-space:nowrap}
+.adtool.on,.adtool[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.adtool[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+label.adtool{padding:1px 4px 1px 9px}
+label.adtool select{border:0;background:transparent;font-size:11.5px;color:var(--ink);max-width:150px;min-height:22px}
+.adseg{display:inline-flex;gap:2px}
+[data-adpres="icons"] .adtool .adt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[data-adpres="words"] .adtool .adi{display:none}
+/* the strip: copies for this task, marked as the adaptive area */
+#adstrip{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;padding:3px 6px 3px 8px;border:1px dashed var(--accent);border-radius:16px;background:color-mix(in srgb,var(--accent-soft,#e8e6fb) 45%,transparent);position:relative}
+#adstrip:empty,#adstrip.adempty{display:none}
+#adstrip .adlab{font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap}
+#adstrip .adcopy{display:inline-flex;align-items:center;position:relative}
+#adstrip .adx{border:0;background:transparent;color:var(--muted,#7a7a8c);cursor:pointer;padding:0 3px;min-width:18px;min-height:24px;font-size:12px;opacity:0;margin-left:-2px}
+#adstrip .adcopy:hover .adx,#adstrip .adcopy:focus-within .adx{opacity:1}
+#adstrip .adcopy.adpin .adtool{border-style:double;border-width:3px;padding:1px 7px}
+#adstrip .admore{border:0;background:transparent;color:var(--accent);cursor:pointer;font-size:11px;min-height:24px;padding:0 4px;text-decoration:underline dotted}
+.adhost{margin:0 0 6px}
+@keyframes adarrive{0%{transform:scale(.6);box-shadow:0 0 0 0 var(--accent)}40%{transform:scale(1.12)}100%{transform:scale(1);box-shadow:0 0 0 10px transparent}}
+.adcopy.arrive .adtool{animation:adarrive .7s cubic-bezier(.2,.9,.3,1.3) 1}
+.adcopy.steady .adtool{outline:2px solid var(--accent);outline-offset:2px}
+#adline{position:fixed;inset:0;pointer-events:none;z-index:60}
+#adline path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:6 8;opacity:.8;animation:adflow .9s ease-out forwards}
+@keyframes adflow{from{stroke-dashoffset:120;opacity:.9}to{stroke-dashoffset:0;opacity:0}}
+/* the card: a change that needs a yes */
+#adcard{position:fixed;right:44px;bottom:24px;z-index:42;width:340px;background:var(--panel,#fff);border:1px solid var(--accent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;font-size:12.5px;color:var(--ink2)}
+#adcard[hidden]{display:none}
+#adcard b{color:var(--ink);font-size:13.5px;display:block;margin-bottom:4px}
+#adcard .adbtns{display:flex;gap:8px;margin-top:10px}
+#adcard button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink);font:inherit;min-height:30px}
+#adcard button.go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+#adlive{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* the ledger and the rows */
+#adbar details{margin-top:10px;border-top:1px solid var(--line2,#eee);padding-top:8px}
+#adbar summary{cursor:pointer;color:var(--ink);font-weight:600}
+.adled{padding:6px 0;border-bottom:1px dashed var(--line2,#eee);display:grid;grid-template-columns:1fr auto;gap:2px 6px}
+.adled .adwhy{grid-column:1/-1;font-size:11.5px;color:var(--muted,#7a7a8c)}
+.adled.undone{opacity:.55;text-decoration:line-through}
+.adled.refused b{color:#a33a2a}
+#adbar table{border-collapse:collapse;font-size:10.5px;width:100%;margin:6px 0}
+#adbar td,#adbar th{border-bottom:1px solid var(--line2,#eee);padding:2px 4px;text-align:left;vertical-align:top;word-break:break-word}
+#adbar .adfoot{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+#adbar .adfoot label{flex:1;display:flex;gap:6px;align-items:center}
+#adbar .adfoot select{flex:1;min-height:28px;border:1px solid var(--line);border-radius:7px;background:#fff}
+/* panels a kit mounts (ADAPT.addPanel): a dock under the view */
+#addock{border:1px solid var(--line);border-radius:10px;margin-top:10px;background:var(--panel,#fff)}
+#addock:empty{display:none}
+#addock .adtabs{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line2,#eee)}
+#addock .adtabs button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12px}
+#addock .adtabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+#addock .adpanel{padding:10px}
+@media (prefers-reduced-motion: reduce){.adcopy.arrive .adtool{animation:none}#adline{display:none}}
+body.feel-less .adcopy.arrive .adtool{animation:none}
+/* a kit's surface: its panels in place of the BI view (the Loft's three areas: left, main, dock) */
+body.adkit #buildpane > *:not(#admain):not(.bar):not(#adhost){display:none!important}
+body.adkit #buildpane > .bar > *:not(.undo){display:none!important}
+#admain{display:flex;flex-direction:column;gap:10px}
+#admain .adshellstrip:empty{display:none}
+#admain .adshell{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+#admain .adshell.hasleft{grid-template-columns:minmax(200px,260px) 1fr}
+#admain .adleft{display:flex;flex-direction:column;gap:10px}
+#admain .adkp{border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff);min-width:0}
+#admain .adkp[hidden]{display:none}
+#admain .adkp h6{margin:0;padding:7px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#7a7a8c);border-bottom:1px solid var(--line2,#eee)}
+#admain .adkb{padding:10px;overflow:auto}
+#admain .adkdock{border:1px solid var(--line);border-radius:10px;background:var(--panel,#fff)}
+#admain .adkdock .adkp{border:0}
+#admain .adtabs{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line2,#eee)}
+#admain .adtabs button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12px;min-height:26px}
+#admain .adtabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.adview{padding:2px 6px;min-width:60px;cursor:default}
+#admain .adempty-surface{border:1px dashed var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--muted,#7a7a8c);margin:0}
+@keyframes adpanel{0%{opacity:0;transform:translateY(10px) scale(.985);box-shadow:0 0 0 2px var(--accent)}60%{opacity:1;transform:none;box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+#admain .adkp.arrive{animation:adpanel .9s ease-out 1}
+@media (prefers-reduced-motion: reduce){#admain .adkp.arrive{animation:none}}

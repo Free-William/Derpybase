@@ -47,7 +47,7 @@ def files(skip=()):
     for root, dirs, names in os.walk(REPO):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and os.path.abspath(os.path.join(root, d)) not in skip)
         for n in sorted(names):
-            if n.endswith(".pyc"):
+            if n.endswith(".pyc") or n == ".git":   # a worktree's .git is a file pointing at the main repo
                 continue
             full = os.path.join(root, n)
             yield full, os.path.relpath(full, REPO).replace(os.sep, "/")

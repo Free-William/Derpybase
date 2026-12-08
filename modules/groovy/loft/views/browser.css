@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Groovy, the browser: a tree whose folders are tables. Colours come from the rows where a row has one. */
+.br-body.lf-panel-b{padding:8px 6px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.lf-panel input.br-search{flex:none;width:100%;min-height:30px;padding:4px 8px;border-radius:8px}
+.br-count{flex:none;margin:0;min-height:0}
+.br-count:empty{display:none}
+.br-tree{flex:1;min-height:0;overflow:auto;padding:2px}
+.br-folder{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px;cursor:pointer;user-select:none;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--f-ink2,#45454d);position:sticky;top:0;z-index:1;background:var(--f-panel,#fff);min-height:30px}
+.br-folder small{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--f-muted,#6b6b74);letter-spacing:0}
+.br-ftitle{font-weight:700}
+.br-caret{width:0;height:0;border:5px solid transparent;border-left-color:var(--f-ink2,#45454d);border-right-width:0;transition:transform .14s var(--feel-out,ease-out)}
+.br-folder[aria-expanded=true] .br-caret{transform:rotate(90deg)}
+.br-folder:hover{background:var(--f-bg,#f6f5f2)}
+.br-group{margin:0 0 6px 6px;padding-left:6px;border-left:1px solid var(--f-line,#e4e2dc)}
+.br-item{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;cursor:grab;user-select:none;min-height:34px;transition:background .1s,transform .1s var(--feel-spring,ease-out)}
+.br-item:hover{background:var(--f-bg,#f6f5f2)}
+.br-item:active{transform:scale(.985)}
+.br-item.br-sel{background:var(--f-accent-soft,#eeecff);box-shadow:inset 3px 0 0 var(--f-accent,#4b3fd1)}
+.br-item.br-dragging{opacity:.5}
+.br-dot{flex:none;width:12px;height:12px;border-radius:4px;background:var(--f-line,#d9d6ce)}
+.br-dot-unit{border-radius:50%;background:none;border:2.5px solid var(--f-ink2,#45454d)}
+.br-dot-sample{background:none;border-bottom:3px solid var(--f-ink2,#45454d);border-radius:0;height:8px}
+.br-dot-sound{background:var(--f-muted,#9a9aa3);border-radius:50%}
+.br-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.br-text b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-text small{color:var(--f-muted,#6b6b74);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.br-grab{flex:none;width:8px;height:14px;opacity:0;background-image:radial-gradient(circle,var(--f-muted,#6b6b74) 1px,transparent 1.4px);background-size:4px 4px;transition:opacity .1s}
+.br-item:hover .br-grab,.br-item:focus-visible .br-grab{opacity:.9}
+.br-tree [role=treeitem]:focus-visible{outline:2px solid var(--f-accent,#4b3fd1);outline-offset:-2px}
+/* while something is being dragged, the places that take it show themselves */
+body.br-drag-pattern .ar-lane{box-shadow:inset 0 0 0 1px var(--f-accent,#4b3fd1)}
+body.br-drag-sound .ar-head:not(.ar-autohead):not(.ar-corner){box-shadow:inset 0 0 0 1px var(--f-accent,#4b3fd1)}
+@media (pointer:coarse){.br-item{min-height:44px}.br-folder{min-height:40px}}
+@media (prefers-reduced-motion:reduce){.br-caret,.br-item{transition:none}}
+body.feel-calm .br-caret,body.feel-calm .br-item{transition:none}
+.br-open{margin:8px 10px 10px;align-self:flex-start}
+.br-lib{margin-top:0}
+.sc-lib{width:min(560px,92vw);max-height:80vh;border:1px solid var(--f-line,#d9d6ce);border-radius:12px;padding:12px;background:var(--f-panel,#fff);color:inherit;display:flex;flex-direction:column;gap:8px}
+.sc-lib:not([open]){display:none}
+.sc-lib::backdrop{background:rgba(10,12,30,.45)}
+.sc-head{display:flex;align-items:center;gap:10px}.sc-head small{flex:1;opacity:.7}
+.sc-lib input{padding:6px 8px;border:1px solid var(--f-line,#d9d6ce);border-radius:7px;font:inherit}
+.sc-list{overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:120px;max-height:52vh}
+.sc-piece{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:none;border-radius:7px;padding:5px 8px;cursor:pointer;font:inherit;color:inherit}
+.sc-piece:hover,.sc-piece:focus-visible{background:var(--accent-soft,#e8ebff)}
+.sc-piece span{font-size:12px;opacity:.72}.sc-piece[disabled]{opacity:.5;cursor:default}
+.sc-busy{opacity:.6;pointer-events:none}.sc-note{margin:0;font-size:12px;opacity:.7}
+
+/* the list of songs (views/songs.js) */
+.br-songs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 10px 0}
+.br-songs b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;flex-basis:100%}

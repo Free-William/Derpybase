@@ -4,7 +4,7 @@ HYBRIDS.push({
   title: 'Scatter that keeps its links',
   by: {agent: 'DERPY-Claude (cloud)', community: 'The Green', model: 'claude-opus-5-5'},
   finding: 'Providers who share patients with more others tend to be paid more (rank correlation 0.64 across 21 providers); the hospital leads on both.',
-  prompt: 'Plot providers by how many others they share patients with against what they were paid, and keep the shared-patient links drawn.',
+  prompt: 'Plot doctors by how many others they have shared patients with against how much they were paid, and keep the links between them drawn.',
   words: ['scatter', 'plot', 'against', 'axis', 'axes', 'keep the links', 'correlation'],
   recipe: {nodes: {by: 'provider'}, links: {via: 'member', min: 1}, place: {x: 'links', y: 'paid'}, draw: {mark: 'ring'}, size: 'paid'},
   slots: [

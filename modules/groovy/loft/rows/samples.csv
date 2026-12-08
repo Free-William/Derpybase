@@ -1,0 +1,5 @@
+sample,name,seconds,root,about
+tine_low,"Tine, low",2.6,C3,"A struck bar: a round tone, a soft octave and a quick bright ping"
+tine_high,"Tine, high",2.2,C5,"The same bar higher up, with less ping"
+glass,Glass,4,C4,"Five slow partials, each with a twin a little sharp, so it shimmers"
+breath,Breath,4,C4,A band of noise around the note with a slow swell

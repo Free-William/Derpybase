@@ -2,7 +2,7 @@
 
 One tall table, told several ways, and the shapes it turns into. 10 features, each with its full clip. [Back to the whole gallery](README.md#architecture).
 
-[Typed: the tower](#the-tower-built-from-a-sentence) · [Typed: the hourglass](#the-hourglass-built-from-a-sentence) · [Typed: pivot](#pivot-and-unpivot-built-from-a-sentence) · [The tall table](#one-tall-table-the-tower) · [The hourglass](#the-whole-architecture-the-hourglass) · [Baggage tags](#the-tall-table-as-baggage-tags) · [Index cards](#the-tall-table-as-index-cards) · [Tall and wide](#tall-rows-and-wide-tables-are-the-same-facts) · [Star or one big table](#star-or-one-big-table-what-a-join-repeats) · [The core line](#the-core-line)
+[Typed: the tower](#the-tower-built-from-a-sentence) · [Typed: the hourglass](#the-hourglass-built-from-a-sentence) · [Typed: pivot](#pivot-and-unpivot-built-from-a-sentence) · [The tall table](#one-tall-table-the-tower) · [The hourglass](#the-whole-architecture-the-hourglass) · [Baggage tags](#the-tall-table-as-baggage-tags) · [Index cards](#the-tall-table-as-index-cards) · [Tall and wide](#tall-rows-and-wide-tables-are-the-same-facts) · [Star or one big table](#star-or-one-big-table-what-a-join-repeats) · [The core line](#the-core-line-core-packs-and-adapters-on-one-map)
 
 ## The tower, built from a sentence
 
@@ -42,13 +42,13 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 ## One tall table: the tower
 
-<img src="../images/tall-table-tower.gif" width="720" alt="A spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.">
+<img src="../images/studio-tower.gif" width="720" alt="Built in Studio, then presented full screen: a spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.">
 
-**A spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.**
+**Built in Studio, then presented full screen: a spreadsheet row from Bluebonnet's claims file tips on its side into tall rows, collects tags at the door and the gate, and lands in one tall table of 21,897 rows that every report reads.**
 
 Every fact, definition, rule, link and decision is a row in one tall table, saying where it came from, when it was true, when it was learned and whether it's approved. One real row is followed through one run of the reference kernel, and every count comes from that run.
 
-Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: Built in Studio's hybrids bench from a sentence, shown in its Present view. The explainer page is drawn from a kernel run..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -60,7 +60,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 Narrow where it must agree, wide where it can vary. Many formats come in, one gate checks every fact and holds odd ones for a person, one store keeps the single source of truth, and copies shaped for speed are rebuilt from it.
 
-Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -72,7 +72,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 The same story as the tower, told with a metaphor most people have lived: each fact gets tags in the dictionary's words, its batch, its approval and dates, and every report reads the tags without opening a bag.
 
-Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -84,7 +84,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 A telling for people who think in paper: one card per fact with who, what and value, and a footer saying where and when it came from. A table, a timeline, one pile per word and a trail home are all layouts of the same cards.
 
-Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An explainer page, drawn from a kernel run. Also built from pieces on the hybrids bench..
 
 Read more: [The whole architecture in one picture: the hourglass](../17-the-whole-architecture.md) · added 2026-12-02
 
@@ -96,7 +96,7 @@ Read more: [The whole architecture in one picture: the hourglass](../17-the-whol
 
 Snapping a column in is a pivot and taking it out is an unpivot. A column's tabs say what its value really changes with, measured over every claim version in the store, so a column the board lets you snap never needs two values in one cell.
 
-Built with: Snap boards. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: Snap boards. Also built from pieces on the hybrids bench..
 
 Read more: [How DERPYBase works, in pieces: Tall rows and wide tables are the same facts](../28-how-it-works-in-pieces.md#tall-rows-and-wide-tables-are-the-same-facts) · added 2026-12-03
 
@@ -112,9 +112,7 @@ Built with: Snap boards.
 
 Read more: [How DERPYBase works, in pieces: Star or one big table: what a join repeats](../28-how-it-works-in-pieces.md#star-or-one-big-table-what-a-join-repeats) · added 2026-12-03
 
-## The core line
-
-> **In review, [PR 62](https://github.com/Free-William/Derpybase/pull/62).** Not on `master` yet: the clip comes from the pull request's branch.
+## The core line: core, packs and adapters on one map
 
 <img src="../images/core-line.gif" width="720" alt="The map builds up: the core in the middle, packs on the left, adapters on the right, Studio as the workbench over all of it, then the red arrows that point the wrong way today, and the known crossings, each with its fix.">
 

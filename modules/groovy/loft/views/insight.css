@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Groovy, song charts: stat tiles and a grid of chart cards. The charts themselves are Studio's (viz.css). */
+.in-stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.in-stat{display:flex;align-items:baseline;gap:6px;padding:4px 12px;border:1px solid var(--f-line,#e4e2dc);border-radius:99px;background:var(--f-bg,#f6f5f2)}
+.in-stat b{font-size:15px;font-variant-numeric:tabular-nums}
+.in-stat span{color:var(--f-muted,#6b6b74);font-size:12px}
+.in-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px}
+.in-card{border:1px solid var(--f-line,#e4e2dc);border-radius:10px;padding:8px 10px;min-width:0;background:var(--f-panel,#fff)}
+.in-card-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.in-card-h h3{margin:0;font-size:13px}
+.in-card-h small{flex:1;color:var(--f-muted,#6b6b74);min-width:120px}
+.in-card-h label{font-size:12px;color:var(--f-ink2,#45454d)}
+.in-chart{min-height:200px;overflow:auto}
+.in-chart svg{max-width:100%;height:auto}
+.in-foot{margin:4px 0 0;font-size:11.5px;color:var(--f-muted,#6b6b74)}
+@media (max-width:760px){.in-grid{grid-template-columns:minmax(0,1fr)}}
+/* Studio's crosstab paints fixed light cells (viz.css) but takes its text colour from the theme, so in a dark theme
+   outside Studio it is light on light (finding F24). Here the table is a light island with its own dark ink. */
+.in-chart .dv-xt{--ink:#1c1c21;--ink2:#45454d;--muted:#5f5f69;--line:#e4e2dc;--accent:#4b3fd1;color:#1c1c21}
+.in-chart .dv-xt .dv-xn{color:#5f5f69}
+.in-chart .dv-xt td,.in-chart .dv-xt th{color:#1c1c21}
+/* the two workable charts: the clips as spans (full width) and the strip levels */
+.in-hands{margin-bottom:10px}
+.in-wide{grid-column:1 / -1}
+.in-hand{min-height:0}
+.in-hand svg{max-width:none;width:100%}
+.in-tag{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;background:var(--f-accent-soft,#eeecff);color:var(--f-accent,#4b3fd1)}
+.in-hand .dv-spanlab{fill:#fff}

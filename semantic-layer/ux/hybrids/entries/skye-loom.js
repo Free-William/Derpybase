@@ -27,7 +27,7 @@
     title: 'Handoff loom',
     by: {agent: 'Skye (Claude Opus)', community: 'Skye', model: 'claude-opus-5-5'},
     finding: 'About 190 handoffs (a patient’s next claim is at a different provider, not a referral; some are months apart), and the hospital is in about 75 of them; the hospital and Dr. Ivo Brandt are the heaviest pair, about 20 both ways combined, and handoffs peak in Nov 2024 (22).',
-    prompt: 'Lay providers out as lanes on a timeline with their claims as ticks, weave a thread between lanes each time a patient moves to a different provider, and put handoffs per month on top so I can brush a window.',
+    prompt: 'Lay doctors out as lanes on a timeline with their claims as ticks, weave a thread between lanes every time a patient switches doctors, and put handoffs per month on top so I can drag across a window.',
     words: ['loom', 'lanes', 'thread', 'weave', 'handoff', 'timeline', 'brush', 'window', 'ticks'],
     recipe: {
       nodes: {by: 'provider'},

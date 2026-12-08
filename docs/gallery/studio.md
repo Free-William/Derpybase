@@ -1,12 +1,10 @@
 # DERPYBase features: Studio
 
-The semantic layer and the dashboards, charts and views drawn on it. 40 features, each with its full clip. [Back to the whole gallery](README.md#studio).
+The semantic layer and the dashboards, charts and views drawn on it. 45 features, each with its full clip. [Back to the whole gallery](README.md#studio).
 
-[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Energy flow with loops](#energy-flow-with-loops)
+[Game feel, with sound](#game-feel-a-filter-you-can-watch-and-hear) · [Themes as rows](#themes-a-look-a-sound-pack-and-a-motion-set) · [8-bit theme](#the-8-bit-theme-with-a-small-voice-doing-the-sounds) · [Music toy](#music-toy-a-step-mixer-whose-beats-are-rows) · [Slicers, cross-filter](#slicers-and-click-to-cross-filter) · [Crosstab totals](#crosstab-with-totals-by-meaning) · [ZIP3 map](#zip3-map-with-small-cell-suppression) · [AI builds a dashboard](#the-ai-builds-a-dashboard-from-words) · [Snap pieces](#snap-pieces-a-measure-fits-or-is-refused-with-a-reason) · [Piece picker](#choose-your-pieces-from-the-whole-semantic-layer) · [Parameters, drill stacks](#parameters-and-hierarchy-stacks) · [Pull lines](#pull-lines-and-members-attributes) · [Hover links](#hover-links-a-field-lights-the-tiles-it-feeds) · [Tooltips with meaning](#tooltips-that-know-what-a-field-means) · [Tall to star](#tall-rows-to-a-star-transposed) · [Hybrid semantic layer](#the-hybrid-layer-who-then-how-much) · [Patient journeys](#patient-journeys-one-dot-per-person) · [Journeys: one week](#patient-journeys-the-calendar-week) · [Journeys on a phone](#patient-journeys-on-a-phone) · [Flows tab](#the-flows-tab) · [Journeys mode](#patient-journeys-as-a-flows-mode) · [Flows hybrids](#flows-hybrids-nodes-drawn-as-charts) · [Hybrid, built in pieces](#a-hybrid-chart-built-piece-by-piece) · [Handoff loom](#handoff-loom-built-piece-by-piece) · [Corona of diagnoses](#corona-of-diagnoses-built-piece-by-piece) · [Knock a provider out](#knock-a-provider-out-built-piece-by-piece) · [The web needs time](#the-web-needs-time-step-by-step) · [Take the hubs out](#take-the-hubs-out-step-by-step) · [Scatter with links](#a-scatter-that-keeps-its-links-step-by-step) · [Seen next after the ER](#seen-next-after-the-er-step-by-step) · [Payer exit test](#payer-exit-test-step-by-step) · [Patient threads](#patient-threads-step-by-step) · [Codes sharing patients](#codes-that-share-patients-step-by-step) · [Bars that open](#bars-that-open-into-their-network-step-by-step) · [Ten hybrids](#ten-network-and-chart-hybrids) · [Typed: tall to star](#tall-to-star-built-from-a-sentence) · [Typed: hybrid layer](#the-hybrid-layer-built-from-a-sentence) · [Campaign Studio](#campaign-studio-builds-a-level-up-advisor) · [Energy flow with loops](#energy-flow-with-loops) · [Layered energy flow](#layered-energy-flow-of-the-us-one-layer-per-year) · [Pick how you work](#work-styles-pick-how-you-like-to-work) · [Studio adapts to tasks](#the-workspace-adapts-to-the-task) · [Start from a source](#start-from-a-source) · [Tools follow the task](#one-question-changes-shape-and-the-tools-follow) · [Refused, with the reason](#a-model-proposes-the-gates-decide)
 
 ## Game feel: a filter you can watch and hear
-
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/studio-feel.gif" width="720" alt="With sound on, a Payer slicer draws a line to each of the four tiles with one soft sound, a bar click cross-filters three of them, and a specialty click is refused at the two tiles that can't use it, with a knock and a nodding badge.">
 
@@ -20,8 +18,6 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio](../../semantic-
 
 ## Themes: a look, a sound pack and a motion set
 
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/studio-themes.gif" width="720" alt="The Feel menu steps through all fifteen themes on one dashboard, from Boardroom and Paper to Amber, 8-bit, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.">
 
 **The Feel menu steps through all fifteen themes on one dashboard, from Boardroom and Paper to Amber, 8-bit, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.**
@@ -33,8 +29,6 @@ Built with: Studio: the Feel menu in the header.
 Read more: [Feel: sound, motion and themes for DERPYBase Studio: Themes are rows](../../semantic-layer/ux/feel/README.md#themes-are-rows) · added 2026-12-05
 
 ## The 8-bit theme, with a small voice doing the sounds
-
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
 
 <img src="../images/studio-feel-8bit.gif" width="720" alt="The same dashboard as a dark 8-bit console: a slicer, a cross-filter and a refusal, each answered by a small synthesised voice going &quot;zoooom&quot;, &quot;pew&quot;, &quot;la la la&quot; and &quot;uh-oh&quot;.">
 
@@ -48,8 +42,6 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio: Sound](../../se
 
 ## Music toy: a step mixer whose beats are rows
 
-> **In review, [PR 80](https://github.com/Free-William/Derpybase/pull/80).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/studio-music-toy.gif" width="720" alt="A beat plays in a step grid while four dots, one per player, move between drum, bass and lead pads on a flow chart of the same rows. The lead is muted and brought back, two snare hits are clicked in, and four more beats are chosen.">
 
 **A beat plays in a step grid while four dots, one per player, move between drum, bass and lead pads on a flow chart of the same rows. The lead is muted and brought back, two snare hits are clicked in, and four more beats are chosen.**
@@ -62,9 +54,9 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio: Themes are rows
 
 ## Slicers and click to cross-filter
 
-<img src="../images/studio-slicers.gif" width="720" alt="A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why.">
+<img src="../images/studio-slicers.gif" width="720" alt="A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why. Taken in the Ledger work style; the Tools tab at the right edge opens the Dashboard's tools with guidance.">
 
-**A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why.**
+**A Payer slicer is set to Heronwood, a bar click cross-filters the other tiles on its payer and month, and a specialty click leaves the PMPM tile untouched, with a badge that says why. Taken in the Ledger work style; the Tools tab at the right edge opens the Dashboard's tools with guidance.**
 
 Slicers sit above the dashboard's tiles, and clicking a mark filters the other tiles on every dimension it stands for. A tile is either fully filtered or untouched: when a dimension can't reach every fact a tile reads, the tile keeps its numbers and its badge names the reason, because filtering one side of a ratio like PMPM would give a number that looks right and isn't.
 
@@ -74,9 +66,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## Crosstab with totals by meaning
 
-<img src="../images/studio-crosstab.gif" width="720" alt="Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last.">
+<img src="../images/studio-crosstab.gif" width="720" alt="Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last. Taken in the Deep focus work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last.**
+**Paid, member months and PMPM by payer and year, with incomplete months hatched, partial cells flagged, and header sorts that move each payer with its years and keep the total last. Taken in the Deep focus work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 The crosstab computes totals by what each measure means, never by adding up what's on screen: an additive measure sums the cells that have a value, and a ratio like PMPM is re-divided from its summed parts. Every cell shows its state with the same cues as the charts (no result, partial, incomplete).
 
@@ -98,9 +90,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## The AI builds a dashboard from words
 
-<img src="../images/semantic-motion-ai-builds.gif" width="720" alt="A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile.">
+<img src="../images/semantic-motion-ai-builds.gif" width="720" alt="A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile. Taken in the Presenter work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile.**
+**A request is read into fields step by step, PMPM by specialty is refused as a chasm trap, and a purple AI pointer drags Month, Payer and PMPM onto the shelves and pins the tile. Taken in the Presenter work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 Studio plans the dashboard from the words and the dictionary, live and without a language model: a word it can't match is named, never guessed. The AI builds through the same field list and shelves you use, so you can watch, stop and edit any step.
 
@@ -108,11 +100,11 @@ Built with: Studio: typed words, read by the rule-based planner.
 
 Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-12-01
 
-## Snap pieces
+## Snap pieces: a measure fits, or is refused with a reason
 
-<img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty.">
+<img src="../images/studio-snap.gif" width="720" alt="A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty. Taken in the Learner work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty.**
+**A measure that fits snaps in, a provider that can't sit with member months is refused with the reason and a fix, and the sentence snaps back together from empty. Taken in the Learner work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 Build reads as one sentence: Show measures by dimensions only filters as chart. Each piece's teeth are drawn from the join graph, so a piece fits exactly when Studio's own rule says the view is sound, and a refusal comes with one plain sentence and a fix button.
 
@@ -122,9 +114,9 @@ Read more: [Snap pieces (`snap.js`, `snap.css`)](../../semantic-layer/ux/snap/RE
 
 ## Choose your pieces from the whole semantic layer
 
-<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree.">
+<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Storyteller work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches "nights" and "age", presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree.**
+**Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches "nights" and "age", presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Storyteller work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 A project works with a manageable slice of a bigger semantic layer. Search reads names, meanings and caveats, ticks choose single fields or whole folders, and a field that is on the shelves cannot be unticked until it is taken off the board.
 
@@ -134,9 +126,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## Parameters and hierarchy stacks
 
-<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy.">
+<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Ledger work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy.**
+**A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Ledger work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 A parameter is a value you pick once, wired into every piece that uses it: change it and the filter, the calculation and every pinned sheet follow. Hierarchy stacks drill by stacking dimension pieces from the declared roll-ups, and each level keeps its own sockets, so you can see reach narrow as you drill.
 
@@ -146,9 +138,9 @@ Read more: [Snap pieces (`snap.js`, `snap.css`): Parameters and hierarchy stacks
 
 ## Pull lines and Member's attributes
 
-<img src="../images/studio-pull.gif" width="720" alt="Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread.">
+<img src="../images/studio-pull.gif" width="720" alt="Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread. Taken in the Night owl work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread.**
+**Holding PMPM draws lines to the pieces it usually goes with, and Member opens a drawer of the tall side's attributes with their spread. Taken in the Night owl work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 While you hold a piece, up to four faint lines run to its strongest partners, each with its reason: a dictionary pairing, a declared roll-up, sheets that used both, or how much PMPM spreads across an attribute. With Member on the board, a drawer lists its attributes grouped by where each is recorded.
 
@@ -156,7 +148,7 @@ Built with: Studio: the Build tab.
 
 Read more: [Snap pieces (`snap.js`, `snap.css`): Pull lines and Member's attributes (pull.js)](../../semantic-layer/ux/snap/README.md#pull-lines-and-members-attributes-pulljs) · added 2026-12-03
 
-## Hover links
+## Hover links: a field lights the tiles it feeds
 
 <img src="../images/semantic-motion-hover-links.gif" width="720" alt="Hovering a field draws lines to every dashboard tile that uses it, and the tiles that don't use it dim.">
 
@@ -188,7 +180,7 @@ Read more: [DERPYBase Studio in depth](../24-studio-in-depth.md) · added 2026-1
 
 The tall side and the star hold the same facts in two shapes. Transposing gives one row per member with a column per attribute, which joins to the facts on the member key; the semantic layer then names each column and marks what a measure needs, such as PMPM needing Month or Year.
 
-Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
@@ -200,11 +192,11 @@ Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../2
 
 The tall side finds who, and the star counts how much. Conditions on attributes combine cheaply on tall rows, and the resulting key set is semi-joined into the facts, where measures are computed as usual.
 
-Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench (in review, PR 63)..
+Built with: An explainer page, drawn from the Studio sample. Also built from pieces on the hybrids bench..
 
 Read more: [DERPYBase Studio in depth: The hybrid semantic layer, animated](../24-studio-in-depth.md#the-hybrid-semantic-layer-animated) · added 2026-12-01
 
-## Patient journeys
+## Patient journeys: one dot per person
 
 <img src="../images/patient-journeys.gif" width="720" alt="Dots leave home through five ways in, fill the ER, switch to swim-lanes by way in, follow one early step-down back to the ER, and end on the day-30 card.">
 
@@ -242,9 +234,9 @@ Read more: [Patient journeys: a dot-flow viz type, and a Studio flex](../27-pati
 
 ## The Flows tab
 
-<img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.">
+<img src="../images/flows.gif" width="720" alt="One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging. After the merge, at rest, the adaptive For this task strip brings Reset nodes and Node rows up from the bottom of the page, and a card says where their home is. Taken in the Playful work style.">
 
-**One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging.**
+**One set of care rows becomes a map, bubbles, a Sankey, an alluvial chart, moving dots and a network as fields are snapped onto the nodes, then two nodes are merged by dragging. After the merge, at rest, the adaptive For this task strip brings Reset nodes and Node rows up from the bottom of the page, and a card says where their home is. Taken in the Playful work style.**
 
 The Flows tab draws where members go between care settings: a person edits one thing, the nodes, and each field snapped onto them changes what the same rows are drawn as. It reads the settled claim chains Studio already has, so nothing new is computed for it.
 
@@ -468,6 +460,18 @@ Built with: Studio: the Build tab, driven by a scripted build.
 
 Read more: [DERPYBase Studio, second example: a level-up advisor for a tabletop campaign](../25-studio-campaign.md) · added 2026-12-04
 
+## Energy flow with loops
+
+<img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.">
+
+**A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.**
+
+Published figures from a PSI/EPFL energy-flow diagram of a wood-to-synthetic-natural-gas process, per MJ of wood: heat lost at each step rises off the line, and the steam network sends heat and electricity back to earlier steps. Every step balances within the published rounding, and the test checks it. Built from snap pieces or a typed ask.
+
+Built with: Studio: the Flows tab, energy flow board.
+
+Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
+
 ## Layered energy flow of the US, one layer per year
 
 <img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.">
@@ -480,17 +484,71 @@ Built with: Studio: the Flows tab, layered board.
 
 Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
 
-## Energy flow with loops
+## Work styles: pick how you like to work
 
-<img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.">
+> **In review, [PR 141](https://github.com/Free-William/Derpybase/pull/141).** Not on `master` yet: the clip comes from the pull request's branch.
 
-**A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.**
+<img src="../images/studio-styles.gif" width="720" alt="One Build view steps through five work styles from the Feel menu: Learner, Cockpit, Presenter, Night owl and Deep focus. Each pick changes the theme, the spacing, how tool buttons are shown and the adaptive workspace, and in Focus the For this task strip fills for the date on by.">
 
-Published figures from a PSI/EPFL energy-flow diagram of a wood-to-synthetic-natural-gas process, per MJ of wood: heat lost at each step rises off the line, and the steam network sends heat and electricity back to earlier steps. Every step balances within the published rounding, and the test checks it. Built from snap pieces or a typed ask.
+**One Build view steps through five work styles from the Feel menu: Learner, Cockpit, Presenter, Night owl and Deep focus. Each pick changes the theme, the spacing, how tool buttons are shown and the adaptive workspace, and in Focus the For this task strip fills for the date on by.**
 
-Built with: Studio: the Flows tab, energy flow board.
+A work style is one row that names a theme, an adaptive workspace, two presentations and a spacing, so people choose how they like to work rather than a colour alone. Nine ship, from Learner (every tool out, with words) to Deep focus (the fewest controls at rest). Every style passes the same contrast audit, and Less motion still stops everything that moves.
 
-Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2026-12-05
+Built with: Studio: the Feel menu in the header, Work style.
+
+Read more: [Feel: sound, motion and themes for DERPYBase Studio: Work styles](../../semantic-layer/ux/feel/README.md#work-styles) · added 2026-12-07
+
+## The workspace adapts to the task
+
+<img src="../images/studio-adapt.gif" width="720" alt="Build as Studio ships, then a ghost of what Focus would fold before it is chosen, Focus itself, the For this task strip filling for a date on by, a card on a copy that opens down to the gates it passed, the workspace map with one drag that lands and one the parity floor holds back, X-ray, and Reset.">
+
+**Build as Studio ships, then a ghost of what Focus would fold before it is chosen, Focus itself, the For this task strip filling for a date on by, a card on a copy that opens down to the gates it passed, the workspace map with one drag that lands and one the parity floor holds back, X-ray, and Reset.**
+
+The workspace is rows: places, tools, placements, workspaces, presentations and rules. A rule or a model may only propose rows; each proposal passes gates (the parity floor, steadiness, a reason and a signal) or nothing changes. Homes never move by themselves, copies carry their reason, and every change is one press to undo.
+
+Built with: Studio: the Build tab with the Tools bar open.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
+
+## Start from a source
+
+<img src="../images/studio-source.gif" width="720" alt="The picker opens from the Tools bar and Claim event is chosen. Build makes a first view from it, the field list regroups by table, Focus folds the rest, the For this task strip fills at rest, a next field comes from the line beside the chart, and the source changes to Provider.">
+
+**The picker opens from the Tools bar and Claim event is chosen. Build makes a first view from it, the field list regroups by table, Focus folds the rest, the For this task strip fills at rest, a next field comes from the line beside the chart, and the source changes to Provider.**
+
+Starting from a source is another way in: pick the table you care about and Studio makes a first view and arranges the workspace around it. ?source=pick opens the picker and ?source=<id> starts from one source directly.
+
+Built with: Studio: the source picker.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
+
+## One question changes shape, and the tools follow
+
+> **In review, [PR 146](https://github.com/Free-William/Derpybase/pull/146).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/adapt-task-shape.gif" width="720" alt="In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Deep focus work style.">
+
+**In Focus, a date goes on by and Compare cutoffs comes to the For this task strip with its reason. The date is swapped for a payer and its tools leave with their reason; a ratio goes on Show; why? opens the ledger of every change with an Undo each. Taken in the Deep focus work style.**
+
+Each copy on the strip names the rule and the signals that brought it, and leaves when its reason does. A tool you send away stays away. The ledger is append-only: every change is a row that names the row it supersedes.
+
+Built with: Studio: the Build tab, Focus workspace.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
+
+## A model proposes; the gates decide
+
+> **In review, [PR 146](https://github.com/Free-William/Derpybase/pull/146).** Not on `master` yet: the clip comes from the pull request's branch.
+
+<img src="../images/adapt-refused.gif" width="720" alt="A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Night owl work style.">
+
+**A model outside Studio proposes three changes as rows. Folding Calculation is refused by the Steady gate (only you move a home), folding Data labels is refused by the parity floor, and adding the data table, with a reason and a signal, is let through. The Tools bar ledger keeps the refused rows with their gates. Taken in the Night owl work style.**
+
+Anything that proposes, a rule or a model, writes rows through ADAPT.propose, and the rows pass the gates or nothing changes. Refused proposals are kept with the gate that refused them, so the record shows what was asked as well as what happened.
+
+Built with: Studio: the Tools bar, Changes to the workspace.
+
+Read more: [Adapt: the workspace as rows](../../semantic-layer/ux/adapt/README.md) · added 2026-12-07
 
 ---
 

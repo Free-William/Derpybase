@@ -1,0 +1,5 @@
+sample,name,seconds,root,about
+tine_low,Tine low,6,C3,"A struck metal bar for the low keys: a round tone, a soft octave and a quick bright ping"
+tine_high,Tine high,4,C5,"A struck metal bar for the high keys: a round tone, a soft octave and a quick bright ping"
+glass_body,Glass body,8,A3,"Slow glassy partials, each with a slightly sharp twin so it shimmers"
+glass_air,Glass air,8,A3,A soft breath of noise that fades in under the pad

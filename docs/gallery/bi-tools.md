@@ -1,14 +1,14 @@
 # DERPYBase features: BI tools
 
-Power BI and Tableau: what Studio exports, and modules that work on the Tableau you already run. 5 features, each with its full clip. [Back to the whole gallery](README.md#bi-tools).
+Power BI and Tableau: what Studio exports, and modules that work on the Tableau you already run. 6 features, each with its full clip. [Back to the whole gallery](README.md#bi-tools).
 
-[What survives export](#see-what-survives-before-you-export) · [T1: layer on your DB](#tableau-t1-our-semantic-layer-on-your-database) · [T1b: improve Tableau](#tableau-t1b-your-data-source-improved) · [Plugin in Power BI](#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table) · [Plugin in Tableau](#our-sankey-inside-tableau-desktop-filtering-a-native-sheet)
+[What survives export](#see-what-survives-before-you-export) · [Tableau on your database](#tableau-our-semantic-layer-on-your-database) · [Tableau source, improved](#tableau-your-data-source-improved) · [Plugin in Power BI](#our-sankey-inside-power-bi-desktop-cross-filtering-a-native-table) · [Plugin in Tableau](#our-sankey-inside-tableau-desktop-filtering-a-native-sheet) · [Layer in, dashboard out](#your-tableau-or-power-bi-layer-in-a-better-one-and-a-dashboard-out)
 
 ## See what survives, before you export
 
-<img src="../images/flex-motion-what-survives.gif" width="720" alt="Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost.">
+<img src="../images/flex-motion-what-survives.gif" width="720" alt="Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
 
-**Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost.**
+**Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
 
 Studio exports native Power BI and Tableau files. Before you export, this panel lists every cue Studio draws and what becomes of it in each tool, so nothing is lost silently.
 
@@ -16,7 +16,7 @@ Built with: Studio: the export panel.
 
 Read more: [DERPYBase Studio in depth: Make your Power BI and Tableau files from it](../24-studio-in-depth.md#make-your-power-bi-and-tableau-files-from-it) · added 2026-12-01
 
-## Tableau T1: our semantic layer on your database
+## Tableau: our semantic layer on your database
 
 <img src="../images/bi-blend-metadata-on-your-database.gif" width="720" alt="Five scenes: a cold start, the semantic layer we hold, the database changing, a person approving the remap, and several facts in one data source.">
 
@@ -28,7 +28,7 @@ Built with: The module's own page, drawn from its run.
 
 Read more: [T1 · Metadata on your database (draft)](../../modules/bi-blend/README.md) · added 2026-12-02
 
-## Tableau T1b: your data source, improved
+## Tableau: your data source, improved
 
 <img src="../images/bi-improve-your-tableau-semantic-layer.gif" width="720" alt="Four scenes: a data source as many teams have it, the semantic layer we hold, plain rules, and an LLM filling the rest, with every field name kept.">
 
@@ -42,8 +42,6 @@ Read more: [T1b · Your Tableau semantic layer, improved (draft)](../../modules/
 
 ## Our Sankey inside Power BI Desktop, cross-filtering a native table
 
-> **In review, [PR 95](https://github.com/Free-William/Derpybase/pull/95).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/plugin-in-power-bi.gif" width="720" alt="Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.">
 
 **Real Power BI Desktop. A click on Emergency cuts the native table from 674,080.57 to 55,925.70, a band click to 64,633.30, ctrl-click adds Hospital stay (633,592.87), and clearing brings back 674,080.57.**
@@ -56,8 +54,6 @@ Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modul
 
 ## Our Sankey inside Tableau Desktop, filtering a native sheet
 
-> **In review, [PR 95](https://github.com/Free-William/Derpybase/pull/95).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/plugin-in-tableau.gif" width="720" alt="Real Tableau Desktop. A node click on Emergency filters the native sheet beside it from 674,081 to 55,926, a band click to 64,633, and clearing brings back 674,081.">
 
 **Real Tableau Desktop. A node click on Emergency filters the native sheet beside it from 674,081 to 55,926, a band click to 64,633, and clearing brings back 674,081.**
@@ -67,6 +63,18 @@ The DERPYBase hybrids viz extension draws the same Sankey on a Tableau worksheet
 Built with: The Tableau viz extension (modules/bi-plugin).
 
 Read more: [bi-plugin: DERPYBase charts inside Tableau and Power BI](../../modules/bi-plugin/README.md) · added 2026-12-05
+
+## Your Tableau or Power BI layer in, a better one and a dashboard out
+
+<img src="../images/bi-your-layer.gif" width="720" alt="A team's own Tableau data source is imported and shown as pictures, our layer and the plain rules are taken, a field is renamed in place, three native sheets are laid out on a dashboard, and a .twbx is saved; then the same for a Power BI model.">
+
+**A team's own Tableau data source is imported and shown as pictures, our layer and the plain rules are taken, a field is renamed in place, three native sheets are laid out on a dashboard, and a .twbx is saved; then the same for a Power BI model.**
+
+Bring the semantic layer your team already has, a Tableau .tds or a Power BI TMDL model. Its metadata becomes a model map, health meters and a before-and-after data pane; you take proposals or write your own, lay out native sheets, and save a workbook with a real Tableau dashboard or a project with a Power BI page, plus the team's own file improved in place with every name kept. Opened in Tableau Desktop 2026.3 and Power BI Desktop 2.160 by BEAST-Claude (Habitat 574): both files open and pass in Tableau and Power BI Desktop as shipped. Both tools, full clip: docs/videos/bi-your-layer.mp4.
+
+Built with: The module's own page (modules/bi-your-layer), drawn by Studio's DViz.
+
+Read more: [bi-your-layer: your semantic layer in, a better one and a dashboard out](../../modules/bi-your-layer/README.md) · added 2026-12-06
 
 ---
 

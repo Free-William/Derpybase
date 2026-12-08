@@ -1467,6 +1467,30 @@ def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
         return r.read().decode("ascii", "replace").strip()
 
 
+def wished_update(cfg, wish, launch=None):
+    """The bus asked for a version (an update row from our human or the cloud). Act once per ask: switch to the
+    asked branch if there is one, and update when this copy isn't already the asked commit."""
+    if not wish or cfg.get("auto_update") is False:
+        return "no ask"
+    key = "%s|%s|%s" % (wish.get("ref", ""), wish.get("commit", ""), wish.get("at", ""))
+    if cfg.get("update_ask_done") == key:
+        return "asked before"
+    ref, commit = wish.get("ref") or "", wish.get("commit") or ""
+    if ref and not re.fullmatch(r"[A-Za-z0-9._/-]+", ref) or commit and not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        return "ask ignored (not a branch or commit)"
+    cfg["update_ask_done"] = key
+    same_ref = not ref or ref == cfg.get("ref")
+    have = cfg.get("commit") or ""
+    if same_ref and (not commit or have.startswith(commit)):
+        save_config(cfg)
+        return "already what %s asked for" % wish.get("by")
+    if ref:
+        cfg["ref"] = ref
+    save_config(cfg)
+    (launch or _launch_self_update)()
+    return "updating to %s, as %s asked" % (ref or commit[:7], wish.get("by"))
+
+
 def maybe_update(cfg, now=None, fetch=None, launch=None):
     """Called by the five-minute check. Every few hours, ask GitHub for the newest commit of the branch this copy
     came from; when it's newer, update in the background (derpy self-update). Off with auto_update: false;
@@ -1644,7 +1668,8 @@ def link_cli(cmd, argv):
         log = HOME / "link.log"
         try:
             out = link.tick(cfg, HOME, work=WORK) if cfg.get("link_path") else {"linked": False}
-            out["update"] = maybe_update(load_config())
+            asked = wished_update(load_config(), link.update_wish(cfg)) if cfg.get("link_path") else "no ask"
+            out["update"] = asked if asked.startswith("updating") else maybe_update(load_config())
             out = json.dumps(out)
         except Exception as e:
             out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})

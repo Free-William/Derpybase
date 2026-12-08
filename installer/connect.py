@@ -253,6 +253,26 @@ def tick(cfg, derpy_home, work=None, now=None):
     return out
 
 
+def update_wish(cfg, writers=None):
+    """What the bus asks this computer to run: the newest mem:<writer>/update row from a writer allowed to ask
+    (update_from in config; our human and the cloud by default). Its body is a branch, a branch@commit, or
+    @commit, in the words the bus already has (a memory: mem_type reference, body). It can only point at this
+    repository on GitHub, and the box still checks GitHub for itself."""
+    S = sb()
+    writers = writers or cfg.get("update_from") or ["will", "cloud"]
+    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    best = None
+    for w in writers:
+        e = ents.get("mem:%s/update" % w)
+        if not e or not e.get("body", "").strip():
+            continue
+        at = e.get("_since", {}).get("body", "")
+        ref, _, commit = e["body"].strip().partition("@")
+        if best is None or at > best["at"]:
+            best = {"ref": ref.strip(), "commit": commit.strip(), "at": at, "by": w}
+    return best
+
+
 def status(cfg, now=None):
     """Every linked computer, when it last checked in, and this computer's digest of the whole link."""
     S = sb()

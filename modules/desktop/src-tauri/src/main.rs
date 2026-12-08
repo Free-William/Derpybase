@@ -89,16 +89,33 @@ fn quiet(cmd: &mut Command) -> &mut Command {
 
 /// argv with its first word swapped for the derpy we found, and {res} for the app's resource folder.
 fn command(argv: &[String], derpy: &Path, res: &Path) -> Command {
-    let words: Vec<String> = argv.iter().map(|a| a.replace("{res}", &res.to_string_lossy())).collect();
+    let res = plain_path(res);
+    let words: Vec<String> = argv.iter().map(|a| {
+        if !a.contains("{res}") { return a.clone(); }
+        let w = a.replace("{res}", &res);
+        if cfg!(windows) { w.replace('/', "\\") } else { w }
+    }).collect();
     let mut c = if words[0] == "derpy" { Command::new(derpy) } else { Command::new(&words[0]) };
     c.args(&words[1..]);
     quiet(&mut c);
     c
 }
 
-/// derpy on PATH, else where the installer puts it.
+/// Windows hands back resource paths as \\?\C:\...; PowerShell 5.1 and cmd can't open those once a
+/// forward slash is joined on (BEAST, 12-08). Strip the prefix, keep real UNC shares as \\server\share.
+fn plain_path(p: &Path) -> String {
+    let s = p.to_string_lossy().into_owned();
+    if let Some(rest) = s.strip_prefix(r"\\?\UNC\") { return format!(r"\\{rest}"); }
+    s.strip_prefix(r"\\?\").map(str::to_string).unwrap_or(s)
+}
+
+/// derpy where DERPY_HOME says, else where the installer puts it, else on PATH.
 fn find_derpy(shell: &Shell) -> Option<PathBuf> {
     let (name, known) = if cfg!(windows) { ("derpy.cmd", &shell.find.windows) } else { ("derpy", &shell.find.unix) };
+    if let Ok(h) = std::env::var("DERPY_HOME") {
+        let p = PathBuf::from(h).join("bin").join(name);
+        if p.is_file() { return Some(p); }
+    }
     let k = expand(known);
     if k.is_file() { return Some(k); }
     let path = std::env::var_os("PATH")?;

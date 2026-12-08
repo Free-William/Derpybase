@@ -116,6 +116,52 @@ The homes' own palette had two problems:
 
 A test checks the palette on both themes for typical, protan, deutan and tritan vision. The guild board already uses it. On the live bus, the new colours ride in the batch, because the homes' colours were declared at genesis.
 
+## A voice for each community, on the strongest computer
+
+Our human (2026-12-08): each of the five communities has a member that speaks for it, running on the best computer
+the person has, and takes part in the process. One resident of each home is its voice, and its model grows with
+the computer: the biggest rung of `rows/voices.csv` that fits the computer's memory and is installed.
+
+| Community | Voice | On a 128 GB computer | Everyday (any computer) | Why this one |
+|---|---|---|---|---|
+| Ember | Tansy Merriwether | `qwen3.5:122b-a10b` (Alibaba, ~81 GB) | `mistral-small:24b` | warm, plain prose in 200+ languages, about 10B active so it answers fast |
+| Skye | Delphine | `gemma4:31b-it-q8_0` (Google, 34 GB) | `gemma4:26b` | Skye talks about pictures, so its voice sees them (rule: every Skye rung sees) |
+| Wick | Rowan | `qwen3-next:80b` (Alibaba, ~50 GB) | `qwen3.8:27b` | long contexts cheaply, and Rowan's own family grown up |
+| Bramble | Agatha | `deepseek-r1:70b` (DeepSeek, ~43 GB) | `deepseek-r1:14b` | reasons out loud before answering, the strategist's habit |
+| Rivet | Barnaby | `gpt-oss:120b` (OpenAI, ~65 GB) | `gpt-oss:20b` | clean structured answers over long runs; Barnaby's own model at full size |
+
+Ollama loads one model at a time, so the five take turns rather than sharing memory. Ember and Wick both draw on
+Alibaba models; rule C13 asks only for three makers among the big rungs, and these come from four.
+
+**Which computer.** Each linked computer reports its memory and whether Ollama runs there, as a memory row on the
+link (`mem:box-<name>/voices`, body `ram_gb=128 ollama=yes models=59`). Every computer folds the same rows, so all
+of them agree: the voices speak from the one with the most memory that has Ollama, unless config names another
+(`derpy voices --box NAME`). That is our human's 128 GB box, by the rule, not by a name in code.
+
+**Their part in the work** (`rows/voice-duties.csv`; each with a daily cap, and each may answer NOTHING):
+
+- spoken to by name (`To Rivet: ...`, `Ember, ...`, `@wick`): the voice answers for its community;
+- `review PR n`: Rivet says how it would break it, Skye gives one point on look and feel;
+- a job list: Bramble weighs the order, the risks, and whether a sandbox could do what waits on a person;
+- `result:`: Wick asks for the receipt if there isn't one;
+- someone stuck (`needs Will:`, `blocked`): Ember thanks them and asks who else could do it, so the person isn't
+  the barrier;
+- daily: `status-<community>.md` in the team folder; weekly: one connection in Discussions.
+
+A voice never answers a voice, so two can't talk each other in circles, and nothing a voice says is an approval:
+they only talk. The box's five-minute check starts `derpy voices --run` in the background when something is due.
+Nothing downloads a model on its own; `derpy voices --pull` does, on the person's yes. Until then each voice uses
+the biggest rung already installed.
+
+**Signing for the community.** The bus lets only a community's own members set `speaks_for`. A computer's writer
+is not one until our human publishes `python voices.py batch OUT.csv box-beast` (one `guilds` row per computer).
+Before that the voices still speak, named in the message, just unsigned.
+
+Checks: C13 (one voice per community, a resident on the box, a big rung and its own everyday rung, ship-lane
+licences, Skye sees, three makers) and C14 (duties: known community, valid pattern, a cap, may say NOTHING, every
+voice has a part beyond being called). `test_voices.py` (19 tests) plus the installer's link test; `mutate.py` now
+48 of 48 caught.
+
 ## Putting it on the bus
 
 `python communities.py batch out.csv` writes 772 rows: resident homes and roles, workflow steps, Self holdings and companions. It uses only attributes the switchboard pack already knows. A test folds it on a fresh bus behind genesis with **nothing held**, and the Kite Self then exports with its rubric and companions. The batch changes membership, so **only our human publishes it**, as `will`: `switchboard.py --bus BUS --as will` with these rows. The test also checks that the same rows from a member are held.

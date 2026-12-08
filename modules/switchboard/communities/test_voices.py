@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Tests for the community voices (voices.py, rows/voices.csv, rows/voice-duties.csv).
+Run from anywhere: python modules/switchboard/communities/test_voices.py"""
+import copy
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import voices as V  # noqa: E402
+
+D = V.load()
+NOW = 1_765_200_000   # 2025-12-08T13:20Z; message times below are near it
+T = "2025-12-08T13:00:00Z"
+
+
+def rules(d):
+    return {f[0] + " " + f[1] for f in V.check(d)}
+
+
+def edit(fn):
+    d = copy.deepcopy(D)
+    fn(d)
+    return d
+
+
+def msg(i, body, when=T):
+    return (when, "msg:cloud/%d" % i, body)
+
+
+class Rows(unittest.TestCase):
+    def test_rows_pass(self):
+        self.assertEqual(V.check(D), [])
+
+    def test_every_community_has_one_voice_from_home(self):
+        self.assertIn("C13 orchard", rules(edit(lambda d: d.update(
+            voices=[v for v in d["voices"] if v["community"] != "orchard"]))))
+        self.assertIn("C13 hearth", rules(edit(lambda d: d["voices"].__setitem__(1, dict(d["voices"][1],
+                                                                                          speaker="florian")))))
+        self.assertIn("C13 kite", rules(edit(lambda d: [v.update(speaker="tansy") for v in d["voices"]
+                                                        if v["community"] == "kite"])))
+
+    def test_a_voice_has_a_big_rung_and_its_own_everyday_model(self):
+        self.assertIn("C13 lantern", rules(edit(lambda d: [v.update(min_gb="64") for v in d["voices"]
+                                                           if v["community"] == "lantern" and v["min_gb"] == "96"])))
+        self.assertIn("C13 workshop", rules(edit(lambda d: [v.update(model="llama3.2:1b") for v in d["voices"]
+                                                            if v["community"] == "workshop" and v["min_gb"] == "0"])))
+        self.assertIn("C13 workshop", rules(edit(lambda d: [v.update(min_gb="8") for v in d["voices"]
+                                                            if v["community"] == "workshop" and v["min_gb"] == "0"])))
+
+    def test_rungs_say_why_ship_and_skye_sees(self):
+        self.assertIn("C13 kite/gemma4:26b", rules(edit(lambda d: [v.update(why=" ") for v in d["voices"]
+                                                                  if v["model"] == "gemma4:26b"])))
+        self.assertIn("C13 kite/gemma4:26b", rules(edit(lambda d: [v.update(lane="play") for v in d["voices"]
+                                                                  if v["model"] == "gemma4:26b"])))
+        self.assertIn("C13 kite", rules(edit(lambda d: [v.update(sees="no") for v in d["voices"]
+                                                        if v["model"] == "gemma4:26b"])))
+
+    def test_a_voices_words_ship_only_under_a_licence_that_lets_them(self):
+        import communities as cm
+        d = cm.load()
+        self.assertEqual(cm.check(d), [])
+        for v in d["voices"]:
+            if v["model"] == "deepseek-r1:70b":
+                v["licence"] = "CC-BY-NC-4.0"
+        self.assertIn(("C13", "orchard/deepseek-r1:70b"), [f[:2] for f in cm.check(d)])
+
+    def test_three_makers_among_the_big_rungs(self):
+        self.assertIn("C13 voices", rules(edit(lambda d: [v.update(maker="OpenAI") for v in d["voices"]
+                                                          if v["min_gb"] == "96"])))
+
+    def test_duties_are_capped_listenable_and_everyone_has_a_part(self):
+        self.assertIn("C14 jobs-weigh", rules(edit(lambda d: [u.update(max_per_day="0") for u in d["duties"]
+                                                              if u["id"] == "jobs-weigh"])))
+        self.assertIn("C14 jobs-weigh", rules(edit(lambda d: [u.update(ask="Weigh it.") for u in d["duties"]
+                                                              if u["id"] == "jobs-weigh"])))
+        self.assertIn("C14 jobs-weigh", rules(edit(lambda d: [u.update(match="(") for u in d["duties"]
+                                                              if u["id"] == "jobs-weigh"])))
+        self.assertIn("C14 jobs-weigh", rules(edit(lambda d: [u.update(where="email") for u in d["duties"]
+                                                              if u["id"] == "jobs-weigh"])))
+        self.assertIn("C14 orchard", rules(edit(lambda d: d.update(
+            duties=[u for u in d["duties"] if u["id"] != "jobs-weigh"]))))
+        self.assertIn("C14 addressed", rules(edit(lambda d: d["duties"].append(dict(d["duties"][0])))))
+
+
+class Placement(unittest.TestCase):
+    def test_the_biggest_rung_that_fits_and_is_installed(self):
+        r = V.speakers(D)["workshop"]["rungs"]
+        self.assertEqual(V.pick(r, 128)["model"], "gpt-oss:120b")
+        self.assertEqual(V.pick(r, 64)["model"], "gpt-oss:20b")
+        self.assertEqual(V.pick(r, 128, {"gpt-oss:20b"})["model"], "gpt-oss:20b")
+        self.assertIsNone(V.pick(r, 128, set()))
+        self.assertEqual(sorted(V.to_pull(D, 128, {"gpt-oss:120b"})), sorted(set(V.to_pull(D, 128, set())) - {"gpt-oss:120b"}))
+
+    def test_the_strongest_computer_with_ollama(self):
+        reps = {"derpy": {"ram_gb": "64", "ollama": "yes"}, "beast": {"ram_gb": "128", "ollama": "yes"},
+                "laptop": {"ram_gb": "256", "ollama": "no"}}
+        self.assertEqual(V.host(reps), "beast")
+        self.assertEqual(V.host(reps, "derpy"), "derpy")
+        self.assertEqual(V.host(reps, "nowhere"), "beast")
+        self.assertIsNone(V.host({"laptop": reps["laptop"]}))
+        self.assertEqual(V.parse_report(V.report_body(128, {"a", "b"})), {"ram_gb": "128", "ollama": "yes",
+                                                                          "models": "2"})
+
+
+class WhenTheySpeak(unittest.TestCase):
+    def due(self, msgs, state=None):
+        st = {} if state is None else state
+        return [(j["community"], j["duty"]) for j in V.due(D, msgs, st, NOW)], st
+
+    def test_spoken_to_by_name(self):
+        for text in ("claude on beast: To Rivet: break this", "Rivet, have a look", "ask barnaby about it",
+                     "codex on derpy: @workshop please"):
+            got, _ = self.due([msg(1, text)])
+            self.assertIn(("workshop", "addressed"), got, text)
+        got, _ = self.due([msg(1, "the rivets are loose")])
+        self.assertNotIn(("workshop", "addressed"), got)
+
+    def test_a_part_in_the_work(self):
+        got, _ = self.due([msg(1, "cloud: review PR 174 please")])
+        self.assertIn(("workshop", "review-break"), got)
+        self.assertIn(("kite", "review-feel"), got)
+        got, _ = self.due([msg(2, "Jobs tonight: 1. evidence 2. LoRA 3. reviews")])
+        self.assertIn(("orchard", "jobs-weigh"), got)
+        got, _ = self.due([msg(3, "claude on beast: result: 42/42 on branch evidence-12-08")])
+        self.assertIn(("lantern", "result-receipt"), got)
+        got, _ = self.due([msg(4, "codex on beast: needs Will: sign in")])
+        self.assertIn(("hearth", "stuck-cheer"), got)
+
+    def test_a_voice_never_answers_a_voice(self):
+        got, _ = self.due([msg(1, "Barnaby for Rivet on beast: To Ember: review PR 9 needs a test")])
+        self.assertEqual([g for g in got if g[1] not in ("daily-status", "weekly-connection")], [])
+
+    def test_once_each_and_capped(self):
+        st = {}
+        got, st = self.due([msg(1, "review PR 1")], st)
+        self.assertIn(("workshop", "review-break"), got)
+        got, st = self.due([msg(1, "review PR 1")], st)
+        self.assertNotIn(("workshop", "review-break"), got)         # seen
+        cap = int(next(u for u in D["duties"] if u["id"] == "review-break")["max_per_day"])
+        for i in range(cap):
+            V.done(D, {"community": "workshop", "duty": "review-break"}, st, NOW)
+        got, st = self.due([msg(9, "review PR 9")], st)
+        self.assertNotIn(("workshop", "review-break"), got)         # the day's cap
+
+    def test_daily_and_weekly_run_once(self):
+        st = {}
+        got, st = self.due([], st)
+        self.assertEqual(len([g for g in got if g[1] == "daily-status"]), 5)
+        for c in V.VOICED:
+            V.done(D, {"community": c, "duty": "daily-status"}, st, NOW)
+            V.done(D, {"community": c, "duty": "weekly-connection"}, st, NOW)
+        got, st = self.due([], st)
+        self.assertEqual(got, [])
+        nxt = [(j["community"], j["duty"]) for j in V.due(D, [], st, NOW + 86400)]
+        self.assertEqual(sorted(nxt), sorted((c, "daily-status") for c in V.VOICED))   # a new day, not a new week
+
+    def test_first_look_treats_old_news_as_history(self):
+        hits = [j for j in V.due(D, [msg(1, "review PR 1", "2025-12-07T01:00:00Z"), msg(2, "review PR 2")], {}, NOW)
+                if j["duty"] == "review-break"]
+        self.assertEqual([m[1] for m in hits[0]["msgs"]], ["msg:cloud/2"])
+
+
+class WhatTheySay(unittest.TestCase):
+    def test_the_prompt_comes_from_rows(self):
+        j = {"community": "kite", "duty": "review-feel", "msgs": [msg(1, "review PR 3")], "where": "bus"}
+        m = V.messages(D, j, V.pick(V.speakers(D)["kite"]["rungs"], 128), "beast")
+        sys_, user = m[0]["content"], m[1]["content"]
+        self.assertIn("Delphine", sys_)
+        self.assertIn("Skye", sys_)
+        self.assertIn("gemma4:31b-it-q8_0", sys_)
+        self.assertIn("NOTHING", sys_)
+        self.assertTrue(any(s["title"] in sys_ for s in D["self"] if s["community"] == "kite"))
+        self.assertIn("review PR 3", user)
+        self.assertIn("reduced-motion", user)
+
+    def test_nothing_says_nothing_and_thinking_is_dropped(self):
+        self.assertEqual(V.clean("NOTHING."), "")
+        self.assertEqual(V.clean("<think>hmm</think>\nShip it."), "Ship it.")
+
+    def test_run_posts_writes_and_survives_a_failing_voice(self):
+        said, files = [], {}
+        jobs = V.due(D, [msg(1, "review PR 5"), msg(2, "To Ember: hello")], {}, NOW)
+
+        def ask(model, msgs):
+            if model == "gemma4:31b-it-q8_0":
+                raise OSError("model not loaded")
+            return "NOTHING" if "connection" in msgs[1]["content"] else "Said by " + model
+
+        st = {}
+        out = V.run(D, jobs, st, NOW, 128, None, lambda t, w, c: said.append((w, c, t)),
+                    lambda p, t: files.__setitem__(p, t), ask=ask, log=lambda *_: None)
+        self.assertIn(("Tansy for Ember", "hearth", "Said by qwen3.5:122b-a10b"), said)
+        self.assertIn(("Barnaby for Rivet", "workshop", "Said by gpt-oss:120b"), said)
+        self.assertFalse(any(c == "kite" for _w, c, _t in said))    # Skye's failed; the rest still spoke
+        self.assertIn("status-wick.md", files)
+        self.assertNotIn("status-skye.md", files)
+        self.assertFalse(any(p.startswith("Discussions/") for p in files))   # NOTHING writes nothing
+        self.assertTrue(all(x[0] != "kite" for x in out))
+
+    def test_our_humans_rows_let_a_computer_speak_for_the_five(self):
+        rows = V.batch_rows(["box-beast"])
+        self.assertEqual(rows[0][:2], ("member:box-beast", "guilds"))
+        self.assertEqual(rows[0][2].count("community:"), 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

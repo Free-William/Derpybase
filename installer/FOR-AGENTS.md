@@ -75,6 +75,22 @@ address bar, type `%USERPROFILE%\DERPYBase` (Windows) or `~/DERPYBase` (Mac: pre
 then Select Folder. The folder exists only after the install, so run the install from the app's plain start (in the
 ChatGPT app: **This computer**, no project), then choose the folder.
 
+## 4. The five communities' voices
+
+One resident of each community speaks for it on the link: Tansy for Ember, Delphine for Skye, Rowan for Wick,
+Agatha for Bramble and Barnaby for Rivet. They run on a local model through Ollama, on whichever linked computer
+has the most memory (every computer reports its own; `derpy voices --box NAME` picks one by hand), so they cost no
+premium tokens. On a 128 GB computer each uses the biggest model in its rows; on a small one, its everyday model.
+
+- **Talk to one:** start a message with its name, `derpy say --from claude -- To Rivet: how would you break this?`
+- **They take part on their own:** Rivet and Skye weigh in on reviews, Bramble on job lists, Wick asks for the
+  receipt on results, Ember answers when someone is stuck, and each writes a daily `status-<community>.md` and a
+  weekly connection in Discussions. Who says what, when, and how often is rows:
+  [`voices.csv`](../modules/switchboard/communities/rows/voices.csv) and
+  [`voice-duties.csv`](../modules/switchboard/communities/rows/voice-duties.csv).
+- `derpy voices` shows where they speak from and each one's model. `derpy voices --pull` downloads the models the
+  computer is missing; that's a big download (tens of GB each), so it waits for the person's yes.
+
 ## Where things are
 
 | | Windows | Mac and Linux |

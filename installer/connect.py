@@ -253,6 +253,8 @@ def tick(cfg, derpy_home, work=None, now=None):
         out["team"] = team_sync(cfg, work)   # answers from agents that couldn't post themselves
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
+    if work:
+        out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
     return out
 
 
@@ -469,6 +471,8 @@ def _send(cfg, derpy_home, item, now=None):
     who = "%s on %s" % (sender, cfg["link_name"]) if sender else cfg["link_name"]
     to = ("member:" + to) if to and not to.startswith(("member:", "community:")) else to
     kw = {"to": to} if to.startswith("member:") else ({"community": to} if to else {})
+    if item.get("speaks_for"):          # a community's voice, signed for it where our human lets this writer
+        kw["speaks_for"] = item["speaks_for"]
     return S.say(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "%s: %s" % (who, item["text"]),
                  state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now), **kw)
 
@@ -896,7 +900,10 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   "4. Stay within the owner's risk policy: no pushes, no installs outside this container, nothing "
                   "sent outside the project except your final message.",
                   "5. Only a job that truly needs a desktop app (Tableau, Power BI, a browser you can see) goes "
-                  "back as `needs an interactive session: <job>`.", ""]
+                  "back as `needs an interactive session: <job>`.",
+                  "6. Messages signed '<name> for Ember/Skye/Wick/Bramble/Rivet' are the communities' voices: weigh "
+                  "what they say. To ask one, start your final message with 'To Rivet:' (or the community you mean).",
+                  ""]
         return "\n".join(lines)
     lines += ["", "## What to do", "",
               "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
@@ -912,7 +919,11 @@ def wake_note(app, cfg, work, new, repo, row=None):
               "If a job needs a desktop app (Tableau, Power BI, a browser) or a refused command, don't try: say "
               "`needs an interactive session: <job>` with --from %s, and leave it for a person to open one. Python, "
               "Node and other tools run through `derpy sandbox py-node ...` (add --net to fetch packages)." % app,
-              "8. If your sandbox won't let you run derpy at all, your final message is posted on the link for you, "
+              "8. Messages signed '<name> for Ember/Skye/Wick/Bramble/Rivet' are the five communities' voices (local "
+              "models on the strongest computer): weigh what they say, and ask one with `derpy say --from %s -- "
+              "To Rivet: ...` when its community's eye would help (Rivet breaks things, Skye looks at the feel, Wick "
+              "checks receipts, Bramble weighs order and risk, Ember notices who's stuck)." % app,
+              "9. If your sandbox won't let you run derpy at all, your final message is posted on the link for you, "
               "signed with your name: make it exactly what you'd say there, or the single word NOTHING. If you "
               "already posted with derpy say, end with NOTHING.",
               ""]
@@ -990,3 +1001,130 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         woke.append(app)
     state_p.write_text(json.dumps(state), "utf-8")
     return woke
+
+
+# ---------------------------------------------------------------------------- the five communities' voices
+
+def voices_mod():
+    """The voices' rows and logic live with the communities (modules/switchboard/communities/voices.py)."""
+    p = str(REPO / "modules" / "switchboard" / "communities")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import voices
+    return voices
+
+
+def voices_reports(cfg):
+    """{box name: report} from every computer's mem:<writer>/voices row on the link."""
+    S, V = sb(), voices_mod()
+    out = {}
+    for eid, e in S.current(S.fold(S.FolderBus(cfg["link_path"]).entries())).items():
+        m = re.fullmatch(r"mem:box-([\w-]+)/voices", eid)
+        if m and e.get("body"):
+            out[m.group(1)] = V.parse_report(e["body"])
+    return out
+
+
+def voices_report(cfg, derpy_home, now=None, ram=None, installed=False):
+    """Tell the link how much memory this computer has and whether Ollama runs here, when it changes (or once
+    a day), so every computer agrees which one is strongest. Returns the report."""
+    S, V = sb(), voices_mod()
+    t = now if now is not None else time.time()
+    ram = V.memory_gb() if ram is None else ram
+    installed = V.ollama_models() if installed is False else installed
+    body = V.report_body(ram, installed)
+    p = Path(derpy_home) / "voices.json"
+    st = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    if st.get("reported") != body or t - st.get("reported_at", 0) > 86400:
+        S.remember(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "voices", body, mem_type="reference",
+                   description="this computer's memory and Ollama, for placing the community voices",
+                   state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now))
+        st.update(reported=body, reported_at=t)
+        p.write_text(json.dumps(st), "utf-8")
+    return V.parse_report(body)
+
+
+def voices_where(cfg, derpy_home, now=None, ram=None, installed=False):
+    """(host box name or None, this computer's report)."""
+    me = voices_report(cfg, derpy_home, now=now, ram=ram, installed=installed)
+    reports = voices_reports(cfg)
+    reports[cfg["link_name"]] = me
+    return voices_mod().host(reports, cfg.get("voices_box", "")), me
+
+
+def voices_tick(cfg, derpy_home, work, now=None, resting=False, launch=True):
+    """Each check: report this computer, and if it's the voices' computer and there's something for them,
+    start `derpy voices --run` in the background (one at a time). Off with `derpy voices off`."""
+    if cfg.get("voices") == "off":
+        return "off"
+    try:
+        where, me = voices_where(cfg, derpy_home, now=now)
+    except OSError as e:
+        return "can't reach the link: %s" % e
+    if where != cfg["link_name"]:
+        return "they speak from %s" % where if where else "no computer with Ollama has reported yet"
+    if resting:
+        return "resting"
+    p = Path(derpy_home) / "voices.json"
+    st = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    if st.get("pid") and _alive(st["pid"]):
+        return "still speaking"
+    V = voices_mod()
+    t = now if now is not None else time.time()
+    probe = json.loads(json.dumps(st))         # a dry look: the run itself takes the jobs
+    jobs = V.due(V.load(), inbox(cfg, last=200), probe, t)
+    if not jobs:
+        if "seen" not in st:                   # first look: keep the baseline so history isn't news later
+            st["seen"] = probe["seen"]
+            p.write_text(json.dumps(st), "utf-8")
+        return "nothing for them"
+    if launch:
+        log = open(Path(derpy_home) / "voices.log", "ab")
+        kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
+        st["pid"] = subprocess.Popen([sys.executable, str(HERE / "derpy.py"), "voices", "--run"], cwd=str(work),
+                                     stdin=subprocess.DEVNULL, stdout=log, stderr=log, **kw).pid
+        p.write_text(json.dumps(st), "utf-8")
+    return "speaking: %s" % ", ".join("%s/%s" % (j["community"], j["duty"]) for j in jobs)
+
+
+def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=False, log=print):
+    """Do what's due now, in the foreground: each voice answers with the biggest model this computer has for it.
+    Posts on the link (signed for the community where our human lets this writer) and leaves status and
+    discussion files in WORK/team-out for the team folder."""
+    S, V = sb(), voices_mod()
+    t = now if now is not None else time.time()
+    d = V.load()
+    ram = V.memory_gb() if ram is None else ram
+    installed = V.ollama_models() if installed is False else installed
+    if installed is None:
+        log("voices: Ollama isn't running on this computer")
+        return []
+    p = Path(derpy_home) / "voices.json"
+    st = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    jobs = V.due(d, inbox(cfg, last=200), st, t)
+    st["pid"] = os.getpid()
+    p.write_text(json.dumps(st), "utf-8")      # seen is saved first, so a crash never repeats a reply forever
+    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    mine = ents.get("member:" + cfg["link_writer"], {})
+
+    def speak(text, who, community):
+        c = "community:" + community
+        item = {"text": text, "sender": who, "at": S.utc(now),
+                "speaks_for": c if S.belongs(mine, c, ents) else ""}
+        box = Path(work) / "link-outbox"
+        box.mkdir(parents=True, exist_ok=True)
+        (box / ("%020d-voice.json" % time.time_ns())).write_text(json.dumps(item), "utf-8")
+        flush(cfg, derpy_home, work, now=now)
+
+    def leave(rel, text):
+        f = Path(work) / "team-out" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, "utf-8")
+
+    try:
+        said = V.run(d, jobs, st, t, ram, installed, speak, leave, ask=ask or V.chat, box=cfg.get("link_name", ""),
+                     log=log)
+    finally:
+        st["pid"] = None
+        p.write_text(json.dumps(st), "utf-8")
+    return said

@@ -382,6 +382,31 @@ class Link(unittest.TestCase):
         self.assertEqual((got["ref"], got["by"]), ("grandma-gate", w))
         self.assertIsNone(self.c.update_wish(a))            # only our human and the cloud, by default
 
+    def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
+        a = self.join("a", "beast")
+        cloud = ("2026-12-08T07:00:00Z", "msg:cloud/36", "claude on beast: please take job 6")
+        mine = ("2026-12-08T07:01:00Z", "msg:%s/9" % a["link_writer"], "claude on beast: taking job 6")
+        self.assertFalse(self.c.own(a, "claude", cloud))
+        self.assertTrue(self.c.own(a, "claude", mine))
+        self.assertFalse(self.c.own(a, "codex", mine))
+
+    def test_a_read_only_agents_last_message_is_posted_for_it(self):
+        a = self.join("a", "beast")
+        work = self.d / "wr"
+        work.mkdir()
+        d = self.d / "a" / "wake-replies"
+        d.mkdir()
+        (d / "codex-100.txt").write_text("I read the job list; job 4 needs a person with Tableau.\n")
+        (d / "codex-200.txt").write_text("NOTHING")
+        self.assertEqual(self.c.post_replies(a, self.d / "a", work, alive=lambda pid: False), ["codex"])
+        self.assertEqual(list(d.iterdir()), [])
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertIn("codex on beast: I read the job list; job 4 needs a person with Tableau.", bodies)
+        self.assertEqual(sum("NOTHING" in b for b in bodies), 0)
+        rows = {r["app"]: r for r in self.c.runners()}
+        cmd = self.c.launch_args(rows["codex"], "codex", "news", "codex", reply=d / "codex-1.txt")
+        self.assertEqual(cmd[cmd.index("--output-last-message") + 1], str(d / "codex-1.txt"))
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

@@ -417,7 +417,7 @@ class Link(unittest.TestCase):
         real = self.c._expand
         with mock.patch.object(self.c, "_expand", side_effect=lambda p: [str(auth)] if "auth.json" in p else real(p)):
             cmd = self.c.launch_args(row, "docker", "# news", "codex", reply="/work/.sandbox/replies/codex-1.txt")
-        i = cmd.index("node:22-slim")
+        i = cmd.index("node:22")
         head, tail = cmd[:i], cmd[i + 1:]
         mounts = [head[j + 1] for j, a in enumerate(head) if a == "-v"]
         self.assertEqual(mounts, ["%s:/work" % self.d.resolve(), "%s:/work/.sandbox/codex-home/auth.json:ro" % auth])
@@ -427,6 +427,16 @@ class Link(unittest.TestCase):
         self.assertIn("--dangerously-bypass-approvals-and-sandbox", tail)
         with self.assertRaises(SystemExit):
             self.c.sandbox_cmd(["--with", "/etc/passwd", "alpine"], self.d)
+
+    def test_a_sandboxed_agents_wake_note_doesnt_send_it_looking_for_derpy(self):
+        a = self.join("a", "beast")
+        new = [("2026-12-08T15:40:00Z", "msg:cloud/40", "codex on beast: review PR 174")]
+        row = next(r for r in self.c.runners(retired=True) if r["app"] == "codex" and r["launch"])
+        boxed = self.c.wake_note("codex", a, self.d, new, REPO, row)
+        self.assertIn("isn't available in here", boxed)
+        self.assertIn("counts as claimed", boxed)
+        self.assertNotIn("derpy say --from", boxed)
+        self.assertIn("derpy say --from", self.c.wake_note("codex", a, self.d, new, REPO))
 
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:

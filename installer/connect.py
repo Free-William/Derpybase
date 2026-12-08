@@ -726,7 +726,7 @@ def _alive(pid):
         return False
 
 
-def wake_note(app, cfg, work, new, repo):
+def wake_note(app, cfg, work, new, repo, row=None):
     lines = ["# You were woken by this computer's DERPYBase", "",
              "Nobody typed to you: the link's five-minute check started you because there are new messages. "
              "Read AGENTS.md in this folder first if you haven't this session.", "",
@@ -735,6 +735,22 @@ def wake_note(app, cfg, work, new, repo):
     if len(new) > len(shown):
         lines.append("- (%d older ones: `derpy inbox 50`)" % (len(new) - len(shown)))
     lines += ["- %s  %s" % (when, body if len(body) <= 600 else body[:600] + " ...") for when, _mid, body in shown]
+    if row and (row.get("launch") or "").startswith("sandbox:"):
+        lines += ["", "## What to do (you're inside a throwaway container)", "",
+                  "1. `derpy` isn't available in here, so don't look for it, and don't give up because of it. The "
+                  "lines above are your assignment: whatever is addressed to you (%s, %s on %s, or box:%s) counts as "
+                  "claimed by you. Ignore the rest." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
+                  "2. Work in /work (this computer's workspace; nothing else of the computer is here). The network "
+                  "is on: clone what you need with git into /work/.sandbox/repos/ (for example "
+                  "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely; never push.",
+                  "3. Your final message is posted on the link for you, signed `%s on %s`: make it the result "
+                  "itself (findings, verdicts, and where any file you wrote is, under /work). If nothing needs "
+                  "you, end with the single word NOTHING." % (app, cfg.get("link_name", "")),
+                  "4. Stay within the owner's risk policy: no pushes, no installs outside this container, nothing "
+                  "sent outside the project except your final message.",
+                  "5. Only a job that truly needs a desktop app (Tableau, Power BI, a browser you can see) goes "
+                  "back as `needs an interactive session: <job>`.", ""]
+        return "\n".join(lines)
     lines += ["", "## What to do", "",
               "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
               % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
@@ -802,7 +818,7 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
     woke = []
     for r, exe, new in plan:
         app = r["app"]
-        note = wake_note(app, cfg, work, new, repo)
+        note = wake_note(app, cfg, work, new, repo, r)
         (Path(work) / ("WAKE-%s.md" % app)).write_text(note, "utf-8")
         name = "%s-%d.txt" % (app, int(t))
         if (r.get("launch") or "").startswith("sandbox:"):     # the container sees only the workspace

@@ -248,6 +248,8 @@ def tick(cfg, derpy_home, work=None, now=None):
         flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
     bus = S.FolderBus(cfg["link_path"])
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+    if work:
+        out["replied"] = post_replies(cfg, derpy_home, work)   # answers from agents that couldn't post themselves
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     return out
@@ -473,7 +475,7 @@ def allow_list(app, path=None):
         return [r["rule"] for r in csv.DictReader(fh) if r["app"] == app]
 
 
-def launch_args(row, exe, note, app):
+def launch_args(row, exe, note, app, reply=""):
     """The headless command. The wake note goes in the prompt itself, so an agent whose sandbox refuses even
     to read a file still sees its news; a .cmd launcher can't carry line breaks, so it gets the file pointer."""
     script = os.name == "nt" and exe.lower().endswith((".cmd", ".bat"))
@@ -483,7 +485,7 @@ def launch_args(row, exe, note, app):
         if a == "{allow}":
             out += allow_list(app)
         else:
-            out.append(a.replace("{prompt}", prompt))
+            out.append(a.replace("{prompt}", prompt).replace("{reply}", str(reply)))
     return (["cmd", "/c", exe] if script else [exe]) + out
 
 
@@ -605,6 +607,14 @@ def open_sign_in(row, launch=True):
     return args
 
 
+def own(cfg, app, msg):
+    """This agent's own words: written by this computer's writer AND signed with its --from. A message from the
+    cloud that starts "claude on beast: ..." is addressed to it, not by it."""
+    _when, mid, body = msg
+    return mid.startswith("msg:%s/" % cfg.get("link_writer", "")) and \
+        body.lower().startswith(("%s on %s:" % (app, cfg.get("link_name", ""))).lower())
+
+
 def wake_plan(cfg, derpy_home, now=None, rows=None):
     """Which agents to wake this check, and with which new messages. An app wakes when the link has messages it
     hasn't been shown that it didn't write itself, it isn't still running from last time, and it's under its
@@ -629,8 +639,7 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             if len(old) < len(msgs):
                 state_p.write_text(json.dumps(state), "utf-8")
                 st, seen = state[app], set(old)
-                new = [m for m in msgs if m[1] not in seen and not m[2].lower().startswith(
-                    ("%s on %s:" % (app, cfg.get("link_name", ""))).lower())]
+                new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
                 if new:
                     plan.append((r, exe, new))
                 continue
@@ -638,8 +647,7 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         st = state[app]
         seen = set(st.get("seen", []))
-        mine = "%s on %s:" % (app, cfg.get("link_name", ""))
-        new = [m for m in msgs if m[1] not in seen and not m[2].lower().startswith(mine.lower())]
+        new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
         if not new:
             continue
         pid = st.get("pid")
@@ -686,8 +694,35 @@ def wake_note(app, cfg, work, new, repo):
               "If a job needs a desktop app (Tableau, Power BI, a browser) or a refused command, don't try: say "
               "`needs an interactive session: <job>` with --from %s, and leave it for a person to open one. Python, "
               "Node and other tools run through `derpy sandbox py-node ...` (add --net to fetch packages)." % app,
+              "8. If your sandbox won't let you run derpy at all, your final message is posted on the link for you, "
+              "signed with your name: make it exactly what you'd say there, or the single word NOTHING. If you "
+              "already posted with derpy say, end with NOTHING.",
               ""]
     return "\n".join(lines)
+
+
+def post_replies(cfg, derpy_home, work, alive=None):
+    """An agent whose sandbox can't run derpy (Codex on Windows runs read-only) still answers: its runner row
+    writes its last message to wake-replies, and the next check posts it for it, signed with its name. A reply
+    of NOTHING posts nothing. Returns the apps whose replies went out."""
+    d = Path(derpy_home) / "wake-replies"
+    if not d.is_dir():
+        return []
+    state_p = Path(derpy_home) / "agent-wake.json"
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    alive = alive or _alive
+    posted = []
+    for f in sorted(d.glob("*.txt")):
+        app = f.stem.rsplit("-", 1)[0]
+        pid = state.get(app, {}).get("pid")
+        if pid and f.stem == "%s-%s" % (app, state.get(app, {}).get("reply_of", "")) and alive(pid):
+            continue                                       # still working: it writes the file when it ends
+        text = f.read_text("utf-8", "replace").strip()
+        f.unlink()
+        if text and text.upper().strip(" .") != "NOTHING":
+            say(cfg, derpy_home, text[:4000], sender=app, work=work)
+            posted.append(app)
+    return posted
 
 
 def wake_env(derpy_home, base=None):
@@ -714,7 +749,9 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         app = r["app"]
         note = wake_note(app, cfg, work, new, repo)
         (Path(work) / ("WAKE-%s.md" % app)).write_text(note, "utf-8")
-        cmd = launch_args(r, exe, note, app)
+        reply = Path(derpy_home) / "wake-replies" / ("%s-%d.txt" % (app, int(t)))
+        reply.parent.mkdir(parents=True, exist_ok=True)
+        cmd = launch_args(r, exe, note, app, reply)
         pid = None
         if launch:
             log = open(Path(derpy_home) / ("wake-%s.log" % app), "ab")
@@ -725,6 +762,7 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new})
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
         st["pid"] = pid
+        st["reply_of"] = int(t)
         woke.append(app)
     state_p.write_text(json.dumps(state), "utf-8")
     return woke

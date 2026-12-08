@@ -7,6 +7,11 @@ window,min,,960x640,smallest size
 home,command,,derpy home --no-open,starts Derpy Home without a browser (reuses one already running)
 home,wait_seconds,,20,how long to wait for Home's port before showing help
 home,bring_in,,derpy bring-in,a double-clicked file is handed to this (path appended)
+home,find_unix,,~/.local/bin/derpy,where the installer puts derpy when it isn't on PATH yet
+home,find_windows,,%LOCALAPPDATA%/DERPYBase/bin/derpy.cmd,
+setup,unix,,sh {res}/setup/install.sh --yes --no-open,first run with no derpy anywhere: the normal installer from inside the app
+setup,windows,,powershell -NoProfile -ExecutionPolicy Bypass -File {res}/setup/install.ps1 -Yes -NoOpen,
+setup,wait_seconds,,900,uv + Python + packages on a slow line
 menu,File/See your data in Studio,See your data in Studio,go:/studio/,
 menu,File/Open my workspace,Open my workspace folder,api:/api/reveal,POSTs to Home with its token; Home opens the folder
 menu,File/Quit,Quit,os:quit,

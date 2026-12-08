@@ -1607,6 +1607,34 @@ def sandbox_cli(argv):
     return subprocess.call(cmd)
 
 
+def push_cli(argv):
+    """derpy push --from AGENT BRANCH: push the current clone's HEAD to one of that agent's own branches on this
+    computer, as push-rules.csv allows (box/<agent>-<box>/...). The one door to pushing, so a headless agent's
+    allow list needs only `derpy *`, whatever shell it uses, and nothing can reach master."""
+    sender, branch = "", ""
+    while argv:
+        w = argv.pop(0)
+        if w == "--from" and argv:
+            sender = argv.pop(0)
+        else:
+            branch = w
+    cfg = load_config()
+    box = cfg.get("link_name", "")
+    with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
+        prefixes = [r["branch_prefix"] for r in csv.DictReader(fh) if r["agent"] == sender and r["box"] == box]
+    if not prefixes:
+        raise SystemExit("no push rule for %s on %s (push-rules.csv); hand the work over as a patch in "
+                         "team-out/Process/handoffs/ instead" % (sender or "?", box or "this computer"))
+    if branch and not any(branch.startswith(p) for p in prefixes):
+        branch = prefixes[0] + branch.split("/")[-1]
+    if not branch or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch) or ".." in branch:
+        raise SystemExit("derpy push --from %s NAME   (pushes HEAD to %sNAME)" % (sender, prefixes[0]))
+    rc = subprocess.call(["git", "push", "origin", "HEAD:refs/heads/" + branch])
+    if rc == 0:
+        ok("pushed to %s" % branch)
+    return rc
+
+
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
@@ -1790,6 +1818,8 @@ def main(argv=None):
         return self_update()
     if cmd == "sandbox":
         return sandbox_cli(argv)
+    if cmd == "push":
+        return push_cli(argv)
     if cmd == "stop":
         return stop_background()
     if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox"):

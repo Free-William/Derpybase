@@ -61,7 +61,7 @@ MUTANTS = [
     (VO, 'now - _parse(m[0]) > FIRST_LOOK]', 'False]'),
     (VO, '        return ""\n    for r in rules:', '        pass\n    for r in rules:'),
     (VO, "except Exception as e:  # one voice failing", "except ZeroDivisionError as e:  # one voice failing"),
-    (VO, 'if r["min_gb"] and float(r.get("size_gb") or 0) > 0.85 * r["min_gb"]:', "if False:"),
+    (VO, 'if r["min_gb"] and float(r.get("size_gb") or 0) > FIT * r["min_gb"]:', "if False:"),
     (VO, "return want, need, free - need >= KEEP_FREE_GB", "return want, need, True"),
     (VO, "        for r in ladder:            # a rung that fails", "        for r in ladder[:1]:            # a rung that fails"),
     (VO, 'text = re.sub(r["match"], r["replace"], text, flags=re.M)', "pass"),

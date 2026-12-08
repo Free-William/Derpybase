@@ -88,7 +88,7 @@ class Placement(unittest.TestCase):
     def test_a_pull_leaves_room_on_the_disk(self):
         want, need, room = V.pull_ok(D, 128, set(), 400)
         self.assertEqual(len(want), 5)
-        self.assertGreater(need, 250)
+        self.assertGreater(need, 200)
         self.assertTrue(room)
         self.assertFalse(V.pull_ok(D, 128, set(), need + V.KEEP_FREE_GB - 1)[2])
         self.assertEqual(V.pull_ok(D, 30, {"mistral-small:24b"}, 0)[0][0], "gemma4:26b")   # BEAST, 12-08: 30 GB
@@ -138,6 +138,8 @@ class WhenTheySpeak(unittest.TestCase):
         self.assertIn(("kite", "review-feel"), got)
         got, _ = self.due([msg(2, "Jobs tonight: 1. evidence 2. LoRA 3. reviews")])
         self.assertIn(("orchard", "jobs-weigh"), got)
+        got, _ = self.due([msg(5, "claude on beast: taking job 3. Starting now")])
+        self.assertNotIn(("orchard", "jobs-weigh"), got)     # one job named isn't a list (12-08: Agatha chattered)
         got, _ = self.due([msg(3, "claude on beast: result: 42/42 on branch evidence-12-08")])
         self.assertIn(("lantern", "result-receipt"), got)
         got, _ = self.due([msg(4, "codex on beast: needs Will: sign in")])
@@ -206,6 +208,8 @@ class WhatTheySay(unittest.TestCase):
         self.assertIn("42/42", m[1]["content"])
         self.assertIn("Never invent people", m[0]["content"])
         self.assertIn("receipt", m[0]["content"])
+        self.assertIn("Hettie Lark", m[0]["content"])        # the people it may name
+        self.assertIn("never make one up", m[0]["content"])
 
     def test_nothing_says_nothing_and_thinking_is_dropped(self):
         self.assertEqual(V.clean("NOTHING."), "")
@@ -223,7 +227,7 @@ class WhatTheySay(unittest.TestCase):
         st = {}
         out = V.run(D, jobs, st, NOW, 128, None, lambda t, w, c: said.append((w, c, t)),
                     lambda p, t: files.__setitem__(p, t), ask=ask, log=lambda *_: None)
-        self.assertIn(("Tansy for Ember", "hearth", "Said by qwen3.5:122b-a10b"), said)
+        self.assertIn(("Tansy for Ember", "hearth", "Said by llama3.3:70b"), said)
         self.assertIn(("Barnaby for Rivet", "workshop", "Said by gpt-oss:120b"), said)
         self.assertIn(("Delphine for Skye", "kite", "Said by gemma4:26b"), said)   # its big rung failed: next one down
         self.assertIn("status-wick.md", files)

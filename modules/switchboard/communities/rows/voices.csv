@@ -1,5 +1,5 @@
 community,community_name,speaker,min_gb,model,size_gb,maker,licence,lane,sees,why
-hearth,Ember,tansy,96,qwen3.5:122b-a10b,81,Alibaba,Apache-2.0,ship,no,"Ember's voice has to be warm in whatever language the other person writes; Qwen 3.5's big mixture-of-experts writes kind, plain prose in 200+ languages and runs at about 10B active, so it answers in seconds on a 128 GB box (~81 GB loaded)"
+hearth,Ember,tansy,96,llama3.3:70b,43,Meta,Llama 3.3 Community,ship,no,"Ember's voice has to be warm and plain; Llama 3.3 70B writes kind, steady prose and fits with room on a 120 GB box (~43 GB). 12-08: qwen3.5:122b-a10b (81 GB) failed on DERPY with HTTP 500, its GPU unable to allocate a 78.6 GB buffer, so it was dropped"
 hearth,Ember,tansy,0,mistral-small:24b,14,Mistral,Apache-2.0,ship,no,Tansy's everyday model: what she already writes the warm notes with
 kite,Skye,delphine,96,gemma4:31b-it-q8_0,34,Google,Apache-2.0,ship,yes,"Skye speaks about pictures, so its speaker has to see them; Gemma 4's largest dense model reads images and is the strongest seeing model in the open families we can ship from (34 GB at q8, so it keeps full quality and still leaves room)"
 kite,Skye,delphine,0,gemma4:26b,18,Google,Apache-2.0,ship,yes,Delphine's everyday model: the finisher who already looks at every piece

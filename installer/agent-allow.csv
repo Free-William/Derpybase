@@ -24,3 +24,5 @@ claude,PowerShell(git switch *),Windows twin
 claude,PowerShell(git checkout -b *),Windows twin
 claude,PowerShell(git add *),Windows twin
 claude,PowerShell(git commit *),Windows twin
+claude,Bash(derpy sandbox *),"docker only through derpy sandbox: throwaway, workspace-only, fixed flags (Will's yes, 12-08 05:48Z)"
+claude,PowerShell(derpy sandbox *),Windows twin

@@ -363,7 +363,7 @@ class Link(unittest.TestCase):
         rules = self.c.allow_list("claude")
         self.assertIn("Bash(derpy *)", rules)
         for r in rules:
-            self.assertNotRegex(r, r"push|docker|install|rm |curl|\(\*\)|^Bash$", r)
+            self.assertNotRegex(r.replace("derpy sandbox", ""), r"push|docker|install|rm |curl|\(\*\)|^Bash$", r)
         self.assertTrue(rows["gemini"]["retired"])
         self.assertNotIn("gemini", [r["app"] for r in self.c.runners()])
         cmd = self.c.launch_args(rows["claude"], "claude", "# news\nhello", "claude")
@@ -710,6 +710,22 @@ class StaysCurrent(unittest.TestCase):
                 mock.patch.object(connect, "schedule", side_effect=AssertionError("scheduled")):
             self.assertEqual(derpy.agents_setup(install=False, schedule_it=False), 0)
         self.assertEqual(derpy.load_config()["wake_apps"], ["claude"])
+
+    def test_the_sandbox_mounts_only_the_workspace_and_nothing_reaches_dockers_options(self):
+        cmd = derpy.sandbox_cmd(["python:3.12-slim", "--privileged", "-v", "/:/host"], work=TMP / "work")
+        i = cmd.index("python:3.12-slim")
+        head, tail = cmd[:i], cmd[i + 1:]
+        self.assertEqual(tail, ["--privileged", "-v", "/:/host"])         # only ever the container's arguments
+        self.assertNotIn("--privileged", head)
+        mounts = [head[j + 1] for j, a in enumerate(head) if a == "-v"]
+        self.assertEqual(mounts, ["%s:/work" % (TMP / "work").resolve()])
+        self.assertIn("--rm", head)
+        self.assertIn("--cap-drop=ALL", head)
+        self.assertEqual(head[head.index("--network") + 1], "none")
+        self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        for bad in (["--privileged", "alpine"], ["-v"], []):
+            with self.assertRaises(SystemExit):
+                derpy.sandbox_cmd(bad)
 
     def test_home_offers_one_sign_in_card(self):
         st = derpy.status()

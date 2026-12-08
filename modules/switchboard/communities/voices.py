@@ -5,6 +5,8 @@ computer its person has, and takes part in the work at the points the rows name.
 
 rows/voices.csv        who speaks for each community, and which model they use at each size of computer (min_gb):
                        the biggest rung that fits the computer's memory and is installed wins
+rows/voice-rules.csv   the house rules every voice is given, and the fixes applied to what it says (a voice's view
+                       is never labelled a review)
 rows/voice-duties.csv  when a voice speaks: addressed by name, a review, a job list, a result, someone stuck, a
                        daily status and a weekly connection. A pattern, an ask, a daily cap and where it goes
 
@@ -43,6 +45,7 @@ def read(name, root=ROWS):
 
 def load(root=ROWS):
     return {"voices": read("voices.csv", root), "duties": read("voice-duties.csv", root),
+            "rules": read("voice-rules.csv", root),
             "roster": read("roster.csv", root), "self": read("self.csv", root), "workflow": read("workflow.csv", root)}
 
 
@@ -120,6 +123,15 @@ def check(d):
             out.append(("C14", u["id"], "a duty has a daily cap, so a voice can't flood the link"))
         if u["when"] == "message" and "NOTHING" not in u["ask"]:
             out.append(("C14", u["id"], "a listening duty lets the voice say NOTHING"))
+    for r in d.get("rules", []):
+        if r.get("match"):
+            try:
+                re.compile(r["match"])
+            except re.error as e:
+                out.append(("C14", r["id"], "its fix doesn't compile: %s" % e))
+    if not any(r.get("match") and re.search(r["match"], "review PR 12: looks fine") for r in d.get("rules", [])
+               if not _bad(r["match"])):
+        out.append(("C14", "voice-rules", "nothing stops a voice's words being taken for a review (review PR n:)"))
     for c in VOICED:
         if not any(u["community"] == c and u["when"] == "message" for u in d["duties"]):
             out.append(("C14", c, "the voice has no part in the work, only answers when called"))
@@ -176,6 +188,11 @@ def pick(rungs, ram_gb, installed=None):
         if r["min_gb"] <= ram_gb and (installed is None or has(installed, r["model"])):
             return r
     return None
+
+
+def fitting(rungs, ram_gb, installed=None):
+    """Every rung that fits and is installed, biggest first: the first is the voice's model, the rest its fallbacks."""
+    return [r for r in rungs if r["min_gb"] <= ram_gb and (installed is None or has(installed, r["model"]))]
 
 
 def to_pull(d, ram_gb, installed):
@@ -313,7 +330,18 @@ def due(d, msgs, state, now):
                 add(c, u)
     state["seen"] = sorted(seen | {m[1] for m in new})
     out = [j for j in jobs.values() if j["msgs"] or d_when(d, j["duty"]) in ("daily", "weekly")]
+    for j in out:
+        if d_when(d, j["duty"]) in ("daily", "weekly"):
+            j["context"] = [m for m in msgs if not vre.match(m[2])][-15:]
     return sorted(out, key=lambda j: (VOICED.index(j["community"]), j["duty"]))
+
+
+def _bad(pattern):
+    try:
+        re.compile(pattern)
+        return False
+    except re.error:
+        return True
 
 
 def d_when(d, duty):
@@ -362,21 +390,48 @@ def messages(d, job, model_row, box=""):
         "You run on %s, on a local model (%s), so what you say costs no premium tokens. Speak for the community, "
         "not for yourself alone; name a member of your community when one of them should do something."
         % ("the %s computer" % box if box else "this computer", model_row["model"]),
-        "House rules: be brief and concrete. Say only what you know from the messages; if something isn't "
-        "recorded, say so. Never claim you did work you didn't. No pushes, merges or installs: you only talk. "
-        "If you have nothing useful to add, answer with the single word NOTHING."]
+        "House rules:"] + ["- %s" % r["rule"] for r in d.get("rules", [])]
     user = ["Your duty now: %s." % duty["ask"]]
     if job["msgs"]:
         user += ["", "The messages:"] + ["- %s  %s" % (w, b[:1500]) for w, _i, b in job["msgs"][-8:]]
+    if job.get("context"):
+        user += ["", "What's been said on the link lately (your only source for news; if it shows nothing for your "
+                 "community, say what you're watching, not news):"]
+        user += ["- %s  %s" % (w, b[:400]) for w, _i, b in job["context"][-15:]]
     return [{"role": "system", "content": "\n".join(sys_lines)}, {"role": "user", "content": "\n".join(user)}]
 
 
-def clean(text):
+def clean(text, rules=()):
+    """Drop thinking and NOTHING, then apply the rules' fixes (voice-rules.csv: match -> replace)."""
     text = re.sub(r"(?s)<think>.*?</think>", "", text or "").strip()
-    return "" if text.upper().strip(" .!\"'") == "NOTHING" else text
+    if text.upper().strip(" .!\"'") == "NOTHING":
+        return ""
+    for r in rules:
+        if r.get("match"):
+            text = re.sub(r["match"], r["replace"], text, flags=re.M)
+    return text
+
+
+def loaded(base=OLLAMA, timeout=5):
+    """What Ollama has in memory now (its /api/ps): [{name, size_gb, until}]."""
+    with urllib.request.urlopen(base + "/api/ps", timeout=timeout) as r:
+        return [{"name": m.get("name", ""), "size_gb": round(m.get("size", 0) / 2 ** 30, 1),
+                 "until": m.get("expires_at", "")} for m in json.load(r).get("models", [])]
+
+
+def unload(model, base=OLLAMA, timeout=60):
+    body = json.dumps({"model": model, "keep_alive": 0}).encode()
+    req = urllib.request.Request(base + "/api/generate", data=body, headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(req, timeout=timeout).read()
 
 
 def chat(model, msgs, base=OLLAMA, timeout=900):
+    try:                            # the voices take turns: free the memory the last voice's model holds
+        for m in loaded(base):
+            if m["name"] != model:
+                unload(m["name"], base)
+    except Exception:
+        pass
     body = json.dumps({"model": model, "messages": msgs, "stream": False,
                        "options": {"num_ctx": 8192, "temperature": 0.4}}).encode()
     req = urllib.request.Request(base + "/api/chat", data=body, headers={"Content-Type": "application/json"})
@@ -397,18 +452,26 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
     out = []
     sp = speakers(d)
     t = dt.datetime.fromtimestamp(now, dt.timezone.utc)
+    import time as _t
     for j in jobs:
-        r = pick(sp[j["community"]]["rungs"], ram_gb, installed)
-        if not r:
+        ladder = fitting(sp[j["community"]]["rungs"], ram_gb, installed)
+        if not ladder:
             log("voices: %s has no model here (wants %s)" % (j["community"], to_pull(d, ram_gb, installed)))
             continue
         if still_mine and not still_mine(j):
             log("voices: %s/%s left to the other computer" % (j["community"], j["duty"]))
             continue
-        try:
-            text = clean(ask(r["model"], messages(d, j, r, box)))
-        except Exception as e:      # one voice failing doesn't silence the rest
-            log("voices: %s/%s failed on %s: %s" % (j["community"], j["duty"], r["model"], e))
+        text = None
+        for r in ladder:            # a rung that fails (12-08: HTTP 500 on a 122B) hands over to the next one down
+            t0 = _t.time()
+            try:
+                text = clean(ask(r["model"], messages(d, j, r, box)), d.get("rules", ()))
+                log("voices: %s/%s on %s, %.0f s" % (j["community"], j["duty"], r["model"], _t.time() - t0))
+                break
+            except Exception as e:  # one voice failing doesn't silence the rest
+                log("voices: %s/%s failed on %s after %.0f s: %s" % (j["community"], j["duty"], r["model"],
+                                                                    _t.time() - t0, e))
+        if text is None:
             continue
         done(d, j, state, now)
         if not text or (still_mine and not still_mine(j)):   # an answer can take minutes on a big model

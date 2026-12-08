@@ -190,6 +190,23 @@ class WhatTheySay(unittest.TestCase):
         self.assertIn("review PR 3", user)
         self.assertIn("reduced-motion", user)
 
+    def test_a_voice_is_never_taken_for_a_review(self):
+        self.assertEqual(V.clean("review PR 184: a hash regression", D["rules"]), "View on PR 184: a hash regression")
+        self.assertEqual(V.clean("We should review PR flow", D["rules"]), "We should review PR flow")
+        self.assertIn("C14 voice-rules", rules(edit(lambda d: d.update(rules=[r for r in d["rules"]
+                                                                              if r["id"] != "not-a-review"]))))
+        self.assertIn("C14 not-a-review", rules(edit(lambda d: [r.update(match="(") for r in d["rules"]
+                                                                if r["id"] == "not-a-review"])))
+
+    def test_a_status_sees_the_link_and_the_house_rules(self):
+        news = [msg(1, "claude on beast: result: 42/42 on branch evidence-12-08")]
+        j = next(j for j in V.due(D, news, {}, NOW) if j["duty"] == "daily-status" and j["community"] == "hearth")
+        self.assertEqual([m[1] for m in j["context"]], ["msg:cloud/1"])
+        m = V.messages(D, j, V.pick(V.speakers(D)["hearth"]["rungs"], 128))
+        self.assertIn("42/42", m[1]["content"])
+        self.assertIn("Never invent people", m[0]["content"])
+        self.assertIn("receipt", m[0]["content"])
+
     def test_nothing_says_nothing_and_thinking_is_dropped(self):
         self.assertEqual(V.clean("NOTHING."), "")
         self.assertEqual(V.clean("<think>hmm</think>\nShip it."), "Ship it.")
@@ -208,11 +225,15 @@ class WhatTheySay(unittest.TestCase):
                     lambda p, t: files.__setitem__(p, t), ask=ask, log=lambda *_: None)
         self.assertIn(("Tansy for Ember", "hearth", "Said by qwen3.5:122b-a10b"), said)
         self.assertIn(("Barnaby for Rivet", "workshop", "Said by gpt-oss:120b"), said)
-        self.assertFalse(any(c == "kite" for _w, c, _t in said))    # Skye's failed; the rest still spoke
+        self.assertIn(("Delphine for Skye", "kite", "Said by gemma4:26b"), said)   # its big rung failed: next one down
         self.assertIn("status-wick.md", files)
-        self.assertNotIn("status-skye.md", files)
+        said2 = []
+        V.run(D, [j for j in jobs if j["community"] == "kite"], {}, NOW, 128, None,
+              lambda t, w, c: said2.append(c), lambda p, t: None,
+              ask=lambda m, msgs: (_ for _ in ()).throw(OSError("down")), log=lambda *_: None)
+        self.assertEqual(said2, [])                 # every rung failed: silence, and no crash
         self.assertFalse(any(p.startswith("Discussions/") for p in files))   # NOTHING writes nothing
-        self.assertTrue(all(x[0] != "kite" for x in out))
+        self.assertTrue(any(x[0] == "kite" for x in out))
 
     def test_our_humans_rows_let_a_computer_speak_for_the_five(self):
         rows = V.batch_rows(["box-beast"])

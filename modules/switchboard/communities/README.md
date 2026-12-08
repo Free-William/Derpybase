@@ -152,6 +152,16 @@ rung's approximate `size_gb`). `derpy voices --pull` refuses unless 50 GB would 
   the barrier;
 - daily: `status-<community>.md` in the team folder; weekly: one connection in Discussions.
 
+**House rules** are rows too (`rows/voice-rules.csv`): only what the messages show, a receipt for every claim,
+never call it a review (a voice hasn't read the code; `review PR n:` is rewritten to `View on PR n:`, because the
+team relays "review PR" lines as GitHub reviews). Daily and weekly duties see the last fifteen messages on the link,
+so a status reports what happened instead of inventing it. Found on the first live run (12-08): Ember invented a
+quiet user, Bramble a fact source, Rivet a hash regression and a "review PR 184" without the code.
+
+**When a model fails** (12-08: HTTP 500 on `qwen3.5:122b-a10b` on DERPY's 120 GB), the voice falls back to its next
+installed rung, and before each answer the voices free whatever model the last voice left loaded. `--run` prints
+seconds per answer; `derpy voices --ps` shows what Ollama holds and the last log lines.
+
 A voice never answers a voice, so two can't talk each other in circles, and nothing a voice says is an approval:
 they only talk. The box's five-minute check starts `derpy voices --run` in the background when something is due.
 Nothing downloads a model on its own; `derpy voices --pull` does, on the person's yes. Until then each voice uses
@@ -163,8 +173,8 @@ Before that the voices still speak, named in the message, just unsigned.
 
 Checks: C13 (one voice per community, a resident on the box, a big rung and its own everyday rung, ship-lane
 licences, Skye sees, three makers) and C14 (duties: known community, valid pattern, a cap, may say NOTHING, every
-voice has a part beyond being called). `test_voices.py` (21 tests) plus the installer's link test; `mutate.py` now
-50 of 50 caught.
+voice has a part beyond being called). `test_voices.py` (23 tests) plus the installer's link test; `mutate.py` now
+54 of 54 caught.
 
 ## Putting it on the bus
 

@@ -1,0 +1,232 @@
+﻿
+=== pip  (05:45:18Z)
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+torch 2.9.1+cu128 cuda True NVIDIA GeForce RTX 5060 | transformers 5.27.0 | peft 0.22.0
+
+=== SV-1 run_all  (05:45:34Z)
+
+== in (80 warehouses)
+task                          rules   savant
+role                          0.832    0.999
+summarize                     0.745    1.000
+hidden                        0.899    0.989
+relationship precision        0.969    0.964
+relationship recall           0.575    0.872
+relationship F1               0.722    0.915
+hierarchy precision           0.000    0.892
+hierarchy recall              0.000    0.919
+hierarchy F1                  0.000    0.905
+caption exact                 0.246    0.676
+caption word F1               0.507    0.831
+folder                        0.000    0.716
+
+== held (120 warehouses)
+task                          rules   savant
+role                          0.836    0.993
+summarize                     0.685    0.912
+hidden                        0.906    0.986
+relationship precision        1.000    0.964
+relationship recall           0.597    0.862
+relationship F1               0.748    0.910
+hierarchy precision           0.000    0.927
+hierarchy recall              0.000    0.860
+hierarchy F1                  0.000    0.892
+caption exact                 0.258    0.445
+caption word F1               0.529    0.634
+folder                        0.000    0.508
+
+== heronwood (1 warehouses)
+task                          rules   savant
+role                          0.739    0.935
+summarize                     1.000    1.000
+hidden                        0.763    0.947
+relationship precision        0.786    1.000
+relationship recall           0.733    1.000
+relationship F1               0.759    1.000
+hierarchy precision           0.000    0.000
+hierarchy recall              0.000    0.000
+hierarchy F1                  0.000    0.000
+caption exact                 0.256    0.419
+caption word F1               0.652    0.695
+
+== tpcds (1 warehouses)
+task                          rules   savant
+role                          0.636    1.000
+summarize                     0.667    1.000
+relationship precision        0.000    1.000
+relationship recall           0.000    1.000
+relationship F1               0.000    1.000
+
+== ossie-flights (1 warehouses)
+task                          rules   savant
+relationship precision        0.000    1.000
+relationship recall           0.000    0.857
+relationship F1               0.000    0.923
+
+== ossie-people (1 warehouses)
+task                          rules   savant
+relationship precision        0.500    1.000
+relationship recall           0.333    0.667
+relationship F1               0.400    0.800
+
+== ossie-sap (1 warehouses)
+task                          rules   savant
+relationship precision        0.000    1.000
+relationship recall           0.000    1.000
+relationship F1               0.000    1.000
+
+== ossie-renamed (1 warehouses)
+task                          rules   savant
+relationship precision        0.000    1.000
+relationship recall           0.000    1.000
+relationship F1               0.000    1.000
+
+rebuilt in 12 s; work files in work
+
+=== make_sft  (05:45:46Z)
+wrote 6000 pairs to work/sft_train.jsonl
+wrote 300 pairs to work/sft_held.jsonl
+wrote 30 pairs to work/sft_heronwood.jsonl
+
+=== SV-2 smoke  (05:45:50Z)
+
+
+
+docker : 
+At line:1 char:353
++ ... vant-lora"; docker run --rm --gpus all -v "${r}:/work" -v "C:\Users\l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 101.08it/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/21 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 21/21 [00:00<00:00, 3169.61it/s]
+{'step': 1, 'loss': '7.6111', 'seconds': '15.3'}
+{'step': 10, 'loss': '7.5441', 'seconds': '15.4'}
+{'step': 20, 'loss': '7.4834', 'seconds': '15.5'}
+{'step': 30, 'loss': '7.4037', 'seconds': '15.6'}
+
+=== SV-3 train  (05:46:12Z)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits 
+and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:   0%|          | 1/290 [00:01<05:43,  1.19s/it]
+Loading weights:  63%|██████▎   | 183/290 [00:01<00:00, 194.10it/s]
+Loading weights:  97%|█████████▋| 281/290 [00:01<00:00, 201.62it/s]
+Loading weights: 100%|██████████| 290/290 [00:01<00:00, 164.83it/s]
+{'step': 1, 'loss': '2.4335', 'seconds': '8.0'}
+{'step': 10, 'loss': '1.1746', 'seconds': '133.1'}
+{'step': 20, 'loss': '0.7443', 'seconds': '292.6'}
+{'step': 30, 'loss': '1.0679', 'seconds': '448.6'}
+{'step': 40, 'loss': '0.8060', 'seconds': '584.0'}
+{'step': 50, 'loss': '0.6527', 'seconds': '690.7'}
+{'step': 60, 'loss': '0.4435', 'seconds': '777.7'}
+{'step': 70, 'loss': '0.4107', 'seconds': '882.1'}
+{'step': 80, 'loss': '0.2812', 'seconds': '986.2'}
+{'step': 90, 'loss': '0.3159', 'seconds': '1138.6'}
+{'step': 100, 'loss': '0.1880', 'seconds': '1229.6'}
+{'step': 110, 'loss': '0.2022', 'seconds': '1349.8'}
+{'step': 120, 'loss': '0.0434', 'seconds': '1480.4'}
+{'step': 130, 'loss': '0.1347', 'seconds': '1564.0'}
+{'step': 140, 'loss': '0.2172', 'seconds': '1666.7'}
+{'step': 150, 'loss': '0.0892', 'seconds': '1785.7'}
+{'step': 160, 'loss': '0.1258', 'seconds': '1874.6'}
+{'step': 170, 'loss': '0.0897', 'seconds': '1967.9'}
+{'step': 180, 'loss': '0.0384', 'seconds': '2074.3'}
+{'step': 190, 'loss': '0.1605', 'seconds': '2176.9'}
+{'step': 200, 'loss': '0.0464', 'seconds': '2273.9'}
+{'step': 210, 'loss': '0.1139', 'seconds': '2398.6'}
+{'step': 220, 'loss': '0.0218', 'seconds': '2500.1'}
+{'step': 230, 'loss': '0.0349', 'seconds': '2591.7'}
+{'step': 240, 'loss': '0.0417', 'seconds': '2710.9'}
+{'step': 250, 'loss': '0.0080', 'seconds': '2839.6'}
+{'step': 260, 'loss': '0.0345', 'seconds': '2965.4'}
+{'step': 270, 'loss': '0.0480', 'seconds': '3056.2'}
+{'step': 280, 'loss': '0.0073', 'seconds': '3169.0'}
+{'step': 290, 'loss': '0.0173', 'seconds': '3235.1'}
+{'step': 300, 'loss': '0.0230', 'seconds': '3312.8'}
+{'step': 310, 'loss': '0.0259', 'seconds': '3405.3'}
+{'step': 320, 'loss': '0.1520', 'seconds': '3512.1'}
+{'step': 330, 'loss': '0.0231', 'seconds': '3591.7'}
+{'step': 340, 'loss': '0.0429', 'seconds': '3690.6'}
+{'step': 350, 'loss': '0.0194', 'seconds': '3803.9'}
+{'step': 360, 'loss': '0.0082', 'seconds': '3890.4'}
+{'step': 370, 'loss': '0.0097', 'seconds': '3998.3'}
+{'step': 380, 'loss': '0.0091', 'seconds': '4063.8'}
+{'step': 390, 'loss': '0.0070', 'seconds': '4160.8'}
+{'step': 400, 'loss': '0.0411', 'seconds': '4270.3'}
+{'step': 410, 'loss': '0.0262', 'seconds': '4348.3'}
+{'step': 420, 'loss': '0.0518', 'seconds': '4474.0'}
+{'step': 430, 'loss': '0.0027', 'seconds': '4539.4'}
+{'step': 440, 'loss': '0.0300', 'seconds': '4617.4'}
+{'step': 450, 'loss': '0.0174', 'seconds': '4707.4'}
+{'step': 460, 'loss': '0.0053', 'seconds': '4832.2'}
+{'step': 470, 'loss': '0.0041', 'seconds': '4941.9'}
+{'step': 480, 'loss': '0.0046', 'seconds': '5048.0'}
+{'step': 490, 'loss': '0.0046', 'seconds': '5164.8'}
+{'step': 500, 'loss': '0.0036', 'seconds': '5285.7'}
+{'step': 510, 'loss': '0.0130', 'seconds': '5407.1'}
+{'step': 520, 'loss': '0.1021', 'seconds': '5507.9'}
+{'step': 530, 'loss': '0.0032', 'seconds': '5615.3'}
+{'step': 540, 'loss': '0.0238', 'seconds': '5720.3'}
+{'step': 550, 'loss': '0.0041', 'seconds': '5793.6'}
+{'step': 560, 'loss': '0.0033', 'seconds': '5894.3'}
+{'step': 570, 'loss': '0.0126', 'seconds': '6005.4'}
+{'step': 580, 'loss': '0.0026', 'seconds': '6093.3'}
+{'step': 590, 'loss': '0.0018', 'seconds': '6193.4'}
+{'step': 600, 'loss': '0.0029', 'seconds': '6269.5'}
+
+=== SV-4 base-only  (07:31:11Z)
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  20%|██        | 59/290 [00:00<00:00, 588.69it/s]
+Loading weights:  41%|████      | 118/290 [00:00<00:00, 441.95it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1014.69it/s]
+base_sft_held json             0.790 (n=200)
+base_sft_held caption exact    0.030 (n=200)
+base_sft_held caption word F1  0.060 (n=200)
+base_sft_held short            0.755 (n=200)
+base_sft_held unit             0.000 (n=12)
+base_sft_held no_add           0.462 (n=13)
+
+=== SV-4b base heronwood  (07:34:34Z)
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  34%|███▍      | 99/290 [00:00<00:00, 988.63it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1867.42it/s]
+base_sft_heronwood json             0.800 (n=30)
+base_sft_heronwood caption exact    0.000 (n=30)
+base_sft_heronwood caption word F1  0.091 (n=30)
+base_sft_heronwood short            0.800 (n=30)
+base_sft_heronwood unit             0.000 (n=1)
+
+=== SV-5 lora held  (07:35:06Z)
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  31%|███       | 90/290 [00:00<00:00, 893.18it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1785.13it/s]
+lora_sft_held json             1.000 (n=200)
+lora_sft_held caption exact    0.605 (n=200)
+lora_sft_held caption word F1  0.687 (n=200)
+lora_sft_held short            1.000 (n=200)
+lora_sft_held unit             0.067 (n=15)
+lora_sft_held no_add           0.867 (n=15)
+
+=== SV-6 lora heronwood  (07:37:22Z)
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  29%|██▉       | 85/290 [00:00<00:00, 836.08it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1967.47it/s]
+lora_sft_heronwood json             1.000 (n=30)
+lora_sft_heronwood caption exact    0.200 (n=30)
+lora_sft_heronwood caption word F1  0.416 (n=30)
+lora_sft_heronwood short            1.000 (n=30)
+lora_sft_heronwood unit             0.000 (n=1)
+
+=== done  (07:37:50Z)

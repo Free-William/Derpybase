@@ -1,0 +1,7 @@
+proposer,metric,score,n
+base_sft_held,json,0.7900,200
+base_sft_held,caption exact,0.0300,200
+base_sft_held,caption word F1,0.0603,200
+base_sft_held,short,0.7550,200
+base_sft_held,unit,0.0000,12
+base_sft_held,no_add,0.4615,13

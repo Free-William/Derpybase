@@ -1,0 +1,6 @@
+proposer,metric,score,n
+lora_sft_heronwood,json,1.0000,30
+lora_sft_heronwood,caption exact,0.2000,30
+lora_sft_heronwood,caption word F1,0.4162,30
+lora_sft_heronwood,short,1.0000,30
+lora_sft_heronwood,unit,0.0000,1

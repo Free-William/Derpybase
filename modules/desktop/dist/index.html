@@ -1,7 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>DERPYBase Studio</title>
-<style>body{font:15px/1.5 system-ui,sans-serif;background:#f6f5f2;color:#1c1c21;display:grid;place-items:center;height:100vh;margin:0}
-div{max-width:34em;padding:2em;background:#fff;border:1px solid #e4e2dc;border-radius:12px}code{background:#eeecff;padding:.1em .35em;border-radius:4px}</style>
-</head><body><div><h1>Derpy Home didn't answer</h1>
-<p>The desktop app is a window over Derpy Home, which comes with the normal DERPYBase install.</p>
-<p>Install DERPYBase first (the one-line install in the README), or type <code>derpy doctor</code> in a terminal to see what's missing. Then reopen this app.</p></div></body></html>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;background:#f6f5f2;color:#1c1c21;display:grid;place-items:center;height:100vh;margin:0}
+.card{max-width:34em;padding:2em 2.2em;background:#fff;border:1px solid #e4e2dc;border-radius:14px;text-align:center}
+pre{text-align:left;white-space:pre-wrap;background:#fbe9e7;color:#b4372b;padding:.8em 1em;border-radius:8px;font-size:12.5px}
+code{background:#eeecff;padding:.1em .35em;border-radius:4px}
+.bar{height:6px;border-radius:3px;background:#efede8;overflow:hidden;margin:1.2em 0 .4em}
+.bar i{display:block;height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,#f28c28,#d9547a,#4b3fd1);animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%;opacity:.5}}
+[data-s]{display:none}body[data-state=starting] [data-s=starting],body[data-state=setup] [data-s=setup],body[data-state=help] [data-s=help]{display:block}
+</style></head>
+<body data-state="starting">
+<div class="card">
+  <div data-s="starting"><h1>Opening Derpy Home…</h1><div class="bar"><i></i></div><p>Everything stays on this computer.</p></div>
+  <div data-s="setup"><h1>Setting up DERPYBase</h1><div class="bar"><i></i></div>
+    <p>First time on this computer: getting a private Python and DERPYBase's files, the same way the one-line install does. A few minutes on a normal connection. No admin rights needed.</p></div>
+  <div data-s="help"><h1 id="helpTitle">Derpy Home didn't answer</h1>
+    <pre id="why" hidden></pre>
+    <p>Fix what it says (often: check you're online), then reopen this app; setup picks up where it stopped. <code>derpy doctor</code> in a terminal shows what's missing.</p></div>
+</div>
+<script>function show(s, why){document.body.dataset.state=s; const p=document.getElementById('why'); if(why){p.textContent=why; p.hidden=false; document.getElementById('helpTitle').textContent='Setup stopped'}}</script>
+</body></html>

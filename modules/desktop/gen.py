@@ -81,11 +81,18 @@ def build(rows):
                 "security": {"csp": None, "capabilities": []}},
         "bundle": {"active": True, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico"],
                    "fileAssociations": files,
+                   # The normal installers ride along, unchanged, so one download is enough: no Python or
+                   # other third-party binary is redistributed; first run fetches them as the installer does.
+                   "resources": {"../../../installer/install.sh": "setup/install.sh",
+                                 "../../../installer/install.ps1": "setup/install.ps1"},
                    "shortDescription": "Universal Data Curation System",
                    "licenseFile": "../../../LICENSE.md"},
     }
     shell = {"title": get("window", "main", "label"), "size": [w, h], "min": [mw, mh],
              "home_command": get("home", "command").split(), "bring_in": get("home", "bring_in").split(), "wait_seconds": int(get("home", "wait_seconds")),
+             "find": {"unix": get("home", "find_unix"), "windows": get("home", "find_windows")},
+             "setup": {"unix": get("setup", "unix").split(), "windows": get("setup", "windows").split(),
+                       "wait_seconds": int(get("setup", "wait_seconds"))},
              "links": {"home": get("link", "home"), "other": get("link", "other")},
              "save_folder": get("save", "folder"),
              "menus": menus, "file_exts": [f["ext"][0] for f in files]}

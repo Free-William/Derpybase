@@ -18,6 +18,29 @@
     "bring-in"
   ],
   "wait_seconds": 20,
+  "find": {
+    "unix": "~/.local/bin/derpy",
+    "windows": "%LOCALAPPDATA%/DERPYBase/bin/derpy.cmd"
+  },
+  "setup": {
+    "unix": [
+      "sh",
+      "{res}/setup/install.sh",
+      "--yes",
+      "--no-open"
+    ],
+    "windows": [
+      "powershell",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "{res}/setup/install.ps1",
+      "-Yes",
+      "-NoOpen"
+    ],
+    "wait_seconds": 900
+  },
   "links": {
     "home": "window",
     "other": "browser"

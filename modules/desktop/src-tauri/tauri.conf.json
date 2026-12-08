@@ -63,6 +63,10 @@
         "role": "Viewer"
       }
     ],
+    "resources": {
+      "../../../installer/install.sh": "setup/install.sh",
+      "../../../installer/install.ps1": "setup/install.ps1"
+    },
     "shortDescription": "Universal Data Curation System",
     "licenseFile": "../../../LICENSE.md"
   }

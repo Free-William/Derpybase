@@ -32,3 +32,7 @@ claude,Bash(git apply *),apply a patch in its clone
 claude,PowerShell(git clone *),Windows twin
 claude,PowerShell(git checkout *),Windows twin
 claude,PowerShell(git apply *),Windows twin
+claude,Bash(git push origin box/claude-beast/*),"push only to its own box/claude-beast/ branches (Will's yes, 12-08 20:49Z): repo-only token, master protected by a ruleset"
+claude,Bash(git push -u origin box/claude-beast/*),the same with upstream tracking
+claude,PowerShell(git push origin box/claude-beast/*),Windows twin
+claude,PowerShell(git push -u origin box/claude-beast/*),Windows twin

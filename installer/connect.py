@@ -1131,9 +1131,24 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text, "utf-8")
 
+    def still_mine(job):
+        """Only the voices' computer speaks, and only once per news: two computers can both think they're it for a
+        few minutes while the shared drive syncs a new report (12-08: Barnaby spoke from beast and derpy)."""
+        if voices_mod().host(dict(voices_reports(cfg), **{cfg["link_name"]: me}),
+                             cfg.get("voices_box", "")) != cfg["link_name"]:
+            return False
+        if not job["msgs"]:
+            return True
+        msgs = inbox(cfg, last=200)
+        ids = [m[1] for m in msgs]
+        last = max((ids.index(m[1]) for m in job["msgs"] if m[1] in ids), default=-1)
+        tag = V.sender(d, job["community"]) + " on "
+        return not any(b.startswith(tag) for _w, _i, b in msgs[last + 1:])
+
+    me = V.parse_report(V.report_body(ram, installed))
     try:
         said = V.run(d, jobs, st, t, ram, installed, speak, leave, ask=ask or V.chat, box=cfg.get("link_name", ""),
-                     log=log)
+                     log=log, still_mine=still_mine)
     finally:
         st["pid"] = None
         p.write_text(json.dumps(st), "utf-8")

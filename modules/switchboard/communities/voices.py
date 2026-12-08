@@ -389,10 +389,11 @@ def sender(d, community):
     return "%s for %s" % (s["name"].split()[0], s["community_name"])
 
 
-def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="", log=print):
+def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="", log=print, still_mine=None):
     """Do the jobs one at a time (one big model loaded at a time). say(text, sender, community) posts on the
     link; write_team(relative path, text) leaves a file for the team folder. Returns what was said, as
-    [(community, duty, where, text)]."""
+    [(community, duty, where, text)]. still_mine(job), if given, is asked just before each answer: False when this
+    computer is no longer the voices' one or another computer's voice already answered, and the job is dropped."""
     out = []
     sp = speakers(d)
     t = dt.datetime.fromtimestamp(now, dt.timezone.utc)
@@ -401,13 +402,16 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
         if not r:
             log("voices: %s has no model here (wants %s)" % (j["community"], to_pull(d, ram_gb, installed)))
             continue
+        if still_mine and not still_mine(j):
+            log("voices: %s/%s left to the other computer" % (j["community"], j["duty"]))
+            continue
         try:
             text = clean(ask(r["model"], messages(d, j, r, box)))
         except Exception as e:      # one voice failing doesn't silence the rest
             log("voices: %s/%s failed on %s: %s" % (j["community"], j["duty"], r["model"], e))
             continue
         done(d, j, state, now)
-        if not text:
+        if not text or (still_mine and not still_mine(j)):   # an answer can take minutes on a big model
             continue
         who = sender(d, j["community"])
         if j["where"] == "bus":

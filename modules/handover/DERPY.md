@@ -39,6 +39,7 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 - Checks: pair a fresh checker with one who knows how we got here; when one model family did most of a task, two more agents with different contexts check it, and another family when possible.
 - Claims: claim work as yourself on the switchboard, never under another writer id; finish with a result, a link and a receipt.
 - Decisions: our human decides goals, agents decide steps. Do what can be undone and say so; ask once, with a recommendation, only for what can't.
+- Decision forks: when a step has two or more plausible roads, record them with modules/forks (open, option, choose), try the promising ones a level or two deep on fork/<decision>/<option> branches, run with one, and save the rest with when they'd win. Our human's later pick goes in with prefer, so swaps and single-path decisions show up in the report.
 - Status words stay exact: proposed is not adopted, generated is not validated. Speed claims sit beside evidence (tests, mutation catches, review fixes).
 
 ## The communities

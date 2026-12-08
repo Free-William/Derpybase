@@ -115,7 +115,7 @@ const tiles = [
   [A.decisions, "decisions recorded"],
   [`${A.explored}/${A.options}`, "options explored"],
   [A.swap_rate == null ? "–" : Math.round(A.swap_rate * 100) + "%", "a person picked differently"],
-  [A.swaps_ready.length, "of those were on the table before the pick"],
+  [A.swaps_unknown.length ? `${A.swaps_ready.length} · ${A.swaps_unknown.length}?` : A.swaps_ready.length, A.swaps_unknown.length ? "of those were on the table before the pick · unknown (reconstructed)" : "of those were on the table before the pick"],
   [A.saved_waiting.length, "saved options waiting"],
   [A.single_path.length, "single-path decisions"],
 ];
@@ -196,6 +196,7 @@ function drawList() {
       </div>
       ${forkSvg(d)}
       ${d.why ? `<p class="why"><b>Why we ran with it:</b> ${esc(d.why)}</p>` : ""}
+      ${d.note ? `<p class="why"><b>Note:</b> ${esc(d.note)}</p>` : ""}
       ${d.human_why ? `<p class="why"><b>The person:</b> ${esc(d.human_why)}</p>` : ""}
       <div class="detail" aria-live="polite"></div>
       ${fl.length ? `<ul class="flags">${fl.map(f => `<li class="${esc(f.severity)}" title="${esc(f.why)}"><b>${esc(f.check)}</b> ${esc(f.says)}${f.detail ? ` <span style="color:var(--mute)">(${esc(f.detail)})</span>` : ""}</li>`).join("")}</ul>` : ""}

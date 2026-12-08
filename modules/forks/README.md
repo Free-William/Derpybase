@@ -47,7 +47,7 @@ When a person looks and prefers another option: `prefer cache-layer memory --why
 
 **Verdicts:** `chosen` (ran with), `saved` (good, kept ready, needs `revisit_if`), `data` (didn't pan out; good data, not a failure), `dropped` (not worth keeping).
 
-**Irreversible choices** still wait for our human: K7 flags any without a `human_pick`.
+**Irreversible choices** still wait for our human: K7 flags one unless our human picked that same option at or before the moment it was chosen. A pick made afterwards, matching or not, doesn't clear it.
 
 `forks.py check` prints the flags and exits 1 on an error (`--strict`: on a warning too).
 
@@ -55,14 +55,14 @@ When a person looks and prefers another option: `prefer cache-layer memory --why
 
 | Id | Flags | Applies to |
 |---|---|---|
-| K1 | only one option on the table | all |
-| K2 | fewer than two options actually tried | costly, irreversible |
-| K3 | chosen without a why | all |
+| K1 | fewer than two options on the table when the choice was made (or now, if not chosen yet) | all |
+| K2 | fewer than two options tried when the choice was made | costly, irreversible |
+| K3 | the latest choice has no why written with or after it | all |
 | K4 | a saved option with no `revisit_if` | all |
-| K5 | a tried or built option with nowhere to find it again | all |
+| K5 | an explored option (tried or further), whatever its verdict, with nowhere to find it again | all |
 | K6 | an option added after the choice (late alternative; info) | all |
-| K7 | an irreversible choice with no human pick | irreversible |
-| K8 | an incident traced to a decision with fewer than two explored options | all |
+| K7 | an irreversible choice made without our human picking that option first | irreversible |
+| K8 | an incident traced to a decision that had fewer than two explored options when the incident was recorded (an unchosen fork counts) | all |
 | K9 | still open after 48 hours (info) | all |
 | K10 | a pick that isn't one of the decision's options (error) | all |
 
@@ -74,17 +74,29 @@ One fork per card: a trunk splitting into the options, each branch as long as it
 
 Gamer check, against the branch-choice screens of Into the Breach (every option and its outcome visible before you commit), Slay the Spire's map (the whole tree of roads at once, the road taken lit) and Hades' mirror (choices you can come back to): hover and press feedback on every control, branches draw in with an ease-out, optional sound (off until ♪ or <kbd>M</kbd>, remembered, every sound captioned), light and dark, keyboard focus on every branch, and no motion under reduced motion.
 
+## History: what was true at the time
+
+Rows are only ever added, so a check could be fooled by work done later. It isn't: the checks fold the log up to the moment that matters and ask what was true then.
+
+- **K1 and K2** look at the options as they stood at the original choice. Trying an option afterwards doesn't clear them.
+- **K7** looks at the latest choice and asks whether our human had picked that option by then.
+- **K8** looks at the decision as it stood when the incident was recorded.
+- **A swap** compares a person's latest pick with what the agents had chosen by that instant. A choice written later neither creates nor erases it. Picks with no earlier agent choice aren't counted in the swap rate.
+- **"Was their pick on the table?"** counts only rows written strictly before the pick. An option written together with the pick wasn't ready for it. For reconstructed decisions the answer is "unknown": notes written afterwards can't show what was weighed beforehand.
+
+Times are parsed as real instants, with or without seconds. The gate refuses impossible dates (`2026-02-30`, `24:00`), and a hand-edited log with a bad time is refused with its line number before anything is folded. Minutes must be finite. Duplicate ids or unknown kinds in the rule files refuse the whole build.
+
 ## The seed
 
-The log starts with eight real decisions. Five are **reconstructed** from the team's notes (the beat toy's name, the time-layered Sankey at launch, BEAST's bus path, the phone approvals route, the number of communities), so their options may be incomplete: that's what `origin=reconstructed` says. Three are **live**, recorded while building this module (where forks live, how checks are defined, whether the page folds the log itself).
+The log starts with nine real decisions. Five are **reconstructed** from the team's notes and git (the beat toy's name, the time-layered Sankey at launch, BEAST's bus path, the phone approvals route, the number of communities). Each carries a `note` saying where its times come from. Most times are git receipts, so they are upper bounds, not the moments the decisions were made. Four are **live**, recorded while building this module, including one fork taken in response to Codex's review (how checks see history).
 
-What the seed already shows: in both reconstructed swaps (Rowdy to Groovy, pulling the Sankey from launch), the option our human preferred wasn't on the table before they looked. That's the gap this module is for.
+What the seed shows: in both reconstructed swaps (Rowdy to Groovy, pulling the Sankey from the launch), only one option was on the table when the choice was made (K1), and the option our human preferred was added afterwards (K6). Whether anyone weighed it earlier isn't recorded, so readiness is "unknown". That gap is what live forks are for.
 
 ## Tests
 
 ```sh
-python -m unittest modules/forks/test_forks.py   # 51 tests: every gate refusal, every check kind, the analysis, fresh views
-python modules/forks/mutate.py                    # 35 deliberate breaks of forks.py, all caught
+python -m unittest modules/forks/test_forks.py   # 78 tests: every gate refusal, every check kind, history, the analysis, fresh views
+python modules/forks/mutate.py                    # runs the unchanged code first, then 51 deliberate breaks, all caught
 ```
 
 `test_committed_views_are_fresh` rebuilds at the time `build` wrote to `views/built-at.txt`, so after adding rows, run `build` and commit the views with the rows.

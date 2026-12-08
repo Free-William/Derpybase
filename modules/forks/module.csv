@@ -14,4 +14,4 @@ command,python modules/forks/forks.py build
 tests,python -m unittest modules/forks/test_forks.py
 status_design,proposed
 status_source,first pass
-status_run,"51 tests and 35/35 deliberate breaks caught in a cloud container; 8 decisions recorded, 5 reconstructed from notes"
+status_run,"78 tests and 51/51 deliberate breaks caught in a cloud container; one Codex review (request changes) addressed; 9 decisions recorded, 5 reconstructed"

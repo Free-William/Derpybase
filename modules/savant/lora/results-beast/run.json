@@ -1,0 +1,13 @@
+{
+ "base": "Qwen/Qwen2.5-0.5B-Instruct",
+ "base_revision": null,
+ "smoke": false,
+ "steps": 600,
+ "batch": 8,
+ "lr": 0.0002,
+ "seed": 0,
+ "device": "cuda",
+ "train_sha256": "fb2edd0d4b103a36c48569078b821d2531e3269454c54ddc7673ecdaef1b6404",
+ "pairs": 6000,
+ "seconds": 6270.7
+}

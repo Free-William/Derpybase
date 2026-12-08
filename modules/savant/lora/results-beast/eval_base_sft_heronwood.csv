@@ -1,0 +1,6 @@
+proposer,metric,score,n
+base_sft_heronwood,json,0.8000,30
+base_sft_heronwood,caption exact,0.0000,30
+base_sft_heronwood,caption word F1,0.0907,30
+base_sft_heronwood,short,0.8000,30
+base_sft_heronwood,unit,0.0000,1

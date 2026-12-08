@@ -1,0 +1,7 @@
+proposer,metric,score,n
+lora_sft_held,json,1.0000,200
+lora_sft_held,caption exact,0.6050,200
+lora_sft_held,caption word F1,0.6873,200
+lora_sft_held,short,1.0000,200
+lora_sft_held,unit,0.0667,15
+lora_sft_held,no_add,0.8667,15

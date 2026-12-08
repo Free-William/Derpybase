@@ -53,6 +53,18 @@ function depth(id, n) { measured[id] = Math.max(measured[id] || 0, n); }
     ok(`${tool}: the import log reads the file's own counts`, want.every((n, i) => nums[i] === n), `${nums} vs ${want}`);
     ok(`${tool}: steps open after the import`, await page.evaluate(() => !document.getElementById('s3').inert));
     ok(`${tool}: the model map draws every table`, (await $t('#map .tn').count()) === (tool === 'tableau' ? new Set(T.inv.fields.map(f => f.table).filter(Boolean)).size : PB.inv.tables.filter(t => !t.auto_date).length));
+    // 2 · their layer, then ours: the tool's own pane and what a field carries (become.csv), then our layer on one press
+    ok(`${tool}: "theirs" shows the tool's own pane and every become.csv row`, (await $t('#bc-pane .ff').count()) > 0 && (await $t('#bc-right .bc-cmp tbody tr').count()) === data.become.length);
+    ok(`${tool}: the tool's pane marks fields with problems`, (await $t('#bc-pane .ff.bad').count()) > 0);
+    await page.click('#go-ours');
+    const nOurs0 = (tool === 'tableau' ? T : PB).proposals.filter(p => ['derpybase', 'ours'].includes(p.origin) && p.attr !== 'hidden' && p.attr !== 'suggested_name').length;
+    ok(`${tool}: "Make it ours" takes our layer, and only our layer`, await page.evaluate(n => { const ap = window.YL.st[window.YL.tool].ap; return ap.length === n && ap.every(r => ['derpybase', 'ours'].includes(r.origin)); }, nOurs0));
+    const shownN = await page.evaluate(() => document.querySelectorAll('#pane-after .ff').length);
+    ok(`${tool}: ours lists every shown field, each with where it comes from`, (await $t('#bc-fields .br').count()) === shownN && (await $t('#bc-fields .br .mt .chip:first-child').count()) === shownN, `${await $t('#bc-fields .br').count()} vs ${shownN}`);
+    ok(`${tool}: ours draws the model graph and a picture of the values`, (await $t('#bc-right .bc-graph rect').count()) === (await $t('#map .tn').count()) && (await $t('#bc-fields .br .pic i').count()) > shownN);
+    ok(`${tool}: the tool's pane still shows the layer as the team has it`, await page.evaluate(() => [...document.querySelectorAll('#bc-pane .ff')].map(e => e.dataset.s).join() === [...document.querySelectorAll('#pane-before .ff')].map(e => e.dataset.s).join()));
+    await page.locator('body').click({position: {x: 5, y: 600}}); await page.keyboard.press('Control+Z');
+    ok(`${tool}: Ctrl+Z goes back to theirs`, (await page.evaluate(() => window.YL.st[window.YL.tool].ap.length)) === 0 && (await $t('#bc-right .bc-cmp').count()) === 1);
     // 2 · see it: a field card on hover, a table filter from the map
     await $t('#pane-after .ff').first().hover();
     ok(`${tool}: hovering a field shows its card`, /kept/.test(await text('#card .fsub')));

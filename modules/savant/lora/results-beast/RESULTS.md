@@ -51,4 +51,4 @@ Caption scores; v0 is the small savant, from SV-1 in this same run:
 3. More varied description targets: paraphrases, unit-bearing variants, and family holdouts as the outside reviews asked.
 4. bf16 or a smaller batch on 8 GB cards (speed only).
 
-The adapter (20 MB) stays on BEAST at `C:\Users\lears\DERPYBase\tonight\savant-lora\modules\savant\work\run\adapter`; it isn't committed.
+The adapter (20 MB) stays on BEAST at `%USERPROFILE%\DERPYBase\tonight\savant-lora\modules\savant\work\run\adapter`; it isn't committed.

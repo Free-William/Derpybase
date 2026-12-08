@@ -541,6 +541,16 @@ class Link(unittest.TestCase):
         self.assertIn(" END", full)                                  # the long one, whole
         self.assertEqual(sum(("note %d" % i) in full for i in range(1, 22)), 21)
 
+    def test_github_is_a_helper_with_its_own_sign_in(self):
+        gh = self.c.helper_row("github")
+        self.assertIn("winget install --id GitHub.cli", gh["install_windows"])
+        self.assertIn("auth|login", gh["sign_in_cmd"])
+        self.assertIn("Derpy Home", gh["sign_in"])
+        self.assertNotIn("github", [r["app"] for r in self.c.runners()])          # never woken
+        apps = {a["app"]: a for a in self.c.agent_status({}, self.d / "a")}
+        self.assertTrue(apps["github"]["tool"])
+        self.assertFalse(apps["github"]["wakes"])
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

@@ -1401,11 +1401,15 @@ def agents_setup(install=None, schedule_it=None):
     sys.path.insert(0, str(HERE))
     import connect as link
     write_agent_files()
-    install = (not _no_installs()) if install is None else install
+    # Installing another maker's program on the host is the person's yes (RISK-POLICY.md): a click on Derpy
+    # Home's Add it, derpy agents --install, or auto_install_agents: true in config. Never by default.
+    if install is None:
+        install = bool(load_config().get("auto_install_agents")) and not _no_installs()
     log = HOME / "agent-install.log"
     for r in link.to_install():
         if not install:
-            note("%s: its app is here but its command line isn't (%s)" % (r["app"], link.install_runner(r, run=False)))
+            note("%s: its app is here but its command line isn't; Add it on Derpy Home installs it (%s)"
+                 % (r["app"], link.install_runner(r, run=False)))
             continue
         say("  adding %s's command line (%s) ..." % (r["app"], link.install_runner(r, run=False)))
         try:

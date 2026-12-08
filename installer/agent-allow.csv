@@ -1,0 +1,26 @@
+app,rule,why
+claude,Read,read files in the workspace
+claude,Edit,edit files (the workspace is its folder)
+claude,Write,write new files
+claude,Glob,find files
+claude,Grep,search files
+claude,Bash(derpy *),"derpy's own commands: inbox, say, connected, the data work"
+claude,PowerShell(derpy *),the same on Windows when Claude Code runs commands through PowerShell
+claude,Bash(git status*),see what changed
+claude,Bash(git diff*),see what changed
+claude,Bash(git log*),read history
+claude,Bash(git fetch*),bring in others' work (reads only)
+claude,Bash(git pull*),bring in others' work
+claude,Bash(git switch *),move between branches
+claude,Bash(git checkout -b *),start a branch for its own work
+claude,Bash(git add *),stage its own work
+claude,Bash(git commit *),commit its own work locally; pushing stays out (it sends work outside the computer)
+claude,PowerShell(git status*),Windows twin
+claude,PowerShell(git diff*),Windows twin
+claude,PowerShell(git log*),Windows twin
+claude,PowerShell(git fetch*),Windows twin
+claude,PowerShell(git pull*),Windows twin
+claude,PowerShell(git switch *),Windows twin
+claude,PowerShell(git checkout -b *),Windows twin
+claude,PowerShell(git add *),Windows twin
+claude,PowerShell(git commit *),Windows twin

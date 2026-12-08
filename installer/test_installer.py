@@ -356,6 +356,20 @@ class Link(unittest.TestCase):
             self.assertIn("{exe}", r["sign_in_cmd"], r["app"])
             self.assertIn("Derpy Home", r["sign_in"], r["app"])
 
+    def test_headless_agents_refuse_what_isnt_listed_and_never_push(self):
+        rows = {r["app"]: r for r in self.c.runners(retired=True)}
+        self.assertIn("dontAsk", rows["claude"]["args"])
+        self.assertIn('approval_policy="never"', rows["codex"]["args"])
+        rules = self.c.allow_list("claude")
+        self.assertIn("Bash(derpy *)", rules)
+        for r in rules:
+            self.assertNotRegex(r, r"push|docker|install|rm |curl|\(\*\)|^Bash$", r)
+        self.assertTrue(rows["gemini"]["retired"])
+        self.assertNotIn("gemini", [r["app"] for r in self.c.runners()])
+        cmd = self.c.launch_args(rows["claude"], "claude", "# news\nhello", "claude")
+        self.assertIn("# news\nhello", cmd)                  # the news rides in the prompt itself
+        self.assertEqual(cmd[cmd.index("--allowedTools") + 1:], rules)
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

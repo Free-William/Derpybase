@@ -21,6 +21,7 @@ That's what this module records, as rows. It's a pack: nothing in the kernel cha
 | [`rows/attrs.csv`](rows/attrs.csv) | Which attributes exist, on which kind of item, and their allowed values. The gate refuses anything else. |
 | [`rows/depths.csv`](rows/depths.csv) | The exploration ladder: named, sketched, tried, built, shipped. Tried and up count as explored. |
 | [`rows/checks.csv`](rows/checks.csv) | The automated analysis, K1 to K10. |
+| [`rows/seals.csv`](rows/seals.csv) | Digests of the log's first N rows, so committed rows can't move or change. Written by `build`. |
 | [`rows/people.csv`](rows/people.csv) | Who counts as a person for a human pick. |
 | [`rows/receipts.csv`](rows/receipts.csv) | The kinds of receipt a human pick can carry, each with a strength and whether it can be verified here. |
 | `views/decisions.csv`, `views/options.csv` | Spreadsheet-friendly wide views, generated. |
@@ -88,7 +89,7 @@ Rows are only ever added, so later work could fool a check. It can't, because **
 - **A swap** compares a person's latest pick with what the agents had chosen by the row before the pick. A choice appended afterwards neither creates nor erases a swap. Picks with no earlier agent choice aren't counted in the swap rate.
 - **"Was their pick on the table?"** counts only rows appended before the pick row. A backdated trial appended later doesn't count. For a decision marked reconstructed at the time of the pick, the answer is "unknown", because notes written afterwards can't show what was weighed beforehand.
 
-**The file's row order is the history, so it is append-only.** `forks.py append-only --base <old log.csv>` refuses a log whose committed rows moved, changed or went. The `forks` workflow runs it against the base branch on every pull request, along with the tests and the deliberate breaks. Reordering rows by hand is an edit to history, and CI catches it.
+**The file's row order is the history, so it is append-only.** `forks.py append-only --base <old log.csv>` refuses a log whose committed rows moved, changed or went. The `forks` workflow runs it against the base branch on every pull request, along with the tests and the deliberate breaks. Reordering rows by hand is an edit to history, and CI catches it. On top of that, `rows/seals.csv` pins the order: each seal is a sha256 of the log's first N rows, `build` adds one whenever the log grows, seals may only grow, and every seal must still match. So a swap of two sealed rows is refused by `check`, `build`, every write and the unit tests, even where the base branch has no log to compare with yet (found by Codex's confirm pass).
 
 The gate refuses impossible dates (`2026-02-30`, `24:00`) and non-finite minutes. A hand-edited log with a bad time is refused with its line number before anything is folded. Duplicate ids or unknown kinds in the rule files refuse the whole build.
 
@@ -101,8 +102,8 @@ What the seed shows: for both reconstructed swaps (Rowdy to Groovy, pulling the 
 ## Tests
 
 ```sh
-python -m unittest modules/forks/test_forks.py   # 106 tests: every gate refusal, every check kind, history, receipts, the analysis, fresh views
-python modules/forks/mutate.py                    # runs the unchanged code first, then 69 deliberate breaks, all caught
+python -m unittest modules/forks/test_forks.py   # 112 tests: every gate refusal, every check kind, history, receipts, the analysis, fresh views
+python modules/forks/mutate.py                    # runs the unchanged code first, then 75 deliberate breaks, all caught
 ```
 
 `test_committed_views_are_fresh` rebuilds at the time `build` wrote to `views/built-at.txt`, so after adding rows, run `build` and commit the views with the rows.

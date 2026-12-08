@@ -1,5 +1,7 @@
 # Decision forks (modules/forks): tests, deliberate breaks, and the append-only rule. The log's row order is its
 # history, so a pull request may only add rows to modules/forks/rows/log.csv, never move, change or drop them.
+# rows/seals.csv pins the order too (each seal is a digest of the first N rows), so this holds even before the base
+# branch has a log: the unit tests and this step refuse a log that no longer matches its committed seals.
 name: forks
 
 on:
@@ -32,4 +34,5 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           git show "origin/${{ github.base_ref }}:modules/forks/rows/log.csv" > /tmp/base-log.csv 2>/dev/null || : > /tmp/base-log.csv
-          python modules/forks/forks.py append-only --base /tmp/base-log.csv
+          git show "origin/${{ github.base_ref }}:modules/forks/rows/seals.csv" > /tmp/base-seals.csv 2>/dev/null || : > /tmp/base-seals.csv
+          python modules/forks/forks.py append-only --base /tmp/base-log.csv --base-seals /tmp/base-seals.csv

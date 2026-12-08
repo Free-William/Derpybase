@@ -238,6 +238,75 @@ class AppendOnlyTest(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class SealTest(unittest.TestCase):
+    """Codex's confirm pass: with no log on the base branch, CI had nothing to compare; seals pin the order anyway."""
+
+    def test_committed_log_matches_its_seals(self):
+        seals = forks.load_seals()
+        self.assertTrue(seals)
+        forks.check_seals(forks.load_log(), seals)
+        self.assertEqual(int(seals[-1]["rows"]), len(forks.load_log()), "run python forks.py build to seal new rows")
+
+    def test_swapped_same_time_rows_refused(self):
+        log = forks.load_log()
+        i = next(k for k in range(len(log) - 1) if log[k]["at"] == log[k + 1]["at"] and log[k] != log[k + 1])
+        swapped = log[:i] + [log[i + 1], log[i]] + log[i + 2:]
+        with self.assertRaises(forks.Refused) as e:
+            forks.check_seals(swapped, forks.load_seals())
+        self.assertIn("moved or changed", str(e.exception))
+
+    def test_edit_refused(self):
+        log = [dict(r) for r in forks.load_log()]
+        log[0]["value"] += "!"
+        self.assertRaises(forks.Refused, forks.check_seals, log, forks.load_seals())
+
+    def test_seals_only_grow_and_fit(self):
+        log = forks.load_log()
+        good = {"rows": "3", "sha256": forks.prefix_digest(log, 3)}
+        self.assertRaises(forks.Refused, forks.check_seals, log, [good, {"rows": "2", "sha256": forks.prefix_digest(log, 2)}])
+        with self.assertRaises(forks.Refused) as e:
+            forks.check_seals(log[:2], [good])
+        self.assertIn("log.csv has 2", str(e.exception))
+        forks.check_seals(log, [good, good])
+
+    def test_seal_appends_when_grown_and_guards_writes(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            shutil.copytree(os.path.join(HERE, "rows"), os.path.join(tmp, "rows"))
+            r = os.path.join(tmp, "rows")
+            self.assertFalse(forks.seal(r))
+            forks.append([row("fork:forks-storage", "why", "again", "2026-12-08T21:00Z")], r)
+            self.assertTrue(forks.seal(r))
+            self.assertEqual(int(forks.load_seals(r)[-1]["rows"]), len(forks.load_log(r)))
+            log = forks.load_log(r)
+            with open(os.path.join(r, "log.csv"), "w", newline="") as f:
+                w = csv.DictWriter(f, forks.LOG_HEAD, lineterminator="\n")
+                w.writeheader()
+                w.writerows([log[1], log[0]] + log[2:])
+            self.assertRaises(forks.Refused, forks.append, [row("fork:forks-storage", "why", "x", "2026-12-08T21:01Z")], r)
+            self.assertEqual(forks.main(["--rows", r, "check", "--at", AT]), 2)
+            base = os.path.join(tmp, "base.csv")
+            open(base, "w").close()
+            self.assertEqual(forks.main(["--rows", r, "append-only", "--base", base]), 2)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_committed_seals_cant_be_rewritten(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            shutil.copytree(os.path.join(HERE, "rows"), os.path.join(tmp, "rows"))
+            r = os.path.join(tmp, "rows")
+            base_log, base_seals = os.path.join(tmp, "l.csv"), os.path.join(tmp, "s.csv")
+            shutil.copy(os.path.join(r, "log.csv"), base_log)
+            with open(base_seals, "w", newline="") as f:
+                f.write("rows,sha256\n3,%s\n" % forks.prefix_digest(forks.load_log(r), 3))
+            self.assertEqual(forks.main(["--rows", r, "append-only", "--base", base_log, "--base-seals", base_seals]), 2)
+            shutil.copy(os.path.join(r, "seals.csv"), base_seals)
+            self.assertEqual(forks.main(["--rows", r, "append-only", "--base", base_log, "--base-seals", base_seals]), 0)
+        finally:
+            shutil.rmtree(tmp)
+
+
 class FoldTest(Tmp):
     def test_last_wins_and_multi(self):
         self.opened()

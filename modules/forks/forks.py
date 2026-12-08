@@ -27,6 +27,7 @@ kinds the rows name. Stdlib only.
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import io
 import json
 import math
@@ -180,6 +181,49 @@ def check_append_only(old_log, new_log):
             raise Refused("log.csv line %d changed or moved; rows are only ever appended" % n)
 
 
+def prefix_digest(log, n):
+    """sha256 of the first n log rows, in a fixed form, so a seal pins both their content and their order."""
+    f = io.StringIO()
+    csv.writer(f, lineterminator="\n").writerows([[r.get(h, "") for h in LOG_HEAD] for r in log[:n]])
+    return hashlib.sha256(f.getvalue().encode("utf-8")).hexdigest()
+
+
+def load_seals(rows=ROWS):
+    p = os.path.join(rows, "seals.csv")
+    return read_csv(p) if os.path.exists(p) else []
+
+
+def check_seals(log, seals):
+    """Each seal row (rows, sha256) pins the first `rows` log rows. Seals only grow, and every one must still match,
+    so moving or editing a sealed row is refused even where the base branch has no log yet."""
+    last = 0
+    for n, s in enumerate(seals, start=2):
+        k = int(s["rows"])
+        if k < last:
+            raise Refused("seals.csv line %d: seals only grow (%d after %d)" % (n, k, last))
+        if k > len(log):
+            raise Refused("seals.csv line %d seals %d rows; log.csv has %d" % (n, k, len(log)))
+        if prefix_digest(log, k) != s["sha256"]:
+            raise Refused("seals.csv line %d: the first %d rows of log.csv moved or changed since they were sealed" % (n, k))
+        last = k
+
+
+def seal(rows=ROWS):
+    """Append a seal for the whole log if it grew since the last one. build does this, so committed rows are pinned."""
+    log, seals = load_log(rows), load_seals(rows)
+    check_seals(log, seals)
+    if log and (not seals or int(seals[-1]["rows"]) < len(log)):
+        p = os.path.join(rows, "seals.csv")
+        fresh = not os.path.exists(p)
+        with open(p, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n")
+            if fresh:
+                w.writerow(["rows", "sha256"])
+            w.writerow([len(log), prefix_digest(log, len(log))])
+        return True
+    return False
+
+
 # ---------------------------------------------------------------- gate
 
 def gate(new_rows, log, attrs, people=None, receipts=None):
@@ -259,6 +303,7 @@ def now():
 def append(new_rows, rows=ROWS):
     attrs, _, _ = load_rules(rows)
     log = load_log(rows)
+    check_seals(log, load_seals(rows))
     gate(new_rows, log, attrs, load_people(rows), load_receipts(rows))
     p = os.path.join(rows, "log.csv")
     fresh = not os.path.exists(p)
@@ -555,6 +600,9 @@ def build(rows=ROWS, at=None, write=True):
     many = many_attrs(attrs)
     log = load_log(rows)
     check_log(log)
+    check_seals(log, load_seals(rows))
+    if write:
+        seal(rows)
     state = fold(log, many)
     flags = run_checks(log, depths, checks, at, many, load_receipts(rows))
     a = analyse(state, depths, flags, log, many)
@@ -599,13 +647,21 @@ def main(argv=None):
     sub.add_parser("report")
     ao = sub.add_parser("append-only")
     ao.add_argument("--base", required=True, help="the log.csv as committed on the base branch")
+    ao.add_argument("--base-seals", help="the seals.csv as committed on the base branch")
     b = sub.add_parser("build")
     b.add_argument("--at", default=None)
     args = ap.parse_args(argv)
 
     if args.cmd == "append-only":
         try:
-            check_append_only(read_csv(args.base) if os.path.getsize(args.base) else [], load_log(args.rows))
+            log = load_log(args.rows)
+            check_append_only(read_csv(args.base) if os.path.getsize(args.base) else [], log)
+            seals = load_seals(args.rows)
+            if args.base_seals and os.path.getsize(args.base_seals):
+                old = read_csv(args.base_seals)
+                if seals[:len(old)] != old:
+                    raise Refused("seals.csv: committed seals moved, changed or went")
+            check_seals(log, seals)
         except Refused as e:
             print("refused: %s" % e, file=sys.stderr)
             return 2

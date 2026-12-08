@@ -79,6 +79,13 @@ MUTANTS = [
     ("K8 first choice", 'fc = then.get("_last", {}).get("chose")', 'fc = then.get("_first", {}).get("chose")'),
     ("reorder allowed", '        if [a.get(h) for h in LOG_HEAD] != [b.get(h) for h in LOG_HEAD]:\n', '        if False:\n'),
     ("lost rows allowed", '    if len(new_log) < len(old_log):\n', '    if False:\n'),
+    # added after Codex's confirm pass: seals pin the order where the base branch has no log
+    ("seal digest ignores order", 'csv.writer(f, lineterminator="\\n").writerows([[r.get(h, "") for h in LOG_HEAD] for r in log[:n]])', 'csv.writer(f, lineterminator="\\n").writerows(sorted([[r.get(h, "") for h in LOG_HEAD] for r in log[:n]]))'),
+    ("seals unchecked", '        if prefix_digest(log, k) != s["sha256"]:\n', '        if False:\n'),
+    ("seals may shrink", '        if k < last:\n', '        if False:\n'),
+    ("seal past the log", '        if k > len(log):\n', '        if False:\n'),
+    ("append skips seals", '    check_seals(log, load_seals(rows))\n    gate(new_rows', '    gate(new_rows'),
+    ("base seals ignored", '                if seals[:len(old)] != old:\n', '                if False:\n'),
 ]
 
 

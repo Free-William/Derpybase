@@ -1418,7 +1418,8 @@ def agents_setup(install=None, schedule_it=None):
     cfg = load_config()
     found = [r["app"] for r in link.runners() if link.find_runner(r)]
     off = set(cfg.get("wake_off") or [])
-    cfg["wake_apps"] = sorted((set(cfg.get("wake_apps") or []) | set(found)) - off)
+    live = {r["app"] for r in link.runners()}                # a retired runner (its maker stopped it) drops out
+    cfg["wake_apps"] = sorted(((set(cfg.get("wake_apps") or []) | set(found)) - off) & live)
     save_config(cfg)
     on = [a for a in cfg["wake_apps"] if a in found]
     if on:

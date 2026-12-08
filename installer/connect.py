@@ -488,8 +488,17 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         exe = find_runner(r)
         if not exe:
             continue
-        if app not in state:   # first look: what's already on the link is history, not news
-            state[app] = {"seen": [m[1] for m in msgs], "woke": []}
+        if app not in state:   # first look: what's older than six hours is history; anything newer is news
+            old = [m[1] for m in msgs if not m[0] or t - sb().parse_time(m[0]) > 6 * 3600]
+            state[app] = {"seen": old, "woke": []}
+            if len(old) < len(msgs):
+                state_p.write_text(json.dumps(state), "utf-8")
+                st, seen = state[app], set(old)
+                new = [m for m in msgs if m[1] not in seen and not m[2].lower().startswith(
+                    ("%s on %s:" % (app, cfg.get("link_name", ""))).lower())]
+                if new:
+                    plan.append((r, exe, new))
+                continue
             state_p.write_text(json.dumps(state), "utf-8")
             continue
         st = state[app]

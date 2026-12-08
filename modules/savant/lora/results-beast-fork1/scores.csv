@@ -1,0 +1,31 @@
+set,kind,metric,score,n
+held,lora,json,1.0000,200
+held,lora,caption exact,0.6800,200
+held,lora,caption word F1,0.7737,200
+held,lora,short,1.0000,200
+held,lora,description word F1,0.5674,200
+held,lora,unit,0.0667,15
+held,lora,no_add,0.8667,15
+held,combo,json,1.0000,200
+held,combo,caption exact,0.4100,200
+held,combo,caption word F1,0.6378,200
+held,combo,short,1.0000,200
+held,combo,description word F1,0.5674,200
+held,combo,unit,0.0667,15
+held,combo,no_add,0.8667,15
+held,v0,caption exact,0.4100,200
+held,v0,caption word F1,0.6378,200
+heronwood,lora,json,1.0000,30
+heronwood,lora,caption exact,0.3333,30
+heronwood,lora,caption word F1,0.5838,30
+heronwood,lora,short,1.0000,30
+heronwood,lora,description word F1,0.1299,30
+heronwood,lora,unit,0.0000,1
+heronwood,combo,json,1.0000,30
+heronwood,combo,caption exact,0.5333,30
+heronwood,combo,caption word F1,0.7408,30
+heronwood,combo,short,1.0000,30
+heronwood,combo,description word F1,0.1299,30
+heronwood,combo,unit,0.0000,1
+heronwood,v0,caption exact,0.5333,30
+heronwood,v0,caption word F1,0.7408,30

@@ -26,6 +26,7 @@
                              and let the five-minute check wake each agent app when the link has news for it
   derpy agents --wake [on|off] [APP]      which agents wake by timer (rows: agent-runners.csv)
   derpy agents --install [APP]            add an agent's command line with its maker's installer (claude, codex, antigravity)
+  derpy sandbox [--net] IMAGE [CMD]           run CMD in a throwaway container with only the workspace mounted
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
@@ -1502,6 +1503,37 @@ def self_update():
     return rc
 
 
+def sandbox_cmd(argv, work=None):
+    """derpy sandbox [--net] IMAGE [COMMAND ...] -> the docker command. The only door a woken agent has to
+    docker: the workspace is the one folder mounted, the fixed flags are rows (sandbox-flags.csv), and nothing
+    the caller passes can reach docker's own options (never --privileged, a host path or docker.sock).
+    No network unless --net."""
+    argv = list(argv)
+    net = False
+    while argv and argv[0] == "--net":
+        net = True
+        argv.pop(0)
+    if not argv or not re.fullmatch(r"[a-z0-9][a-z0-9._/:@-]*", argv[0]):
+        raise SystemExit("derpy sandbox [--net] IMAGE [COMMAND ...]   (IMAGE like python:3.12-slim)")
+    image, rest = argv[0], argv[1:]
+    with open(HERE / "sandbox-flags.csv", newline="", encoding="utf-8") as fh:
+        flags = [r["flag"] for r in csv.DictReader(fh)]
+    w = Path(work or WORK).resolve()
+    cmd = ["docker", "run"] + flags + ["-v", "%s:/work" % w, "-w", "/work"]
+    if not net:
+        cmd += ["--network", "none"]
+    if hasattr(os, "getuid"):
+        cmd += ["--user", "%d:%d" % (os.getuid(), os.getgid())]   # files it writes belong to the person
+    return cmd + [image] + rest
+
+
+def sandbox_cli(argv):
+    cmd = sandbox_cmd(argv)
+    if not shutil.which("docker"):
+        raise SystemExit("docker isn't on this computer (or isn't running), so derpy sandbox can't start")
+    return subprocess.call(cmd)
+
+
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
@@ -1661,6 +1693,8 @@ def main(argv=None):
         return start_background()
     if cmd == "self-update":
         return self_update()
+    if cmd == "sandbox":
+        return sandbox_cli(argv)
     if cmd == "stop":
         return stop_background()
     if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox"):

@@ -14,6 +14,7 @@ import csv
 import http.client
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -363,7 +364,8 @@ class Link(unittest.TestCase):
         rules = self.c.allow_list("claude")
         self.assertIn("Bash(derpy *)", rules)
         for r in rules:
-            self.assertNotRegex(r.replace("derpy sandbox", ""), r"push|docker|install|rm |curl|\(\*\)|^Bash$", r)
+            r = re.sub(r"git push (-u )?origin box/claude-beast/\*", "", r)   # Will's yes: its own box branches only
+            self.assertNotRegex(r.replace("derpy sandbox", ""), r"push|docker|install|rm |curl|master|\(\*\)|^Bash$", r)
         self.assertTrue(rows["gemini"]["retired"])
         self.assertNotIn("gemini", [r["app"] for r in self.c.runners()])
         cmd = self.c.launch_args(rows["claude"], "claude", "# news\nhello", "claude")

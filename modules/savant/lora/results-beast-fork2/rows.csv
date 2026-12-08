@@ -1,0 +1,331 @@
+subject,domain,truth_caption,v0_caption,lora_caption,v0_cov,lora_p,v0_f1,lora_f1,v0_exact,lora_exact,set
+column:DimFoodItem.FoodName,food_bank,Food name,Food name,Food name,0.5,0.869561493396759,1.0,1.0,1,1,held_test
+column:DimFoodItem.FoodName,food_bank,Food name,Food name,Food name,0.5,0.8638932108879089,1.0,1.0,1,1,held_test
+column:TblCalendar.Mon,sports,Month,Month,Month,1.0,0.9183294177055359,1.0,1.0,1,1,held_test
+column:calendar.cal_quarter,food_bank,Quarter,Quarter,Quarter,1.0,0.9557361006736755,1.0,1.0,1,1,held_test
+column:gamestat.goals,sports,Goals,Goals,Goals,0.0,0.9420726299285889,1.0,1.0,1,1,held_test
+column:calendar.c_date_key,library,Date,C date,Date,1.0,0.9391782879829407,0.6666666666666666,1.0,0,1,held_test
+column:fooditem.foodname,food_bank,Food name,Food name,Food name,0.5,0.918586254119873,1.0,1.0,1,1,held_test
+column:TblGameStat.Mins,sports,Minutes played,Mins,Minutes played,0.0,0.9599975943565369,0.0,1.0,0,1,held_test
+column:raw_calendar.month_key,food_bank,Month,Month,Month,1.0,0.9908654093742371,1.0,1.0,1,1,held_test
+column:checkout.latefee,library,Late fee,Late fee,Late fee,0.5,0.9877064228057861,1.0,1.0,1,1,held_test
+column:player.player_name,sports,Player name,Player name,Player name,0.5,0.9151995182037354,1.0,1.0,1,1,held_test
+column:dim_calendar.qtr,library,Quarter,Quarter,Quarter,1.0,0.9868872761726379,1.0,1.0,1,1,held_test
+column:player.player_id,sports,Player,Player,Player,0.5,0.9964233040809631,1.0,1.0,1,1,held_test
+column:patron.homebr,library,Home branch,Homebr,Home,0.0,0.8536041975021362,0.0,0.6666666666666666,0,0,held_test
+column:fact_checkout.late_amt,library,Late fee,Late amount,Late fee,0.5,0.9017019867897034,0.5,1.0,0,1,held_test
+column:DimCalendar.IsWeekend,library,Weekend,Weekend,Weekend,1.0,0.9251255989074707,1.0,1.0,1,1,held_test
+column:fooditem.fdgrp,food_bank,Food group,Fdgrp,Food group,0.0,0.9769994020462036,0.0,1.0,0,1,held_test
+column:f_game_stat.source_cd,sports,Source system,Source,Source,1.0,0.992135763168335,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:d_calendar.cal_year,food_bank,Year,Quarter year,Year,1.0,0.9919525384902954,0.6666666666666666,1.0,0,1,held_test
+column:raw_game_stat.goals_scored,sports,Goals,Goals scored,Goals scored,0.0,0.9879500865936279,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:TblDistribution.SourceSystem,food_bank,Source system,Source system,Source system,1.0,0.9905099272727966,1.0,1.0,1,1,held_test
+column:fct_checkout.days_late_rate,library,Share returned late,Days late rate,Days late rate,0.6666666666666666,0.9287338852882385,0.3333333333333333,0.3333333333333333,0,0,held_test
+column:FactGameStat.BoxId,sports,Game stat,Box,Box,0.5,0.9757816791534424,0.0,0.0,0,0,held_test
+column:DIM_TEAM.DIVISION_NAME,sports,Division,Division name,Division,1.0,0.9209316372871399,0.6666666666666666,1.0,0,1,held_test
+column:fct_checkout.source_system,library,Source system,Source system,Source system,1.0,0.9797065854072571,1.0,1.0,1,1,held_test
+column:FactGameStat.GameDateKey,sports,Game date,Game date,Game date,0.6666666666666666,0.9039931893348694,1.0,1.0,1,1,held_test
+column:DimCalendar.DateKey,library,Date,Date,Date,1.0,0.9852960109710693,1.0,1.0,1,1,held_test
+column:fooditem.foodcode,food_bank,Food item,Food,Food item,0.5,0.9659417271614075,0.6666666666666666,1.0,0,1,held_test
+column:distribution.lbs,food_bank,Pounds,Lbs,Weight,0.0,0.8671197891235352,0.0,0.0,0,0,held_test
+column:DimItem.CopyId,library,Item,Copy,Copy,0.5,0.8915107250213623,0.0,0.0,0,0,held_test
+column:dim_calendar.year_num,library,Year,Year number,Year,1.0,0.9968385696411133,0.6666666666666666,1.0,0,1,held_test
+column:DimCalendar.MonthName,sports,Month,Month name,Month,1.0,0.9933353066444397,0.6666666666666666,1.0,0,1,held_test
+column:DimTeam.Division,sports,Division,Division,Division,1.0,0.9915229678153992,1.0,1.0,1,1,held_test
+column:checkout.checkoutid,library,Checkout,Checkout,Checkout,0.5,0.9740851521492004,1.0,1.0,1,1,held_test
+column:calendar.c_year_num,library,Year,C year number,Year,1.0,0.9955125451087952,0.5,1.0,0,1,held_test
+column:item.collection,library,Collection,Collecti on,Collection,0.5,0.9701109528541565,0.0,1.0,0,1,held_test
+column:FactCheckout.LateFee,library,Late fee,Late fee,Late fee,0.5,0.9843761920928955,1.0,1.0,1,1,held_test
+column:checkout.dayslaterate,library,Share returned late,Dayslate rate,Days later,0.5,0.8887959718704224,0.0,0.0,0,0,held_test
+column:checkout.c_late_fee,library,Late fee,C late fee,Late fee,0.6666666666666666,0.98530113697052,0.8,1.0,0,1,held_test
+column:calendar.calQuarter,library,Quarter,Quarter,Quarter,1.0,0.9199547171592712,1.0,1.0,1,1,held_test
+column:raw_agency.county_cd,food_bank,County,County,County,0.5,0.9935051202774048,1.0,1.0,1,1,held_test
+column:DimAgency.AgencyKey,food_bank,Partner agency,Agency,Agency,0.5,0.9712522625923157,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:distribution.loaded_at,food_bank,Loaded at,Loaded at,Loaded at,1.0,0.94005286693573,1.0,1.0,1,1,held_test
+column:dim_patron.patron_type,library,Patron type,Patron type,Patron type,0.5,0.7269541025161743,1.0,1.0,1,1,held_test
+column:raw_agency.county_cd,food_bank,County,County,County,0.5,0.9937247633934021,1.0,1.0,1,1,held_test
+column:fct_checkout.loan_id,library,Checkout,Loan,Loan,0.5,0.8374549150466919,0.0,0.0,0,0,held_test
+column:DIM_ITEM.COPY_ID,library,Item,Copy,Copy,0.5,0.900824785232544,0.0,0.0,0,0,held_test
+column:TblAgency.CountyName,food_bank,County,County name,County,0.5,0.9904006719589233,0.6666666666666666,1.0,0,1,held_test
+column:item.i_format,library,Format,I format,Format,0.5,0.9886507987976074,0.6666666666666666,1.0,0,1,held_test
+column:DimCalendar.QuarterName,library,Quarter,Quarter name,Quarter,1.0,0.9920171499252319,0.6666666666666666,1.0,0,1,held_test
+column:calendar.c_yr_month,food_bank,Month,C year month,Year,1.0,0.8516152501106262,0.5,0.0,0,0,held_test
+column:d_food_item.food_group,food_bank,Food group,Food group,Food group,0.5,0.9952976703643799,1.0,1.0,1,1,held_test
+column:FACT_CHECKOUT.RENEWALS,library,Renewals,Renewals,Renewals,0.0,0.8798506259918213,1.0,1.0,1,1,held_test
+column:calendar.month_name,sports,Month,Month name,Month,1.0,0.9940184950828552,0.6666666666666666,1.0,0,1,held_test
+column:f_game_stat.mp,sports,Minutes played,Mp,Points,0.0,0.7718660235404968,0.0,0.0,0,0,held_test
+column:game_stat.minutes_played,sports,Minutes played,Minutes played,Minutes played,0.0,0.9919829368591309,1.0,1.0,1,1,held_test
+column:dim_item.replacement_cost,library,Replacement cost,Replacement department,Replacement cost,0.5,0.9384177923202515,0.5,1.0,0,1,held_test
+column:item.i_replacement_cost,library,Replacement cost,I replacement department,Replacement cost,0.3333333333333333,0.9401098489761353,0.4,1.0,0,1,held_test
+column:dim_calendar.quarter_name,food_bank,Quarter,Quarter name,Quarter,1.0,0.9891525506973267,0.6666666666666666,1.0,0,1,held_test
+column:fct_distribution.households_served,food_bank,Households served,Households served,Households served,0.0,0.9478273391723633,1.0,1.0,1,1,held_test
+column:dim_calendar.year_num,library,Year,Year number,Year,1.0,0.9969231486320496,0.6666666666666666,1.0,0,1,held_test
+column:fct_distribution.loaded_at,food_bank,Loaded at,Loaded at,Loaded at,1.0,0.9743673205375671,1.0,1.0,1,1,held_test
+column:FactCheckout.NumRenewals,library,Renewals,Number renewals,Renewals,0.5,0.6499682068824768,0.6666666666666666,1.0,0,1,held_test
+column:distribution.pounds,food_bank,Pounds,Pounds,Pounds,0.0,0.8736925721168518,1.0,1.0,1,1,held_test
+column:TblTeam.Pool,sports,Division,Pool,Pool,0.0,0.9913024306297302,0.0,0.0,0,0,held_test
+column:TblAgency.AgcyNm,food_bank,Agency name,Agcy name,Agency,0.5,0.9129840731620789,0.5,0.6666666666666666,0,0,held_test
+column:dim_food_item.food_code,food_bank,Food item,Food,Food item,0.5,0.9604690074920654,0.6666666666666666,1.0,0,1,held_test
+column:calendar.year,food_bank,Year,Year,Year,1.0,0.9977867007255554,1.0,1.0,1,1,held_test
+column:game_stat.gm_dt,sports,Game date,Gm date,Game date,0.5,0.9249221086502075,0.5,1.0,0,1,held_test
+column:calendar.c_month_name,library,Month,C month name,Month,1.0,0.9900264739990234,0.5,1.0,0,1,held_test
+column:dim_calendar.date_key,sports,Date,Date,Date,1.0,0.9809208512306213,1.0,1.0,1,1,held_test
+column:checkout.duedate,library,Due date,Due date,Due date,0.5,0.945708692073822,1.0,1.0,1,1,held_test
+column:f_checkout.renew_cnt,library,Renewals,Renew count,Renew,0.5,0.6610085964202881,0.0,0.0,0,0,held_test
+column:f_distribution.hh_cnt,food_bank,Households served,Hh count,Households,0.5,0.9308878779411316,0.0,0.6666666666666666,0,0,held_test
+column:DimCalendar.MonthName,library,Month,Month name,Month,1.0,0.9924717545509338,0.6666666666666666,1.0,0,1,held_test
+column:d_player.role,sports,Position,Role,Role,0.0,0.9788655042648315,0.0,0.0,0,0,held_test
+column:dim_item.collection,library,Collection,Collecti on,Collection,0.5,0.9272300004959106,0.0,1.0,0,1,held_test
+column:DimAgency.AgencyKey,food_bank,Partner agency,Agency,Agency,0.5,0.9697903394699097,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:raw_food_item.item_cd,food_bank,Food item,Product,Food item,1.0,0.8168425559997559,0.0,1.0,0,1,held_test
+column:dim_patron.home_branch,library,Home branch,Home branch,Home branch,0.5,0.988890528678894,1.0,1.0,1,1,held_test
+column:agency.a_agency_type,food_bank,Agency type,A agency type,Agency type,0.6666666666666666,0.9391720294952393,0.8,1.0,0,1,held_test
+column:team.division,sports,Division,Division,Division,1.0,0.9935380816459656,1.0,1.0,1,1,held_test
+column:DIM_PATRON.PATRON_ID,library,Patron,Patron,Patron,0.5,0.9695343375205994,1.0,1.0,1,1,held_test
+column:distribution.source_system,food_bank,Source system,Source system,Source system,1.0,0.9923754930496216,1.0,1.0,1,1,held_test
+column:FACT_DISTRIBUTION.VALUE_PER_LB,food_bank,Value per pound,Value per lb,Price per pound,0.0,0.7668861746788025,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:DIM_CALENDAR.IS_WEEKEND,library,Weekend,Weekend,Weekend,1.0,0.9740024209022522,1.0,1.0,1,1,held_test
+column:checkout.transactionId,library,Checkout,Transacti on,Checkout,0.6666666666666666,0.7823445796966553,0.0,1.0,0,1,held_test
+column:DimCalendar.MonthName,library,Month,Month name,Month,1.0,0.9928614497184753,0.6666666666666666,1.0,0,1,held_test
+column:raw_game_stat.stat_id,sports,Game stat,Stat,Game,0.5,0.7355744242668152,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:dim_food_item.food_sk,food_bank,Food item,Food,Food item,0.5,0.9828031659126282,0.6666666666666666,1.0,0,1,held_test
+column:TblGameStat.Goals,sports,Goals,Goals,Goals,0.0,0.9162287712097168,1.0,1.0,1,1,held_test
+column:DIM_CALENDAR.IS_WKEND,sports,Weekend,Weekend,Weekend,1.0,0.9080793261528015,1.0,1.0,1,1,held_test
+column:TblGameStat.Md5Row,sports,Row hash,Md5 row,Checksum,1.0,0.87079918384552,0.5,0.0,0,0,held_test
+column:dim_agency.county,food_bank,County,County,County,0.0,0.9921757578849792,1.0,1.0,1,1,held_test
+column:agency.agency_name,food_bank,Agency name,Agency name,Agency,0.5,0.9441389441490173,1.0,0.6666666666666666,1,0,held_test
+column:d_team.division_name,sports,Division,Division name,Division,1.0,0.9834060072898865,0.6666666666666666,1.0,0,1,held_test
+column:raw_checkout.row_hash,library,Row hash,Row hash,Row hash,1.0,0.9784411191940308,1.0,1.0,1,1,held_test
+column:calendar.month_name,library,Month,Month name,Month,1.0,0.9927835464477539,0.6666666666666666,1.0,0,1,held_test
+column:distribution.householdsServed,food_bank,Households served,Households served,Households served,0.0,0.9388195276260376,1.0,1.0,1,1,held_test
+column:TblDistribution.Households,food_bank,Households served,Households,Households,0.0,0.9787571430206299,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:distribution.d_lbs,food_bank,Pounds,Lbs,Weight,0.5,0.7783125042915344,0.0,0.0,0,0,held_test
+column:agency.agencyname,food_bank,Agency name,Agency name,Agency,0.5,0.9642985463142395,1.0,0.6666666666666666,1,0,held_test
+column:DimCalendar.DateKey,food_bank,Date,Date,Date,1.0,0.987966001033783,1.0,1.0,1,1,held_test
+column:raw_checkout.checkout_id,library,Checkout,Checkout,Checkout,0.5,0.9654480218887329,1.0,1.0,1,1,held_test
+column:patron.patron_id,library,Patron,Patron,Patron,0.5,0.9280991554260254,1.0,1.0,1,1,held_test
+column:DimTeam.Conference,sports,Conference,Conference,Conference,0.0,0.995627224445343,1.0,1.0,1,1,held_test
+column:d_food_item.item_desc,food_bank,Food name,Product description,Item name,1.0,0.8042815327644348,0.0,0.5,0,0,held_test
+column:dim_food_item.food_name,food_bank,Food name,Food name,Food,0.5,0.8699449300765991,1.0,0.6666666666666666,1,0,held_test
+column:distribution.etlLoadedAt,food_bank,Loaded at,Etl loaded at,Load date,1.0,0.8692464828491211,0.8,0.0,0,0,held_test
+column:fct_distribution.fmv_lb,food_bank,Value per pound,Fmv lb,Fare,0.0,0.6546398997306824,0.0,0.0,0,0,held_test
+column:checkout.c_late_fee,library,Late fee,C late fee,Late fee,0.6666666666666666,0.9856142401695251,0.8,1.0,0,1,held_test
+column:dim_calendar.wknd_flag,sports,Weekend,Weekend flag,Weekend,1.0,0.9503268599510193,0.6666666666666666,1.0,0,1,held_test
+column:d_calendar.cal_date,sports,Date,Quarter date,Calendar day,1.0,0.9337133765220642,0.6666666666666666,0.0,0,0,held_test
+column:DimPatron.PatronKey,library,Patron,Patron,Patron,0.5,0.9104324579238892,1.0,1.0,1,1,held_test
+column:distribution.pounds,food_bank,Pounds,Pounds,Pounds,0.0,0.8757709860801697,1.0,1.0,1,1,held_test
+column:gameStat.rowHash,sports,Row hash,Row hash,Row hash,1.0,0.9885118007659912,1.0,1.0,1,1,held_test
+column:DIM_CALENDAR.FISCAL_YEAR,library,Year,Year,Year,1.0,0.9808556437492371,1.0,1.0,1,1,held_test
+column:DimTeam.Group,sports,Conference,Group,Team,1.0,0.969674289226532,0.0,0.0,0,0,held_test
+column:DimAgency.County,food_bank,County,County,County,0.0,0.9915927648544312,1.0,1.0,1,1,held_test
+column:fct_game_stat.is_starter,sports,Starter,Weekend starter,Start,0.5,0.732689380645752,0.6666666666666666,0.0,0,0,held_test
+column:raw_calendar.is_weekend,food_bank,Weekend,Weekend,Weekend,1.0,0.9806570410728455,1.0,1.0,1,1,held_test
+column:item.i_replacement_cost,library,Replacement cost,I replacement department,Replacement cost,0.3333333333333333,0.9428213834762573,0.4,1.0,0,1,held_test
+column:f_game_stat.started,sports,Starter,Started,Started,0.0,0.8354423642158508,0.0,0.0,0,0,held_test
+column:dim_calendar.quarter_name,food_bank,Quarter,Quarter name,Quarter,1.0,0.9886935353279114,0.6666666666666666,1.0,0,1,held_test
+column:calendar.caldate,library,Date,Quarter date,Date,1.0,0.8754023313522339,0.6666666666666666,1.0,0,1,held_test
+column:fct_distribution.pounds,food_bank,Pounds,Pounds,Pounds sold,0.0,0.9063220024108887,1.0,0.6666666666666666,1,0,held_test
+column:FACT_CHECKOUT.DAYS_LATE_RATE,library,Share returned late,Days late rate,Days late rate,0.6666666666666666,0.9025437831878662,0.3333333333333333,0.3333333333333333,0,0,held_test
+column:FACT_CHECKOUT.CIRC_ID,library,Checkout,Circ,Checkout,0.5,0.8689067363739014,0.0,1.0,0,1,held_test
+column:item.i_replacement_cost,library,Replacement cost,I replacement department,Replacement cost,0.3333333333333333,0.9362103939056396,0.4,1.0,0,1,held_test
+column:dim_food_item.food_group,food_bank,Food group,Food group,Food group,0.5,0.9945398569107056,1.0,1.0,1,1,held_test
+column:TblCalendar.CalQuarter,library,Quarter,Quarter,Quarter,1.0,0.9593945145606995,1.0,1.0,1,1,held_test
+column:d_agency.agency_id,food_bank,Partner agency,Agency,Agency,0.5,0.9861001372337341,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:fct_game_stat.minutes_played,sports,Minutes played,Minutes played,Minutes played,0.0,0.9922877550125122,1.0,1.0,1,1,held_test
+column:dim_calendar.month_name,food_bank,Month,Month name,Month,1.0,0.993022084236145,0.6666666666666666,1.0,0,1,held_test
+column:fct_distribution.distribution_id,food_bank,Distribution,Distributi on,Distribution,0.6666666666666666,0.9886192083358765,0.0,1.0,0,1,held_test
+column:DimCalendar.MonthName,food_bank,Month,Month name,Month,1.0,0.9928244352340698,0.6666666666666666,1.0,0,1,held_test
+column:checkout.srcSystem,library,Source system,Src system,Source system,1.0,0.9775607585906982,0.5,1.0,0,1,held_test
+column:team.club_name,sports,Team name,Club name,Team name,0.5,0.8646941184997559,0.5,1.0,0,1,held_test
+column:fact_game_stat.load_batch,sports,Load batch,Load batch,Load batch,1.0,0.9715584516525269,1.0,1.0,1,1,held_test
+column:d_team.club_name,sports,Team name,Club name,Team,0.5,0.8547005653381348,0.5,0.6666666666666666,0,0,held_test
+column:f_game_stat.goals_scored,sports,Goals,Goals scored,Goals scored,0.0,0.9802595973014832,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:DIM_AGENCY.PARTNER_NAME,food_bank,Agency name,Partner name,Partner,0.5,0.7921759486198425,0.5,0.0,0,0,held_test
+column:FactCheckout.TransactionId,library,Checkout,Transacti on,Order,0.6666666666666666,0.8932647109031677,0.0,0.0,0,0,held_test
+column:game_stat.goals,sports,Goals,Goals,Goals,0.0,0.9642390608787537,1.0,1.0,1,1,held_test
+column:FactCheckout.LateFee,library,Late fee,Late fee,Late fee,0.5,0.9846266508102417,1.0,1.0,1,1,held_test
+column:agency.agencytype,food_bank,Agency type,Agency type,Agency type,0.5,0.9224075078964233,1.0,1.0,1,1,held_test
+column:calendar.yearNum,library,Year,Year number,Year,1.0,0.9974091649055481,0.6666666666666666,1.0,0,1,held_test
+column:raw_distribution.households_served,food_bank,Households served,Households served,Households served,0.0,0.9391793608665466,1.0,1.0,1,1,held_test
+column:raw_patron.pat_id,library,Patron,Pat,Patron,0.5,0.820831298828125,0.0,1.0,0,1,held_test
+column:checkout.loadedAt,library,Loaded at,Loaded at,Loaded at,1.0,0.950142502784729,1.0,1.0,1,1,held_test
+column:dim_item.replacement_cost,library,Replacement cost,Replacement department,Replacement cost,0.5,0.9384031891822815,0.5,1.0,0,1,held_test
+column:FactDistribution.DeliveryDateKey,food_bank,Delivery date,Delivery date,Delivery date,0.6666666666666666,0.9447036981582642,1.0,1.0,1,1,held_test
+column:agency.parish,food_bank,County,Parish,Parish,0.0,0.9534249901771545,0.0,0.0,0,0,held_test
+column:dim_player.player_name,sports,Player name,Player name,Player name,0.5,0.9433716535568237,1.0,1.0,1,1,held_test
+column:calendar.year_num,library,Year,Year number,Year,1.0,0.9974381923675537,0.6666666666666666,1.0,0,1,held_test
+column:item.shelf,library,Collection,Shelf,Shelf,0.0,0.9253387451171875,0.0,0.0,0,0,held_test
+column:DimItem.CollectionCd,library,Collection,Collecti on,Collection,0.6666666666666666,0.8482584357261658,0.0,1.0,0,1,held_test
+column:raw_distribution.distribution_id,food_bank,Distribution,Distributi on,Distribution,0.6666666666666666,0.9825392961502075,0.0,1.0,0,1,held_test
+column:gameStat.passAcc,sports,Pass accuracy,Pass acc,Pass rate,0.0,0.9615394473075867,0.5,0.5,0,0,held_test
+column:food_item.fi_food_group,food_bank,Food group,Fi food group,Food group,0.3333333333333333,0.9943975210189819,0.8,1.0,0,1,held_test
+column:food_item.item_desc,food_bank,Food name,Product description,Food item,1.0,0.8330501317977905,0.0,0.5,0,0,held_test
+column:team.division,sports,Division,Division,Division,1.0,0.9925904870033264,1.0,1.0,1,1,held_test
+column:FACT_DISTRIBUTION.HOUSEHOLDS,food_bank,Households served,Households,Households,0.0,0.9220132827758789,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:d_player.player_no,sports,Player,Player,Player,0.5,0.995447039604187,1.0,1.0,1,1,held_test
+column:DimFoodItem.FdNm,food_bank,Food name,Fd name,Food item,0.5,0.9372082352638245,0.5,0.5,0,0,held_test
+column:f_game_stat.ingest_run,sports,Load batch,Ingest run,Game played,1.0,0.8638700842857361,0.0,0.0,0,0,held_test
+column:raw_item.item_barcode,library,Item,Product bar,Item,0.6666666666666666,0.9769105911254883,0.0,1.0,0,1,held_test
+column:DimAgency.AgencyKey,food_bank,Partner agency,Agency,Agency,0.5,0.9709717631340027,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:distribution.families,food_bank,Households served,Families,Families,0.0,0.9240319132804871,0.0,0.0,0,0,held_test
+column:DimTeam.TeamId,sports,Team,Team,Team,0.5,0.9949256777763367,1.0,1.0,1,1,held_test
+column:checkout.late_rate,library,Share returned late,Late rate,Late rate,0.5,0.9403612017631531,0.4,0.4,0,0,held_test
+column:fooditem.foodname,food_bank,Food name,Food name,Food name,0.5,0.8790527582168579,1.0,1.0,1,1,held_test
+column:checkout.checkoutdate,library,Checkout date,Checkout date,Checkout date,0.5,0.9122868776321411,1.0,1.0,1,1,held_test
+column:d_agency.partner_type,food_bank,Agency type,Partner type,Partner type,0.5,0.9337583780288696,0.5,0.5,0,0,held_test
+column:DimItem.Shelf,library,Collection,Shelf,Shelf,0.0,0.9447758197784424,0.0,0.0,0,0,held_test
+column:FactGameStat.StatId,sports,Game stat,Stat,Game,0.5,0.8966671824455261,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:FactDistribution.Households,food_bank,Households served,Households,Households,0.0,0.9827125668525696,0.6666666666666666,0.6666666666666666,0,0,held_test
+column:FactGameStat.Minutes,sports,Minutes played,Minutes,Minutes played,0.0,0.9796733260154724,0.6666666666666666,1.0,0,1,held_test
+column:f_game_stat.cmp_pct,sports,Pass accuracy,Campaign percent,Competitions played,1.0,0.6431918144226074,0.0,0.0,0,0,held_test
+column:checkout.c_due_date_key,library,Due date,C due date,Due date,0.75,0.9122810959815979,0.8,1.0,0,1,held_test
+column:gameStat.gameDate,sports,Game date,Game date,Game date,0.5,0.9715312123298645,1.0,1.0,1,1,held_test
+column:FactCheckout.NumRenewals,library,Renewals,Number renewals,Renewal requests,0.5,0.5960744619369507,0.6666666666666666,0.0,0,0,held_test
+column:FACT_CHECKOUT.RNW,library,Renewals,Rnw,Red wine,0.0,0.6814184784889221,0.0,0.0,0,0,held_test
+column:dim_player.position,sports,Position,Positi on,Position,0.5,0.9948530793190002,0.0,1.0,0,1,held_test
+column:distribution.deliverydate,food_bank,Delivery date,Delivery date,Delivery date,0.5,0.9479584097862244,1.0,1.0,1,1,held_test
+column:checkout.checkoutid,library,Checkout,Checkout,Checkout,0.5,0.9706433415412903,1.0,1.0,1,1,held_test
+column:dim_food_item.food_sk,food_bank,Food item,Food,Food item,0.5,0.9841190576553345,0.6666666666666666,1.0,0,1,held_test
+column:distribution.weightlbs,food_bank,Pounds,Weightlbs,Weight,0.0,0.8989978432655334,0.0,0.0,0,0,held_test
+column:FactDistribution.FmvLb,food_bank,Value per pound,Fmv lb,Furnished area,0.0,0.6424545049667358,0.0,0.0,0,0,held_test
+column:f_checkout.circ_id,library,Checkout,Circ,Checkout,0.5,0.7653800845146179,0.0,1.0,0,1,held_test
+column:calendar.monthname,food_bank,Month,Month,Month,1.0,0.9940240383148193,1.0,1.0,1,1,held_test
+column:fact_distribution.pounds,food_bank,Pounds,Pounds,Pounds,0.0,0.8388432264328003,1.0,1.0,1,1,held_test
+column:gamestat.minutesplayed,sports,Minutes played,Minutesplayed,Minutes played,0.0,0.9830853343009949,0.0,1.0,0,1,held_test
+column:calendar.is_weekend,food_bank,Weekend,Weekend,Weekend,1.0,0.9822452664375305,1.0,1.0,1,1,held_test
+column:item.price,library,Replacement cost,Price,Price,1.0,0.9887183904647827,0.0,0.0,0,0,held_test
+column:dim_calendar.date_sk,sports,Date,Date,Date,1.0,0.9424219727516174,1.0,1.0,1,1,held_test
+column:FactGameStat.IsStarter,sports,Starter,Weekend starter,Start,0.5,0.6827791929244995,0.6666666666666666,0.0,0,0,held_test
+column:patron.patrontype,library,Patron type,Patron type,Customer type,0.5,0.7588890790939331,1.0,0.5,1,0,held_test
+column:DimTeam.Division,sports,Division,Division,Division,1.0,0.9904536008834839,1.0,1.0,1,1,held_test
+column:d_team.club_name,sports,Team name,Club name,Team,0.5,0.8470404148101807,0.5,0.6666666666666666,0,0,held_test
+column:TblGameStat.Goals,sports,Goals,Goals,Goals,0.0,0.9245947599411011,1.0,1.0,1,1,validation
+column:FactDistribution.ValuePerLb,food_bank,Value per pound,Value per lb,Price per pound,0.0,0.8780142068862915,0.6666666666666666,0.6666666666666666,0,0,validation
+column:DimCalendar.MonthKey,sports,Month,Month,Month,1.0,0.9907870888710022,1.0,1.0,1,1,validation
+column:dim_player.player_sk,sports,Player,Player,Player,0.5,0.9900964498519897,1.0,1.0,1,1,validation
+column:patron.patronId,library,Patron,Patron,Patron,0.5,0.911018431186676,1.0,1.0,1,1,validation
+column:FactCheckout.DaysLateRate,library,Share returned late,Days late rate,Days late rate,0.6666666666666666,0.9611722826957703,0.3333333333333333,0.3333333333333333,0,0,validation
+column:d_player.player_id,sports,Player,Player,Player,0.5,0.9955220222473145,1.0,1.0,1,1,validation
+column:distribution.weight_lbs,food_bank,Pounds,Weight lbs,Weight,0.0,0.8566835522651672,0.0,0.0,0,0,validation
+column:checkout.duedate,library,Due date,Due date,Due date,0.5,0.9553085565567017,1.0,1.0,1,1,validation
+column:DimPatron.PatronType,library,Patron type,Patron type,Patron type,0.5,0.75872403383255,1.0,1.0,1,1,validation
+column:fct_distribution.households_served,food_bank,Households served,Households served,Households served,0.0,0.9602932333946228,1.0,1.0,1,1,validation
+column:raw_calendar.is_weekend,food_bank,Weekend,Weekend,Weekend,1.0,0.9798919558525085,1.0,1.0,1,1,validation
+column:raw_checkout.renewals,library,Renewals,Renewals,Renewals,0.0,0.7564810514450073,1.0,1.0,1,1,validation
+column:patron.patron_type,library,Patron type,Patron type,Customer type,0.5,0.736775279045105,1.0,0.5,1,0,validation
+column:gamestat.recordhash,sports,Row hash,Record hash,Game statistics,1.0,0.7533607482910156,0.5,0.0,0,0,validation
+column:f_checkout.circ_date,library,Checkout date,Circ date,Checkout day,0.5,0.9005427956581116,0.5,0.5,0,0,validation
+column:calendar.quarter_name,food_bank,Quarter,Quarter name,Quarter,1.0,0.9874856472015381,0.6666666666666666,1.0,0,1,validation
+column:calendar.year_num,sports,Year,Year number,Year,1.0,0.9975209832191467,0.6666666666666666,1.0,0,1,validation
+column:calendar.quartername,food_bank,Quarter,Quarter,Quarter,1.0,0.9876022338867188,1.0,1.0,1,1,validation
+column:f_distribution.unit_value,food_bank,Value per pound,Unit value,Unit price,0.5,0.8416787981987,0.4,0.0,0,0,validation
+column:item.format,library,Format,Format,Format,1.0,0.9913141131401062,1.0,1.0,1,1,validation
+column:item.format,library,Format,Format,Format,1.0,0.9841098785400391,1.0,1.0,1,1,validation
+column:checkout.fines,library,Late fee,Fines,Fines collected,0.0,0.8789759874343872,0.0,0.0,0,0,validation
+column:TblTeam.TeamName,sports,Team name,Team name,Team name,0.5,0.9182297587394714,1.0,1.0,1,1,validation
+column:FactGameStat.Gls,sports,Goals,Gls,Win,0.0,0.6885661482810974,0.0,0.0,0,0,validation
+column:checkout.loan_id,library,Checkout,Loan,Checkout,0.5,0.8471003174781799,0.0,1.0,0,1,validation
+column:DimItem.Collection,library,Collection,Collecti on,Collection,0.5,0.9006010293960571,0.0,1.0,0,1,validation
+column:checkout.date_due,library,Due date,Date due,Due date,0.5,0.905534029006958,1.0,1.0,0,1,validation
+column:dim_patron.patron_type,library,Patron type,Patron type,Patron type,0.5,0.7486473917961121,1.0,1.0,1,1,validation
+column:distribution.vallb,food_bank,Value per pound,Vallb,Volume,0.0,0.6509566903114319,0.0,0.0,0,0,validation
+column:patron.borrowerType,library,Patron type,Borrower type,Borrower type,0.5,0.957161009311676,0.5,0.5,0,0,validation
+column:DimFoodItem.FoodName,food_bank,Food name,Food name,Food name,0.5,0.8888979554176331,1.0,1.0,1,1,validation
+column:checkout.checkout_date,library,Checkout date,Checkout date,Checkout date,0.5,0.9147090911865234,1.0,1.0,1,1,validation
+column:team.division,sports,Division,Division,Division,1.0,0.9933636784553528,1.0,1.0,1,1,validation
+column:DimTeam.TeamKey,sports,Team,Team,Team,0.5,0.9943723678588867,1.0,1.0,1,1,validation
+column:calendar.c_quarter_name,food_bank,Quarter,C quarter name,Quarter,1.0,0.9648318886756897,0.5,1.0,0,1,validation
+column:dim_calendar.date_sk,food_bank,Date,Date,Date,1.0,0.932113766670227,1.0,1.0,1,1,validation
+column:calendar.isweekend,library,Weekend,Weekend,Weekend,1.0,0.9719753265380859,1.0,1.0,1,1,validation
+column:raw_calendar.is_weekend,library,Weekend,Weekend,Weekend,1.0,0.9792163372039795,1.0,1.0,1,1,validation
+column:raw_checkout.num_renewals,library,Renewals,Number renewals,Renewals,0.5,0.8679739236831665,0.6666666666666666,1.0,0,1,validation
+column:patron.patronid,library,Patron,Patron,Patron,0.5,0.9258164763450623,1.0,1.0,1,1,validation
+column:fooditem.foodcode,food_bank,Food item,Food,Food item,0.5,0.9409579634666443,0.6666666666666666,1.0,0,1,validation
+column:dim_calendar.month_name,library,Month,Month name,Month,1.0,0.9917604923248291,0.6666666666666666,1.0,0,1,validation
+column:d_team.pool,sports,Division,Pool,Pool,0.0,0.9876422882080078,0.0,0.0,0,0,validation
+column:DIM_ITEM.MEDIA_TYPE,library,Format,Media type,Media type,0.5,0.9523130059242249,0.0,0.0,0,0,validation
+column:dim_agency.agency_type,food_bank,Agency type,Agency type,Agency type,0.5,0.9626350998878479,1.0,1.0,1,1,validation
+column:FactCheckout.Renewals,library,Renewals,Renewals,Renewals,0.0,0.8869143724441528,1.0,1.0,1,1,validation
+column:fct_game_stat.stat_id,sports,Game stat,Stat,Game,0.5,0.8059942126274109,0.6666666666666666,0.6666666666666666,0,0,validation
+column:FactDistribution.ValuePerLb,food_bank,Value per pound,Value per lb,Price per pound,0.0,0.8796892762184143,0.6666666666666666,0.6666666666666666,0,0,validation
+column:dim_calendar.fiscal_year,food_bank,Year,Year,Year,1.0,0.9754257798194885,1.0,1.0,1,1,validation
+column:raw_game_stat.goals,sports,Goals,Goals,Goals,0.0,0.8998192548751831,1.0,1.0,1,1,validation
+column:DimCalendar.QuarterName,sports,Quarter,Quarter name,Quarter,1.0,0.9920397400856018,0.6666666666666666,1.0,0,1,validation
+column:d_food_item.category,food_bank,Food group,Category,Food category,1.0,0.8951801657676697,0.0,0.5,0,0,validation
+column:TblTeam.DivisionName,sports,Division,Division name,Division,1.0,0.9929182529449463,0.6666666666666666,1.0,0,1,validation
+column:item.i_item_key,library,Item,I product,Item,0.6666666666666666,0.9953857660293579,0.0,1.0,0,1,validation
+column:patron.patronType,library,Patron type,Patron type,Customer type,0.5,0.7482138276100159,1.0,0.5,1,0,validation
+column:dim_patron.pat_type,library,Patron type,Pat type,Patron type,0.5,0.7354981899261475,0.5,1.0,0,1,validation
+column:dim_item.title,library,Title,Title,Item,1.0,0.8674120903015137,1.0,0.0,1,0,validation
+column:raw_agency.agency_type,food_bank,Agency type,Agency type,Agency type,0.5,0.9236699342727661,1.0,1.0,1,1,validation
+column:team.team_name,sports,Team name,Team name,Team name,0.5,0.9324793219566345,1.0,1.0,1,1,validation
+column:dim_calendar.date_key,food_bank,Date,Date,Date,1.0,0.9809208512306213,1.0,1.0,1,1,validation
+column:checkout.dayslaterate,library,Share returned late,Dayslate rate,Days later,0.5,0.8675602674484253,0.0,0.0,0,0,validation
+column:d_calendar.yr,sports,Year,Year,Year,1.0,0.9978487491607666,1.0,1.0,1,1,validation
+column:raw_checkout.source_cd,library,Source system,Source,Source,1.0,0.8960608839988708,0.6666666666666666,0.6666666666666666,0,0,validation
+column:DIM_CALENDAR.QUARTER_NAME,food_bank,Quarter,Quarter name,Quarter,1.0,0.9861493110656738,0.6666666666666666,1.0,0,1,validation
+column:team.group,sports,Conference,Group,Team,1.0,0.9786380529403687,0.0,0.0,0,0,validation
+column:game_stat.game_date,sports,Game date,Game date,Game date,0.5,0.9603915810585022,1.0,1.0,1,1,validation
+column:dim_calendar.date_key,food_bank,Date,Date,Date,1.0,0.9798832535743713,1.0,1.0,1,1,validation
+column:calendar.c_weekend_ind,food_bank,Weekend,C weekend,Weekend,1.0,0.9709203243255615,0.6666666666666666,1.0,0,1,validation
+column:dim_calendar.quarter,sports,Quarter,Quarter,Quarter,1.0,0.9888392686843872,1.0,1.0,1,1,validation
+column:dim_calendar.mth,food_bank,Month,Month,Month,1.0,0.9956498742103577,1.0,1.0,1,1,validation
+column:player.player_id,sports,Player,Player,Player,0.5,0.996831476688385,1.0,1.0,1,1,validation
+column:raw_distribution.loaded_at,food_bank,Loaded at,Loaded at,Loaded at,1.0,0.9332463145256042,1.0,1.0,1,1,validation
+column:FactGameStat.StartFlag,sports,Starter,Start flag,Start flag,1.0,0.7619202733039856,0.0,0.0,0,0,validation
+column:fct_checkout.overdue_fee,library,Late fee,Overdue fee,Overdue fee,0.5,0.9866299629211426,0.5,0.5,0,0,validation
+column:DimTeam.TmNm,sports,Team name,Tm name,Team name,0.5,0.936370849609375,0.5,1.0,0,1,validation
+column:item.itemId,library,Item,Product,Item,1.0,0.9949485063552856,0.0,1.0,0,1,validation
+column:food_item.fi_food_name,food_bank,Food name,Fi food name,Food item,0.3333333333333333,0.8644107580184937,0.8,0.5,0,0,validation
+column:TblTeam.TeamName,sports,Team name,Team name,Team name,0.5,0.9570860862731934,1.0,1.0,1,1,validation
+column:FACT_CHECKOUT.OUT_DT,library,Checkout date,Out date,Checkout date,0.5,0.8592702150344849,0.5,1.0,0,1,validation
+column:foodItem.foodGroup,food_bank,Food group,Food group,Food group,0.5,0.9943302273750305,1.0,1.0,1,1,validation
+column:DimCalendar.IsWeekend,sports,Weekend,Weekend,Weekend,1.0,0.9201411604881287,1.0,1.0,1,1,validation
+column:calendar.monthname,library,Month,Month,Month,1.0,0.9936075806617737,1.0,1.0,1,1,validation
+column:checkout.dueDate,library,Due date,Due date,Due date,0.5,0.949847936630249,1.0,1.0,1,1,validation
+column:fct_distribution.value_per_lb,food_bank,Value per pound,Value per lb,Price per pound,0.0,0.9249868988990784,0.6666666666666666,0.6666666666666666,0,0,validation
+column:item.collection,library,Collection,Collecti on,Collection,0.5,0.9587737917900085,0.0,1.0,0,1,validation
+column:DimItem.Format,library,Format,Format,Format,1.0,0.9925300478935242,1.0,1.0,1,1,validation
+column:fct_checkout.checkout_date,library,Checkout date,Checkout date,Checkout date,0.5,0.920387327671051,1.0,1.0,1,1,validation
+column:raw_agency.agency_name,food_bank,Agency name,Agency name,Agency,0.5,0.9034817814826965,1.0,0.6666666666666666,1,0,validation
+column:agency.pantryName,food_bank,Agency name,Pantry name,Bank,0.5,0.6881934404373169,0.5,0.0,0,0,validation
+column:distribution.delivery_date,food_bank,Delivery date,Delivery date,Delivery date,0.5,0.9472736120223999,1.0,1.0,1,1,validation
+column:dim_calendar.month_name,sports,Month,Month name,Month,1.0,0.9924310445785522,0.6666666666666666,1.0,0,1,validation
+column:FactGameStat.BoxId,sports,Game stat,Box,Box,0.5,0.9809727072715759,0.0,0.0,0,0,validation
+column:dim_item.title,library,Title,Title,Item,1.0,0.9075340032577515,1.0,0.0,1,0,validation
+column:d_food_item.fd_nm,food_bank,Food name,Fd name,Food,0.5,0.8739728331565857,0.5,0.6666666666666666,0,0,validation
+column:raw_patron.patronid,library,Patron,Patron,Patron,0.5,0.8924042582511902,1.0,1.0,1,1,validation
+column:DimCalendar.YearNum,library,Year,Year number,Year,1.0,0.9943603277206421,0.6666666666666666,1.0,0,1,validation
+column:FactGameStat.CompletionRate,sports,Pass accuracy,Completi on rate,Completion rate,0.6666666666666666,0.9559385180473328,0.0,0.0,0,0,validation
+column:TblTeam.TeamId,sports,Team,Team,Team,0.5,0.9950382709503174,1.0,1.0,1,1,validation
+column:FactGameStat.OriginSys,sports,Source system,Origin sys,Source system,1.0,0.8288541436195374,0.0,1.0,0,1,validation
+column:dim_month.cal_year,heronwood,Calendar year,Quarter year,Year,1.0,0.9955263733863831,0.5,0.6666666666666666,0,0,heronwood
+column:dim_plan.plan_code,heronwood,Plan or aid category,Plan,Plan,0.5,0.9924180507659912,0.4,0.4,0,0,heronwood
+column:fct_claim.member_id,heronwood,Member,Member,Member,0.5,0.987444281578064,1.0,1.0,1,1,heronwood
+column:fct_member_month.dual_status,heronwood,Coverage overlap,Dual status,Dual status,0.5,0.9183779358863831,0.0,0.0,0,0,heronwood
+column:dim_month.month_start,heronwood,Month start,Month start,Month start,1.0,0.9442084431648254,1.0,1.0,1,1,heronwood
+column:dim_payer.payer_code,heronwood,Payer,Payer,Payer,0.5,0.8826475143432617,1.0,1.0,1,1,heronwood
+column:dim_member.sex,heronwood,Sex,Sex,Gender,0.0,0.9401950240135193,1.0,0.0,1,0,heronwood
+column:fct_claim.age_band_on_svc,heronwood,Age band on service date,Age band,Age band,0.5,0.9200825095176697,0.5714285714285715,0.5714285714285715,0,0,heronwood
+column:held_chain.provider_name,heronwood,Billing provider,Provider,Provider,0.5,0.9505696296691895,0.6666666666666666,0.6666666666666666,0,0,heronwood
+column:fct_member_month.month_key,heronwood,Month,Month,Month,1.0,0.9956461787223816,1.0,1.0,1,1,heronwood
+column:fct_claim.provider_name,heronwood,Billing provider,Provider,Provider,0.5,0.890507698059082,0.6666666666666666,0.6666666666666666,0,0,heronwood
+column:fct_claim.plan_on_svc,heronwood,Plan on service date,Plan,Plan on service,0.6666666666666666,0.8081626892089844,0.4,0.8571428571428571,0,0,heronwood
+column:fct_claim.bill_kind,heronwood,Bill kind,Billed type,Claim type,1.0,0.8963205814361572,0.0,0.0,0,0,heronwood
+column:dim_month.month_key,heronwood,Month,Month,Month,1.0,0.9969290494918823,1.0,1.0,1,1,heronwood
+column:fct_claim.payer_code,heronwood,Payer,Payer,Fiscal year,0.5,0.7553214430809021,1.0,0.0,1,0,heronwood
+column:dim_month.maturity,heronwood,Month maturity,Maturity,Maturity,0.0,0.9593700170516968,0.6666666666666666,0.6666666666666666,0,0,heronwood
+column:fct_claim.settle_rule,heronwood,Settlement rule,Settle rule,Claim settlement,0.0,0.659186065196991,0.5,0.5,0,0,heronwood
+column:dim_member.member_id,heronwood,Member,Member,Member,0.5,0.9969243407249451,1.0,1.0,1,1,heronwood
+column:dim_age_band.age_band,heronwood,Age band,Age band,Age band,0.0,0.9934403896331787,1.0,1.0,1,1,heronwood
+column:fct_claim.claim_status,heronwood,Claim status,Claim status,Claim status,0.5,0.9795101284980774,1.0,1.0,1,1,heronwood
+column:dim_provider.specialty,heronwood,Specialty,Specialty,Provider specialty,0.0,0.8730512261390686,1.0,0.6666666666666666,1,0,heronwood
+column:held_chain.payer_code,heronwood,Payer,Payer,Payee,0.5,0.774124801158905,1.0,0.0,1,0,heronwood
+column:fct_member_month.plan_code,heronwood,Plan or aid category,Plan,Plan,0.5,0.8986409902572632,0.4,0.4,0,0,heronwood
+column:fct_member_month.age_band,heronwood,Age band,Age band,Age band,0.0,0.9850826263427734,1.0,1.0,1,1,heronwood
+column:dim_provider.provider_name,heronwood,Billing provider,Provider name,Provider name,0.5,0.9162617325782776,0.5,0.5,0,0,heronwood
+column:dim_payer.payer_name,heronwood,Payer name,Payer name,Payer,0.5,0.7954697012901306,1.0,0.6666666666666666,1,0,heronwood
+column:fct_member_month.payer_code,heronwood,Payer,Payer,Member,0.5,0.9244551658630371,1.0,0.0,1,0,heronwood
+column:fct_claim.dx_code,heronwood,Primary diagnosis,Diagnosis,Claim number,1.0,0.8672892451286316,0.6666666666666666,0.0,0,0,heronwood
+column:fct_member_month.member_id,heronwood,Member,Member,Member,0.5,0.9956821203231812,1.0,1.0,1,1,heronwood
+column:fct_claim.claim_count,heronwood,Counts as a claim (row),Claim count,Claim count,0.0,0.9440748691558838,0.28571428571428575,0.28571428571428575,0,0,heronwood

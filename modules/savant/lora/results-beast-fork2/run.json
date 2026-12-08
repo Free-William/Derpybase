@@ -1,0 +1,8 @@
+{
+ "ckpt": "work/fork1/ckpt-100",
+ "rule": {
+  "A_v0_coverage_below": 1.01,
+  "B_lora_prob_at_least": 0.762
+ },
+ "picked_on": "sft_held pairs 200..299, caption word F1, ties to fewer switches"
+}

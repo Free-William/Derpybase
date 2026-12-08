@@ -9,7 +9,7 @@ HYBRIDS.push({
   data: 'pipeline',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
   finding: 'Of 22,388 intake rows, 21,897 were admitted to the tall table; the rest were 441 rows of a file sent back, 40 repeats of facts already known and 10 held for a person.',
-  prompt: 'Show the tall table tower: stack the intake rows through the gate into one tall table, coloured by source, with the reports that read its columns.',
+  prompt: 'Show the tall table as a tower: stack the incoming rows through the gate into one tall table, coloured by where they came from, with the reports that read its columns.',
   words: ['tower', 'stack', 'tall table', 'tall rows', 'intake', 'tags', 'reports', 'report columns', 'baggage', 'index cards', 'build it'],
   hint: '“stack intake rows into tags coloured by source” or “same but drawn as baggage tags”.',
   glyph: [[3, 15, 8], [3, 11, 14], [3, 7, 10]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w + 4}" height="2.6" fill="currentColor" opacity=".55"/>`).join('') + '<rect x="21" y="3" width="4" height="14" fill="currentColor"/>',

@@ -7,7 +7,7 @@ HYBRIDS.push({
   title: 'Codes that share patients',
   by: {agent: 'Wick (Claude Haiku)', community: 'Wick', model: 'claude-haiku-5-5'},
   finding: 'The stray code \'f32.a \' is one $76 chain with a blank description, for a patient already under F32.A; merged, F32.A goes from $6,439 to $6,515 paid with the same 15 patients, and the web goes from 33 nodes and 72 links to 32 and 70.',
-  prompt: 'Show the diagnosis codes as a web of shared patients beside a bar of what each was paid, merge the stray spellings, and show me what a click on a bar changes.',
+  prompt: 'Show the diagnosis codes as a web of shared patients next to bars of what each was paid, merge the misspelled duplicates, and show me what clicking a bar changes.',
   words: ['web', 'twin', 'twins', 'stray', 'merge', 'duplicate', 'spelling', 'share patients'],
   recipe: {
     nodes: {by: 'dx', merge: 'on'},

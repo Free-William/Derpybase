@@ -2044,5 +2044,317 @@
     900
    ]
   ]
+ },
+ "groovy": {
+  "page": "modules/groovy/groovy.html",
+  "w": 1200,
+  "h": 750,
+  "pre": [
+   [
+    "click",
+    "[data-act=\"pat\"][data-pat=\"groove\"]"
+   ],
+   [
+    "wait",
+    500
+   ]
+  ],
+  "steps": [
+   [
+    "click",
+    "[data-act=\"play\"]"
+   ],
+   [
+    "wait",
+    3400
+   ],
+   [
+    "click",
+    ".rw-step[aria-label=\"Lead step 3\"]"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    ".rw-step[aria-label=\"Lead step 7\"]"
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    ".rw-step[aria-label=\"Clap step 15\"]"
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "click",
+    "[data-mode=\"song\"]"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "eval",
+    "document.querySelector('.rw-rows').open=true"
+   ],
+   [
+    "scroll",
+    1790,
+    1100
+   ],
+   [
+    "wait",
+    500
+   ],
+   [
+    "click",
+    "[data-act=\"rowstab\"][data-t=\"notes\"]"
+   ],
+   [
+    "wait",
+    2600
+   ],
+   [
+    "scroll",
+    0,
+    1000
+   ],
+   [
+    "wait",
+    2600
+   ]
+  ]
+ },
+ "present-tower": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "w": 1200,
+  "h": 760,
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Tall-table tower",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "until",
+    "!document.querySelector('.hstudio').classList.contains('hs-busy')",
+    30000
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-present"
+   ],
+   [
+    "wait",
+    1100
+   ],
+   [
+    "click",
+    {
+     "text": "Build it",
+     "in": ".hs-canvas button"
+    }
+   ],
+   [
+    "wait",
+    9000
+   ],
+   [
+    "move",
+    1150,
+    40
+   ]
+  ],
+  "hold": 2600,
+  "out": "studio-tower",
+  "width": 900,
+  "colours": 128
+ },
+ "present-same-total": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "w": 1200,
+  "h": 760,
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Same total",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "until",
+    "!document.querySelector('.hstudio').classList.contains('hs-busy')",
+    30000
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-present"
+   ],
+   [
+    "wait",
+    1100
+   ],
+   [
+    "click",
+    {
+     "text": "Build it",
+     "in": ".hs-canvas button"
+    }
+   ],
+   [
+    "wait",
+    8000
+   ],
+   [
+    "move",
+    1150,
+    40
+   ]
+  ],
+  "hold": 2600,
+  "out": "studio-same-total",
+  "width": 900,
+  "colours": 128
+ },
+ "present-many-worlds": {
+  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "w": 1200,
+  "h": 760,
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
+  "pre": [
+   [
+    "click",
+    {
+     "text": "Many worlds",
+     "in": ".hs-forms button"
+    }
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()"
+   ],
+   [
+    "move",
+    1100,
+    700
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    ".hs-how"
+   ],
+   [
+    "until",
+    "!document.querySelector('.hstudio').classList.contains('hs-busy')",
+    30000
+   ],
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    ".hs-present"
+   ],
+   [
+    "wait",
+    1100
+   ],
+   [
+    "click",
+    {
+     "text": "Build it",
+     "in": ".hs-canvas button"
+    }
+   ],
+   [
+    "wait",
+    9000
+   ],
+   [
+    "move",
+    1150,
+    40
+   ]
+  ],
+  "hold": 2600,
+  "out": "studio-many-worlds",
+  "width": 900,
+  "colours": 128
  }
 }

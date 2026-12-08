@@ -1,0 +1,54 @@
+{
+ "n": 6,
+ "title": "Still too quiet",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "inserts": 1,
+  "params": 3
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "master",
+     "slot": "1",
+     "unit": "limit",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "threshold",
+     "value": "-1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "release",
+     "value": "0.1"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "volume"
+    },
+    "to": {
+     "value": "4"
+    }
+   }
+  ]
+ }
+}

@@ -6,3 +6,6 @@ everything,dlt[duckdb],dlt,Apache-2.0,import,dlt,"dlt pipelines in, any dlt dest
 everything,singer-sdk,singer_sdk,Apache-2.0,protocol,singer-sdk,The demo's provider-directory tap (it runs as its own process),
 postgres,pgserver,pgserver,Apache-2.0,import,,"A private PostgreSQL 16 with no admin rights: derpy uses its initdb, pg_ctl and psql","Ships PostgreSQL itself (PostgreSQL License, permissive). Wheels for Python 3.9-3.12, so the installer pins Python 3.12"
 postgres,psycopg2-binary,psycopg2,LGPL-3.0-or-later,import,psycopg2,"dlt's Postgres driver, for the demo's dlt -> Postgres target","Weak copyleft: installed on your computer from PyPI, unmodified, only when you pick the Postgres option"
+ossie,pyyaml,yaml,MIT,import,,"Read and write Apache Ossie models as YAML (modules/ossie)",Optional: JSON works without it
+ossie,jsonschema,jsonschema,MIT,import,,"Check an Ossie model against Apache's published schema (format checks only)",Optional
+ossie,sqlglot,sqlglot,MIT,import,,"Check that Ossie SQL expressions parse (format checks only)",Optional

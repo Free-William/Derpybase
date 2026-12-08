@@ -8,10 +8,9 @@ HYBRIDS.push((() => {
     inpatient: {kg: 3, bk: 'INPT', art: 'a', one: 'hospital stay', claim: 'hospital', fac: 'hospital'},
     nursing: {kg: 4, bk: 'SNF', art: 'a', one: 'nursing facility stay', claim: 'nursing facility', fac: 'nursing facility'},
   };
-  const tOf = r => r.mo * 31 + r.day;
   // one entry per patient with the starting event: their claims, the event, the first office or outpatient claim in the window
   const handoffs = (K, r) => {
-    const EV = EVENTS[r.window.after], WIN = r.window.days, BK = K.D.dict.bill_kind;
+    const tOf = K.dayOf, EV = EVENTS[r.window.after], WIN = r.window.days, BK = K.D.dict.bill_kind;
     const FC = K.KEYS[r.links.from].col, TC = K.KEYS[r.links.to].col;
     const byM = new Map();
     for (const q of K.R) { if (q.held) continue; if (!byM.has(q.m)) byM.set(q.m, []); byM.get(q.m).push(q); }
@@ -32,7 +31,7 @@ HYBRIDS.push((() => {
     title: 'Seen next after the ER',
     by: {agent: 'Ember (Claude Sonnet)', community: 'Ember', model: 'claude-sonnet-5-5'},
     finding: 'Of 26 patients with an ER visit, 18 had no office or outpatient visit in the next 45 days; the 8 who did were seen next by 7 different providers, and by facility, 11 of Copperbeech Regional Hospital\'s 17 ER patients and 7 of Thistledown Medical Center\'s 9 had no such visit.',
-    prompt: 'For every patient with an ER visit, show their timeline with the 45 days after it, and draw who they went to next as a network, with a node for nobody.',
+    prompt: 'For everyone who went to the emergency room, show the 45 days after the visit and who they saw next as a network, with a spot for people who saw nobody.',
     words: ['seen next', 'follow-up', 'after the ER', 'handoff', 'timeline', 'who went where next', 'no follow-up', 'within days'],
     recipe: {
       nodes: {by: 'provider'},
@@ -137,7 +136,7 @@ HYBRIDS.push((() => {
         let s = '';
         // month axis
         const mstep = wide ? 3 : 6;
-        for (let i = 0; i < K.NM; i += mstep) s += `<text x="${tx(i * 31)}" y="${S.y0 + 4}" text-anchor="${i ? 'middle' : 'start'}" style="fill:var(--muted);font-size:10px">${K.mLab(i).replace(/ 20/, " '")}</text><line x1="${tx(i * 31)}" x2="${tx(i * 31)}" y1="${S.y0 + 10}" y2="${S.y1 - 2}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
+        for (let i = 0; i < K.NM; i += mstep) s += `<text x="${tx(K.mStart[i])}" y="${S.y0 + 4}" text-anchor="${i ? 'middle' : 'start'}" style="fill:var(--muted);font-size:10px">${K.mLab(i).replace(/ 20/, " '")}</text><line x1="${tx(K.mStart[i])}" x2="${tx(K.mStart[i])}" y1="${S.y0 + 10}" y2="${S.y1 - 2}" stroke="var(--line)" stroke-dasharray="2 4"/>`;
         let ly = 20;
         s += `<text x="${S.x0}" y="${ly}" style="font-weight:600;fill:var(--ink)">${pts.length} patients, one row each, from their first ${K.esc(EV.one)}</text>`;
         for (const t of capL) s += `<text x="${S.x0}" y="${ly += 14}" style="fill:var(--ink2);font-size:10.5px">${K.esc(t)}</text>`;
@@ -152,7 +151,7 @@ HYBRIDS.push((() => {
           s += `<g data-pt="${i}" style="cursor:pointer" opacity="${dim}">`;
           s += `<rect x="${S.x0}" y="${ry(i)}" width="${S.x1 - S.x0}" height="${rh}" fill="transparent"/>`;
           s += `<rect x="${tx(p.eT)}" y="${y - h / 2}" width="${tx(p.eT + WIN) - tx(p.eT)}" height="${h}" rx="2" fill="${p.f ? 'var(--accent-soft)' : 'none'}" stroke="${p.f ? 'none' : 'var(--muted)'}" stroke-dasharray="${p.f ? '' : '2 2'}" stroke-opacity=".7"/>`;
-          for (const q of p.rs) { if (q === p.e) continue; const c = K.KCOL[q.kg]; s += `<circle cx="${tx(tOf(q))}" cy="${y}" r="${q === p.f ? 3.4 : 2}" fill="${q === p.f ? 'var(--panel)' : c}" stroke="${q === p.f ? K.KCOL[0] : 'none'}" stroke-width="1.6"/>`; }
+          for (const q of p.rs) { if (q === p.e) continue; const c = K.KCOL[q.kg]; s += `<circle cx="${tx(K.dayOf(q))}" cy="${y}" r="${q === p.f ? 3.4 : 2}" fill="${q === p.f ? 'var(--panel)' : c}" stroke="${q === p.f ? K.KCOL[0] : 'none'}" stroke-width="1.6"/>`; }
           s += `<rect x="${tx(p.eT) - 3.2}" y="${y - 3.2}" width="6.4" height="6.4" fill="${K.KCOL[EV.kg]}"/>`;
           s += `</g>`;
         });

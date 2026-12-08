@@ -1,0 +1,10 @@
+id,task,floor_row,tableau_depth,powerbi_depth,ours_how,ours_depth
+Y01,Rename a field where it sits,N03,2,2,Right-click a field > Rename (Power BI: Suggest a name; a rename breaks reports on the model),2
+Y02,Hide a field,N04,2,2,Right-click a field > Hide it,2
+Y03,Describe a field,C01,2,2,Right-click a field > Describe…,2
+Y04,Move a field to a folder,W08,3,3,Right-click a field > Move to a folder…,2
+Y05,Search the field list,W06,2,1,Press / then type,1
+Y06,Undo and redo,N01,1,1,Ctrl+Z and Ctrl+Y (or the buttons),1
+Y07,Save,E01,1,1,Ctrl+S (or a Save button),1
+Y08,Put a sheet on the dashboard,,1,1,Drag the sheet onto a space,1
+Y09,Take every proposal from one origin,,missing,missing,One button per origin,1

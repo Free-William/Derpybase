@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. Built by semantic-layer/ux/blocks/build_demo.py: edit the rows, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocks: a house's heating, worked as rows</title>
+<style>/* SPDX-License-Identifier: Apache-2.0 */
+/* DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0. */
+/* Blocks: the look of the shared, directly workable pieces (blocks.js). Colours come from the feel layer's variables
+   when a page has them (--f-*) and fall back to plain ones. A block's own accent is --c. */
+.bk{font-size:11px;color:var(--f-ink2,#45454d);border-radius:8px}
+.bk:focus-visible,.bk :focus-visible{outline:2px solid var(--f-accent,#4b3fd1);outline-offset:1px}
+.bk-dial,.bk-slider,.bk-number,.bk-select,.bk-meter{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:52px;padding:2px}
+.bk-dial,.bk-slider{touch-action:none;user-select:none;cursor:ns-resize}
+.bk output{font-size:10.5px;color:var(--f-muted,#6b6b74);font-variant-numeric:tabular-nums;white-space:nowrap;min-height:14px}
+.bk-label{font-weight:600;white-space:nowrap}
+.bk-dial svg{width:38px;height:38px;display:block;transition:transform .12s var(--feel-spring,ease-out)}
+.bk-dial:hover svg{transform:scale(1.06)}
+.bk-dial.on svg{transform:scale(1.14)}
+.bk-dial-bg{fill:var(--f-bg,#f1efea);stroke:var(--f-line,#d9d6ce);stroke-width:1.5}
+.bk-dial-arc{fill:none;stroke:var(--c,var(--f-accent,#4b3fd1));stroke-width:3.5;stroke-linecap:round}
+.bk-dial-dot{stroke:var(--f-ink,#1c1c21);stroke-width:2.2;stroke-linecap:round}
+.bk-slider{min-width:30px}
+.bk-track{position:relative;display:block;width:8px;height:var(--fader-h,84px);border-radius:4px;background:var(--f-bg,#eceae4);border:1px solid var(--f-line,#d9d6ce);margin:5px 0 7px}
+.bk-track i{position:absolute;left:0;right:0;bottom:0;border-radius:3px;background:var(--c,var(--f-accent,#4b3fd1));opacity:.55}
+.bk-track b{position:absolute;left:50%;width:22px;height:10px;margin:0 0 -5px -11px;border-radius:3px;background:var(--f-panel,#fff);border:1.5px solid var(--f-ink,#1c1c21);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .12s var(--feel-spring,ease-out)}
+.bk-slider.on .bk-track b{transform:scale(1.15);border-color:var(--c,var(--f-accent,#4b3fd1))}
+.bk-number,.bk-select{align-items:flex-start;gap:2px}
+.bk-number input,.bk-select select{font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--f-line,#d9d6ce);border-radius:6px;background:var(--f-panel,#fff);color:var(--f-ink,#1c1c21)}
+.bk-number input{width:70px}
+.bk-toggle{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 8px 2px 4px;border:1px solid var(--f-line,#d9d6ce);background:var(--f-panel,#fff);color:var(--f-ink,#1c1c21);cursor:pointer}
+.bk-toggle i{position:relative;width:26px;height:14px;border-radius:7px;background:var(--f-line,#c9c6be);transition:background .12s}
+.bk-toggle i::after{content:'';position:absolute;left:1px;top:1px;width:12px;height:12px;border-radius:50%;background:var(--f-panel,#fff);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .12s var(--feel-spring,ease-out)}
+.bk-toggle[aria-checked=true] i{background:var(--c,var(--f-accent,#4b3fd1))}
+.bk-toggle[aria-checked=true] i::after{transform:translateX(12px)}
+.bk-cells{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:2px;touch-action:none;user-select:none;border-radius:6px}
+.bk-cell{box-sizing:border-box;min-width:18px;min-height:22px;border-radius:4px;border:1px solid var(--f-line,#d9d6ce);background:var(--f-bg,#f1efea);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;font-size:9px;color:var(--f-muted,#6b6b74)}
+.bk-cell:hover{border-color:var(--c,var(--f-accent,#4b3fd1))}
+.bk-cell.bk-on{background:var(--c,var(--f-accent,#4b3fd1));border-color:var(--c,var(--f-accent,#4b3fd1));color:#fff}
+.bk-cell span{pointer-events:none}
+.bk-meter{align-items:stretch;min-width:120px}
+.bk-meter-t{display:block;height:8px;border-radius:4px;background:var(--f-bg,#eceae4);border:1px solid var(--f-line,#d9d6ce);overflow:hidden}
+.bk-meter-t i{display:block;height:100%;background:var(--c,var(--f-good,#1f8a4c));transition:width .15s ease-out}
+.bk-meter.bk-over .bk-meter-t i{background:var(--f-bad,#b3261e)}
+/* a refused change: one short shake, and none at all when less motion is asked for */
+.bk-no{animation:bk-no .3s ease-out}
+@keyframes bk-no{20%{transform:translateX(-3px)}50%{transform:translateX(3px)}80%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.bk-no{animation:none}.bk-dial svg,.bk-track b,.bk-toggle i,.bk-toggle i::after,.bk-meter-t i{transition:none}}
+body.feel-calm .bk-no{animation:none}
+body.feel-calm .bk-dial svg,body.feel-calm .bk-track b,body.feel-calm .bk-toggle i,body.feel-calm .bk-toggle i::after,body.feel-calm .bk-meter-t i{transition:none}
+</style>
+<style>
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f6f4ef;color:#1c1c21}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}
+.lede{margin:0 0 14px;color:#45454d;max-width:760px}
+#house{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.room{background:#fff;border:1px solid #e4e2dc;border-radius:10px;padding:10px 12px}
+.room h2{font-size:14px;margin:0 0 6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.hint{font-size:11.5px;color:#5f5f68;margin:8px 0 3px}
+.bk-cell{min-width:0;min-height:26px}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#16161b;color:#f4f3ef;border-radius:10px;padding:8px 12px;margin:0 0 12px}
+#edit{flex:1;min-width:240px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:1.4em;color:#8be0a8}
+#edit[data-state=live]{color:#f3c969}
+#edit[data-state=no]{color:#ff9d94}
+.bar button{background:#26262d;color:#f4f3ef;border:1px solid #4a4a56;border-radius:6px;padding:4px 12px;min-height:30px}
+.bar button:disabled{opacity:.5}
+.bar .bk-meter{color:#f4f3ef}.bar .bk output{color:#c9c7d6}
+table{border-collapse:collapse;background:#fff;border:1px solid #e4e2dc;border-radius:8px;margin-top:14px;font-size:13px}
+th,td{padding:4px 10px;border-bottom:1px solid #eeece6;text-align:left;font-variant-numeric:tabular-nums}
+td.hit{background:#fff1c9;font-weight:700}
+h3{font-size:13px;margin:16px 0 0}
+.scroll{overflow-x:auto}
+#house{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+</style>
+</head>
+<body>
+<main>
+<h1>A house's heating, worked as rows</h1>
+<p class="lede">Every dial, slider, switch and square here is one shared block (<code>blocks.js</code>) drawn from a row of <code>controls.csv</code> and bound to a column of <code>rooms.csv</code> or <code>hours.csv</code>. The bar shows the row and column each move is changing while you make it, then the one edit it became. Two rule rows can refuse you: a room that is Away can't be held above 16 °C, and the boiler heats at most 40 room-hours a day.</p>
+<div class="bar" role="group" aria-label="What is changing"><span id="edit" role="status" aria-live="polite" data-state="done">Nothing changed yet. Turn something.</span><span id="meter"></span><span id="edits">0 edits</span><button type="button" id="undo" disabled>Undo</button></div>
+<div id="house"></div>
+<h3>rooms.csv, as it stands</h3>
+<div class="scroll"><table id="rows"><thead><tr></tr></thead><tbody></tbody></table></div>
+</main>
+<script>window.DEMO_ROWS={"rooms": [{"room": "living", "name": "Living room", "target": "21", "fan": "40", "mode": "1", "frost": "1", "boost": "0"}, {"room": "kitchen", "name": "Kitchen", "target": "19", "fan": "60", "mode": "1", "frost": "1", "boost": "0"}, {"room": "bedroom", "name": "Bedroom", "target": "15", "fan": "20", "mode": "2", "frost": "1", "boost": "0"}, {"room": "study", "name": "Study", "target": "20", "fan": "30", "mode": "0", "frost": "0", "boost": "0"}], "hours": [{"room": "living", "hour": "0", "heat": "0"}, {"room": "living", "hour": "1", "heat": "0"}, {"room": "living", "hour": "2", "heat": "0"}, {"room": "living", "hour": "3", "heat": "0"}, {"room": "living", "hour": "4", "heat": "0"}, {"room": "living", "hour": "5", "heat": "0"}, {"room": "living", "hour": "6", "heat": "0"}, {"room": "living", "hour": "7", "heat": "0"}, {"room": "living", "hour": "8", "heat": "0"}, {"room": "living", "hour": "9", "heat": "0"}, {"room": "living", "hour": "10", "heat": "0"}, {"room": "living", "hour": "11", "heat": "0"}, {"room": "living", "hour": "12", "heat": "0"}, {"room": "living", "hour": "13", "heat": "0"}, {"room": "living", "hour": "14", "heat": "0"}, {"room": "living", "hour": "15", "heat": "0"}, {"room": "living", "hour": "16", "heat": "0"}, {"room": "living", "hour": "17", "heat": "1"}, {"room": "living", "hour": "18", "heat": "1"}, {"room": "living", "hour": "19", "heat": "1"}, {"room": "living", "hour": "20", "heat": "1"}, {"room": "living", "hour": "21", "heat": "1"}, {"room": "living", "hour": "22", "heat": "1"}, {"room": "living", "hour": "23", "heat": "0"}, {"room": "kitchen", "hour": "0", "heat": "0"}, {"room": "kitchen", "hour": "1", "heat": "0"}, {"room": "kitchen", "hour": "2", "heat": "0"}, {"room": "kitchen", "hour": "3", "heat": "0"}, {"room": "kitchen", "hour": "4", "heat": "0"}, {"room": "kitchen", "hour": "5", "heat": "0"}, {"room": "kitchen", "hour": "6", "heat": "1"}, {"room": "kitchen", "hour": "7", "heat": "1"}, {"room": "kitchen", "hour": "8", "heat": "1"}, {"room": "kitchen", "hour": "9", "heat": "0"}, {"room": "kitchen", "hour": "10", "heat": "0"}, {"room": "kitchen", "hour": "11", "heat": "0"}, {"room": "kitchen", "hour": "12", "heat": "0"}, {"room": "kitchen", "hour": "13", "heat": "0"}, {"room": "kitchen", "hour": "14", "heat": "0"}, {"room": "kitchen", "hour": "15", "heat": "0"}, {"room": "kitchen", "hour": "16", "heat": "0"}, {"room": "kitchen", "hour": "17", "heat": "1"}, {"room": "kitchen", "hour": "18", "heat": "1"}, {"room": "kitchen", "hour": "19", "heat": "1"}, {"room": "kitchen", "hour": "20", "heat": "0"}, {"room": "kitchen", "hour": "21", "heat": "0"}, {"room": "kitchen", "hour": "22", "heat": "0"}, {"room": "kitchen", "hour": "23", "heat": "0"}, {"room": "bedroom", "hour": "0", "heat": "0"}, {"room": "bedroom", "hour": "1", "heat": "0"}, {"room": "bedroom", "hour": "2", "heat": "0"}, {"room": "bedroom", "hour": "3", "heat": "0"}, {"room": "bedroom", "hour": "4", "heat": "0"}, {"room": "bedroom", "hour": "5", "heat": "0"}, {"room": "bedroom", "hour": "6", "heat": "1"}, {"room": "bedroom", "hour": "7", "heat": "0"}, {"room": "bedroom", "hour": "8", "heat": "0"}, {"room": "bedroom", "hour": "9", "heat": "0"}, {"room": "bedroom", "hour": "10", "heat": "0"}, {"room": "bedroom", "hour": "11", "heat": "0"}, {"room": "bedroom", "hour": "12", "heat": "0"}, {"room": "bedroom", "hour": "13", "heat": "0"}, {"room": "bedroom", "hour": "14", "heat": "0"}, {"room": "bedroom", "hour": "15", "heat": "0"}, {"room": "bedroom", "hour": "16", "heat": "0"}, {"room": "bedroom", "hour": "17", "heat": "0"}, {"room": "bedroom", "hour": "18", "heat": "0"}, {"room": "bedroom", "hour": "19", "heat": "0"}, {"room": "bedroom", "hour": "20", "heat": "0"}, {"room": "bedroom", "hour": "21", "heat": "1"}, {"room": "bedroom", "hour": "22", "heat": "1"}, {"room": "bedroom", "hour": "23", "heat": "1"}, {"room": "study", "hour": "0", "heat": "0"}, {"room": "study", "hour": "1", "heat": "0"}, {"room": "study", "hour": "2", "heat": "0"}, {"room": "study", "hour": "3", "heat": "0"}, {"room": "study", "hour": "4", "heat": "0"}, {"room": "study", "hour": "5", "heat": "0"}, {"room": "study", "hour": "6", "heat": "0"}, {"room": "study", "hour": "7", "heat": "0"}, {"room": "study", "hour": "8", "heat": "0"}, {"room": "study", "hour": "9", "heat": "1"}, {"room": "study", "hour": "10", "heat": "1"}, {"room": "study", "hour": "11", "heat": "1"}, {"room": "study", "hour": "12", "heat": "1"}, {"room": "study", "hour": "13", "heat": "1"}, {"room": "study", "hour": "14", "heat": "1"}, {"room": "study", "hour": "15", "heat": "1"}, {"room": "study", "hour": "16", "heat": "1"}, {"room": "study", "hour": "17", "heat": "0"}, {"room": "study", "hour": "18", "heat": "0"}, {"room": "study", "hour": "19", "heat": "0"}, {"room": "study", "hour": "20", "heat": "0"}, {"room": "study", "hour": "21", "heat": "0"}, {"room": "study", "hour": "22", "heat": "0"}, {"room": "study", "hour": "23", "heat": "0"}], "controls": [{"param": "target", "kind": "dial", "label": "Target", "lo": "10", "hi": "26", "step": "0.5", "unit": "°C", "curve": "lin", "options": "", "tip": "The temperature this room is held at", "order": "1"}, {"param": "fan", "kind": "slider", "label": "Fan", "lo": "0", "hi": "100", "step": "5", "unit": "%", "curve": "lin", "options": "", "tip": "How hard the fan blows", "order": "2"}, {"param": "mode", "kind": "select", "label": "Mode", "lo": "0", "hi": "2", "step": "1", "unit": "", "curve": "lin", "options": "Eco|Comfort|Away", "tip": "How the room is run", "order": "3"}, {"param": "frost", "kind": "toggle", "label": "Frost guard", "lo": "0", "hi": "1", "step": "1", "unit": "", "curve": "lin", "options": "", "tip": "Never let the room fall below 5 °C", "order": "4"}, {"param": "boost", "kind": "number", "label": "Boost", "lo": "0", "hi": "120", "step": "5", "unit": "min", "curve": "lin", "options": "", "tip": "Extra heat for this many minutes", "order": "5"}], "rules": [{"rule": "cap_when_away", "col": "target", "arg": "16", "says": "A room that is Away can't be held above 16 °C"}, {"rule": "total_hours", "col": "heat", "arg": "40", "says": "The boiler heats at most 40 room-hours a day"}]};</script>
+<script>// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Blocks: a small set of directly workable pieces, each drawn from a spec row and bound to a value in a data row.
+// A dial, a slider, a number box, a select, a toggle, a cell (and a run of cells), a meter. They know nothing about
+// what the value means: a spec says the range, step, unit and curve, and a binding says how to read and write it.
+// Every block speaks one protocol, so whatever holds the rows hears the same four calls from all of them:
+//
+//   bind.get()            the value now (a number, or the cell's state)
+//   bind.begin()          a change is starting (open an edit)
+//   bind.set(v)           write the value into the row; then bind.live() while it is still moving
+//   bind.commit(label)    the change is done: make it one edit. Return false to refuse; the block snaps back
+//   bind.cancel()         nothing changed after all
+//   bind.reset()          optional: the value to go back to on double-click or Delete (null for none)
+//   bind.show()           optional: the block has focus or the pointer (say which row this is)
+//   bind.cue(name)        optional: a sound or pulse; by default window.FEEL.play when a feel layer is on the page
+//
+// A spec is a plain object, usually a row: {kind, label, name, lo, hi, step, unit, curve: 'lin'|'log', options: 'a|b|c',
+// tip, prefix}. `prefix` adds a host's own class names beside the blocks' (bk-dial and <prefix>-knob) so a host can keep
+// its style sheet. No HTML strings are used, nothing is fetched, and less motion is honoured (blocks.css).
+'use strict';
+(function(root){
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const SVG = /^(svg|path|circle|line)$/;
+function h(sel, attrs){ const m = sel.split('.'), el = SVG.test(m[0]) ? document.createElementNS('http://www.w3.org/2000/svg', m[0]) : document.createElement(m[0] || 'div');
+  const cls = m.slice(1).filter(Boolean); if (cls.length) el.setAttribute('class', cls.join(' '));
+  let start = 1; if (attrs && typeof attrs === 'object' && !(attrs instanceof Node) && !Array.isArray(attrs)){ start = 2;
+    for (const k in attrs){ const v = attrs[k]; if (v == null || v === false) continue; if (k === 'text') el.textContent = v; else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'style' && typeof v === 'object'){ for (const p in v){ if (p.slice(0, 2) === '--') el.style.setProperty(p, v[p]); else el.style[p] = v[p]; } } else el.setAttribute(k, v === true ? '' : v); } }
+  for (let i = start; i < arguments.length; i++){ const add = k => { if (k == null || k === false) return; if (Array.isArray(k)) k.forEach(add); else el.appendChild(k instanceof Node ? k : document.createTextNode(String(k))); }; add(arguments[i]); }
+  return el; }
+
+// ---- numbers: a value in words, and the value's place between lo and hi (0..1) on a straight or a log scale
+function fmt(c, v){ if (c.kind === 'select') return ((c.options || '').split('|')[Math.round(v)] || ''); const st = +c.step || 1, dp = st >= 1 ? 0 : st >= .1 ? 1 : st >= .01 ? 2 : 3;
+  if (c.unit === 'Hz') return v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 1 : 2) + ' kHz' : Math.round(v) + ' Hz';
+  if (c.unit === 's' && v < 1) return Math.round(v * 1000) + ' ms';
+  return (+(+v).toFixed(dp)) + (c.unit ? ' ' + c.unit : ''); }
+const toNorm = (c, v) => c.curve === 'log' ? Math.log(v / c.lo) / Math.log(c.hi / c.lo) : (v - c.lo) / (c.hi - c.lo);
+function fromNorm(c, n){ n = clamp(n, 0, 1); let v = c.curve === 'log' ? c.lo * Math.pow(c.hi / c.lo, n) : +c.lo + n * (c.hi - c.lo); const st = +c.step || 1; if (c.curve !== 'log' || st >= 1) v = Math.round(v / st) * st; else v = +v.toPrecision(3); return clamp(+v.toFixed(4), +c.lo, +c.hi); }
+
+// ---- the protocol, with every optional call filled in
+function bound(b){ const cue = n => { const F = root.FEEL; if (F && F.play) F.play(n); };
+  return {get: b.get, set: b.set || (() => {}), begin: b.begin || (() => {}), live: b.live || (() => {}), commit: b.commit || (() => true), cancel: b.cancel || (() => {}), reset: b.reset || (() => null), show: b.show || (() => {}), cue: b.cue || cue, press: b.press}; }
+const cls = (c, generic, own) => '.bk.' + generic + (c.prefix ? '.' + c.prefix + '-ctl.' + c.prefix + '-' + own : '') + (c.cls ? '.' + String(c.cls).trim().split(/\s+/).join('.') : '');
+const part = (c, generic, own) => '.' + generic + (c.prefix ? '.' + c.prefix + '-' + own : '');
+const nameOf = c => c.name || String(c.label || '').toLowerCase();
+function finish(el, c, paint){ el.bkPaint = paint; el.bkSpec = c; paint(); return el; }
+// a refused change: the value is put back by whoever refused; the block repaints and shakes its head once
+function refused(el, paint){ paint(); el.classList.remove('bk-no'); void el.offsetWidth; el.classList.add('bk-no'); setTimeout(() => el.classList.remove('bk-no'), 400); }
+
+// ---- dial and slider: one value, dragged up or down, wheeled, or stepped with the keyboard
+function turn(c, bind, slider){ const B = bound(bind), name = nameOf(c); let arc, dot, thumb, fill;
+  const face = slider ? h('span' + part(c, 'bk-track', 'fader-t'), {}, fill = h('i'), thumb = h('b'))
+    : h('svg', {viewBox: '0 0 40 40', 'aria-hidden': 'true'}, h('circle' + part(c, 'bk-dial-bg', 'knob-bg'), {cx: 20, cy: 20, r: 15}), arc = h('path' + part(c, 'bk-dial-arc', 'knob-arc')), dot = h('line' + part(c, 'bk-dial-dot', 'knob-dot'), {x1: 20, y1: 20, x2: 20, y2: 8}));
+  const out = h('output', {'aria-hidden': 'true'});
+  const el = h('div' + cls(c, slider ? 'bk-slider' : 'bk-dial', slider ? 'fader' : 'knob'), {role: 'slider', tabindex: 0, 'aria-label': name, 'aria-valuemin': c.lo, 'aria-valuemax': c.hi, 'aria-orientation': 'vertical', title: (c.tip ? c.tip + ' ' : '') + '(drag up or down; Shift is fine; double-click puts it back)'}, face, h('span' + part(c, 'bk-label', 'ctl-l'), {text: c.label}), out);
+  const paint = () => { const v = +B.get(); if (isNaN(v)) return; const n = clamp(toNorm(c, v), 0, 1); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', fmt(c, v)); out.textContent = fmt(c, v);
+    if (slider){ thumb.style.bottom = n * 100 + '%'; fill.style.height = n * 100 + '%'; }
+    else { const mid = +c.lo < 0 ? clamp(toNorm(c, 0), 0, 1) : 0, ang = t => (-135 + t * 270) * Math.PI / 180, pt = t => [20 + 15 * Math.sin(ang(t)), 20 - 15 * Math.cos(ang(t))], a = pt(Math.min(mid, n)), b = pt(Math.max(mid, n));
+      arc.setAttribute('d', `M${a[0].toFixed(2)} ${a[1].toFixed(2)} A15 15 0 ${Math.abs(n - mid) * 270 > 180 ? 1 : 0} 1 ${b[0].toFixed(2)} ${b[1].toFixed(2)}`); dot.setAttribute('transform', `rotate(${-135 + n * 270} 20 20)`); } };
+  const label = v => name + ' ' + fmt(c, v);
+  // moving: write, say it is live, repaint. done: the same, then one edit (or a refusal)
+  const put = (v, done) => { B.begin(); B.set(v); if (done){ if (B.commit(label(v)) === false) return refused(el, paint), false; } else B.live(); paint(); B.show(); return true; };
+  let drag = null;
+  el.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); el.focus(); try { el.setPointerCapture(e.pointerId); } catch (err) {} drag = {y: e.clientY, n: toNorm(c, +B.get()), moved: false}; B.begin(); el.classList.add('on'); });
+  el.addEventListener('pointermove', e => { if (!drag) return; const dn = (drag.y - e.clientY) / (e.shiftKey ? 900 : slider ? 120 : 170); if (Math.abs(drag.y - e.clientY) > 1) drag.moved = true; const v = fromNorm(c, drag.n + dn); if (v !== +B.get()) put(v, false); });
+  const up = () => { if (!drag) return; const m = drag.moved; drag = null; el.classList.remove('on'); if (!m) return B.cancel(); if (B.commit(label(+B.get())) === false) refused(el, paint); else { B.cue('tick'); paint(); } };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  const back = () => { const s = B.reset(); if (s == null) return false; if (put(+s, true)) B.cue('clear'); return true; };
+  el.addEventListener('dblclick', back);
+  el.addEventListener('wheel', e => { if (document.activeElement !== el) return; e.preventDefault(); const g = +B.get(), d = -Math.sign(e.deltaY); let v = fromNorm(c, toNorm(c, g) + d * (e.shiftKey ? .005 : .02)); if (v === g && c.curve !== 'log') v = clamp(g + d * (+c.step || 1), +c.lo, +c.hi); put(v, true); }, {passive: false});
+  el.addEventListener('keydown', e => { const g = +B.get(), n = toNorm(c, g), small = Math.max(1 / 200, (+c.step || 1) / (c.hi - c.lo)), d = {ArrowUp: small, ArrowRight: small, ArrowDown: -small, ArrowLeft: -small, PageUp: .1, PageDown: -.1}[e.key];
+    if (d != null){ e.preventDefault(); let v = fromNorm(c, n + d); if (v === g && c.curve !== 'log') v = clamp(g + Math.sign(d) * (+c.step || 1), +c.lo, +c.hi); put(v, true); }
+    else if (e.key === 'Home'){ e.preventDefault(); put(+c.lo, true); } else if (e.key === 'End'){ e.preventDefault(); put(+c.hi, true); }
+    else if (e.key === 'Delete' || e.key === 'Backspace'){ if (back()) e.preventDefault(); } });
+  el.addEventListener('focus', B.show); el.addEventListener('pointerenter', B.show);
+  return finish(el, c, paint); }
+const dial = (c, bind) => turn(c, bind, false), slider = (c, bind) => turn(c, bind, true);
+
+// ---- a number box and a select: the browser's own controls, on the same protocol
+function number(c, bind){ const B = bound(bind), name = nameOf(c), el = h('label' + cls(c, 'bk-number', 'numbox'), {title: c.tip}, h('span', {text: c.label}));
+  const i = h('input', {type: 'number', min: c.lo, max: c.hi, step: c.step, inputmode: 'decimal', 'aria-label': name, onfocus: B.show}); el.appendChild(i); if (c.unit) el.appendChild(h('small', {text: c.unit}));
+  const paint = () => { const v = +B.get(); if (!isNaN(v) && document.activeElement !== i) i.value = v; };
+  i.addEventListener('change', () => { const v = clamp(+i.value || +c.lo, +c.lo, +c.hi); B.begin(); B.set(v); if (B.commit(name + ' ' + fmt(c, v)) === false){ i.value = B.get(); refused(el, paint); } else { i.value = v; B.show(); } });
+  return finish(el, c, paint); }
+function select(c, bind){ const B = bound(bind), name = nameOf(c), el = h('label' + cls(c, 'bk-select', 'sel'), {title: c.tip}, h('span', {text: c.label}));
+  const s = h('select', {'aria-label': name, onfocus: B.show, onpointerenter: B.show}, (c.options || '').split('|').map((o, i) => h('option', {value: i, text: o}))); el.appendChild(s);
+  const paint = () => { const v = +B.get(); if (!isNaN(v)) s.value = String(Math.round(v)); };
+  s.addEventListener('change', () => { const v = +s.value; B.begin(); B.set(v); if (B.commit(name + ' ' + fmt(c, v)) === false) refused(el, paint); else { B.cue('toggle'); B.show(); } });
+  return finish(el, c, paint); }
+
+// ---- a toggle: one value that is on or off (spec.on and spec.off say what is written; '1' and '0' unless told)
+function toggle(c, bind){ const B = bound(bind), name = nameOf(c), on = c.on == null ? '1' : String(c.on), off = c.off == null ? '0' : String(c.off);
+  const el = h('button' + cls(c, 'bk-toggle', 'toggle'), {type: 'button', role: 'switch', 'aria-label': name, title: c.tip}, h('i', {'aria-hidden': 'true'}), h('span' + part(c, 'bk-label', 'ctl-l'), {text: c.label}));
+  const is = () => String(B.get()) === on, paint = () => { el.setAttribute('aria-checked', String(is())); };
+  el.addEventListener('click', () => { const to = is() ? off : on; B.begin(); B.set(to); if (B.commit(name + (to === on ? ' on' : ' off')) === false) refused(el, paint); else { B.cue('toggle'); paint(); B.show(); } });
+  el.addEventListener('focus', B.show); el.addEventListener('pointerenter', B.show);
+  return finish(el, c, paint); }
+
+// ---- a cell: one pressable square. Bound to a value it is on or off (a step in a grid, an hour in a schedule);
+// with bind.press and no value it is momentary (a key). strength is where on the cell it was pressed, 0 top to 1
+// bottom, or null when it was pressed from the keyboard.
+function cell(c, bind){ const B = bound(bind || {}), name = nameOf(c), on = c.on == null ? '1' : String(c.on), off = c.off == null ? '0' : String(c.off), held = !!B.get;
+  const attrs = {role: 'button', tabindex: c.tab == null ? 0 : c.tab, 'aria-label': name, title: c.tip, style: c.style};
+  if (c.data) for (const k in c.data) attrs['data-' + k] = c.data[k];
+  const el = h('div' + cls(c, 'bk-cell', 'cell'), attrs, c.label != null && c.label !== '' ? h('span', {text: c.label}) : null);
+  const is = () => held && String(B.get()) === on, paint = () => { if (held){ el.setAttribute('aria-pressed', String(is())); el.classList.toggle('bk-on', is()); } };
+  el.bkPress = strength => { if (B.press) B.press(strength == null ? null : strength); if (!held) return true; const to = is() ? off : on; B.begin(); B.set(to); if (B.commit(name + (to === on ? ' on' : ' off')) === false){ refused(el, paint); return false; } B.cue(to === on ? 'snap' : 'unsnap'); paint(); B.show(); return true; };
+  el.bkSet = to => { if (!held || is() === to) return false; return el.bkPress(null); };
+  el.addEventListener('focus', B.show); el.addEventListener('pointerenter', B.show);
+  return finish(el, c, paint); }
+// a run of cells that work as one thing: one tab stop, arrows move between them (opts.move says how far each arrow
+// goes, so a keyboard can make Up an octave and a grid can make it a row), Enter or Space presses, and a press that
+// is dragged across cells presses each one it crosses (held cells are all set to what the first one became).
+function cells(list, opts){ opts = opts || {}; const move = Object.assign({ArrowRight: 1, ArrowLeft: -1, ArrowUp: -(opts.cols || 1), ArrowDown: opts.cols || 1}, opts.move || {});
+  const wrap = h('div.bk-cells' + (opts.cls ? '.' + String(opts.cls).trim().split(/\s+/).join('.') : ''), {role: opts.role || 'group', 'aria-label': opts.label, style: opts.style});
+  let focus = clamp(opts.focus == null ? 0 : opts.focus, 0, Math.max(0, list.length - 1));
+  list.forEach((el, i) => { el.tabIndex = i === focus ? 0 : -1; el.bkIndex = i; wrap.appendChild(el); });
+  const setFocus = (i, quiet) => { i = clamp(i, 0, list.length - 1); if (list[focus]) list[focus].tabIndex = -1; focus = i; list[i].tabIndex = 0; if (!quiet || document.activeElement !== list[i]) list[i].focus({preventScroll: !!quiet}); if (!quiet && list[i].scrollIntoView) list[i].scrollIntoView({block: 'nearest', inline: 'nearest'}); if (opts.onfocus) opts.onfocus(i); };
+  const hit = e => { const t = document.elementFromPoint(e.clientX, e.clientY), k = t && t.closest && t.closest('.bk-cell'); if (!k || k.parentNode !== wrap) return null; const r = k.getBoundingClientRect(); return {el: k, strength: clamp((e.clientY - r.top) / r.height, 0, 1)}; };
+  let down = null;
+  wrap.addEventListener('pointerdown', e => { if (e.button) return; const k = hit(e); if (!k) return; e.preventDefault(); try { wrap.setPointerCapture(e.pointerId); } catch (err) {} setFocus(k.el.bkIndex, true); k.el.bkPress(k.strength); down = {last: k.el, to: k.el.classList.contains('bk-on')}; });
+  wrap.addEventListener('pointermove', e => { if (!down) return; const k = hit(e); if (!k || k.el === down.last) return; down.last = k.el; if (k.el.hasAttribute('aria-pressed')) k.el.bkSet(down.to); else k.el.bkPress(k.strength); });
+  const up = () => { down = null; }; wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+  wrap.addEventListener('keydown', e => { const d = move[e.key]; if (d != null){ e.preventDefault(); e.stopPropagation(); setFocus(focus + d); } else if (e.key === 'Home'){ e.preventDefault(); setFocus(0); } else if (e.key === 'End'){ e.preventDefault(); setFocus(list.length - 1); }
+    else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); list[focus].bkPress(null); } });
+  wrap.bkFocus = setFocus; wrap.bkPaint = () => list.forEach(el => el.bkPaint()); wrap.bkCells = list; wrap.classList.add('bk'); return wrap; }
+
+// ---- a meter: a value shown, not worked. get() is asked on every repaint
+function meter(c, get){ const fill = h('i'), out = h('output'), el = h('div' + cls(c, 'bk-meter', 'meter'), {role: 'meter', 'aria-label': nameOf(c), 'aria-valuemin': c.lo, 'aria-valuemax': c.hi, title: c.tip}, h('span' + part(c, 'bk-label', 'ctl-l'), {text: c.label}), h('span.bk-meter-t', {}, fill), out);
+  const paint = () => { const v = +get(); if (isNaN(v)) return; const n = clamp(toNorm(c, v), 0, 1); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', fmt(c, v)); fill.style.width = n * 100 + '%'; out.textContent = fmt(c, v); el.classList.toggle('bk-over', c.warn != null && v > +c.warn); };
+  return finish(el, c, paint); }
+
+// a spec row's kind picks the block (a host's older words for a dial and a slider are understood)
+const KINDS = {dial, knob: dial, slider, fader: slider, number, select, toggle, cell};
+function make(c, bind){ const f = KINDS[c.kind]; if (!f) throw new Error('blocks: no block of kind "' + c.kind + '" (' + Object.keys(KINDS).join(', ') + ')'); return f(c, bind); }
+// repaint every block under an element from its row (after an undo, a load, or someone else's edit)
+function repaint(el){ (el || document).querySelectorAll('.bk').forEach(b => { if (b.bkPaint) b.bkPaint(); }); }
+
+root.BLOCKS = {make, dial, slider, number, select, toggle, cell, cells, meter, repaint, fmt, toNorm, fromNorm, kinds: Object.keys(KINDS)};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// The blocks demo: a house's heating, held as rows (rooms, hours, controls, rules) and worked with the shared blocks.
+// Nothing here is about music, and nothing in blocks.js is about heating. The store is forty lines: begin takes a
+// copy, commit checks the rule rows and either keeps the change as one edit or puts the copy back and says why.
+'use strict';
+(function(){
+const B = window.BLOCKS, R = JSON.parse(JSON.stringify(window.DEMO_ROWS)), SHIPPED = window.DEMO_ROWS, H = [];
+const $ = s => document.querySelector(s), el = (t, a, ...k) => { const e = document.createElement(t); for (const n in a || {}){ if (n === 'text') e.textContent = a[n]; else e.setAttribute(n, a[n]); } k.forEach(x => x != null && e.appendChild(x instanceof Node ? x : document.createTextNode(x))); return e; };
+let pending = null, changed = null;
+const spec = p => R.controls.find(c => c.param === p);
+function problems(T){ const bad = [];
+  T.controls.forEach(c => T.rooms.forEach(r => { const v = +r[c.param]; if (isNaN(v) || v < +c.lo || v > +c.hi) bad.push(`${r.name}: ${c.label.toLowerCase()} runs from ${c.lo} to ${c.hi} (it is ${r[c.param]})`); }));
+  T.rules.forEach(u => { if (u.rule === 'cap_when_away') T.rooms.forEach(r => { if (+r.mode === 2 && +r[u.col] > +u.arg) bad.push(u.says + ' (' + r.name + ' is at ' + r[u.col] + ')'); });
+    if (u.rule === 'total_hours'){ const n = T.hours.filter(x => +x[u.col]).length; if (n > +u.arg) bad.push(u.says + ' (that would be ' + n + ')'); } });
+  return bad; }
+const begin = () => { if (!pending) pending = JSON.stringify({rooms: R.rooms, hours: R.hours}); };
+const cancel = () => { pending = null; };
+function diff(a, b){ for (const t of ['rooms', 'hours']) for (let i = 0; i < a[t].length; i++) for (const c in a[t][i]) if (String(a[t][i][c]) !== String(b[t][i][c])) return {t, key: t === 'rooms' ? b[t][i].room : b[t][i].room + ' ' + b[t][i].hour + ':00', col: c, from: a[t][i][c], to: b[t][i][c]}; return null; }
+function live(){ const d = pending && diff(JSON.parse(pending), R); say(d, 'live'); paint(); }
+function commit(label){ if (!pending) return false; const before = JSON.parse(pending); pending = null; const d = diff(before, R); if (!d) return false;
+  const bad = problems(R); if (bad.length){ R.rooms = before.rooms; R.hours = before.hours; say(null, 'no', 'Refused, nothing changed: ' + bad[0]); paint(); return false; }
+  H.push({label, before}); say(d, 'done', label); paint(); return true; }
+function undo(){ const g = H.pop(); if (!g) return; R.rooms = g.before.rooms; R.hours = g.before.hours; say(null, 'done', 'Undone: ' + g.label); B.repaint(document); paint(); }
+function say(d, state, label){ const o = $('#edit'); o.dataset.state = state; changed = d; o.textContent = (label ? label + (d ? '  =  ' : '') : '') + (d ? d.t + ' · ' + d.key + ': ' + d.col + ' ' + d.from + ' → ' + d.to : ''); }
+
+function paint(){ B.repaint($('#meter')); $('#undo').disabled = !H.length; $('#edits').textContent = H.length + (H.length === 1 ? ' edit' : ' edits');
+  const tb = $('#rows tbody'); while (tb.firstChild) tb.removeChild(tb.firstChild);
+  R.rooms.forEach(r => { const tr = el('tr'); Object.keys(r).forEach(c => { const td = el('td', {text: r[c]}); if (changed && changed.t === 'rooms' && changed.key === r.room && changed.col === c) td.className = 'hit'; tr.appendChild(td); }); tb.appendChild(tr); }); }
+
+const house = $('#house');
+R.rooms.forEach((r0, i) => { const row = () => R.rooms[i], card = el('section', {class: 'room', 'data-room': r0.room, 'aria-label': r0.name}, el('h2', {text: r0.name})), ctl = el('div', {class: 'ctl'});
+  R.controls.slice().sort((a, b) => a.order - b.order).forEach(c => { const b = B.make(Object.assign({}, c, {name: r0.name + ' ' + c.label.toLowerCase()}), {get: () => row()[c.param], set: v => { row()[c.param] = String(v); }, begin, live, commit, cancel, reset: () => SHIPPED.rooms[i][c.param]}); b.dataset.param = c.param; ctl.appendChild(b); });
+  card.appendChild(ctl);
+  const cells = R.hours.map((x, j) => x.room === r0.room ? B.cell({name: r0.name + ' heat at ' + x.hour + ':00', label: +x.hour % 6 === 0 ? x.hour : '', data: {hour: x.hour}}, {get: () => R.hours[j].heat, set: v => { R.hours[j].heat = String(v); }, begin, live, commit, cancel}) : null).filter(Boolean);
+  card.appendChild(el('p', {class: 'hint', text: 'Heat on, hour by hour (press, or press and drag across)'})); card.appendChild(B.cells(cells, {label: r0.name + ' heating hours', cols: 24, style: {'--cols': 24}}));
+  house.appendChild(card); });
+const total = R.rules.find(u => u.rule === 'total_hours');
+$('#meter').appendChild(B.meter({label: 'Room-hours of heat', lo: 0, hi: +total.arg, step: 1, unit: 'of ' + total.arg, warn: +total.arg - 1}, () => R.hours.filter(x => +x.heat).length));
+$('#undo').addEventListener('click', undo);
+const th = $('#rows thead tr'); Object.keys(R.rooms[0]).forEach(c => th.appendChild(el('th', {scope: 'col', text: c})));
+paint(); window.DEMO = {R, H, problems, undo};
+})();
+</script>
+</body>
+</html>

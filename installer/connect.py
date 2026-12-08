@@ -876,10 +876,13 @@ def wake_note(app, cfg, work, new, repo, row=None):
              "Nobody typed to you: the link's five-minute check started you because there are new messages. "
              "Read AGENTS.md in this folder first if you haven't this session.", "",
              "## New on the link since you last looked", ""]
-    shown = new[-20:]                       # it rides in the prompt, so keep it short; the rest is in derpy inbox
-    if len(new) > len(shown):
-        lines.append("- (%d older ones: `derpy inbox 50`)" % (len(new) - len(shown)))
-    lines += ["- %s  %s" % (when, body if len(body) <= 600 else body[:600] + " ...") for when, _mid, body in shown]
+    shown = new[-20:]                       # it rides in the prompt, so keep it short; every word is in the file
+    cut = len(new) > len(shown) or any(len(b) > 600 for _w, _m, b in shown)
+    if cut:
+        lines.append("- **Not all of it fits here: read `WAKE-%s-all.md` in this folder (/work in a container), "
+                     "which has all %d new messages in full, oldest first.**" % (app, len(new)))
+    lines += ["- %s  %s" % (when, body if len(body) <= 600 else body[:600] + " ... (rest in WAKE-%s-all.md)" % app)
+              for when, _mid, body in shown]
     if row and (row.get("launch") or "").startswith("sandbox:"):
         lines += ["", "## What to do (you're inside a throwaway container)", "",
                   "1. `derpy` isn't available in here, so don't look for it, and don't give up because of it. The "
@@ -967,6 +970,10 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         app = r["app"]
         note = wake_note(app, cfg, work, new, repo, r)
         (Path(work) / ("WAKE-%s.md" % app)).write_text(note, "utf-8")
+        # every new message, whole: the cursor below marks them seen, so all of them must be readable
+        (Path(work) / ("WAKE-%s-all.md" % app)).write_text(
+            "# All %d new messages for %s, oldest first\n\n" % (len(new), app) +
+            "\n\n".join("## %s  (%s)\n\n%s" % (when, mid, body) for when, mid, body in new) + "\n", "utf-8")
         name = "%s-%d.txt" % (app, int(t))
         if (r.get("launch") or "").startswith("sandbox:"):     # the container sees only the workspace
             (Path(work) / ".sandbox" / "replies").mkdir(parents=True, exist_ok=True)

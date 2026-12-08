@@ -32,6 +32,8 @@ new = [['will', 'n', 'title', 'N'], ['will', 'n', 'area', 'team']]
 i, h = run(new + [['will', 'n', 'status', 'done']]);              ok(h == ['a new item starts open, claimed or in progress'], 'a new item cannot start done', h)
 i, h = run(new + [['will', 'n', 'status', 'open'], ['codex', 'n', 'status', 'claimed']]); ok(h == [] and i['n']['owner'] == 'codex', 'a claim makes its claimant the owner', h)
 i, h = run(new + [['will', 'n', 'status', 'open'], ['codex', 'n', 'status', 'claimed'], ['claude', 'n', 'status', 'running']]); ok(h == ['only the owner starts a claimed item'], 'only the owner starts it', h)
+i, h = run(new + [['will', 'n', 'status', 'open'], ['claude', 'n', 'status', 'claimed'], ['claude', 'n', 'status', 'open'], ['codex', 'n', 'status', 'claimed'], ['codex', 'n', 'status', 'running']])
+ok(h == [] and i['n']['owner'] == 'codex' and i['n']['status'] == 'running', 'a released claim can be claimed and started by someone else', (h, i['n'].get('owner')))
 base = new + [['will', 'n', 'status', 'open'], ['codex', 'n', 'status', 'running']]
 i, h = run(base + [['codex', 'n', 'status', 'done']]);             ok(h == ['a finished item needs a result or a link'], 'done needs a result', h)
 i, h = run(base + [['claude', 'n', 'result', 'r'], ['claude', 'n', 'status', 'done']]); ok(h == ['only the owner finishes it'], 'only the owner finishes', h)

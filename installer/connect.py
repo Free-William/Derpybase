@@ -393,6 +393,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
         "| bring in a file, approve, load | `derpy bring-in FILE`, `derpy approve NAME`, `derpy load NAME` |",
         "| see the data in Studio | `derpy studio` |",
         "| export | `derpy send-out xlsx` (or csv, parquet, sqlite, postgres) |",
+        "| run something in a container | `derpy sandbox python:3.12-slim python job.py` (only this folder, no network unless `--net`) |",
     ]
     if linked:
         lines += [

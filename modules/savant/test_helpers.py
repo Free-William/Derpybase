@@ -271,6 +271,18 @@ paid_only | filter | Paid only | | approved | a saved filter
         self.assertTrue(any("counted nationally" in r for r in a["refusals"]))
         self.assertEqual(self.ask("units sold by region")["tiles"][0]["rows"], ["region"])
 
+    def test_held_grouping_drops_the_ranking_too(self):
+        prompt = ("Never group a number by a field the dictionary says to avoid it with:\n"
+                  "- units by product: units are counted per order\n\n" + self.PROMPT)
+        body = {"messages": [{"role": "system", "content": prompt},
+                             {"role": "user", "content": "top 3 product names by units sold"}]}
+        a = json.loads(self.serve.completion(body)["choices"][0]["message"]["content"])
+        t = a["tiles"][0]
+        self.assertEqual((t["rows"], t.get("topN"), t.get("sort")), ([], None, None))
+        self.assertTrue(t["title"].startswith("Total "), t["title"])
+        self.assertNotIn("Top", a["title"])
+        self.assertTrue(any("Top 3" in r for r in a["refusals"]))
+
     def test_only_listed_fields(self):
         ids = {"sales", "units", "region", "product"}
         for q in ("sales by product", "top 2 regions by sales", "weather tomorrow", "units"):

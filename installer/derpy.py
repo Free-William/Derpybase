@@ -1521,6 +1521,35 @@ def wished_update(cfg, wish, launch=None):
     return "updating to %s, as %s asked" % (ref or commit[:7], wish.get("by"))
 
 
+AGENT_ENV = ("CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI", "ANTIGRAVITY_AGENT",
+             "CURSOR_AGENT")
+
+
+def under_an_agent():
+    """Run by an AI agent's shell, which is often sandboxed (no DNS, no writes outside the workspace)."""
+    return any(os.environ.get(v) for v in AGENT_ENV)
+
+
+def request_update():
+    """An agent asked for derpy update. Its sandbox may have no network (DERPY's agents hit DNS errors), so leave
+    a request in the workspace, the one place every sandbox may write; the five-minute check, which runs outside
+    any sandbox, updates within five minutes."""
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / ".derpy-update-request").write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "utf-8")
+    ok("asked for an update: the five-minute check runs it outside your sandbox (derpy update --here runs it now)")
+    return 0
+
+
+def requested_update(launch=None):
+    """The check's side: an agent left an update request in the workspace."""
+    req = WORK / ".derpy-update-request"
+    if not req.exists():
+        return ""
+    req.unlink()
+    (launch or _launch_self_update)()
+    return "updating, as an agent asked"
+
+
 def maybe_update(cfg, now=None, fetch=None, launch=None):
     """Called by the five-minute check. Every few hours, ask GitHub for the newest commit of the branch this copy
     came from; when it's newer, update in the background (derpy self-update). Off with auto_update: false;
@@ -1685,7 +1714,7 @@ def link_cli(cmd, argv):
             out = link.tick(cfg, HOME, work=WORK) if cfg.get("link_path") else \
                 {"linked": False, "team": link.team_sync(cfg, WORK)}   # one computer: the same folder, local
             asked = wished_update(load_config(), link.update_wish(cfg)) if cfg.get("link_path") else "no ask"
-            out["update"] = asked if asked.startswith("updating") else maybe_update(load_config())
+            out["update"] = requested_update() or (asked if asked.startswith("updating") else maybe_update(load_config()))
             out = json.dumps(out)
         except Exception as e:
             out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})
@@ -1969,6 +1998,8 @@ def main(argv=None):
                 worst = max(worst, 0 if c["name"] in optional else 1)
         return worst
     if cmd == "update":
+        if under_an_agent() and "--here" not in argv:
+            return request_update()
         return update()
     if cmd == "add":
         option = argv[0] if argv else ""

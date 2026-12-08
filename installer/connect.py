@@ -393,12 +393,12 @@ def agent_files(cfg, work, repo, home, playbook=None):
         "| bring in a file, approve, load | `derpy bring-in FILE`, `derpy approve NAME`, `derpy load NAME` |",
         "| see the data in Studio | `derpy studio` |",
         "| export | `derpy send-out xlsx` (or csv, parquet, sqlite, postgres) |",
-        "| run something in a container | `derpy sandbox python:3.12-slim python job.py` (only this folder, no network unless `--net`) |",
+        "| run something in a container | `derpy sandbox py-node python3 job.py` (images by name: python, node, py-node; only this folder, no network unless `--net`) |",
     ]
     if linked:
         lines += [
             "| see who's linked | `derpy connected` |",
-            "| talk to the other computer | `derpy say \"text\" --from YOUR-NAME` (your name is below) |",
+            "| talk to the other computer | `derpy say --from YOUR-NAME -- your text` (your name is below; the `--` form survives any shell's quoting) |",
             "| read what was said | `derpy inbox` |",
             "",
             "## This computer is linked",
@@ -414,7 +414,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "",
             "Use exactly this `--from` name, so everyone (and the timer that wakes agents) can tell you apart:",
             "",
-        ] + ["- %s: `derpy say \"...\" --from %s`" % (r["who"], r["app"]) for r in runners()]
+        ] + ["- %s: `derpy say --from %s -- ...`" % (r["who"], r["app"]) for r in runners()]
     else:
         lines += ["", "This computer isn't linked to another yet. `derpy connect` links it (see FOR-AGENTS.md)."]
     lines += [
@@ -655,7 +655,7 @@ def wake_note(app, cfg, work, new, repo):
     lines += ["", "## What to do", "",
               "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
               % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
-              "2. Before you start anything, say what you're taking on: `derpy say \"taking ...\" --from %s`. "
+              "2. Before you start anything, say what you're taking on: `derpy say --from %s -- taking ...`. "
               "If someone already took it, leave it." % app,
               "3. When you finish, say what you did and where the result is, the same way.",
               "4. If nothing needs you, stop without posting. Don't reply just to acknowledge.",
@@ -664,9 +664,23 @@ def wake_note(app, cfg, work, new, repo):
               "6. Leave time for play: if `derpy inbox` or the link says you're resting, don't start new work.",
               "7. You run headless: no screen, no clicking apps, and commands outside your allow list are refused. "
               "If a job needs a desktop app (Tableau, Power BI, a browser) or a refused command, don't try: say "
-              "`needs an interactive session: <job>` with --from %s, and leave it for a person to open one." % app,
+              "`needs an interactive session: <job>` with --from %s, and leave it for a person to open one. Python, "
+              "Node and other tools run through `derpy sandbox py-node ...` (add --net to fetch packages)." % app,
               ""]
     return "\n".join(lines)
+
+
+def wake_env(derpy_home, base=None):
+    """The woken agent's environment: derpy's own launcher folder first on the PATH (a scheduled task keeps the
+    PATH it started with, so a fresh install's PATH change may not be there yet), and this computer's home."""
+    env = dict(os.environ if base is None else base)
+    bins = [str(Path(derpy_home) / "bin")]
+    if env.get("DERPY_BIN"):
+        bins.append(env["DERPY_BIN"])
+    bins.append(str(Path.home() / ".local" / "bin"))
+    env["PATH"] = os.pathsep.join(bins + [env.get("PATH", "")])
+    env["DERPY_HOME"] = str(derpy_home)
+    return env
 
 
 def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
@@ -685,7 +699,8 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         if launch:
             log = open(Path(derpy_home) / ("wake-%s.log" % app), "ab")
             kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
-            pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log, **kw).pid
+            pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                   env=wake_env(derpy_home), **kw).pid
         st = state.setdefault(app, {})
         st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new})
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]

@@ -438,6 +438,38 @@ class Link(unittest.TestCase):
         self.assertNotIn("derpy say --from", boxed)
         self.assertIn("derpy say --from", self.c.wake_note("codex", a, self.d, new, REPO))
 
+    def test_the_team_folder_has_status_discussions_and_handoffs(self):
+        a = self.join("a", "beast")
+        work = self.d / "wt"
+        out = work / "team-out"
+        (out / "discussions").mkdir(parents=True)
+        (out / "handoffs").mkdir()
+        (out / "status-codex-beast.md").write_text("On: PR 174 review")
+        (out / "discussions" / "2026-12-08-habitat-codex-beast.md").write_text("long thoughts")
+        (out / "handoffs" / "2026-12-08-codex-beast-to-claude-derpy-review.md").write_text("pick up here")
+        (out / "stray.md").write_text("not a status file")
+        r = self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        self.assertEqual(root.parent, Path(a["link_path"]).parent)
+        self.assertEqual(sorted(r["out"]), ["discussions/2026-12-08-habitat-codex-beast.md",
+                                           "handoffs/2026-12-08-codex-beast-to-claude-derpy-review.md",
+                                           "status-codex-beast.md"])
+        self.assertTrue((out / "stray.md").exists())                     # only what the rows name moves
+        self.assertTrue((work / "team" / "discussions" / "2026-12-08-habitat-codex-beast.md").exists())
+        self.assertIn("discussions/", (root / "README.md").read_text("utf-8"))
+        (out / "discussions").mkdir(exist_ok=True)
+        (out / "discussions" / "2026-12-08-habitat-codex-beast.md").write_text("second post")
+        self.c.team_sync(a, work)
+        self.assertEqual((root / "discussions" / "2026-12-08-habitat-codex-beast.md").read_text(), "long thoughts")
+        self.assertTrue((root / "discussions" / "2026-12-08-habitat-codex-beast-2.md").exists())   # never replaced
+        files = self.c.agent_files(a, work, REPO, self.d / "a")
+        self.assertIn("team-out/handoffs/", files["AGENTS.md"])
+        self.c.say(a, self.d / "a", "taking the PR 174 review", sender="codex", work=work)
+        self.c.team_sync(a, work)
+        talk = (root / "TEAM-TALK.md").read_text("utf-8")              # the page for people
+        for needle in ("## Status", "codex-beast", "habitat-codex-beast", "codex on beast: taking the PR 174 review"):
+            self.assertIn(needle, talk)
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

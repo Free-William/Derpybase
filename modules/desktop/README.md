@@ -6,6 +6,10 @@ same Derpy Home and the same Studio pages the browser shows, drawn from the same
 
 ![Studio in its own app window](shots/studio-in-app-window.png)
 
+First run on a computer with nothing installed:
+
+![Setting up DERPYBase](shots/first-run-setup.png)
+
 ## How it stays tight
 
 - **The shell is rows.** [`shell.csv`](shell.csv) holds the name, window size, every menu item and shortcut,
@@ -31,19 +35,20 @@ Built in the cloud on Linux with Tauri 2.13 (4.8 MB release binary), run under X
 | `derpy-studio sales.csv` (what a double-click does) | file planned into `intake/sales` |
 | Home's "Open ↗" (target=_blank) | first try: nothing happened. Fixed with a `link,home,window` row: Home pages open as new app windows, other https links in your browser |
 | Studio (8 MB page, sound, charts, adaptive UX) in an app window | full Studio, see shot above |
+| Home's "See your data in Studio" (opens about:blank, then sets the address) | the shell refuses the blank window, `window.open` returns null, and Home's own fallback opens Studio on your data in the same window |
 | Downloads | routed to `~/Downloads` by a `save,folder` row (not yet exercised end to end) |
+| **First run, nothing installed** (fresh user folder, no `derpy`) | the window shows "Setting up DERPYBase", runs the normal `install.sh --yes --no-open` that ships inside the app, then opens Derpy Home: 25 s in the cloud with uv already present |
+| First run that fails (cloud blocks astral.sh) | the window says "Setup stopped" and shows the installer's last lines (from `desktop-setup.log`); reopening picks up where it stopped |
 
 Installers for Windows (.msi/.exe), Mac (.dmg) and Linux (.deb/.AppImage) build in
 [`.github/workflows/desktop.yml`](../../.github/workflows/desktop.yml), unsigned.
 
 ## Known gaps
 
-1. Home's "See your data in Studio" button opens `about:blank` first and sets its address after; the shell
-   refuses `about:blank`, so that button needs Home to open the real address directly (one-line change in
-   `installer/home/index.html`) or a rule for it.
-2. Signing: unsigned installers trigger SmartScreen / Gatekeeper warnings. Signing needs Will's accounts
+1. Signing: unsigned installers trigger SmartScreen / Gatekeeper warnings. Signing needs Will's accounts
    (Windows certificate or Azure Trusted Signing, Apple Developer ID). Human-only step.
-3. Bundling Python: today the app expects the normal install (`derpy` on PATH). A one-download app would
-   ship the uv-made Python as a Tauri sidecar (~30-40 MB). Next fork.
-4. Single instance, auto-update, tray icon and remembering window size are Tauri plugins; not added yet.
-5. Real Windows and Mac runs have not happened yet (BEAST can run the .msi from the CI artifact).
+2. One download, two ways (decision fork). Chosen: the app carries the normal installers (`setup,*` rows) and
+   runs them on first run, so the app stays about 5 MB and redistributes no third-party binary, like the
+   zips. Saved for later: bundle a uv-made Python as a sidecar (+30-40 MB) for offline installs.
+3. Single instance, auto-update, tray icon and remembering window size are Tauri plugins; not added yet.
+4. Real Windows and Mac runs have not happened yet (BEAST can run the .msi from the CI artifact).

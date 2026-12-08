@@ -30,6 +30,7 @@
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
   derpy voices [on|off]      the five communities' voices: which computer they speak from, and each one's model
   derpy voices --pull        download (with Ollama) the models this computer's voices would use; big downloads
+  derpy voices --try COMMUNITY DUTY   one voice's duty now on the latest messages, printed with its seconds, not posted
   derpy voices --ps          what Ollama holds in memory, and the voices' last log lines
   derpy voices --box NAME    speak from that computer instead of the one with the most memory (--box auto undoes)
   derpy doctor               check the install, one line per check
@@ -1788,6 +1789,13 @@ def voices_cli(link, cfg, argv):
             cfg["voices_box"] = argv[1]
         save_config(cfg)
         ok("voices speak from %s" % (argv[1] if argv[1] != "auto" else "the computer with the most memory"))
+        return 0
+    if argv[:1] == ["--try"] and len(argv) >= 3:     # one duty now, printed, not posted: for timing a model
+        model, secs, text = link.voices_try(cfg, argv[1], argv[2])
+        say("voices on DERPYBase %s" % (cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7]
+                                                                          if cfg.get("commit") else "")))
+        print("  %s/%s on %s, %.0f s (not posted)" % (argv[1], argv[2], model or "no model", secs))
+        print("  " + (text or "NOTHING").replace("\n", "\n  "))
         return 0
     if argv[:1] == ["--run"]:
         say("voices on DERPYBase %s" % (cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7]

@@ -432,6 +432,13 @@ class Link(unittest.TestCase):
         def slow(model, msgs):
             b["voices_box"] = "derpy"                 # meanwhile, the person points the voices elsewhere
             return "Late answer."
+        before = len(self.c.inbox(b, 200))
+        model, secs, text = self.c.voices_try(b, "hearth", "stuck-cheer", ask=lambda m, x: "Hold on, " + m,
+                                              ram=128, installed=big)
+        self.assertEqual((model, text), ("llama3.3:70b", "Hold on, llama3.3:70b"))
+        self.assertEqual(len(self.c.inbox(b, 200)), before)          # a try is printed, never posted
+        with self.assertRaises(SystemExit):
+            self.c.voices_try(b, "hearth", "review-break", ask=lambda m, x: "", ram=128, installed=big)
         moved = self.c.voices_run(b, self.d / "b", wb, ask=slow, ram=128, installed=big)
         b.pop("voices_box")
         self.assertEqual(moved, [])

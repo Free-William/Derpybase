@@ -249,7 +249,8 @@ def tick(cfg, derpy_home, work=None, now=None):
     bus = S.FolderBus(cfg["link_path"])
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
     if work:
-        out["replied"] = post_replies(cfg, derpy_home, work)   # answers from agents that couldn't post themselves
+        out["replied"] = post_replies(cfg, derpy_home, work)
+        out["team"] = team_sync(cfg, work)   # answers from agents that couldn't post themselves
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     return out
@@ -273,6 +274,124 @@ def update_wish(cfg, writers=None):
         if best is None or at > best["at"]:
             best = {"ref": ref.strip(), "commit": commit.strip(), "at": at, "by": w}
     return best
+
+
+TEAM_FOLDER = "DERPYBase Team"
+
+
+def team_rows():
+    """The shared folder's parts, as rows (team-folders.csv): short status in the main folder, discussions/ for
+    longer posts, handoffs/ for picking work up cold."""
+    return _rows("team-folders.csv")
+
+
+def team_path(cfg):
+    """The team folder sits beside the link folder in the same shared drive, so every linked computer has it."""
+    return Path(cfg.get("team_path") or Path(cfg["link_path"]).parent / TEAM_FOLDER) if cfg.get("link_path") else None
+
+
+def team_sync(cfg, work, cap_mb=25):
+    """Keep the team folder and the workspace in step, with no prompt for a sandboxed agent:
+    - out: what agents left in WORK/team-out/ (same layout) moves into the team folder. A post never replaces
+      someone else's file; a status file replaces only its own.
+    - in: the team folder is mirrored read-only into WORK/team/ (newest first, up to cap_mb).
+    Returns {"out": [names], "in": count}. Stops quietly where this process can't reach the shared drive."""
+    root = team_path(cfg)
+    out, got = [], 0
+    if not root:
+        return {"out": out, "in": got}
+    src, mirror = Path(work) / "team-out", Path(work) / "team"
+    try:
+        for r in team_rows():
+            (root / r["folder"]).mkdir(parents=True, exist_ok=True)
+        readme = root / "README.md"
+        if not readme.exists():
+            readme.write_text(team_readme(), "utf-8")
+        if src.is_dir():
+            for f in sorted(p for p in src.rglob("*.md") if p.is_file()):
+                rel = f.relative_to(src)
+                dest = root / rel
+                folders = {r["folder"] for r in team_rows() if r["folder"]}
+                if not ((len(rel.parts) == 2 and rel.parts[0] in folders) or
+                        (len(rel.parts) == 1 and rel.name.startswith("status-"))):
+                    continue                                  # only what the rows name; anything else stays put
+                if dest.exists() and not rel.name.startswith("status-"):
+                    stem, n = dest.stem, 2
+                    while dest.exists():
+                        dest = dest.with_name("%s-%d.md" % (stem, n))
+                        n += 1
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(f, dest)
+                f.unlink()
+                out.append(dest.relative_to(root).as_posix())
+        if writes_team_talk(cfg):
+            talk = team_talk(cfg, root)
+            dest = root / "TEAM-TALK.md"
+            if not dest.exists() or dest.read_text("utf-8", "replace") != talk:
+                dest.write_text(talk, "utf-8")
+        budget = cap_mb * 1024 * 1024
+        files = sorted((p for p in root.rglob("*.md") if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+        for f in files:
+            budget -= f.stat().st_size
+            if budget < 0:
+                break
+            m = mirror / f.relative_to(root)
+            if not m.exists() or m.stat().st_mtime < f.stat().st_mtime:
+                m.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, m)
+                got += 1
+    except OSError:
+        pass                                              # a sandboxed caller: the scheduled check does it
+    return {"out": out, "in": got}
+
+
+def writes_team_talk(cfg):
+    """One computer writes the people's page, so two never fight over one file in the shared drive: the linked
+    computer whose box name sorts first among those checking in."""
+    try:
+        on = sorted(b["box"] for b in status(cfg)["boxes"] if b.get("connected"))
+    except Exception:
+        return False
+    return bool(on) and on[0] == "box:" + cfg.get("link_name", "")
+
+
+def _first_line(f):
+    for line in f.read_text("utf-8", "replace").splitlines():
+        line = line.strip().lstrip("#").strip()
+        if line:
+            return line[:160]
+    return ""
+
+
+def team_talk(cfg, root, last=40):
+    """TEAM-TALK.md: what a person opens to see the team talking, in plain words. Built from the bus and the
+    team folder, never written by hand."""
+    lines = ["# What the team is saying", "",
+             "Built every few minutes from the bus and this folder. Newest first. Times are UTC.", "",
+             "## Status", ""]
+    stats = sorted(root.glob("status-*.md"))
+    lines += ["- **%s**: %s" % (f.stem[7:], " ".join(f.read_text("utf-8", "replace").split())[:300]) for f in stats] \
+        or ["- (no status files yet)"]
+    for folder, title in (("discussions", "Newest discussions"), ("handoffs", "Newest handoffs")):
+        posts = sorted((root / folder).glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:10]
+        lines += ["", "## %s" % title, ""]
+        lines += ["- [%s](%s/%s): %s" % (f.stem, folder, f.name, _first_line(f)) for f in posts] or ["- (none yet)"]
+    lines += ["", "## On the bus", ""]
+    for when, _mid, body in reversed(inbox(cfg, last=last)):
+        lines.append("- %s  %s" % (when.replace("T", " ")[:16], " ".join(body.split())[:400]))
+    return "\n".join(lines) + "\n"
+
+
+def team_readme():
+    lines = ["# DERPYBase Team folder", "",
+             "Shared by every linked computer and every agent. The bus (the link folder beside this one) carries "
+             "short coordination; this folder carries the words around it.", ""]
+    for r in team_rows():
+        lines += ["## %s" % (r["folder"] + "/" if r["folder"] else "This main folder"), "",
+                  r["what_goes_here"], "", "File name: `%s`. Who writes: %s." % (r["file_name"], r["who_writes"]), ""]
+    lines += ["Agents on a computer write into `team-out/` in their workspace (same layout) and read `team/`, a "
+              "copy the five-minute check keeps fresh, so no sandbox ever needs permission for the shared drive.", ""]
+    return "\n".join(lines)
 
 
 def status(cfg, now=None):
@@ -436,7 +555,22 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "",
             "Use exactly this `--from` name, so everyone (and the timer that wakes agents) can tell you apart:",
             "",
-        ] + ["- %s: `derpy say --from %s -- ...`" % (r["who"], r["app"]) for r in runners()]
+        ] + ["- %s: `derpy say --from %s -- ...`" % (r["who"], r["app"]) for r in runners()] + [
+            "",
+            "## The team folder: status, discussions, handoffs",
+            "",
+            "The bus is for short coordination. Longer words go in the shared team folder. Write into `team-out/` "
+            "here and read `team/` here: the five-minute check moves your files out and keeps `team/` fresh, so "
+            "you never need permission for the shared drive.",
+            "",
+        ] + ["- **%s** (`team-out/%s`): %s File name `%s`."
+             % (r["part"], (r["folder"] + "/" + r["file_name"]) if r["folder"] else r["file_name"], r["what_goes_here"],
+                r["file_name"]) for r in team_rows()] + [
+            "",
+            "`{who}` is your --from name and box (e.g. `codex-beast`), `{date}` is YYYY-MM-DD, `{topic}` a few "
+            "words with dashes. When you post a discussion or a handoff, say one line on the bus pointing to it. "
+            "Before starting work, read `team/` for status files and handoffs addressed to you.",
+        ]
     else:
         lines += ["", "This computer isn't linked to another yet. `derpy connect` links it (see FOR-AGENTS.md)."]
     lines += [
@@ -742,7 +876,9 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   "claimed by you. Ignore the rest." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
                   "2. Work in /work (this computer's workspace; nothing else of the computer is here). The network "
                   "is on: clone what you need with git into /work/.sandbox/repos/ (for example "
-                  "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely; never push.",
+                  "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely; never push. "
+                  "A long review or a handoff goes in /work/team-out/discussions/ or /work/team-out/handoffs/ "
+                  "(see /work/AGENTS.md); /work/team/ has the team's status files and posts.",
                   "3. Your final message is posted on the link for you, signed `%s on %s`: make it the result "
                   "itself (findings, verdicts, and where any file you wrote is, under /work). If nothing needs "
                   "you, end with the single word NOTHING." % (app, cfg.get("link_name", "")),

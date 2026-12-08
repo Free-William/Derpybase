@@ -19,6 +19,8 @@ Training was slower than the README's "minutes": fp32 at batch 8 used 7.7 of the
 
 ## Results
 
+> **Correction (fork 1):** the v0 column below is SV-1's all-column table. Over the same pairs the LoRA was scored on (columns with a truth description), v0 is 0.410 / 0.638 on held-out and 0.533 / 0.741 on Heronwood. The conclusions hold, and v0's lead on Heronwood is wider. See [../results-beast-fork1/RESULTS.md](../results-beast-fork1/RESULTS.md).
+
 Caption scores; v0 is the small savant, from SV-1 in this same run:
 
 | Eval set | Metric | Base alone | **LoRA** | Savant v0 |

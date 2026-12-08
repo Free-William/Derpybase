@@ -1,0 +1,17 @@
+{
+ "base": "Qwen/Qwen2.5-0.5B-Instruct",
+ "dtype": "bf16 base, fp32 adapter",
+ "checkpoints": [
+  100,
+  150,
+  200
+ ],
+ "best_step": 100,
+ "pick": "mean(caption word F1, description word F1) on sft_held pairs 200..299",
+ "batch": 8,
+ "lr": 0.0002,
+ "seed": 0,
+ "device": "NVIDIA GeForce RTX 5060",
+ "train_seconds": 104.8,
+ "total_seconds": 157.5
+}

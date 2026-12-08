@@ -1,0 +1,76 @@
+﻿WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+=== fork1 (07:41:48Z)
+docker : [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+At line:1 char:353
++ ... vant-lora"; docker run --rm --gpus all -v "${r}:/work" -v "C:\Users\l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([transformers] ...dtype` instead!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  31%|███       | 90/290 [00:00<00:00, 892.66it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1810.86it/s]
+{'step': 1, 'loss': '2.4274', 'train_seconds': '15.6'}
+{'step': 10, 'loss': '1.1809', 'train_seconds': '18.6'}
+{'step': 20, 'loss': '0.7417', 'train_seconds': '22.7'}
+{'step': 30, 'loss': '1.0456', 'train_seconds': '27.8'}
+{'step': 40, 'loss': '0.8004', 'train_seconds': '30.9'}
+{'step': 50, 'loss': '0.6434', 'train_seconds': '36.7'}
+{'step': 60, 'loss': '0.4328', 'train_seconds': '39.8'}
+{'step': 70, 'loss': '0.4188', 'train_seconds': '43.7'}
+{'step': 80, 'loss': '0.2795', 'train_seconds': '47.7'}
+{'step': 90, 'loss': '0.3030', 'train_seconds': '53.2'}
+{'step': 100, 'loss': '0.1918', 'train_seconds': '56.2'}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits 
+and faster downloads.
+checkpoint {'step': 100, 'loss': '0.1918', 'pick_score': '0.6522', 'json': '1.0000', 'caption exact': '0.6900', 'caption word F1': '0.7750', 'short': '1.0000', 'description word F1': '0.5294', 'unit': '0.5714', 'no_add': '0.7500', 'eval_seconds': '6.1'}
+{'step': 110, 'loss': '0.2034', 'train_seconds': '61.1'}
+{'step': 120, 'loss': '0.0478', 'train_seconds': '67.7'}
+{'step': 130, 'loss': '0.1670', 'train_seconds': '72.4'}
+{'step': 140, 'loss': '0.2276', 'train_seconds': '77.5'}
+{'step': 150, 'loss': '0.0930', 'train_seconds': '82.3'}
+checkpoint {'step': 150, 'loss': '0.0930', 'pick_score': '0.6247', 'json': '1.0000', 'caption exact': '0.5500', 'caption word F1': '0.6657', 'short': '1.0000', 'description word F1': '0.5837', 'unit': '0.0000', 'no_add': '0.8750', 'eval_seconds': '11.5'}
+{'step': 160, 'loss': '0.1221', 'train_seconds': '87.0'}
+{'step': 170, 'loss': '0.0837', 'train_seconds': '91.4'}
+{'step': 180, 'loss': '0.0389', 'train_seconds': '95.7'}
+{'step': 190, 'loss': '0.1548', 'train_seconds': '100.4'}
+{'step': 200, 'loss': '0.0492', 'train_seconds': '104.8'}
+checkpoint {'step': 200, 'loss': '0.0492', 'pick_score': '0.6493', 'json': '1.0000', 'caption exact': '0.5500', 'caption word F1': '0.6958', 'short': '1.0000', 'description word F1': '0.6029', 'unit': '0.1429', 'no_add': '0.7500', 'eval_seconds': '13.7'}
+best checkpoint: 100
+
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  18%|█▊        | 52/290 [00:00<00:00, 513.20it/s]
+Loading weights:  36%|███▌      | 104/290 [00:00<00:00, 499.20it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1119.98it/s]
+held      lora  json                 1.000 (n=200)
+held      lora  caption exact        0.680 (n=200)
+held      lora  caption word F1      0.774 (n=200)
+held      lora  short                1.000 (n=200)
+held      lora  description word F1  0.567 (n=200)
+held      lora  unit                 0.067 (n=15)
+held      lora  no_add               0.867 (n=15)
+held      combo json                 1.000 (n=200)
+held      combo caption exact        0.410 (n=200)
+held      combo caption word F1      0.638 (n=200)
+held      combo short                1.000 (n=200)
+held      combo description word F1  0.567 (n=200)
+held      combo unit                 0.067 (n=15)
+held      combo no_add               0.867 (n=15)
+held      v0    caption exact        0.410 (n=200)
+held      v0    caption word F1      0.638 (n=200)
+heronwood lora  json                 1.000 (n=30)
+heronwood lora  caption exact        0.333 (n=30)
+heronwood lora  caption word F1      0.584 (n=30)
+heronwood lora  short                1.000 (n=30)
+heronwood lora  description word F1  0.130 (n=30)
+heronwood lora  unit                 0.000 (n=1)
+heronwood combo json                 1.000 (n=30)
+heronwood combo caption exact        0.533 (n=30)
+heronwood combo caption word F1      0.741 (n=30)
+heronwood combo short                1.000 (n=30)
+heronwood combo description word F1  0.130 (n=30)
+heronwood combo unit                 0.000 (n=1)
+heronwood v0    caption exact        0.533 (n=30)
+heronwood v0    caption word F1      0.741 (n=30)
+=== done (07:44:39Z)

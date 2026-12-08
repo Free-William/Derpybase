@@ -17,4 +17,5 @@ How we work,M1,"Memory: one note per subject, typed (user, feedback, project, re
 How we work,M2,"Checks: pair a fresh checker with one who knows how we got here; when one model family did most of a task, two more agents with different contexts check it, and another family when possible."
 How we work,M3,"Claims: claim work as yourself on the switchboard, never under another writer id; finish with a result, a link and a receipt."
 How we work,M4,"Decisions: our human decides goals, agents decide steps. Do what can be undone and say so; ask once, with a recommendation, only for what can't."
+How we work,M4b,"Decision forks: when a step has two or more plausible roads, record them with modules/forks (open, option, choose), try the promising ones a level or two deep on fork/<decision>/<option> branches, run with one, and save the rest with when they'd win. Our human's later pick goes in with prefer, so swaps and single-path decisions show up in the report."
 How we work,M5,"Status words stay exact: proposed is not adopted, generated is not validated. Speed claims sit beside evidence (tests, mutation catches, review fixes)."

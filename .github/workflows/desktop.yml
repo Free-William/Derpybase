@@ -106,7 +106,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="desktop-test-${GITHUB_SHA::7}"
-          files=$(find out -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \))
-          gh release create "$tag" $files --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+          # Installer names have spaces ("DERPYBase Studio_0.1.0_x64-setup.exe"): keep each name whole.
+          mapfile -d '' files < <(find out -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) -print0)
+          gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "DERPYBase Studio desktop: test build ${GITHUB_SHA::7}" \
             --notes "Test build, unsigned: Windows SmartScreen and macOS Gatekeeper will warn. From draft PR 185 (branch desktop-shell). The app is a window over Derpy Home; on a computer with nothing installed, its first launch runs the normal DERPYBase installer inside the window."

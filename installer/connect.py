@@ -250,7 +250,7 @@ def tick(cfg, derpy_home, work=None, now=None):
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
     if work:
         out["replied"] = post_replies(cfg, derpy_home, work)
-        out["team"] = team_sync(cfg, work)   # answers from agents that couldn't post themselves
+        out["team"] = team_sync(cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
@@ -313,7 +313,7 @@ def _keeps_here(r, cfg):
     return k if k in KEEPS else "shared"
 
 
-def team_sync(cfg, work, cap_mb=None):
+def team_sync(cfg, work, cap_mb=None, derpy_home=None):
     """Keep the team folder and the workspace in step, with no prompt for a sandboxed agent:
     - out: what agents left in WORK/team-out/ (same layout) moves to where its part lives. A post never
       replaces someone else's file; a status file replaces only its own.
@@ -334,11 +334,14 @@ def team_sync(cfg, work, cap_mb=None):
         for r in rows:
             if r["folder"]:
                 (root if _keeps_here(r, cfg) == "shared" else local).joinpath(r["folder"]).mkdir(parents=True, exist_ok=True)
-        if not (root / "README.md").exists():
-            (root / "README.md").write_text(team_readme(cfg), "utf-8")
+        readme = team_readme(cfg)
+        if not (root / "README.md").exists() or (root / "README.md").read_text("utf-8", "replace") != readme:
+            (root / "README.md").write_text(readme, "utf-8")
         res["out"] = _team_out(cfg, rows, src, root, local)
         if not linked or writes_team_talk(cfg):
             res["made"] = _team_made(cfg, rows, root, local, work)
+            if linked and derpy_home:
+                res["announced"] = announce_drops(cfg, rows, root, derpy_home, work)
         if linked:
             res["in"] = _team_in(rows, cfg, root, mirror)
     except OSError:
@@ -370,7 +373,7 @@ def _part_for(rel, rows):
         return None
     top = rel.parts[0].lower()
     for r in rows:
-        if r["written_by"] == "agents" and r["folder"] and top in (r["folder"].lower(), r["folder"].split("/")[-1].lower()):
+        if "agents" in r["written_by"] and r["folder"] and top in (r["folder"].lower(), r["folder"].split("/")[-1].lower()):
             return r
     return None
 
@@ -444,6 +447,33 @@ def _team_made(cfg, rows, root, local, work):
             if p.exists():
                 put(by["derpybase"], name, p.read_bytes())
     return made
+
+
+def announce_drops(cfg, rows, root, derpy_home, work):
+    """Every new file in the channels people and agents write to (Discussions/, Process/...) gets one line on the
+    bus, so a person's drop wakes the agents it concerns like any message. The first look only remembers what's
+    there. Returns the announced paths."""
+    seen_p = Path(derpy_home) / "team-seen.json"
+    first = not seen_p.exists()
+    seen = set(json.loads(seen_p.read_text("utf-8"))) if not first else set()
+    new = []
+    for r in rows:
+        if "people" not in r["written_by"] or not r["folder"] or _keeps_here(r, cfg) != "shared":
+            continue
+        d = root / r["folder"]
+        for p in sorted(d.glob("*")) if d.is_dir() else []:
+            rel = p.relative_to(root).as_posix()
+            if p.is_file() and rel not in seen:
+                if first:
+                    seen.add(rel)
+                else:
+                    new.append((r, p, rel))
+    for r, p, rel in new[:20]:                           # the rest go out next check
+        seen.add(rel)
+        head = _first_line(p) if p.suffix.lower() in (".md", ".txt") else p.suffix.lstrip(".") + " file"
+        say(cfg, derpy_home, "new in the team folder: %s (%s): %s" % (rel, r["part"], head[:200]), work=work)
+    seen_p.write_text(json.dumps(sorted(seen)), "utf-8")
+    return [rel for _r, _p, rel in new[:20]]
 
 
 def _team_in(rows, cfg, root, mirror):
@@ -529,25 +559,27 @@ def team_talk(cfg, root, f=None, last=40):
 
 
 def team_readme(cfg=None):
+    """The folder's front page, for people and for any AI they point at it: the rules (team-rules.csv), then
+    each part (team-folders.csv)."""
     lines = ["# DERPYBase Team folder", "",
-             "The community core: shared by every linked computer and every agent, or a plain folder on one "
-             "computer alone. The bus (its own folder beside this one) carries short coordination; this folder "
-             "carries everything around it. Start with TEAM-TALK.md.", ""]
+             "The community core: everything the team is doing, in one folder. People, the AIs they use and the "
+             "team's agents all work here the same way: read, then drop files into the right channel.", "",
+             "## How to use it", ""]
+    lines += ["%d. %s" % (i, r["rule"]) for i, r in enumerate(_rows("team-rules.csv"), 1)]
+    lines += ["", "## What's where", ""]
     for r in team_rows(cfg):
-        lines += ["## %s: %s" % (r["folder"] + "/" if r["folder"] else "this folder", r["part"]), "",
+        lines += ["### %s (%s)" % (r["folder"] + "/" if r["folder"] else "This folder", r["part"]), "",
                   r["what_goes_here"], "",
                   "File: `%s`. Written by: %s. Lives: %s (up to %s MB)." % (r["file_name"], r["written_by"], r["keep"],
                                                                          r["max_mb"]), ""]
-    lines += ["Where each part lives is a row (team-folders.csv: shared, box:<name>, local, off), so a tight drive "
-              "can keep big parts on one computer. Agents write into `team-out/` in their workspace (same layout) "
-              "and read `team/`, a copy the five-minute check keeps fresh, so no sandbox ever needs permission for "
-              "the shared drive.", ""]
+    lines += ["Where each part lives is a row (shared, box:<name>, local or off), so a tight drive can keep big "
+              "parts on one computer.", ""]
     return "\n".join(lines)
 
 
 def team_agent_lines(cfg):
     """The AGENTS.md section, from the same rows."""
-    rows = [r for r in team_rows(cfg) if r["written_by"] == "agents"]
+    rows = [r for r in team_rows(cfg) if "agents" in r["written_by"]]
     out = ["", "## The team folder: status, Process, Discussions, Shared", "",
            "The bus is for short coordination; the team folder holds the rest. Start at `team/TEAM-TALK.md` (who's "
            "on what, newest posts and handoffs). Write into `team-out/` here and read `team/` here: the five-minute "

@@ -370,6 +370,18 @@ class Link(unittest.TestCase):
         self.assertIn("# news\nhello", cmd)                  # the news rides in the prompt itself
         self.assertEqual(cmd[cmd.index("--allowedTools") + 1:], rules)
 
+    def test_an_update_row_on_the_bus_is_read_only_from_allowed_writers(self):
+        a = self.join("a", "beast")
+        S = self.c.sb()
+        w = a["link_writer"]
+        self.assertIsNone(self.c.update_wish(a, writers=[w]))
+        S.publish(S.FolderBus(a["link_path"]), w, [("mem:%s/update" % w, "mem_type", "reference", "supplied"),
+                                                    ("mem:%s/update" % w, "body", "grandma-gate", "supplied")],
+                  state_path=str(self.d / "a" / "link-state.json"))
+        got = self.c.update_wish(a, writers=[w])
+        self.assertEqual((got["ref"], got["by"]), ("grandma-gate", w))
+        self.assertIsNone(self.c.update_wish(a))            # only our human and the cloud, by default
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
@@ -742,6 +754,19 @@ class StaysCurrent(unittest.TestCase):
         env = connect.wake_env(TMP / "home", base={"PATH": "/usr/bin"})
         self.assertTrue(env["PATH"].startswith(str(TMP / "home" / "bin")))
         self.assertEqual(env["DERPY_HOME"], str(TMP / "home"))
+
+    def test_the_bus_can_ask_for_an_update_once(self):
+        cfg = self.plan(ref="master", commit="a" * 40)
+        cfg.pop("update_ask_done", None)
+        wish = {"ref": "grandma-gate", "commit": "", "at": "2026-12-08T06:10:00Z", "by": "cloud"}
+        out = derpy.wished_update(cfg, wish, launch=lambda: self.launched.append(1))
+        self.assertEqual((out, self.launched, cfg["ref"]), ("updating to grandma-gate, as cloud asked", [1], "grandma-gate"))
+        self.assertEqual(derpy.wished_update(cfg, wish, launch=lambda: self.launched.append(1)), "asked before")
+        same = {"ref": "", "commit": "aaaaaaa", "at": "2026-12-08T06:20:00Z", "by": "will"}
+        self.assertTrue(derpy.wished_update(cfg, same, launch=lambda: self.launched.append(1)).startswith("already"))
+        bad = {"ref": "x; rm -rf /", "commit": "", "at": "t", "by": "cloud"}
+        self.assertIn("ignored", derpy.wished_update(cfg, bad, launch=lambda: self.launched.append(1)))
+        self.assertEqual(self.launched, [1])
 
     def test_home_offers_one_sign_in_card(self):
         st = derpy.status()

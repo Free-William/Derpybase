@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-07T20:20Z from commit `aad49351` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-08T16:10Z from commit `f4e0237` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 7c4372fcb6e67a8265aca416573bb9a5c1f600b4de8671f53f9659d30434de39  AGENTS.md
-21a223eb939982f4fd339a4e428a3236abfc111f2928dba415a82c38605c8ba6  README.md
+b4407fc0ddd3a7e7906ddb1cd2efbf4a7604e4b62d38545c0cf3eefa41b3c758  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 b0470611ffc95d0018b80fa8d1c6ce9d11c31b187d7be8bfd80fbd6613d3d738  STATUS.md
@@ -289,9 +289,9 @@ The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#ho
 
 ## Past the dashboard: Groovy
 
-**The same Studio that builds a claims dashboard becomes a music workspace.** DERPYBase Studio opens as it always does, on the Build tab. The Groovy workspace is chosen, a kit of rows lands, and the same interface brings forward a mixer, a loop, tempo, an instrument, song charts and routing as the rows that need them arrive. Nine asks follow, one at a time, each proposing only rows that the page's own rules accept or refuse, with a person changing things by hand in between: a fader, a pan, a clip, the tempo, an undo, a new send. One ask is "Can you pull one of those moving bubble things in here?", and a Bubbles panel opens. Then it plays a 32-bar song.
+**The same Studio that builds a claims dashboard becomes a music workspace.** The clip opens on a finished song already playing in DERPYBase Studio: [Mauiwowi by Alf42red (Armin Heller)](https://lmms.io/lsp/?action=show&file=819), rebuilt as rows with every note from the author's own project, sung by a cat choir, then plucked on strings and spun as bubbles. Then it rewinds, undoing change after change, and the build replays from an empty page, one ask at a time. Each ask proposes only rows that the page's own rules accept or refuse, and the mixer, the loop, tempo, an instrument, song charts and routing come forward as the rows that need them arrive. Back at the finished song, a person asks for something wild and a die picks it: the whole studio turns to meat, then sinks under the sea.
 
-![DERPYBase Studio opens on its usual dashboard. The Groovy workspace is picked from the Tools bar and a kit of rows lands. Asks are typed one at a time and each lands as rows, while a person moves a fader, pans a channel, drags a clip, changes the tempo and undoes a change between them. The mixer, the arrangement, the instrument, the song charts and the routing come forward as their rows arrive, a Bubbles panel opens where every note is a ball on a stream, and the song plays.](docs/images/groovy-in-studio.gif)
+![A song plays in DERPYBase Studio's Groovy workspace while a cat choir sings each channel, then the notes turn into beads on strings and orbiting bubbles. The studio rewinds through its changes to an empty page, and the recorded build replays: asks land as rows and the mixer, arrangement, instrument, song charts and routing come forward as their rows arrive. Back on the finished song, a die rolls and the studio turns to meat, then rolls again and goes under the sea.](docs/images/groovy-in-studio.gif)
 
 **[Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy)**: press "Replay the build" to watch the recorded build land one ask after another, or "One ask at a time" to step through and change things by hand between asks. Nothing to install, and sound stays off until you turn it on.
 

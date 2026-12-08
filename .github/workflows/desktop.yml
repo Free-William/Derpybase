@@ -46,7 +46,7 @@ jobs:
   # A real Windows run with no person at the box: install DERPYBase from this checkout, install the app
   # silently, open it with a CSV, and check Home answers, the file reached intake and the window is up.
   windows-smoke:
-    needs: build
+    needs: [build, windows-smoke, windows-first-run]   # never publish a build that fails on real Windows
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

@@ -38,3 +38,50 @@ jobs:
             modules/desktop/src-tauri/target/release/bundle/**/*.deb
             modules/desktop/src-tauri/target/release/bundle/**/*.AppImage
           if-no-files-found: warn
+  # A real Windows run with no person at the box: install DERPYBase from this checkout, install the app
+  # silently, open it with a CSV, and check Home answers, the file reached intake and the window is up.
+  windows-smoke:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: derpybase-studio-Windows, path: app }
+      - name: install DERPYBase from this checkout (core only, no questions)
+        shell: pwsh
+        run: ./installer/install.ps1 -Yes -Core -NoOpen -Source "$PWD"
+      - name: install the app silently, open it with a CSV
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem app -Recurse -Filter *-setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList "/S" -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA","$env:ProgramFiles" -Recurse -Filter derpybase-studio.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "app not installed" }
+          "installed at $($exe.FullName)"
+          "region,month,sales`nNorth,2026-01,120`nSouth,2026-01,95" | Set-Content "$env:RUNNER_TEMP\sales.csv"
+          Start-Process $exe.FullName -ArgumentList "$env:RUNNER_TEMP\sales.csv"
+          $cfg = "$env:LOCALAPPDATA\DERPYBase\config.json"
+          $ok = $false
+          foreach ($i in 1..60) {
+            Start-Sleep 2
+            if (Test-Path $cfg) {
+              $c = Get-Content $cfg -Raw | ConvertFrom-Json
+              try {
+                $r = Invoke-WebRequest "http://127.0.0.1:$($c.home_live_port)/api/status" -Headers @{"X-Derpy-Token"=$c.home_token} -UseBasicParsing -TimeoutSec 2
+                if ($r.StatusCode -eq 200 -and (Test-Path "$env:USERPROFILE\DERPYBase\intake\sales")) { $ok = $true; break }
+              } catch {}
+            }
+          }
+          Start-Sleep 5
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$env:RUNNER_TEMP\desktop-windows.png")
+          $w = Get-Process derpybase-studio -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | Select-Object -First 1
+          "window: $($w.MainWindowTitle)"
+          if (-not $ok) { throw "Home didn't answer, or sales.csv didn't reach intake" }
+          if (-not $w) { throw "no app window" }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: windows-smoke-screenshot, path: "${{ runner.temp }}/desktop-windows.png", if-no-files-found: warn }

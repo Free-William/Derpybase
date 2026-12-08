@@ -507,6 +507,24 @@ class Link(unittest.TestCase):
         for needle in ("## Status", "codex-beast", "habitat-codex-beast", "codex on beast: taking the PR 174 review"):
             self.assertIn(needle, talk)
 
+    def test_every_message_marked_seen_is_readable_in_full(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        work = self.d / "wf"
+        work.mkdir()
+        later = time.time() + 60
+        self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later)   # first look
+        long = "review PR 174 " + "x" * 900 + " END"
+        for i in range(22):
+            self.c.say(a, self.d / "a", long if i == 0 else "note %d" % i, sender="cloud", work=work)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), ["codex"])
+        note = (work / "WAKE-codex.md").read_text("utf-8")
+        full = (work / "WAKE-codex-all.md").read_text("utf-8")
+        self.assertIn("WAKE-codex-all.md", note)
+        self.assertIn(" END", full)                                  # the long one, whole
+        self.assertEqual(sum(("note %d" % i) in full for i in range(1, 22)), 21)
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

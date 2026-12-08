@@ -170,6 +170,16 @@ def check_log(log):
             raise Refused("log.csv line %d: %s" % (n, e))
 
 
+def check_append_only(old_log, new_log):
+    """The log's row order is its history, so committed rows may never move, change or go. Refuse a new log whose
+    first rows aren't exactly the old log (run against the base branch in CI: forks.py append-only --base FILE)."""
+    if len(new_log) < len(old_log):
+        raise Refused("log.csv lost rows: %d before, %d now" % (len(old_log), len(new_log)))
+    for n, (a, b) in enumerate(zip(old_log, new_log), start=2):
+        if [a.get(h) for h in LOG_HEAD] != [b.get(h) for h in LOG_HEAD]:
+            raise Refused("log.csv line %d changed or moved; rows are only ever appended" % n)
+
+
 # ---------------------------------------------------------------- gate
 
 def gate(new_rows, log, attrs, people=None, receipts=None):
@@ -315,12 +325,12 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipt
                     then = snap(li)["decisions"].get(m.group(1)) if m else None
                     if then is None:
                         continue
-                    # what was weighed when it was chosen, if it had been chosen by then; else what stood at the link
-                    fc = then.get("_first", {}).get("chose")
+                    # what was weighed for the choice in force at the link, if any; else what stood at the link
+                    fc = then.get("_last", {}).get("chose")
                     base = snap(fc)["decisions"][then["id"]] if fc is not None else then
                     if base.get("stakes", "reversible") in stakes and n_explored(depths, base) < n:
                         hit.append("fork:%s had %d explored %s" % (then["id"], n_explored(depths, base),
-                                                                  "when chosen" if fc is not None else "when linked"))
+                                                                  "when the choice in force was made" if fc is not None else "when linked"))
                 if hit:
                     flag("incident:" + inc["id"], "; ".join(hit))
             continue
@@ -330,12 +340,20 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipt
             first_choice = d.get("_first", {}).get("chose")
             at_choice = snap(first_choice)["decisions"][d["id"]] if first_choice is not None else d
             in_scope = at_choice.get("stakes", "reversible") in stakes  # stakes as they were at the original choice
-            if kind == "min_options" and in_scope and len(at_choice["options"]) < n:
-                flag(item, "%d option(s)%s" % (len(at_choice["options"]), " when chosen" if first_choice is not None else ""))
-            elif kind == "min_explored" and in_scope and first_choice is not None:
-                k = n_explored(depths, at_choice)
-                if k < n:
-                    flag(item, "%d explored when chosen" % k)
+            # every choice, as it stood when it was made (stakes included); an unchosen fork is judged as it is now
+            at_each = [(ci, snap(ci)["decisions"][d["id"]]) for ci in d.get("_all", {}).get("chose", [])]
+            if kind == "min_options":
+                bad = [(ci, t) for ci, t in (at_each or [(None, d)])
+                       if t.get("stakes", "reversible") in stakes and len(t["options"]) < n]
+                if bad:
+                    flag(item, "; ".join("%d option(s) %s" % (len(t["options"]), "when %s was chosen (row %d)" % (t["chose"], ci + 2)
+                                         if ci is not None else "so far") for ci, t in bad))
+            elif kind == "min_explored":
+                bad = [(ci, t) for ci, t in at_each
+                       if t.get("stakes", "reversible") in stakes and n_explored(depths, t) < n]
+                if bad:
+                    flag(item, "; ".join("%d explored when %s was chosen (row %d)" % (n_explored(depths, t), t["chose"], ci + 2)
+                                         for ci, t in bad))
             elif kind == "chose_needs_why" and in_scope and d.get("chose"):
                 if not d.get("why") or d["_last"]["why"] < d["_last"]["chose"]:
                     flag(item, "" if not d.get("why") else "the why predates the latest choice")
@@ -579,10 +597,20 @@ def main(argv=None):
     c.add_argument("--strict", action="store_true")
     c.add_argument("--at", default=None)
     sub.add_parser("report")
+    ao = sub.add_parser("append-only")
+    ao.add_argument("--base", required=True, help="the log.csv as committed on the base branch")
     b = sub.add_parser("build")
     b.add_argument("--at", default=None)
     args = ap.parse_args(argv)
 
+    if args.cmd == "append-only":
+        try:
+            check_append_only(read_csv(args.base) if os.path.getsize(args.base) else [], load_log(args.rows))
+        except Refused as e:
+            print("refused: %s" % e, file=sys.stderr)
+            return 2
+        print("append-only: ok")
+        return 0
     if args.cmd in ("check", "report", "build"):
         try:
             state, a, flags, out = build(args.rows, getattr(args, "at", None), write=args.cmd == "build")

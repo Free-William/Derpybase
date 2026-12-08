@@ -199,6 +199,45 @@ class RulesTest(Tmp):
         self.assertEqual(st["decisions"]["x"]["area"], ["a", "b"])
 
 
+class AppendOnlyTest(unittest.TestCase):
+    def test_prefix_ok(self):
+        log = forks.load_log()
+        forks.check_append_only(log[:-3], log)
+
+    def test_reorder_refused(self):
+        log = forks.load_log()
+        moved = log[:2] + [log[3], log[2]] + log[4:]
+        with self.assertRaises(forks.Refused) as e:
+            forks.check_append_only(log, moved)
+        self.assertIn("line 4", str(e.exception))
+
+    def test_edit_refused(self):
+        log = forks.load_log()
+        edited = [dict(r) for r in log]
+        edited[5]["value"] = "something else"
+        self.assertRaises(forks.Refused, forks.check_append_only, log, edited)
+
+    def test_lost_rows_refused(self):
+        log = forks.load_log()
+        self.assertRaises(forks.Refused, forks.check_append_only, log, log[:-1])
+
+    def test_cli(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            shutil.copytree(os.path.join(HERE, "rows"), os.path.join(tmp, "rows"))
+            base = os.path.join(tmp, "base.csv")
+            shutil.copy(os.path.join(HERE, "rows", "log.csv"), base)
+            self.assertEqual(forks.main(["--rows", os.path.join(tmp, "rows"), "append-only", "--base", base]), 0)
+            log = forks.load_log(os.path.join(tmp, "rows"))
+            with open(os.path.join(tmp, "rows", "log.csv"), "w", newline="") as f:
+                w = csv.DictWriter(f, forks.LOG_HEAD, lineterminator="\n")
+                w.writeheader()
+                w.writerows([log[1], log[0]] + log[2:])
+            self.assertEqual(forks.main(["--rows", os.path.join(tmp, "rows"), "append-only", "--base", base]), 2)
+        finally:
+            shutil.rmtree(tmp)
+
+
 class FoldTest(Tmp):
     def test_last_wins_and_multi(self):
         self.opened()
@@ -286,6 +325,16 @@ class CheckTest(Helpers):
         self.option("b", "built", evidence="e")
         forks.append([*pick("b", receipt="approval:t"), row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
         self.assertIn("human picked b", self.k7()[0]["detail"])
+
+    def test_every_shipped_receipt_leaves_k7_flagged(self):
+        """Until a verifier binds an approval token to the person, fork and option, no shipped receipt clears K7.
+        (The clean K7 tests flip approval to verifiable in a scratch copy to simulate that verifier.)"""
+        for kind in forks.load_receipts():
+            with self.subTest(kind=kind):
+                self.tearDown()
+                self.setUp()
+                self.irreversible_picked_first(kind + ":ref")
+                self.assertEqual(len(self.k7()), 1)
 
     def test_pick_strength_reads_rows(self):
         st = forks.fold(pick("a", receipt="note:x") + [row("fork:x", "ask", "?")])
@@ -450,6 +499,41 @@ class HistoryTest(Helpers):
         self.opened()
         self.option("a", "sketched")
         forks.append([row("incident:i", "says", "broke"), row("incident:i", "decision", "fork:x")], self.tmp)
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
+
+    def test_k2_every_choice(self):
+        """Codex 3: one tried option chosen while reversible, then stakes raised and an untried option chosen."""
+        self.opened()
+        self.option("a", "tried", evidence="e")
+        self.option("b", "named")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.assertNotIn("K2", {f["check"] for f in self.flags()[1]})
+        forks.append([row("fork:x", "stakes", "costly", "2026-12-08T11:00Z"), row("fork:x", "chose", "b", "2026-12-08T11:00Z"),
+                      row("fork:x", "why", "w2", "2026-12-08T11:00Z")], self.tmp)
+        self.assertIn(("K2", "fork:x"), self.ids(self.flags()[1]))
+
+    def test_k1_every_choice(self):
+        self.opened()
+        self.option("a", "tried", evidence="e")
+        self.option("b", "tried", evidence="e")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.cli("open", "y", "--ask", "Y?", "--by", "claude/t", "--at", AT)
+        forks.append([row("fork:y/a", "label", "A"), row("fork:y", "chose", "a"), row("fork:y", "why", "w"),
+                      row("fork:y/b", "label", "B", "2026-12-08T11:00Z"), row("fork:y", "chose", "b", "2026-12-08T11:00Z"),
+                      row("fork:y", "why", "w2", "2026-12-08T11:00Z")], self.tmp)
+        ids = self.ids(self.flags()[1])
+        self.assertNotIn(("K1", "fork:x"), ids)
+        self.assertIn(("K1", "fork:y"), ids)
+
+    def test_k8_uses_choice_in_force(self):
+        """Codex 3: a well-explored first choice must not mask a thin replacement choice in force at the link."""
+        self.opened()
+        self.option("a", "built", evidence="e")
+        self.option("b", "built", evidence="e")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        forks.append([row("fork:x/b", "depth", "named", "2026-12-08T10:30Z"), row("fork:x", "chose", "a", "2026-12-08T10:30Z"),
+                      row("fork:x", "why", "again", "2026-12-08T10:30Z")], self.tmp)
+        forks.append([row("incident:i", "says", "broke", "2026-12-08T11:00Z"), row("incident:i", "decision", "fork:x", "2026-12-08T11:00Z")], self.tmp)
         self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
 
     def test_k8_relink_does_not_clear(self):

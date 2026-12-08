@@ -149,11 +149,11 @@ The person (will, receipt chat:cmsg_016xNmGAQMb4prbZVRNVYvsLVASPREbooGwrFsxtcwyJ
 
 ## Flags
 
-- warn K1 `fork:beat-toy-name`: Fewer than two options were on the table when the choice was made (or now, if not chosen yet). (1 option(s) when chosen)
-- warn K1 `fork:sankey-at-launch`: Fewer than two options were on the table when the choice was made (or now, if not chosen yet). (1 option(s) when chosen)
-- warn K2 `fork:sankey-at-launch`: Fewer than two options had been tried when the choice was made. (1 explored when chosen)
-- warn K2 `fork:phone-approvals`: Fewer than two options had been tried when the choice was made. (0 explored when chosen)
-- warn K2 `fork:community-count`: Fewer than two options had been tried when the choice was made. (1 explored when chosen)
+- warn K1 `fork:beat-toy-name`: Fewer than two options were on the table when a choice was made (any choice, as it stood then; or now, if not chosen yet). (1 option(s) when rowdy was chosen (row 15))
+- warn K1 `fork:sankey-at-launch`: Fewer than two options were on the table when a choice was made (any choice, as it stood then; or now, if not chosen yet). (1 option(s) when ship was chosen (row 43))
+- warn K2 `fork:sankey-at-launch`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when ship was chosen (row 43))
+- warn K2 `fork:phone-approvals`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (0 explored when shared-page was chosen (row 95))
+- warn K2 `fork:community-count`: Fewer than two options had been tried when a choice was made while the stakes stood in scope. (1 explored when five was chosen (row 123))
 - info K6 `fork:beat-toy-name/groovy`: An option was added after the choice was made. (added 2026-12-07T04:58:36Z, after the choice of 2026-12-06T02:40:39Z)
 - info K6 `fork:sankey-at-launch/pull`: An option was added after the choice was made. (added 2026-12-05T09:28:06Z, after the choice of 2026-12-05T01:02:42Z)
 - info K6 `fork:forks-history/order`: An option was added after the choice was made. (added 2026-12-08T19:15:00Z, after the choice of 2026-12-08T18:20:00Z)

@@ -51,7 +51,7 @@ When a person looks and prefers another option: `prefer cache-layer memory --pic
 
 **Irreversible choices** still wait for our human: K7 checks every choice made while the stakes stood at irreversible. It flags the choice unless our human had already picked that same option, with a receipt of strength 2 that can be verified here. A pick made afterwards, matching or not, doesn't clear it. Lowering the stakes later doesn't either.
 
-**Why a receipt, not a name.** Anyone can type `by=will`, so a writer field proves nothing. A pick's weight comes from its receipt (`rows/receipts.csv`). `approval` is a token signed with Will's own passkey on his phone (modules/approvals), the only kind only he can make: strength 2. `github` and `chat` are strength 1, because our sessions post under his login too. `note`, for reconstructed decisions, is strength 0. Signed tokens can't be verified here until modules/approvals (PR 107) is on master, so `approval` is marked not verifiable for now, and K7 keeps flagging every irreversible choice. That's deliberate: the check refuses to trust what it can't verify. When the approvals verifier lands, it gets wired in and the row flips to verifiable.
+**Why a receipt, not a name.** Anyone can type `by=will`, so a writer field proves nothing. A pick's weight comes from its receipt (`rows/receipts.csv`). `approval` is a token signed with Will's own passkey on his phone (modules/approvals), the only kind only he can make: strength 2. `github` and `chat` are strength 1, because our sessions post under his login too. `note`, for reconstructed decisions, is strength 0. Signed tokens can't be verified here until modules/approvals (PR 107) is on master, so `approval` is marked not verifiable for now, and K7 keeps flagging every irreversible choice. That's deliberate, and it's Will's call (decision card, 8 December): only his passkey signature counts. The row flips to verifiable only once a verifier checks three things: that the token is signed by the picker's paired key, with verb `fork-pick`, and for the target `fork:<id>/<option>` named in the pick. A test makes sure every shipped receipt kind leaves K7 flagged. The clean K7 tests simulate that verifier in a scratch copy.
 
 `forks.py check` prints the flags and exits 1 on an error (`--strict`: on a warning too).
 
@@ -59,14 +59,14 @@ When a person looks and prefers another option: `prefer cache-layer memory --pic
 
 | Id | Flags | Applies to |
 |---|---|---|
-| K1 | fewer than two options on the table when the choice was made (or now, if not chosen yet) | all |
-| K2 | fewer than two options tried when the choice was made | costly, irreversible |
+| K1 | fewer than two options on the table at any choice (or now, if not chosen yet) | all |
+| K2 | fewer than two options tried at any choice made while the stakes were costly or irreversible | costly, irreversible |
 | K3 | the latest choice has no why written with or after it | all |
 | K4 | a saved option with no `revisit_if` | all |
 | K5 | an explored option (tried or further), whatever its verdict, with nowhere to find it again | all |
 | K6 | an option added after the choice (late alternative; info) | all |
 | K7 | a choice made while irreversible without our human's prior pick of that option, carrying a strong, verifiable receipt | irreversible |
-| K8 | an incident linked to a decision that had fewer than two explored options when it was chosen (or, if it wasn't chosen yet, when it was linked); every link counts | all |
+| K8 | an incident linked to a decision whose choice in force at the link had fewer than two explored options (or, if unchosen, at the link itself); every link counts | all |
 | K9 | still open after 48 hours (info) | all |
 | K10 | a pick that isn't one of the decision's options (error) | all |
 
@@ -82,11 +82,13 @@ Gamer check, against the branch-choice screens of Into the Breach (every option 
 
 Rows are only ever added, so later work could fool a check. It can't, because **the log's own order is the clock.** Times are for people to read. A row appended later lands at its position even if it carries the same time or an earlier one, and it never changes what earlier rows saw. The checks fold the log up to the row that matters:
 
-- **K1 and K2** read the options, and the stakes, as they stood at the original choice. Trying an option afterwards, or lowering the stakes, doesn't clear them.
+- **K1 and K2** read the options, and the stakes, as they stood at every choice. Trying an option afterwards, or lowering the stakes, doesn't clear them, and a later choice made on thinner ground (say, after the stakes were raised) is caught too.
 - **K7** reads every choice made while the stakes were irreversible (see above).
-- **K8** reads every link from an incident to a fork. Each link is judged by what was weighed when that fork was chosen. Relinking the incident or lowering the stakes doesn't clear it.
+- **K8** reads every link from an incident to a fork. Each link is judged by what was weighed for the choice in force at that link. Relinking the incident or lowering the stakes doesn't clear it.
 - **A swap** compares a person's latest pick with what the agents had chosen by the row before the pick. A choice appended afterwards neither creates nor erases a swap. Picks with no earlier agent choice aren't counted in the swap rate.
 - **"Was their pick on the table?"** counts only rows appended before the pick row. A backdated trial appended later doesn't count. For a decision marked reconstructed at the time of the pick, the answer is "unknown", because notes written afterwards can't show what was weighed beforehand.
+
+**The file's row order is the history, so it is append-only.** `forks.py append-only --base <old log.csv>` refuses a log whose committed rows moved, changed or went. The `forks` workflow runs it against the base branch on every pull request, along with the tests and the deliberate breaks. Reordering rows by hand is an edit to history, and CI catches it.
 
 The gate refuses impossible dates (`2026-02-30`, `24:00`) and non-finite minutes. A hand-edited log with a bad time is refused with its line number before anything is folded. Duplicate ids or unknown kinds in the rule files refuse the whole build.
 
@@ -99,8 +101,8 @@ What the seed shows: for both reconstructed swaps (Rowdy to Groovy, pulling the 
 ## Tests
 
 ```sh
-python -m unittest modules/forks/test_forks.py   # 97 tests: every gate refusal, every check kind, history, receipts, the analysis, fresh views
-python modules/forks/mutate.py                    # runs the unchanged code first, then 65 deliberate breaks, all caught
+python -m unittest modules/forks/test_forks.py   # 106 tests: every gate refusal, every check kind, history, receipts, the analysis, fresh views
+python modules/forks/mutate.py                    # runs the unchanged code first, then 69 deliberate breaks, all caught
 ```
 
 `test_committed_views_are_fresh` rebuilds at the time `build` wrote to `views/built-at.txt`, so after adding rows, run `build` and commit the views with the rows.

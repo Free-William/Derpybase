@@ -287,19 +287,30 @@ class Link(unittest.TestCase):
         work = self.d / "wa"
         work.mkdir()
         self.c.say(a, self.d / "a", "old news", sender="antigravity", work=work)
-        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False), [])   # history only
+        later = time.time() + 7 * 3600                           # the first look happens seven hours on
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), [])   # history only
         self.c.say(a, self.d / "a", "codex, please import the music set", sender="claude", work=work)
-        woke = self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False)
+        woke = self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later)
         self.assertEqual(woke, ["codex"])                       # claude wrote it; gemini isn't switched on
         note = (work / "WAKE-codex.md").read_text("utf-8")
         self.assertIn("please import the music set", note)
         self.assertNotIn("old news", note)
-        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False), [])   # nothing new
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), [])   # nothing new
         for i in range(3):
             self.c.say(a, self.d / "a", "more %d" % i, sender="antigravity", work=work)
-            self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False)
+            self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later)
         st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
         self.assertEqual(len(st["codex"]["woke"]), 2)            # the hourly cap holds
+
+    def test_a_job_posted_just_before_setup_still_wakes(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        work = self.d / "wa"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "tonight's jobs", sender="cloud", work=work)
+        later = time.time() + 3600                               # setup an hour after the job was posted
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), ["codex"])
 
     def test_a_resting_box_wakes_nobody(self):
         a = self.join("a", "beast")

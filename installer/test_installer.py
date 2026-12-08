@@ -727,6 +727,22 @@ class StaysCurrent(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 derpy.sandbox_cmd(bad)
 
+    def test_say_survives_powershell_quoting(self):
+        a = {"sender": "", "to": ""}
+        self.assertEqual(derpy._unswallow(['taking job 6 tonight" --from claude'], a), ["taking job 6 tonight"])
+        self.assertEqual(a["sender"], "claude")
+        a = {"sender": "codex", "to": ""}
+        self.assertEqual(derpy._unswallow(["plain", "words"], a), ["plain words"])
+        self.assertEqual(a["sender"], "codex")
+
+    def test_sandbox_images_by_name_and_woken_agents_find_derpy(self):
+        cmd = derpy.sandbox_cmd(["py-node", "python3", "-V"], work=TMP)
+        self.assertIn("python3.12-nodejs22", " ".join(cmd))
+        import connect
+        env = connect.wake_env(TMP / "home", base={"PATH": "/usr/bin"})
+        self.assertTrue(env["PATH"].startswith(str(TMP / "home" / "bin")))
+        self.assertEqual(env["DERPY_HOME"], str(TMP / "home"))
+
     def test_home_offers_one_sign_in_card(self):
         st = derpy.status()
         self.assertIsInstance(st["agents"], list)

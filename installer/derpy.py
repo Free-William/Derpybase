@@ -1402,6 +1402,12 @@ def agents_setup(install=None, schedule_it=None):
     sys.path.insert(0, str(HERE))
     import connect as link
     write_agent_files()
+    if WINDOWS and (HOME / "bin" / "derpy.cmd").exists():
+        # Claude Code's shell on Windows is Git Bash, which can't run derpy.cmd by the name derpy: give it a twin
+        (HOME / "bin" / "derpy").write_text(
+            '#!/bin/sh\n# DERPYBase launcher for Git Bash (made by derpy agents --setup)\n'
+            'here="$(cd "$(dirname "$0")/.." && pwd)"\nexport DERPY_HOME="$here"\n'
+            'exec "$here/venv/Scripts/python.exe" "$here/app/installer/derpy.py" "$@"\n', "utf-8", newline="\n")
     # Installing another maker's program on the host is the person's yes (RISK-POLICY.md): a click on Derpy
     # Home's Add it, derpy agents --install, or auto_install_agents: true in config. Never by default.
     if install is None:
@@ -1443,7 +1449,7 @@ def agents_setup(install=None, schedule_it=None):
             note("couldn't schedule the five-minute check (%s)" % e)
     say("  each agent names itself on the link with exactly:")
     for r in link.runners():
-        say("    %-56s derpy say \"...\" --from %s" % (r["who"], r["app"]))
+        say("    %-56s derpy say --from %s -- ..." % (r["who"], r["app"]))
     waiting = [a["app"] for a in link.agent_status(cfg, HOME) if a["here"] and a["signed_in"] is not True]
     if waiting:
         note("one thing left for a person: sign in to %s, once each. Derpy Home has a button for each."
@@ -1516,6 +1522,8 @@ def sandbox_cmd(argv, work=None):
     if not argv or not re.fullmatch(r"[a-z0-9][a-z0-9._/:@-]*", argv[0]):
         raise SystemExit("derpy sandbox [--net] IMAGE [COMMAND ...]   (IMAGE like python:3.12-slim)")
     image, rest = argv[0], argv[1:]
+    with open(HERE / "sandbox-images.csv", newline="", encoding="utf-8") as fh:
+        image = {r["name"]: r["image"] for r in csv.DictReader(fh)}.get(image, image)   # py-node, python, node
     with open(HERE / "sandbox-flags.csv", newline="", encoding="utf-8") as fh:
         flags = [r["flag"] for r in csv.DictReader(fh)]
     w = Path(work or WORK).resolve()
@@ -1595,6 +1603,20 @@ def agents_cli(argv):
     return 0
 
 
+def _unswallow(words, a):
+    """PowerShell can hand `derpy say "text" --from claude` over as one word ending in `" --from claude`. Take
+    trailing --from/--to back out of the text and drop the stray quotes."""
+    text = " ".join(words)
+    while True:
+        m = re.search(r'["\']*\s+--(from|to)\s+["\']?([A-Za-z0-9:_.-]+)["\']?\s*$', text)
+        if not m:
+            break
+        a["sender" if m.group(1) == "from" else "to"] = a.get("sender" if m.group(1) == "from" else "to") or m.group(2)
+        text = text[:m.start()]
+    text = text.strip().strip('"').strip()
+    return [text] if text else []
+
+
 def link_cli(cmd, argv):
     sys.path.insert(0, str(HERE))
     import connect as link
@@ -1646,12 +1668,18 @@ def link_cli(cmd, argv):
         words = []
         while argv:
             w = argv.pop(0)
+            if w == "--":                      # quoting-safe form: derpy say --from claude -- the text
+                words += argv
+                break
             if w in ("--from", "--to") and argv:
                 a["sender" if w == "--from" else "to"] = argv.pop(0)
+            elif w == "--file" and argv:
+                words.append(Path(argv.pop(0)).read_text("utf-8").strip())
             else:
                 words.append(w)
+        words = _unswallow(words, a)
         if not words:
-            raise SystemExit('derpy say "text" [--from codex] [--to member]')
+            raise SystemExit('derpy say --from codex [--to member] -- text   (or --file note.txt)')
         mid = link.say(cfg, HOME, " ".join(words), work=WORK, **a)
         if mid:
             ok("said it on the link: %s" % mid)

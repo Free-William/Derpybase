@@ -1,5 +1,5 @@
 $ (cd semantic-layer/ux && node adapt/test_adapt.js)
 # exit 0
-   measured at 1440x900: chart top 475 -> 429 px, controls at rest 75 -> 53
+   measured at 1440x900: chart top 476 -> 429 px, controls at rest 75 -> 53
 126 of 126 checks pass
 

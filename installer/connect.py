@@ -1347,3 +1347,32 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
         st["pid"] = None
         p.write_text(json.dumps(st), "utf-8")
     return said
+
+
+def voices_try(cfg, community, duty, ask=None, ram=None, installed=False, log=print):
+    """Run one voice's duty now, on the latest few messages, and return (model, seconds, text) WITHOUT posting:
+    for timing a model or checking what a voice would say. Nothing is counted against its caps."""
+    V = voices_mod()
+    d = V.load()
+    ram = V.memory_gb() if ram is None else ram
+    installed = V.ollama_models() if installed is False else installed
+    sp = V.speakers(d)
+    if community not in sp:
+        raise SystemExit("no voice for %r (one of: %s)" % (community, ", ".join(sp)))
+    u = next((x for x in d["duties"] if x["id"] == duty and x["community"] in ("all", community)), None)
+    if not u:
+        raise SystemExit("%s has no duty %r (one of: %s)" % (community, duty, ", ".join(
+            x["id"] for x in d["duties"] if x["community"] in ("all", community))))
+    msgs = inbox(cfg, last=15)
+    job = {"community": community, "duty": duty, "where": u["where"],
+           "msgs": msgs[-3:] if u["when"] in ("message", "addressed") else []}
+    if u["when"] in ("daily", "weekly"):
+        job["context"] = msgs
+    for r in V.fitting(sp[community]["rungs"], ram, installed):
+        t0 = time.time()
+        try:
+            text = V.clean((ask or V.chat)(r["model"], V.messages(d, job, r, cfg.get("link_name", ""))), d["rules"])
+            return r["model"], time.time() - t0, text
+        except Exception as e:
+            log("voices: %s failed after %.0f s: %s" % (r["model"], time.time() - t0, e))
+    return None, 0.0, ""

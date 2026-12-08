@@ -438,43 +438,71 @@ class Link(unittest.TestCase):
         self.assertNotIn("derpy say --from", boxed)
         self.assertIn("derpy say --from", self.c.wake_note("codex", a, self.d, new, REPO))
 
-    def test_the_team_folder_has_status_discussions_and_handoffs(self):
+    def test_the_team_folder_is_a_community_core(self):
         a = self.join("a", "beast")
         work = self.d / "wt"
         out = work / "team-out"
-        (out / "discussions").mkdir(parents=True)
-        (out / "handoffs").mkdir()
+        (out / "Discussions").mkdir(parents=True)
+        (out / "handoffs").mkdir()                       # the old name still lands in Process/handoffs
         (out / "status-codex-beast.md").write_text("On: PR 174 review")
-        (out / "discussions" / "2026-12-08-habitat-codex-beast.md").write_text("long thoughts")
+        (out / "Discussions" / "2026-12-08-habitat-codex-beast.md").write_text("long thoughts")
         (out / "handoffs" / "2026-12-08-codex-beast-to-claude-derpy-review.md").write_text("pick up here")
         (out / "stray.md").write_text("not a status file")
-        old = Path(a["link_path"]).parent / "DERPYBase Team" / "discussions"   # made by 360a447, before Will named it
-        old.mkdir(parents=True)
-        (old / "early.md").write_text("first")
+        team = Path(a["link_path"]).parent / "DERPYBase Team"
+        (team / "discussions").mkdir(parents=True)       # made by an earlier layout
+        (team / "discussions" / "early.md").write_text("first")
+        (team / "handoffs").mkdir()
+        (team / "handoffs" / "old.md").write_text("old handoff")
+        self.c.say(a, self.d / "a", "taking the PR 174 review", sender="codex", work=work)
         r = self.c.team_sync(a, work)
         root = self.c.team_path(a)
-        self.assertIn("Discussions", os.listdir(root))
-        self.assertNotIn("discussions", os.listdir(root))
-        self.assertTrue((root / "Discussions" / "early.md").exists())
-        self.assertEqual(root.parent, Path(a["link_path"]).parent)
+        self.assertEqual(root, team)
         self.assertEqual(sorted(r["out"]), ["Discussions/2026-12-08-habitat-codex-beast.md",
-                                           "handoffs/2026-12-08-codex-beast-to-claude-derpy-review.md",
+                                           "Process/handoffs/2026-12-08-codex-beast-to-claude-derpy-review.md",
                                            "status-codex-beast.md"])
         self.assertTrue((out / "stray.md").exists())                     # only what the rows name moves
-        self.assertTrue((work / "team" / "Discussions" / "2026-12-08-habitat-codex-beast.md").exists())
-        self.assertIn("Discussions/", (root / "README.md").read_text("utf-8"))
-        (out / "discussions").mkdir(exist_ok=True)
-        (out / "discussions" / "2026-12-08-habitat-codex-beast.md").write_text("second post")
+        names = set(os.listdir(root))
+        self.assertTrue({"Discussions", "Process", "Shared", "TEAM-TALK.md", "README.md", "switchboard.html"} <= names)
+        self.assertFalse({"discussions", "handoffs"} & names)
+        self.assertTrue((root / "Discussions" / "early.md").exists())
+        self.assertTrue((root / "Process" / "handoffs" / "old.md").exists())
+        for p in ("Process/JOBS.md", "Process/BUS.md", "Shared/derpybase/DIGEST.txt", "Shared/derpybase/dictionary.csv"):
+            self.assertTrue((root / p).exists(), p)
+        self.assertTrue(list((root / "Shared" / "selves").glob("self-*.csv")))
+        self.assertEqual((root / "Shared" / "derpybase" / "DIGEST.txt").read_text().strip(), self.c.status(a)["digest"])
+        talk = (root / "TEAM-TALK.md").read_text("utf-8")
+        for needle in ("## Status", "codex-beast", "habitat-codex-beast", "codex on beast: taking the PR 174 review"):
+            self.assertIn(needle, talk)
+        self.assertTrue((work / "team" / "Discussions" / "2026-12-08-habitat-codex-beast.md").exists())   # mirror
+        (out / "Discussions").mkdir(exist_ok=True)
+        (out / "Discussions" / "2026-12-08-habitat-codex-beast.md").write_text("second post")
         self.c.team_sync(a, work)
         self.assertEqual((root / "Discussions" / "2026-12-08-habitat-codex-beast.md").read_text(), "long thoughts")
         self.assertTrue((root / "Discussions" / "2026-12-08-habitat-codex-beast-2.md").exists())   # never replaced
         files = self.c.agent_files(a, work, REPO, self.d / "a")
-        self.assertIn("team-out/handoffs/", files["AGENTS.md"])
-        self.c.say(a, self.d / "a", "taking the PR 174 review", sender="codex", work=work)
+        self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
+
+    def test_where_each_part_lives_is_a_row(self):
+        a = self.join("a", "beast")
+        a["team_keep"] = {"selves": "box:derpy", "ux": "off", "jobs": "local"}
+        work = self.d / "wk"
         self.c.team_sync(a, work)
-        talk = (root / "TEAM-TALK.md").read_text("utf-8")              # the page for people
-        for needle in ("## Status", "codex-beast", "habitat-codex-beast", "codex on beast: taking the PR 174 review"):
-            self.assertIn(needle, talk)
+        root = self.c.team_path(a)
+        self.assertFalse((root / "Shared" / "selves").exists() and list((root / "Shared" / "selves").iterdir()))
+        self.assertFalse((root / "switchboard.html").exists())
+        self.assertFalse((root / "Process" / "JOBS.md").exists())
+        self.assertTrue((work / "team" / "Process" / "JOBS.md").exists())    # local: this computer's own copy
+
+    def test_one_computer_alone_gets_the_same_layout_locally(self):
+        work = self.d / "solo"
+        (work / "team-out" / "Discussions").mkdir(parents=True)
+        (work / "team-out" / "Discussions" / "2026-12-08-idea-claude-solo.md").write_text("an idea")
+        self.c.team_sync({}, work)
+        self.assertTrue((work / "team" / "Discussions" / "2026-12-08-idea-claude-solo.md").exists())
+        self.assertTrue((work / "team" / "TEAM-TALK.md").exists())
+        self.assertTrue((work / "team" / "Process").is_dir())
+        files = self.c.agent_files({}, work, REPO, self.d / "a")
+        self.assertIn("team-out/Discussions/", files["AGENTS.md"])
 
     def test_every_message_marked_seen_is_readable_in_full(self):
         a = self.join("a", "beast")

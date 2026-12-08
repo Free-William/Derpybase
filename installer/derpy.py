@@ -751,6 +751,32 @@ def demo_steps(which):
 
 # --------------------------------------------------------------------------------------------- doctor
 
+def network_checks(timeout=6, reach=None):
+    """Can this computer reach the hosts DERPYBase needs (rows in net-hosts.csv)? Names the blocked host, so a
+    person knows exactly what a firewall, proxy or VPN is stopping."""
+    def default_reach(host):
+        import urllib.error
+        import urllib.request
+        req = urllib.request.Request("https://%s/" % host, method="HEAD", headers={"User-Agent": "derpy"})
+        try:
+            urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError:
+            pass                                     # it answered: reachable
+        return True
+    out = []
+    with open(HERE / "net-hosts.csv", newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            try:
+                good, why = bool((reach or default_reach)(r["host"])), ""
+            except Exception as e:
+                good, why = False, "%s: %s" % (type(e).__name__, str(e)[:120])
+            out.append({"name": r["host"], "ok": good, "detail": r["needed_for"] if good else
+                        "can't reach it (%s); %s" % (why, r["needed_for"]),
+                        "fix": "" if good else "let this computer reach https://%s (firewall, proxy or VPN), or ask "
+                                               "whoever runs the network" % r["host"]})
+    return out
+
+
 def doctor_checks():
     cfg = load_config()
     checks = []
@@ -1528,6 +1554,9 @@ def self_update():
     if was:
         stop_background()
     rc = update(quiet=True)
+    if rc != 0:                                       # say why where a person or an agent will look
+        blocked = [c["name"] for c in network_checks() if not c["ok"]]
+        print("self-update failed (exit %d)%s" % (rc, "; can't reach " + ", ".join(blocked) if blocked else ""))
     if was:
         start_background()
     return rc
@@ -1852,7 +1881,7 @@ def main(argv=None):
         say(TIGER)
         worst = 0
         optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server")
-        for c in doctor_checks():
+        for c in doctor_checks() + network_checks():
             if c["ok"]:
                 ok("%-16s %s" % (c["name"], c["detail"]))
             elif c["name"] in optional:

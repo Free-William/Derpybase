@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DERPYBase Studio",
+  "version": "0.1.0",
+  "identifier": "org.derpybase.studio",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": null,
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "csv"
+        ],
+        "name": "Comma-separated values",
+        "mimeType": "text/csv",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "xlsx"
+        ],
+        "name": "Excel workbook",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "parquet"
+        ],
+        "name": "Parquet",
+        "mimeType": "application/vnd.apache.parquet",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "tds"
+        ],
+        "name": "Tableau data source",
+        "mimeType": "application/xml",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "twb"
+        ],
+        "name": "Tableau workbook",
+        "mimeType": "application/xml",
+        "role": "Viewer"
+      }
+    ],
+    "shortDescription": "Universal Data Curation System",
+    "licenseFile": "../../../LICENSE.md"
+  }
+}

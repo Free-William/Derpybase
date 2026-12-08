@@ -1,0 +1,16 @@
+key,value
+id,desktop
+version,0.1.0
+kind,adapter
+title,"DERPYBase Studio as a desktop app"
+for,"A real window, menu, taskbar icon and double-click file opening over Derpy Home; everything it shows is still drawn from rows"
+needs,"tauri (build only: Rust + the OS webview); users need nothing beyond the normal install"
+python,
+depends,installer
+core_contract,merge-5
+licence,Apache-2.0
+command,"python modules/desktop/gen.py"
+tests,"python modules/desktop/test_gen.py"
+status_design,proposed
+status_source,spike
+status_run,"built and opened on Linux (Xvfb) in the cloud; Windows/Mac builds not yet run"

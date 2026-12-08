@@ -59,10 +59,14 @@ MUTANTS = [
      'ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items()]'),
     (VO, 'and state.setdefault("weekly", {}).get(c) != week:', "and True:"),
     (VO, 'now - _parse(m[0]) > FIRST_LOOK]', 'False]'),
-    (VO, 'return "" if text.upper().strip(', 'return text if text.upper().strip('),
-    (VO, "except Exception as e:      # one voice failing", "except ZeroDivisionError as e:      # one voice failing"),
+    (VO, '        return ""\n    for r in rules:', '        pass\n    for r in rules:'),
+    (VO, "except Exception as e:  # one voice failing", "except ZeroDivisionError as e:  # one voice failing"),
     (VO, 'if r["min_gb"] and float(r.get("size_gb") or 0) > 0.85 * r["min_gb"]:', "if False:"),
     (VO, "return want, need, free - need >= KEEP_FREE_GB", "return want, need, True"),
+    (VO, "        for r in ladder:            # a rung that fails", "        for r in ladder[:1]:            # a rung that fails"),
+    (VO, 'text = re.sub(r["match"], r["replace"], text, flags=re.M)', "pass"),
+    (VO, 'j["context"] = [m for m in msgs if not vre.match(m[2])][-15:]', 'j["context"] = []'),
+    (VO, 'out.append(("C14", "voice-rules", "nothing stops', 'pass  # ("C14", "voice-rules", "nothing stops'),
     (C, "if v[\"lane\"] == \"ship\" and v[\"licence\"] not in SHIP_OK:", "if False:"),
 ]
 

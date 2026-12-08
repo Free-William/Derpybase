@@ -45,6 +45,7 @@ def read(name, root=ROWS):
 def load(root=ROWS):
     d = {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette", "custom-models")}
     d["voices"], d["duties"] = read("voices.csv", root), read("voice-duties.csv", root)
+    d["rules"] = read("voice-rules.csv", root)
     return d
 
 

@@ -30,6 +30,7 @@
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
   derpy voices [on|off]      the five communities' voices: which computer they speak from, and each one's model
   derpy voices --pull        download (with Ollama) the models this computer's voices would use; big downloads
+  derpy voices --ps          what Ollama holds in memory, and the voices' last log lines
   derpy voices --box NAME    speak from that computer instead of the one with the most memory (--box auto undoes)
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
@@ -1734,6 +1735,16 @@ def voices_cli(link, cfg, argv):
         said = link.voices_run(cfg, HOME, WORK)
         for c, duty, where, text in said:
             print("  %s/%s -> %s: %s" % (c, duty, where, text[:200].replace("\n", " ")))
+        return 0
+    if argv[:1] == ["--ps"]:                 # what Ollama holds in memory, and the voices' last log lines
+        try:
+            for m in V.loaded():
+                print("  loaded: %-28s %6.1f GB  until %s" % (m["name"], m["size_gb"], m["until"]))
+        except Exception as e:
+            print("  Ollama didn't answer: %s" % e)
+        log = HOME / "voices.log"
+        for line in (log.read_text("utf-8", "replace").splitlines()[-20:] if log.exists() else []):
+            print("  " + line)
         return 0
     d = V.load()
     ram, installed = V.memory_gb(), V.ollama_models()

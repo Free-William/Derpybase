@@ -1034,7 +1034,8 @@ def voices_reports(cfg):
 
 def voices_report(cfg, derpy_home, now=None, ram=None, installed=False):
     """Tell the link how much memory this computer has and whether Ollama runs here, when it changes (or once
-    a day), so every computer agrees which one is strongest. Returns the report."""
+    a day), so every computer agrees which one is strongest. A computer that has never had Ollama writes nothing,
+    so linking one adds no extra file. Returns the report."""
     S, V = sb(), voices_mod()
     t = now if now is not None else time.time()
     ram = V.memory_gb() if ram is None else ram
@@ -1042,6 +1043,8 @@ def voices_report(cfg, derpy_home, now=None, ram=None, installed=False):
     body = V.report_body(ram, installed)
     p = Path(derpy_home) / "voices.json"
     st = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    if installed is None and not st.get("reported"):
+        return V.parse_report(body)            # no Ollama and never said otherwise: nothing to tell the link
     if st.get("reported") != body or t - st.get("reported_at", 0) > 86400:
         S.remember(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "voices", body, mem_type="reference",
                    description="this computer's memory and Ollama, for placing the community voices",

@@ -1534,29 +1534,11 @@ def self_update():
 
 
 def sandbox_cmd(argv, work=None):
-    """derpy sandbox [--net] IMAGE [COMMAND ...] -> the docker command. The only door a woken agent has to
-    docker: the workspace is the one folder mounted, the fixed flags are rows (sandbox-flags.csv), and nothing
-    the caller passes can reach docker's own options (never --privileged, a host path or docker.sock).
-    No network unless --net."""
-    argv = list(argv)
-    net = False
-    while argv and argv[0] == "--net":
-        net = True
-        argv.pop(0)
-    if not argv or not re.fullmatch(r"[a-z0-9][a-z0-9._/:@-]*", argv[0]):
-        raise SystemExit("derpy sandbox [--net] IMAGE [COMMAND ...]   (IMAGE like python:3.12-slim)")
-    image, rest = argv[0], argv[1:]
-    with open(HERE / "sandbox-images.csv", newline="", encoding="utf-8") as fh:
-        image = {r["name"]: r["image"] for r in csv.DictReader(fh)}.get(image, image)   # py-node, python, node
-    with open(HERE / "sandbox-flags.csv", newline="", encoding="utf-8") as fh:
-        flags = [r["flag"] for r in csv.DictReader(fh)]
-    w = Path(work or WORK).resolve()
-    cmd = ["docker", "run"] + flags + ["-v", "%s:/work" % w, "-w", "/work"]
-    if not net:
-        cmd += ["--network", "none"]
-    if hasattr(os, "getuid"):
-        cmd += ["--user", "%d:%d" % (os.getuid(), os.getgid())]   # files it writes belong to the person
-    return cmd + [image] + rest
+    """derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...]: built in connect.sandbox_cmd (the woken agents'
+    runner rows use the same door)."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    return link.sandbox_cmd(argv, work or WORK)
 
 
 def sandbox_cli(argv):

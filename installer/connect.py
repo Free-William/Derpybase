@@ -466,7 +466,55 @@ def runners(path=None, retired=False):
     (its maker stopped it) stays as history but is never found, installed or woken."""
     with open(path or HERE / "agent-runners.csv", newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    return rows if retired else [r for r in rows if not (r.get("retired") or "").strip()]
+    if retired:
+        return rows
+    sysname = system()
+    rows = [r for r in rows if not (r.get("retired") or "").strip()
+            and (not (r.get("on_system") or "").strip() or sysname in r["on_system"].split("|"))]
+    pick = {}                    # one row per app: the first one this computer can run, else the first listed
+    for r in rows:
+        if r["app"] not in pick or (not find_runner(pick[r["app"]]) and find_runner(r)):
+            pick[r["app"]] = r
+    return [r for r in rows if pick[r["app"]] is r]
+
+
+def _rows(name):
+    with open(HERE / name, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def sandbox_cmd(argv, work):
+    """derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...] -> the docker command. The only door to docker:
+    the workspace is the one folder mounted, plus only the named extra mounts in sandbox-mounts.csv (read-only,
+    one file each); the fixed flags are rows (sandbox-flags.csv); nothing the caller passes after IMAGE can
+    reach docker's own options (never --privileged, another host path or docker.sock). No network unless --net."""
+    argv = list(argv)
+    net, extra = False, []
+    mounts = {r["name"]: r for r in _rows("sandbox-mounts.csv")}
+    while argv and argv[0] in ("--net", "--with"):
+        flag = argv.pop(0)
+        if flag == "--net":
+            net = True
+        elif argv and argv[0] in mounts:
+            extra.append(mounts[argv.pop(0)])
+        else:
+            raise SystemExit("derpy sandbox --with takes one of: %s" % ", ".join(mounts))
+    if not argv or not re.fullmatch(r"[a-z0-9][a-z0-9._/:@-]*", argv[0]):
+        raise SystemExit("derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...]   (IMAGE like python, py-node)")
+    image = {r["name"]: r["image"] for r in _rows("sandbox-images.csv")}.get(argv[0], argv[0])
+    rest = argv[1:]
+    w = Path(work).resolve()
+    cmd = ["docker", "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
+    for m in extra:
+        host = next(iter(_expand(m["host"])), None)
+        if not host or not os.path.isfile(host):
+            raise SystemExit("derpy sandbox --with %s: %s isn't on this computer" % (m["name"], m["host"]))
+        cmd += ["-v", "%s:%s:ro" % (host, m["container"])]
+    if not net:
+        cmd += ["--network", "none"]
+    if hasattr(os, "getuid"):
+        cmd += ["--user", "%d:%d" % (os.getuid(), os.getgid())]   # files it writes belong to the person
+    return cmd + [image] + rest
 
 
 def allow_list(app, path=None):
@@ -478,6 +526,13 @@ def allow_list(app, path=None):
 def launch_args(row, exe, note, app, reply=""):
     """The headless command. The wake note goes in the prompt itself, so an agent whose sandbox refuses even
     to read a file still sees its news; a .cmd launcher can't carry line breaks, so it gets the file pointer."""
+    via = (row.get("launch") or "").strip()
+    if via.startswith("sandbox:"):            # sandbox:<--net and --with options>:<image>:<script row>
+        _, opts, image = via.split(":", 2)
+        inner = [a.replace("{reply}", str(reply)) for a in row["args"].split("|") if a != "{prompt}"]
+        script = _rows("sandbox-scripts.csv")
+        body = next(r["script"] for r in script if r["name"] == image)
+        return sandbox_cmd(opts.split() + [image, "sh", "-c", body, "sh"] + inner + [note], work=row["_work"])
     script = os.name == "nt" and exe.lower().endswith((".cmd", ".bat"))
     prompt = WAKE_PROMPT.format(app=app) if script else note
     out = []
@@ -705,14 +760,14 @@ def post_replies(cfg, derpy_home, work, alive=None):
     """An agent whose sandbox can't run derpy (Codex on Windows runs read-only) still answers: its runner row
     writes its last message to wake-replies, and the next check posts it for it, signed with its name. A reply
     of NOTHING posts nothing. Returns the apps whose replies went out."""
-    d = Path(derpy_home) / "wake-replies"
-    if not d.is_dir():
+    dirs = [d for d in (Path(derpy_home) / "wake-replies", Path(work) / ".sandbox" / "replies") if d.is_dir()]
+    if not dirs:
         return []
     state_p = Path(derpy_home) / "agent-wake.json"
     state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
     alive = alive or _alive
     posted = []
-    for f in sorted(d.glob("*.txt")):
+    for f in sorted(f for d in dirs for f in d.glob("*.txt")):
         app = f.stem.rsplit("-", 1)[0]
         pid = state.get(app, {}).get("pid")
         if pid and f.stem == "%s-%s" % (app, state.get(app, {}).get("reply_of", "")) and alive(pid):
@@ -749,8 +804,14 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         app = r["app"]
         note = wake_note(app, cfg, work, new, repo)
         (Path(work) / ("WAKE-%s.md" % app)).write_text(note, "utf-8")
-        reply = Path(derpy_home) / "wake-replies" / ("%s-%d.txt" % (app, int(t)))
-        reply.parent.mkdir(parents=True, exist_ok=True)
+        name = "%s-%d.txt" % (app, int(t))
+        if (r.get("launch") or "").startswith("sandbox:"):     # the container sees only the workspace
+            (Path(work) / ".sandbox" / "replies").mkdir(parents=True, exist_ok=True)
+            reply = "/work/.sandbox/replies/" + name
+            r = dict(r, _work=str(work))
+        else:
+            reply = Path(derpy_home) / "wake-replies" / name
+            reply.parent.mkdir(parents=True, exist_ok=True)
         cmd = launch_args(r, exe, note, app, reply)
         pid = None
         if launch:

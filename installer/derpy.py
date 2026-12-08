@@ -57,6 +57,13 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 WINDOWS = platform.system() == "Windows"
 
+# pythonw (the windowless Python the scheduled link check uses) gives a program no stdout or stderr at all, and
+# the first print or isatty would crash it before it did anything. Give it somewhere harmless to write.
+if sys.stdout is None or sys.stderr is None:
+    _null = open(os.devnull, "w", encoding="utf-8")
+    sys.stdout = sys.stdout or _null
+    sys.stderr = sys.stderr or _null
+
 # Windows pipes default to the ANSI code page, which has no ✓; never let a tick crash a step.
 for _stream in (sys.stdout, sys.stderr):
     try:
@@ -1399,7 +1406,17 @@ def link_cli(cmd, argv):
             link.show(st, say=print)
         return 0
     if cmd == "link-tick":
-        print(json.dumps(link.tick(cfg, HOME)))
+        # run by the scheduler with no window, so it keeps its own short log of what each check did
+        log = HOME / "link.log"
+        try:
+            out = json.dumps(link.tick(cfg, HOME))
+        except Exception as e:
+            out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})
+            raise
+        finally:
+            old = log.read_text("utf-8").splitlines()[-200:] if log.exists() else []
+            log.write_text("\n".join(old + ["%s %s" % (time.strftime("%Y-%m-%dT%H:%M:%S"), out)]) + "\n", "utf-8")
+        print(out)
         return 0
     if cmd == "say":
         a = {"sender": "", "to": ""}

@@ -336,7 +336,7 @@ paid_only | filter | Paid only | | approved | a saved filter
             body = {"messages": [{"role": "system", "content": bench.system_prompt(L, sup[lv])},
                                  {"role": "user", "content": "units by region\n\nA rules model suggests: top 5 sales by product"}]}
             t = json.loads(self.serve.completion(body)["choices"][0]["message"]["content"])["tiles"][0]
-            self.assertEqual((t["vals"], t["rows"]), (["units"], ["region"]), lv)
+            self.assertEqual((t["vals"], t["rows"], t.get("topN")), (["units"], ["region"], None), lv)
 
     def test_worked_examples_never_give_away_the_asked_pair(self):
         import bench

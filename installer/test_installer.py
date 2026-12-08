@@ -415,6 +415,15 @@ class Link(unittest.TestCase):
         again = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
         self.assertEqual([x for x in again if x[3].startswith("Feed")], [])   # never twice, never to itself
         self.assertEqual(self.c.voices_tick(a, self.d / "a", wa, launch=False), "they speak from beast")
+        # a computer that hasn't seen the stronger one's report yet would speak too; once it's in, it won't
+        self.c.say(b, self.d / "b", "To Rivet: and now?", sender="codex", work=wb)
+        late = self.c.voices_run(a, self.d / "a", wa, ask=ask, ram=64, installed={"gpt-oss:20b"})
+        self.assertEqual([x for x in late if x[0] == "workshop" and x[1] == "addressed"], [])
+        # and another computer's voice already answering the news is enough
+        self.c.say(a, self.d / "a", "To Rivet: one more", sender="claude", work=wa)
+        self.c.say(a, self.d / "a", "already said", sender="Barnaby for Rivet", work=wa)
+        dup = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertEqual([x for x in dup if x[0] == "workshop" and x[1] == "addressed"], [])
 
     def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
         a = self.join("a", "beast")

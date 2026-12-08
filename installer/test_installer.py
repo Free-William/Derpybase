@@ -936,6 +936,15 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("codeload.github.com", checks["codeload.github.com"]["fix"])
         self.assertTrue(checks["api.github.com"]["ok"])
 
+    def test_an_agents_update_runs_outside_its_sandbox(self):
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"CODEX_SANDBOX": "seatbelt"}):
+            self.assertTrue(derpy.under_an_agent())
+            self.assertEqual(derpy.main(["update"]), 0)            # queued, not run inside the sandbox
+        self.assertTrue((derpy.WORK / ".derpy-update-request").exists())
+        self.assertEqual(derpy.requested_update(launch=lambda: self.launched.append(1)), "updating, as an agent asked")
+        self.assertEqual((self.launched, derpy.requested_update(launch=lambda: self.launched.append(1))), ([1], ""))
+
     def test_home_offers_one_sign_in_card(self):
         st = derpy.status()
         self.assertIsInstance(st["agents"], list)

@@ -258,13 +258,25 @@ class Link(unittest.TestCase):
     def test_messages_cross_and_name_the_agent(self):
         a = self.join("a", "derpy")
         b = self.join("b", "beast", join=True)
-        self.c.say(a, self.d / "a", "taking the Gapminder import", sender="antigravity")
-        self.c.say(b, self.d / "b", "ok, I'll do the music set", sender="codex", to="box-derpy")
+        self.c.say(a, self.d / "a", "taking the Gapminder import", sender="antigravity", work=self.d / "wa")
+        self.c.say(b, self.d / "b", "ok, I'll do the music set", sender="codex", to="box-derpy", work=self.d / "wb")
         bodies = [m[2] for m in self.c.inbox(a)]
         self.assertEqual(bodies, ["antigravity on derpy: taking the Gapminder import",
                                   "codex on beast: ok, I'll do the music set"])
         self.assertEqual(self.c.status(a)["digest"], self.c.status(b)["digest"])
         self.assertEqual(self.c.status(a)["held"], 0, self.c.status(a)["held_why"])
+
+    def test_a_sandboxed_agent_queues_and_the_check_sends_it(self):
+        from unittest import mock
+        a = self.join("a", "derpy")
+        work = self.d / "wa"
+        with mock.patch.object(self.c.sb().FolderBus, "write", side_effect=PermissionError("sandbox")):
+            self.assertIsNone(self.c.say(a, self.d / "a", "hello", sender="antigravity", work=work))
+            self.assertIsNone(self.c.say(a, self.d / "a", "second", sender="antigravity", work=work))
+        self.assertEqual(len(list((work / "link-outbox").glob("*.json"))), 2)
+        self.c.tick(a, self.d / "a", work=work)
+        self.assertEqual(list((work / "link-outbox").glob("*.json")), [])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["antigravity on derpy: hello", "antigravity on derpy: second"])
 
     def test_agent_files_say_which_box_and_carry_the_rules(self):
         a = self.join("a", "beast")

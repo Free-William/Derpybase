@@ -1409,7 +1409,7 @@ def link_cli(cmd, argv):
         # run by the scheduler with no window, so it keeps its own short log of what each check did
         log = HOME / "link.log"
         try:
-            out = json.dumps(link.tick(cfg, HOME))
+            out = json.dumps(link.tick(cfg, HOME, work=WORK))
         except Exception as e:
             out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})
             raise
@@ -1429,7 +1429,11 @@ def link_cli(cmd, argv):
                 words.append(w)
         if not words:
             raise SystemExit('derpy say "text" [--from codex] [--to member]')
-        ok("said it on the link: %s" % link.say(cfg, HOME, " ".join(words), **a))
+        mid = link.say(cfg, HOME, " ".join(words), work=WORK, **a)
+        if mid:
+            ok("said it on the link: %s" % mid)
+        else:
+            ok("queued in %s; it goes out with the next check, within five minutes" % (WORK / "link-outbox"))
         return 0
     if cmd == "inbox":
         for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):

@@ -482,6 +482,23 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def test_a_persons_drop_in_the_folder_reaches_the_agents(self):
+        a = self.join("a", "beast")
+        work = self.d / "wp"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")                   # first look remembers what's there
+        root = self.c.team_path(a)
+        (root / "Process" / "requests" / "2026-12-08-new-chart-will.md").write_text("# Please try a ridgeline\nfor the music set")
+        (root / "Discussions" / "photo.jpg").write_bytes(b"\xff\xd8")
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/requests/2026-12-08-new-chart-will.md"])
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertTrue(any("Process/requests/2026-12-08-new-chart-will.md" in b and "ridgeline" in b for b in bodies))
+        self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["announced"], [])   # once each
+        readme = (root / "README.md").read_text("utf-8")
+        self.assertIn("never approval", readme)
+        self.assertIn("Process/requests/", readme)
+        self.assertTrue((work / "team" / "Process" / "requests" / "2026-12-08-new-chart-will.md").exists())
+
     def test_where_each_part_lives_is_a_row(self):
         a = self.join("a", "beast")
         a["team_keep"] = {"selves": "box:derpy", "ux": "off", "jobs": "local"}

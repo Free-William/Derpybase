@@ -1738,9 +1738,13 @@ def voices_cli(link, cfg, argv):
     if argv[:1] == ["--pull"]:
         if installed is None:
             raise SystemExit("Ollama isn't running here: start it (or install it from ollama.com) first")
-        want = V.to_pull(d, ram, installed)
+        free = V.free_gb()
+        want, need, room = V.pull_ok(d, ram, installed, free)
         if not want:
             ok("every voice already has its model here")
+        elif not room:
+            raise SystemExit("not pulling: %s need about %.0f GB and the disk has %.0f GB free; %d GB must stay free"
+                             % (", ".join(want), need, free, V.KEEP_FREE_GB))
         for m in want:
             say("{b}ollama pull %s{x}" % m)
             subprocess.run([shutil.which("ollama") or "ollama", "pull", m])
@@ -1749,6 +1753,10 @@ def voices_cli(link, cfg, argv):
     say("{b}The five communities' voices{x}")
     print("  this computer: %s, %d GB, Ollama %s" % (cfg.get("link_name"), ram, "running" if installed is not None
                                                      else "not running"))
+    want, need, room = V.pull_ok(d, ram, installed or set(), V.free_gb())
+    print("  disk: %.0f GB free where Ollama keeps models%s" % (V.free_gb(), "; the missing models need about %.0f GB"
+                                                                 " (%s)" % (need, "room" if room else "NOT enough room")
+                                                                 if want else ""))
     print("  they speak from: %s%s" % (where or "nowhere yet (no linked computer with Ollama)",
                                        "  (this one)" if where == cfg.get("link_name") else ""))
     for c, s in sorted(V.speakers(d).items(), key=lambda x: V.VOICED.index(x[0])):

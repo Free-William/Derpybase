@@ -1,0 +1,35 @@
+# Decision forks (modules/forks): tests, deliberate breaks, and the append-only rule. The log's row order is its
+# history, so a pull request may only add rows to modules/forks/rows/log.csv, never move, change or drop them.
+name: forks
+
+on:
+  pull_request:
+    paths: ["modules/forks/**", ".github/workflows/forks.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/forks/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest modules/forks/test_forks.py
+      - name: Deliberate breaks (baseline first)
+        run: python modules/forks/mutate.py
+      - name: Append-only against the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git show "origin/${{ github.base_ref }}:modules/forks/rows/log.csv" > /tmp/base-log.csv 2>/dev/null || : > /tmp/base-log.csv
+          python modules/forks/forks.py append-only --base /tmp/base-log.csv

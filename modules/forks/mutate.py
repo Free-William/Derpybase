@@ -23,8 +23,8 @@ MUTANTS = [
     ('gate sees no batch', '        trial.append(r)\n        state = fold(trial, many)', '        pass'),
     ('multi becomes single', '        if attr in many:\n', '        if False:\n'),
     ("removal ignored", 'if value[1:] in vals:\n                    vals.remove(value[1:])', 'if False:\n                    pass'),
-    ('K1 off by one', 'if kind == "min_options" and in_scope and len(at_choice["options"]) < n:', 'if kind == "min_options" and in_scope and len(at_choice["options"]) < n - 1:'),
-    ('stakes filter off', 'in_scope = at_choice.get("stakes", "reversible") in stakes', 'in_scope = True'),
+    ('K1 off by one', 'if t.get("stakes", "reversible") in stakes and len(t["options"]) < n]', 'if t.get("stakes", "reversible") in stakes and len(t["options"]) < n - 1]'),
+    ('stakes filter off', 'if t.get("stakes", "reversible") in stakes and n_explored(depths, t) < n]', 'if n_explored(depths, t) < n]'),
     ("explored ignores rows", 'return depths.get(o.get("depth", "named"), {}).get("counts_as_explored") == "yes"', "return True"),
     ('K3 off', 'if not d.get("why") or d["_last"]["why"] < d["_last"]["chose"]:', 'if False:'),
     ("K4 off", 'if o.get("verdict") == "saved" and not o.get("revisit_if"):', "if False:"),
@@ -46,7 +46,7 @@ MUTANTS = [
     ("seconds dropped", '"%Y-%m-%dT%H:%M:%SZ" if s.count(":") == 2 else "%Y-%m-%dT%H:%MZ")', '"%Y-%m-%dT%H:%M:%SZ" if False else "%Y-%m-%dT%H:%MZ")'),
     ("bad dates crash", "raise ValueError(\"time %r is not a real UTC date and time\" % s)", "return dt.datetime(2000, 1, 1)"),
     ("log rows unchecked", "    check_log(log)\n    trial = list(log)", "    trial = list(log)"),
-    ('K1 uses today', 'at_choice = snap(first_choice)["decisions"][d["id"]] if first_choice is not None else d', 'at_choice = d'),
+    ('K1 uses today', 'for ci, t in (at_each or [(None, d)])', 'for ci, t in [(None, d)]'),
     ('K7 uses today', 'then = snap(ci)["decisions"][d["id"]]', 'then = d'),
     ('K8 uses today', 'then = snap(li)["decisions"].get(m.group(1)) if m else None', 'then = fold(log, many)["decisions"].get(m.group(1)) if m else None'),
     ('ties count as before', 'return fold(log[:i] if strict else log[:i + 1], many)', 'return fold(log[:i + 1], many)'),
@@ -60,7 +60,7 @@ MUTANTS = [
     # added after Codex's second review: order as the clock, stakes at each choice, human picks need receipts
     ('history by time', '    return fold(log[:i] if strict else log[:i + 1], many)', '    t = ts(log[i]["at"])\n    return fold([r for r in log if (ts(r["at"]) < t if strict else ts(r["at"]) <= t)], many)'),
     ('K6 by time', 'if o["added_i"] > first_choice:', 'if o["added"] > ts(log[first_choice]["at"]):'),
-    ('stakes from today', 'in_scope = at_choice.get("stakes", "reversible") in stakes', 'in_scope = d.get("stakes", "reversible") in stakes'),
+    ('stakes from today', 'if t.get("stakes", "reversible") in stakes and n_explored(depths, t) < n]', 'if d.get("stakes", "reversible") in stakes and n_explored(depths, t) < n]'),
     ('K7 only latest choice', 'for ci in d.get("_all", {}).get("chose", []):', 'for ci in d.get("_all", {}).get("chose", [])[-1:]:'),
     ('K7 stakes from today', '                    if then.get("stakes", "reversible") not in stakes:\n                        continue', '                    if d.get("stakes", "reversible") not in stakes:\n                        continue'),
     ('K7 any receipt', 'elif ps["strength"] < n or not ps["verifiable"]:', 'elif False:'),
@@ -74,6 +74,11 @@ MUTANTS = [
     ('anyone picks', 'if people.get(value, {}).get("kind") != "human":', 'if False:'),
     ('any receipt kind', 'if value.split(":", 1)[0] not in receipts or ":" not in value', 'if ":" not in value'),
     ('receipt strength ignored', 'return {"strength": int(r.get("strength", 0) or 0)', 'return {"strength": 9'),
+    # added after Codex's third review: every choice, the choice in force, append-only
+    ("K2 only first choice", 'at_each = [(ci, snap(ci)["decisions"][d["id"]]) for ci in d.get("_all", {}).get("chose", [])]', 'at_each = [(ci, snap(ci)["decisions"][d["id"]]) for ci in d.get("_all", {}).get("chose", [])[:1]]'),
+    ("K8 first choice", 'fc = then.get("_last", {}).get("chose")', 'fc = then.get("_first", {}).get("chose")'),
+    ("reorder allowed", '        if [a.get(h) for h in LOG_HEAD] != [b.get(h) for h in LOG_HEAD]:\n', '        if False:\n'),
+    ("lost rows allowed", '    if len(new_log) < len(old_log):\n', '    if False:\n'),
 ]
 
 

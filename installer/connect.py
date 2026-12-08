@@ -364,7 +364,7 @@ def _first_line(f):
 
 
 def team_talk(cfg, root, last=40):
-    """TEAM-TALK.md: what a person opens to see the team talking, in plain words. Built from the bus and the
+    """TEAM-TALK.md: what a person opens to see the team talking. Built from the bus and the
     team folder, never written by hand."""
     lines = ["# What the team is saying", "",
              "Built every few minutes from the bus and this folder. Newest first. Times are UTC.", "",
@@ -568,7 +568,8 @@ def agent_files(cfg, work, repo, home, playbook=None):
                 r["file_name"]) for r in team_rows()] + [
             "",
             "`{who}` is your --from name and box (e.g. `codex-beast`), `{date}` is YYYY-MM-DD, `{topic}` a few "
-            "words with dashes. When you post a discussion or a handoff, say one line on the bus pointing to it. "
+            "words with dashes. When you post a discussion or a handoff, say one line on the bus pointing to it. Post "
+            "in discussions/ now and then even without a task: it's where the team keeps the connections it notices. "
             "Before starting work, read `team/` for status files and handoffs addressed to you.",
         ]
     else:

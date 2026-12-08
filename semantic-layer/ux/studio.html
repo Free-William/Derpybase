@@ -26751,6 +26751,8 @@ function check(obj){
 
 // ---------------------------------------------------------------- ask: model first, then the next ready fallback, then the rules
 let ctl = null;
+// how long each attempt may take, in ms: the AI you chose, then each fallback (recorders and checks may shorten them)
+const LIMITS = {chosen: 90000, fallback: 15000};
 const NOT_CHAT = (R.not_chat || []).map(r => r.pattern.toLowerCase());
 const chatty = id => !NOT_CHAT.some(x => String(id).toLowerCase().includes(x));
 // the chat models a local server has: GET /models, embedding and other non-chat models left out (byom/not_chat.csv)
@@ -26763,26 +26765,28 @@ const short = (p, c) => p.name.replace(/ \(.*/, '') + (c.model ? ' (' + c.model 
 // one try with one provider: a plan (maybe with held tiles) or a reason it failed
 async function attempt(c0, text, limit){
   let c = c0;
-  const p = byId(c.provider), timer = setTimeout(() => ctl.abort('time'), limit);
+  // each attempt has its own clock; Esc (the whole ask's controller) still stops every attempt
+  const p = byId(c.provider), ac = new AbortController(), user = () => ac.abort('user'), timer = setTimeout(() => ac.abort('time'), limit);
+  if (ctl.signal.aborted) user(); else ctl.signal.addEventListener('abort', user);
   try {
     let t0 = performance.now(), reply, swap = '';
-    try { reply = await call(c, prompt(), text, ctl.signal); }
+    try { reply = await call(c, prompt(), text, ac.signal); }
     catch (e){
       // the model name isn't installed (Ollama reads "llama3.2" as "llama3.2:latest"): use the closest chat model it has
       if (!/not found|no such model|does not exist|model_not_found/i.test(e.message || '')) throw e;
-      const pick = closest(c.model, await installed(c, ctl.signal));
+      const pick = closest(c.model, await installed(c, ac.signal));
       if (!pick || pick === c.model) throw e;
       swap = `${c.model || 'The default model'} isn't installed, so Studio used ${pick}, the closest one that is`; c = Object.assign({}, c, {model: pick}); t0 = performance.now();
-      reply = await call(c, prompt(), text, ctl.signal);
+      reply = await call(c, prompt(), text, ac.signal);
     }
     const ms = Math.round(performance.now() - t0), {plan, held} = check(parse(reply));
     if (!plan) return {why: `${short(p, c)}'s reply wasn't a plan Studio can read`, held};
     if (swap) plan.moved = [swap, ...(plan.moved || [])];
     return {plan, held, ms, reply, who: short(p, c)};
   } catch (e){
-    if (ctl.signal.aborted && ctl.signal.reason !== 'time') return {aborted: true};
-    return {why: `${short(p, c)} didn't answer: ` + (ctl.signal.aborted ? `it took longer than ${limit / 1000} s` : (e instanceof TypeError ? 'the browser could not reach it' + (p.origin_note ? ' (' + p.origin_note + ')' : '') : e.message))};
-  } finally { clearTimeout(timer); }
+    if (ac.signal.aborted && ac.signal.reason !== 'time') return {aborted: true};
+    return {why: `${short(p, c)} didn't answer: ` + (ac.signal.aborted ? `it took longer than ${limit / 1000} s` : (e instanceof TypeError ? 'the browser could not reach it' + (p.origin_note ? ' (' + p.origin_note + ')' : '') : e.message))};
+  } finally { clearTimeout(timer); ctl.signal.removeEventListener('abort', user); }
 }
 // the chosen model first; if it fails, the next ready fallback row that speaks a model API (Savant on this computer);
 // then the built-in rules, which always answer
@@ -26791,12 +26795,12 @@ async function ask(text){
   if (p.api === 'rules') return null;
   ctl = new AbortController(); busy(p);
   try {
-    let r = await attempt(c, text, 90000); const misses = [];
+    let r = await attempt(c, text, LIMITS.chosen); const misses = [];
     if (r.aborted) return r;
     if (!r.plan){
       misses.push(r.why);
       for (const f of PROV.filter(x => x.kind === 'builtin' && x.id !== p.id && usable(x) && x.api !== 'rules')){
-        busy(f); const fr = await attempt({provider: f.id, base_url: f.base_url, model: f.model, key: ''}, text, 15000);
+        busy(f); const fr = await attempt({provider: f.id, base_url: f.base_url, model: f.model, key: ''}, text, LIMITS.fallback);
         if (fr.aborted) return fr;
         if (fr.plan){ r = fr; r.via = f; break; }
         misses.push(fr.why);
@@ -26909,7 +26913,7 @@ async function test(c){
   } finally { clearTimeout(tm); }
 }
 
-const BYOM = window.BYOM = {rows: R, providers: PROV, cfg, save, prompt, call, parse, check, ask, hook, last: null};
+const BYOM = window.BYOM = {limits: LIMITS, rows: R, providers: PROV, cfg, save, prompt, call, parse, check, ask, hook, last: null};
 hook(); ui();
 })();
 </script>

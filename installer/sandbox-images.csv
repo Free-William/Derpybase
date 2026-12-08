@@ -2,3 +2,4 @@ name,image,has,why
 python,python:3.12-slim,Python 3.12,the official Python image; small
 node,node:22-slim,Node.js 22,the official Node image; small
 py-node,nikolaik/python-nodejs:python3.12-nodejs22-slim,Python 3.12 and Node.js 22,"one image with both, for jobs like the Pages evidence run (python3 + node); widely used, rebuilt from the official images"
+codex,node:22-slim,Node.js 22 (Codex's command line installs into the workspace on first use),"Codex inside the sandbox on Windows, where its own sandbox comes up read-only (openai/codex#34958)"

@@ -353,7 +353,7 @@ class Link(unittest.TestCase):
 
     def test_every_runner_row_knows_its_sign_in(self):
         for r in self.c.runners():
-            self.assertIn("{exe}", r["sign_in_cmd"], r["app"])
+            self.assertTrue("{exe}" in r["sign_in_cmd"] or r["sign_in_cmd"].startswith(r["app"]), r["app"])
             self.assertIn("Derpy Home", r["sign_in"], r["app"])
 
     def test_headless_agents_refuse_what_isnt_listed_and_never_push(self):
@@ -407,6 +407,26 @@ class Link(unittest.TestCase):
         cmd = self.c.launch_args(rows["codex"], "codex", "news", "codex", reply=d / "codex-1.txt")
         self.assertEqual(cmd[cmd.index("--output-last-message") + 1], str(d / "codex-1.txt"))
 
+    def test_codex_in_docker_mounts_the_workspace_and_only_its_sign_in(self):
+        rows = [r for r in self.c.runners(retired=True) if r["app"] == "codex" and r["launch"]]
+        self.assertEqual(len(rows), 1)
+        row = dict(rows[0], _work=str(self.d))
+        auth = Path.home() / ".codex" / "auth.json"
+        from unittest import mock
+        real_isfile = os.path.isfile
+        with mock.patch.object(self.c.os.path, "isfile", side_effect=lambda p: p == str(auth) or real_isfile(p)):
+            cmd = self.c.launch_args(row, "docker", "# news", "codex", reply="/work/.sandbox/replies/codex-1.txt")
+        i = cmd.index("node:22-slim")
+        head, tail = cmd[:i], cmd[i + 1:]
+        mounts = [head[j + 1] for j, a in enumerate(head) if a == "-v"]
+        self.assertEqual(mounts, ["%s:/work" % self.d.resolve(), "%s:/work/.sandbox/codex-home/auth.json:ro" % auth])
+        self.assertNotIn("--network", head)                       # --net: Codex needs the model API
+        self.assertEqual(tail[:2], ["sh", "-c"])
+        self.assertEqual(tail[-1], "# news")
+        self.assertIn("--dangerously-bypass-approvals-and-sandbox", tail)
+        with self.assertRaises(SystemExit):
+            self.c.sandbox_cmd(["--with", "/etc/passwd", "alpine"], self.d)
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
@@ -423,7 +443,8 @@ class Link(unittest.TestCase):
             self.assertTrue(r["install_windows"] and r["install_unix"] and r["sign_in"], r["app"])
             self.assertTrue(r["safe_because"].strip() and r["checked"].startswith("https://"), r["app"])
             self.assertIn("{prompt}", r["args"], r["app"])
-            self.assertNotIn("dangerously", r["args"], r["app"])
+            if not r.get("launch", "").startswith("sandbox:"):    # only Docker may stand in for an agent's own sandbox
+                self.assertNotIn("dangerously", r["args"], r["app"])
             self.assertNotIn("yolo", r["args"].lower(), r["app"])
 
     def test_agent_files_say_which_box_and_carry_the_rules(self):

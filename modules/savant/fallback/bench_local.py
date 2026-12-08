@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Run bench.py on every small model in local_models.csv through a local Ollama, plus the savant (EXPERIMENT).
+"""Benchmark the minions on one box (EXPERIMENT): every local model in local_models.csv (by tier) through Ollama,
+plus the savant, at each support level, with the same interface and gates. One summary row per model x support level
+goes to OUT/summary.csv; per-question files and a pinned receipt per model sit beside it.
 
-For a box that has Ollama (the DERPY box, BEAST). Pulls each model that isn't there yet (a download: about 1-5 GB
-each; pass --no-pull to use only what is already installed), runs both tasks, and writes one summary row per model
-to OUT/summary.csv next to the per-question files. CPU is fine; the savant row runs from this folder with no download.
+  python fallback/bench_local.py EXAMPLES_DIR [--out bench-out] [--tiers small,mid] [--only qwen3.5:4b,...]
+        [--levels bare,meanings,rich,rich+savant] [--schema] [--reasoning-effort none] [--no-pull] [--hardware "..."]
 
-  python fallback/bench_local.py EXAMPLES_DIR [--out bench-out] [--no-pull] [--only qwen3.5:2b,phi4-mini]
+Pulls each listed model that isn't installed (1-70 GB each; --no-pull benches only what is there). A tag that fails
+to pull is recorded and skipped. The savant runs from this folder with no download. Use the box's own Ollama base with
+--base if it isn't http://127.0.0.1:11434/v1.
 """
 import argparse
 import csv
@@ -18,59 +21,73 @@ import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OLLAMA = "http://127.0.0.1:11434/v1"
+sys.path.insert(0, HERE)
 
 
-def bench(examples, base, model, out, extra=()):
-    cmd = [sys.executable, os.path.join(HERE, "bench.py"), examples, "--base", base, "--model", model, "--out", out,
-           *extra]
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode != 0:
-        return {"model": model, "error": (r.stderr or r.stdout)[-300:]}
-    return json.loads(r.stdout[r.stdout.index("{"):])
+def flatten(model, tier, res):
+    rows = []
+    for lv, sets in res.get("tiles", {}).items():
+        r = {"model": model, "tier": tier, "support": lv, "schema": res.get("schema"),
+             "reasoning_effort": res.get("reasoning_effort") or "", "cold_s": sets.get("cold first answer seconds")}
+        for s, v in sets.items():
+            if isinstance(v, dict):
+                r[s + "_right"] = "%d/%d" % (v["right"], v["of"])
+                r[s + "_not_json"] = v["not JSON"]
+                r[s + "_invented"] = v["invented fields"]
+                r[s + "_warm_s"] = v["warm seconds per answer"]
+        ex = res.get("explain") or {}
+        r["explain_faithful"] = "%s/%s" % (ex.get("faithful", ""), ex.get("of", "")) if ex else ""
+        r["digest"] = res.get("receipt", {}).get("model_digest", "")[:19]
+        rows.append(r)
+    return rows
 
 
 def main():
+    import bench
+    import serve
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("examples")
     ap.add_argument("--out", default="bench-out")
-    ap.add_argument("--no-pull", action="store_true")
+    ap.add_argument("--base", default="http://127.0.0.1:11434/v1")
+    ap.add_argument("--tiers", default="small")
     ap.add_argument("--only", default="")
+    ap.add_argument("--levels", default="bare,meanings,rich,rich+savant")
+    ap.add_argument("--schema", action="store_true")
+    ap.add_argument("--reasoning-effort", default=None)
+    ap.add_argument("--no-pull", action="store_true")
+    ap.add_argument("--hardware", default="")
     x = ap.parse_args()
-    with open(os.path.join(HERE, "local_models.csv"), newline="", encoding="utf-8") as f:
-        models = [r for r in csv.DictReader(f)]
-    if x.only:
-        keep = set(x.only.split(","))
-        models = [m for m in models if m["tag"] in keep]
+    models = bench.read_csv(os.path.join(HERE, "local_models.csv"))
+    models = [m for m in models if (m["tag"] in x.only.split(",") if x.only else m["tier"] in x.tiers.split(","))]
     os.makedirs(x.out, exist_ok=True)
-    rows = []
-    # the savant first: its own server on a spare port, no download
-    sys.path.insert(0, HERE)
-    import serve
-    srv = serve.serve(8799)
+    common = ["--support", x.levels, "--out", x.out, "--hardware", x.hardware] + (["--schema"] if x.schema else []) + (
+        ["--reasoning-effort", x.reasoning_effort] if x.reasoning_effort else [])
+    summary = []
+    srv = serve.serve(8799)                       # the savant first: no download, same harness
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    rows.append({"tag": "savant", "family": "DERPYBase rows", "params": "66 weight rows",
-                 **bench(x.examples, "http://127.0.0.1:8799/v1", "savant", x.out)})
+    summary += flatten("savant", "built-in", bench.main([x.examples, "--base", "http://127.0.0.1:8799/v1", "--model", "savant"] + common))
     srv.shutdown()
     for m in models:
-        if not x.no_pull:
-            print("pulling", m["tag"], flush=True)
-            if subprocess.run(["ollama", "pull", m["tag"]]).returncode != 0:
-                rows.append({"tag": m["tag"], "family": m["family"], "params": m["params"], "error": "pull failed"})
-                continue
+        if not x.no_pull and subprocess.run(["ollama", "pull", m["tag"]]).returncode != 0:
+            summary.append({"model": m["tag"], "tier": m["tier"], "support": "", "error": "pull failed"})
+            continue
         t = time.time()
-        print("benching", m["tag"], flush=True)
-        res = bench(x.examples, OLLAMA, m["tag"], x.out)
-        rows.append({"tag": m["tag"], "family": m["family"], "params": m["params"], "wall_seconds": int(time.time() - t), **res})
-    keys = []
-    for r in rows:
-        keys += [k for k in r if k not in keys]
-    with open(os.path.join(x.out, "summary.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=keys)
-        w.writeheader()
-        w.writerows(rows)
-    for r in rows:
-        print(r)
+        try:
+            res = bench.main([x.examples, "--base", x.base, "--model", m["tag"]] + common)
+            rows = flatten(m["tag"], m["tier"], res)
+            for r in rows:
+                r["wall_s"] = int(time.time() - t)
+            summary += rows
+        except Exception as e:      # one model failing must not lose the others' rows
+            summary.append({"model": m["tag"], "tier": m["tier"], "support": "", "error": str(e)[:200]})
+        with open(os.path.join(x.out, "summary.csv"), "w", newline="", encoding="utf-8") as f:
+            keys = []
+            for r in summary:
+                keys += [k for k in r if k not in keys]
+            w = csv.DictWriter(f, fieldnames=keys)
+            w.writeheader()
+            w.writerows(summary)
+    print(json.dumps(summary, indent=1))
 
 
 if __name__ == "__main__":

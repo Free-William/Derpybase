@@ -318,6 +318,39 @@ paid_only | filter | Paid only | | approved | a saved filter
         self.assertIn("measure", text)
         self.assertTrue(F.check(text, paid)[0], text)
 
+    def test_support_levels_shape_the_prompt(self):
+        import bench
+        sup = bench.support_rows()
+        self.assertEqual(list(sup), ["bare", "names", "meanings", "rich", "rich+savant"])
+        L = {"fields": [{"subject": "units", "kind": "measure", "caption": "Units sold", "description": "items"},
+                        {"subject": "region", "kind": "dimension", "caption": "Region", "description": "where",
+                         "values": ["North", "South"]}]}
+        bare = bench.system_prompt(L, sup["bare"])
+        self.assertIn("units | measure\n", bare)
+        self.assertNotIn("Units sold", bare)
+        self.assertIn("Units sold | | approved | items", bench.system_prompt(L, sup["meanings"]))
+        self.assertNotIn("North", bench.system_prompt(L, sup["meanings"]))
+        self.assertIn("values: North|South", bench.system_prompt(L, sup["rich"]))
+        # the savant reads every level, bare included, and ignores context after a blank line
+        for lv in ("bare", "meanings", "rich"):
+            body = {"messages": [{"role": "system", "content": bench.system_prompt(L, sup[lv])},
+                                 {"role": "user", "content": "units by region\n\nA rules model suggests: top 5 sales by product"}]}
+            t = json.loads(self.serve.completion(body)["choices"][0]["message"]["content"])["tiles"][0]
+            self.assertEqual((t["vals"], t["rows"]), (["units"], ["region"]), lv)
+
+    def test_worked_examples_never_give_away_the_asked_pair(self):
+        import bench
+        L = {"fields": [{"subject": "units", "kind": "measure", "caption": "Units sold", "description": ""},
+                        {"subject": "sales", "kind": "measure", "caption": "Sales", "description": ""},
+                        {"subject": "region", "kind": "dimension", "caption": "Region", "description": "", "values": ["North", "South"]},
+                        {"subject": "product", "kind": "dimension", "caption": "Product", "description": "", "values": ["Tea", "Cake"]}]}
+        for seed in range(20):
+            ex = bench.worked_examples(L, 3, ("units", "region"), seed)
+            self.assertEqual(len(ex), 6)
+            for m in ex[1::2]:
+                t = json.loads(m["content"])["tiles"][0]
+                self.assertNotEqual((t["vals"][0], (t["rows"] or [""])[0]), ("units", "region"))
+
     def test_bench_parse_and_score(self):
         import bench
         self.assertEqual(bench.parse('Sure! ```json\n{"tiles": []}\n``` hope that helps'), {"tiles": []})

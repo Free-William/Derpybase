@@ -97,6 +97,10 @@ fn command(argv: &[String], derpy: &Path, res: &Path) -> Command {
     }).collect();
     let mut c = if words[0] == "derpy" { Command::new(derpy) } else { Command::new(&words[0]) };
     c.args(&words[1..]);
+    // Started from PowerShell 7, we'd pass on its PSModulePath, and Windows PowerShell 5.1 then can't load
+    // its own modules (Get-ExecutionPolicy "could not be loaded"; CI first run, 12-08). Let 5.1 use its own.
+    #[cfg(windows)]
+    c.env_remove("PSModulePath");
     quiet(&mut c);
     c
 }

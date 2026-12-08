@@ -926,6 +926,16 @@ class StaysCurrent(unittest.TestCase):
         self.assertIn("ignored", derpy.wished_update(cfg, bad, launch=lambda: self.launched.append(1)))
         self.assertEqual(self.launched, [1])
 
+    def test_doctor_names_the_host_the_network_blocks(self):
+        def reach(host):
+            if host == "codeload.github.com":
+                raise OSError("connection refused")
+            return True
+        checks = {c["name"]: c for c in derpy.network_checks(reach=reach)}
+        self.assertFalse(checks["codeload.github.com"]["ok"])
+        self.assertIn("codeload.github.com", checks["codeload.github.com"]["fix"])
+        self.assertTrue(checks["api.github.com"]["ok"])
+
     def test_home_offers_one_sign_in_card(self):
         st = derpy.status()
         self.assertIsInstance(st["agents"], list)

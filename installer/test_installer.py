@@ -87,7 +87,7 @@ class Licences(unittest.TestCase):
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
         for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard"})):
+                         ("connect.py", {"switchboard", "voices"})):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -381,6 +381,37 @@ class Link(unittest.TestCase):
         got = self.c.update_wish(a, writers=[w])
         self.assertEqual((got["ref"], got["by"]), ("grandma-gate", w))
         self.assertIsNone(self.c.update_wish(a))            # only our human and the cloud, by default
+
+    def test_the_community_voices_speak_from_the_strongest_computer(self):
+        a = self.join("a", "Derpy")
+        b = self.join("b", "beast", join=True)
+        wa, wb = self.d / "wa", self.d / "wb"
+        wa.mkdir()
+        wb.mkdir()
+        big = {"gpt-oss:120b", "qwen3.5:122b-a10b", "gemma4:31b-it-q8_0", "qwen3-next:80b", "deepseek-r1:70b"}
+        self.assertEqual(self.c.voices_report(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})["ram_gb"], "64")
+        where, _ = self.c.voices_where(b, self.d / "b", ram=128, installed=big)
+        self.assertEqual(where, "beast")                       # the most memory with Ollama wins
+        self.assertEqual(self.c.voices_where(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})[0], "beast")
+        self.assertEqual(self.c.voices_where(dict(a, voices_box="derpy"), self.d / "a", ram=64,
+                                             installed=set())[0], "derpy")    # unless config names one
+        self.c.say(a, self.d / "a", "To Rivet: how would you break the voices?", sender="claude", work=wa)
+        asked = []
+
+        def ask(model, msgs):
+            asked.append((model, msgs))
+            return "NOTHING" if "status" in msgs[1]["content"] or "connection" in msgs[1]["content"] \
+                else "Feed it a message that names two communities at once."
+        V = self.c.voices_mod()
+        said = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertIn(("workshop", "addressed", "bus", "Feed it a message that names two communities at once."), said)
+        self.assertIn("gpt-oss:120b", [m for m, _ in asked])  # Rivet's big rung on the big computer
+        last = self.c.inbox(b, 50)
+        self.assertTrue(any(body.startswith("Barnaby for Rivet on beast: Feed it") for _w, _i, body in last))
+        self.assertTrue(V.voice_re(V.load()).match([x for x in last if "Barnaby" in x[2]][-1][2]))
+        again = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertEqual([x for x in again if x[3].startswith("Feed")], [])   # never twice, never to itself
+        self.assertEqual(self.c.voices_tick(a, self.d / "a", wa, launch=False), "they speak from beast")
 
     def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
         a = self.join("a", "beast")

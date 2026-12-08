@@ -28,6 +28,9 @@
   derpy agents --install [APP]            add an agent's command line with its maker's installer (claude, codex, antigravity)
   derpy sandbox [--net] IMAGE [CMD]           run CMD in a throwaway container with only the workspace mounted
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
+  derpy voices [on|off]      the five communities' voices: which computer they speak from, and each one's model
+  derpy voices --pull        download (with Ollama) the models this computer's voices would use; big downloads
+  derpy voices --box NAME    speak from that computer instead of the one with the most memory (--box auto undoes)
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
@@ -1697,6 +1700,8 @@ def link_cli(cmd, argv):
         for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):
             print("  %s  %s" % (when, body))
         return 0
+    if cmd == "voices":
+        return voices_cli(link, cfg, argv)
     if cmd == "disconnect":
         link.unschedule()
         for k in ("link_path", "link_writer"):
@@ -1704,6 +1709,55 @@ def link_cli(cmd, argv):
         save_config(cfg)
         ok("this computer no longer keeps in step; the link folder and its history stay where they are")
         return 0
+
+
+def voices_cli(link, cfg, argv):
+    """derpy voices: one member of each community speaks for it, from the strongest computer (rows:
+    modules/switchboard/communities/rows/voices.csv and voice-duties.csv)."""
+    V = link.voices_mod()
+    if argv and argv[0] in ("on", "off"):
+        cfg["voices"] = argv[0]
+        save_config(cfg)
+        ok("community voices %s on this computer" % argv[0])
+        return 0
+    if argv[:1] == ["--box"] and len(argv) > 1:
+        if argv[1] == "auto":
+            cfg.pop("voices_box", None)
+        else:
+            cfg["voices_box"] = argv[1]
+        save_config(cfg)
+        ok("voices speak from %s" % (argv[1] if argv[1] != "auto" else "the computer with the most memory"))
+        return 0
+    if argv[:1] == ["--run"]:
+        said = link.voices_run(cfg, HOME, WORK)
+        for c, duty, where, text in said:
+            print("  %s/%s -> %s: %s" % (c, duty, where, text[:200].replace("\n", " ")))
+        return 0
+    d = V.load()
+    ram, installed = V.memory_gb(), V.ollama_models()
+    if argv[:1] == ["--pull"]:
+        if installed is None:
+            raise SystemExit("Ollama isn't running here: start it (or install it from ollama.com) first")
+        want = V.to_pull(d, ram, installed)
+        if not want:
+            ok("every voice already has its model here")
+        for m in want:
+            say("{b}ollama pull %s{x}" % m)
+            subprocess.run([shutil.which("ollama") or "ollama", "pull", m])
+        return 0
+    where, _me = link.voices_where(cfg, HOME, ram=ram, installed=installed)
+    say("{b}The five communities' voices{x}")
+    print("  this computer: %s, %d GB, Ollama %s" % (cfg.get("link_name"), ram, "running" if installed is not None
+                                                     else "not running"))
+    print("  they speak from: %s%s" % (where or "nowhere yet (no linked computer with Ollama)",
+                                       "  (this one)" if where == cfg.get("link_name") else ""))
+    for c, s in sorted(V.speakers(d).items(), key=lambda x: V.VOICED.index(x[0])):
+        use, best = V.pick(s["rungs"], ram, installed or set()), V.pick(s["rungs"], ram)
+        print("  %-8s %-9s %-24s %s" % (s["community_name"], s["name"].split()[0], use["model"] if use else "-",
+                                        "" if use == best else "(best here: %s; derpy voices --pull)" % best["model"]))
+    if cfg.get("voices") == "off":
+        note("voices are off on this computer: derpy voices on")
+    return 0
 
 
 def main(argv=None):
@@ -1732,7 +1786,7 @@ def main(argv=None):
         return sandbox_cli(argv)
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox"):
+    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices"):
         return link_cli(cmd, argv)
     if cmd == "setup":
         setup()

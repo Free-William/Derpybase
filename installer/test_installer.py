@@ -450,7 +450,8 @@ class Link(unittest.TestCase):
         (out / "Discussions" / "2026-12-08-habitat-codex-beast.md").write_text("long thoughts")
         (out / "handoffs" / "2026-12-08-codex-beast-to-claude-derpy-review.md").write_text("pick up here")
         (out / "stray.md").write_text("not a status file")
-        (out / "handoffs" / "2026-12-08-voices-names-guard.patch").write_text("diff --git a/x b/x")
+        (out / "Process" / "handoffs").mkdir(parents=True)
+        (out / "Process" / "handoffs" / "2026-12-08-voices-names-guard.patch").write_text("diff --git a/x b/x")
         (out / "handoffs" / "notes.exe").write_text("never")
         team = Path(a["link_path"]).parent / "DERPYBase Team"
         (team / "discussions").mkdir(parents=True)       # made by an earlier layout
@@ -960,6 +961,20 @@ class StaysCurrent(unittest.TestCase):
         self.assertTrue((derpy.WORK / ".derpy-update-request").exists())
         self.assertEqual(derpy.requested_update(launch=lambda: self.launched.append(1)), "updating, as an agent asked")
         self.assertEqual((self.launched, derpy.requested_update(launch=lambda: self.launched.append(1))), ([1], ""))
+
+    def test_push_goes_only_to_the_agents_own_branches(self):
+        from unittest import mock
+        cfg = derpy.load_config()
+        cfg["link_name"] = "beast"
+        derpy.save_config(cfg)
+        calls = []
+        with mock.patch.object(derpy.subprocess, "call", side_effect=lambda a, **k: calls.append(a) or 0):
+            derpy.push_cli(["--from", "claude", "names-guard"])
+            derpy.push_cli(["--from", "claude", "master"])                     # lands on its own branch instead
+            with self.assertRaises(SystemExit):
+                derpy.push_cli(["--from", "codex", "names-guard"])            # no row: hand over a patch
+        self.assertEqual([c[-1] for c in calls], ["HEAD:refs/heads/box/claude-beast/names-guard",
+                                                  "HEAD:refs/heads/box/claude-beast/master"])
 
     def test_home_offers_one_sign_in_card(self):
         st = derpy.status()

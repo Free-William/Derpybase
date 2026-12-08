@@ -239,6 +239,75 @@ class WhatTheySay(unittest.TestCase):
         self.assertFalse(any(p.startswith("Discussions/") for p in files))   # NOTHING writes nothing
         self.assertTrue(any(x[0] == "kite" for x in out))
 
+    def status_prompt(self):
+        news = [msg(53, "claude on derpy  result: Ember's qwen3.5:122b-a10b did NOT answer: HTTP 500; the fallback "
+                        "caught both on mistral-small:24b. Codex saw a cudaMalloc. Rivet, Skye, Wick and Bramble "
+                        "had nothing due.")]
+        j = next(j for j in V.due(D, news, {}, NOW) if j["duty"] == "daily-status" and j["community"] == "hearth")
+        return j, V.messages(D, j, V.pick(V.speakers(D)["hearth"]["rungs"], 128))
+
+    def test_the_12_08_stranger_is_caught(self):
+        known = V.known_text(D, self.status_prompt()[1])
+        self.assertEqual(V.strangers("Hettie noticed Alice has been quiet since yesterday, and there is no Alice.",
+                                     known), ["Alice"])
+        self.assertEqual(V.strangers("Alice has been quiet. Ember is watching.", known), ["Alice"])
+        self.assertEqual(V.strangers("Marjorie's note was lost.", known), ["Marjorie"])
+        self.assertEqual(V.strangers("Alice reviewed the queue.", known), ["Alice"])      # 12-08 codex: missed
+        self.assertEqual(V.strangers("Done. Alice will check it.", known), ["Alice"])
+        self.assertEqual(V.strangers("We checked Power BI with Alice Smith.", known), ["Alice", "Smith"])
+
+    def test_products_and_nobodies_pass_the_names_guard(self):
+        known = V.known_text(D, self.status_prompt()[1])
+        for t in ["We checked Power BI and Tableau.", "SQL Server answered.", "Nothing changed.",
+                  "Everyone agreed on the fallback.", "Power BI opened slowly."]:
+            self.assertEqual(V.strangers(t, known), [], t)
+
+    def test_honest_statuses_pass_the_names_guard(self):
+        known = V.known_text(D, self.status_prompt()[1])
+        ok = ["Ember noticed qwen3.5:122b-a10b failed with HTTP 500; the fallback caught both on mistral-small:24b.",
+              "Watching: Codex saw a cudaMalloc. Today Hettie would like the next run checked.",
+              "Nothing new for Ember. Rivet, Skye, Wick and Bramble had nothing due (msg:cloud/53).",
+              "Status for Monday, December 8: not recorded.",
+              "- **Noticed**: the fallback works.\n- **Watching**: Ember's big rung.",
+              "See team/Discussions/Notes.md and @Alice-bot on gemma3:Tiny."]
+        for t in ok:
+            self.assertEqual(V.strangers(t, known), [], t)
+        others = [r["name"].split()[0] for r in D["roster"] if r["community"] != "hearth"][:3]
+        self.assertTrue(others)
+        self.assertEqual(V.strangers("%s has been quiet." % " and ".join(others), known), [])   # roster names pass
+        for t in ("Florian Bumblesby should consider a sandbox.", "Assign it to Ignatius Wobble."):   # 12-08, real
+            self.assertEqual(V.strangers(t, known), [], t)
+
+    def test_a_stranger_gets_one_rewrite_then_is_held(self):
+        j, m = self.status_prompt()
+
+        def guard(answers):
+            asked, logs = [], []
+
+            def ask(model, msgs):
+                asked.append(msgs)
+                return answers[len(asked) - 1]
+            return V.guarded(ask, "mistral-small:24b", m, D, logs.append, "hearth/daily-status"), asked, logs
+        out, asked, _ = guard(["Ember noticed the fallback caught both runs."])
+        self.assertEqual((out, len(asked)), ("Ember noticed the fallback caught both runs.", 1))
+        out, asked, logs = guard(["Hettie noticed Alice has been quiet.", "Ember noticed the fallback."])
+        self.assertEqual((out, len(asked)), ("Ember noticed the fallback.", 2))
+        self.assertIn("You named Alice", asked[1][-1]["content"])
+        self.assertIn("Alice", logs[0])
+        out, asked, logs = guard(["Alice is quiet.", "Alice is still quiet."])
+        self.assertEqual((out, len(asked)), ("", 2))
+        self.assertIn("held", logs[-1])
+
+    def test_run_holds_a_status_that_keeps_inventing_people(self):
+        j, _m = self.status_prompt()
+        said, files = [], {}
+        V.run(D, [j], {}, NOW, 128, None, lambda t, w, c: said.append(t), lambda p, t: files.__setitem__(p, t),
+              ask=lambda model, msgs: "Hettie noticed Alice has been quiet.", log=lambda *_: None)
+        self.assertEqual((said, files), ([], {}))
+        V.run(D, [j], {}, NOW, 128, None, lambda t, w, c: said.append(t), lambda p, t: files.__setitem__(p, t),
+              ask=lambda model, msgs: "Hettie noticed the fallback caught both runs.", log=lambda *_: None)
+        self.assertIn("Hettie noticed the fallback", "".join(files.values()))
+
     def test_our_humans_rows_let_a_computer_speak_for_the_five(self):
         rows = V.batch_rows(["box-beast"])
         self.assertEqual(rows[0][:2], ("member:box-beast", "guilds"))

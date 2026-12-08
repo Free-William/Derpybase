@@ -68,6 +68,12 @@ MUTANTS = [
     (VO, 'j["context"] = [m for m in msgs if not vre.match(m[2])][-15:]', 'j["context"] = []'),
     (VO, 'out.append(("C14", "voice-rules", "nothing stops', 'pass  # ("C14", "voice-rules", "nothing stops'),
     (C, "if v[\"lane\"] == \"ship\" and v[\"licence\"] not in SHIP_OK:", "if False:"),
+    (VO, "    if not who:\n        return text", "    if True:\n        return text"),
+    (VO, "    if still:\n", "    if False:\n"),
+    (VO, "initial and (w in NOBODY or w.lower() in lower or not PERSONISH", "initial and (True or not PERSONISH"),
+    (VO, "|[a-z]{2,}ed)", ")"),                                   # past-tense verbs no longer make a someone
+    (VO, "        if ACRONYM_AFTER.match", "        if False and ACRONYM_AFTER.match"),
+    (VO, "w in NOBODY or ", ""),
 ]
 
 

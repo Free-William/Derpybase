@@ -415,6 +415,76 @@ def clean(text, rules=()):
     return text
 
 
+# 12-08: Ember's daily status wrote "Hettie noticed Alice has been quiet ... and there is no Alice", with the
+# only-known rule in its prompt. A rule a model can ignore needs a check it can't: a name the voice uses that appears
+# nowhere in what it was shown (its prompt, which holds the rows and the link, plus the roster) is a stranger.
+# The voice gets one rewrite; if a stranger is still there, the answer is held with its reason, not posted.
+NAME = re.compile(r"(?<![\w@#/.:-])([A-Z][a-z]{2,})(?![\w:/-])")
+PERSONISH = re.compile(r"^(?:'s\b|\s+(?:noticed|said|asked|told|wrote|has|had|hasn't|is|isn't|was|wasn't|seems|"
+                       r"went|left|joined|thinks|wants|needs|says|feels|saw|made|took|ran|found|sent|got|kept|"
+                       r"will|would|can|could|should|might|[a-z]{2,}ed)\b)")   # 12-08: "Alice reviewed the queue"
+CALENDAR = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February",
+            "March", "April", "June", "July", "August", "September", "October", "November", "December"}
+# Sentence starters that are never a someone, even before a verb ("Nothing changed", "Everyone agreed").
+NOBODY = {"Nothing", "Nobody", "Everyone", "Everybody", "Everything", "Someone", "Somebody", "Something", "Anyone",
+          "Anybody", "Anything", "None", "Each", "Both", "Most", "Many", "Several", "Others", "This", "That", "These",
+          "Those", "Which", "What", "Who", "Today", "Yesterday", "Tonight", "Tomorrow"}
+# Tools the village talks about that a prompt may not mention; a name glued to an acronym ("Power BI",
+# "SQL Server") reads as a product, not a person (12-08: "We checked Power BI" was held).
+TOOLS = {"Tableau", "Excel", "Python", "Docker", "Playwright", "Chromium", "Ollama", "Windows", "Linux", "Studio"}
+ACRONYM_AFTER = re.compile(r"^ [A-Z]{2,}\b")
+ACRONYM_BEFORE = re.compile(r"\b[A-Z]{2,} $")
+
+
+def strangers(text, known):
+    """Names in text that appear nowhere in known. Mid-sentence, a Title-case word must appear in known as
+    written. At the start of a sentence it counts only when it reads as a someone (followed by 's or a verb like
+    noticed/said/has) and isn't in known in any case. Days, months, paths, @handles and model tags pass."""
+    words = set(re.findall(r"[A-Za-z][A-Za-z'-]*", known or ""))
+    lower = {w.lower() for w in words}
+    out = []
+    for m in NAME.finditer(text or ""):
+        w = m.group(1)
+        if w in words or w in CALENDAR or w in TOOLS or w in out:
+            continue
+        if ACRONYM_AFTER.match(text[m.end():]) or ACRONYM_BEFORE.search(text[:m.start()]):
+            continue
+        before = text[:m.start()].rstrip(" \t*_\"'(")
+        initial = not before or before[-1] in ".!?:;\n-#>|"
+        if initial and (w in NOBODY or w.lower() in lower or not PERSONISH.match(text[m.end():])):
+            continue
+        out.append(w)
+    return out
+
+
+def known_text(d, msgs):
+    """What a voice may name: everything it was shown, and every member of the village by full name."""
+    return "\n".join([m["content"] for m in msgs] + [r.get("name", "") for r in d.get("roster", [])])
+
+
+def guarded(ask, model, msgs, d, log=print, tag=""):
+    """Ask, clean, and check for strangers: one rewrite if any, held ("") if any remain. "" means post nothing.
+    An exception from ask propagates, so the rung ladder still hands over to the next model down."""
+    known = known_text(d, msgs)
+    text = clean(ask(model, msgs), d.get("rules", ()))
+    who = strangers(text, known)
+    if not who:
+        return text
+    log("voices: %s on %s named %s, who aren't in the messages or rows; asking once for a rewrite"
+        % (tag, model, ", ".join(who)))
+    again = msgs + [{"role": "assistant", "content": text},
+                    {"role": "user", "content": "You named %s. No one by that name appears in the messages or rows: "
+                                                "there is no such person here. Rewrite without them, saying only "
+                                                "what the messages show. If nothing is left, answer NOTHING."
+                                                % ", ".join(who)}]
+    text = clean(ask(model, again), d.get("rules", ()))
+    still = strangers(text, known)
+    if still:
+        log("voices: %s held: still names %s, not in the messages or rows" % (tag, ", ".join(still)))
+        return ""
+    return text
+
+
 def loaded(base=OLLAMA, timeout=5):
     """What Ollama has in memory now (its /api/ps): [{name, size_gb, until}]."""
     with urllib.request.urlopen(base + "/api/ps", timeout=timeout) as r:
@@ -468,7 +538,8 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
         for r in ladder:            # a rung that fails (12-08: HTTP 500 on a 122B) hands over to the next one down
             t0 = _t.time()
             try:
-                text = clean(ask(r["model"], messages(d, j, r, box)), d.get("rules", ()))
+                text = guarded(ask, r["model"], messages(d, j, r, box), d, log,
+                               "%s/%s" % (j["community"], j["duty"]))
                 log("voices: %s/%s on %s, %.0f s" % (j["community"], j["duty"], r["model"], _t.time() - t0))
                 break
             except Exception as e:  # one voice failing doesn't silence the rest

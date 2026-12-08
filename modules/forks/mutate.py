@@ -48,16 +48,22 @@ MUTANTS = [
 def main():
     src = open(os.path.join(HERE, "forks.py"), encoding="utf-8").read()
     caught = 0
-    for name, old, new in MUTANTS:
-        assert src.count(old) == 1, "mutant no longer applies exactly once: " + name
+    for name, old, new in [("baseline (unchanged)", "", "")] + MUTANTS:
+        assert not old or src.count(old) == 1, "mutant no longer applies exactly once: " + name
         with tempfile.TemporaryDirectory() as tmp:
             for f in ("test_forks.py", "page.html", "index.html"):
                 shutil.copy(os.path.join(HERE, f), tmp)
             shutil.copytree(os.path.join(HERE, "rows"), os.path.join(tmp, "rows"))
             shutil.copytree(os.path.join(HERE, "views"), os.path.join(tmp, "views"))
-            open(os.path.join(tmp, "forks.py"), "w", encoding="utf-8").write(src.replace(old, new, 1))
+            open(os.path.join(tmp, "forks.py"), "w", encoding="utf-8").write(src.replace(old, new, 1) if old else src)
             r = subprocess.run([sys.executable, "-m", "unittest", "-q", "test_forks"], cwd=tmp,
                                capture_output=True, text=True)
+        if not old:  # the unchanged code must pass, or every "caught" below means nothing
+            if r.returncode != 0:
+                print("baseline FAILS; fix the tests first\n" + r.stderr[-2000:])
+                return 1
+            print("%-28s passes" % name)
+            continue
         ok = r.returncode != 0
         caught += ok
         print("%-28s %s" % (name, "caught" if ok else "MISSED"))

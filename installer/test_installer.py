@@ -418,12 +418,21 @@ class Link(unittest.TestCase):
         # a computer that hasn't seen the stronger one's report yet would speak too; once it's in, it won't
         self.c.say(b, self.d / "b", "To Rivet: and now?", sender="codex", work=wb)
         late = self.c.voices_run(a, self.d / "a", wa, ask=ask, ram=64, installed={"gpt-oss:20b"})
-        self.assertEqual([x for x in late if x[0] == "workshop" and x[1] == "addressed"], [])
+        self.assertEqual(late, [])                    # not the voices' computer: --run does nothing at all
         # and another computer's voice already answering the news is enough
         self.c.say(a, self.d / "a", "To Rivet: one more", sender="claude", work=wa)
         self.c.say(a, self.d / "a", "already said", sender="Barnaby for Rivet", work=wa)
         dup = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
         self.assertEqual([x for x in dup if x[0] == "workshop" and x[1] == "addressed"], [])
+        # the host changes while a big model is still answering: the answer is dropped, not posted
+        self.c.say(a, self.d / "a", "To Rivet: last one", sender="claude", work=wa)
+
+        def slow(model, msgs):
+            b["voices_box"] = "derpy"                 # meanwhile, the person points the voices elsewhere
+            return "Late answer."
+        moved = self.c.voices_run(b, self.d / "b", wb, ask=slow, ram=128, installed=big)
+        b.pop("voices_box")
+        self.assertEqual(moved, [])
 
     def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
         a = self.join("a", "beast")

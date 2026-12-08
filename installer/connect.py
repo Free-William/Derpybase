@@ -1109,6 +1109,11 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
     if installed is None:
         log("voices: Ollama isn't running on this computer")
         return []
+    me = V.parse_report(V.report_body(ram, installed))
+    where = V.host(dict(voices_reports(cfg), **{cfg["link_name"]: me}), cfg.get("voices_box", ""))
+    if where != cfg["link_name"]:            # 12-08: a 30 GB box ran every voice by hand while derpy was host
+        log("voices: they speak from %s, not this computer; nothing to do here" % where)
+        return []
     p = Path(derpy_home) / "voices.json"
     st = json.loads(p.read_text("utf-8")) if p.exists() else {}
     jobs = V.due(d, inbox(cfg, last=200), st, t)
@@ -1145,7 +1150,6 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
         tag = V.sender(d, job["community"]) + " on "
         return not any(b.startswith(tag) for _w, _i, b in msgs[last + 1:])
 
-    me = V.parse_report(V.report_body(ram, installed))
     try:
         said = V.run(d, jobs, st, t, ram, installed, speak, leave, ask=ask or V.chat, box=cfg.get("link_name", ""),
                      log=log, still_mine=still_mine)

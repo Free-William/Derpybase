@@ -58,7 +58,7 @@ instruments, inserts, automation, notes, strip colours) so runs can be compared 
 | run | asks asked | accepted | met on the first answer | after correction | checks met | refusals | notes played |
 |---|---|---|---|---|---|---|---|
 | `replay:talk`: Claude's talk run (fresh Claude agents, 2026-12-07) | 17 | 17, all first try | 17 | 17 | 27/27 | 0 | 996 |
-| `savant`: recipe replay, no language model | 16 (13 skipped) | 6 | 3 | 3 | 8/25 | 34 | 1,736 |
+| `savant`: recipe replay, no language model | 16 (ask 13 skipped: no routing panel) | 6 | 3 | 3 | 8/25 | 34 | 1,736 |
 
 Two checks were loosened after the talk run first missed them. Ask 1 doesn't require clips, because the person lays
 the loops out. Ask 8's soft sound may be a new channel rather than a sampler instrument. Both are in the history of

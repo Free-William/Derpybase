@@ -17,7 +17,7 @@ kinds the rows name. Stdlib only.
   python forks.py open DECISION --ask "..." --stakes reversible --where pr:12 --by claude/x
   python forks.py option DECISION OPT --label "..." --depth tried --evidence branch:y --by ...
   python forks.py choose DECISION OPT --why "..." --by ...
-  python forks.py prefer DECISION OPT --why "..." --by will        (a person's pick)
+  python forks.py prefer DECISION OPT --picked-by will --receipt github:<url> --why "..." --by ...
   python forks.py set ITEM ATTR VALUE --by ...
   python forks.py incident ID --says "..." --decision fork:x --found-by ... --by ...
   python forks.py check [--strict]     flags from rows/checks.csv; exit 1 on error (or warn with --strict)
@@ -88,6 +88,14 @@ def load_rules(rows=ROWS):
     return attrs, depths, checks
 
 
+def load_people(rows=ROWS):
+    return {r["id"]: r for r in read_csv(os.path.join(rows, "people.csv"))}
+
+
+def load_receipts(rows=ROWS):
+    return {r["kind"]: r for r in read_csv(os.path.join(rows, "receipts.csv"))}
+
+
 def many_attrs(attrs):
     return {a for (on, a), r in attrs.items() if r["many"] == "yes"}
 
@@ -109,14 +117,17 @@ def kind_of(item):
 def fold(log, many=("where", "evidence")):
     """Log rows -> {"decisions": {id: {...}}, "incidents": {id: {...}}}. Pure.
 
-    Each item keeps _first[attr] and _last[attr], the instants its attribute was first and last written, so the checks
-    can ask what was on the table at a given moment (see before())."""
+    The log's own order is the clock for history: each item keeps _first[attr] and _last[attr] (positions in the log
+    where the attribute was first and last written) and _all[attr] (every position), so the checks can ask what was
+    on the table at a given row (see upto()). The `at` times are what people read; a row written later with an
+    earlier time is recorded where it was appended and never changes what an earlier row saw."""
     decisions, incidents = {}, {}
     many = set(many)
 
-    def put(d, attr, value, at):
-        d.setdefault("_first", {}).setdefault(attr, at)
-        d.setdefault("_last", {})[attr] = at
+    def put(d, attr, value, i):
+        d.setdefault("_first", {}).setdefault(attr, i)
+        d.setdefault("_last", {})[attr] = i
+        d.setdefault("_all", {}).setdefault(attr, []).append(i)
         if attr in many:
             vals = d.setdefault(attr, [])
             if value.startswith("-"):
@@ -127,29 +138,27 @@ def fold(log, many=("where", "evidence")):
         else:
             d[attr] = value
 
-    for r in log:
+    for i, r in enumerate(log):
         item, attr, value, at = r["item"], r["attr"], r["value"], ts(r["at"])
         k = kind_of(item)
         if k in ("decision", "option"):
             m = ITEM_RE[k].match(item)
-            d = decisions.setdefault(m.group(1), {"id": m.group(1), "options": {}, "opened": at, "by": r["by"]})
+            d = decisions.setdefault(m.group(1), {"id": m.group(1), "options": {}, "opened": at, "opened_i": i, "by": r["by"]})
             if k == "decision":
-                put(d, attr, value, at)
-                if attr == "human_pick":
-                    d["human_by"] = r["by"]
+                put(d, attr, value, i)
             else:
-                o = d["options"].setdefault(m.group(2), {"id": m.group(2), "added": at, "by": r["by"]})
-                put(o, attr, value, at)
+                o = d["options"].setdefault(m.group(2), {"id": m.group(2), "added": at, "added_i": i, "by": r["by"]})
+                put(o, attr, value, i)
         elif k == "incident":
             iid = ITEM_RE[k].match(item).group(1)
-            put(incidents.setdefault(iid, {"id": iid, "at": at, "by": r["by"]}), attr, value, at)
+            put(incidents.setdefault(iid, {"id": iid, "at": at, "at_i": i, "by": r["by"]}), attr, value, i)
     return {"decisions": decisions, "incidents": incidents}
 
 
-def before(log, t, strict=False, many=("where", "evidence")):
-    """The folded state as it stood at instant t: rows at t count (a choice may be written with its options),
-    unless strict, where only rows before t count (an option written with a person's pick wasn't ready for it)."""
-    return fold([r for r in log if (ts(r["at"]) < t if strict else ts(r["at"]) <= t)], many)
+def upto(log, i, strict=False, many=("where", "evidence")):
+    """The folded state as it stood when log row i was written: rows up to and including i, or only those before it
+    when strict (an option written after or with a person's pick wasn't ready for it)."""
+    return fold(log[:i] if strict else log[:i + 1], many)
 
 
 def check_log(log):
@@ -163,8 +172,14 @@ def check_log(log):
 
 # ---------------------------------------------------------------- gate
 
-def gate(new_rows, log, attrs):
-    """Refuse the whole batch if any row breaks a rule. Returns nothing; raises Refused."""
+def gate(new_rows, log, attrs, people=None, receipts=None):
+    """Refuse the whole batch if any row breaks a rule. Returns nothing; raises Refused.
+
+    A human_pick needs, earlier in the log or the batch, picked_by (a person in rows/people.csv) and pick_receipt
+    (<kind>:<ref>, a kind in rows/receipts.csv). Anyone may write the rows; what a pick counts for depends on its
+    receipt's strength, which the checks read."""
+    if people is None or receipts is None:
+        people, receipts = load_people(), load_receipts()
     many = many_attrs(attrs)
     check_log(log)
     trial = list(log)
@@ -209,6 +224,16 @@ def gate(new_rows, log, attrs):
             did = ITEM_RE[k].match(item).group(1)
             if value not in state["decisions"][did]["options"]:
                 raise Refused("fork:%s %s: %r is not one of its options" % (did, attr, value))
+        if k == "decision" and attr == "picked_by":
+            if people.get(value, {}).get("kind") != "human":
+                raise Refused("fork picked_by: %r is not a person in rows/people.csv" % value)
+        if k == "decision" and attr == "pick_receipt":
+            if value.split(":", 1)[0] not in receipts or ":" not in value or not value.split(":", 1)[1].strip():
+                raise Refused("pick_receipt %r must be <kind>:<ref> with a kind from rows/receipts.csv" % value)
+        if k == "decision" and attr == "human_pick":
+            d = state["decisions"][ITEM_RE[k].match(item).group(1)]
+            if not d.get("picked_by") or not d.get("pick_receipt"):
+                raise Refused("fork:%s human_pick needs picked_by and pick_receipt written first" % d["id"])
         if k == "incident" and attr == "decision":
             m = ITEM_RE["decision"].match(value)
             if not m or m.group(1) not in state["decisions"]:
@@ -224,7 +249,7 @@ def now():
 def append(new_rows, rows=ROWS):
     attrs, _, _ = load_rules(rows)
     log = load_log(rows)
-    gate(new_rows, log, attrs)
+    gate(new_rows, log, attrs, load_people(rows), load_receipts(rows))
     p = os.path.join(rows, "log.csv")
     fresh = not os.path.exists(p)
     with open(p, "a", newline="", encoding="utf-8") as f:
@@ -246,21 +271,33 @@ def n_explored(depths, d):
     return sum(1 for o in d["options"].values() if explored(depths, o))
 
 
-def run_checks(log, depths, checks, at=None, many=("where", "evidence")):
+def pick_strength(d, receipts):
+    """How much a decision's recorded human pick can be trusted: its receipt kind's strength (rows/receipts.csv),
+    and whether that kind can be verified where the checks run. None when there's no pick."""
+    if not d.get("human_pick"):
+        return None
+    r = receipts.get(d.get("pick_receipt", "").split(":", 1)[0], {})
+    return {"strength": int(r.get("strength", 0) or 0), "verifiable": r.get("verifiable") == "yes",
+            "kind": d.get("pick_receipt", "").split(":", 1)[0]}
+
+
+def run_checks(log, depths, checks, at=None, many=("where", "evidence"), receipts=None):
     """Each row in checks.csv names a kind; this maps kinds to tests. Returns flags.
 
-    Historical checks look at the state at the moment that matters, never today's: K1 and K2 at the original choice,
-    K7 at the latest choice, K8 at the incident. Later rows can't clear or create them."""
+    Historical checks read the log as it stood at the row that matters, never today's state, so nothing appended
+    later (same time, earlier time, a stakes change, a relink) can clear or create them: K1 and K2 at the original
+    choice, K7 at every choice, K8 at every link of an incident to a fork."""
+    receipts = load_receipts() if receipts is None else receipts
     at = ts(at or now())
     state = fold(log, many)
     flags = []
     decisions = state["decisions"]
     snaps = {}
 
-    def snap(t):
-        if t not in snaps:
-            snaps[t] = before(log, t, many=many)
-        return snaps[t]
+    def snap(i):
+        if i not in snaps:
+            snaps[i] = upto(log, i, many=many)
+        return snaps[i]
 
     for c in checks:
         kind, stakes = c["kind"], set(c["stakes"].split("|"))
@@ -271,54 +308,65 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence")):
                           "says": c["says"], "why": c["why"], "detail": detail})
 
         if kind == "incident_single_path":
-            for i in state["incidents"].values():
-                m = ITEM_RE["decision"].match(i.get("decision", ""))
-                if not m or m.group(1) not in decisions:
-                    continue
-                # the decision as it stood when the incident was recorded; a fork still unchosen then counts too
-                d = snap(i["at"])["decisions"].get(m.group(1))
-                if d is None:
-                    d = {"id": m.group(1), "options": {}}
-                if decisions[m.group(1)].get("stakes", "reversible") in stakes:
-                    k = n_explored(depths, d)
-                    if k < n:
-                        flag("incident:" + i["id"], "fork:%s had %d explored when it happened" % (d["id"], k))
+            for inc in state["incidents"].values():
+                hit = []
+                for li in inc.get("_all", {}).get("decision", []):
+                    m = ITEM_RE["decision"].match(log[li]["value"])
+                    then = snap(li)["decisions"].get(m.group(1)) if m else None
+                    if then is None:
+                        continue
+                    # what was weighed when it was chosen, if it had been chosen by then; else what stood at the link
+                    fc = then.get("_first", {}).get("chose")
+                    base = snap(fc)["decisions"][then["id"]] if fc is not None else then
+                    if base.get("stakes", "reversible") in stakes and n_explored(depths, base) < n:
+                        hit.append("fork:%s had %d explored %s" % (then["id"], n_explored(depths, base),
+                                                                  "when chosen" if fc is not None else "when linked"))
+                if hit:
+                    flag("incident:" + inc["id"], "; ".join(hit))
             continue
         for d in decisions.values():
-            if d.get("stakes", "reversible") not in stakes:
-                continue
             item = "fork:" + d["id"]
             opts = d["options"]
             first_choice = d.get("_first", {}).get("chose")
-            at_choice = snap(first_choice)["decisions"][d["id"]] if first_choice else d
-            if kind == "min_options" and len(at_choice["options"]) < n:
-                flag(item, "%d option(s)%s" % (len(at_choice["options"]), " when chosen" if first_choice else ""))
-            elif kind == "min_explored" and first_choice:
+            at_choice = snap(first_choice)["decisions"][d["id"]] if first_choice is not None else d
+            in_scope = at_choice.get("stakes", "reversible") in stakes  # stakes as they were at the original choice
+            if kind == "min_options" and in_scope and len(at_choice["options"]) < n:
+                flag(item, "%d option(s)%s" % (len(at_choice["options"]), " when chosen" if first_choice is not None else ""))
+            elif kind == "min_explored" and in_scope and first_choice is not None:
                 k = n_explored(depths, at_choice)
                 if k < n:
                     flag(item, "%d explored when chosen" % k)
-            elif kind == "chose_needs_why" and d.get("chose"):
+            elif kind == "chose_needs_why" and in_scope and d.get("chose"):
                 if not d.get("why") or d["_last"]["why"] < d["_last"]["chose"]:
                     flag(item, "" if not d.get("why") else "the why predates the latest choice")
-            elif kind == "saved_needs_revisit_if":
+            elif kind == "saved_needs_revisit_if" and d.get("stakes", "reversible") in stakes:
                 for o in opts.values():
                     if o.get("verdict") == "saved" and not o.get("revisit_if"):
                         flag("%s/%s" % (item, o["id"]))
-            elif kind == "explored_needs_evidence":
+            elif kind == "explored_needs_evidence" and d.get("stakes", "reversible") in stakes:
                 for o in opts.values():
                     if explored(depths, o) and not o.get("evidence"):
                         flag("%s/%s" % (item, o["id"]))
-            elif kind == "option_after_choice" and first_choice:
+            elif kind == "option_after_choice" and in_scope and first_choice is not None:
                 for o in opts.values():
-                    if o["added"] > first_choice:
-                        flag("%s/%s" % (item, o["id"]), "added %s, chosen %s" % (iso(o["added"]), iso(first_choice)))
-            elif kind == "irreversible_needs_human" and d.get("chose"):
-                # our human must have picked this option at or before the moment it was chosen
-                then = snap(d["_last"]["chose"])["decisions"][d["id"]]
-                if then.get("human_pick") != then.get("chose"):
-                    flag(item, "no human pick before the choice" if not then.get("human_pick") else
-                         "human picked %s, agents chose %s" % (then["human_pick"], then["chose"]))
-            elif kind == "open_too_long" and d.get("status", "open") == "open":
+                    if o["added_i"] > first_choice:
+                        flag("%s/%s" % (item, o["id"]), "added %s, after the choice of %s" % (
+                            iso(o["added"]), iso(ts(log[first_choice]["at"]))))
+            elif kind == "irreversible_needs_human":
+                # every choice made while the stakes stood at irreversible needs our human's pick of that same option,
+                # with a receipt strong enough (n) and verifiable here, already in the log
+                for ci in d.get("_all", {}).get("chose", []):
+                    then = snap(ci)["decisions"][d["id"]]
+                    if then.get("stakes", "reversible") not in stakes:
+                        continue
+                    ps = pick_strength(then, receipts)
+                    if not ps:
+                        flag(item, "chose %s with no human pick first" % then["chose"])
+                    elif then["human_pick"] != then["chose"]:
+                        flag(item, "human picked %s, agents chose %s" % (then["human_pick"], then["chose"]))
+                    elif ps["strength"] < n or not ps["verifiable"]:
+                        flag(item, "the pick's receipt (%s) is too weak or can't be verified here" % ps["kind"])
+            elif kind == "open_too_long" and d.get("stakes", "reversible") in stakes and d.get("status", "open") == "open":
                 if (at - d["opened"]).total_seconds() > n * 3600:
                     flag(item, "opened %s" % iso(d["opened"]))
             elif kind == "chose_is_option":
@@ -331,20 +379,22 @@ def run_checks(log, depths, checks, at=None, many=("where", "evidence")):
 # ---------------------------------------------------------------- analysis
 
 def pick_event(log, depths, d, many=("where", "evidence")):
-    """Compare a person's (latest) pick with what the agents had chosen just before it, and whether the picked option
-    was already on the table (explored or saved) before it. Reconstructed decisions report readiness as unknown."""
+    """Compare a person's latest pick with what the agents had chosen by that row, and whether the picked option was
+    on the table (explored or saved) in the rows before it. Readiness is unknown when the decision was marked
+    reconstructed at the time of the pick."""
     if not d.get("human_pick"):
         return None
-    t = d["_last"]["human_pick"]
-    prior = before(log, t, strict=True, many=many)["decisions"].get(d["id"], {"options": {}})
-    # ties: a choice written at the same instant as the pick is compared with it; readiness needs strictly earlier rows
-    agent = before(log, t, many=many)["decisions"][d["id"]].get("chose")
-    o = prior["options"].get(d["human_pick"])
-    if d.get("origin") == "reconstructed":
+    i = d["_last"]["human_pick"]
+    then = upto(log, i, many=many)["decisions"][d["id"]]
+    prior = upto(log, i, strict=True, many=many)["decisions"][d["id"]]
+    agent = then.get("chose")
+    o = prior["options"].get(then["human_pick"])
+    if then.get("origin") == "reconstructed":
         ready = None
     else:
         ready = bool(o) and (explored(depths, o) or o.get("verdict") == "saved")
-    return {"agent": agent, "pick": d["human_pick"], "swap": bool(agent) and agent != d["human_pick"], "ready": ready}
+    return {"agent": agent, "pick": then["human_pick"], "swap": bool(agent) and agent != then["human_pick"], "ready": ready}
+
 
 
 def analyse(state, depths, flags, log, many=("where", "evidence")):
@@ -395,7 +445,7 @@ def public(state):
     """The folded state for people and pages: times as text, the bookkeeping (_first, _last) left out."""
     def clean(x):
         if isinstance(x, dict):
-            return {k: clean(v) for k, v in x.items() if k not in ("_first", "_last")}
+            return {k: clean(v) for k, v in x.items() if k not in ("_first", "_last", "_all", "opened_i", "added_i", "at_i")}
         if isinstance(x, list):
             return [clean(v) for v in x]
         return iso(x) if isinstance(x, dt.datetime) else x
@@ -443,7 +493,7 @@ def report_md(state, a, flags):
         if d.get("why"):
             L.append("\nWhy: " + d["why"])
         if d.get("human_why"):
-            L.append("\nThe person: " + d["human_why"])
+            L.append("\nThe person (%s, receipt %s): %s" % (d.get("picked_by", "?"), d.get("pick_receipt", "none"), d["human_why"]))
         if d.get("note"):
             L.append("\nNote: " + d["note"])
         L.append("")
@@ -466,7 +516,7 @@ def wide(state):
             w.writerow([("; ".join(r.get(h, [])) if isinstance(r.get(h), list) else r.get(h, "")) for h in head])
         return f.getvalue()
     ds = sorted(state["decisions"].values(), key=lambda d: (d["opened"], d["id"]))
-    dh = ["id", "ask", "stakes", "area", "status", "origin", "chose", "why", "human_pick", "human_why", "note", "where", "opened", "by"]
+    dh = ["id", "ask", "stakes", "area", "status", "origin", "chose", "why", "human_pick", "picked_by", "pick_receipt", "human_why", "note", "where", "opened", "by"]
     oh = ["decision", "id", "label", "depth", "verdict", "revisit_if", "result", "evidence", "minutes", "added", "by"]
     opts = [dict(o, decision=d["id"]) for d in ds for o in d["options"].values()]
     return {"views/decisions.csv": table(dh, ds), "views/options.csv": table(oh, opts)}
@@ -488,7 +538,7 @@ def build(rows=ROWS, at=None, write=True):
     log = load_log(rows)
     check_log(log)
     state = fold(log, many)
-    flags = run_checks(log, depths, checks, at, many)
+    flags = run_checks(log, depths, checks, at, many, load_receipts(rows))
     a = analyse(state, depths, flags, log, many)
     shown = public(state)
     out = {"views/report.md": report_md(shown, a, flags), "index.html": page(shown, a, flags, depths, checks)}
@@ -522,7 +572,7 @@ def main(argv=None):
     cmd("open", "decision", ask=1, where=1, area=1, stakes=1, origin=1)
     cmd("option", "decision", "option", label=1, depth=1, evidence=1, result=1, minutes=1, verdict=1, revisit_if=1)
     cmd("choose", "decision", "option", why=1)
-    cmd("prefer", "decision", "option", why=1)
+    cmd("prefer", "decision", "option", why=1, picked_by=1, receipt=1)
     cmd("set", "item", "attr", "value")
     cmd("incident", "incident", says=1, decision=1, found_by=1)
     c = sub.add_parser("check")
@@ -572,6 +622,8 @@ def main(argv=None):
         add("fork:" + args.decision, "status", "chosen")
         add("fork:%s/%s" % (args.decision, args.option), "verdict", "chosen")
     elif args.cmd == "prefer":
+        add("fork:" + args.decision, "picked_by", args.picked_by)
+        add("fork:" + args.decision, "pick_receipt", args.receipt)
         add("fork:" + args.decision, "human_pick", args.option)
         add("fork:" + args.decision, "human_why", args.why)
     elif args.cmd == "set":

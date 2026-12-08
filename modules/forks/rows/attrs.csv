@@ -6,6 +6,8 @@ stakes,decision,no,reversible|costly|irreversible,"How hard the choice is to und
 origin,decision,no,live|reconstructed,"live: recorded while deciding. reconstructed: written afterwards from notes, so the options may be incomplete."
 chose,decision,no,,"The option run with (an option id of this decision)."
 why,decision,no,,"Why that option, in a sentence."
+picked_by,decision,no,,"The person who made the pick (an id in rows/people.csv with kind human)."
+pick_receipt,decision,no,,"Where to check the pick: <kind>:<ref>, a kind from rows/receipts.csv."
 human_pick,decision,no,,"The option a person preferred when they looked (an option id of this decision)."
 human_why,decision,no,,"What the person said, briefly."
 note,decision,no,,"Anything a reader needs to weigh the record, such as where a reconstructed time comes from."

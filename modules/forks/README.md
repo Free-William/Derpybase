@@ -21,6 +21,8 @@ That's what this module records, as rows. It's a pack: nothing in the kernel cha
 | [`rows/attrs.csv`](rows/attrs.csv) | Which attributes exist, on which kind of item, and their allowed values. The gate refuses anything else. |
 | [`rows/depths.csv`](rows/depths.csv) | The exploration ladder: named, sketched, tried, built, shipped. Tried and up count as explored. |
 | [`rows/checks.csv`](rows/checks.csv) | The automated analysis, K1 to K10. |
+| [`rows/people.csv`](rows/people.csv) | Who counts as a person for a human pick. |
+| [`rows/receipts.csv`](rows/receipts.csv) | The kinds of receipt a human pick can carry, each with a strength and whether it can be verified here. |
 | `views/decisions.csv`, `views/options.csv` | Spreadsheet-friendly wide views, generated. |
 
 Items are `fork:<id>` (a decision), `fork:<id>/<option>` (one option of it) and `incident:<id>`.
@@ -39,7 +41,7 @@ python modules/forks/forks.py set fork:cache-layer/memory revisit_if "If portabl
 python modules/forks/forks.py build
 ```
 
-When a person looks and prefers another option: `prefer cache-layer memory --why "..." --by will`. When something breaks and traces back: `incident stale-plans --says "..." --decision fork:cache-layer --found-by "Workshop review"`.
+When a person looks and prefers another option: `prefer cache-layer memory --picked-by will --receipt chat:<message id> --why "..."`. Anyone may record the pick, but it must name a person from `rows/people.csv` and a receipt where it can be checked. When something breaks and traces back: `incident stale-plans --says "..." --decision fork:cache-layer --found-by "Workshop review"`.
 
 **When to open a fork:** any step where you'd otherwise pause for a person, where two approaches both look reasonable, or where the choice is costly to undo. Not for every line of code: a fork earns its rows when someone might later ask "did you consider...?"
 
@@ -47,7 +49,9 @@ When a person looks and prefers another option: `prefer cache-layer memory --why
 
 **Verdicts:** `chosen` (ran with), `saved` (good, kept ready, needs `revisit_if`), `data` (didn't pan out; good data, not a failure), `dropped` (not worth keeping).
 
-**Irreversible choices** still wait for our human: K7 flags one unless our human picked that same option at or before the moment it was chosen. A pick made afterwards, matching or not, doesn't clear it.
+**Irreversible choices** still wait for our human: K7 checks every choice made while the stakes stood at irreversible. It flags the choice unless our human had already picked that same option, with a receipt of strength 2 that can be verified here. A pick made afterwards, matching or not, doesn't clear it. Lowering the stakes later doesn't either.
+
+**Why a receipt, not a name.** Anyone can type `by=will`, so a writer field proves nothing. A pick's weight comes from its receipt (`rows/receipts.csv`). `approval` is a token signed with Will's own passkey on his phone (modules/approvals), the only kind only he can make: strength 2. `github` and `chat` are strength 1, because our sessions post under his login too. `note`, for reconstructed decisions, is strength 0. Signed tokens can't be verified here until modules/approvals (PR 107) is on master, so `approval` is marked not verifiable for now, and K7 keeps flagging every irreversible choice. That's deliberate: the check refuses to trust what it can't verify. When the approvals verifier lands, it gets wired in and the row flips to verifiable.
 
 `forks.py check` prints the flags and exits 1 on an error (`--strict`: on a warning too).
 
@@ -61,8 +65,8 @@ When a person looks and prefers another option: `prefer cache-layer memory --why
 | K4 | a saved option with no `revisit_if` | all |
 | K5 | an explored option (tried or further), whatever its verdict, with nowhere to find it again | all |
 | K6 | an option added after the choice (late alternative; info) | all |
-| K7 | an irreversible choice made without our human picking that option first | irreversible |
-| K8 | an incident traced to a decision that had fewer than two explored options when the incident was recorded (an unchosen fork counts) | all |
+| K7 | a choice made while irreversible without our human's prior pick of that option, carrying a strong, verifiable receipt | irreversible |
+| K8 | an incident linked to a decision that had fewer than two explored options when it was chosen (or, if it wasn't chosen yet, when it was linked); every link counts | all |
 | K9 | still open after 48 hours (info) | all |
 | K10 | a pick that isn't one of the decision's options (error) | all |
 
@@ -76,27 +80,27 @@ Gamer check, against the branch-choice screens of Into the Breach (every option 
 
 ## History: what was true at the time
 
-Rows are only ever added, so a check could be fooled by work done later. It isn't: the checks fold the log up to the moment that matters and ask what was true then.
+Rows are only ever added, so later work could fool a check. It can't, because **the log's own order is the clock.** Times are for people to read. A row appended later lands at its position even if it carries the same time or an earlier one, and it never changes what earlier rows saw. The checks fold the log up to the row that matters:
 
-- **K1 and K2** look at the options as they stood at the original choice. Trying an option afterwards doesn't clear them.
-- **K7** looks at the latest choice and asks whether our human had picked that option by then.
-- **K8** looks at the decision as it stood when the incident was recorded.
-- **A swap** compares a person's latest pick with what the agents had chosen by that instant. A choice written later neither creates nor erases it. Picks with no earlier agent choice aren't counted in the swap rate.
-- **"Was their pick on the table?"** counts only rows written strictly before the pick. An option written together with the pick wasn't ready for it. For reconstructed decisions the answer is "unknown": notes written afterwards can't show what was weighed beforehand.
+- **K1 and K2** read the options, and the stakes, as they stood at the original choice. Trying an option afterwards, or lowering the stakes, doesn't clear them.
+- **K7** reads every choice made while the stakes were irreversible (see above).
+- **K8** reads every link from an incident to a fork. Each link is judged by what was weighed when that fork was chosen. Relinking the incident or lowering the stakes doesn't clear it.
+- **A swap** compares a person's latest pick with what the agents had chosen by the row before the pick. A choice appended afterwards neither creates nor erases a swap. Picks with no earlier agent choice aren't counted in the swap rate.
+- **"Was their pick on the table?"** counts only rows appended before the pick row. A backdated trial appended later doesn't count. For a decision marked reconstructed at the time of the pick, the answer is "unknown", because notes written afterwards can't show what was weighed beforehand.
 
-Times are parsed as real instants, with or without seconds. The gate refuses impossible dates (`2026-02-30`, `24:00`), and a hand-edited log with a bad time is refused with its line number before anything is folded. Minutes must be finite. Duplicate ids or unknown kinds in the rule files refuse the whole build.
+The gate refuses impossible dates (`2026-02-30`, `24:00`) and non-finite minutes. A hand-edited log with a bad time is refused with its line number before anything is folded. Duplicate ids or unknown kinds in the rule files refuse the whole build.
 
 ## The seed
 
-The log starts with nine real decisions. Five are **reconstructed** from the team's notes and git (the beat toy's name, the time-layered Sankey at launch, BEAST's bus path, the phone approvals route, the number of communities). Each carries a `note` saying where its times come from. Most times are git receipts, so they are upper bounds, not the moments the decisions were made. Four are **live**, recorded while building this module, including one fork taken in response to Codex's review (how checks see history).
+The log starts with ten real decisions. Five are **reconstructed** from the team's notes and git (the beat toy's name, the time-layered Sankey at launch, BEAST's bus path, the phone approvals route, the number of communities). Each carries a `note` saying where its times come from. Most times are git receipts, so they are upper bounds, not the moments the decisions were made. Five are **live**, recorded while building this module, including two forks taken in response to Codex's reviews (how checks see history, and how a human pick is trusted).
 
-What the seed shows: in both reconstructed swaps (Rowdy to Groovy, pulling the Sankey from the launch), only one option was on the table when the choice was made (K1), and the option our human preferred was added afterwards (K6). Whether anyone weighed it earlier isn't recorded, so readiness is "unknown". That gap is what live forks are for.
+What the seed shows: for both reconstructed swaps (Rowdy to Groovy, pulling the Sankey from the launch), the record holds only one option at the time of the choice (K1), and the option our human preferred enters the record afterwards (K6). The receipts can't show whether anyone weighed it earlier, so readiness is "unknown". Live forks exist to close that gap. Every reconstructed pick carries a `note` receipt (strength 0), so none of them could ever clear K7.
 
 ## Tests
 
 ```sh
-python -m unittest modules/forks/test_forks.py   # 78 tests: every gate refusal, every check kind, history, the analysis, fresh views
-python modules/forks/mutate.py                    # runs the unchanged code first, then 51 deliberate breaks, all caught
+python -m unittest modules/forks/test_forks.py   # 97 tests: every gate refusal, every check kind, history, receipts, the analysis, fresh views
+python modules/forks/mutate.py                    # runs the unchanged code first, then 65 deliberate breaks, all caught
 ```
 
 `test_committed_views_are_fresh` rebuilds at the time `build` wrote to `views/built-at.txt`, so after adding rows, run `build` and commit the views with the rows.

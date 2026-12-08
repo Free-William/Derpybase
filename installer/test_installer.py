@@ -448,20 +448,26 @@ class Link(unittest.TestCase):
         (out / "discussions" / "2026-12-08-habitat-codex-beast.md").write_text("long thoughts")
         (out / "handoffs" / "2026-12-08-codex-beast-to-claude-derpy-review.md").write_text("pick up here")
         (out / "stray.md").write_text("not a status file")
+        old = Path(a["link_path"]).parent / "DERPYBase Team" / "discussions"   # made by 360a447, before Will named it
+        old.mkdir(parents=True)
+        (old / "early.md").write_text("first")
         r = self.c.team_sync(a, work)
         root = self.c.team_path(a)
+        self.assertIn("Discussions", os.listdir(root))
+        self.assertNotIn("discussions", os.listdir(root))
+        self.assertTrue((root / "Discussions" / "early.md").exists())
         self.assertEqual(root.parent, Path(a["link_path"]).parent)
-        self.assertEqual(sorted(r["out"]), ["discussions/2026-12-08-habitat-codex-beast.md",
+        self.assertEqual(sorted(r["out"]), ["Discussions/2026-12-08-habitat-codex-beast.md",
                                            "handoffs/2026-12-08-codex-beast-to-claude-derpy-review.md",
                                            "status-codex-beast.md"])
         self.assertTrue((out / "stray.md").exists())                     # only what the rows name moves
-        self.assertTrue((work / "team" / "discussions" / "2026-12-08-habitat-codex-beast.md").exists())
-        self.assertIn("discussions/", (root / "README.md").read_text("utf-8"))
+        self.assertTrue((work / "team" / "Discussions" / "2026-12-08-habitat-codex-beast.md").exists())
+        self.assertIn("Discussions/", (root / "README.md").read_text("utf-8"))
         (out / "discussions").mkdir(exist_ok=True)
         (out / "discussions" / "2026-12-08-habitat-codex-beast.md").write_text("second post")
         self.c.team_sync(a, work)
-        self.assertEqual((root / "discussions" / "2026-12-08-habitat-codex-beast.md").read_text(), "long thoughts")
-        self.assertTrue((root / "discussions" / "2026-12-08-habitat-codex-beast-2.md").exists())   # never replaced
+        self.assertEqual((root / "Discussions" / "2026-12-08-habitat-codex-beast.md").read_text(), "long thoughts")
+        self.assertTrue((root / "Discussions" / "2026-12-08-habitat-codex-beast-2.md").exists())   # never replaced
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/handoffs/", files["AGENTS.md"])
         self.c.say(a, self.d / "a", "taking the PR 174 review", sender="codex", work=work)

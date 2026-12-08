@@ -83,6 +83,11 @@ def check(d):
         elif m and next(r for r in s["rungs"] if r["min_gb"] == 0)["model"] != m["behind"]:
             out.append(("C13", c, "the everyday rung is the voice's own model on the roster (%s)" % m["behind"]))
         for r in s["rungs"]:
+            if r["min_gb"] and float(r.get("size_gb") or 0) > 0.85 * r["min_gb"]:
+                out.append(("C13", "%s/%s" % (c, r["model"]), "at %s GB it doesn't fit a %d GB computer with room "
+                            "to run" % (r["size_gb"], r["min_gb"])))
+            if not (r.get("size_gb") or "").replace(".", "", 1).isdigit():
+                out.append(("C13", "%s/%s" % (c, r["model"]), "a rung says its size on disk (size_gb)"))
             if not r["why"].strip():
                 out.append(("C13", "%s/%s" % (c, r["model"]), "a rung says why this model"))
             if r["lane"] != "ship":
@@ -181,6 +186,41 @@ def to_pull(d, ram_gb, installed):
         if want and not has(installed or set(), want["model"]):
             out.append(want["model"])
     return out
+
+
+def pull_size(d, models):
+    """GB on disk for these models, from the rows' size_gb (approximate: Ollama's listed size)."""
+    size = {v["model"]: float(v["size_gb"] or 0) for v in d["voices"]}
+    return sum(size.get(m, 0) for m in models)
+
+
+KEEP_FREE_GB = 50   # what a pull must leave free on the disk, so the computer doesn't fill up
+
+
+def models_dir():
+    """Where Ollama keeps models (OLLAMA_MODELS, else ~/.ollama/models), or the nearest folder that exists."""
+    p = os.environ.get("OLLAMA_MODELS") or os.path.join(os.path.expanduser("~"), ".ollama", "models")
+    while p and not os.path.isdir(p):
+        up = os.path.dirname(p)
+        if up == p:
+            break
+        p = up
+    return p or os.path.expanduser("~")
+
+
+def free_gb(path=None):
+    import shutil
+    try:
+        return shutil.disk_usage(path or models_dir()).free / 2 ** 30
+    except OSError:
+        return 0.0
+
+
+def pull_ok(d, ram_gb, installed, free):
+    """(models to pull, GB needed, whether the disk has room with KEEP_FREE_GB left over)."""
+    want = to_pull(d, ram_gb, installed)
+    need = pull_size(d, want)
+    return want, need, free - need >= KEEP_FREE_GB
 
 
 def report_body(ram_gb, installed):

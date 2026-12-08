@@ -85,6 +85,21 @@ class Rows(unittest.TestCase):
 
 
 class Placement(unittest.TestCase):
+    def test_a_pull_leaves_room_on_the_disk(self):
+        want, need, room = V.pull_ok(D, 128, set(), 400)
+        self.assertEqual(len(want), 5)
+        self.assertGreater(need, 250)
+        self.assertTrue(room)
+        self.assertFalse(V.pull_ok(D, 128, set(), need + V.KEEP_FREE_GB - 1)[2])
+        self.assertEqual(V.pull_ok(D, 30, {"mistral-small:24b"}, 0)[0][0], "gemma4:26b")   # BEAST, 12-08: 30 GB
+        self.assertGreater(V.free_gb(HERE), 0)
+
+    def test_a_big_rung_fits_its_computer(self):
+        self.assertIn("C13 workshop/gpt-oss:120b", rules(edit(lambda d: [v.update(size_gb="90") for v in d["voices"]
+                                                                       if v["model"] == "gpt-oss:120b"])))
+        self.assertIn("C13 workshop/gpt-oss:120b", rules(edit(lambda d: [v.update(size_gb="") for v in d["voices"]
+                                                                       if v["model"] == "gpt-oss:120b"])))
+
     def test_the_biggest_rung_that_fits_and_is_installed(self):
         r = V.speakers(D)["workshop"]["rungs"]
         self.assertEqual(V.pick(r, 128)["model"], "gpt-oss:120b")

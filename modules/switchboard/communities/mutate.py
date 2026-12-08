@@ -61,6 +61,8 @@ MUTANTS = [
     (VO, 'now - _parse(m[0]) > FIRST_LOOK]', 'False]'),
     (VO, 'return "" if text.upper().strip(', 'return text if text.upper().strip('),
     (VO, "except Exception as e:      # one voice failing", "except ZeroDivisionError as e:      # one voice failing"),
+    (VO, 'if r["min_gb"] and float(r.get("size_gb") or 0) > 0.85 * r["min_gb"]:', "if False:"),
+    (VO, "return want, need, free - need >= KEEP_FREE_GB", "return want, need, True"),
     (C, "if v[\"lane\"] == \"ship\" and v[\"licence\"] not in SHIP_OK:", "if False:"),
 ]
 

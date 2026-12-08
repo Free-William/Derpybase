@@ -1,11 +1,11 @@
-community,community_name,speaker,min_gb,model,maker,licence,lane,sees,why
-hearth,Ember,tansy,96,qwen3.5:122b-a10b,Alibaba,Apache-2.0,ship,no,"Ember's voice has to be warm in whatever language the other person writes; Qwen 3.5's big mixture-of-experts writes kind, plain prose in 200+ languages and runs at about 10B active, so it answers in seconds on a 128 GB box (~81 GB loaded)"
-hearth,Ember,tansy,0,mistral-small:24b,Mistral,Apache-2.0,ship,no,"Tansy's everyday model: what she already writes the warm notes with"
-kite,Skye,delphine,96,gemma4:31b-it-q8_0,Google,Apache-2.0,ship,yes,"Skye speaks about pictures, so its speaker has to see them; Gemma 4's largest dense model reads images and is the strongest seeing model in the open families we can ship from (34 GB at q8, so it keeps full quality and still leaves room)"
-kite,Skye,delphine,0,gemma4:26b,Google,Apache-2.0,ship,yes,"Delphine's everyday model: the finisher who already looks at every piece"
-lantern,Wick,rowan,96,qwen3-next:80b,Alibaba,Apache-2.0,ship,no,"Wick checks claims against sources; Qwen3-Next reads long contexts cheaply (3B active of 80B) and is Rowan's own family grown up, so the extractor and the speaker share habits the check step already knows (~50 GB)"
-lantern,Wick,rowan,0,qwen3.8:27b,Alibaba,Apache-2.0,ship,no,"Rowan's everyday model: the extractor"
-orchard,Bramble,agatha,96,deepseek-r1:70b,DeepSeek,Llama 3.3 Community,ship,no,"Bramble weighs options and says what could go wrong; R1's 70B distill reasons out loud before it answers, which is the strategist's habit, and it is Agatha's own model at full size (~43 GB)"
-orchard,Bramble,agatha,0,deepseek-r1:14b,DeepSeek,MIT,ship,no,"Agatha's everyday model: lays out the options"
-workshop,Rivet,barnaby,96,gpt-oss:120b,OpenAI,Apache-2.0,ship,no,"Rivet tries to break things and reports exactly how; gpt-oss 120B gives clean structured answers over long runs and is Barnaby's own model at full size (~65 GB). Hollyhock on the Green uses it too, so Rivet's speaker keeps its own persona and memory to stay distinct"
-workshop,Rivet,barnaby,0,gpt-oss:20b,OpenAI,Apache-2.0,ship,no,"Barnaby's everyday model: the breaker"
+community,community_name,speaker,min_gb,model,size_gb,maker,licence,lane,sees,why
+hearth,Ember,tansy,96,qwen3.5:122b-a10b,81,Alibaba,Apache-2.0,ship,no,"Ember's voice has to be warm in whatever language the other person writes; Qwen 3.5's big mixture-of-experts writes kind, plain prose in 200+ languages and runs at about 10B active, so it answers in seconds on a 128 GB box (~81 GB loaded)"
+hearth,Ember,tansy,0,mistral-small:24b,14,Mistral,Apache-2.0,ship,no,Tansy's everyday model: what she already writes the warm notes with
+kite,Skye,delphine,96,gemma4:31b-it-q8_0,34,Google,Apache-2.0,ship,yes,"Skye speaks about pictures, so its speaker has to see them; Gemma 4's largest dense model reads images and is the strongest seeing model in the open families we can ship from (34 GB at q8, so it keeps full quality and still leaves room)"
+kite,Skye,delphine,0,gemma4:26b,18,Google,Apache-2.0,ship,yes,Delphine's everyday model: the finisher who already looks at every piece
+lantern,Wick,rowan,96,qwen3-next:80b,50,Alibaba,Apache-2.0,ship,no,"Wick checks claims against sources; Qwen3-Next reads long contexts cheaply (3B active of 80B) and is Rowan's own family grown up, so the extractor and the speaker share habits the check step already knows (~50 GB)"
+lantern,Wick,rowan,0,qwen3.8:27b,17,Alibaba,Apache-2.0,ship,no,Rowan's everyday model: the extractor
+orchard,Bramble,agatha,96,deepseek-r1:70b,43,DeepSeek,Llama 3.3 Community,ship,no,"Bramble weighs options and says what could go wrong; R1's 70B distill reasons out loud before it answers, which is the strategist's habit, and it is Agatha's own model at full size (~43 GB)"
+orchard,Bramble,agatha,0,deepseek-r1:14b,9,DeepSeek,MIT,ship,no,Agatha's everyday model: lays out the options
+workshop,Rivet,barnaby,96,gpt-oss:120b,65,OpenAI,Apache-2.0,ship,no,"Rivet tries to break things and reports exactly how; gpt-oss 120B gives clean structured answers over long runs and is Barnaby's own model at full size (~65 GB). Hollyhock on the Green uses it too, so Rivet's speaker keeps its own persona and memory to stay distinct"
+workshop,Rivet,barnaby,0,gpt-oss:20b,14,OpenAI,Apache-2.0,ship,no,Barnaby's everyday model: the breaker

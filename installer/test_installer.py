@@ -403,18 +403,19 @@ class Link(unittest.TestCase):
         bodies = [m[2] for m in self.c.inbox(a)]
         self.assertIn("codex on beast: I read the job list; job 4 needs a person with Tableau.", bodies)
         self.assertEqual(sum("NOTHING" in b for b in bodies), 0)
-        rows = {r["app"]: r for r in self.c.runners()}
-        cmd = self.c.launch_args(rows["codex"], "codex", "news", "codex", reply=d / "codex-1.txt")
+        native = next(r for r in self.c.runners(retired=True) if r["app"] == "codex" and not r["launch"])
+        cmd = self.c.launch_args(native, "codex", "news", "codex", reply=d / "codex-1.txt")
         self.assertEqual(cmd[cmd.index("--output-last-message") + 1], str(d / "codex-1.txt"))
 
     def test_codex_in_docker_mounts_the_workspace_and_only_its_sign_in(self):
         rows = [r for r in self.c.runners(retired=True) if r["app"] == "codex" and r["launch"]]
         self.assertEqual(len(rows), 1)
         row = dict(rows[0], _work=str(self.d))
-        auth = Path.home() / ".codex" / "auth.json"
+        auth = self.d / "auth.json"
+        auth.write_text("{}")
         from unittest import mock
-        real_isfile = os.path.isfile
-        with mock.patch.object(self.c.os.path, "isfile", side_effect=lambda p: p == str(auth) or real_isfile(p)):
+        real = self.c._expand
+        with mock.patch.object(self.c, "_expand", side_effect=lambda p: [str(auth)] if "auth.json" in p else real(p)):
             cmd = self.c.launch_args(row, "docker", "# news", "codex", reply="/work/.sandbox/replies/codex-1.txt")
         i = cmd.index("node:22-slim")
         head, tail = cmd[:i], cmd[i + 1:]

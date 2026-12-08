@@ -368,9 +368,7 @@ def _part_for(rel, rows):
     if len(rel.parts) == 1:
         return next((r for r in rows if r["part"] == "status"), None) if rel.name.startswith("status-") else None
     # a status file is .md; a post or handoff may be a patch, a picture or a table (agent_files in the rows)
-    if len(rel.parts) != 2:
-        return None
-    top = rel.parts[0].lower()
+    top = rel.parent.as_posix().lower()                  # handoffs/ or Process/handoffs/ both land
     for r in rows:
         if "agents" in r["written_by"] and r["folder"] and top in (r["folder"].lower(), r["folder"].split("/")[-1].lower()):
             return r
@@ -733,6 +731,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
         "| bring in a file, approve, load | `derpy bring-in FILE`, `derpy approve NAME`, `derpy load NAME` |",
         "| see the data in Studio | `derpy studio` |",
         "| export | `derpy send-out xlsx` (or csv, parquet, sqlite, postgres) |",
+        "| push your work branch (only where push-rules.csv allows) | `derpy push --from YOUR-NAME branch-name` (from inside your clone) |",
         "| run something in a container | `derpy sandbox py-node python3 job.py` (images by name: python, node, py-node; only this folder, no network unless `--net`) |",
     ]
     if linked:

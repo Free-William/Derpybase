@@ -1729,6 +1729,8 @@ def voices_cli(link, cfg, argv):
         ok("voices speak from %s" % (argv[1] if argv[1] != "auto" else "the computer with the most memory"))
         return 0
     if argv[:1] == ["--run"]:
+        say("voices on DERPYBase %s" % (cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7]
+                                                                          if cfg.get("commit") else "")))
         said = link.voices_run(cfg, HOME, WORK)
         for c, duty, where, text in said:
             print("  %s/%s -> %s: %s" % (c, duty, where, text[:200].replace("\n", " ")))
@@ -1751,8 +1753,9 @@ def voices_cli(link, cfg, argv):
         return 0
     where, _me = link.voices_where(cfg, HOME, ram=ram, installed=installed)
     say("{b}The five communities' voices{x}")
-    print("  this computer: %s, %d GB, Ollama %s" % (cfg.get("link_name"), ram, "running" if installed is not None
-                                                     else "not running"))
+    print("  this computer: %s, %d GB, Ollama %s, DERPYBase %s" % (
+        cfg.get("link_name"), ram, "running" if installed is not None else "not running",
+        cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7] if cfg.get("commit") else "")))
     want, need, room = V.pull_ok(d, ram, installed or set(), V.free_gb())
     print("  disk: %.0f GB free where Ollama keeps models%s" % (V.free_gb(), "; the missing models need about %.0f GB"
                                                                  " (%s)" % (need, "room" if room else "NOT enough room")

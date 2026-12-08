@@ -37,6 +37,12 @@ for root, dirs, _ in os.walk("."):
     for d in dirs:
         if d == "__pycache__":
             shutil.rmtree(os.path.join(root, d))
+# a mutation run means nothing unless the unmutated code passes first (a missing NumPy once "caught" everything)
+base = subprocess.run([sys.executable, "test_helpers.py"], capture_output=True, text=True, env=ENV)
+if base.returncode != 0:
+    print("BASELINE FAILS: fix the tests or the environment first, no mutations run")
+    print((base.stdout + base.stderr)[-1500:])
+    sys.exit(2)
 caught = 0
 for f, old, new in M:
     src = open(f).read()
@@ -49,3 +55,4 @@ for f, old, new in M:
     caught += ok
     print("CAUGHT " if ok else "MISSED ", f, old[:70].replace("\n", " "))
 print("%d of %d mutations caught" % (caught, len(M)))
+sys.exit(0 if caught == len(M) else 1)

@@ -91,8 +91,11 @@ def answer(layer, question, avoid=None):
     held = None
     if spec["by"] and (spec["measure"], spec["by"]) in (avoid or {}):
         held = "Not grouped by %s: %s" % (cap[spec["by"]], avoid[(spec["measure"], spec["by"])])
-        spec = dict(spec, by="")
-    tile = {"title": cap[spec["measure"]] + (" by " + cap[spec["by"]] if spec["by"] else ""),
+        if spec["top"]:     # a ranking needs the grouping: say so, and offer the plain total labelled as one
+            held += ". Top %s isn't shown either, since there is nothing left to rank." % spec["top"]
+        spec = dict(spec, by="", top="")
+    tile = {"title": ("Total " + cap[spec["measure"]][:1].lower() + cap[spec["measure"]][1:] if held else
+                      cap[spec["measure"]] + (" by " + cap[spec["by"]] if spec["by"] else "")),
             "rows": [spec["by"]] if spec["by"] else [], "vals": [spec["measure"]],
             "viz": "bars" if spec["by"] else "table", "why": "savant: " + spec.get("why", "")}
     out = {"title": tile["title"], "tiles": [tile], "refusals": [held] if held else []}

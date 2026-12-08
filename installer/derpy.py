@@ -946,7 +946,18 @@ def status():
             "demo_missing": {w: demo_missing(w) for w in DEMO_NEEDS},
             "formats": {k: {"label": v[0], "ready": not v[2] or has_module(v[2])} for k, v in FORMATS.items()},
             "first_run": not cfg.get("home_seen"), "samples": samples(), "badges": sorted(cfg.get("badges") or []),
-            "studio": {"available": STUDIO_GEN.exists(), "built": STUDIO_OUT.exists()}}
+            "studio": {"available": STUDIO_GEN.exists(), "built": STUDIO_OUT.exists()},
+            "agents": home_agents(cfg)}
+
+
+def home_agents(cfg):
+    """The agent apps for Home's "Sign in once" card. Never fails the page: a broken row just hides the card."""
+    try:
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        return link.agent_status(cfg, HOME)
+    except Exception:
+        return []
 
 
 def samples():
@@ -1030,6 +1041,27 @@ def post(path, raw, headers):
         return Job("Studio on your data", studio_steps()).run(lambda: {"url": "/studio/"}).view()
     if path == "/api/dossier":
         return dossier_post(body)
+    if path in ("/api/agent-signin", "/api/agent-done", "/api/agent-add"):
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        row = next((r for r in link.runners() if r["app"] == body.get("app")), None)
+        if not row:
+            raise ValueError("no such agent app")
+        if path == "/api/agent-signin":
+            opened = link.open_sign_in(row)
+            return {"opened": bool(opened), "command": " ".join(link.sign_in_command(row) or [])}
+        if path == "/api/agent-done":
+            cfg = load_config()
+            cfg["agents_signed_in"] = sorted(set(cfg.get("agents_signed_in") or []) | {row["app"]})
+            save_config(cfg)
+            return {"ok": True}
+        cmd = link.install_runner(row, run=False)
+        shell = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd] if os.name == "nt"
+                 else ["sh", "-c", cmd])
+        steps = [("add %s's command line" % row["app"], shell, str(Path.home())),
+                 ("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on", row["app"]],
+                  str(HOME))]
+        return Job("Add %s" % row["app"], steps).run(lambda: {"app": row["app"]}).view()
     if path == "/api/reveal":
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()
@@ -1234,7 +1266,7 @@ def record_extra(option):
     save_config(cfg)
 
 
-def update():
+def update(quiet=False):
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
     ref = cfg.get("ref") or "master"
@@ -1257,7 +1289,8 @@ def update():
         cmd.append("-NoPostgres")
     if (PGDATA / "PG_VERSION").exists():
         pg_stop(note)                   # the binaries are about to be replaced
-    return subprocess.call(cmd)
+    kw = {"creationflags": 0x08000000} if quiet and os.name == "nt" else {}   # no console window from the timer
+    return subprocess.call(cmd, **kw)
 
 
 # --------------------------------------------------------------------------------------------- CLI
@@ -1355,28 +1388,119 @@ def write_agent_files(quiet=False):
         ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
 
 
+def _no_installs():
+    """Test runs and CI never install agent command lines on the machine running them."""
+    return bool(os.environ.get("DERPY_NO_AGENT_INSTALL") or os.environ.get("GITHUB_ACTIONS")
+                or os.environ.get("CI"))
+
+
+def agents_setup(install=None, schedule_it=None):
+    """Everything an agent app needs on this computer, with no questions (run by the installer and by every
+    update): the house-rules files, the command line of each agent app this person already uses, the timer
+    that wakes them, and the five-minute check itself. What's left is one sign-in per app, on Derpy Home."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    write_agent_files()
+    install = (not _no_installs()) if install is None else install
+    log = HOME / "agent-install.log"
+    for r in link.to_install():
+        if not install:
+            note("%s: its app is here but its command line isn't (%s)" % (r["app"], link.install_runner(r, run=False)))
+            continue
+        say("  adding %s's command line (%s) ..." % (r["app"], link.install_runner(r, run=False)))
+        try:
+            with open(log, "a", encoding="utf-8") as fh:
+                fh.write("%s %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S"), r["app"]))
+            link.install_runner(r)
+            ok("%s's command line is here%s" % (r["app"], "" if link.find_runner(r) else " (a new terminal finds it)"))
+        except (RuntimeError, OSError) as e:
+            note("%s's command line didn't install (%s); Derpy Home offers it again" % (r["app"], e))
+    cfg = load_config()
+    found = [r["app"] for r in link.runners() if link.find_runner(r)]
+    off = set(cfg.get("wake_off") or [])
+    cfg["wake_apps"] = sorted((set(cfg.get("wake_apps") or []) | set(found)) - off)
+    save_config(cfg)
+    on = [a for a in cfg["wake_apps"] if a in found]
+    if on:
+        ok("the five-minute check wakes %s when there's news for them (derpy agents --wake off stops one)"
+           % ", ".join(on))
+    else:
+        note("no agent command line here yet, so nothing wakes by timer")
+    schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs()) if schedule_it is None else schedule_it
+    if schedule_it and not cfg.get("tick_scheduled"):
+        try:
+            link.schedule(HOME)
+            cfg["tick_scheduled"] = True
+            save_config(cfg)
+            ok("a check runs every five minutes: it keeps DERPYBase up to date and wakes the agents")
+        except (RuntimeError, OSError) as e:
+            note("couldn't schedule the five-minute check (%s)" % e)
+    say("  each agent names itself on the link with exactly:")
+    for r in link.runners():
+        say("    %-56s derpy say \"...\" --from %s" % (r["who"], r["app"]))
+    waiting = [a["app"] for a in link.agent_status(cfg, HOME) if a["here"] and a["signed_in"] is not True]
+    if waiting:
+        note("one thing left for a person: sign in to %s, once each. Derpy Home has a button for each."
+             % ", ".join(waiting))
+    return 0
+
+
+# ------------------------------------------------------------------------------- staying up to date
+
+def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
+    import urllib.request
+    req = urllib.request.Request("https://api.github.com/repos/%s/commits/%s" % (repo, ref),
+                                 headers={"Accept": "application/vnd.github.sha", "User-Agent": "derpy"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("ascii", "replace").strip()
+
+
+def maybe_update(cfg, now=None, fetch=None, launch=None):
+    """Called by the five-minute check. Every few hours, ask GitHub for the newest commit of the branch this copy
+    came from; when it's newer, update in the background (derpy self-update). Off with auto_update: false;
+    a copy installed from a folder never updates itself. Returns what it did, for link.log."""
+    now = time.time() if now is None else now
+    ref = cfg.get("ref") or ""
+    if cfg.get("auto_update") is False or not re.match(r"^[A-Za-z0-9._/-]+$", ref):
+        return "off"
+    if now - float(cfg.get("update_checked") or 0) < float(cfg.get("update_every_hours") or 6) * 3600:
+        return "not yet"
+    cfg["update_checked"] = now
+    save_config(cfg)
+    try:
+        sha = (fetch or latest_commit)(ref)
+    except Exception as e:                               # offline: try again next time
+        return "couldn't ask GitHub (%s)" % type(e).__name__
+    if not re.fullmatch(r"[0-9a-f]{40}", sha or "") or sha == cfg.get("commit"):
+        return "current"
+    (launch or _launch_self_update)()
+    return "updating to %s" % sha[:7]
+
+
+def _launch_self_update():
+    kw = {"creationflags": 0x00000008 | 0x00000200 | 0x08000000} if os.name == "nt" else {"start_new_session": True}
+    log = open(HOME / "update.log", "ab")
+    subprocess.Popen([sys.executable, str(HERE / "derpy.py"), "self-update"], cwd=str(HOME),
+                     stdin=subprocess.DEVNULL, stdout=log, stderr=log, **kw)
+
+
+def self_update():
+    """Stop Home, update, start Home again if it was running. The installer's last step runs agents setup, so
+    new agent rows, fixes and command lines arrive with no one typing."""
+    cfg = load_config()
+    was = bool(cfg.get("home_pid"))
+    if was:
+        stop_background()
+    rc = update(quiet=True)
+    if was:
+        start_background()
+    return rc
+
+
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
-        write_agent_files()
-        sys.path.insert(0, str(HERE))
-        import connect as link
-        cfg = load_config()
-        found = [r["app"] for r in link.runners() if link.find_runner(r)]
-        if "wake_apps" not in cfg:              # first setup: wake every agent app this computer has
-            cfg["wake_apps"] = found
-            save_config(cfg)
-        on = [a for a in cfg["wake_apps"] if a in found]
-        if on:
-            ok("the five-minute check wakes %s when the link has news for them (derpy agents --wake off stops it)"
-               % ", ".join(on))
-        missing = [r for r in link.runners() if r["app"] not in found and r["app"] != "gemini"]
-        if not on:
-            note("no agent command line found yet, so nothing wakes by timer")
-        for r in missing:
-            note("%s: no command line yet. derpy agents --install %s adds it (%s), then: %s"
-                 % (r["app"], r["app"], link.install_runner(r, run=False), r["sign_in"]))
-        return 0
+        return agents_setup()
     if argv and argv[0] == "--install":
         sys.path.insert(0, str(HERE))
         import connect as link
@@ -1407,8 +1531,10 @@ def agents_cli(argv):
         pick = argv[2:] or apps
         if what == "on":
             cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | set(pick))
+            cfg["wake_off"] = [a for a in (cfg.get("wake_off") or []) if a not in pick]
         elif what == "off":
             cfg["wake_apps"] = [a for a in (cfg.get("wake_apps") or []) if a not in pick]
+            cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | set(pick))   # setup won't turn it back on
         save_config(cfg)
         for r in link.runners():
             exe = link.find_runner(r)
@@ -1454,6 +1580,21 @@ def link_cli(cmd, argv):
         link.show(link.status(cfg), say=print)
         note("On your other computer: derpy connect --join. Then derpy connected on both: the digests match.")
         return 0
+    if cmd == "link-tick":
+        # run by the scheduler with no window, so it keeps its own short log of what each check did
+        log = HOME / "link.log"
+        try:
+            out = link.tick(cfg, HOME, work=WORK) if cfg.get("link_path") else {"linked": False}
+            out["update"] = maybe_update(load_config())
+            out = json.dumps(out)
+        except Exception as e:
+            out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})
+            raise
+        finally:
+            old = log.read_text("utf-8").splitlines()[-200:] if log.exists() else []
+            log.write_text("\n".join(old + ["%s %s" % (time.strftime("%Y-%m-%dT%H:%M:%S"), out)]) + "\n", "utf-8")
+        print(out)
+        return 0
     if not cfg.get("link_path"):
         raise SystemExit("This computer isn't linked yet: derpy connect")
     if cmd == "connected":
@@ -1462,19 +1603,6 @@ def link_cli(cmd, argv):
             print(json.dumps(st, indent=1))
         else:
             link.show(st, say=print)
-        return 0
-    if cmd == "link-tick":
-        # run by the scheduler with no window, so it keeps its own short log of what each check did
-        log = HOME / "link.log"
-        try:
-            out = json.dumps(link.tick(cfg, HOME, work=WORK))
-        except Exception as e:
-            out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})
-            raise
-        finally:
-            old = log.read_text("utf-8").splitlines()[-200:] if log.exists() else []
-            log.write_text("\n".join(old + ["%s %s" % (time.strftime("%Y-%m-%dT%H:%M:%S"), out)]) + "\n", "utf-8")
-        print(out)
         return 0
     if cmd == "say":
         a = {"sender": "", "to": ""}
@@ -1526,6 +1654,8 @@ def main(argv=None):
         return agents_cli(argv)
     if cmd == "start":
         return start_background()
+    if cmd == "self-update":
+        return self_update()
     if cmd == "stop":
         return stop_background()
     if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox"):

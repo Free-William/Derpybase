@@ -233,7 +233,8 @@ if (($userPath -split ';') -notcontains $Bin) {
 }
 $envKey.Close()
 
-Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup | Out-Null   # AGENTS.md for any agent opened in the workspace
+Step "6." "your AI helpers: house rules, their command lines, the five-minute check (check: derpy agents --wake)"
+Arm; & $Py (Join-Path $App "installer\derpy.py") agents --setup   # nothing to answer; only sign-ins are left, on Derpy Home
 
 # Start menu and desktop shortcuts: double-click to open Derpy Home
 try {
@@ -262,7 +263,7 @@ if ($Agent -and -not $env:CI) {
   Write-Host ""
   Arm; & (Join-Path $Bin "derpy.cmd") start
   if (-not (Ran)) { Note "Derpy Home didn't start by itself: derpy start tries again" }
-  Note "Next: derpy connect links this computer with your others; derpy agents says which app, folder and mode to use."
+  Note "Left for a person: sign in once to each AI helper on Derpy Home (a button each). derpy connect links your computers."
   Ok "DERPYBase is installed on $env:COMPUTERNAME (derpy doctor: all good)"
 } elseif (-not $NoOpen -and -not $env:CI) {
   if (Ask "Open Derpy Home now?" $true) {

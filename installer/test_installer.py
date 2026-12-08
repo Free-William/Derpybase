@@ -328,6 +328,45 @@ class Link(unittest.TestCase):
         self.assertEqual(self.c.find_runner(row), str(exe))
         self.assertIsNone(self.c.find_runner({"find": "surely-not-on-path-agy", "also_look": ""}))
 
+    def test_an_agent_whose_app_is_here_gets_its_command_line(self):
+        app = self.d / "AnthropicClaude"
+        app.mkdir()
+        rows = [{"app": "claude", "find": "surely-not-on-path-x", "also_look": "", "app_here": str(app)},
+                {"app": "codex", "find": "surely-not-on-path-y", "also_look": "", "app_here": str(self.d / "nope")},
+                {"app": "agy", "find": sys.executable, "also_look": "", "app_here": str(app)}]
+        self.assertEqual([r["app"] for r in self.c.to_install(rows)], ["claude"])   # agy is already here
+
+    def test_signed_in_comes_from_the_person_the_file_or_the_last_wake(self):
+        home = self.d / "a"
+        cred = self.d / "auth.json"
+        row = {"app": "codex", "signed_in_when": str(cred)}
+        self.assertFalse(self.c.signed_in(row, home))
+        self.assertTrue(self.c.signed_in(row, home, marks=["codex"]))
+        cred.write_text("{}")
+        self.assertTrue(self.c.signed_in(row, home))
+        agy = {"app": "antigravity", "signed_in_when": ""}
+        self.assertIsNone(self.c.signed_in(agy, home))                  # can't tell yet
+        (home / "wake-antigravity.log").write_text("Error: not logged in. Run agy to sign in.\n")
+        self.assertFalse(self.c.signed_in(agy, home))
+        (home / "wake-antigravity.log").write_text("Read WAKE-antigravity.md; posted the music import result.\n")
+        self.assertTrue(self.c.signed_in(agy, home))
+
+    def test_every_runner_row_knows_its_sign_in(self):
+        for r in self.c.runners():
+            self.assertIn("{exe}", r["sign_in_cmd"], r["app"])
+            self.assertIn("Derpy Home", r["sign_in"], r["app"])
+
+    def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
+        with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertGreaterEqual(len(rows), 12)
+        for r in rows:
+            self.assertIn(r["status"], ("removed", "left_for_a_person"), r["id"])
+            self.assertTrue(r["how_it_was_removed"].strip() and r["what_happened"].strip(), r["id"])
+            self.assertTrue((REPO / r["where"]).exists(), (r["id"], r["where"]))
+        left = [r["id"] for r in rows if r["status"] == "left_for_a_person"]
+        self.assertLessEqual(len(left), 2, left)   # only what a person truly has to do
+
     def test_every_runner_row_says_why_its_mode_is_safe(self):
         for r in self.c.runners():
             self.assertTrue(r["install_windows"] and r["install_unix"] and r["sign_in"], r["app"])
@@ -606,6 +645,66 @@ def tearDownModule():
         pass
     shutil.rmtree(TMP, ignore_errors=True)
 
+
+
+class StaysCurrent(unittest.TestCase):
+    """Will (12-08): the next person shouldn't have to type any of tonight's steps."""
+
+    def setUp(self):
+        self.cfg = derpy.load_config()
+        self.launched = []
+
+    def tearDown(self):
+        derpy.save_config(self.cfg)
+
+    def plan(self, **kw):
+        cfg = dict(self.cfg, ref="master", commit="a" * 40, update_checked=0)
+        cfg.update(kw)
+        return cfg
+
+    def test_a_newer_commit_updates_itself_in_the_background(self):
+        out = derpy.maybe_update(self.plan(), now=10 ** 9, fetch=lambda ref: "b" * 40,
+                                 launch=lambda: self.launched.append(1))
+        self.assertEqual((out, self.launched), ("updating to bbbbbbb", [1]))
+
+    def test_the_same_commit_or_no_network_does_nothing(self):
+        self.assertEqual(derpy.maybe_update(self.plan(), now=10 ** 9, fetch=lambda ref: "a" * 40,
+                                            launch=lambda: self.launched.append(1)), "current")
+
+        def offline(ref):
+            raise OSError("no network")
+        self.assertIn("couldn't ask", derpy.maybe_update(self.plan(), now=10 ** 9, fetch=offline,
+                                                          launch=lambda: self.launched.append(1)))
+        self.assertEqual(self.launched, [])
+
+    def test_it_asks_only_every_few_hours_and_never_for_a_local_copy(self):
+        never = lambda ref: self.fail("asked GitHub")   # noqa: E731
+        self.assertEqual(derpy.maybe_update(self.plan(update_checked=10 ** 9 - 60), now=10 ** 9, fetch=never), "not yet")
+        self.assertEqual(derpy.maybe_update(self.plan(ref="local copy"), now=10 ** 9, fetch=never), "off")
+        self.assertEqual(derpy.maybe_update(self.plan(auto_update=False), now=10 ** 9, fetch=never), "off")
+
+    def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
+        cfg = derpy.load_config()
+        cfg.update(wake_apps=[], wake_off=["codex"])
+        derpy.save_config(cfg)
+        import connect
+        from unittest import mock
+        rows = [{"app": a, "find": sys.executable, "also_look": "", "app_here": "", "args": "-c|pass|{prompt}",
+                 "install_windows": "x", "install_unix": "x", "sign_in": "s", "signed_in_when": "", "sign_in_cmd": "{exe}", "who": a}
+                for a in ("claude", "codex")]
+        with mock.patch.object(connect, "runners", return_value=rows), \
+                mock.patch.object(connect, "schedule", side_effect=AssertionError("scheduled")):
+            self.assertEqual(derpy.agents_setup(install=False, schedule_it=False), 0)
+        self.assertEqual(derpy.load_config()["wake_apps"], ["claude"])
+
+    def test_home_offers_one_sign_in_card(self):
+        st = derpy.status()
+        self.assertIsInstance(st["agents"], list)
+        derpy.post("/api/agent-done", json.dumps({"app": "claude"}).encode(), {"Content-Type": "application/json"})
+        self.assertIn("claude", derpy.load_config()["agents_signed_in"])
+        page = (HERE / "home" / "index.html").read_text("utf-8")
+        self.assertIn('id="helpers"', page)
+        self.assertIn("/api/agent-signin", page)
 
 if __name__ == "__main__":
     unittest.main()

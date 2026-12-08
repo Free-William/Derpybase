@@ -33,6 +33,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS = os.path.join(HERE, "rows")
 VOICED = ("hearth", "kite", "lantern", "orchard", "workshop")   # the five; the Green is the square they meet in
+FIT = 0.7         # a model fits a computer at 70% of the rung's memory (12-08: 81 GB on DERPY's 120 GB failed on the GPU)
 BIG = 96          # a rung at or over this needs a big computer (our human's 128 GB box); every voice has one
 OLLAMA = "http://127.0.0.1:11434"
 FIRST_LOOK = 6 * 3600   # on a computer's first look, older messages are history (as for the agents)
@@ -86,7 +87,7 @@ def check(d):
         elif m and next(r for r in s["rungs"] if r["min_gb"] == 0)["model"] != m["behind"]:
             out.append(("C13", c, "the everyday rung is the voice's own model on the roster (%s)" % m["behind"]))
         for r in s["rungs"]:
-            if r["min_gb"] and float(r.get("size_gb") or 0) > 0.85 * r["min_gb"]:
+            if r["min_gb"] and float(r.get("size_gb") or 0) > FIT * r["min_gb"]:
                 out.append(("C13", "%s/%s" % (c, r["model"]), "at %s GB it doesn't fit a %d GB computer with room "
                             "to run" % (r["size_gb"], r["min_gb"])))
             if not (r.get("size_gb") or "").replace(".", "", 1).isdigit():
@@ -381,6 +382,8 @@ def messages(d, job, model_row, box=""):
         "data curation system: every fact keeps its origin, rules are readable rows, unresolved things are held, "
         "not guessed)." % (s["name"], s["community_name"]),
         "Your everyday work in %s: %s. %s" % (s["community_name"], m.get("role", ""), m.get("why", "")),
+        "%s's members: %s." % (s["community_name"], ", ".join(
+            "%s (%s)" % (x["name"], x["stage"]) for x in d["roster"] if x["community"] == c)),
         "What %s keeps and stands for:" % s["community_name"]]
     sys_lines += ["- %s" % h["title"] for h in holds]
     if craft:

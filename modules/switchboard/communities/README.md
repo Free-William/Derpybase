@@ -124,14 +124,14 @@ the computer: the biggest rung of `rows/voices.csv` that fits the computer's mem
 
 | Community | Voice | On a 128 GB computer | Everyday (any computer) | Why this one |
 |---|---|---|---|---|
-| Ember | Tansy Merriwether | `qwen3.5:122b-a10b` (Alibaba, ~81 GB) | `mistral-small:24b` | warm, plain prose in 200+ languages, about 10B active so it answers fast |
+| Ember | Tansy Merriwether | `llama3.3:70b` (Meta, ~43 GB) | `mistral-small:24b` | warm, steady prose; replaced `qwen3.5:122b-a10b`, which DERPY's GPU couldn't load (78.6 GB buffer) |
 | Skye | Delphine | `gemma4:31b-it-q8_0` (Google, 34 GB) | `gemma4:26b` | Skye talks about pictures, so its voice sees them (rule: every Skye rung sees) |
 | Wick | Rowan | `qwen3-next:80b` (Alibaba, ~50 GB) | `qwen3.8:27b` | long contexts cheaply, and Rowan's own family grown up |
 | Bramble | Agatha | `deepseek-r1:70b` (DeepSeek, ~43 GB) | `deepseek-r1:14b` | reasons out loud before answering, the strategist's habit |
 | Rivet | Barnaby | `gpt-oss:120b` (OpenAI, ~65 GB) | `gpt-oss:20b` | clean structured answers over long runs; Barnaby's own model at full size |
 
-Ollama loads one model at a time, so the five take turns rather than sharing memory. Ember and Wick both draw on
-Alibaba models; rule C13 asks only for three makers among the big rungs, and these come from four.
+Ollama loads one model at a time, so the five take turns rather than sharing memory. The big rungs come from five
+makers (C13 asks for three), and each must fit in 70% of its rung's memory (C13, from DERPY's failed 81 GB load).
 
 **Which computer.** Each linked computer reports its memory and whether Ollama runs there, as a memory row on the
 link (`mem:box-<name>/voices`, body `ram_gb=128 ollama=yes models=59`). Every computer folds the same rows, so all
@@ -156,7 +156,8 @@ rung's approximate `size_gb`). `derpy voices --pull` refuses unless 50 GB would 
 never call it a review (a voice hasn't read the code; `review PR n:` is rewritten to `View on PR n:`, because the
 team relays "review PR" lines as GitHub reviews). Daily and weekly duties see the last fifteen messages on the link,
 so a status reports what happened instead of inventing it. Found on the first live run (12-08): Ember invented a
-quiet user, Bramble a fact source, Rivet a hash regression and a "review PR 184" without the code.
+quiet user (and again, "Alice", after the first rules: now the prompt lists the community's real
+members and a rule forbids naming anyone else), Bramble a fact source, Rivet a hash regression and a "review PR 184" without the code.
 
 **When a model fails** (12-08: HTTP 500 on `qwen3.5:122b-a10b` on DERPY's 120 GB), the voice falls back to its next
 installed rung, and before each answer the voices free whatever model the last voice left loaded. `--run` prints

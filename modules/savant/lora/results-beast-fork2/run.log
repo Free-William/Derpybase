@@ -1,0 +1,32 @@
+﻿WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+=== fork2 (07:49:04Z)
+docker : 
+At line:1 char:353
++ ... vant-lora"; docker run --rm --gpus all -v "${r}:/work" -v "C:\Users\l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]
+Loading weights:  35%|███▌      | 102/290 [00:00<00:00, 1007.77it/s]
+Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1856.74it/s]
+picked on validation: A=1.01 B=0.762 (val F1 0.790, 89 of 100 switched)
+validation v0 alone                 exact 0.520  F1 0.702  switched 0/100
+validation LoRA alone               exact 0.690  F1 0.775  switched 100/100
+validation chooser (picked on val)  exact 0.700  F1 0.790  switched 89/100
+validation coverage only (val)      exact 0.690  F1 0.775  switched 100/100
+validation LoRA prob only (val)     exact 0.700  F1 0.790  switched 89/100
+validation oracle (ceiling)         exact 0.740  F1 0.825  switched /100
+held       v0 alone                 exact 0.410  F1 0.638  switched 0/200
+held       LoRA alone               exact 0.680  F1 0.774  switched 200/200
+held       chooser (picked on val)  exact 0.680  F1 0.784  switched 188/200
+held       coverage only (val)      exact 0.680  F1 0.774  switched 200/200
+held       LoRA prob only (val)     exact 0.680  F1 0.784  switched 188/200
+held       oracle (ceiling)         exact 0.705  F1 0.808  switched /200
+heronwood  v0 alone                 exact 0.533  F1 0.741  switched 0/30
+heronwood  LoRA alone               exact 0.333  F1 0.584  switched 30/30
+heronwood  chooser (picked on val)  exact 0.367  F1 0.617  switched 28/30
+heronwood  coverage only (val)      exact 0.333  F1 0.584  switched 30/30
+heronwood  LoRA prob only (val)     exact 0.367  F1 0.617  switched 28/30
+heronwood  oracle (ceiling)         exact 0.533  F1 0.762  switched /30
+=== done (07:49:52Z)

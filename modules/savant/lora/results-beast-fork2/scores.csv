@@ -1,0 +1,19 @@
+set,proposer,A,B,caption exact,caption word F1,switched to LoRA,n
+validation,v0 alone,0.0,1.01,0.52,0.702,0,100
+validation,LoRA alone,1.01,0.0,0.69,0.775,100,100
+validation,chooser (picked on val),1.01,0.762,0.7,0.79,89,100
+validation,coverage only (val),1.01,0.0,0.69,0.775,100,100
+validation,LoRA prob only (val),1.01,0.762,0.7,0.79,89,100
+validation,oracle (ceiling),,,0.74,0.8253,,100
+held,v0 alone,0.0,1.01,0.41,0.6378,0,200
+held,LoRA alone,1.01,0.0,0.68,0.7737,200,200
+held,chooser (picked on val),1.01,0.762,0.68,0.7845,188,200
+held,coverage only (val),1.01,0.0,0.68,0.7737,200,200
+held,LoRA prob only (val),1.01,0.762,0.68,0.7845,188,200
+held,oracle (ceiling),,,0.705,0.8077,,200
+heronwood,v0 alone,0.0,1.01,0.5333,0.7408,0,30
+heronwood,LoRA alone,1.01,0.0,0.3333,0.5838,30,30
+heronwood,chooser (picked on val),1.01,0.762,0.3667,0.6171,28,30
+heronwood,coverage only (val),1.01,0.0,0.3333,0.5838,30,30
+heronwood,LoRA prob only (val),1.01,0.762,0.3667,0.6171,28,30
+heronwood,oracle (ceiling),,,0.5333,0.7616,,30

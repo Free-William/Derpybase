@@ -20,12 +20,18 @@ def row(item, attr, value, at=AT, by="claude/t"):
     return {"at": at, "by": by, "item": item, "attr": attr, "value": value}
 
 
+def pick(option, at=AT, receipt="github:https://github.com/x/y/pull/1#r1", who="will", d="x"):
+    """A recorded human pick: the person, the receipt, then the pick (any writer may record them)."""
+    return [row("fork:" + d, "picked_by", who, at), row("fork:" + d, "pick_receipt", receipt, at),
+            row("fork:" + d, "human_pick", option, at)]
+
+
 class Tmp(unittest.TestCase):
     """A scratch rows folder with the real rule rows and an empty log."""
 
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
-        for f in ("attrs.csv", "depths.csv", "checks.csv"):
+        for f in ("attrs.csv", "depths.csv", "checks.csv", "people.csv", "receipts.csv"):
             shutil.copy(os.path.join(HERE, "rows", f), self.tmp)
         self.attrs, self.depths, self.checks = forks.load_rules(self.tmp)
 
@@ -109,7 +115,21 @@ class GateTest(Tmp):
         self.refuse([row("fork:x", "chose", "ghost")], "not one of its options")
 
     def test_human_pick_must_be_option(self):
-        self.refuse([row("fork:x", "human_pick", "ghost")], "not one of its options")
+        self.refuse(pick("ghost"), "not one of its options")
+
+    def test_human_pick_needs_person_and_receipt(self):
+        forks.append([row("fork:x/a", "label", "A")], self.tmp)
+        self.before += 1
+        self.refuse([row("fork:x", "human_pick", "a", by="will")], "needs picked_by and pick_receipt")
+        self.refuse([row("fork:x", "picked_by", "will"), row("fork:x", "human_pick", "a")], "needs picked_by and pick_receipt")
+
+    def test_picked_by_must_be_a_person(self):
+        self.refuse([row("fork:x", "picked_by", "claude/t")], "not a person")
+
+    def test_receipt_kind_from_rows(self):
+        self.refuse([row("fork:x", "pick_receipt", "trustme:yes")], "kind from rows/receipts.csv")
+        self.refuse([row("fork:x", "pick_receipt", "github:")], "kind from rows/receipts.csv")
+        self.refuse([row("fork:x", "pick_receipt", "github")], "kind from rows/receipts.csv")
 
     def test_bad_item(self):
         self.refuse([row("forks:x", "ask", "?")], "is not fork")
@@ -198,12 +218,27 @@ class FoldTest(Tmp):
     def test_prefer_records_who(self):
         self.opened()
         self.cli("option", "x", "a", "--label", "A", "--by", "claude/t", "--at", AT)
-        self.cli("prefer", "x", "a", "--why", "nice", "--by", "will", "--at", AT)
+        self.assertEqual(self.cli("prefer", "x", "a", "--why", "nice", "--by", "claude/t", "--at", AT), 2)
+        self.assertEqual(self.cli("prefer", "x", "a", "--why", "nice", "--picked-by", "will", "--receipt", "chat:cmsg_1",
+                                  "--by", "claude/t", "--at", AT), 0)
         d = forks.fold(forks.load_log(self.tmp))["decisions"]["x"]
-        self.assertEqual((d["human_pick"], d["human_by"]), ("a", "will"))
+        self.assertEqual((d["human_pick"], d["picked_by"], d["pick_receipt"]), ("a", "will", "chat:cmsg_1"))
 
 
 class Helpers(Tmp):
+    def signed_ok(self):
+        """Pretend modules/approvals has landed: approval receipts become verifiable."""
+        rows = forks.read_csv(os.path.join(self.tmp, "receipts.csv"))
+        with open(os.path.join(self.tmp, "receipts.csv"), "w", newline="") as f:
+            w = csv.DictWriter(f, list(rows[0]))
+            w.writeheader()
+            w.writerows([dict(r, verifiable="yes") if r["kind"] == "approval" else r for r in rows])
+
+    def k7(self):
+        st = forks.fold(forks.load_log(self.tmp))
+        return [f for f in forks.run_checks(forks.load_log(self.tmp), self.depths, self.checks, AT,
+                                            receipts=forks.load_receipts(self.tmp)) if f["check"] == "K7"]
+
     def option(self, o, depth="tried", verdict=None, at=AT, d="x", **kw):
         rows = [row("fork:%s/%s" % (d, o), "label", o.upper(), at), row("fork:%s/%s" % (d, o), "depth", depth, at)]
         if verdict:
@@ -224,10 +259,45 @@ class CheckTest(Helpers):
         self.good()
         self.assertEqual(self.flags()[1], [])
 
-    def test_clean_irreversible_with_human(self):
-        self.good("irreversible")
-        forks.append([row("fork:x", "human_pick", "a", by="will")], self.tmp)
-        self.assertEqual(self.flags()[1], [])
+    def irreversible_picked_first(self, receipt):
+        self.opened(stakes="irreversible")
+        self.option("a", "built", evidence="e")
+        self.option("b", "tried", "saved", evidence="e", revisit_if="r")
+        forks.append([*pick("a", receipt=receipt), row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+
+    def test_k7_clean_with_verifiable_signature(self):
+        self.signed_ok()
+        self.irreversible_picked_first("approval:tok-1")
+        self.assertEqual(self.k7(), [])
+
+    def test_k7_signature_not_verifiable_yet(self):
+        self.irreversible_picked_first("approval:tok-1")
+        self.assertIn("can't be verified", self.k7()[0]["detail"])
+
+    def test_k7_github_receipt_too_weak(self):
+        self.signed_ok()
+        self.irreversible_picked_first("github:https://github.com/x/y/pull/1#r1")
+        self.assertIn("too weak", self.k7()[0]["detail"])
+
+    def test_k7_pick_of_other_option(self):
+        self.signed_ok()
+        self.opened(stakes="irreversible")
+        self.option("a", "built", evidence="e")
+        self.option("b", "built", evidence="e")
+        forks.append([*pick("b", receipt="approval:t"), row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.assertIn("human picked b", self.k7()[0]["detail"])
+
+    def test_pick_strength_reads_rows(self):
+        st = forks.fold(pick("a", receipt="note:x") + [row("fork:x", "ask", "?")])
+        rec = forks.load_receipts(self.tmp)
+        self.assertEqual(forks.pick_strength({"human_pick": "a", "pick_receipt": "note:x"}, rec)["strength"], 0)
+        self.assertEqual(forks.pick_strength({"human_pick": "a", "pick_receipt": "approval:x"}, rec)["strength"], 2)
+        self.assertIsNone(forks.pick_strength({}, rec))
+
+    def test_k7_note_receipt_too_weak(self):
+        self.signed_ok()
+        self.irreversible_picked_first("note:someone said")
+        self.assertEqual(len(self.k7()), 1)
 
     def test_k1_single_option(self):
         self.opened()
@@ -382,13 +452,47 @@ class HistoryTest(Helpers):
         forks.append([row("incident:i", "says", "broke"), row("incident:i", "decision", "fork:x")], self.tmp)
         self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
 
-    def test_k8_fork_recorded_after_incident(self):
-        forks.append([row("incident:i", "says", "broke", "2026-12-08T09:00Z")], self.tmp)
+    def test_k8_relink_does_not_clear(self):
         self.opened()
         self.option("a", "built", evidence="e")
-        self.option("b", "built", evidence="e")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.cli("open", "y", "--ask", "Other?", "--by", "claude/t", "--at", AT)
+        forks.append([row("fork:y/a", "label", "A"), row("fork:y/a", "depth", "built"), row("fork:y/a", "evidence", "e"),
+                      row("fork:y/b", "label", "B"), row("fork:y/b", "depth", "built"), row("fork:y/b", "evidence", "e")], self.tmp)
+        forks.append([row("incident:i", "says", "broke"), row("incident:i", "decision", "fork:x")], self.tmp)
+        forks.append([row("incident:i", "decision", "fork:y", "2026-12-08T11:00Z")], self.tmp)
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
+
+    def test_k8_any_link_counts(self):
+        self.opened()
+        self.option("a", "built", evidence="e")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.cli("open", "y", "--ask", "Other?", "--by", "claude/t", "--at", AT)
+        forks.append([row("fork:y/a", "label", "A"), row("fork:y/a", "depth", "built"), row("fork:y/a", "evidence", "e"),
+                      row("fork:y/b", "label", "B"), row("fork:y/b", "depth", "built"), row("fork:y/b", "evidence", "e")], self.tmp)
+        forks.append([row("incident:i", "says", "broke"), row("incident:i", "decision", "fork:y")], self.tmp)
+        self.assertNotIn("K8", {f["check"] for f in self.flags()[1]})
         forks.append([row("incident:i", "decision", "fork:x", "2026-12-08T11:00Z")], self.tmp)
-        self.assertIn(("K8", "incident:i"), self.ids(self.flags("2026-12-08T12:00Z")[1]))
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
+
+    def test_k8_stakes_downgrade_does_not_clear(self):
+        rows = forks.read_csv(os.path.join(self.tmp, "checks.csv"))
+        self.checks = [dict(r, stakes="costly|irreversible") if r["id"] == "K8" else r for r in rows]
+        self.opened(stakes="costly")
+        self.option("a", "built", evidence="e")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        forks.append([row("incident:i", "says", "broke"), row("incident:i", "decision", "fork:x")], self.tmp)
+        forks.append([row("fork:x", "stakes", "reversible", "2026-12-08T11:00Z")], self.tmp)
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
+
+    def test_k8_uses_choice_not_later_trials(self):
+        self.opened()
+        self.option("a", "built", evidence="e")
+        self.option("b", "named")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        forks.append([row("fork:x/b", "depth", "tried", "2026-12-08T10:30Z")], self.tmp)
+        forks.append([row("incident:i", "says", "broke", "2026-12-08T11:00Z"), row("incident:i", "decision", "fork:x", "2026-12-08T11:00Z")], self.tmp)
+        self.assertIn(("K8", "incident:i"), self.ids(self.flags()[1]))
 
     def test_k6_mixed_precision(self):
         self.opened()
@@ -413,20 +517,53 @@ class HistoryTest(Helpers):
 
     def test_k7_late_different_pick_does_not_clear(self):
         self.good("irreversible")
-        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([*pick("b", "2026-12-08T12:00Z")], self.tmp)
         self.assertIn(("K7", "fork:x"), self.ids(self.flags()[1]))
 
     def test_k7_late_matching_pick_does_not_clear(self):
         self.good("irreversible")
-        forks.append([row("fork:x", "human_pick", "a", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([*pick("a", "2026-12-08T12:00Z")], self.tmp)
         self.assertIn(("K7", "fork:x"), self.ids(self.flags()[1]))
 
     def test_k7_pick_first_is_clean(self):
+        self.signed_ok()
         self.opened(stakes="irreversible")
         self.option("a", "built", evidence="e")
         self.option("b", "tried", "saved", evidence="e", revisit_if="r")
-        forks.append([row("fork:x", "human_pick", "a", by="will"), row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
-        self.assertEqual(self.flags()[1], [])
+        forks.append([*pick("a", receipt="approval:t"), row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        self.log = forks.load_log(self.tmp)
+        self.assertEqual(forks.run_checks(self.log, self.depths, self.checks, AT, receipts=forks.load_receipts(self.tmp)), [])
+
+    def test_same_time_rows_after_choice_dont_rewrite(self):
+        """Codex 2: rows appended later with the same time (02:00Z vs 02:00:00Z) must not change the past."""
+        self.opened(stakes="irreversible")
+        self.option("a", "built", evidence="e", at="2026-12-08T02:00Z")
+        forks.append([row("fork:x", "chose", "a", "2026-12-08T02:00Z"), row("fork:x", "why", "w", "2026-12-08T02:00Z")], self.tmp)
+        self.option("b", "built", evidence="e", at="2026-12-08T02:00:00Z")
+        forks.append(pick("a", "2026-12-08T02:00:00Z", "approval:t"), self.tmp)
+        ids = self.ids(self.flags()[1])
+        for k in ("K1", "K2", "K7", "K6"):
+            self.assertIn((k, "fork:x" if k != "K6" else "fork:x/b"), ids, k)
+
+    def test_stakes_downgrade_keeps_k2_and_k7(self):
+        self.opened(stakes="irreversible")
+        self.option("a", "built", evidence="e")
+        self.option("b", "named")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        forks.append([row("fork:x", "stakes", "reversible", "2026-12-08T11:00Z")], self.tmp)
+        ids = self.ids(self.flags()[1])
+        self.assertIn(("K2", "fork:x"), ids)
+        self.assertIn(("K7", "fork:x"), ids)
+
+    def test_late_pick_and_repeat_choice_keep_k7(self):
+        self.signed_ok()
+        self.opened(stakes="irreversible")
+        self.option("a", "built", evidence="e")
+        self.option("b", "built", evidence="e")
+        forks.append([row("fork:x", "chose", "a"), row("fork:x", "why", "w")], self.tmp)
+        forks.append([*pick("a", "2026-12-08T11:00Z", "approval:t"), row("fork:x", "chose", "a", "2026-12-08T11:00Z"),
+                      row("fork:x", "why", "again", "2026-12-08T11:00Z")], self.tmp)
+        self.assertEqual(len(self.k7()), 1)
 
 
 class AnalysisTest(Helpers):
@@ -435,25 +572,70 @@ class AnalysisTest(Helpers):
         self.option("a", "built", evidence="e", at="2026-12-08T10:00Z")
         self.option("b", "named", at="2026-12-08T10:00Z")
         forks.append([row("fork:x", "chose", "a", "2026-12-08T10:00Z"), row("fork:x", "why", "w", "2026-12-08T10:00Z")], self.tmp)
-        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([*pick("b", "2026-12-08T12:00Z")], self.tmp)
         forks.append([row("fork:x/b", "depth", "tried", "2026-12-08T13:00Z")], self.tmp)
         st, fl = self.flags()
         a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps"], a["swaps_ready"], a["swaps_not_ready"]), (["x"], [], ["x"]))
 
-    def test_option_written_with_pick_is_not_ready(self):
+    def test_order_not_time_decides_ready(self):
+        """An option appended in an earlier row than the pick was on the table, even with the same time."""
         self.good()
         self.option("c", "built", at="2026-12-08T12:00Z", evidence="e")
-        forks.append([row("fork:x", "human_pick", "c", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([*pick("c", "2026-12-08T12:00Z")], self.tmp)
         st, fl = self.flags()
         a = forks.analyse(st, self.depths, fl, self.log)
-        self.assertEqual((a["swaps"], a["swaps_not_ready"]), (["x"], ["x"]))
+        self.assertEqual((a["swaps"], a["swaps_ready"]), (["x"], ["x"]))
+
+    def test_option_in_pick_batch_after_pick_not_ready(self):
+        self.good()
+        forks.append([*pick("b", "2026-12-08T12:00Z")[:2], row("fork:x/c", "label", "C", "2026-12-08T12:00Z")], self.tmp)
+        forks.append([row("fork:x", "human_pick", "c", "2026-12-08T12:00Z"), row("fork:x/c", "depth", "built", "2026-12-08T12:00Z")], self.tmp)
+        st, fl = self.flags()
+        self.assertEqual(forks.analyse(st, self.depths, fl, self.log)["swaps_not_ready"], ["x"])
+
+    def test_pick_batch_row_order(self):
+        """Within one batch: the option row written before the pick row was on the table; strict means the pick row
+        itself and anything after it don't count."""
+        self.good()
+        forks.append([*pick("b", "2026-12-08T12:00Z")[:2], row("fork:x/c", "label", "C", "2026-12-08T12:00Z"),
+                      row("fork:x/c", "depth", "built", "2026-12-08T12:00Z"), row("fork:x/c", "evidence", "e", "2026-12-08T12:00Z"),
+                      row("fork:x", "human_pick", "c", "2026-12-08T12:00Z")], self.tmp)
+        st, fl = self.flags()
+        self.assertEqual(forks.analyse(st, self.depths, fl, self.log)["swaps_ready"], ["x"])
+        log = forks.load_log(self.tmp)
+        i = len(log) - 1
+        self.assertNotIn("human_pick", forks.upto(log, i, strict=True)["decisions"]["x"])
+        self.assertIn("human_pick", forks.upto(log, i)["decisions"]["x"])
+
+    def test_backdated_trial_after_pick_not_ready(self):
+        self.good()
+        self.option("c", "named", at="2026-12-08T10:00Z")
+        forks.append(pick("c", "2026-12-08T12:00Z"), self.tmp)
+        forks.append([row("fork:x/c", "depth", "built", "2026-12-08T09:00Z"), row("fork:x/c", "evidence", "e", "2026-12-08T09:00Z")], self.tmp)
+        st, fl = self.flags()
+        self.assertEqual(forks.analyse(st, self.depths, fl, self.log)["swaps_not_ready"], ["x"])
+
+    def test_same_time_rechoice_after_pick_keeps_swap(self):
+        self.good()
+        forks.append(pick("b", "2026-12-08T12:00Z"), self.tmp)
+        forks.append([row("fork:x", "chose", "b", "2026-12-08T12:00:00Z")], self.tmp)
+        st, fl = self.flags()
+        self.assertEqual(forks.analyse(st, self.depths, fl, self.log)["swaps"], ["x"])
+
+    def test_origin_changed_after_pick_keeps_readiness(self):
+        self.good()
+        forks.append(pick("b", "2026-12-08T12:00Z"), self.tmp)
+        forks.append([row("fork:x", "origin", "reconstructed", "2026-12-08T13:00Z")], self.tmp)
+        st, fl = self.flags()
+        a = forks.analyse(st, self.depths, fl, self.log)
+        self.assertEqual((a["swaps_ready"], a["swaps_unknown"]), (["x"], []))
 
     def test_choice_after_pick_is_not_a_swap(self):
         self.opened()
         self.option("a", at="2026-12-08T10:00Z")
         self.option("b", at="2026-12-08T10:00Z")
-        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T11:00Z", "will")], self.tmp)
+        forks.append([*pick("b", "2026-12-08T11:00Z")], self.tmp)
         forks.append([row("fork:x", "chose", "a", "2026-12-08T12:00Z")], self.tmp)
         st, fl = self.flags()
         a = forks.analyse(st, self.depths, fl, self.log)
@@ -461,21 +643,21 @@ class AnalysisTest(Helpers):
 
     def test_later_rechoice_keeps_the_swap(self):
         self.good()
-        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([*pick("b", "2026-12-08T12:00Z")], self.tmp)
         forks.append([row("fork:x", "chose", "b", "2026-12-08T13:00Z")], self.tmp)
         st, fl = self.flags()
         self.assertEqual(forks.analyse(st, self.depths, fl, self.log)["swaps"], ["x"])
 
     def test_reconstructed_readiness_unknown(self):
         self.good()
-        forks.append([row("fork:x", "origin", "reconstructed"), row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([row("fork:x", "origin", "reconstructed"), *pick("b", "2026-12-08T12:00Z")], self.tmp)
         st, fl = self.flags()
         a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps_ready"], a["swaps_unknown"]), ([], ["x"]))
 
     def test_swap_and_ready(self):
         self.good()
-        forks.append([row("fork:x", "human_pick", "b", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([*pick("b", "2026-12-08T12:00Z")], self.tmp)
         st, fl = self.flags()
         a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps"], a["swaps_ready"], a["swap_rate"]), (["x"], ["x"], 1.0))
@@ -484,14 +666,14 @@ class AnalysisTest(Helpers):
     def test_swap_not_ready_when_added_with_pick(self):
         self.good()
         self.option("c", "named", at="2026-12-08T12:00Z")
-        forks.append([row("fork:x", "human_pick", "c", "2026-12-08T12:00Z", "will")], self.tmp)
+        forks.append([*pick("c", "2026-12-08T12:00Z")], self.tmp)
         st, fl = self.flags()
         a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps"], a["swaps_ready"]), (["x"], []))
 
     def test_agree_is_not_swap(self):
         self.good()
-        forks.append([row("fork:x", "human_pick", "a", by="will")], self.tmp)
+        forks.append([*pick("a")], self.tmp)
         st, fl = self.flags()
         a = forks.analyse(st, self.depths, fl, self.log)
         self.assertEqual((a["swaps"], a["swap_rate"]), ([], 0.0))

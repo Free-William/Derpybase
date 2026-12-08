@@ -66,12 +66,15 @@ for (const [table, edit, says, name] of [
     ['2026-12-08T01:00:10Z', 'will', 'x1', 'answer', 'Yes'], ['2026-12-08T01:00:11Z', 'claude', 'x1', 'needs', 'will'], ['2026-12-08T01:00:12Z', 'claude', 'x1', 'answer', 'Yes'],
     ['2026-12-08T01:00:13Z', 'antigravity', 'x1', 'status', 'checked'], ['2026-12-08T01:00:14Z', 'antigravity', 'x1', 'status', 'dropped'], ['2026-12-08T01:00:15Z', 'will', 'x1', 'note', 'enough'],
     ['2026-12-08T01:00:16Z', 'will', 'x1', 'status', 'dropped'], ['2026-12-08T01:00:17Z', 'will', 'x1', 'step', 'a'], ['2026-12-08T01:00:18Z', 'will', 'x1', 'stepdone', 'a'], ['2026-12-08T01:00:19Z', 'will', 'x1', 'stepdone', '-a'],
+    ['2026-12-08T01:00:20Z', 'will', 'x2', 'title', 'Released'], ['2026-12-08T01:00:20Z', 'will', 'x2', 'area', 'team'], ['2026-12-08T01:00:20Z', 'will', 'x2', 'status', 'open'],
+    ['2026-12-08T01:00:21Z', 'claude', 'x2', 'status', 'claimed'], ['2026-12-08T01:00:22Z', 'claude', 'x2', 'status', 'open'], ['2026-12-08T01:00:23Z', 'codex', 'x2', 'status', 'claimed'], ['2026-12-08T01:00:24Z', 'codex', 'x2', 'status', 'running'],
   ];
   const dir = tmpRows('log', s => s + tricky.map(r => r.join(',')).join('\n') + '\n');
   const pyT = JSON.parse(py(['fold', '--json'], {TASKS_ROWS: dir}).stdout);
-  const jsT = await p.evaluate(rows => { const f = TASKS.fold(TASKS.rows().concat(rows.map(r => ({at: r[0], by: r[1], item: r[2], attr: r[3], value: r[4]})))); return {x1: f.items.x1, held: f.held}; }, tricky);
+  const jsT = await p.evaluate(rows => { const f = TASKS.fold(TASKS.rows().concat(rows.map(r => ({at: r[0], by: r[1], item: r[2], attr: r[3], value: r[4]})))); return {x1: f.items.x1, x2: f.items.x2, held: f.held}; }, tricky);
   ok(JSON.stringify(pyT.held.map(h => h.why)) === JSON.stringify(jsT.held.map(h => h.why)) && pyT.held.length >= 8, 'held rows and their reasons match on a tricky log', [pyT.held.map(h => h.why), jsT.held.map(h => h.why)]);
   ok(keys.every(k => JSON.stringify(pyT.items.x1[k] ?? null) === JSON.stringify(jsT.x1[k] ?? null)) && jsT.x1.status === 'dropped' && jsT.x1.stepdone.length === 0, 'the tricky item ends the same in both', jsT.x1);
+  ok(keys.every(k => JSON.stringify(pyT.items.x2[k] ?? null) === JSON.stringify(jsT.x2[k] ?? null)) && jsT.x2.owner === 'codex' && jsT.x2.status === 'running', 'a released claim passes to the next claimant in both folds', [pyT.items.x2.owner, jsT.x2.owner]);
 
   // ---- 2. Needs you: the real asks, answered with one row
   const n0 = await p.$$eval('.ask', a => a.length);

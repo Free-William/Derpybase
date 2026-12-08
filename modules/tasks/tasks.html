@@ -394,6 +394,7 @@ function fold(log){
       if (!why){
         if ((v === 'claimed' || v === 'running') && !it.owner) it.owner = who;
         if (v === 'running' && cur === 'done') it.result = '';
+        if (v === 'open') it.owner = '';
         it.status = v;
         if (v === 'checked' || v === 'dropped') it.closed = r.at; else delete it.closed;
       }

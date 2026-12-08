@@ -131,6 +131,8 @@ def fold(T):
                     it['owner'] = by
                 if v == 'running' and cur == 'done':
                     it['result'] = ''
+                if v == 'open':
+                    it['owner'] = ''            # a released claim is up for grabs again, with nobody holding it
                 it['status'] = v
                 if v in ('checked', 'dropped'):
                     it['closed'] = r['at']

@@ -25,6 +25,7 @@ MUTANTS = [
     ("if v.startswith('-'):", "if False:"),
     ("elif v not in it[a]:", "else:"),
     ("m['from'] in (cur, '*')", "m['from'] == cur"),
+    ("                if v == 'open':\n", "                if False:\n"),
 ]
 caught = 0
 for old, new in MUTANTS:

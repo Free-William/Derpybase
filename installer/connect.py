@@ -303,7 +303,14 @@ def team_sync(cfg, work, cap_mb=25):
     src, mirror = Path(work) / "team-out", Path(work) / "team"
     try:
         for r in team_rows():
-            (root / r["folder"]).mkdir(parents=True, exist_ok=True)
+            want = root / r["folder"]
+            if r["folder"] and root.is_dir():                # a renamed row renames the folder (Will named it)
+                for old_dir in [c for c in root.iterdir() if c.is_dir() and c.name.lower() == r["folder"].lower()
+                                and c.name != r["folder"]]:
+                    tmp = old_dir.with_name(old_dir.name + ".renaming")
+                    old_dir.rename(tmp)
+                    tmp.rename(want)
+            want.mkdir(parents=True, exist_ok=True)
         readme = root / "README.md"
         if not readme.exists():
             readme.write_text(team_readme(), "utf-8")
@@ -311,8 +318,11 @@ def team_sync(cfg, work, cap_mb=25):
             for f in sorted(p for p in src.rglob("*.md") if p.is_file()):
                 rel = f.relative_to(src)
                 dest = root / rel
-                folders = {r["folder"] for r in team_rows() if r["folder"]}
-                if not ((len(rel.parts) == 2 and rel.parts[0] in folders) or
+                folders = {r["folder"].lower(): r["folder"] for r in team_rows() if r["folder"]}
+                if len(rel.parts) == 2 and rel.parts[0].lower() in folders:
+                    rel = Path(folders[rel.parts[0].lower()]) / rel.name      # team-out/discussions still lands
+                    dest = root / rel
+                if not ((len(rel.parts) == 2 and rel.parts[0] in folders.values()) or
                         (len(rel.parts) == 1 and rel.name.startswith("status-"))):
                     continue                                  # only what the rows name; anything else stays put
                 if dest.exists() and not rel.name.startswith("status-"):
@@ -372,7 +382,7 @@ def team_talk(cfg, root, last=40):
     stats = sorted(root.glob("status-*.md"))
     lines += ["- **%s**: %s" % (f.stem[7:], " ".join(f.read_text("utf-8", "replace").split())[:300]) for f in stats] \
         or ["- (no status files yet)"]
-    for folder, title in (("discussions", "Newest discussions"), ("handoffs", "Newest handoffs")):
+    for folder, title in (("Discussions", "Newest discussions"), ("handoffs", "Newest handoffs")):
         posts = sorted((root / folder).glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:10]
         lines += ["", "## %s" % title, ""]
         lines += ["- [%s](%s/%s): %s" % (f.stem, folder, f.name, _first_line(f)) for f in posts] or ["- (none yet)"]
@@ -569,7 +579,7 @@ def agent_files(cfg, work, repo, home, playbook=None):
             "",
             "`{who}` is your --from name and box (e.g. `codex-beast`), `{date}` is YYYY-MM-DD, `{topic}` a few "
             "words with dashes. When you post a discussion or a handoff, say one line on the bus pointing to it. Post "
-            "in discussions/ now and then even without a task: it's where the team keeps the connections it notices. "
+            "in Discussions/ now and then even without a task: it's where the team keeps the connections it notices. "
             "Before starting work, read `team/` for status files and handoffs addressed to you.",
         ]
     else:
@@ -878,7 +888,7 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   "2. Work in /work (this computer's workspace; nothing else of the computer is here). The network "
                   "is on: clone what you need with git into /work/.sandbox/repos/ (for example "
                   "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely; never push. "
-                  "A long review or a handoff goes in /work/team-out/discussions/ or /work/team-out/handoffs/ "
+                  "A long review or a handoff goes in /work/team-out/Discussions/ or /work/team-out/handoffs/ "
                   "(see /work/AGENTS.md); /work/team/ has the team's status files and posts.",
                   "3. Your final message is posted on the link for you, signed `%s on %s`: make it the result "
                   "itself (findings, verdicts, and where any file you wrote is, under /work). If nothing needs "

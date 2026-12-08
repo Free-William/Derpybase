@@ -1370,7 +1370,8 @@ def voices_try(cfg, community, duty, ask=None, ram=None, installed=False, log=pr
     for r in V.fitting(sp[community]["rungs"], ram, installed):
         t0 = time.time()
         try:
-            text = V.clean((ask or V.chat)(r["model"], V.messages(d, job, r, cfg.get("link_name", ""))), d["rules"])
+            text = V.guarded(ask or V.chat, r["model"], V.messages(d, job, r, cfg.get("link_name", "")), d, log,
+                             "%s/%s" % (community, duty))
             return r["model"], time.time() - t0, text
         except Exception as e:
             log("voices: %s failed after %.0f s: %s" % (r["model"], time.time() - t0, e))

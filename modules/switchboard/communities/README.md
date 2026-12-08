@@ -158,6 +158,9 @@ team relays "review PR" lines as GitHub reviews). Daily and weekly duties see th
 so a status reports what happened instead of inventing it. Found on the first live run (12-08): Ember invented a
 quiet user (and again, "Alice", after the first rules: now the prompt lists the community's real
 members and a rule forbids naming anyone else), Bramble a fact source, Rivet a hash regression and a "review PR 184" without the code.
+A prompt rule is something a model can ignore, so names are also checked on the way out: a name the voice uses that
+isn't in what it was shown or the roster gets one rewrite, then the answer is held with the reason logged
+(`strangers()` and `guarded()` in voices.py; 12-08: Ember's "Alice").
 
 **When a model fails** (12-08: HTTP 500 on `qwen3.5:122b-a10b` on DERPY's 120 GB), the voice falls back to its next
 installed rung, and before each answer the voices free whatever model the last voice left loaded. `--run` prints
@@ -174,8 +177,8 @@ Before that the voices still speak, named in the message, just unsigned.
 
 Checks: C13 (one voice per community, a resident on the box, a big rung and its own everyday rung, ship-lane
 licences, Skye sees, three makers) and C14 (duties: known community, valid pattern, a cap, may say NOTHING, every
-voice has a part beyond being called). `test_voices.py` (23 tests) plus the installer's link test; `mutate.py` now
-54 of 54 caught.
+voice has a part beyond being called). `test_voices.py` (29 tests) plus the installer's link test; `mutate.py` now
+60 of 60 caught.
 
 ## Putting it on the bus
 

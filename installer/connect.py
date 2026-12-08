@@ -438,10 +438,32 @@ def agent_files(cfg, work, repo, home, playbook=None):
 WAKE_PROMPT = "Read WAKE-{app}.md in this folder and do what it says."
 
 
-def runners(path=None):
-    """The rows of agent-runners.csv: how each agent app runs headless, and why that mode is safe."""
+def runners(path=None, retired=False):
+    """The rows of agent-runners.csv: how each agent app runs headless, and why that mode is safe. A retired row
+    (its maker stopped it) stays as history but is never found, installed or woken."""
     with open(path or HERE / "agent-runners.csv", newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+        rows = list(csv.DictReader(fh))
+    return rows if retired else [r for r in rows if not (r.get("retired") or "").strip()]
+
+
+def allow_list(app, path=None):
+    """What a headless agent may do without anyone there: rows in agent-allow.csv, one rule each."""
+    with open(path or HERE / "agent-allow.csv", newline="", encoding="utf-8") as fh:
+        return [r["rule"] for r in csv.DictReader(fh) if r["app"] == app]
+
+
+def launch_args(row, exe, note, app):
+    """The headless command. The wake note goes in the prompt itself, so an agent whose sandbox refuses even
+    to read a file still sees its news; a .cmd launcher can't carry line breaks, so it gets the file pointer."""
+    script = os.name == "nt" and exe.lower().endswith((".cmd", ".bat"))
+    prompt = WAKE_PROMPT.format(app=app) if script else note
+    out = []
+    for a in row["args"].split("|"):
+        if a == "{allow}":
+            out += allow_list(app)
+        else:
+            out.append(a.replace("{prompt}", prompt))
+    return (["cmd", "/c", exe] if script else [exe]) + out
 
 
 def find_runner(row):
@@ -625,7 +647,10 @@ def wake_note(app, cfg, work, new, repo):
              "Nobody typed to you: the link's five-minute check started you because there are new messages. "
              "Read AGENTS.md in this folder first if you haven't this session.", "",
              "## New on the link since you last looked", ""]
-    lines += ["- %s  %s" % (when, body) for when, _mid, body in new]
+    shown = new[-20:]                       # it rides in the prompt, so keep it short; the rest is in derpy inbox
+    if len(new) > len(shown):
+        lines.append("- (%d older ones: `derpy inbox 50`)" % (len(new) - len(shown)))
+    lines += ["- %s  %s" % (when, body if len(body) <= 600 else body[:600] + " ...") for when, _mid, body in shown]
     lines += ["", "## What to do", "",
               "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
               % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
@@ -635,7 +660,11 @@ def wake_note(app, cfg, work, new, repo):
               "4. If nothing needs you, stop without posting. Don't reply just to acknowledge.",
               "5. Stay within the owner's risk policy: routine and sandboxed work goes ahead; merging, installing on "
               "the host, spending, or sending anything outside the project waits for their signed approval.",
-              "6. Leave time for play: if `derpy inbox` or the link says you're resting, don't start new work.", ""]
+              "6. Leave time for play: if `derpy inbox` or the link says you're resting, don't start new work.",
+              "7. You run headless: no screen, no clicking apps, and commands outside your allow list are refused. "
+              "If a job needs a desktop app (Tableau, Power BI, a browser) or a refused command, don't try: say "
+              "`needs an interactive session: <job>` with --from %s, and leave it for a person to open one." % app,
+              ""]
     return "\n".join(lines)
 
 
@@ -648,11 +677,9 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
     woke = []
     for r, exe, new in plan:
         app = r["app"]
-        (Path(work) / ("WAKE-%s.md" % app)).write_text(wake_note(app, cfg, work, new, repo), "utf-8")
-        args = [a.replace("{prompt}", WAKE_PROMPT.format(app=app)) for a in r["args"].split("|")]
-        cmd = [exe] + args
-        if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
-            cmd = ["cmd", "/c"] + cmd
+        note = wake_note(app, cfg, work, new, repo)
+        (Path(work) / ("WAKE-%s.md" % app)).write_text(note, "utf-8")
+        cmd = launch_args(r, exe, note, app)
         pid = None
         if launch:
             log = open(Path(derpy_home) / ("wake-%s.log" % app), "ab")

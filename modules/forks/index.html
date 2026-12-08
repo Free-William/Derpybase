@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision forks</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--mute:#5d6576;--line:#d9dce3;--chosen:#1f6feb;--saved:#b7791f;--data:#8a93a6;--drop:#c3c8d2;--human:#0e9f9a;--warn:#c2410c;--info:#6b7280;--err:#b91c1c;--focus:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--ink:#e8ebf2;--mute:#a3abbd;--line:#2c3342;--chosen:#6aa5ff;--saved:#f2b84b;--data:#7d879b;--drop:#4a5263;--human:#3dd6cf;--warn:#fb923c;--info:#9ca3af;--err:#f87171;--focus:#c4b5fd}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 24px 8px;max-width:1080px;margin:auto}
+h1{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
+.lede{margin:0;color:var(--mute);max-width:720px}
+main{max-width:1080px;margin:auto;padding:8px 24px 48px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+.chip:hover{border-color:var(--chosen);transform:translateY(-1px)}
+.chip:active{transform:translateY(1px) scale(.98)}
+.chip[aria-pressed=true]{background:var(--chosen);border-color:var(--chosen);color:#fff}
+.chip .n{opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px;transition:border-color .2s ease,box-shadow .2s ease}
+.card:hover{border-color:color-mix(in srgb,var(--chosen) 45%,var(--line));box-shadow:0 4px 18px rgb(0 0 0 / .06)}
+.card h2{font-size:17px;margin:0 0 2px}
+.meta{color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px}
+.pill{border-radius:6px;padding:0 6px;font-size:12px;border:1px solid var(--line)}
+.pill.irreversible{border-color:var(--err);color:var(--err)}.pill.costly{border-color:var(--warn);color:var(--warn)}
+.pill.swap{background:var(--human);color:#06302e;border-color:var(--human);font-weight:600}
+.pill.recon{border-style:dashed}
+svg.fork{width:100%;height:auto;display:block;margin:6px 0 2px;overflow:visible}
+.branch{fill:none;stroke-linecap:round}
+.opt{cursor:pointer}
+.opt text{font-size:13px;fill:var(--ink)}
+.opt .sub{font-size:11px;fill:var(--mute)}
+.opt:hover .branch,.opt:focus .branch{stroke-width:7}
+.opt:focus{outline:none}
+.opt:focus text{text-decoration:underline}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.detail{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:14px;display:none}
+.detail.on{display:block;animation:rise .18s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-3px)}}
+.detail dt{color:var(--mute);font-size:12px;margin-top:4px}
+.detail dd{margin:0}
+.why{font-size:14px;margin:4px 0 0}
+.why b{color:var(--mute);font-weight:600}
+.flags{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+.flags li{padding:3px 0 3px 22px;position:relative}
+.flags li::before{content:"";position:absolute;left:4px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--info)}
+.flags li.warn::before{background:var(--warn)}.flags li.error::before{background:var(--err)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:13px;margin-bottom:12px}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;margin-right:5px;border-radius:2px}
+.empty{color:var(--mute);padding:24px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#caption{position:fixed;bottom:14px;right:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--mute);opacity:0;transition:opacity .2s}
+#caption.on{opacity:1}
+footer{color:var(--mute);font-size:13px;max-width:1080px;margin:auto;padding:0 24px 32px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Decision forks</h1>
+  <p class="lede">The options we looked at before running with one: how far each was tried, which one we ran with, and which are saved in case a person prefers them. Every line here is a row in <code>rows/log.csv</code>; the flags come from <code>rows/checks.csv</code>.</p>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="border-color:var(--chosen)"></i>ran with</span>
+    <span><i style="border-color:var(--saved);border-top-style:dashed"></i>saved for later</span>
+    <span><i style="border-color:var(--data)"></i>didn't pan out (good data)</span>
+    <span><i style="border-color:var(--drop);border-top-style:dotted"></i>dropped or only named</span>
+    <span><i style="border-color:var(--human)"></i>a person's pick</span>
+    <span>Branch length = how far it was explored</span>
+  </div>
+  <div class="bar" role="toolbar" aria-label="Filter decisions" id="bar"></div>
+  <section id="list" aria-live="polite"></section>
+</main>
+<footer>Made with <code>python forks.py build</code>. Sound is off until you press ♪ or <kbd>M</kbd>.</footer>
+<div id="caption" role="status" aria-live="polite"></div>
+<script>
+const DATA = {"analysis": {"avg_options": 2.25, "by_stakes": {"costly": {"decisions": 3, "picked": 3, "swaps": 1}, "reversible": {"decisions": 5, "picked": 2, "swaps": 1}}, "decisions": 8, "depth_mix": {"built": 5, "named": 4, "shipped": 4, "sketched": 4, "tried": 1}, "explored": 10, "flags": {"error": 0, "info": 2, "warn": 3}, "human_picks": 5, "incidents": 0, "incidents_single_path": [], "options": 18, "reconstructed": 5, "saved_waiting": [{"item": "fork:sankey-at-launch/ship", "label": "Ship it in the launch", "revisit_if": "Retry after launch toward the perfect version (Will 12-05)."}, {"item": "fork:community-count/mend-separate", "label": "Keep Mend as its own community", "revisit_if": "Once each Self's storage and data distinctness is known, if Mend's craft stays distinct from Lantern's."}, {"item": "fork:forks-checks/expr", "label": "A small expression language in the check rows", "revisit_if": "When a third check comes up that no existing kind can express."}, {"item": "fork:forks-page-fold/js-fold", "label": "Second fold in JavaScript, tested equal (as Tasks does)", "revisit_if": "When the page should take new rows itself (open, add an option, prefer) from the browser."}], "single_path": [], "swap_rate": 0.4, "swaps": ["beat-toy-name", "sankey-at-launch"], "swaps_ready": []}, "checks": [{"id": "K1", "kind": "min_options", "n": "2", "says": "Only one option was on the table.", "severity": "warn", "stakes": "reversible|costly|irreversible", "why": "A single path is where root cause work most often finds the other options weren't considered."}, {"id": "K2", "kind": "min_explored", "n": "2", "says": "Fewer than two options were actually tried.", "severity": "warn", "stakes": "costly|irreversible", "why": "For a choice that is hard to undo, two quick tries cost little next to a wrong turn."}, {"id": "K3", "kind": "chose_needs_why", "n": "", "says": "Chosen without a why.", "severity": "warn", "stakes": "reversible|costly|irreversible", "why": "A person looking back can't weigh the pick without the reason."}, {"id": "K4", "kind": "saved_needs_revisit_if", "n": "", "says": "A saved option says nothing about when it would win.", "severity": "warn", "stakes": "reversible|costly|irreversible", "why": "Saving an option is only useful if someone can tell when to reach for it."}, {"id": "K5", "kind": "saved_needs_evidence", "n": "", "says": "A tried or built option has nowhere to find it again.", "severity": "warn", "stakes": "reversible|costly|irreversible", "why": "An explored option without a branch, commit or file is lost the moment the thread ends."}, {"id": "K6", "kind": "option_after_choice", "n": "", "says": "An option was added after the choice was made.", "severity": "info", "stakes": "reversible|costly|irreversible", "why": "Late alternatives often mean they only came up once something went wrong; worth a look in root cause analysis."}, {"id": "K7", "kind": "irreversible_needs_human", "n": "", "says": "An irreversible choice has no human pick.", "severity": "warn", "stakes": "irreversible", "why": "Our human decides what can't be undone."}, {"id": "K8", "kind": "incident_single_path", "n": "2", "says": "An incident traces to a decision with fewer than two explored options.", "severity": "warn", "stakes": "reversible|costly|irreversible", "why": "This is the pattern the forks exist to catch: a problem from a road nobody compared."}, {"id": "K9", "kind": "open_too_long", "n": "48", "says": "Still open after this many hours.", "severity": "info", "stakes": "reversible|costly|irreversible", "why": "An open fork is fine for a while; a forgotten one blocks nothing but helps nobody."}, {"id": "K10", "kind": "chose_is_option", "n": "", "says": "The chosen or human-picked option isn't an option of this decision.", "severity": "error", "stakes": "reversible|costly|irreversible", "why": "A pick must point at something that was on the table."}], "decisions": {"beast-bus-path": {"_first": {"area": "2026-12-04T18:00Z", "ask": "2026-12-04T18:00Z", "chose": "2026-12-04T19:00Z", "human_pick": "2026-12-04T19:00Z", "human_why": "2026-12-04T19:00Z", "origin": "2026-12-04T18:00Z", "stakes": "2026-12-04T18:00Z", "status": "2026-12-04T18:00Z", "where": "2026-12-04T18:00Z", "why": "2026-12-04T19:00Z"}, "area": "switchboard", "ask": "How does BEAST (Windows) reach the switchboard bus folder?", "by": "claude/decision-forks", "chose": "drive-app", "human_by": "will", "human_pick": "drive-app", "human_why": "Asked why not the regular Drive app.", "id": "beast-bus-path", "opened": "2026-12-04T18:00Z", "options": {"drive-app": {"_first": {"depth": "2026-12-04T18:00Z", "evidence": "2026-12-04T18:00Z", "label": "2026-12-04T18:00Z", "result": "2026-12-04T18:00Z", "verdict": "2026-12-04T19:00Z"}, "added": "2026-12-04T18:00Z", "by": "claude/decision-forks", "depth": "shipped", "evidence": ["commit:ca37662"], "id": "drive-app", "label": "Google Drive desktop app's synced folder as --bus", "result": "Files carry their own order, so any folder copy folds the same.", "verdict": "chosen"}, "rclone": {"_first": {"depth": "2026-12-04T18:00Z", "label": "2026-12-04T18:00Z", "result": "2026-12-04T18:00Z", "verdict": "2026-12-04T18:00Z"}, "added": "2026-12-04T18:00Z", "by": "claude/decision-forks", "depth": "sketched", "id": "rclone", "label": "rclone mount of the Drive folder", "result": "Works on the Linux sandbox; rclone isn't on BEAST.", "verdict": "data"}}, "origin": "reconstructed", "stakes": "reversible", "status": "chosen", "where": ["commit:ca37662"], "why": "Already installed on BEAST; the fold doesn't care how the folder is synced."}, "beat-toy-name": {"_first": {"area": "2026-12-06T20:00Z", "ask": "2026-12-06T20:00Z", "chose": "2026-12-06T20:01Z", "human_pick": "2026-12-07T08:00Z", "human_why": "2026-12-07T08:00Z", "origin": "2026-12-06T20:00Z", "stakes": "2026-12-06T20:00Z", "status": "2026-12-06T20:00Z", "where": "2026-12-06T20:00Z", "why": "2026-12-06T20:01Z"}, "area": "groovy", "ask": "What do we call the beat-making toy made of rows?", "by": "claude/decision-forks", "chose": "rowdy", "human_by": "will", "human_pick": "groovy", "human_why": "Renamed Rowdy to Groovy and dropped Loft.", "id": "beat-toy-name", "opened": "2026-12-06T20:00Z", "options": {"groovy": {"_first": {"depth": "2026-12-07T08:00Z", "evidence": "2026-12-07T08:00Z", "label": "2026-12-07T08:00Z", "verdict": "2026-12-07T08:00Z"}, "added": "2026-12-07T08:00Z", "by": "claude/decision-forks", "depth": "shipped", "evidence": ["pr:132"], "id": "groovy", "label": "Groovy (studio is just Groovy, no Loft)", "verdict": "chosen"}, "rowdy": {"_first": {"depth": "2026-12-06T20:00Z", "evidence": "2026-12-06T20:00Z", "label": "2026-12-06T20:00Z", "result": "2026-12-06T20:00Z", "verdict": "2026-12-06T20:00Z"}, "added": "2026-12-06T20:00Z", "by": "claude/decision-forks", "depth": "shipped", "evidence": ["pr:106", "pr:129"], "id": "rowdy", "label": "Rowdy (and Rowdy Loft for the studio)", "result": "Shipped and used in clips; the name read louder than the toy feels.", "verdict": "data"}}, "origin": "reconstructed", "stakes": "reversible", "status": "closed", "where": ["pr:106", "pr:132"], "why": "The first name the building thread proposed; nobody compared names."}, "community-count": {"_first": {"area": "2026-12-03T22:00Z", "ask": "2026-12-03T22:00Z", "chose": "2026-12-03T22:10Z", "human_pick": "2026-12-03T22:10Z", "human_why": "2026-12-03T22:10Z", "origin": "2026-12-03T22:00Z", "stakes": "2026-12-03T22:00Z", "status": "2026-12-03T22:00Z", "where": "2026-12-03T22:00Z", "why": "2026-12-03T22:10Z"}, "area": "communities", "ask": "How many communities, and which archetypes?", "by": "claude/decision-forks", "chose": "five", "human_by": "will", "human_pick": "five", "human_why": "Chose five; not final, the team may propose a better set.", "id": "community-count", "opened": "2026-12-03T22:00Z", "options": {"five": {"_first": {"depth": "2026-12-03T22:00Z", "evidence": "2026-12-03T22:00Z", "label": "2026-12-03T22:00Z", "verdict": "2026-12-03T22:10Z"}, "added": "2026-12-03T22:00Z", "by": "claude/decision-forks", "depth": "shipped", "evidence": ["modules/switchboard/communities"], "id": "five", "label": "Five archetypes plus the Green as the square", "verdict": "chosen"}, "mend-separate": {"_first": {"depth": "2026-12-03T22:00Z", "label": "2026-12-03T22:00Z", "revisit_if": "2026-12-03T22:00Z", "verdict": "2026-12-03T22:00Z"}, "added": "2026-12-03T22:00Z", "by": "claude/decision-forks", "depth": "named", "id": "mend-separate", "label": "Keep Mend as its own community", "revisit_if": "Once each Self's storage and data distinctness is known, if Mend's craft stays distinct from Lantern's.", "verdict": "saved"}}, "origin": "reconstructed", "stakes": "costly", "status": "chosen", "where": ["modules/switchboard/communities"], "why": "Few enough to stay distinct archetypes; Mend folds into Lantern."}, "forks-checks": {"_first": {"area": "2026-12-08T17:15Z", "ask": "2026-12-08T17:15Z", "chose": "2026-12-08T17:40Z", "origin": "2026-12-08T17:15Z", "stakes": "2026-12-08T17:15Z", "status": "2026-12-08T17:15Z", "where": "2026-12-08T17:15Z", "why": "2026-12-08T17:40Z"}, "area": "forks", "ask": "How are the automated checks on forks defined?", "by": "claude/decision-forks", "chose": "rows", "id": "forks-checks", "opened": "2026-12-08T17:15Z", "options": {"code": {"_first": {"depth": "2026-12-08T17:15Z", "label": "2026-12-08T17:15Z", "result": "2026-12-08T17:15Z", "verdict": "2026-12-08T17:15Z"}, "added": "2026-12-08T17:15Z", "by": "claude/decision-forks", "depth": "named", "id": "code", "label": "Checks written only in code", "result": "Hides the rules from the database (data first, code last).", "verdict": "dropped"}, "expr": {"_first": {"depth": "2026-12-08T17:16Z", "label": "2026-12-08T17:16Z", "revisit_if": "2026-12-08T17:16Z", "verdict": "2026-12-08T17:16Z"}, "added": "2026-12-08T17:16Z", "by": "claude/decision-forks", "depth": "sketched", "id": "expr", "label": "A small expression language in the check rows", "revisit_if": "When a third check comes up that no existing kind can express.", "verdict": "saved"}, "rows": {"_first": {"depth": "2026-12-08T17:15Z", "evidence": "2026-12-08T17:15Z", "label": "2026-12-08T17:15Z", "verdict": "2026-12-08T17:40Z"}, "added": "2026-12-08T17:15Z", "by": "claude/decision-forks", "depth": "built", "evidence": ["modules/forks/rows/checks.csv"], "id": "rows", "label": "Check rows (kind, stakes, n, severity, says, why); kinds in code", "verdict": "chosen"}}, "origin": "live", "stakes": "reversible", "status": "chosen", "where": ["thread:record-decision-forks"], "why": "Thresholds, stakes and wording live in rows; ten kinds cover every check asked for so far without a parser."}, "forks-page-fold": {"_first": {"area": "2026-12-08T17:20Z", "ask": "2026-12-08T17:20Z", "chose": "2026-12-08T17:42Z", "origin": "2026-12-08T17:20Z", "stakes": "2026-12-08T17:20Z", "status": "2026-12-08T17:20Z", "where": "2026-12-08T17:20Z", "why": "2026-12-08T17:42Z"}, "area": "forks", "ask": "Does the page fold the log itself, or show the folded state the build embeds?", "by": "claude/decision-forks", "chose": "embed", "id": "forks-page-fold", "opened": "2026-12-08T17:20Z", "options": {"embed": {"_first": {"depth": "2026-12-08T17:20Z", "evidence": "2026-12-08T17:20Z", "label": "2026-12-08T17:20Z", "verdict": "2026-12-08T17:42Z"}, "added": "2026-12-08T17:20Z", "by": "claude/decision-forks", "depth": "built", "evidence": ["modules/forks/page.html"], "id": "embed", "label": "Embed the build's fold, checks and analysis", "verdict": "chosen"}, "js-fold": {"_first": {"depth": "2026-12-08T17:20Z", "label": "2026-12-08T17:20Z", "revisit_if": "2026-12-08T17:20Z", "verdict": "2026-12-08T17:20Z"}, "added": "2026-12-08T17:20Z", "by": "claude/decision-forks", "depth": "sketched", "id": "js-fold", "label": "Second fold in JavaScript, tested equal (as Tasks does)", "revisit_if": "When the page should take new rows itself (open, add an option, prefer) from the browser.", "verdict": "saved"}}, "origin": "live", "stakes": "reversible", "status": "chosen", "where": ["thread:record-decision-forks"], "why": "One fold, one place for bugs; the page only reads."}, "forks-storage": {"_first": {"area": "2026-12-08T17:10Z", "ask": "2026-12-08T17:10Z", "chose": "2026-12-08T17:35Z", "origin": "2026-12-08T17:10Z", "stakes": "2026-12-08T17:10Z", "status": "2026-12-08T17:10Z", "where": "2026-12-08T17:10Z", "why": "2026-12-08T17:35Z"}, "area": "forks", "ask": "Where do decision forks live?", "by": "claude/decision-forks", "chose": "log", "id": "forks-storage", "opened": "2026-12-08T17:10Z", "options": {"log": {"_first": {"depth": "2026-12-08T17:12Z", "evidence": "2026-12-08T17:12Z", "label": "2026-12-08T17:12Z", "verdict": "2026-12-08T17:35Z"}, "added": "2026-12-08T17:12Z", "by": "claude/decision-forks", "depth": "built", "evidence": ["modules/forks"], "id": "log", "label": "Own module: one append-only log through a gate", "verdict": "chosen"}, "switchboard": {"_first": {"depth": "2026-12-08T17:10Z", "evidence": "2026-12-08T17:10Z", "label": "2026-12-08T17:10Z", "result": "2026-12-08T17:10Z", "verdict": "2026-12-08T17:10Z"}, "added": "2026-12-08T17:10Z", "by": "claude/decision-forks", "depth": "sketched", "evidence": ["modules/switchboard/switchboard.py"], "id": "switchboard", "label": "Switchboard work items with --fork-of", "result": "Covers trying a fork on a branch, but has no place for options weighed, depth, or a person's later pick.", "verdict": "data"}, "wide": {"_first": {"depth": "2026-12-08T17:30Z", "evidence": "2026-12-08T17:30Z", "label": "2026-12-08T17:30Z", "result": "2026-12-08T17:30Z", "verdict": "2026-12-08T17:30Z"}, "added": "2026-12-08T17:30Z", "by": "claude/decision-forks", "depth": "tried", "evidence": ["modules/forks/views/decisions.csv", "modules/forks/views/options.csv"], "id": "wide", "label": "Wide tables (decisions.csv + options.csv) edited in place", "result": "Easier to read in a spreadsheet, but edits overwrite history. Folded in as generated views; the log stays the source.", "verdict": "data"}}, "origin": "live", "stakes": "reversible", "status": "chosen", "where": ["thread:record-decision-forks"], "why": "Corrections sit beside originals (same shape as the Tasks log), and wide tables come free as views."}, "phone-approvals": {"_first": {"area": "2026-12-06T02:40Z", "ask": "2026-12-06T02:40Z", "chose": "2026-12-06T02:45Z", "human_pick": "2026-12-06T02:45Z", "human_why": "2026-12-06T02:45Z", "origin": "2026-12-06T02:40Z", "stakes": "2026-12-06T02:40Z", "status": "2026-12-06T02:40Z", "where": "2026-12-06T02:40Z", "why": "2026-12-06T02:45Z"}, "area": "approvals", "ask": "How do Will's phone approvals reach BEAST?", "by": "claude/decision-forks", "chose": "shared-page", "human_by": "will", "human_pick": "shared-page", "human_why": "Picked on the decision card.", "id": "phone-approvals", "opened": "2026-12-06T02:40Z", "options": {"shared-page": {"_first": {"depth": "2026-12-06T02:40Z", "evidence": "2026-12-06T02:40Z", "label": "2026-12-06T02:40Z", "verdict": "2026-12-06T02:45Z"}, "added": "2026-12-06T02:40Z", "by": "claude/decision-forks", "depth": "built", "evidence": ["pr:107", "modules/approvals"], "id": "shared-page", "label": "One shared DERPYBase page that only passes signed approvals", "verdict": "chosen"}, "tailnet": {"_first": {"depth": "2026-12-06T02:40Z", "label": "2026-12-06T02:40Z", "result": "2026-12-06T02:40Z", "verdict": "2026-12-06T02:40Z"}, "added": "2026-12-06T02:40Z", "by": "claude/decision-forks", "depth": "named", "id": "tailnet", "label": "Tailscale or a local-network page per box", "result": "Declined on the card.", "verdict": "dropped"}}, "origin": "reconstructed", "stakes": "costly", "status": "chosen", "where": ["pr:107"], "why": "Works from the project chat on a phone anywhere, holds no personal data, generalizes to other owners."}, "sankey-at-launch": {"_first": {"area": "2026-12-05T04:00Z", "ask": "2026-12-05T04:00Z", "chose": "2026-12-05T04:21Z", "human_pick": "2026-12-05T12:00Z", "human_why": "2026-12-05T12:00Z", "origin": "2026-12-05T04:00Z", "stakes": "2026-12-05T04:00Z", "status": "2026-12-05T04:00Z", "where": "2026-12-05T04:00Z", "why": "2026-12-05T04:21Z"}, "area": "studio", "ask": "Ship the time-layered (stacked sheets) Sankey in Monday's launch?", "by": "claude/decision-forks", "chose": "ship", "human_by": "will", "human_pick": "pull", "human_why": "Pulled from launch for now; retry later toward the perfect version.", "id": "sankey-at-launch", "opened": "2026-12-05T04:00Z", "options": {"pull": {"_first": {"depth": "2026-12-05T12:00Z", "label": "2026-12-05T12:00Z", "result": "2026-12-05T12:00Z", "verdict": "2026-12-05T12:00Z"}, "added": "2026-12-05T12:00Z", "by": "claude/decision-forks", "depth": "named", "id": "pull", "label": "Pull it from the launch for now, retry later", "result": "Raised by Will when he looked; not weighed before.", "verdict": "chosen"}, "ship": {"_first": {"depth": "2026-12-05T04:00Z", "evidence": "2026-12-05T04:00Z", "label": "2026-12-05T04:00Z", "result": "2026-12-05T04:00Z", "revisit_if": "2026-12-05T04:00Z", "verdict": "2026-12-05T04:00Z"}, "added": "2026-12-05T04:00Z", "by": "claude/decision-forks", "depth": "built", "evidence": ["branch:launch-flow-layers", "semantic-layer/ux/viz/test_s3sample.js"], "id": "ship", "label": "Ship it in the launch", "result": "Drew on real EIA energy data; Will liked the dark ground but it wasn't the perfect version yet.", "revisit_if": "Retry after launch toward the perfect version (Will 12-05).", "verdict": "saved"}}, "origin": "reconstructed", "stakes": "costly", "status": "chosen", "where": ["branch:launch-flow-layers"], "why": "The launch thread fast-forwarded it into studio-launch with tests green."}}, "depths": {"built": {"counts_as_explored": "yes", "depth": "built", "meaning": "Built far enough to compare for real: tests or a demo a person could look at.", "rank": "3"}, "named": {"counts_as_explored": "no", "depth": "named", "meaning": "Named as an option and nothing more.", "rank": "0"}, "shipped": {"counts_as_explored": "yes", "depth": "shipped", "meaning": "Merged or in use.", "rank": "4"}, "sketched": {"counts_as_explored": "no", "depth": "sketched", "meaning": "Thought through on paper: a paragraph, a diagram, a mock row or two.", "rank": "1"}, "tried": {"counts_as_explored": "yes", "depth": "tried", "meaning": "A quick working try: a branch, a spike, a prototype, a run on a sample.", "rank": "2"}}, "flags": [{"check": "K2", "detail": "1 explored", "item": "fork:sankey-at-launch", "kind": "min_explored", "says": "Fewer than two options were actually tried.", "severity": "warn", "why": "For a choice that is hard to undo, two quick tries cost little next to a wrong turn."}, {"check": "K2", "detail": "1 explored", "item": "fork:phone-approvals", "kind": "min_explored", "says": "Fewer than two options were actually tried.", "severity": "warn", "why": "For a choice that is hard to undo, two quick tries cost little next to a wrong turn."}, {"check": "K2", "detail": "1 explored", "item": "fork:community-count", "kind": "min_explored", "says": "Fewer than two options were actually tried.", "severity": "warn", "why": "For a choice that is hard to undo, two quick tries cost little next to a wrong turn."}, {"check": "K6", "detail": "added 2026-12-07T08:00Z, chosen 2026-12-06T20:01Z", "item": "fork:beat-toy-name/groovy", "kind": "option_after_choice", "says": "An option was added after the choice was made.", "severity": "info", "why": "Late alternatives often mean they only came up once something went wrong; worth a look in root cause analysis."}, {"check": "K6", "detail": "added 2026-12-05T12:00Z, chosen 2026-12-05T04:21Z", "item": "fork:sankey-at-launch/pull", "kind": "option_after_choice", "says": "An option was added after the choice was made.", "severity": "info", "why": "Late alternatives often mean they only came up once something went wrong; worth a look in root cause analysis."}], "incidents": {}};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rank = d => +((DATA.depths[d || "named"] || DATA.depths.named).rank);
+const maxRank = Math.max(...Object.values(DATA.depths).map(d => +d.rank));
+const A = DATA.analysis;
+const decisions = Object.values(DATA.decisions).sort((a, b) => b.opened.localeCompare(a.opened));
+const flagsBy = {};
+for (const f of DATA.flags) { const d = f.item.split(":")[1].split("/")[0]; (flagsBy[d] ||= []).push(f); }
+
+// ---- sound (off by default, remembered, captioned)
+let soundOn = localStorage.getItem("forks.sound") === "on", ctx;
+function blip(freq, label) {
+  if (!soundOn) return;
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.2);
+  const c = $("#caption"); c.textContent = "♪ " + label; c.classList.add("on");
+  clearTimeout(blip.t); blip.t = setTimeout(() => c.classList.remove("on"), 900);
+}
+const NOTES = {chosen: 523.25, saved: 659.25, data: 392, dropped: 329.63, filter: 587.33};
+
+// ---- tiles
+const tiles = [
+  [A.decisions, "decisions recorded"],
+  [`${A.explored}/${A.options}`, "options explored"],
+  [A.swap_rate == null ? "–" : Math.round(A.swap_rate * 100) + "%", "a person picked differently"],
+  [A.swaps_ready.length, "of those were on the table before the pick"],
+  [A.saved_waiting.length, "saved options waiting"],
+  [A.single_path.length, "single-path decisions"],
+];
+$("#tiles").innerHTML = tiles.map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+// ---- filters
+const FILTERS = [
+  ["all", "All", () => true],
+  ["swaps", "Person chose differently", d => A.swaps.includes(d.id)],
+  ["saved", "Has a saved option", d => Object.values(d.options).some(o => o.verdict === "saved")],
+  ["flagged", "Flagged", d => (flagsBy[d.id] || []).some(f => f.severity !== "info")],
+  ["open", "Still open", d => (d.status || "open") === "open"],
+];
+let filter = "all";
+function drawBar() {
+  $("#bar").innerHTML = FILTERS.map(([k, label, fn]) =>
+    `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(label)}<span class="n">${decisions.filter(fn).length}</span></button>`).join("")
+    + `<span class="spacer"></span><button class="chip" id="snd" aria-pressed="${soundOn}" title="Sound (M)">♪ ${soundOn ? "on" : "off"}</button>`;
+}
+$("#bar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "snd") { toggleSound(); return; }
+  filter = b.dataset.f; blip(NOTES.filter, "filter: " + b.textContent); drawBar(); drawList();
+});
+function toggleSound() { soundOn = !soundOn; localStorage.setItem("forks.sound", soundOn ? "on" : "off"); drawBar(); blip(NOTES.chosen, "sound on"); }
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "m" && !e.target.closest("input,textarea")) toggleSound(); });
+
+// ---- the fork drawing
+function forkSvg(d) {
+  const opts = Object.values(d.options);
+  const W = 760, rowH = 34, H = Math.max(1, opts.length) * rowH + 10, x0 = 10, split = 120, full = 270;
+  const yMid = H / 2;
+  let s = `<svg class="fork" viewBox="0 0 ${W} ${H}" role="group" aria-label="Options for ${esc(d.ask)}">`;
+  s += `<line x1="${x0}" y1="${yMid}" x2="${split - 30}" y2="${yMid}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<circle cx="${x0}" cy="${yMid}" r="5" fill="var(--ink)"/>`;
+  opts.forEach((o, i) => {
+    const y = 5 + rowH * i + rowH / 2;
+    const len = 40 + (full - 40) * (rank(o.depth) / maxRank);
+    const ch = d.chose === o.id, hp = d.human_pick === o.id, v = o.verdict || (ch ? "chosen" : "");
+    const col = (ch || v === "chosen") ? "var(--chosen)" : v === "saved" ? "var(--saved)" : v === "data" ? "var(--data)" : "var(--drop)";
+    const dash = v === "saved" ? "10 6" : (v === "dropped" || rank(o.depth) === 0) ? "2 6" : "";
+    const x1 = split - 30, x2 = split + len;
+    const path = `M${x1},${yMid} C${x1 + 50},${yMid} ${split - 10},${y} ${split + 20},${y} L${x2},${y}`;
+    const L = Math.round(len + 220);
+    s += `<g class="opt" tabindex="0" role="button" data-d="${esc(d.id)}" data-o="${esc(o.id)}" aria-label="${esc(o.label || o.id)}: ${esc(o.depth || "named")}, ${esc(v || "undecided")}${ch ? ", ran with" : ""}${hp ? ", a person's pick" : ""}">`;
+    if (hp) s += `<path class="branch" d="${path}" stroke="var(--human)" stroke-width="11" opacity=".35"/>`;
+    s += `<path class="branch ${dash ? "" : "draw"}" d="${path}" stroke="${col}" stroke-width="${ch ? 5 : 3.5}" ${dash ? `stroke-dasharray="${dash}"` : `style="--len:${L};animation-delay:${i * 70}ms"`}/>`;
+    s += `<circle cx="${x2}" cy="${y}" r="${ch ? 6 : 4.5}" fill="${col}"/>`;
+    if (v === "saved") s += `<path d="M${x2 - 4},${y - 15} h8 v9 l-4,-3 l-4,3z" fill="var(--saved)"/>`;
+    s += `<text x="${x2 + 12}" y="${y + 1}">${esc(o.label || o.id)}${hp ? " ★" : ""}</text>`;
+    s += `<text class="sub" x="${x2 + 12}" y="${y + 14}">${esc(o.depth || "named")} · ${esc(v || "undecided")}${ch ? " · ran with" : ""}${hp ? " · person's pick" : ""}</text>`;
+    s += `</g>`;
+  });
+  return s + `</svg>`;
+}
+
+function detail(d, o) {
+  const rows = [["Result", o.result], ["Reach for it if", o.revisit_if], ["Evidence", (o.evidence || []).join(", ")], ["Minutes", o.minutes], ["Added", `${o.added} by ${o.by}`]]
+    .filter(r => r[1]);
+  return `<b>${esc(o.label || o.id)}</b><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+}
+
+function drawList() {
+  const fn = FILTERS.find(f => f[0] === filter)[2];
+  const ds = decisions.filter(fn);
+  $("#list").innerHTML = ds.length ? ds.map(d => {
+    const fl = flagsBy[d.id] || [];
+    const swap = A.swaps.includes(d.id);
+    return `<article class="card" id="fork-${esc(d.id)}">
+      <h2>${esc(d.ask)}</h2>
+      <div class="meta">
+        <span class="pill ${esc(d.stakes || "reversible")}">${esc(d.stakes || "reversible")}</span>
+        <span class="pill">${esc(d.status || "open")}</span>
+        ${d.origin === "reconstructed" ? `<span class="pill recon" title="Written afterwards from notes; options may be incomplete">reconstructed</span>` : ""}
+        ${swap ? `<span class="pill swap">person chose differently</span>` : ""}
+        ${d.area ? `<span>${esc(d.area)}</span>` : ""}
+        ${(d.where || []).length ? `<span>${esc(d.where.join(" · "))}</span>` : ""}
+      </div>
+      ${forkSvg(d)}
+      ${d.why ? `<p class="why"><b>Why we ran with it:</b> ${esc(d.why)}</p>` : ""}
+      ${d.human_why ? `<p class="why"><b>The person:</b> ${esc(d.human_why)}</p>` : ""}
+      <div class="detail" aria-live="polite"></div>
+      ${fl.length ? `<ul class="flags">${fl.map(f => `<li class="${esc(f.severity)}" title="${esc(f.why)}"><b>${esc(f.check)}</b> ${esc(f.says)}${f.detail ? ` <span style="color:var(--mute)">(${esc(f.detail)})</span>` : ""}</li>`).join("")}</ul>` : ""}
+    </article>`;
+  }).join("") : `<p class="empty">Nothing here. That's a good sign for this filter.</p>`;
+}
+
+function openOpt(g) {
+  const d = DATA.decisions[g.dataset.d], o = d.options[g.dataset.o];
+  const box = $(".detail", g.closest(".card"));
+  const same = box.classList.contains("on") && box.dataset.o === o.id;
+  box.classList.toggle("on", !same); box.dataset.o = same ? "" : o.id;
+  if (!same) box.innerHTML = detail(d, o);
+  const v = d.chose === o.id ? "chosen" : (o.verdict || "dropped");
+  blip(NOTES[v] || NOTES.dropped, `${o.label || o.id}: ${v}`);
+}
+$("#list").addEventListener("click", e => { const g = e.target.closest(".opt"); if (g) openOpt(g); });
+$("#list").addEventListener("keydown", e => { const g = e.target.closest(".opt"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openOpt(g); } });
+
+drawBar(); drawList();
+</script>
+</body>
+</html>

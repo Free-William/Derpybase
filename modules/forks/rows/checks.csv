@@ -1,0 +1,11 @@
+id,kind,stakes,n,severity,says,why
+K1,min_options,reversible|costly|irreversible,2,warn,"Only one option was on the table.","A single path is where root cause work most often finds the other options weren't considered."
+K2,min_explored,costly|irreversible,2,warn,"Fewer than two options were actually tried.","For a choice that is hard to undo, two quick tries cost little next to a wrong turn."
+K3,chose_needs_why,reversible|costly|irreversible,,warn,"Chosen without a why.","A person looking back can't weigh the pick without the reason."
+K4,saved_needs_revisit_if,reversible|costly|irreversible,,warn,"A saved option says nothing about when it would win.","Saving an option is only useful if someone can tell when to reach for it."
+K5,saved_needs_evidence,reversible|costly|irreversible,,warn,"A tried or built option has nowhere to find it again.","An explored option without a branch, commit or file is lost the moment the thread ends."
+K6,option_after_choice,reversible|costly|irreversible,,info,"An option was added after the choice was made.","Late alternatives often mean they only came up once something went wrong; worth a look in root cause analysis."
+K7,irreversible_needs_human,irreversible,,warn,"An irreversible choice has no human pick.","Our human decides what can't be undone."
+K8,incident_single_path,reversible|costly|irreversible,2,warn,"An incident traces to a decision with fewer than two explored options.","This is the pattern the forks exist to catch: a problem from a road nobody compared."
+K9,open_too_long,reversible|costly|irreversible,48,info,"Still open after this many hours.","An open fork is fine for a while; a forgotten one blocks nothing but helps nobody."
+K10,chose_is_option,reversible|costly|irreversible,,error,"The chosen or human-picked option isn't an option of this decision.","A pick must point at something that was on the table."

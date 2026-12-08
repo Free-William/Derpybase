@@ -1,0 +1,17 @@
+key,value
+id,forks
+version,0.1.0
+kind,pack
+title,Decision forks
+for,"The options weighed before running with one: how far each was tried, which was chosen, and which are saved in case a person prefers them"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,index.html|Decision forks|preview
+command,python modules/forks/forks.py build
+tests,python -m unittest modules/forks/test_forks.py
+status_design,proposed
+status_source,first pass
+status_run,"51 tests and 35/35 deliberate breaks caught in a cloud container; 8 decisions recorded, 5 reconstructed from notes"

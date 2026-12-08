@@ -367,6 +367,7 @@ def _part_for(rel, rows):
     """Which agent-written part a file in team-out belongs to, by its folder (old names still land)."""
     if len(rel.parts) == 1:
         return next((r for r in rows if r["part"] == "status"), None) if rel.name.startswith("status-") else None
+    # a status file is .md; a post or handoff may be a patch, a picture or a table (agent_files in the rows)
     if len(rel.parts) != 2:
         return None
     top = rel.parts[0].lower()
@@ -380,18 +381,18 @@ def _team_out(cfg, rows, src, root, local):
     moved = []
     if not src.is_dir():
         return moved
-    for f in sorted(p for p in src.rglob("*.md") if p.is_file()):
+    for f in sorted(p for p in src.rglob("*") if p.is_file()):
         rel = f.relative_to(src)
         r = _part_for(rel, rows)
         place = _keeps_here(r, cfg) if r else None
-        if not place:
-            continue                                      # only what the rows name, where it lives here
+        if not place or f.suffix.lower().lstrip(".") not in (r.get("agent_files") or "md").split("|"):
+            continue                                      # only what the rows name (kinds of file too), where it lives
         base = root if place == "shared" else local
         dest = base / r["folder"] / rel.name if r["folder"] else base / rel.name
         if dest.exists() and r["part"] != "status":
             stem, n = dest.stem, 2
             while dest.exists():
-                dest = dest.with_name("%s-%d.md" % (stem, n))
+                dest = dest.with_name("%s-%d%s" % (stem, n, dest.suffix))
                 n += 1
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, dest)

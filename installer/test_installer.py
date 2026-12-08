@@ -277,6 +277,16 @@ class Link(unittest.TestCase):
             self.assertIn("Explore forks", files["AGENTS.md"])
         self.assertIn("AGENTS.md", files["CLAUDE.md"])
 
+    def test_link_tick_runs_with_no_stdout_like_pythonw(self):
+        a = self.join("a", "derpy")
+        env = dict(os.environ, DERPY_HOME=str(self.d / "a"), DERPY_WORK=str(self.d / "w"))
+        (self.d / "a" / "config.json").write_text(json.dumps(a), "utf-8")
+        code = ("import sys, runpy; sys.stdout = None; sys.stderr = None; sys.argv = ['derpy.py', 'link-tick'];"
+                "runpy.run_path(%r, run_name='__main__')" % str(HERE / "derpy.py"))
+        r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('"writer": "box-derpy"', (self.d / "a" / "link.log").read_text("utf-8"))
+
     def test_scheduler_line_runs_link_tick(self):
         cmd = self.c.schedule(self.d / "a", dry=True)
         if cmd:

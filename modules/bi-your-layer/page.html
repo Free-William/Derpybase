@@ -138,6 +138,67 @@ section.st{padding:22px 0 10px;scroll-margin-top:130px}
 .dpane .tbl{padding:4px 8px 1px;font-weight:700;display:flex;gap:6px;align-items:center}
 .dpane .tbl::before{content:'⊞';font-weight:400;color:#605e5c}
 .dpane .sub{padding-left:14px}
+/* 2 · theirs, then ours: the tool's own layer becoming our semantic layer */
+.become{padding:14px 16px 16px;margin-bottom:16px;position:relative;overflow:hidden}
+.bc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.bc-head b{font-size:17px;display:block}
+.bc-head span{color:var(--f-muted);font-size:12.5px}
+.bc-right{min-width:0}
+.br>div:first-child{min-width:0}
+.bc-stage{display:grid;grid-template-columns:minmax(260px,330px) 56px minmax(0,1fr);align-items:start;position:relative}
+.bc-tag{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--f-muted);margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.bc-tag i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.bc-left .dpane{max-height:470px;overflow:hidden}
+.bc-left .dpane .ff.bad{box-shadow:inset 3px 0 0 #e0883a}
+@keyframes bcdraw{to{stroke-dashoffset:0}}
+.bc-arrow{align-self:stretch;display:flex;align-items:center;justify-content:center}
+.bc-arrow i{display:block;width:30px;height:30px;border-top:3px solid var(--f-line);border-right:3px solid var(--f-line);transform:rotate(45deg);margin-left:-10px;transition:border-color .4s}
+.become.ours .bc-arrow i{border-color:var(--o-ours);animation:bcnudge 1.6s ease-in-out 2}
+@keyframes bcnudge{50%{transform:translateX(8px) rotate(45deg)}}
+.bc-cmp{width:100%;border-collapse:collapse;font-size:13px}
+.bc-cmp th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--f-muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--f-line)}
+.bc-cmp td{padding:7px 8px;border-bottom:1px solid var(--f-line2);vertical-align:top}
+.bc-cmp td:first-child{font-weight:700;white-space:nowrap}
+.bc-cmp td.th{color:#e9a46a}
+.bc-cmp td.ou{color:var(--f-muted);opacity:.45}
+.bc-cmp td.ou::before{content:'○ ';color:var(--o-ours)}
+.bc-cta{display:flex;gap:12px;align-items:center;margin-top:12px;color:var(--f-muted);font-size:12.5px}
+.bc-top{display:grid;grid-template-columns:minmax(220px,38%) 1fr;gap:12px;margin-bottom:10px}
+.bc-graph{background:#191c25;border:1px solid var(--f-line);border-radius:8px;padding:4px}
+.bc-graph svg{display:block;width:100%;height:auto;max-height:158px}
+.bc-graph .e{stroke:var(--o-ours);stroke-width:1.6;fill:none}
+.bc-graph .e.draw{stroke-dasharray:200;stroke-dashoffset:200;animation:bcdraw 1s ease forwards;animation-delay:var(--d)}
+.bc-graph text{font-family:var(--f-font)}
+.bc-graph g.n{animation:bcpop .5s var(--f-spring) both;animation-delay:var(--d)}
+@keyframes bcpop{from{opacity:0;transform:scale(.6)}}
+.bc-carry{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.bc-carry .chip{background:rgba(79,163,255,.12);border-color:rgba(79,163,255,.4);color:#cfe3ff}
+.bc-carry .chip.go{animation:bcpop .45s var(--f-spring) both;animation-delay:var(--d)}
+.bc-count{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--f-muted);flex-wrap:wrap}
+.bc-count b{display:block;font-size:19px;color:var(--f-ink);font-variant-numeric:tabular-nums}
+.bc-fields{max-height:330px;overflow:auto;border:1px solid var(--f-line);border-radius:8px;background:#191c25}
+.bc-fg{padding:6px 10px 3px;font-size:11.5px;font-weight:700;color:var(--f-muted);text-transform:uppercase;letter-spacing:.6px;position:sticky;top:0;background:#191c25;z-index:1}
+.br{display:grid;grid-template-columns:minmax(0,1fr) 120px 112px;gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--f-line2);cursor:pointer;transition:background .2s}
+.br:hover,.br:focus-visible{background:rgba(79,163,255,.08);outline:none}
+.br.go{animation:bcin .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes bcin{from{opacity:0;transform:translateX(-46px)}}
+.br .nm{font-size:13.5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.bc-fly{position:fixed;z-index:50;pointer-events:none;font:12px/1.4 Arial,Helvetica,sans-serif;padding:1px 6px;border-radius:4px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.become{scroll-margin-top:118px}
+.br .nm s{font-weight:400;font-size:11.5px;color:#e9a46a;text-decoration-color:rgba(233,164,106,.7)}
+.br .mt{display:inline-flex;gap:5px;flex-wrap:wrap}
+.br .mt .chip{font-size:10.5px;padding:0 7px}
+.br .mt .chip.fx{color:var(--o-you);border-color:rgba(63,209,154,.45)}
+.br .ds{font-size:12px;color:var(--f-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.br .pic{height:30px;display:flex;align-items:flex-end;gap:1px}
+.br .pic i{flex:1;background:linear-gradient(180deg,var(--o-ours),rgba(79,163,255,.3));border-radius:1px 1px 0 0;min-height:2px}
+.br .pic.tops{flex-direction:column;align-items:stretch;justify-content:center;gap:2px}
+.br .pic.tops i{height:5px;flex:none;border-radius:3px;background:var(--o-ours)}
+.br.go .pic i{animation:bcgrow .6s ease both;animation-delay:calc(var(--d) + .25s);transform-origin:bottom left}
+@keyframes bcgrow{from{transform:scale(1,0)}}
+.br .pic.tops i{transform-origin:left}
+.br .st2{font-size:11px;color:var(--f-muted);line-height:1.35;font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.bc-stage{grid-template-columns:1fr}.bc-arrow{display:none}.bc-top{grid-template-columns:1fr}}
 /* field card */
 #card{min-height:150px}
 #card .fname{font-size:16px;font-weight:800}
@@ -281,7 +342,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
   </div>
   <nav class="rail" aria-label="Steps">
     <button class="step" data-go="s1"><span class="n">1</span><div><b>Import</b><span>their file, as it is</span></div><span class="bar"><i></i></span></button>
-    <button class="step" data-go="s2"><span class="n">2</span><div><b>See it</b><span>the layer as pictures</span></div><span class="bar"><i></i></span></button>
+    <button class="step" data-go="s2"><span class="n">2</span><div><b>See it</b><span>theirs, then ours</span></div><span class="bar"><i></i></span></button>
     <button class="step" data-go="s3"><span class="n">3</span><div><b>Enrich</b><span>take, leave, write</span></div><span class="bar"><i></i></span></button>
     <button class="step" data-go="s4"><span class="n">4</span><div><b>Dashboard</b><span>lay out native sheets</span></div><span class="bar"><i></i></span></button>
     <button class="step" data-go="s5"><span class="n">5</span><div><b>Save</b><span>back to your tool</span></div><span class="bar"><i></i></span></button>
@@ -302,7 +363,15 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 </section>
 
 <section class="st" id="s2">
-  <div class="sh"><div><h2>2 · See it <small>the same layer, as pictures</small></h2><p id="s2p"></p></div></div>
+  <div class="sh"><div><h2>2 · See it <small>their layer, then ours</small></h2><p id="s2p"></p></div></div>
+  <div class="panel become" id="become">
+    <div class="bc-head"><div><b id="bc-title"></b><span id="bc-sub"></span></div><button class="btn" id="go-ours">Make it ours</button></div>
+    <div class="bc-stage" id="bc-stage">
+      <div class="bc-left"><div class="bc-tag" id="bc-ltag"></div><div class="dpane" id="bc-pane"></div></div>
+      <div class="bc-arrow" aria-hidden="true"><i></i></div>
+      <div class="bc-right" id="bc-right"></div>
+    </div>
+  </div>
   <div class="see">
     <div class="panel box" id="map"><h3>The model <span class="chip" id="mapnote"></span></h3><div id="mapsvg"></div></div>
     <div class="panel box"><h3>How useful is it <span class="chip">grey: as imported · colour: now</span></h3><div class="meters" id="meters"></div><div class="issues" id="issues"></div></div>

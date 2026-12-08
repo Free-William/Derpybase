@@ -406,7 +406,7 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 
 
 /* ---------- AI helpers: the one human moment ---------- */
-const HELPER_NAMES = {claude: 'Claude', codex: 'Codex (ChatGPT)', antigravity: 'Antigravity', gemini: 'Gemini CLI'};
+const HELPER_NAMES = {claude: 'Claude', codex: 'Codex (ChatGPT)', antigravity: 'Antigravity', gemini: 'Gemini CLI', github: 'GitHub (pushing work)'};
 function renderHelpers() {
   const list = (S.agents || []).filter(a => a.here || a.used);
   const need = list.filter(a => !a.here || a.signed_in !== true);
@@ -416,7 +416,7 @@ function renderHelpers() {
     ? 'Everything else is set up. Each helper needs you once: press Sign in, finish in the window that opens, then press Done.'
     : 'All signed in. They wake on their own every five minutes when there is news for them.';
   $('#helpers').innerHTML = list.map(a => {
-    const ready = a.here && a.signed_in === true, st = !a.here ? 'not added' : ready ? (a.wakes ? 'ready · wakes on its own' : 'ready · timer off') : 'sign in once';
+    const ready = a.here && a.signed_in === true, st = !a.here ? 'not added' : ready ? (a.tool ? 'ready' : a.wakes ? 'ready · wakes on its own' : 'ready · timer off') : 'sign in once';
     const acts = !a.here ? `<button class="btn go" data-add="${esc(a.app)}">Add it</button>`
       : ready ? '' : `<button class="btn go" data-signin="${esc(a.app)}">Sign in</button><button class="btn" data-done="${esc(a.app)}">Done</button>`;
     return `<div class="helper ${ready ? 'ready' : 'need'}"><h3>${ready ? '✅' : '🔑'} ${esc(HELPER_NAMES[a.app] || a.app)} <span class="st">${st}</span></h3>

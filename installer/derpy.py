@@ -1075,7 +1075,7 @@ def post(path, raw, headers):
     if path in ("/api/agent-signin", "/api/agent-done", "/api/agent-add"):
         sys.path.insert(0, str(HERE))
         import connect as link
-        row = next((r for r in link.runners() if r["app"] == body.get("app")), None)
+        row = link.helper_row(body.get("app"))
         if not row:
             raise ValueError("no such agent app")
         if path == "/api/agent-signin":
@@ -1089,9 +1089,10 @@ def post(path, raw, headers):
         cmd = link.install_runner(row, run=False)
         shell = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd] if os.name == "nt"
                  else ["sh", "-c", cmd])
-        steps = [("add %s's command line" % row["app"], shell, str(Path.home())),
-                 ("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on", row["app"]],
-                  str(HOME))]
+        steps = [("add %s's command line" % row["app"], shell, str(Path.home()))]
+        if row in link.runners():                         # an agent wakes by timer; a tool (GitHub) doesn't
+            steps.append(("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on",
+                                                row["app"]], str(HOME)))
         return Job("Add %s" % row["app"], steps).run(lambda: {"app": row["app"]}).view()
     if path == "/api/reveal":
         rel = body.get("rel") or ""

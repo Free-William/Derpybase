@@ -51,9 +51,15 @@ def system_prompt(layer, contract=CONTRACT):
     return contract + "\n".join(lines)
 
 
+REASONING = ""   # --reasoning-effort: "none" turns thinking off on models that think by default (Qwen3.5 on Ollama)
+
+
 def call(base, model, key, system, user, timeout=180):
-    body = json.dumps({"model": model, "temperature": 0, "messages": [{"role": "system", "content": system},
-                                                                     {"role": "user", "content": user}]}).encode()
+    msg = {"model": model, "temperature": 0, "messages": [{"role": "system", "content": system},
+                                                          {"role": "user", "content": user}]}
+    if REASONING:
+        msg["reasoning_effort"] = REASONING
+    body = json.dumps(msg).encode()
     req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=body, method="POST",
                                  headers={"Content-Type": "application/json", **({"Authorization": "Bearer " + key} if key else {})})
     t = time.time()
@@ -153,7 +159,9 @@ if __name__ == "__main__":
     ap.add_argument("--key", default=os.environ.get("BENCH_KEY", ""))
     ap.add_argument("--out", default=".")
     ap.add_argument("--skip-explain", action="store_true")
+    ap.add_argument("--reasoning-effort", default="", help='sent as reasoning_effort; "none" turns thinking off')
     x = ap.parse_args()
+    REASONING = x.reasoning_effort
     rows = []
     res = {"model": x.model, **task_a(x.examples, x.base, x.model, x.key, rows)}
     if not x.skip_explain:

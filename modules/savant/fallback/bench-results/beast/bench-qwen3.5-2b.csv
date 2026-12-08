@@ -1,0 +1,196 @@
+task,set,id,ok,why,seconds,reply
+tiles,blind_examples.csv,h01,0,not one JSON object,40.2,
+tiles,blind_examples.csv,h02,0,not one JSON object,20.5,
+tiles,blind_examples.csv,h03,0,not one JSON object,20.3,
+tiles,blind_examples.csv,h04,0,not one JSON object,20.2,
+tiles,blind_examples.csv,h05,0,not one JSON object,20.4,
+tiles,blind_examples.csv,h06,0,not one JSON object,20.5,
+tiles,blind_examples.csv,h07,0,not one JSON object,20.0,
+tiles,blind_examples.csv,h08,0,not one JSON object,20.1,
+tiles,blind_examples.csv,h09,0,not one JSON object,20.4,
+tiles,blind_examples.csv,h10,0,not one JSON object,20.2,
+tiles,blind_examples.csv,p01,0,not one JSON object,21.7,
+tiles,blind_examples.csv,p02,0,refused an answerable question,10.9,"{""title"": ""Forms Per Generation"", ""tiles"": [], ""refusals"": [""No measure available to calculate the number of forms per generation."", ""The available measures (avg_total, avg_speed, species_count, legendary_share) do not provide data on form counts by generation.""]}"
+tiles,blind_examples.csv,p03,0,not one JSON object,21.8,
+tiles,blind_examples.csv,p04,0,not one JSON object,22.1,
+tiles,blind_examples.csv,p05,0,not one JSON object,21.8,
+tiles,blind_examples.csv,p06,0,not one JSON object,21.7,
+tiles,blind_examples.csv,p07,0,,6.5,"```json
+{""title"": ""Species Count"", ""tiles"": [{""title"": ""Species Count"", ""rows"": [], ""vals"": [""species_count""], ""viz"": ""table"", ""why"": ""Count of all species in the dataset"", ""topN"": 10}], ""refusals"": []}
+```"
+tiles,blind_examples.csv,p08,0,refused an answerable question,5.3,"{
+  ""title"": ""Which Types Are Fastest"",
+  ""tiles"": [],
+  ""why"": ""The available measures do not provide a breakdown of average speed by battle type (type_1 or type_2). The 'avg_speed' measure is an overall average across all Pokémon, not specific to individual types."",
+  ""refusals"": [
+    ""No measure in the list answers the question about which types are fastest.""
+  ]
+}"
+tiles,blind_examples.csv,p09,1,,15.0,"{
+  ""title"": ""average weight by type"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure named 'weight' is available in the provided field list.""
+  ]
+}"
+tiles,blind_examples.csv,p10,0,not one JSON object,21.8,
+tiles,blind_examples.csv,s01,0,not one JSON object,20.8,
+tiles,blind_examples.csv,s02,0,not one JSON object,20.7,
+tiles,blind_examples.csv,s03,0,not one JSON object,20.5,
+tiles,blind_examples.csv,s04,0,not one JSON object,20.6,
+tiles,blind_examples.csv,s05,0,not one JSON object,20.8,
+tiles,blind_examples.csv,s06,0,not one JSON object,20.7,
+tiles,blind_examples.csv,s07,0,not one JSON object,20.5,
+tiles,blind_examples.csv,s08,0,not one JSON object,20.5,
+tiles,blind_examples.csv,s09,1,,3.9,"```json
+{""title"": ""Total Sightings"", ""tiles"": [{""title"": ""Total Sightings"", ""rows"": [], ""vals"": [""sightings""], ""viz"": ""bars"", ""why"": ""Counts all recorded sightings in the park using the sightings measure field"", ""topN"": null, ""sort"": null}], ""refusals"": []}
+```"
+tiles,blind_examples.csv,s10,0,not one JSON object,20.7,
+tiles,blind_examples.csv,e01,0,,4.8,"```json
+{
+""title"": ""Participants by Academic Year"",
+""tiles"": [
+  {
+    ""title"": ""Participants per Academic Year"",
+    ""rows"": [""fact_mobility.academic_year""],
+    ""vals"": [""participants""],
+    ""viz"": ""bars|table"",
+    ""why"": ""Shows the number of participants grouped by academic year to understand participation distribution across years."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}
+"
+tiles,blind_examples.csv,e02,0,not one JSON object,21.3,
+tiles,blind_examples.csv,e03,0,not one JSON object,21.2,
+tiles,blind_examples.csv,e04,0,not one JSON object,21.1,
+tiles,blind_examples.csv,e05,0,,4.6,"```json
+{
+  ""title"": ""Fewer opportunities share by gender"",
+  ""tiles"": [
+    {
+      ""title"": ""Fewer opportunities share by gender"",
+      ""rows"": [""fact_mobility.gender""],
+      ""vals"": [""fewer_opp_share""],
+      ""viz"": ""bars|table"",
+      ""why"": ""Shows fewer opportunities share distribution across different genders (Female, Male, Undefined)"",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  """
+tiles,blind_examples.csv,e06,0,not one JSON object,21.4,
+tiles,blind_examples.csv,e07,0,not one JSON object,21.2,
+tiles,blind_examples.csv,e08,0,refused an answerable question,10.3,"{
+  ""title"": ""Which Cities Send the Most People"",
+  ""tiles"": [],
+  ""why"": ""No field in the provided dataset includes city-level information for participants' sending locations. Data is aggregated at the country level (fact_mobility.sending_country), not broken down by specific cities."",
+  ""refusals"": [
+    ""No data available for city-level breakdown of sending locations.""
+  ]
+}"
+tiles,blind_examples.csv,e09,1,,3.0,"```json
+{
+  ""title"": ""budget by project"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field available for 'budget' - there is no budget-related measure in the available fields list.""
+  ]
+}
+```"
+tiles,blind_examples.csv,e10,0,not one JSON object,21.1,
+tiles,blind_examples_2.csv,h11,0,not one JSON object,20.5,
+tiles,blind_examples_2.csv,h12,0,not one JSON object,20.0,
+tiles,blind_examples_2.csv,h13,0,not one JSON object,20.6,
+tiles,blind_examples_2.csv,h14,0,not one JSON object,20.4,
+tiles,blind_examples_2.csv,h15,0,not one JSON object,20.1,
+tiles,blind_examples_2.csv,h16,0,not one JSON object,20.2,
+tiles,blind_examples_2.csv,p11,0,not one JSON object,21.6,
+tiles,blind_examples_2.csv,p12,0,not one JSON object,21.7,
+tiles,blind_examples_2.csv,p13,0,not one JSON object,21.9,
+tiles,blind_examples_2.csv,p14,0,not one JSON object,21.7,
+tiles,blind_examples_2.csv,p15,0,refused an answerable question,5.5,"{
+  ""title"": ""Species Count Per Evolution Line"",
+  ""tiles"": [],
+  ""why"": ""No measure field in the provided schema allows grouping species by their evolution line (chain_id) to count per lineage. The 'species_count' measures total species across all lines, not per chain."",
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,p16,0,not one JSON object,21.7,
+tiles,blind_examples_2.csv,s11,0,not one JSON object,20.7,
+tiles,blind_examples_2.csv,s12,0,not one JSON object,20.4,
+tiles,blind_examples_2.csv,s13,0,not one JSON object,20.8,
+tiles,blind_examples_2.csv,s14,0,not one JSON object,20.6,
+tiles,blind_examples_2.csv,s15,0,not one JSON object,20.5,
+tiles,blind_examples_2.csv,s16,1,,16.1,"{
+  ""title"": ""number of nuts eaten per squirrel"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure in the list answers the question about 'nuts' or food consumption.""
+  ]
+}"
+tiles,blind_examples_2.csv,e11,0,not one JSON object,21.0,
+tiles,blind_examples_2.csv,e12,0,refused an answerable question,4.0,"{
+  ""title"": ""participants by special needs"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field in the list directly represents 'special needs' or participants with special needs. The available measures are: Participants, Mobilities, Transnational share, Average length, Fewer-opportunities share. There is no measure that answers questions about participants with special needs.""
+  ]
+}"
+tiles,blind_examples_2.csv,e13,0,not one JSON object,21.2,
+tiles,blind_examples_2.csv,e14,0,not one JSON object,21.2,
+tiles,blind_examples_2.csv,e15,0,,4.9,"```json
+{
+""title"": ""participants by call year"",
+""tiles"": [
+  {
+    ""title"": ""Participants per Call Year"",
+    ""rows"": [""dim_project.call_year""],
+    ""vals"": [""participants""],
+    ""viz"": ""bars|table"",
+    ""why"": ""Shows the number of participants grouped by call year (year of Erasmus+ project call)"",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}
+```"
+tiles,blind_examples_2.csv,e16,1,,21.2,"{
+  ""title"": ""grant amount by country"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field representing 'grant amount' found in the provided data fields.""
+  ]
+}"
+explain,sample_proposals,column:dim_age_band.age_band,0,,27.2,
+explain,sample_proposals,column:dim_member.member_id,1,,23.7,"The column is designated as a primary key, unique, and serves as the first column of its table with a caption of Member. It belongs to the folder named Members and is not hidden."
+explain,sample_proposals,column:dim_member.sex,0,,27.3,
+explain,sample_proposals,column:dim_month.cal_year,0,,27.2,
+explain,sample_proposals,column:dim_month.maturity,0,,27.7,
+explain,sample_proposals,column:dim_month.month_key,0,,27.2,
+explain,sample_proposals,column:dim_month.month_start,0,,27.7,
+explain,sample_proposals,column:dim_payer.payer_code,0,,27.2,
+explain,sample_proposals,column:dim_payer.payer_name,0,,27.1,
+explain,sample_proposals,column:dim_plan.plan_code,0,,27.1,
+explain,sample_proposals,column:dim_provider.provider_name,0,,27.2,
+explain,sample_proposals,column:dim_provider.specialty,0,,27.7,
+explain,sample_proposals,column:fct_claim.age_band_on_svc,0,,27.1,
+explain,sample_proposals,column:fct_claim.allowed_amt,0,,26.8,
+explain,sample_proposals,column:fct_claim.bill_kind,0,,27.6,
+explain,sample_proposals,column:fct_claim.billed_amt,0,,26.8,
+explain,sample_proposals,column:fct_claim.chain_id,0,,27.2,
+explain,sample_proposals,column:fct_claim.claim_count,0,,26.9,
+explain,sample_proposals,column:fct_claim.claim_status,0,,27.1,
+explain,sample_proposals,column:fct_claim.dx_code,0,,27.1,
+explain,sample_proposals,column:fct_claim.load_batch,0,,27.3,
+explain,sample_proposals,column:fct_claim.loaded_at,0,,27.5,
+explain,sample_proposals,column:fct_claim.member_id,0,,27.8,
+explain,sample_proposals,column:fct_claim.paid_amt,0,,27.4,
+explain,sample_proposals,column:fct_claim.paid_date,0,,27.6,
+explain,sample_proposals,column:fct_claim.paid_month,0,,27.3,
+explain,sample_proposals,column:fct_claim.payer_code,0,,27.4,
+explain,sample_proposals,column:fct_claim.plan_on_svc,0,,27.6,
+explain,sample_proposals,column:fct_claim.provider_name,0,,27.7,
+explain,sample_proposals,column:fct_claim.settle_rule,0,,27.7,

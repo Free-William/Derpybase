@@ -1,0 +1,389 @@
+task,set,id,ok,why,seconds,reply
+tiles,blind_examples.csv,h01,0,,14.4,"{""title"": ""Cancellation Rate by Hotel"", ""tiles"": [{""title"": ""Cancellation Rate by Hotel"", ""rows"": [""dim_hotel.name"", ""dim_hotel.name"", ""cancel_rate"", ""cancel_rate"", ""cancel_rate""], ""vals"": [""dim_hotel.name"", ""dim_hotel.name"", ""cancel_rate"", ""cancel_rate"", ""cancel_rate""], ""viz"": ""graph"", ""why"": ""To show the cancellation rate for each hotel"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,h02,0,field not in the list: market_segment,0.7,"{""title"": ""Bookings per Market Segment"", ""tiles"": [{""title"": ""Bookings per Market Segment"", ""rows"": [""market_segment""], ""vals"": [""bookings""], ""viz"": ""bar"", ""why"": ""Count of bookings per market segment"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,h03,0,,0.8,"{""title"": ""Revenue by Month"", ""tiles"": [{""title"": ""Revenue by Month"", ""rows"": [""dim_date.month"", ""dim_date.year"", ""revenue_est""], ""vals"": [""dim_date.month"", ""dim_date.year"", ""revenue_est""], ""viz"": ""graph"", ""why"": ""Revenue by month"", ""topN"": 12, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,h04,0,field not in the list: country_code,0.7,"{""title"": ""Top 10 Countries by Guests"", ""tiles"": [{""title"": ""Top 10 Countries by Guests"", ""rows"": [""country_code"", ""guests""], ""vals"": [""country_code"", ""guests""], ""viz"": ""graph"", ""why"": ""Top 10 countries by guests"", ""topN"": ""10"", ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,h05,0,field not in the list: customer_type,0.8,"{""title"": ""Average Lead Time by Customer Type"", ""tiles"": [
+  {
+    ""title"": ""Average Lead Time"",
+    ""rows"": [""customer_type"", ""avg_lead_time""],
+    ""vals"": [""avg_lead_time""],
+    ""viz"": ""graph"",
+    ""why"": ""To visualize the average lead time for each customer type"",
+    ""topN"": 5,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}"
+tiles,blind_examples.csv,h06,0,field not in the list: BB|HB|FB|SC|Undefined,0.7,"{""title"": ""Meal Package Cancellation"", ""tiles"": [{""title"": ""Cancellation Rate"", ""rows"": [""dim_meal.meaning""], ""vals"": [""BB|HB|FB|SC|Undefined""], ""viz"": ""bar"", ""why"": ""BB (Breakfast Only) has the highest cancellation rate"", ""topN"": 1, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,h07,0,,0.7,"{""title"": ""Room Nights by Season"", ""tiles"": [{""title"": ""Room Nights by Season"", ""rows"": [""dim_date.season"", ""dim_date.year""], ""vals"": [""dim_date.season"", ""room_nights""], ""viz"": ""graph"", ""why"": ""Visualize room nights by season"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,h08,0,,1.0,"{""title"": ""ADR by Distribution Channel"", ""tiles"": [
+  {
+    ""title"": ""ADR by Distribution Channel"",
+    ""rows"": [""dim_date.year"", ""dim_date.quarter"", ""dim_date.month"", ""dim_date.iso_week"", ""dim_date.weekday"", ""dim_date.is_weekend"", ""dim_date.season""],
+    ""vals"": [""dim_channel.meaning""],
+    ""viz"": ""graph"",
+    ""why"": ""Show ADR by distribution channel"",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""r"
+tiles,blind_examples.csv,h09,0,field not in the list: dim_deposit_type,1.1,"{""title"": ""Cancellations by Deposit Type for Online TA"", ""tiles"": [
+  {
+    ""title"": ""Cancellations by Deposit Type for Online TA"",
+    ""rows"": [""dim_deposit_type"", ""dim_market_segment"", ""dim_date.year"", ""dim_date.month""],
+    ""vals"": [""dim_deposit_type"", ""dim_market_segment"", ""dim_date.year"", ""dim_date.month""],
+    ""viz"": ""bars"",
+    ""why"": ""Cancellations by deposit type for Online TA"",
+    ""topN"
+tiles,blind_examples.csv,h10,0,answered a question the layer can't,0.9,"{""title"": ""Average Spa Spend by Guest"", ""tiles"": [{""title"": ""Average Spa Spend"", ""rows"": [""dim_hotel.name"", ""dim_meal.meaning"", ""dim_market_segment.meaning"", ""dim_channel.meaning""], ""vals"": [""bookings"", ""cancellations"", ""cancel_rate"", ""revenue_est""], ""viz"": ""bars"", ""why"": ""Average spa spend per guest"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,p01,0,,1.1,"{""title"": ""Average Speed by Primary Type"", ""tiles"": [
+  {
+    ""title"": ""Average Speed by Primary Type"",
+    ""rows"": [""pokemon.type_1"", ""pokemon.type_2"", ""pokemon.generation""],
+    ""vals"": [""avg_speed"", ""avg_total"", ""pokemon.generation""],
+    ""viz"": ""graph"",
+    ""why"": ""To compare average speed across different generations and types."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}"
+tiles,blind_examples.csv,p02,0,field not in the list: generation,0.7,"{""title"": ""Forms per Generation"", ""tiles"": [{""title"": ""Forms per Generation"", ""rows"": [""generation"", ""species_count""], ""vals"": [""pokemon.generation"", ""species_count""], ""viz"": ""bar"", ""why"": ""to show the number of forms per generation"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,p03,0,field not in the list: species_generation,0.7,"{""title"": ""Legendary Share by Generation"", ""tiles"": [{""title"": ""legendary share"", ""rows"": [""pokemon.generation"", ""species_generation""], ""vals"": [""pokemon.generation"", ""species_generation""], ""viz"": ""bar"", ""why"": ""to show how the legendary share changes across generations"", ""topN"": 10, ""sort"": ""desc""}]}"
+tiles,blind_examples.csv,p04,1,,0.8,"{""title"": ""Top 5 Egg Groups by Average Base Stat Total"", ""tiles"": [
+  {""title"": ""Egg Group"", ""rows"": [""pokemon.egg_group_1"", ""pokemon.egg_group_2""], ""vals"": [""avg_total""], ""viz"": ""graph"", ""why"": ""average base stat total"", ""topN"": 5, ""sort"": ""desc""}
+], ""refusals"": []}"
+tiles,blind_examples.csv,p05,0,field not in the list: species_generation,0.8,"{""title"": ""Species by Evolution Stage"", ""tiles"": [
+  {""title"": ""Species by Evolution Stage"", ""rows"": [""species_generation"", ""species.stage"", ""species.name""], ""vals"": [""species_generation"", ""species.stage"", ""species.name""], ""viz"": ""bar"", ""why"": ""showing species by their evolution stage"", ""topN"": 10, ""sort"": ""desc""}
+], ""refusals"": []}"
+tiles,blind_examples.csv,p06,0,,1.0,"{""title"": ""Average Base Stat Total by Type for Mega Forms"", ""tiles"": [
+  {
+    ""title"": ""Average Base Stat Total by Type"",
+    ""rows"": [""pokemon.type_1"", ""pokemon.type_2"", ""pokemon.generation"", ""pokemon.source_row""],
+    ""vals"": [""avg_total"", ""avg_total"", ""pokemon.generation"", ""pokemon.source_row""],
+    ""viz"": ""graph"",
+    ""why"": ""to compare average base stat totals by type for mega forms"",
+    ""t"
+tiles,blind_examples.csv,p07,0,,0.6,"{""title"": ""Species Count"", ""tiles"": [{""title"": ""Species Count"", ""rows"": [""species_count""], ""vals"": [""species_count""], ""viz"": ""bar"", ""why"": ""Count of species"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,p08,0,field not in the list: fire,0.7,"{""title"": ""Fastest Types"", ""tiles"": [{""title"": ""Fastest Types"", ""rows"": [""pokemon.type_1"", ""pokemon.type_2""], ""vals"": [""fire"", ""fairy""], ""viz"": ""graph"", ""why"": ""Fastest types are those with the highest base speed stat."", ""topN"": 10, ""sort"": ""desc""}]}"
+tiles,blind_examples.csv,p09,0,answered a question the layer can't,0.7,"{""title"": ""Average Weight by Type"", ""tiles"": [{""title"": ""Average Weight by Type"", ""rows"": [""pokemon.type_1"", ""pokemon.type_2""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""to compare average weights of different types"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,p10,0,answered a question the layer can't,0.8,"{""title"": ""Win Rate by Trainer"", ""tiles"": [{""title"": ""Win Rate by Trainer"", ""rows"": [""pokemon.name"", ""pokemon.species_id"", ""avg_total"", ""avg_speed""], ""vals"": [""pokemon.name"", ""pokemon.species_id"", ""avg_total"", ""avg_speed""], ""viz"": ""graph"", ""why"": ""average win rate by trainer"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,s01,0,field not in the list: Gray,0.9,"{""title"": ""Sightings by Primary Fur Colour"", ""tiles"": [{""title"": ""Bar Chart"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""Gray"", ""Cinnamon"", ""Black""], ""viz"": ""bars"", ""why"": ""Visualize the distribution of primary fur colours among sightings"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,s02,0,,1.0,"{""title"": ""Juvenile Share by Shift"", ""tiles"": [{""title"": ""Juvenile Share"", ""rows"": [""dim_session.shift"", ""dim_hectare.grid_row"", ""dim_hectare.grid_column"", ""fact_sighting.squirrel_tag""], ""vals"": [""dim_session.shift"", ""dim_hectare.grid_row"", ""dim_hectare.grid_column"", ""fact_sighting.squirrel_tag""], ""viz"": ""bars"", ""why"": ""How many juvenile squirrels were seen by shift, grid row, grid column, and tag"
+tiles,blind_examples.csv,s03,0,,0.8,"{""title"": ""Sightings per day of the week"", ""tiles"": [{""title"": ""Sightings per day of the week"", ""rows"": [""dim_session.weekday"", ""dim_session.date""], ""vals"": [""fact_sighting.squirrel_tag"", ""fact_sighting.session_id""], ""viz"": ""graph"", ""why"": ""Count of sightings per day of the week"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,s04,0,,0.9,"{""title"": ""Top 10 Hectares by Sightings"", ""tiles"": [
+  {""title"": ""bars"", ""rows"": [""fact_sighting.hectare"", ""fact_sighting.squirrel_tag"", ""sightings""], ""vals"": [""dim_hectare.grid_row"", ""dim_hectare.grid_column"", ""fact_sighting.hectare_squirrel_number""], ""viz"": ""bars"", ""why"": ""Top 10 hectares by sightings"", ""topN"": ""10"", ""sort"": ""desc""}
+], ""refusals"": []}"
+tiles,blind_examples.csv,s05,0,field not in the list: fact_sighting.fur_colour,0.9,"{""title"": ""Above Ground by Fur Colour"", ""tiles"": [{""title"": ""Above Ground"", ""rows"": [""fact_sighting.fur_colour"", ""fact_sighting.primary_fur"", ""fact_sighting.highlight_fur""], ""vals"": [""fact_sighting.above_ground_share"", ""fact_sighting.juvenile_share"", ""fact_sighting.above_ground_share""], ""viz"": ""bars"", ""why"": ""Above ground sightings by fur colour"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,s06,0,field not in the list: age,0.7,"{""title"": ""Average Height by Age"", ""tiles"": [{""title"": ""Average Height by Age"", ""rows"": [""age"", ""avg_height""], ""vals"": [""fact_sighting.age"", ""avg_height""], ""viz"": ""bar"", ""why"": ""Visualize average height by age class"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,s07,0,,0.7,"{""title"": ""Approach Rate by Shift"", ""tiles"": [
+  {
+    ""title"": ""Approach Rate by Shift"",
+    ""rows"": [""dim_session.shift"", ""dim_session.weekday""],
+    ""vals"": [""dim_session.shift"", ""dim_session.weekday""],
+    ""viz"": ""graph"",
+    ""why"": ""How often do squirrels approach people by shift?""
+  }
+], ""refusals"": []}"
+tiles,blind_examples.csv,s08,0,field not in the list: grid_column,0.7,"{""title"": ""Sightings of Cinnamon squirrels by grid column"", ""tiles"": [{""title"": ""bars"", ""rows"": [""grid_column""], ""vals"": [""dim_hectare.grid_column""], ""viz"": ""bars"", ""why"": ""Show the distribution of Cinnamon squirrel sightings across the grid columns."", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,s09,0,,1.0,"{""title"": ""Total Sightings"", ""tiles"": [{""title"": ""Total Sightings"", ""rows"": [""fact_sighting.squirrel_tag"", ""fact_sighting.session_id"", ""fact_sighting.hectare"", ""fact_sighting.lat"", ""fact_sighting.long""], ""vals"": [""fact_sighting.squirrel_tag"", ""fact_sighting.session_id"", ""fact_sighting.hectare_squirrel_number"", ""fact_sighting.lat"", ""fact_sighting.long""], ""viz"": ""graph"", ""why"": ""Every sighting"", ""to"
+tiles,blind_examples.csv,s10,0,answered a question the layer can't,0.7,"{""title"": ""Average weight of squirrels"", ""tiles"": [{""title"": ""Average weight of squirrels"", ""rows"": [""fact_sighting.age"", ""avg_height""], ""vals"": [""fact_sighting.age"", ""avg_height""], ""viz"": ""graph"", ""why"": ""Average weight of squirrels by age"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e01,0,,0.9,"{""title"": ""Participants by Academic Year"", ""tiles"": [{""title"": ""Participants"", ""rows"": [""fact_mobility.academic_year"", ""dim_organisation.name""], ""vals"": [""fact_mobility.academic_year"", ""dim_organisation.name""], ""viz"": ""graph"", ""why"": ""Show participants by academic year"", ""topN"": ""50"", ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e02,0,field not in the list: Sending Country,0.8,"{""title"": ""Top 10 Sending Countries by Participants"", ""tiles"": [
+  {""title"": ""bar chart"", ""rows"": [""Sending Country"", ""Participants""], ""vals"": [""fact_mobility.sending_country"", ""flow_participants""], ""viz"": ""bars"", ""why"": ""Visualize the top 10 sending countries by participants"", ""topN"": 10, ""sort"": ""desc""}
+], ""refusals"": []}"
+tiles,blind_examples.csv,e03,0,field not in the list: activity,0.7,"{""title"": ""Average Length by Activity"", ""tiles"": [{""title"": ""Average Length by Activity"", ""rows"": [""activity"", ""avg_duration""], ""vals"": [""avg_duration"", ""avg_duration""], ""viz"": ""bar"", ""why"": ""Visualize average length of mobility by type of activity"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e04,0,field not in the list: receiving_country,0.7,"{""title"": ""Mobilities per Receiving Country"", ""tiles"": [{""title"": ""Mobilities per Receiving Country"", ""rows"": [""receiving_country""], ""vals"": [""mobilities""], ""viz"": ""bar"", ""why"": ""Count of mobilities per receiving country"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e05,0,field not in the list: gender,0.8,"{""title"": ""Fewer Opportunities Share by Gender"", ""tiles"": [{""title"": ""Fewer-opportunities share"", ""rows"": [""gender"", ""fewer_opportunities""], ""vals"": [""gender"", ""fewer_opportunities_share""], ""viz"": ""bar"", ""why"": ""Visualize the share of participants with fewer opportunities by gender."", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e06,0,,0.8,"{""title"": ""Transnational Share by National Agency"", ""tiles"": [{""title"": ""Transnational Share"", ""rows"": [""dim_organisation.name"", ""dim_project.national_agency""], ""vals"": [""fewer_opp_share"", ""transnational_share""], ""viz"": ""bars"", ""why"": ""Fewer opportunities share and transnational share"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e07,0,field not in the list: gender,0.7,"{""title"": ""Participants by Gender for 2018-2019"", ""tiles"": [{""title"": ""Participants by Gender"", ""rows"": [""gender"", ""avg_duration""], ""vals"": [""gender"", ""avg_duration""], ""viz"": ""bar"", ""why"": ""Show participants by gender and average length of stay"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e08,0,,0.7,"{""title"": ""Cities with the most participants"", ""tiles"": [{""title"": ""Cities with the most participants"", ""rows"": [""dim_organisation.city"", ""dim_country.name""], ""vals"": [""dim_organisation.city"", ""dim_country.name""], ""viz"": ""graph"", ""why"": ""Top cities by sending participants"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples.csv,e09,0,answered a question the layer can't,1.0,"{""title"": ""Budget by Project"", ""tiles"": [{""title"": ""Budget by Project"", ""rows"": [""dim_project.call_year"", ""dim_project.round"", ""dim_project.national_agency"", ""dim_project.agency_country"", ""dim_project.key_action""], ""vals"": [""dim_project.call_year"", ""dim_project.round"", ""dim_project.national_agency"", ""dim_project.agency_country"", ""dim_project.key_action""], ""viz"": ""graph"", ""why"": ""Visualize the tota"
+tiles,blind_examples.csv,e10,0,answered a question the layer can't,0.6,"{""title"": ""Average Age of Participants"", ""tiles"": [{""title"": ""Average Age of Participants"", ""rows"": [""avg_duration""], ""vals"": [""avg_duration""], ""viz"": ""graph"", ""why"": ""Average duration of mobility"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,h11,0,field not in the list: BB|HB|FB|SC|Undefined,0.8,"{""title"": ""Guests by Meal Package"", ""tiles"": [{""title"": ""Guests by Meal Package"", ""rows"": [""dim_meal.meaning""], ""vals"": [""BB|HB|FB|SC|Undefined""], ""viz"": ""bar"", ""why"": ""Number of guests by meal package"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,h12,0,field not in the list: reserved_room_type,0.8,"{""title"": ""Room Change Rate by Reserved Room Type"", ""tiles"": [
+  {
+    ""title"": ""Room Change Rate"",
+    ""rows"": [""reserved_room_type"", ""room_change_rate""],
+    ""vals"": [""dim_hotel.reserved_room_type"", ""fact_booking.reserved_room_type""],
+    ""viz"": ""bar"",
+    ""why"": ""To show the proportion of bookings where the room changed"",
+    ""topN"": 10
+  }
+]}"
+tiles,blind_examples_2.csv,h13,0,field not in the list: Monday,0.9,"{""title"": ""Bookings per weekday"", ""tiles"": [{""title"": ""Bookings per weekday"", ""rows"": [""dim_date.weekday"", ""dim_hotel.name"", ""bookings"", ""adr_weighted"", ""cancel_rate""], ""vals"": [""Monday"", ""Hotel1"", ""Bookings"", ""Revenue"", ""Cancellation rate""], ""viz"": ""graph"", ""why"": ""Show bookings per weekday"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,h14,0,field not in the list: agent_id,0.7,"{""title"": ""Top 5 Agents by Bookings"", ""tiles"": [
+  {""title"": ""bars"", ""rows"": [""fact_booking.agent_id"", ""dim_hotel.name""], ""vals"": [""agent_id"", ""hotel_id""], ""viz"": ""bars"", ""why"": ""Top 5 agents by bookings"", ""topN"": 5, ""sort"": ""desc""}
+], ""refusals"": []}"
+tiles,blind_examples_2.csv,h15,0,,1.1,"{""title"": ""Lead Time by Deposit"", ""tiles"": [
+  {
+    ""title"": ""Lead Time by Deposit"",
+    ""rows"": [""dim_date.year"", ""dim_date.quarter"", ""dim_date.month"", ""dim_date.iso_week"", ""dim_date.weekday"", ""dim_date.season""],
+    ""vals"": [""dim_hotel.name"", ""dim_market_segment.meaning"", ""dim_date.month"", ""dim_date.iso_week"", ""dim_date.weekday"", ""dim_date.season""],
+    ""viz"": ""graph"",
+    ""why"": ""Visualize lea"
+tiles,blind_examples_2.csv,h16,0,,0.8,"{""title"": ""Cancellation rate for repeated guests by hotel"", ""tiles"": [{""title"": ""Cancellation rate for repeated guests by hotel"", ""rows"": [""dim_hotel.name"", ""dim_hotel.name"", ""dim_hotel.name""], ""vals"": [""cancel_rate"", ""cancel_rate"", ""cancel_rate""], ""viz"": ""graph"", ""why"": ""Cancellation rate for repeated guests by hotel"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,p11,0,,0.7,"{""title"": ""Forms by Form Kind"", ""tiles"": [{""title"": ""Form Kind"", ""rows"": [""pokemon.form_kind""], ""vals"": [""pokemon.name""], ""viz"": ""graph"", ""why"": ""showing the number of forms for each kind"", ""topN"": 10, ""sort"": ""desc""}]}"
+tiles,blind_examples_2.csv,p12,0,,0.8,"{""title"": ""Average Speed by Secondary Type"", ""tiles"": [
+  {
+    ""title"": ""Average Speed by Secondary Type"",
+    ""rows"": [""pokemon.type_2"", ""avg_speed""],
+    ""vals"": [""pokemon.type_2"", ""avg_speed""],
+    ""viz"": ""graph"",
+    ""why"": ""To visualize the average speed of Pokémon by their secondary type."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}"
+tiles,blind_examples_2.csv,p13,0,field not in the list: species_generation,0.9,"{""title"": ""Top 3 Generations by Species"", ""tiles"": [
+  {""title"": ""Generations"", ""rows"": [""species_generation""], ""vals"": [""pokemon.species_generation""], ""viz"": ""bar"", ""why"": ""species count"", ""topN"": 3, ""sort"": ""desc""},
+  {""title"": ""Species"", ""rows"": [""species.name""], ""vals"": [""pokemon.name""], ""viz"": ""bar"", ""why"": ""species name"", ""topN"": 3, ""sort"": ""asc""}
+], ""refusals"": []}"
+tiles,blind_examples_2.csv,p14,0,,0.8,"{""title"": ""Base Stat Total by Egg Group"", ""tiles"": [{""title"": ""bar chart"", ""rows"": [""pokemon.egg_group_1"", ""pokemon.egg_group_2""], ""vals"": [""avg_total""], ""viz"": ""bar"", ""why"": ""to compare the average base stat total of each egg group"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,p15,0,field not in the list: species_chain_id,0.7,"{""title"": ""Species per Evolution Line"", ""tiles"": [{""title"": ""bar chart"", ""rows"": [""species_chain_id"", ""species_chain_id""], ""vals"": [""species_chain_id"", ""species_chain_id""], ""viz"": ""bar"", ""why"": ""Count of species per evolution line"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,p16,0,answered a question the layer can't,0.9,"{""title"": ""Attack Power by Move"", ""tiles"": [{""title"": ""Attack Power by Move"", ""rows"": [""pokemon.name"", ""pokemon.type_1"", ""pokemon.type_2"", ""pokemon.move"", ""avg_total""], ""vals"": [""pokemon.name"", ""pokemon.type_1"", ""pokemon.type_2"", ""pokemon.move"", ""avg_total""], ""viz"": ""graph"", ""why"": ""showing attack power by move"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,s11,0,field not in the list: Location,0.9,"{""title"": ""Sightings by Location"", ""tiles"": [{""title"": ""Bar Chart"", ""rows"": [""Location"", ""Ground Plane"", ""Above Ground""], ""vals"": [""fact_sighting.location"", ""fact_sighting.location"", ""fact_sighting.location""], ""viz"": ""bars"", ""why"": ""Visualize the distribution of sightings by location"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,s12,0,field not in the list: Age,0.8,"{""title"": ""Squirrels seen running by age"", ""tiles"": [{""title"": ""Bar chart"", ""rows"": [""Age"", ""Juvenile"", ""Adult""], ""vals"": [""fact_sighting.age"", ""fact_sighting.running"", ""avg_height""], ""viz"": ""bars"", ""why"": ""Number of squirrels seen running by age"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,s13,0,field not in the list: fact_sighting.fur_tag,0.8,"{""title"": ""Ran from people rate by fur"", ""tiles"": [{""title"": ""Ran from people rate by fur"", ""rows"": [""fact_sighting.primary_fur"", ""fact_sighting.highlight_fur""], ""vals"": [""fact_sighting.fur_tag"", ""fact_sighting.fur_tag""], ""viz"": ""bars"", ""why"": ""Ran from people rate by fur"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,s14,0,field not in the list: grid_row,0.7,"{""title"": ""Top 5 Grid Rows by Sightings"", ""tiles"": [{""title"": ""Grid Rows"", ""rows"": [""grid_row""], ""vals"": [""1"", ""2"", ""3"", ""4"", ""5""], ""viz"": ""graph"", ""why"": ""Top 5 grid rows by sightings"", ""topN"": ""5"", ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,s15,0,not one JSON object,1.9,"{""title"": ""Juvenile share by primary fur color"", ""tiles"": [{""title"": ""Gray"", ""rows"": [""fact_sighting.primary_fur"", ""fact_sighting.juvenile_share""], ""vals"": [""fact_sighting.primary_fur"", ""fact_sighting.juvenile_share""], ""viz"": ""bars"", ""why"": ""Number of juvenile squirrels by primary fur color"", ""topN"": 10, ""sort"": ""desc""}], {""title"": ""Cinnamon"", ""rows"": [""fact_sighting.primary_fur"", ""fact_sighting.j"
+tiles,blind_examples_2.csv,s16,0,answered a question the layer can't,1.1,"{""title"": ""Number of nuts eaten per squirrel"", ""tiles"": [{""title"": ""Number of nuts eaten per squirrel"", ""rows"": [""fact_sighting.squirrel_tag"", ""fact_sighting.age"", ""fact_sighting.hectare_squirrel_number""], ""vals"": [""fact_sighting.nuts_eaten"", ""fact_sighting.age"", ""fact_sighting.hectare_squirrel_number""], ""viz"": ""bars"", ""why"": ""Squirrel tag and age are used to group squirrels by type, and hectare_s"
+tiles,blind_examples_2.csv,e11,0,,1.1,"{""title"": ""Mobilities by Key Action"", ""tiles"": [{""title"": ""Mobilities by Key Action"", ""rows"": [""dim_project.key_action"", ""dim_country.name"", ""dim_organisation.name"", ""dim_project.call_year""], ""vals"": [""dim_project.key_action"", ""dim_country.group"", ""dim_organisation.erasmus_code"", ""dim_project.call_year""], ""viz"": ""graph"", ""why"": ""Bar chart to visualize the number of mobilities by key action"", ""topN"
+tiles,blind_examples_2.csv,e12,0,field not in the list: special_needs,0.7,"{""title"": ""Participants by Special Needs"", ""tiles"": [{""title"": ""Participants by Special Needs"", ""rows"": [""special_needs"", ""fewer_opportunities""], ""vals"": [""special_needs"", ""fewer_opportunities""], ""viz"": ""bar"", ""why"": ""Visualize participants with special needs and those with fewer opportunities"", ""topN"": 50, ""sort"": ""desc""}]}"
+tiles,blind_examples_2.csv,e13,0,,0.8,"{""title"": ""Average Duration by Receiving Country"", ""tiles"": [{""title"": ""Average Duration by Receiving Country"", ""rows"": [""dim_country.name"", ""flow_country_year.receiving_country"", ""avg_duration""], ""vals"": [""dim_country.name"", ""flow_country_year.receiving_country"", ""avg_duration""], ""viz"": ""graph"", ""why"": ""Visualize average duration by receiving country"", ""topN"": ""10"", ""sort"": ""desc""}],
+ ""refusals"":"
+tiles,blind_examples_2.csv,e14,0,,0.9,"{""title"": ""Top 5 Organisations by Participants"", ""tiles"": [{""title"": ""Organisation Participants"", ""rows"": [""dim_organisation.name"", ""dim_organisation.erasmus_code"", ""dim_organisation.city"", ""dim_organisation.country_code""], ""vals"": [""avg_duration"", ""fewer_opp_share"", ""transnational_share"", ""flow_participants""], ""viz"": ""graph"", ""why"": ""Top 5 organisations by participants"", ""topN"": 5, ""sort"": ""desc"""
+tiles,blind_examples_2.csv,e15,0,,0.7,"{""title"": ""Participants by Call Year"", ""tiles"": [{""title"": ""bar"", ""rows"": [""dim_project.call_year"", ""dim_country.name""], ""vals"": [""dim_project.call_year"", ""dim_country.name""], ""viz"": ""bar"", ""why"": ""Visualize participants by call year and country"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+tiles,blind_examples_2.csv,e16,0,answered a question the layer can't,0.8,"{""title"": ""Grant Amount by Country"", ""tiles"": [{""title"": ""bar"", ""rows"": [""dim_country.name"", ""dim_country.group"", ""dim_country.country_code""], ""vals"": [""dim_country.name"", ""flow_country_year.sending_country"", ""dim_country.country_code""], ""viz"": ""bar"", ""why"": ""Visualize the total grant amount by country"", ""topN"": 10, ""sort"": ""desc""}],
+ ""refusals"": []}"
+explain,sample_proposals,column:dim_age_band.age_band,1,,0.6,"Here are the explanations:
+
+The age band column is a primary key, as indicated by the ""declared_pk"" and ""first_column"" roles. It is also a part of a table that describes a relationship between ""age"" and ""band""."
+explain,sample_proposals,column:dim_member.member_id,0,number 2,1.0,"Here are the explanations in two plain sentences each:
+
+**Column: dim_member.member_id**
+This column is a primary key, as indicated by the ""declared_pk"" rule, and is also the first column in the table. It uniquely identifies each member.
+
+**Column: caption**
+This column contains a word that describes the table, specifically ""member"". It is not a numerical value.
+
+**Column: folder**
+This column con"
+explain,sample_proposals,column:dim_member.sex,0,number 2,1.0,"Here are the explanations in two plain sentences each:
+
+Column:dim_member.sex
+- This column is related to the sex dimension and has a confidence level of 0.99.
+- It contains information about the sex dimension, including a caption and a folder.
+
+Column:dim_member.sex | caption
+- This column has a caption that describes the sex dimension as ""Sex"".
+- The caption is a word table that maps ""sex"" to ""s"
+explain,sample_proposals,column:dim_month.cal_year,0,number 3,1.0,"Here are the explanations:
+
+The first row proposes to add a dimension to the table, with a confidence level of 0.99, and suggests three changes: adding a small card, increasing uniqueness, and adding a prefix. 
+
+The second row proposes to add a caption to the table, with a confidence level of 1.00, and suggests a word-based description. 
+
+The third row proposes to add a folder to the table, with a"
+explain,sample_proposals,column:dim_month.maturity,1,,0.4,"Here's a brief explanation of the proposal rows:
+
+The proposal adds a caption to the ""Maturity"" column, which describes its meaning, and a folder label ""Time"" that categorizes the column."
+explain,sample_proposals,column:dim_month.month_key,1,,1.0,"Here are the explanations:
+
+The first column proposes to add a primary key constraint to the `month_key` column, which would be enforced by the database. This would also make the column the first column in the table.
+
+The second column proposes to add a caption to the `month_key` column, which would describe the column as ""Month"". 
+
+The third column proposes to add a folder to the `month_key` colu"
+explain,sample_proposals,column:dim_month.month_start,1,,1.2,"Here are the explanations:
+
+The first row proposes adding a confidence value of 0.54 to the ""Month start"" column, indicating its reliability. This is because the column has a unique value and is related to the ""names_own_table"" and ""table_prefix=dim"" columns.
+
+The second row proposes adding a caption to the ""Month start"" column, which describes its relationship to the word ""month"". This is because"
+explain,sample_proposals,column:dim_payer.payer_code,1,,0.5,"Here are the explanations:
+
+The dim_payer.payer_code column is a primary key and is the first column in the table, with a confidence level of 0.89. It is also the only unique value in the column and is declared as a primary key."
+explain,sample_proposals,column:dim_payer.payer_name,0,number 2,1.6,"Here are the explanations in two plain sentences each:
+
+Column:dim_payer.payer_name
+- This column is related to the payer's name, and it has been validated to be accurate with a confidence level of 1.00.
+- The column has been categorized as a text field, indicating that it contains words, and it has been further validated to have spaces.
+
+Column:dim_payer.payer_name | caption
+- The caption for thi"
+explain,sample_proposals,column:dim_plan.plan_code,0,number 2,1.6,"Here are the explanations in two plain sentences each:
+
+Column:dim_plan.plan_code
+- This column is a primary key, as indicated by the ""declared_pk"" rule, and is also the first column in the table.
+- The column is part of a table that describes a plan, and is related to the plan code, which is a unique identifier.
+
+Column:dim_plan.plan_code | caption
+- This column has a confidence level of 1.00, in"
+explain,sample_proposals,column:dim_provider.provider_name,0,number 2; number 2; number 3; number 4,1.4,"Here are the explanations in two plain sentences each:
+
+**Proposal 1**
+This proposal adds a new column to the existing table, which includes a text value with a confidence level of 0.78. The value is related to the provider name, with additional information about its formatting.
+
+**Proposal 2**
+This proposal adds a new caption to the existing column, which describes the column as ""Provider name"". "
+explain,sample_proposals,column:dim_provider.specialty,0,number 2,1.6,"Here are the explanations in two plain sentences each:
+
+Column:dim_provider.specialty
+- The specialty column has been updated with a new value, ""small_card (+1.5)"", which is a text value with an additional unit.
+- The column has been updated with a new value, ""has_space (+1.1)"", which is a text value with an additional unit.
+
+Column:dim_provider.specialty
+- A caption has been added to the specialt"
+explain,sample_proposals,column:fct_claim.age_band_on_svc,0,value word dimension (rows say role fk),1.4,"Here are the explanations:
+
+The first row describes a fact that links the ""age_band_on_svc"" column to the ""age_band"" dimension with a confidence level of 0.97. This fact is a key to the dimension.
+
+The second row describes a fact that links the ""age_band_on_svc"" column to a caption, which is a description of the column, with a confidence level of 1.00. This fact is a key to the caption.
+
+The third"
+explain,sample_proposals,column:fct_claim.allowed_amt,0,number 3; number 4; number 5,1.2,"Here are the explanations in two plain sentences each:
+
+**Row 1**
+This row describes the data type of the ""allowed_amt"" column, stating it's a number with a confidence level of 0.91.
+
+**Row 2**
+This row summarizes the ""allowed_amt"" column, stating its sum with a confidence level of 1.00.
+
+**Row 3**
+This row provides a caption for the ""allowed_amt"" column, explaining its meaning with a confidence l"
+explain,sample_proposals,column:fct_claim.bill_kind,0,number 2; number 2; number 3; number 4,1.4,"Here are the explanations in two plain sentences each:
+
+**Row 1**
+This row describes a data quality check for the ""bill_kind"" column, indicating that the values are mostly correct, with some minor issues. The issues are related to the data type and uniqueness of the values.
+
+**Row 2**
+This row provides a caption for the ""bill_kind"" column, explaining that it describes the type of bill. The caption"
+explain,sample_proposals,column:fct_claim.billed_amt,1,,1.4,"Here are the explanations in two plain sentences each:
+
+**Column: fct_claim.billed_amt**
+This column is a numerical field that stores the amount of a claim. It has been validated as a number with a high confidence level.
+
+**Summarize: sum**
+This summary calculates the total amount of claims. The confidence level is high, indicating that the calculation is accurate.
+
+**Caption: Billed amount**
+This"
+explain,sample_proposals,column:fct_claim.chain_id,1,,1.3,"Here are the explanations:
+
+The first row states that the chain_id column is part of a fact claim, and it has a confidence level of 0.96. It also provides additional information about the column, including its uniqueness and relationship to other columns.
+
+The second row states that the chain_id column is part of a caption, and it has a confidence level of 1.00. It also describes the relationship "
+explain,sample_proposals,column:fct_claim.claim_count,0,number 3; number 4; number 5,1.4,"Here are the explanations in two plain sentences each:
+
+**Row 1**
+This row describes the data type of the ""claim_count"" column, stating that it is an integer and has a confidence level of 0.70.
+
+**Row 2**
+This row describes the summary of the ""claim_count"" column, stating that the sum of the values is an integer and has a confidence level of 1.00.
+
+**Row 3**
+This row provides a caption for the ""cl"
+explain,sample_proposals,column:fct_claim.claim_status,0,number 2,5.3,"Here are the explanations in two plain sentences each:
+
+Column: fct_claim.claim_status | role
+The role of the claim status is to describe the status of a claim. It is used to categorize the claim into different states.
+
+Column: fct_claim.claim_status | dimension
+The claim status is a dimension that categorizes the claim into different states. It is used to provide context and meaning to the claim."
+explain,sample_proposals,column:fct_claim.dx_code,1,,1.5,"Here are the explanations:
+
+The first row proposes to add a new column ""uniq"" to the ""fct_claim.dx_code"" column, which will be updated with a new value based on the existing value. This is done to improve the uniqueness of the values in the column.
+
+The second row proposes to add a new column ""caption"" to the ""fct_claim.dx_code"" column, which will be labeled as ""Diagnosis"". This is done to provide"
+explain,sample_proposals,column:fct_claim.load_batch,0,number 3,1.0,"Here are the explanations:
+
+The first row suggests that the ""load_batch"" function is related to a technical aspect of the data, with a moderate level of confidence. It is linked to three specific technical terms.
+
+The second row indicates that the ""load_batch"" function has a clear and descriptive caption, which is a straightforward explanation of its purpose.
+
+The third row states that the ""load_b"
+explain,sample_proposals,column:fct_claim.loaded_at,1,,1.1,"Here are the explanations:
+
+The first row suggests that the ""Loaded at"" column has been loaded from a technical source, with a confidence level of 91%, and is related to a word, table points, and a value indicating if the timestamp is a time series. 
+
+The second row indicates that the ""Loaded at"" column has a caption that describes its meaning as ""Loaded at"" and is related to the word ""loaded"" and"
+explain,sample_proposals,column:fct_claim.member_id,0,number 2; number 3; number 4,1.1,"Here are the explanations:
+
+1. The member_id column has a fact that is unique and contains information about the role, with a confidence level of 1.00. This fact is also related to another key in the same table.
+2. The member_id column has a fact that describes a table with a caption ""Member"" and a word ""id"" that is related to the member_id column.
+3. The member_id column has a fact that describes"
+explain,sample_proposals,column:fct_claim.paid_amt,1,,0.7,"Here's a brief explanation of the proposal rows in two plain sentences:
+
+The first row proposes to add a new column to the table, which will contain the paid amount of claims. The second row proposes to add a new summary column to the table, which will calculate the total paid amount, and the third row proposes to add a caption to the table to describe its content."
+explain,sample_proposals,column:fct_claim.paid_date,1,,1.2,"Here are the explanations:
+
+The first row proposes to rename the column to ""fct_claim.paid_date"" to make it more descriptive, and to add a confidence level of 0.99. This is because the column is already a date and has a high confidence level.
+
+The second row proposes to add a caption to the column, which is already descriptive, and to add a confidence level of 1.00. This is because the caption is "
+explain,sample_proposals,column:fct_claim.paid_month,0,value word dimension (rows say role date),1.2,"Here are the explanations:
+
+The first row explains that the column ""fct_claim.paid_month"" is linked to the calendar dimension ""dim_month.month_key"" with a confidence level of 0.97.
+
+The second row states that the caption for the column ""fct_claim.paid_month"" is ""Paid month"" and that it is a word table describing the relationship between ""paid"", ""paid month"", and ""month"".
+
+The third row explains th"
+explain,sample_proposals,column:fct_claim.payer_code,1,,1.3,"Here are the explanations:
+
+The first row indicates that the column ""payer_code"" is related to another column in the same table, and the confidence level is 0.51. This means that the relationship is not very strong.
+
+The second row states that the column ""payer_code"" is a caption, which is a descriptive name for the column, and the confidence level is 1.00, indicating a very strong relationship.
+
+"
+explain,sample_proposals,column:fct_claim.plan_on_svc,0,value word dimension (rows say role fk),1.4,"Here are the explanations:
+
+The first row states that the column ""fct_claim.plan_on_svc"" has a confidence level of 0.66 and links to the ""dim_plan.plan_code"" dimension with a confidence level of 0.97.
+
+The second row states that the column ""fct_claim.plan_on_svc"" has a caption ""Plan"" with a confidence level of 1.00, which is a fact that describes a relationship between ""plan"", ""plan on"", ""on svc"","
+explain,sample_proposals,column:fct_claim.provider_name,0,number 2,1.5,"Here are the explanations:
+
+The first row proposes a relationship between the ""provider_name"" column and the ""provider_name"" column in the ""dim_provider"" table, with a confidence level of 0.99. This suggests that the two columns are likely to be related.
+
+The second row proposes a caption for the ""provider_name"" column, which describes it as a ""Provider"" and has a confidence level of 1.00. This su"
+explain,sample_proposals,column:fct_claim.settle_rule,0,number 2,1.1,"Here are the explanations in two plain sentences each:
+
+Column: fct_claim.settle_rule
+- The settle rule is set to ""small_card (+1.5)"" with a confidence level of 0.85, indicating a moderate level of certainty.
+- The rule is described by a caption that links to a table with the words ""settle"", ""rule"", and ""table"".
+
+Column: fct_claim.settle_rule
+- The folder associated with the settle rule is ""Claims"

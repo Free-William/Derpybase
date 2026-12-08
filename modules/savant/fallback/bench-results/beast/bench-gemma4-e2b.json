@@ -1,0 +1,9 @@
+{
+ "model": "gemma4:e2b",
+ "tiles right": "37/64",
+ "not JSON": 0,
+ "invented fields": 24,
+ "seconds per answer": "2.5",
+ "explanations faithful": "23/30",
+ "words per explanation": 29
+}

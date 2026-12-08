@@ -1,0 +1,9 @@
+{
+ "model": "llama3.2:3b",
+ "tiles right": "1/64",
+ "not JSON": 1,
+ "invented fields": 29,
+ "seconds per answer": "1.0",
+ "explanations faithful": "12/30",
+ "words per explanation": 130
+}

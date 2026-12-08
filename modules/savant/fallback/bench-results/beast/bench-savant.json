@@ -1,0 +1,9 @@
+{
+ "model": "savant",
+ "tiles right": "54/64",
+ "not JSON": 0,
+ "invented fields": 0,
+ "seconds per answer": "0.0",
+ "explanations faithful": "30/30",
+ "words per explanation": 35
+}

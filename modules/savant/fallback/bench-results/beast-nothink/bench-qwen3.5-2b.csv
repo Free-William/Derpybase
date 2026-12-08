@@ -1,0 +1,754 @@
+task,set,id,ok,why,seconds,reply
+tiles,blind_examples.csv,h01,0,field not in the list: hotel_id,24.2,"{
+""title"": ""Cancellation Rate by Hotel"",
+""tiles"": [
+  {
+    ""title"": ""Cancellation Rate by Hotel"",
+    ""rows"": [""hotel_id""],
+    ""vals"": [""cancellations"", ""cancel_rate""],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the cancellation rate per hotel, calculated as the share of bookings canceled divided by total approved bookings for each hotel."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""ref"
+tiles,blind_examples.csv,h02,0,,1.2,"{
+""title"": ""Bookings by Market Segment"",
+""tiles"": [
+  {
+    ""title"": ""Market Segment Distribution"",
+    ""rows"": [""fact_booking.market_segment""],
+    ""vals"": [""bookings""],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the count of bookings for each market segment, allowing you to analyze how many reservations fall into each category such as Online TA, Offline TA/TO, Groups, or Corporate."",
+  "
+tiles,blind_examples.csv,h03,0,,1.1,"{
+  ""title"": ""Revenue by Month"",
+  ""tiles"": [
+    {
+      ""title"": ""Revenue by Month"",
+      ""rows"": [""dim_date.month""],
+      ""vals"": [""revenue_est""],
+      ""viz"": ""table"",
+      ""why"": ""The request asks for revenue grouped by month. The 'revenue_est' measure is available, and the 'dim_date.month' dimension provides the monthly breakdown."",
+      ""topN"": 12,
+      ""sort"": ""desc""
+    }
+  ],
+  ""ref"
+tiles,blind_examples.csv,h04,0,,1.8,"{
+""title"": ""Top 10 Countries by Guests"",
+""tiles"": [
+  {
+    ""title"": ""Countries"",
+    ""rows"": [
+      ""dim_country.bookings""
+    ],
+    ""vals"": [],
+    ""viz"": ""table"",
+    ""why"": ""The query requires aggregating guest counts (a measure) by country, which is not directly available as a single measure field. The 'Guests' measure only provides total guests per booking, not broken down by country. Whil"
+tiles,blind_examples.csv,h05,0,,1.0,"{
+""title"": ""Average Lead Time by Customer Type"",
+""tiles"": [
+  {
+    ""title"": ""Lead Time Avg"",
+    ""rows"": [""lead_time_avg""],
+    ""vals"": [""guests""],
+    ""viz"": ""table"",
+    ""why"": ""Calculate the average lead time for guests grouped by their customer type."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples.csv,h06,0,field not in the list: meal_code,1.1,"{
+""title"": ""Meal Package Cancellation Rate"",
+""tiles"": [
+  {
+    ""title"": ""Cancellation Rate by Meal Type"",
+    ""rows"": [""meal_code""],
+    ""vals"": [""cancellations""],
+    ""viz"": ""table"",
+    ""why"": ""This chart compares the cancellation rate for each meal package (BB, HB, FB, SC) to determine which one has the highest number of canceled bookings."",
+    ""topN"": 5,
+    ""sort"": ""desc""
+  }
+],
+""refusals"":"
+tiles,blind_examples.csv,h07,0,,1.1,"{
+  ""title"": ""Room Nights by Season"",
+  ""tiles"": [
+    {
+      ""title"": ""Room Nights by Season"",
+      ""rows"": [""dim_date.season""],
+      ""vals"": [""room_nights""],
+      ""viz"": ""table"",
+      ""why"": ""This chart displays the total number of room nights stayed per season, allowing you to analyze seasonal trends in occupancy."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,h08,0,,1.1,"{
+""title"": ""ADR by Distribution Channel"",
+""tiles"": [
+  {
+    ""title"": ""ADR (weighted)"",
+    ""rows"": [""room_nights"", ""revenue_est"", ""adr_weighted""],
+    ""vals"": [""fact_booking.distribution_channel""],
+    ""viz"": ""bars"",
+    ""why"": ""Calculate Average Daily Rate per weighted night by distribution channel."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples.csv,h09,0,,1.7,"{
+""title"": ""Cancellations by Deposit Type for Online TA"",
+""tiles"": [
+  {
+    ""title"": ""Deposit Type"",
+    ""rows"": [""bookings""],
+    ""vals"": [""cancellations""],
+    ""viz"": ""table"",
+    ""why"": ""This chart shows the count of cancellations grouped by deposit type, filtered to only include bookings from Online TA."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  },
+  {
+    ""title"": ""Deposit Type"",
+    ""rows"": [""b"
+tiles,blind_examples.csv,h10,1,,0.8,"{
+""title"": ""Average Spa Spend by Guest"",
+""tiles"": [],
+""refusals"": [
+  ""No measure field in the provided list answers the question 'average spa spend by guest'. The available measures are related to bookings, cancellations, room nights, revenue, lead time, and guests, but none specifically track or calculate a 'spa spend' metric.""
+]
+}"
+tiles,blind_examples.csv,p01,0,,1.2,"{
+  ""title"": ""Average Speed by Primary Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Speed by Primary Type"",
+      ""rows"": [""pokemon.type_1""],
+      ""vals"": [""avg_speed""],
+      ""viz"": ""bar"",
+      ""why"": ""Calculate the mean of the six-stat sum for each primary battle type (type_1) in the dataset."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,p02,0,,1.1,"{
+  ""title"": ""Forms Per Generation"",
+  ""tiles"": [
+    {
+      ""title"": ""Form Count by Generation"",
+      ""rows"": [""pokemon.generation""],
+      ""vals"": [""forms""],
+      ""viz"": ""table"",
+      ""why"": ""This chart displays the count of forms for each generation in the dataset, allowing you to see how many unique forms exist per generation."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"
+tiles,blind_examples.csv,p03,0,field not in the list: generation,1.2,"{
+  ""title"": ""Legendary Share by Generation"",
+  ""tiles"": [
+    {
+      ""title"": ""legendary_share"",
+      ""rows"": [""pokemon.species_id""],
+      ""vals"": [""generation""],
+      ""viz"": ""bar"",
+      ""why"": ""The 'legendary_share' measure calculates the share of legendary species for each generation. The 'pokemon.species_id' dimension identifies the species, and 'generation' is the grouping field to show "
+tiles,blind_examples.csv,p04,1,,1.2,"{
+""title"": ""Top 5 Egg Groups by Average Base Stat Total"",
+""tiles"": [
+  {
+    ""title"": ""Egg Group Avg Base Stat"",
+    ""rows"": [""pokemon.egg_group_1"", ""pokemon.egg_group_2""],
+    ""vals"": [""avg_total""],
+    ""viz"": ""table"",
+    ""why"": ""Calculate the average base stat total for each egg group and rank them."",
+    ""topN"": 5,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples.csv,p05,0,,1.2,"{
+  ""title"": ""Species Evolution Stage Distribution"",
+  ""tiles"": [
+    {
+      ""title"": ""Evolution Stage"",
+      ""rows"": [""pokemon.species_id"", ""pokemon.form_kind""],
+      ""vals"": [""species.stage""],
+      ""viz"": ""table"",
+      ""why"": ""Displays the distribution of species across their evolution stages (1=root, 2=first evolution, 3=second) based on their form kind."",
+      ""topN"": 50,
+      ""sort"": """
+tiles,blind_examples.csv,p06,0,,1.2,"{
+  ""title"": ""Average Base Stat Total by Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Base Stat Total by Type"",
+      ""rows"": [""pokemon.type_1"", ""pokemon.type_2""],
+      ""vals"": [""avg_total""],
+      ""viz"": ""bar"",
+      ""why"": ""Calculate the mean of the six-stat sum for mega forms grouped by their primary and secondary battle types."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusal"
+tiles,blind_examples.csv,p07,0,,1.1,"{
+  ""title"": ""Count of Species"",
+  ""tiles"": [
+    {
+      ""title"": ""Species Count"",
+      ""rows"": [""pokemon.species_id""],
+      ""vals"": [""species_count""],
+      ""viz"": ""table"",
+      ""why"": ""The dataset contains a measure called 'Species Count' which represents the total number of species in the dataset. This is the most direct way to count all unique species present."",
+      ""topN"": 10,
+      ""so"
+tiles,blind_examples.csv,p08,0,,1.1,"{
+""title"": ""Fastest Pokemon Types"",
+""tiles"": [
+  {
+    ""title"": ""Type Efficacy Comparison"",
+    ""rows"": [""type_efficacy.attacker"", ""type_efficacy.defender""],
+    ""vals"": [""avg_speed""],
+    ""viz"": ""bars"",
+    ""why"": ""To compare the average speed of Pokemon types where one type is faster than another."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples.csv,p09,1,,0.8,"{
+  ""title"": ""Average Weight by Type"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field in the provided list answers the question of 'average weight'. The available measures are Forms, Average base stat total, Average speed, Species count, and Legendary share. None of these fields represent a weight value.""
+  ]
+}"
+tiles,blind_examples.csv,p10,1,,0.9,"{
+  ""title"": ""Win Rate by Trainer"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""The provided data does not contain a 'trainer' field or any measure that calculates win rates based on trainers. The available measures are related to forms, species, and battle types (e.g., Average base stat total, Average speed, Legendary share), but none of them represent trainer performance statistics.""
+  ]
+}"
+tiles,blind_examples.csv,s01,0,,1.3,"{
+  ""title"": ""Sightings by Primary Fur Colour"",
+  ""tiles"": [
+    {
+      ""title"": ""Primary Fur Distribution"",
+      ""rows"": [""fact_sighting.primary_fur""],
+      ""vals"": [""sightings""],
+      ""viz"": ""pie"",
+      ""why"": ""This chart displays the distribution of all sightings categorized by their primary fur colour, allowing users to compare the frequency of each fur type among recorded squirrel sighti"
+tiles,blind_examples.csv,s02,0,,1.3,"{
+  ""title"": ""Juvenile Share by Shift"",
+  ""tiles"": [
+    {
+      ""title"": ""Juvenile Share by Shift"",
+      ""rows"": [""fact_sighting.age""],
+      ""vals"": [""juvenile_share""],
+      ""viz"": ""table"",
+      ""why"": ""The requested metric 'juvenile_share' is a measure field that calculates the proportion of sightings with an age recorded. The dimension 'shift' (from dim_session.shift) is available to group "
+tiles,blind_examples.csv,s03,0,,1.3,"{
+  ""title"": ""Sightings Per Day of the Week"",
+  ""tiles"": [
+    {
+      ""title"": ""Daily Sighting Counts"",
+      ""rows"": [""fact_sighting.session_id""],
+      ""vals"": [""sightings""],
+      ""viz"": ""table"",
+      ""why"": ""The question asks for a count of sightings per day. The 'session_id' dimension contains the date and shift, which allows grouping by day. The 'sightings' measure represents every sightin"
+tiles,blind_examples.csv,s04,0,not one JSON object,1.1,"{
+""title"": ""Top 10 Hectares by Sightings"",
+""tiles"": [
+  {
+    ""title"": ""Hectare Squirrel Number"",
+    ""rows"": [0-3],
+    ""vals"": [1],
+    ""viz"": ""table"",
+    ""why"": ""The census counts sightings, so the number of times a specific hectare was visited is the primary measure for ranking hectares by activity."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples.csv,s05,0,refused an answerable question,0.9,"{
+  ""title"": ""Above Ground Share by Fur Colour"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field in the provided list answers the question 'above ground share by fur colour'. The available measures are Sightings, Juvenile share, Above ground, Approached people, Ran from people. None of these measures include a 'fur colour' dimension to group or filter by.""
+  ]
+}"
+tiles,blind_examples.csv,s06,0,field not in the list: age,1.3,"{
+  ""title"": ""Average Height by Age"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Height by Age"",
+      ""rows"": [""age""],
+      ""vals"": [""avg_height""],
+      ""viz"": ""bar"",
+      ""why"": ""The question asks for average height grouped by age. The 'avg_height' measure is explicitly defined as 'Measured heights only', and the 'age' dimension provides the age class values (Adult|Juvenile). This combination"
+tiles,blind_examples.csv,s07,0,field not in the list: session_id,1.4,"{
+  ""title"": ""Approach Rate by Shift"",
+  ""tiles"": [
+    {
+      ""title"": ""Approach Rate by Shift"",
+      ""rows"": [""approach_rate""],
+      ""vals"": [""session_id""],
+      ""viz"": ""table"",
+      ""why"": ""The question asks for the frequency of approach behavior grouped by shift. The 'approach_rate' measure represents the number of times a squirrel approached people, and 'session_id' allows grouping by th"
+tiles,blind_examples.csv,s08,0,field not in the list: 0,2.4,"{
+  ""title"": ""Cinnamon Squirrel Sightings by Grid Column"",
+  ""tiles"": [
+    {
+      ""title"": ""Squirrel Tag"",
+      ""rows"": [0, 1],
+      ""vals"": [2, 3],
+      ""viz"": ""table"",
+      ""why"": ""The 'Squirrel tag' dimension is required to filter sightings by the specific fur color (Cinnamon) as requested in the query."",
+      ""topN"": 50,
+      ""sort"": ""desc""
+    },
+    {
+      ""title"": ""Session Date"",
+ "
+tiles,blind_examples.csv,s09,0,field not in the list: 1-4 measure field ids,1.2,"{
+  ""title"": ""Total Sightings"",
+  ""tiles"": [
+    {
+      ""title"": ""Total Sightings"",
+      ""rows"": [""sightings""],
+      ""vals"": [""1-4 measure field ids""],
+      ""viz"": ""table"",
+      ""why"": ""The total number of sightings is calculated by summing all individual sighting records in the database. This metric represents the overall count of every time a squirrel was observed, regardless of age, locati"
+tiles,blind_examples.csv,s10,1,,1.0,"{
+  ""title"": ""Average Weight of Squirrels"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""The provided data does not contain a field for 'weight' or 'average weight'. The available measures are Sightings, Juvenile share, Above ground share, Average height when up, and various activity rates (Approached people, Ran from people). Therefore, it is impossible to calculate the average weight of squirrels using t"
+tiles,blind_examples.csv,e01,0,,1.1,"{
+  ""title"": ""Participants by Academic Year"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants"",
+      ""rows"": [""fact_mobility.academic_year""],
+      ""vals"": [""participants""],
+      ""viz"": ""table"",
+      ""why"": ""Displays the number of participants per academic year."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,e02,1,,1.1,"{
+""title"": ""Top 10 Sending Countries by Participants"",
+""tiles"": [
+  {
+    ""title"": ""Sending Countries"",
+    ""rows"": [""fact_mobility.sending_country""],
+    ""vals"": [""participants""],
+    ""viz"": ""table"",
+    ""why"": ""To display the top 10 sending countries based on the number of participants in mobility flows."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples.csv,e03,0,,1.0,"{
+  ""title"": ""Average Length by Activity"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Length by Activity"",
+      ""rows"": [""avg_duration""],
+      ""vals"": [""fact_mobility.activity""],
+      ""viz"": ""bar"",
+      ""why"": ""Calculate the average duration (days per participant) for each activity type."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,e04,0,,1.1,"{
+  ""title"": ""Mobilities by Receiving Country"",
+  ""tiles"": [
+    {
+      ""title"": ""Receiving Country Distribution"",
+      ""rows"": [""fact_mobility.receiving_country""],
+      ""vals"": [""mobilities""],
+      ""viz"": ""table"",
+      ""why"": ""This chart displays the count of mobilities for each receiving country, allowing you to analyze which countries receive the most mobility events."",
+      ""topN"": 10,
+ "
+tiles,blind_examples.csv,e05,0,,1.2,"{
+  ""title"": ""Fewer Opportunities Share by Gender"",
+  ""tiles"": [
+    {
+      ""title"": ""Fewer-opportunities share by gender"",
+      ""rows"": [""fact_mobility.gender""],
+      ""vals"": [""fewer_opp_share""],
+      ""viz"": ""table"",
+      ""why"": ""This chart displays the distribution of fewer opportunities across different genders, showing how many participants have fewer opportunities compared to their peers"
+tiles,blind_examples.csv,e06,0,,1.2,"{
+  ""title"": ""Transnational Share by National Agency"",
+  ""tiles"": [
+    {
+      ""title"": ""Transnational Share"",
+      ""rows"": [""participants"", ""mobilities""],
+      ""vals"": [""transnational_share""],
+      ""viz"": ""table"",
+      ""why"": ""The transnational share is calculated as the ratio of participants who crossed a border to total participants, broken down by national agency."",
+      ""topN"": 10,
+    "
+tiles,blind_examples.csv,e07,0,,1.2,"{
+  ""title"": ""Participants by Gender"",
+  ""tiles"": [
+    {
+      ""title"": ""Gender Distribution"",
+      ""rows"": [""fact_mobility.gender""],
+      ""vals"": [""participants""],
+      ""viz"": ""bar"",
+      ""why"": ""Shows the distribution of participants across gender categories (Female, Male, Undefined) for the academic year 2018-2019."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,e08,0,,1.1,"{
+""title"": ""Cities sending the most participants"",
+""tiles"": [
+  {
+    ""title"": ""Top Cities by Participants Sent"",
+    ""rows"": [""dim_organisation.city""],
+    ""vals"": [""participants""],
+    ""viz"": ""table"",
+    ""why"": ""To show which cities are sending the highest number of participants in mobility flows."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples.csv,e09,1,,0.6,"{
+  ""title"": ""Budget by Project"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure fields in the provided list relate to budget data or financial allocations.""
+  ]
+}"
+tiles,blind_examples.csv,e10,1,,0.6,"{
+  ""title"": ""Average Age of Participants"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field in the provided list answers the question about 'average age'.""
+  ]
+}"
+tiles,blind_examples_2.csv,h11,0,field not in the list: meal_code,1.2,"{
+  ""title"": ""Guests by Meal Package"",
+  ""tiles"": [
+    {
+      ""title"": ""Meal Package Distribution"",
+      ""rows"": [""meal_code""],
+      ""vals"": [""BB"", ""HB"", ""FB"", ""SC""],
+      ""viz"": ""table"",
+      ""why"": ""Shows the count of guests for each meal package (BB, HB, FB, SC) based on their booked meal type."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,h12,0,field not in the list: reserved_room_type,1.1,"{
+""title"": ""Room Change Rate by Reserved Room Type"",
+""tiles"": [
+  {
+    ""title"": ""Room Change Rate by Reserved Room Type"",
+    ""rows"": [""room_change_rate""],
+    ""vals"": [""reserved_room_type""],
+    ""viz"": ""bar"",
+    ""why"": ""This chart visualizes the proportion of kept bookings that experienced a room change, broken down by the specific room type originally booked."",
+    ""topN"": 10,
+    ""sort"": ""des"
+tiles,blind_examples_2.csv,h13,0,field not in the list: fact_booking.weekday,1.1,"{
+""title"": ""Bookings Per Weekday"",
+""tiles"": [
+  {
+    ""title"": ""Weekday Distribution of Bookings"",
+    ""rows"": [""fact_booking.weekday""],
+    ""vals"": [""bookings""],
+    ""viz"": ""bar"",
+    ""why"": ""This chart visualizes the number of bookings per weekday (Monday through Sunday) to understand booking patterns throughout the week."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples_2.csv,h14,0,field not in the list: agent_id,1.0,"{
+  ""title"": ""Top 5 Agents by Bookings"",
+  ""tiles"": [
+    {
+      ""title"": ""Agents"",
+      ""rows"": [""bookings""],
+      ""vals"": [""agent_id""],
+      ""viz"": ""table"",
+      ""why"": ""List of agents who made bookings, sorted by booking count."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,h15,0,field not in the list: deposit_type,1.1,"{
+""title"": ""Lead Time by Deposit Type"",
+""tiles"": [
+  {
+    ""title"": ""Lead Time by Deposit Type"",
+    ""rows"": [""lead_time_avg""],
+    ""vals"": [""deposit_type""],
+    ""viz"": ""table"",
+    ""why"": ""This chart visualizes the average lead time for bookings, grouped by deposit type. It shows how long it takes from booking to arrival based on the deposit status."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""re"
+tiles,blind_examples_2.csv,h16,0,refused an answerable question,1.0,"{
+""title"": ""Cancellation Rate by Hotel and Repeated Guests"",
+""tiles"": [],
+""refusals"": [
+""Why: The question asks for 'cancellation rate for repeated guests by hotel'. However, the available measure field `cancellation_rate` is defined as 'Share of bookings canceled' without any grouping or filtering dimensions (hotel, guest type) in its metadata. There is no measure that combines 'repeated guests' "
+tiles,blind_examples_2.csv,p11,0,,1.2,"{
+  ""title"": ""Forms by Form Kind"",
+  ""tiles"": [
+    {
+      ""title"": ""Form Kind Distribution"",
+      ""rows"": [""pokemon.form_kind""],
+      ""vals"": [""legendary_share""],
+      ""viz"": ""pie"",
+      ""why"": ""This chart visualizes the distribution of forms across different kinds (default, mega, primal, regional, totem, costume, alternate) using the 'legendary_share' measure."",
+      ""topN"": 7,
+      ""sort"
+tiles,blind_examples_2.csv,p12,0,,1.3,"{
+  ""title"": ""Average Speed by Secondary Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Speed by Secondary Type"",
+      ""rows"": [""pokemon.type_2""],
+      ""vals"": [""avg_speed""],
+      ""viz"": ""bar"",
+      ""why"": ""The query asks for the average speed of Pokemon, filtered by their secondary battle type (type_2). The 'avg_speed' measure calculates the mean base speed, and 'pokemon.type_2' provides t"
+tiles,blind_examples_2.csv,p13,1,,1.2,"{
+""title"": ""Top 3 Generations by Species"",
+""tiles"": [
+  {
+    ""title"": ""Species Generation Distribution"",
+    ""rows"": [""pokemon.species_generation""],
+    ""vals"": [""species_count"", ""legendary_share""],
+    ""viz"": ""bar"",
+    ""why"": ""This chart displays the count of species and their legendary share for each generation, sorted by total species count in descending order to identify the top 3 generation"
+tiles,blind_examples_2.csv,p14,0,,1.2,"{
+""title"": ""Base Stat Total by Egg Group"",
+""tiles"": [
+  {
+    ""title"": ""Base Stat Total by Egg Group"",
+    ""rows"": [""pokemon.egg_group_1"", ""pokemon.egg_group_2""],
+    ""vals"": [""avg_total""],
+    ""viz"": ""table"",
+    ""why"": ""The dataset contains the average base stat total for each species, grouped by their primary and secondary egg groups."",
+    ""topN"": 50,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}"
+tiles,blind_examples_2.csv,p15,0,,1.3,"{
+""title"": ""Species Count Per Evolution Line"",
+""tiles"": [
+  {
+    ""title"": ""Evolution Line Species Count"",
+    ""rows"": [""species_count""],
+    ""vals"": [""coverage.from_species_id""],
+    ""viz"": ""table"",
+    ""why"": ""The dataset contains a 'Species' measure that counts every species in the dataset, and a 'Coverage' dimension field ('from_species_id') that identifies the last species of each evolution l"
+tiles,blind_examples_2.csv,p16,1,,0.8,"{
+  ""title"": ""Attack Power by Move"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field in the provided list answers the question 'attack power by move'. The available measures are 'Forms', 'Average base stat total', 'Average speed', and 'Legendary share', none of which represent attack power or moves.""
+  ]
+}"
+tiles,blind_examples_2.csv,s11,0,,1.2,"{
+  ""title"": ""Sightings by Location"",
+  ""tiles"": [
+    {
+      ""title"": ""Location Distribution"",
+      ""rows"": [""fact_sighting.location""],
+      ""vals"": [""above_ground_share"", ""approach_rate"", ""runs_from_rate""],
+      ""viz"": ""table"",
+      ""why"": ""Shows the proportion of total sightings occurring in specific locations (Ground Plane vs. Above Ground) and how many people approached or ran from those"
+tiles,blind_examples_2.csv,s12,0,field not in the list: age,1.3,"{
+  ""title"": ""Squirrel Running by Age"",
+  ""tiles"": [
+    {
+      ""title"": ""Running by Age"",
+      ""rows"": [""age""],
+      ""vals"": [""approach_rate""],
+      ""viz"": ""table"",
+      ""why"": ""The question asks for the number of squirrels seen running, specifically broken down by age. The 'approach_rate' measure represents sightings where the squirrel came up to people (running), and the 'age' dimension pr"
+tiles,blind_examples_2.csv,s13,0,field not in the list: primary_fur,1.3,"{
+  ""title"": ""Squirrel Approaches Rate by Fur Color"",
+  ""tiles"": [
+    {
+      ""title"": ""Approaches Rate by Fur"",
+      ""rows"": [""approach_rate""],
+      ""vals"": [""primary_fur""],
+      ""viz"": ""bar"",
+      ""why"": ""The approach rate is a measure of sightings where the squirrel came up to people. The fur color is a dimension field that categorizes the main fur colour values (Gray, Cinnamon, Black). Th"
+tiles,blind_examples_2.csv,s14,0,field not in the list: 0,2.3,"{
+  ""title"": ""Top 5 Grid Rows by Sightings"",
+  ""tiles"": [
+    {
+      ""title"": ""Grid Row Distribution"",
+      ""rows"": [0, 1, 2, 3],
+      ""vals"": [],
+      ""viz"": ""table"",
+      ""why"": ""The request asks for the top 5 grid rows by sightings. The 'sightings' field is a measure with no approved dimension fields that can be used to aggregate or rank rows directly (e.g., 'grid_row'). While 'fact_sighti"
+tiles,blind_examples_2.csv,s15,0,,1.1,"{
+  ""title"": ""Juvenile Squirrel Color Distribution"",
+  ""tiles"": [
+    {
+      ""title"": ""Juvenile Share"",
+      ""rows"": [""juvenile_share""],
+      ""vals"": [""fact_sighting.age""],
+      ""viz"": ""table"",
+      ""why"": ""Shows the percentage of total sightings that are juveniles, broken down by their primary fur color."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,s16,1,,1.0,"{
+  ""title"": ""Number of Nuts Eaten Per Squirrel"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field in the provided list answers the question 'number of nuts eaten per squirrel'. The available measures are Sightings, Juvenile share, Above ground share, Approached people, Ran from people, and various activity counts (e.g., eating sightings), but none explicitly quantify the total number of nuts "
+tiles,blind_examples_2.csv,e11,0,,1.1,"{
+  ""title"": ""Mobilities by Key Action"",
+  ""tiles"": [
+    {
+      ""title"": ""Key Actions"",
+      ""rows"": [""flow_participants""],
+      ""vals"": [""fact_mobility.project_id""],
+      ""viz"": ""tree"",
+      ""why"": ""Shows the distribution of participants across different Erasmus+ key actions."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,e12,0,field not in the list: special_needs,1.1,"{
+  ""title"": ""Participants with Special Needs"",
+  ""tiles"": [
+    {
+      ""title"": ""Special Needs Share"",
+      ""rows"": [""fewer_opp_share""],
+      ""vals"": [""special_needs""],
+      ""viz"": ""bar"",
+      ""why"": ""Shows the percentage of participants who have fewer opportunities compared to those with special needs."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,e13,0,,1.4,"{
+  ""title"": ""Average Duration by Receiving Country"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Duration by Receiving Country"",
+      ""rows"": [""fact_mobility.receiving_country""],
+      ""vals"": [""avg_duration""],
+      ""viz"": ""table"",
+      ""why"": ""The query asks for the average duration of mobilities, which is measured by the 'avg_duration' field. This metric represents the days per participant fo"
+tiles,blind_examples_2.csv,e14,1,,1.1,"{
+""tiles"": [
+  {
+    ""title"": ""Top 5 Organisations by Participants"",
+    ""rows"": [""dim_organisation.name""],
+    ""vals"": [""participants""],
+    ""viz"": ""table"",
+    ""why"": ""The query asks for the top 5 organisations ranked by the number of participants. The 'Participants' field is a measure, and 'dim_organisation.name' is the dimension to display."",
+    ""topN"": 5,
+    ""sort"": ""desc""
+  }
+],
+""refusals"""
+tiles,blind_examples_2.csv,e15,0,,1.2,"{
+  ""title"": ""Participants by Call Year"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants by Call Year"",
+      ""rows"": [""fact_mobility.start_month"", ""fact_mobility.end_month""],
+      ""vals"": [""dim_project.call_year""],
+      ""viz"": ""table"",
+      ""why"": ""This chart displays the start and end months of mobility activities grouped by the call year, allowing users to see how long each project lasted."""
+tiles,blind_examples_2.csv,e16,1,,0.9,"{
+  ""title"": ""Grant Amount by Country"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field in the provided list answers the question 'grant amount by country'. The available measures are Participants, Mobilities, Transnational share, Average length, Fewer-opportunities share, and Participants in a flow. None of these fields represent financial grant amounts.""
+  ]
+}"
+explain,sample_proposals,column:dim_age_band.age_band,0,number 3; value word dimension (rows say role key),0.8,"The proposed rows describe a dimension named age band with three distinct attributes: its role as a key column, its caption defining the concept of an age band, and its folder location within the table structure. These entries are marked as hidden but have a confidence score of 0.64, indicating they are not yet fully declared or verified in the system."
+explain,sample_proposals,column:dim_member.member_id,1,,0.5,"The proposal adds no new numbers, names, codes, or captions to the data model. It only changes the visibility of the column by setting its hidden status to false."
+explain,sample_proposals,column:dim_member.sex,1,,0.5,"The proposal adds no new numbers, names, codes, or captions to the existing data model. It only introduces a single new row for the dimension ""dim_member.sex"" with the value ""small_card""."
+explain,sample_proposals,column:dim_month.cal_year,1,,0.6,"The dimension `dim_month.cal_year` is a small card with low uniqueness and high confidence, located in the Time folder under the prefix `dim`. It is not hidden and has no new numbers, names, codes, or captions added to it."
+explain,sample_proposals,column:dim_month.maturity,1,,0.6,"The proposed rows describe a dimension named ""maturity"" with low uniqueness and high confidence, which is stored in a folder called ""Time"" and has no new numbers or names. These rows are marked as hidden but have a caption that explicitly states the column represents maturity."
+explain,sample_proposals,column:dim_month.month_key,0,"quoted Month,",0.7,"The proposed column `dim_month.month_key` is a new primary key with high confidence, as it uniquely identifies months and appears in the first position of the table. This column is explicitly labeled as ""Time"" and described by the caption ""Month,"" confirming its semantic meaning without introducing any new codes or names."
+explain,sample_proposals,column:dim_month.month_start,0,value word dimension (rows say role key),0.7,"The column `dim_month.month_start` is a dimension table with a prefix of ""dim"" and belongs to the folder ""Time"". It contains no new numbers, names, codes, or captions, as its only content is the word ""Month start"". The row indicates that this data is hidden from users."
+explain,sample_proposals,column:dim_payer.payer_code,1,,0.6,"The proposed row for `dim_payer.payer_code` is a new column with no existing numbers, names, codes, or captions in the data. It is marked as a declared primary key and has high confidence scores indicating it accurately describes the payer code within the table."
+explain,sample_proposals,column:dim_payer.payer_name,1,,0.7,"The proposed rows define a new dimension called ""Payer name"" with a small card value, text type, and space presence, while confirming that the Payers folder contains this data. These rows are derived from existing tables and rules without introducing any new numerical values, names, codes, or captions."
+explain,sample_proposals,column:dim_plan.plan_code,0,quoted Plans.,0.6,"The column `dim_plan.plan_code` is a declared primary key with high confidence, and its caption confirms it represents the ""Plan"" table. This field is marked as hidden but visible in the output, while the associated folder is named ""Plans."""
+explain,sample_proposals,column:dim_provider.provider_name,1,,0.6,"The data steward should not add new numbers, names, codes, or captions to these rows because they are already fully defined by existing facts such as provider names, folder assignments, and visibility settings. The proposed changes would introduce unverified values that contradict the current explicit information in the table."
+explain,sample_proposals,column:dim_provider.specialty,0,quoted Providers.,0.6,"The proposal adds no new numbers, names, codes, or captions to the data model. It only introduces a new row for the dimension ""specialty"" with a confidence score of 1.00 and a folder named ""Providers."""
+explain,sample_proposals,column:fct_claim.age_band_on_svc,0,value word dimension (rows say role fk),0.7,"The proposal adds no new numbers, names, codes, or captions to the existing data model. Instead, it defines a new column named ""hidden"" with a value of ""true"" and a confidence score of 0.66. This field is linked to the age band dimension via a foreign key relationship with a high confidence level."
+explain,sample_proposals,column:fct_claim.allowed_amt,1,,0.7,"The column `fct_claim.allowed_amt` is a numeric field representing allowed amounts with no new numbers, names, codes, or captions added. The data steward should verify that the sum of these values does not introduce any new numerical entries into the dataset."
+explain,sample_proposals,column:fct_claim.bill_kind,1,,0.6,"The proposal suggests adding a new column to track bill kinds with low uniqueness and high text type, while maintaining existing data integrity by not altering any numbers, names, codes, or captions. The caption confirms that the rule is derived directly from the table structure without introducing external information."
+explain,sample_proposals,column:fct_claim.billed_amt,0,quoted Billed amount.,0.6,"The column `fct_claim.billed_amt` is a numeric measure representing billed amounts with high confidence, and its caption explicitly defines it as ""Billed amount."" The data is stored in the Claims folder and does not contain hidden values or new numbers."
+explain,sample_proposals,column:fct_claim.chain_id,1,,0.6,"The proposed column `fct_claim.chain_id` is a unique identifier for each claim within the Claims folder with a high confidence score of 1.00. This new column will not introduce any new numbers, names, codes, or captions into the existing data model."
+explain,sample_proposals,column:fct_claim.claim_count,1,,0.7,"The proposal suggests adding a new column named `claim_count` to the `fct_claim` table, which will store integer values representing the total number of claims for each row. This change is supported by existing data where the `claim_count` field currently holds an integer type with a confidence score of 0.70 and a value of +1.7."
+explain,sample_proposals,column:fct_claim.claim_status,1,,0.6,"The proposal suggests adding a new column for claim status with high confidence, but no new numbers, names, codes, or captions are required since the existing ""Claim status"" caption already fulfills this purpose. The row indicates that the current data is sufficient to describe the claim status without needing additional information."
+explain,sample_proposals,column:fct_claim.dx_code,1,,0.4,"The proposal adds no new numbers, names, codes, or captions to the existing data. It only changes the role and confidence level for the claim code column."
+explain,sample_proposals,column:fct_claim.load_batch,1,,0.7,"The proposal suggests adding a new column named ""hidden"" to the load batch table, which is currently marked as true with a high technical confidence score of 0.96 and a rule indicating it describes the table's content. This change will not alter any existing data values or names but will expand the schema by including this specific attribute for future reference."
+explain,sample_proposals,column:fct_claim.loaded_at,0,quoted loaded at.,0.7,"The proposed row for `fct_claim.loaded_at` is a new column that will store the timestamp when a claim was loaded, with a technical confidence score of 0.91 and a caption indicating it maps to the word ""loaded at."" This column is hidden from users but is part of the data pipeline used by the system."
+explain,sample_proposals,column:fct_claim.member_id,1,,0.6,"The column `fct_claim.member_id` is identified as a unique member identifier with high confidence, containing no new numbers, names, codes, or captions. This field serves as the primary key for the table and is explicitly hidden from other tables to prevent data duplication."
+explain,sample_proposals,column:fct_claim.paid_amt,0,"quoted Paid amount,",0.7,"The column `fct_claim.paid_amt` is a numeric field representing paid amounts with high confidence, and its summary uses a sum function to aggregate values while highlighting outliers above two standard deviations. The caption explicitly defines the data as ""Paid amount,"" and the folder structure organizes these claims into a dedicated Claims table for reference."
+explain,sample_proposals,column:fct_claim.paid_date,1,,0.6,"The proposal confirms that no new numbers, names, codes, or captions will be added to the data model. The existing column `fct_claim.paid_date` is retained with its current properties and descriptions."
+explain,sample_proposals,column:fct_claim.paid_month,0,value word dimension (rows say role date),0.7,"The proposed column `fct_claim.paid_month` is named ""Paid month"" with a high confidence score, and its data links to the existing calendar dimension via the key `month_key`. This new column will not introduce any new numbers, names, codes, or captions into the dataset."
+explain,sample_proposals,column:fct_claim.payer_code,1,,0.8,"The proposed row for `fct_claim.payer_code` is marked as contained in other keys with high confidence, indicating that this column does not need to be kept as a separate table or index. Additionally, the row suggests the column should be renamed to ""Payer"" and linked to the existing ""Payers"" table, which aligns with the fact that it already contains data from that source."
+explain,sample_proposals,column:fct_claim.plan_on_svc,1,,0.7,"The proposal defines a new fact named ""plan_on_svc"" that links claim plans to services with high confidence, and this fact is stored in the Plans folder within the Plan table. The data steward should verify that no existing numbers, names, codes, or captions are duplicated by this new fact before accepting it."
+explain,sample_proposals,column:fct_claim.provider_name,1,,0.5,"The proposal adds no new numbers, names, codes, or captions to the existing data model. It only introduces a single boolean flag named ""hidden"" with a value of true for this specific column."
+explain,sample_proposals,column:fct_claim.settle_rule,1,,0.6,"The proposed rows describe a settlement rule for claims, which is a text field with low uniqueness and high confidence. These rows are not new numbers or names but rather metadata describing how the claim settle rule is defined within the Claims dimension."

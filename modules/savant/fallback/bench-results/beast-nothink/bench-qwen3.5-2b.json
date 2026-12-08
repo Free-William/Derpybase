@@ -1,0 +1,9 @@
+{
+ "model": "qwen3.5:2b",
+ "tiles right": "13/64",
+ "not JSON": 1,
+ "invented fields": 16,
+ "seconds per answer": "1.5",
+ "explanations faithful": "20/30",
+ "words per explanation": 45
+}

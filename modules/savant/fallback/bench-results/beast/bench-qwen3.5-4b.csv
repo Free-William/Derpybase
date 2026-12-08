@@ -1,0 +1,593 @@
+task,set,id,ok,why,seconds,reply
+tiles,blind_examples.csv,h01,0,,45.7,"{
+  ""title"": ""Cancellation Rate by Hotel"",
+  ""tiles"": [
+    {
+      ""title"": ""Cancellation Rate by Hotel"",
+      ""rows"": [""fact_booking.hotel_id""],
+      ""vals"": [""cancel_rate""],
+      ""viz"": ""bars"",
+      ""why"": ""Shows the cancellation rate for each hotel."",
+      ""topN"": 2,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,h02,1,,32.4,"{
+  ""title"": ""Bookings per Market Segment"",
+  ""tiles"": [
+    {
+      ""title"": ""Count of Bookings by Market Segment"",
+      ""rows"": [""fact_booking.market_segment""],
+      ""vals"": [""bookings""],
+      ""viz"": ""bars"",
+      ""why"": ""To visualize the number of bookings for each market segment category.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,h03,1,,25.4,"{
+  ""title"": ""Revenue by Month"",
+  ""tiles"": [
+    {
+      ""title"": ""Monthly Revenue Overview"",
+      ""rows"": [""dim_date.month""],
+      ""vals"": [""revenue_est""],
+      ""viz"": ""bars"",
+      ""why"": ""Visualizes total estimated lodging revenue grouped by month."",
+      ""sort"": ""asc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,h04,0,not one JSON object,28.2,"{
+  """
+tiles,blind_examples.csv,h05,1,,22.9,"{
+  ""title"": ""Average Lead Time by Customer Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Lead Time by Customer Type"",
+      ""rows"": [""fact_booking.customer_type""],
+      ""vals"": [""lead_time_avg""],
+      ""viz"": ""bars"",
+      ""why"": ""Shows the average lead time (days from booking to arrival) grouped by customer type.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,h06,1,,26.0,"{
+  ""title"": ""Meal Package Cancellation Analysis"",
+  ""tiles"": [
+    {
+      ""title"": ""Cancellations by Meal Package"",
+      ""rows"": [""fact_booking.meal_code""],
+      ""vals"": [""cancellations""],
+      ""viz"": ""bars"",
+      ""why"": ""Shows the absolute number of cancellations per meal package to identify which one has the highest count.""
+    },
+    {
+      ""title"": ""Cancellation Rate by Meal Package"",
+ "
+tiles,blind_examples.csv,h07,1,,14.0,"{
+  ""title"": ""Room Nights by Season"",
+  ""tiles"": [
+    {
+      ""title"": ""Total Room Nights per Season"",
+      ""rows"": [""dim_date.season""],
+      ""vals"": [""room_nights""],
+      ""viz"": ""bars"",
+      ""why"": ""Visualizes the total room nights stayed categorized by season.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,h08,1,,24.9,"{
+  ""title"": ""ADR by Distribution Channel"",
+  ""tiles"": [
+    {
+      ""title"": ""ADR by Distribution Channel"",
+      ""rows"": [""fact_booking.distribution_channel""],
+      ""vals"": [""adr_weighted""],
+      ""viz"": ""bars"",
+      ""why"": ""To compare the average daily rate across different distribution channels."",
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,h09,0,not one JSON object,28.3,
+tiles,blind_examples.csv,h10,1,,16.3,"{
+  ""title"": ""Average Spa Spend by Guest"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""The provided schema does not contain any measures or dimensions related to spa spending or additional guest expenditures beyond lodging revenue.""
+  ]
+}"
+tiles,blind_examples.csv,p01,1,,16.3,"{
+  ""title"": ""Average Speed by Primary Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Speed by Primary Type"",
+      ""rows"": [""pokemon.type_1""],
+      ""vals"": [""avg_speed""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the average base speed of Pokemon forms grouped by their primary battle type.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,p02,0,not one JSON object,30.7,
+tiles,blind_examples.csv,p03,0,not one JSON object,30.3,
+tiles,blind_examples.csv,p04,0,not one JSON object,30.2,"{
+  ""title"": ""Top 5 Egg Groups by Average Base Stat Total"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Base Stat Total by Egg Group"",
+      ""rows"": [""pokemon.egg_group_1""],
+      ""vals"": ["""
+tiles,blind_examples.csv,p05,1,,20.1,"{
+  ""title"": ""Species Count by Evolution Stage"",
+  ""tiles"": [
+    {
+      ""title"": ""Species Count by Evolution Stage"",
+      ""rows"": [""species.stage""],
+      ""vals"": [""species_count""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the number of species at each evolution stage (1, 2, 3).""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,p06,0,not one JSON object,30.5,
+tiles,blind_examples.csv,p07,1,,28.2,"{
+  ""title"": ""Total Species Count"",
+  ""tiles"": [
+    {
+      ""title"": ""Species Count"",
+      ""rows"": [],
+      ""vals"": [""species_count""],
+      ""viz"": ""table"",
+      ""why"": ""To display the total number of unique species in the dataset using the available measure.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,p08,1,,19.9,"{
+  ""title"": ""Average Speed by Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Speed by Primary Type"",
+      ""rows"": [""pokemon.type_1""],
+      ""vals"": [""avg_speed""],
+      ""viz"": ""bars"",
+      ""why"": ""To identify which primary battle types have the highest average base speed."",
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,p09,1,,15.4,"{
+  ""title"": ""Average Weight by Type"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""The provided dataset schema does not contain a measure field for 'weight'. Available measures are avg_total, avg_speed, species_count, and legendary_share.""
+  ]
+}"
+tiles,blind_examples.csv,p10,1,,14.5,"{
+  ""title"": ""Win Rate by Trainer"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""The provided dataset schema does not contain any fields related to trainers, win rates, or battle outcomes.""
+  ]
+}"
+tiles,blind_examples.csv,s01,1,,14.7,"{
+  ""title"": ""Sightings by Primary Fur Colour"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings by Primary Fur Colour"",
+      ""rows"": [""fact_sighting.primary_fur""],
+      ""vals"": [""sightings""],
+      ""viz"": ""bars"",
+      ""why"": ""To visualize the distribution of squirrel sightings across different primary fur colours.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,s02,1,,9.9,"{
+  ""title"": ""Juvenile Share by Shift"",
+  ""tiles"": [
+    {
+      ""title"": ""Juvenile Share by Shift"",
+      ""rows"": [""dim_session.shift""],
+      ""vals"": [""juvenile_share""],
+      ""viz"": ""bars"",
+      ""why"": ""Visualizes the proportion of juvenile sightings across AM and PM shifts.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,s03,1,,28.0,"{
+  ""title"": ""Sightings per Day of the Week"",
+  ""tiles"": [
+    {
+      ""title"": ""Total Sightings by Day of the Week"",
+      ""rows"": [""dim_session.weekday""],
+      ""vals"": [""sightings""],
+      ""viz"": ""bars"",
+      ""why"": ""To visualize the total number of sightings grouped by each day of the week.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,s04,1,,15.6,"{
+  ""title"": ""Top 10 Hectares by Sightings"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 10 Hectares by Sightings"",
+      ""rows"": [""fact_sighting.hectare""],
+      ""vals"": [""sightings""],
+      ""viz"": ""bars"",
+      ""why"": ""To identify the grid squares with the highest number of recorded squirrel sightings."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,s05,0,not one JSON object,29.4,
+tiles,blind_examples.csv,s06,1,,20.9,"{
+  ""title"": ""Average Height by Age"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Height by Age Class"",
+      ""rows"": [""fact_sighting.age""],
+      ""vals"": [""avg_height""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the mean height of squirrels grouped by their age class (Adult or Juvenile)."",
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,s07,0,not one JSON object,29.0,
+tiles,blind_examples.csv,s08,0,not one JSON object,28.7,
+tiles,blind_examples.csv,s09,0,not one JSON object,29.0,
+tiles,blind_examples.csv,s10,1,,14.1,"{
+""title"": ""Average Weight of Squirrels"",
+""tiles"": [],
+""refusals"": [""The provided dataset does not contain any measure or dimension related to squirrel weight or mass.""]
+}"
+tiles,blind_examples.csv,e01,1,,26.7,"{
+  ""title"": ""Total Participants by Academic Year"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants per Academic Year"",
+      ""rows"": [""fact_mobility.academic_year""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""Shows the total number of participants for each academic year.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,e02,1,,26.1,"{
+  ""title"": ""Top 10 Sending Countries by Participants"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 10 Sending Countries by Participants"",
+      ""rows"": [""fact_mobility.sending_country""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""Shows the number of participants per sending country, sorted in descending order."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": ["
+tiles,blind_examples.csv,e03,1,,15.2,"{
+  ""title"": ""Average length by activity"",
+  ""tiles"": [
+    {
+      ""title"": ""Average duration per participant by activity"",
+      ""rows"": [""fact_mobility.activity""],
+      ""vals"": [""avg_duration""],
+      ""viz"": ""bars"",
+      ""why"": ""Shows the average number of days per participant for each type of mobility activity.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,e04,0,not one JSON object,29.7,
+tiles,blind_examples.csv,e05,0,not one JSON object,29.8,
+tiles,blind_examples.csv,e06,0,,20.7,"{
+  ""title"": ""Transnational Share by National Agency"",
+  ""tiles"": [
+    {
+      ""title"": ""Transnational Share by National Agency"",
+      ""rows"": [""dim_project.national_agency""],
+      ""vals"": [""transnational_share""],
+      ""viz"": ""bars"",
+      ""why"": ""To visualize the proportion of participants crossing borders per funding agency."",
+      ""topN"": 20,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": ["
+tiles,blind_examples.csv,e07,0,not one JSON object,29.7,
+tiles,blind_examples.csv,e08,0,,29.0,"{
+  ""title"": ""Top sending cities by participant count"",
+  ""tiles"": [
+    {
+      ""title"": ""Cities with most participants"",
+      ""rows"": [""dim_organisation.city""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""To identify which cities have the highest number of outbound participants."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples.csv,e09,1,,22.5,"{
+  ""title"": ""Budget by Project"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field related to 'budget' or financial data exists in the provided schema.""
+  ]
+}"
+tiles,blind_examples.csv,e10,1,,18.3,"{
+  ""title"": ""Average Age of Participants"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""The provided dataset schema does not contain any measure or dimension related to participant 'age'. Available measures include 'avg_duration' (days per participant), but this refers to mobility duration, not age. No demographic data regarding age is available in the list.""
+  ]
+}"
+tiles,blind_examples_2.csv,h11,1,,25.3,"{
+  ""title"": ""Guests by Meal Package"",
+  ""tiles"": [
+    {
+      ""title"": ""Number of Guests per Meal Code"",
+      ""rows"": [""fact_booking.meal_code""],
+      ""vals"": [""guests""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the count of guests grouped by their booked meal package type.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,h12,1,,18.5,"{
+  ""title"": ""Room Change Rate by Reserved Room Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Room Change Rate by Reserved Room Type"",
+      ""rows"": [""fact_booking.reserved_room_type""],
+      ""vals"": [""room_change_rate""],
+      ""viz"": ""bars"",
+      ""why"": ""Visualizes the percentage of kept bookings that received a different room type, broken down by the originally reserved room type.""
+    }
+  ],
+  ""re"
+tiles,blind_examples_2.csv,h13,1,,22.1,"{
+  ""title"": ""Bookings by Weekday"",
+  ""tiles"": [
+    {
+      ""title"": ""Number of Bookings per Weekday"",
+      ""rows"": [""dim_date.weekday""],
+      ""vals"": [""bookings""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the total count of bookings for each day of the week.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,h14,1,,21.9,"{
+  ""title"": ""Top 5 Agents by Bookings"",
+  ""tiles"": [
+    {
+      ""title"": ""Agents with Most Bookings"",
+      ""rows"": [""fact_booking.agent_id""],
+      ""vals"": [""bookings""],
+      ""viz"": ""bars"",
+      ""why"": ""To visualize the number of bookings per agent, ranked from highest to lowest."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,h15,1,,15.1,"{
+  ""title"": ""Average lead time by deposit type"",
+  ""tiles"": [
+    {
+      ""title"": ""Lead time by deposit type"",
+      ""rows"": [""fact_booking.deposit_type""],
+      ""vals"": [""lead_time_avg""],
+      ""viz"": ""bars"",
+      ""why"": ""To compare the average lead time across different deposit types.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,h16,0,not one JSON object,28.4,
+tiles,blind_examples_2.csv,p11,0,,17.6,"{""title"": ""Forms Count by Form Kind"", ""tiles"": [{""title"": ""Count of Forms per Form Kind"", ""rows"": [""pokemon.form_kind""], ""vals"": [""forms""], ""viz"": ""bars"", ""why"": ""To visualize the distribution of forms across different form kinds."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,blind_examples_2.csv,p12,1,,17.8,"{
+  ""title"": ""Average Speed by Secondary Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Speed by Secondary Type"",
+      ""rows"": [""pokemon.type_2""],
+      ""vals"": [""avg_speed""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the mean base speed grouped by the secondary battle type."",
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,p13,1,,28.2,"{
+  ""title"": ""Top 3 Generations by Species Count"",
+  ""tiles"": [
+    {
+      ""title"": ""Generations with Most Species"",
+      ""rows"": [""species.generation""],
+      ""vals"": [""species_count""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the number of species per generation to identify which generations have the highest species counts."",
+      ""topN"": 3,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []"
+tiles,blind_examples_2.csv,p14,0,,21.6,"{
+  ""title"": ""Average Base Stat Total by Egg Group"",
+  ""tiles"": [
+    {
+      ""title"": ""Avg Base Stat Total by Egg Group 1"",
+      ""rows"": [""pokemon.egg_group_1""],
+      ""vals"": [""avg_total""],
+      ""viz"": ""bars"",
+      ""why"": ""Visualizes the mean base stat total grouped by the primary egg group."",
+      ""topN"": 50,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,p15,0,not one JSON object,30.2,
+tiles,blind_examples_2.csv,p16,1,,16.7,"{
+  ""title"": ""Attack Power by Move"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""The provided schema does not contain fields for 'move' or specific 'attack power' values."",
+    ""Available measures include base stat totals (avg_total) but do not represent move-specific attack power.""
+  ]
+}"
+tiles,blind_examples_2.csv,s11,0,not one JSON object,28.7,
+tiles,blind_examples_2.csv,s12,0,not one JSON object,28.7,
+tiles,blind_examples_2.csv,s13,0,not one JSON object,28.7,
+tiles,blind_examples_2.csv,s14,1,,14.4,"{
+  ""title"": ""Top 5 Grid Rows by Sightings"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings per Grid Row"",
+      ""rows"": [""dim_hectare.grid_row""],
+      ""vals"": [""sightings""],
+      ""viz"": ""bars"",
+      ""why"": ""To display the count of squirrel sightings aggregated by grid row."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,s15,0,not one JSON object,29.0,
+tiles,blind_examples_2.csv,s16,0,not one JSON object,28.7,
+tiles,blind_examples_2.csv,e11,1,,18.0,"{
+  ""title"": ""Mobilities by Key Action"",
+  ""tiles"": [
+    {
+      ""title"": ""Number of Mobilities per Key Action"",
+      ""rows"": [""dim_project.key_action""],
+      ""vals"": [""mobilities""],
+      ""viz"": ""bars"",
+      ""why"": ""To visualize the count of mobility events categorized by their key action type."",
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,e12,1,,22.4,"{
+  ""title"": ""Participants by Special Needs"",
+  ""tiles"": [
+    {
+      ""title"": ""Count of Participants by Special Needs Status"",
+      ""rows"": [""fact_mobility.special_needs""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""To display the number of participants categorized by whether they have special needs.""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,e13,1,,18.5,"{
+  ""title"": ""Average duration by receiving country"",
+  ""tiles"": [
+    {
+      ""title"": ""Average mobility duration per participant"",
+      ""rows"": [""fact_mobility.receiving_country""],
+      ""vals"": [""avg_duration""],
+      ""viz"": ""bars"",
+      ""why"": ""Displays the average length of stay for participants grouped by their destination country."",
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,e14,1,,21.8,"{
+  ""title"": ""Top 5 Organisations by Participants"",
+  ""tiles"": [
+    {
+      ""title"": ""Organisations by Participant Count"",
+      ""rows"": [""dim_organisation.name""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""Groups participants by organisation name and counts them to identify the top 5."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,e15,1,,21.7,"{
+  ""title"": ""Participants by Call Year"",
+  ""tiles"": [
+    {
+      ""title"": ""Total Participants per Call Year"",
+      ""rows"": [""dim_project.call_year""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""To visualize the total number of participants grouped by the year of the call."",
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}"
+tiles,blind_examples_2.csv,e16,1,,21.5,"{
+  ""title"": ""Grant amount by country"",
+  ""tiles"": [],
+  ""refusals"": [
+    ""No measure field representing grant amount or financial data is available in the provided schema.""
+  ]
+}"
+explain,sample_proposals,column:dim_age_band.age_band,0,,38.2,
+explain,sample_proposals,column:dim_member.member_id,0,,38.3,
+explain,sample_proposals,column:dim_member.sex,0,,39.0,
+explain,sample_proposals,column:dim_month.cal_year,0,,38.2,
+explain,sample_proposals,column:dim_month.maturity,0,,38.3,
+explain,sample_proposals,column:dim_month.month_key,0,,38.3,
+explain,sample_proposals,column:dim_month.month_start,1,,37.5,The column dim_month.month_start holds the role key with a confidence of 0.54 and belongs to the Time folder. It carries the caption Month start and is set to shown instead of hidden.
+explain,sample_proposals,column:dim_payer.payer_code,0,,38.1,
+explain,sample_proposals,column:dim_payer.payer_name,0,,38.2,
+explain,sample_proposals,column:dim_plan.plan_code,0,,38.4,
+explain,sample_proposals,column:dim_provider.provider_name,1,,38.3,The column dim_provider.provider_name is not
+explain,sample_proposals,column:dim_provider.specialty,0,,38.1,
+explain,sample_proposals,column:fct_claim.age_band_on_svc,0,,38.1,
+explain,sample_proposals,column:fct_claim.allowed_amt,0,,37.8,
+explain,sample_proposals,column:fct_claim.bill_kind,0,,38.0,
+explain,sample_proposals,column:fct_claim.billed_amt,0,,37.4,
+explain,sample_proposals,column:fct_claim.chain_id,0,,38.3,
+explain,sample_proposals,column:fct_claim.claim_count,0,,37.9,
+explain,sample_proposals,column:fct_claim.claim_status,1,,37.4,"The column displays Claim status and belongs to the Claims folder with a confidence of 1.00. It is configured to be shown rather than hidden, though it acts as a dimension with low uniqueness and text type characteristics."
+explain,sample_proposals,column:fct_claim.dx_code,0,,38.6,
+explain,sample_proposals,column:fct_claim.load_batch,0,,38.4,
+explain,sample_proposals,column:fct_claim.loaded_at,0,,38.2,
+explain,sample_proposals,column:fct_claim.member_id,0,,38.7,
+explain,sample_proposals,column:fct_claim.paid_amt,0,,38.0,
+explain,sample_proposals,column:fct_claim.paid_date,0,,37.6,
+explain,sample_proposals,column:fct_claim.paid_month,0,,37.7,
+explain,sample_proposals,column:fct_claim.payer_code,0,,37.8,
+explain,sample_proposals,column:fct_claim.plan_on_svc,0,,38.9,
+explain,sample_proposals,column:fct_claim.provider_name,0,,38.9,
+explain,sample_proposals,column:fct_claim.settle_rule,0,,37.9,

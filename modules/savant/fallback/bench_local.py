@@ -36,7 +36,10 @@ def main():
     ap.add_argument("--out", default="bench-out")
     ap.add_argument("--no-pull", action="store_true")
     ap.add_argument("--only", default="")
+    ap.add_argument("--base", default=OLLAMA, help="the Ollama endpoint, e.g. a Docker one on another port")
+    ap.add_argument("--reasoning-effort", default="", help='passed to bench.py; "none" turns thinking off')
     x = ap.parse_args()
+    extra = ("--reasoning-effort", x.reasoning_effort) if x.reasoning_effort else ()
     with open(os.path.join(HERE, "local_models.csv"), newline="", encoding="utf-8") as f:
         models = [r for r in csv.DictReader(f)]
     if x.only:
@@ -60,8 +63,9 @@ def main():
                 continue
         t = time.time()
         print("benching", m["tag"], flush=True)
-        res = bench(x.examples, OLLAMA, m["tag"], x.out)
-        rows.append({"tag": m["tag"], "family": m["family"], "params": m["params"], "wall_seconds": int(time.time() - t), **res})
+        res = bench(x.examples, x.base, m["tag"], x.out, extra)
+        rows.append({"tag": m["tag"], "family": m["family"], "params": m["params"],
+                     "reasoning_effort": x.reasoning_effort or "default", "wall_seconds": int(time.time() - t), **res})
     keys = []
     for r in rows:
         keys += [k for k in r if k not in keys]

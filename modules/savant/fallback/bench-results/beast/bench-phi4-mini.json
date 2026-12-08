@@ -1,0 +1,9 @@
+{
+ "model": "phi4-mini",
+ "tiles right": "3/64",
+ "not JSON": 3,
+ "invented fields": 50,
+ "seconds per answer": "2.3",
+ "explanations faithful": "27/30",
+ "words per explanation": 69
+}

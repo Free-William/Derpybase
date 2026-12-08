@@ -46,7 +46,7 @@ jobs:
   # A real Windows run with no person at the box: install DERPYBase from this checkout, install the app
   # silently, open it with a CSV, and check Home answers, the file reached intake and the window is up.
   windows-smoke:
-    needs: [build, windows-smoke, windows-first-run]   # never publish a build that fails on real Windows
+    needs: build
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,7 +94,7 @@ jobs:
   # sign-in can't download Actions artifacts, so test builds go out as a marked pre-release.
   prerelease:
     if: github.event_name == 'workflow_dispatch' && inputs.prerelease
-    needs: build
+    needs: [build, windows-smoke, windows-first-run]   # never publish a build that fails on real Windows
     runs-on: ubuntu-latest
     permissions:
       contents: write

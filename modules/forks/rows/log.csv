@@ -248,3 +248,7 @@ at,by,item,attr,value
 2026-12-08T19:25Z,claude/decision-forks,fork:forks-history/order,verdict,chosen
 2026-12-08T19:25Z,claude/decision-forks,fork:forks-history/snapshot,verdict,data
 2026-12-08T19:25Z,claude/decision-forks,fork:forks-history/snapshot,result,"Folding by time let same-time and backdated rows rewrite the past (Codex, second review); kept the snapshot idea, keyed by append order."
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,picked_by,will
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLVASPREbooGwrFsxtcwyJCY
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_pick,receipts
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_why,Only your passkey signature counts for irreversible steps (decision card).

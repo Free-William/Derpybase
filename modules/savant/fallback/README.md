@@ -58,3 +58,40 @@ They do different jobs, so the real question is what to put where:
 | Free conversation, new phrasing | no | yes | yes |
 
 The planned order is cloud model if configured, then a local model if one is running, then the savant, then Studio's built-in rules. Every reply goes through the same gates.
+
+## Box results: BEAST, small and mid tiers (Habitat 596, 2026-12-09)
+
+BEAST-Claude ran small and mid at all five levels on an RTX 5060 (8 GB), with thinking off. The files are in
+[`bench-results/beast-592/`](bench-results/beast-592/), including per-question files and receipts. Tiles right out of 64:
+
+| model | tier | bare | names | meanings | rich | rich+savant | warm s | explanations faithful |
+|---|---|---|---|---|---|---|---|---|
+| savant | built-in | 46 | 51 | 54 | 54 | 54 | 0.01 | 30/30 |
+| qwen3.5:0.8b | small | 1 | 2 | 1 | 20 | 38 | 0.45 | 16/30 |
+| qwen3.5:2b | small | 6 | 11 | 13 | 32 | 49 | 0.98 | 19/30 |
+| qwen3.5:4b | small | 15 | 15 | 12 | 33 | 45 | 1.12 | 21/30 |
+| gemma4:e2b | small | 4 | 6 | 11 | 47 | 55 | 0.40 | 24/30 |
+| gemma3:4b * | small | 8 | 8 | 8 | 38 | 48 | 1.15 | 19/30 |
+| phi4-mini * | small | 1 | 2 | 0 | 40 | 34 | 1.12 | 23/30 |
+| llama3.2:3b | small | 2 | 1 | 1 | 25 | 46 | 0.72 | 13/30 |
+| qwen3.5:9b | mid | 40 | 38 | 47 | 56 | 58 | 3.29 | 20/30 |
+| gemma3:12b | mid | 39 | 31 | 31 | 56 | 58 | 9.77 | 11/30 |
+| phi4 | mid | 54 | 57 | 58 | 56 | 60 | 9.67 | 15/30 |
+| qwen3:14b | mid | 7 | 9 | 9 | 55 | 56 | 10.06 | 13/30 |
+
+\* Rescored with a scorer that counts a wrong-shaped reply as a miss instead of crashing. That fix is now in
+`score_tile`.
+
+What the table shows:
+- **Support lifts every tier.** For small models the jump is `rich`: real allowed values and worked examples teach the
+  id format, and invented fields drop away. Mid models already do well at `meanings`.
+- **The savant's hint makes most models better than either alone.** 10 of 11 models do best with it, and five pass
+  the savant's 54. phi4 reaches 60, and gemma4:e2b reaches 55 at 0.4 s an answer. phi4-mini is the exception: the
+  longer prompt costs it JSON replies.
+- **Explanations stay with the savant.** It was faithful on 30 of 30. Every LLM got 11 to 24, and the bigger models
+  were no better at this.
+- **Field positions instead of ids.** qwen3:14b answers with a field's position until examples show ids. That is a
+  prompt finding, kept as it was measured.
+- **Speed.** On an 8 GB card, qwen3.5:9b with `rich` support is the practical pick: about 3 s an answer for 56 to 58
+  right.
+- **Ollama names.** Receipts now match an untagged name to Ollama's `:latest` row, so the digest is no longer blank.

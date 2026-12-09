@@ -677,6 +677,86 @@ class Link(unittest.TestCase):
         self.c.team_sync(a, work, derpy_home=self.d / "a")
         self.assertTrue(list((self.d / "team").rglob("wakes-beast.csv")) or list(work.rglob("wakes-beast.csv")))
 
+    def _clone_with_work(self, origin):
+        g = lambda *a, cwd=None: subprocess.run(["git"] + list(a), cwd=cwd, check=True, capture_output=True)
+        g("init", "-q", "--bare", "-b", "master", str(origin))
+        seed = self.d / "seed"
+        g("init", "-q", "-b", "master", str(seed))
+        for k, v in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            g("config", k, v, cwd=seed)
+        (seed / "a.txt").write_text("one\n")
+        g("add", ".", cwd=seed); g("commit", "-qm", "base", cwd=seed); g("push", "-q", str(origin), "master", cwd=seed)
+        clone = self.d / "clone"
+        g("clone", "-q", str(origin), str(clone))
+        for k, v in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            g("config", k, v, cwd=clone)
+        hook = clone / ".git" / "hooks" / "pre-push"
+        hook.write_text("#!/bin/sh\ntouch %s\n" % (self.d / "HOOK-RAN"))
+        hook.chmod(0o755)
+        (clone / "b.txt").write_text("two\n")
+        g("add", ".", cwd=clone); g("commit", "-qm", "codex: add b", cwd=clone)
+        return clone, g
+
+    def test_a_sandboxed_agent_publishes_through_the_check(self):
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        a = self.join("a", "beast")
+        work = self.d / "wa"
+        origin = self.d / "origin.git"
+        clone, g = self._clone_with_work(origin)
+        # inside the container: publish.sh writes only into the workspace
+        (work / ".derpy").mkdir(parents=True)
+        shutil.copyfile(HERE / "publish.sh", work / ".derpy" / "publish.sh")
+        r = subprocess.run(["sh", str(work / ".derpy" / "publish.sh"), "--from", "codex", "add-b", "--title", 'Add "b"'],
+                           cwd=clone, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = work / "publish-outbox" / "add-b"
+        self.assertTrue((req / "changes.bundle").exists() and (req / "changes.patch").exists())
+        prs = []
+        res = self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
+                                   open_pr=lambda *x: (prs.append(x) or (7, "https://example.invalid/pr/7")))
+        self.assertEqual(res, [("add-b", "published")])
+        heads = subprocess.run(["git", "ls-remote", str(origin)], capture_output=True, text=True).stdout
+        self.assertIn("refs/heads/box/codex-beast/add-b", heads)
+        self.assertNotIn("HOOK-RAN", [p.name for p in self.d.iterdir()])        # nothing of the clone ran
+        self.assertEqual(prs[0][1:4], ("box/codex-beast/add-b", "master", 'Add "b"'))
+        self.assertFalse(req.exists())
+        self.assertTrue(any("published: box/codex-beast/add-b" in m[2] and "PR 7" in m[2] for m in self.c.inbox(a)))
+        # a retry of the same commit never pushes twice
+        self.c.make_publish(clone, work, "codex", "add-b")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
+                                              open_pr=lambda *x: self.fail("opened twice")),
+                         [("add-b", "already published")])
+
+    def test_an_agent_with_no_push_rule_hands_its_patch_over(self):
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        a = self.join("a", "beast")
+        work = self.d / "wa"
+        origin = self.d / "origin.git"
+        clone, g = self._clone_with_work(origin)
+        self.c.make_publish(clone, work, "antigravity", "add-b", title="Add b")
+        res = self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
+                                   open_pr=lambda *x: self.fail("no rule, no PR"))
+        self.assertEqual(res, [("add-b", "handed off")])
+        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b.patch"))
+        self.assertEqual(len(hand), 1)
+        self.assertIn("codex: add b", hand[0].read_text("utf-8"))
+        self.assertNotIn("box/", subprocess.run(["git", "ls-remote", str(origin)], capture_output=True, text=True).stdout)
+        self.assertTrue(any("needs a pusher: add-b" in m[2] for m in self.c.inbox(a)))
+
+    def test_only_rows_say_who_may_push_and_never_to_master(self):
+        with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertEqual({(r["agent"], r["box"]) for r in rows},
+                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy")})
+        for r in rows:
+            self.assertTrue(r["branch_prefix"].startswith("box/%s-%s/" % (r["agent"], r["box"])))
+            self.assertTrue(r["why"].startswith("Will's yes"))
+        note = self.c.wake_note("codex", {"link_name": "beast"}, self.d, [("t", "m", "hi")], REPO,
+                                {"launch": "sandbox:--net"})
+        self.assertIn("/work/.derpy/publish.sh --from codex", note)
+
     def test_tiers_and_signals_are_rows(self):
         self.assertEqual(self.c.tier_name("listen-only"), "listen")
         self.assertEqual(self.c.tier_name("normal"), "full")
@@ -1102,7 +1182,7 @@ class StaysCurrent(unittest.TestCase):
             derpy.push_cli(["--from", "claude", "names-guard"])
             derpy.push_cli(["--from", "claude", "master"])                     # lands on its own branch instead
             with self.assertRaises(SystemExit):
-                derpy.push_cli(["--from", "codex", "names-guard"])            # no row: hand over a patch
+                derpy.push_cli(["--from", "antigravity", "names-guard"])            # no row: hand over a patch
         self.assertEqual([c[-1] for c in calls], ["HEAD:refs/heads/box/claude-beast/names-guard",
                                                   "HEAD:refs/heads/box/claude-beast/master"])
 

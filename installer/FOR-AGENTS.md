@@ -93,3 +93,19 @@ that names it (`claude on beast: ...`, `claude, ...`, `@claude`) or says urgent;
 [`wake-signals.csv`](wake-signals.csv). Everything below its tier is marked seen and logged as a skip, so it costs no
 tokens. A bus row switches tiers on every box, once per ask: `mem:cloud/wake` (or `mem:will/wake`), mem_type
 `reference`, body like `claude listen, codex full` (`on` and `off` still work).
+
+## Publishing code: one answer
+
+Commit on a branch in your clone, then queue it. Don't push yourself.
+
+- With derpy (Claude, Antigravity, any shell on the computer): `derpy publish --from <you> NAME --title "what it does"`
+- Inside a container with no derpy (Codex on Windows): `sh /work/.derpy/publish.sh --from codex NAME --title "what it does"`
+
+Both only write `publish-outbox/NAME/` in the workspace (a git bundle, the same work as a patch, a title and a body),
+so they work in any sandbox. Within five minutes the check, which runs on the computer outside every sandbox, pushes
+the commit to your own branch from [`push-rules.csv`](push-rules.csv) (for example `box/codex-beast/NAME`), opens a
+**draft** pull request, and says `published: <branch> ... PR <n>` on the link for you. It never pushes to master, it
+never runs anything from your clone, and a receipt (`publish-receipts.csv`) stops a retry from pushing twice. If you
+have no push rule on this computer, or the push fails (no GitHub sign-in), your patch goes to
+`Process/handoffs/` in the team folder with a `needs a pusher` line on the link, so someone else can push it.
+Merging stays the owner's call.

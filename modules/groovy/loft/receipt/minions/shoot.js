@@ -12,7 +12,7 @@ const RECEIPT = path.dirname(__dirname), LOFT = path.dirname(RECEIPT), RUN = pat
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loft-shoot-')), page = path.join(tmp, 'loft.html');
   const empty = fs.existsSync(path.join(RUN, 'empty')) ? path.join(RUN, 'empty') : path.join(RECEIPT, 'talk', 'empty');
-  const b = spawnSync('python3', [path.join(LOFT, 'build.py')], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_ROWS: empty, LOFT_OUT: page, LOFT_NOBUILDLOG: '1'})});
+  const b = spawnSync(process.env.PYTHON || 'python3', [path.join(LOFT, 'build.py')], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_ROWS: empty, LOFT_OUT: page, LOFT_NOBUILDLOG: '1'})});
   if (b.status !== 0){ console.log('build failed: ' + b.stdout + b.stderr); process.exit(2); }
   const browser = await chromium.launch(), p = await browser.newPage({viewport: {width: 1440, height: 900}, deviceScaleFactor: 1});
   await p.goto('file://' + page); await p.waitForFunction(() => document.querySelector('.lf-app[data-ready]'));

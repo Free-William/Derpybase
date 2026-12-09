@@ -271,7 +271,7 @@ def savant_answer(state_dir, ask, pool):
 
 def gate(run_rel, n, title):
     p = subprocess.run(['node', os.path.join(RECEIPT, 'apply.js')] + ([str(n), title] if n else []),
-                       env=dict(os.environ, LOFT_RUN=run_rel), capture_output=True, text=True, timeout=600)
+                       env=dict(os.environ, LOFT_RUN=run_rel, PYTHON=os.environ.get('PYTHON') or sys.executable), capture_output=True, text=True, timeout=600)
     out = p.stdout + p.stderr
     if p.returncode == 0:
         return True, out, []
@@ -479,7 +479,7 @@ def run_one(model, level, args, script, checks, pool, harness, out_root):
                'notes_played': int(m.group(1)) if m else 0, 'rms': float(m.group(2)) if m and m.group(2) else 0.0}
     summary.update(fingerprint(final))
     if args.shots:
-        p = subprocess.run(['node', os.path.join(HERE, 'shoot.js'), run_rel, os.path.join(run_dir, 'shots')], capture_output=True, text=True, timeout=600)
+        p = subprocess.run(['node', os.path.join(HERE, 'shoot.js'), run_rel, os.path.join(run_dir, 'shots')], env=dict(os.environ, PYTHON=os.environ.get('PYTHON') or sys.executable), capture_output=True, text=True, timeout=600)
         summary['shots'] = p.stdout.strip().splitlines()[-1] if p.returncode == 0 and p.stdout.strip() else 'failed: ' + (p.stdout + p.stderr)[-200:]
     return summary
 

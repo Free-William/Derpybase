@@ -556,6 +556,20 @@ class Link(unittest.TestCase):
         self.assertTrue(apps["github"]["tool"])
         self.assertFalse(apps["github"]["wakes"])
 
+    def test_the_bus_can_pause_one_agent_on_every_box(self):
+        a = self.join("a", "beast")
+        a.update(wake_apps=["claude", "codex"])
+        S = self.c.sb()
+        w = a["link_writer"]
+        S.publish(S.FolderBus(a["link_path"]), w, [("mem:%s/wake" % w, "mem_type", "reference", "supplied"),
+                                                    ("mem:%s/wake" % w, "body", "claude off", "supplied")],
+                  state_path=str(self.d / "a" / "link-state.json"))
+        wish = self.c.wake_wish(a, writers=[w])
+        self.assertEqual(self.c.apply_wake_wish(a, wish), {"claude": False})
+        self.assertEqual((a["wake_apps"], a["wake_off"]), (["codex"], ["claude"]))
+        self.assertEqual(self.c.apply_wake_wish(a, wish), {})                  # once per ask
+        self.assertIsNone(self.c.wake_wish(a))                                 # only will and cloud, by default
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

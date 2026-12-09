@@ -1412,6 +1412,9 @@ def write_agent_files(quiet=False):
     WORK.mkdir(parents=True, exist_ok=True)
     for name, text in link.agent_files(load_config(), WORK, REPO, HOME).items():
         (WORK / name).write_text(text, "utf-8")
+    # derpy publish for a container with no derpy in it (Codex in Docker sees it as /work/.derpy/publish.sh)
+    (WORK / ".derpy").mkdir(exist_ok=True)
+    (WORK / ".derpy" / "publish.sh").write_text((HERE / "publish.sh").read_text("utf-8"), "utf-8", newline="\n")
     if not quiet:
         ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
 
@@ -1635,6 +1638,33 @@ def push_cli(argv):
     return rc
 
 
+def publish_cli(argv):
+    """derpy publish --from AGENT NAME [--title T] [--base master] [--body-file F], in a git clone: queue its HEAD
+    for the five-minute check, which pushes it to that agent's own branch (push-rules.csv) and opens a draft pull
+    request. Works from any sandbox that can write the workspace; inside a container use /work/.derpy/publish.sh."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    opts, name = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, ""
+    while argv:
+        w = argv.pop(0)
+        if w in opts and argv:
+            opts[w] = argv.pop(0)
+        elif w == "--pr" and argv:
+            opts["--title"] = argv.pop(0)
+        else:
+            name = w
+    if not (opts["--from"] and name):
+        raise SystemExit("derpy publish --from AGENT NAME [--title T] [--base master] [--body-file F]")
+    body = Path(opts["--body-file"]).read_text("utf-8") if opts["--body-file"] else ""
+    try:
+        d = link.make_publish(Path.cwd(), WORK, opts["--from"], name, opts["--title"], opts["--base"], body)
+    except (ValueError, RuntimeError) as e:
+        raise SystemExit(str(e))
+    ok("queued %s (%s): the five-minute check pushes it and opens a draft pull request, then says so on the link"
+       % (name, d))
+    return 0
+
+
 def agents_cli(argv):
     """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
     if argv and argv[0] == "--setup":
@@ -1821,6 +1851,8 @@ def main(argv=None):
         return sandbox_cli(argv)
     if cmd == "push":
         return push_cli(argv)
+    if cmd == "publish":
+        return publish_cli(argv)
     if cmd == "stop":
         return stop_background()
     if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox"):

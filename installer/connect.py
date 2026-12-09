@@ -250,6 +250,7 @@ def tick(cfg, derpy_home, work=None, now=None):
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
     if work:
         out["replied"] = post_replies(cfg, derpy_home, work)
+        out["published"] = publish_queue(cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
         out["team"] = team_sync(cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
     switched = apply_wake_wish(cfg, wake_wish(cfg))      # mem:cloud/wake "claude off" pauses an agent on every box
     if switched:
@@ -1245,13 +1246,16 @@ def wake_note(app, cfg, work, new, repo, row=None):
                   "claimed by you. Ignore the rest." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
                   "2. Work in /work (this computer's workspace; nothing else of the computer is here). The network "
                   "is on: clone what you need with git into /work/.sandbox/repos/ (for example "
-                  "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely; never push. "
+                  "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely. To publish code, "
+                  "commit on a branch in your clone, then run `sh /work/.derpy/publish.sh --from %s NAME --title "
+                  "\"what it does\"` there: the five-minute check pushes it to your own branch and opens a draft "
+                  "pull request, then says so on the link. Never push any other way. "
                   "A long review or a handoff goes in /work/team-out/Discussions/ or /work/team-out/Process/handoffs/ "
-                  "(see /work/AGENTS.md); /work/team/ has the team's status files and posts.",
+                  "(see /work/AGENTS.md); /work/team/ has the team's status files and posts." % app,
                   "3. Your final message is posted on the link for you, signed `%s on %s`: make it the result "
                   "itself (findings, verdicts, and where any file you wrote is, under /work). If nothing needs "
                   "you, end with the single word NOTHING." % (app, cfg.get("link_name", "")),
-                  "4. Stay within the owner's risk policy: no pushes, no installs outside this container, nothing "
+                  "4. Stay within the owner's risk policy: no pushes except through publish.sh, no installs outside this container, nothing "
                   "sent outside the project except your final message.",
                   "5. Only a job that truly needs a desktop app (Tableau, Power BI, a browser you can see) goes "
                   "back as `needs an interactive session: <job>`.", ""]
@@ -1360,3 +1364,166 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         woke.append(app)
     state_p.write_text(json.dumps(state), "utf-8")
     return woke
+
+
+# ---- publishing: an agent queues its work in the workspace, the five-minute check pushes it --------------------
+
+NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
+
+
+def make_publish(clone, work, agent, name, title="", base="master", body=""):
+    """derpy publish, for an agent whose shell has git but no push rights (or no network): write
+    WORK/publish-outbox/NAME/ (request.csv, changes.bundle, changes.patch, body.md) from the clone's HEAD. The
+    same files publish.sh writes inside a container. Returns the folder."""
+    if not (NAME_OK.fullmatch(name) and NAME_OK.fullmatch(agent) and re.fullmatch(r"[A-Za-z0-9._/-]+", base)):
+        raise ValueError("NAME and AGENT: letters, digits, . _ - only")
+
+    def g(*a):
+        return subprocess.run(["git", "-C", str(clone)] + list(a), capture_output=True, text=True)
+    g("fetch", "-q", "origin", base)
+    rng = "origin/%s..HEAD" % base if g("rev-parse", "-q", "--verify", "origin/" + base).returncode == 0 else "HEAD"
+    out = Path(work) / "publish-outbox"
+    tmp = out / ("." + name + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    r = g("bundle", "create", "-q", str(tmp / "changes.bundle"), rng, "HEAD")
+    if r.returncode:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise RuntimeError("nothing to publish (no commits on top of %s?): %s" % (base, r.stderr.strip()))
+    patch = g("format-patch", "-q", "--stdout", *(["--root", "HEAD"] if rng == "HEAD" else [rng]))
+    (tmp / "changes.patch").write_text(patch.stdout, "utf-8")
+    (tmp / "body.md").write_text(body or g("log", "--format=- %s", rng).stdout, "utf-8")
+    with open(tmp / "request.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerows([("key", "value"), ("agent", agent), ("name", name), ("base", base),
+                     ("sha", g("rev-parse", "HEAD").stdout.strip()), ("title", title or name),
+                     ("made_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))])
+    shutil.rmtree(out / name, ignore_errors=True)
+    tmp.rename(out / name)
+    return out / name
+
+
+def push_rule(cfg, agent):
+    """This agent's push-rules.csv row on this computer, or None."""
+    box = cfg.get("link_name", "")
+    return next((r for r in _rows("push-rules.csv") if r["agent"] == agent and r["box"] == box), None)
+
+
+def _receipts(derpy_home):
+    p = Path(derpy_home) / "publish-receipts.csv"
+    if not p.exists():
+        return []
+    with open(p, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _receipt(derpy_home, row):
+    p = Path(derpy_home) / "publish-receipts.csv"
+    cols = ["at", "box", "agent", "name", "sha", "branch", "pr", "result"]
+    new = not p.exists()
+    with open(p, "a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in cols})
+
+
+def _git(*a, cwd=None):
+    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, capture_output=True,
+                       text=True)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def _open_pr(repo, branch, base, title, body):
+    """A draft pull request through the GitHub command line's REST door (the person's own sign-in)."""
+    gh = shutil.which("gh") or next((p for p in (r"C:\Program Files\GitHub CLI\gh.exe",) if Path(p).exists()), None)
+    if not gh:
+        return None, "no gh here"
+    r = subprocess.run([gh, "api", "repos/%s/pulls" % repo, "-X", "POST", "-f", "head=" + branch, "-f", "base=" + base,
+                        "-f", "title=" + title, "-f", "body=" + body, "-F", "draft=true"],
+                       capture_output=True, text=True)
+    try:
+        got = json.loads(r.stdout or "{}")
+    except ValueError:
+        got = {}
+    if got.get("number"):
+        return got["number"], got.get("html_url", "")
+    if "already exists" in (r.stdout + r.stderr):
+        return "open", "a pull request for this branch was already open; the push updated it"
+    return None, (r.stdout + r.stderr).strip()[:300]
+
+
+def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
+    """The check's side, on the host, outside any sandbox: each request in WORK/publish-outbox is fetched from
+    its bundle into derpy's own cache repository (no hooks; nothing of the agent's clone runs here), pushed to
+    the agent's own branch from push-rules.csv, and opened as a draft pull request. Never master. A receipt row
+    is checked first, so a retry never pushes twice. With no rule or a failed push (no sign-in), the patch goes
+    to Process/handoffs with a "needs a pusher" line. Returns [(name, result)]."""
+    out = Path(work) / "publish-outbox"
+    if not out.is_dir():
+        return []
+    open_pr = open_pr or _open_pr
+    t = now if now is not None else time.time()
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    done = []
+    for d in sorted(p for p in out.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        try:
+            with open(d / "request.csv", newline="", encoding="utf-8") as fh:
+                req = {r["key"]: r["value"] for r in csv.DictReader(fh)}
+        except (OSError, KeyError):
+            continue
+        agent, name, base, sha = (req.get(k, "") for k in ("agent", "name", "base", "sha"))
+        title = req.get("title") or name
+        body = (d / "body.md").read_text("utf-8", "replace") if (d / "body.md").exists() else ""
+        rule = push_rule(cfg, agent)
+        bad = not (NAME_OK.fullmatch(agent) and NAME_OK.fullmatch(name) and name == d.name
+                   and re.fullmatch(r"[0-9a-f]{40}", sha) and re.fullmatch(r"[A-Za-z0-9._/-]+", base or "x"))
+        branch = (rule["branch_prefix"] + name) if rule else ""
+        rec = dict(at=stamp, box=cfg.get("link_name", ""), agent=agent, name=name, sha=sha, branch=branch)
+        if branch and any(r["sha"] == sha and r["branch"] == branch and r["result"] == "published"
+                          for r in _receipts(derpy_home)):
+            shutil.rmtree(d, ignore_errors=True)               # already done: a retry never pushes twice
+            done.append((name, "already published"))
+            continue
+        why = "the request is malformed" if bad else ("" if rule else "no push rule for %s on %s (push-rules.csv)"
+                                                      % (agent, cfg.get("link_name", "") or "this computer"))
+        if not why:
+            repo = rule.get("repo") or "Free-William/Derpybase"
+            url = (url_for or (lambda r: "https://github.com/%s.git" % r))(repo)
+            cache = Path(derpy_home) / "publish-cache.git"
+            if not cache.exists():
+                _git("init", "-q", "--bare", str(cache))
+            _git("fetch", "-q", url, "+refs/heads/%s:refs/remotes/base/%s" % (base, base), cwd=cache)
+            rc, msg = _git("fetch", "-q", str(d / "changes.bundle"), "+HEAD:refs/publish/" + name, cwd=cache)
+            if rc == 0 and _git("rev-parse", "refs/publish/" + name, cwd=cache)[1] != sha:
+                rc, msg = 1, "the bundle's HEAD isn't the commit the request names"
+            if rc == 0:
+                rc, msg = _git("push", "-q", url, "refs/publish/%s:refs/heads/%s" % (name, branch), cwd=cache)
+            if rc:
+                why = "the push failed: " + (msg.splitlines()[-1][:200] if msg else "no reason given")
+            else:
+                num, info = open_pr(repo, branch, base, title, body + "\n\nPublished by %s on %s through derpy "
+                                    "publish." % (agent, cfg.get("link_name", "")))
+                link = ("PR %s %s" % (num, info)).strip() if isinstance(num, int) else (
+                    "PR already open" if num else "no PR yet (%s): open one at https://github.com/%s/pull/new/%s"
+                    % (info, repo, branch))
+                say(cfg, derpy_home, "published: %s (%s) for %s: %s" % (branch, sha[:8], agent, link),
+                    sender=agent, work=work)
+                _receipt(derpy_home, dict(rec, pr=str(num or ""), result="published"))
+                done.append((name, "published"))
+        if why:
+            hand = Path(work) / "team-out" / "Process" / "handoffs"
+            hand.mkdir(parents=True, exist_ok=True)
+            stem = "%s-%s-to-anyone-%s" % (stamp[:10], agent or "agent", name or d.name)
+            if (d / "changes.patch").exists():
+                shutil.copyfile(d / "changes.patch", hand / (stem + ".patch"))
+            (hand / (stem + ".md")).write_text(
+                "# Needs a pusher: %s\n\nFrom %s on %s. Base %s, commit %s.\nWhy it wasn't pushed: %s\n\n"
+                "Apply with `git am %s.patch` on %s, push, and open a pull request.\n\n%s\n"
+                % (title, agent, cfg.get("link_name", ""), base, sha, why, stem, base, body), "utf-8")
+            say(cfg, derpy_home, "needs a pusher: %s from %s (%s). Patch: Process/handoffs/%s.patch"
+                % (name, agent, why, stem), sender=agent, work=work)
+            _receipt(derpy_home, dict(rec, result="handed off: " + why))
+            done.append((name, "handed off"))
+        shutil.rmtree(d, ignore_errors=True)
+    return done

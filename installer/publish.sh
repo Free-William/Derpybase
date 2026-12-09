@@ -1,0 +1,41 @@
+#!/bin/sh
+# derpy publish, for a sandbox with no derpy in it (Codex in Docker): run it inside your git clone.
+#   sh /work/.derpy/publish.sh --from codex NAME [--title "PR title"] [--base master] [--body-file notes.md]
+# It only writes a request into the workspace (publish-outbox/NAME/: request.csv, changes.bundle, changes.patch,
+# body.md). The five-minute check, outside any sandbox, pushes it to this agent's own branch (push-rules.csv)
+# and opens a draft pull request, never to master. No rule or no GitHub sign-in: the patch goes to
+# Process/handoffs with a "needs a pusher" line on the bus.
+set -e
+from=""; name=""; title=""; base="master"; bodyf=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --from) from="$2"; shift 2 ;;
+    --title|--pr) title="$2"; shift 2 ;;
+    --base) base="$2"; shift 2 ;;
+    --body-file) bodyf="$2"; shift 2 ;;
+    *) name="$1"; shift ;;
+  esac
+done
+if [ -z "$from" ] || [ -z "$name" ]; then
+  echo "usage: publish.sh --from AGENT NAME [--title T] [--base master] [--body-file F]" >&2; exit 2
+fi
+case "$name$from$base" in *[!A-Za-z0-9._/-]*) echo "NAME, AGENT and --base: letters, digits, . _ - / only" >&2; exit 2 ;; esac
+case "$name" in */*|.*) echo "NAME: one word, no / and no leading dot" >&2; exit 2 ;; esac
+[ -n "$title" ] || title="$name"
+outbox="$(cd "$(dirname "$0")/.." && pwd)/publish-outbox"
+tmp="$outbox/.$name.tmp"
+rm -rf "$tmp"; mkdir -p "$tmp"
+git fetch -q origin "$base" 2>/dev/null || true
+if git rev-parse -q --verify "origin/$base" >/dev/null; then range="origin/$base..HEAD"; else range="HEAD"; fi
+git bundle create -q "$tmp/changes.bundle" "$range" HEAD 2>/dev/null || git bundle create "$tmp/changes.bundle" "$range"
+if [ "$range" = "HEAD" ]; then git format-patch -q --stdout --root HEAD > "$tmp/changes.patch"
+else git format-patch -q --stdout "$range" > "$tmp/changes.patch"; fi
+if [ -n "$bodyf" ]; then cp "$bodyf" "$tmp/body.md"; else git log --format='- %s' "$range" > "$tmp/body.md"; fi
+q() { printf '"%s"' "$(printf '%s' "$1" | sed 's/"/""/g')"; }
+{
+  echo "key,value"
+  echo "agent,$from"; echo "name,$name"; echo "base,$base"; echo "sha,$(git rev-parse HEAD)"
+  echo "title,$(q "$title")"; echo "made_at,$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} > "$tmp/request.csv"
+rm -rf "${outbox:?}/$name"; mv "$tmp" "$outbox/$name"
+echo "queued $name: the five-minute check pushes it and opens a draft pull request, then says so on the link"

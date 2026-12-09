@@ -1,2 +1,4 @@
-agent,box,branch_prefix,why
-claude,beast,box/claude-beast/,"Will's yes (12-08 20:49Z): Claude on BEAST pushes its own work branches; master is protected by the repo's ruleset"
+agent,box,branch_prefix,repo,why
+claude,beast,box/claude-beast/,Free-William/Derpybase,Will's yes (12-08 20:49Z): Claude on BEAST pushes its own work branches; master is protected by the repo's ruleset
+codex,beast,box/codex-beast/,Free-William/Derpybase,Will's yes (12-09 07:40Z card): Codex queues its work with publish.sh inside its container; the five-minute check pushes it from the host to this prefix and opens a draft PR. Master is protected by the repo's ruleset
+codex,derpy,box/codex-derpy/,Free-William/Derpybase,Will's yes (12-09 07:40Z card): Codex queues its work with publish.sh inside its container; the five-minute check pushes it from the host to this prefix and opens a draft PR. Master is protected by the repo's ruleset

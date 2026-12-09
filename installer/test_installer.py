@@ -570,6 +570,63 @@ class Link(unittest.TestCase):
         self.assertEqual(self.c.apply_wake_wish(a, wish), {})                  # once per ask
         self.assertIsNone(self.c.wake_wish(a))                                 # only will and cloud, by default
 
+    def test_a_listening_agent_wakes_only_when_named_or_urgent_and_logs_every_skip(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["claude", "codex"]
+        S = self.c.sb()
+        w = a["link_writer"]
+        S.publish(S.FolderBus(a["link_path"]), w, [("mem:%s/wake" % w, "mem_type", "reference", "supplied"),
+                                                    ("mem:%s/wake" % w, "body", "claude listen, codex normal", "supplied")],
+                  state_path=str(self.d / "a" / "link-state.json"))
+        self.assertEqual(self.c.apply_wake_wish(a, self.c.wake_wish(a, writers=[w])),
+                         {"claude": "listen", "codex": "full"})
+        self.assertEqual(a["agent_tiers"], {"claude": "listen", "codex": "full"})
+        self.assertIn("claude", a["wake_apps"])                         # a tier keeps it on the timer
+        rows = [{"app": "claude", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "9"},
+                {"app": "codex", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "9",
+                 "usage_pattern": r"tokens used\D{0,3}([\d,]+)"}]
+        work = self.d / "wa"
+        work.mkdir()
+        later = time.time() + 60
+        self.c.say(a, self.d / "a", "the nightly import finished", sender="antigravity", work=work)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), ["codex"])
+        self.c.say(a, self.d / "a", "claude on beast: please review the patch", sender="cloud-x", work=work)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later),
+                         ["claude", "codex"])
+        self.assertIn("please review the patch", (work / "WAKE-claude.md").read_text("utf-8"))
+        self.c.say(a, self.d / "a", "URGENT: the bus is forked", sender="antigravity", work=work)
+        self.assertIn("claude", self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later))
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            log = list(csv.DictReader(fh))
+        got = [(r["app"], r["event"], r["reason"]) for r in log if r["app"] == "claude"]
+        self.assertEqual(got, [("claude", "skip", "below tier listen"), ("claude", "wake", "addressed"),
+                               ("claude", "wake", "urgent")])
+        self.assertTrue(all(r["tier"] == "full" for r in log if r["app"] == "codex"))
+        # a finished run gets its done row, with tokens read from this run's part of the log
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        (self.d / "a" / "wake-codex.log").write_text("old run\ntokens used: 99\n", "utf-8")
+        st["codex"].update(pid=4242, open=True, log_at=len("old run\ntokens used: 99\n"), reply_of=int(later))
+        with open(self.d / "a" / "wake-codex.log", "a", encoding="utf-8") as fh:
+            fh.write("working\ntokens used\n12,345\n")
+        self.assertEqual(self.c.close_wakes(a, self.d / "a", st, rows, now=later + 30, alive=lambda p: False), ["codex"])
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            done = [r for r in csv.DictReader(fh) if r["event"] == "done"]
+        self.assertEqual((done[0]["app"], done[0]["usage"], done[0]["usage_unit"]), ("codex", "12345", "tokens"))
+        self.assertFalse(st["codex"]["open"])
+        # and the log lands in the team folder's wakes part, one file per box
+        a["team_path"] = str(self.d / "team")
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertTrue(list((self.d / "team").rglob("wakes-beast.csv")) or list(work.rglob("wakes-beast.csv")))
+
+    def test_tiers_and_signals_are_rows(self):
+        self.assertEqual(self.c.tier_name("listen-only"), "listen")
+        self.assertEqual(self.c.tier_name("normal"), "full")
+        self.assertIsNone(self.c.tier_name("bogus"))
+        cfg = {"link_name": "beast"}
+        self.assertEqual(self.c.signals(cfg, "claude", ("", "m", "to claude: look")), {"addressed"})
+        self.assertEqual(self.c.signals(cfg, "claude", ("", "m", "codex on beast: claude said hi")), set())
+        self.assertEqual(self.c.signals(cfg, "claude", ("", "m", "priority=urgent please")), {"urgent"})
+
     def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
         with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))

@@ -1,5 +1,7 @@
 # For AI assistants using this repository
 
+Official tagline (WD-20261209) — For People and AI that make mistakes.
+
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
 **If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.

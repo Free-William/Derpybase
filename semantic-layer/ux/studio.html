@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DERPYBase Studio</title>
+<meta name="description" content="For People and AI that make mistakes.">
 <style>
 :root{
   --bg:#f6f5f2; --panel:#ffffff; --ink:#1c1c21; --ink2:#45454d; --muted:#686871; --line:#e4e2dc; --line2:#efede8;
@@ -9724,7 +9725,7 @@ function introHTML(legend){
     : `${tiles}, computed live. Click a bar to cross-filter, or add a slicer.`;
   const L = LAYERS || {}, both = `--la:${(L.fin || {}).col};--lb:${(L.care || {}).col}`;
   const leg = legend ? `<span class="dsl-leg" aria-hidden="true"><span title="${esc(L.fin.name)}: ${esc(L.fin.note)}"><span class="lyr" style="background:${L.fin.col}"></span>Finance</span><span title="${esc(L.care.name)}: ${esc(L.care.note)}"><span class="lyr" style="background:${L.care.col}"></span>Care</span><span title="A key both layers share (Payer, Month)"><span class="lyr key" style="${both}"></span>shared key</span><span title="A field or tile that combines both layers"><span class="lyr both" style="${both}"></span>both</span></span>` : '';
-  const about = `<div class="dsl-aboutpop" id="dslabout" role="dialog" aria-label="About this dashboard" hidden>${seeded ? `<p><b>This is DERPYBase Studio</b>, on an invented health plan: three payers, their members and claims, computed live in this page. These tiles are what the AI box builds for <b>“Cost and care network across both layers”</b>. Click a bar or a block to cross-filter, add a slicer, press ▶ Replay to watch a tile being built, or open <b>Build</b> to snap your own view together.</p>` : ''}<p>Pin views from the Build tab, or ask the AI. It builds every tile through the same field list and shelves you use, so you can watch, stop, and edit any step.</p>${legend || ''}</div>`;
+  const about = `<div class="dsl-aboutpop" id="dslabout" role="dialog" aria-label="About this dashboard" hidden><p>For People and AI that make mistakes.</p>${seeded ? `<p><b>This is DERPYBase Studio</b>, on an invented health plan: three payers, their members and claims, computed live in this page. These tiles are what the AI box builds for <b>“Cost and care network across both layers”</b>. Click a bar or a block to cross-filter, add a slicer, press ▶ Replay to watch a tile being built, or open <b>Build</b> to snap your own view together.</p>` : ''}<p>Pin views from the Build tab, or ask the AI. It builds every tile through the same field list and shelves you use, so you can watch, stop, and edit any step.</p>${legend || ''}</div>`;
   return `<div class="dsl-intro"><span class="dsl-line">${esc(line)}</span>${leg}<button class="dsl-about" data-dslabout aria-expanded="false" aria-controls="dslabout">${legend ? `<span class="sw" aria-hidden="true"><span class="lyr" style="background:${L.fin.col}"></span><span class="lyr" style="background:${L.care.col}"></span></span>Two layers` : 'About'} <span aria-hidden="true">ⓘ</span></button></div>${about}`;
 }
 // the tile's provenance line: one line, darker grey, the full text on hover; the receipt popover holds the details

@@ -1,5 +1,7 @@
 # DERPYBase
 
+**For People and AI that make mistakes.**
+
 ## A Universal Data Curation System for People and AIs
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)

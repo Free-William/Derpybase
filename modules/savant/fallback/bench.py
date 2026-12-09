@@ -41,7 +41,7 @@ sys.path[:0] = [HERE, os.path.join(ROOT, "explain"), os.path.join(ROOT, "questio
 import faithful  # noqa: E402
 import layers  # noqa: E402
 
-SETS = [("set1", "blind_examples.csv"), ("set2", "blind_examples_2.csv")]
+SETS = [("set1", "blind_examples.csv"), ("set2", "blind_examples_2.csv"), ("set3", "blind_examples_3.csv")]
 
 CONTRACT = """You turn a question about data into chart tiles for DERPYBase Studio.
 Answer with ONE JSON object and nothing else:
@@ -83,7 +83,26 @@ def field_line(f, sup):
     return "%s | %s | %s | | approved | %s" % (f["subject"], role, f["caption"], d[:160 if sup["values"] != "1" else 400])
 
 
+def docs_rows(version):
+    """The interface's own descriptions as rows (docs.csv), one version per improvement cycle. v0 is the contract and
+    field list as Studio's Ask box sent them when the tiers were first measured."""
+    return [r for r in read_csv(os.path.join(HERE, "docs.csv")) if r["version"] == version]
+
+
 def system_prompt(layer, sup):
+    version = sup.get("docs") or "v0"
+    if version != "v0":
+        d = docs_rows(version)
+        part = lambda p: [r["text"] for r in d if r["part"] == p]
+        meas = [f for f in layer["fields"] if f["kind"] == "measure"]
+        dims = [f for f in layer["fields"] if f["kind"] != "measure"]
+        cols = "id | role | name" if sup["names"] == "1" else "id | role"
+        cols += " | meaning" if sup["meanings"] == "1" else ""
+        line = lambda f: " | ".join([f["subject"], "measure" if f["kind"] == "measure" else "dimension"] + ([f["caption"]] if sup["names"] == "1" else []) + (
+            [(f.get("description", "") + ((" values: " + "|".join(f["values"][:20])) if sup["values"] == "1" and f.get("values") else ""))[:400]]
+            if sup["meanings"] == "1" else []))
+        return ("\n".join(part("contract")) + "\n\nEach field line: " + cols + "\n\n" + "\n".join(part("measures_head")) + "\n" +
+                "\n".join(line(f) for f in meas) + "\n\n" + "\n".join(part("dims_head")) + "\n" + "\n".join(line(f) for f in dims))
     head = ("Fields (id | role):" if sup["names"] != "1" else "Fields (id | role | name):" if sup["meanings"] != "1"
             else "Fields (id | role | name | grain | approval | meaning):")
     return CONTRACT + head + "\n" + "\n".join(field_line(f, sup) for f in layer["fields"])

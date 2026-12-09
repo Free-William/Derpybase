@@ -701,6 +701,16 @@ def show(st, say=print):
 
 # ---------------------------------------------------------------------------------------- talking on the link
 
+_LAST_STAMP = [0]
+
+
+def _stamp():
+    """Nanoseconds that only go up within this process. Windows' clock ticks about every 15 ms, so two messages said
+    back to back got the same time_ns and sorted by their random suffix (CI, 12-09: 'second' before 'hello')."""
+    _LAST_STAMP[0] = max(time.time_ns(), _LAST_STAMP[0] + 1)
+    return _LAST_STAMP[0]
+
+
 def say(cfg, derpy_home, text, sender="", to="", work=None, now=None):
     """Post a message on the link, signed by this computer's writer. An agent on this computer names itself in
     sender, so the other computer sees who said it: 'codex on beast: ...'.
@@ -714,7 +724,7 @@ def say(cfg, derpy_home, text, sender="", to="", work=None, now=None):
     box = Path(work) / "link-outbox"
     box.mkdir(parents=True, exist_ok=True)
     item = {"text": text, "sender": sender, "to": to, "at": S.utc(now)}
-    name = "%020d-%s.json" % (time.time_ns(), _s.token_hex(3))   # sorts in the order they were said
+    name = "%020d-%s.json" % (_stamp(), _s.token_hex(3))   # sorts in the order they were said
     (box / name).write_text(json.dumps(item), "utf-8")
     sent = flush(cfg, derpy_home, work, now=now)
     return sent.get(name)
@@ -1495,7 +1505,7 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
                 "speaks_for": c if S.belongs(mine, c, ents) else ""}
         box = Path(work) / "link-outbox"
         box.mkdir(parents=True, exist_ok=True)
-        (box / ("%020d-voice.json" % time.time_ns())).write_text(json.dumps(item), "utf-8")
+        (box / ("%020d-voice.json" % _stamp())).write_text(json.dumps(item), "utf-8")
         flush(cfg, derpy_home, work, now=now)
 
     def leave(rel, text):

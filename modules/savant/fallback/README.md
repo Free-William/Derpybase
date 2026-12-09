@@ -95,3 +95,31 @@ What the table shows:
 - **Speed.** On an 8 GB card, qwen3.5:9b with `rich` support is the practical pick: about 3 s an answer for 56 to 58
   right.
 - **Ollama names.** Receipts now match an untagged name to Ollama's `:latest` row, so the digest is no longer blank.
+
+## Docs cycle 1: the descriptions rewritten from the misses (2026-12-09)
+
+Will (12-09): use the misses to improve the documentation of our interface elements, then rerun to see how much
+clearer descriptions lift each tier. The descriptions are rows: [`docs.csv`](docs.csv), one version per cycle. v0 is
+what the Ask box sent when the tiers were first measured. Each v1 line names the miss it answers.
+
+These are the misses at `meanings` across BEAST's 11 models, grouped by cause:
+
+| cause | misses | v1 line |
+|---|---|---|
+| wrong field choice (mostly a topN the question never asked for) | 250 | topN only when the question gives a number; how-many vs rate wording |
+| a field's position instead of its id (`"rows": [0]`) | 116 | the old shape said `[0-3 dimension field ids]`; v1 shows `["<dimension id>"]` and says an id is the text before the first ` \| ` |
+| answered a question the layer can't | 54 | a measure that only sounds close is not an answer |
+| not JSON | 36 | one JSON object, shaped like the example |
+| `table.column` or invented names | 56 | copy the id exactly |
+| empty answer to a question with a filter | (in wrong choice) | answer the rest and put the condition in `refusals` |
+
+Fields are also grouped under MEASURES (for `vals`) and DIMENSIONS (for `rows`). Each line still carries its role, so
+the savant reads v1 unchanged.
+
+The support levels are `bare+docs1`, `meanings+docs1`, `rich+docs1` and `rich+savant+docs1`. Docs v1 was written from
+sets 1 and 2, so it is measured on **set 3** ([`blind_examples_3.csv`](blind_examples_3.csv)): 24 new questions,
+committed before anything had run on them. That includes filter questions, "most" with no number, top-N questions and
+one the layer can't answer per example.
+
+The savant on set 3, which it had never seen: 19/24 bare, 17/24 at meanings and rich, and the same with docs v1. That is
+lower than its 21/24 on set 2.

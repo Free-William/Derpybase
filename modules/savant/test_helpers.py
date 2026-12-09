@@ -321,7 +321,8 @@ paid_only | filter | Paid only | | approved | a saved filter
     def test_support_levels_shape_the_prompt(self):
         import bench
         sup = bench.support_rows()
-        self.assertEqual(list(sup), ["bare", "names", "meanings", "rich", "rich+savant"])
+        self.assertEqual(list(sup)[:5], ["bare", "names", "meanings", "rich", "rich+savant"])
+        self.assertTrue(all(k.endswith("+docs1") and sup[k]["docs"] == "v1" for k in list(sup)[5:]))
         L = {"fields": [{"subject": "units", "kind": "measure", "caption": "Units sold", "description": "items"},
                         {"subject": "region", "kind": "dimension", "caption": "Region", "description": "where",
                          "values": ["North", "South"]}]}
@@ -332,7 +333,14 @@ paid_only | filter | Paid only | | approved | a saved filter
         self.assertNotIn("North", bench.system_prompt(L, sup["meanings"]))
         self.assertIn("values: North|South", bench.system_prompt(L, sup["rich"]))
         # the savant reads every level, bare included, and ignores context after a blank line
-        for lv in ("bare", "meanings", "rich"):
+        # docs v1 (the descriptions rewritten from BEAST's misses): ids quoted in the shape, fields grouped by role
+        d1 = bench.system_prompt(L, sup["meanings+docs1"])
+        self.assertIn('"rows": ["<dimension id>"]', d1)
+        self.assertNotIn("[0-3", d1)
+        self.assertLess(d1.index("MEASURES"), d1.index("units | measure | Units sold | items"))
+        self.assertLess(d1.index("DIMENSIONS"), d1.index("region | dimension | Region | where"))
+        self.assertIn("values: North|South", bench.system_prompt(L, sup["rich+docs1"]))
+        for lv in ("bare", "meanings", "rich", "bare+docs1", "meanings+docs1", "rich+docs1"):
             body = {"messages": [{"role": "system", "content": bench.system_prompt(L, sup[lv])},
                                  {"role": "user", "content": "units by region\n\nA rules model suggests: top 5 sales by product"}]}
             t = json.loads(self.serve.completion(body)["choices"][0]["message"]["content"])["tiles"][0]

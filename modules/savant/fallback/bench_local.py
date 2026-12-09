@@ -42,6 +42,16 @@ def flatten(model, tier, res):
     return rows
 
 
+def write_summary(out, summary):
+    with open(os.path.join(out, "summary.csv"), "w", newline="", encoding="utf-8") as f:
+        keys = []
+        for r in summary:
+            keys += [k for k in r if k not in keys]
+        w = csv.DictWriter(f, fieldnames=keys)
+        w.writeheader()
+        w.writerows(summary)
+
+
 def main():
     import bench
     import serve
@@ -80,13 +90,8 @@ def main():
             summary += rows
         except Exception as e:      # one model failing must not lose the others' rows
             summary.append({"model": m["tag"], "tier": m["tier"], "support": "", "error": str(e)[:200]})
-        with open(os.path.join(x.out, "summary.csv"), "w", newline="", encoding="utf-8") as f:
-            keys = []
-            for r in summary:
-                keys += [k for k in r if k not in keys]
-            w = csv.DictWriter(f, fieldnames=keys)
-            w.writeheader()
-            w.writerows(summary)
+        write_summary(x.out, summary)
+    write_summary(x.out, summary)   # also when only the savant ran
     print(json.dumps(summary, indent=1))
 
 

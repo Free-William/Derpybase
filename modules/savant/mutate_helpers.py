@@ -28,6 +28,8 @@ M = [
  ("fallback/serve.py", '        tile["sort"] = "desc"', '        pass'),
  ("fallback/serve.py", '    if system.lower().startswith("explain"):', '    if False:'),
  ("fallback/bench.py", '        return (not tiles), ("answered a question the layer can\'t" if tiles else "")', '        return True, ""'),
+ ("fallback/bench.py", '"measure" if f["kind"] == "measure" else "dimension"] + ([f["caption"]]', '"dimension"] + ([f["caption"]]'),
+ ("fallback/bench.py", '        return False, "not a plan: tiles must be objects whose rows and vals are lists of field ids"', '        pass'),
  ("fallback/bench.py", '    bad = [x for t in tiles for x in (t.get("rows") or []) + (t.get("vals") or []) if x not in ids]', '    bad = []'),
  ("fallback/serve.py", '    if spec["by"] and (spec["measure"], spec["by"]) in (avoid or {}):', '    if False:'),
  ("fallback/bench.py", '          and (x["spec"]["measure"], x["spec"]["by"]) != avoid_pair]', '          ]'),

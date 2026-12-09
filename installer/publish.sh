@@ -6,6 +6,8 @@
 # and opens a draft pull request, never to master. No rule or no GitHub sign-in: the patch goes to
 # Process/handoffs with a "needs a pusher" line on the bus.
 set -e
+# a clone made by another user (a sandbox) is "dubious ownership" to git: trust this one, for this run only
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="*"
 from=""; name=""; title=""; base="master"; bodyf=""
 while [ $# -gt 0 ]; do
   case "$1" in

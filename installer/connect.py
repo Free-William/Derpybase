@@ -341,6 +341,7 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
         if not (root / "README.md").exists() or (root / "README.md").read_text("utf-8", "replace") != readme:
             (root / "README.md").write_text(readme, "utf-8")
         res["out"] = _team_out(cfg, rows, src, root, local)
+        res["wakes"] = _team_wakes(cfg, rows, root, local, derpy_home)
         if not linked or writes_team_talk(cfg):
             res["made"] = _team_made(cfg, rows, root, local, work)
             if linked and derpy_home:
@@ -350,6 +351,21 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
     except OSError:
         pass                                              # a sandboxed caller: the scheduled check does it
     return res
+
+
+def _team_wakes(cfg, rows, root, local, derpy_home):
+    """Each box copies its own wake log into the wakes part (its file only, so boxes never fight over one)."""
+    r = next((r for r in rows if r["part"] == "wakes"), None)
+    src = Path(derpy_home) / "wake-log.csv" if derpy_home else None
+    place = _keeps_here(r, cfg) if r else None
+    if not (place and src and src.exists()):
+        return None
+    dest = (root if place == "shared" else local) / r["folder"] / r["file_name"].replace(
+        "{box}", cfg.get("link_name") or "this-computer")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not dest.exists() or dest.stat().st_size != src.stat().st_size:
+        shutil.copyfile(src, dest)
+    return str(dest)
 
 
 def _migrate(root):
@@ -613,22 +629,32 @@ def wake_wish(cfg, writers=None):
         return None
     want = {}
     for part in re.split(r"[,;]", best[0]):
-        m = re.fullmatch(r"\s*([a-z0-9_-]+)\s+(on|off)\s*", part.lower())
-        if m:
-            want[m.group(1)] = m.group(2) == "on"
+        m = re.fullmatch(r"\s*([a-z0-9_-]+)\s+([a-z-]+)\s*", part.lower())
+        if not m:
+            continue
+        word = m.group(2)
+        if word in ("on", "off"):
+            want[m.group(1)] = word == "on"
+        elif tier_name(word):
+            want[m.group(1)] = tier_name(word)       # "claude listen": wakes, but launches only for its tier
     return want, best[1]
 
 
 def apply_wake_wish(cfg, wish):
-    """Once per ask: an off goes into wake_off (setup won't turn it back on), an on takes it out again."""
+    """Once per ask: an off goes into wake_off (setup won't turn it back on), an on takes it out again. A tier
+    word (agent-tiers.csv) switches the agent on at that tier: "claude listen" keeps it waking, launching only
+    for messages that name it or say urgent; "claude full" lifts it again."""
     if not wish or cfg.get("wake_ask_done") == wish[1]:
         return {}
     want, at = wish
     apps, off = set(cfg.get("wake_apps") or []), set(cfg.get("wake_off") or [])
+    tiers = dict(cfg.get("agent_tiers") or {})
     for app, on in want.items():
         (apps.add if on else apps.discard)(app)
         (off.discard if on else off.add)(app)
-    cfg.update(wake_apps=sorted(apps), wake_off=sorted(off), wake_ask_done=at)
+        if isinstance(on, str):
+            tiers[app] = on
+    cfg.update(wake_apps=sorted(apps), wake_off=sorted(off), agent_tiers=tiers, wake_ask_done=at)
     return want
 
 
@@ -1045,6 +1071,85 @@ def own(cfg, app, msg):
         body.lower().startswith(("%s on %s:" % (app, cfg.get("link_name", ""))).lower())
 
 
+def tier_name(word):
+    """The tier a word names (agent-tiers.csv: tier or also_called), or None."""
+    w = (word or "").strip().lower()
+    for r in _rows("agent-tiers.csv"):
+        if w == r["tier"] or w in r["also_called"].split("|"):
+            return r["tier"]
+    return None
+
+
+def signals(cfg, app, msg):
+    """Which wake signals a message carries for this app (wake-signals.csv: addressed, urgent)."""
+    body = msg[2]
+    got = set()
+    for r in _rows("wake-signals.csv"):
+        pat = r["pattern"].replace("{app}", re.escape(app)).replace("{box}", re.escape(cfg.get("link_name", "")))
+        if re.search(pat, body, re.I | re.M):
+            got.add(r["signal"])
+    return got
+
+
+def tier_filter(cfg, app, new):
+    """The messages this agent's tier lets launch it, and why: (messages, tier, reason)."""
+    tier = tier_name((cfg.get("agent_tiers") or {}).get(app, "full")) or "full"
+    wants = next(r["wakes_for"] for r in _rows("agent-tiers.csv") if r["tier"] == tier).split("|")
+    if "any" in wants:
+        return new, tier, "news"
+    keep, why = [], set()
+    for m in new:
+        hit = signals(cfg, app, m) & set(wants)
+        if hit:
+            keep.append(m)
+            why |= hit
+    return keep, tier, "+".join(sorted(why)) if keep else "below tier " + tier
+
+
+WAKE_LOG = ["at", "box", "app", "tier", "event", "reason", "messages", "seconds", "usage", "usage_unit"]
+
+
+def log_wake(derpy_home, row):
+    """One row per wake, skip and finished run in HOME/wake-log.csv, so what waking costs is data over time."""
+    p = Path(derpy_home) / "wake-log.csv"
+    new = not p.exists()
+    with open(p, "a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=WAKE_LOG, lineterminator="\n")
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in WAKE_LOG})
+
+
+def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
+    """A run that has ended gets its done row: seconds from launch to its log's last write, and usage where
+    the runner prints it (usage_pattern in agent-runners.csv), read from the part of its log this run wrote."""
+    alive = alive or _alive
+    t = now if now is not None else time.time()
+    pats = {r["app"]: r.get("usage_pattern") or "" for r in rows}
+    done = []
+    for app, st in state.items():
+        if not st.get("open") or not st.get("pid") or alive(st["pid"]):
+            continue
+        log = Path(derpy_home) / ("wake-%s.log" % app)
+        start = float(st.get("reply_of") or t)
+        end, usage = t, ""
+        if log.exists():
+            end = log.stat().st_mtime
+            with open(log, "rb") as fh:
+                fh.seek(int(st.get("log_at") or 0))
+                text = fh.read().decode("utf-8", "replace")
+            m = re.findall(pats.get(app), text, re.I) if pats.get(app) else []
+            if m:
+                usage = m[-1].replace(",", "")
+        log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                              "box": cfg.get("link_name", ""), "app": app, "tier": st.get("tier", ""),
+                              "event": "done", "seconds": int(max(0, end - start)),
+                              "usage": usage, "usage_unit": "tokens" if usage else ""})
+        st["open"] = False
+        done.append(app)
+    return done
+
+
 def wake_plan(cfg, derpy_home, now=None, rows=None):
     """Which agents to wake this check, and with which new messages. An app wakes when the link has messages it
     hasn't been shown that it didn't write itself, it isn't still running from last time, and it's under its
@@ -1070,6 +1175,8 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
                 state_p.write_text(json.dumps(state), "utf-8")
                 st, seen = state[app], set(old)
                 new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
+                new = _by_tier(cfg, derpy_home, app, st, new, t)
+                state_p.write_text(json.dumps(state), "utf-8")
                 if new:
                     plan.append((r, exe, new))
                 continue
@@ -1080,6 +1187,12 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
         if not new:
             continue
+        before = len(new)
+        new = _by_tier(cfg, derpy_home, app, st, new, t)
+        if len(new) < before:
+            state_p.write_text(json.dumps(state), "utf-8")
+        if not new:
+            continue
         pid = st.get("pid")
         if pid and _alive(pid):
             continue
@@ -1088,6 +1201,18 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         plan.append((r, exe, new))
     return plan
+
+
+def _by_tier(cfg, derpy_home, app, st, new, t):
+    """Below this agent's tier: marked seen and logged as a skip, with no model launch (it costs no tokens)."""
+    keep, tier, reason = tier_filter(cfg, app, new)
+    skipped = [m for m in new if m not in keep]
+    if skipped:
+        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in skipped})
+        log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                              "box": cfg.get("link_name", ""), "app": app, "tier": tier, "event": "skip",
+                              "reason": "below tier " + tier, "messages": len(skipped)})
+    return keep
 
 
 def _alive(pid):
@@ -1195,6 +1320,7 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
     state_p = Path(derpy_home) / "agent-wake.json"
     plan = wake_plan(cfg, derpy_home, now=t, rows=rows)        # may write first-look cursors, so read after it
     state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    close_wakes(cfg, derpy_home, state, rows if rows is not None else runners(), now=t)
     woke = []
     for r, exe, new in plan:
         app = r["app"]
@@ -1214,8 +1340,10 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
             reply.parent.mkdir(parents=True, exist_ok=True)
         cmd = launch_args(r, exe, note, app, reply)
         pid = None
+        log_p = Path(derpy_home) / ("wake-%s.log" % app)
+        log_at = log_p.stat().st_size if log_p.exists() else 0
         if launch:
-            log = open(Path(derpy_home) / ("wake-%s.log" % app), "ab")
+            log = open(log_p, "ab")
             kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
             pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                                    env=wake_env(derpy_home), **kw).pid
@@ -1224,6 +1352,11 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
         st["pid"] = pid
         st["reply_of"] = int(t)
+        _k, tier, reason = tier_filter(cfg, app, new)
+        st.update(open=bool(pid), log_at=log_at, tier=tier)
+        log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                              "box": cfg.get("link_name", ""), "app": app, "tier": tier, "event": "wake",
+                              "reason": reason, "messages": len(new)})
         woke.append(app)
     state_p.write_text(json.dumps(state), "utf-8")
     return woke

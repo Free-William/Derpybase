@@ -99,3 +99,13 @@ premium tokens. On a 128 GB computer each uses the biggest model in its rows; on
 | The person's workspace (open this folder in an agent app) | `%USERPROFILE%\DERPYBase` | `~/DERPYBase` |
 | The `derpy` command | `%LOCALAPPDATA%\DERPYBase\bin\derpy.cmd` | `~/.local/bin/derpy` |
 | What Home printed while it ran in the background | `%LOCALAPPDATA%\DERPYBase\home.log` | `~/.derpybase/home.log` |
+| Every wake, skip and finished run (time, agent, tier, reason, seconds, tokens) | `%LOCALAPPDATA%\DERPYBase\wake-log.csv`, copied to the team folder's `Process/wakes/` | `~/.derpybase/wake-log.csv`, same |
+
+## Priority tiers: who launches for what
+
+Every agent stays on the 5-minute timer, but its tier ([`agent-tiers.csv`](agent-tiers.csv)) decides which news
+launches a model. `full` (the default) launches for any message it didn't write. `listen` launches only for a message
+that names it (`claude on beast: ...`, `claude, ...`, `@claude`) or says urgent; the signals are rows in
+[`wake-signals.csv`](wake-signals.csv). Everything below its tier is marked seen and logged as a skip, so it costs no
+tokens. A bus row switches tiers on every box, once per ask: `mem:cloud/wake` (or `mem:will/wake`), mem_type
+`reference`, body like `claude listen, codex full` (`on` and `off` still work).

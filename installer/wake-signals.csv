@@ -1,0 +1,5 @@
+signal,pattern,why
+addressed,"^\s*([\w-]+ on [\w-]+:\s*)?{app}\s+on\s+{box}\b","The team's address form: ""claude on beast: ..."", also after the sender's own ""codex on beast:"" prefix (a box's own agent writing as itself is filtered out before this, as its own words)."
+addressed,"^\s*([\w-]+ on [\w-]+:\s*)?(to\s+)?@?{app}\s*[,:]"," ""claude, please ..."", ""to claude: ..."" or ""@claude: ..."" at the start, after the sender's prefix if there is one."
+addressed,(^|\s)@{app}\b,An @-mention anywhere.
+urgent,\burgent\b,"The word urgent anywhere, or priority=urgent."

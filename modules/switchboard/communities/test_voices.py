@@ -144,6 +144,13 @@ class WhenTheySpeak(unittest.TestCase):
         self.assertIn(("lantern", "result-receipt"), got)
         got, _ = self.due([msg(4, "codex on beast: needs Will: sign in")])
         self.assertIn(("hearth", "stuck-cheer"), got)
+        got, _ = self.due([msg(6, "codex on beast: I'm stuck on the Tableau sign-in")])
+        self.assertIn(("hearth", "stuck-cheer"), got)
+        for t in ("claude on derpy: it isn't stuck, nothing waits on a person", "not blocked any more",
+                  "the word 'stuck' in the docs", "claude on derpy: Tansy, I'm not the one stuck here",
+                  "claude on derpy: Ember's note says the job is stuck, but it isn't"):
+            got, _ = self.due([msg(7, t)])
+            self.assertNotIn(("hearth", "stuck-cheer"), got, t)     # 12-09: negations, quotes, replies to Ember
 
     def test_a_voice_never_answers_a_voice(self):
         got, _ = self.due([msg(1, "Barnaby for Rivet on beast: To Ember: review PR 9 needs a test")])

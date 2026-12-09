@@ -147,7 +147,14 @@ def parse(content):
 def score_tile(obj, want, ids):
     if obj is None:
         return False, "not one JSON object"
-    tiles = obj.get("tiles") or []
+    # a reply of the wrong shape is a miss with a reason, never a crash that drops the model (BEAST, Habitat 596)
+    tiles = obj.get("tiles") if isinstance(obj, dict) else None
+    if not isinstance(obj, dict) or not isinstance(tiles if tiles is not None else [], list):
+        return False, "not a plan: the reply must be an object whose tiles are a list"
+    tiles = tiles or []
+    if not all(isinstance(t, dict) and all(isinstance(t.get(k) or [], list) and all(isinstance(x, str) for x in (t.get(k) or []))
+                                           for k in ("rows", "vals")) for t in tiles):
+        return False, "not a plan: tiles must be objects whose rows and vals are lists of field ids"
     bad = [x for t in tiles for x in (t.get("rows") or []) + (t.get("vals") or []) if x not in ids]
     if want["measure"] == "refuse":
         return (not tiles), ("answered a question the layer can't" if tiles else "")
@@ -231,6 +238,12 @@ def sha(p):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+def norm(tag):
+    """Ollama lists an untagged pull as name:latest (BEAST, Habitat 596)."""
+    tag = tag or ""
+    return tag if ":" in tag else tag + ":latest"
+
+
 def receipt(base, model, hardware, extra_sets=()):
     try:
         rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True).stdout.strip()
@@ -241,7 +254,7 @@ def receipt(base, model, hardware, extra_sets=()):
         try:
             with urllib.request.urlopen(base.rstrip("/")[:-3] + "/api/tags", timeout=10) as r:
                 tags = json.loads(r.read()).get("models", [])
-            digest = next((m.get("digest", "") for m in tags if m.get("name") == model or m.get("model") == model), "")
+            digest = next((m.get("digest", "") for m in tags if norm(m.get("name")) == norm(model) or norm(m.get("model")) == norm(model)), "")
         except Exception:
             digest = "not an Ollama endpoint, or unreachable"
     files = [os.path.join(HERE, c) for _, c in SETS] + list(extra_sets) + [

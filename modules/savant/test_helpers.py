@@ -364,6 +364,13 @@ paid_only | filter | Paid only | | approved | a saved filter
         refuse = {"measure": "refuse", "by": "", "top": ""}
         self.assertTrue(bench.score_tile({"tiles": []}, refuse, set())[0])
         self.assertFalse(bench.score_tile({"tiles": [{"vals": ["sales"], "rows": []}]}, refuse, {"sales"})[0])
+        # replies of the wrong shape are misses, not crashes (BEAST, Habitat 596)
+        for odd in ({"tiles": [[1]]}, {"tiles": [{"rows": [{"id": "region"}], "vals": ["sales"]}]}, {"tiles": [{"rows": [19], "vals": [2]}]}, [1, 2], {"tiles": "x"}):
+            ok, why = bench.score_tile(odd, want, {"sales", "region"})
+            self.assertFalse(ok)
+            self.assertIn("not a plan", why)
+        self.assertEqual(bench.norm("phi4"), "phi4:latest")
+        self.assertEqual(bench.norm("qwen3:14b"), "qwen3:14b")
 
 
 if __name__ == "__main__":

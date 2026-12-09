@@ -1379,7 +1379,10 @@ def make_publish(clone, work, agent, name, title="", base="master", body=""):
         raise ValueError("NAME and AGENT: letters, digits, . _ - only")
 
     def g(*a):
-        return subprocess.run(["git", "-C", str(clone)] + list(a), capture_output=True, text=True)
+        # a clone made inside a sandbox has another owner, and git refuses it ("dubious ownership"): trust it for
+        # this one command only (run from any folder of the clone), never as a global setting
+        return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(clone)] + list(a),
+                              capture_output=True, text=True)
     g("fetch", "-q", "origin", base)
     rng = "origin/%s..HEAD" % base if g("rev-parse", "-q", "--verify", "origin/" + base).returncode == 0 else "HEAD"
     out = Path(work) / "publish-outbox"

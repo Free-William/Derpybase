@@ -251,6 +251,11 @@ def tick(cfg, derpy_home, work=None, now=None):
     if work:
         out["replied"] = post_replies(cfg, derpy_home, work)
         out["team"] = team_sync(cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
+    switched = apply_wake_wish(cfg, wake_wish(cfg))      # mem:cloud/wake "claude off" pauses an agent on every box
+    if switched:
+        out["wake_switched"] = switched
+        if cfg.get("_save"):
+            cfg["_save"](cfg)
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     return out
@@ -589,6 +594,42 @@ def team_agent_lines(cfg):
             "in Discussions/ now and then even without a task: it's where the team keeps the connections it notices. "
             "Also there for you: `team/Process/JOBS.md`, `team/Shared/selves/`, `team/switchboard.html`."]
     return out
+
+
+def wake_wish(cfg, writers=None):
+    """The bus can switch agents' timers: the newest mem:<will|cloud>/wake row, body like "claude off" or
+    "claude on, codex on". Returns ({app: True/False}, at) or None."""
+    S = sb()
+    writers = writers or cfg.get("update_from") or ["will", "cloud"]
+    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    best = None
+    for w in writers:
+        e = ents.get("mem:%s/wake" % w)
+        if e and e.get("body", "").strip():
+            at = e.get("_since", {}).get("body", "")
+            if best is None or at > best[1]:
+                best = (e["body"], at)
+    if not best:
+        return None
+    want = {}
+    for part in re.split(r"[,;]", best[0]):
+        m = re.fullmatch(r"\s*([a-z0-9_-]+)\s+(on|off)\s*", part.lower())
+        if m:
+            want[m.group(1)] = m.group(2) == "on"
+    return want, best[1]
+
+
+def apply_wake_wish(cfg, wish):
+    """Once per ask: an off goes into wake_off (setup won't turn it back on), an on takes it out again."""
+    if not wish or cfg.get("wake_ask_done") == wish[1]:
+        return {}
+    want, at = wish
+    apps, off = set(cfg.get("wake_apps") or []), set(cfg.get("wake_off") or [])
+    for app, on in want.items():
+        (apps.add if on else apps.discard)(app)
+        (off.discard if on else off.add)(app)
+    cfg.update(wake_apps=sorted(apps), wake_off=sorted(off), wake_ask_done=at)
+    return want
 
 
 def status(cfg, now=None):

@@ -1736,6 +1736,7 @@ def link_cli(cmd, argv):
         # run by the scheduler with no window, so it keeps its own short log of what each check did
         log = HOME / "link.log"
         try:
+            cfg["_save"] = lambda c: save_config({k: v for k, v in c.items() if k != "_save"})
             out = link.tick(cfg, HOME, work=WORK) if cfg.get("link_path") else \
                 {"linked": False, "team": link.team_sync(cfg, WORK)}   # one computer: the same folder, local
             asked = wished_update(load_config(), link.update_wish(cfg)) if cfg.get("link_path") else "no ask"

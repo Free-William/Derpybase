@@ -67,6 +67,7 @@ MUTANTS = [
     (VO, 'text = re.sub(r["match"], r["replace"], text, flags=re.M)', "pass"),
     (VO, 'j["context"] = [m for m in msgs if not vre.match(m[2])][-15:]', 'j["context"] = []'),
     (VO, 'out.append(("C14", "voice-rules", "nothing stops', 'pass  # ("C14", "voice-rules", "nothing stops'),
+    (VO, 'and not mentions(text, s, c) \\', 'and True \\'),
     (C, "if v[\"lane\"] == \"ship\" and v[\"licence\"] not in SHIP_OK:", "if False:"),
     (VO, "    if not who:\n        return text", "    if True:\n        return text"),
     (VO, "    if still:\n", "    if False:\n"),

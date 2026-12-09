@@ -282,6 +282,13 @@ def addressed(text, s, community):
     return bool(re.search(r"(^|\W)(to|ask|@)\s*(%s)\b|^\s*(%s)\s*[:,]" % (alt, alt), text, re.I))
 
 
+def mentions(text, s, community):
+    """The message names this voice or its community anywhere: it's about the voice, so only 'addressed' may
+    answer it (12-09: Tansy answered claude's reply to Tansy, then that reply to her reply)."""
+    alt = "|".join(re.escape(n) for n in names_of(s, community))
+    return bool(re.search(r"\b(%s)\b" % alt, text, re.I))
+
+
 def due(d, msgs, state, now):
     """The jobs for this look: [{community, duty, msgs, where}]. msgs: [(when, id, body)], oldest first.
     state keeps seen ids, the day's counts, and when each daily/weekly duty last ran; it is updated in place."""
@@ -319,7 +326,8 @@ def due(d, msgs, state, now):
                 if u["when"] == "addressed" and addressed(text, s, c):
                     add(c, u, m)
                     hit = True
-                elif u["when"] == "message" and not hit and re.search(u["match"], text, re.I):
+                elif u["when"] == "message" and not hit and not mentions(text, s, c) \
+                        and re.search(u["match"], text, re.I):   # a reply about a voice doesn't wake it again
                     add(c, u, m)
     for c in sp:
         for u in d["duties"]:

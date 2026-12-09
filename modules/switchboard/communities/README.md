@@ -177,8 +177,8 @@ Before that the voices still speak, named in the message, just unsigned.
 
 Checks: C13 (one voice per community, a resident on the box, a big rung and its own everyday rung, ship-lane
 licences, Skye sees, three makers) and C14 (duties: known community, valid pattern, a cap, may say NOTHING, every
-voice has a part beyond being called). `test_voices.py` (29 tests) plus the installer's link test; `mutate.py` now
-60 of 60 caught.
+voice has a part beyond being called). `test_voices.py` (28 tests) plus the installer's link test; `mutate.py` now
+61 of 61 caught.
 
 ## Putting it on the bus
 

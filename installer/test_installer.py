@@ -447,6 +447,51 @@ class Link(unittest.TestCase):
         b.pop("voices_box")
         self.assertEqual(moved, [])
 
+    def test_pinned_voices_wait_for_ollama_then_answer_once_and_a_pause_holds(self):   # review of PR 189
+        a = self.join("a", "Derpy")
+        b = self.join("b", "beast", join=True)
+        wa, wb = self.d / "wa", self.d / "wb"
+        wa.mkdir()
+        wb.mkdir()
+        big = {"gpt-oss:120b", "llama3.3:70b", "gemma4:31b-it-q8_0", "qwen3-next:80b", "deepseek-r1:70b"}
+        pin = dict(a, voices_box="derpy")
+        V = self.c.voices_mod()
+        self.c.voices_report(b, self.d / "b", ram=30, installed=big)          # beast is ready
+        self.c.voices_report(pin, self.d / "a", ram=120, installed=big)       # derpy was, once
+        self.c.say(b, self.d / "b", "To Rivet: break the recovery", sender="codex", work=wb)
+        asked = []
+
+        def ask(model, msgs):
+            asked.append(model)
+            return "NOTHING" if "status" in msgs[1]["content"] or "connection" in msgs[1]["content"] \
+                else "Replay it twice and count the replies."
+        probe = V.ollama_probe
+        try:
+            for st in (("stopped", None, "nothing listening"), ("warming", None, "HTTP 503"),
+                       ("no-models", set(), "0 models")):
+                V.ollama_probe = lambda *x, _s=st, **k: _s
+                self.assertEqual(self.c.voices_run(pin, self.d / "a", wa, ask=ask, ram=120), [])
+                self.assertTrue(self.c.voices_tick(pin, self.d / "a", wa, launch=False).startswith("waiting: "))
+            self.assertEqual(asked, [])                                        # nothing taken while it waits
+            saved = json.loads((self.d / "a" / "voices.json").read_text("utf-8"))
+            self.assertNotIn("seen", saved)                                    # and no due-state written
+            self.assertEqual(self.c.voices_where(b, self.d / "b", ram=30, installed=big)[0], "beast")
+            V.ollama_probe = lambda *x, **k: ("ready", big, "5 models")
+            said = self.c.voices_run(pin, self.d / "a", wa, ask=ask, ram=120)
+            self.assertEqual(len([x for x in said if x[3].startswith("Replay")]), 1)   # recovered: one reply
+            again = self.c.voices_run(pin, self.d / "a", wa, ask=ask, ram=120)
+            self.assertEqual([x for x in again if x[3].startswith("Replay")], [])       # exactly once
+            off = dict(pin, voices="off")                                      # an explicit pause, in config
+            self.assertEqual(self.c.voices_tick(off, self.d / "a", wa, launch=False), "off")
+            self.assertEqual(self.c.voices_reports(b)["derpy"]["state"], "paused")
+            self.assertEqual(self.c.voices_where(b, self.d / "b", ram=30, installed=big)[0], "beast")
+            self.c.say(b, self.d / "b", "To Rivet: and while paused?", sender="codex", work=wb)
+            n = len(asked)
+            self.assertEqual(self.c.voices_run(off, self.d / "a", wa, ask=ask, ram=120), [])  # Ollama ready, paused
+            self.assertEqual(len(asked), n)
+        finally:
+            V.ollama_probe = probe
+
     def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
         a = self.join("a", "beast")
         cloud = ("2026-12-08T07:00:00Z", "msg:cloud/36", "claude on beast: please take job 6")

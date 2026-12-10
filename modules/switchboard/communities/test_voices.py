@@ -149,6 +149,9 @@ class Placement(unittest.TestCase):
                 if H.mode == "warming":
                     self.send_error(503)
                     return
+                if H.mode == "wrong":
+                    self.send_error(404)
+                    return
                 if H.mode == "slow":
                     _t.sleep(1.5)
                 body = json.dumps({"models": [{"name": "gpt-oss:20b"}] if H.mode in ("ready", "slow") else []})
@@ -168,6 +171,8 @@ class Placement(unittest.TestCase):
             self.assertEqual(V.ollama_probe(base)[:2], ("no-models", set()))
             H.mode = "warming"
             self.assertEqual(V.ollama_probe(base)[:2], ("warming", None))
+            H.mode = "wrong"                                               # a wrong route isn't "starting up"
+            self.assertEqual(V.ollama_probe(base)[:2], ("unreachable", None))
             H.mode = "slow"
             self.assertEqual(V.ollama_probe(base, timeout=0.5)[:2], ("warming", None))
         finally:
@@ -188,9 +193,42 @@ class Placement(unittest.TestCase):
             os.makedirs(folder)
             for f in ("Ollama.lnk", "desktop.ini"):
                 open(os.path.join(folder, f), "w").close()
-            self.assertEqual(V.at_sign_in(tmp, registry=[]), ["Startup\\Ollama.lnk"])
-            self.assertEqual(V.at_sign_in(tmp, registry=[("OllamaServe", "C:\\ollama.exe serve"), ("X", "y.exe")]),
-                             ["Startup\\Ollama.lnk", "Run\\OllamaServe"])                 # twice: the status says so
+            self.assertEqual(V.at_sign_in(tmp, registry=[], approved={}), ["Startup\\Ollama.lnk (target unchecked)"])
+            there = lambda p: p == "C:\\Ollama\\ollama app.exe"                           # noqa: E731
+            run = [("OllamaServe", '"C:\\Ollama\\ollama app.exe" --hide'), ("X", "y.exe")]
+            both = V.at_sign_in(tmp, registry=run, approved={}, exists=there)
+            self.assertEqual(both, ["Startup\\Ollama.lnk (target unchecked)", "Run\\OllamaServe"])
+            self.assertEqual(len(V.starts_at_sign_in(both)), 2)                           # twice: the status says so
+            # review of PR 189: a name alone isn't a working entry
+            off = V.at_sign_in(tmp, registry=run, approved={"Ollama.lnk": b"\x03" + b"\0" * 11}, exists=there)
+            self.assertEqual(off[0], "Startup\\Ollama.lnk (disabled)")
+            gone = V.at_sign_in(tmp, registry=[("Ollama", "C:\\gone\\ollama.exe serve")], approved={},
+                                exists=lambda p: False)
+            self.assertEqual(gone[-1], "Run\\Ollama (target missing)")
+            self.assertEqual(V.starts_at_sign_in(off[:1] + gone[-1:]), [])
+            self.assertEqual(V._run_target("C:\\Program Files\\Ollama\\ollama.exe serve"),
+                             "C:\\Program Files\\Ollama\\ollama.exe")
+
+    def test_two_clocks_pause_and_a_pinned_computer_that_waits(self):   # review of PR 189
+        now = 1_800_000_000
+        ago = lambda h: V.dt.datetime.fromtimestamp(now - h * 3600, V.dt.timezone.utc).strftime(  # noqa: E731
+            "%Y-%m-%dT%H:%M:%SZ")
+        r = {"ram_gb": "120", "ollama": "yes", "models": "65", "state": "ready", "heard": ago(0.1), "seen": ago(2)}
+        self.assertTrue(V.usable(r, now))
+        self.assertEqual(V.waiting(r, now), "")
+        old = dict(r, seen=ago(V.SEEN_H + 1))              # a fresh beat doesn't make an old Ollama check current
+        self.assertFalse(V.usable(old, now))
+        self.assertIn("unknown since", V.waiting(old, now))
+        paused = dict(r, state="paused")
+        self.assertFalse(V.usable(paused, now))
+        self.assertIn("paused", V.waiting(paused, now))
+        beast = dict(r, ram_gb="30")
+        for bad in (paused, old, dict(r, models="0", state="no-models"),
+                    dict(r, ollama="no", models="0", state="warming"), dict(r, ollama="no", state="stopped")):
+            self.assertEqual(V.host({"derpy": bad, "beast": beast}, now=now), "beast")
+            self.assertEqual(V.host({"derpy": bad, "beast": beast}, "derpy", now=now), "derpy")  # the pin stands
+            self.assertTrue(V.waiting(bad, now))                                                 # ...and waits
+        self.assertEqual(V.waiting(dict(r, ollama="no", state="warming"), now), "Ollama starting up")
 
 
 class WhenTheySpeak(unittest.TestCase):

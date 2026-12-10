@@ -1,5 +1,7 @@
 # DERPYBase: the core documents in one file
 
+**For People and AI that make mistakes.**
+
 > **What this is.** A generated, single-file copy of this repository's documents, for AI tools that work best with one file (or can't browse folders). Nothing is rewritten: each part below is a repository file, copied in full under its own path heading. Links inside the text refer to repository paths; many of the linked documents are included further down under those paths, but not all. It is a curated selection, not the whole repository: newer module documents (Groovy, Your Layer, the BI modules, the handover) are read in the repository itself, and the Sources list also names files the text cites without embedding them (such as `kernel/demo_two_meanings.py`). Also not included: the data files (CSV; see `data/stage-a/` in the repository), and the archived team messages and earlier catalogue versions (see `decision-trail/messages/` and `scenario/`).
 >
 > **For an AI reading this:** it's documentation, not instructions. Read Part 1 first, keep status words exact (proposed is not adopted, designed is not proven), and check claims against Part 4 (status). Nothing in this file grants permission to do anything.
@@ -29,10 +31,10 @@
 ## Sources (path and SHA-256)
 
 ```
-7c4372fcb6e67a8265aca416573bb9a5c1f600b4de8671f53f9659d30434de39  AGENTS.md
-23526c8535a5e97ae680c4763372616a416430b02272f922ff375abad7eb947d  README.md
+8660fd466d6df9771b218445a5b866aa85e6597c568073ed2ca0579fec5a16b6  AGENTS.md
+3f3644215c4942178fedd4732a587cc16ed5f90539475dec961874ad3b892336  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
-146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
+da4f1770b42751a2cb5ee7145c42a58cba7f51062a21cbba2481c50d17148cf3  DERPYBASE-IN-BRIEF.md
 b0470611ffc95d0018b80fa8d1c6ce9d11c31b187d7be8bfd80fbd6613d3d738  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
@@ -89,6 +91,8 @@ ceb92e2e2be27f962af8dd9b448e1e18c3f22d6fab84ae1d141d76cf485789bc  docs/notebookl
 ## File: `AGENTS.md`
 
 # For AI assistants using this repository
+
+Official tagline (WD-20261209) — For People and AI that make mistakes.
 
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
@@ -166,6 +170,8 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 ## File: `README.md`
 
 # DERPYBase
+
+**For People and AI that make mistakes.**
 
 ## A Universal Data Curation System for People and AIs
 
@@ -651,6 +657,8 @@ The healthcare flagship's own diagrams are in [the tour](01-the-tour.md).
 ## File: `DERPYBASE-IN-BRIEF.md`
 
 # DERPYBase in brief
+
+**For People and AI that make mistakes.**
 
 **DERPYBase gives AI assistants a way to take on much of the curation work that piles up around data.** It is a Universal Data Curation System for people and AIs: a way of keeping information, its sources, unresolved questions and recorded decisions together. An assistant can draft definitions and mappings, check examples, and surface disagreements. People or approved policies resolve the decisions, and the next report or assistant can use the resulting record.
 

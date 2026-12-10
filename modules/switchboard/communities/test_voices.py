@@ -2,6 +2,7 @@
 """Tests for the community voices (voices.py, rows/voices.csv, rows/voice-duties.csv).
 Run from anywhere: python modules/switchboard/communities/test_voices.py"""
 import copy
+import json
 import os
 import sys
 import unittest
@@ -117,6 +118,79 @@ class Placement(unittest.TestCase):
         self.assertIsNone(V.host({"laptop": reps["laptop"]}))
         self.assertEqual(V.parse_report(V.report_body(128, {"a", "b"})), {"ram_gb": "128", "ollama": "yes",
                                                                           "models": "2"})
+
+    def test_no_models_or_a_quiet_computer_places_nothing(self):   # 12-09: zero models on DERPY, stale reports
+        now = 1_800_000_000
+        fresh = V.dt.datetime.fromtimestamp(now - 600, V.dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        old = V.dt.datetime.fromtimestamp(now - (V.STALE_H + 1) * 3600, V.dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        reps = {"derpy": {"ram_gb": "120", "ollama": "yes", "models": "0", "heard": fresh},
+                "beast": {"ram_gb": "30", "ollama": "yes", "models": "65", "heard": fresh}}
+        self.assertEqual(V.host(reps, now=now), "beast")
+        reps["derpy"]["models"] = "65"
+        self.assertEqual(V.host(reps, now=now), "derpy")
+        reps["derpy"]["heard"] = old
+        self.assertTrue(V.stale(reps["derpy"], now))
+        self.assertEqual(V.host(reps, now=now), "beast")
+        reps["beast"]["heard"] = old
+        self.assertIsNone(V.host(reps, now=now))
+        self.assertEqual(V.host(reps, "derpy", now=now), "derpy")          # our human's choice still stands
+        self.assertIn("state=warming", V.report_body(120, None, "warming"))
+
+    def test_ollama_states(self):
+        import http.server
+        import socket
+        import threading
+        import time as _t
+
+        class H(http.server.BaseHTTPRequestHandler):
+            mode = "ready"
+
+            def do_GET(self):
+                if H.mode == "warming":
+                    self.send_error(503)
+                    return
+                if H.mode == "slow":
+                    _t.sleep(1.5)
+                body = json.dumps({"models": [{"name": "gpt-oss:20b"}] if H.mode in ("ready", "slow") else []})
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body.encode())
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = "http://127.0.0.1:%d" % srv.server_address[1]
+        try:
+            self.assertEqual(V.ollama_probe(base)[:2], ("ready", {"gpt-oss:20b"}))
+            H.mode = "empty"
+            self.assertEqual(V.ollama_probe(base)[:2], ("no-models", set()))
+            H.mode = "warming"
+            self.assertEqual(V.ollama_probe(base)[:2], ("warming", None))
+            H.mode = "slow"
+            self.assertEqual(V.ollama_probe(base, timeout=0.5)[:2], ("warming", None))
+        finally:
+            srv.shutdown()
+            srv.server_close()
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()                                                          # nothing listens there now
+        self.assertEqual(V.ollama_probe("http://127.0.0.1:%d" % port)[:2], ("stopped", None))
+        self.assertIsNone(V.ollama_models("http://127.0.0.1:%d" % port))
+
+    def test_where_ollama_starts_at_sign_in(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(V.at_sign_in(tmp, registry=[]), [])
+            folder = os.path.join(tmp, "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
+            os.makedirs(folder)
+            for f in ("Ollama.lnk", "desktop.ini"):
+                open(os.path.join(folder, f), "w").close()
+            self.assertEqual(V.at_sign_in(tmp, registry=[]), ["Startup\\Ollama.lnk"])
+            self.assertEqual(V.at_sign_in(tmp, registry=[("OllamaServe", "C:\\ollama.exe serve"), ("X", "y.exe")]),
+                             ["Startup\\Ollama.lnk", "Run\\OllamaServe"])                 # twice: the status says so
 
 
 class WhenTheySpeak(unittest.TestCase):

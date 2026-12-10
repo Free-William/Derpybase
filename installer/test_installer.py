@@ -398,6 +398,10 @@ class Link(unittest.TestCase):
         where, _ = self.c.voices_where(b, self.d / "b", ram=128, installed=big)
         self.assertEqual(where, "beast")                       # the most memory with Ollama wins
         self.assertEqual(self.c.voices_where(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})[0], "beast")
+        self.assertIn("heard", self.c.voices_reports(a)["beast"])       # last contact rides with the report
+        later = time.time() + (self.c.voices_mod().STALE_H + 1) * 3600
+        self.assertEqual(self.c.voices_where(a, self.d / "a", now=later, ram=64, installed={"gpt-oss:20b"})[0],
+                         a["link_name"])                               # beast gone quiet: its report places nothing
         self.assertEqual(self.c.voices_where(dict(a, voices_box="derpy"), self.d / "a", ram=64,
                                              installed=set())[0], "derpy")    # unless config names one
         self.c.say(a, self.d / "a", "To Rivet: how would you break the voices?", sender="claude", work=wa)

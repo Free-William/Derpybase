@@ -161,6 +161,19 @@ def schedule(derpy_home, minutes=5, dry=False):
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip())
+    if s == "windows":
+        # Also fire 30s after sign-in (once Drive mounts), catch up missed runs, and keep ticking on battery/UPS.
+        ps = (
+            "$ErrorActionPreference='Stop';"
+            "$l=New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; $l.Delay='PT30S';"
+            "$t=New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes %d);"
+            "$s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries "
+            "-StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 72);"
+            "Set-ScheduledTask -TaskName '%s' -Trigger @($l,$t) -Settings $s | Out-Null"
+            % (int(minutes), TASK)
+        )
+        subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps],
+                       capture_output=True, text=True)
     return args
 
 
@@ -249,6 +262,11 @@ def tick(cfg, derpy_home, work=None, now=None):
     bus = S.FolderBus(cfg["link_path"])
     out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
     if work:
+        state_p = Path(derpy_home) / "agent-wake.json"
+        if state_p.exists():
+            state = json.loads(state_p.read_text("utf-8"))
+            if close_wakes(cfg, derpy_home, state, runners(), now=now, work=work):
+                state_p.write_text(json.dumps(state), "utf-8")
         out["replied"] = post_replies(cfg, derpy_home, work)
         out["published"] = publish_queue(cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
         out["team"] = team_sync(cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
@@ -904,7 +922,11 @@ def sandbox_cmd(argv, work):
     image = {r["name"]: r["image"] for r in _rows("sandbox-images.csv")}.get(argv[0], argv[0])
     rest = argv[1:]
     w = Path(work).resolve()
-    cmd = ["docker", "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
+    docker_exe = shutil.which("docker") or next(
+        (p for pat in ("%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe",
+                       "%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe")
+         for p in _expand(pat) if os.path.isfile(p)), "docker")
+    cmd = [docker_exe, "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
     for m in extra:
         host = next(iter(_expand(m["host"])), None)
         if not host or not os.path.isfile(host):
@@ -1135,11 +1157,40 @@ def log_wake(derpy_home, row):
         w.writerow({k: row.get(k, "") for k in WAKE_LOG})
 
 
-def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
+WAKE_STDERR_NOISE = re.compile(r"^warning:\s+--mode auto is not available for this account;.*$", re.I | re.M)
+WAKE_CLI_FAILURE = re.compile(r"(jetski:\s+no output produced|Traceback \(most recent call last\):)", re.I)
+
+
+def _clean_wake_reply(text):
+    cleaned = WAKE_STDERR_NOISE.sub("", text or "").strip()
+    if not cleaned or cleaned.upper().strip(" .") == "NOTHING":
+        return ""
+    if WAKE_CLI_FAILURE.search(cleaned) or AUTH_TROUBLE.search(cleaned):
+        return ""
+    return cleaned
+
+
+def _already_spoke(cfg, app, start, work=None):
+    if work and (Path(work) / "link-outbox").is_dir():
+        for f in (Path(work) / "link-outbox").glob("*.json"):
+            try:
+                if f.stat().st_mtime >= start - 2 and json.loads(f.read_text("utf-8")).get("sender") == app:
+                    return True
+            except Exception:
+                continue
+    if cfg.get("link_path") and os.path.isdir(cfg["link_path"]):
+        for m in inbox(cfg, last=50):
+            if own(cfg, app, m) and (not m[0] or sb().parse_time(m[0]) >= start - 2):
+                return True
+    return False
+
+
+def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None, work=None):
     """A run that has ended gets its done row: seconds from launch to its log's last write, and usage where
     the runner prints it (usage_pattern in agent-runners.csv), read from the part of its log this run wrote."""
     alive = alive or _alive
     t = now if now is not None else time.time()
+    by_app = {r["app"]: r for r in rows}
     pats = {r["app"]: r.get("usage_pattern") or "" for r in rows}
     done = []
     for app, st in state.items():
@@ -1147,15 +1198,23 @@ def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
             continue
         log = Path(derpy_home) / ("wake-%s.log" % app)
         start = float(st.get("reply_of") or t)
-        end, usage = t, ""
-        if log.exists():
+        end, usage, text = t, "", ""
+        log_at = int(st.get("log_at") or 0)
+        if log.exists() and log.stat().st_size > log_at:
             end = log.stat().st_mtime
             with open(log, "rb") as fh:
-                fh.seek(int(st.get("log_at") or 0))
+                fh.seek(log_at)
                 text = fh.read().decode("utf-8", "replace")
             m = re.findall(pats.get(app), text, re.I) if pats.get(app) else []
             if m:
                 usage = m[-1].replace(",", "")
+        row = by_app.get(app) or {}
+        if text and "{reply}" not in (row.get("args") or "") and not (row.get("usage_pattern") or ""):
+            reply_text = _clean_wake_reply(text)
+            if reply_text and not _already_spoke(cfg, app, start, work=work):
+                rdir = Path(derpy_home) / "wake-replies"
+                rdir.mkdir(parents=True, exist_ok=True)
+                (rdir / ("%s-%s.txt" % (app, st.get("reply_of") or int(t)))).write_text(reply_text, "utf-8")
         log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
                               "box": cfg.get("link_name", ""), "app": app, "tier": st.get("tier", ""),
                               "event": "done", "seconds": int(max(0, end - start)),
@@ -1334,6 +1393,7 @@ def wake_env(derpy_home, base=None):
     if env.get("DERPY_BIN"):
         bins.append(env["DERPY_BIN"])
     bins.append(str(Path.home() / ".local" / "bin"))
+    bins.append(str(Path.home() / ".gemini" / "bin"))
     env["PATH"] = os.pathsep.join(bins + [env.get("PATH", "")])
     env["DERPY_HOME"] = str(derpy_home)
     return env

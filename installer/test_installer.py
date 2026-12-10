@@ -812,6 +812,59 @@ class Link(unittest.TestCase):
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
 
+    def test_antigravity_and_per_user_docker_paths_are_in_runner_rows(self):
+        rows = self.c.runners(retired=True)
+        agy = next(r for r in rows if r["app"] == "antigravity")
+        self.assertIn("~/.gemini/bin/agy.exe", agy["also_look"])
+        self.assertIn("~/.gemini/bin/agy", agy["also_look"])
+        cdocker = next(r for r in rows if r["app"] == "codex" and r["find"] == "docker")
+        self.assertIn("%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe", cdocker["also_look"])
+        env = self.c.wake_env(self.d / "a", base={"PATH": "/usr/bin"})
+        self.assertIn(str(Path.home() / ".gemini" / "bin"), env["PATH"].split(os.pathsep))
+
+    def test_print_mode_wake_rescues_stdout_reply_and_guards_stale_empty_log(self):
+        a = self.join("a", "derpy")
+        home = self.d / "a"
+        work = self.d / "wa"
+        work.mkdir()
+        rows = [{"app": "antigravity", "find": "agy", "args": "-p|{prompt}|--sandbox|--mode|auto"},
+                {"app": "claude", "find": "claude", "args": "-p|{prompt}|--permission-mode|dontAsk"}]
+        # 1. Sandboxed print-mode reply with agy stderr mode warning is cleaned and posted on tick
+        log = home / "wake-antigravity.log"
+        old_bytes = b"earlier run\n"
+        log.write_bytes(old_bytes)
+        t0 = int(time.time()) - 20
+        st = {"antigravity": {"pid": 99991, "open": True, "log_at": len(old_bytes), "reply_of": t0, "tier": "full"}}
+        with open(log, "ab") as fh:
+            fh.write(b"warning: --mode auto is not available for this account; continuing in the default mode.\n"
+                     b"Checked Pocket timing: load_duration was 99.2% of total.\n")
+        self.assertEqual(self.c.close_wakes(a, home, st, rows, now=t0 + 25, alive=lambda p: False, work=work),
+                         ["antigravity"])
+        self.assertEqual(self.c.post_replies(a, home, work, alive=lambda p: False), ["antigravity"])
+        self.assertIn("antigravity on derpy: Checked Pocket timing: load_duration was 99.2% of total.",
+                      [m[2] for m in self.c.inbox(a)])
+        # 2. If the agent already spoke via derpy say, close_wakes does not queue a duplicate reply
+        t1 = int(time.time())
+        self.c.say(a, home, "already posted directly", sender="claude", work=work)
+        clog = home / "wake-claude.log"
+        clog.write_text("Done — posted on the bus.\n", "utf-8")
+        st2 = {"claude": {"pid": 99992, "open": True, "log_at": 0, "reply_of": t1, "tier": "listen"}}
+        self.c.close_wakes(a, home, st2, rows, now=t1 + 10, alive=lambda p: False, work=work)
+        self.assertEqual(self.c.post_replies(a, home, work, alive=lambda p: False), [])
+        # 3. CLI permission-denial error banner and 0-byte empty runs never post bogus replies or read stale mtime
+        sz = log.stat().st_size
+        os.utime(log, (t0 - 500, t0 - 500))
+        st3 = {"antigravity": {"pid": 99993, "open": True, "log_at": sz, "reply_of": t1 + 20, "tier": "full"}}
+        self.c.close_wakes(a, home, st3, rows, now=t1 + 35, alive=lambda p: False, work=work)
+        with open(home / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            last_done = [r for r in csv.DictReader(fh) if r["app"] == "antigravity" and r["event"] == "done"][-1]
+        self.assertEqual(int(last_done["seconds"]), 15)   # measured from now - start, not clamped to 0 from stale mtime
+        with open(log, "ab") as fh:
+            fh.write(b"jetski: no output produced - a tool required the \"command\" permission\n")
+        st4 = {"antigravity": {"pid": 99994, "open": True, "log_at": sz, "reply_of": t1 + 40, "tier": "full"}}
+        self.c.close_wakes(a, home, st4, rows, now=t1 + 50, alive=lambda p: False, work=work)
+        self.assertEqual(self.c.post_replies(a, home, work, alive=lambda p: False), [])
+
 
 class HomeServer(unittest.TestCase):
     @classmethod

@@ -1610,7 +1610,7 @@ def sandbox_cmd(argv, work=None):
 
 def sandbox_cli(argv):
     cmd = sandbox_cmd(argv)
-    if not shutil.which("docker"):
+    if not (shutil.which(cmd[0]) or os.path.isfile(cmd[0])):
         raise SystemExit("docker isn't on this computer (or isn't running), so derpy sandbox can't start")
     return subprocess.call(cmd)
 

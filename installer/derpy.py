@@ -1481,7 +1481,7 @@ def agents_setup(install=None, schedule_it=None):
             save_config(cfg)
             ok("a check runs every five minutes: it keeps DERPYBase up to date and wakes the agents")
         except (RuntimeError, OSError) as e:
-            note("couldn't schedule the five-minute check (%s)" % e)
+            note("scheduler setup incomplete (%s)" % e)
     say("  each agent names itself on the link with exactly:")
     for r in link.runners():
         say("    %-56s derpy say --from %s -- ..." % (r["who"], r["app"]))
@@ -1610,7 +1610,7 @@ def sandbox_cmd(argv, work=None):
 
 def sandbox_cli(argv):
     cmd = sandbox_cmd(argv)
-    if not shutil.which("docker"):
+    if not (shutil.which(cmd[0]) or os.path.isfile(cmd[0])):
         raise SystemExit("docker isn't on this computer (or isn't running), so derpy sandbox can't start")
     return subprocess.call(cmd)
 

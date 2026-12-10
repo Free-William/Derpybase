@@ -58,7 +58,7 @@ Read more: [How we work, and how we check ourselves](../03-how-we-work.md) · ad
 
 **Things made of data as mostly rows, how little code it takes, seven weeks drawn to scale, the 28 pull requests of December 2, December 3 to 7 as Studio launched and outside reviewers went through it, the rigor numbers, and the mistakes the checks caught.**
 
-Every dot is a real pull request, dated in UTC. The speed sits next to its evidence: 1,145 of 1,145 deliberate breaks caught across seventeen suites, 300 hard kills mid-write with no broken store, and the real Power BI and Tableau Desktop runs.
+Every dot is a real pull request, dated in UTC. The speed sits next to its evidence: 1,180 of 1,180 deliberate breaks caught across eighteen suites, 300 hard kills mid-write with no broken store, and the real Power BI and Tableau Desktop runs.
 
 Built with: An illustration, hand-built.
 

@@ -161,6 +161,25 @@ def schedule(derpy_home, minutes=5, dry=False):
     r = subprocess.run(args, capture_output=True, text=True)
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip())
+    if s == "windows":
+        # Also fire 30s after sign-in (once Drive mounts), catch up missed runs, and keep ticking on battery/UPS.
+        ps = (
+            "$ErrorActionPreference='Stop';"
+            "$l=New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME; $l.Delay='PT30S';"
+            "$t=New-ScheduledTaskTrigger -Once -At (Get-Date).Date -RepetitionInterval (New-TimeSpan -Minutes %d);"
+            "$s=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries "
+            "-StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 72);"
+            "Set-ScheduledTask -TaskName '%s' -Trigger @($l,$t) -Settings $s | Out-Null"
+            % (int(minutes), TASK)
+        )
+        try:
+            result = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", ps],
+                                    capture_output=True, text=True)
+        except OSError as exc:
+            raise RuntimeError("Periodic task registered, but logon configuration failed: %s" % exc) from exc
+        if result.returncode:
+            detail = (result.stderr or result.stdout).strip() or "exit code %d" % result.returncode
+            raise RuntimeError("Periodic task registered, but logon configuration failed: %s" % detail)
     return args
 
 
@@ -238,7 +257,7 @@ def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, sched
             say("  keeping in step every 5 minutes while you're signed in" if how else
                 "  (no scheduler here: run derpy link-tick now and then, or leave Derpy Home open)")
         except Exception as e:   # the link works without it; say so plainly
-            say("  (couldn't set up the every-5-minutes check: %s. derpy link-tick does one by hand.)" % e)
+            say("  (scheduler setup incomplete: %s. derpy link-tick does one by hand.)" % e)
     return {"link_path": link, "link_name": name, "link_writer": writer}
 
 
@@ -904,7 +923,11 @@ def sandbox_cmd(argv, work):
     image = {r["name"]: r["image"] for r in _rows("sandbox-images.csv")}.get(argv[0], argv[0])
     rest = argv[1:]
     w = Path(work).resolve()
-    cmd = ["docker", "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
+    docker_exe = shutil.which("docker") or next(
+        (p for pat in ("%ProgramFiles%\\Docker\\Docker\\resources\\bin\\docker.exe",
+                       "%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe")
+         for p in _expand(pat) if os.path.isfile(p)), "docker")
+    cmd = [docker_exe, "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
     for m in extra:
         host = next(iter(_expand(m["host"])), None)
         if not host or not os.path.isfile(host):
@@ -1148,10 +1171,11 @@ def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
         log = Path(derpy_home) / ("wake-%s.log" % app)
         start = float(st.get("reply_of") or t)
         end, usage = t, ""
-        if log.exists():
+        log_at = int(st.get("log_at") or 0)
+        if log.exists() and log.stat().st_size > log_at:
             end = log.stat().st_mtime
             with open(log, "rb") as fh:
-                fh.seek(int(st.get("log_at") or 0))
+                fh.seek(log_at)
                 text = fh.read().decode("utf-8", "replace")
             m = re.findall(pats.get(app), text, re.I) if pats.get(app) else []
             if m:
@@ -1334,6 +1358,7 @@ def wake_env(derpy_home, base=None):
     if env.get("DERPY_BIN"):
         bins.append(env["DERPY_BIN"])
     bins.append(str(Path.home() / ".local" / "bin"))
+    bins.append(str(Path.home() / ".gemini" / "bin"))
     env["PATH"] = os.pathsep.join(bins + [env.get("PATH", "")])
     env["DERPY_HOME"] = str(derpy_home)
     return env

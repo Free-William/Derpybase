@@ -812,6 +812,39 @@ class Link(unittest.TestCase):
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
 
+    def test_antigravity_and_per_user_docker_paths_are_in_runner_rows(self):
+        rows = self.c.runners(retired=True)
+        agy = next(r for r in rows if r["app"] == "antigravity")
+        self.assertIn("~/.gemini/bin/agy.exe", agy["also_look"])
+        self.assertIn("~/.gemini/bin/agy", agy["also_look"])
+        cdocker = next(r for r in rows if r["app"] == "codex" and r["find"] == "docker")
+        self.assertIn("%LOCALAPPDATA%\\Programs\\DockerDesktop\\resources\\bin\\docker.exe", cdocker["also_look"])
+        env = self.c.wake_env(self.d / "a", base={"PATH": "/usr/bin"})
+        self.assertIn(str(Path.home() / ".gemini" / "bin"), env["PATH"].split(os.pathsep))
+
+    def test_logon_configuration_failure_reports_periodic_registration(self):
+        from unittest import mock
+
+        baseline = subprocess.CompletedProcess(["schtasks"], 0)
+        logon = subprocess.CompletedProcess(["powershell"], 1, stderr="test configuration failure")
+        with mock.patch.object(self.c, "system", return_value="windows"), \
+                mock.patch.object(self.c.subprocess, "run", side_effect=[baseline, logon]) as run:
+            with self.assertRaisesRegex(RuntimeError, "Periodic task registered, but logon configuration failed"):
+                self.c.schedule(self.d / "a")
+        self.assertEqual([call.args[0][0] for call in run.call_args_list], ["schtasks", "powershell"])
+
+    def test_empty_wake_ignores_previous_log_timestamp(self):
+        cfg = self.join("a", "derpy")
+        home = self.d / "a"
+        log = home / "wake-antigravity.log"
+        prior = b"Previous run.\n"
+        log.write_bytes(prior)
+        os.utime(log, (100, 100))
+        state = {"antigravity": {"pid": 123, "open": True, "log_at": len(prior), "reply_of": 120}}
+        self.c.close_wakes(cfg, home, state, self.c.runners(), now=135, alive=lambda _: False)
+        with (home / "wake-log.csv").open(encoding="utf-8") as ledger:
+            self.assertEqual(list(csv.DictReader(ledger))[-1]["seconds"], "15")
+
 
 class HomeServer(unittest.TestCase):
     @classmethod

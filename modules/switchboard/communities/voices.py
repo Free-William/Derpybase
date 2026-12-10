@@ -171,8 +171,14 @@ def memory_gb():
 
 
 STATES = {"ready": "running", "no-models": "running, with no models", "warming": "starting up",
-          "stopped": "not running", "unreachable": "not answering"}
+          "stopped": "not running", "unreachable": "not answering", "paused": "paused on purpose"}
 STALE_H = 6   # a computer silent on the link this long isn't ticking, so it isn't speaking: its report places nothing
+SEEN_H = 26   # the report is rewritten on change or once a day: an Ollama observation older than this is unknown
+
+
+def in_container():
+    """This check runs inside a container (a sandboxed wake), whose own loopback can't see the host's Ollama."""
+    return os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv")
 
 
 def ollama_probe(base=OLLAMA, timeout=3):
@@ -184,8 +190,10 @@ def ollama_probe(base=OLLAMA, timeout=3):
         with urllib.request.urlopen(base + "/api/tags", timeout=timeout) as r:
             models = {m["name"] for m in json.load(r).get("models", [])}
         return ("ready" if models else "no-models"), models, "%d models" % len(models)
-    except urllib.error.HTTPError as e:                  # listening, not serving yet
-        return "warming", None, "HTTP %s" % e.code
+    except urllib.error.HTTPError as e:                  # 5xx: listening, not serving yet. 4xx: wrong route or refused
+        if e.code >= 500:
+            return "warming", None, "HTTP %s" % e.code
+        return "unreachable", None, "HTTP %s from %s/api/tags (wrong address or refused)" % (e.code, base)
     except urllib.error.URLError as e:
         if isinstance(e.reason, ConnectionRefusedError):
             return "stopped", None, "nothing listening at %s" % base
@@ -203,27 +211,68 @@ def ollama_models(base=OLLAMA, timeout=3):
     return ollama_probe(base, timeout)[1]
 
 
-def at_sign_in(appdata=None, registry=None):
+def _run_target(value):
+    """The program a Run value starts: the quoted path, or everything up to the first .exe."""
+    v = (value or "").strip()
+    if v.startswith('"'):
+        return v[1:].split('"', 1)[0]
+    m = re.match(r"(.+?\.exe)\b", v, re.I)
+    return m.group(1) if m else v.split(" ", 1)[0]
+
+
+def _reg_values(path):
+    """[(name, value)] under HKCU\\path, or [] (read only)."""
+    out = []
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k:
+            for i in range(winreg.QueryInfoKey(k)[1]):
+                out.append(winreg.EnumValue(k, i)[:2])
+    except (OSError, ImportError):
+        pass
+    return out
+
+
+def at_sign_in(appdata=None, registry=None, approved=None, exists=os.path.exists):
     """Where Ollama is set to start at sign-in on Windows, read only: Startup-folder shortcuts and HKCU Run values.
-    Ollama's own installer adds Startup\\Ollama.lnk; more than one entry starts it twice. None off Windows."""
+    Ollama's own installer adds Startup\\Ollama.lnk; more than one entry starts it twice. None off Windows.
+    A name alone doesn't prove it starts (review of PR 189): an entry Windows' Startup apps page turned off
+    (StartupApproved, odd first byte) is marked (disabled), and a Run value whose program is gone (target missing).
+    A shortcut's own target isn't read (that needs the shell), so a Startup entry says (target unchecked).
+    Scheduled tasks and machine-wide entries aren't scanned. approved: {name: bytes} for tests."""
     if os.name != "nt" and appdata is None:
         return None
+    if approved is None:
+        approved = {}
+        if os.name == "nt" and registry is None:
+            base = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved"
+            for sub in ("StartupFolder", "Run"):
+                approved.update({n: v for n, v in _reg_values(base + "\\" + sub) if isinstance(v, bytes)})
+
+    def off(name):
+        b = approved.get(name)
+        return bool(b) and b[0] & 1 == 1
+
     out = []
     folder = os.path.join(appdata if appdata is not None else os.environ.get("APPDATA", ""),
                           "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
     if os.path.isdir(folder):
-        out += ["Startup\\" + f for f in sorted(os.listdir(folder)) if "ollama" in f.lower()]
-    if registry is None and os.name == "nt":
-        registry = []
-        try:
-            import winreg
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run") as k:
-                for i in range(winreg.QueryInfoKey(k)[1]):
-                    registry.append(winreg.EnumValue(k, i)[:2])
-        except OSError:
-            pass
-    out += ["Run\\" + name for name, value in (registry or []) if "ollama" in ("%s %s" % (name, value)).lower()]
+        for f in sorted(os.listdir(folder)):
+            if "ollama" in f.lower():
+                out.append("Startup\\" + f + (" (disabled)" if off(f) else " (target unchecked)"
+                                              if f.lower().endswith(".lnk") else ""))
+    if registry is None:
+        registry = _reg_values(r"Software\Microsoft\Windows\CurrentVersion\Run") if os.name == "nt" else []
+    for name, value in registry:
+        if "ollama" in ("%s %s" % (name, value)).lower():
+            out.append("Run\\" + name + (" (disabled)" if off(name) else "" if exists(_run_target(value))
+                                         else " (target missing)"))
     return out
+
+
+def starts_at_sign_in(entries):
+    """The entries that would really start it: not disabled, target not known to be missing."""
+    return [e for e in entries or [] if not e.endswith(("(disabled)", "(target missing)"))]
 
 
 def has(installed, model):
@@ -298,23 +347,44 @@ def parse_report(body):
     return dict(kv.split("=", 1) for kv in (body or "").split() if "=" in kv)
 
 
+def _age_h(stamp, now=None):
+    t = dt.datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+    return ((time.time() if now is None else now) - t) / 3600
+
+
 def stale(report, now=None):
-    """The computer hasn't been heard on the link (its beat, added as heard=) for STALE_H hours."""
-    heard = report.get("heard")
-    if not heard:
-        return False
-    t = dt.datetime.strptime(heard, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
-    return (time.time() if now is None else now) - t > STALE_H * 3600
+    """Too old to place the voices. Two clocks, kept apart (review of PR 189: a fresh beat made an old Ollama
+    result look current): heard= is the computer's last beat on the link (silent STALE_H hours: not ticking);
+    seen= is when its Ollama report was written (older than SEEN_H: the Ollama state is unknown)."""
+    heard, seen = report.get("heard"), report.get("seen")
+    return bool(heard and _age_h(heard, now) > STALE_H) or bool(seen and _age_h(seen, now) > SEEN_H)
 
 
 def usable(report, now=None):
-    """Ollama answers there with at least one model, and the computer is still heard on the link."""
-    return report.get("ollama") == "yes" and report.get("models", "1") != "0" and not stale(report, now)
+    """Ollama answers there with at least one model, not paused, and both clocks are recent."""
+    return (report.get("ollama") == "yes" and report.get("models", "1") != "0" and report.get("state") != "paused"
+            and not stale(report, now))
+
+
+def waiting(report, now=None):
+    """Why this computer's voices can't speak yet, or "" when they can: shown for a computer our human pinned, which
+    keeps the voices even while its Ollama is stopped, starting or empty (it waits; it never hands them on)."""
+    if report.get("state") == "paused":
+        return "paused on purpose (derpy voices on resumes)"
+    if report.get("ollama") != "yes":
+        return "Ollama %s" % STATES.get(report.get("state"), "not running")
+    if report.get("models", "1") == "0":
+        return "Ollama has no models"
+    if report.get("heard") and _age_h(report["heard"], now) > STALE_H:
+        return "not heard on the link since %s" % report["heard"]
+    if report.get("seen") and _age_h(report["seen"], now) > SEEN_H:
+        return "Ollama last checked %s: unknown since" % report["seen"]
+    return ""
 
 
 def host(reports, prefer="", now=None):
-    """Which computer the voices run on: config's choice if it reported, else the most memory with Ollama answering
-    and a model, among computers still heard on the link. reports: {box name: parsed report}."""
+    """Which computer the voices run on: config's choice if it reported (even while waiting(): the pin stands), else
+    the most memory with Ollama answering and a model, among computers recently heard. {box name: parsed report}."""
     if prefer and prefer in reports:
         return prefer
     ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items() if usable(r, now)]

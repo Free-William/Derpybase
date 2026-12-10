@@ -1,0 +1,6 @@
+depth,rank,meaning,counts_as_explored
+named,0,"Named as an option and nothing more.",no
+sketched,1,"Thought through on paper: a paragraph, a diagram, a mock row or two.",no
+tried,2,"A quick working try: a branch, a spike, a prototype, a run on a sample.",yes
+built,3,"Built far enough to compare for real: tests or a demo a person could look at.",yes
+shipped,4,"Merged or in use.",yes

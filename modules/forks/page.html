@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision forks</title>
+<meta name="claude:search" content="A record of decision points in a software project: each card draws one decision as a trunk splitting into the options that were weighed, with branch length showing how far each was tried. The option taken, options saved for later and a person's later pick are marked, and automated checks flag single-path decisions. Like a choice tree or decision log.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--mute:#5d6576;--line:#d9dce3;--chosen:#1f6feb;--saved:#b7791f;--data:#8a93a6;--drop:#c3c8d2;--human:#0e9f9a;--warn:#c2410c;--info:#6b7280;--err:#b91c1c;--focus:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--ink:#e8ebf2;--mute:#a3abbd;--line:#2c3342;--chosen:#6aa5ff;--saved:#f2b84b;--data:#7d879b;--drop:#4a5263;--human:#3dd6cf;--warn:#fb923c;--info:#9ca3af;--err:#f87171;--focus:#c4b5fd}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 24px 8px;max-width:1080px;margin:auto}
+h1{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
+.lede{margin:0;color:var(--mute);max-width:720px}
+main{max-width:1080px;margin:auto;padding:8px 24px 48px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 16px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+.chip:hover{border-color:var(--chosen);transform:translateY(-1px)}
+.chip:active{transform:translateY(1px) scale(.98)}
+.chip[aria-pressed=true]{background:var(--chosen);border-color:var(--chosen);color:#fff}
+.chip .n{opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
+.spacer{flex:1}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px;transition:border-color .2s ease,box-shadow .2s ease}
+.card:hover{border-color:color-mix(in srgb,var(--chosen) 45%,var(--line));box-shadow:0 4px 18px rgb(0 0 0 / .06)}
+.card h2{font-size:17px;margin:0 0 2px}
+.meta{color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px}
+.pill{border-radius:6px;padding:0 6px;font-size:12px;border:1px solid var(--line)}
+.pill.irreversible{border-color:var(--err);color:var(--err)}.pill.costly{border-color:var(--warn);color:var(--warn)}
+.pill.swap{background:var(--human);color:#06302e;border-color:var(--human);font-weight:600}
+.pill.recon{border-style:dashed}
+svg.fork{width:100%;height:auto;display:block;margin:6px 0 2px;overflow:visible}
+.branch{fill:none;stroke-linecap:round}
+.opt{cursor:pointer}
+.opt text{font-size:13px;fill:var(--ink)}
+.opt .sub{font-size:11px;fill:var(--mute)}
+.opt:hover .branch,.opt:focus .branch{stroke-width:7}
+.opt:focus{outline:none}
+.opt:focus text{text-decoration:underline}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.detail{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;font-size:14px;display:none}
+.detail.on{display:block;animation:rise .18s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(-3px)}}
+.detail dt{color:var(--mute);font-size:12px;margin-top:4px}
+.detail dd{margin:0}
+.why{font-size:14px;margin:4px 0 0}
+.why b{color:var(--mute);font-weight:600}
+.flags{list-style:none;padding:0;margin:8px 0 0;font-size:13px}
+.flags li{padding:3px 0 3px 22px;position:relative}
+.flags li::before{content:"";position:absolute;left:4px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--info)}
+.flags li.warn::before{background:var(--warn)}.flags li.error::before{background:var(--err)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--mute);font-size:13px;margin-bottom:12px}
+.legend i{display:inline-block;width:22px;height:0;border-top:4px solid;vertical-align:middle;margin-right:5px;border-radius:2px}
+.empty{color:var(--mute);padding:24px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#caption{position:fixed;bottom:14px;right:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;color:var(--mute);opacity:0;transition:opacity .2s}
+#caption.on{opacity:1}
+footer{color:var(--mute);font-size:13px;max-width:1080px;margin:auto;padding:0 24px 32px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Decision forks</h1>
+  <p class="lede">The options we looked at before running with one: how far each was tried, which one we ran with, and which are saved in case a person prefers them. Every line here is a row in <code>rows/log.csv</code>; the flags come from <code>rows/checks.csv</code>.</p>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend" aria-hidden="true">
+    <span><i style="border-color:var(--chosen)"></i>ran with</span>
+    <span><i style="border-color:var(--saved);border-top-style:dashed"></i>saved for later</span>
+    <span><i style="border-color:var(--data)"></i>didn't pan out (good data)</span>
+    <span><i style="border-color:var(--drop);border-top-style:dotted"></i>dropped or only named</span>
+    <span><i style="border-color:var(--human)"></i>a person's pick</span>
+    <span>Branch length = how far it was explored</span>
+  </div>
+  <div class="bar" role="toolbar" aria-label="Filter decisions" id="bar"></div>
+  <section id="list" aria-live="polite"></section>
+</main>
+<footer>Made with <code>python forks.py build</code>. Sound is off until you press ♪ or <kbd>M</kbd>.</footer>
+<div id="caption" role="status" aria-live="polite"></div>
+<script>
+const DATA = /*DATA*/null;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rank = d => +((DATA.depths[d || "named"] || DATA.depths.named).rank);
+const maxRank = Math.max(...Object.values(DATA.depths).map(d => +d.rank));
+const A = DATA.analysis;
+const decisions = Object.values(DATA.decisions).sort((a, b) => b.opened.localeCompare(a.opened));
+const flagsBy = {};
+for (const f of DATA.flags) { const d = f.item.split(":")[1].split("/")[0]; (flagsBy[d] ||= []).push(f); }
+
+// ---- sound (off by default, remembered, captioned)
+let soundOn = localStorage.getItem("forks.sound") === "on", ctx;
+function blip(freq, label) {
+  if (!soundOn) return;
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.2);
+  const c = $("#caption"); c.textContent = "♪ " + label; c.classList.add("on");
+  clearTimeout(blip.t); blip.t = setTimeout(() => c.classList.remove("on"), 900);
+}
+const NOTES = {chosen: 523.25, saved: 659.25, data: 392, dropped: 329.63, filter: 587.33};
+
+// ---- tiles
+const tiles = [
+  [A.decisions, "decisions recorded"],
+  [`${A.explored}/${A.options}`, "options explored"],
+  [A.swap_rate == null ? "–" : Math.round(A.swap_rate * 100) + "%", "a person picked differently"],
+  [A.swaps_unknown.length ? `${A.swaps_ready.length} · ${A.swaps_unknown.length}?` : A.swaps_ready.length, A.swaps_unknown.length ? "of those were on the table before the pick · unknown (reconstructed)" : "of those were on the table before the pick"],
+  [A.saved_waiting.length, "saved options waiting"],
+  [A.single_path.length, "single-path decisions"],
+];
+$("#tiles").innerHTML = tiles.map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+// ---- filters
+const FILTERS = [
+  ["all", "All", () => true],
+  ["swaps", "Person chose differently", d => A.swaps.includes(d.id)],
+  ["saved", "Has a saved option", d => Object.values(d.options).some(o => o.verdict === "saved")],
+  ["flagged", "Flagged", d => (flagsBy[d.id] || []).some(f => f.severity !== "info")],
+  ["open", "Still open", d => (d.status || "open") === "open"],
+];
+let filter = "all";
+function drawBar() {
+  $("#bar").innerHTML = FILTERS.map(([k, label, fn]) =>
+    `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(label)}<span class="n">${decisions.filter(fn).length}</span></button>`).join("")
+    + `<span class="spacer"></span><button class="chip" id="snd" aria-pressed="${soundOn}" title="Sound (M)">♪ ${soundOn ? "on" : "off"}</button>`;
+}
+$("#bar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "snd") { toggleSound(); return; }
+  filter = b.dataset.f; blip(NOTES.filter, "filter: " + b.textContent); drawBar(); drawList();
+});
+function toggleSound() { soundOn = !soundOn; localStorage.setItem("forks.sound", soundOn ? "on" : "off"); drawBar(); blip(NOTES.chosen, "sound on"); }
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "m" && !e.target.closest("input,textarea")) toggleSound(); });
+
+// ---- the fork drawing
+function forkSvg(d) {
+  const opts = Object.values(d.options);
+  const W = 760, rowH = 34, H = Math.max(1, opts.length) * rowH + 10, x0 = 10, split = 120, full = 270;
+  const yMid = H / 2;
+  let s = `<svg class="fork" viewBox="0 0 ${W} ${H}" role="group" aria-label="Options for ${esc(d.ask)}">`;
+  s += `<line x1="${x0}" y1="${yMid}" x2="${split - 30}" y2="${yMid}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<circle cx="${x0}" cy="${yMid}" r="5" fill="var(--ink)"/>`;
+  opts.forEach((o, i) => {
+    const y = 5 + rowH * i + rowH / 2;
+    const len = 40 + (full - 40) * (rank(o.depth) / maxRank);
+    const ch = d.chose === o.id, hp = d.human_pick === o.id, v = o.verdict || (ch ? "chosen" : "");
+    const col = (ch || v === "chosen") ? "var(--chosen)" : v === "saved" ? "var(--saved)" : v === "data" ? "var(--data)" : "var(--drop)";
+    const dash = v === "saved" ? "10 6" : (v === "dropped" || rank(o.depth) === 0) ? "2 6" : "";
+    const x1 = split - 30, x2 = split + len;
+    const path = `M${x1},${yMid} C${x1 + 50},${yMid} ${split - 10},${y} ${split + 20},${y} L${x2},${y}`;
+    const L = Math.round(len + 220);
+    s += `<g class="opt" tabindex="0" role="button" data-d="${esc(d.id)}" data-o="${esc(o.id)}" aria-label="${esc(o.label || o.id)}: ${esc(o.depth || "named")}, ${esc(v || "undecided")}${ch ? ", ran with" : ""}${hp ? ", a person's pick" : ""}">`;
+    if (hp) s += `<path class="branch" d="${path}" stroke="var(--human)" stroke-width="11" opacity=".35"/>`;
+    s += `<path class="branch ${dash ? "" : "draw"}" d="${path}" stroke="${col}" stroke-width="${ch ? 5 : 3.5}" ${dash ? `stroke-dasharray="${dash}"` : `style="--len:${L};animation-delay:${i * 70}ms"`}/>`;
+    s += `<circle cx="${x2}" cy="${y}" r="${ch ? 6 : 4.5}" fill="${col}"/>`;
+    if (v === "saved") s += `<path d="M${x2 - 4},${y - 15} h8 v9 l-4,-3 l-4,3z" fill="var(--saved)"/>`;
+    s += `<text x="${x2 + 12}" y="${y + 1}">${esc(o.label || o.id)}${hp ? " ★" : ""}</text>`;
+    s += `<text class="sub" x="${x2 + 12}" y="${y + 14}">${esc(o.depth || "named")} · ${esc(v || "undecided")}${ch ? " · ran with" : ""}${hp ? " · person's pick" : ""}</text>`;
+    s += `</g>`;
+  });
+  return s + `</svg>`;
+}
+
+function detail(d, o) {
+  const rows = [["Result", o.result], ["Reach for it if", o.revisit_if], ["Evidence", (o.evidence || []).join(", ")], ["Minutes", o.minutes], ["Added", `${o.added} by ${o.by}`]]
+    .filter(r => r[1]);
+  return `<b>${esc(o.label || o.id)}</b><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+}
+
+function drawList() {
+  const fn = FILTERS.find(f => f[0] === filter)[2];
+  const ds = decisions.filter(fn);
+  $("#list").innerHTML = ds.length ? ds.map(d => {
+    const fl = flagsBy[d.id] || [];
+    const swap = A.swaps.includes(d.id);
+    return `<article class="card" id="fork-${esc(d.id)}">
+      <h2>${esc(d.ask)}</h2>
+      <div class="meta">
+        <span class="pill ${esc(d.stakes || "reversible")}">${esc(d.stakes || "reversible")}</span>
+        <span class="pill">${esc(d.status || "open")}</span>
+        ${d.origin === "reconstructed" ? `<span class="pill recon" title="Written afterwards from notes; options may be incomplete">reconstructed</span>` : ""}
+        ${swap ? `<span class="pill swap">person chose differently</span>` : ""}
+        ${d.area ? `<span>${esc(d.area)}</span>` : ""}
+        ${(d.where || []).length ? `<span>${esc(d.where.join(" · "))}</span>` : ""}
+      </div>
+      ${forkSvg(d)}
+      ${d.why ? `<p class="why"><b>Why we ran with it:</b> ${esc(d.why)}</p>` : ""}
+      ${d.note ? `<p class="why"><b>Note:</b> ${esc(d.note)}</p>` : ""}
+      ${d.human_why ? `<p class="why"><b>The person:</b> ${esc(d.human_why)} <span style="color:var(--mute)">(receipt: ${esc(d.pick_receipt || "none")})</span></p>` : ""}
+      <div class="detail" aria-live="polite"></div>
+      ${fl.length ? `<ul class="flags">${fl.map(f => `<li class="${esc(f.severity)}" title="${esc(f.why)}"><b>${esc(f.check)}</b> ${esc(f.says)}${f.detail ? ` <span style="color:var(--mute)">(${esc(f.detail)})</span>` : ""}</li>`).join("")}</ul>` : ""}
+    </article>`;
+  }).join("") : `<p class="empty">Nothing here. That's a good sign for this filter.</p>`;
+}
+
+function openOpt(g) {
+  const d = DATA.decisions[g.dataset.d], o = d.options[g.dataset.o];
+  const box = $(".detail", g.closest(".card"));
+  const same = box.classList.contains("on") && box.dataset.o === o.id;
+  box.classList.toggle("on", !same); box.dataset.o = same ? "" : o.id;
+  if (!same) box.innerHTML = detail(d, o);
+  const v = d.chose === o.id ? "chosen" : (o.verdict || "dropped");
+  blip(NOTES[v] || NOTES.dropped, `${o.label || o.id}: ${v}`);
+}
+$("#list").addEventListener("click", e => { const g = e.target.closest(".opt"); if (g) openOpt(g); });
+$("#list").addEventListener("keydown", e => { const g = e.target.closest(".opt"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openOpt(g); } });
+
+drawBar(); drawList();
+</script>
+</body>
+</html>

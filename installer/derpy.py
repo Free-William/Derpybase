@@ -1874,7 +1874,8 @@ def voices_cli(link, cfg, argv):
             print("  " + line)
         return 0
     d = V.load()
-    ram, installed = V.memory_gb(), V.ollama_models()
+    ram = V.memory_gb()
+    state, installed, detail = V.ollama_probe()
     if argv[:1] == ["--pull"]:
         if installed is None:
             raise SystemExit("Ollama isn't running here: start it (or install it from ollama.com) first")
@@ -1889,11 +1890,25 @@ def voices_cli(link, cfg, argv):
             say("{b}ollama pull %s{x}" % m)
             subprocess.run([shutil.which("ollama") or "ollama", "pull", m])
         return 0
-    where, _me = link.voices_where(cfg, HOME, ram=ram, installed=installed)
+    where, _me = link.voices_where(cfg, HOME, ram=ram, installed=installed, state=state)
     say("{b}The five communities' voices{x}")
-    print("  this computer: %s, %d GB, Ollama %s, DERPYBase %s" % (
-        cfg.get("link_name"), ram, "running" if installed is not None else "not running",
+    print("  this computer: %s, %d GB, Ollama %s%s, DERPYBase %s" % (
+        cfg.get("link_name"), ram, V.STATES[state], "" if state == "ready" else " (%s)" % detail,
         cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7] if cfg.get("commit") else "")))
+    starts = V.at_sign_in()
+    if starts is not None:                   # read only: adding one is a host change, for our human's signed yes
+        print("  Ollama at sign-in: %s" % ((", ".join(starts) + ("  (more than one: it starts twice)"
+                                                                  if len(starts) > 1 else "")) if starts
+                                            else "not set up on this computer"))
+    for name, r in sorted(link.voices_reports(cfg).items()):
+        if name == cfg.get("link_name"):
+            continue
+        print("  %s: %s GB, Ollama %s, %s models, last heard %s%s" % (
+            name, r.get("ram_gb", "?"), V.STATES.get(r.get("state"), "running" if r.get("ollama") == "yes"
+                                                     else "not running"),
+            r.get("models", "?"), r.get("heard", "unknown"),
+            "  (stale: not placing the voices)" if V.stale(r) else
+            "" if V.usable(r) or r.get("ollama") != "yes" else "  (no models: not placing the voices)"))
     want, need, room = V.pull_ok(d, ram, installed or set(), V.free_gb())
     print("  disk: %.0f GB free where Ollama keeps models%s" % (V.free_gb(), "; the missing models need about %.0f GB"
                                                                  " (%s)" % (need, "room" if room else "NOT enough room")

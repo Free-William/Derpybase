@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -169,13 +170,60 @@ def memory_gb():
         return 0
 
 
-def ollama_models(base=OLLAMA, timeout=3):
-    """The models Ollama has here, or None if Ollama isn't running."""
+STATES = {"ready": "running", "no-models": "running, with no models", "warming": "starting up",
+          "stopped": "not running", "unreachable": "not answering"}
+STALE_H = 6   # a computer silent on the link this long isn't ticking, so it isn't speaking: its report places nothing
+
+
+def ollama_probe(base=OLLAMA, timeout=3):
+    """(state, models or None, detail), one of STATES. 12-09: Ollama wasn't running on DERPY and the link only knew
+    yes or no, so a stopped Ollama, one still starting at sign-in and one with no models all looked alike."""
+    import socket
+    import urllib.error
     try:
         with urllib.request.urlopen(base + "/api/tags", timeout=timeout) as r:
-            return {m["name"] for m in json.load(r).get("models", [])}
-    except Exception:
+            models = {m["name"] for m in json.load(r).get("models", [])}
+        return ("ready" if models else "no-models"), models, "%d models" % len(models)
+    except urllib.error.HTTPError as e:                  # listening, not serving yet
+        return "warming", None, "HTTP %s" % e.code
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ConnectionRefusedError):
+            return "stopped", None, "nothing listening at %s" % base
+        if isinstance(e.reason, (socket.timeout, TimeoutError)):
+            return "warming", None, "no answer in %s s" % timeout
+        return "unreachable", None, str(e.reason)
+    except (socket.timeout, TimeoutError):               # connected, but the answer is slow: still loading
+        return "warming", None, "no answer in %s s" % timeout
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return "unreachable", None, str(e) or e.__class__.__name__
+
+
+def ollama_models(base=OLLAMA, timeout=3):
+    """The models Ollama has here, or None if Ollama isn't running."""
+    return ollama_probe(base, timeout)[1]
+
+
+def at_sign_in(appdata=None, registry=None):
+    """Where Ollama is set to start at sign-in on Windows, read only: Startup-folder shortcuts and HKCU Run values.
+    Ollama's own installer adds Startup\\Ollama.lnk; more than one entry starts it twice. None off Windows."""
+    if os.name != "nt" and appdata is None:
         return None
+    out = []
+    folder = os.path.join(appdata if appdata is not None else os.environ.get("APPDATA", ""),
+                          "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
+    if os.path.isdir(folder):
+        out += ["Startup\\" + f for f in sorted(os.listdir(folder)) if "ollama" in f.lower()]
+    if registry is None and os.name == "nt":
+        registry = []
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Run") as k:
+                for i in range(winreg.QueryInfoKey(k)[1]):
+                    registry.append(winreg.EnumValue(k, i)[:2])
+        except OSError:
+            pass
+    out += ["Run\\" + name for name, value in (registry or []) if "ollama" in ("%s %s" % (name, value)).lower()]
+    return out
 
 
 def has(installed, model):
@@ -241,21 +289,35 @@ def pull_ok(d, ram_gb, installed, free):
     return want, need, free - need >= KEEP_FREE_GB
 
 
-def report_body(ram_gb, installed):
-    return "ram_gb=%d ollama=%s models=%d" % (ram_gb, "yes" if installed is not None else "no",
-                                             len(installed or ()))
+def report_body(ram_gb, installed, state=None):
+    return "ram_gb=%d ollama=%s models=%d%s" % (ram_gb, "yes" if installed is not None else "no",
+                                               len(installed or ()), " state=%s" % state if state else "")
 
 
 def parse_report(body):
     return dict(kv.split("=", 1) for kv in (body or "").split() if "=" in kv)
 
 
-def host(reports, prefer=""):
-    """Which computer the voices run on: config's choice if it reported, else the most memory with Ollama.
-    reports: {box name: parsed report}."""
+def stale(report, now=None):
+    """The computer hasn't been heard on the link (its beat, added as heard=) for STALE_H hours."""
+    heard = report.get("heard")
+    if not heard:
+        return False
+    t = dt.datetime.strptime(heard, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+    return (time.time() if now is None else now) - t > STALE_H * 3600
+
+
+def usable(report, now=None):
+    """Ollama answers there with at least one model, and the computer is still heard on the link."""
+    return report.get("ollama") == "yes" and report.get("models", "1") != "0" and not stale(report, now)
+
+
+def host(reports, prefer="", now=None):
+    """Which computer the voices run on: config's choice if it reported, else the most memory with Ollama answering
+    and a model, among computers still heard on the link. reports: {box name: parsed report}."""
     if prefer and prefer in reports:
         return prefer
-    ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items() if r.get("ollama") == "yes"]
+    ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items() if usable(r, now)]
     return max(ok, key=lambda x: (x[0], [-ord(ch) for ch in x[1]]))[1] if ok else None
 
 

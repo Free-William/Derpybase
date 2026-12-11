@@ -314,9 +314,27 @@ class Wiring(Base):
         self.assertEqual((r["sent"], r["queued"]), (1, 0))
         self.assertIn("catch-up (7 notices", self.sent[0])
 
+    def test_witness_reports_queued_offer_while_link_is_offline(self):
+        self.offline = True
+        out = self.C.majordomo_witness(self.cfg, self.home, self.work)
+        self.assertIn("queued", out)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            w = json.loads(md.db.execute("select v from meta where k='witness'").fetchone()["v"])
+            step6 = next(row for row in w["log"] if row["step"] == 6)
+            self.assertIn("queued", step6["shown"])
+            self.assertFalse(self.sent)
+            self.offline = False
+            self.C.majordomo_deliver(self.cfg, self.home, self.work, md, M_)
+            self.assertEqual(sum("@antigravity you're offered" in s for s in self.sent), 1)
+            self.assertEqual(md.outbox(), [])
+        finally:
+            md.close()
+
     def test_witness_first_half_posts_a_real_offer(self):
         out = self.C.majordomo_witness(self.cfg, self.home, self.work)
         self.assertIn("offered to antigravity after codex was lost", out)
+        self.assertIn("Delivery receipt: link msg:box-derpy/", out)
         offers = [s for s in self.sent if "@antigravity you're offered" in s]
         self.assertEqual(len(offers), 1)
         self.assertFalse(any("@codex you're offered" in s for s in self.sent))

@@ -49,6 +49,7 @@ def load(root=ROWS):
     d["homes"], d["profiles"] = read("homes.csv", root), read("profiles.csv", root)
     d["interpreting"], d["grid"] = read("interpreting.csv", root), read("voice-grid.csv", root)
     d["tellapart"] = read("tell-apart.csv", root)
+    d["systems"], d["archetypes"] = read("game-systems.csv", root), read("archetypes.csv", root)
     return d
 
 

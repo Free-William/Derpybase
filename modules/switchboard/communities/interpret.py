@@ -9,6 +9,9 @@ rows/homes.csv         the seven homes, each with its question and what it keeps
 rows/profiles.csv      the kinds of computer we design for, including "exactly one cloud agent"
 rows/interpreting.csv  who interprets, the label and footer, the duties an interpreter may take, and its rules
 rows/voice-grid.csv    every home on every profile: native-seen, interpreted-seen, candidate or open, with receipts
+rows/game-systems.csv  the game systems whose character rules give the homes archetypes (ChatGPT's Twelve worlds)
+rows/archetypes.csv    each home's archetype in each system, and what play showed: proposed, chosen by the home,
+                       declined, or observed in play with its receipt. Only observed and chosen reach a prompt
 rows/tell-apart.csv    the acceptance test: ONE model speaks for all seven homes, and blind reviewers still tell them
                        apart by personality and by craft (Will 12-11: when one agent runs seven, they stay distinct)
 
@@ -25,6 +28,7 @@ import sys
 
 import voices as V
 
+ARCH = ("observed", "proposed", "chosen", "declined")
 STATES = ("native-seen", "interpreted-seen", "candidate", "open")
 SEEN = ("native-seen", "interpreted-seen")
 NEEDED_RULES = ("for-not-as", "grounded", "no-invent", "no-relay")
@@ -101,6 +105,12 @@ def system_lines(d, home, voice, where):
     if g["craft"]:
         out.append("%s's craft, step by step: %s." % (n, "; ".join("%s (%s)" % (w["stage"], w["what"])
                                                                    for w in g["craft"])))
+    sysname = {s["system"]: s["name"] for s in d.get("systems", [])}
+    play = [a for a in d.get("archetypes", []) if a["home"] == home and a["status"] in ("observed", "chosen")]
+    if play:   # a proposal is coach material and stays out; what the home chose or showed in play goes in
+        out += ["What %s has shown or chosen in play:" % n] + [
+            "- %s %s: %s (%s, %s)" % (sysname.get(a["system"], a["system"]), a["kind"], a["value"], a["status"],
+                                      a["source"]) for a in play]
     out.append("Interpreting rules:")
     out += ["- " + r["text"].format(home_name=n) for r in rows(d, "rule")]
     out.append("House rules:")
@@ -236,6 +246,30 @@ def check(d):
             out.append(("C15", "%s/%s" % k, "interpreted by Hearth or the cloud packet, never by itself"))
         if r["state"] == "native-seen" and r["route"] != "native":
             out.append(("C15", "%s/%s" % k, "native-seen means the home's own speaker (route native)"))
+    systems = {s["system"]: s for s in d.get("systems", [])}
+    members = {(r["community"], r["id"]) for r in d["roster"]}
+    taken = {}
+    for i, a in enumerate(d.get("archetypes", []), 2):
+        w = "archetypes:%d" % i
+        if a["home"] not in homes or a["system"] not in systems:
+            out.append(("C15", w, "unknown home or game system"))
+        if a["status"] not in ARCH:
+            out.append(("C15", w, "status is one of %s" % ", ".join(ARCH)))
+        if a["status"] == "observed" and not (a["who"] and a["source"].strip()):
+            out.append(("C15", w, "something seen in play names who showed it and its receipt"))
+        if a["status"] == "chosen" and (a["home"], a["who"]) not in members:
+            out.append(("C15", w, "an archetype is chosen by one of the home's own members"))
+        if a["kind"] in ("class", "playbook", "role") and a["status"] in ("proposed", "chosen"):
+            k = (a["system"], a["value"].split(" (")[0].strip().lower())
+            if k in taken and taken[k] != a["home"]:
+                out.append(("C15", w, "%s is already %s's: two homes on one archetype blur them" % (k[1], taken[k])))
+            taken[k] = a["home"]
+    for s in systems.values():
+        if s["status"] == "active":
+            for h in homes:
+                if not any(a["home"] == h and a["system"] == s["system"] and a["status"] in ("proposed", "chosen")
+                           and a["kind"] in ("class", "playbook", "role") for a in d.get("archetypes", [])):
+                    out.append(("C15", "%s/%s" % (h, s["system"]), "every home has an archetype in an active system"))
     kinds = {r["kind"] for r in d.get("tellapart", [])}
     for need in ("setup", "prompt", "bar"):
         if need not in kinds:

@@ -104,6 +104,8 @@ const ok = (c, name, detail) => { if (c) pass++; else { fail++; console.log('FAI
     B.looks().forEach(l => { if (l.layout === 'bubbles') return; B.pick(l.look, true); B.draw(at + .1); const a = snap(); B.draw(at + .8); const b = snap(); B.draw(at + 1.1); const c = snap(); o.same.push([l.look, a === b]); o.steps.push([l.look, a !== c]); });
     B.pick('lanes', true); B.draw(at + .5); const ys = {}; B.hits().filter(h => h.e && h.e.channel === 'hat' && h.e.t > at + 1).forEach(h => ys[(h.y + h.r).toFixed(1)] = 1); o.floor = Object.keys(ys).length; return o; }, DROP);
   ok(calm.calm && calm.same.every(x => x[1]) && calm.steps.every(x => x[1]) && calm.floor === 1, 'with less motion asked for the balls hold still within a step, sit on their lane, and move on the step', calm);
+  const big = await p.evaluate(() => { const st = document.querySelector('.bl-stage'), b = document.querySelector('.bl-grow'), h0 = st.getBoundingClientRect().height; b.click(); const h1 = st.getBoundingClientRect().height, on = b.getAttribute('aria-pressed'), t = b.textContent; b.click(); return {h0, h1, on, t, h2: st.getBoundingClientRect().height, off: b.getAttribute('aria-pressed')}; });
+  ok(big.h1 >= 430 && big.h1 > big.h0 && big.on === 'true' && big.t === 'Smaller' && big.h2 === big.h0 && big.off === 'false', 'Bigger gives the picture more room and Smaller gives it back', big);
   ok(errs.length === 0, 'no page errors', errs.slice(0, 5));
   await browser.close(); fs.rmSync(TMP, {recursive: true, force: true});
   console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

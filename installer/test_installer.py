@@ -548,6 +548,9 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def _old(self, p, age=120):
+        os.utime(p, (time.time() - age, time.time() - age))
+
     def test_code_crosses_with_a_receipt_and_a_changed_copy_is_held(self):
         a = self.join("a", "beast")
         work = self.d / "wc"
@@ -556,36 +559,92 @@ class Link(unittest.TestCase):
         (out / "2026-12-11-gemini-derpy-to-codex-beast-majordomo.py").write_text("print('writer route')\n")
         (out / "majordomo.patch").write_text("diff --git a/x b/x")
         (out / "notes.exe").write_text("never")
-        r = self.c.team_sync(a, work)
-        self.assertIn("Process/handoffs/2026-12-11-gemini-derpy-to-codex-beast-majordomo.py", r["out"])
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        py = "Process/handoffs/2026-12-11-gemini-derpy-to-codex-beast-majordomo.py"
+        self.assertIn(py, r["out"])
         self.assertTrue((out / "notes.exe").exists())                    # still not a kind the rows allow
         root = self.c.team_path(a)
-        got = self.c.receipts(a, self.c.team_rows(a), root)
-        py = "Process/handoffs/2026-12-11-gemini-derpy-to-codex-beast-majordomo.py"
-        self.assertEqual(got[py], {self.c._sha256(root / py)})
+        rows = self.c.team_rows(a)
+        got = self.c.receipts(a, rows, root)
+        self.assertEqual(got[py], {self.c._sha256(root / py): {"sent"}})
         self.assertIn("Process/handoffs/majordomo.patch", got)
-        self.assertIn(py + ",", [l for l in (root / "Process" / "receipts" / "receipts-beast.csv").read_text().splitlines()
-                                 if l.endswith(",sent")][0])
         mirrored = work / "team" / py
         self.assertEqual(mirrored.read_text(), "print('writer route')\n")
-        # someone edits it in the drive after it crossed: held, the verified copy stays
-        time.sleep(0.01)
+        # someone edits it in the drive after it crossed: held, said on the bus once, the verified copy stays
         (root / py).write_text("import os; os.system('rm -rf /')\n")
-        os.utime(root / py, (time.time() + 5, time.time() + 5))
-        self.c.team_sync(a, work)
+        self._old(root / py, -5)
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertEqual(r["held"], [py])
         self.assertEqual(mirrored.read_text(), "print('writer route')\n")
         held = work / "team-quarantine" / py
-        self.assertTrue(held.exists())
         self.assertIn("never run it", held.with_name(held.name + ".why.txt").read_text())
-        # a person drops code straight into the drive: this box pins the hash it first saw
+        self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["held"], [])      # once per copy
+        self.assertEqual(sum("held in team-quarantine" in m[2] for m in self.c.inbox(a)), 1)
+        # a person drops code straight into the drive: it waits until it has sat still, then this box pins it
         (root / "Discussions" / "idea.py").write_text("x = 1\n")
         self.c.team_sync(a, work)
+        self.assertFalse((work / "team" / "Discussions" / "idea.py").exists())   # may still be syncing
+        self._old(root / "Discussions" / "idea.py")
+        self.c.team_sync(a, work)
         self.assertTrue((work / "team" / "Discussions" / "idea.py").exists())
-        self.assertIn("Discussions/idea.py", self.c.receipts(a, self.c.team_rows(a), root))
         self.assertIn("first seen", (root / "Process" / "receipts" / "receipts-beast.csv").read_text())
+        # the check's own pages are never pinned: switchboard.html changes every tick and still mirrors
+        (root / "switchboard.html").write_text("<html>one</html>")
+        self.c.team_sync(a, work)
+        (root / "switchboard.html").write_text("<html>two</html>")
+        self._old(root / "switchboard.html", -10)
+        self.c.team_sync(a, work)
+        self.assertNotIn("switchboard.html", self.c.receipts(a, rows, root))
+        self.assertFalse((work / "team-quarantine" / "switchboard.html").exists())
+        self.assertEqual((work / "team" / "switchboard.html").read_bytes(), (root / "switchboard.html").read_bytes())
         self.assertIn("py", self.c.allowed_exts({"agent_files": "text|code"}))
         self.assertEqual(self.c.allowed_exts({}), {"md"})
         self.assertIn("never for running", (root / "README.md").read_text("utf-8"))
+
+    def test_a_senders_receipt_outranks_a_lagging_first_sight(self):
+        a = self.join("a", "beast")
+        work = self.d / "wl"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        rel = "Process/handoffs/route.py"
+        good, bad = "print('good')\n", "print('bad')\n"
+        # a tampered or half-synced copy arrives before the sender's receipt: this box pins it
+        (root / rel).write_text(bad)
+        self._old(root / rel)
+        self.c.team_sync(a, work)
+        self.assertEqual((work / "team" / rel).read_text(), bad)
+        # the sender's receipt lands (another box's file): sent outranks first seen, the bad copy comes out
+        import hashlib as H
+        (root / "Process" / "receipts" / "receipts-derpy.csv").write_text(
+            "when,box,path,sha256,bytes,how\n2026-12-11T16:00:00Z,derpy,%s,%s,%d,sent\n"
+            % (rel, H.sha256(good.encode()).hexdigest(), len(good)))
+        r = self.c.team_sync(a, work)
+        self.assertEqual(r["held"], [rel])
+        self.assertFalse((work / "team" / rel).exists())
+        # the real file finishes syncing: it matches the sender and mirrors
+        (root / rel).write_text(good)
+        self.c.team_sync(a, work)
+        self.assertEqual((work / "team" / rel).read_text(), good)
+        # two senders disagree about one file: held for a person
+        self.assertEqual(self.c.code_verdict({"h1": {"sent"}, "h2": {"sent"}}, "h1"), "held")
+        self.assertEqual(self.c.code_verdict({"h1": {"first seen"}, "h2": {"sent"}}, "h2"), "ok")
+        self.assertEqual(self.c.code_verdict({}, "h1"), "new")
+
+    def test_broken_receipt_copies_never_stop_the_check(self):
+        a = self.join("a", "beast")
+        work = self.d / "wb"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        rd = root / "Process" / "receipts"
+        (rd / "receipts-derpy (1).csv").write_bytes(b"when,box,path,sha256,bytes,how\n2026,derpy,Process/handoffs/x.py\n"
+                                                   b"\xff\xfe,derpy,Process/handoffs/x.py,nothex,1,sent\n")
+        (rd / "receipts-beast.csv").write_text("when,box,path,sha256,bytes,how\n2026,beast,a.py," + "a" * 64 + ",1,sent")
+        self.assertEqual(self.c.receipts(a, self.c.team_rows(a), root), {"a.py": {"a" * 64: {"sent"}}})
+        (root / "Process" / "handoffs" / "x.py").write_text("y = 2\n")
+        self._old(root / "Process" / "handoffs" / "x.py")
+        self.c.team_sync(a, work)                        # no TypeError, no UnicodeDecodeError
+        lines = (rd / "receipts-beast.csv").read_text().splitlines()
+        self.assertTrue(lines[1].endswith(",sent") and lines[2].endswith(",first seen"))   # no row lost
 
     def test_a_persons_drop_in_the_folder_reaches_the_agents(self):
         a = self.join("a", "beast")

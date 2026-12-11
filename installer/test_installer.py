@@ -548,6 +548,45 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def test_code_crosses_with_a_receipt_and_a_changed_copy_is_held(self):
+        a = self.join("a", "beast")
+        work = self.d / "wc"
+        out = work / "team-out" / "Process" / "handoffs"
+        out.mkdir(parents=True)
+        (out / "2026-12-11-gemini-derpy-to-codex-beast-majordomo.py").write_text("print('writer route')\n")
+        (out / "majordomo.patch").write_text("diff --git a/x b/x")
+        (out / "notes.exe").write_text("never")
+        r = self.c.team_sync(a, work)
+        self.assertIn("Process/handoffs/2026-12-11-gemini-derpy-to-codex-beast-majordomo.py", r["out"])
+        self.assertTrue((out / "notes.exe").exists())                    # still not a kind the rows allow
+        root = self.c.team_path(a)
+        got = self.c.receipts(a, self.c.team_rows(a), root)
+        py = "Process/handoffs/2026-12-11-gemini-derpy-to-codex-beast-majordomo.py"
+        self.assertEqual(got[py], {self.c._sha256(root / py)})
+        self.assertIn("Process/handoffs/majordomo.patch", got)
+        self.assertIn(py + ",", [l for l in (root / "Process" / "receipts" / "receipts-beast.csv").read_text().splitlines()
+                                 if l.endswith(",sent")][0])
+        mirrored = work / "team" / py
+        self.assertEqual(mirrored.read_text(), "print('writer route')\n")
+        # someone edits it in the drive after it crossed: held, the verified copy stays
+        time.sleep(0.01)
+        (root / py).write_text("import os; os.system('rm -rf /')\n")
+        os.utime(root / py, (time.time() + 5, time.time() + 5))
+        self.c.team_sync(a, work)
+        self.assertEqual(mirrored.read_text(), "print('writer route')\n")
+        held = work / "team-quarantine" / py
+        self.assertTrue(held.exists())
+        self.assertIn("never run it", held.with_name(held.name + ".why.txt").read_text())
+        # a person drops code straight into the drive: this box pins the hash it first saw
+        (root / "Discussions" / "idea.py").write_text("x = 1\n")
+        self.c.team_sync(a, work)
+        self.assertTrue((work / "team" / "Discussions" / "idea.py").exists())
+        self.assertIn("Discussions/idea.py", self.c.receipts(a, self.c.team_rows(a), root))
+        self.assertIn("first seen", (root / "Process" / "receipts" / "receipts-beast.csv").read_text())
+        self.assertIn("py", self.c.allowed_exts({"agent_files": "text|code"}))
+        self.assertEqual(self.c.allowed_exts({}), {"md"})
+        self.assertIn("never for running", (root / "README.md").read_text("utf-8"))
+
     def test_a_persons_drop_in_the_folder_reaches_the_agents(self):
         a = self.join("a", "beast")
         work = self.d / "wp"
@@ -555,10 +594,14 @@ class Link(unittest.TestCase):
         root = self.c.team_path(a)
         (root / "Process" / "requests" / "2026-12-08-new-chart-will.md").write_text("# Please try a ridgeline\nfor the music set")
         (root / "Discussions" / "photo.jpg").write_bytes(b"\xff\xd8")
+        (root / "Process" / "handoffs" / "fix.py").write_text("x = 2\n")
         r = self.c.team_sync(a, work, derpy_home=self.d / "a")
-        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/requests/2026-12-08-new-chart-will.md"])
+        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/handoffs/fix.py",
+                                                  "Process/requests/2026-12-08-new-chart-will.md"])
         bodies = [m[2] for m in self.c.inbox(a)]
         self.assertTrue(any("Process/requests/2026-12-08-new-chart-will.md" in b and "ridgeline" in b for b in bodies))
+        self.assertTrue(any("fix.py" in b and "sha256 " + self.c._sha256(root / "Process" / "handoffs" / "fix.py")[:16]
+                            in b and "never run it" in b for b in bodies))
         self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["announced"], [])   # once each
         readme = (root / "README.md").read_text("utf-8")
         self.assertIn("never approval", readme)

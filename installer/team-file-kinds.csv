@@ -1,0 +1,6 @@
+kind,extensions,check,why
+text,md|txt,none,"Notes, posts and handoffs: read them, nothing runs."
+table,csv|json|tsv,none,"Rows and data; DERPYBase reads them through its own gates."
+picture,png|jpg|jpeg|gif|webp|svg|pdf,none,"Screens, charts and documents to look at."
+patch,patch|diff|bundle,hash,"Changes to apply with git: each crossing carries a sha256 receipt, so nobody re-checks hashes by hand."
+code,py|js|mjs|cjs|ts|ps1|psm1|sh|cmd|bat|sql|r|ipynb|toml|yaml|yml|html|css|rs,hash,"Code moving between boxes: it crosses with a sha256 receipt, a changed copy is held in team-quarantine/, and arriving code is read and reviewed, never run, until it is on a branch through the publish queue."

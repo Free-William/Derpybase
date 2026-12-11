@@ -16,6 +16,7 @@ the kernel's gate, so every computer ends with the same store and the same diges
 Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
 """
 import csv
+import hashlib
 import json
 import os
 import platform
@@ -387,6 +388,74 @@ def _migrate(root):
                 c.rename(dest)
 
 
+def _ext(p):
+    return Path(p).suffix.lower().lstrip(".")
+
+
+def file_kinds():
+    """Kinds of file the team folder carries (team-file-kinds.csv): extension -> its row (kind, check, why)."""
+    return {e: r for r in _rows("team-file-kinds.csv") for e in r["extensions"].split("|") if e}
+
+
+def file_kind(p):
+    return file_kinds().get(_ext(p), {})
+
+
+def allowed_exts(r):
+    """A part's agent_files names kinds (code, patch, ...) or bare extensions; .md alone when it names none."""
+    kinds = {}
+    for k in _rows("team-file-kinds.csv"):
+        kinds[k["kind"]] = k["extensions"].split("|")
+    out = set()
+    for name in (r.get("agent_files") or "md").split("|"):
+        out.update(kinds.get(name, [name]))
+    return out
+
+
+def _sha256(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+RECEIPT_COLS = ["when", "box", "path", "sha256", "bytes", "how"]
+
+
+def receipts(cfg, rows, root):
+    """Every receipt any box wrote: path -> set of sha256 seen for it."""
+    r = next((r for r in rows if r["part"] == "receipts"), None)
+    got = {}
+    d = root / r["folder"] if r else None
+    for f in sorted(d.glob("receipts-*.csv")) if d and d.is_dir() else []:
+        try:
+            with open(f, newline="", encoding="utf-8") as fh:
+                for row in csv.DictReader(fh):
+                    got.setdefault(row.get("path", ""), set()).add(row.get("sha256", ""))
+        except (OSError, csv.Error):
+            continue
+    return got
+
+
+def write_receipt(cfg, rows, root, rel, path, how):
+    """One row in this box's own receipts file (Process/receipts/receipts-<box>.csv), so boxes never fight."""
+    r = next((r for r in rows if r["part"] == "receipts"), None)
+    if not r or _keeps_here(r, cfg) != "shared":
+        return None
+    f = root / r["folder"] / r["file_name"].replace("{box}", cfg.get("link_name") or "this-computer")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    row = {"when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "box": cfg.get("link_name") or "this-computer",
+           "path": rel, "sha256": _sha256(path), "bytes": Path(path).stat().st_size, "how": how}
+    new = not f.exists()
+    with open(f, "a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=RECEIPT_COLS, lineterminator="\n")
+        if new:
+            w.writeheader()
+        w.writerow(row)
+    return row
+
+
 def _part_for(rel, rows):
     """Which agent-written part a file in team-out belongs to, by its folder (old names still land)."""
     if len(rel.parts) == 1:
@@ -407,7 +476,7 @@ def _team_out(cfg, rows, src, root, local):
         rel = f.relative_to(src)
         r = _part_for(rel, rows)
         place = _keeps_here(r, cfg) if r else None
-        if not place or f.suffix.lower().lstrip(".") not in (r.get("agent_files") or "md").split("|"):
+        if not place or _ext(f) not in allowed_exts(r):
             continue                                      # only what the rows name (kinds of file too), where it lives
         base = root if place == "shared" else local
         dest = base / r["folder"] / rel.name if r["folder"] else base / rel.name
@@ -420,6 +489,8 @@ def _team_out(cfg, rows, src, root, local):
         shutil.copyfile(f, dest)
         f.unlink()
         moved.append(dest.relative_to(base).as_posix())
+        if place == "shared" and file_kind(dest).get("check") == "hash":
+            write_receipt(cfg, rows, root, moved[-1], dest, "sent")
     return moved
 
 
@@ -492,13 +563,39 @@ def announce_drops(cfg, rows, root, derpy_home, work):
     for r, p, rel in new[:20]:                           # the rest go out next check
         seen.add(rel)
         head = _first_line(p) if p.suffix.lower() in (".md", ".txt") else p.suffix.lstrip(".") + " file"
+        if file_kind(p).get("check") == "hash":
+            head += ", sha256 %s (read and review it, never run it; use it through a branch)" % _sha256(p)[:16]
         say(cfg, derpy_home, "new in the team folder: %s (%s): %s" % (rel, r["part"], head[:200]), work=work)
     seen_p.write_text(json.dumps(sorted(seen)), "utf-8")
     return [rel for _r, _p, rel in new[:20]]
 
 
+def _code_ok(cfg, rows, root, mirror, p, seen):
+    """A patch or code file mirrors only when its sha256 matches a receipt. With no receipt yet (a person dropped
+    it straight into the drive), this box pins the hash it first saw. A copy that no longer matches is held in
+    WORK/team-quarantine/ with a note saying why, and the verified copy in team/ (if any) stays."""
+    rel = p.relative_to(root).as_posix()
+    sha = _sha256(p)
+    known = seen.get(rel)
+    if not known:
+        if write_receipt(cfg, rows, root, rel, p, "first seen"):
+            seen.setdefault(rel, set()).add(sha)
+        return True
+    if sha in known:
+        return True
+    q = mirror.parent / "team-quarantine" / rel
+    q.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(p, q)
+    q.with_name(q.name + ".why.txt").write_text(
+        "Held: %s has sha256 %s, but its receipts in Process/receipts/ say %s. Someone changed it after it crossed. "
+        "Read it, never run it; post a new file if the change is wanted.\n" % (rel, sha, ", ".join(sorted(known))),
+        "utf-8")
+    return False
+
+
 def _team_in(rows, cfg, root, mirror):
     got = 0
+    seen = receipts(cfg, rows, root)
     for r in rows:
         if _keeps_here(r, cfg) != "shared" and not r["keep"].startswith("box:"):
             continue
@@ -514,6 +611,8 @@ def _team_in(rows, cfg, root, mirror):
                 break
             m = mirror / p.relative_to(root)
             if not m.exists() or m.stat().st_mtime < p.stat().st_mtime:
+                if file_kind(p).get("check") == "hash" and not _code_ok(cfg, rows, root, mirror, p, seen):
+                    continue                              # held in team-quarantine/, not mirrored
                 m.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(p, m)
                 got += 1

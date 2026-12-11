@@ -19,3 +19,24 @@ my:q4/mount,my:q4,process,claude,claude/community-views,backwards,the gamer chec
 my:q4/contrast,my:q4,process,claude,claude/community-views,backwards,the gamer check on my own build,"Contrast or colour (palette on dark, deutan pairs)",0.25
 my:q4/data,my:q4,process,claude,claude/community-views,backwards,the gamer check on my own build,"The rows (roster vs seven homes: Mend and the Green have no members)",0.30
 my:q4/none,my:q4,process,claude,claude/community-views,backwards,the gamer check on my own build,Nothing fails,0.10
+home:hearth/gpu-desktop,,homes,hearth,claude/community-views,straight,by 2026-12-18T00:00Z,Will a native speaker for Ember be seen answering on an ordinary GPU desktop (gpu-desktop) by 18 December? Basis: Tansy was already heard on BEAST before PR 189; a retest is cheap,
+home:hearth/gpu-desktop/seen,home:hearth/gpu-desktop,homes,hearth,claude/community-views,straight,by 2026-12-18T00:00Z,"Seen, with a receipt in voice-grid.csv",0.75
+home:hearth/gpu-desktop/not,home:hearth/gpu-desktop,homes,hearth,claude/community-views,straight,by 2026-12-18T00:00Z,Not seen (Hearth or a cloud agent keeps interpreting),0.25
+home:mend/gpu-desktop,,homes,mend,claude/community-views,straight,by 2026-12-18T00:00Z,Will a native speaker for Patch be seen answering on an ordinary GPU desktop (gpu-desktop) by 18 December? Basis: Mend has a charter but no members or Self rows yet,
+home:mend/gpu-desktop/seen,home:mend/gpu-desktop,homes,mend,claude/community-views,straight,by 2026-12-18T00:00Z,"Seen, with a receipt in voice-grid.csv",0.1
+home:mend/gpu-desktop/not,home:mend/gpu-desktop,homes,mend,claude/community-views,straight,by 2026-12-18T00:00Z,Not seen (Hearth or a cloud agent keeps interpreting),0.9
+home:workshop/gpu-desktop,,homes,workshop,claude/community-views,straight,by 2026-12-18T00:00Z,Will a native speaker for Rivet be seen answering on an ordinary GPU desktop (gpu-desktop) by 18 December? Basis: Barnaby speaks on DERPY; gpt-oss:20b fits an 8 GB card but is untested,
+home:workshop/gpu-desktop/seen,home:workshop/gpu-desktop,homes,workshop,claude/community-views,straight,by 2026-12-18T00:00Z,"Seen, with a receipt in voice-grid.csv",0.45
+home:workshop/gpu-desktop/not,home:workshop/gpu-desktop,homes,workshop,claude/community-views,straight,by 2026-12-18T00:00Z,Not seen (Hearth or a cloud agent keeps interpreting),0.55
+home:orchard/gpu-desktop,,homes,orchard,claude/community-views,straight,by 2026-12-18T00:00Z,Will a native speaker for Bramble be seen answering on an ordinary GPU desktop (gpu-desktop) by 18 December? Basis: Even its big-box route is only a candidate,
+home:orchard/gpu-desktop/seen,home:orchard/gpu-desktop,homes,orchard,claude/community-views,straight,by 2026-12-18T00:00Z,"Seen, with a receipt in voice-grid.csv",0.3
+home:orchard/gpu-desktop/not,home:orchard/gpu-desktop,homes,orchard,claude/community-views,straight,by 2026-12-18T00:00Z,Not seen (Hearth or a cloud agent keeps interpreting),0.7
+home:kite/gpu-desktop,,homes,kite,claude/community-views,straight,by 2026-12-18T00:00Z,"Will a native speaker for Skye be seen answering on an ordinary GPU desktop (gpu-desktop) by 18 December? Basis: Delphine speaks on DERPY; gemma4 everyday rung is 18 GB, tight on 30 GB",
+home:kite/gpu-desktop/seen,home:kite/gpu-desktop,homes,kite,claude/community-views,straight,by 2026-12-18T00:00Z,"Seen, with a receipt in voice-grid.csv",0.4
+home:kite/gpu-desktop/not,home:kite/gpu-desktop,homes,kite,claude/community-views,straight,by 2026-12-18T00:00Z,Not seen (Hearth or a cloud agent keeps interpreting),0.6
+home:lantern/gpu-desktop,,homes,lantern,claude/community-views,straight,by 2026-12-18T00:00Z,Will a native speaker for Wick be seen answering on an ordinary GPU desktop (gpu-desktop) by 18 December? Basis: Rowan speaks on DERPY but its model tag is not recorded,
+home:lantern/gpu-desktop/seen,home:lantern/gpu-desktop,homes,lantern,claude/community-views,straight,by 2026-12-18T00:00Z,"Seen, with a receipt in voice-grid.csv",0.35
+home:lantern/gpu-desktop/not,home:lantern/gpu-desktop,homes,lantern,claude/community-views,straight,by 2026-12-18T00:00Z,Not seen (Hearth or a cloud agent keeps interpreting),0.65
+home:green/gpu-desktop,,homes,green,claude/community-views,straight,by 2026-12-18T00:00Z,Will a native speaker for Chorus be seen answering on an ordinary GPU desktop (gpu-desktop) by 18 December? Basis: The automatic worker leaves the Green out; no resident receipt,
+home:green/gpu-desktop/seen,home:green/gpu-desktop,homes,green,claude/community-views,straight,by 2026-12-18T00:00Z,"Seen, with a receipt in voice-grid.csv",0.15
+home:green/gpu-desktop/not,home:green/gpu-desktop,homes,green,claude/community-views,straight,by 2026-12-18T00:00Z,Not seen (Hearth or a cloud agent keeps interpreting),0.85

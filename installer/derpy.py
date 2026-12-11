@@ -28,6 +28,8 @@
   derpy agents --install [APP]            add an agent's command line with its maker's installer (claude, codex, antigravity)
   derpy sandbox [--net] IMAGE [CMD]           run CMD in a throwaway container with only the workspace mounted
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
+  derpy majordomo [status]   recovery: which duty is covered by whom (owner: appoint/pause/resume/reconcile)
+  derpy majordomo witness [--check]   the end-to-end recovery witness on a disposable duty
   derpy voices [on|off]      the five communities' voices: which computer they speak from, and each one's model
   derpy voices --pull        download (with Ollama) the models this computer's voices would use; big downloads
   derpy voices --try COMMUNITY DUTY   one voice's duty now on the latest messages, printed with its seconds, not posted
@@ -1823,6 +1825,8 @@ def link_cli(cmd, argv):
         return 0
     if cmd == "voices":
         return voices_cli(link, cfg, argv)
+    if cmd == "majordomo":
+        return majordomo_cli(link, cfg, argv)
     if cmd == "disconnect":
         link.unschedule()
         for k in ("link_path", "link_writer"):
@@ -1830,6 +1834,79 @@ def link_cli(cmd, argv):
         save_config(cfg)
         ok("this computer no longer keeps in step; the link folder and its history stay where they are")
         return 0
+
+
+OWNER_EVENTS = ("appoint", "pause", "resume", "reconcile", "keep_cover", "reassign")
+
+
+def majordomo_cli(link, cfg, argv):
+    """derpy majordomo: the installed recovery route (modules/majordomo). Owner commands run only here, on the box
+    itself (rows/routes.csv); agents send worker commands with --from or through WORK/majordomo-inbox/."""
+    import time as _t
+    if argv[:1] == ["witness"]:
+        say(link.majordomo_witness(cfg, HOME, WORK, check="--check" in argv))
+        return 0
+    if argv[:1] == ["tick"]:
+        say(json.dumps(link.majordomo_tick(cfg, HOME, WORK), indent=1, default=str))
+        return 0
+    M, md = link.majordomo_open(cfg, HOME)
+    try:
+        if not argv or argv[0] == "status":
+            for d in md.duties():
+                say("  {o}%-24s{x} %-9s lead %-12s holder %-12s gen %d cp %d" % (
+                    d["duty"], d["state"], d["lead"], d["holder"] or "-", d["gen"], d["cp"]))
+                say("  {d}%s{x}" % md.display(d))
+            if not md.duties():
+                note("no Majordomo duties on this computer: derpy majordomo appoint DUTY LEAD [--class review]")
+            age = md.supervision_age()
+            if age is not None and age > 900:
+                note("the monitor last ran %d minutes ago: is the five-minute check running?" % (age // 60))
+            return 0
+        sender, cmd_id, kw = "owner", None, {}
+        args, it = [], iter(argv)
+        for a in it:
+            if a in ("--from", "--id", "--class", "--brief"):
+                v = next(it, "")
+                if a == "--from":
+                    sender = v
+                elif a == "--id":
+                    cmd_id = v
+                else:
+                    kw[{"--class": "task_class", "--brief": "brief"}[a]] = v
+            else:
+                args.append(a)
+        if len(args) < 2:
+            raise SystemExit("derpy majordomo [--from APP] [--id ID] EVENT DUTY [LEAD | key=value ...]  "
+                             "(events: modules/majordomo/rows/transitions.csv)")
+        ev, duty, rest = args[0], args[1], args[2:]
+        for r in rest:
+            if "=" in r:
+                k, v = r.split("=", 1)
+                kw[k] = v
+            elif ev in ("appoint", "reassign"):
+                kw["lead"] = r
+            elif ev == "reconcile" and r in ("happened", "not_happened"):
+                kw["happened"] = r
+            elif ev == "reconcile":
+                kw["evidence_sha256"] = r
+        role = "owner" if sender == "owner" else "worker"
+        if role == "owner" and ev not in OWNER_EVENTS:
+            raise SystemExit("%s is an agent's command: add --from APP" % ev)
+        if role == "worker" and ev in OWNER_EVENTS:
+            raise SystemExit("%s is the person's command (team rule T10): run it without --from" % ev)
+        d = md.duty(duty)
+        if role == "worker" and d and "ticket" not in kw:
+            kw["ticket"] = str(d["gen"])
+        cmd = dict(kw, sender=sender, duty=duty, event=ev, cmd_id=cmd_id or "%s-%s-%d" % (sender, ev, _t.time_ns()))
+        try:
+            r = md.apply(cmd, role)
+        except M.Refused as e:
+            raise SystemExit("refused: %s" % e.code)
+        ok("%s %s: %s%s" % (ev, duty, r["outcome"], " (retry: original receipt)" if r.get("duplicate") else ""))
+        say("  {d}%s{x}" % r["notice"])
+        return 0
+    finally:
+        md.close()
 
 
 def voices_cli(link, cfg, argv):
@@ -1939,7 +2016,7 @@ def main(argv=None):
         return publish_cli(argv)
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices"):
+    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):
         return link_cli(cmd, argv)
     if cmd == "setup":
         setup()

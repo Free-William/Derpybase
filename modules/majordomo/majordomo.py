@@ -69,6 +69,7 @@ CHECKS = {
     "lead_named": lambda d, cmd, ctx: bool(cmd.get("lead")),
     "holder": lambda d, cmd, ctx: cmd["sender"] == d["holder"],
     "cp_next": _cp_next,
+    "cp_not_back": lambda d, cmd, ctx: int(cmd.get("cp", d["cp"] or 0)) >= (d["cp"] or 0),
     "candidate": lambda d, cmd, ctx: bool(cmd.get("to")) and cmd["to"] not in json.loads(d["blocked"] or "[]"),
     "evidence": lambda d, cmd, ctx: bool(re.fullmatch(r"[0-9a-f]{64}", cmd.get("evidence_sha256", "")))
     and cmd.get("happened") in ("happened", "not_happened"),
@@ -85,8 +86,9 @@ class Majordomo:
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         self.T = {}
-        for r in rows("transitions.csv"):
-            self.T.setdefault(r["event"], r)
+        for r in rows("transitions.csv"):                 # one row per (event, role): a role may be fenced harder
+            for role in r["roles"].split("|"):
+                self.T.setdefault((r["event"], role), r)
         self.N = table("notices.csv", "notice")
         self.kinds = table("duty-kinds.csv", "task_class")
 
@@ -121,11 +123,12 @@ class Majordomo:
         for k in ("sender", "duty", "cmd_id", "event"):
             if not cmd.get(k):
                 raise Refused("missing_" + k, 400)
-        t = self.T.get(cmd["event"])
+        t = self.T.get((cmd["event"], role))
         if not t:
-            raise Refused("unknown_event", 400)
-        if role not in t["roles"].split("|"):
-            raise Refused("%s_only" % t["roles"].replace("|", "_or_"), 403)
+            roles = sorted(r for (e, r) in self.T if e == cmd["event"])
+            if not roles:
+                raise Refused("unknown_event", 400)
+            raise Refused("%s_only" % "_or_".join(roles), 403)
         payload = canon({k: v for k, v in cmd.items() if k != "cmd_id"})
         now = now if now is not None else self.clock()
         db = self.db
@@ -178,7 +181,7 @@ class Majordomo:
             d["state"] = t["to"]
         info = {}
         if ev in ("appoint", "reassign"):
-            d.update(lead=cmd["lead"], holder=cmd["lead"], blocked="[]", since=now, last_cp_at=now,
+            d.update(lead=cmd["lead"], holder=cmd["lead"], blocked="[]", since=now, last_cp_at=now, last_verified="",
                      task_class=cmd.get("task_class", d["task_class"]))
             if cmd.get("brief"):
                 d["brief"] = cmd["brief"]
@@ -194,7 +197,8 @@ class Majordomo:
             ex = json.loads(d["exhausted"] or "{}")
             if cmd.get("reason") == "exhausted" and cmd.get("allowance"):
                 ex[cmd["allowance"]] = cmd.get("reset", "unknown")
-            d.update(exhausted=json.dumps(ex), reason=cmd.get("reason", "disconnect"), holder="", since=now)
+            d.update(exhausted=json.dumps(ex), reason=cmd.get("reason", "disconnect"), holder="", since=now,
+                     last_verified="")                 # a lost holder's progress never shows as current
             info["old"] = old_holder or cmd.get("old", "")
         elif ev == "offer":
             d.update(holder=cmd["to"], since=now)
@@ -225,6 +229,11 @@ class Majordomo:
             info["why"] = cmd.get("why", "")
         elif ev == "available":
             d["cooled_at"] = d["cooled_at"] or 0
+        elif ev == "keep_cover":
+            lead_allowance = {r["app"]: r["allowance"] for r in rows("candidates.csv")}.get(d["lead"])
+            d["exhausted"] = json.dumps({k: v for k, v in json.loads(d["exhausted"] or "{}").items()
+                                         if k != lead_allowance})
+            d["cooled_at"] = now + int(self.kind(d)["cooldown_s"])
         elif ev == "handback":
             d.update(holder=d["lead"], since=now, last_cp_at=now, blocked="[]")
         if ev in ("lost", "offer", "handback", "appoint", "reassign"):
@@ -239,6 +248,8 @@ class Majordomo:
             d["last"] = text
             if t["outcome"] == "verified_progress":
                 d["last_verified"] = text
+            if d["paused"] or d["risk"]:                 # what goes out carries the pause/risk overlay too
+                text = self.display(d)
             self.db.execute("insert into notice(at,duty,kind,attention,banner,text,delivered,route) "
                             "values(?,?,?,?,?,?,?,?)", (now, d["duty"], t["notice"], n["attention"] == "yes",
                                                         n["banner"] == "yes", "[%s] %s" % (mode, text), None, ""))
@@ -310,7 +321,8 @@ class Majordomo:
             sig = signals.get(d["holder"]) if d["holder"] else None
             ex = json.loads(d["exhausted"] or "{}")
             back = [a for a, reset in ex.items() if _passed(reset, now)]
-            if forced == "available" or (d["state"] == "covering" and allowance.get(d["lead"]) in back):
+            if forced == "available" or (d["state"] == "covering" and allowance.get(d["lead"]) in back
+                                         and now >= (d["cooled_at"] or 0)):
                 if d["state"] == "covering":
                     go(d, "available", "SIMULATED" if forced else "LIVE", lead=d["lead"])
                     continue

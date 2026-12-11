@@ -307,23 +307,26 @@ def majordomo_deliver(cfg, derpy_home, work, md, M, now=None):
     took it (a message id). Offline, they stay queued in order; more than five waiting go as one catch-up."""
     q = md.outbox()
     sent = 0
-    if len(q) > 5:
-        text = "Majordomo catch-up (%d notices while the link was out): " % len(q) + " | ".join(
-            n["text"] for n in q if n["attention"]) [:1500]
-        q = [dict(q[-1], text=text, _ids=[n["id"] for n in q])]
     newest = {}
-    for n in md.outbox():
-        if n["kind"] == "offered":
-            newest[n["duty"]] = n["id"]
+    for n in q:
+        if n["kind"] in ("offered", "handback_offered"):
+            newest[(n["duty"], n["kind"])] = n["id"]
+    live = lambda n: newest.get((n["duty"], n["kind"])) == n["id"]
+    if len(q) > 5:                       # one catch-up, but a live offer or handback still goes on its own
+        rest = [n for n in q if not live(n)]
+        text = "Majordomo catch-up (%d notices while the link was out): " % len(q) + " | ".join(
+            n["text"] for n in rest if n["attention"])[:1500]
+        q = ([dict(rest[-1], text=text, kind="catch-up", _ids=[n["id"] for n in rest])] if rest else []) + \
+            [n for n in q if live(n)]
     for n in q:
         d = md.duty(n["duty"]) or {}
         body = n["text"]
-        if n["kind"] == "offered" and d.get("state") == "offered" and newest.get(n["duty"]) == n["id"]:
+        if n["kind"] == "offered" and d.get("state") == "offered" and live(n):
             body = M.offer_text(d, cfg.get("link_name", "")) + " " + body
-        elif n["kind"] == "handback_offered" and d.get("lead"):
+        elif n["kind"] == "handback_offered" and d.get("state") == "returning" and live(n):
             body = ("@%s duty %s is ready to hand back: send {\"from\":\"%s\",\"duty\":\"%s\",\"event\":"
-                    "\"handback\",\"cmd_id\":\"handback-%d\"} to the majordomo inbox. " % (
-                        d["lead"], d["duty"], d["lead"], d["duty"], d["gen"])) + body
+                    "\"handback\",\"ticket\":\"%d\",\"cmd_id\":\"handback-%d\"} to the majordomo inbox. " % (
+                        d["lead"], d["duty"], d["lead"], d["duty"], d["gen"], d["gen"])) + body
         try:
             mid = say(cfg, derpy_home, "Majordomo: " + body, work=work, now=now)
         except OSError:
@@ -421,8 +424,8 @@ def majordomo_witness(cfg, derpy_home, work, check=False, now=None):
         d = md.duty(duty)
         log.append({"step": 9, "mode": "SIMULATED", "result": d["state"], "expect": "returning",
                     "shown": md.display(d)})
-        step(10, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="handback",
-                                                    cmd_id="w-handback"), "worker"), "active")
+        step(10, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="handback", cmd_id="w-handback",
+                                                    ticket=str(md.duty(duty)["gen"])), "worker"), "active")
         notices = md.db.execute("select kind, text, delivered, route from notice where duty=? order by id",
                                 (duty,)).fetchall()
         report = ["# Majordomo witness on %s" % md.box, "",

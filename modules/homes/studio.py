@@ -4,14 +4,14 @@ python studio.py build    write homes.json (what Studio embeds) and print the ch
 python studio.py check    the checks only; exits 1 on an error
 
 Everything the view draws is a row: the homes, members, companions, palette, voice grid and archetypes come from
-../rows (PR 79, PR 183, PR 194); the workspace, panels, tools and rule (kit.csv), lenses, routes and the probability
+modules/switchboard/communities/rows (PR 79, PR 183, PR 194); the workspace, panels, tools and rule (kit.csv), lenses, routes and the probability
 tree (futures.csv, seals.csv, outcomes.csv, reuses.csv) are here. The one thing code does that rows can't is fold:
 the route for each home on each computer (first routes.csv row whose condition holds) and the forecast scores.
 """
 import csv, hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROWS, COMM = os.path.join(HERE, 'rows'), os.path.join(HERE, '..', 'rows')
+ROWS, COMM = os.path.join(HERE, 'rows'), os.path.join(HERE, '..', 'switchboard', 'communities', 'rows')
 rd = lambda d, n: list(csv.DictReader(open(os.path.join(d, n + '.csv'), newline='', encoding='utf-8')))
 
 

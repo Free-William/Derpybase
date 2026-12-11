@@ -1,0 +1,7 @@
+tool,title,icon,kind,group,about
+va-lens,Lens,◎,select,village-atlas,"Switch main view: Constellation map, 7x4 Box Matrix, Roster & Workflows, or Probability Tree"
+va-profile,Box profile,▤,select,village-atlas,"Simulate machine capacity (DERPY big, BEAST gpu-desktop, small-cpu, or one-cloud) to see native vs interpreted homes"
+va-tier,Agent filter,◈,select,village-atlas,"Filter agents by everyone, local residents only, free agents, companions, or ship-lane only"
+va-tree-src,Tree track,⎇,select,village-atlas,"Switch Probability Tree between Team Communities futures and this build's own sealed process forecasts"
+va-focus-gaps,Spot gaps,⚑,toggle,village-atlas,"Highlight homes with honest gaps (Mend 0 members/Self, Green no speaker receipt, Orchard candidate route)"
+va-reset,Clear focus,↺,action,village-atlas,"Return to all seven homes and reset filters"

@@ -1,0 +1,6 @@
+panel,title,area,shown,order,about
+atlas-canvas,Village Atlas,main,1,1,"Interactive 7-home constellation, 7x4 voice coverage matrix, roster & workflows, and branching probability tree"
+homes-rail,Seven Homes & Search,left,1,2,"Jump to any home, spot honest coverage gaps at a glance, and filter across all residents, companions, and forecasts"
+inspector,Home & Agent Inspector,dock,1,3,"Grounded dossier: Self rubric, workflow checks, Hearth interpreting boundary, C15 archetypes, and packet preview"
+futures,Futures Ledger & Scorer,dock,1,4,"Sealed forecasts, linked trials, hindsight reuses, live Brier SSE scoring, and branch composer"
+rows-xray,Rows & Rules Behind This,dock,1,5,"Every CSV table, deutan palette contrast receipt, and active ADAPT rule powering this workspace"

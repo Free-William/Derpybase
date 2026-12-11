@@ -1,0 +1,5 @@
+view,order,title,icon,shortcut,summary
+constellation,1,Constellation,✦,1,"Spatial 7-home map around The Green with animated interpreting & workflow bridges, orbiting members, and gap markers"
+matrix,2,Voice & Box Matrix,▦,2,"7 homes x 4 machine profiles (small-cpu, gpu-desktop, big, one-cloud) showing receipts and Hearth/cloud interpreting fallbacks"
+roster,3,Roster & Workflows,☰,3,"Every resident, free agent, companion, and numbered workflow step with checks and known-bad inputs"
+tree,4,Probability Tree,⎇,4,"Branching sealed forecasts, separate linked trials, hindsight reuses, and interactive Brier SSE scorer"

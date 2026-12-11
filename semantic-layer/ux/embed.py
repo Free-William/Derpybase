@@ -56,6 +56,9 @@ def adapt_js(page):
     # on which computer, and a probability tree of sealed forecasts, as one more card in "Start from a source".
     HV = os.path.join('..', '..', 'modules', 'homes')
     library += '\n;window.HOMES=' + read(os.path.join(HV, 'homes.json')).replace('</', '<\\/') + ';\n' + read(os.path.join(HV, 'studio.js'))
+    # Communities & Futures Atlas (Antigravity on DERPY's blind version, fork:community-view/antigravity-derpy)
+    AT = os.path.join('..', '..', 'modules', 'switchboard', 'communities', 'atlas')
+    library += '\n;window.COMM_ATLAS=' + read(os.path.join(AT, 'atlas.json')).replace('</', '<\\/') + ';\n' + read(os.path.join(AT, 'atlas_core.js')) + '\n' + read(os.path.join(AT, 'studio.js'))
     return ('window.ADAPT_ROWS=' + js(rows, ensure_ascii=False) + ';window.ADAPT_FLOOR=' + json.dumps(floor) + ';\n'
             + script('\n'.join(read(os.path.join('adapt', f)) for f in ('adapt.js', 'canvas.js', 'source.js')) + '\n' + library))
 

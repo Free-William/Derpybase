@@ -1,0 +1,4 @@
+rule,when,op,tools,place,weight,reason
+R-VA-BASE,community_atlas>=1,add,va-lens|va-profile|va-tier,strip,4,"You opened the Village Dispatch & Futures Atlas, so lens, box profile simulator, and agent filter belong on the strip"
+R-VA-TREE,active_lens=tree,add,va-tree-src,strip,3,"Viewing the Probability Tree lens, so the tree track switcher (Communities vs Build Process) applies"
+R-VA-GAP,has_gaps>=1&active_lens=constellation,add,va-focus-gaps,strip,2,"Two homes have open speaker gaps and Mend has no members yet, so the gap spotlight helps verify honest state"

@@ -1,0 +1,15 @@
+family,key,label,light,dark,shape,stroke_dash,cx,cy,note
+home,hearth,Ember (Hearth),#9a3412,#c2410c,flame,,220,145,"From palette.csv: deeper rust for deutan separation (CR 7.31 on white)"
+home,kite,Skye (Kite),#0284c7,#0ea5e9,kite,,520,115,"From palette.csv: deeper sky blue on light pages (CR 4.10 on white)"
+home,lantern,Wick (Lantern),#d97706,#d97706,lantern,,760,210,"From palette.csv: amber; paired with dark ink on light badges"
+home,orchard,Bramble (Orchard),#e11d48,#e11d48,sprout,,750,425,"From palette.csv: crimson rose (CR 4.70 on white)"
+home,workshop,Rivet (Workshop),#64748b,#64748b,anvil,,490,485,"From palette.csv: cool slate (CR 4.76 on white)"
+home,mend,Patch (Mend),#0f766e,#2dd4bf,knot,6 3,190,385,"Added 7th home colour: deep teal (CR 5.47 light / 9.59 dark; deutan min dist 0.132 vs palette)"
+home,green,Chorus (The Green),#a16207,#eab308,ring,4 2,485,295,"From palette.csv: darker olive-gold on light (CR 4.92), bright gold on dark"
+kind,resident,Resident (local),#0f766e,#2dd4bf,circle,,,,Local open-model resident living on-box or queued to install
+kind,free-agent,Free agent (cloud),#6d28d9,#a78bfa,diamond,,,,Cloud specialist invited into a home's workflow
+kind,companion,Companion (tool),#0369a1,#38bdf8,hexagon,,,,Deterministic code or ledger companion supporting a home
+state,native-seen,Native speaker seen,#15803d,#4ade80,check,,0,0,"Verified native receipt on this hardware profile"
+state,candidate,Candidate route,#b45309,#fbbf24,half,4 2,0,0,"Earlier reply exists, normal route not verified yet"
+state,open,Open / Hearth interprets,#9a3412,#fb923c,dashed,6 3,0,0,"No verified native speaker on this profile; Hearth or one-cloud interprets with attribution"
+state,gap-empty,Charter only (0 members),#b91c1c,#f87171,hollow,3 3,0,0,"Home has a charter question but zero roster members and zero Self rows"

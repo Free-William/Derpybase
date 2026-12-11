@@ -8,6 +8,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 - [Everything in one file](DERPYBASE-ALL-IN-ONE.md): generated from the repository files, with a digest for each source
 - [The essentials in one file](DERPYBASE-ESSENTIALS.md): the core, without the healthcare detail and the full spec
 - [AGENTS](AGENTS.md): guidance for AI assistants
+- [Process log](modules/process-log/PROCESS.md): every change to how agents work, numbered; read it from the last number you saw
 - [DERPYBase in brief](DERPYBASE-IN-BRIEF.md): the shape, the rules, the pilot rule, habits to avoid
 - [README](README.md): overview and where to start
 - [STATUS](STATUS.md): what exists and what has actually run

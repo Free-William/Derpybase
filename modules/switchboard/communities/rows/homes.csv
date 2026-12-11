@@ -1,0 +1,8 @@
+home,home_name,question,keeps,source
+hearth,Ember,Who needs to know or do what?,"Majordomo, admin and liaison skills, faithful briefings, handoffs, attention preferences as reusable patterns; Hearth can speak for others with attribution",WD-20261210-seven
+mend,Patch,Does meaning survive the journey?,"Architect-curators working with Savant, data relationships, provenance, reversible transformations, cases where context disappeared",WD-20261210-seven
+workshop,Rivet,"Can we build, test and maintain it simply?","Small reusable modules, interfaces, tests, benchmarks and lessons from repairs",WD-20261210-seven
+orchard,Bramble,What else might explain this or be worth trying?,"Research methods, competing hypotheses, exploration trees, informative failures and useful play",WD-20261210-seven
+kite,Skye,"What can people see, understand and do?","Art, graphics, motion, video, accessible interactive views and critiques; the visualization is the interface",WD-20261210-seven
+lantern,Wick,"Is it precise, supported and reproducible?","Tally, reconciliation tools, evidence checks, counterexamples and known correct results",WD-20261210-seven
+green,Chorus,"Where do our voices agree, differ or leave gaps?","Cross-community comparisons, minority views, joint decisions and ways to combine perspectives; the Listener keeps the right to pass",WD-20261210-seven

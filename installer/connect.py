@@ -261,7 +261,198 @@ def tick(cfg, derpy_home, work=None, now=None):
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
+        out["majordomo"] = majordomo_tick(cfg, derpy_home, work, now=now)
     return out
+
+
+def majordomo_mod():
+    """Majordomo's rows and logic live in modules/majordomo (the installed recovery route)."""
+    p = str(REPO / "modules" / "majordomo")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import majordomo
+    return majordomo
+
+
+def majordomo_open(cfg, derpy_home):
+    M = majordomo_mod()
+    return M, M.Majordomo(Path(derpy_home) / "majordomo.db", box=cfg.get("link_name") or "this-computer")
+
+
+def majordomo_tick(cfg, derpy_home, work, now=None, inject=None, deliver=True):
+    """The monitor's pass, inside the five-minute check (outside every agent, so it survives any agent's loss):
+    apply the agents' inbox commands, read capacity signals from their wake logs, detect, offer, fall back,
+    then deliver queued notices on the link in order and rewrite the banner. A duty-free box does nothing.
+    Returns {"inbox": n, "made": [...], "sent": n, "queued": n}."""
+    M, md = majordomo_open(cfg, derpy_home)
+    try:
+        if not md.duties() and not (Path(work) / "majordomo-inbox").is_dir():
+            return {}
+        t = now if now is not None else time.time()
+        since = t - 3600 if md.supervision_age(t) is None else t - md.supervision_age(t)
+        enabled = list(cfg.get("wake_apps") or [])
+        res = {"inbox": len(M.read_inbox(md, Path(work) / "majordomo-inbox"))}
+        res["made"] = md.tick(enabled, set(cfg.get("wake_off") or []),
+                              M.read_signals(derpy_home, enabled, since), now=t, inject=inject)
+        res.update(majordomo_deliver(cfg, derpy_home, work, md, M, now=t) if deliver else {})
+        majordomo_banner(md, derpy_home)
+        return res
+    finally:
+        md.close()
+
+
+def majordomo_deliver(cfg, derpy_home, work, md, M, now=None):
+    """Queued notices go on the link oldest first, one per meaningful transition; an offer also carries the
+    @-addressed brief that wakes the offered agent for real. A notice counts as delivered only when the link
+    took it (a message id). Offline, they stay queued in order; more than five waiting go as one catch-up."""
+    q = md.outbox()
+    sent = 0
+    if len(q) > 5:
+        text = "Majordomo catch-up (%d notices while the link was out): " % len(q) + " | ".join(
+            n["text"] for n in q if n["attention"]) [:1500]
+        q = [dict(q[-1], text=text, _ids=[n["id"] for n in q])]
+    newest = {}
+    for n in md.outbox():
+        if n["kind"] == "offered":
+            newest[n["duty"]] = n["id"]
+    for n in q:
+        d = md.duty(n["duty"]) or {}
+        body = n["text"]
+        if n["kind"] == "offered" and d.get("state") == "offered" and newest.get(n["duty"]) == n["id"]:
+            body = M.offer_text(d, cfg.get("link_name", "")) + " " + body
+        elif n["kind"] == "handback_offered" and d.get("lead"):
+            body = ("@%s duty %s is ready to hand back: send {\"from\":\"%s\",\"duty\":\"%s\",\"event\":"
+                    "\"handback\",\"cmd_id\":\"handback-%d\"} to the majordomo inbox. " % (
+                        d["lead"], d["duty"], d["lead"], d["duty"], d["gen"])) + body
+        try:
+            mid = say(cfg, derpy_home, "Majordomo: " + body, work=work, now=now)
+        except OSError:
+            mid = None
+        if not mid:
+            break
+        for i in n.get("_ids") or [n["id"]]:
+            md.delivered(i, "link " + mid)
+        sent += 1
+    return {"sent": sent, "queued": len(md.outbox())}
+
+
+def majordomo_witness(cfg, derpy_home, work, check=False, now=None):
+    """The end-to-end witness (modules/majordomo/rows/witness.csv) on a disposable duty. The first call runs
+    steps 1-7 and posts a real @-addressed offer, which wakes the fallback agent; `--check` later looks for that
+    agent's verified progress (step 8), then runs the handback (9-10) and writes the report into
+    team-out/Discussions. Every step is labelled SIMULATED, LIVE, LIVE-HOST or LIVE-AGENT. Returns the report."""
+    M, md = majordomo_open(cfg, derpy_home)
+    t = now if now is not None else time.time()
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    log = []
+    try:
+        meta = md.db.execute("select v from meta where k='witness'").fetchone()
+        w = json.loads(meta["v"]) if meta else None
+
+        def step(n, mode, fn, expect):
+            try:
+                r = fn()
+                got = r.get("notice", "") if isinstance(r, dict) else str(r)
+                ok = (r.get("state") if isinstance(r, dict) else "") or "done"
+            except M.Refused as e:
+                got, ok = "refused: %s" % e.code, "rejected"
+            log.append({"step": n, "mode": mode, "result": ok, "expect": expect, "shown": got})
+            return ok
+
+        def save():
+            md.db.execute("insert or replace into meta values('witness', ?)", (json.dumps(w),))
+
+        if not check:
+            duty = "witness-" + time.strftime("%Y%m%d-%H%M", time.gmtime(t))
+            w = {"duty": duty, "started": stamp, "log": []}
+            O = lambda ev, **k: md.apply(dict(k, sender="owner", duty=duty, event=ev, cmd_id="w-%s" % ev), "owner")
+            step(1, "LIVE-HOST", lambda: O("appoint", lead="claude", task_class="witness-chore",
+                                          brief="harmless chore: write step-N.txt into WORK/majordomo-witness"), "active")
+            g = md.duty(duty)["gen"]
+            step(2, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="checkpoint", cmd_id="w-cp1",
+                                                       ticket=str(g), cp="1", next_step="write step-2.txt in "
+                                                       "WORK/majordomo-witness"), "worker"), "active")
+            step(3, "SIMULATED", lambda: md.apply(dict(sender="monitor:" + md.box, duty=duty, event="lost",
+                                                       cmd_id="w-lost", reason="exhausted",
+                                                       allowance="claude-weekly"), "monitor", "SIMULATED"), "waiting")
+            md.close()
+            r = majordomo_tick(cfg, derpy_home, work, now=t, deliver=False)
+            M, md = majordomo_open(cfg, derpy_home)
+            d = md.duty(duty)
+            log.append({"step": 4, "mode": "LIVE", "result": d["state"], "expect": "offered",
+                        "shown": md.display(d) + " made=%s" % [x.get("outcome") or x.get("refused") for x in r.get("made", [])]})
+            w["first_alternate"] = d["holder"]
+            md.close()
+            majordomo_tick(cfg, derpy_home, work, now=t + 1, inject={duty: "expired"}, deliver=False)
+            M, md = majordomo_open(cfg, derpy_home)
+            d = md.duty(duty)
+            log.append({"step": 5, "mode": "SIMULATED", "result": d["state"], "expect": "waiting",
+                        "shown": md.display(d)})
+            md.close()
+            majordomo_tick(cfg, derpy_home, work, now=t + 2)
+            M, md = majordomo_open(cfg, derpy_home)
+            d = md.duty(duty)
+            w["fallback"] = d["holder"]
+            log.append({"step": 6, "mode": "LIVE", "result": d["state"], "expect": "offered",
+                        "shown": md.display(d) + " (real @%s offer posted on the link)" % d["holder"]})
+            step(7, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="checkpoint",
+                                                       cmd_id="w-cp-late", ticket=str(g), cp="1"), "worker"),
+                 "rejected")
+            w["log"] = log
+            save()
+            return "witness started on %s: duty %s offered to %s after %s was lost. Run `derpy majordomo witness " \
+                   "--check` once %s has answered (within a few checks)." % (md.box, duty, w["fallback"],
+                                                                           w["first_alternate"], w["fallback"])
+        if not w:
+            return "no witness running: derpy majordomo witness"
+        duty, log = w["duty"], w["log"]
+        d = md.duty(duty)
+        prog = md.db.execute("select sender, mode, at from event where duty=? and event='progress' and "
+                             "outcome='verified_progress' order by id", (duty,)).fetchall()
+        if not prog:
+            return "waiting for %s: duty %s is %s (%s). Check WORK/majordomo-inbox/refused/ for refused files." % (
+                w["fallback"], duty, d["state"], md.display(d))
+        if not any(x["step"] == 8 for x in log):
+            log.append({"step": 8, "mode": "LIVE-AGENT", "result": d["state"], "expect": "covering",
+                        "shown": "%s reported progress cp=%d (%s)" % (prog[0]["sender"], d["cp"], md.display(d))})
+        md.close()
+        majordomo_tick(cfg, derpy_home, work, now=max(t, d["cooled_at"] or 0), inject={duty: "available"})
+        M, md = majordomo_open(cfg, derpy_home)
+        d = md.duty(duty)
+        log.append({"step": 9, "mode": "SIMULATED", "result": d["state"], "expect": "returning",
+                    "shown": md.display(d)})
+        step(10, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="handback",
+                                                    cmd_id="w-handback"), "worker"), "active")
+        notices = md.db.execute("select kind, text, delivered, route from notice where duty=? order by id",
+                                (duty,)).fetchall()
+        report = ["# Majordomo witness on %s" % md.box, "",
+                  "%s, duty `%s` (disposable). Started %s, checked %s. Modes: SIMULATED = injected fault; LIVE = "
+                  "the installed monitor in the five-minute check; LIVE-HOST = `derpy majordomo` on the box standing in "
+                  "for the named role; LIVE-AGENT = a real agent woken by the real offer." % (
+                      md.box, duty, w["started"], stamp), "",
+                  "| Step | Mode | Result | Expected | Shown |", "|---:|---|---|---|---|"]
+        report += ["| %s | %s | %s | %s | %s |" % (x["step"], x["mode"], x["result"], x["expect"],
+                                                   x["shown"].replace("|", "/")) for x in log]
+        report += ["", "## Notices and delivery receipts", ""]
+        report += ["- %s: %s (delivered: %s)" % (n["kind"], n["text"], n["route"] or "not yet") for n in notices]
+        text = "\n".join(report) + "\n"
+        out = Path(work) / "team-out" / "Discussions" / ("%s-majordomo-witness-%s.md" % (stamp[:10], md.box))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, "utf-8")
+        w["log"] = log
+        save()
+        return text
+    finally:
+        md.close()
+
+
+def majordomo_banner(md, derpy_home):
+    """HOME/majordomo-banner.md, copied into the team folder (Process/majordomo) by the team sync, so Console,
+    Pocket and anyone reading the folder see the same persistent banner."""
+    lines = md.banner()
+    text = "# Majordomo on %s\n\n%s\n" % (md.box, "\n".join(lines) if lines else "Nothing needs attention: every "
+                                                                              "duty is with its designated lead.")
+    (Path(derpy_home) / "majordomo-banner.md").write_text(text, "utf-8")
 
 
 def update_wish(cfg, writers=None):
@@ -345,6 +536,8 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
             (root / "README.md").write_text(readme, "utf-8")
         res["out"] = _team_out(cfg, rows, src, root, local)
         res["wakes"] = _team_wakes(cfg, rows, root, local, derpy_home)
+        res["majordomo"] = _team_wakes(cfg, rows, root, local, derpy_home, part="majordomo",
+                                       src_name="majordomo-banner.md")
         if not linked or writes_team_talk(cfg):
             res["made"] = _team_made(cfg, rows, root, local, work)
             if linked and derpy_home:
@@ -356,17 +549,18 @@ def team_sync(cfg, work, cap_mb=None, derpy_home=None):
     return res
 
 
-def _team_wakes(cfg, rows, root, local, derpy_home):
-    """Each box copies its own wake log into the wakes part (its file only, so boxes never fight over one)."""
-    r = next((r for r in rows if r["part"] == "wakes"), None)
-    src = Path(derpy_home) / "wake-log.csv" if derpy_home else None
+def _team_wakes(cfg, rows, root, local, derpy_home, part="wakes", src_name="wake-log.csv"):
+    """Each box copies its own file into a part written by each box (its file only, so boxes never fight over
+    one): the wake log into wakes, the Majordomo banner into majordomo."""
+    r = next((r for r in rows if r["part"] == part), None)
+    src = Path(derpy_home) / src_name if derpy_home else None
     place = _keeps_here(r, cfg) if r else None
     if not (place and src and src.exists()):
         return None
     dest = (root if place == "shared" else local) / r["folder"] / r["file_name"].replace(
         "{box}", cfg.get("link_name") or "this-computer")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if not dest.exists() or dest.stat().st_size != src.stat().st_size:
+    if not dest.exists() or dest.read_bytes() != src.read_bytes():
         shutil.copyfile(src, dest)
     return str(dest)
 

@@ -137,6 +137,35 @@ class TellApart(unittest.TestCase):
                                                                       encoding="utf-8").read())
 
 
+class Archetypes(unittest.TestCase):
+    def test_two_homes_never_share_an_archetype(self):
+        self.assertTrue(any("blur" in f[2] for f in I.check(edit(lambda d: [
+            a.update(value="Bard (Grace & Codex)") for a in d["archetypes"]
+            if a["home"] == "green" and a["kind"] == "class"]))))
+
+    def test_only_a_member_of_the_home_chooses(self):
+        def f(d):
+            a = next(a for a in d["archetypes"] if a["home"] == "workshop" and a["kind"] == "class")
+            a.update(status="chosen", who="tansy")
+        self.assertTrue(any("own members" in x[2] for x in I.check(edit(f))))
+        d = edit(lambda d: next(a for a in d["archetypes"] if a["home"] == "workshop" and a["kind"] == "class")
+                 .update(status="chosen", who="barnaby"))
+        self.assertEqual(I.check(d), [])
+
+    def test_every_home_has_one_in_an_active_system(self):
+        self.assertIn("C15 mend/daggerheart", rules(edit(lambda d: d.update(
+            archetypes=[a for a in d["archetypes"] if a["home"] != "mend"]))))
+
+    def test_play_needs_a_receipt(self):
+        self.assertTrue(any("receipt" in f[2] for f in I.check(edit(lambda d: [
+            a.update(source=" ") for a in d["archetypes"] if a["status"] == "observed"]))))
+
+    def test_only_what_play_showed_reaches_the_prompt(self):
+        p = I.packet(D, "workshop")
+        self.assertIn("Taps the brass bell twice", p)
+        self.assertNotIn("Guardian", p)      # a proposal is coach material
+
+
 class Grid(unittest.TestCase):
     def test_gaps_show(self):
         cells = {(h, p): s for h, p, s, _w in I.grid(D)}

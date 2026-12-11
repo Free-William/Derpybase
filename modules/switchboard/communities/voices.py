@@ -52,7 +52,8 @@ def load(root=ROWS):
             # Hearth interprets for a home with no speaker here (interpret.py)
             "homes": read("homes.csv", root), "profiles": read("profiles.csv", root),
             "interpreting": read("interpreting.csv", root), "grid": read("voice-grid.csv", root),
-            "tellapart": read("tell-apart.csv", root)}
+            "tellapart": read("tell-apart.csv", root), "systems": read("game-systems.csv", root),
+            "archetypes": read("archetypes.csv", root)}
 
 
 def speakers(d):

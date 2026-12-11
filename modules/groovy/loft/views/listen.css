@@ -1,6 +1,6 @@
 /* Groovy, by ear: the shelf of songs to hear and rebuild */
 .ls-shelf{margin:10px 10px 0;display:flex;flex-direction:column;gap:6px}.ls-shelf > b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
-.ls-row{display:flex;align-items:center;gap:8px}.ls-what{display:flex;flex-direction:column;min-width:0;flex:1}.ls-what small{opacity:.75;font-size:11px}
+.ls-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.ls-what{display:flex;flex-direction:column;min-width:0;flex:1 1 100%;order:-1}.lf-panel button.ls-what,button.ls-what{border:0;background:none;padding:2px 4px;text-align:left;align-items:flex-start;border-radius:6px;cursor:pointer;color:inherit;font:inherit}button.ls-what:hover,button.ls-what:focus-visible{background:var(--f-accent-soft,#eeecff)}.ls-what small{opacity:.75;font-size:11px}
 .ls-play{width:32px;height:32px;border-radius:50%;border:0;background:var(--f-accent,#4b3fd1);color:var(--f-on-accent,#fff);cursor:pointer;flex:none}
 .ls-play[aria-pressed=true]{outline:3px solid color-mix(in srgb,var(--f-accent,#4b3fd1) 35%,transparent)}
 .ls-pick,.ls-closer button{border:1px solid currentColor;background:none;color:inherit;border-radius:6px;padding:4px 10px;cursor:pointer;min-height:30px;white-space:nowrap}

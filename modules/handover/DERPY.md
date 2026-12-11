@@ -23,6 +23,7 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 - **The models were never the bottleneck. The process is.** A good process makes the models we have enough. Keep local models busy first, and improve the process before reaching for a bigger model.
 - **The gamer check.** Before any UX is called done (Studio, portable Derpy, the village), check it against a variety of best-of game interfaces: feedback for every action, optional sound with a remembered mute, visible flow lines, state at a glance, restrained juice, discoverability and accessibility. Name the games you checked against in the PR or post.
 - **The usability floor.** The gamer check covers feel, not layout. Authoring UX must also pass the usability floor (testing/usability): never less than Tableau or Power BI, and nothing nested more deeply. Reviewers do real tasks at realistic scale (300+ fields, 2+ layers) and count actions and scrolls; screenshots support findings, never decide them. No parity claim until check_floor.py --gate is clean.
+- **Data first, code last.** Build as close to a pure data-driven application as plausible: rules, behaviour and config are rows per the DERPYBase spec, with code only where rows truly can't do it. All else equal, prefer rows even at a minor performance cost.
 
 ## Green commitments
 
@@ -41,6 +42,7 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 - Decisions: our human decides goals, agents decide steps. Do what can be undone and say so; ask once, with a recommendation, only for what can't.
 - Decision forks: when a step has two or more plausible roads, record them with modules/forks (open, option, choose), try the promising ones a level or two deep on fork/<decision>/<option> branches, run with one, and save the rest with when they'd win. Our human's later pick goes in with prefer, so swaps and single-path decisions show up in the report.
 - Status words stay exact: proposed is not adopted, generated is not validated. Speed claims sit beside evidence (tests, mutation catches, review fixes).
+- Catch up first: at the start of a session, read the process log (modules/process-log/PROCESS.md) from the number you last saw, say in one line what changed, and record the newest number (`process-seen: N` in your status file, or the Boot Baton line for a chat). Read live state before you speak and label claims observed, inferred or unverified.
 
 ## The communities
 

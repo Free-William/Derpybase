@@ -38,4 +38,4 @@ Notices go on the link, one for each meaningful transition. A notice counts as d
 - Steps 1 to 7 of the witness, and its handback, run as host commands standing in for the named roles. The real proof is step 8: a woken agent loads the checkpoint and finishes a new step.
 - Duties live on one box. Moving a duty to another box (so that the monitor host itself is replaceable) is the next step. Until then, `derpy majordomo` warns when the monitor hasn't run for 15 minutes.
 
-Tests: `python -W error::ResourceWarning modules/majordomo/test_majordomo.py` (19 tests; every fault is injected).
+Tests: `python -W error::ResourceWarning modules/majordomo/test_majordomo.py` (25 tests, four of them written by Antigravity on DERPY to break it; every fault is injected).

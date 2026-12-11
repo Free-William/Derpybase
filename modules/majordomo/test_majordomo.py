@@ -198,6 +198,34 @@ class Recovery(Base):
         self.assertIn("2 verified steps", c[0]["basis"])
 
 
+class ChallengeExtras(Base):
+    """Antigravity's further PR 193 observations."""
+
+    def test_checkpoint_never_goes_backwards_or_moves_while_paused(self):
+        self.start()
+        with self.assertRaises(M.Refused):
+            self.worker("claude", "checkpoint", cp="1")
+        self.owner("pause")
+        with self.assertRaises(M.Refused):
+            self.worker("claude", "checkpoint", cp="5")
+
+    def test_keep_cover_is_not_undone_by_the_next_check(self):
+        self.start()
+        self.lose(reason="exhausted", allowance="claude-weekly", reset="2027-01-01T00:00:00")
+        self.md.tick(ALL)
+        for ev, kw in (("accept", {}), ("load", {}), ("progress", {"cp": "4"})):
+            self.worker("codex", ev, **kw)
+        self.clock.t = 1_900_000_000.0
+        self.md.tick(ALL)
+        self.assertEqual(self.md.duty("d1")["state"], "returning")
+        self.worker("codex", "progress", cp="5")                             # the cover finishes its safe step
+        self.owner("keep_cover")
+        self.clock.t += 5000
+        self.worker("codex", "checkpoint", cp="5")                           # still alive, past the cooldown
+        self.md.tick(ALL)
+        self.assertEqual(self.md.duty("d1")["state"], "covering")
+
+
 class Notices(Base):
     def test_lost_pause_ack_keeps_the_risk_visible(self):
         self.start()
@@ -304,6 +332,157 @@ class Wiring(Base):
         self.assertIn("| 10 | LIVE-HOST | active | active |", report)
         self.assertIn("| 7 | LIVE-HOST | rejected |", report)
         self.assertTrue(list((self.work / "team-out" / "Discussions").glob("*majordomo-witness-derpy.md")))
+
+
+class Challenge(Base):
+    """Failing challenge tests against PR 193 (majordomo-route): stale-holder fencing & misleading notices."""
+
+    def setUp(self):
+        Base.setUp(self)
+        import connect
+        self.C = connect
+        self.sent = []
+        self._say = connect.say
+
+        def fake_say(cfg, home, text, **kw):
+            self.sent.append(text)
+            return "msg:box-derpy/%d" % len(self.sent)
+        connect.say = fake_say
+        self.home = Path(self.tmp.name) / "home"
+        self.work = Path(self.tmp.name) / "work"
+        self.home.mkdir()
+        self.work.mkdir()
+        self.cfg = {"link_name": "derpy", "wake_apps": ALL}
+
+    def tearDown(self):
+        self.C.say = self._say
+        Base.tearDown(self)
+
+    def _setup_covering_after_exhaustion(self):
+        """Lead claude is exhausted (reset unknown), codex expires, antigravity covers at gen=4, cp=2."""
+        import time as _time
+        t = _time.time()
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            md.apply(dict(sender="owner", duty="d1", event="appoint", cmd_id="c-app", lead="claude",
+                          task_class="witness-chore"), "owner", now=t - 120)
+            md.apply(dict(sender="claude", duty="d1", event="checkpoint", cmd_id="c-cp1", ticket="1",
+                          cp="1", next_step="step 2"), "worker", now=t - 120)
+            md.apply(dict(sender="monitor:derpy", duty="d1", event="lost", cmd_id="c-lost",
+                          reason="exhausted", allowance="claude-weekly", reset="unknown"),
+                     "monitor", "SIMULATED", now=t - 120)
+            md.apply(dict(sender="monitor:derpy", duty="d1", event="offer", cmd_id="c-off1",
+                          to="codex", basis="rank 2"), "monitor", now=t - 120)
+            md.apply(dict(sender="monitor:derpy", duty="d1", event="expired", cmd_id="c-exp1",
+                          ticket="3"), "monitor", "SIMULATED", now=t - 120)
+            md.apply(dict(sender="monitor:derpy", duty="d1", event="offer", cmd_id="c-off2",
+                          to="antigravity", basis="rank 3"), "monitor", now=t - 120)
+            for ev, extra in (("accept", {}), ("load", {}), ("progress", {"cp": "2", "next_step": "step 3"})):
+                md.apply(dict(sender="antigravity", duty="d1", event=ev, cmd_id="c-" + ev,
+                              ticket="4", **extra), "worker", now=t - 100)
+            d = md.duty("d1")
+            self.assertEqual((d["state"], d["holder"], d["gen"], d["cp"]), ("covering", "antigravity", 4, 2))
+        finally:
+            md.close()
+        return t
+
+    def test_stale_holder_cannot_hold_active_cover_via_inbox(self):
+        """A stale former holder (gen 1) must not be able to place the covering worker on hold via `uncertain`."""
+        t = self._setup_covering_after_exhaustion()
+        ib = self.work / "majordomo-inbox"
+        ib.mkdir()
+        (ib / "1-stale-uncertain.json").write_text(json.dumps({
+            "from": "claude", "duty": "d1", "event": "uncertain", "ticket": "1", "cmd_id": "stale-u1"
+        }), "utf-8")
+        (ib / "2-cover-progress.json").write_text(json.dumps({
+            "from": "antigravity", "duty": "d1", "event": "progress", "ticket": "4", "cp": "3", "cmd_id": "ag-p3"
+        }), "utf-8")
+        self.C.majordomo_tick(self.cfg, self.home, self.work, now=t)
+        self.assertTrue((ib / "refused" / "1-stale-uncertain.receipt.json").exists(),
+                        "stale holder's uncertain command was accepted into done/ instead of refused/")
+        self.assertTrue((ib / "done" / "2-cover-progress.receipt.json").exists(),
+                        "active covering worker's legitimate progress must not be blocked by stale uncertain")
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            d = md.duty("d1")
+            self.assertEqual((d["risk"], d["cp"], d["holder"]), (0, 3, "antigravity"))
+        finally:
+            md.close()
+
+    def test_stale_exhausted_lead_cannot_reclaim_via_inbox_available_and_handback(self):
+        """A stale exhausted lead carrying an old ticket must not self-trigger available+handback through the inbox."""
+        t = self._setup_covering_after_exhaustion()
+        ib = self.work / "majordomo-inbox"
+        ib.mkdir()
+        (ib / "1-stale-available.json").write_text(json.dumps({
+            "from": "claude", "duty": "d1", "event": "available", "ticket": "1", "cmd_id": "stale-a1"
+        }), "utf-8")
+        (ib / "2-stale-handback.json").write_text(json.dumps({
+            "from": "claude", "duty": "d1", "event": "handback", "ticket": "1", "cmd_id": "stale-h1"
+        }), "utf-8")
+        self.C.majordomo_tick(self.cfg, self.home, self.work, now=t)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            d = md.duty("d1")
+        finally:
+            md.close()
+        self.assertTrue((ib / "refused" / "1-stale-available.receipt.json").exists(),
+                        "stale exhausted lead's inbox available was accepted (state=%s holder=%s exhausted=%s)" % (
+                            d["state"], d["holder"], d["exhausted"]))
+        self.assertTrue((ib / "refused" / "2-stale-handback.receipt.json").exists(),
+                        "stale-ticket handback must be refused")
+        self.assertEqual((d["state"], d["holder"]), ("covering", "antigravity"))
+
+    def test_delivered_link_notices_preserve_risk_and_pause_overlay(self):
+        """Delivered link notices for pause-while-held and reconcile-while-paused must keep risk/pause visible."""
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            md.apply(dict(sender="owner", duty="d1", event="appoint", cmd_id="n-app", lead="claude"), "owner")
+            md.apply(dict(sender="claude", duty="d1", event="checkpoint", cmd_id="n-cp3", ticket="1", cp="3"), "worker")
+            md.apply(dict(sender="claude", duty="d1", event="begin", cmd_id="n-beg", ticket="1"), "worker")
+            md.apply(dict(sender="monitor:derpy", duty="d1", event="uncertain", cmd_id="n-unc"), "monitor")
+        finally:
+            md.close()
+        self.C.majordomo_tick(self.cfg, self.home, self.work)
+        before_pause = len(self.sent)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            md.apply(dict(sender="owner", duty="d1", event="pause", cmd_id="n-pause"), "owner")
+        finally:
+            md.close()
+        self.C.majordomo_tick(self.cfg, self.home, self.work)
+        pause_sent = "\n".join(self.sent[before_pause:])
+        self.assertIn(PAUSED_RISK, pause_sent,
+                      "delivered link notice for pause while held dropped the unresolved risk warning")
+        before_reconcile = len(self.sent)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            md.apply(dict(sender="owner", duty="d1", event="reconcile", cmd_id="n-rec",
+                          happened="happened", cp="4", evidence_sha256="a" * 64), "owner")
+        finally:
+            md.close()
+        self.C.majordomo_tick(self.cfg, self.home, self.work)
+        reconcile_sent = "\n".join(self.sent[before_reconcile:])
+        self.assertIn("Pause remains in force.", reconcile_sent,
+                      "delivered link notice for reconcile while paused omitted that Pause remains in force")
+
+    def test_paused_banner_does_not_claim_lost_former_holder_resumed(self):
+        """Pausing a waiting duty after a covering worker was lost must not show the former holder as resumed."""
+        t = self._setup_covering_after_exhaustion()
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            md.apply(dict(sender="monitor:derpy", duty="d1", event="lost", cmd_id="c-lost-ag",
+                          reason="disconnect"), "monitor", "SIMULATED", now=t)
+            md.apply(dict(sender="owner", duty="d1", event="pause", cmd_id="c-pause-wait"), "owner", now=t)
+            shown = md.display(md.duty("d1"))
+        finally:
+            md.close()
+        self.C.majordomo_tick(self.cfg, self.home, self.work, now=t)
+        banner = (self.home / "majordomo-banner.md").read_text("utf-8")
+        self.assertNotIn("antigravity resumed", shown,
+                         "display() surfaced stale last_verified text from a lost former holder")
+        self.assertNotIn("antigravity resumed", banner,
+                         "majordomo-banner.md surfaced stale last_verified text from a lost former holder")
 
 
 if __name__ == "__main__":

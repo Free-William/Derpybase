@@ -19,3 +19,4 @@ available,monitor,covering,returning,keep,no,paused|risk,lead_back+cooled,handba
 handback,worker,returning,active,bump,yes,paused|risk,is_lead,restored,verified_progress,"The lead accepted the brief at a checkpoint. Reported once, only when verified (A6). Needs the current generation's ticket, which the handback message carries, so a stale lead can't reclaim the duty."
 keep_cover,owner,returning,covering,keep,no,,,kept_cover,processing,"The person keeps the current cover (A6: Keep current cover). It also forgets the lead's passed reset and restarts the cooldown, so the next check doesn't offer the handback again at once."
 reassign,owner,*,active,bump,no,,lead_named,appointed,processing,The person reassigns the duty (A6: Reassign). Same as a new appointment.
+close,owner,*,closed,bump,no,,,closed,processing,"The person closes a duty that is finished or was disposable (a witness run). Every offer and cover is retired; the banner drops it."

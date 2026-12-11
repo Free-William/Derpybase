@@ -396,16 +396,26 @@ def majordomo_witness(cfg, derpy_home, work, check=False, now=None):
             M, md = majordomo_open(cfg, derpy_home)
             d = md.duty(duty)
             w["fallback"] = d["holder"]
+            if d["state"] == "offered":
+                notice = md.db.execute("select route from notice where duty=? and kind='offered' "
+                                       "order by id desc limit 1", (duty,)).fetchone()
+                route = notice["route"] if notice else ""
+                if route:
+                    delivery = "offered to %s after %s was lost. Delivery receipt: %s" % (
+                        d["holder"], w["first_alternate"], route)
+                else:
+                    delivery = "offer to %s queued, awaiting a link receipt" % d["holder"]
+            else:
+                delivery = "no current offer (%s)" % d["state"]
             log.append({"step": 6, "mode": "LIVE", "result": d["state"], "expect": "offered",
-                        "shown": md.display(d) + " (real @%s offer posted on the link)" % d["holder"]})
+                        "shown": md.display(d) + " (" + delivery + ")"})
             step(7, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="checkpoint",
                                                        cmd_id="w-cp-late", ticket=str(g), cp="1"), "worker"),
                  "rejected")
             w["log"] = log
             save()
-            return "witness started on %s: duty %s offered to %s after %s was lost. Run `derpy majordomo witness " \
-                   "--check` once %s has answered (within a few checks)." % (md.box, duty, w["fallback"],
-                                                                           w["first_alternate"], w["fallback"])
+            return ("witness started on %s: duty %s, %s. "
+                    "Use `derpy majordomo witness --check` to check progress." % (md.box, duty, delivery))
         if not w:
             return "no witness running: derpy majordomo witness"
         duty, log = w["duty"], w["log"]

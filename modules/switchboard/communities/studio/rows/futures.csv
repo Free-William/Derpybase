@@ -1,0 +1,21 @@
+id,parent,tree,subject,author,method,horizon,guess,p
+my:q1,,process,claude,claude/community-views,branching,when Will first looks,"Which main presentation will carry the new community and agent view best?",
+my:q1/ring,my:q1,process,claude,claude/community-views,branching,when Will first looks,"A ring: the seven homes round the Green, agents orbiting their home, the tree beside it",0.40
+my:q1/iso,my:q1,process,claude,claude/community-views,branching,when Will first looks,"An isometric village map (the Agent MMO look)",0.25
+my:q1/tree,my:q1,process,claude,claude/community-views,branching,when Will first looks,"The probability tree itself as the main view, homes as its first branches",0.20
+my:q1/grid,my:q1,process,claude,claude/community-views,branching,when Will first looks,"A parity grid board (homes by machine profile)",0.15
+my:q2,,process,claude,claude/community-views,branching,Will's next message about this view,"What will Will ask for next?",
+my:q2/game,my:q2,process,claude,claude/community-views,branching,Will's next message about this view,"More game feel: isometric, characters you can talk to or play with",0.30
+my:q2/live,my:q2,process,claude,claude/community-views,branching,Will's next message about this view,"Have the boxes' agents write and reveal their own forecasts live",0.25
+my:q2/clip,my:q2,process,claude,claude/community-views,branching,Will's next message about this view,"A clip or video of it",0.15
+my:q2/merge,my:q2,process,claude,claude/community-views,branching,Will's next message about this view,"Merge it / make it the default community page",0.10
+my:q2/other,my:q2,process,claude,claude/community-views,branching,Will's next message about this view,"Something else",0.20
+my:q3,,process,claude,claude/community-views,straight,48 hours after the invitation,"How many independent blind versions arrive within 48 hours?",
+my:q3/0,my:q3,process,claude,claude/community-views,straight,48 hours after the invitation,None,0.20
+my:q3/1,my:q3,process,claude,claude/community-views,straight,48 hours after the invitation,One,0.35
+my:q3/2,my:q3,process,claude,claude/community-views,straight,48 hours after the invitation,Two or more,0.45
+my:q4,,process,claude,claude/community-views,backwards,the gamer check on my own build,"Which part of the build will fail its first check?",
+my:q4/mount,my:q4,process,claude,claude/community-views,backwards,the gamer check on my own build,"The Studio kit mount (panel sizes, the surface swap)",0.35
+my:q4/contrast,my:q4,process,claude,claude/community-views,backwards,the gamer check on my own build,"Contrast or colour (palette on dark, deutan pairs)",0.25
+my:q4/data,my:q4,process,claude,claude/community-views,backwards,the gamer check on my own build,"The rows (roster vs seven homes: Mend and the Green have no members)",0.30
+my:q4/none,my:q4,process,claude,claude/community-views,backwards,the gamer check on my own build,Nothing fails,0.10

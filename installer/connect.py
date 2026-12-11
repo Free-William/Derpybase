@@ -257,11 +257,12 @@ def tick(cfg, derpy_home, work=None, now=None):
         out["wake_switched"] = switched
         if cfg.get("_save"):
             cfg["_save"](cfg)
+    if work:      # before the wakes, so an offer posted now wakes its agent in this same check (DERPY witness 12-11)
+        out["majordomo"] = majordomo_tick(cfg, derpy_home, work, now=now)
     if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
         out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
     if work:
         out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
-        out["majordomo"] = majordomo_tick(cfg, derpy_home, work, now=now)
     return out
 
 
@@ -327,14 +328,16 @@ def majordomo_deliver(cfg, derpy_home, work, md, M, now=None):
             body = ("@%s duty %s is ready to hand back: send {\"from\":\"%s\",\"duty\":\"%s\",\"event\":"
                     "\"handback\",\"ticket\":\"%d\",\"cmd_id\":\"handback-%d\"} to the majordomo inbox. " % (
                         d["lead"], d["duty"], d["lead"], d["duty"], d["gen"], d["gen"])) + body
-        try:
-            mid = say(cfg, derpy_home, "Majordomo: " + body, work=work, now=now)
-        except OSError:
+        try:      # straight to the link: the notice table is already the durable outbox, so a sandboxed caller
+            mid = _send(cfg, derpy_home, {"text": "Majordomo: " + body}, now=now)   # never leaves a second copy
+        except (OSError, KeyError):
             mid = None
         if not mid:
             break
         for i in n.get("_ids") or [n["id"]]:
             md.delivered(i, "link " + mid)
+        if n["kind"] == "offered" and live(n):
+            md.offer_delivered(n["duty"])        # the time to accept starts when the agent can see the offer
         sent += 1
     return {"sent": sent, "queued": len(md.outbox())}
 
@@ -366,6 +369,8 @@ def majordomo_witness(cfg, derpy_home, work, check=False, now=None):
             md.db.execute("insert or replace into meta values('witness', ?)", (json.dumps(w),))
 
         if not check:
+            if w and md.duty(w["duty"]) and md.duty(w["duty"])["state"] != "closed":      # retire the last run
+                md.apply(dict(sender="owner", duty=w["duty"], event="close", cmd_id="w-close"), "owner")
             duty = "witness-" + time.strftime("%Y%m%d-%H%M", time.gmtime(t))
             w = {"duty": duty, "started": stamp, "log": []}
             O = lambda ev, **k: md.apply(dict(k, sender="owner", duty=duty, event=ev, cmd_id="w-%s" % ev), "owner")
@@ -1419,7 +1424,17 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         if pid and _alive(pid):
             continue
         recent = [x for x in st.get("woke", []) if t - x < 3600]
-        if len(recent) >= int(r.get("max_wakes_per_hour") or 4):
+        cap = int(r.get("max_wakes_per_hour") or 4)
+        got = set().union(*(signals(cfg, app, m) for m in new))
+        cap += max([int(b["extra_wakes_per_hour"]) for b in _rows("wake-burst.csv") if b["signal"] in got] or [0])
+        if len(recent) >= cap:
+            if st.get("capped_at", 0) < t - 3600 or st.get("capped_n") != len(new):   # one skip row per held batch
+                st.update(capped_at=t, capped_n=len(new))
+                state_p.write_text(json.dumps(state), "utf-8")
+                log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                                      "box": cfg.get("link_name", ""), "app": app, "event": "skip",
+                                      "reason": "hourly cap %d (%s)" % (cap, "+".join(sorted(got)) or "news"),
+                                      "messages": len(new)})
             continue
         plan.append((r, exe, new))
     return plan

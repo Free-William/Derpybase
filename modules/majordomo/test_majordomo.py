@@ -274,6 +274,8 @@ class Wiring(Base):
             self.sent.append(text)
             return "msg:box-derpy/%d" % len(self.sent)
         connect.say = fake_say
+        self._send = connect._send
+        connect._send = lambda cfg, home, item, now=None: fake_say(cfg, home, item["text"])
         self.home = Path(self.tmp.name) / "home"
         self.work = Path(self.tmp.name) / "work"
         self.home.mkdir()
@@ -282,6 +284,7 @@ class Wiring(Base):
 
     def tearDown(self):
         self.C.say = self._say
+        self.C._send = self._send
         Base.tearDown(self)
 
     def test_inbox_refuses_owner_and_applies_worker(self):
@@ -366,6 +369,8 @@ class Challenge(Base):
             self.sent.append(text)
             return "msg:box-derpy/%d" % len(self.sent)
         connect.say = fake_say
+        self._send = connect._send
+        connect._send = lambda cfg, home, item, now=None: fake_say(cfg, home, item["text"])
         self.home = Path(self.tmp.name) / "home"
         self.work = Path(self.tmp.name) / "work"
         self.home.mkdir()
@@ -374,6 +379,7 @@ class Challenge(Base):
 
     def tearDown(self):
         self.C.say = self._say
+        self.C._send = self._send
         Base.tearDown(self)
 
     def _setup_covering_after_exhaustion(self):
@@ -501,6 +507,63 @@ class Challenge(Base):
                          "display() surfaced stale last_verified text from a lost former holder")
         self.assertNotIn("antigravity resumed", banner,
                          "majordomo-banner.md surfaced stale last_verified text from a lost former holder")
+
+
+class WitnessFindings(Wiring):
+    """Antigravity's live DERPY witness, 12-11 (Discussions/2026-12-11-majordomo-witness-derpy-stalled-...)."""
+
+    def test_time_to_accept_starts_at_delivery(self):
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        md.apply(dict(sender="owner", duty="d1", event="appoint", cmd_id="a", lead="claude",
+                      task_class="witness-chore"), "owner", now=1000)
+        md.apply(dict(sender="monitor:derpy", duty="d1", event="lost", cmd_id="l", reason="exhausted",
+                      allowance="claude-weekly"), "monitor", now=1000)
+        md.tick(ALL, now=1000)
+        self.assertEqual(md.duty("d1")["since"], 1000)
+        md.close()
+        self.C.majordomo_tick(self.cfg, self.home, self.work, now=1001)     # delivered now (real clock)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        self.assertGreater(md.duty("d1")["since"], 1001)
+        md.close()
+
+    def test_offline_offer_is_never_sent_twice(self):
+        self.offline = True
+        self.C.majordomo_witness(self.cfg, self.home, self.work)
+        self.offline = False
+        self.C.majordomo_tick(self.cfg, self.home, self.work)
+        self.C.majordomo_tick(self.cfg, self.home, self.work)
+        self.assertEqual(sum("@antigravity you're offered" in s for s in self.sent), 1)
+        self.assertFalse((self.work / "link-outbox").exists() and list((self.work / "link-outbox").glob("*.json")))
+
+    def test_a_new_witness_closes_the_last_one(self):
+        self.C.majordomo_witness(self.cfg, self.home, self.work, now=1_800_000_000)
+        self.C.majordomo_witness(self.cfg, self.home, self.work, now=1_800_000_600)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        states = sorted(d["state"] for d in md.duties())
+        md.close()
+        self.assertEqual(states, ["closed", "offered"])
+
+    def test_hourly_cap_lets_a_duty_offer_through_and_logs_what_it_holds(self):
+        C = self.C
+        saved = (C.inbox, C.runners, C.find_runner, C._by_tier)
+        try:
+            now = 1_800_000_000
+            offer = ("2027-01-15T08:00:00Z", "msg:box-derpy/9",
+                     "derpy: Majordomo: @antigravity you're offered duty d1 (generation 4) on derpy.")
+            chat = ("2027-01-15T08:00:00Z", "msg:box-derpy/8", "derpy: hello")
+            C.runners = lambda: [{"app": "antigravity", "max_wakes_per_hour": "4"}]
+            C.find_runner = lambda r: "agy"
+            C._by_tier = lambda cfg, home, app, st, new, t: new
+            st = {"antigravity": {"seen": [], "woke": [now - 60 * i for i in range(1, 5)]}}
+            (self.home / "agent-wake.json").write_text(json.dumps(st), "utf-8")
+            cfg = dict(self.cfg, wake_apps=["antigravity"])
+            C.inbox = lambda cfg, last=200: [chat]
+            self.assertEqual(C.wake_plan(cfg, self.home, now=now), [])
+            self.assertIn("hourly cap 4", (self.home / "wake-log.csv").read_text())
+            C.inbox = lambda cfg, last=200: [chat, offer]
+            self.assertEqual(len(C.wake_plan(cfg, self.home, now=now)), 1)
+        finally:
+            C.inbox, C.runners, C.find_runner, C._by_tier = saved
 
 
 if __name__ == "__main__":

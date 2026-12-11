@@ -17,3 +17,4 @@ handback_offered,no,yes,"{lead} is back. {holder} finishes its current safe step
 restored,yes,no,"Restored: {lead} took {duty} back at checkpoint {cp}. Nothing was repeated."
 kept_cover,no,yes,"The person kept {holder} covering {duty}."
 no_supervisor,yes,yes,"No box is supervising Majordomo duties: the last check on {box} was {age} ago."
+closed,no,no,"{duty} is closed."

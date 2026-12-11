@@ -29,7 +29,7 @@ ChatGPT's 12-10 note, from Will's ask to turn the habit behind hallucinations in
 | `rows/lenses.csv` | The three lenses |
 | `rows/routes.csv` | How a voice-grid cell becomes a route, in order (first match wins): native, candidate, Hearth interprets, cloud interprets, gap |
 | `rows/futures.csv`, `seals.csv`, `outcomes.csv`, `reuses.csv` | The probability tree |
-| `../rows/*` | Homes, profiles, roster, companions, palette, voices, voice grid, archetypes (PR 79, 183, 194) |
+| `../switchboard/communities/rows/*` | Homes, profiles, roster, companions, palette, voices, voice grid, archetypes (PR 79, 183, 194) |
 
 `studio.py build` gathers them into `homes.json` (what `semantic-layer/ux/embed.py` puts in Studio) and runs checks S1 to S8. `studio.js` lays the rows out and decides nothing. `python test_studio.py`: 11 tests.
 

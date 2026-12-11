@@ -607,24 +607,24 @@ class Link(unittest.TestCase):
         self.c.team_sync(a, work)
         root = self.c.team_path(a)
         rel = "Process/handoffs/route.py"
-        good, bad = "print('good')\n", "print('bad')\n"
+        good, bad = b"print('good')\n", b"print('bad')\n"   # bytes: Windows text mode would add \r
         # a tampered or half-synced copy arrives before the sender's receipt: this box pins it
-        (root / rel).write_text(bad)
+        (root / rel).write_bytes(bad)
         self._old(root / rel)
         self.c.team_sync(a, work)
-        self.assertEqual((work / "team" / rel).read_text(), bad)
+        self.assertEqual((work / "team" / rel).read_bytes(), bad)
         # the sender's receipt lands (another box's file): sent outranks first seen, the bad copy comes out
         import hashlib as H
         (root / "Process" / "receipts" / "receipts-derpy.csv").write_text(
             "when,box,path,sha256,bytes,how\n2026-12-11T16:00:00Z,derpy,%s,%s,%d,sent\n"
-            % (rel, H.sha256(good.encode()).hexdigest(), len(good)))
+            % (rel, H.sha256(good).hexdigest(), len(good)))
         r = self.c.team_sync(a, work)
         self.assertEqual(r["held"], [rel])
         self.assertFalse((work / "team" / rel).exists())
         # the real file finishes syncing: it matches the sender and mirrors
-        (root / rel).write_text(good)
+        (root / rel).write_bytes(good)
         self.c.team_sync(a, work)
-        self.assertEqual((work / "team" / rel).read_text(), good)
+        self.assertEqual((work / "team" / rel).read_bytes(), good)
         # two senders disagree about one file: held for a person
         self.assertEqual(self.c.code_verdict({"h1": {"sent"}, "h2": {"sent"}}, "h1"), "held")
         self.assertEqual(self.c.code_verdict({"h1": {"first seen"}, "h2": {"sent"}}, "h2"), "ok")

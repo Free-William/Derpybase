@@ -86,7 +86,8 @@ function homeG(h, [x, y], i){
   }).join('');
   // the lens label sits outside the ring, away from the Green, so labels never pile up in the middle
   const dx = x - CX, dy = y - CY, dl = Math.hypot(dx, dy) || 1, ux = id === 'green' ? 0 : dx / dl, uy = id === 'green' ? 1 : dy / dl, off = R + (st.agents === 'all' ? 46 : 32);
-  const gy = id === 'green' ? -1 : uy, lx = x + ux * (off + 26), ly = y + gy * (off + (id === 'green' ? 8 : 0)) + (gy < -0.3 ? -26 : gy > 0.3 ? 10 : -6), anchor = 'middle';
+  const gy = id === 'green' ? -1 : uy, side = Math.abs(ux) > 0.5, anchor = side ? (ux > 0 ? 'start' : 'end') : 'middle';
+  const lx = x + ux * (off + (side ? 4 : 0)), ly = y + gy * (off + (id === 'green' ? 8 : 0)) + (gy < -0.3 ? -26 : gy > 0.3 ? 10 : -6);
   const lines = lensText(id).map((t, k) => `<tspan x="${lx}" dy="${k ? 15 : 0}"${k ? ' class="hv-lens2"' : ''}>${esc(t)}</tspan>`).join('');
   const halo = st.lens === 'voices' ? `<circle class="hv-halo hv-r-${esc(r.route)}" cx="${x}" cy="${y}" r="${R + 9}" stroke="${c}" stroke-dasharray="${esc(rr.dash || '')}"/>` : '';
   return `<g class="hv-home${on ? ' on' : ''}" data-hvhome="${esc(id)}" tabindex="0" role="button" aria-pressed="${on}" style="--c:${c};--i:${i};transform-origin:${x}px ${y}px"

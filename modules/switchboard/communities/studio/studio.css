@@ -21,8 +21,10 @@
 .hv-r-gap{opacity:.55}
 .hv-name{font-weight:700;font-size:15px;fill:var(--ink)}
 .hv-sub{font-size:11px;fill:var(--ink2)}
-.hv-lens{font-size:12.5px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel,#fff);stroke-width:4px;stroke-linejoin:round}
-.hv-lens2{font-size:11px}
+.hv-lens{font-size:12px;fill:var(--ink2);paint-order:stroke;stroke:var(--panel,#fff);stroke-width:4px;stroke-linejoin:round}
+.hv-svg .hv-lens tspan{font-size:12px}
+.hv-svg .hv-lens tspan.hv-lens2{font-size:10.5px}
+.hv-svg .hv-name{font-size:15px}.hv-svg .hv-sub{font-size:11px}
 .hv-dot{transition:transform .15s}
 .hv-dot circle,.hv-dot rect{transition:r .15s}
 .hv-res circle{fill:var(--c);stroke:var(--panel,#fff);stroke-width:1.5}

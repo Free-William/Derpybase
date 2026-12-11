@@ -48,7 +48,11 @@ def read(name, root=ROWS):
 def load(root=ROWS):
     return {"voices": read("voices.csv", root), "duties": read("voice-duties.csv", root),
             "rules": read("voice-rules.csv", root),
-            "roster": read("roster.csv", root), "self": read("self.csv", root), "workflow": read("workflow.csv", root)}
+            "roster": read("roster.csv", root), "self": read("self.csv", root), "workflow": read("workflow.csv", root),
+            # Hearth interprets for a home with no speaker here (interpret.py)
+            "homes": read("homes.csv", root), "profiles": read("profiles.csv", root),
+            "interpreting": read("interpreting.csv", root), "grid": read("voice-grid.csv", root),
+            "tellapart": read("tell-apart.csv", root)}
 
 
 def speakers(d):
@@ -400,8 +404,9 @@ def strip_sender(body):
 
 
 def voice_re(d):
-    names = "|".join(sorted({re.escape(s["community_name"]) for s in speakers(d).values()}))
-    return re.compile(r"^[\w .'-]{1,60} for (%s) on [\w-]{1,40}: " % names)
+    names = "|".join(sorted({re.escape(s["community_name"]) for s in speakers(d).values()} |
+                            {re.escape(h["home_name"]) for h in d.get("homes", [])}))
+    return re.compile(r"^[\w .'()-]{1,60} for (%s) on [\w-]{1,40}: " % names)   # "Tansy (Hearth) for Patch" too
 
 
 def names_of(s, community):
@@ -469,12 +474,22 @@ def due(d, msgs, state, now):
                 add(c, u)
             if u["when"] == "weekly" and state.setdefault("weekly", {}).get(c) != week:
                 add(c, u)
+    import interpret as I       # a home with no speaker of its own: Hearth answers when it's addressed by name
+    for h in I.unvoiced(d):
+        for u in d["duties"]:
+            if u["community"] in ("all", h["home"]) and u["when"] == "addressed" and I.allowed(d, u["id"]):
+                for m in new:
+                    if not vre.match(m[2]) and re.search(r"(^|\W)(to|ask|@)\s*(%s)\b|^\s*(%s)\s*[:,]"
+                                                         % ((re.escape(h["home_name"]),) * 2), strip_sender(m[2]),
+                                                         re.I):
+                        add(h["home"], u, m)
     state["seen"] = sorted(seen | {m[1] for m in new})
     out = [j for j in jobs.values() if j["msgs"] or d_when(d, j["duty"]) in ("daily", "weekly")]
     for j in out:
         if d_when(d, j["duty"]) in ("daily", "weekly"):
             j["context"] = [m for m in msgs if not vre.match(m[2])][-15:]
-    return sorted(out, key=lambda j: (VOICED.index(j["community"]), j["duty"]))
+    homes = I.order(d)
+    return sorted(out, key=lambda j: (homes.index(j["community"]) if j["community"] in homes else 99, j["duty"]))
 
 
 def _bad(pattern):
@@ -666,8 +681,14 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
     sp = speakers(d)
     t = dt.datetime.fromtimestamp(now, dt.timezone.utc)
     import time as _t
+    import interpret as I
     for j in jobs:
-        ladder = fitting(sp[j["community"]]["rungs"], ram_gb, installed)
+        own = sp.get(j["community"])
+        ladder = fitting(own["rungs"], ram_gb, installed) if own else []
+        via = None
+        if not ladder and I.interpreter(d) in sp and I.allowed(d, j["duty"]):   # Hearth speaks for it, labelled
+            ladder = fitting(sp[I.interpreter(d)]["rungs"], ram_gb, installed)
+            via = I.interpreter(d) if ladder else None
         if not ladder:
             log("voices: %s has no model here (wants %s)" % (j["community"], to_pull(d, ram_gb, installed)))
             continue
@@ -678,7 +699,7 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
         for r in ladder:            # a rung that fails (12-08: HTTP 500 on a 122B) hands over to the next one down
             t0 = _t.time()
             try:
-                text = guarded(ask, r["model"], messages(d, j, r, box), d, log,
+                text = guarded(ask, r["model"], (I.messages if via else messages)(d, j, r, box), d, log,
                                "%s/%s" % (j["community"], j["duty"]))
                 log("voices: %s/%s on %s, %.0f s" % (j["community"], j["duty"], r["model"], _t.time() - t0))
                 break
@@ -690,7 +711,11 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
         done(d, j, state, now)
         if not text or (still_mine and not still_mine(j)):   # an answer can take minutes on a big model
             continue
-        who = sender(d, j["community"])
+        if via:
+            who = I.label(d, j["community"], sp[via]["name"].split()[0])
+            text = "%s\n\n%s" % (text, I.footer(d, j["community"]))
+        else:
+            who = sender(d, j["community"])
         if j["where"] == "bus":
             say(text[:3000], who, j["community"])
         elif j["where"] == "status":

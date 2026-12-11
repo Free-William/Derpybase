@@ -350,6 +350,11 @@ class Majordomo:
         return made
 
     # ---------- telling the person ----------
+    def offer_delivered(self, duty):
+        """An offer's time to accept starts when the link has it, not when it was written (DERPY witness, 12-11:
+        418 of its 600 seconds were gone before the agent could see it)."""
+        self.db.execute("update duty set since=? where duty=? and state='offered'", (self.clock(), duty))
+
     def outbox(self):
         return [dict(r) for r in self.db.execute("select * from notice where delivered is null order by id")]
 
@@ -361,7 +366,7 @@ class Majordomo:
         attention, plus any unacknowledged takeover even if service recovered meanwhile."""
         lines = []
         for d in self.duties():
-            if d["state"] in ("active",) and not d["paused"] and not d["risk"]:
+            if d["state"] in ("active", "closed") and not d["paused"] and not d["risk"]:
                 continue
             lines.append("- **%s** (%s, generation %d): %s" % (d["duty"], d["state"], d["gen"], self.display(d)))
         return lines

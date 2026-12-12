@@ -1,0 +1,37 @@
+# Process log (modules/process-log): tests, deliberate breaks, the checks on every boot card, and the append-only
+# rule. Agents have already read old rows, so a pull request may only add rows to rows/changes.csv.
+name: process-log
+
+on:
+  pull_request:
+    paths: ["modules/process-log/**", "modules/handover/**", "AGENTS.md", "llms.txt", ".github/workflows/process-log.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/process-log/**", "modules/handover/**", "AGENTS.md", "llms.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  process-log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest modules/process-log/test_process.py
+      - name: Deliberate breaks (baseline first)
+        run: python modules/process-log/mutate.py
+      - name: Every boot card points at the log; every rule exists; the digest is fresh
+        run: python modules/process-log/process.py check
+      - name: Append-only against the base branch
+        if: github.event_name == 'pull_request'
+        run: |
+          git show "origin/${{ github.base_ref }}:modules/process-log/rows/changes.csv" > /tmp/base-changes.csv 2>/dev/null || : > /tmp/base-changes.csv
+          python modules/process-log/process.py append-only --base /tmp/base-changes.csv

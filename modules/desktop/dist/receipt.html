@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Derpy</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1c21;--muted:#686871;--line:#e4e2dc;--ok:#186e47;--okbg:#e0f4ee;--no:#b4372b;--nobg:#fbe9e7;--accent:#4b3fd1}
+@media (prefers-color-scheme:dark){:root{--bg:#17171b;--card:#202026;--ink:#ececf1;--muted:#a3a3ad;--line:#33333b;--ok:#6fd3a2;--okbg:#17352a;--no:#ff9b8f;--nobg:#3b1e1b;--accent:#a49cff}}
+*{box-sizing:border-box}body{margin:0;font:14.5px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column}
+header{padding:16px 20px 10px;display:flex;gap:12px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 1.6s ease-out 2}
+.no .dot{background:var(--no)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+h1{font-size:17px;margin:0}small{color:var(--muted);display:block;font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+main{flex:1;margin:0 20px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+pre{margin:0;padding:14px 16px;font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+b.h1{font:600 18px/1.3 system-ui,sans-serif;display:inline-block;margin:4px 0}b.h2{font:600 15px/1.3 system-ui,sans-serif;color:var(--accent);display:inline-block;margin-top:6px}b.h3{font:600 14px system-ui,sans-serif}
+.no main{border-color:var(--no);background:var(--nobg)}
+footer{padding:12px 20px;display:flex;gap:8px;justify-content:flex-end}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .08s,background .15s}
+button:hover{background:color-mix(in srgb,var(--accent) 10%,var(--card))}button:active{transform:scale(.97)}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><header><span class="dot" aria-hidden="true"></span><div><h1 id="t"></h1><small id="w"></small></div></header>
+<main><pre id="x"></pre></main>
+<footer><button id="copy">Copy</button><button class="go" id="close" autofocus>Close</button></footer>
+<script>
+let d = {}; try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))) } catch (e) {}
+document.getElementById('t').textContent = d.title || 'Derpy';
+document.getElementById('w').textContent = d.what || '';
+const x = document.getElementById('x');
+if (d.kind === 'file') {           // a team file: headings and bullets read better than raw markdown
+  x.innerHTML = (d.text || '').split('\n').map(l => {
+    const e = l.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+    const h = /^(#{1,3})\s+(.*)$/.exec(e);
+    return h ? `<b class="h${h[1].length}">${h[2]}</b>` : e;
+  }).join('\n');
+} else x.textContent = d.text || '(nothing was said)';
+if (d.ok === false) document.body.classList.add('no');
+const m = document.querySelector('main'); if (d.kind !== 'file') m.scrollTop = m.scrollHeight;   // command output: its end matters
+document.getElementById('close').onclick = () => window.close();
+document.getElementById('copy').onclick = e => navigator.clipboard.writeText(d.text || '').then(() => { e.target.textContent = 'Copied'; });
+addEventListener('keydown', e => { if (e.key === 'Escape') window.close(); });
+</script></body></html>

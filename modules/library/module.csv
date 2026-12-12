@@ -15,5 +15,5 @@ command,python3 modules/library/library.py build
 tests,python3 modules/library/test_library.py && python3 modules/library/mutate.py && node modules/library/test_page.js && node modules/library/test_world.js
 status_design,proposed
 status_source,first pass
-status_run,"43 tests, 21 of 21 mutations caught, 39 + 33 browser checks in a cloud container"
+status_run,"55 tests, 37 of 37 mutations caught, 50 + 33 browser checks in a cloud container"
 audience,user

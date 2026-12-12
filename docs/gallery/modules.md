@@ -30,15 +30,15 @@ Read more: [Groovy: a music studio made of rows: Built again by prompts](../../m
 
 ## Groovy inside Studio: one interface, a music workspace
 
-<img src="../images/groovy-in-studio.gif" width="720" alt="Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.">
+<img src="../images/groovy-in-studio.gif" width="720" alt="A finished song plays in Studio's Groovy workspace for a moment, sung by a cat choir. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.">
 
-**Studio opens on its usual dashboard. The Groovy workspace is chosen and a kit of rows lands. Nine asks are typed one at a time, with a person changing a fader, a pan, a clip and the tempo by hand between them. The mixer, instrument, song charts and routing come forward as their rows arrive, a Bubbles panel opens, and the song plays.**
+**A finished song plays in Studio's Groovy workspace for a moment, sung by a cat choir. It rewinds to an empty page and the build replays one ask at a time, with the mixer, instrument, song charts and routing coming forward as their rows arrive. Then a die picks something wild: meat, then the sea.**
 
 Studio's adaptive layer decides which panels to bring forward from the rows that are there, so the claims workspace and the music workspace are the same interface over different rows. The replay shows recorded answers from the receipt and does not call a model. The rules that bring panels forward are rows written by hand for this kit.
 
 Built with: DERPYBase Studio's Build tab with the Groovy workspace.
 
-Read more: [Groovy: a music studio made of rows](../../modules/groovy/loft/README.md) · added 2026-12-07
+Read more: [Groovy: a music studio made of rows](../../modules/groovy/loft/README.md) · added 2026-12-08
 
 ## The Groovy studio, finished and playing
 
@@ -126,8 +126,6 @@ Read more: [Dossier: your working life as sourced rows](../../modules/dossier/RE
 
 ## When each country crossed the line
 
-> **In review, [PR 148](https://github.com/Free-William/Derpybase/pull/148).** Not on `master` yet: the clip comes from the pull request's branch.
-
 <img src="../images/library-world.gif" width="720" alt="Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.">
 
 **Region lanes fill with one dot per country as the years sweep past, each dot landing in the first year its country stayed past a line such as life expectancy reaching 60. Above the lanes the share of the world's people living past the line climbs. Then each region's spread of incomes is drawn as bands around its median.**
@@ -136,7 +134,7 @@ Outside datasets are library rows: the source, its licence, a pinned digest and 
 
 Built with: The dataset library's own page (modules/library), drawn from its rows.
 
-Read more: [PR 148](https://github.com/Free-William/Derpybase/pull/148) · added 2026-12-07
+Read more: [Dataset library](../../modules/library/README.md) · added 2026-12-07
 
 ## Data in and out, through one gate
 

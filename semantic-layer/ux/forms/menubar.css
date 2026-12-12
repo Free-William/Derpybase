@@ -1,0 +1,46 @@
+/* Menu bar (forms/menubar.js): a classic File / Data / View bar over Build. Items come and go; new ones arrive marked. */
+.mbbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:2px;padding:3px 10px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}
+.mbm{position:relative}
+.mbt{border:0;background:none;color:var(--ink);padding:5px 11px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.mbt:hover,.mbm.open .mbt{background:var(--accent-soft);color:var(--accent)}
+.mbn{font-size:10px;min-width:16px;height:16px;border-radius:8px;background:var(--line2);color:var(--ink2);display:grid;place-items:center;font-weight:700;transition:transform .2s}
+.mbctx{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.mbdrop{position:absolute;left:0;top:calc(100% + 4px);min-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.18);padding:5px;display:flex;flex-direction:column;animation:mb-in .14s ease-out;transform-origin:top left}
+@keyframes mb-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1}}
+.mbi{display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;padding:6px 10px;border-radius:7px;color:var(--ink);cursor:pointer;font-size:13px}
+.mbi:hover,.mbi:focus-visible{background:var(--accent);color:#fff;outline:none}
+.mbi .mbx{width:14px;flex:none;color:var(--accent)}
+.mbi:hover .mbx,.mbi:focus-visible .mbx{color:#fff}
+.mbi .mbl{flex:1}
+.mbi kbd{font:11px var(--mono);color:var(--muted);background:none;border:0}
+.mbi:hover kbd{color:#fff}
+.mbi.fresh{position:relative;animation:mb-new .5s ease-out both;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%)}
+.mbi .mbnew{font-style:normal;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.6px}
+.mbi:hover .mbnew,.mbi:focus-visible .mbnew{color:#fff}
+.mbi.fresh:nth-of-type(2){animation-delay:.07s}.mbi.fresh:nth-of-type(3){animation-delay:.14s}.mbi.fresh:nth-of-type(4){animation-delay:.21s}.mbi.fresh:nth-of-type(5){animation-delay:.28s}.mbi.fresh:nth-of-type(6){animation-delay:.35s}.mbi.fresh:nth-of-type(7){animation-delay:.42s}.mbi.fresh:nth-of-type(8){animation-delay:.49s}
+@keyframes mb-new{from{opacity:0;transform:translateX(-10px)}to{opacity:1}}
+.mbsrc{display:flex;flex-direction:column;gap:2px;padding:5px 10px 7px;border-bottom:1px solid var(--line2);margin-bottom:4px}
+.mbh{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.mbs{font-size:12.5px;color:var(--ink)}.mbs.mbnone{color:var(--muted)}
+.mbwhy{margin-top:5px;padding:7px 10px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--ink2);max-width:300px;line-height:1.4}
+.mbwhy b{color:var(--accent)}
+/* sizes: a step bigger or smaller than the fitted chart */
+body[data-mbsize="1"] #vizbox{zoom:1.15}body[data-mbsize="2"] #vizbox{zoom:1.3}body[data-mbsize="3"] #vizbox{zoom:1.45}
+body[data-mbsize="-1"] #vizbox{zoom:.85}body[data-mbsize="-2"] #vizbox{zoom:.72}
+/* auto-arrange: the sentence in a column on the left, the chart in the rest */
+body.mb-arranged #buildpane{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);grid-template-rows:repeat(10,min-content) 1fr;column-gap:16px;align-content:start;max-width:none}
+body.mb-arranged #buildpane>*{grid-column:1}
+body.mb-arranged #buildpane .shelves{grid-template-columns:1fr}
+body.mb-arranged #buildpane>#vizbox{grid-column:2;grid-row:1/12}
+body.mb-arranged #buildpane>#reswrap,body.mb-arranged #buildpane>#foot{grid-column:2}
+body.mb-arranged #buildpane>#wires,body.mb-arranged #buildpane>.pop{grid-column:auto}
+/* device previews: the Build view in a phone's or a tablet's width, in a frame */
+body[data-mbframe="phone"] #buildpane,body[data-mbframe="tablet"] #buildpane{margin:14px auto 30px;border:12px solid #15151b;border-radius:34px;box-shadow:0 0 0 2px #3a3a46,0 24px 60px rgba(0,0,0,.35);overflow:auto;background:var(--bg);position:relative}
+body[data-mbframe="phone"] #buildpane{width:390px;max-width:390px;height:min(780px,calc(100vh - 150px));padding:30px 10px 20px}
+body[data-mbframe="tablet"] #buildpane{width:820px;max-width:820px;height:min(1000px,calc(100vh - 150px));border-radius:26px;padding:22px 14px}
+body[data-mbframe="phone"] #buildpane::before{content:"";position:sticky;top:-24px;display:block;margin:-24px auto 10px;width:110px;height:22px;border-radius:0 0 14px 14px;background:#15151b;z-index:5}
+body[data-mbframe="phone"] #buildpane .shelves{grid-template-columns:1fr}
+body[data-mbframe] .center{transition:background .2s}
+body[data-mbframe="phone"] .pane.center,body[data-mbframe="tablet"] .pane.center{background:repeating-linear-gradient(135deg,var(--bg) 0 14px,color-mix(in srgb,var(--line) 40%,var(--bg)) 14px 15px)}
+@media (prefers-reduced-motion:reduce){.mbdrop,.mbi.fresh{animation:none}}
+@media (forced-colors:active){.mbi:hover,.mbi:focus-visible{outline:2px solid Highlight}}

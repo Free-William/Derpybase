@@ -1,0 +1,5 @@
+app,box,local,allowance,task_classes,rank,why
+claude,*,yes,claude-weekly,*,1,"Claude Code headless on the box. Shares one weekly allowance with every Claude route of Will's account (cloud threads included), so one exhaustion rules all of them out (A1 shared quota)."
+codex,*,yes,openai-codex,*,2,"Codex in the derpy sandbox container (Docker). Independent allowance from Claude."
+antigravity,*,yes,google-antigravity,*,3,"Antigravity (agy) runs natively on DERPY. Independent allowance."
+gemini,*,yes,google-gemini,*,9,"Gemini CLI: dead for Will's account (12-08, migrate to Antigravity); kept as a row so the reason shows, ranked last."

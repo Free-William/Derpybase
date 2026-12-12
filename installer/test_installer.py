@@ -850,6 +850,8 @@ class LocalAI(unittest.TestCase):
     def test_doctor_has_a_local_ai_line(self):
         names = [c["name"] for c in derpy.doctor_checks()]
         self.assertIn("Local AI", names)
+        # Home's status never probes: on Windows it outlasted derpy start's answer check (PR 174 CI, 12-12)
+        self.assertNotIn("Local AI", [c["name"] for c in derpy.doctor_checks(probe_ai=False)])
 
 
 class HomeServer(unittest.TestCase):

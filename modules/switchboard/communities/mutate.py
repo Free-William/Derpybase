@@ -81,9 +81,9 @@ MUTANTS = [
 MUTANTS += [   # Hearth interprets (interpret.py, C15)
     (IN, 'if "one-cloud" not in profiles:', "if False:"),
     (IN, '        if need not in kinds:', "        if False:"),
-    (IN, 'if k in taken and taken[k] != a["home"]:', "if False:"),
+    (IN, 'if k in proposed and proposed[k] != a["home"]:', "if False:"),
     (IN, 'if a["status"] == "chosen" and (a["home"], a["who"]) not in members:', "if False:"),
-    (IN, 'a["status"] in ("observed", "chosen")]', 'a["status"] in ("observed", "chosen", "proposed")]'),
+    (IN, 'a["status"] in ("observed", "chosen")', 'a["status"] in ("observed", "chosen", "proposed")'),
     (IN, "        if need not in ids:", "        if False:"),
     (IN, 'or "Hearth" not in one(d, "label")', ""),
     (IN, 'in ("daily", "weekly"):\n            out.append(("C15", r["id"]', 'in ():\n            out.append(("C15", r["id"]'),

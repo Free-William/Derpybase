@@ -26,7 +26,6 @@ const T = Object.fromEntries(R.tunings.map(r => [r.name, +r.value]));
 const calm = () => { try { return window.FEEL && FEEL.calm ? FEEL.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const speak = t => { try { typeof say === 'function' ? say(t) : (window.FEEL && FEEL.announce && FEEL.announce(t)); } catch (e) {} try { typeof toast === 'function' && toast(t); } catch (e) {} DM.said = t; };
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const host = () => document.getElementById('tiles');
 const tileEl = i => document.querySelector(`#tiles .tile[data-ti="${i}"]`);
 const DM = window.DASHMOVE = {rows: R, carry: null, drag: null, said: ''};

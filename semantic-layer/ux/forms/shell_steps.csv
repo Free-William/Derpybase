@@ -1,0 +1,6 @@
+form,step,n,selector,token,say,hint
+guide,vals,1,"#buildpane>.shelves>.shelf[data-shelf=""vals""]",step-vals,Pick what to show,"A number to measure, such as paid amount or members"
+guide,rows,2,"#buildpane>.shelves>.shelf[data-shelf=""rows""]",step-rows,Split it by,"What to break the number down by, such as payer or month"
+guide,filters,3,"#buildpane>.shelves>.shelf[data-shelf=""filters""]",step-filters,Keep only,"A ready-made condition, such as mature months only"
+guide,as,4,#snapas,step-as,Choose the picture,"Bars, a line, a table: every shape is the same numbers"
+guide,with,,#snapwith,step-with,Let people choose,"Optional: a value a reader can change while looking"

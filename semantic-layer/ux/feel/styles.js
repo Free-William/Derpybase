@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Work styles: one row (feel/work_styles.csv) names a theme, an Adapt workspace, two presentations and a density, so a
+// Work styles: one row (feel/work_styles.csv) names a theme, an Adapt workspace, two presentations, a density and one
+// form per family (whole-page layout, menu, drill depth, field detail, shape: semantic-layer/ux/forms), so a
 // person picks how they like to work instead of one default for everyone. This file only reads those rows and hands
 // each value to the piece that owns it: FEEL.setTheme for the theme, ADAPT for the workspace and presentations, and a
 // data-density attribute on <body> for spacing. `studio.html?style=<id>` opens in a style without saving (recorders).
@@ -13,7 +14,8 @@ const STY = Object.fromEntries(ROWS.work_styles.map(r => [r.style, r])), KEY = '
 const q = new URLSearchParams(location.search), ASK = STY[q.get('style')] ? q.get('style') : null;
 const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-let cur = ASK || (STY[get()] ? get() : null);
+const FAMS = window.FORMS ? Object.keys(FORMS.FAM) : ['shell', 'menu', 'drill', 'fields', 'shape'];   // every family in forms/families.csv
+let busy = false, cur = ASK || (STY[get()] ? get() : null);
 
 // Adapt cycles a presentation family with its own header button; pressing it until it shows the wanted one keeps
 // Adapt the only writer of its own state.
@@ -30,15 +32,17 @@ function apply(id, quiet){
   if (FEEL.theme !== s.theme) FEEL.setTheme(s.theme);
   const A = window.ADAPT;
   if (A){ try { A.setWorkspace(s.workspace, true); present('toolbuttons', s.toolbuttons); present('toolsbar', s.toolsbar); } catch (e) {} }
+  // the forms module owns the shape of the page: a style names one form per family, and FORMS does the rest
+  const F = window.FORMS; if (F){ busy = true; try { for (const f of FAMS) if (s[f] && !q.get('form.' + f) && F.get(f) !== s[f]) F.set(f, s[f], true); } finally { busy = false; } }
   if (!quiet) FEEL.announce(`Work style: ${s.name}. ${s.suits}.`);
   paint();
   return true;
 }
 // a style holds while its theme does; another theme from the menu makes the style "your own"
-const live = () => cur && STY[cur] && STY[cur].theme === FEEL.theme ? cur : null;
+const live = () => cur && STY[cur] && STY[cur].theme === FEEL.theme && (!window.FORMS || FAMS.every(f => !STY[cur][f] || q.get('form.' + f) || FORMS.get(f) === STY[cur][f])) ? cur : null;
 function html(){
   const on = live();
-  return `<div class="feel-styles"><h4>Work style <small>a theme, a layout and a spacing for how you like to work</small></h4><div class="feel-sts" role="radiogroup" aria-label="Work style">${
+  return `<div class="feel-styles"><h4>Work style <small>a whole interface for how you like to work: layout, menus, detail, shape and theme</small></h4><div class="feel-sts" role="radiogroup" aria-label="Work style">${
     ROWS.work_styles.map(s => `<label class="feel-st${s.style === on ? ' on' : ''}"><input type="radio" name="feelstyle" value="${esc(s.style)}"${s.style === on ? ' checked' : ''}><span><b>${esc(s.name)}</b><small>${esc(s.suits)}</small></span></label>`).join('')
   }</div></div>`;
 }
@@ -57,6 +61,8 @@ function watch(){
 watch(); document.addEventListener('DOMContentLoaded', watch); window.addEventListener('load', watch);
 document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#feelopen')) watch(); }, true);
 document.addEventListener('change', e => { const t = e.target; if (t && t.name === 'feelstyle') apply(t.value); });
+// a form changed by hand makes the style "your own": it is no longer put back at the next visit
+if (window.FORMS) FORMS.on(() => { if (busy) return; if (cur && !live()){ cur = null; if (!ASK) try { localStorage.removeItem(KEY); } catch (e) {} } paint(); });
 FEEL.styles = STY; FEEL.setStyle = id => apply(id); FEEL.style = live;
 if (cur) apply(cur, true); else document.body.dataset.density = 'regular';
 })();

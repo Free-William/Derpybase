@@ -1,0 +1,81 @@
+/* Box forms: the frame every surface sits in (family "box" in forms/forms.csv, numbers in forms/tokens.csv as
+   --fm-box-<token>). A surface is a panel, a shelf, a card, a tile, a menu, a tooltip or a peek. Studio (the default)
+   has no rules here, so the page is exactly as shipped. Colour stays the theme's: a box form only draws the frame,
+   mixing the theme's own ink, line, panel and accent colours. Selectors carry :not(#fm) so they win over the shape
+   family's surface rules, which use !important too: a box form decides the frame, a shape form decides the controls. */
+
+/* ---- curved: deep, soft curves on surfaces; controls a little rounder */
+body[data-fm-box="curved"]:not(#fm) :is(.shelf, .card, .tile, .tip, .ctxmenu:not(.fm-radial), .fmpanel, .adpk, .dialog, .modal, .pop){border-radius: var(--fm-box-rs) !important}
+body[data-fm-box="curved"]:not(#fm) .main > .pane{border-radius: var(--fm-box-rs); overflow: hidden}
+body[data-fm-box="curved"]:not(#fm) :is(button, select, input:not([type=checkbox], [type=radio], [type=range]), .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip){border-radius: var(--fm-box-r) !important}
+
+/* ---- notch: corners cut on the diagonal, the two opposite corners lit in the accent colour */
+body[data-fm-box="notch"]:not(#fm) :is(.shelf, .card, .tile, .ctxmenu:not(.fm-radial), .fmpanel, .adpk, .dialog, .modal, .pop){
+  border-radius: 0 !important;
+  clip-path: polygon(var(--fm-box-cut) 0, 100% 0, 100% calc(100% - var(--fm-box-cut)), calc(100% - var(--fm-box-cut)) 100%, 0 100%, 0 var(--fm-box-cut));
+  border-width: var(--fm-box-b) !important; border-style: solid !important;
+  background-image: linear-gradient(135deg, var(--accent, #4b3fd1) 0 calc(var(--fm-box-cut) * .72), transparent 0), linear-gradient(-45deg, var(--accent, #4b3fd1) 0 calc(var(--fm-box-cut) * .72), transparent 0);
+  background-repeat: no-repeat; background-size: calc(var(--fm-box-cut) * 2) calc(var(--fm-box-cut) * 2); background-position: 0 0, 100% 100%;
+}
+body[data-fm-box="notch"]:not(#fm) :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip, .x, .vtog, .fmx, header *, #tabs *){
+  border-radius: 0 !important;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+body[data-fm-box="notch"]:not(#fm) .main > .pane{border-top: 2px solid var(--accent, #4b3fd1)}
+
+/* ---- bevel: raised with a lit top edge and a shaded foot; pressing sinks it */
+body[data-fm-box="bevel"]:not(#fm) :is(.shelf, .card, .tile, .ctxmenu:not(.fm-radial), .fmpanel, .adpk, .dialog, .modal, .pop){
+  border-radius: var(--fm-box-rs) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--ink, #16161c) 12%, transparent), 0 2px 0 color-mix(in srgb, var(--ink, #16161c) 18%, transparent), 0 4px 10px color-mix(in srgb, var(--ink, #16161c) 10%, transparent) !important;
+}
+body[data-fm-box="bevel"]:not(#fm) :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip, .x, .vtog, .fmx, .tb *, #tree *, header *){
+  border-radius: var(--fm-box-r) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 75%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--ink, #16161c) 14%, transparent), 0 1px 0 color-mix(in srgb, var(--ink, #16161c) 22%, transparent) !important;
+  background-image: linear-gradient(to bottom, color-mix(in srgb, #fff 22%, transparent), transparent 60%);
+  transition: transform .08s ease-out, box-shadow .08s ease-out;
+}
+body[data-fm-box="bevel"]:not(#fm) :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip, .x, .vtog, .fmx, .tb *, #tree *):active{
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px color-mix(in srgb, var(--ink, #16161c) 22%, transparent) !important;
+}
+
+/* ---- glass: frosted panes over a soft colour field. The panel colour stays mostly opaque, so text contrast holds */
+body[data-fm-box="glass"]:not(#fm){
+  background-image: radial-gradient(60vw 50vh at 12% 8%, color-mix(in srgb, var(--accent, #4b3fd1) 80%, transparent), transparent 75%),
+                    radial-gradient(50vw 50vh at 92% 92%, color-mix(in srgb, #20b4c8 75%, transparent), transparent 70%),
+                    radial-gradient(40vw 40vh at 70% 20%, color-mix(in srgb, #f08a5d 65%, transparent), transparent 70%) !important;
+  background-attachment: fixed !important;
+}
+body[data-fm-box="glass"]:not(#fm) :is(.main, .main > .pane, #buildpane, .pane.center, .panel){background-color: transparent !important}
+body[data-fm-box="glass"]:not(#fm) :is(.shelf, .card, .tile, .ctxmenu:not(.fm-radial), .fmpanel, .adpk, .tip, .dialog, .modal, .pop, .main > .pane.left, .main > .pane.right, #buildpane > .bar, #vizbar, #dsheets, .shelves, #vizwrap, .vizbox, #vizbox){
+  background-color: color-mix(in srgb, var(--panel, #fff) var(--fm-box-a), transparent) !important;
+  backdrop-filter: blur(var(--fm-box-blur)) saturate(1.4); -webkit-backdrop-filter: blur(var(--fm-box-blur)) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #fff 55%, transparent) !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent), 0 8px 28px color-mix(in srgb, var(--ink, #16161c) 12%, transparent);
+}
+body[data-fm-box="glass"]:not(#fm) :is(.shelf, .card, .tile, .ctxmenu:not(.fm-radial), .fmpanel, .adpk, .tip, .dialog, .modal, .pop){border-radius: var(--fm-box-rs) !important}
+@media (prefers-reduced-transparency: reduce){body[data-fm-box="glass"]:not(#fm) :is(.shelf, .card, .tile, .ctxmenu, .fmpanel, .adpk, .tip, .main > .pane){background-color: var(--panel, #fff) !important; backdrop-filter: none}}
+@media (forced-colors: active){body[data-fm-box="glass"]:not(#fm){background-image: none !important}}
+
+/* ---- sketch: frames drawn by hand. The wobbly outline is an image used as the border, so nothing inside moves */
+body[data-fm-box="sketch"]:not(#fm) :is(.shelf, .card, .tile, .ctxmenu:not(.fm-radial), .fmpanel, .adpk, .dialog, .modal, .pop){
+  border-style: solid !important; border-width: 8px !important; border-radius: 0 !important;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cpath d='M5 6 Q14 3 24 5.5 T44 4.5 T67 6 Q69 16 66.5 26 T68 46 T66 67 Q56 69 46 66.5 T26 68 T5 66 Q3 56 5.5 46 T4 26 T5 6 Z' fill='none' stroke='%232b2b33' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 4 Q30 6.5 52 3.5 T69 7' fill='none' stroke='%232b2b33' stroke-width='1.1' opacity='.5'/%3E%3C/svg%3E") 14 / 8px / 2px round !important;
+}
+body[data-fm-box="sketch"]:not(#fm) :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip, .x, .vtog, .fmx, .tb *, #tree *, header *, #tabs *){
+  border-style: solid !important; border-width: 3px !important; border-radius: 0 !important;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M3 4 C14 2 26 5 37 3 C38 14 36 26 37 37 C26 38 14 36 3 37 C2 26 4 14 3 4 Z' fill='none' stroke='%2333333a' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") 8 / 4px round !important;
+}
+
+/* ---- frame: a double rule, as a map or an inventory frames things */
+body[data-fm-box="frame"]:not(#fm) :is(.shelf, .card, .tile, .ctxmenu:not(.fm-radial), .fmpanel, .adpk, .dialog, .modal, .pop){
+  border-style: double !important; border-width: var(--fm-box-b) !important; border-radius: var(--fm-box-rs) !important;
+  border-color: color-mix(in srgb, var(--ink, #16161c) 55%, var(--panel, #fff)) !important;
+  outline: 1px solid color-mix(in srgb, var(--ink, #16161c) 20%, transparent); outline-offset: 2px;
+}
+body[data-fm-box="frame"]:not(#fm) .main > .pane{border-style: double; border-width: 3px; border-color: color-mix(in srgb, var(--ink, #16161c) 45%, var(--panel, #fff))}
+body[data-fm-box="sketch"]:not(#fm) :is(.tile, .card, .adpk):nth-child(odd){rotate: -.35deg}
+body[data-fm-box="sketch"]:not(#fm) :is(.tile, .card, .adpk):nth-child(even){rotate: .3deg}
+body[data-fm-box="sketch"]:not(#fm) :is(.shelf h4, .tile h5, .card h5, .adpk b, #buildpane .shelves .shelf > b, .shlabel){font-family: "Segoe Print", "Bradley Hand", "Comic Neue", "Comic Sans MS", cursive; letter-spacing: 0}
+@media (prefers-reduced-motion: reduce){body[data-fm-box="sketch"]:not(#fm) :is(.tile, .card, .adpk){rotate: none}}
+body[data-fm-box="glass"]:not(#fm) :is(#tree .fh, #tree .obj, .treehead, .dbar){background-color: transparent !important}

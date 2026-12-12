@@ -12,6 +12,7 @@ C, S, A, P, T = (os.path.join(HERE, "communities.py"), os.path.join(ROOT, "modul
                  os.path.join(ROOT, "modules/almanac/almanac.py"), os.path.join(ROOT, "modules/pinboard/pinboard.py"),
                  os.path.join(HERE, "board.template.html"))
 VO = os.path.join(HERE, "voices.py")
+IN = os.path.join(HERE, "interpret.py")
 MUTANTS = [
     (C, 'out.append(("C1", r["id"], "a resident has one home', 'pass  # ("C1", r["id"], "a resident has one home'),
     (C, "if total > RESIDENT_CAP:", "if False:"),
@@ -55,7 +56,7 @@ MUTANTS = [
     (VO, "if counts.get(key, 0) >= int(u[\"max_per_day\"]):", "if False:"),
     (VO, "        if vre.match(m[2]):", "        if False:"),
     (VO, 'if r["min_gb"] <= ram_gb and (installed is None or has(installed, r["model"])):', "if True:"),
-    (VO, 'ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items() if r.get("ollama") == "yes"]',
+    (VO, 'ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items() if usable(r, now)]',
      'ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items()]'),
     (VO, 'and state.setdefault("weekly", {}).get(c) != week:', "and True:"),
     (VO, 'now - _parse(m[0]) > FIRST_LOOK]', 'False]'),
@@ -77,6 +78,24 @@ MUTANTS = [
     (VO, "w in NOBODY or ", ""),
 ]
 
+MUTANTS += [   # Hearth interprets (interpret.py, C15)
+    (IN, 'if "one-cloud" not in profiles:', "if False:"),
+    (IN, '        if need not in kinds:', "        if False:"),
+    (IN, 'if k in proposed and proposed[k] != a["home"]:', "if False:"),
+    (IN, 'if a["status"] == "chosen" and (a["home"], a["who"]) not in members:', "if False:"),
+    (IN, 'a["status"] in ("observed", "chosen")', 'a["status"] in ("observed", "chosen", "proposed")'),
+    (IN, "        if need not in ids:", "        if False:"),
+    (IN, 'or "Hearth" not in one(d, "label")', ""),
+    (IN, 'in ("daily", "weekly"):\n            out.append(("C15", r["id"]', 'in ():\n            out.append(("C15", r["id"]'),
+    (IN, 'and not (r["host"] and r["model"] and r["seen_at"] and r["evidence"]):', "and False:"),
+    (IN, '            if (h, p) not in seen:', "            if False:"),
+    (IN, 'or r["home"] == interpreter(d)\n', 'or False\n'),
+    (IN, 'if home != interpreter(d) and h["state"] == "native-seen":', 'if h["state"] == "native-seen" or True:'),
+    (IN, 'return one(d, "footer").format', 'return "" or one(d, "label").format'),
+    (VO, 'if not ladder and I.interpreter(d) in sp and I.allowed(d, j["duty"]):', "if False:"),
+    (VO, "{re.escape(h[\"home_name\"]) for h in d.get(\"homes\", [])}", "set()"),
+]
+
 
 def main():
     caught = 0
@@ -89,7 +108,7 @@ def main():
         try:
             open(path, "w", encoding="utf-8").write(src.replace(old, new))
             ok = any(subprocess.run([sys.executable, os.path.join(HERE, t)], capture_output=True).returncode != 0
-                     for t in ("test_communities.py", "test_voices.py"))
+                     for t in ("test_communities.py", "test_voices.py", "test_interpret.py"))
             caught += ok
             print("M%02d %s %s: %s" % (i, "caught" if ok else "SURVIVED", os.path.basename(path), old[:60]))
         finally:

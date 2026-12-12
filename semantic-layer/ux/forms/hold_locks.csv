@@ -1,0 +1,7 @@
+id,selector,title,stops,about
+shelves,#buildpane .shelves .shelf,Shelf,"drops, removals and reordering","A locked shelf keeps its fields: nothing is dropped on it, taken off it or moved along it until you unlock it"
+tiles,#tiles .tile[data-ti],Tile,"removal and dragging","A locked tile stays on the dashboard where it is"
+data,.main>.pane.left,Data panel,"moving to another place","A locked panel stays where it is when you arrange the page"
+wiki,.main>.pane.right,Field pages,"moving to another place","A locked panel stays where it is when you arrange the page"
+bar,#buildpane>.bar,Build bar,"moving to another place","A locked panel stays where it is when you arrange the page"
+charttype,#buildpane>#vizbar,Chart types,"moving to another place","A locked panel stays where it is when you arrange the page"

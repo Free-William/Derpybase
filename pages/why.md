@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | **Why** | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | **Why** | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # Why we made these calls
@@ -29,6 +29,14 @@ Every big choice here was made on purpose, and most of them go against what's us
 **A few characters, not endless agents.** The team is a small set of communities whose characters grow and travel, plus a village of small local models that go first. *Why:* nobody needs infinitely scaling agents, and small local models doing real work is the greener path. [Green Derpy](../docs/30-green-derpy.md).
 
 **Free, with an easy way out.** *Why:* schools, nonprofits and small teams shouldn't have to keep paying to rebuild the same tools, and nobody should be trapped in ours. Everything exports to the formats people already use.
+
+## Where this is going
+
+**Free tools that work, so nobody has to keep rebuilding the same things.** The aim is that every school, university and nonprofit can have something better than the BI tool it pays for, at no cost, with an easy way off that tool and full compatibility for as long as it stays. Designing for them produces every piece anyone else needs, so it's for small businesses and public agencies too. The floor we build to is never less than they do and never more clicks to reach it ([the usability floor](../testing/usability/README.md)).
+
+**One kind of tool at a time.** BI comes first, Tableau and then Power BI: match what they do to set the bar, then go where they don't, into tall tables, flows and networks. Every module either blends with what you already run or fills a gap. Analytics and data mining are next.
+
+**Data first, code last.** Rules, behaviour and settings are rows wherever rows can do the job, and code is for what's left. Rows explain themselves, read the same in every tool and can be checked from the database. Code can hide a problem that the data never shows. When the two are close we take rows, even at a small cost in speed.
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

@@ -1,0 +1,82 @@
+<!-- menu:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+| [Home](../README.md) | **Approach** | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+<!-- menu:end -->
+
+# The approach
+
+**Curate the facts, what they mean and how they fit together once. Generate the view each person or AI needs.**
+
+A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. All three are asking about the same information. In most shops it gets explained three times, in three places, and the three explanations drift apart. DERPYBase keeps one curated record and draws all three from it.
+
+## Store it once, the way it really is
+
+Everything is a row in one tall table: a fact (claim line L7 paid $120), a definition (what "paid" means and who owns it), a relationship (L7 belongs to claim C9, which belongs to episode E4), a rule (bill kind rolls up to claim form) and a decision (who approved that rule, and when). Each row carries where it came from, when it was true, when it was learned, and whether a named person or policy approved it. Nothing is edited in place: a correction is a new row beside the old one.
+
+The part that's easy to miss is that **data and metadata get the same treatment**. A field's owner, its lineage, which calculations use it and which hierarchy it belongs to are rows too, so they can be linked, versioned, approved and queried like any fact. Each kind of link keeps its own meaning: ownership doesn't authorise summing, and lineage doesn't grant access.
+
+## Generate the shape each reader needs
+
+The stored shape and the shape people read no longer have to be the same thing.
+
+| Reader | What they get, drawn from the same rows |
+|---|---|
+| An analyst | A wide table, or a star schema with the right grain |
+| A BI tool | A native Tableau data source or Power BI model, with captions, folders and descriptions |
+| A steward | Who defined each field, from which source, approved by whom, and what depends on it |
+| An AI assistant | The five definitions a task needs, their sources and the two decisions still open |
+| An auditor | Any past moment, as it was believed then |
+
+Each output records the rows and the revision it was built from, so it can be rebuilt, compared or traced back.
+
+<p align="center"><img src="../docs/images/build-tall-to-star.gif" width="560" alt="Typed into Studio's hybrids bench: fold the tall rows up to the star, centred on claims. A member table joins 32 claims worth $65,229. Then: same but one big table, which copies every member column onto each claim row with the same total."></p>
+
+## Hold, don't guess
+
+A gate admits a batch, refuses it whole with its reasons, or holds what it can't place until a person or an approved rule decides. A blank counts only where a rule says how to read it, and a value with no result is never drawn as zero. When two teams mean different things by "active customer", both meanings stay visible and the second can't reuse the first one's name.
+
+Holds also catch problems a total hides. In the semantic layer's tree builder, two cities both labelled Springfield (Illinois $120, Massachusetts $175) become one node weighing $295 with two parents, and the tree is held for review. Give them stable ids and they become two nodes with no conflict. The grand total is $295 both times. **A correct total can hide a wrong identity**, and only the curated key decides which it is.
+
+## Follow a change through
+
+When a fact or a definition changes, its links say what depends on it. `python3 project/demo_propagation.py` adds one new evidence row to the project's own store: three outputs change, the dependency index predicted all three, and the brief given to a blind reviewer stays byte-identical. That index covers the project's own pages and briefs today. Across the semantic layer, each field's links show what uses it, and following every kind of link automatically is still being built.
+
+## EAV-like storage, not EAV thinking
+
+A tall table makes people think of entity-attribute-value, and the storage looks alike. The intent is the opposite. Classic EAV put values in a narrow table and left their meaning in application code, report logic and people's heads. DERPYBase keeps the meaning in the data: definitions, relationships, rules, time and approval are rows under one spec, held to the same gate as the facts they describe. The stored form is the truth, and every table, star, BI model, app and AI brief is a view of it.
+
+Clinical research systems got close to this decades ago: [EAV/CR](https://pmc.ncbi.nlm.nih.gov/articles/PMC61391/) (1999) had classes, relationships and class hierarchies, and [i2b2](https://pmc.ncbi.nlm.nih.gov/articles/PMC3000779/) kept observations under a separate ontology. Most architects in the 1990s and 2000s left the richer relationships out on purpose, because keeping them curated cost more than it saved, and a layer of abstractions grew up to make up for what was lost.
+
+## Why now
+
+Both costs have moved.
+
+- **Curation got cheaper.** AI can draft definitions, propose mappings, find duplicates and prepare the exceptions for a person to decide. The person still approves; they no longer type it all.
+- **Computing the views got cheaper.** Modern engines and materialised views turn tall rows into familiar wide tables and stars quickly. The reference kernel's store loaded 992,506 rows in about nine seconds.
+- **The loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition would spread just as efficiently, which is why the gate holds instead of guessing and every proposal waits for approval.
+
+Three costs are worth measuring separately: curation (review minutes, errors that survive review), computation (refresh time, storage, staleness) and consumption (does each reader get what they need). Speed is a bonus; a fast wrong payment figure is still wrong.
+
+## Applications made of data
+
+Once the meaning lives in the data, an application is mostly data too. Six [apps made of rows](../apps/rowapp/README.md) (a service desk, a work tracker, a finance close, a CRM, a data catalog and an equipment loan desk) are each about 50 lines of CSV on one shared engine: their states, allowed moves, computed fields and views are rows, and their history, audit and replay come with the store. Studio's own workspace layout is rows, a [Groovy](../modules/groovy/README.md) song is rows, and the menu on this page is drawn from rows. Code is for what rows truly can't do.
+
+## The same idea, pointed at AI work
+
+An assistant's rules, lessons and decisions are rows too, saved beside the evidence they came from. A fresh assistant reads them and picks up where the last one stopped, and anything it learns waits for approval like any other proposal. That's how this project was built: [AI improvement](ai.md) has the pieces.
+
+## Where the evidence stops
+
+The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. A field's `hierarchy_parent` names one parent today, so several named hierarchies over the same field need more work. Most checking so far is by one model family. [Proof](proof.md) keeps the full list, and [Why](why.md) gives the reasoning behind each design call.
+
+<!-- parts:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+| Part | What it does | Also in |
+|---|---|---|
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 145 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
+| [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs | [Core](core.md) |
+| [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md) |
+| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |
+| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [AI improvement](ai.md), [Portable](portable.md) |
+<!-- parts:end -->

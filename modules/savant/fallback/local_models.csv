@@ -1,0 +1,17 @@
+tag,tier,family,params,box,why_in_the_list
+qwen3.5:0.8b,small,Qwen3.5,0.8B,any,smallest current instruction model
+qwen3.5:2b,small,Qwen3.5,2B,any,best instruction following of the very small set (2026 reviews)
+qwen3.5:4b,small,Qwen3.5,4B,any,best small model on BEAST 2026-12-08 (39/64 with thinking on)
+gemma4:e2b,small,Gemma 4,2.3B effective,any,fast; 37/64 on BEAST but 24 invented fields
+gemma3:4b,small,Gemma 3,4B,any,best of three in the live Ask-box check (Habitat 588)
+phi4-mini,small,Phi-4,3.8B,any,best small explainer on BEAST (27/30 faithful)
+llama3.2:3b,small,Llama 3.2,3B,any,the Ollama default in providers.csv
+qwen3.5:9b,mid,Qwen3.5,9B,8 GB GPU or 16 GB RAM,next Qwen step up (already on BEAST)
+gemma3:12b,mid,Gemma 3,12B,16 GB,
+phi4,mid,Phi-4,14B,16 GB,
+qwen3:14b,mid,Qwen3,14B,16 GB,
+gpt-oss:20b,large,gpt-oss,21B (3.6B active),16 GB+,open-weight reasoning model
+qwen3:30b-a3b,large,Qwen3,30B (3B active),32 GB,mixture of experts: large knowledge at small-model speed
+gemma3:27b,large,Gemma 3,27B,32 GB,
+llama3.3:70b,xl,Llama 3.3,70B,64 GB+ (the DERPY box),biggest dense open model that fits the DERPY box
+gpt-oss:120b,xl,gpt-oss,117B (5.1B active),80 GB+ (the DERPY box),largest open-weight model the DERPY box can hold

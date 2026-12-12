@@ -14,6 +14,19 @@
 
 A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. They're all asking about the same information, and most teams explain it three times, in three places that slowly drift apart. DERPYBase keeps one curated record and draws all three answers from it. When something changes, its links say what to rebuild.
 
+## What's different about it
+
+1. **Store it once, the way it really is.** Every fact, definition, relationship, rule and decision is a row in one tall table. Each row says where it came from, when it was true, when it was learned, and which person or policy approved it. Data and metadata are the same kind of row, so a field's owner, its lineage and the hierarchy it belongs to can be linked, versioned and approved like any fact. Nothing is edited in place: a correction is a new row beside the old one.
+2. **Generate the shape each reader needs.** The shape you store and the shape people read no longer have to match. A wide table or a star for an analyst, a native Power BI model or Tableau data source for a BI tool, the approval trail for a steward, a brief of the five definitions a task needs for an AI: each is drawn from the same rows, says which revision it was built from, and can be rebuilt.
+3. **Hold, don't guess.** A gate admits a batch, refuses it whole with its reasons, or holds what it can't place until a person or an approved rule decides. When two teams mean different things by "active customer", both meanings stay visible, and a blank counts only where a rule says how to read it.
+4. **Follow a change through.** A new row's links say which outputs depended on the old value, so those are rebuilt and the rest stay byte-identical. `python3 project/demo_propagation.py` shows it on the project's own pages.
+
+<p align="center"><img src="docs/images/studio-tower.gif" width="560" alt="The tower, built in Studio&#x27;s hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of."> <img src="docs/images/always-has-been-meme.png" width="260" alt="Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”"></p>
+
+*One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs: 22,388 intake rows, 21,897 admitted, 441 refused, 40 repeats and 10 held for a person, landing in one table that five reports each read their own slice of. The [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces every count ([how it's built](docs/17-the-whole-architecture.md)).*
+
+## From Will
+
 Hello everyone!
 
 This all started as an attempt to get an old school EAV-like architecture modernized and properly automated ... and perhaps a bit closer to the version on my head.
@@ -29,17 +42,6 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 -Will&#x20;
 
 **Why "Derpy" and not some cool marketing word?** Because every one of us, AI or human, is mostly winging it and makes a lot of mistakes. We need help, not inflated egos and big promises.
-
-## What's different about it
-
-1. **Store it once, the way it really is.** Every fact, definition, relationship, rule and decision is a row in one tall table. Each row says where it came from, when it was true, when it was learned, and which person or policy approved it. Data and metadata are the same kind of row, so a field's owner, its lineage and the hierarchy it belongs to can be linked, versioned and approved like any fact. Nothing is edited in place: a correction is a new row beside the old one.
-2. **Generate the shape each reader needs.** The shape you store and the shape people read no longer have to match. A wide table or a star for an analyst, a native Power BI model or Tableau data source for a BI tool, the approval trail for a steward, a brief of the five definitions a task needs for an AI: each is drawn from the same rows, says which revision it was built from, and can be rebuilt.
-3. **Hold, don't guess.** A gate admits a batch, refuses it whole with its reasons, or holds what it can't place until a person or an approved rule decides. When two teams mean different things by "active customer", both meanings stay visible, and a blank counts only where a rule says how to read it.
-4. **Follow a change through.** A new row's links say which outputs depended on the old value, so those are rebuilt and the rest stay byte-identical. `python3 project/demo_propagation.py` shows it on the project's own pages.
-
-<p align="center"><img src="docs/images/studio-tower.gif" width="560" alt="The tower, built in Studio&#x27;s hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of."> <img src="docs/images/always-has-been-meme.png" width="260" alt="Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”"></p>
-
-*One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs: 22,388 intake rows, 21,897 admitted, 441 refused, 40 repeats and 10 held for a person, landing in one table that five reports each read their own slice of. The [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces every count ([how it's built](docs/17-the-whole-architecture.md)).*
 
 ## EAV-like storage, not EAV thinking
 

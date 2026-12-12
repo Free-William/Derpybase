@@ -87,11 +87,19 @@ P,esc-helper::semantic-layer/ux/flow/journeys.js,1,"About 100 copies in 15 varia
 P,esc-helper::semantic-layer/ux/flow/layers.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/flow/loops.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/flow/view.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/forms/drill.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/forms/fields.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/forms/forms.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/forms/hold.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/forms/lean.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/forms/move.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/forms/shell.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/hybrids/entries/_scene-kit.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/hybrids/studio.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/hybtab/tab.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/journeys/dotflow.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/pipeline_app.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::semantic-layer/ux/record/record_forms_all.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/snap/kit.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/viz/viz.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,mutation-runner-inplace::modules/bi-blend/mutate.py,2,Edits the real source file with no try/finally: a killed run leaves a mutated file in the tree
@@ -100,6 +108,8 @@ P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,1,Counts a cras
 P,mutation-runner-js-loose::modules/bi-plugin/mutations_recipes.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-py::coordination/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
+P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
+P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,page-fill::apps/field-guide/build.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
 P,page-fill::modules/bi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data

@@ -1,0 +1,21 @@
+/* Next steps (family "lean"): what lean.js pulls into a menu. Colours are the theme's own. */
+.ctxmenu .fm-peek{display:block;margin:-2px 6px 4px 30px;padding:3px 8px;font-size:11.5px;line-height:1.35;color:var(--muted,#5d5d6c);border-left:2px solid color-mix(in srgb,var(--accent,#4b3fd1) 55%,transparent);animation:fm-lean-in .16s ease-out both}
+.ctxmenu .fm-peek .fm-lk{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;opacity:.85}
+.ctxmenu .fm-peek b{color:var(--ink,#16161c);font-weight:600}
+.ctxmenu .fm-pull:not(.fm-sat){display:flex;flex-direction:column;margin:0 0 4px 22px;border-left:2px solid var(--accent,#4b3fd1);padding-left:2px}
+.ctxmenu .fm-pull:not(.fm-sat) .fm-then{font-size:12.5px;padding:4px 10px;min-height:28px;color:var(--ink,#16161c);background:color-mix(in srgb,var(--accent,#4b3fd1) 7%,var(--panel,#fff));animation:fm-lean-in .18s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--fm-k) * 35ms)}
+.ctxmenu .fm-then small{font-size:10px;color:var(--muted,#5d5d6c);text-transform:uppercase;letter-spacing:.04em;margin-right:3px}
+.ctxmenu .fm-then:hover,.ctxmenu .fm-then:focus{background:var(--accent,#4b3fd1);color:var(--f-on-accent,#fff);outline:none}
+.ctxmenu .fm-then:hover small,.ctxmenu .fm-then:focus small{color:inherit;opacity:.85}
+.ctxmenu .fm-then .ic{color:var(--accent,#4b3fd1)}
+.ctxmenu .fm-then:hover .ic,.ctxmenu .fm-then:focus .ic{color:inherit}
+/* in a ring: satellites past the item's own wedge, joined to it by a faint line */
+.ctxmenu.fm-radial .fm-sat{position:absolute;left:0;top:0;width:0;height:0;z-index:4}
+.ctxmenu.fm-radial .fm-sat .fm-then{position:absolute;width:max-content;min-height:30px;display:flex;align-items:center;gap:4px;left:var(--fm-x);top:var(--fm-y);translate:-50% -50%;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-radius:999px;border:1.5px dashed var(--accent,#4b3fd1);background:var(--panel,#fff);color:var(--ink,#16161c);padding:5px 11px;font-size:12px;box-shadow:0 4px 14px rgba(20,20,40,.22);animation:fm-sat-in .2s cubic-bezier(.2,.9,.3,1.25) both;animation-delay:calc(var(--fm-k) * 40ms)}
+.ctxmenu.fm-radial .fm-sat .fm-then[data-fm-side="left"]{translate:-100% -50%}
+.ctxmenu.fm-radial .fm-sat .fm-then[data-fm-side="right"]{translate:0 -50%}
+.ctxmenu.fm-radial .fm-sat .fm-then:hover,.ctxmenu.fm-radial .fm-sat .fm-then:focus{border-style:solid;background:var(--accent,#4b3fd1);color:var(--f-on-accent,#fff)}
+.ctxmenu.fm-radial .fm-hubn{display:block;font-size:10px;color:var(--muted,#5d5d6c);max-width:108px;line-height:1.2;margin-top:2px}
+@keyframes fm-lean-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+@keyframes fm-sat-in{from{opacity:0;scale:.5}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ctxmenu .fm-lean,.ctxmenu .fm-lean *{animation:none!important}}

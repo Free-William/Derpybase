@@ -84,11 +84,22 @@ def feel_css(page):
     look_css = feel.look_css(feel.tables(('looks',))['looks'])
     own = '\n'.join(re.findall(r'<style>(.*?)</style>', page, flags=re.S)).replace('/*FEELCSS*/', '')
     return (read(os.path.join('feel', 'feel.css')).replace('/*FEELLOOKS*/', look_css + '\n' + skin(own) + '\n' + read(os.path.join('feel', 'looks.css')))
-            + '\n' + read(os.path.join('feel', 'toy.css')))
+            + '\n' + read(os.path.join('feel', 'toy.css')) + '\n' + '\n'.join(read(os.path.join('forms', f)) for f in forms_files('.css')))
+
+
+def forms_files(ext):
+    """Forms: the shapes the interface can take (forms/*.csv rows). forms.js/forms.css is the small core; every other
+    .js and .css in forms/ is one family's forms, in name order."""
+    return ['forms' + ext] + sorted(f for f in os.listdir('forms') if f.endswith(ext) and f != 'forms' + ext and not f.startswith(('test_', 'mutations')))
 
 
 def feel_js(page):
-    return 'window.FEEL_ROWS=' + js(feel.tables(FEEL_ROWS), ensure_ascii=False) + ';\n' + script('\n'.join(read(os.path.join('feel', f)) for f in ('feel.js', 'toy.js', 'styles.js')))
+    """The forms rows and the feel rows, then feel.js, toy.js, the forms, and styles.js last (a work style is a row
+    that picks one form per family, so the forms load first)."""
+    forms = {n: csv_rows(os.path.join('forms', n + '.csv')) for n in sorted(f[:-4] for f in os.listdir('forms') if f.endswith('.csv'))}
+    return ('window.FORMS_ROWS=' + js(forms, ensure_ascii=False) + ';window.FEEL_ROWS=' + js(feel.tables(FEEL_ROWS), ensure_ascii=False) + ';\n'
+            + script('\n'.join([read(os.path.join('feel', 'feel.js')), read(os.path.join('feel', 'toy.js'))]
+                                + ['\n'.join(read(os.path.join('forms', f)) for f in forms_files('.js')), read(os.path.join('feel', 'styles.js'))])))
 
 
 def byom_js(page):

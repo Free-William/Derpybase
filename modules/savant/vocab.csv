@@ -1,0 +1,190 @@
+domain,table,kind,column,caption,role,summarize,dtype,gen,parent,folder,alts,description
+*,calendar,dim,date_key,Date,key,,date,date,month_name,Time,dt|cal_date|day_date|the_date,One row per calendar day; join facts here to slice by any period.
+*,calendar,dim,year_num,Year,dimension,,int,year,,Time,yr|cal_year|fiscal_year|year,Calendar year of the day.
+*,calendar,dim,quarter_name,Quarter,dimension,,string,quarter,year_num,Time,qtr|quarter|cal_quarter,"Calendar quarter, such as 2026-Q3."
+*,calendar,dim,month_name,Month,dimension,,string,month,quarter_name,Time,mth|mon|month|month_key|yr_month,"Calendar month, such as 2026-09."
+*,calendar,dim,is_weekend,Weekend,dimension,,bool,bool,,Time,wknd_flag|weekend_ind|is_wkend,True on Saturdays and Sundays.
+*,*,tech,load_batch,Load batch,technical,,string,batch,,Admin,batch_id|etl_batch|load_id|ingest_run,"Which nightly load wrote the row; for pipeline debugging, not analysis."
+*,*,tech,loaded_at,Loaded at,technical,,datetime,datetime,,Admin,etl_loaded_at|load_ts|ingested_at|dw_insert_ts|_loaded,When the warehouse wrote the row; not a business date.
+*,*,tech,row_hash,Row hash,technical,,string,hash,,Admin,hash_key|md5_row|record_hash|_hash,Checksum the pipeline uses to spot changed rows.
+*,*,tech,source_system,Source system,technical,,string,category:CRM_EXPORT|SFTP_DROP|API_PULL,,Admin,src_sys|src_system|source_cd|origin_sys,Which upstream system the row came from.
+school,student,dim,student_id,Student,key,,string,id:S,,Students,stu_id|pupil_id|studentid|learner_id|stdnt_id,One row per enrolled student; use for counts of distinct students.
+school,student,dim,student_name,Student name,dimension,,string,name_person,,Students,stu_nm|pupil_name|full_name|learner_name,The student's display name.
+school,student,dim,grade_level,Grade level,dimension,,string,category:K|1|2|3|4|5|6|7|8|9|10|11|12,,Students,grade|gr_lvl|yr_group|grade_lvl,The grade the student is enrolled in this year.
+school,student,dim,home_language,Home language,dimension,,string,category:English|Spanish|Vietnamese|Arabic|Somali,,Students,home_lang|lang_home|primary_language,"Language spoken at home, as reported at enrolment."
+school,student,dim,lunch_status,Lunch status,dimension,,string,category:Free|Reduced|Paid,,Students,frl_status|meal_status|lunch_cd,"Free, reduced-price or paid meals; a common proxy for income."
+school,school,dim,school_code,School,key,,string,code:SCH,district,Schools,sch_cd|school_id|campus_id|site_code|bldg_id,One row per school building.
+school,school,dim,school_name,School name,dimension,,string,name_org,,Schools,sch_nm|campus_name|site_name,The school's name.
+school,school,dim,district,District,dimension,,string,category:North|South|East|West|Central,,Schools,dist|district_name|lea|dist_nm,The district the school belongs to.
+school,school,dim,school_type,School type,dimension,,string,category:Elementary|Middle|High|K-8,,Schools,sch_type|campus_type|level_cd,"Elementary, middle, high or K-8."
+school,course,dim,course_code,Course,key,,string,code:CRS,subject,Courses,crs_cd|course_id|class_code|subj_crs,One row per course in the catalogue.
+school,course,dim,subject,Subject,dimension,,string,category:Math|English|Science|History|Art|Music,,Courses,subj|subject_area|dept|content_area,The subject area the course belongs to.
+school,course,dim,course_title,Course title,dimension,,string,name_thing,subject,Courses,crs_title|course_name|class_title,The course's catalogue title.
+school,enrollment,fact,student_id,Student,fk,,string,ref:student.student_id,,Students,,
+school,enrollment,fact,course_code,Course,fk,,string,ref:course.course_code,,Courses,,
+school,enrollment,fact,school_code,School,fk,,string,ref:school.school_code,,Schools,,
+school,enrollment,fact,term_start,Term start,date,,date,ref:calendar.date_key,,Time,term_start_dt|term_begin|start_date,First day of the term the enrolment is for.
+school,enrollment,fact,final_grade,Final grade,dimension,,string,category:A|B|C|D|F|I,,Enrolment,fin_grd|grade_letter|mark|final_mark,Letter grade at the end of the term; I means incomplete.
+school,enrollment,fact,credits_earned,Credits earned,measure,sum,decimal,num:0:1:2,,Enrolment,cr_earned|credits|crd_earned|credit_hrs,Credits earned in the course; add them up for totals.
+school,enrollment,fact,grade_points,Grade points,measure,avg,decimal,num:0:4:2,,Enrolment,gpa_pts|gp|grade_pt|quality_pts,"Grade points on a 4.0 scale; average them, never add."
+school,attendance,fact,student_id,Student,fk,,string,ref:student.student_id,,Students,,
+school,attendance,fact,school_code,School,fk,,string,ref:school.school_code,,Schools,,
+school,attendance,fact,attend_date,Attendance date,date,,date,ref:calendar.date_key,,Time,att_dt|attendance_dt|day_dt|calendar_date,The school day this record covers.
+school,attendance,fact,days_present,Days present,measure,sum,int,int:0:1,,Attendance,days_pres|present_days|pres_cnt|att_days,1 if the student attended that day; sum for days present.
+school,attendance,fact,days_absent,Days absent,measure,sum,int,int:0:1,,Attendance,days_abs|absent_days|abs_cnt|absences,1 if the student was absent that day; sum for days absent.
+school,attendance,fact,attendance_rate,Attendance rate,measure,avg,decimal,ratio,,Attendance,att_rate|attend_pct|pct_present|ada_rate,"Share of the day attended, 0 to 1; average it, never add."
+nonprofit,donor,dim,donor_id,Donor,key,,string,id:D,,Donors,dnr_id|constituent_id|supporter_id|donorid|cons_id,"One row per donor, person or organisation."
+nonprofit,donor,dim,donor_name,Donor name,dimension,,string,name_person,,Donors,dnr_nm|constituent_name|supporter_name,The donor's display name.
+nonprofit,donor,dim,donor_type,Donor type,dimension,,string,category:Individual|Foundation|Corporate|Government,,Donors,dnr_type|const_type|giver_type|donor_cat,"Individual, foundation, corporate or government."
+nonprofit,donor,dim,state,State,dimension,,string,category:NY|PA|OH|CA|TX|WA,,Donors,st|state_cd|state_code|prov,The donor's state of residence.
+nonprofit,donor,dim,city,City,dimension,,string,city,state,Donors,cty|city_name|town|municipality,The donor's city.
+nonprofit,campaign,dim,campaign_code,Campaign,key,,string,code:CMP,,Campaigns,cmp_cd|campaign_id|appeal_code|appeal_id,One row per fundraising campaign or appeal.
+nonprofit,campaign,dim,campaign_name,Campaign name,dimension,,string,name_thing,,Campaigns,cmp_nm|appeal_name|campaign_title,The campaign's name.
+nonprofit,campaign,dim,channel,Channel,dimension,,string,category:Mail|Email|Event|Online|Phone,,Campaigns,chnl|solicit_channel|medium|chan,"How donors were asked: mail, email, event, online or phone."
+nonprofit,program,dim,program_code,Program,key,,string,code:PRG,program_area,Programs,prg_cd|program_id|fund_code|designation_id,One row per program a gift can support.
+nonprofit,program,dim,program_area,Program area,dimension,,string,category:Youth|Housing|Food|Health|Arts,,Programs,prg_area|focus_area|impact_area,The broad area the program serves.
+nonprofit,program,dim,program_name,Program name,dimension,,string,name_thing,program_area,Programs,prg_nm|fund_name|designation,The program's name.
+nonprofit,donation,fact,gift_id,Gift,key,,string,id:G,,Gifts,gft_id|donation_id|txn_id|gift_no,One row per gift received.
+nonprofit,donation,fact,donor_id,Donor,fk,,string,ref:donor.donor_id,,Donors,,
+nonprofit,donation,fact,campaign_code,Campaign,fk,,string,ref:campaign.campaign_code,,Campaigns,,
+nonprofit,donation,fact,program_code,Program,fk,,string,ref:program.program_code,,Programs,,
+nonprofit,donation,fact,gift_date,Gift date,date,,date,ref:calendar.date_key,,Time,gft_dt|donation_date|recv_dt|received_date,The day the gift was received.
+nonprofit,donation,fact,gift_amount,Gift amount,measure,sum,decimal,money:5:5000,,Gifts,gft_amt|donation_amt|amt|gift_amt_usd,"Amount given, in US dollars; add for totals."
+nonprofit,donation,fact,payment_method,Payment method,dimension,,string,category:Check|Card|ACH|Stock|Cash,,Gifts,pmt_method|pay_type|tender|pmt_cd,How the gift was paid.
+nonprofit,donation,fact,is_recurring,Recurring,dimension,,bool,bool,,Gifts,recur_flag|recurring_ind|is_monthly|sustainer_flag,True for gifts from a recurring pledge.
+nonprofit,volunteer_shift,fact,shift_id,Shift,key,,string,id:V,,Volunteering,shft_id|vol_shift_id|shift_no,One row per volunteer shift worked.
+nonprofit,volunteer_shift,fact,donor_id,Donor,fk,,string,ref:donor.donor_id,,Donors,,
+nonprofit,volunteer_shift,fact,program_code,Program,fk,,string,ref:program.program_code,,Programs,,
+nonprofit,volunteer_shift,fact,shift_date,Shift date,date,,date,ref:calendar.date_key,,Time,shft_dt|vol_date|work_date,The day the shift was worked.
+nonprofit,volunteer_shift,fact,hours_worked,Hours worked,measure,sum,decimal,num:1:8:1,,Volunteering,hrs|vol_hours|hours|hrs_wrkd,Hours volunteered in the shift; add for totals.
+retail,customer,dim,customer_id,Customer,key,,string,id:C,,Customers,cust_id|cust_no|client_id|customerid|cust_key,One row per customer account.
+retail,customer,dim,customer_name,Customer name,dimension,,string,name_person,,Customers,cust_nm|client_name|acct_name,The customer's display name.
+retail,customer,dim,segment,Segment,dimension,,string,category:Consumer|Small business|Wholesale,,Customers,seg|cust_segment|mkt_segment|tier,"Consumer, small business or wholesale."
+retail,customer,dim,region,Region,dimension,,string,category:Northeast|Midwest|South|West,,Customers,rgn|sales_region|cust_region|area,Sales region of the customer.
+retail,customer,dim,state,State,dimension,,string,category:NY|PA|OH|CA|TX|WA,region,Customers,st|state_cd|state_code|prov,The customer's state.
+retail,product,dim,sku,Product,key,,string,code:SKU,subcategory,Products,sku_id|product_id|item_id|prod_cd|item_no,One row per product (stock-keeping unit).
+retail,product,dim,product_name,Product name,dimension,,string,name_thing,,Products,prod_nm|item_name|item_desc|product_desc,The product's name.
+retail,product,dim,category,Category,dimension,,string,category:Grocery|Household|Garden|Toys|Apparel,,Products,cat|prod_cat|category_name|dept,Top-level product category.
+retail,product,dim,subcategory,Subcategory,dimension,,string,subcat,category,Products,subcat|sub_cat|prod_subcat|class,Product subcategory within its category.
+retail,product,dim,list_price,List price,measure,avg,decimal,money:1:300,,Products,lst_prc|msrp|price|unit_price,"Catalogue price per unit; average it, never add."
+retail,store,dim,store_id,Store,key,,string,code:ST,,Stores,store_no|str_id|loc_id|location_id|shop_id,One row per store.
+retail,store,dim,store_name,Store name,dimension,,string,name_org,,Stores,str_nm|location_name|shop_name,The store's name.
+retail,store,dim,store_format,Store format,dimension,,string,category:Flagship|Mall|Outlet|Online,,Stores,str_fmt|format|channel|store_type,"Flagship, mall, outlet or online."
+retail,sales,fact,order_line_id,Order line,key,,string,id:L,,Orders,ord_ln_id|line_id|order_item_id|txn_line,One row per line on an order.
+retail,sales,fact,customer_id,Customer,fk,,string,ref:customer.customer_id,,Customers,,
+retail,sales,fact,sku,Product,fk,,string,ref:product.sku,,Products,,
+retail,sales,fact,store_id,Store,fk,,string,ref:store.store_id,,Stores,,
+retail,sales,fact,order_date,Order date,date,,date,ref:calendar.date_key,,Time,ord_dt|order_dt|txn_date|sale_date,The day the order was placed.
+retail,sales,fact,ship_date,Ship date,date,,date,ref:calendar.date_key,,Time,shp_dt|ship_dt|shipped_on|dispatch_date,The day the order shipped.
+retail,sales,fact,quantity,Quantity,measure,sum,int,int:1:12,,Orders,qty|units|qty_sold|unit_cnt,Units on the line; add for totals.
+retail,sales,fact,net_sales,Net sales,measure,sum,decimal,money:2:900,,Orders,net_amt|sales_amt|revenue|net_rev|ext_price,"Line revenue after discounts, US dollars; add for totals."
+retail,sales,fact,discount_pct,Discount,measure,avg,decimal,ratio,,Orders,disc_pct|discount|disc_rate|markdown_pct,"Discount as a share of list price, 0 to 1; average it, never add."
+retail,sales,fact,return_flag,Returned,dimension,,bool,bool,,Orders,rtn_flag|is_returned|returned_ind,True if the line was returned.
+hr,employee,dim,employee_id,Employee,key,,string,id:E,,People,emp_id|empl_id|worker_id|staff_id|emp_no,One row per employee.
+hr,employee,dim,employee_name,Employee name,dimension,,string,name_person,,People,emp_nm|worker_name|staff_name,The employee's display name.
+hr,employee,dim,hire_date,Hire date,date,,date,date,,People,hire_dt|start_dt|doh|date_hired,First day of employment.
+hr,employee,dim,employment_type,Employment type,dimension,,string,category:Full time|Part time|Contract|Seasonal,,People,emp_type|empl_type|ft_pt|worker_type,"Full time, part time, contract or seasonal."
+hr,department,dim,dept_code,Department,key,,string,code:DPT,division,Organisation,dept_id|department_id|org_unit|cost_center|dept_cd,One row per department.
+hr,department,dim,division,Division,dimension,,string,category:Operations|Finance|Programs|Technology,,Organisation,div|division_name|business_unit|bu,The division the department sits in.
+hr,department,dim,dept_name,Department name,dimension,,string,name_thing,division,Organisation,dept_nm|department_name|org_unit_name,The department's name.
+hr,payroll,fact,employee_id,Employee,fk,,string,ref:employee.employee_id,,People,,
+hr,payroll,fact,dept_code,Department,fk,,string,ref:department.dept_code,,Organisation,,
+hr,payroll,fact,pay_date,Pay date,date,,date,ref:calendar.date_key,,Time,pay_dt|check_date|pay_period_end|period_end_dt,The payday this row was paid on.
+hr,payroll,fact,gross_pay,Gross pay,measure,sum,decimal,money:400:6000,,Pay,gross_amt|gross|pay_amt|earnings,"Pay before deductions, US dollars; add for totals."
+hr,payroll,fact,hours_paid,Hours paid,measure,sum,decimal,num:10:90:1,,Pay,hrs_paid|paid_hours|hours|reg_hrs,Hours paid in the period; add for totals.
+hr,payroll,fact,overtime_hours,Overtime hours,measure,sum,decimal,num:0:20:1,,Pay,ot_hrs|ot_hours|overtime|ot,Overtime hours in the period; add for totals.
+hr,payroll,fact,hourly_rate,Hourly rate,measure,avg,decimal,money:15:80,,Pay,hrly_rate|rate|pay_rate|wage_rate,"Pay per hour; average it, never add."
+transit,route,dim,route_id,Route,key,,string,code:RT,mode,Routes,rte_id|route_no|line_id|route_cd,One row per bus or rail route.
+transit,route,dim,route_name,Route name,dimension,,string,name_thing,,Routes,rte_nm|line_name|route_desc,The route's public name.
+transit,route,dim,mode,Mode,dimension,,string,category:Bus|Rail|Ferry|Paratransit,,Routes,mode_cd|service_mode|vehicle_type|transit_mode,"Bus, rail, ferry or paratransit."
+transit,stop,dim,stop_id,Stop,key,,string,code:STP,zone,Stops,stp_id|station_id|stop_no|stop_cd,One row per stop or station.
+transit,stop,dim,stop_name,Stop name,dimension,,string,name_thing,,Stops,stp_nm|station_name|stop_desc,The stop's public name.
+transit,stop,dim,zone,Fare zone,dimension,,string,category:1|2|3|4,,Stops,zn|fare_zone|zone_cd|tariff_zone,Fare zone the stop is in.
+transit,ridership,fact,route_id,Route,fk,,string,ref:route.route_id,,Routes,,
+transit,ridership,fact,stop_id,Stop,fk,,string,ref:stop.stop_id,,Stops,,
+transit,ridership,fact,service_date,Service date,date,,date,ref:calendar.date_key,,Time,svc_dt|service_dt|op_date|run_date,The operating day.
+transit,ridership,fact,boardings,Boardings,measure,sum,int,int:0:400,,Ridership,brdgs|boards|ons|board_cnt,Riders who boarded; add for totals.
+transit,ridership,fact,alightings,Alightings,measure,sum,int,int:0:400,,Ridership,alts|offs|alight_cnt|deboardings,Riders who got off; add for totals.
+transit,ridership,fact,on_time_pct,On-time rate,measure,avg,decimal,ratio,,Ridership,otp|on_time_rate|otp_pct|punctuality,"Share of trips on time, 0 to 1; average it, never add."
+transit,ridership,fact,fare_revenue,Fare revenue,measure,sum,decimal,money:0:2000,,Ridership,fare_rev|fares|fare_amt|rev,"Fares collected, US dollars; add for totals."
+utilities,account,dim,account_no,Account,key,,string,id:A,,Accounts,acct_no|acct_id|account_id|svc_acct|premise_acct,One row per customer account.
+utilities,account,dim,rate_class,Rate class,dimension,,string,category:Residential|Commercial|Industrial|Lifeline,,Accounts,rate_cls|tariff|rate_code|svc_class,Tariff the account is billed under.
+utilities,account,dim,service_area,Service area,dimension,,string,category:Riverside|Hilltop|Downtown|Airport,,Accounts,svc_area|territory|district|area_cd,Part of the territory the account is in.
+utilities,meter,dim,meter_id,Meter,key,,string,code:MTR,,Meters,mtr_id|meter_no|device_id|mtr_no,One row per installed meter.
+utilities,meter,dim,meter_type,Meter type,dimension,,string,category:Smart|Analog|Interval,,Meters,mtr_type|device_type|meter_kind,"Smart, analog or interval."
+utilities,meter_read,fact,account_no,Account,fk,,string,ref:account.account_no,,Accounts,,
+utilities,meter_read,fact,meter_id,Meter,fk,,string,ref:meter.meter_id,,Meters,,
+utilities,meter_read,fact,read_date,Read date,date,,date,ref:calendar.date_key,,Time,rd_dt|read_dt|reading_date|usage_date,The day the meter was read.
+utilities,meter_read,fact,kwh_used,Energy used,measure,sum,decimal,num:0:2500:1,,Usage,kwh|usage_kwh|consumption|energy_kwh,"Energy used since the last read, kWh; add for totals."
+utilities,meter_read,fact,amount_billed,Amount billed,measure,sum,decimal,money:10:900,,Billing,amt_billed|bill_amt|charges|billed_amt,"Charges for the period, US dollars; add for totals."
+utilities,meter_read,fact,is_estimated,Estimated read,dimension,,bool,bool,,Usage,est_flag|estimated_ind|est_read,"True when the read was estimated, not measured."
+housing,property,dim,property_id,Property,key,,string,code:PRP,,Properties,prop_id|bldg_id|building_id|site_id|prop_cd,One row per building.
+housing,property,dim,property_name,Property name,dimension,,string,name_org,,Properties,prop_nm|bldg_name|building_name,The building's name.
+housing,property,dim,neighborhood,Neighborhood,dimension,,string,category:Old Town|Eastside|Harbor|Uptown,,Properties,nbhd|neighbourhood|area|hood,The neighborhood the building is in.
+housing,unit,dim,unit_id,Unit,key,,string,id:U,,Units,unit_no|apt_id|apartment_id|unit_cd,One row per rentable unit.
+housing,unit,dim,bedrooms,Bedrooms,dimension,,string,category:Studio|1|2|3|4,,Units,beds|br|bdrm|bedroom_cnt,Number of bedrooms; Studio has none.
+housing,lease,fact,lease_id,Lease,key,,string,id:LS,,Leases,lse_id|lease_no|contract_id,One row per signed lease.
+housing,lease,fact,unit_id,Unit,fk,,string,ref:unit.unit_id,,Units,,
+housing,lease,fact,property_id,Property,fk,,string,ref:property.property_id,,Properties,,
+housing,lease,fact,lease_start,Lease start,date,,date,ref:calendar.date_key,,Time,lse_start|start_dt|move_in_date|begin_dt,First day of the lease.
+housing,lease,fact,monthly_rent,Monthly rent,measure,avg,decimal,money:600:3200,,Leases,rent|mo_rent|rent_amt|contract_rent,"Rent per month, US dollars; average across leases, never add."
+housing,lease,fact,rent_collected,Rent collected,measure,sum,decimal,money:0:3200,,Leases,rent_coll|collected|paid_amt|receipts,"Rent actually received, US dollars; add for totals."
+housing,lease,fact,is_subsidized,Subsidized,dimension,,bool,bool,,Leases,subsidy_flag|voucher_ind|hcv_flag|is_section8,True when part of the rent is paid by a voucher.
+parks,facility,dim,facility_id,Facility,key,,string,code:FAC,ward,Facilities,fac_id|site_id|park_id|venue_id,"One row per park, pool or rec centre."
+parks,facility,dim,facility_type,Facility type,dimension,,string,category:Pool|Field|Rec centre|Trail,,Facilities,fac_type|site_type|venue_type|amenity,"Pool, field, rec centre or trail."
+parks,facility,dim,ward,Ward,dimension,,string,category:1|2|3|4|5|6,,Facilities,wd|council_ward|ward_no|district,Council ward the facility is in.
+parks,activity,dim,activity_code,Activity,key,,string,code:ACT,activity_group,Activities,act_cd|activity_id|class_id|program_id,One row per class or activity offered.
+parks,activity,dim,activity_group,Activity group,dimension,,string,category:Aquatics|Sports|Fitness|Arts|Camps,,Activities,act_grp|category|program_area|activity_cat,Broad group the activity belongs to.
+parks,activity,dim,activity_name,Activity name,dimension,,string,name_thing,activity_group,Activities,act_nm|class_name|activity_title,The activity's name.
+parks,registration,fact,registration_id,Registration,key,,string,id:R,,Registrations,reg_id|registration_no|signup_id|enroll_id,One row per registration.
+parks,registration,fact,facility_id,Facility,fk,,string,ref:facility.facility_id,,Facilities,,
+parks,registration,fact,activity_code,Activity,fk,,string,ref:activity.activity_code,,Activities,,
+parks,registration,fact,session_start,Session start,date,,date,ref:calendar.date_key,,Time,sess_start|start_dt|session_dt|class_date,First day of the session registered for.
+parks,registration,fact,fee_paid,Fee paid,measure,sum,decimal,money:0:250,,Registrations,fee|fee_amt|amt_paid|reg_fee,"Fee paid, US dollars; add for totals."
+parks,registration,fact,participants,Participants,measure,sum,int,int:1:4,,Registrations,ppl|participant_cnt|num_registered|seats,People covered by the registration; add for totals.
+parks,registration,fact,fee_waived,Fee waived,dimension,,bool,bool,,Registrations,waiver_flag|scholarship_ind|is_waived,True when the fee was waived.
+library,patron,dim,patron_id,Patron,key,,string,id:P,,Patrons,pat_id|card_no|borrower_id|member_id|patronid,One row per library card holder.
+library,patron,dim,patron_type,Patron type,dimension,,string,category:Adult|Teen|Child|Senior,,Patrons,pat_type|borrower_type|card_type|patron_cat,"Adult, teen, child or senior card."
+library,patron,dim,home_branch,Home branch,dimension,,string,category:Central|Maple|Riverside|Elm,,Patrons,home_br|branch|home_lib|reg_branch,The branch where the card was issued.
+library,item,dim,item_barcode,Item,key,,string,code:ITM,collection,Collection,item_id|barcode|copy_id|itm_no,One row per physical or digital copy.
+library,item,dim,format,Format,dimension,,string,category:Book|DVD|Audiobook|eBook|Magazine,,Collection,fmt|material_type|media_type|item_type,"Book, DVD, audiobook, eBook or magazine."
+library,item,dim,collection,Collection,dimension,,string,category:Fiction|Nonfiction|Children|Reference,,Collection,coll|collection_cd|shelf|genre,The collection the copy is shelved in.
+library,item,dim,title,Title,dimension,,string,name_thing,collection,Collection,ttl|item_title|book_title,Title of the work.
+library,item,dim,replacement_cost,Replacement cost,measure,avg,decimal,money:5:90,,Collection,repl_cost|item_cost|price|cost,"What a new copy would cost, US dollars; average it, never add."
+library,checkout,fact,checkout_id,Checkout,key,,string,id:K,,Circulation,chk_id|circ_id|loan_id|transaction_id,One row per loan.
+library,checkout,fact,patron_id,Patron,fk,,string,ref:patron.patron_id,,Patrons,,
+library,checkout,fact,item_barcode,Item,fk,,string,ref:item.item_barcode,,Collection,,
+library,checkout,fact,checkout_date,Checkout date,date,,date,ref:calendar.date_key,,Time,chk_dt|loan_date|out_dt|circ_date,The day the item was borrowed.
+library,checkout,fact,due_date,Due date,date,,date,ref:calendar.date_key,,Time,due_dt|date_due|return_by,The day the item is due back.
+library,checkout,fact,renewals,Renewals,measure,sum,int,int:0:3,,Circulation,renew_cnt|num_renewals|rnw,Times the loan was renewed; add for totals.
+library,checkout,fact,late_fee,Late fee,measure,sum,decimal,money:0:20,,Circulation,fine_amt|overdue_fee|fines|late_amt,"Late fee charged, US dollars; add for totals."
+library,checkout,fact,days_late_rate,Share returned late,measure,avg,decimal,ratio,,Circulation,late_rate|pct_late|overdue_pct,"Share of loans returned late, 0 to 1; average it, never add."
+food_bank,agency,dim,agency_id,Partner agency,key,,string,code:AG,county,Agencies,agcy_id|partner_id|pantry_id|site_id|agency_no,One row per partner pantry or shelter.
+food_bank,agency,dim,agency_name,Agency name,dimension,,string,name_org,,Agencies,agcy_nm|partner_name|pantry_name,The partner agency's name.
+food_bank,agency,dim,county,County,dimension,,string,category:Adams|Brook|Clark|Dale,,Agencies,cnty|county_name|county_cd|parish,County the agency serves.
+food_bank,agency,dim,agency_type,Agency type,dimension,,string,category:Pantry|Shelter|Soup kitchen|School,,Agencies,agcy_type|partner_type|site_type,"Pantry, shelter, soup kitchen or school program."
+food_bank,food_item,dim,food_code,Food item,key,,string,code:FD,food_group,Food,food_id|item_cd|product_id|commodity_cd,One row per food item.
+food_bank,food_item,dim,food_group,Food group,dimension,,string,category:Produce|Protein|Dairy|Grains|Canned,,Food,fd_grp|food_category|category|commodity_group,"Produce, protein, dairy, grains or canned."
+food_bank,food_item,dim,food_name,Food name,dimension,,string,name_thing,food_group,Food,fd_nm|item_desc|product_name,The food item's name.
+food_bank,distribution,fact,distribution_id,Distribution,key,,string,id:DS,,Distributions,dist_id|shipment_id|delivery_id|order_no,One row per delivery line to an agency.
+food_bank,distribution,fact,agency_id,Partner agency,fk,,string,ref:agency.agency_id,,Agencies,,
+food_bank,distribution,fact,food_code,Food item,fk,,string,ref:food_item.food_code,,Food,,
+food_bank,distribution,fact,delivery_date,Delivery date,date,,date,ref:calendar.date_key,,Time,dlv_dt|ship_date|delivered_on|dist_date,The day the food was delivered.
+food_bank,distribution,fact,pounds,Pounds,measure,sum,decimal,num:5:2000:1,,Distributions,lbs|weight_lbs|gross_weight|wt,"Weight delivered, pounds; add for totals."
+food_bank,distribution,fact,households_served,Households served,measure,sum,int,int:1:300,,Distributions,hh_served|households|hh_cnt|families,Households the delivery fed; add for totals.
+food_bank,distribution,fact,value_per_lb,Value per pound,measure,avg,decimal,money:1:4,,Distributions,val_lb|price_per_lb|unit_value|fmv_lb,"Fair market value per pound, US dollars; average it, never add."
+sports,team,dim,team_id,Team,key,,string,code:TM,division,Teams,tm_id|club_id|squad_id|team_cd,One row per team in the league.
+sports,team,dim,team_name,Team name,dimension,,string,name_org,,Teams,tm_nm|club_name|squad_name,The team's name.
+sports,team,dim,conference,Conference,dimension,,string,category:East|West,,Teams,conf|conference_name|league|group,Conference the team plays in.
+sports,team,dim,division,Division,dimension,,string,category:Atlantic|Central|Pacific|Mountain,conference,Teams,div|division_name|pool,Division within the conference.
+sports,player,dim,player_id,Player,key,,string,id:PL,,Players,plyr_id|athlete_id|player_no|roster_id,One row per registered player.
+sports,player,dim,player_name,Player name,dimension,,string,name_person,,Players,plyr_nm|athlete_name|full_name,The player's display name.
+sports,player,dim,position,Position,dimension,,string,category:Forward|Midfield|Defence|Keeper,,Players,pos|position_cd|role|pos_cd,The player's usual position.
+sports,game_stat,fact,stat_id,Game stat,key,,string,id:GS,,Games,stat_no|box_id|line_id,One row per player per game.
+sports,game_stat,fact,player_id,Player,fk,,string,ref:player.player_id,,Players,,
+sports,game_stat,fact,team_id,Team,fk,,string,ref:team.team_id,,Teams,,
+sports,game_stat,fact,game_date,Game date,date,,date,ref:calendar.date_key,,Time,gm_dt|match_date|game_dt|fixture_date,The day the game was played.
+sports,game_stat,fact,goals,Goals,measure,sum,int,int:0:3,,Games,gls|goals_scored|g|score,Goals scored by the player; add for totals.
+sports,game_stat,fact,minutes_played,Minutes played,measure,sum,int,int:0:90,,Games,mins|min_played|minutes|mp,Minutes on the field; add for totals.
+sports,game_stat,fact,pass_accuracy,Pass accuracy,measure,avg,decimal,ratio,,Games,pass_pct|pass_acc|cmp_pct|completion_rate,"Share of passes completed, 0 to 1; average it, never add."
+sports,game_stat,fact,is_starter,Starter,dimension,,bool,bool,,Games,start_flag|started|gs_ind,True if the player started the game.

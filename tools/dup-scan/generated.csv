@@ -25,3 +25,4 @@ modules/library/world.html,modules/library/world.src.html,modules/library/world.
 modules/forks/index.html,modules/forks/page.html,modules/forks/forks.py
 semantic-layer/ux/blocks/blocks_demo.html,semantic-layer/ux/blocks/blocks.js,semantic-layer/ux/blocks/build_demo.py
 modules/tasks/tasks.html,modules/tasks/page.html,modules/tasks/tasks.py
+modules/tabletop/gazette.html,modules/tabletop/tabletop.py,modules/tabletop/tabletop.py

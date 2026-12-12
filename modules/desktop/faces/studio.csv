@@ -1,0 +1,17 @@
+kind,key,label,value,note
+app,name,DERPYBase Studio,,product name on the window and installer
+app,identifier,,org.derpybase.studio,reverse-DNS id the OS keys settings on
+app,binary,,derpybase-studio,the program's file name
+window,main,DERPYBase Studio,1400x900,width x height
+window,close,,quit,closing the window ends the app
+menu,File/See your data in Studio,See your data in Studio,go:/studio/,
+menu,File/Open my workspace,Open my workspace folder,api:/api/reveal,POSTs to Home with its token; Home opens the folder
+menu,File/Quit,Quit,os:quit,
+menu,View/Derpy Home,Derpy Home,go:/,
+accel,File/Quit,,CmdOrCtrl+Q,
+accel,View/Derpy Home,,CmdOrCtrl+H,
+file,csv,Comma-separated values,text/csv,double-click runs derpy bring-in FILE then shows Home
+file,xlsx,Excel workbook,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+file,parquet,Parquet,application/vnd.apache.parquet,
+file,tds,Tableau data source,application/xml,import a team's Tableau layer
+file,twb,Tableau workbook,application/xml,

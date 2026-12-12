@@ -318,6 +318,80 @@ at,by,item,attr,value
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,verdict,data
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,verdict,data
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,verdict,data
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,ask,"Where do row, column and capability rules get enforced?"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,where,modules/rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,area,rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,stakes,costly
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,status,open
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,label,One evaluator over rights rows read as of any time
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,evidence,modules/rights/rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,result,"24 tests, 28/28 breaks caught; time travel and explain come free from the store"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,minutes,60
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,label,Compile rules to a SQL WHERE per principal
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,depth,sketched
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,label,"Access as graph reachability (groups, entitlements, reports_to)"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,evidence,modules/rights/rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,result,Folded in: nested groups and the management tree are edge walks (op under)
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,chose,evaluator
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,why,Rows stay the rules; the evaluator is small and explains every decision; the graph walk lives inside it
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,status,chosen
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,verdict,chosen
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,verdict,saved
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,revisit_if,When a warehouse holds millions of rows and reads must push filters down instead of scanning the store
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,verdict,chosen
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,ask,How do our row rules travel to Tableau and Power BI?
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,where,modules/rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,area,rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,stakes,reversible
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,status,open
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,label,"Flattened (login,key,value,effect) table + one tool-side filter"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,result,Twin agrees with the evaluator on the demo and 12 random worlds; used for Power BI DAX (deny via ISEMPTY)
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,label,"Exact (login,row key) pairs + USERNAME() = [Login]"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,result,Equal to ours by construction; Tableau's textbook entitlement pattern; size is users x rows
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export,chose,exact
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export,why,"Tableau gets exact pairs (a single calc can't say deny across attributes); Power BI gets the compact table, which its DAX can test"
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export,status,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export/exact,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export/compact,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,ask,What does a proposed (not yet approved) rights row do?
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,where,modules/rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,area,rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,stakes,costly
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,status,open
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,label,Proposed allows grant nothing; proposed denies already deny
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,depth,built
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,label,Proposed rows do nothing either way
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,depth,sketched
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,result,A pending deny would leave data open while it waits
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,chose,fail-closed
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,why,Safe in both directions; both halves are setting rows a team can change
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,status,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,verdict,data
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,ask,"When column rules disagree, which wins?"
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,where,modules/rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,area,rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,stakes,reversible
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,status,open
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,label,User beats group beats everyone; most restrictive within a level
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,depth,built
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,label,Most restrictive rule wins everywhere
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,depth,tried
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,result,Care managers lose diagnoses they need: the everyone-hide default beats their show
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,chose,specific-then-strict
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,why,"Matches Tableau's user-over-group order, keeps deny-wins among groups (Frank: care manager + contractor = hidden)"
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,status,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,verdict,data
+2026-12-12T05:45:51Z,claude/rights,fork:rights-columns/always-strict,evidence,modules/rights/test_rights.py (test_column_precedence: Erin keeps dx)
 2026-12-11T17:16:35Z,claude/community-views,fork:community-view,ask,"What should the community and agent views look like, built in Studio from rows, with a probability tree?"
 2026-12-11T17:16:35Z,claude/community-views,fork:community-view,where,thread:Redo community and agent views in Studio
 2026-12-11T17:16:35Z,claude/community-views,fork:community-view,stakes,reversible

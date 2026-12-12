@@ -180,6 +180,45 @@ licences, Skye sees, three makers) and C14 (duties: known community, valid patte
 voice has a part beyond being called). `test_voices.py` (28 tests) plus the installer's link test; `mutate.py` now
 61 of 61 caught.
 
+## Hearth speaks for a home that can't
+
+Will (12-11): Hearth is the home for communication and already the backup Majordomo, so when a home has no speaker
+on the person's computer, Hearth speaks and translates for it, and the same rows let a cloud LLM do it. Many people
+will have exactly one cloud agent, so that is a profile of its own. Finding a native speaker for every home on every
+computer stays the goal, and the team keeps at it as data gathering.
+
+- `rows/homes.csv`: the seven homes, each with its question and what it keeps (WD-20261210-seven).
+- `rows/interpreting.csv`: Hearth interprets; the label (`Tansy (Hearth) for Patch`) and the footer ("Patch can
+  confirm or correct this"); the only duty an interpreter takes (being addressed: never another home's daily status
+  or weekly connection, which would be inventing its news); and the rules (carry the home's voice and craft from its
+  rows, ground every point in a row, never invent what it thinks, never interpret an interpreter).
+- `rows/profiles.csv`: a modest CPU-only computer, an ordinary GPU desktop (BEAST), a large-memory box (DERPY), and
+  exactly one cloud agent.
+- `rows/voice-grid.csv`: every home on every profile, `native-seen`, `interpreted-seen`, `candidate` or `open`, and
+  a seen cell names its host, model, date and receipt. `python interpret.py grid` derives who can be heard where:
+  a home is `interpretable` on a profile where Hearth itself has been seen; `--strict` fails while any cell is short
+  of a seen reply.
+- `rows/tell-apart.csv`: the acceptance test. ONE model speaks for all seven homes, each from its own packet, and
+  blind reviewers still place at least 5 of 7 replies by personality and 5 of 7 by craft, with no two homes on the
+  same main idea. `python interpret.py trial OUT` writes the seven packets, a blind sheet and a key kept apart.
+- `python interpret.py packet HOME`: the model-neutral prompt for the person's one cloud agent.
+- `rows/game-systems.csv` and `rows/archetypes.csv` (Will 12-11): character-creation rules give the homes archetypes
+  people already know ("Rivet is the Guardian type"), and the game records are available for rehearsals.
+  Twelve systems from ChatGPT's Twelve worlds; Daggerheart is active. Each row is `proposed`, `chosen` (by one of the
+  home's own members), `declined`, or `observed` in play with its receipt. No two homes share an archetype in one
+  system in the coach’s opening suggestions. Residents may choose the same class. Ordinary packets omit game rows.
+  For a scene, select its sources explicitly, e.g. `python interpret.py packet workshop --play-source "msg:box-derpy/334 (DH01-R01-O)"`.
+  This includes only that home’s observed or chosen rows from those sources. The Daggerheart classes are
+  Claude's proposals for the homes and ChatGPT to accept, swap or decline; the habits and Experiences are what Tansy,
+  Delphine, Rowan and Barnaby showed in DH01.
+
+In `derpy voices` nothing new to switch on: a message addressed to Patch or Chorus (no speaker of their own) wakes
+Hearth's speaker, and a home whose own models aren't on this computer falls back to Hearth's ladder. C15 checks the
+rows; `test_interpret.py` and the mutants in `mutate.py` check the code.
+
+On 2026-12-11 the grid reads 5 native-seen, 0 interpreted-seen, 16 interpretable, 7 gaps. Every gap is on the small
+CPU-only computer, where no one, Hearth included, has been seen to reply yet.
+
 ## Putting it on the bus
 
 `python communities.py batch out.csv` writes 772 rows: resident homes and roles, workflow steps, Self holdings and companions. It uses only attributes the switchboard pack already knows. A test folds it on a fresh bus behind genesis with **nothing held**, and the Kite Self then exports with its rubric and companions. The batch changes membership, so **only our human publishes it**, as `will`: `switchboard.py --bus BUS --as will` with these rows. The test also checks that the same rows from a member are held.

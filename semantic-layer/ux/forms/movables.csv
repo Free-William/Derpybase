@@ -1,0 +1,10 @@
+id,selector,title,host,home,float_w,float_as,about
+data,.main>.pane.left,Data panel,main,left,,,"The field list. It stands at the left or the right edge of the page. It does not float from here: its own tuck and pop-out (Ctrl+B) is already its floating form, and two floating forms would fight"
+wiki,.main>.pane.right,Field pages,main,right,,,The field pages and detail pane (the Field pages button opens it). It stands at the right or the left edge of the page
+toolbar,#adbar,Tools bar,main,right,,,Every Build tool and what it is for (Ctrl+.). It can be moved while it is open; pin it and it stays at the edge you chose
+bar,#buildpane>.bar,Build bar,build,flow,700,column,"Undo, wiring, compare, live or synthetic, pin and clear"
+sentence,#buildpane>.shelves,Sentence,build,flow,820,row,"The Show, by and only rows that fields snap into"
+charttype,#buildpane>#vizbar,Chart types,build,flow,600,column,The chips that pick how the view is drawn
+result,#buildpane>#reswrap,Result table,build,flow,640,row,"The table of results, while the view is drawn as a table"
+strip,#buildpane>#adhost,Tools strip,build,flow,480,column,"Suggested tools, when the strip stands on its own; while a chart is drawn the strip sits in the chart's own control row and moves with the chart"
+sheets,#buildpane>#dsheets,Sheet tabs,build,flow,,,"One tab per sheet. It docks above or below and reads across, so it does not stand in a side column or float"

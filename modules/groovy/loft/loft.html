@@ -2719,8 +2719,8 @@ return {voices: VOICES, names: Object.keys(VOICES), mod: m => { MOD = m; }};
           if (ctx.labels && !mini && !stacked && bw > 26) g += T(x + gw / 2, v >= 0 ? top - (st === 'partial' ? 15 : 4) : top + h + 12, fmtOf(F, m, v), {a: 'middle', c: 'dv-t dv-lbl'});
         });
       });
+      if (stacked && ctx.labels && !mini && mark === 'bar' && bw > 30) Object.keys(stackTot).forEach(i => { g += T(xc(+i), stackTop[i] - 5, fmtOf(F, ms[0], stackTot[i]), {a: 'middle', c: 'dv-t dv-lbl'}); });
     }
-    if (stacked && ctx.labels && !mini && mark === 'bar' && bw > 30) Object.keys(stackTot).forEach(i => { g += T(xc(+i), stackTop[i] - 5, fmtOf(F, ms[0], stackTot[i]), {a: 'middle', c: 'dv-t dv-lbl'}); });
     if (mark === 'line' || mark === 'area' || mark === 'combo') {
       const lm = mark === 'combo' ? m2 : ms[0];
       let yL = y, lo2, hi2;

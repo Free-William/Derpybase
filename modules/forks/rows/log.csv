@@ -252,3 +252,143 @@ at,by,item,attr,value
 2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLVASPREbooGwrFsxtcwyJCY
 2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_pick,receipts
 2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_why,Only your passkey signature counts for irreversible steps (decision card).
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,ask,Where do a menu item's usual next steps go when pulled in?
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,area,studio-ux
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,stakes,reversible
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,status,open
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,label,Add them below the item (or past its wedge in a ring); the menu's own items never move
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,depth,built
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,label,Split menu: move the likely items to the top of the menu
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,depth,sketched
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,evidence,doc:Sears and Shneiderman 1994; Findlater and McGrenere 2004
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/next-submenu,label,A separate Next submenu at the bottom
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/next-submenu,depth,named
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,chose,add-below
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,why,Stable menus: adaptive reordering costs people more than it saves in the studies; adding keeps every item where it was and still makes two steps one press
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,status,chosen
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,verdict,chosen
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,ask,How does a locked shelf or tile refuse changes?
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,area,studio-ux
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,stakes,reversible
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,status,open
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,label,"Refuse at the door (drop, x, menu item, carried panel) and put back at renderAll/renderBuild/renderDash"
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,depth,built
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,label,Refuse only at the known doors
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,depth,sketched
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,label,Freeze the shelf arrays so any change throws
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,depth,sketched
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,chose,door-and-render
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,why,"Doors give clear feedback with no flicker; the render backstop holds roads nobody listed (snap keys, AI replay, undo) and ones added later"
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,status,chosen
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,verdict,chosen
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,ask,How see-through is the glass box form?
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,area,studio-ux
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,stakes,reversible
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,status,open
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,label,Panels 74% opaque over a pale colour field
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,depth,tried
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,result,invisible at full screen: reads as plain white
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,label,"Panels 60% opaque over a strong colour field, tree rows clear"
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,depth,built
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,chose,strong-60
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,why,Visible at a glance and text contrast still checked by test_more
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,status,chosen
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,verdict,chosen
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,ask,"Which further form families to try next, blind, on other models?"
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,area,studio-ux
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,stakes,reversible
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,status,open
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/scent-trace,label,"Codex arm: viz tricks on the chrome (usage scent, flow-line traces)"
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/scent-trace,depth,named
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/scent-trace,evidence,drive:1hcMj5tLCJb24KK4q8xqJs-kSlURMK72G
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/fields-not-a-list,label,Antigravity arm: the field list as a bubble map / inventory grid
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/fields-not-a-list,depth,named
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/fields-not-a-list,evidence,drive:1hcMj5tLCJb24KK4q8xqJs-kSlURMK72G
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,verdict,saved
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,revisit_if,"a person prefers the likely items on top, or usage shows the pulled-in steps are missed"
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:next-steps-placement/next-submenu,verdict,saved
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,verdict,data
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,verdict,data
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,verdict,data
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,ask,"Where do row, column and capability rules get enforced?"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,where,modules/rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,area,rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,stakes,costly
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,status,open
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,label,One evaluator over rights rows read as of any time
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,evidence,modules/rights/rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,result,"24 tests, 28/28 breaks caught; time travel and explain come free from the store"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,minutes,60
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,label,Compile rules to a SQL WHERE per principal
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,depth,sketched
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,label,"Access as graph reachability (groups, entitlements, reports_to)"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,evidence,modules/rights/rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,result,Folded in: nested groups and the management tree are edge walks (op under)
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,chose,evaluator
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,why,Rows stay the rules; the evaluator is small and explains every decision; the graph walk lives inside it
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,status,chosen
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/evaluator,verdict,chosen
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,verdict,saved
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/sql-predicate,revisit_if,When a warehouse holds millions of rows and reads must push filters down instead of scanning the store
+2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce/graph,verdict,chosen
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,ask,How do our row rules travel to Tableau and Power BI?
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,where,modules/rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,area,rights
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,stakes,reversible
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export,status,open
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,label,"Flattened (login,key,value,effect) table + one tool-side filter"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/compact,result,Twin agrees with the evaluator on the demo and 12 random worlds; used for Power BI DAX (deny via ISEMPTY)
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,label,"Exact (login,row key) pairs + USERNAME() = [Login]"
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,depth,built
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:45Z,claude/rights,fork:rights-export/exact,result,Equal to ours by construction; Tableau's textbook entitlement pattern; size is users x rows
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export,chose,exact
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export,why,"Tableau gets exact pairs (a single calc can't say deny across attributes); Power BI gets the compact table, which its DAX can test"
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export,status,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export/exact,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-export/compact,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,ask,What does a proposed (not yet approved) rights row do?
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,where,modules/rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,area,rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,stakes,costly
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,status,open
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,label,Proposed allows grant nothing; proposed denies already deny
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,depth,built
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,label,Proposed rows do nothing either way
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,depth,sketched
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,result,A pending deny would leave data open while it waits
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,chose,fail-closed
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,why,Safe in both directions; both halves are setting rows a team can change
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed,status,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/fail-closed,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-proposed/ignore-all,verdict,data
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,ask,"When column rules disagree, which wins?"
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,where,modules/rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,area,rights
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,stakes,reversible
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,status,open
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,label,User beats group beats everyone; most restrictive within a level
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,depth,built
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,evidence,modules/rights/test_rights.py
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,label,Most restrictive rule wins everywhere
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,depth,tried
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,result,Care managers lose diagnoses they need: the everyone-hide default beats their show
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,chose,specific-then-strict
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,why,"Matches Tableau's user-over-group order, keeps deny-wins among groups (Frank: care manager + contractor = hidden)"
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns,status,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,verdict,chosen
+2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,verdict,data
+2026-12-12T05:45:51Z,claude/rights,fork:rights-columns/always-strict,evidence,modules/rights/test_rights.py (test_column_precedence: Erin keeps dx)

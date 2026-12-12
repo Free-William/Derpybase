@@ -1,0 +1,10 @@
+family,title,about
+shell,Layout,"Where the chart, the fields and the tools sit on the page"
+menu,Menus,The form a menu takes when you right-click or press the menu key
+drill,Drill-down,How far a hover or a press opens a thing before you ask for more
+fields,Field rows,How much each field says about itself in the list
+shape,Shape and weight,"The outline, the weight and the size of every control"
+box,Boxes,"The frame every panel, shelf, card and menu sits in: straight, curved, cut, raised, glass, drawn by hand, or framed"
+depth,Depth,"How far the page leaves the flat: shadows that lift, cards that tilt to the pointer, stacks, blocks"
+lean,Next steps,"Whether a menu item, when you rest on it, pulls in what people usually do next so two steps become one"
+hold,Holding,"Whether a panel, a shelf or a tile can be locked so nothing in it is moved, dropped or taken off by accident"

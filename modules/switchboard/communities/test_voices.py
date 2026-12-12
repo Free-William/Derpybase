@@ -2,6 +2,7 @@
 """Tests for the community voices (voices.py, rows/voices.csv, rows/voice-duties.csv).
 Run from anywhere: python modules/switchboard/communities/test_voices.py"""
 import copy
+import json
 import os
 import sys
 import unittest
@@ -117,6 +118,117 @@ class Placement(unittest.TestCase):
         self.assertIsNone(V.host({"laptop": reps["laptop"]}))
         self.assertEqual(V.parse_report(V.report_body(128, {"a", "b"})), {"ram_gb": "128", "ollama": "yes",
                                                                           "models": "2"})
+
+    def test_no_models_or_a_quiet_computer_places_nothing(self):   # 12-09: zero models on DERPY, stale reports
+        now = 1_800_000_000
+        fresh = V.dt.datetime.fromtimestamp(now - 600, V.dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        old = V.dt.datetime.fromtimestamp(now - (V.STALE_H + 1) * 3600, V.dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        reps = {"derpy": {"ram_gb": "120", "ollama": "yes", "models": "0", "heard": fresh},
+                "beast": {"ram_gb": "30", "ollama": "yes", "models": "65", "heard": fresh}}
+        self.assertEqual(V.host(reps, now=now), "beast")
+        reps["derpy"]["models"] = "65"
+        self.assertEqual(V.host(reps, now=now), "derpy")
+        reps["derpy"]["heard"] = old
+        self.assertTrue(V.stale(reps["derpy"], now))
+        self.assertEqual(V.host(reps, now=now), "beast")
+        reps["beast"]["heard"] = old
+        self.assertIsNone(V.host(reps, now=now))
+        self.assertEqual(V.host(reps, "derpy", now=now), "derpy")          # our human's choice still stands
+        self.assertIn("state=warming", V.report_body(120, None, "warming"))
+
+    def test_ollama_states(self):
+        import http.server
+        import socket
+        import threading
+        import time as _t
+
+        class H(http.server.BaseHTTPRequestHandler):
+            mode = "ready"
+
+            def do_GET(self):
+                if H.mode == "warming":
+                    self.send_error(503)
+                    return
+                if H.mode == "wrong":
+                    self.send_error(404)
+                    return
+                if H.mode == "slow":
+                    _t.sleep(1.5)
+                body = json.dumps({"models": [{"name": "gpt-oss:20b"}] if H.mode in ("ready", "slow") else []})
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body.encode())
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = "http://127.0.0.1:%d" % srv.server_address[1]
+        try:
+            self.assertEqual(V.ollama_probe(base)[:2], ("ready", {"gpt-oss:20b"}))
+            H.mode = "empty"
+            self.assertEqual(V.ollama_probe(base)[:2], ("no-models", set()))
+            H.mode = "warming"
+            self.assertEqual(V.ollama_probe(base)[:2], ("warming", None))
+            H.mode = "wrong"                                               # a wrong route isn't "starting up"
+            self.assertEqual(V.ollama_probe(base)[:2], ("unreachable", None))
+            H.mode = "slow"
+            self.assertEqual(V.ollama_probe(base, timeout=0.5)[:2], ("warming", None))
+        finally:
+            srv.shutdown()
+            srv.server_close()
+        s = socket.socket()
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+        s.close()                                                          # nothing listens there now
+        self.assertEqual(V.ollama_probe("http://127.0.0.1:%d" % port)[:2], ("stopped", None))
+        self.assertIsNone(V.ollama_models("http://127.0.0.1:%d" % port))
+
+    def test_where_ollama_starts_at_sign_in(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(V.at_sign_in(tmp, registry=[]), [])
+            folder = os.path.join(tmp, "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
+            os.makedirs(folder)
+            for f in ("Ollama.lnk", "desktop.ini"):
+                open(os.path.join(folder, f), "w").close()
+            self.assertEqual(V.at_sign_in(tmp, registry=[], approved={}), ["Startup\\Ollama.lnk (target unchecked)"])
+            there = lambda p: p == "C:\\Ollama\\ollama app.exe"                           # noqa: E731
+            run = [("OllamaServe", '"C:\\Ollama\\ollama app.exe" --hide'), ("X", "y.exe")]
+            both = V.at_sign_in(tmp, registry=run, approved={}, exists=there)
+            self.assertEqual(both, ["Startup\\Ollama.lnk (target unchecked)", "Run\\OllamaServe"])
+            self.assertEqual(len(V.starts_at_sign_in(both)), 2)                           # twice: the status says so
+            # review of PR 189: a name alone isn't a working entry
+            off = V.at_sign_in(tmp, registry=run, approved={"Ollama.lnk": b"\x03" + b"\0" * 11}, exists=there)
+            self.assertEqual(off[0], "Startup\\Ollama.lnk (disabled)")
+            gone = V.at_sign_in(tmp, registry=[("Ollama", "C:\\gone\\ollama.exe serve")], approved={},
+                                exists=lambda p: False)
+            self.assertEqual(gone[-1], "Run\\Ollama (target missing)")
+            self.assertEqual(V.starts_at_sign_in(off[:1] + gone[-1:]), [])
+            self.assertEqual(V._run_target("C:\\Program Files\\Ollama\\ollama.exe serve"),
+                             "C:\\Program Files\\Ollama\\ollama.exe")
+
+    def test_two_clocks_pause_and_a_pinned_computer_that_waits(self):   # review of PR 189
+        now = 1_800_000_000
+        ago = lambda h: V.dt.datetime.fromtimestamp(now - h * 3600, V.dt.timezone.utc).strftime(  # noqa: E731
+            "%Y-%m-%dT%H:%M:%SZ")
+        r = {"ram_gb": "120", "ollama": "yes", "models": "65", "state": "ready", "heard": ago(0.1), "seen": ago(2)}
+        self.assertTrue(V.usable(r, now))
+        self.assertEqual(V.waiting(r, now), "")
+        old = dict(r, seen=ago(V.SEEN_H + 1))              # a fresh beat doesn't make an old Ollama check current
+        self.assertFalse(V.usable(old, now))
+        self.assertIn("unknown since", V.waiting(old, now))
+        paused = dict(r, state="paused")
+        self.assertFalse(V.usable(paused, now))
+        self.assertIn("paused", V.waiting(paused, now))
+        beast = dict(r, ram_gb="30")
+        for bad in (paused, old, dict(r, models="0", state="no-models"),
+                    dict(r, ollama="no", models="0", state="warming"), dict(r, ollama="no", state="stopped")):
+            self.assertEqual(V.host({"derpy": bad, "beast": beast}, now=now), "beast")
+            self.assertEqual(V.host({"derpy": bad, "beast": beast}, "derpy", now=now), "derpy")  # the pin stands
+            self.assertTrue(V.waiting(bad, now))                                                 # ...and waits
+        self.assertEqual(V.waiting(dict(r, ollama="no", state="warming"), now), "Ollama starting up")
 
 
 class WhenTheySpeak(unittest.TestCase):
@@ -260,6 +372,9 @@ class WhatTheySay(unittest.TestCase):
         known = V.known_text(D, self.status_prompt()[1])
         self.assertEqual(V.strangers("Hettie noticed Alice has been quiet since yesterday, and there is no Alice.",
                                      known), ["Alice"])
+        self.assertEqual(V.strangers("I speak for the Green.", "The Green's rubric"), [])
+        self.assertEqual(V.strangers("“Welcome to the orchard.”", ""), [])
+        self.assertEqual(V.strangers("“Alice said hello.”", ""), ["Alice"])
         self.assertEqual(V.strangers("Alice has been quiet. Ember is watching.", known), ["Alice"])
         self.assertEqual(V.strangers("Marjorie's note was lost.", known), ["Marjorie"])
         self.assertEqual(V.strangers("Alice reviewed the queue.", known), ["Alice"])      # 12-08 codex: missed

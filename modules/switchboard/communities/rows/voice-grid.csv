@@ -1,0 +1,29 @@
+home,profile,state,route,host,model,seen_at,evidence,note
+hearth,big,native-seen,native,derpy,llama3.3:70b,2026-12-08,"derpy voices --try on DERPY, 61 s (087a246b); WD-20261211-speakers: Tansy answered on DERPY",
+mend,big,open,,,,,,"WD-20261211-speakers: no verified address or Mend Self; Wren's home is recorded two ways"
+workshop,big,native-seen,native,derpy,gpt-oss:120b,2026-12-08,"derpy voices --try on DERPY, 133 s (087a246b); WD-20261211-speakers: Barnaby answered on DERPY",
+orchard,big,candidate,native,derpy,deepseek-r1:70b,,"WD-20261211-speakers: the ledger records an earlier creative reply","its normal route isn't verified"
+kite,big,native-seen,native,derpy,gemma4:31b-it-q8_0,2026-12-08,WD-20261211-speakers: Delphine answered on DERPY,
+lantern,big,native-seen,native,derpy,not recorded,2026-12-08,WD-20261211-speakers: Rowan answered on DERPY,the model tag for each route isn't checked yet
+green,big,open,,,,,,"The address exists; the automatic worker left the Green out and the manual relay has no resident receipt. Pip (qwen3.5:9b) is on the roster"
+hearth,gpu-desktop,native-seen,native,beast,mistral-small:24b,2026-12-08,"bus box-beast/69: ""Tansy for Ember on beast"" spoke live (BEAST 30 GB, everyday rungs)","seen before the Ollama-readiness changes (PR 189); retest"
+mend,gpu-desktop,open,,,,,,
+workshop,gpu-desktop,open,,,,,,
+orchard,gpu-desktop,open,,,,,,
+kite,gpu-desktop,open,,,,,,"12-08: BEAST voices invented people; the names guard came after"
+lantern,gpu-desktop,open,,,,,,
+green,gpu-desktop,open,,,,,,
+hearth,small-cpu,open,,,,,,Hettie (gemma3:4b) is a smaller roster candidate
+mend,small-cpu,open,,,,,,
+workshop,small-cpu,open,,,,,,Button (gemma3:1b) and Scamp (llama3.2:1b) are smaller roster candidates
+orchard,small-cpu,open,,,,,,
+kite,small-cpu,open,,,,,,
+lantern,small-cpu,open,,,,,,
+green,small-cpu,open,,,,,,
+hearth,one-cloud,open,,,,,,
+mend,one-cloud,open,,,,,,
+workshop,one-cloud,open,,,,,,
+orchard,one-cloud,open,,,,,,
+kite,one-cloud,open,,,,,,
+lantern,one-cloud,open,,,,,,
+green,one-cloud,open,,,,,,

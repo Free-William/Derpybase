@@ -1,0 +1,10 @@
+row,id,title,area,order,shown,icon,kind,when,tools,place,weight,about
+workspace,homes,Homes and agents,,,,,,,,,,"The seven homes, their agents and what we expect next, drawn from the communities rows"
+panel,village,The village,main,1,1,,,,,,,"Seven homes round the Green; every agent sits at its home. Click a home or an agent"
+panel,card,Who's this,left,2,1,,,,,,,"The home or agent you picked, every line from a row"
+panel,tree,What happens next,dock,3,1,,,,,,,"Forecasts as a probability tree: sealed before the outcome, scored after"
+panel,process,How this view was decided,dock,4,1,,,,,,,"The tree this view's builder sealed before building, revealed with the build"
+tool,hv-profile,Computer,,,,🖥,select,,,,,"Which kind of computer to show routes for (profiles.csv)"
+tool,hv-lens,Lens,,,,◎,select,,,,,"What the halos and labels show (lenses.csv)"
+tool,hv-agents,Agents,,,,●,select,,,,,"Residents only, with free agents, or with companions too"
+rule,R-HOMES,,,,,,,home>=1,hv-profile|hv-lens|hv-agents,strip,3,"You started from the homes, so the computer, lens and agent controls apply"

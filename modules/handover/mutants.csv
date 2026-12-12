@@ -1,0 +1,33 @@
+file,old,new,why
+handover.py,    if rep is None or (wu is None and ku is None):,    if False:,the budget: if rep is None or (wu is None and ku is None):
+handover.py,    if wu is None:\n        return advise_weekly_only,    if False:\n        return advise_weekly_only,the budget: if wu is None: return advise_weekly_only
+handover.py,"    if ku >= HANDOFF_WEEK:\n        return ""HANDOFF"", ""week","    if ku > 100:\n        return ""HANDOFF"", ""week","the budget: if ku >= HANDOFF_WEEK: return ""HANDOFF"", ""week"
+handover.py,        if over < -PACE_SLACK:,        if over < -PACE_SLACK - 100:,the budget: if over < -PACE_SLACK:
+handover.py,        if over > PACE_SLACK:,        if over > PACE_SLACK + 100:,the budget: if over > PACE_SLACK:
+handover.py,return -1 if ku is None else (100 - ku) / 2,return -1,the budget: return -1 if ku is None else (100 - ku) / 2
+handover.py,"""now"": now if now is not None else time.time(), ""unread"": True}","""now"": now if now is not None else time.time()}","the budget: ""now"": now if now is not None else time.time(), ""unread"": Tr"
+handover.py,"        ""## While your claim settles"", """",",,"the budget: ""## While your claim settles"", """","
+handover.py,"{r[""writer""] for r in done} - {claimant, f.app.get(""root_writer"", ""will"")}","{r[""writer""] for r in done} - {claimant}","the budget: {r[""writer""] for r in done} - {claimant, f.app.get(""root_wri"
+handover.py,"and max(r[""seen""] for r in rs) <= place:",:,"the budget: and max(r[""seen""] for r in rs) <= place:"
+handover.py,"                             for e in mine] or [""  none""]","                             for e in mine if False] or [""  none""]","the budget: for e in mine] or ["" none""]"
+handover.py,    if wr is not None and now >= wr:,    if False:,the budget: if wr is not None and now >= wr:
+handover.py,    if now - rep > hours * 3600:,    if False:,the budget: if now - rep > hours * 3600:
+handover.py,    if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_WINDOW:,    if wu >= HANDOFF_WINDOW:,the budget: if (ku is not None and ku >= HANDOFF_WEEK) or wu >= HANDOFF_
+handover.py,if left_min is not None and left_min <= SPEND_WITHIN_MIN and 100 - wu >= SPEND_HEADROOM:,if left_min is not None and left_min <= SPEND_WITHIN_MIN:,the budget: if left_min is not None and left_min <= SPEND_WITHIN_MIN and
+handover.py,        if ku < elapsed - PACE_SLACK and 100 - wu >= SPEND_HEADROOM:,        if False:,the budget: if ku < elapsed - PACE_SLACK and 100 - wu >= SPEND_HEADROOM:
+handover.py,        if ku > elapsed + PACE_SLACK:,        if False:,the budget: if ku > elapsed + PACE_SLACK:
+handover.py,        if k in ALLOW_KEYS:\n            out[k] = v.strip(),        out[k] = v.strip(),the budget: if k in ALLOW_KEYS: out[k] = v.strip()
+handover.py,"            r[""hand_to""] = ranked[0][""agent""] if ranked and ranked[0][""agent""] != r[""agent""] else """"","            r[""hand_to""] = """"","the budget: r[""hand_to""] = ranked[0][""agent""] if ranked and ranked[0][""a"
+handover.py,"        if a.get(""window"") in (""none"", """"):\n            continue",        pass,"the budget: if a.get(""window"") in (""none"", """"): continue"
+handover.py,"                        and e.get(""needs_box"") in (""any"", box, """")), key=lambda e: e[""id""])","                        ), key=lambda e: e[""id""])","the budget: and e.get(""needs_box"") in (""any"", box, """")), key=lambda e: e"
+handover.py,"    bus_mems = [e for e in v[""memories""] if not e[""id""].endswith(""/allowance"")]","    bus_mems = list(v[""memories""])","the kit: bus_mems = [e for e in v[""memories""] if not e[""id""].endswith"
+handover.py,"        if e.get(""mode"") == ""play"":\n            continue",        pass,"the kit: if e.get(""mode"") == ""play"": continue"
+handover.py,"        if a[""agent""] in (""claude"", ""residents""):\n            continue",        pass,"the kit: if a[""agent""] in (""claude"", ""residents""): continue"
+handover.py,    if shell:,    if True:,the kit: if shell:
+handover.py,"    feedback = [m for m in rest if m[""mem_type""] == ""feedback""]",    feedback = [],"the kit: feedback = [m for m in rest if m[""mem_type""] == ""feedback""]"
+handover.py,"        row[""body""] = body.strip()",        pass,"the kit: row[""body""] = body.strip()"
+handover.py,"            elif k == ""type"":","            elif k == ""kind"":","the kit: elif k == ""type"":"
+handover.py,"               ""bus"": v[""digest""]}","               ""bus"": """"}","the kit: ""bus"": v[""digest""]}"
+handover.py,"    files[""DERPY.md""] = essentials(playbook)",    pass,"the kit: files[""DERPY.md""] = essentials(playbook)"
+handover.py,"            for p in playbook if p[""id""].startswith(""U"")] + [""""]","            for p in playbook if p[""id""].startswith(""P0"")] + [""""]","the kit: for p in playbook if p[""id""].startswith(""U"")] + [""""]"
+handover.py,"    for home, _colour, _plot in sb.HOMES:","    for home, _colour, _plot in sb.HOMES[:3]:","the kit: for home, _colour, _plot in sb.HOMES:"

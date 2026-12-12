@@ -11,13 +11,14 @@ rows can't: evaluate the check rows, and draw a paper from its section rows.
 import csv
 import hashlib
 import html
-import json
 import os
 import re
 import sys
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402  (JSON that is safe inside <script>)
 ROWS = os.path.join(HERE, "rows")
 
 
@@ -337,7 +338,7 @@ def build(t, paper_id="gazette"):
         note = f'<p class="sec-note">{html.escape(s["note"])}</p>' if s["note"] else ""
         parts.append(f'<section id="{s["section"]}"><h2>{html.escape(s["title"])}</h2>{note}{section_html(t, paper, s, base)}</section>')
     premise = f'<p class="motto">{html.escape(crew[0]["premise"])}</p>' if crew else ""
-    data = json.dumps(themes, sort_keys=True, ensure_ascii=False).replace("</", "<\\/")
+    data = pagekit.js(themes, sort_keys=True, ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(paper['masthead'])} · issue {html.escape(paper['issue'])}</title><style>{CSS}</style></head><body>

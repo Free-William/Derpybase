@@ -19,6 +19,10 @@ import csv, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 FEEL = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
+sys.path.insert(0, os.path.join(REPO, 'semantic-layer', 'ux', 'pagekit'))
+import pagekit  # noqa: E402
+sys.path.insert(0, FEEL)
+import feel_rows as feel  # noqa: E402  (the feel tables and each look's CSS, shared with Studio)
 ROWS = os.environ.get('GROOVY_ROWS') or os.path.join(HERE, 'rows')
 OUT = os.environ.get('GROOVY_OUT') or os.path.join(HERE, 'groovy.html')
 
@@ -233,14 +237,10 @@ def main():
         for b in bad:
             print('  - ' + b)
         sys.exit(1)
-    feel_rows = {n: list(csv.DictReader(open(os.path.join(FEEL, n + '.csv'), newline='', encoding='utf-8')))
-                 for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces')}
-    looks = {}
-    for r in feel_rows['looks']:
-        looks.setdefault(r['look'], []).append('--%s:%s' % (r['var'], r['value']))
-    look_css = '\n'.join('[data-feel-look="%s"]{%s}' % (k, ';'.join(v)) for k, v in looks.items())
-    js = lambda o: json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
-    safe = lambda s: s.replace('</script', '<\\/script')
+    feel_rows = feel.tables()
+    look_css = feel.look_css(feel_rows['looks'])
+    js = lambda o: pagekit.js(o, ensure_ascii=False)
+    safe = pagekit.script
     page = open(os.path.join(HERE, 'page.html'), encoding='utf-8').read()
     parts = {
         '/*FEELCSS*/': open(os.path.join(FEEL, 'feel.css'), encoding='utf-8').read().replace('/*FEELLOOKS*/', look_css),
@@ -253,10 +253,7 @@ def main():
         '/*MXL*/': '// musicxml.js: sheet music and MIDI files in, MusicXML out\n' + safe(open(os.path.join(HERE, 'musicxml.js'), encoding='utf-8').read()),
         '/*GROOVYJS*/': safe(open(os.path.join(HERE, 'groovy.js'), encoding='utf-8').read()),
     }
-    for k, v in parts.items():
-        if page.count(k) != 1:
-            raise SystemExit('page.html: placeholder %s must appear exactly once' % k)
-        page = page.replace(k, v)
+    page = pagekit.fill(page, parts, 'page.html')
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(page)
     # ToyView: the portable player (toyview.src.js) with the voices and the shipped rows inside, one file for the

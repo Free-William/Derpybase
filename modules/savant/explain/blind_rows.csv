@@ -1,0 +1,16 @@
+subject,attr,value,origin,status,note,learned_at
+column:fct_member_month.member_id,role,fk,savant,proposed,"confidence 0.86; contained_in_other_key (+1.5), names_other_table (+1.0), val:is_code (+0.9)",2026-12-06T06:42:41Z
+column:fct_member_month.member_id,caption,Member,savant,proposed,confidence 1.00; word table: member->member id->·,2026-12-06T06:42:41Z
+column:fct_member_month.member_id,folder,Members,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.member_id,hidden,true,savant,proposed,confidence 0.86; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_member_month.month_key,role,date,savant,proposed,confidence 0.79; links to the calendar dim_month.month_key (1.00),2026-12-06T06:42:41Z
+column:fct_member_month.month_key,caption,Month,savant,proposed,confidence 1.00; word table: month->month key->·,2026-12-06T06:42:41Z
+column:fct_member_month.month_key,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.month_key,hidden,true,savant,proposed,confidence 0.79; a fact's copy of the calendar key,2026-12-06T06:42:41Z
+column:fct_claim.claim_count,role,measure,savant,proposed,"confidence 0.70; val:is_num (+1.7), table_points_at_2plus (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_claim.claim_count,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), val:int_only (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_claim.claim_count,caption,Claim count,savant,proposed,confidence 1.00; word table: claim->claim count->count,2026-12-06T06:42:41Z
+column:fct_claim.claim_count,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.claim_count,hidden,false,savant,proposed,confidence 0.70; shown,2026-12-06T06:42:41Z
+relationship:fct_member_month.month_key->dim_month.month_key,active,true,savant,proposed,"confidence 1.00; names_target_entity (+1.4), declared_fk_here (+1.0), cont>=.5 (+0.5)",2026-12-06T06:42:41Z
+cell:T02.04-fetched-2026-12-05.Value#0,hunch,scale,hunches,proposed,"p 0.82; zglob>8 (+0.7), zglob>4 (+0.6), zgroup>8 (+0.4)",

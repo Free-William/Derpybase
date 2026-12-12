@@ -1,0 +1,23 @@
+{
+ "n": 7,
+ "title": "Where does the sound go (correction)",
+ "tries": [
+  {
+   "refused": [
+    "no automation row matches {\"owner\":\"strip:bass\",\"param\":\"level\",\"value\":\"0.8\"}",
+    "no automation row matches {\"owner\":\"strip:bass\",\"param\":\"level\",\"value\":\"0.25\"}"
+   ],
+   "add": 0,
+   "set": 16,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "nothing changed: these rows are already there"
+   ],
+   "add": 0,
+   "set": 14,
+   "remove": 0
+  }
+ ]
+}

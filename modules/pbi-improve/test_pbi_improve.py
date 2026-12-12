@@ -131,12 +131,32 @@ class Step2Issues(Base):
         kinds = {(i["kind"], i["subject"]) for i in iss}
         self.assertIn(("summed_key", "column:dim_month[cal_year]"), kinds)
         self.assertIn(("row_ratio", "measure:fct_claim[Allowed to Billed]"), kinds)
+        rr = next(i for i in iss if i["kind"] == "row_ratio")
+        self.assertEqual(rr["rule"], "L1")
         self.assertIn(("no_format", "measure:fct_claim[PMPM]"), kinds)
         self.assertIn(("flat", "table:fct_claim"), kinds)
         self.assertIn(("key_twice", "column:fct_claim[payer_code]"), kinds)
         self.assertNotIn(("key_twice", "column:fct_claim[paid_date]"), kinds)   # to Desktop's hidden calendar: not a key shown twice
         self.assertTrue(any(k == "auto_date" for k, _s in kinds))
         self.assertNotIn(("summed_key", "column:fct_claim[paid_amt]"), kinds)  # money is meant to add up
+
+    def test_row_ratio_reads_shared_bi_lint_rules_table(self):
+        rows = [dict(r) for r in pi.bilint.load_rules()]
+        for r in rows:
+            if (r["id"], r["tool"], r["variant"]) == ("L1", "powerbi", "dax"):
+                r["why"] = "SENTINEL_PBI_L1_WHY"
+                r["caveat"] = "SENTINEL_PBI_L1_CAVEAT"
+        custom = os.path.join(tempfile.mkdtemp(dir=self.tmp), "rules.csv")
+        with open(custom, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=pi.bilint.RULE_FIELDS, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        inv = pi.load(self.team)
+        rr = next(i for i in pi.issues(inv, rules_path=custom) if i["kind"] == "row_ratio")
+        self.assertEqual(rr["rule"], "L1")
+        self.assertEqual(rr["why"], "SENTINEL_PBI_L1_WHY")
+        prop = {(r["subject"], r["attr"]): r for r in pi.propose(inv, rules_path=custom) if r["status"] == "proposed"}
+        self.assertEqual(prop[("measure:fct_claim[Allowed to Billed]", "description")]["value"], "SENTINEL_PBI_L1_CAVEAT")
 
 
 class Step3Propose(Base):

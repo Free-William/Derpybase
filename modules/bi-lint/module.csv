@@ -1,0 +1,17 @@
+key,value
+id,bi-lint
+version,0.2.0
+kind,adapter
+title,"BI workbook lint and shared honest-chart rules"
+for,"Hold the shared honest-chart lint rules as rows and lint Tableau workbooks read-only"
+needs,tableau power-bi
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/bi-lint/lint.py --help
+tests,python -m unittest discover -s modules/bi-lint
+status_design,proposed
+status_source,reviewed by fresh-context checkers; rules externalized to rules.csv (B12)
+status_run,its tests and mutation suite pass locally; not yet run on Desktop-saved workbooks

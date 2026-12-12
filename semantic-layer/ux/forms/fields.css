@@ -41,3 +41,5 @@ body[data-fm-fields="card"] #tree .fh{min-height:24px}
 body[data-fm-fields]:not([data-fm-fields="rich"]) .treebody .obj,body[data-fm-shape]:not([data-fm-shape="studio"]) .treebody .obj{content-visibility:visible}
 /* a card keeps its full height before its text is written (and whatever shape is on), so writing it moves nothing */
 body[data-fm-fields="card"] #tree .obj[data-id]{min-height:var(--fm-fields-rowh,110px)!important;height:var(--fm-fields-rowh,110px);box-sizing:border-box;align-content:flex-start;overflow:hidden}
+/* a card is tall, so a pill's full rounding would cut its corners away (and a press near a corner would miss it) */
+body[data-fm-fields="card"] #tree .obj[data-id]{border-radius:min(var(--fm-shape-r,10px),14px)!important}

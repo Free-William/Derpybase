@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DERPYBase history: how ideas became work</title>
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f5f2;--surface-1:#fff;--line:#e3e1dc;--grid:#eeece8;--text-primary:#191919;--text-secondary:#5f5f5f;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s0:#9a9a9a;--accent:#257de0;--ok:#008a17;--warn:#b26b00;--hl:#191919}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-0:#121212;--surface-1:#191919;--line:#333;--grid:#262626;
+ --text-primary:#efefef;--text-secondary:#a3a3a3;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s0:#777;--accent:#338ced;--ok:#0aac23;--warn:#d28e05;--hl:#efefef}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;--surface-0:#121212;--surface-1:#191919;--line:#333;--grid:#262626;--text-primary:#efefef;--text-secondary:#a3a3a3;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s0:#777;--accent:#338ced;--ok:#0aac23;--warn:#d28e05;--hl:#efefef}
+*{box-sizing:border-box}
+body{margin:0}
+.viz-root{background:var(--surface-0);color:var(--text-primary);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:28px clamp(12px,3vw,40px) 60px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 4px}
+.sub{color:var(--text-secondary);margin:0 0 18px;max-width:900px}
+section{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{color:var(--text-secondary);font-size:13px}
+.tile i{display:block;font-style:normal;font-size:13px;margin-top:6px;color:var(--text-primary);border-top:1px dashed var(--line);padding-top:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px}
+.bar label{font-size:13px;color:var(--text-secondary)}
+select,input,button{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-0);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+button{cursor:pointer;transition:transform .12s ease,background .12s ease,border-color .12s}
+button:hover{border-color:var(--accent)}button:active{transform:scale(.96)}
+button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+svg{display:block;overflow:visible}
+.axis text,.lab{fill:var(--text-secondary);font-size:11px}
+.axis line,.gridl{stroke:var(--grid)}
+.scroll{overflow-x:auto}
+.mark{cursor:pointer;transition:opacity .2s ease,r .15s ease}
+.mark:hover,.mark:focus{outline:none;stroke:var(--hl);stroke-width:2}
+.dim{opacity:.12}
+.row:hover .rowbg{fill:var(--grid)}
+.rowbg{fill:transparent}
+#tip{position:fixed;pointer-events:none;max-width:360px;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--line);border-radius:10px;
+ padding:9px 11px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;z-index:9}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;margin-bottom:2px}
+#tip small{color:var(--text-secondary)}
+.detail{border-left:3px solid var(--accent);padding:6px 12px;margin-top:10px;min-height:40px;font-size:14px}
+.detail dt{color:var(--text-secondary);font-size:12px;margin-top:6px}.detail dd{margin:0}
+.pill{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:99px;padding:0 7px;color:var(--text-secondary)}
+.fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;transition:border-color .15s,transform .15s}
+.card:hover,.card:focus{border-color:var(--accent);transform:translateY(-2px);outline:none}
+.card h3{font-size:15px;margin:0 0 6px}.card p{margin:4px 0;font-size:13px}
+.score{display:flex;gap:10px;font-size:11px;color:var(--text-secondary)}
+.score span b{display:inline-block;height:6px;border-radius:3px;background:var(--accent);margin-left:4px;vertical-align:1px}
+.who{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1.3fr);gap:20px}
+@media(max-width:760px){.who{grid-template-columns:1fr}}
+.q{margin:8px 0}.q div{display:flex;gap:6px;margin-top:4px}
+.answer{font-size:17px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--surface-0);border:1px solid var(--line);transition:background .25s}
+.answer.flash{background:var(--grid)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--text-secondary);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.sel td{background:var(--grid)}
+.guide{columns:2 340px;column-gap:28px;font-size:13.5px}.guide p{break-inside:avoid;margin:0 0 9px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+a{color:var(--accent)}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes grow{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+.lane{stroke:var(--text-secondary);stroke-width:2;stroke-linecap:round;animation:grow .7s ease-out both}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="top">
+ <div>
+  <h1>How ideas became work</h1>
+  <p class="sub" id="lede"></p>
+ </div>
+ <div class="bar"><button id="theme" title="Light or dark">Theme</button><button id="snd" aria-pressed="false" title="Soft clicks on changes (off by default; remembered)">Sound off</button></div>
+</div>
+<div class="tiles" id="tiles"></div>
+
+<section id="act">
+ <h2>Idea to action</h2>
+ <p class="sub">Each row is one ask: the hollow dot is when it arrived, the line runs to the first pull request, and each filled dot is a merge. Speed is never shown without the rigor its pull requests cite on the right.</p>
+ <div class="bar">
+  <label>Sort <select id="asort"><option value="asked">when asked</option><option value="fast">fastest to first merge</option><option value="deep">most pull requests</option><option value="rigor">most checks cited</option></select></label>
+  <label><input type="checkbox" id="aonly" checked> only asks with a pull request</label>
+  <span class="legend"><span style="--c:transparent;">&#9675; asked</span><span style="--c:var(--text-secondary)">line to first pull request</span><span style="--c:var(--ok)">merged (faint green: to the last merge)</span></span>
+ </div>
+ <div class="scroll"><svg id="lanes" role="img" aria-label="Idea to action lanes"></svg></div>
+</section>
+
+<section id="reg">
+ <h2>The timeline</h2>
+ <p class="sub">Every recorded idea, rule, discovery and change, one dot per record, by theme and the date it was documented. Colour says how far it got. Every record is <b>proposed</b> until a second model family checks it against its source.</p>
+ <div class="bar">
+  <label>Theme <select id="ftheme"></select></label>
+  <label>Stage <select id="fstage"></select></label>
+  <input id="fq" type="search" placeholder="Search titles, triggers, results" aria-label="Search the register">
+  <button id="links" aria-pressed="false">Show connections</button>
+ </div>
+ <div class="legend" id="olegend"></div>
+ <div class="scroll"><svg id="tl" role="img" aria-label="Idea register timeline"></svg></div>
+ <div class="detail" id="detail" aria-live="polite"><span class="sub">Pick a dot (or Tab to one and press Enter) to read the record: when it was documented, what triggered it and what came of it.</span></div>
+</section>
+
+<section>
+ <h2 id="famh">Idea families and what to show next</h2>
+ <p class="sub">An outside reader's ranked families (editorial scores, 1 to 5). Each card's next demonstration is open work for any model family. Pick a card to light its records on the timeline.</p>
+ <div class="fam" id="fam"></div>
+</section>
+
+<section>
+ <h2>Who came twice in May?</h2>
+ <p class="sub">Four honest rules give totals of 2, 4, 2 and 3, and two of them give the same total with different people. Answer two questions about the guests and the definition picks itself. The visits and the rules are rows.</p>
+ <div class="who">
+  <div>
+   <div class="q"><b>Bo</b> visited twice, both on the same day. Include Bo?<div data-q="bo"></div></div>
+   <div class="q"><b>Cy</b> visited on three different days. Include Cy?<div data-q="cy"></div></div>
+   <div class="answer" id="wans"></div>
+  </div>
+  <div><svg id="visits" role="img" aria-label="Visits in May by guest"></svg>
+   <table id="wrules"></table></div>
+ </div>
+</section>
+
+<section>
+ <h2>History that writes itself</h2>
+ <p class="sub">Origin rows derived each build from rows the team keeps anyway: asks, pull requests and merges, process-log changes, decision forks and terrain trees. Nobody writes a retrospective by hand.</p>
+ <div class="scroll"><svg id="stream" role="img" aria-label="Origin rows per day by kind"></svg></div>
+</section>
+
+<section>
+ <h2>How to read this</h2>
+ <p class="sub">The outside reader's caveats, kept verbatim as rows beside the records they qualify. <span id="held"></span></p>
+ <div class="guide" id="guide"></div>
+ <table id="checks"></table>
+</section>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const T=s=>new Date(s.length<=10?s+'T12:00:00Z':s).getTime();
+const tip=$('#tip');
+function showTip(ev,h){tip.innerHTML=h;tip.classList.add('on');const x=Math.min(ev.clientX+14,innerWidth-380),y=Math.min(ev.clientY+14,innerHeight-tip.offsetHeight-8);tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.classList.remove('on')}
+// sound: off by default, remembered
+let snd=localStorage.getItem('history.sound')==='on',ac;
+function blip(f=520){if(!snd)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.04,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.09);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}
+const sb=$('#snd');const setS=()=>{sb.textContent=snd?'Sound on':'Sound off';sb.setAttribute('aria-pressed',snd)};setS();
+sb.onclick=()=>{snd=!snd;localStorage.setItem('history.sound',snd?'on':'off');setS();blip(660)};
+$('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';blip()};
+
+const S=D.summary;
+$('#lede').textContent=`${D.ideas.length} recorded ideas from 18 October to 12 December 2026, and ${S.asks} asks traced from the moment they arrived to the pull requests that answered them.`;
+const fmtH=h=>h==null||h===''?'–':h<1?Math.round(h*60)+' min':h<48?(+h).toFixed(1)+' h':(h/24).toFixed(1)+' days';
+$('#tiles').innerHTML=[
+ [fmtH(S.median_h_first_pr),'median from ask to first pull request',`${S.with_pr} of ${S.asks} asks reached one`],
+ [fmtH(S.median_h_first_merge),'median from ask to first merge',`${S.with_merge} asks merged; ${S.merged} of ${S.prs} pull requests`],
+ [S.with_rigor+' of '+S.asks,'asks whose pull requests cite tests or checks',`median ${S.median_tests} cited; ${S.with_breaks} also cite deliberate breaks caught`],
+ [S.decisions,'decision forks tied to those pull requests','options weighed, tried and saved, from modules/forks']
+].map(([b,s,i])=>`<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span><i>${esc(i)}</i></div>`).join('');
+
+// ---------- idea to action ----------
+function lanes(){
+ const svg=$('#lanes');svg.innerHTML='';
+ let A=D.actions.slice();if($('#aonly').checked)A=A.filter(a=>a.prs>0);
+ const k=$('#asort').value,num=v=>v===''?1e9:+v;
+ A.sort(k==='fast'?(a,b)=>num(a.hours_to_first_merge)-num(b.hours_to_first_merge):k==='deep'?(a,b)=>b.prs-a.prs:k==='rigor'?(a,b)=>b.tests_cited-a.tests_cited:(a,b)=>T(a.asked_at)-T(b.asked_at));
+ const W=Math.max(820,svg.parentNode.clientWidth),L=260,R=230,rh=17,top=24,H=top+A.length*rh+10;
+ svg.setAttribute('width',W);svg.setAttribute('height',H);
+ const all=A.flatMap(a=>[a.asked_at,a.last_merge||a.first_pr].filter(Boolean)).map(T);
+ const t0=Math.min(...all)-36e5*6,t1=Math.max(...all)+36e5*6,x=t=>L+(T(t)-t0)/(t1-t0)*(W-L-R);
+ const ax=el('g',{class:'axis'},svg);
+ for(let d=new Date(new Date(t0).toISOString().slice(0,10)+'T00:00:00Z').getTime();d<=t1;d+=864e5){
+  const xx=L+(d-t0)/(t1-t0)*(W-L-R);if(xx<L)continue;el('line',{x1:xx,x2:xx,y1:top-6,y2:H,class:'gridl'},ax);
+  const tx=el('text',{x:xx+2,y:12},ax);tx.textContent=new Date(d).toISOString().slice(5,10)}
+ const rt=el('text',{x:W-R+30,y:12,class:'lab','font-weight':600},svg);rt.textContent='rigor cited';
+ A.forEach((a,i)=>{
+  const y=top+i*rh+rh/2,g=el('g',{class:'row',tabindex:0,role:'listitem','aria-label':`${a.title}: ${fmtH(a.hours_to_first_pr)} to first PR, ${fmtH(a.hours_to_first_merge)} to first merge, ${a.rigor}`},svg);
+  el('rect',{x:0,y:y-rh/2,width:W,height:rh,class:'rowbg'},g);
+  const lt=el('text',{x:L-10,y:y+4,'text-anchor':'end',class:'lab'},g);lt.textContent=a.title.length>40?a.title.slice(0,39)+'…':a.title;
+  if(a.last_merge)el('line',{x1:x(a.asked_at),x2:x(a.last_merge),y1:y,y2:y,stroke:'var(--ok)','stroke-opacity':.35,'stroke-width':2},g);
+  if(a.first_pr){const x1=x(a.asked_at),x2=x(a.first_pr),len=Math.max(1,x2-x1);el('line',{x1,x2,y1:y,y2:y,class:'lane',style:`--len:${len};stroke-dasharray:${len};animation-delay:${Math.min(i*8,600)}ms`},g)}
+  el('circle',{cx:x(a.asked_at),cy:y,r:4.5,fill:'var(--surface-1)',stroke:'var(--text-primary)','stroke-width':1.6},g);
+  (a.pr_list?a.pr_list.split(' '):[]).forEach(()=>{});
+  const merges=D.origins.filter(o=>o.kind==='merge'&&a.pr_list.split(' ').includes(o.ref.slice(3)));
+  merges.forEach(m=>el('circle',{cx:x(m.at),cy:y,r:4,fill:'var(--ok)',stroke:'var(--surface-1)','stroke-width':2},g));
+  const rr=el('text',{x:W-R+30,y:y+4,class:'lab'},g);rr.textContent=a.rigor.length>34?a.rigor.slice(0,33)+'…':a.rigor;
+  if(a.rigor==='none cited')rr.setAttribute('font-style','italic');
+  const h=`<b>${esc(a.title)}</b>asked ${esc(a.asked_at.slice(0,16).replace('T',' '))} UTC<br>first pull request after <b style="display:inline">${fmtH(a.hours_to_first_pr)}</b>, first merge after <b style="display:inline">${fmtH(a.hours_to_first_merge)}</b><br>${a.prs} pull requests, ${a.merged} merged${a.fork_decisions?`, ${a.fork_decisions} decision forks (${a.fork_options} options)`:''}<br><small>Rigor: ${esc(a.rigor)} (as the PRs cite it)${a.pr_list?'<br>PRs '+esc(a.pr_list):''}</small>`;
+  g.addEventListener('mousemove',e=>showTip(e,h));g.addEventListener('mouseleave',hideTip);
+  g.addEventListener('focus',()=>{const b=g.getBoundingClientRect();showTip({clientX:b.left+L,clientY:b.bottom},h)});g.addEventListener('blur',hideTip);
+  g.addEventListener('click',()=>{if(a.pr_list)window.open('https://github.com/Free-William/Derpybase/pull/'+a.pr_list.split(' ')[0],'_blank','noopener')});
+ });
+}
+$('#asort').onchange=()=>{lanes();blip()};$('#aonly').onchange=()=>{lanes();blip()};
+
+// ---------- register timeline ----------
+const GROUP=[['built or in use',['Built','In practice','Milestone'],'var(--s1)'],['tried',['Trial / result'],'var(--s2)'],['principle',['Principle'],'var(--s3)'],['proposed',['Proposal'],'var(--s0)']];
+const oc=st=>(GROUP.find(g=>g[1].includes(st))||[0,0,'var(--s0)'])[2];
+$('#olegend').innerHTML=GROUP.map(([n,_,c])=>`<span style="--c:${c}">${n}</span>`).join('');
+const uniq=k=>[...new Set(D.ideas.map(i=>i[k]).filter(Boolean))].sort();
+for(const [id,k] of [['#ftheme','theme'],['#fstage','stage']])$(id).innerHTML='<option value="">all</option>'+uniq(k).map(v=>`<option>${esc(v)}</option>`).join('');
+let showLinks=false,famSel=null;
+function pass(i){const q=$('#fq').value.toLowerCase();
+ return (!$('#ftheme').value||i.theme===$('#ftheme').value)&&(!$('#fstage').value||i.stage===$('#fstage').value)
+ &&(!q||(i.title+' '+i.trigger+' '+i.result).toLowerCase().includes(q))&&(!famSel||famSel.has(i.item.slice(4)))}
+function timeline(){
+ const svg=$('#tl');svg.innerHTML='';
+ const themes=uniq('theme'),W=Math.max(820,svg.parentNode.clientWidth),L=130,R=16,lh=74,top=26,H=top+themes.length*lh+6;
+ svg.setAttribute('width',W);svg.setAttribute('height',H);
+ const ds=D.ideas.map(i=>T(i.date)),t0=Math.min(...ds)-864e5,t1=Math.max(...ds)+864e5,x=t=>L+(T(t)-t0)/(t1-t0)*(W-L-R);
+ const ax=el('g',{class:'axis'},svg);
+ for(let d=t0;d<=t1;d+=864e5*7){const xx=L+(d-t0)/(t1-t0)*(W-L-R);el('line',{x1:xx,x2:xx,y1:top-8,y2:H,class:'gridl'},ax);const tx=el('text',{x:xx+2,y:12},ax);tx.textContent=new Date(d).toLocaleDateString('en',{month:'short',day:'numeric',timeZone:'UTC'})}
+ themes.forEach((th,k)=>{const t=el('text',{x:0,y:top+k*lh+lh/2+4,class:'lab'},svg);t.textContent=th;el('line',{x1:L,x2:W-R,y1:top+(k+1)*lh,y2:top+(k+1)*lh,class:'gridl'},svg)});
+ const pos={},stack={};
+ D.ideas.forEach(i=>{const k=themes.indexOf(i.theme),key=k+'|'+i.date,n=stack[key]=(stack[key]||0)+1;
+  const col=(n-1)%7,row=Math.floor((n-1)/7);pos[i.item]=[x(i.date)+row*4.5,top+k*lh+8+col*9.4]});
+ const lg=el('g',{},svg);
+ if(showLinks)D.links.forEach(l=>{const a=pos['reg:'+l.from],b=pos['reg:'+l.to];if(!a||!b)return;const mx=(a[0]+b[0])/2,my=Math.min(a[1],b[1])-Math.abs(b[0]-a[0])*.35-14;
+  const p=el('path',{d:`M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}`,fill:'none',stroke:'var(--accent)','stroke-width':1.4,opacity:.55},lg);
+  p.addEventListener('mousemove',e=>showTip(e,`<b>${esc(l.from)} → ${esc(l.to)}</b>${esc(l.relationship)}<br><small>${esc(l.what)}</small>`));p.addEventListener('mouseleave',hideTip)});
+ D.ideas.forEach(i=>{const [cx,cy]=pos[i.item],ok=pass(i);
+  const c=el('circle',{cx,cy,r:3.6,fill:oc(i.stage),stroke:i.state==='proposed'?'var(--surface-1)':'var(--hl)','stroke-width':i.state==='proposed'?1:1.6,class:'mark'+(ok?'':' dim'),tabindex:ok?0:-1,'aria-label':`${i.item.slice(4)} ${i.title}`},svg);
+  const h=`<b>${esc(i.title)}</b><small>${esc(i.date)} · ${esc(i.stage)} · ${esc(i.theme)} · ${esc(i.state)}</small><br>${esc(i.trigger)}`;
+  c.addEventListener('mousemove',e=>showTip(e,h));c.addEventListener('mouseleave',hideTip);
+  const pick=()=>{blip(740);$('#detail').innerHTML=`<b>${esc(i.title)}</b> <span class="pill">${esc(i.item.slice(4))}</span> <span class="pill">${esc(i.state)}</span> <span class="pill">${esc(i.stage)}</span>
+   <dl><dt>Documented by</dt><dd>${esc(i.date)} (${esc(i.source_type)})</dd><dt>What triggered it (paraphrased or reconstructed)</dt><dd>${esc(i.trigger)||'<i>awaits a neutral rewrite</i>'}</dd><dt>What came of it</dt><dd>${esc(i.result)||'<i>awaits a neutral rewrite</i>'}</dd>
+   ${i.receipts?`<dt>Public receipts</dt><dd>${i.receipts.split(' ').map(r=>`<a href="https://github.com/Free-William/Derpybase/pull/${r.slice(3)}" target="_blank" rel="noopener">PR ${r.slice(3)}</a>`).join(', ')}</dd>`:''}
+   ${i.corrected?`<dt>Correction</dt><dd>${esc(i.corrected)}</dd>`:''}</dl>`};
+  c.addEventListener('click',pick);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})});
+}
+for(const id of ['#ftheme','#fstage'])$(id).onchange=()=>{timeline();blip()};
+$('#fq').oninput=timeline;
+$('#links').onclick=e=>{showLinks=!showLinks;e.target.setAttribute('aria-pressed',showLinks);e.target.textContent=showLinks?`Hide connections (${D.links.length})`:'Show connections';timeline();blip(600)};
+
+// ---------- families ----------
+$('#famh').textContent=`${D.families.length} idea families and what to show next`;
+$('#fam').innerHTML=D.families.map((f,k)=>`<div class="card" tabindex="0" data-k="${k}"><h3>${esc(f.rank)}. ${esc(f.family)}</h3>
+ <div class="score">${['value','distinct','appeal','evidence'].map(s=>`<span>${s}<b style="width:${f[s]*7}px"></b></span>`).join('')}</div>
+ <p>${esc(f.why)}</p><p><b>Next:</b> ${esc(f.next_demo)}</p></div>`).join('');
+document.querySelectorAll('.card').forEach(c=>{const f=D.families[c.dataset.k];const go=()=>{const ids=new Set(f.records.match(/(KI|EX)-\d+/g)||[]);
+ famSel=famSel&&[...famSel].join()===[...ids].join()?null:ids;document.querySelectorAll('.card').forEach(o=>o.style.borderColor='');if(famSel)c.style.borderColor='var(--accent)';
+ timeline();blip(famSel?700:420);if(famSel)$('#reg').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+ c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter')go()}});
+
+// ---------- who came twice ----------
+const ans={bo:null,cy:null};
+for(const q of ['bo','cy']){const box=document.querySelector(`[data-q="${q}"]`);
+ box.innerHTML=['Yes','No','Unsure'].map(v=>`<button aria-pressed="false" data-v="${v}">${v}</button>`).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{ans[q]=b.dataset.v;box.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));who();blip(b.dataset.v==='Unsure'?330:560)})}
+function members(rule){const by={};D.visits.forEach(v=>{(by[v.guest]=by[v.guest]||[]).push(v.visit)});
+ return Object.keys(by).filter(g=>{const n=rule.count==='visits'?by[g].length:new Set(by[g].map(s=>s.slice(0,10))).size;return rule.op==='exactly'?n===+rule.n:n>=+rule.n})}
+function who(){
+ const pick=D.rules.find(r=>ans.bo&&ans.cy&&r.bo===ans.bo.toLowerCase()&&r.cy===ans.cy.toLowerCase());
+ const box=$('#wans');box.classList.add('flash');setTimeout(()=>box.classList.remove('flash'),250);
+ if(ans.bo==='Unsure'||ans.cy==='Unsure')box.innerHTML='Held open: an "unsure" keeps the question open instead of guessing. Ask for another example.';
+ else if(!pick)box.innerHTML='Answer both and a rule is chosen.';
+ else{const m=members(pick);box.innerHTML=`<b>${esc(pick.label)}</b>: contact ${m.join(', ')} (<b>${m.length}</b>).<br><small>Dee came three times across two days; is that what you meant? A fifth reading, two consecutive days, would drop Ada (1 and 3 May).</small>`}
+ $('#wrules').innerHTML='<tr><th>Rule</th><th>Guests</th><th class="num">Count</th></tr>'+D.rules.map(r=>{const m=members(r);return `<tr class="${pick&&pick.rule===r.rule?'sel':''}"><td>${esc(r.label)}</td><td>${m.join(', ')}</td><td class="num">${m.length}</td></tr>`}).join('');
+ const svg=$('#visits');svg.innerHTML='';const W=Math.min(520,svg.parentNode.clientWidth||520),gs=[...new Set(D.visits.map(v=>v.guest))],L=44,top=18,rh=24;
+ svg.setAttribute('width',W);svg.setAttribute('height',top+gs.length*rh+8);const x=d=>L+(d-1)/30*(W-L-10);
+ for(const d of [1,8,15,22,29]){el('line',{x1:x(d),x2:x(d),y1:top-6,y2:top+gs.length*rh,class:'gridl'},svg);const t=el('text',{x:x(d)-6,y:11,class:'lab'},svg);t.textContent='May '+d}
+ const sel=pick?new Set(members(pick)):new Set();
+ gs.forEach((g,k)=>{const y=top+k*rh+rh/2;const t=el('text',{x:0,y:y+4,class:'lab','font-weight':sel.has(g)?700:400},svg);t.textContent=g;
+  const days={};D.visits.filter(v=>v.guest===g).forEach(v=>{const d=+v.visit.slice(8,10),n=days[d]=(days[d]||0)+1;
+   el('circle',{cx:x(d)+(n-1)*7,cy:y,r:5,fill:sel.has(g)?'var(--s1)':'var(--s0)',stroke:'var(--surface-1)','stroke-width':2},svg)})});
+}
+who();
+
+// ---------- history writes itself ----------
+function stream(){
+ const svg=$('#stream');svg.innerHTML='';const kinds=['ask','pr','merge','rule','fork','terrain'],names={ask:'asks',pr:'pull requests opened',merge:'merges',rule:'process changes',fork:'decision forks',terrain:'terrain trees'};
+ const O=D.origins.filter(o=>o.at>='2026-11-30'),days=[...new Set(O.map(o=>o.at.slice(0,10)))].sort();
+ const W=Math.max(760,svg.parentNode.clientWidth),L=150,rh=40,top=18,H=top+kinds.length*rh,bw=(W-L-10)/days.length;
+ svg.setAttribute('width',W);svg.setAttribute('height',H+16);
+ days.forEach((d,j)=>{if(j%2===0){const t=el('text',{x:L+j*bw,y:H+14,class:'lab'},svg);t.textContent=d.slice(5)}});
+ kinds.forEach((k,i)=>{const y0=top+i*rh,cnt=days.map(d=>O.filter(o=>o.kind===k&&o.at.startsWith(d)).length),mx=Math.max(1,...cnt);
+  const t=el('text',{x:0,y:y0+rh-12,class:'lab'},svg);t.textContent=names[k]+' ('+cnt.reduce((a,b)=>a+b,0)+')';
+  el('line',{x1:L,x2:W-10,y1:y0+rh-8,y2:y0+rh-8,class:'gridl'},svg);
+  cnt.forEach((c,j)=>{if(!c)return;const h=(c/mx)*(rh-14);const r=el('rect',{x:L+j*bw+1,y:y0+rh-8-h,width:Math.max(2,bw-2),height:h,rx:2,fill:'var(--accent)',class:'mark'},svg);
+   const items=O.filter(o=>o.kind===k&&o.at.startsWith(days[j])).slice(0,6).map(o=>'· '+esc(o.title.slice(0,70))).join('<br>');
+   r.addEventListener('mousemove',e=>showTip(e,`<b>${c} ${names[k]}, ${days[j]}</b><small>${items}</small>`));r.addEventListener('mouseleave',hideTip)})});
+}
+
+// ---------- guide ----------
+$('#guide').innerHTML=D.guide.map(g=>`<p><b>${esc(g.key)}${/[?.]$/.test(g.key)?"":"."}</b> ${esc(g.text)}</p>`).join('');
+$('#held').textContent=`${D.held} records stay in the team's private copy because a public-safety screen matched them.`;
+$('#checks').innerHTML='<tr><th>Check</th><th>What it holds</th><th>Why</th></tr>'+D.checks.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.check)}</td><td>${esc(c.why)}</td></tr>`).join('');
+
+lanes();timeline();stream();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{lanes();timeline();stream();who()},150)});
+</script>
+</body>
+</html>

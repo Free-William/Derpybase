@@ -1,0 +1,13 @@
+/* Holding (family "hold"): the locks hold.js puts on containers. Colours are the theme's own. */
+.fm-lockhost{position:relative}
+.fm-lockbtn{position:absolute;top:3px;right:3px;z-index:6;width:24px;height:24px;min-height:24px!important;padding:0!important;display:grid;place-items:center;font-size:12px;line-height:1;border-radius:6px!important;border:1px solid transparent!important;background:transparent!important;opacity:.38;cursor:pointer;box-shadow:none!important;clip-path:none!important;transition:opacity .12s,transform .12s}
+:is(.fm-lockhost,[data-fm-lockkey]):is(:hover,:focus-within)>.fm-lockbtn,.fm-lockbtn:focus-visible{opacity:1}
+.fm-lockbtn:hover{transform:scale(1.12);border-color:var(--line,#d0d0dc)!important;background:var(--panel,#fff)!important}
+.fm-lockbtn[aria-pressed="true"]{opacity:1;background:color-mix(in srgb,var(--accent,#4b3fd1) 14%,var(--panel,#fff))!important;border-color:color-mix(in srgb,var(--accent,#4b3fd1) 60%,transparent)!important}
+/* a locked container: a hatched edge you can see at a glance, and a short shake when something is refused */
+.fm-locked{outline:2px dashed color-mix(in srgb,var(--accent,#4b3fd1) 70%,transparent)!important;outline-offset:-2px;background-image:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--accent,#4b3fd1) 7%,transparent) 0 6px,transparent 6px 12px)!important}
+.fm-lockover{outline-color:#c0392b!important;cursor:not-allowed}
+.fm-lockno{animation:fm-lockno .34s ease-out}
+@keyframes fm-lockno{0%,100%{translate:0}20%{translate:-4px}40%{translate:4px}60%{translate:-3px}80%{translate:2px}}
+.ctxmenu [data-fm-lockoff]::after{content:"🔒";margin-left:auto;font-size:11px;opacity:.8}
+@media (prefers-reduced-motion:reduce){.fm-lockno{animation:none;outline-color:#c0392b!important}.fm-lockbtn{transition:none}}

@@ -1,0 +1,12 @@
+context,test,selector,title
+menu,exists,"#ctxmenu:not([hidden])",A menu is open
+palette,exists,"#cmdk.on",The command palette is open
+chooser,exists,"#fmpanel:not([hidden])",The Form chooser is open
+tools,active,"#adbar *",The Tools bar has focus
+text,active,"input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]),textarea",A text field has focus
+field,active,"#tree .obj",A field has focus
+chip,active,".shelf .chip",A piece of the sentence has focus
+tab,active,"#tabs button",A tab has focus
+charttype,active,"#vizbar button",A chart type has focus
+chart,active,"#vizbox *",The chart has focus
+default,active,"*",Anything else

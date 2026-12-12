@@ -1,0 +1,18 @@
+control,kind,index,action,arg,glyph,shape,tone,hint,keys,keyboard,about
+D-pad up,button,12,move,"0,-1",✛,dpad,,Move,Alt+Shift+ArrowUp,Alt+Shift+Arrows,Move focus to the nearest thing above
+D-pad down,button,13,move,"0,1",✛,dpad,,Move,Alt+Shift+ArrowDown,Alt+Shift+Arrows,Move focus to the nearest thing below
+D-pad left,button,14,move,"-1,0",✛,dpad,,Move,Alt+Shift+ArrowLeft,Alt+Shift+Arrows,Move focus to the nearest thing to the left
+D-pad right,button,15,move,"1,0",✛,dpad,,Move,Alt+Shift+ArrowRight,Alt+Shift+Arrows,Move focus to the nearest thing to the right
+Left stick,stick,0,move,,L,stick,,Move,,Alt+Shift+Arrows,"Same as the D-pad; in a ring menu the stick's direction picks the item"
+Right stick,stick,2,scroll,,R,stick,,Scroll,,Mouse wheel,Scroll the region under focus
+A / Cross,button,0,confirm,,A,circle,a,Choose,Alt+Shift+Enter,Enter,"Click what has focus (Enter on a field adds it to the sentence)"
+B / Circle,button,1,back,,B,circle,b,Back,Alt+Shift+Backspace,Escape,"Close the top-most thing; in a text field, leave it; otherwise go to the start of the region"
+X / Square,button,2,context,,X,circle,x,Menu,Alt+Shift+KeyM,Shift+F10,Open the right-click menu of what has focus
+Y / Triangle,button,3,tools,,Y,circle,y,Tools,Alt+Shift+KeyT,Ctrl+.,Open the Tools bar (and step into it); again to close
+LB / L1,button,4,tab_prev,,LB,pill,,Prev tab,Alt+Shift+PageUp,Alt+Shift+PageUp,Previous tab
+RB / R1,button,5,tab_next,,RB,pill,,Next tab,Alt+Shift+PageDown,Alt+Shift+PageDown,Next tab
+LT / L2,button,6,region_prev,,LT,pill,,Prev region,Alt+Shift+BracketLeft,Alt+Shift+[,Jump to the previous region
+RT / R2,button,7,region_next,,RT,pill,,Next region,Alt+Shift+BracketRight,Alt+Shift+],Jump to the next region
+Select / View,button,8,palette,,▭,small,,Search,,Ctrl+K,Open the command palette
+Start / Menu,button,9,chooser,,≡,small,,Form,Alt+Shift+KeyF,Alt+Shift+F,Open the Form chooser
+Guide / Home,button,16,hints,,?,small,,Hints,Alt+Shift+KeyH,Alt+Shift+H,Show or hide the button hints

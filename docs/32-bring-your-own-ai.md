@@ -43,7 +43,7 @@ LM Studio needs CORS switched on in its Developer tab. A cloud provider needs on
 - **Your key** stays in your browser, and only for the tab, unless you tick "remember on this computer". It's sent only to the provider you chose.
 - **Esc** stops a slow model, and nothing is built.
 
-**Savant, the small fallback.** Savant is a small model made of rows, not a language model. It needs no download and no graphics card: `python modules/savant/fallback/serve.py` serves it at `http://127.0.0.1:8765/v1`. It plans simple bar and table dashboards from the field list, and it says plainly when an ask is beyond it. Its benchmark and results are in [`modules/savant/fallback`](../modules/savant/fallback/README.md).
+**Savant, the small fallback.** Savant is a small model made of rows, not a language model. It needs no download and no graphics card: `python modules/savant/fallback/serve.py` serves it at `http://127.0.0.1:8701/v1`. It plans simple bar and table dashboards from the field list, and it says plainly when an ask is beyond it. Its benchmark and results are in [`modules/savant/fallback`](../modules/savant/fallback/README.md).
 
 ## 4. On your own DERPYBase
 

@@ -11,7 +11,7 @@ const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
 async function open(url, {name, W = 1000, H = 625, settle = 800} = {}){
   const dir = path.join(__dirname, 'frames', name);
   fs.rmSync(dir, {recursive: true, force: true}); fs.mkdirSync(dir, {recursive: true});
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME, args: ['--no-sandbox']} : {});
   const ctx = await browser.newContext({viewport: {width: W, height: H}, deviceScaleFactor: 1});
   const page = await ctx.newPage(); const errs = [];
   page.on('pageerror', e => errs.push(e.message));

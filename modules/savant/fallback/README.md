@@ -5,7 +5,7 @@
 Studio's Ask box can call any OpenAI-compatible model. Its reply contract and gates are being built in the bring-your-own-model work. When no better model is available, the next provider in line is the savant:
 
 ```
-python fallback/serve.py                      # http://127.0.0.1:8765/v1, model "savant"; no download, stdlib only
+python fallback/serve.py                      # http://127.0.0.1:8701/v1, model "savant"; no download, stdlib only
 ```
 
 - It reads the field list from the system prompt (`id | role | name | grain | meaning`) and answers with one JSON object: `title`, `tiles` (`rows`, `vals`, `viz`, `why`, `topN`, `sort`), and `refusals`.

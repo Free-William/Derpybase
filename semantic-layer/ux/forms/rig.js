@@ -25,7 +25,7 @@
 const F = window.FORMS; if (!F) return;
 const R = F.ROWS, body = document.body, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const PIECES = R.rig_pieces || [], WORDS = R.rig_words || [], SLOTS = R.rig_hotbar || [];
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const {esc} = F;   // forms.js's one escaper
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const rig = () => F.get('rig') || 'none';

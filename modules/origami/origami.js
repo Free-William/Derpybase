@@ -47,6 +47,15 @@ function apply(T, ops){
 const holdsOf = T => G.problems(T).filter(p => p.severity === 'hold');
 const csvLine = (t, r) => t + ',' + COLS[t].map(c => /[",\n]/.test(String(r[c])) ? '"' + String(r[c]).replace(/"/g, '""') + '"' : r[c]).join(',');
 const opLines = ops => ops.flatMap(o => o.op === 'add' ? ['+ ' + csvLine(o.table, o.row)] : o.op === 'remove' ? ['− ' + csvLine(o.table, o.row)] : ['− ' + csvLine(o.table, o.old), '+ ' + csvLine(o.table, o.row)]);
+const previewFoldT = () => (S.fold > 0.05 ? S.fold : 0.5);
+function rigidClosure(T, id, tOverride){
+  const t = tOverride != null ? tOverride : previewFoldT();
+  const f = G.fold(T, id, t);
+  return {fold: f, t, pct: Math.round(t * 100), tears: f.tears.length, maxSeamErr: f.maxSeamErr, closed: f.tears.length === 0};
+}
+function tearSummary(rc){
+  return `${rc.tears} seam tear${rc.tears === 1 ? '' : 's'} (max gap ${rc.maxSeamErr.toFixed(2)} units) at ${rc.pct}%`;
+}
 function check(ops){
   const before = new Set(holdsOf(R).map(p => p.text)), next = apply(R, ops);
   return {next, fresh: holdsOf(next).filter(p => !before.has(p.text))};
@@ -54,7 +63,12 @@ function check(ops){
 function propose(ops, label, opts){
   if (!ops.length) return null;
   const {next, fresh} = check(ops), held = fresh.length && S.gate;
-  const b = {id: ++S.n, at: now(), label, ops, status: held ? 'held' : 'admitted', problems: fresh.map(p => p.text), undo: !!(opts && opts.undo)};
+  const b = {
+    id: ++S.n, at: now(), label, ops, status: held ? 'held' : 'admitted',
+    problems: fresh.map(p => p.text), localOk: fresh.length === 0,
+    rigidTears: 0, rigidSeamErr: 0, rigidFoldPct: Math.round(previewFoldT() * 100),
+    undo: !!(opts && opts.undo)
+  };
   S.batches.push(b);
   if (held){
     S.held = {fresh, next};
@@ -63,8 +77,16 @@ function propose(ops, label, opts){
   } else {
     Object.keys(next).forEach(t => { R[t] = next[t]; });
     S.held = null; hideHold(); recompute();
-    if (!(opts && opts.quiet)) FEEL.play(fresh.length ? 'bonk' : 'snap');
-    say(fresh.length ? `Gate off, so it went in: ${fresh[0].text}.` : `${label}. Flat-fold checks pass.`);
+    const rc = rigidClosure(R, S.id);
+    b.rigidTears = rc.tears; b.rigidSeamErr = rc.maxSeamErr; b.rigidFoldPct = rc.pct;
+    if (!(opts && opts.quiet)) FEEL.play(fresh.length || rc.tears ? 'bonk' : 'snap');
+    if (fresh.length){
+      say(`Gate off, so it went in: ${fresh[0].text}. Rigid 3D preview: ${rc.tears ? tearSummary(rc) : 'closed'}.`);
+    } else if (rc.tears){
+      say(`${label}. Local flat-fold checks pass, but rigid 3D preview tears: ${tearSummary(rc)}.`);
+    } else {
+      say(`${label}. Local flat-fold checks pass; rigid 3D preview closed.`);
+    }
   }
   S.preview = null; renderAll(); return b;
 }
@@ -271,10 +293,10 @@ function draw3D(){
 
   const meter = $('[data-meter]');
   if (F.tears.length){
-    meter.textContent = `Seam tear: ${F.maxSeamErr.toFixed(1)} units (${F.tears.length})`;
+    meter.textContent = `Rigid preview: ${F.tears.length} seam tear${F.tears.length === 1 ? '' : 's'} (${F.maxSeamErr.toFixed(2)} units)`;
     meter.className = 'og-meter bad';
   } else {
-    meter.textContent = `Length err ${F.maxLenErr.toExponential(0)} · Seam ${F.maxSeamErr.toExponential(0)}`;
+    meter.textContent = `Rigid preview closed · Len ${F.maxLenErr.toExponential(0)} · Seam ${F.maxSeamErr.toExponential(0)}`;
     meter.className = 'og-meter';
   }
 }
@@ -322,15 +344,24 @@ function renderTables(){
     bb.appendChild(hEl('button', {type: 'button', 'data-brk': r.break_id, 'data-brki': String(i)}, r.label));
   });
 
+  renderStatusBanner();
+}
+
+function renderStatusBanner(){
   const open = holdsOf(R).filter(p => p.pattern === S.id), ob = $('.og-open');
+  const rc = S.folded ? {tears: S.folded.tears.length, maxSeamErr: S.folded.maxSeamErr, pct: Math.round(S.fold * 100)} : null;
   if (open.length){
-    ob.hidden = false; ob.textContent = '';
-    ob.appendChild(hEl('b', {}, `Broken checks (${open.length}, gate was off):`));
+    ob.hidden = false; ob.className = 'og-open'; ob.textContent = '';
+    ob.appendChild(hEl('b', {}, `Local flat-fold checks broken (${open.length}, gate was off):`));
     const ul = hEl('ul', {});
     open.forEach(p => ul.appendChild(hEl('li', {}, `[${p.check}] ${p.text}`)));
     ob.appendChild(ul);
+  } else if (rc && rc.tears){
+    ob.hidden = false; ob.className = 'og-open warn'; ob.textContent = '';
+    ob.appendChild(hEl('b', {}, 'Local flat-fold checks pass · Rigid 3D preview tears:'));
+    ob.appendChild(hEl('div', {}, `${tearSummary(rc)}. Every interior vertex still satisfies local flat-fold rules, but the multi-vertex 3D sheet does not close rigidly.`));
   } else {
-    ob.hidden = true; ob.textContent = '';
+    ob.hidden = true; ob.className = 'og-open'; ob.textContent = '';
   }
 }
 
@@ -350,6 +381,9 @@ function renderBatches(){
     const li = hEl('li', {class: idx === 0 ? 'new' : ''});
     li.appendChild(document.createTextNode(`#${b.id} (${b.at}) `));
     li.appendChild(hEl('span', {class: 'st ' + (b.status === 'admitted' ? 'ok' : 'held')}, b.status));
+    if (b.status === 'admitted' && b.rigidTears > 0){
+      li.appendChild(hEl('span', {class: 'st warn'}, `rigid tear: ${b.rigidTears} (${b.rigidSeamErr.toFixed(2)}u)`));
+    }
     li.appendChild(document.createTextNode(' ' + b.label));
     li.appendChild(hEl('code', {}, opLines(b.ops).join('\n')));
     ol.appendChild(li);
@@ -397,14 +431,18 @@ svgCP.addEventListener('pointermove', e => {
   if (snapped){ sx = snapped.x; sy = snapped.y; }
   const ops = [{op: 'replace', table: 'vertices', old: S.drag.row, row: Object.assign({}, S.drag.row, {x: r2(sx), y: r2(sy)})}];
   const res = check(ops);
-  S.preview = Object.assign({ops, snapped: !!snapped}, res);
+  const rc = rigidClosure(res.next, S.id);
+  S.preview = Object.assign({ops, snapped: !!snapped, rigid: rc}, res);
   const pv = $('.og-preview');
   const nextM = G.model(res.next, S.id), st = nextM.interior[S.drag.vertex];
   if (res.fresh.length){
-    pv.textContent = `Would be held: ${res.fresh[0].text}`;
+    pv.textContent = `Would be held (local flat-fold): ${res.fresh[0].text}`;
     pv.className = 'og-preview bad';
+  } else if (rc.tears){
+    pv.textContent = `Local flat-fold passes${snapped ? ' (snapped to Kawasaki locus)' : ''}, but rigid 3D preview tears: ${tearSummary(rc)} — ${S.drag.vertex} at (${r2(sx)}, ${r2(sy)})`;
+    pv.className = 'og-preview warn';
   } else {
-    pv.textContent = `Flat-foldable${snapped ? ' (snapped to Kawasaki locus)' : ''}: ${S.drag.vertex} at (${r2(sx)}, ${r2(sy)}) — alternating sums ${st.odd.toFixed(1)}° / ${st.even.toFixed(1)}°`;
+    pv.textContent = `Flat-foldable & rigid preview closed${snapped ? ' (snapped to Kawasaki locus)' : ''}: ${S.drag.vertex} at (${r2(sx)}, ${r2(sy)}) — alternating sums ${st.odd.toFixed(1)}° / ${st.even.toFixed(1)}°`;
     pv.className = 'og-preview good';
   }
   const tNow = performance.now();
@@ -454,7 +492,7 @@ function setFold(val){
   $('[data-fold]').value = String(pct);
   $('[data-foldout]').textContent = pct + '%';
   S.folded = G.fold(R, S.id, S.fold); O.folded = S.folded;
-  draw3D();
+  draw3D(); renderStatusBanner();
 }
 O.setFold = setFold;
 

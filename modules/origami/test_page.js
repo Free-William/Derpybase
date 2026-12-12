@@ -116,6 +116,54 @@ async function launchBrowser(){
   const h3 = await p.evaluate(() => { document.querySelector('[data-brk="drop_link"]').click(); return ORIGAMI.S.batches.slice(-1)[0]; });
   ok(h3.status === 'held' && /even number/.test(h3.problems[0]), 'removing a crease is held by even-degree check', h3.problems);
 
+  // 2b. Regression (PR 230 review): miura_sheet v11 -> (32.04, 29.79) passes local flat-fold checks
+  // while tearing the 3D rigid preview (3 tears, ~0.38 units at 50%); both drag preview and commit
+  // must report local flat-fold pass and rigid preview tear as distinct results.
+  const v11Pt = await p.evaluate(() => {
+    ORIGAMI.setFold(0.5);
+    const svg = document.querySelector('.og-cp'), rc = svg.getBoundingClientRect();
+    const toClient = (sx, sy) => [rc.left + (34 + sx * 2.92) / 360 * rc.width, rc.top + (34 + sy * 2.92) / 360 * rc.height];
+    return {start: toClient(32, 30), target: toClient(32.04, 29.79)};
+  });
+  await p.mouse.move(v11Pt.start[0], v11Pt.start[1]);
+  await p.mouse.down();
+  await p.mouse.move(v11Pt.target[0], v11Pt.target[1], {steps: 3});
+  const pvTear = await p.evaluate(() => ({
+    cls: document.querySelector('.og-preview').className,
+    txt: document.querySelector('.og-preview').textContent,
+    tears: ORIGAMI.S.preview && ORIGAMI.S.preview.rigid ? ORIGAMI.S.preview.rigid.tears : -1
+  }));
+  await p.mouse.up();
+  await p.evaluate(() => {
+    // Undo drag if it snapped/committed, then commit the exact (32.04, 29.79) regression point with Gate on
+    if (ORIGAMI.S.batches.slice(-1)[0] && ORIGAMI.S.batches.slice(-1)[0].status === 'admitted') {
+      document.querySelector('[data-act="undo"]').click();
+    }
+    const cur = ORIGAMI.R.vertices.find(v => v.pattern === 'miura_sheet' && v.vertex === 'v11');
+    ORIGAMI.propose([{op: 'replace', table: 'vertices', old: cur, row: Object.assign({}, cur, {x: '32.04', y: '29.79'})}], 'Move vertex v11 to (32.04, 29.79)');
+  });
+  const regTear = await p.evaluate(() => {
+    const b = ORIGAMI.S.batches.slice(-1)[0];
+    return {
+      status: b.status, localOk: b.localOk, rigidTears: b.rigidTears, rigidSeamErr: b.rigidSeamErr,
+      said: ORIGAMI.lastSaid,
+      openHidden: document.querySelector('.og-open').hidden,
+      openClass: document.querySelector('.og-open').className,
+      openText: document.querySelector('.og-open').textContent,
+      meterText: document.querySelector('[data-meter]').textContent,
+      meterBad: document.querySelector('[data-meter]').classList.contains('bad'),
+      badgeText: document.querySelector('.og-batches li .st.warn') ? document.querySelector('.og-batches li .st.warn').textContent : ''
+    };
+  });
+  ok(pvTear.cls.includes('warn') && /Local flat-fold passes/.test(pvTear.txt) && /rigid 3D preview tears/.test(pvTear.txt) && pvTear.tears > 0,
+    'dragging miura_sheet v11 onto a locally valid but tearing snap point warns distinctly in preview', pvTear);
+  ok(regTear.status === 'admitted' && regTear.localOk && regTear.rigidTears === 3 && regTear.rigidSeamErr > 0.35 &&
+    /Local flat-fold checks pass, but rigid 3D preview tears: 3 seam tears/.test(regTear.said) &&
+    !regTear.openHidden && regTear.openClass.includes('warn') && /Rigid 3D preview tears/.test(regTear.openText) &&
+    regTear.meterBad && /3 seam tears/.test(regTear.meterText) && /rigid tear: 3/.test(regTear.badgeText),
+    'committing miura_sheet v11=(32.04, 29.79) with gate on reports local flat-fold pass and rigid 3D seam tear distinctly', regTear);
+  await p.evaluate(() => { document.querySelector('[data-act="undo"]').click(); });
+
   // 3. Big-Little-Big held on kite_vertex (passes Kawasaki + Maekawa, caught ONLY by crimp check)
   const h4 = await p.evaluate(() => {
     document.querySelector('[data-pat="kite_vertex"]').click();

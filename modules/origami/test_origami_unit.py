@@ -155,6 +155,21 @@ class OrigamiUnitTests(unittest.TestCase):
         self.assertGreater(res['tears'], 0)
         self.assertGreater(res['seam'], 1.0)
 
+    def test_miura_sheet_v11_local_pass_vs_rigid_preview_tear(self):
+        # Regression (PR 230 review): v11 -> (32.04, 29.79) satisfies local flat-fold checks
+        # while the multi-vertex 3D rigid preview tears at 50% (3 tears, ~0.381 units).
+        T = load_rows()
+        for v in T['vertices']:
+            if v['pattern'] == 'miura_sheet' and v['vertex'] == 'v11':
+                v['x'], v['y'] = '32.04', '29.79'
+        res = run_node_gate(
+            "(G, T) => ({probs: G.problems(T), f: G.fold(T, 'miura_sheet', 0.5)})",
+            T,
+        )
+        self.assertEqual(res['probs'], [])
+        self.assertEqual(len(res['f']['tears']), 3)
+        self.assertAlmostEqual(res['f']['maxSeamErr'], 0.3805, places=3)
+
     def test_locus_and_snap_land_on_exact_kawasaki(self):
         T = load_rows()
         res = run_node_gate(

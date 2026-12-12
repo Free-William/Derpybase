@@ -75,7 +75,7 @@ body.feel-calm .og-panel button,body.feel-calm .og-transport button{transition:n
 .og-3d .tear-fill{fill:rgba(220,38,38,.22);stroke:#dc2626;stroke-width:1.5;stroke-dasharray:4 3}
 
 .og-preview{min-height:1.4em;margin:4px 0 0;font-size:12.5px;padding-left:8px;border-left:4px solid transparent}
-.og-preview.bad{border-left-color:#b3261e}.og-preview.good{border-left-color:#15803d}
+.og-preview.bad{border-left-color:#b3261e}.og-preview.warn{border-left-color:#c98a00}.og-preview.good{border-left-color:#15803d}
 
 .og-verts{border-collapse:collapse;width:100%;font-size:12px;margin-bottom:10px}
 .og-verts th{text-align:left;font-weight:600;color:var(--f-ink2,#45454d);border-bottom:1px solid var(--f-line,#e4e2dc);padding:3px 4px}
@@ -97,6 +97,7 @@ body.feel-calm .og-panel button,body.feel-calm .og-transport button{transition:n
 .og-holdcard h3{margin:0 0 4px;font-size:13px}
 .og-holdcard ul{margin:0;padding-left:18px}
 .og-open{margin-top:8px;border-radius:9px;padding:8px 10px;background:#fde7e5;border:1px solid #b3261e;color:#4a0d08;font-size:12.5px}
+.og-open.warn{background:#fff4dc;border-color:#c98a00;color:#3d2a00}
 .og-open ul{margin:4px 0 0;padding-left:18px}
 .og-shake{animation:ogshake .32s cubic-bezier(.36,.07,.19,.97)}
 @keyframes ogshake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
@@ -106,7 +107,7 @@ body.feel-calm .og-shake{animation:none}
 .og-batches li{font-size:12px;padding:3px 0;border-bottom:1px dashed var(--f-line,#e4e2dc)}
 .og-batches li .st{font-weight:700;border-radius:999px;padding:0 7px;margin:0 4px}
 .og-batches li .st.ok{background:#dcf2e3;color:#14532d}
-.og-batches li .st.held{background:#fff4dc;color:#5c3d00;border:1px solid #c98a00}
+.og-batches li .st.held,.og-batches li .st.warn{background:#fff4dc;color:#5c3d00;border:1px solid #c98a00}
 .og-batches code{font:11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--f-ink2,#45454d);display:block;white-space:pre-wrap}
 .og-batches li.new{animation:ogin .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes ogin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

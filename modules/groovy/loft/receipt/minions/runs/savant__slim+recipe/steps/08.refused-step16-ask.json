@@ -1,0 +1,36 @@
+{
+ "n": 8,
+ "title": "What have I got",
+ "tries": [
+  {
+   "refused": [
+    "automation row 9: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 10: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 11: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 12: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 13: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 14: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 15: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 16: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)"
+   ],
+   "add": 12,
+   "set": 3,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "automation row 9: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 10: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 11: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 12: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 13: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 14: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 15: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)",
+    "automation row 16: nothing called \"bass#1\" has a dial called \"cutoff\" (use strip:<strip> for level, pan, low, mid, high, or <strip>#<slot> for an effect's dial)"
+   ],
+   "add": 8,
+   "set": 3,
+   "remove": 0
+  }
+ ]
+}

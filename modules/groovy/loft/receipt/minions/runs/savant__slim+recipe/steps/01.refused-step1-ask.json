@@ -1,0 +1,51 @@
+{
+ "n": 1,
+ "title": "A workstation",
+ "tries": [
+  {
+   "refused": [
+    "tracks row 2: a track's group is a mixer strip (\"drums\" is not in strips)",
+    "clips row 2: a clip sits on a track that exists (\"kick\" is not in tracks)",
+    "clips row 3: a clip sits on a track that exists (\"kick\" is not in tracks)",
+    "clips row 4: a clip sits on a track that exists (\"hat\" is not in tracks)",
+    "clips row 5: a clip sits on a track that exists (\"hat\" is not in tracks)",
+    "clips row 6: a clip sits on a track that exists (\"bass\" is not in tracks)",
+    "clips row 7: a clip sits on a track that exists (\"bass\" is not in tracks)",
+    "clips row 8: a clip sits on a track that exists (\"bass\" is not in tracks)"
+   ],
+   "add": 27,
+   "set": 1,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "tracks row 2: a track's group is a mixer strip (\"drums\" is not in strips)",
+    "clips row 2: a clip sits on a track that exists (\"kick\" is not in tracks)",
+    "clips row 3: a clip sits on a track that exists (\"clap\" is not in tracks)",
+    "clips row 7: a clip sits on a track that exists (\"ohat\" is not in tracks)",
+    "clips row 8: a clip sits on a track that exists (\"ohat\" is not in tracks)",
+    "clips row 9: a clip sits on a track that exists (\"chords\" is not in tracks)",
+    "clips row 10: a clip sits on a track that exists (\"chords\" is not in tracks)",
+    "clips row 11: a clip sits on a track that exists (\"chords\" is not in tracks)"
+   ],
+   "add": 19,
+   "set": 1,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "tracks row 2: a track's group is a mixer strip (\"drums\" is not in strips)",
+    "clips row 2: a clip sits on a track that exists (\"kick\" is not in tracks)",
+    "clips row 5: a clip sits on a track that exists (\"ohat\" is not in tracks)",
+    "clips row 6: a clip sits on a track that exists (\"lead\" is not in tracks)",
+    "clips row 7: a clip sits on a track that exists (\"lead\" is not in tracks)",
+    "clips row 2: a clip plays a pattern that exists (\"pulse\" is not in patterns)",
+    "clips row 7: a clip plays a pattern that exists (\"riff\" is not in patterns)",
+    "routes row 2: a route ends at a strip that exists (\"drums\" is not in strips)"
+   ],
+   "add": 12,
+   "set": 1,
+   "remove": 0
+  }
+ ]
+}

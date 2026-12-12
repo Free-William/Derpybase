@@ -1,0 +1,25 @@
+# Pagekit: one way to fill a page
+
+Every page DERPYBase ships opens from disk: a template with its rows, scripts and styles folded in. Each builder used to do the folding its own way, and only some checked that each marker was there. A missing or doubled marker ships a page with no data, or data in the wrong place, and nothing says so.
+
+[`pagekit.py`](pagekit.py) is the one way now:
+
+| Piece | What it does |
+|---|---|
+| `js(obj, **kw)` | JSON that is safe inside `<script>` |
+| `script(text)` | JavaScript or JSON text that is safe inside `<script>` |
+| `fill(page, {marker: text}, name)` | Fills each marker in order. A marker that isn't there exactly once stops the build, naming it |
+| `build(template, slots.csv, fns)` | A page's recipe as rows: `marker, kind, sources, join, why`. Kinds: `text` (files joined), `script` (files joined, made safe), `json` (a JSON file, made safe), `fn` (computed by the builder, by name) |
+
+Studio's page is the first recipe kept as rows: [`../studio_slots.csv`](../studio_slots.csv) lists all 26 slots of `studio.html` and why each is there. Only the slots that compute something are functions in [`../embed.py`](../embed.py).
+
+Built on it: Studio, Groovy and its studio, the blocks demo, decision forks, the dataset library and its world page, and "Your layer in". Each moved builder rebuilt its page byte for byte the same.
+
+It lives with the default viewer because the core's own pages use it, and modules may use the core. The copy check ([`tools/dup-scan`](../../../tools/dup-scan/README.md)) flags a builder that fills a page its own way.
+
+```
+python semantic-layer/ux/pagekit/test_pagekit.py
+python tools/mutate/run.py semantic-layer/ux/pagekit
+```
+
+Standard library only.

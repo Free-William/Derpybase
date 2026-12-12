@@ -1,0 +1,25 @@
+artifact,collection,scope,path,attr,type,meaning
+manifest.json,nodes,node,resource_type,dbt_resource_type,code,"What dbt calls this node: model, seed, test, snapshot, analysis, operation"
+manifest.json,nodes,node,description,dbt_description,text,The node's description as dbt holds it (blank if none)
+manifest.json,nodes,node,config.materialized,dbt_materialized,code,"How dbt builds the node: view, table, incremental, seed, test, ephemeral"
+manifest.json,nodes,node,original_file_path,dbt_file,text,The file the node is defined in
+manifest.json,nodes,node,patch_path,dbt_properties_file,text,The YAML file holding the node's properties (blank if none)
+manifest.json,nodes,node,checksum.checksum,dbt_code_sha,text,SHA-256 of the node's file as dbt read it
+manifest.json,nodes,node,test_metadata.name,dbt_test_kind,text,"A generic test's name (unique, not_null, accepted_values, relationships...); blank for a singular test"
+manifest.json,nodes,node,attached_node,dbt_test_on,text,The node a test is attached to
+manifest.json,nodes,node,column_name,dbt_test_column,text,The column a generic test checks
+manifest.json,nodes,node,config.severity,dbt_test_severity,code,"Whether a failing test stops the build (ERROR) or warns (warn)"
+manifest.json,nodes,node,config.meta.derpy_check,derpy_check,text,The DERPYBase check row a test was written from (blank for the team's own tests)
+manifest.json,nodes,column,description,dbt_description,text,The node's description as dbt holds it (blank if none)
+manifest.json,nodes,column,data_type,dbt_declared_type,text,The data type the properties file declares for a column (blank if none)
+manifest.json,nodes,edge,depends_on.nodes,depends_on,,The node reads from the other node
+manifest.json,unit_tests,node,model,dbt_unit_test_of,text,The model a unit test exercises
+manifest.json,exposures,node,type,dbt_exposure_type,code,"What an exposure is: dashboard, notebook, analysis, ml, application"
+manifest.json,exposures,node,description,dbt_description,text,The node's description as dbt holds it (blank if none)
+manifest.json,exposures,edge,depends_on.nodes,depends_on,,The node reads from the other node
+manifest.json,sources,node,description,dbt_description,text,The node's description as dbt holds it (blank if none)
+manifest.json,sources,node,loaded_at_field,dbt_freshness_field,text,The column dbt reads to judge a source's freshness
+catalog.json,nodes,column,type,dbt_warehouse_type,text,The column's type as the warehouse reports it
+catalog.json,nodes,node,metadata.type,dbt_relation_kind,text,"What the warehouse built: BASE TABLE, VIEW"
+run_results.json,results,result,status,dbt_last_status,code,"How the node did in the last run: success, pass, warn, fail, error, skipped"
+run_results.json,results,result,failures,dbt_last_failures,integer,Rows a test returned in the last run (blank for models)

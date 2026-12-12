@@ -1,0 +1,9 @@
+id,node,column,statement,found_in,origin,against,verdict,check
+A1,model.alder_valley.stg_attendance,is_absent,Only code A (unexcused) is an absence.,models/staging/stg_attendance.sql,observed,R2,conflicts,C1
+A2,model.alder_valley.fct_student_attendance,absence_rate,The denominator is every instructional day at the school; late joiners and leavers are measured against the whole term.,models/marts/fct_student_attendance.sql,observed,R1,conflicts,C1
+A3,model.alder_valley.fct_student_attendance,days_absent,A half day (code H) counts as nothing.,models/marts/fct_student_attendance.sql,observed,R3,conflicts,C1
+A4,model.alder_valley.fct_student_attendance,days_absent,A tardy (code T) counts as nothing.,models/marts/fct_student_attendance.sql,observed,R4,agrees,
+A5,model.alder_valley.fct_student_attendance,days_absent,Pending entries are left out.,models/marts/fct_student_attendance.sql,observed,R5,agrees,C3
+A6,model.alder_valley.stg_attendance,,No row for a student on a school day means present: the source records exceptions only.,models/staging/stg_attendance.sql (comment),supplied,,stated by the team,
+A7,model.alder_valley.stg_students,status,"stg_students.status (active, withdrawn) and stg_attendance.status (posted, pending) share a name but not a meaning.",both models,observed,,two meanings,C2
+A8,model.alder_valley.fct_student_attendance,,Withdrawn students stay in the term's rows.,models/marts/fct_student_attendance.sql,observed,R6,agrees,

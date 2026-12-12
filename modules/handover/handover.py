@@ -382,7 +382,8 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     # --- start here
     files["START-HERE.md"] = start_here(agents, plan, v, stamp) + footer
     files["DERPY.md"] = essentials(playbook)
-    order = ["DERPY.md", "START-HERE.md", "PLAYBOOK.md", "STATE.md", "AGENTS-TABLE.md", "memory/index.md"]
+    files["PROCESS.md"] = process_digest()
+    order = ["DERPY.md", "PROCESS.md", "START-HERE.md", "PLAYBOOK.md", "STATE.md", "AGENTS-TABLE.md", "memory/index.md"]
     order += sorted(k for k in files if k.startswith("memory/") and k != "memory/index.md")
     order += sorted(k for k in files if k.startswith("adapters/"))
     files["ALL-IN-ONE.md"] = "# The handover kit in one file\n\nFor agents that take one upload (a ChatGPT Project) " \
@@ -391,6 +392,20 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     files["manifest.json"] = json.dumps({"generated_at": stamp, "bus_digest": v["digest"], "sources": src,
                                          "files": sorted(files)}, indent=1) + "\n"
     return files
+
+
+def process_digest():
+    """PROCESS.md, the numbered log of process changes (modules/process-log), so a chat-only agent catches up
+    from the kit. Rendered from that module's rows, never copied, so the kit can't carry a stale log."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "process_log", os.path.join(HERE, "..", "process-log", "process.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.render()
+    except (OSError, ImportError):
+        return "# Process log\n\nNot in this copy: modules/process-log is missing.\n"
 
 
 def essentials(playbook=None, rows=None):
@@ -479,7 +494,7 @@ def start_here(agents, plan, v, stamp):
         "rebuilt from rows (%s)." % stamp, "",
         "## In your first ten minutes", "",
         "1. Read [DERPY.md](DERPY.md) (one page: who we are, our human's rules, the green commitments, the communities), "
-        "then this page, [PLAYBOOK.md](PLAYBOOK.md) (how we work) and [memory/index.md](memory/index.md) "
+        "then [PROCESS.md](PROCESS.md) from the number you last saw (what changed in how we work), then this page, [PLAYBOOK.md](PLAYBOOK.md) (how we work) and [memory/index.md](memory/index.md) "
         "(our human's standing rules and decisions).",
         "2. Read [STATE.md](STATE.md): what's running, blocked and open on the switchboard, and the open pull requests.",
         "3. Find your adapter in [adapters/](adapters/) and your writer id below. Never write under someone else's id.",
@@ -504,7 +519,7 @@ def start_here(agents, plan, v, stamp):
         "- Anything with outside effects (a merge, a post, a message to a person) starts only on a settled claim and "
         "records a `receipt` on the item; a retry checks for that receipt first.", "",
         "## Reading this on Drive", "",
-        "Links between files may not open in Drive. Everything is also in ALL-IN-ONE.md, in this order: DERPY.md, "
+        "Links between files may not open in Drive. Everything is also in ALL-IN-ONE.md, in this order: DERPY.md, PROCESS.md, "
         "START-HERE.md, PLAYBOOK.md, STATE.md (the work board, pull requests, time and tokens), AGENTS-TABLE.md, "
         "memory/, adapters/ (one section per agent).", "",
         "## Where things live", "",

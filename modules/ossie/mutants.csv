@@ -1,0 +1,36 @@
+file,old,new,why
+ossie_bridge.py,"            if dup:\n                card = ""ManyToOne""","            if False:\n                card = ""ManyToOne""",trust a declared one-to-one
+ossie_bridge.py,"                fd.setdefault(""unique_keys"", []).append([fcol])",                pass,never declare the unique key
+ossie_bridge.py,"        if (x.get(""cardinality"") or ""ManyToOne"") != (y.get(""cardinality"") or ""ManyToOne""):",        if False:,compare ignores cardinality
+ossie_bridge.py,"        if not docs and (_ours(load(a.file)) or {}).get(""generated_from""):",        if False:,roundtrip writes an own file anyway
+ossie_bridge.py,"        px = list(zip(x.get(""from_columns"") or [], x.get(""to_columns"") or []))\n        py = list(zip(y.get(""from_columns"") or [], y.get(""to_columns"") or []))","        px = sorted(x.get(""to_columns"") or [])\n        py = sorted(y.get(""to_columns"") or [])",compare key columns as a set
+ossie_bridge.py,"FILTER (WHERE attr = %s AND kind = %s)"" % (sql, _q(src), _q(kind))","FILTER (WHERE kind = %s)"" % (sql, _q(kind))",drop the attribute filter on tall
+ossie_bridge.py,"""COUNT(DISTINCT source.%s)"" % src","""COUNT(source.%s)"" % src","count versions, not claims"
+ossie_bridge.py,"TRANSFORM = {""month"": 7, ""year"": 4, ""left3"": 3}","TRANSFORM = {""year"": 4, ""left3"": 3}",forget the month transform
+ossie_bridge.py,"withheld = {f for f, a in fields.items() if a.get(""sensitivity"") not in AUDIENCE or AUDIENCE[a[""sensitivity""]] > lvl}",withheld = set(),ignore the audience
+ossie_bridge.py,"if a.get(""sensitivity"") not in AUDIENCE or AUDIENCE[a[""sensitivity""]] > lvl}","if AUDIENCE.get(a.get(""sensitivity"") or ""internal"", 1) > lvl}",let a field with no sensitivity through
+ossie_bridge.py,"    if not by:\n        return ""1 = 0""\n    return","    return ""1 = 1""\n    return",tall shows every attribute
+ossie_bridge.py,"        if r[0].startswith(""term:"") and r[0][5:] not in kept and r[0][5:] not in readable_attrs:\n            continue",        pass,keep dictionary entries nobody may read
+ossie_bridge.py,"AND (superseded_at IS NULL OR superseded_at > %s)) AS s WHERE %s"" % (_q(known_at), _q(known_at), _pairs_sql(readable)))","AND superseded_at IS NULL) AS s WHERE %s"" % (_q(known_at), _pairs_sql(readable)))",tall forgets superseded facts
+ossie_bridge.py,"        elif s[""built_at""] != rev_k:",        elif False:,use surfaces built after the cutoff
+ossie_bridge.py,"        elif AUDIENCE[audience] > AUDIENCE.get(s[""audience""], -1):",        elif False:,use surfaces built for a narrower audience
+ossie_bridge.py,"origin, source AS source_name, learned_at FROM","origin, source AS source, learned_at FROM",a field named source on tall
+ossie_bridge.py,"        if (qual or """").lower() == ""source."":\n            return name",        if False:\n            return name,map source.x through the fields
+ossie_bridge.py,if hit and ((is_sum and not hit.group(2)) or (not is_sum and hit.group(2))):,if hit and (is_sum or hit.group(2)):,SUM(DISTINCT x) as a sum
+ossie_bridge.py,"            added = [n for n in have if n not in d[""objects""]]",            added = [],forget fields added elsewhere
+ossie_bridge.py,        if f in proposed:\n,        if False:\n,offer proposed definitions
+ossie_bridge.py,"        if a.get(""aggregation"") == ""ratio"":",        if False:,offer the stitched ratio as a join
+ossie_bridge.py,"        if s[""witness""] != ""passed"" or of != s[""built_at""]:",        if False:,use a stale or failed surface
+ossie_bridge.py,"elif not _dated(conn, kind) and",elif True and,treat a dated kind as undated
+ossie_bridge.py,            if listed.get(key) != digest(rs):,            if False:,skip the object digest check
+ossie_bridge.py,"        proposals = _edits(doc, rows, at)\n",        proposals = []\n,overwrite instead of proposing
+ossie_bridge.py,"policy = {""name"": ""ossie-import-v1 (nothing auto-approved)"", ""auto_approve"": ()}","policy = {""name"": ""ossie-import-v1 (nothing auto-approved)"", ""auto_approve"": (""supplied"", ""observed"", ""inferred"")}",approve what's imported
+ossie_bridge.py,"FROM holds WHERE held_at <= %s AND (released_at IS NULL OR released_at > %s)) ""","FROM holds WHERE released_at IS NULL OR %s = %s) """,holds read with no cutoff
+ossie_bridge.py,"        hs = held_by_attr.get(a.get(""source_attr""), [])",        hs = [],lose the held note
+ossie_bridge.py,"        if a.get(""hierarchy_parent""):\n            lines.append(",        if False:\n            lines.append(,lose hierarchies
+ossie_bridge.py,"        if paths:\n            em[""group_labels""] = paths","        if paths:\n            em[""group_labels""] = [p.split(""/"")[0] for p in paths]",lose nested folder paths
+ossie_bridge.py,"        if foreign:\n            row(e, P_OSSIE + ""extensions"", foreign)","        if False:\n            row(e, P_OSSIE + ""extensions"", foreign)",drop other vendors' extensions
+ossie_bridge.py,"        if len(r.get(""from_columns"") or []) != len(r.get(""to_columns"") or []):",        if False:,let a bad relationship through
+ossie_bridge.py,"        row(e, P_OSSIE + ""object"", _core(obj))","        row(e, P_OSSIE + ""object"", {kk: v for kk, v in _core(obj).items() if kk != 'description'})",lose the verbatim object
+ossie_bridge.py,"                if lbl and lbl != (o.get(""display_name"") or o[""name""]):",                if False:,let DERPYBase edits stay home
+ossie_bridge.py,"            fcol, tcol, how = ""dim_sk"", ""dim_sk"",","            fcol, tcol, how = a.get(""join_from""), ""entity"",",join the star on the natural key

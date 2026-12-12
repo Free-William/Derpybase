@@ -1,0 +1,34 @@
+/* Drill-down forms: how far a hover opens a field's card or a tool's card (family "drill", tokens depth, lock, open).
+   glance  a name and one line. The card cannot be entered, holds nothing and nests nothing; More opens the whole card.
+   card    as Studio ships.
+   deep    the card opens straight down to the field's rule and its rows, or a tool's card to the chips named by the row. */
+#tip .fm-more{pointer-events:auto;font:inherit;font-size:12px;min-height:24px;min-width:24px;padding:2px 10px;margin-top:6px;border:1px solid var(--accent,#4b3fd1);background:transparent;color:var(--accent,#4b3fd1);border-radius:7px;cursor:pointer;font-weight:600;transition:background-color .12s ease,color .12s ease,transform .12s ease}
+#tip .fm-more:hover{background:var(--accent,#4b3fd1);color:#fff;transform:translateY(-1px)}
+#tip .fm-more:active{transform:translateY(1px) scale(.98)}
+#tip .fm-more:focus-visible{outline:2px solid var(--accent,#4b3fd1);outline-offset:2px}
+#tip .fm-key{margin-left:8px;font-size:11px;color:var(--muted,#6b6b7b)}
+#tip[data-fm-drill="glance"]{pointer-events:none;width:270px;padding:8px 11px 9px}
+#tip[data-fm-drill="glance"] h6{margin:0 0 3px}
+#tip .fm-line{margin:0;color:var(--ink2,#55555f);font-size:12px;display:-webkit-box;-webkit-line-clamp:var(--fm-drill-lines,1);-webkit-box-orient:vertical;overflow:hidden}
+#tip[data-fm-drill="deep"]{width:380px;max-height:calc(100vh - 16px);overflow:auto}
+#tip .fm-deep{border-top:1px solid var(--line,#e6e6ee);margin-top:8px;padding-top:6px}
+#tip .fm-deep h7,#tip .fm-deep .fm-h{display:block;font-size:11px;color:var(--muted,#6b6b7b);text-transform:uppercase;letter-spacing:.5px;margin:6px 0 3px;font-weight:700}
+#tip .fm-rule{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;margin:0}
+#tip .fm-rule dt{color:var(--muted,#6b6b7b)}
+#tip .fm-rule dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#tip .fm-rule code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--accent-soft,#ecebfb);padding:1px 5px;border-radius:5px;display:inline-block;max-width:100%}
+#tip .fm-rows{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+#tip .fm-rows th,#tip .fm-rows td{padding:2px 6px;border-bottom:1px solid var(--line2,#eeeef3);text-align:left;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+#tip .fm-rows td:last-child,#tip .fm-rows th:last-child{text-align:right}
+#tip .fm-rows th{color:var(--muted,#6b6b7b);font-weight:600}
+#tip .fm-none{color:var(--muted,#6b6b7b);font-size:12px;margin:2px 0}
+#tip[data-fm-drill="deep"].on,#tip[data-fm-drill="glance"].on{animation-duration:.14s}
+/* a tool's glance: the same small card, never locked */
+.fm-tg{position:fixed;z-index:281;width:250px;background:var(--panel,#fff);color:var(--ink,#16161c);border:1px solid var(--line,#dcdce4);border-radius:10px;box-shadow:0 10px 30px rgba(20,20,40,.2);padding:8px 11px 9px;font-size:12px;animation:fm-tg-in .12s ease-out}
+.fm-tg[hidden]{display:none}
+.fm-tg b{display:block;font-size:13px;margin-bottom:2px}
+.fm-tg p{margin:0 0 4px;color:var(--ink2,#55555f);display:-webkit-box;-webkit-line-clamp:var(--fm-drill-lines,1);-webkit-box-orient:vertical;overflow:hidden}
+.fm-tg .fm-more{font:inherit;font-size:12px;min-height:24px;min-width:24px;padding:2px 10px;border:1px solid var(--accent,#4b3fd1);background:transparent;color:var(--accent,#4b3fd1);border-radius:7px;cursor:pointer;font-weight:600}
+.fm-tg .fm-more:hover,.fm-tg .fm-more:focus-visible{background:var(--accent,#4b3fd1);color:#fff;outline:2px solid var(--accent,#4b3fd1);outline-offset:2px}
+@keyframes fm-tg-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fm-tg{animation:none}#tip .fm-more{transition:none}#tip .fm-more:hover,#tip .fm-more:active{transform:none}}

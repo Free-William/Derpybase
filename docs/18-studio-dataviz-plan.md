@@ -1,12 +1,12 @@
 # Studio's own charts: a plan to close the gap with Tableau and Power BI, and go further where the architecture allows (draft plan)
 
-> **Status: Waves 1 and 2 built in the browser (2026-12-03, section 13); Waves 3 to 5 and the kernel track are still a plan.** Comparisons below were written before the build and are left as written; section 13 says what changed. Comparisons with Tableau and Power BI are readings of their public documentation and 2026 release notes (sources at the end), not tests. Under the repository's rule on comparative claims (AGENTS.md), "pass" is our human's goal and a target with gates (section 8), not a result. Every "they can't" below means "they don't enforce it from metadata by default", read from documentation.
+> **Status: Waves 1 and 2 built in the browser (2026-12-03, section 13); Waves 3 to 5 and the kernel track are still a plan.** Comparisons below were written before the build and are left as written; section 13 says what changed. Comparisons with Tableau and Power BI are readings of their public documentation and 2026 release notes (sources at the end), not tests. Under the repository's rule on comparative claims (AGENTS.md), "pass" is the project owner's goal and a target with gates (section 8), not a result. Every "they can't" below means "they don't enforce it from metadata by default", read from documentation.
 >
 > **Scope.** Studio's data visualization: chart types, encodings, analytics, interaction, AI authoring, dashboards and delivery. Out of scope: performance (the steward's work), and the end-to-end UX pass running in another thread. Where the two touch, this plan names the seam and stops.
 
-## 0. What our human asked for
+## 0. What the project owner asked for
 
-Our human, 2026-12-02: "Let's also plan on improving the heck out of our own data visualization options because we're clearly poised to pass up Tableau and PowerBi on more than just semantic layer."
+The project owner, 2026-12-02: "Let's also plan on improving the heck out of our own data visualization options because we're clearly poised to pass up Tableau and PowerBi on more than just semantic layer."
 
 ## 1. The short version
 
@@ -85,7 +85,7 @@ The kernel's own `_graph()` has the same zero-for-missing pattern (`w = r[measur
 | Custom visuals ecosystem | ✗ | ✓ AppSource, Tableau viz extensions | We won't build a marketplace (section 9) |
 | Scale of marks | unknown | used at volume | Rendering at volume is the steward's performance work; the plan only keeps the renderer replaceable |
 
-**A naming collision to know about.** Per Tableau's November 2026 release notes, **Tableau Studio** (agentic authoring with Tableau Agent and Tableau Skills) is generally available. "DERPYBase Studio" predates it in this repository, but anyone comparing the two will meet the clash, and the vendor's name may be a trademark. Our human decided to keep the name (section 10).
+**A naming collision to know about.** Per Tableau's November 2026 release notes, **Tableau Studio** (agentic authoring with Tableau Agent and Tableau Skills) is generally available. "DERPYBase Studio" predates it in this repository, but anyone comparing the two will meet the clash, and the vendor's name may be a trademark. The project owner decided to keep the name (section 10).
 
 ## 4. What the architecture could give charts
 
@@ -172,7 +172,7 @@ These are worth leading with because each comes from a property in section 4. Bo
 
 ## 7. Build order
 
-Reordered after review so that a BI user's first question ("where's my line chart?") is answered first, and the kernel track runs underneath instead of blocking. Each wave ends with something our human can open and judge, recorded as GIFs by `semantic-layer/ux/record/`.
+Reordered after review so that a BI user's first question ("where's my line chart?") is answered first, and the kernel track runs underneath instead of blocking. Each wave ends with something the project owner can open and judge, recorded as GIFs by `semantic-layer/ux/record/`.
 
 ### Wave 1: a credible first step
 
@@ -256,11 +256,11 @@ A claim moves from "target" to "shown" only with evidence, under AGENTS.md's rul
 - **Forecasts as answers.** Any model-based line stays exploration until a person approves its definition.
 - **Charts that hide state.** If a chart type can't show held, partial and no-eligible cells, it doesn't ship.
 
-## 10. Decisions (our human, 2026-12-02: "Agreed on all decisions")
+## 10. Decisions (the project owner, 2026-12-02: "Agreed on all decisions")
 
 1. **Order: Wave 1 as written.** The first visible result is a line chart with "belief over time" beside it. The kernel track runs underneath it.
 2. **No library.** The same layout code feeds the DAX and Tableau exports, as `bi_flex` does. Revisit only if Wave 2 stalls.
-3. **The name stays "DERPYBase Studio".** Our human: "Derpybase Studio is the obvious name for the human-developer interface to the tool, just like VB studio and all the other studios." Tableau Studio's GA doesn't change it.
+3. **The name stays "DERPYBase Studio".** The project owner: "Derpybase Studio is the obvious name for the human-developer interface to the tool, just like VB studio and all the other studios." Tableau Studio's GA doesn't change it.
 4. **Receipts are baked at build time first (K1).** Studio stays a static page. A live server can come later.
 
 ## 11. Seams with other work
@@ -281,7 +281,7 @@ Two reviewers read this plan cold, without our notes (Will's independence policy
 
 ## 13. What's built (2026-12-03)
 
-Our human, starting the build: "Be sure not to lock it into their approach too much, we're going to want to add the ability to use tall tables and nested dimensions on the attributes incorporated with regular stars and DMs and we'll also want to add all the node/vector type vizzes they can't do. We're just making sure we have everything they do to establish that bar." And later: "I think we can also just include Gephi or Cytoscape."
+The project owner, starting the build: "Be sure not to lock it into their approach too much, we're going to want to add the ability to use tall tables and nested dimensions on the attributes incorporated with regular stars and DMs and we'll also want to add all the node/vector type vizzes they can't do. We're just making sure we have everything they do to establish that bar." And later: "I think we can also just include Gephi or Cytoscape."
 
 **The engine.** `semantic-layer/ux/viz/viz.js` (model and tests in `viz/README.md`). A chart reads a frame of cells that carry values and states, built from a star, from tall rows (with nested attribute paths and multi-valued attributes), or from nodes and edges. That's the shape Will asked to keep open: section 5's viz spec is in place, but browser-checked, not yet compiled through `plan()` (K1).
 

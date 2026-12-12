@@ -16,7 +16,7 @@ themes, sound packs and which interactions run.
 | Dashboard | A tile the filter can't reach gets a grey line that stops short, a low knock, and its "not filtered" badge nods. | The refusal is the honest part of the dashboard. Now it can't be missed. |
 | Flows | Light dashes **stream** along a band from the node members leave to the node they reach: after each redraw, on hover, and on a picked band. Changing the chart's mode has its own cue. | A Sankey or a network shows direction without a legend. |
 | Build, Flows board | A piece that snaps in clicks and gets a ring. A piece that won't fit gets a double knock (and the fix it already offered). | Same cue everywhere a piece snaps. |
-| Any tile | **♪** opens the tile's own theme, and **Hear this chart**: its marks play left to right, higher for bigger. | A chart you can listen to. |
+| Any tile | **♪** opens the tile's own theme, and **Hear this chart**: its marks play left to right, higher for bigger, each colour on its own instrument from `series_voices.csv` (in legend order, named as it starts), or **Hear each series in turn**. | A chart you can listen to, and tell the series apart by ear. |
 | Everywhere | Press ripples, hover lift, a sliding tab marker, pop-in menus, a progress strip while the AI builds or a replay runs, one focus ring style. | The low bar set by games and consumer apps. |
 
 ## Sound

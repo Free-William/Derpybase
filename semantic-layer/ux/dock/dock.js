@@ -426,8 +426,8 @@ function full(on){
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && body.classList.contains('dfull') && menu.el.hidden && !$('#cmdk.on')){ e.preventDefault(); full(false); } });
 // rename a field where it sits (F2 or the menu); the new name is saved in this browser; an empty name restores it
-function rename(id){
-  const o = document.querySelector(`#tree .obj[data-id="${CSS.escape(id)}"]`), f = FB[id]; if (!f) return;
+function rename(id, row){
+  const o = row || document.querySelector(`#tree .obj[data-id="${CSS.escape(id)}"]`), f = FB[id]; if (!f) return;
   if (!o){ const n = prompt('Rename ' + (f.caption || f.name), f.caption || f.name); if (n != null) setName(id, n); return; }
   const nm = o.querySelector('.nm'); if (!nm) return;
   const inp = document.createElement('input'); inp.className = 'dren'; inp.value = f.caption || f.name; inp.setAttribute('aria-label', 'New name for ' + f.name);

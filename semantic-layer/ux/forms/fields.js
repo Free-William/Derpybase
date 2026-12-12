@@ -46,7 +46,38 @@ function refresh(){
   if (!mo){ mo = new MutationObserver(() => { if (on()) watchRows(); }); mo.observe(tree, {childList: true, subtree: true}); }
   clear(); watchRows();
 }
-F.on(f => { if (f === 'fields') refresh(); });
+// Search keeps the original result rows, including their menus, layer marks and drag behavior.
+function renameResults(){
+  if (!tree) return;
+  tree.querySelectorAll('.fm-rename').forEach(b => b.remove());
+  if (F.get('fields') !== 'rename' || !state.q.trim() || window.PICKER?.isOpen || !window.DOCK) return;
+  for (const row of tree.querySelectorAll('.obj[data-id]:not(.dlay):not(.dhid)')){
+    const field = FIELD(row.dataset.id);
+    if (!field) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chipbtn fm-rename';
+    button.textContent = 'Rename';
+    button.setAttribute('aria-label', 'Rename ' + (field.caption || field.name));
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      DOCK.rename(row.dataset.id, row);
+    });
+    button.addEventListener('dblclick', event => event.stopPropagation());
+    row.appendChild(button);
+  }
+}
+const renderFields = renderTree;
+renderTree = function(){
+  const result = renderFields.apply(this, arguments);
+  if (F.get('fields') === 'rename') renameResults();
+  return result;
+};
+F.on(f => {
+  if (f !== 'fields') return;
+  refresh();
+  renameResults();
+});
 F.fields = {refresh, filled: () => document.querySelectorAll('#tree .fm-fc').length};
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh); else refresh();
 window.addEventListener('load', refresh);

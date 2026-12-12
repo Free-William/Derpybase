@@ -1,0 +1,14 @@
+{
+ "n": 8,
+ "title": "Bubbles",
+ "tries": [
+  {
+   "refused": [
+    "nothing changed: these rows are already there"
+   ],
+   "add": 0,
+   "set": 0,
+   "remove": 0
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+semantic_models:
+  - name: student_attendance
+    model: ref('fct_student_attendance')
+    description: Attendance by student for the term.
+    entities:
+      - name: student
+        type: primary
+        expr: student_id
+      - name: school
+        type: foreign
+        expr: school_id
+    defaults:
+      agg_time_dimension: term_start
+    dimensions:
+      - name: term_start
+        type: time
+        type_params:
+          time_granularity: day
+      - name: is_chronically_absent
+        type: categorical
+    measures:
+      - name: students
+        agg: count_distinct
+        create_metric: true
+        expr: student_id
+      - name: chronically_absent_students
+        agg: sum
+        create_metric: true
+        expr: "case when is_chronically_absent then 1 else 0 end"
+      - name: days_absent
+        agg: sum
+
+metrics:
+  - name: chronic_absence_rate
+    label: Chronic absence rate
+    description: Share of students flagged chronically absent.
+    type: ratio
+    type_params:
+      numerator: chronically_absent_students
+      denominator: students
+
+models:
+  - name: metricflow_time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day

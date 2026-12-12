@@ -39,6 +39,7 @@ modules/pbi-blend/,pbi-blend,adapter,power-bi,On draft PR 49
 modules/pbi-improve/,pbi-improve,adapter,power-bi,On draft PR 49
 modules/bi-lint/,bi-lint,adapter,tableau power-bi,On draft PR 49
 modules/bi-publish/,bi-publish,adapter,tableau-server,On draft PR 49; needs a Tableau Server or Cloud account
+modules/savant/,savant,adapter,numpy,"Small-model experiment; numpy to run, pyyaml for the Ossie test sets, torch/transformers/peft for lora/ only (not installed by the installer)"
 modules/bi-plugin/,bi-plugin,adapter,tableau power-bi node,On draft PR 51; draws with the viewer's viz.js
 modules/,modules-index,content,,
 installer/,installer,core,,"Derpy Home and the install scripts: standard-library code that downloads uv, Python and the chosen options by design; its Postgres management belongs to an adapter (F10)"

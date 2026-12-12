@@ -30,7 +30,7 @@ forks.py,"n = int(c[""n""]) if c[""n""] else 0",n = 2,threshold hard-coded
 forks.py,"""swap"": bool(agent) and agent != then[""human_pick""]","""swap"": bool(agent)",swap counts agreement
 forks.py,"prior = upto(log, i, strict=True, many=many)[""decisions""][d[""id""]]","prior = fold(log, many)[""decisions""][d[""id""]]",ready ignores timing
 forks.py,"and d.get(""status"") != ""closed""]",],closed still waiting
-forks.py,".replace(""</"", ""<\\\\/"")",,page unescaped
+forks.py,"pagekit.js(data, sort_keys=True, ensure_ascii=False)","json.dumps(data, sort_keys=True, ensure_ascii=False)",page unescaped
 forks.py,"(""; "".join(r.get(h, [])) if isinstance(r.get(h), list) else r.get(h, """"))","r.get(h, """")",wide drops lists
 forks.py,"or (getattr(args, ""strict"", False) and f[""severity""] == ""warn"")",,check exit ignores strict
 forks.py,if not math.isfinite(x) or x < 0:,if x < 0:,NaN minutes

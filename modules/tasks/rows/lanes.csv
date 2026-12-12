@@ -1,0 +1,8 @@
+status,label,verb,colour,order,closed,about
+open,Up for grabs,post,#6b7280,1,0,Posted and nobody has it yet
+claimed,Claimed,claim,#8b5cf6,2,0,Someone said it's theirs
+running,In progress,start,#2563eb,3,0,Being worked on now
+blocked,Blocked,block,#dc2626,4,0,Waiting on something it names
+done,Done,finish,#059669,5,0,Finished with a result and waiting for a check
+checked,Checked,check,#0d9488,6,1,Someone other than the owner agreed with the result
+dropped,Dropped,drop,#9ca3af,7,1,Let go on purpose with a note; a dropped fork is still good data

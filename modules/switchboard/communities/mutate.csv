@@ -1,2 +1,2 @@
 key,value
-suite,python test_communities.py
+suite,python -m unittest -q test_communities test_voices

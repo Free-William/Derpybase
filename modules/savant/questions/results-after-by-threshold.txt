@@ -1,0 +1,26 @@
+# after the 'by' threshold is learned (was fixed at 0.50); practice also shortens/pluralizes captions more
+held rules 0.557 2340
+held model 0.902 2340
+heronwood rules 12 / 24
+    ('q01', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q02', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q04', {'measure': 'measure:fct_claim.paid', 'by': '', 'filter': 'column:fct_claim.claim_status=paid', 'top': '5'})
+    ('q08', {'measure': 'measure:fct_claim.claim_events', 'by': 'column:fct_claim.claim_status', 'filter': '', 'top': ''})
+    ('q09', {'measure': 'measure:fct_claim.claim_events', 'by': 'column:dim_age_band.age_band', 'filter': '', 'top': ''})
+    ('q10', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q11', {'measure': 'measure:fct_claim.claim_events', 'by': 'column:dim_payer.payer_code', 'filter': 'column:fct_claim.claim_status=paid', 'top': ''})
+    ('q12', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q13', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q16', {'measure': 'measure:fct_claim.paid', 'by': 'column:dim_month.cal_year', 'filter': 'column:fct_claim.claim_status=paid', 'top': ''})
+    ('q17', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q18', {'measure': 'measure:fct_claim.claim_events', 'by': '', 'filter': '', 'top': '10'})
+heronwood model 15 / 24
+    ('q02', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q08', {'measure': 'measure:fct_claim.claim_events', 'by': 'column:fct_claim.claim_status', 'filter': '', 'top': ''})
+    ('q09', {'measure': 'measure:fct_claim.claim_events', 'by': 'column:dim_age_band.age_band', 'filter': '', 'top': ''})
+    ('q10', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q11', {'measure': 'measure:fct_claim.claim_events', 'by': 'column:dim_payer.payer_code', 'filter': 'column:fct_claim.claim_status=paid', 'top': ''})
+    ('q12', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+    ('q17', {'measure': 'measure:fct_claim.allowed', 'by': '', 'filter': '', 'top': ''})
+    ('q18', {'measure': 'measure:fct_claim.claim_events', 'by': 'column:fct_claim.claim_status', 'filter': '', 'top': '10'})
+    ('q22', {'measure': 'measure:fct_member_month.mm_any', 'by': 'column:dim_member.member_id', 'filter': '', 'top': ''})

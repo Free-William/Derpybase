@@ -1,0 +1,11 @@
+set,warehouses,task,proposer,score
+tpcds,1,role,rules,0.6364
+tpcds,1,role,savant,0.3636
+tpcds,1,summarize,rules,0.6667
+tpcds,1,summarize,savant,1.0000
+tpcds,1,relationship precision,rules,0.0000
+tpcds,1,relationship precision,savant,0.0000
+tpcds,1,relationship recall,rules,0.0000
+tpcds,1,relationship recall,savant,0.0000
+tpcds,1,relationship F1,rules,0.0000
+tpcds,1,relationship F1,savant,0.0000

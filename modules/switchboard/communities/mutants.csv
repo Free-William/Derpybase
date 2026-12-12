@@ -3,7 +3,7 @@ communities.py,"out.append((""C1"", r[""id""], ""a resident has one home","pass 
 communities.py,if total > RESIDENT_CAP:,if False:,if total > RESIDENT_CAP:
 communities.py,"if c != ""green"" and len(makers) < MIN_MAKERS:",if False:,"if c != ""green"" and len(makers) < MIN_MAKERS:"
 communities.py,            if not leads:,            if False:,if not leads:
-communities.py,"elif not any(r[""tier""] in (""local"", ""local-first"") for r in leads):",elif False:,"elif not any(r[""tier""] in (""local"", ""local-first"") for r in "
+communities.py,"elif not any(r[""tier""] in (""local"", ""local-first"") for r in leads):",elif False:,"elif not any(r[""tier""] in (""local"", ""local-first"") for r in leads):"
 communities.py,"if not w[""check""].strip() or not w[""known_bad""].strip():",if False:,"if not w[""check""].strip() or not w[""known_bad""].strip():"
 communities.py,            if need not in selfs:,            if False:,if need not in selfs:
 communities.py,"if r[""lane""] == ""ship"" and r[""licence""] not in SHIP_OK:",if False:,"if r[""lane""] == ""ship"" and r[""licence""] not in SHIP_OK:"
@@ -27,3 +27,39 @@ communities.py,"if p[""light""] != p[""was""]:",if False:,"if p[""light""] != p[
 ../../pinboard/pinboard.py,statistics.median(scores) < PASS:,False:,statistics.median(scores) < PASS:
 ../../pinboard/pinboard.py,"if not piece.get(""source"", """").strip():",if False:,"if not piece.get(""source"", """").strip():"
 board.template.html,const hit = w && r.stage===w.stage;,const hit = false;,const hit = w && r.stage===w.stage;
+voices.py,"out.append((""C13"", c, ""no one speaks for it""))",pass,"out.append((""C13"", c, ""no one speaks for it""))"
+voices.py,"!= 1:\n            out.append((""C13"", c, ""one voice per community","!= 99:\n            out.append((""C13"", c, ""one voice per community","!= 1:
+            out.append((""C13"", c, ""one voice per community"
+voices.py,"if not m or m[""kind""] != ""resident"":",if False:,"if not m or m[""kind""] != ""resident"":"
+voices.py,"if not any(r[""min_gb""] >= BIG for r in s[""rungs""]):",if False:,"if not any(r[""min_gb""] >= BIG for r in s[""rungs""]):"
+voices.py,"[""model""] != m[""behind""]:","[""model""] == ""never"":","[""model""] != m[""behind""]:"
+voices.py,"if r[""lane""] != ""ship"":",if False:,"if r[""lane""] != ""ship"":"
+voices.py,"if c == ""kite"" and not all(",if False and not all(,"if c == ""kite"" and not all("
+voices.py,"if len({r[""maker""] for r in big}) < 3:",if False:,"if len({r[""maker""] for r in big}) < 3:"
+voices.py,"if not (u[""max_per_day""].isdigit() and int(u[""max_per_day""]) >= 1):",if False:,"if not (u[""max_per_day""].isdigit() and int(u[""max_per_day""]) >= 1):"
+voices.py,"if u[""when""] == ""message"" and ""NOTHING"" not in u[""ask""]:",if False:,"if u[""when""] == ""message"" and ""NOTHING"" not in u[""ask""]:"
+voices.py,"if not any(u[""community""] == c and u[""when""] == ""message"" for u in d[""duties""]):",if False:,"if not any(u[""community""] == c and u[""when""] == ""message"" for u in d[""duties""]):"
+voices.py,"if counts.get(key, 0) >= int(u[""max_per_day""]):",if False:,"if counts.get(key, 0) >= int(u[""max_per_day""]):"
+voices.py,        if vre.match(m[2]):,        if False:,if vre.match(m[2]):
+voices.py,"if r[""min_gb""] <= ram_gb and (installed is None or has(installed, r[""model""])):",if True:,"if r[""min_gb""] <= ram_gb and (installed is None or has(installed, r[""model""])):"
+voices.py,"ok = [(int(r.get(""ram_gb"", ""0"") or 0), name) for name, r in reports.items() if r.get(""ollama"") == ""yes""]","ok = [(int(r.get(""ram_gb"", ""0"") or 0), name) for name, r in reports.items()]","ok = [(int(r.get(""ram_gb"", ""0"") or 0), name) for name, r in reports.items() if r"
+voices.py,"and state.setdefault(""weekly"", {}).get(c) != week:",and True:,"and state.setdefault(""weekly"", {}).get(c) != week:"
+voices.py,now - _parse(m[0]) > FIRST_LOOK],False],now - _parse(m[0]) > FIRST_LOOK]
+voices.py,"        return """"\n    for r in rules:",        pass\n    for r in rules:,"return """"
+    for r in rules:"
+voices.py,except Exception as e:  # one voice failing,except ZeroDivisionError as e:  # one voice failing,except Exception as e:  # one voice failing
+voices.py,"if r[""min_gb""] and float(r.get(""size_gb"") or 0) > FIT * r[""min_gb""]:",if False:,"if r[""min_gb""] and float(r.get(""size_gb"") or 0) > FIT * r[""min_gb""]:"
+voices.py,"return want, need, free - need >= KEEP_FREE_GB","return want, need, True","return want, need, free - need >= KEEP_FREE_GB"
+voices.py,        for r in ladder:            # a rung that fails,        for r in ladder[:1]:            # a rung that fails,for r in ladder:            # a rung that fails
+voices.py,"text = re.sub(r[""match""], r[""replace""], text, flags=re.M)",pass,"text = re.sub(r[""match""], r[""replace""], text, flags=re.M)"
+voices.py,"j[""context""] = [m for m in msgs if not vre.match(m[2])][-15:]","j[""context""] = []","j[""context""] = [m for m in msgs if not vre.match(m[2])][-15:]"
+voices.py,"out.append((""C14"", ""voice-rules"", ""nothing stops","pass  # (""C14"", ""voice-rules"", ""nothing stops","out.append((""C14"", ""voice-rules"", ""nothing stops"
+voices.py,"and not mentions(text, s, c) \\",and True \\,"and not mentions(text, s, c) \"
+communities.py,"if v[""lane""] == ""ship"" and v[""licence""] not in SHIP_OK:",if False:,"if v[""lane""] == ""ship"" and v[""licence""] not in SHIP_OK:"
+voices.py,    if not who:\n        return text,    if True:\n        return text,"if not who:
+        return text"
+voices.py,    if still:\n,    if False:\n,if still:
+voices.py,initial and (w in NOBODY or w.lower() in lower or not PERSONISH,initial and (True or not PERSONISH,initial and (w in NOBODY or w.lower() in lower or not PERSONISH
+voices.py,"|[a-z]{2,}ed)",),"|[a-z]{2,}ed)"
+voices.py,        if ACRONYM_AFTER.match,        if False and ACRONYM_AFTER.match,if ACRONYM_AFTER.match
+voices.py,w in NOBODY or ,,w in NOBODY or

@@ -1,0 +1,9 @@
+layer,id,question,measure,by,filter,top,note
+playlist,p01,How many tracks are in each set?,tracks,fact_track.set,,,"written by the playlist thread, which knows the layer: a seen set, not blind"
+playlist,p02,tracks by mood,tracks,fact_track.mood,,,
+playlist,p03,How many minutes of music per genre?,playlist_minutes,fact_track.genre,,,
+playlist,p04,How many creators are on each list?,creators,dim_creator.list,,,
+playlist,p05,average love by kind of creator,average_love,dim_creator.kind,,,
+playlist,p06,How many tracks does each creator have?,tracks,fact_track.creator,,,
+playlist,p07,featured creators by size,featured_creators,dim_creator.size,,,
+playlist,p08,counted values by signal kind,counted_values,fact_observation.signal_kind,,,

@@ -1,0 +1,5 @@
+app,pattern,meaning,why
+*,"usage limit|limit reached|out of (credits|tokens)|quota (exceeded|exhausted)|insufficient_quota|credit balance is too low|weekly limit",exhausted,"An explicit exhaustion is confirmed at once (A2). Matched in the agent's own wake log since its last wake."
+*,"rate.?limit|429|too many requests|overloaded|529",transient,"Transient: counts toward the grace interval and retries, not an exhaustion."
+*,"ECONNRESET|connection (reset|refused|closed)|network error|timed? ?out|disconnected",disconnect,"A disconnect: allowed bounded retries within the grace interval."
+claude,"resets? (at|in) ([^\n.]{3,40})",reset_hint,"Record the provider's reset time when it says one (A1)."

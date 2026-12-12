@@ -13,3 +13,5 @@ shaker,drums,main,1
 drums,room,send,0.2
 chords,room,send,0.3
 lead,room,send,0.3
+whoosh,master,main,1
+whoosh,room,send,0.25

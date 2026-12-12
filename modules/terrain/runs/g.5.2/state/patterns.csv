@@ -5,3 +5,9 @@ lift,Lift,16,#2e7a3c
 break,Break,16,#93378a
 intro_busy,Intro busy,16,#d1503f
 intro_sparse,Intro sparse,16,#6f68c9
+groove_busy,Groove busy,16,#b8401f
+groove_sparse,Groove sparse,16,#b8401f
+lift_busy,Lift busy,16,#2e7a3c
+lift_sparse,Lift sparse,16,#2e7a3c
+break_busy,Break busy,16,#93378a
+break_sparse,Break sparse,16,#93378a

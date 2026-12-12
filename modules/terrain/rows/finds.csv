@@ -8,3 +8,17 @@ g.5,quirk,"No idea of versions: 'flip between them' means editing five clips' pa
 g.5,quirk,"The answer silently changed what plays: the start is now the new sparse version and the old intro pattern is left unused",yes,clips s01-s05 now intro_sparse; pattern intro has no clips
 g.5,enhancement,"Versions as rows: a clip could name a set of alternative patterns with one 'scene' switch, so flipping is one row",yes,follows from the two quirks above
 g.5,quirk,"The answering agent tried to read an earlier step's file outside its folder before auto mode stopped it: the blind boundary held because of the sandbox, not the note",yes,agent report
+g.2.1,capability,"Undo from the studio alone worked: two solo cells set back, first try",no,runs/g.2.1/steps/06.json
+g.2.1,quirk,"The answerer cannot see earlier edits (kept blind on purpose), so 'put it back how it was' only works while the change is small enough to spot in the state",yes,agent report; harness hides other steps
+g.2.2,quirk,"Nobody could tell from the rows whether soloing a group strip carries to its members, so the answer soloed six channel strips one by one",yes,agent report; strips/routes tables
+g.2.2,failure,"The bar-1 sound check cried SILENT again for a correct answer (only the shaker plays in bar 1)",no,gate output rms 0.0006
+g.4.1,capability,"A whoosh built from nothing: noise partials, a sampler, a channel, track, strip and clip, accepted first try",no,runs/g.4.1/steps/06.json
+g.4.1,enhancement,"A sampler needs a params row for every one of its 31 dials; defaults from the controls rows would make a new instrument a handful of rows",yes,agent report
+g.4.2,capability,"The answer noticed the master cut would kill the tail and moved the cut onto the dry strips, which the forecast doubted",no,runs/g.4.2/steps/06.json
+g.4.2,quirk,"'The echo' was read as a delay that did not exist, so one was added: a plain word mapped to a new effect instead of the room the song already had",yes,agent report
+g.4.2,enhancement,"One musical cut took 16 automation rows (four per strip); a section-event row (cut these strips from bar to bar) that expands would keep intent in one row",yes,agent report
+g.5.1,quirk,"'Let me hear the busy one' was answered by appending four bars to the end of the song, not by swapping the start: a person would now have to correct it",yes,clips b01-b06 at bars 27-30; bars 26 to 30
+g.5.2,quirk,"Six busy and sparse patterns written but nothing flips: a whole-song flip means editing every clip",no,runs/g.5.2/steps/06.json
+g.5.2,enhancement,"Same as g.5: one scene switch over alternative patterns; walking two branches made it the clear next feature, not a one-off",no,g.5 and g.5.2
+g,enhancement,"Seen only across branches: 'hear just', 'let me hear' and 'for a sec' (g.2, g.2.2, g.5.1) all became lasting edits. The studio needs an audition layer (solo, mute, which version) that is not saved into the song",yes,g.2 g.2.2 g.5.1 together
+g,failure,"Seen only across branches: the gate listens to bar 1 alone, so 4 of 9 answers could not check their own change by ear and 2 got a false SILENT",yes,g.2 g.2.2 g.4.1 g.4.2 g.5.1 reports

@@ -1,12 +1,12 @@
 family,form,title,suits,default
 shell,desk,Desk,"Fields on the left, the sentence on top, the chart below: the shape Tableau and Power BI users know",1
-shell,stage,Stage,"The chart fills the page and the controls wait at the edges until you reach for them",
+shell,stage,Stage,"The chart leads: the Data panel narrows to a rail of names and the sentence to one line, and each opens fully from its edge",
 shell,ledger,Ledger,"The table of numbers leads and the chart sits beside it, for people who think in rows",
 shell,guide,Guide,"The sentence becomes numbered steps down the side, each saying what it is for",
 shell,cockpit,Cockpit,"Everything in view at once: fields, chart, and every tool listed beside it",
 menu,list,List,"A plain list under the pointer, as desktop tools do it",1
 menu,radial,Radial,"Choices in a ring around the pointer: a direction is quicker to hit than a row, and works with a stick",
-menu,palette,Palette,"A sheet in the middle of the page that you type into to narrow down",
+menu,palette,Palette,"A sheet at the pointer that you type into to narrow down",
 menu,strip,Action strip,"The choices as labelled buttons beside the thing itself",
 menu,tiles,Tiles,"Big squares with the icon on top, four to a row, as a console home screen: easy to hit with a stick or a thumb",
 drill,glance,Glance,"A name and one line, and nothing opens by itself",

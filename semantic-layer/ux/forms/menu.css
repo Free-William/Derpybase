@@ -32,7 +32,7 @@
 @keyframes fm-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1}}
 @keyframes fm-fade{from{opacity:0}to{opacity:1}}
 /* ---- palette: a sheet in the middle with a box to type in */
-.ctxmenu.fm-palette{width:min(480px,calc(100vw - 24px));max-width:none;max-height:min(520px,70vh);overflow:auto;padding:8px;border-radius:14px;box-shadow:0 24px 70px rgba(10,10,30,.38),0 0 0 100vmax rgba(20,20,40,.22)}
+.ctxmenu.fm-palette{width:min(400px,calc(100vw - 24px));max-width:none;max-height:min(520px,calc(100vh - 24px));overflow:auto;padding:8px;border-radius:14px;box-shadow:0 24px 70px rgba(10,10,30,.38),0 0 0 100vmax rgba(20,20,40,.14)}
 .ctxmenu.fm-palette .ch{border:0;margin:0;padding:2px 8px 6px;font-size:12px}
 .ctxmenu.fm-palette .fmq{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line,#d0d0dc);border-radius:9px;padding:9px 12px;font:inherit;font-size:15px;margin:0 0 6px;background:var(--panel,#fff);color:inherit}
 .ctxmenu.fm-palette .fmq:focus{outline:2px solid var(--accent,#4b3fd1);outline-offset:1px}

@@ -9,7 +9,7 @@
 //   radial   the items in a ring around the pointer. A direction is enough: anywhere in an item's wedge chooses it,
 //            so the target is as wide as the screen, and a stick can point at it. More than a ring holds goes
 //            behind a More slice;
-//   palette  a sheet in the middle of the page with a box to type in, which narrows the items;
+//   palette  a sheet at the pointer with a box to type in, which narrows the items;
 //   strip    labelled buttons in a row beside the thing itself;
 //   tiles    big squares with the icon on top, four to a row, as a console's home screen: easy to aim at from a sofa.
 // A menu that asks for typed text (rename, a new group) always stays a list, because a ring cannot hold a text box.
@@ -89,7 +89,9 @@ function palette(m){
   m.classList.add('fm-palette');
   const q = document.createElement('input'); q.className = 'fmq'; q.type = 'text'; q.setAttribute('aria-label', 'Type to narrow these choices'); q.placeholder = 'Type to narrow…'; q.autocomplete = 'off'; q.spellcheck = false;
   const ch = m.querySelector('.ch'); (ch || m.firstChild).after(q);
-  m.style.left = Math.round((innerWidth - Math.min(480, innerWidth - 24)) / 2) + 'px'; m.style.top = Math.round(Math.max(60, innerHeight * .16)) + 'px';
+  // at the pointer, like every menu (the floor: a right-click answers where you clicked), kept whole on the page
+  const w = Math.min(num('palette-w', 400), innerWidth - 24), h = Math.min(m.getBoundingClientRect().height || 360, innerHeight - 24);
+  m.style.width = w + 'px'; clampTo(m, at.x - 14, at.y - 12, w, h);
   q.focus({preventScroll: true}); mark(m);
 }
 const mark = m => { const L = items(m); L.forEach(b => b.classList.remove('fm-next')); const q = m.querySelector('.fmq'); if (!q || document.activeElement !== q) return; const b = L.find(b => !b.hidden && b.getAttribute('aria-disabled') !== 'true'); b && b.classList.add('fm-next'); };

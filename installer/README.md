@@ -22,6 +22,16 @@ It asks two questions (both have sensible defaults, so pressing Return all the w
 
 ![Derpy Home: tiles for every piece, a drop zone for your own files, demos, badges](../docs/images/installer-derpy-home.png)
 
+## Rather have your AI agent do it?
+
+Tell Codex (in the ChatGPT app), Antigravity or Claude: *"Read installer/FOR-AGENTS.md from github.com/Free-William/Derpybase and do what it says on this computer."* [That page](FOR-AGENTS.md) is the whole job: the install asks the agent nothing, starts Derpy Home in the background so the agent's shell comes straight back, and ends with three lines for it to tell you. Your agent app will ask you once before it runs the installer, because the installer writes outside the agent's folder. That's the one approval it needs.
+
+Not sure which agent app, which folder or which mode? `derpy agents` says, for each one ([`agent-apps.csv`](agent-apps.csv)).
+
+## Connect your computers
+
+`derpy connect` on one computer and `derpy connect --join` on the other link them through a folder they already share (Google Drive for desktop, OneDrive, Dropbox or Syncthing, signed in to the same account). Nothing listens on the network: each computer writes small hash-chained batch files into that folder, and each folds all of them through the kernel's gate, so both end with the same store. `derpy connected` lists the computers with a ● when they've checked in lately, plus a digest, and two computers are in step when their digests match. It keeps in step every five minutes while you're signed in (Task Scheduler, launchd or cron, no administrator needed). `derpy disconnect` stops it. Where it looks for a shared folder is rows in [`link-places.csv`](link-places.csv). The bus itself is the [Switchboard](../modules/switchboard/README.md).
+
 ## Rather keep it in a sandbox?
 
 Derpy can live inside a Linux VM of its own, so everything it installs (and anything you try alongside it) stays in there: [Derpy in a box](../modules/fleet/README.md#derpy-in-a-box-anyones-whole-derpybase-in-a-vm-of-its-own). One script per computer; Home still opens in your browser.

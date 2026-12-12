@@ -1,0 +1,2 @@
+name,host,container,why
+codex-auth,~/.codex/auth.json,/work/.sandbox/codex-home/auth.json,"Codex's own sign-in, one file, read-only, so Codex can run inside the sandbox (Will's yes, 12-08 15:34Z). Nothing else from the home folder is ever mounted. A token refresh can't write it back: if Codex says its sign-in expired, sign in again on Derpy Home."

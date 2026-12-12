@@ -65,8 +65,11 @@ def images():
 
 def code_tar():
     """The files a VM needs to join the bus, as one tar. Fixed names and order, so its hash is stable."""
+    import gzip
     buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz", format=tarfile.USTAR_FORMAT) as t:
+    # gzip's own header carries a time too: pin it, or two calls a second apart hash differently
+    with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0) as z, \
+            tarfile.open(fileobj=z, mode="w", format=tarfile.USTAR_FORMAT) as t:
         for rel in CODE_FILES:
             data = open(os.path.join(ROOT, rel), "rb").read()
             info = tarfile.TarInfo(rel)

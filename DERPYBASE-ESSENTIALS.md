@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-12T21:00Z from commit `ca7c00b7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T21:13Z from commit `5c36e1ca` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
-eae84e3f62b42250ea2fabc0b13cef6fe75c7313221418f900471efe2b468881  README.md
+0c0519187d28a6b8c4650b915be5a5ae6bd2b13884af4d0c67a6144014cf52f4  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -225,16 +225,19 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 Every page has the same menu on top. [Proof](pages/proof.md) has the evidence and what went wrong, and [How we work](pages/team.md) shows the team behind it.
 
-## What cold readers made of it
+## Check it yourself in two minutes
 
-**We hand the repository to AI readers that know nothing about it and see what they make of it.** Fresh-context readers from three model families (Claude, OpenAI and Gemini) each got the same pinned commit and the same eight questions, with no briefing. One of each pair also got a sealed copy of the team's working folder. Here's what they found.
+**Every claim here can be re-run.** Start with these three:
 
-- **What landed.** Every reader described the same thing: a store where each fact carries its origin and approval, and a gate that holds what it can't place instead of guessing. Their first commands were `python3 kernel/demo_two_meanings.py` (two definitions of "active customer", both 3, for different customers, and the second refused) and the kernel suite (20 tests, 145 checks). Both reproduced.
-- **What they'd show a colleague.** [Decision forks](modules/forks/README.md); the BI export check that says what survives; one evidence row that changes exactly three outputs while the blind reviewer's brief stays byte-identical (`python3 project/demo_propagation.py`); and [what went wrong](testing/usability/what-went-wrong.md) with Studio's first minute.
-- **What made them trust it.** The limits it admits: an approval it can't verify is recorded as unverifiable, a plain single-file app beat the rows on click-through, and the flagship comparison hasn't run.
-- **Where they got lost.** Breadth. The core was hard to find under everything around it, which is why this page now leads with the map and every other page fits on one screen.
+- `python3 kernel/demo_two_meanings.py` shows two definitions of "active customer". Both count 3, but for different customers, and the second is refused because it reuses the first one's name for a different meaning.
+- `cd kernel && python3 test_derpybase_mini.py` runs the reference kernel's 20 tests and 145 checks in about two seconds. `python3 mutations.py` then breaks it 47 ways on purpose and shows every break caught.
+- `python3 project/demo_propagation.py` adds one new evidence row. Exactly three outputs change, the dependency index predicted all three, and the blind reviewer's brief stays byte-identical.
 
-**Who's behind it.** Will Holz spent twenty years doing this work by hand: BI and Tableau, pipelines and semantic layers, healthcare claims, finance close. He first used AI as a developer in mid-September 2026, the spec work started on 24 November, and a team of AI models built everything here since then under his direction. What he brought is judgment, and it's on the record. The [blind blends](apps/rowapp/blind2/RESULTS.md) were scored against rules written and sealed before any build, and the result that went against us (in round 2 the code-size claim did not hold up) is kept beside the one that went for us. The [kernel](kernel/README.md) counts a check only once it has caught a deliberate break. [STATUS.md](STATUS.md) lets every claim climb only as far as its evidence. And when 1,502 passing checks said Studio was fine, he opened it, found five basic gaps in a minute, and changed the process rather than the tests ([what went wrong](testing/usability/what-went-wrong.md)). His calls, and the options he turned down, are in [the decision trail](decision-trail/README.md) and [decision forks](modules/forks/README.md).
+**What isn't done yet is said plainly.** The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Anyone can type a person's name, so [a pick counts only with a receipt that can be checked](modules/forks/README.md), and irreversible choices stay flagged until one can. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
+
+## Who's behind it
+
+**Twenty years by hand, then a team of models.** Will Holz spent twenty years doing this work by hand: BI and Tableau, pipelines and semantic layers, healthcare claims, finance close. He first used AI as a developer in mid-September 2026, the spec work started on 24 November, and a team of AI models built everything here since then under his direction. What he brought is judgment, and it's on the record. The [blind blends](apps/rowapp/blind2/RESULTS.md) were scored against rules written and sealed before any build, and the result that went against us (in round 2 the code-size claim did not hold up) is kept beside the one that went for us. The [kernel](kernel/README.md) counts a check only once it has caught a deliberate break. [STATUS.md](STATUS.md) lets every claim climb only as far as its evidence. And when 1,502 passing checks said Studio was fine, he opened it, found five basic gaps in a minute, and changed the process rather than the tests ([what went wrong](testing/usability/what-went-wrong.md)). His calls, and the options he turned down, are in [the decision trail](decision-trail/README.md) and [decision forks](modules/forks/README.md).
 
 ## The four pieces
 
@@ -372,7 +375,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 
 <br clear="right">
 
-**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](testing/usability/what-went-wrong.md) says why our checks missed them and what changed: a probe that measures real tasks, a Tableau-shaped control page and a parity gate. [Proof](pages/proof.md) gathers the rest, including what two cold outside readers re-ran from scratch.
+**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](testing/usability/what-went-wrong.md) says why our checks missed them and what changed: a probe that measures real tasks, a Tableau-shaped control page and a parity gate. [Proof](pages/proof.md) gathers the rest.
 
 ## Where this is going
 

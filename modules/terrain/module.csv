@@ -1,0 +1,17 @@
+key,value
+id,terrain
+version,0.1.0
+kind,pack
+title,Terrain
+for,"Explore a tree of human-like next asks a few levels ahead, with sealed forecasts, so late enhancements and quirks turn up before a person hits them"
+needs,
+python,
+depends,groovy
+core_contract,merge-5
+licence,Apache-2.0
+panel,views/terrain.html|Terrain|preview
+command,python modules/terrain/terrain.py build
+tests,python -m unittest modules/terrain/test_terrain.py
+status_design,proposed
+status_source,first pass
+status_run,"First tree on Groovy: 21 nodes named, 11 walked by fresh blind Sonnet answerers through the studio's own gate, 28 finds (17 late)"

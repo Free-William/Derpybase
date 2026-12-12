@@ -1,7 +1,7 @@
 owner,param,value
 song,bpm,100
 song,swing,56
-song,bars,30
+song,bars,26
 song,loop,0
 song,loop_from,1
 song,loop_to,4

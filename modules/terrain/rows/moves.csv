@@ -10,3 +10,4 @@ why,look,0.04,"Asks why something is the way it is, which tests whether the tool
 compare,look,0.04,"Wants two versions side by side to choose (""which is better"")",decision forks 2026-12-08
 reuse,grow,0.04,"Brings outside material in or takes work out (""open a piece from a file"", ""send it to a friend"")",groovy talk ask 16
 stretch,edge,0.03,"Pushes past what the tool was shown doing (much longer, many more parts, an odd request)",quirk hunting; Will 2026-12-12
+leap,drift,0.03,"A sideways jump from another world into this one (""can you pull one of those moving bubble things in here"" in a music mixer): low odds, sometimes the best idea; walk them deliberately and keep the ones that work",groovy talk ask 17; Will 2026-12-12 (the place the weights get weird)

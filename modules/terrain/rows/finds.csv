@@ -22,3 +22,8 @@ g.5.2,quirk,"Six busy and sparse patterns written but nothing flips: a whole-son
 g.5.2,enhancement,"Same as g.5: one scene switch over alternative patterns; walking two branches made it the clear next feature, not a one-off",no,g.5 and g.5.2
 g,enhancement,"Seen only across branches: 'hear just', 'let me hear' and 'for a sec' (g.2, g.2.2, g.5.1) all became lasting edits. The studio needs an audition layer (solo, mute, which version) that is not saved into the song",yes,g.2 g.2.2 g.5.1 together
 g,failure,"Seen only across branches: the gate listens to bar 1 alone, so 4 of 9 answers could not check their own change by ear and 2 got a false SILENT",yes,g.2 g.2.2 g.4.1 g.4.2 g.5.1 reports
+g.5.1.1,capability,"One correction fixed it: the appended bars removed, song back to 26 bars, the five intro clips swapped with one set matched by pattern",no,runs/g.5.1.1/steps/07.json
+g.5.1.1,quirk,"Swapping into the old clip footprints dropped the busy version's lead line (the quiet intro had no lead clip), so 'the busy one' still is not what was written",yes,agent report; intro_busy lead notes unplayed
+g.2.2.1,capability,"The spread-out undo (six solos) was cleared completely; the forecast's worry did not happen",no,runs/g.2.2.1/steps/07.json
+g.2.2.1,quirk,"A second answerer also tried to open an earlier step's file before the sandbox stopped it (2 of 11): the 'stay blind' note alone does not hold",yes,agent report
+terrain,failure,"Dogfooding: marking a node as walked by editing its row broke the seals over it. Fixed the same hour: nodes.csv is append-only and walks are their own rows",yes,seals.csv reseal note

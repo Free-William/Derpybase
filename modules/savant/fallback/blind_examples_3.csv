@@ -1,0 +1,25 @@
+layer,id,question,measure,by,filter,top,note
+hotel-bookings,h21,how many bookings came through each market segment?,bookings,fact_booking.market_segment|dim_market_segment.meaning,,,
+hotel-bookings,h22,which customer type cancels most often?,cancel_rate,fact_booking.customer_type,,,"""most often"" is a rate; no number, so no topN"
+hotel-bookings,h23,top 3 agents by room nights,room_nights,fact_booking.agent_id,,3,
+hotel-bookings,h24,average lead time per arrival month,lead_time_avg,dim_date.month,,,
+hotel-bookings,h25,guests per season in 2016,guests,dim_date.season,2016,,filter no field can apply here: answer and say so
+hotel-bookings,h26,how many towels were used per room?,refuse,,,,
+pokemon,p21,how many forms does each primary type have?,forms,pokemon.type_1,,,
+pokemon,p22,share of legendary species per generation,legendary_share,species.generation|pokemon.species_generation|pokemon.generation,,,
+pokemon,p23,which egg group is fastest on average?,avg_speed,pokemon.egg_group_1,,,
+pokemon,p24,top 10 secondary types by average base stat total,avg_total,pokemon.type_2,,10,
+pokemon,p25,species count by evolution stage,species_count,species.stage,,,
+pokemon,p26,trainer win rate by region,refuse,,,,
+squirrel-census,s21,how often do squirrels run from people in each shift?,runs_from_rate,dim_session.shift,,,
+squirrel-census,s22,average height above ground by location,avg_height,fact_sighting.location,,,
+squirrel-census,s23,how many sightings per highlight colour?,sightings,fact_sighting.highlight_fur,,,
+squirrel-census,s24,top 4 grid columns by sightings,sightings,dim_hectare.grid_column,,4,
+squirrel-census,s25,approach rate by age for gray squirrels,approach_rate,fact_sighting.age,gray,,filter no field can apply here: answer and say so
+squirrel-census,s26,acorns buried per day,refuse,,,,
+erasmus-mobility,e21,how many participants went to each receiving country?,participants,fact_mobility.receiving_country|flow_country_year.receiving_country,,,
+erasmus-mobility,e22,share of participants with fewer opportunities by activity,fewer_opp_share,fact_mobility.activity,,,
+erasmus-mobility,e23,average stay length by sending country,avg_duration,fact_mobility.sending_country|flow_country_year.sending_country,,,
+erasmus-mobility,e24,top 5 cities by mobilities,mobilities,dim_organisation.city,,5,
+erasmus-mobility,e25,transnational share per academic year,transnational_share,fact_mobility.academic_year|flow_country_year.academic_year,,,
+erasmus-mobility,e26,visa costs by nationality,refuse,,,,

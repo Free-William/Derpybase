@@ -1,0 +1,1 @@
+{"set": [{"table": "params", "where": {"owner": "song", "param": "bpm"}, "to": {"value": "120"}}]}

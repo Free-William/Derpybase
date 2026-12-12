@@ -1,0 +1,121 @@
+{
+ "receipt": {
+  "source_revision": "e10f33bcbcd66536142b7dc1d2531f79ea6f89cb",
+  "model": "qwen3.5:0.8b",
+  "model_digest": "de63045f29755d4721c09d54c9b45c2dadb644f4fd7d604d4cac90d96049971c",
+  "endpoint": "http://127.0.0.1:11434/v1",
+  "hardware": "RTX 5060 8GB",
+  "files_sha256": {
+   "fallback\\blind_examples.csv": "e415ec1d7e56c27088431cf77bee544dba49a4beec6ef06071910b539e8eccf5",
+   "fallback\\blind_examples_2.csv": "7ac5578ad2bccf7417721082031f5a6cb38636405980b86557989e5fa6668640",
+   "fallback\\support.csv": "215c8aacb1c175d31bfd91656a6b480623296313ac6acb8ce0dfea28a573574c",
+   "explain\\sample_proposals.csv": "fe1dad1e675eb468a0ab0953b4bc9d6824d4433eac309263604045b84875c008",
+   "questions\\question_weights.csv": "7991c8008b787c1ae620b51a2a2aae3aaeaf903cfcfdbdc34ff1ede79a2d66fb"
+  },
+  "run_at": "2026-12-08T20:40:30Z"
+ },
+ "schema": false,
+ "reasoning_effort": "none",
+ "tiles": {
+  "bare": {
+   "set1": {
+    "right": 1,
+    "of": 40,
+    "not JSON": 4,
+    "invented fields": 15,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.4
+   },
+   "set2": {
+    "right": 0,
+    "of": 24,
+    "not JSON": 2,
+    "invented fields": 4,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.45
+   },
+   "cold first answer seconds": 0.6
+  },
+  "names": {
+   "set1": {
+    "right": 1,
+    "of": 40,
+    "not JSON": 3,
+    "invented fields": 12,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.44
+   },
+   "set2": {
+    "right": 1,
+    "of": 24,
+    "not JSON": 1,
+    "invented fields": 3,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.42
+   },
+   "cold first answer seconds": 0.4
+  },
+  "meanings": {
+   "set1": {
+    "right": 0,
+    "of": 40,
+    "not JSON": 4,
+    "invented fields": 8,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.45
+   },
+   "set2": {
+    "right": 1,
+    "of": 24,
+    "not JSON": 1,
+    "invented fields": 3,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.43
+   },
+   "cold first answer seconds": 0.4
+  },
+  "rich": {
+   "set1": {
+    "right": 11,
+    "of": 40,
+    "not JSON": 0,
+    "invented fields": 5,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.33
+   },
+   "set2": {
+    "right": 9,
+    "of": 24,
+    "not JSON": 0,
+    "invented fields": 4,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.33
+   },
+   "cold first answer seconds": 0.4
+  },
+  "rich+savant": {
+   "set1": {
+    "right": 24,
+    "of": 40,
+    "not JSON": 4,
+    "invented fields": 0,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.35
+   },
+   "set2": {
+    "right": 14,
+    "of": 24,
+    "not JSON": 0,
+    "invented fields": 1,
+    "endpoint errors": 0,
+    "warm seconds per answer": 0.34
+   },
+   "cold first answer seconds": 0.3
+  }
+ },
+ "explain": {
+  "faithful": 16,
+  "of": 30,
+  "words per explanation": 48
+ }
+}

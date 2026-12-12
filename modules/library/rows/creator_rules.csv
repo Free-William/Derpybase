@@ -1,0 +1,4 @@
+rule,kind,text,lens,fine,not_fine,source
+C1,include,"If a creator has already put themselves out there in a way that fits (an open licence they chose, or their own words welcoming use), include them",,,,"Will, 2026-12-07 21:42Z"
+C2,exclude,"Leave out anyone who fails the Mister Rogers test: demeaning or dehumanising people, or a group of people",R2|R4|K04|K09,"Political advocacy that demeans nobody (Will's example: free Palestine)","Demonising a group of people (Will's example: demonising immigrants)","Will, 2026-12-07 21:42Z; lens ids from modules/good-humans (PR 164)"
+C3,exclude,"Leave out, until someone asks them, anyone who reserved their rights, said no to AI projects, or spoke up with concerns about AI: we make sure we are welcome first",,,,"Will, 2026-12-07 21:26Z (""if they're into it"") and 21:50Z (""I'd like to make sure we're welcome"")"

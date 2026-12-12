@@ -1,0 +1,9 @@
+zone,title,host,order,flow,size,accepts,up,down,left,right,about
+flow,In its place,build,0,row,,bar sentence charttype result strip sheets,top,bottom,beside-left,beside-right,"Where the page puts it, in the order of the sentence"
+top,Top dock,build,1,row,,bar sentence charttype result strip sheets,,flow,beside-left,beside-right,"A band across the top of the Build page that stays put while the page scrolls"
+bottom,Bottom dock,build,2,row,,bar sentence charttype result strip sheets,flow,,beside-left,beside-right,"A band across the bottom of the Build page, always in view"
+beside-left,Beside the chart (left),build,3,column,250,bar sentence charttype result strip,top,bottom,,flow,"A column beside the chart, on its left"
+beside-right,Beside the chart (right),build,4,column,280,bar sentence charttype result strip,top,bottom,flow,,"A column beside the chart, on its right"
+float,Floating,build,5,free,,bar sentence charttype result strip,,,,,"A panel over the page where you leave it. It snaps to the page's edges and to other floating panels, and is never let go of off screen"
+left,Left edge,main,6,column,,data wiki toolbar,,,,right,"The left edge of the window"
+right,Right edge,main,7,column,,data wiki toolbar,,,left,,"The right edge of the window"

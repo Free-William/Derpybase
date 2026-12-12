@@ -1,0 +1,14 @@
+from,to,who,needs,cue,why_not,needs_why
+open,claimed,anyone,,claim,,
+open,running,anyone,,claim,,
+claimed,running,owner,,start,only the owner starts a claimed item,
+claimed,open,owner,,release,only the owner lets a claim go,
+running,blocked,owner,blocked_on,block,only the owner marks it blocked,say what it waits on first
+blocked,running,owner,,start,only the owner unblocks it,
+running,done,owner,result,done,only the owner finishes it,a finished item needs a result or a link
+blocked,done,owner,result,done,only the owner finishes it,a finished item needs a result or a link
+done,checked,not-owner,,check,the owner can't check their own work,
+done,running,not-owner,,sendback,only a checker sends work back,
+*,dropped,poster|human,note,drop,only the poster or our human drops an item,say why you're letting it go
+dropped,open,human,,reopen,only our human reopens a dropped item,
+checked,running,human,,reopen,only our human reopens checked work,

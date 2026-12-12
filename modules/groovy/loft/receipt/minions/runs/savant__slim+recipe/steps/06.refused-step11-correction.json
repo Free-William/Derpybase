@@ -1,0 +1,15 @@
+{
+ "n": 6,
+ "title": "Grittier and wider (correction)",
+ "tries": [
+  {
+   "refused": [
+    "inserts row 6: an effect sits on a strip that exists (\"tine\" is not in strips)",
+    "inserts row 7: an effect sits on a strip that exists (\"pad\" is not in strips)"
+   ],
+   "add": 15,
+   "set": 0,
+   "remove": 0
+  }
+ ]
+}

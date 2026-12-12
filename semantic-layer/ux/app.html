@@ -703,6 +703,7 @@ td:has(>.stpart){white-space:nowrap}
 /*PICKERCSS*/
 /*DOCKCSS*/
 /*ADAPTCSS*/
+/*BYOMCSS*/
 /*HYBCSS*/
 /*FEELCSS*/
 </style>
@@ -2683,7 +2684,7 @@ async function runAgent(ask, replay){
   let rec = [];
   const log = $('#agentlog'); log.classList.add('on');
   document.documentElement.style.setProperty('--hdr', ($('header') ? $('header').offsetHeight : 84) + 'px'); document.body.classList.add('agent-dock');
-  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed. Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
+  log.innerHTML = `<div class="hd"><b>${replay ? esc(plan.title) : `AI is building “${esc(plan.title)}”`}</b><span class="small" style="color:#9a9ab0">${steps.length} steps</span><button id="agspeed">Speed ${AG.speed}×</button><button id="agops" title="Show the exact operations behind each step">Ops</button><button id="agstop">Stop</button></div><div class="small" style="color:#9a9ab0;margin-bottom:4px">${replay ? '' : esc(plan.planner || "Planned in the page by a rule-based planner, no language model, from your words and the dictionary: a word it can't match is named, never guessed.")} Every step uses the same field list and shelves you do.</div><div id="agsteps"></div>`;
   $('#agstop').onclick = () => { AG.stop = true; }; $('#agops').onclick = () => log.classList.toggle('ops'); $('#agspeed').onclick = e => { AG.speed = AG.speed===1 ? 3 : AG.speed===3 ? 8 : 1; e.target.textContent = `Speed ${AG.speed}×`; };
   xfadeTo('build');
   // The pieces this build uses come from the project set: the picker shows them searched for and ticked first, adding any
@@ -3796,6 +3797,7 @@ function fitSvgLabels(root){
 <script>/*HYBJS*/</script>
 <script>/*ROUTESJS*/</script>
 <script>/*FEELJS*/</script>
+<script>/*BYOMJS*/</script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>
 <script id="journeys" type="application/json">/*JOURNEYS*/</script>

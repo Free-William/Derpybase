@@ -1,0 +1,123 @@
+/* Shape forms: the outline, weight and size of every control, from the rows in forms/tokens.csv (family "shape").
+   forms.js puts the current form's tokens on <body> as --fm-shape-<token>:
+     r radius of a control   rs radius of a surface (shelf, card, menu)   b border width   u underline width (line only)
+     w font weight   t target height   pad side padding   case text-transform   ls letter spacing   rowh a tree row's height
+   Studio (the default) has no rows and no rules here, so it is exactly as shipped. Colour is never set in this file:
+   themes own colour, a shape owns the silhouette. */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]){
+  --fm-shape-u: var(--fm-shape-b);
+  --fm-shape-ease: cubic-bezier(.2, .8, .3, 1);
+}
+body[data-fm-shape="line"]{--fm-shape-u: 1px}
+
+/* ---- controls: buttons, selects, inputs, chips, snap pieces, tabs */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, select, textarea, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), .chip, .vpiece, .rchip, .chipbtn, .pill, [role=tab]):not(.dgrip, .fmopen *, .x, .vtog){
+  border-radius: var(--fm-shape-r) !important;
+  border-style: solid !important;
+  border-width: var(--fm-shape-b) !important;
+  border-bottom-width: var(--fm-shape-u) !important;
+  min-height: 24px;
+  font-weight: var(--fm-shape-w);
+  text-transform: var(--fm-shape-case);
+  letter-spacing: var(--fm-shape-ls);
+  box-shadow: none;
+  transition: transform .12s var(--fm-shape-ease), background-color .12s var(--fm-shape-ease), border-color .12s var(--fm-shape-ease), box-shadow .12s var(--fm-shape-ease);
+}
+/* the ones people aim at: the full target size, and room inside it */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, select, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), .vpiece, .chipbtn, [role=tab]):not(.x, .vtog, .legendbtn, .dgrip, .dlay, .dv-leg, .dsheet, .dcalc, .dpin, .vcard, .fmx, .adpkx, .fm-more, .fmopt, .fmq, .tb *, .treebody *, #ctxmenu *, .vcard *){
+  min-height: var(--fm-shape-t);
+  padding-left: var(--fm-shape-pad);
+  padding-right: var(--fm-shape-pad);
+}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(.x, .vtog, .legendbtn, .dlay, .dv-leg, .dsheet, .dcalc, .dpin, .fmx){min-width: 24px; min-height: 24px}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) .chip{min-height: max(24px, calc(var(--fm-shape-t) - 4px)); padding-top: 3px; padding-bottom: 3px}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(.chip .x, .vtog){border: 0 !important; border-radius: var(--fm-shape-r) !important; min-width: 24px; min-height: 24px; padding: 0 !important}
+
+/* a control that had no outline of its own gets one in the text colour, softened, so the silhouette can be seen */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"]) :is(#tabs button, header nav button, .dsheet, .dlay, .vtog, .legendbtn, .dv-leg){border-color: color-mix(in srgb, currentColor 40%, transparent)}
+body[data-fm-shape="block"] :is(button, select, input, .chip, .vpiece, .chipbtn, [role=tab]):not(.x, .vtog, .dgrip){border-color: color-mix(in srgb, currentColor 78%, transparent)}
+body[data-fm-shape="line"] :is(button, select, input, textarea, .chip, .vpiece, .chipbtn, .rchip, .pill, [role=tab]){border-top-color: transparent; border-left-color: transparent; border-right-color: transparent}
+body[data-fm-shape="line"] :is(#tabs button, header nav button, .dsheet, .dlay, .vtog){border-bottom-color: color-mix(in srgb, currentColor 35%, transparent)}
+body[data-fm-shape="line"] :is(#tabs button.on, header nav button.on, .dsheet.on){border-bottom-color: currentColor; border-bottom-width: 2px !important}
+
+/* hover and press: short and eased */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab]):not(:disabled):hover{transform: translateY(-1px)}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab]):not(:disabled):active{transform: translateY(1px) scale(.98)}
+body[data-fm-shape="block"] :is(button, .chip, .vpiece, .chipbtn, [role=tab]):not(:disabled):hover{transform: translate(-1px, -1px); box-shadow: 2px 2px 0 color-mix(in srgb, currentColor 70%, transparent)}
+body[data-fm-shape="block"] :is(button, .chip, .vpiece, .chipbtn, [role=tab]):not(:disabled):active{transform: translate(1px, 1px); box-shadow: none}
+body[data-fm-shape="line"] :is(button, .chip, .vpiece, .chipbtn, [role=tab]):not(:disabled):hover{transform: none; border-bottom-width: 2px !important}
+body[data-fm-shape="line"] :is(button, .chip, .vpiece, .chipbtn, [role=tab]):not(:disabled):active{transform: none}
+
+/* focus: always visible, and a shape of its own */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, select, input, textarea, .chip, .vpiece, .chipbtn, [role=tab], .obj, [tabindex]):focus-visible{outline: 3px solid var(--accent, #4b3fd1); outline-offset: 2px; border-radius: var(--fm-shape-r)}
+body[data-fm-shape="block"] :is(button, select, input, textarea, .chip, .vpiece, .chipbtn, [role=tab], .obj, [tabindex]):focus-visible{outline-style: double; outline-width: 4px; outline-offset: 1px; border-radius: 0}
+body[data-fm-shape="line"] :is(button, select, input, textarea, .chip, .vpiece, .chipbtn, [role=tab], .obj, [tabindex]):focus-visible{outline: 0; box-shadow: 0 3px 0 0 var(--accent, #4b3fd1); border-radius: 0}
+
+/* ---- shelves and cards: surfaces */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(.shelf, .card, .tile, .tip, .ctxmenu, .fmpanel, #adpeek .adpk, .adpk, .dialog, .modal, .pop){
+  border-radius: var(--fm-shape-rs) !important;
+  border-style: solid !important;
+  border-width: var(--fm-shape-b) !important;
+  border-bottom-width: var(--fm-shape-u) !important;
+  min-height: var(--fm-shape-t) !important;
+}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(.shelf, .ctxmenu){text-transform: var(--fm-shape-case)}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(.tip, .tip *, .ctxmenu .why, .card p, .tile table){text-transform: none; letter-spacing: 0}
+body[data-fm-shape="pill"] .shelf{padding-left: 16px; padding-right: 16px}
+body[data-fm-shape="block"] .shelf{border-color: color-mix(in srgb, currentColor 78%, transparent) !important}
+body[data-fm-shape="pill"] .shelf{border-color: var(--line, #dcdce4) !important}
+body[data-fm-shape="line"] .shelf{border-color: transparent transparent var(--line, #dcdce4) transparent !important}
+body[data-fm-shape="block"] .shelf h4, body[data-fm-shape="block"] .card h4{letter-spacing: .1em}
+body[data-fm-shape="line"] :is(.shelf, .card, .tile, .tip, .ctxmenu, .fmpanel){border-top-color: transparent; border-left-color: transparent; border-right-color: transparent; box-shadow: none}
+body[data-fm-shape="line"] .tip, body[data-fm-shape="line"] .ctxmenu{box-shadow: 0 8px 24px rgba(10, 10, 30, .14)}
+
+/* ---- tree rows: one field each */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) #tree .obj{
+  min-height: var(--fm-shape-rowh);
+  border-radius: var(--fm-shape-r);
+  text-transform: var(--fm-shape-case);
+  font-weight: var(--fm-shape-w);
+  transition: background-color .12s var(--fm-shape-ease), transform .12s var(--fm-shape-ease);
+}
+body[data-fm-shape="pill"] #tree .obj{margin: 1px 6px; width: auto; border-left-width: 0; padding-left: calc(12px + var(--d) * 12px)}
+body[data-fm-shape="pill"] #tree .obj.sel{box-shadow: inset 0 0 0 2px var(--accent)}
+body[data-fm-shape="block"] #tree .obj{border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-left-width: 5px}
+body[data-fm-shape="block"] #tree .obj.sel{box-shadow: inset 0 0 0 2px currentColor}
+body[data-fm-shape="line"] #tree .obj{border-left-width: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent)}
+body[data-fm-shape="line"] #tree .obj.sel{border-bottom: 2px solid var(--accent)}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) #tree .obj .nm{letter-spacing: 0}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) #tree .obj .vtog{align-self: center}
+body[data-fm-shape="block"] #tree .fh, body[data-fm-shape="block"] .shelf h4{text-transform: uppercase}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) #tree .fh{min-height: var(--fm-shape-rowh); text-transform: var(--fm-shape-case); font-weight: var(--fm-shape-w)}
+
+/* ---- the right-click menu's rows */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) .ctxmenu:not(.fm-radial) button[role^="menuitem"]{min-height: max(24px, calc(var(--fm-shape-rowh) - 2px)); border-radius: var(--fm-shape-r) !important; border-width: 0 !important; text-transform: var(--fm-shape-case); letter-spacing: var(--fm-shape-ls); font-weight: var(--fm-shape-w)}
+body[data-fm-shape="pill"] .ctxmenu:not(.fm-radial){padding: 8px}
+body[data-fm-shape="block"] .ctxmenu:not(.fm-radial){border-width: 2px; border-style: solid}
+body[data-fm-shape="block"] .ctxmenu:not(.fm-radial) button[role^="menuitem"]:focus, body[data-fm-shape="block"] .ctxmenu:not(.fm-radial) button[role^="menuitem"]:hover{outline: 2px solid currentColor; outline-offset: -2px}
+body[data-fm-shape="line"] .ctxmenu:not(.fm-radial) button[role^="menuitem"]{border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent) !important; border-bottom-width: 1px !important}
+
+/* ---- the header's controls keep their one line */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) header :is(button, select){min-height: 30px !important; padding-left: min(var(--fm-shape-pad), 9px) !important; padding-right: min(var(--fm-shape-pad), 9px) !important; white-space: nowrap}
+body[data-fm-shape="block"] header :is(button, select){font-size: 11px; letter-spacing: .01em}
+body[data-fm-shape="block"] header nav button{letter-spacing: .02em; padding-left: 7px !important; padding-right: 7px !important}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) header{gap: 8px}
+
+/* ---- text fields keep the case you type; rows of chips and segments wrap instead of clipping */
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(input, textarea, select option){text-transform: none}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(input, textarea)::placeholder{text-transform: none; letter-spacing: 0}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) .shelf:not(.snapas) .chips{flex-wrap: wrap !important; overflow: visible !important}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) aside.pane.left :is(.seg, .treehead > div){flex-wrap: wrap}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(.snapnext, .snapnext button){flex: none !important; max-width: none !important; overflow: visible !important; text-overflow: clip !important}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) aside.pane.left :is(.seg button, .treehead button){padding-left: calc(var(--fm-shape-pad) * .55); padding-right: calc(var(--fm-shape-pad) * .55)}
+body[data-fm-shape="block"] aside.pane.left :is(button, select){font-size: 11.5px; letter-spacing: .02em}
+:is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) .vtog{min-width: 24px}
+
+@media (prefers-reduced-motion: reduce){
+  :is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab], #tree .obj){transition: none !important}
+  :is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab]):hover, :is(body[data-fm-shape="pill"], body[data-fm-shape="block"], body[data-fm-shape="line"]) :is(button, .chip, .vpiece, .chipbtn, [role=tab]):active{transform: none !important}
+}
+
+/* wider shapes (capitals, bigger targets) wrap rows instead of clipping them */
+body[data-fm-shape]:not([data-fm-shape="studio"]) #buildpane>.bar{flex-wrap:wrap;overflow:visible}
+body[data-fm-shape]:not([data-fm-shape="studio"]) header nav,body[data-fm-shape]:not([data-fm-shape="studio"]) #tabs{flex-wrap:wrap}

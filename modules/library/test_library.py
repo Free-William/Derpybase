@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Tests for the dataset library. Every gate gets a known-bad row it must refuse (spec 15.1). The fixtures are
 invented and tiny; the real-data checks at the end run only when .cache/ holds the fetched files (library.py build)."""
-import copy, csv, io, os, shutil, sys, tempfile, unittest
+import copy, csv, io, os, shutil, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import library as L
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 TAXO = """sciName,nominalNames,subregionDistribution,taxonomyNotes,subclass,order,family,subfamily,genus
 Mus_alpha,alphus|oldname,"USA(AZ,NM)",NA,Theria,Rodentia,Muridae,NA,Mus
@@ -242,6 +243,127 @@ class MusicExtract(unittest.TestCase):
                 if d['dataset'] == 'm21-bach': d['licence'] = 'CC-BY-NC-4.0'
             self.assertEqual(music.extract(out, 'm21-bach', lib), [])
         finally: shutil.rmtree(out)
+
+
+class Creators(unittest.TestCase):
+    """creators.py: every known-bad creator or count row is refused; the passes follow the rows."""
+    def book(self):
+        import creators as CR
+        d = fixture_dir(); self.addCleanup(shutil.rmtree, d); return CR, CR.Book(d)
+
+    def good(self, **kw):
+        r = {'creator': 'zed', 'name': 'Zed', 'kind': 'music', 'size': 'solo', 'homepage': 'https://zed.example/', 'links': 'https://zed.example/a',
+             'thumbnail': '', 'thumbnail_from': '', 'licence': 'CC0-1.0', 'credit_line': 'Zed', 'welcome': 'own-words',
+             'welcome_evidence': 'https://zed.example/: use it how you like', 'ai_ok': 'unasked', 'ai_evidence': '', 'support': '',
+             'contact': '', 'status': 'approved', 'found_by': 'test', 'checked_at': '2026-12-07'}
+        r.update(kw); return r
+
+    def test_shipped_rows_pass(self):
+        CR, b = self.book(); self.assertEqual(CR.check(b), [])
+
+    def test_known_bad_creators_refused(self):
+        CR, b = self.book()
+        for kw in ({'name': ''}, {'kind': 'spreadsheets'}, {'size': 'huge'}, {'homepage': 'http://zed.example/'}, {'welcome': 'maybe'},
+                   {'ai_ok': 'sure'}, {'welcome_evidence': 'they said so'}, {'ai_ok': 'no', 'ai_evidence': 'they said no'},
+                   {'licence': 'made-up'}, {'thumbnail': 'https://zed.example/t.png'}, {'status': 'loved'}):
+            r = self.good(**kw); b.creators.append(r)
+            self.assertTrue(CR.gate(b, r), f'{kw} should be refused'); b.creators.remove(r)
+        b.creators += [self.good(), self.good()]
+        self.assertIn('twice', CR.gate(b, b.creators[-1]))
+
+    def test_known_bad_counts_refused(self):
+        CR, b = self.book()
+        o = {'creator': 'komiku', 'signal': 'fma_plays', 'value': '10', 'source': 'https://x.example/', 'observed_at': '2026-12-07', 'note': ''}
+        self.assertEqual(CR.gate_obs(b, o), '')
+        for k, v in (('creator', 'nobody'), ('signal', 'vibes'), ('value', 'lots'), ('value', '-1'), ('source', 'a friend'), ('observed_at', 'today')):
+            self.assertTrue(CR.gate_obs(b, dict(o, **{k: v})), f'{k}={v} should be refused')
+
+    def test_passes_follow_the_rows(self):
+        CR, b = self.book(); p = CR.passes(b)
+        self.assertEqual([c['creator'] for c in p['loved']][:1], ['macleod'])          # the biggest reach leads
+        self.assertIn('0x72', [c['creator'] for c in p['lift']])                        # solo, unmeasured reach, loved
+        ask = {c['creator']: c['why_not'] for c in p['ask']}
+        self.assertIn('ai-rights', ask['thefatrat']); self.assertIn('AI/Machine Learning', ask['abstraction'])
+        self.assertIn('welcome', ask['kenney'])                                          # concerned about AI: ask first
+        for c in b.creators:
+            if c['creator'] == 'holizna': c['ai_ok'] = 'no'; c['ai_evidence'] = 'https://x.example/: no AI please'
+        self.assertIn('holizna', [c['creator'] for c in CR.passes(b)['ask']])          # a creator's no takes them off at once
+        for c in b.creators:
+            if c['creator'] == 'komiku': c['welcome'] = 'reserved'; c['welcome_evidence'] = 'https://x.example/: all rights reserved'
+        self.assertIn('komiku', [c['creator'] for c in CR.passes(b)['ask']])           # reserved rights, even with no word on AI
+
+    def test_known_bad_neighbour_checks_refused(self):
+        CR, b = self.book()
+        k = {'creator': 'komiku', 'checked_at': '2026-12-07', 'result': 'clear', 'lens': '', 'finding': '', 'sources': '', 'searched': 'komiku', 'checked_by': 't'}
+        b.checks = [x for x in b.checks if x['creator'] != 'komiku'] + [k]; self.assertEqual(CR.gate_check(b, k), '')
+        for kw in ({'creator': 'nobody'}, {'result': 'fine'}, {'searched': ''}, {'checked_at': 'today'}, {'sources': 'http://x.example/'},
+                   {'result': 'fail'}, {'result': 'fail', 'sources': 'https://x.example/'}, {'result': 'fail', 'sources': 'https://x.example/', 'lens': 'R9'}):
+            k2 = dict(k, **kw); b.checks[-1] = k2
+            self.assertTrue(CR.gate_check(b, k2), f'{kw} should be refused')
+        b.checks[-1] = dict(k, result='fail', sources='https://x.example/', lens='R2')
+        self.assertEqual(CR.gate_check(b, b.checks[-1]), '')
+
+    def test_neighbour_check_decides(self):
+        CR, b = self.book()
+        b.checks = [k for k in b.checks if k['creator'] != 'holizna']
+        self.assertIn('no neighbour check', next(c['why_not'] for c in CR.passes(b)['ask'] if c['creator'] == 'holizna'))
+        b.checks.append({'creator': 'holizna', 'checked_at': '2026-12-07', 'result': 'fail', 'lens': 'R2', 'finding': 'demeaned a group',
+                         'sources': 'https://x.example/', 'searched': 'q', 'checked_by': 't'})
+        self.assertIn('Mister Rogers', next(c['why_not'] for c in CR.passes(b)['ask'] if c['creator'] == 'holizna'))
+        b.checks[-1]['result'] = 'unclear'
+        self.assertIn('a person decides', next(c['why_not'] for c in CR.passes(b)['ask'] if c['creator'] == 'holizna'))
+
+    def test_lift_reach_cap_is_a_row(self):
+        CR, b = self.book()
+        for s in b.lib.t['settings']:
+            if s['key'] == 'lift_reach_max': s['value'] = '100000'
+        b.set = {s['key']: s['value'] for s in b.lib.t['settings']}
+        self.assertNotIn('holizna', [c['creator'] for c in CR.passes(b)['lift']])       # 275,600 plays is over the new cap
+
+    def test_ai_proposals_land_proposed_or_refused(self):
+        CR, b = self.book(); n = len(b.lib.t['proposals'])
+        rec = CR.propose(b, self.good(creator='newbie', status='approved'), [{'signal': 'itch_ratings', 'value': '12', 'source': 'https://x.example/', 'observed_at': '2026-12-07', 'note': ''}])
+        self.assertEqual(rec['status'], 'proposed'); self.assertIn('waiting for a person', rec['why'])
+        self.assertEqual(next(c for c in b.creators if c['creator'] == 'newbie')['status'], 'proposed')
+        rec = CR.propose(b, self.good(creator='bad', welcome_evidence='trust me'))
+        self.assertEqual(rec['status'], 'refused'); self.assertNotIn('bad', [c['creator'] for c in b.creators])
+        self.assertEqual(len(b.lib.t['proposals']), n + 2)
+
+    def test_no_creator_falls_between_passes(self):
+        CR, b = self.book(); p = CR.passes(b)
+        self.assertEqual(b.num('loved_reach_min'), b.num('lift_reach_max'))             # the two passes meet: no gap
+        self.assertIn('ketsa', [c['creator'] for c in p['loved']])                       # 14.3 million plays, love 0.83
+        self.assertIn('karoryfer', [c['creator'] for c in p['welcome']])                 # they said yes; love not counted yet
+        self.assertNotIn('karoryfer', [c['creator'] for c in p['ask']])
+
+    def test_known_bad_tracks_refused(self):
+        CR, b = self.book()
+        t = {'track': 'z1', 'creator': 'komiku', 'credit': 'Komiku', 'title': 'Z', 'kind': 'song', 'page': 'https://x.example/',
+             'licence': 'CC0-1.0', 'genre': '', 'mood': '', 'length': '1:28', 'set': 'playlist', 'tags_by': 't', 'note': ''}
+        b.tracks.append(t); self.assertEqual(CR.gate_track(b, t), '')
+        for kw in ({'credit': ''}, {'kind': 'album'}, {'page': 'http://x.example/'}, {'page': 'dataset:nope'}, {'length': '88 s'},
+                   {'licence': 'proprietary'}, {'licence': 'CC-BY-NC-4.0'}, {'licence': 'CC-BY-4.0'},
+                   {'creator': 'kenney'}, {'creator': 'thefatrat', 'licence': 'CC0-1.0'}, {'creator': 'abstraction'},
+                   {'creator': 'no-row', 'licence': 'proprietary'}, {'creator': 'no-row', 'licence': 'CC-BY-NC-4.0'}):
+            t2 = dict(t, **kw); b.tracks[-1] = t2
+            self.assertTrue(CR.gate_track(b, t2), f'{kw} should be refused')
+        b.tracks[-1] = dict(t, creator='bach', credit='J. S. Bach', licence='music21-corpus', page='dataset:m21-bach', kind='score', length='')
+        self.assertEqual(CR.gate_track(b, b.tracks[-1]), '')                              # out of copyright: no creator row needed
+        b.tracks.append(dict(t)); b.tracks.append(dict(t))
+        self.assertIn('twice', CR.gate_track(b, b.tracks[-1]))
+
+    def test_a_creator_saying_no_drops_their_tracks(self):
+        CR, b = self.book()
+        self.assertTrue(any(t['creator'] == 'ketsa' for t in CR.playlist(b)))
+        for c in b.creators:
+            if c['creator'] == 'ketsa': c['ai_ok'] = 'no'; c['ai_evidence'] = 'https://x.example/: no AI please'
+        self.assertFalse(any(t['creator'] == 'ketsa' for t in CR.playlist(b)))
+        self.assertTrue(CR.check(b))                                                       # and the shipped rows now fail loudly
+
+    def test_playlist_example_builds_and_checks(self):
+        ex = os.path.join(HERE, '..', '..', 'data', 'examples')
+        r = subprocess.run([sys.executable, os.path.join(ex, 'check.py'), 'playlist'], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
 class WorldRows(unittest.TestCase):

@@ -142,6 +142,10 @@ def checks():
             out.append(('T2', r['id'], 'ran but not sealed'))
         if ran and not any(f['node'] == r['id'] for f in finds):
             out.append(('T3', r['id'], 'no finds row'))
+    for k, ch in kids.items():
+        tot = sum(float(c['p'] or 0) for c in ch)
+        if k and tot > 1.0001:
+            out.append(('T5', k, f'children add to p {tot:.2f}'))
     for f in finds:
         if f['node'] not in ids:
             out.append(('T4', f['node'], 'unknown node'))

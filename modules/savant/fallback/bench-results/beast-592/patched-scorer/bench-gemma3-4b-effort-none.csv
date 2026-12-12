@@ -1,0 +1,2345 @@
+task,support,set,id,ok,why,seconds,reply
+tiles,bare,set1,h01,0,,7.2,"```json
+{""title"": ""Cancellation Rate by Hotel"", ""tiles"": [{""title"": ""Cancellation Rate by Hotel"", ""rows"": [""dim_hotel.name"", ""dim_hotel.region"", ""dim_hotel.source_name""], ""vals"": [""cancel_rate""], ""viz"": ""table"", ""why"": ""This visualization displays the cancellation rate for each hotel, allowing for comparison across different hotels and regions."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,h02,0,,1.2,"```json
+{""title"": ""Bookings by Market Segment"", ""tiles"": [
+  {
+    ""title"": ""Market Segment Bookings"",
+    ""rows"": [
+      ""dim_market_segment.meaning""
+    ],
+    ""vals"": [
+      ""bookings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart will display the number of bookings for each market segment."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}
+```"
+tiles,bare,set1,h03,0,,0.9,"```json
+{""title"": ""Revenue by Month"", ""tiles"": [{""title"": ""Revenue by Month"", ""rows"": [""dim_date.month""], ""vals"": [""revenue_est""], ""viz"": ""bars"", ""why"": ""This chart displays the revenue estimate for each month."", ""topN"": 12, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,h04,0,,1.2,"```json
+{""title"": ""Top 10 Countries by Guests"", ""tiles"": [
+  {
+    ""title"": ""Guests by Country"",
+    ""rows"": [
+      ""dim_country.bookings""
+    ],
+    ""vals"": [
+      ""guests""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This table displays the number of guests for each country, sorted by the number of guests."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,bare,set1,h05,0,field not in the list: customer_type,0.9,"```json
+{""title"": ""Average Lead Time by Customer Type"", ""tiles"": [{""title"": ""Average Lead Time by Customer Type"", ""rows"": [""customer_type""], ""vals"": [""lead_time_avg""], ""viz"": ""table"", ""why"": ""Calculate the average lead time for each customer type to understand booking patterns."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,h06,0,field not in the list: 14,1.0,"```json
+{""title"": ""Meal Package Cancellation Analysis"", ""tiles"": [{""title"": ""Meal Package Cancellation Rate by Meal Type"", ""rows"": [14, 15], ""vals"": [8, 9], ""viz"": ""pie"", ""why"": ""This chart visualizes the cancel rate for each meal package, allowing for a direct comparison of which package has the highest cancellation rate."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,h07,0,,0.9,"```json
+{""title"": ""Room Nights by Season"", ""tiles"": [{""title"": ""Room Nights by Season"", ""rows"": [""dim_date.season""], ""vals"": [""room_nights""], ""viz"": ""table"", ""why"": ""This chart displays the total room nights booked for each season."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,h08,0,,0.9,"```json
+{""title"": ""ADR by Distribution Channel"", ""tiles"": [{""title"": ""ADR by Distribution Channel"", ""rows"": [""fact_booking.distribution_channel""], ""vals"": [""adr_weighted""], ""viz"": ""table"", ""why"": ""This chart displays the weighted average daily rate (ADR) for each distribution channel."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,h09,0,field not in the list: 0,1.1,"```json
+{""title"": ""Cancellations by Deposit Type for Online TA"", ""tiles"": [{""title"": ""Cancellations by Deposit Type"", ""rows"": [0, 137], ""vals"": [1, 2], ""viz"": ""pie"", ""why"": ""This chart visualizes the distribution of cancellations based on the deposit type for bookings made through the Online TA distribution channel."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,h10,0,answered a question the layer can't,1.1,"```json
+{""title"": ""Average Spa Spend by Guest"", ""tiles"": [{""title"": ""Average Spa Spend by Guest"", ""rows"": [""dim_customer.customer_type"", ""dim_customer.is_repeated_guest""], ""vals"": [""revenue_est""], ""viz"": ""table"", ""why"": ""Calculate the average revenue estimate for spa bookings, segmented by customer type and repeated guest status."", ""topN"": 50, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,p01,0,,0.9,"```json
+{""title"": ""Average Speed by Primary Type"", ""tiles"": [{""title"": ""Average Speed by Pokemon Type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""This chart will show the average speed of Pokemon based on their primary type."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,p02,0,,1.3,"```json
+{
+  ""title"": ""Forms per Generation"",
+  ""tiles"": [
+    {
+      ""title"": ""Forms per Generation"",
+      ""rows"": [
+        ""pokemon.generation""
+      ],
+      ""vals"": [
+        ""species_count""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This chart will show the number of forms for each generation, using the generation dimension and the species_count measure."",
+      ""topN"": 20,
+      ""sort"": "
+tiles,bare,set1,p03,0,,0.9,"```json
+{""title"": ""Legendary Share by Generation"", ""tiles"": [{""title"": ""Legendary Share by Generation"", ""rows"": [""pokemon.generation""], ""vals"": [""legendary_share""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of legendary Pokemon across different generations."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,p04,1,,1.5,"```json
+{
+  ""title"": ""Top 5 Egg Groups by Average Base Stat Total"",
+  ""tiles"": [
+    {
+      ""title"": ""Egg Group Average Base Stat Total"",
+      ""rows"": [
+        ""pokemon.egg_group_1"",
+        ""pokemon.egg_group_2""
+      ],
+      ""vals"": [
+        ""avg_total""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This visualization displays the average base stat total for each egg group, allowing for compa"
+tiles,bare,set1,p05,0,,0.9,"```json
+{""title"": ""Species by Evolution Stage"", ""tiles"": [{""title"": ""Species Count by Stage"", ""rows"": [""species.stage""], ""vals"": [""species_count""], ""viz"": ""table"", ""why"": ""This visualization shows the number of species for each evolution stage."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,p06,0,,1.5,"```json
+{
+  ""title"": ""Average Base Stat Total for Mega Forms by Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Base Stat Total for Mega Forms by Type"",
+      ""rows"": [
+        ""pokemon.type_1"",
+        ""pokemon.type_2""
+      ],
+      ""vals"": [
+        ""avg_total""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This chart will display the average base stat total for each mega form, broken down by i"
+tiles,bare,set1,p07,0,field not in the list: species.species_name,0.9,"```json
+{""title"": ""Species Count"", ""tiles"": [{""title"": ""Species Count"", ""rows"": [ ""pokemon.species_id"", ""species.species_name"" ], ""vals"": [ ""species_count"" ], ""viz"": ""table"", ""why"": ""This tile directly answers the question by counting the number of distinct species."", ""topN"": 50, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,p08,0,,1.5,"```json
+{
+  ""title"": ""Fastest Types"",
+  ""tiles"": [
+    {
+      ""title"": ""Type Efficacy Analysis"",
+      ""rows"": [
+        ""type_efficacy.attacker"",
+        ""type_efficacy.defender""
+      ],
+      ""vals"": [
+        ""avg_speed""
+      ],
+      ""viz"": ""graph"",
+      ""why"": ""This visualization shows the average speed of each type based on its effectiveness as an attacker and defender, allowing us to id"
+tiles,bare,set1,p09,0,answered a question the layer can't,0.9,"```json
+{""title"": ""Average Weight by Type"", ""tiles"": [{""title"": ""Average Weight by Type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""Calculate the average total weight for each Pokemon type."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,p10,0,answered a question the layer can't,1.4,"```json
+{
+  ""title"": ""Win Rate by Trainer"",
+  ""tiles"": [
+    {
+      ""title"": ""Win Rate by Trainer"",
+      ""rows"": [
+        ""pokemon.name""
+      ],
+      ""vals"": [
+        ""avg_total""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""Calculating the average total STAB damage for each trainer and dividing by the total number of battles they've participated in to determine their win rate."",
+      ""topN"":"
+tiles,bare,set1,s01,0,,1.0,"```json
+{""title"": ""Sighting Counts by Primary Fur Color"", ""tiles"": [{""title"": ""Sighting Counts by Primary Fur Color"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""sightings""], ""viz"": ""pie"", ""why"": ""This visualization shows the number of sightings for each primary fur color."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,s02,0,,0.9,"```json
+{""title"": ""Juvenile Share by Shift"", ""tiles"": [{""title"": ""Juvenile Share by Shift"", ""rows"": [""dim_session.shift""], ""vals"": [""juvenile_share""], ""viz"": ""bars"", ""why"": ""This chart displays the juvenile share of sightings for each shift."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,s03,0,,1.4,"```json
+{""title"": ""Sighting Counts by Day of the Week"", ""tiles"": [
+  {
+    ""title"": ""Daily Sightings by Day of the Week"",
+    ""rows"": [
+      ""dim_session.weekday""
+    ],
+    ""vals"": [
+      ""sightings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of sightings for each day of the week, allowing for a direct comparison of sighting frequency across different weekdays."",
+    "
+tiles,bare,set1,s04,1,,1.3,"```json
+{""title"": ""Top 10 Hectares by Sightings"", ""tiles"": [
+  {
+    ""title"": ""Hectare Sightings"",
+    ""rows"": [
+      ""fact_sighting.hectare""
+    ],
+    ""vals"": [
+      ""sightings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of sightings for each hectare, ordered by the number of sightings."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,bare,set1,s05,0,,1.0,"```json
+{""title"": ""Above Ground Share by Fur Colour"", ""tiles"": [{""title"": ""Above Ground Share by Primary Fur"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""above_ground_share""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of above-ground sightings based on the primary fur color of the squirrels."", ""topN"": 5, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,s06,0,,0.9,"```json
+{""title"": ""Average Height by Age"", ""tiles"": [{""title"": ""Average Height by Age"", ""rows"": [""fact_sighting.age""], ""vals"": [""avg_height""], ""viz"": ""bars"", ""why"": ""This chart displays the average height of squirrels based on their age."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,s07,0,,1.4,"```json
+{""title"": ""Squirrel Approach Rate by Shift"", ""tiles"": [
+  {
+    ""title"": ""Squirrel Approach Rate by Shift"",
+    ""rows"": [
+      ""dim_session.shift"",
+      ""dim_session.weekday""
+    ],
+    ""vals"": [
+      ""approach_rate""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart will show the approach rate of squirrels by shift and weekday, allowing for an analysis of when squirrels are most likely "
+tiles,bare,set1,s08,0,,1.2,"```json
+{""title"": ""Sightings of Cinnamon Squirrels by Grid Column"", ""tiles"": [{""title"": ""Sightings of Cinnamon Squirrels by Grid Column"", ""rows"": [""dim_hectare.grid_column""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This chart displays the number of sightings of cinnamon squirrels grouped by their grid column within a hectare."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,s09,0,,0.9,"```json
+{""title"": ""Total Sightings"", ""tiles"": [{""title"": ""Total Sightings"", ""rows"": [""fact_sighting.squirrel_tag""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This chart displays the total number of sightings."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,s10,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Average Weight of Squirrels"", ""tiles"": [{""title"": ""Average Weight of Squirrels"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""avg_height""], ""viz"": ""bars"", ""why"": ""The average height is a measure of squirrel size, which is correlated with weight."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,e01,0,,0.9,"```json
+{""title"": ""Participants by Academic Year"", ""tiles"": [{""title"": ""Participants by Academic Year"", ""rows"": [""fact_mobility.academic_year""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart displays the number of participants for each academic year."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,e02,1,,1.3,"```json
+{""title"": ""Top 10 Sending Countries by Participants"", ""tiles"": [
+  {
+    ""title"": ""Sending Countries by Participant Count"",
+    ""rows"": [
+      ""fact_mobility.sending_country""
+    ],
+    ""vals"": [
+      ""participants""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of participants originating from each sending country, ordered by participant count."",
+    ""topN"": 10,
+ "
+tiles,bare,set1,e03,0,,0.9,"```json
+{""title"": ""Average Length by Activity"", ""tiles"": [{""title"": ""Average Duration by Activity"", ""rows"": [""fact_mobility.activity""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""Calculates the average duration of mobilities based on the activity type."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,e04,0,field not in the list: dim_country.country_code,1.4,"```json
+{""title"": ""Mobilities per Receiving Country"", ""tiles"": [
+  {
+    ""title"": ""Mobilities by Receiving Country"",
+    ""rows"": [
+      ""dim_country.name"",
+      ""dim_country.country_code""
+    ],
+    ""vals"": [
+      ""mobilities""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of mobilities for each receiving country, allowing for a direct comparison of mobility activity acro"
+tiles,bare,set1,e05,0,field not in the list: dim_mobility.gender,1.1,"```json
+{""title"": ""Fewer Opportunities Share by Gender"", ""tiles"": [{""title"": ""Fewer Opportunities Share by Gender"", ""rows"": [""fact_mobility.fewer_opportunities"", ""dim_mobility.gender""], ""vals"": [""fewer_opp_share""], ""viz"": ""bar"", ""why"": ""This chart visualizes the proportion of participants with fewer opportunities based on their gender."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,e06,0,,1.0,"```json
+{""title"": ""Transnational Share by National Agency"", ""tiles"": [{""title"": ""Transnational Share by National Agency"", ""rows"": [""dim_project.national_agency""], ""vals"": [""transnational_share""], ""viz"": ""table"", ""why"": ""This chart displays the transnational share for each national agency, allowing for a direct comparison of their involvement in transnational projects."", ""topN"": 20, ""sort"": ""desc""}"
+tiles,bare,set1,e07,0,,1.0,"```json
+{""title"": ""Participants by Gender for 2018-2019"", ""tiles"": [{""title"": ""Participants by Gender"", ""rows"": [ ""fact_mobility.gender""], ""vals"": [ ""participants""], ""viz"": ""pie"", ""why"": ""This chart visualizes the number of participants categorized by gender for the specified academic year."", ""topN"": 5, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set1,e08,0,,0.9,"```json
+{""title"": ""Cities Sending the Most People"", ""tiles"": [{""title"": ""City Sending People"", ""rows"": [""dim_organisation.city""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart shows the number of participants originating from each city."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,e09,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Budget by Project"", ""tiles"": [{""title"": ""Project Budget"", ""rows"": [""dim_project.call_year"", ""dim_project.round"", ""dim_project.key_action""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""Displays the average duration of projects based on budget information."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set1,e10,0,answered a question the layer can't,0.9,"```json
+{""title"": ""Average Age of Participants"", ""tiles"": [{""title"": ""Average Age of Participants"", ""rows"": [ ""participants"" ], ""vals"": [ ""avg_duration"" ], ""viz"": ""bars"", ""why"": ""The average duration field represents the time spent by participants, which is correlated with age."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,h11,0,,0.9,"```json
+{""title"": ""Guests by Meal Package"", ""tiles"": [{""title"": ""Guests by Meal Package"", ""rows"": [""dim_meal.meaning""], ""vals"": [""guests""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of guests across different meal package options."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set2,h12,0,,1.1,"```json
+{""title"": ""Room Change Rate by Reserved Room Type"", ""tiles"": [{""title"": ""Room Change Rate by Reserved Room Type"", ""rows"": [""fact_booking.reserved_room_type""], ""vals"": [""room_change_rate""], ""viz"": ""table"", ""why"": ""This visualization displays the room change rate for each reserved room type, allowing for a direct comparison of change rates across different room types."", ""topN"": 10, ""sort"": """
+tiles,bare,set2,h13,0,,0.9,"```json
+{""title"": ""Bookings per Weekday"", ""tiles"": [{""title"": ""Bookings by Weekday"", ""rows"": [""dim_date.weekday""], ""vals"": [""bookings""], ""viz"": ""bars"", ""why"": ""This chart displays the number of bookings for each weekday to identify trends."", ""topN"": 7, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,h14,1,,0.9,"```json
+{""title"": ""Top 5 Agents by Bookings"", ""tiles"": [{""title"": ""Agent Bookings"", ""rows"": [""fact_booking.agent_id""], ""vals"": [""bookings""], ""viz"": ""table"", ""why"": ""This chart displays the number of bookings for each agent."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,h15,0,field not in the list: deposit_type,0.9,"```json
+{""title"": ""Lead Time by Deposit"", ""tiles"": [{""title"": ""Lead Time by Deposit"", ""rows"": [""deposit_type""], ""vals"": [""lead_time_avg""], ""viz"": ""table"", ""why"": ""This chart shows the average lead time for bookings based on the deposit type."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set2,h16,0,,1.2,"```json
+{""title"": ""Cancellation Rate by Repeated Guests and Hotel"", ""tiles"": [{""title"": ""Cancellation Rate by Hotel and Repeated Guest Status"", ""rows"": [""fact_booking.hotel_id"", ""fact_booking.is_repeated_guest""], ""vals"": [""cancel_rate""], ""viz"": ""table"", ""why"": ""This table displays the cancellation rate for each hotel, segmented by whether the booking was from a repeated guest."", ""topN"": 10, ""sort"""
+tiles,bare,set2,p11,0,,0.9,"```json
+{""title"": ""Forms by Form Kind"", ""tiles"": [{""title"": ""Form Kind Distribution"", ""rows"": [""pokemon.form_kind""], ""vals"": [""avg_total""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of forms based on their average total stats."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,p12,0,,1.0,"```json
+{""title"": ""Average Speed by Secondary Type"", ""tiles"": [{""title"": ""Average Speed by Secondary Type"", ""rows"": [""pokemon.type_1"", ""pokemon.type_2""], ""vals"": [""avg_speed""], ""viz"": ""bars"", ""why"": ""This visualization will show the average speed for each combination of primary and secondary Pokemon types."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,p13,1,,0.9,"```json
+{""title"": ""Top 3 Generations by Species"", ""tiles"": [{""title"": ""Species Count by Generation"", ""rows"": [""pokemon.generation"", ""species.generation""], ""vals"": [""species_count""], ""viz"": ""table"", ""why"": ""This visualization displays the number of species for each generation."", ""topN"": 3, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,p14,0,,1.0,"```json
+{""title"": ""Base Stat Total by Egg Group"", ""tiles"": [{""title"": ""Base Stat Total by Egg Group"", ""rows"": [""pokemon.egg_group_1"", ""pokemon.egg_group_2""], ""vals"": [""avg_total""], ""viz"": ""table"", ""why"": ""This visualization will show the average base stat total for each egg group."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,p15,1,,1.3,"```json
+{
+  ""title"": ""Species Count by Evolution Line"",
+  ""tiles"": [
+    {
+      ""title"": ""Species Count by Evolution Line"",
+      ""rows"": [
+        ""species.chain_id""
+      ],
+      ""vals"": [
+        ""species_count""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""We need to group by the chain ID (which represents the evolution line) and count the number of species within each line."",
+      ""topN"": n"
+tiles,bare,set2,p16,0,answered a question the layer can't,1.5,"```json
+{
+  ""title"": ""Attack Power by Move"",
+  ""tiles"": [
+    {
+      ""title"": ""Attack Power by Move"",
+      ""rows"": [
+        ""coverage.from_species_id"",
+        ""coverage.from_name""
+      ],
+      ""vals"": [
+        ""avg_total""
+      ],
+      ""viz"": ""graph"",
+      ""why"": ""This visualization shows the average attack power of moves based on the species they attack and the move name itself.  'avg_to"
+tiles,bare,set2,s11,0,,0.9,"```json
+{""title"": ""Sightings by Location"", ""tiles"": [{""title"": ""Sightings by Location"", ""rows"": [""fact_sighting.location""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This chart displays the number of sightings for each location."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,s12,0,,1.5,"```json
+{
+  ""title"": ""Squirrel Sightings by Age"",
+  ""tiles"": [
+    {
+      ""title"": ""Squirrel Sightings by Age"",
+      ""rows"": [
+        ""fact_sighting.age"",
+        ""dim_session.date""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This chart will show the number of squirrel sightings grouped by age and date, allowing us to analyze the distribution of squ"
+tiles,bare,set2,s13,0,,1.0,"```json
+{""title"": ""Ran from People Rate by Fur"", ""tiles"": [{""title"": ""Ran from People Rate by Fur"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""approach_rate""], ""viz"": ""bars"", ""why"": ""This chart will show the approach rate of squirrels based on their primary fur color."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,s14,1,,1.4,"```json
+{
+  ""title"": ""Top 5 Grid Rows by Sightings"",
+  ""tiles"": [
+    {
+      ""title"": ""Grid Row Sightings"",
+      ""rows"": [
+        ""dim_hectare.grid_row""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This chart displays the number of sightings for each grid row, ordered by the number of sightings."",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""r"
+tiles,bare,set2,s15,0,,1.1,"```json
+{""title"": ""Juvenile Sightings by Colour"", ""tiles"": [{""title"": ""Juvenile Sightings by Colour"", ""rows"": [""fact_sighting.primary_fur"", ""fact_sighting.highlight_fur""], ""vals"": [""juvenile_share""], ""viz"": ""pie"", ""why"": ""This visualization shows the proportion of juvenile sightings categorized by primary fur color and highlight fur color."", ""topN"": 5, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,bare,set2,s16,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Number of Nuts Eaten Per Squirrel"", ""tiles"": [{""title"": ""Nuts Eaten by Squirrels"", ""rows"": [""fact_sighting.eating""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This chart shows the number of nuts eaten by each squirrel based on sightings."", ""topN"": 50, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,e11,0,field not in the list: key_action,0.9,"```json
+{""title"": ""Mobilities by Key Action"", ""tiles"": [{""title"": ""Mobilities by Key Action"", ""rows"": [""key_action""], ""vals"": [""mobilities""], ""viz"": ""table"", ""why"": ""This chart displays the number of mobilities associated with each key action."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,e12,0,,0.9,"```json
+{""title"": ""Participants by Special Needs"", ""tiles"": [{""title"": ""Participants by Special Needs"", ""rows"": [""fact_mobility.special_needs""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart displays the number of participants categorized by their special needs."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,e13,0,,1.4,"```json
+{""title"": ""Average Duration by Receiving Country"", ""tiles"": [
+  {
+    ""title"": ""Average Duration by Receiving Country"",
+    ""rows"": [
+      ""dim_country.name"",
+      ""flow_country_year.receiving_country""
+    ],
+    ""vals"": [
+      ""avg_duration""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the average duration of mobility projects for each receiving country, allowing for a co"
+tiles,bare,set2,e14,1,,1.2,"```json
+{""title"": ""Top 5 Organisations by Participants"", ""tiles"": [
+  {
+    ""title"": ""Organisation Participant Count"",
+    ""rows"": [
+      ""dim_organisation.name""
+    ],
+    ""vals"": [
+      ""participants""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of participants associated with each organization."",
+    ""topN"": 5,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,bare,set2,e15,0,,1.0,"```json
+{""title"": ""Participants by Call Year"", ""tiles"": [{""title"": ""Participants by Call Year"", ""rows"": [""dim_project.call_year""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart displays the number of participants for each call year, allowing for a direct comparison of participation across different years."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,bare,set2,e16,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Grant Amount by Country"", ""tiles"": [{""title"": ""Grant Amount by Country"", ""rows"": [""dim_country.name"", ""dim_country.group""], ""vals"": [""grant_amount""], ""viz"": ""table"", ""why"": ""This visualization displays the grant amount for each country, allowing for a direct comparison of funding levels."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,h01,0,,1.1,"```json
+{""title"": ""Cancellation Rate by Hotel"", ""tiles"": [{""title"": ""Cancellation Rate by Hotel"", ""rows"": [""fact_booking.hotel_id"", ""dim_hotel.name""], ""vals"": [""cancel_rate""], ""viz"": ""table"", ""why"": ""This table displays the cancellation rate for each hotel, allowing for a direct comparison of cancellation performance."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,h02,0,,1.3,"```json
+{""title"": ""Bookings by Market Segment"", ""tiles"": [
+  {
+    ""title"": ""Bookings by Market Segment"",
+    ""rows"": [
+      ""dim_market_segment.meaning""
+    ],
+    ""vals"": [
+      ""bookings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This visualization will show the number of bookings for each market segment."",
+    ""topN"": 20,
+    ""sort"": ""desc""
+  }
+],
+""refusals"": []
+}
+```"
+tiles,names,set1,h03,0,,0.9,"```json
+{""title"": ""Revenue by Month"", ""tiles"": [{""title"": ""Revenue by Month"", ""rows"": [""dim_date.month""], ""vals"": [""revenue_est""], ""viz"": ""bars"", ""why"": ""This visualization shows the estimated lodging revenue for each month."", ""topN"": 12, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set1,h04,1,,1.3,"```json
+{""title"": ""Top 10 Countries by Guests"", ""tiles"": [
+  {
+    ""title"": ""Guests by Country"",
+    ""rows"": [
+      ""fact_booking.country_code""
+    ],
+    ""vals"": [
+      ""guests""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This table displays the number of guests for each country, allowing for a ranked list of the top 10."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,names,set1,h05,0,field not in the list: customer_type,0.9,"```json
+{""title"": ""Average Lead Time by Customer Type"", ""tiles"": [{""title"": ""Average Lead Time by Customer Type"", ""rows"": [""customer_type""], ""vals"": [""lead_time_avg""], ""viz"": ""table"", ""why"": ""To calculate the average lead time for each customer type."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set1,h06,0,,1.4,"```json
+{""title"": ""Meal Package Cancellation Analysis"", ""tiles"": [
+  {
+    ""title"": ""Meal Package Cancellation Rate by Meal"",
+    ""rows"": [
+      ""dim_meal.meaning""
+    ],
+    ""vals"": [
+      ""cancel_rate""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""The cancel_rate measure will show the cancellation rate for each meal package, allowing us to identify the meal package with the highest cancellation rate."
+tiles,names,set1,h07,0,,0.9,"```json
+{""title"": ""Room Nights by Season"", ""tiles"": [{""title"": ""Room Nights by Season"", ""rows"": [""dim_date.season""], ""vals"": [""room_nights""], ""viz"": ""table"", ""why"": ""This visualization shows the total room nights booked for each season."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,h08,0,,1.0,"```json
+{""title"": ""ADR by Distribution Channel"", ""tiles"": [{""title"": ""ADR by Distribution Channel"", ""rows"": [""fact_booking.distribution_channel""], ""vals"": [""adr_weighted""], ""viz"": ""table"", ""why"": ""This chart shows the weighted average daily rate (ADR) for each distribution channel."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,h09,0,field not in the list: 0,1.1,"```json
+{""title"": ""Cancellations by Deposit Type for Online TA"", ""tiles"": [{""title"": ""Cancellations by Deposit Type"", ""rows"": [0, 137], ""vals"": [1, 23], ""viz"": ""table"", ""why"": ""This table shows the number of cancellations broken down by deposit type for bookings made through the Online TA distribution channel."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,h10,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Average Spa Spend by Guest"", ""tiles"": [{""title"": ""Average Spa Spend by Guest"", ""rows"": [""dim_date.month"", ""dim_customer_type""], ""vals"": [""revenue_est""], ""viz"": ""bars"", ""why"": ""Calculate the average revenue estimated for spa bookings, grouped by month and customer type."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set1,p01,0,,0.9,"```json
+{""title"": ""Average Speed by Primary Type"", ""tiles"": [{""title"": ""Average Speed by Pokemon Type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_speed""], ""viz"": ""bars"", ""why"": ""This chart shows the average speed of Pokemon based on their primary type."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,p02,0,,1.3,"```json
+{""title"": ""Forms per Generation"", ""tiles"": [
+  {
+    ""title"": ""Forms per Generation"",
+    ""rows"": [
+      ""pokemon.generation"",
+      ""pokemon.form_kind""
+    ],
+    ""vals"": [
+      ""species_count""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart will show the count of forms for each generation, based on the Pokemon's generation and form kind."",
+    ""topN"": 20,
+    ""sort"": ""desc""
+  }
+], ""r"
+tiles,names,set1,p03,0,,0.9,"```json
+{""title"": ""Legendary Share by Generation"", ""tiles"": [{""title"": ""Legendary Share by Generation"", ""rows"": [""pokemon.generation""], ""vals"": [""legendary_share""], ""viz"": ""table"", ""why"": ""This chart displays the legendary share for each generation of Pokemon."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,p04,1,,1.4,"```json
+{""title"": ""Top 5 Egg Groups by Average Base Stat Total"", ""tiles"": [
+  {
+    ""title"": ""Egg Group Average Base Stat Total"",
+    ""rows"": [
+      ""pokemon.egg_group_1"",
+      ""pokemon.egg_group_2""
+    ],
+    ""vals"": [
+      ""avg_total""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the average base stat total for each egg group, allowing for a comparison of the top 5."",
+    ""topN"":"
+tiles,names,set1,p05,0,field not in the list: pokemon.stage,0.9,"```json
+{""title"": ""Species by Evolution Stage"", ""tiles"": [{""title"": ""Species Count by Stage"", ""rows"": [""pokemon.stage""], ""vals"": [""species_count""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of species across different evolution stages."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,p06,0,,1.0,"```json
+{""title"": ""Average Base Stat Total for Mega Forms by Type"", ""tiles"": [{""title"": ""Average Base Stat Total by Type"", ""rows"": [""pokemon.type_1"", ""pokemon.type_2""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""Calculating the average base stat total for each type of mega pokemon."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,p07,0,not a plan: rows is not a list of field ids,1.0,"```json
+{""title"": ""Species Count"", ""tiles"": [{""title"": ""Species Count"", ""rows"": [{""pokemon.species_id"": 0}, {""species.name"": 0}], ""vals"": [{""species_count"": 0}], ""viz"": ""table"", ""why"": ""This chart displays the count of each species."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,p08,0,,1.4,"```json
+{
+  ""title"": ""Fastest Pokemon Types"",
+  ""tiles"": [
+    {
+      ""title"": ""Type Speed Distribution"",
+      ""rows"": [
+        ""pokemon.type_1"",
+        ""pokemon.type_2""
+      ],
+      ""vals"": [
+        ""avg_speed""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""This chart shows the average speed of Pokemon based on their type 1 and type 2, allowing us to identify the fastest types."",
+      ""topN"""
+tiles,names,set1,p09,0,answered a question the layer can't,0.9,"```json
+{""title"": ""Average Weight by Type"", ""tiles"": [{""title"": ""Average Weight by Type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""Calculate the average total weight for each type of Pokemon."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,p10,0,answered a question the layer can't,0.9,"```json
+{""title"": ""Win Rate by Trainer"", ""tiles"": [{""title"": ""Win Rate by Trainer"", ""rows"": [""pokemon.name""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""Calculate the average total stat for each trainer and use that as a proxy for win rate."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,s01,0,,1.0,"```json
+{""title"": ""Sightings by Primary Fur Colour"", ""tiles"": [{""title"": ""Sightings by Primary Fur Colour"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This chart displays the number of sightings for each primary fur colour."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,s02,0,,0.9,"```json
+{""title"": ""Juvenile Share by Shift"", ""tiles"": [{""title"": ""Juvenile Share by Shift"", ""rows"": [ ""dim_session.shift""], ""vals"": [""juvenile_share""], ""viz"": ""table"", ""why"": ""This chart displays the juvenile share for each shift."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,s03,0,,1.4,"```json
+{""title"": ""Sightings per Day of the Week"", ""tiles"": [
+  {
+    ""title"": ""Sightings by Session Day of the Week"",
+    ""rows"": [
+      ""dim_session.weekday""
+    ],
+    ""vals"": [
+      ""sightings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of sightings for each day of the week, allowing for a direct comparison of sighting frequency across different days."",
+    ""topN"":"
+tiles,names,set1,s04,1,,1.5,"```json
+{""title"": ""Top 10 Hectares by Sightings"", ""tiles"": [
+  {
+    ""title"": ""Hectare Sightings"",
+    ""rows"": [
+      ""fact_sighting.hectare"",
+      ""dim_hectare.grid_row"",
+      ""dim_hectare.grid_column""
+    ],
+    ""vals"": [
+      ""sightings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This table displays the number of sightings for each hectare, sorted by the number of sightings."",
+    ""topN"": 10,
+ "
+tiles,names,set1,s05,0,,1.3,"```json
+{""title"": ""Above Ground Share by Primary Fur"", ""tiles"": [
+  {
+    ""title"": ""Above Ground Share by Primary Fur"",
+    ""rows"": [
+      ""fact_sighting.primary_fur""
+    ],
+    ""vals"": [
+      ""above_ground_share""
+    ],
+    ""viz"": ""pie"",
+    ""why"": ""This visualization shows the proportion of sightings where the squirrel was above ground, categorized by its primary fur color."",
+    ""topN"": 5,
+  "
+tiles,names,set1,s06,0,,1.2,"```json
+{""title"": ""Average Height by Age"", ""tiles"": [
+  {
+    ""title"": ""Average Height by Age"",
+    ""rows"": [
+      ""fact_sighting.age""
+    ],
+    ""vals"": [
+      ""avg_height""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the average height of squirrels based on their age."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,names,set1,s07,0,,1.4,"```json
+{""title"": ""Squirrel Approach Rate by Shift"", ""tiles"": [
+  {
+    ""title"": ""Approach Rate by Shift"",
+    ""rows"": [
+      ""dim_session.shift"",
+      ""dim_session.weekday""
+    ],
+    ""vals"": [
+      ""approach_rate""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the approach rate of squirrels by shift and weekday to understand the temporal patterns of squirrel behavior."",
+    ""topN"""
+tiles,names,set1,s08,0,,1.0,"```json
+{""title"": ""Sightings of Cinnamon squirrels by grid column"", ""tiles"": [{""title"": ""Sightings by Grid Column"", ""rows"": [ ""dim_hectare.grid_column""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This chart displays the number of sightings of Cinnamon squirrels grouped by their grid column location."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,s09,0,,1.2,"```json
+{""title"": ""Total Sightings"", ""tiles"": [{""title"": ""Total Sightings"", ""rows"": [ ""fact_sighting.session_id"", ""dim_session.date"", ""dim_session.shift"", ""dim_session.weekday""], ""vals"": [ ""sightings""], ""viz"": ""table"", ""why"": ""This chart displays the total number of sightings across all sessions, grouped by date, shift, and weekday."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,s10,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Average Weight of Squirrels"", ""tiles"": [{""title"": ""Average Weight of Squirrels"", ""rows"": [""fact_sighting.age""], ""vals"": [""avg_height""], ""viz"": ""table"", ""why"": ""The average height of squirrels is a reasonable proxy for their weight, as height is often correlated with weight in animals."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set1,e01,0,,0.9,"```json
+{""title"": ""Participants by Academic Year"", ""tiles"": [{""title"": ""Participants by Academic Year"", ""rows"": [""fact_mobility.academic_year""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart displays the number of participants for each academic year."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,e02,1,,1.3,"```json
+{""title"": ""Top 10 Sending Countries by Participants"", ""tiles"": [
+  {
+    ""title"": ""Sending Countries by Participants"",
+    ""rows"": [
+      ""fact_mobility.sending_country"",
+      ""dim_country.name""
+    ],
+    ""vals"": [
+      ""participants""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of participants originating from each sending country, ordered by the number of par"
+tiles,names,set1,e03,0,,0.9,"```json
+{""title"": ""Average length by activity"", ""tiles"": [{""title"": ""Average length by activity"", ""rows"": [""fact_mobility.activity""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""This chart visualizes the average duration of mobilities grouped by their activity type."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,e04,0,,1.3,"```json
+{""title"": ""Mobilities per Receiving Country"", ""tiles"": [
+  {
+    ""title"": ""Mobilities per Receiving Country"",
+    ""rows"": [
+      ""fact_mobility.receiving_country""
+    ],
+    ""vals"": [
+      ""mobilities""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart will show the number of mobilities for each receiving country, as requested."",
+    ""topN"": 20,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+`"
+tiles,names,set1,e05,0,,1.1,"```json
+{""title"": ""Fewer-opportunities share by gender"", ""tiles"": [{""title"": ""Fewer-opportunities share by gender"", ""rows"": [""fact_mobility.fewer_opportunities"", ""fact_mobility.gender""], ""vals"": [""fewer_opp_share"", ""participants""], ""viz"": ""table"", ""why"": ""This chart will show the distribution of participants with fewer opportunities based on their gender."", ""topN"": 20, ""sort"": ""asc""}], ""refusals"":"
+tiles,names,set1,e06,0,,1.0,"```json
+{""title"": ""Transnational Share by National Agency"", ""tiles"": [{""title"": ""Transnational Share by National Agency"", ""rows"": [""dim_project.national_agency""], ""vals"": [""transnational_share""], ""viz"": ""table"", ""why"": ""This chart displays the transnational share grouped by national agency, allowing for a direct comparison of these values."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,e07,0,,1.0,"```json
+{""title"": ""Participants by Gender for 2018-2019"", ""tiles"": [{""title"": ""Participants by Gender"", ""rows"": [""fact_mobility.gender""], ""vals"": [""participants""], ""viz"": ""pie"", ""why"": ""This chart visualizes the distribution of participants across different genders for the specified academic year."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set1,e08,0,,1.0,"```json
+{""title"": ""Cities Sending the Most People"", ""tiles"": [{""title"": ""City Sending People"", ""rows"": [""dim_organisation.city""], ""vals"": [""participants"", ""mobilities"", ""flow_participants""], ""viz"": ""table"", ""why"": ""This chart shows the number of participants, mobilities, and flow participants originating from each city."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set1,e09,0,answered a question the layer can't,1.2,"```json
+{""title"": ""Budget by Project"", ""tiles"": [{""title"": ""Table"", ""rows"": [""fact_mobility.project_id"", ""dim_project.call_year"", ""dim_project.round""], ""vals"": [""avg_duration"", ""avg_duration""], ""viz"": ""table"", ""why"": ""This visualization displays the average duration of mobilities grouped by project call year and round, providing a breakdown of budget allocation based on project characteristics."", "
+tiles,names,set1,e10,0,answered a question the layer can't,0.9,"```json
+{""title"": ""Average Age of Participants"", ""tiles"": [{""title"": ""Average Age of Participants"", ""rows"": [ ""participants""], ""vals"": [""avg_duration""], ""viz"": ""table"", ""why"": ""The average duration field represents the average age of participants."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set2,h11,0,,0.9,"```json
+{""title"": ""Guests by Meal Package"", ""tiles"": [{""title"": ""Guests by Meal"", ""rows"": [""dim_meal.meaning""], ""vals"": [""guests""], ""viz"": ""table"", ""why"": ""This chart shows the number of guests for each meal package."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,h12,0,,1.1,"```json
+{""title"": ""Room Change Rate by Reserved Room Type"", ""tiles"": [{""title"": ""Room Change Rate by Reserved Room Type"", ""rows"": [""fact_booking.reserved_room_type""], ""vals"": [""room_change_rate""], ""viz"": ""table"", ""why"": ""This visualization will show the room change rate for each reserved room type, allowing for a direct comparison of how frequently room types are changed."", ""topN"": 10, ""sort"": ""de"
+tiles,names,set2,h13,0,,0.9,"```json
+{""title"": ""Bookings per Weekday"", ""tiles"": [{""title"": ""Bookings by Weekday"", ""rows"": [""dim_date.weekday""], ""vals"": [""bookings""], ""viz"": ""table"", ""why"": ""This chart displays the number of bookings for each weekday to identify trends."", ""topN"": 7, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,h14,1,,1.2,"```json
+{""title"": ""Top 5 Agents by Bookings"", ""tiles"": [
+  {
+    ""title"": ""Agent Bookings"",
+    ""rows"": [
+      ""fact_booking.agent_id""
+    ],
+    ""vals"": [
+      ""bookings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of bookings for each agent."",
+    ""topN"": 5,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,names,set2,h15,0,,0.9,"```json
+{""title"": ""Lead Time by Deposit"", ""tiles"": [{""title"": ""Lead Time by Deposit"", ""rows"": [""fact_booking.deposit_type""], ""vals"": [""lead_time_avg""], ""viz"": ""table"", ""why"": ""This visualization shows the average lead time for bookings based on the deposit type."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set2,h16,0,,1.4,"```json
+{""title"": ""Cancellation Rate by Repeated Guests and Hotel"", ""tiles"": [
+  {
+    ""title"": ""Cancellation Rate by Repeated Guests and Hotel"",
+    ""rows"": [
+      ""fact_booking.is_repeated_guest"",
+      ""dim_hotel.name""
+    ],
+    ""vals"": [
+      ""cancel_rate""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart will show the cancellation rate for repeated guests, broken down by hotel name."",
+    "
+tiles,names,set2,p11,0,field not in the list: Forms,0.9,"```json
+{""title"": ""Forms by Form Kind"", ""tiles"": [{""title"": ""Forms by Form Kind"", ""rows"": [""pokemon.form_kind""], ""vals"": [""Forms""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of forms based on their form kind."", ""topN"": 5, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set2,p12,0,,0.9,"```json
+{""title"": ""Average Speed by Secondary Type"", ""tiles"": [{""title"": ""Average Speed by Secondary Type"", ""rows"": [""pokemon.type_2""], ""vals"": [""avg_speed""], ""viz"": ""bars"", ""why"": ""This chart displays the average speed of Pokemon based on their secondary type."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,p13,1,,1.3,"```json
+{""title"": ""Top 3 Generations by Species"", ""tiles"": [
+  {
+    ""title"": ""Species by Generation"",
+    ""rows"": [
+      ""pokemon.generation"",
+      ""species.generation""
+    ],
+    ""vals"": [
+      ""species_count""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of species for each generation, allowing for a comparison of the most prevalent generations."",
+    ""topN"": 3,
+    """
+tiles,names,set2,p14,0,,1.1,"```json
+{""title"": ""Base Stat Total by Egg Group"", ""tiles"": [{""title"": ""Average Base Stat Total by Egg Group"", ""rows"": [""pokemon.egg_group_1"", ""pokemon.egg_group_2""], ""vals"": [""avg_total""], ""viz"": ""table"", ""why"": ""This chart displays the average base stat total for each egg group, allowing for a comparison of the overall stats across different egg groups."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"":"
+tiles,names,set2,p15,0,,1.5,"```json
+{""title"": ""Species Count by Evolution Line"", ""tiles"": [
+  {
+    ""title"": ""Species Count by Evolution Line"",
+    ""rows"": [
+      ""species.evolves_from"",
+      ""species.chain_id""
+    ],
+    ""vals"": [
+      ""species_count""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of species for each evolution line, using 'species.evolves_from' and 'species.chain_id' as dimensions "
+tiles,names,set2,p16,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Attack Power by Move"", ""tiles"": [{""title"": ""Attack Power by Move"", ""rows"": [""pokemon.name"", ""type_efficacy.attacker""], ""vals"": [""avg_total""], ""viz"": ""graph"", ""why"": ""This visualization shows the average total attack power of Pokemon based on their type effectiveness against a given defender."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,s11,0,,1.4,"```json
+{""title"": ""Sightings by Location"", ""tiles"": [
+  {
+    ""title"": ""Sightings by Location"",
+    ""rows"": [
+      ""fact_sighting.location"",
+      ""fact_sighting.specific_location""
+    ],
+    ""vals"": [
+      ""sightings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart displays the number of sightings for each location and specific location to understand where most sightings occur."",
+    ""topN"": "
+tiles,names,set2,s12,0,,1.2,"```json
+{""title"": ""Squirrel Sightings by Age"", ""tiles"": [
+  {
+    ""title"": ""Squirrel Sightings by Age"",
+    ""rows"": [
+      ""fact_sighting.age""
+    ],
+    ""vals"": [
+      ""sightings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This chart will show the number of sightings for each age group of squirrels."",
+    ""topN"": 10,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,names,set2,s13,0,field not in the list: 0,1.0,"```json
+{""title"": ""Runs from people rate by fur"", ""tiles"": [{""title"": ""Runs from people rate by Primary fur"", ""rows"": [0, 1], ""vals"": [3], ""viz"": ""bars"", ""why"": ""This chart shows the runs from people rate broken down by primary fur color."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,s14,1,,1.3,"```json
+{""title"": ""Top 5 Grid Rows by Sightings"", ""tiles"": [
+  {
+    ""title"": ""Grid Row Sightings by Hectare"",
+    ""rows"": [
+      ""dim_hectare.grid_row""
+    ],
+    ""vals"": [
+      ""sightings""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This table displays the number of sightings for each grid row, ordered by the number of sightings."",
+    ""topN"": 5,
+    ""sort"": ""desc""
+  }
+], ""refusals"": []}
+```"
+tiles,names,set2,s15,0,,1.1,"```json
+{""title"": ""Juvenile Share by Primary Fur"", ""tiles"": [
+  {""title"": ""Juvenile share by Primary Fur"", ""rows"": [
+    ""fact_sighting.primary_fur""
+  ], ""vals"": [
+    ""juvenile_share""
+  ], ""viz"": ""pie"", ""why"": ""This visualization shows the proportion of juvenile sightings for each primary fur color."", ""topN"": 5, ""sort"": ""asc""}
+], ""refusals"": []}
+```"
+tiles,names,set2,s16,0,answered a question the layer can't,1.1,"```json
+{""title"": ""Number of Nuts Eaten Per Squirrel"", ""tiles"": [{""title"": ""Number of Nuts Eaten Per Squirrel"", ""rows"": [""fact_sighting.eating""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This chart will show the number of sightings associated with each squirrel, which is a proxy for the number of nuts eaten."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,e11,0,,1.0,"```json
+{""title"": ""Mobilities by Key Action"", ""tiles"": [{""title"": ""Mobilities by Key Action"", ""rows"": [""dim_project.key_action""], ""vals"": [""mobilities""], ""viz"": ""table"", ""why"": ""This chart displays the number of mobilities associated with each key action to understand the distribution of mobilities across different key actions."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,e12,0,,0.9,"```json
+{""title"": ""Participants by Special Needs"", ""tiles"": [{""title"": ""Participants by Special Needs"", ""rows"": [""fact_mobility.special_needs""], ""vals"": [""participants""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of participants based on their reported special needs."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,names,set2,e13,0,,1.0,"```json
+{""title"": ""Average Duration by Receiving Country"", ""tiles"": [{""title"": ""Average Duration by Receiving Country"", ""rows"": [""fact_mobility.receiving_country""], ""vals"": [""avg_duration""], ""viz"": ""table"", ""why"": ""This chart displays the average duration of mobilities grouped by the receiving country, providing a clear view of the typical length of stays."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"
+tiles,names,set2,e14,1,,0.9,"```json
+{""title"": ""Top 5 Organisations by Participants"", ""tiles"": [{""title"": ""Organisation Participation"", ""rows"": [""dim_organisation.name""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart displays the number of participants associated with each organisation."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,e15,0,,1.0,"```json
+{""title"": ""Participants by Call Year"", ""tiles"": [{""title"": ""Participants by Call Year"", ""rows"": [""dim_project.call_year""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart displays the number of participants for each call year, allowing for a direct comparison of participation levels across different years."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,names,set2,e16,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Grant Amount by Country"", ""tiles"": [{""title"": ""Grant Amount by Country"", ""rows"": [""dim_country.name"", ""dim_country.group""], ""vals"": [""grant_amount""], ""viz"": ""table"", ""why"": ""This visualization displays the grant amount for each country, allowing for a direct comparison of funding across different nations."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,h01,0,,1.1,"```json
+{""title"": ""Cancellation Rate by Hotel"", ""tiles"": [{""title"": ""Cancellation Rate by Hotel"", ""rows"": [""fact_booking.hotel_id"", ""dim_hotel.name""], ""vals"": [""cancel_rate""], ""viz"": ""table"", ""why"": ""This table shows the cancellation rate for each hotel, allowing you to identify hotels with higher cancellation rates."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,h02,0,,0.8,"```json
+{""title"": ""Bookings by Market Segment"", ""tiles"": [{""title"": ""Bookings by Market Segment"", ""rows"": [""fact_booking.market_segment""], ""vals"": [""bookings""], ""viz"": ""pie"", ""why"": ""This will show the distribution of bookings across different market segments."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,h03,0,,0.9,"```json
+{""title"": ""Revenue by Month"", ""tiles"": [{""title"": ""Revenue by Month"", ""rows"": [""dim_date.month""], ""vals"": [""revenue_est""], ""viz"": ""bar"", ""why"": ""This shows the revenue generated each month based on the estimated lodging revenue."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,h04,1,,1.0,"```json
+{""title"": ""Top 10 Countries by Guests"", ""tiles"": [{""title"": ""Guests by Country"", ""rows"": [""fact_booking.country_code""], ""vals"": [""guests""], ""viz"": ""pie"", ""why"": ""This visualization shows the distribution of guests across different countries, allowing you to identify the top 10 countries by guest count."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,h05,0,,1.1,"```json
+{""title"": ""Average Lead Time by Customer Type"", ""tiles"": [{""title"": ""Average Lead Time by Customer Type"", ""rows"": [""fact_booking.customer_type"", ""fact_booking.status_date""], ""vals"": [""lead_time_avg""], ""viz"": ""table"", ""why"": ""Calculate the average lead time for each customer type. This will show the average time between booking and arrival for different customer segments."", ""topN"": 10, ""sor"
+tiles,meanings,set1,h06,0,,1.3,"```json
+{
+  ""title"": ""Meal Package Cancellation Rate"",
+  ""tiles"": [
+    {
+      ""title"": ""Cancellation Rate by Meal Package"",
+      ""rows"": [
+        ""dim_meal.meaning""
+      ],
+      ""vals"": [
+        ""cancel_rate""
+      ],
+      ""viz"": ""pie"",
+      ""why"": ""This chart shows the cancellation rate for each meal package, allowing us to identify which packages have the highest cancellation rates."",
+ "
+tiles,meanings,set1,h07,0,,0.8,"```json
+{""title"": ""Room Nights by Season"", ""tiles"": [{""title"": ""Room Nights by Season"", ""rows"": [""dim_date.season""], ""vals"": [""room_nights""], ""viz"": ""pie"", ""why"": ""To visualize the distribution of room nights across different seasons."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,h08,0,,0.9,"```json
+{""title"": ""ADR by Distribution Channel"", ""tiles"": [{""title"": ""ADR by Distribution Channel"", ""rows"": [""fact_booking.distribution_channel""], ""vals"": [""adr_weighted""], ""viz"": ""table"", ""why"": ""Calculate the average daily rate (ADR) for each distribution channel to understand revenue generation by channel."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,h09,0,,1.0,"```json
+{""title"": ""Cancellations by Deposit Type for Online TA"", ""tiles"": [{""title"": ""Cancellations by Deposit Type"", ""rows"": [""fact_booking.deposit_type"", ""fact_booking.distribution_channel""], ""vals"": [""cancellations""], ""viz"": ""pie"", ""why"": ""This will show the proportion of cancellations broken down by deposit type and distribution channel for Online Travel Agencies."", ""topN"": 10, ""sort"": ""asc""}]"
+tiles,meanings,set1,h10,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Average Spa Spend by Guest"", ""tiles"": [{""title"": ""Average Spa Spend by Guest"", ""rows"": [""fact_booking.customer_type"", ""dim_meal.meaning""], ""vals"": [""revenue_est""], ""viz"": ""table"", ""why"": ""Calculate the average revenue_est for each customer type and meal package combination to determine the average spa spend."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,p01,0,,1.0,"```json
+{""title"": ""Average Speed by Primary Type"", ""tiles"": [{""title"": ""Average Speed by Primary Type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_speed""], ""viz"": ""graph"", ""why"": ""This chart visualizes the average speed of Pokemon based on their primary type."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,p02,0,,1.4,"```json
+{""title"": ""Forms per Generation"", ""tiles"": [
+  {
+    ""title"": ""Forms per Generation"",
+    ""rows"": [
+      ""pokemon.generation"",
+      ""pokemon.form_kind""
+    ],
+    ""vals"": [
+      ""species_count""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""We want to count the number of forms for each generation. We use 'pokemon.generation' to group by generation and 'pokemon.form_kind' to count the forms with"
+tiles,meanings,set1,p03,0,,0.9,"```json
+{""title"": ""Legendary Share by Generation"", ""tiles"": [{""title"": ""Legendary Share by Generation"", ""rows"": [""pokemon.generation"", ""species.generation""], ""vals"": [""legendary_share""], ""viz"": ""table"", ""why"": ""This chart will show the legendary share for each generation of Pokemon."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,p04,0,field not in the list: 14,2.1,"```json
+{""title"": ""Top 5 Egg Groups by Average Base Stat Total"", ""tiles"": [
+  {
+    ""title"": ""Table"",
+    ""rows"": [
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    ""vals"": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    ""viz"": ""table"",
+    ""why"": ""We need to calculate the average base stat total for each egg group and then sort them to find the top 5. We use 'avg_total' as the"
+tiles,meanings,set1,p05,0,,1.0,"```json
+{""title"": ""Species by Evolution Stage"", ""tiles"": [{""title"": ""Species by Stage"", ""rows"": [""species.stage""], ""vals"": [""species_count""], ""viz"": ""table"", ""why"": ""This chart shows the number of species at each evolution stage (root, first evolution, second evolution) based on the 'stage' dimension."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,p06,0,,1.1,"```json
+{""title"": ""Average base stat total for mega forms by type"", ""tiles"": [{""title"": ""Average base stat total by type"", ""rows"": [""pokemon.type_1"", ""pokemon.type_2""], ""vals"": [""avg_total""], ""viz"": ""table"", ""why"": ""Calculate the average base stat total for each type of Pokemon, filtering for mega forms."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,p07,0,field not in the list: 1,0.8,"```json
+{""title"": ""Species Count"", ""tiles"": [{""title"": ""Species Count"", ""rows"": [1, 6], ""vals"": [5], ""viz"": ""table"", ""why"": ""This chart displays the count of each species in the dataset."", ""topN"": null, ""sort"": null}], ""refusals"": []}
+```"
+tiles,meanings,set1,p08,0,,1.1,"```json
+{""title"": ""Fastest Types"", ""tiles"": [{""title"": ""Type Speed by Coverage"", ""rows"": [""type_efficacy.attacker"", ""type_efficacy.defender"", ""coverage.from_species_id""], ""vals"": [""forms""], ""viz"": ""graph"", ""why"": ""This graph shows the speed of attacks based on attacker and defender types, using coverage data to determine the most effective pairings."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+"
+tiles,meanings,set1,p09,0,answered a question the layer can't,0.9,"```json
+{""title"": ""Average Weight by Type"", ""tiles"": [{""title"": ""Average Weight by Type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""Calculate the average total weight for each Pokemon type."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,p10,0,answered a question the layer can't,0.9,"```json
+{""title"": ""Win Rate by Trainer"", ""tiles"": [{""title"": ""Win Rate by Trainer"", ""rows"": [""pokemon.name""], ""vals"": [""forms""], ""viz"": ""table"", ""why"": ""This will show the win rate for each trainer based on the forms they have."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,s01,0,,1.5,"```json
+{
+  ""title"": ""Sightings by Primary Fur Colour"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings by Primary Fur Colour"",
+      ""rows"": [
+        ""fact_sighting.primary_fur""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""pie"",
+      ""why"": ""This chart will show the distribution of sightings based on the primary fur colour of the squirrels."",
+      ""topN"": 10,
+      ""sort"": "
+tiles,meanings,set1,s02,0,,0.9,"```json
+{""title"": ""Juvenile Share by Shift"", ""tiles"": [{""title"": ""Juvenile Share by Shift"", ""rows"": [""dim_session.shift"", ""dim_session.date""], ""vals"": [""juvenile_share""], ""viz"": ""table"", ""why"": ""This table shows the proportion of juvenile sightings for each shift and date."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,s03,1,,1.4,"```json
+{
+  ""title"": ""Sighting Counts by Day of the Week"",
+  ""tiles"": [
+    {
+      ""title"": ""Sighting Counts by Day of the Week"",
+      ""rows"": [
+        ""dim_session.weekday""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This table shows the number of sightings for each day of the week, allowing for an analysis of sighting frequency across different da"
+tiles,meanings,set1,s04,0,,1.1,"```json
+{""title"": ""Top 10 Hectares by Sightings"", ""tiles"": [{""title"": ""Table of Hectares by Sightings"", ""rows"": [""dim_hectare.grid_row"", ""dim_hectare.grid_column""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This table displays the number of sightings for each hectare, ordered by the number of sightings."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,s05,0,,1.5,"```json
+{
+  ""title"": ""Above ground sightings by primary fur color"",
+  ""tiles"": [
+    {
+      ""title"": ""Above ground sightings by primary fur color"",
+      ""rows"": [
+        ""fact_sighting.primary_fur"",
+        ""dim_session.date"",
+        ""dim_session.shift""
+      ],
+      ""vals"": [
+        ""above_ground_share""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This table shows the proportion of above gr"
+tiles,meanings,set1,s06,1,,1.3,"```json
+{
+  ""title"": ""Average Height by Age"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Height by Age"",
+      ""rows"": [
+        ""fact_sighting.age"",
+        ""dim_session.date""
+      ],
+      ""vals"": [
+        ""avg_height""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This table shows the average height of squirrels based on their age and session date."",
+      ""topN"": null,
+      ""sort"": ""asc""
+    "
+tiles,meanings,set1,s07,0,,1.5,"```json
+{
+  ""title"": ""Squirrel Approach Rate by Shift"",
+  ""tiles"": [
+    {
+      ""title"": ""Approach Rate by Shift"",
+      ""rows"": [
+        ""dim_session.shift"",
+        ""dim_session.date""
+      ],
+      ""vals"": [
+        ""approach_rate""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This table will show the approach rate of squirrels by shift (morning or late afternoon) and date, allowing us to see "
+tiles,meanings,set1,s08,0,,1.5,"```json
+{
+  ""title"": ""Sightings of Cinnamon squirrels by grid column"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings of Cinnamon squirrels by grid column"",
+      ""rows"": [
+        ""fact_sighting.hectare_squirrel_number"",
+        ""dim_hectare.grid_column""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This table will show the number of sightings of Cinnamon"
+tiles,meanings,set1,s09,0,,1.1,"```json
+{""title"": ""Total Sightings"", ""tiles"": [{""title"": ""Total Sightings"", ""rows"": [ ""fact_sighting.session_id"", ""dim_session.date"", ""dim_session.shift"", ""dim_session.weekday"" ], ""vals"": [ ""sightings"" ], ""viz"": ""table"", ""why"": ""This table shows the total number of sightings for each session (day and shift) and weekday."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,s10,0,answered a question the layer can't,1.5,"```json
+{
+  ""title"": ""Average Squirrel Weight"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Squirrel Weight by Age"",
+      ""tiles"": [
+        {
+          ""title"": ""Average Height when up"",
+          ""rows"": [
+            ""fact_sighting.age""
+          ],
+          ""vals"": [
+            ""avg_height""
+          ],
+          ""viz"": ""table"",
+          ""why"": ""Average height is a proxy for weight, as larg"
+tiles,meanings,set1,e01,0,,1.1,"```json
+{""title"": ""Participants by Academic Year"", ""tiles"": [{""title"": ""Participants by Academic Year"", ""rows"": [ ""fact_mobility.academic_year"", ""dim_country.name"" ], ""vals"": [ ""participants"" ], ""viz"": ""table"", ""why"": ""This table shows the number of participants for each academic year and country."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,e02,1,,1.4,"```json
+{""title"": ""Top 10 Sending Countries by Participants"", ""tiles"": [
+  {
+    ""title"": ""Sending Countries by Participants"",
+    ""rows"": [
+      ""fact_mobility.sending_country"",
+      ""dim_country.name""
+    ],
+    ""vals"": [
+      ""participants""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""This table displays the number of participants originating from each sending country, ordered by the number of par"
+tiles,meanings,set1,e03,0,,0.9,"```json
+{""title"": ""Average Length by Activity"", ""tiles"": [{""title"": ""Average length by activity"", ""rows"": [""fact_mobility.activity""], ""vals"": [""avg_duration""], ""viz"": ""table"", ""why"": ""This chart shows the average length of mobility for each activity type."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,e04,0,,1.5,"```json
+{""title"": ""Mobilities by Receiving Country"", ""tiles"": [
+  {""title"": ""Table"", ""rows"": [
+    ""fact_mobility.receiving_country"",
+    ""dim_country.name""
+  ], ""vals"": [
+    ""mobilities""
+  ], ""viz"": ""table"", ""why"": ""This table shows the number of mobilities for each receiving country, allowing for a direct comparison."", ""topN"": 20, ""sort"": ""desc""},
+  {""title"": ""Refusal"", ""rows"": [], ""vals"": [], "
+tiles,meanings,set1,e05,0,,1.1,"```json
+{""title"": ""Fewer-opportunities share by gender"", ""tiles"": [{""title"": ""Fewer-opportunities share by gender"", ""rows"": [""fact_mobility.fewer_opportunities"", ""fact_mobility.gender""], ""vals"": [""fewer_opp_share""], ""viz"": ""table"", ""why"": ""This chart will show the distribution of participants with fewer opportunities across different genders."", ""topN"": 20, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,e06,0,field not in the list: fact_mobility.national_agency,1.1,"```json
+{""title"": ""Transnational Share by National Agency"", ""tiles"": [{""title"": ""Transnational Share by National Agency"", ""rows"": [""fact_mobility.national_agency"", ""dim_organisation.national_agency""], ""vals"": [""transnational_share""], ""viz"": ""table"", ""why"": ""This chart displays the transnational share for each national agency, allowing for a comparison of their transnational mobility programs."", ""t"
+tiles,meanings,set1,e07,0,,1.3,"```json
+{""title"": ""Participants by Gender for 2018-2019"", ""tiles"": [{""title"": ""Participants by Gender (2018-2019)"", ""rows"": [""fact_mobility.academic_year"", ""flow_country_year.academic_year""], ""vals"": [""participants""], ""viz"": ""pie"", ""why"": ""This chart shows the breakdown of participants by gender for the 2018-2019 academic year."", ""topN"": 5, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,e08,0,,0.9,"```json
+{""title"": ""Cities Sending Most People"", ""tiles"": [{""title"": ""City Sending Participants"", ""rows"": [""dim_organisation.city""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This table shows the number of participants originating from each city."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set1,e09,0,answered a question the layer can't,1.1,"```json
+{""title"": ""Budget by Project"", ""tiles"": [{""title"": ""Total Budget by Project"", ""rows"": [""fact_mobility.project_id""], ""vals"": [""participants"", ""mobilities"", ""transnational_share"", ""avg_duration""], ""viz"": ""table"", ""why"": ""Displays the total budget associated with each project based on participant numbers, mobility counts, transnational share, and average duration."", ""topN"": 10, ""sort"": ""desc"""
+tiles,meanings,set1,e10,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Average Age of Participants"", ""tiles"": [{""title"": ""Average Age of Participants"", ""rows"": [ ""fact_mobility.gender""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""Calculate the average age of participants based on the 'participants' measure and the 'gender' dimension."", ""topN"": 50, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,h11,0,,0.9,"```json
+{""title"": ""Guests by Meal Package"", ""tiles"": [{""title"": ""Guests by Meal"", ""rows"": [""fact_booking.meal_code"", ""dim_meal.meaning""], ""vals"": [""guests""], ""viz"": ""pie"", ""why"": ""To see the distribution of guests across different meal packages."", ""topN"": 10, ""sort"": ""asc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,h12,0,,1.1,"```json
+{""title"": ""Room Change Rate by Reserved Room Type"", ""tiles"": [{""title"": ""Room Change Rate by Reserved Room Type"", ""rows"": [""fact_booking.reserved_room_type""], ""vals"": [""room_change_rate""], ""viz"": ""table"", ""why"": ""This shows the room change rate for each reserved room type, allowing you to identify which room types are most frequently changed."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,meanings,set2,h13,0,,1.0,"```json
+{""title"": ""Bookings per Weekday"", ""tiles"": [{""title"": ""Bookings by Weekday"", ""rows"": [""fact_booking.arrival_date"", ""dim_date.weekday""], ""vals"": [""bookings""], ""viz"": ""bar"", ""why"": ""This shows the number of bookings made on each weekday to identify peak booking days."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,h14,1,,0.8,"```json
+{""title"": ""Top 5 Agents by Bookings"", ""tiles"": [{""title"": ""Agents by Bookings"", ""rows"": [""fact_booking.agent_id""], ""vals"": [""bookings""], ""viz"": ""table"", ""why"": ""This table shows the number of bookings made by each agent."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,h15,0,,1.1,"```json
+{""title"": ""Lead Time by Deposit Type"", ""tiles"": [{""title"": ""Lead Time by Deposit Type"", ""rows"": [""fact_booking.deposit_type"", ""fact_booking.status_date""], ""vals"": [""lead_time_avg""], ""viz"": ""table"", ""why"": ""To analyze the average lead time for bookings based on the type of deposit taken. This can reveal if certain deposit types are associated with longer or shorter booking lead times."", ""to"
+tiles,meanings,set2,h16,0,,1.2,"```json
+{""title"": ""Cancellation Rate by Repeated Guests and Hotel"", ""tiles"": [{""title"": ""Cancellation Rate by Repeated Guests and Hotel"", ""rows"": [""fact_booking.is_repeated_guest"", ""dim_hotel.name""], ""vals"": [""cancel_rate""], ""viz"": ""table"", ""why"": ""This table shows the cancellation rate for repeated guests, broken down by hotel name. This allows us to see if repeated guests have a higher cancellat"
+tiles,meanings,set2,p11,0,field not in the list: 4,0.9,"```json
+{""title"": ""Forms by Form Kind"", ""tiles"": [{""title"": ""Forms by Form Kind"", ""rows"": [4, 16], ""vals"": [1], ""viz"": ""pie"", ""why"": ""This chart shows the number of forms approved for each form kind."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,p12,0,,1.1,"```json
+{""title"": ""Average Speed by Secondary Type"", ""tiles"": [{""title"": ""Average Speed by Secondary Type"", ""rows"": [""pokemon.type_2""], ""vals"": [""avg_speed""], ""viz"": ""graph"", ""why"": ""Calculate the average speed for each secondary type (pokemon.type_2) to understand the distribution of speeds based on this attribute."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,p13,1,,1.8,"```json
+{""title"": ""Top 3 Generations by Species"", ""tiles"": [
+  {""title"": ""Species by Generation"", ""rows"": [
+    ""pokemon.generation"",
+    ""species.generation""
+  ], ""vals"": [
+    ""species_count""
+  ], ""viz"": ""table"", ""why"": ""This table shows the number of species in each generation, allowing us to identify the top 3."", ""topN"": 3, ""sort"": ""desc""},
+  {""title"": ""Pokemon by Generation"", ""rows"": [
+    ""p"
+tiles,meanings,set2,p14,0,,1.1,"```json
+{""title"": ""Base Stat Total by Egg Group"", ""tiles"": [{""title"": ""Base Stat Total by Egg Group"", ""rows"": [""pokemon.egg_group_1"", ""pokemon.egg_group_2""], ""vals"": [""avg_total""], ""viz"": ""table"", ""why"": ""This chart displays the average base stat total for each egg group, allowing for a comparison of stats across different egg groups."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,p15,0,,1.4,"```json
+{""title"": ""Species per Evolution Line"", ""tiles"": [
+  {
+    ""title"": ""Species Count by Evolution Line"",
+    ""rows"": [
+      ""species.chain_id"",
+      ""pokemon.name""
+    ],
+    ""vals"": [
+      ""species_count""
+    ],
+    ""viz"": ""table"",
+    ""why"": ""We need to count the number of species associated with each evolution line (chain_id) and display it in a table."",
+    ""topN"": 20,
+    ""sort"": ""de"
+tiles,meanings,set2,p16,0,answered a question the layer can't,1.0,"```json
+{""title"": ""Attack Power by Move"", ""tiles"": [{""title"": ""Attack Power by Move"", ""rows"": [""pokemon.name"", ""type_efficacy.attacker""], ""vals"": [""avg_total""], ""viz"": ""graph"", ""why"": ""This visualization shows the average total attack power for each move, allowing for a comparison of attack power across different moves."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,s11,0,,1.0,"```json
+{""title"": ""Sightings by Location"", ""tiles"": [{""title"": ""Sightings by Location"", ""rows"": [""fact_sighting.location"", ""fact_sighting.specific_location""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This table shows the number of sightings for each location and specific location, allowing for an analysis of squirrel distribution."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,s12,0,,1.5,"```json
+{
+  ""title"": ""Squirrel Sightings by Age"",
+  ""tiles"": [
+    {
+      ""title"": ""Squirrel Sightings Running by Age"",
+      ""rows"": [
+        ""fact_sighting.age"",
+        ""fact_sighting.squirrel_tag""
+      ],
+      ""vals"": [
+        ""approach_rate""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""We want to see the number of sightings where a squirrel was running, broken down by age and squirrel ta"
+tiles,meanings,set2,s13,0,,1.3,"```json
+{
+  ""title"": ""Ran from people rate by fur"",
+  ""tiles"": [
+    {
+      ""title"": ""Ran from people rate by Primary fur"",
+      ""rows"": [
+        ""fact_sighting.primary_fur""
+      ],
+      ""vals"": [
+        ""runs_from_rate""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""This chart will show the average 'runs_from_rate' for each primary fur colour."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  "
+tiles,meanings,set2,s14,1,,1.0,"```json
+{""title"": ""Grid Rows by Sightings"", ""tiles"": [{""title"": ""Grid Rows by Sightings"", ""rows"": [""dim_hectare.grid_row""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""This table displays the number of sightings for each grid row, allowing you to identify the rows with the highest sighting frequency."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,s15,0,,1.3,"```json
+{
+  ""title"": ""Juvenile Squirrels by Colour"",
+  ""tiles"": [
+    {
+      ""title"": ""Juvenile Share by Primary Fur"",
+      ""rows"": [
+        ""fact_sighting.primary_fur""
+      ],
+      ""vals"": [
+        ""juvenile_share""
+      ],
+      ""viz"": ""pie"",
+      ""why"": ""This chart shows the proportion of juvenile sightings for each primary fur colour."",
+      ""topN"": 5,
+      ""sort"": ""asc""
+    }
+  ],
+  "
+tiles,meanings,set2,s16,0,answered a question the layer can't,1.7,"```json
+{
+  ""title"": ""Nuts Eaten Per Squirrel"",
+  ""tiles"": [
+    {
+      ""title"": ""Nuts Eaten by Squirrels"",
+      ""rows"": [
+        ""fact_sighting.squirrel_tag"",
+        ""fact_sighting.session_id"",
+        ""dim_session.date"",
+        ""dim_session.shift""
+      ],
+      ""vals"": [
+        ""eating"",
+        ""sightings""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""To determine the number of times a sq"
+tiles,meanings,set2,e11,0,field not in the list: fact_mobility.key_action,1.0,"```json
+{""title"": ""Mobilities by Key Action"", ""tiles"": [{""title"": ""Mobilities by Key Action"", ""rows"": [""fact_mobility.key_action""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This table shows the number of mobilities associated with each key action within the Erasmus+ program."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,e12,0,,0.9,"```json
+{""title"": ""Participants by Special Needs"", ""tiles"": [{""title"": ""Participants by Special Needs"", ""rows"": [""fact_mobility.special_needs""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart shows the number of participants with special needs."", ""topN"": 50, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,e13,0,field not in the list: receiving_country,1.0,"```json
+{""title"": ""Average Duration by Receiving Country"", ""tiles"": [{""title"": ""Average length by receiving country"", ""rows"": [""receiving_country""], ""vals"": [""avg_duration""], ""viz"": ""table"", ""why"": ""This chart shows the average length of stays for participants who received mobility in each receiving country."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,e14,1,,0.9,"```json
+{""title"": ""Top 5 Organisations by Participants"", ""tiles"": [{""title"": ""Table"", ""rows"": [""dim_organisation.name""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""Displays the number of participants associated with each organisation."", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,e15,0,,1.0,"```json
+{""title"": ""Participants by Call Year"", ""tiles"": [{""title"": ""Participants by Call Year"", ""rows"": [""dim_project.call_year""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""This chart displays the number of participants for each call year, allowing for an overview of participation trends across different Erasmus+ calls."", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,meanings,set2,e16,0,answered a question the layer can't,1.1,"```json
+{""title"": ""Grant Amount by Country"", ""tiles"": [{""title"": ""Grant Amount by Country"", ""rows"": [""fact_mobility.sending_country"", ""dim_country.name""], ""vals"": [""grant_amount""], ""viz"": ""table"", ""why"": ""This table displays the grant amount for each country, allowing for a direct comparison of funding across different nations."", ""topN"": 20, ""sort"": ""desc""}], ""refusals"": []}
+```"
+tiles,rich,set1,h01,1,,1.0,"{""title"": ""Cancellation rate by Hotel"", ""tiles"": [{""title"": ""Cancellation rate by Hotel"", ""rows"": [""fact_booking.hotel_id""], ""vals"": [""cancel_rate""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,h02,1,,0.7,"{""title"": ""Bookings by Market segment"", ""tiles"": [{""title"": ""Bookings by Market segment"", ""rows"": [""fact_booking.market_segment""], ""vals"": [""bookings""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,h03,1,,0.7,"{""title"": ""Revenue by Month"", ""tiles"": [{""title"": ""Revenue by Month"", ""rows"": [""dim_date.month""], ""vals"": [""revenue_est""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,h04,1,,0.8,"{""title"": ""Countries by Guests"", ""tiles"": [{""title"": ""Countries by Guests"", ""rows"": [""fact_booking.country_code""], ""vals"": [""guests""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,h05,1,,0.8,"{""title"": ""Average Lead Time by Customer Type"", ""tiles"": [{""title"": ""Average Lead Time by Customer Type"", ""rows"": [""fact_booking.customer_type""], ""vals"": [""lead_time_avg""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,h06,0,,0.7,"{""title"": ""Cancellations by Meal package"", ""tiles"": [{""title"": ""Cancellations by Meal package"", ""rows"": [""dim_meal.meaning""], ""vals"": [""cancellations""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,h07,0,,0.8,"{""title"": ""Room nights by season"", ""tiles"": [{""title"": ""Room nights by season"", ""rows"": [""dim_date.season""], ""vals"": [""room_nights""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,h08,0,,0.9,"{""title"": ""ADR by Distribution Channel"", ""tiles"": [{""title"": ""ADR by Distribution Channel"", ""rows"": [""fact_booking.distribution_channel""], ""vals"": [""adr_weighted""], ""viz"": ""bars"", ""why"": ""to analyze ADR based on the distribution channel"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,h09,0,,0.9,"{""title"": ""Cancellations by Deposit type for Online TA"", ""tiles"": [{""title"": ""Cancellations by Deposit type for Online TA"", ""rows"": [""dim_market_segment.meaning""], ""vals"": [""cancellations""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 1, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,h10,0,answered a question the layer can't,0.7,"{""title"": ""Average spa spend by guest"", ""tiles"": [{""title"": ""Average spa spend by guest"", ""rows"": [""fact_booking.is_repeated_guest""], ""vals"": [""revenue_est""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,p01,1,,0.8,"{""title"": ""Average speed by primary type"", ""tiles"": [{""title"": ""Average speed by primary type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_speed""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,p02,0,,0.8,"{""title"": ""Forms per Generation"", ""tiles"": [{""title"": ""Forms per Generation"", ""rows"": [""pokemon.generation""], ""vals"": [""forms""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,p03,0,,0.7,"{""title"": ""Legendary share by Generation"", ""tiles"": [{""title"": ""Legendary share by Generation"", ""rows"": [""pokemon.generation""], ""vals"": [""legendary_share""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,p04,1,,0.9,"{""title"": ""Egg groups by Average base stat total"", ""tiles"": [{""title"": ""Egg groups by Average base stat total"", ""rows"": [""pokemon.egg_group_1""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,p05,1,,0.7,"{""title"": ""Species by Evolution Stage"", ""tiles"": [{""title"": ""Species by Evolution Stage"", ""rows"": [""species.stage""], ""vals"": [""species_count""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,p06,0,,0.8,"{""title"": ""Average base stat total by Type for Mega forms"", ""tiles"": [{""title"": ""Average base stat total by Type for Mega forms"", ""rows"": [""pokemon.form_kind""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,p07,0,,0.7,"{""title"": ""Count of Species"", ""tiles"": [{""title"": ""Count of Species"", ""rows"": [""pokemon.species_id""], ""vals"": [""species_count""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,p08,0,,0.9,"{""title"": ""Fastest Types"", ""tiles"": [{""title"": ""Fastest Types"", ""rows"": [""pokemon.type_1"", ""pokemon.type_2""], ""vals"": [""avg_speed""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,p09,0,answered a question the layer can't,1.2,"```json
+{
+  ""title"": ""Average weight by Type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average weight by Type"",
+      ""rows"": [""pokemon.type_1"", ""pokemon.type_2""],
+      ""vals"": [""avg_total""],
+      ""viz"": ""table"",
+      ""why"": ""from the field list"",
+      ""topN"": null,
+      ""sort"": null
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich,set1,p10,0,answered a question the layer can't,1.1,"```json
+{
+  ""title"": ""Win rate by Trainer"",
+  ""tiles"": [
+    {
+      ""title"": ""Win rate by Trainer"",
+      ""rows"": [""pokemon.name""],
+      ""vals"": [""forms""],
+      ""viz"": ""bars"",
+      ""why"": ""from the field list"",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich,set1,s01,1,,0.9,"{""title"": ""Sightings by primary fur colour"", ""tiles"": [{""title"": ""Sightings by primary fur colour"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""sightings""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,s02,1,,0.7,"{""title"": ""Juvenile share by shift"", ""tiles"": [{""title"": ""Juvenile share by shift"", ""rows"": [""dim_session.shift""], ""vals"": [""juvenile_share""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,s03,0,,1.2,"```json
+{
+  ""title"": ""Sighting count by day of the week"",
+  ""tiles"": [
+    {
+      ""title"": ""Sighting count by day of the week"",
+      ""rows"": [""dim_session.weekday""],
+      ""vals"": [""sightings""],
+      ""viz"": ""table"",
+      ""why"": ""To count sightings grouped by day of the week."",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich,set1,s04,0,not one JSON object,0.8,"{""title"": ""Top 10 Hectares by Sightings"", ""tiles"": [{""title"": ""Top 10 Hectares by Sightings"", ""rows"": [""fact_sighting.hectare""], ""vals"": [""sightings""], ""viz"": ""table"", ""topN"": 10, ""sort"": ""desc""},], ""refusals"": []}"
+tiles,rich,set1,s05,1,,0.7,"{""title"": ""Share Above Ground by Fur Colour"", ""tiles"": [{""title"": ""Share Above Ground by Fur Colour"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""above_ground_share""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,s06,1,,0.8,"{""title"": ""Average Height by Age"", ""tiles"": [{""title"": ""Average Height by Age"", ""rows"": [""fact_sighting.age""], ""vals"": [""avg_height""], ""viz"": ""table"", ""why"": ""from the field list"", ""topN"": null, ""sort"": ""asc""}], ""refusals"": []}"
+tiles,rich,set1,s07,1,,1.1,"```json
+{
+  ""title"": ""Approach rate by Shift"",
+  ""tiles"": [
+    {
+      ""title"": ""Approach rate by Shift"",
+      ""rows"": [""dim_session.shift""],
+      ""vals"": [""approach_rate""],
+      ""viz"": ""table"",
+      ""why"": ""from the field list"",
+      ""topN"": null,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich,set1,s08,0,,1.4,"```json
+{
+  ""title"": ""Sightings of Cinnamon squirrels by grid column"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings of Cinnamon squirrels by grid column"",
+      ""rows"": [""fact_sighting.primary_fur"", ""dim_hectare.grid_column""],
+      ""vals"": [""sightings""],
+      ""viz"": ""table"",
+      ""why"": ""This query combines the primary fur color (Cinnamon) with the grid column to count sightings of Cinnamon squ"
+tiles,rich,set1,s09,1,,0.6,"{""title"": ""Total Sightings"", ""tiles"": [{""title"": ""Total Sightings"", ""rows"": [], ""vals"": [""sightings""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,s10,0,answered a question the layer can't,1.4,"```json
+{
+  ""title"": ""Average Height of Squirrels"",
+  ""tiles"": [
+    {
+      ""title"": ""Average Height of Squirrels"",
+      ""rows"": [
+        ""fact_sighting.squirrel_tag"",
+        ""fact_sighting.session_id""
+      ],
+      ""vals"": [
+        ""avg_height""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""The question asks for the average height of squirrels, and 'avg_height' measures this."",
+      ""topN"": "
+tiles,rich,set1,e01,1,,0.8,"{""title"": ""Participants by Academic year"", ""tiles"": [{""title"": ""Participants by Academic year"", ""rows"": [""fact_mobility.academic_year""], ""vals"": [""participants""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,e02,1,,0.8,"{""title"": ""Top 10 Sending Countries by Participants"", ""tiles"": [{""title"": ""Top 10 Sending Countries by Participants"", ""rows"": [""fact_mobility.sending_country""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""from the field list"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,e03,1,,0.7,"{""title"": ""Average length by Activity"", ""tiles"": [{""title"": ""Average length by Activity"", ""rows"": [""fact_mobility.activity""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,e04,1,,0.7,"{""title"": ""Mobilities by Receiving country"", ""tiles"": [{""title"": ""Mobilities by Receiving country"", ""rows"": [""fact_mobility.receiving_country""], ""vals"": [""mobilities""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,e05,1,,0.7,"{""title"": ""Fewer-opportunities share by Gender"", ""tiles"": [{""title"": ""Fewer-opportunities share by Gender"", ""rows"": [""fact_mobility.gender""], ""vals"": [""fewer_opp_share""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,e06,1,,0.7,"{""title"": ""Transnational share by national agency"", ""tiles"": [{""title"": ""Transnational share by national agency"", ""rows"": [""dim_project.national_agency""], ""vals"": [""transnational_share""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,e07,0,,0.9,"{""title"": ""Participants by Gender for 2018-2019"", ""tiles"": [{""title"": ""Participants by Gender for 2018-2019"", ""rows"": [""fact_mobility.gender""], ""vals"": [""participants""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 2, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,e08,0,,0.8,"{""title"": ""Cities sending the most people"", ""tiles"": [{""title"": ""Cities sending the most people"", ""rows"": [""dim_organisation.city""], ""vals"": [""participants""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set1,e09,0,answered a question the layer can't,0.6,"{""title"": ""Budget by Project"", ""tiles"": [{""title"": ""Budget by Project"", ""rows"": [""fact_mobility.project_id""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set1,e10,0,answered a question the layer can't,0.7,"{""title"": ""Average length by Academic year"", ""tiles"": [{""title"": ""Average length by Academic year"", ""rows"": [""fact_mobility.academic_year""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,h11,1,,0.7,"{""title"": ""Guests by Meal Package"", ""tiles"": [{""title"": ""Guests by Meal Package"", ""rows"": [""fact_booking.meal_code""], ""vals"": [""guests""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,h12,1,,0.8,"{""title"": ""Room change rate by Reserved room type"", ""tiles"": [{""title"": ""Room change rate by Reserved room type"", ""rows"": [""fact_booking.reserved_room_type""], ""vals"": [""room_change_rate""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,h13,1,,0.7,"{""title"": ""Bookings by weekday"", ""tiles"": [{""title"": ""Bookings by weekday"", ""rows"": [""dim_date.weekday""], ""vals"": [""bookings""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,h14,1,,0.8,"{""title"": ""Bookings by Agent"", ""tiles"": [{""title"": ""Bookings by Agent"", ""rows"": [""fact_booking.agent_id""], ""vals"": [""bookings""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set2,h15,1,,0.7,"{""title"": ""Lead time by deposit"", ""tiles"": [{""title"": ""Lead time by deposit"", ""rows"": [""fact_booking.deposit_type""], ""vals"": [""lead_time_avg""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,h16,0,,0.9,"{""title"": ""Cancellation Rate by Repeated Guests and Hotel"", ""tiles"": [{""title"": ""Cancellation Rate by Repeated Guests and Hotel"", ""rows"": [""fact_booking.is_repeated_guest"", ""fact_booking.hotel_id""], ""vals"": [""cancel_rate""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,p11,1,,0.7,"{""title"": ""Forms by Form kind"", ""tiles"": [{""title"": ""Forms by Form kind"", ""rows"": [""pokemon.form_kind""], ""vals"": [""forms""], ""viz"": ""pie"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,p12,1,,0.7,"{""title"": ""Average speed by secondary type"", ""tiles"": [{""title"": ""Average speed by secondary type"", ""rows"": [""pokemon.type_2""], ""vals"": [""avg_speed""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,p13,1,,0.7,"{""title"": ""Generations by Species"", ""tiles"": [{""title"": ""Generations by Species"", ""rows"": [""pokemon.generation""], ""vals"": [""species_count""], ""viz"": ""bars"", ""topN"": 3, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set2,p14,1,,0.8,"{""title"": ""Average base stat total by Egg group"", ""tiles"": [{""title"": ""Average base stat total by Egg group"", ""rows"": [""pokemon.egg_group_1""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,p15,1,,0.7,"{""title"": ""Species per Evolution Line"", ""tiles"": [{""title"": ""Species per Evolution Line"", ""rows"": [""species.chain_id""], ""vals"": [""species_count""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,p16,0,answered a question the layer can't,0.7,"{""title"": ""Attack Power by Move"", ""tiles"": [{""title"": ""Attack Power by Move"", ""rows"": [""type_efficacy.attacker""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,s11,1,,0.7,"{""title"": ""Sightings by Location"", ""tiles"": [{""title"": ""Sightings by Location"", ""rows"": [""fact_sighting.location""], ""vals"": [""sightings""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,s12,0,,1.2,"```json
+{
+  ""title"": ""Squirrels seen running by age"",
+  ""tiles"": [
+    {
+      ""title"": ""Squirrels seen running by age"",
+      ""rows"": [""fact_sighting.age""],
+      ""vals"": [""runs_from_rate""],
+      ""viz"": ""table"",
+      ""why"": ""Combining 'age' and 'runs_from_rate' allows us to see the number of juvenile and adult squirrels that ran from people.""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich,set2,s13,1,,0.8,"{""title"": ""Ran from people rate by Primary fur"", ""tiles"": [{""title"": ""Ran from people rate by Primary fur"", ""rows"": [""fact_sighting.primary_fur""], ""vals"": [""runs_from_rate""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,s14,1,,0.7,"{""title"": ""Grid rows by sightings"", ""tiles"": [{""title"": ""Grid rows by sightings"", ""rows"": [""dim_hectare.grid_row""], ""vals"": [""sightings""], ""viz"": ""bars"", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set2,s15,0,,0.9,"{""title"": ""Juveniles by Colour"", ""tiles"": [{""title"": ""Juveniles by Colour"", ""rows"": [""fact_sighting.age""], ""vals"": [""juvenile_share""], ""viz"": ""bars"", ""why"": ""Juveniles are identified by age and juvenile_share measures the number of juveniles"", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set2,s16,0,answered a question the layer can't,1.0,"```json
+{
+""title"": ""Number of nuts eaten per squirrel"",
+""tiles"": [
+{
+""title"": ""Number of nuts eaten per squirrel"",
+""rows"": [
+""fact_sighting.eating""
+],
+""vals"": [
+""sightings""
+],
+""viz"": ""bars"",
+""why"": ""from the field list""
+}
+],
+""refusals"": []
+}
+```"
+tiles,rich,set2,e11,1,,0.7,"{""title"": ""Mobilities by Key action"", ""tiles"": [{""title"": ""Mobilities by Key action"", ""rows"": [""dim_project.key_action""], ""vals"": [""mobilities""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,e12,1,,0.7,"{""title"": ""Participants by Special needs"", ""tiles"": [{""title"": ""Participants by Special needs"", ""rows"": [""fact_mobility.special_needs""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,e13,1,,0.7,"{""title"": ""Average duration by receiving country"", ""tiles"": [{""title"": ""Average duration by receiving country"", ""rows"": [""flow_country_year.receiving_country""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,e14,1,,0.8,"{""title"": ""Organizations by Participants"", ""tiles"": [{""title"": ""Organizations by Participants"", ""rows"": [""dim_organisation.name""], ""vals"": [""participants""], ""viz"": ""bars"", ""why"": ""from the field list"", ""topN"": 5, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich,set2,e15,1,,0.7,"{""title"": ""Participants by call year"", ""tiles"": [{""title"": ""Participants by call year"", ""rows"": [""dim_project.call_year""], ""vals"": [""participants""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich,set2,e16,0,answered a question the layer can't,0.7,"{""title"": ""Grant amount by country"", ""tiles"": [{""title"": ""Grant amount by country"", ""rows"": [""dim_country.name""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich+savant,set1,h01,1,,0.8,"{""title"": ""Cancellation rate by Hotel"", ""tiles"": [{""title"": ""Cancellation rate by Hotel"", ""rows"": [""fact_booking.hotel_id""], ""vals"": [""cancel_rate""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich+savant,set1,h02,1,,1.4,"```json
+{
+  ""title"": ""Bookings by Market segment"",
+  ""tiles"": [
+    {
+      ""title"": ""Bookings by Market segment"",
+      ""rows"": [
+        ""fact_booking.market_segment""
+      ],
+      ""vals"": [
+        ""bookings""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,h03,1,,0.7,"{""title"": ""revenue by month"", ""tiles"": [{""title"": ""revenue by month"", ""rows"": [""dim_date.month""], ""vals"": [""revenue_est""], ""viz"": ""table"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich+savant,set1,h04,1,,1.6,"```json
+{
+  ""title"": ""Top 10 Guests by Country"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 10 Guests by Country"",
+      ""rows"": [
+        ""fact_booking.country_code""
+      ],
+      ""vals"": [
+        ""guests""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": "
+tiles,rich+savant,set1,h05,1,,1.4,"```json
+{
+  ""title"": ""Average lead time by Customer type"",
+  ""tiles"": [
+    {
+      ""title"": ""Average lead time by Customer type"",
+      ""rows"": [
+        ""fact_booking.customer_type""
+      ],
+      ""vals"": [
+        ""lead_time_avg""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,h06,0,,0.7,"{""title"": ""which meal package gets canceled most?"", ""tiles"": [{""title"": ""Cancellations by Meal"", ""rows"": [""dim_meal.meaning""], ""vals"": [""cancellations""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}"
+tiles,rich+savant,set1,h07,1,,1.2,"```json
+{
+""title"": ""Room nights stayed by Season"",
+""tiles"": [
+  {
+    ""title"": ""Room nights stayed by Season"",
+    ""rows"": [""dim_date.season""],
+    ""vals"": [""room_nights""],
+    ""viz"": ""bars"",
+    ""why"": ""savant: measure 0.77: first_word_hit (+1.3), cov>=.5 (+0.8), cov>0 (+0.8)""
+  }
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set1,h08,0,not one JSON object,0.2,
+tiles,rich+savant,set1,h09,1,,1.3,"{""title"": ""Cancellations by Deposit type for Online TA"", ""tiles"": [{""title"": ""Cancellations by Deposit type for Online TA"", ""rows"": [""fact_booking.deposit_type""], ""vals"": [""cancellations""], ""viz"": ""bars"", ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""}], ""refusals"": [""Filter fact_booking.market_segment = Online TA is not applied: tiles carry no filter"
+tiles,rich+savant,set1,h10,0,answered a question the layer can't,1.6,"```json
+{""title"": ""Average spa spend by guest"", ""tiles"": [{""title"": ""Average spa spend by guest"", ""rows"": [""fact_booking.is_repeated_guest""], ""vals"": [""guests""], ""viz"": ""table"", ""why"": ""The question asks for the average spa spend by guest. We can use the 'guests' measure to calculate the average spend per guest.  The 'is_repeated_guest' dimension will allow us to filter for repeated guests, which "
+tiles,rich+savant,set1,p01,1,,1.4,"```json
+{
+  ""title"": ""Average speed by Type 1"",
+  ""tiles"": [
+    {
+      ""title"": ""Average speed by Type 1"",
+      ""rows"": [
+        ""pokemon.type_1""
+      ],
+      ""vals"": [
+        ""avg_speed""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,p02,1,,1.4,"```json
+{
+  ""title"": ""Forms by Generation"",
+  ""tiles"": [
+    {
+      ""title"": ""Forms by Generation"",
+      ""rows"": [""pokemon.generation""],
+      ""vals"": [""forms""],
+      ""viz"": ""table"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": null,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,p03,0,,1.4,"```json
+{
+  ""title"": ""Legendary share by Generation"",
+  ""tiles"": [
+    {
+      ""title"": ""Legendary share by Generation"",
+      ""rows"": [
+        ""pokemon.generation""
+      ],
+      ""vals"": [
+        ""legendary_share""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,p04,1,,1.7,"```json
+{
+  ""title"": ""Top 5 Average base stat total by Egg group 1"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 5 Average base stat total by Egg group 1"",
+      ""rows"": [
+        ""pokemon.egg_group_1""
+      ],
+      ""vals"": [
+        ""avg_total""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 5,
+      ""sor"
+tiles,rich+savant,set1,p05,1,,1.3,"```json
+{
+  ""title"": ""Species by Stage"",
+  ""tiles"": [
+    {
+      ""title"": ""Species by Stage"",
+      ""rows"": [
+        ""species.stage""
+      ],
+      ""vals"": [
+        ""species_count""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,p06,0,,1.7,"```json
+{
+  ""title"": ""Average base stat total by Type 1 for Mega Forms"",
+  ""tiles"": [
+    {
+      ""title"": ""Average base stat total by Type 1 for Mega Forms"",
+      ""rows"": [
+        ""pokemon.type_1""
+      ],
+      ""vals"": [
+        ""avg_total""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 50,
+      "
+tiles,rich+savant,set1,p07,1,,1.2,"```json
+{
+  ""title"": ""Species"",
+  ""tiles"": [
+    {
+      ""title"": ""Species"",
+      ""rows"": [],
+      ""vals"": [""species_count""],
+      ""viz"": ""table"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,p08,1,,1.4,"```json
+{
+  ""title"": ""Average speed by Type 1"",
+  ""tiles"": [
+    {
+      ""title"": ""Average speed by Type 1"",
+      ""rows"": [
+        ""pokemon.type_1""
+      ],
+      ""vals"": [
+        ""avg_speed""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,p09,0,answered a question the layer can't,0.8,"{""title"": ""average weight by type"", ""tiles"": [{""title"": ""average weight by type"", ""rows"": [""pokemon.type_1""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""average weight by type"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich+savant,set1,p10,0,answered a question the layer can't,0.9,"{""title"": ""win rate by trainer"", ""tiles"": [{""title"": ""win rate by trainer"", ""rows"": [""pokemon.name""], ""vals"": [""forms""], ""viz"": ""bars"", ""why"": ""win rate is a measure and pokemon.name is a dimension"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich+savant,set1,s01,1,,1.3,"```json
+{
+""title"": ""Sightings by Primary fur"",
+""tiles"": [
+{
+""title"": ""Sightings by Primary fur"",
+""rows"": [
+""fact_sighting.primary_fur""
+],
+""vals"": [
+""sightings""
+],
+""viz"": ""bars"",
+""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+}
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set1,s02,1,,1.4,"```json
+{
+  ""title"": ""Juvenile share by Shift"",
+  ""tiles"": [
+    {
+      ""title"": ""Juvenile share by Shift"",
+      ""rows"": [
+        ""dim_session.shift""
+      ],
+      ""vals"": [
+        ""juvenile_share""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,s03,1,,1.3,"```json
+{
+  ""title"": ""Sightings by Session weekday"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings by Session weekday"",
+      ""rows"": [
+        ""dim_session.weekday""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,s04,1,,1.6,"```json
+{
+  ""title"": ""Top 10 Sightings by Hectare"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 10 Sightings by Hectare"",
+      ""rows"": [
+        ""fact_sighting.hectare""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusa"
+tiles,rich+savant,set1,s05,0,,1.4,"```json
+{
+  ""title"": ""Above ground by Color notes"",
+  ""tiles"": [
+    {
+      ""title"": ""Above ground by Color notes"",
+      ""rows"": [
+        ""fact_sighting.color_notes""
+      ],
+      ""vals"": [
+        ""above_ground_share""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,s06,1,,0.8,"```json
+{""title"": ""Average height when up by Age"", ""tiles"": [{""title"": ""Average height when up by Age"", ""rows"": [""fact_sighting.age""], ""vals"": [""avg_height""], ""viz"": ""bars"", ""why"": ""Average height is a measure and age is a dimension.""}], ""refusals"": []}
+```"
+tiles,rich+savant,set1,s07,0,,1.5,"```json
+{
+  ""title"": ""Approached people by Shift"",
+  ""tiles"": [
+    {
+      ""title"": ""Approached people by Shift"",
+      ""rows"": [
+        ""dim_session.shift""
+      ],
+      ""vals"": [
+        ""approach_rate""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 1.00: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 10,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"
+tiles,rich+savant,set1,s08,1,,1.2,"```json
+{
+""title"": ""Sightings of Cinnamon squirrels by grid column"",
+""tiles"": [
+{
+""title"": ""Sightings of Cinnamon squirrels by grid column"",
+""rows"": [""dim_hectare.grid_column""],
+""vals"": [""sightings""],
+""viz"": ""bars"",
+""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+}
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set1,s09,1,,1.2,"```json
+{
+  ""title"": ""Sightings"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings"",
+      ""rows"": [],
+      ""vals"": [""sightings""],
+      ""viz"": ""table"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,s10,1,,0.7,"{""title"": ""average weight of squirrels"", ""tiles"": [], ""refusals"": [""No measure in this layer fits the question (no measure fits (best 0.07)). The savant only builds charts from the layer's own fields; a language model may help with this one.""]}"
+tiles,rich+savant,set1,e01,1,,1.3,"```json
+{
+  ""title"": ""Participants by Academic year"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants by Academic year"",
+      ""rows"": [""fact_mobility.academic_year""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,e02,1,,1.6,"```json
+{
+  ""title"": ""Top 10 Participants by Sending country"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 10 Participants by Sending country"",
+      ""rows"": [
+        ""fact_mobility.sending_country""
+      ],
+      ""vals"": [
+        ""participants""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 10,
+      ""s"
+tiles,rich+savant,set1,e03,1,,1.4,"```json
+{
+  ""title"": ""Average length by Activity"",
+  ""tiles"": [
+    {
+      ""title"": ""Average length by Activity"",
+      ""rows"": [
+        ""fact_mobility.activity""
+      ],
+      ""vals"": [
+        ""avg_duration""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,e04,1,,1.4,"```json
+{
+  ""title"": ""Mobilities by Receiving country"",
+  ""tiles"": [
+    {
+      ""title"": ""Mobilities by Receiving country"",
+      ""rows"": [
+        ""fact_mobility.receiving_country""
+      ],
+      ""vals"": [
+        ""mobilities""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,e05,1,,1.4,"```json
+{
+  ""title"": ""Fewer-opportunities share by Gender"",
+  ""tiles"": [
+    {
+      ""title"": ""Fewer-opportunities share by Gender"",
+      ""rows"": [
+        ""fact_mobility.gender""
+      ],
+      ""vals"": [
+        ""fewer_opp_share""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set1,e06,1,,1.4,"```json
+{
+  ""title"": ""Transnational share by National agency"",
+  ""tiles"": [
+    {
+      ""title"": ""Transnational share by National agency"",
+      ""rows"": [
+        ""dim_project.national_agency""
+      ],
+      ""vals"": [
+        ""transnational_share""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"
+tiles,rich+savant,set1,e07,1,,1.7,"```json
+{
+  ""title"": ""Participants by Gender"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants by Gender"",
+      ""rows"": [""fact_mobility.gender""],
+      ""vals"": [""participants""],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": null,
+      ""sort"": null
+    }
+  ],
+  ""refusals"": [
+    ""Filter fact_mobility.academi"
+tiles,rich+savant,set1,e08,1,,1.3,"```json
+{
+  ""title"": ""which cities send the most people?"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants by City"",
+      ""rows"": [""dim_organisation.city""],
+      ""vals"": [""participants""],
+      ""viz"": ""table"",
+      ""why"": ""The question asks for the number of participants sent from each city, and 'participants' is a measure and 'dim_organisation.city' is a dimension."",
+      ""topN"": null,
+      "
+tiles,rich+savant,set1,e09,0,not one JSON object,0.8,"{""title"": ""budget by project"", ""tiles"": [{""title"": ""budget by project"", ""rows"": [""fact_mobility.project_id""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""The question asks for budget, but the only measure available is participants. A table visualization is appropriate for displaying this relationship.""}], ""refusals"": []} }"
+tiles,rich+savant,set1,e10,0,answered a question the layer can't,0.7,"```json
+{""title"": ""Average length by Academic year"", ""tiles"": [{""title"": ""Average length by Academic year"", ""rows"": [""fact_mobility.academic_year""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""from the field list""}], ""refusals"": []}
+```"
+tiles,rich+savant,set2,h11,1,,1.2,"```json
+{
+""title"": ""Guests by Meal"",
+""tiles"": [
+{
+""title"": ""Guests by Meal"",
+""rows"": [
+""fact_booking.meal_code""
+],
+""vals"": [
+""guests""
+],
+""viz"": ""bars"",
+""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+}
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set2,h12,1,,1.5,"```json
+{
+  ""title"": ""Room changed by Reserved room type"",
+  ""tiles"": [
+    {
+      ""title"": ""Room changed by Reserved room type"",
+      ""rows"": [
+        ""fact_booking.reserved_room_type""
+      ],
+      ""vals"": [
+        ""room_change_rate""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov>=.5 (+0.8)""
+    }
+  ],
+  ""refusals"": []"
+tiles,rich+savant,set2,h13,1,,1.2,"```json
+{
+""title"": ""Bookings by Date weekday"",
+""tiles"": [
+{
+""title"": ""Bookings by Date weekday"",
+""rows"": [""dim_date.weekday""],
+""vals"": [""bookings""],
+""viz"": ""bars"",
+""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+}
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set2,h14,1,,1.6,"```json
+{
+  ""title"": ""Top 5 Bookings by Agent"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 5 Bookings by Agent"",
+      ""rows"": [
+        ""fact_booking.agent_id""
+      ],
+      ""vals"": [
+        ""bookings""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"": []
+}
+"
+tiles,rich+savant,set2,h15,1,,1.3,"```json
+{
+""title"": ""Average lead time by Deposit type"",
+""tiles"": [
+{
+""title"": ""Average lead time by Deposit type"",
+""rows"": [
+""fact_booking.deposit_type""
+],
+""vals"": [
+""lead_time_avg""
+],
+""viz"": ""bars"",
+""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+}
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set2,h16,1,,1.3,"```json
+{
+""title"": ""Cancellation rate by Hotel"",
+""tiles"": [
+    {
+        ""title"": ""Cancellation rate by Hotel"",
+        ""rows"": [
+            ""fact_booking.hotel_id""
+        ],
+        ""vals"": [
+            ""cancel_rate""
+        ],
+        ""viz"": ""bars"",
+        ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set2,p11,1,,1.4,"```json
+{
+  ""title"": ""Forms by Form kind"",
+  ""tiles"": [
+    {
+      ""title"": ""Forms by Form kind"",
+      ""rows"": [
+        ""pokemon.form_kind""
+      ],
+      ""vals"": [
+        ""forms""
+      ],
+      ""viz"": ""table"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,p12,1,,1.4,"```json
+{
+  ""title"": ""Average speed by Type 2"",
+  ""tiles"": [
+    {
+      ""title"": ""Average speed by Type 2"",
+      ""rows"": [
+        ""pokemon.type_2""
+      ],
+      ""vals"": [
+        ""avg_speed""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,p13,1,,1.5,"```json
+{
+  ""title"": ""Top 3 Species by Species generation"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 3 Species by Species generation"",
+      ""rows"": [
+        ""pokemon.species_generation""
+      ],
+      ""vals"": [
+        ""species_count""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 3,
+      ""sort"": ""de"
+tiles,rich+savant,set2,p14,1,,1.5,"```json
+{
+  ""title"": ""Average base stat total by Egg group 1"",
+  ""tiles"": [
+    {
+      ""title"": ""Average base stat total by Egg group 1"",
+      ""rows"": [
+        ""pokemon.egg_group_1""
+      ],
+      ""vals"": [
+        ""avg_total""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,p15,1,,1.3,"```json
+{
+  ""title"": ""Species by Chain"",
+  ""tiles"": [
+    {
+      ""title"": ""Species by Chain"",
+      ""rows"": [
+        ""species.chain_id""
+      ],
+      ""vals"": [
+        ""species_count""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,p16,0,answered a question the layer can't,0.9,"{""title"": ""attack power by move"", ""tiles"": [{""title"": ""attack power by move"", ""rows"": [""type_efficacy.attacker""], ""vals"": [""avg_total""], ""viz"": ""bars"", ""why"": ""attack power is a measure and avg_total is a measure"", ""topN"": 10, ""sort"": ""desc""}], ""refusals"": []}"
+tiles,rich+savant,set2,s11,1,,1.2,"```json
+{
+  ""title"": ""Sightings by Location"",
+  ""tiles"": [
+    {
+      ""title"": ""Sightings by Location"",
+      ""rows"": [
+        ""fact_sighting.location""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""The rules model suggests this answer based on high confidence scores for a relevant search query.""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,s12,0,,1.6,"```json
+{
+  ""title"": ""how many squirrels were seen running by age"",
+  ""tiles"": [
+    {
+      ""title"": ""How many squirrels were seen running by age"",
+      ""rows"": [""fact_sighting.age""],
+      ""vals"": [""runs_from_rate""],
+      ""viz"": ""table"",
+      ""why"": ""The question asks for the number of squirrels seen running, grouped by age. We can use 'fact_sighting.age' to group by age and 'runs_from_rate' "
+tiles,rich+savant,set2,s13,1,,1.4,"```json
+{
+  ""title"": ""Ran from people by Primary fur"",
+  ""tiles"": [
+    {
+      ""title"": ""Ran from people by Primary fur"",
+      ""rows"": [
+        ""fact_sighting.primary_fur""
+      ],
+      ""vals"": [
+        ""runs_from_rate""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,s14,1,,1.6,"```json
+{
+  ""title"": ""Top 5 Sightings by Grid row"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 5 Sightings by Grid row"",
+      ""rows"": [
+        ""dim_hectare.grid_row""
+      ],
+      ""vals"": [
+        ""sightings""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 5,
+      ""sort"": ""desc""
+    }
+  ],
+  ""refusals"
+tiles,rich+savant,set2,s15,0,,1.3,"```json
+{
+""title"": ""Juvenile share by Color notes"",
+""tiles"": [
+{
+""title"": ""Juvenile share by Color notes"",
+""rows"": [
+""fact_sighting.color_notes""
+],
+""vals"": [
+""juvenile_share""
+],
+""viz"": ""bars"",
+""why"": ""savant: measure 0.61: first_word_hit (+1.3), cov>=.5 (+0.8), cov>0 (+0.8)""
+}
+],
+""refusals"": []
+}
+```"
+tiles,rich+savant,set2,s16,0,not one JSON object,1.3,"{""title"": ""number of nuts eaten per squirrel"", ""tiles"": [{""title"": ""number of nuts eaten per squirrel"", ""rows"": [""fact_sighting.eating""], ""vals"": [""sightings""], ""viz"": ""bars"", ""why"": ""The question asks for the number of nuts eaten per squirrel. The 'sightings' measure counts each sighting, and 'fact_sighting.eating' indicates whether a squirrel was eating. Combining these, we can calculate the num"
+tiles,rich+savant,set2,e11,1,,1.4,"```json
+{
+  ""title"": ""Mobilities by Key action"",
+  ""tiles"": [
+    {
+      ""title"": ""Mobilities by Key action"",
+      ""rows"": [
+        ""dim_project.key_action""
+      ],
+      ""vals"": [
+        ""mobilities""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,e12,1,,1.4,"```json
+{
+  ""title"": ""Participants by Special needs"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants by Special needs"",
+      ""rows"": [
+        ""fact_mobility.special_needs""
+      ],
+      ""vals"": [
+        ""participants""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,e13,1,,1.0,"```json
+{""title"": ""average duration by receiving country"", ""tiles"": [{""title"": ""average duration by receiving country"", ""rows"": [""flow_country_year.receiving_country""], ""vals"": [""avg_duration""], ""viz"": ""bars"", ""why"": ""The question asks for average duration grouped by receiving country. avg_duration is the measure and flow_country_year.receiving_country is the dimension.""}], ""refusals"": []}
+```"
+tiles,rich+savant,set2,e14,1,,1.5,"```json
+{
+  ""title"": ""Top 5 Participants by Organisation name"",
+  ""tiles"": [
+    {
+      ""title"": ""Top 5 Participants by Organisation name"",
+      ""rows"": [
+        ""dim_organisation.name""
+      ],
+      ""vals"": [
+        ""participants""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.98: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)"",
+      ""topN"": 5,
+      ""sort"": """
+tiles,rich+savant,set2,e15,1,,1.4,"```json
+{
+  ""title"": ""Participants by Call year"",
+  ""tiles"": [
+    {
+      ""title"": ""Participants by Call year"",
+      ""rows"": [
+        ""dim_project.call_year""
+      ],
+      ""vals"": [
+        ""participants""
+      ],
+      ""viz"": ""bars"",
+      ""why"": ""savant: measure 0.99: first_word_hit (+1.3), phrase_in_question (+1.1), cov=1 (+0.9)""
+    }
+  ],
+  ""refusals"": []
+}
+```"
+tiles,rich+savant,set2,e16,0,answered a question the layer can't,0.7,"{""title"": ""grant amount by country"", ""tiles"": [{""title"": ""grant amount by country"", ""rows"": [""dim_country.name""], ""vals"": [""participants""], ""viz"": ""table"", ""why"": ""participants is the closest measure to grant amount""}], ""refusals"": []}"
+explain,,sample_proposals,column:dim_age_band.age_band,1,,0.5,"This row defines an age band, which is a key element with high confidence scores based on its unique identification and related columns. It’s a standard field with a clear caption and folder designation, and is visible within the system."
+explain,,sample_proposals,column:dim_member.member_id,0,"quoted Member,; quoted Members,; value word dimension (rows say role key)",0.5,"These rows define the “Member” dimension, using member IDs as unique identifiers.  The data specifies this dimension includes fields like “Member,” “Members,” and “false” for a hidden attribute, all with a confidence level of 1.00."
+explain,,sample_proposals,column:dim_member.sex,1,,0.4,"This dimension represents member sex, with a high confidence level. It’s categorized under “Members” and is displayed, with associated text and unique value counts provided."
+explain,,sample_proposals,column:dim_month.cal_year,1,,0.7,"This proposal suggests increasing the “small_card” dimension by 1.5, reducing “uniq” by 1.2, and adding a “table_prefix” of 0.7.  The data is categorized under “Time” and is consistently displayed as “Quarter year” with a confidence of 1.00."
+explain,,sample_proposals,column:dim_month.maturity,1,,0.5,"This row defines ""maturity"" as a dimension related to time, with a high confidence level. It’s categorized as a small card, uses text, and has a low uniqueness score, and is consistently displayed."
+explain,,sample_proposals,column:dim_month.month_key,0,value word dimension (rows say role key),0.4,"This proposal focuses on enhancing the “Month” dimension by increasing its uniqueness through additional keys and columns.  The changes are confirmed as accurate and reliable, with a high level of confidence across all associated metadata."
+explain,,sample_proposals,column:dim_month.month_start,0,value word dimension (rows say role key),0.6,"This proposal suggests using ""month_start"" from the ""dim_month"" dimension table, with a confidence level of 0.54.  The data indicates this field is associated with ""Time"" and ""Month start"" based on its caption and folder, and is intended to be displayed."
+explain,,sample_proposals,column:dim_payer.payer_code,1,,0.5,"This data element represents a payer code, with a high confidence level (1.00) and a strong association with the ""Payers"" folder.  The data is visible and supported by multiple validation checks, including uniqueness and key identification."
+explain,,sample_proposals,column:dim_payer.payer_name,0,"quoted Payers,",0.5,"This proposal defines “Payer Name” as a text field within a table labeled “Payers,” and it’s consistently displayed.  The data indicates this field is associated with a numerical confidence score of 1.00 across all its attributes."
+explain,,sample_proposals,column:dim_plan.plan_code,1,,0.4,"This data represents plan codes, with a high confidence level, and indicates they are unique identifiers.  The data also clarifies these codes are associated with the terms ""Plan"" and ""Plans"" within the dataset."
+explain,,sample_proposals,column:dim_provider.provider_name,1,,0.5,"This data describes a provider name field, which is identified by its name and associated with the ""Providers"" folder. The field’s name is consistently represented as “provider name” and has associated metadata regarding its structure and display."
+explain,,sample_proposals,column:dim_provider.specialty,1,,0.6,"This proposal defines “Specialty” as a dimension within provider data, with a confidence level of 1.00. It specifies that this specialty is represented as a text field with a value of “Specialty” and is associated with the “Providers” folder."
+explain,,sample_proposals,column:fct_claim.age_band_on_svc,0,value word dimension (rows say role fk),0.6,"This column represents the age band assigned to a service, linking to a dimension table with a high confidence score of 0.97. It’s a key attribute identified within the ‘Age bands’ folder and is considered a copy of a key, with a confidence score of 0.66."
+explain,,sample_proposals,column:fct_claim.allowed_amt,1,,0.5,"This row represents the “Allowed amount” field within the “Claims” table, which is a numerical value with a high confidence level.  It’s defined with a specific caption and is intended to be displayed, referencing the “table” element."
+explain,,sample_proposals,column:fct_claim.bill_kind,0,"quoted billed type,",0.5,"This data represents a classification of claims based on “billed type,” with a confidence level of 78%.  The “billed type” field is consistently used to categorize claims within the “Claims” folder, and is always displayed."
+explain,,sample_proposals,column:fct_claim.billed_amt,0,value word key (rows say role measure),0.4,"This column represents the billed amount for claims, which is a numerical value with associated details like decimal points. It’s a key field categorized under “Claims” and is displayed for analysis."
+explain,,sample_proposals,column:fct_claim.chain_id,1,,0.5,"This data represents claim chains identified by unique IDs, with associated details like claims, folders, and their own row identifiers.  The data indicates a high level of confidence in these classifications, alongside some growth in the number of chains."
+explain,,sample_proposals,column:fct_claim.claim_count,0,"quoted Claims,",0.6,"These rows define “claim count” as an integer representing the number of claims from a table, with a confidence level of 70% or 100%.  The data is categorized as a claim, within a folder labeled “Claims,” and is displayed as a count."
+explain,,sample_proposals,column:fct_claim.claim_status,1,,0.5,"This row defines “claim status” as a text field within the claims data, with a confidence level of 84%. It’s categorized under “Claims” and is visible, representing the status of a claim."
+explain,,sample_proposals,column:fct_claim.dx_code,1,,0.5,"This row uses a diagnosis code, which is linked to a word-based cue for identification and has a confidence score of 0.70.  The diagnosis code is categorized as a claim element and is marked as a key copy of a fact."
+explain,,sample_proposals,column:fct_claim.load_batch,1,,0.5,"This proposal defines a ""Load Batch"" data element within the claim data, categorized as technical with high confidence. It’s associated with the ""Admin"" folder and is currently hidden, referencing a batch loading process."
+explain,,sample_proposals,column:fct_claim.loaded_at,1,,0.5,"The `loaded_at` column represents the timestamp when claims were loaded, with a high confidence level of 91%.  It’s categorized as “Loaded at” and originates from an administrative table, indicated by its hidden status."
+explain,,sample_proposals,column:fct_claim.member_id,0,quoted Members.,0.5,"This data indicates that the `member_id` column is consistently linked to other tables and represents a member within a dataset.  It's identified as a key with a high confidence level and is associated with labels like ""Member"" and ""Members."""
+explain,,sample_proposals,column:fct_claim.paid_amt,1,,0.5,"This column represents the total amount paid on claims, confirmed with numerical data and a high confidence level. It’s categorized as a “Paid amount” within the “Claims” table, and is displayed for review."
+explain,,sample_proposals,column:fct_claim.paid_date,1,,0.5,"This data row describes a field representing the date a claim was paid, with a high confidence level and validation confirming it is a date.  The field is consistently identified as ""Paid date"" and is displayed, alongside associated metadata about its type and structure."
+explain,,sample_proposals,column:fct_claim.paid_month,1,,0.5,"This row links the “paid_month” fact to the calendar month using a high confidence connection (0.97).  It’s categorized as “Time” and is a copy of the calendar key, with a moderate confidence level."
+explain,,sample_proposals,column:fct_claim.payer_code,1,,0.6,"This row represents a payer code within a table of payers, with a confidence level of 1.00.  It’s categorized within a “Payers” folder and flagged as a copy of a key, with a secondary confidence of 0.51."
+explain,,sample_proposals,column:fct_claim.plan_on_svc,1,,0.5,"This row indicates a claim relates to service provided under a specific plan, with a strong link to the plan code.  It’s a key attribute, identified as “Plan” and hidden for internal use, supporting the categorization of claims by service type."
+explain,,sample_proposals,column:fct_claim.provider_name,0,value word dimension (rows say role fk),0.5,"This data element represents the name of a provider, with a high confidence level (ranging from 0.89 to 1.00). It’s linked to a provider dimension table and used for categorization within the claim data."
+explain,,sample_proposals,column:fct_claim.settle_rule,0,"quoted Claims,",0.5,"This row defines a “settle rule” within a claims table, with a confidence level of 85%. It’s categorized under “Claims,” and is displayed rather than hidden, referencing a rule from a table."

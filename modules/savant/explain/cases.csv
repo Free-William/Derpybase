@@ -1,0 +1,19 @@
+case,subject,text,expect,what
+c01,column:fct_claim.paid_amt,"The model is 99% sure paid_amt is a measure, mainly because its values are numbers with decimals.",pass,percent written from 0.99
+c02,column:fct_claim.paid_amt,"Paid amount is a measure (confidence 0.99). Total it with sum and show it as ""Paid amount"" in the Claims folder.",pass,plain retelling
+c03,column:fct_claim.paid_amt,"Nearly certain this is money: numeric, has decimals, and the name contains a money word.",pass,no numbers at all
+c04,column:fct_claim.paid_amt,"The model is 97% sure paid_amt is a measure.",fail,wrong percent
+c05,column:fct_claim.paid_amt,"Paid amount is a measure; it averages 412.50 per claim.",fail,invented statistic
+c06,column:fct_claim.paid_amt,"Sum it, and it pairs with allowed_amt for a paid-to-allowed ratio.",fail,column not in the rows
+c07,column:fct_claim.paid_amt,"Show it as ""Amount paid (USD)"".",fail,caption not in the rows
+c08,column:fct_claim.paid_amt,"It is a measure under HIPAA-5010 field rules.",fail,invented code
+c09,relationship:fct_claim.provider_name->dim_provider.provider_name,"Join fct_claim.provider_name to dim_provider.provider_name: the name points at the provider table and at least half the values match.",pass,'.5' written as 'half' (no number)
+c10,relationship:fct_claim.provider_name->dim_provider.provider_name,"Join on provider_name: 50% of values match and the types agree.",pass,cont>=.5 written as 50%
+c11,relationship:fct_claim.provider_name->dim_provider.provider_name,"Join on provider_id, it is 99% sure.",fail,wrong column
+c12,relationship:fct_claim.provider_name->dim_provider.provider_name,"Join on provider_name: 87% of values match.",fail,invented match rate
+c13,cell:T02.02-fetched-2026-12-05.MSN#14,"Row 14 of MSN looks like drift (0.83): the value was seen only once and a rarer twin of it exists.",pass,plain retelling
+c14,cell:T02.02-fetched-2026-12-05.MSN#14,"Row 14 of MSN looks like drift, 83% sure, and it started in 2024-07.",fail,invented date
+c15,cell:T02.02-fetched-2026-12-05.YYYYMM#107,"Row 107 is a scale problem, 98% sure: it is more than 8 spreads from the column's middle.",pass,zglob>8 retold
+c16,cell:T02.02-fetched-2026-12-05.YYYYMM#107,"Row 107 is a scale problem: it is about ten times the usual value.",fail,spelled-out number (known blind spot)
+c17,column:fct_claim.paid_amt,"The model is ninety-seven percent sure.",fail,spelled-out percent (known blind spot)
+c18,column:fct_claim.paid_amt,"Paid amount is a dimension (0.99), so count it.",fail,true number in a false statement (known blind spot)

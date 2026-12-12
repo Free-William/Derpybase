@@ -114,9 +114,9 @@ Read more: [Snap pieces (`snap.js`, `snap.css`)](../../semantic-layer/ux/snap/RE
 
 ## Choose your pieces from the whole semantic layer
 
-<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Storyteller work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.">
+<img src="../images/studio-picker.gif" width="720" alt="Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches &quot;nights&quot; and &quot;age&quot;, presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Learner work style, one of Studio's twelve interfaces.">
 
-**Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches "nights" and "age", presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Storyteller work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.**
+**Build opens with 14 of 38 fields as the project's pieces. Someone opens the picker, searches "nights" and "age", presses Enter to tick the first match each time, regroups the list by table, and closes it with 16 pieces in the tree. Taken in the Learner work style, one of Studio's twelve interfaces.**
 
 A project works with a manageable slice of a bigger semantic layer. Search reads names, meanings and caveats, ticks choose single fields or whole folders, and a field that is on the shelves cannot be unticked until it is taken off the board.
 
@@ -246,9 +246,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## Patient journeys, as a Flows mode
 
-<img src="../images/flows-journeys.gif" width="720" alt="On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far.">
+<img src="../images/flows-journeys.gif" width="720" alt="On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far. Taken in the Night owl work style, one of Studio's twelve interfaces.">
 
-**On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far.**
+**On the Flows tab, six care settings start as a map, a member and a service date turn them into moving dots, and the Journeys mode puts every member on their own clock: 152 dots travel between settings from each member's first claim while the tiles count visits and paid so far. Taken in the Night owl work style, one of Studio's twelve interfaces.**
 
 Patient journeys began as a page of its own. It is now a mode of the Flows tab, drawn by the same moving-dots engine from the pieces on the board: nodes, a clock and a colour.
 
@@ -462,9 +462,9 @@ Read more: [DERPYBase Studio, second example: a level-up advisor for a tabletop 
 
 ## Energy flow with loops
 
-<img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.">
+<img src="../images/flow-loops.gif" width="720" alt="A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance. Taken in the Cockpit work style, one of Studio's twelve interfaces.">
 
-**A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance.**
+**A wood-to-gas plant pours in step by step; taking Loops back off draws a plain Sankey with the steam network twice, putting it back draws the hub once with its recovered heat looping under the line, and the keyboard walks the steps, each lighting its bands and reading its balance. Taken in the Cockpit work style, one of Studio's twelve interfaces.**
 
 Published figures from a PSI/EPFL energy-flow diagram of a wood-to-synthetic-natural-gas process, per MJ of wood: heat lost at each step rises off the line, and the steam network sends heat and electricity back to earlier steps. Every step balances within the published rounding, and the test checks it. Built from snap pieces or a typed ask.
 
@@ -474,9 +474,9 @@ Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2
 
 ## Layered energy flow of the US, one layer per year
 
-<img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.">
+<img src="../images/flow-layers.gif" width="720" alt="The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards. Taken in the Storyteller work style, one of Studio's twelve interfaces.">
 
-**The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards.**
+**The layered board snaps itself together from pieces, then the US energy flow plays from 2015 to 2025: sources into electric power and the four sectors, with the electricity losses; coal into power shrinks, gas, solar and wind grow, and the years behind the front one show as shadows, trend badges and a tinted deck of year cards. Taken in the Storyteller work style, one of Studio's twelve interfaces.**
 
 Real data from the US Energy Information Administration (Monthly Energy Review Tables 2.2-2.6, consumption by sector): every band is a published series, every sector and the electric power sector balance against EIA's totals, and each source matches Table 1.3. One Sankey per year on one scale with node slots that never move, so widths compare across years. Built from snap pieces or a typed ask.
 
@@ -488,11 +488,11 @@ Read more: [PR 77](https://github.com/Free-William/Derpybase/pull/77) · added 2
 
 > **In review, [PR 141](https://github.com/Free-William/Derpybase/pull/141).** Not on `master` yet: the clip comes from the pull request's branch.
 
-<img src="../images/studio-styles.gif" width="720" alt="One Build view steps through five work styles from the Feel menu: Learner, Cockpit, Presenter, Night owl and Deep focus. Each pick changes the theme, the spacing, how tool buttons are shown and the adaptive workspace, and in Focus the For this task strip fills for the date on by.">
+<img src="../images/studio-styles.gif" width="720" alt="One Build view steps through six work styles from the Feel menu: Storyteller, Cockpit, Pasta bar, Ledger, Bonkers and back to Studio. Each pick moves more than colour: the room's layout, the menus, how deep cards drill, how fields and boxes are drawn, and the adaptive workspace.">
 
-**One Build view steps through five work styles from the Feel menu: Learner, Cockpit, Presenter, Night owl and Deep focus. Each pick changes the theme, the spacing, how tool buttons are shown and the adaptive workspace, and in Focus the For this task strip fills for the date on by.**
+**One Build view steps through six work styles from the Feel menu: Storyteller, Cockpit, Pasta bar, Ledger, Bonkers and back to Studio. Each pick moves more than colour: the room's layout, the menus, how deep cards drill, how fields and boxes are drawn, and the adaptive workspace.**
 
-A work style is one row that names a theme, an adaptive workspace, two presentations and a spacing, so people choose how they like to work rather than a colour alone. Nine ship, from Learner (every tool out, with words) to Deep focus (the fewest controls at rest). Every style passes the same contrast audit, and Less motion still stops everything that moves.
+A work style is one row in feel/work_styles.csv that names a theme, a room (layout), menus, drill depth, field and box shapes, an adaptive workspace and a spacing, so people choose how they like to work rather than a colour alone. Twelve ship, from Studio (the conventional default) to Bonkers. Every style passes the same contrast audit, and Less motion still stops everything that moves.
 
 Built with: Studio: the Feel menu in the header, Work style.
 

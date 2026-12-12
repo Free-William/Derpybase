@@ -178,8 +178,7 @@ body.rig-right.on-build #adtab{right:var(--fm-rig-rw,200px)}
 body.rig-right.on-build #adbar{right:var(--fm-rig-rw,200px);bottom:var(--rg-dh,0px)}
 body.rig-right:not(.on-build) .main{margin-right:0}
 body:not(.on-build) .rg-outline{display:none}
-/* the pasta room's own page: cream like fresh dough, tomato red for what is picked */
-body[data-rig="pasta"]{--bg:#fbf4e6;--panel:#fffaf0;--line:#ead9b8;--line2:#f3e8d2;--accent:#b5302a;--accent-soft:#f8e2dc}
+/* the pasta room's own page colours are the Trattoria theme (feel/looks.csv) */
 body[data-rig="pasta"] .shelf{border-radius:16px}
 body[data-rig="pasta"] .chip{background:#fbefd2;border-color:#e3c98f}
 /* while the drawer is open the hand of cards steps away, so neither covers the other */

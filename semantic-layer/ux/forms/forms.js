@@ -83,6 +83,6 @@ function mount(){
   document.addEventListener('pointerdown', e => { if (!panel.hidden && !panel.contains(e.target) && !opener.contains(e.target)) open(false); }, true);
 }
 for (const f of Object.keys(FAM)) paintAttr(f);
-window.FORMS = {ROWS, FAM, of: OF, row: ROW, def: DEF, get: f => cur[f], set, reset, token, tokens, on: fn => { listeners.push(fn); }, open, mount, all: () => Object.assign({}, cur)};
+window.FORMS = {ROWS, FAM, esc, of: OF, row: ROW, def: DEF, get: f => cur[f], set, reset, token, tokens, on: fn => { listeners.push(fn); }, open, mount, all: () => Object.assign({}, cur)};
 mount(); document.addEventListener('DOMContentLoaded', mount);
 })();

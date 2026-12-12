@@ -1,0 +1,41 @@
+diagram,id,label,col,row,span,group,kind,step,link
+data-and-meaning,member,Member M1,0,0,2,data,node,0,
+data-and-meaning,claim,Claim C9,0,1,2,data,node,1,
+data-and-meaning,line,Claim line L7,0,2,2,data,node,2,
+data-and-meaning,fin,Financial measures,3,0,3,meta,node,0,
+data-and-meaning,paid,Paid amount,2.5,1,2,meta,node,1,
+data-and-meaning,allowed,Allowed amount,4.5,1,2,meta,node,1,
+data-and-meaning,v120,$120,1.5,4,2,values,value,4,
+data-and-meaning,v175,$175,3.5,4,2,values,value,4,
+one-store-many-views,store,The curated rows|facts · meaning · links · approvals,2.1,0,4.2,,store,0,
+one-store-many-views,analyst,Analyst|wide table or star,0,1.6,2,,node,1,
+one-store-many-views,bi,BI tool|Tableau or Power BI model,2.1,1.6,2,,node,1,
+one-store-many-views,steward,Steward|who defined and approved it,4.2,1.6,2,,node,1,
+one-store-many-views,ai,AI assistant|the definitions a task needs,6.3,1.6,2,,node,1,
+curation-loop,draft,"AI drafts definitions, mappings and joins",0,0,4,,node,0,
+curation-loop,gate,A person or an approved rule decides at the gate,0,1,4,,gate,1,
+curation-loop,defined,More of the data is explicitly defined,0,2,4,,node,2,
+curation-loop,discover,Relationships and dependencies become discoverable,0,3,4,,node,3,
+curation-loop,context,"AI gets more relevant, reliable context",0,4,4,,node,4,
+same-label,a-il,Illinois $120,0,0,2,runa,node,0,
+same-label,a-ma,Massachusetts $175,2.2,0,2,runa,node,0,
+same-label,a-sp,Springfield $295|two parents: held for review,0.6,1.6,3,runa,gate,1,
+same-label,b-il,Illinois $120,5,0,2,runb,node,2,
+same-label,b-ma,Massachusetts $175,7.2,0,2,runb,node,2,
+same-label,b-il1,IL-001 $120,5,1.6,2,runb,value,3,
+same-label,b-ma1,MA-001 $175,7.2,1.6,2,runb,value,3,
+map,studio,Studio|build and dashboards,0,0,2,g-studio,node,1,studio
+map,roundtrip,"Tableau + Power BI|round trip, plugins",2.1,0,2,g-studio,node,1,bi-roundtrip
+map,adapt,Adaptive workspace|the layout is rows,4.2,0,2,g-studio,node,1,adaptive
+map,dataio,"Data in and out|files, databases",6.9,0,2,g-connect,node,1,data-io
+map,dbt,Beside dbt|reads it as rows,9.0,0,2,g-connect,node,1,dbt-side
+map,kernel,Kernel|the gate and the store,5.7,2.5,2,g-core,store,0,kernel
+map,spec,The spec|what a row must carry,3.6,2.5,2,g-core,store,0,spec
+map,engine,"Semantic engine|planner, relationships",1.5,2.5,2,g-core,store,0,semantic-engine
+map,rowapp,Row-app engine|apps from CSV,7.8,2.5,2,g-core,store,0,rowapp-engine
+map,switch,Switchboard|team work as rows,0,5,2,g-ai,node,2,switchboard
+map,forks,Decision forks|options kept,2.1,5,2,g-ai,node,2,forks
+map,savant,Savant|a small model as rows,4.2,5,2,g-ai,node,2,savant
+map,install,Derpy Home|your own box,6.9,5,2,g-portable,node,2,installer
+map,apps,Six row apps|CRM to finance close,9.3,5,2,g-play,node,2,rowapp-packs
+map,groovy,Groovy|a song made of rows,11.4,5,2,g-play,node,2,groovy

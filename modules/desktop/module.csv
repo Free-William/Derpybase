@@ -1,9 +1,9 @@
 key,value
 id,desktop
-version,0.1.0
+version,0.2.0
 kind,adapter
-title,"DERPYBase Studio as a desktop app"
-for,"A real window, menu, taskbar icon and double-click file opening over Derpy Home; everything it shows is still drawn from rows"
+title,"Desktop apps: DERPYBase Studio and Derpy Desktop"
+for,"Studio in its own window, and your own Derpy in the tray (Home, helpers, team folder, linked computers); one shell, each face made of rows"
 needs,"tauri (build only: Rust + the OS webview); users need nothing beyond the normal install"
 python,
 depends,installer

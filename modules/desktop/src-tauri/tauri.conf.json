@@ -1,7 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "DERPYBase Studio",
-  "version": "0.1.0",
+  "mainBinaryName": "derpybase-studio",
+  "version": "0.2.0",
   "identifier": "org.derpybase.studio",
   "build": {
     "frontendDist": "../dist"
@@ -63,11 +64,11 @@
         "role": "Viewer"
       }
     ],
+    "shortDescription": "Universal Data Curation System",
+    "licenseFile": "../../../LICENSE.md",
     "resources": {
       "../../../installer/install.sh": "setup/install.sh",
       "../../../installer/install.ps1": "setup/install.ps1"
-    },
-    "shortDescription": "Universal Data Curation System",
-    "licenseFile": "../../../LICENSE.md"
+    }
   }
 }

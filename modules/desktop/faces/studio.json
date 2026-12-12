@@ -1,4 +1,5 @@
 {
+  "face": "studio",
   "title": "DERPYBase Studio",
   "size": [
     1400,
@@ -8,6 +9,7 @@
     960,
     640
   ],
+  "close": "quit",
   "home_command": [
     "derpy",
     "home",
@@ -46,6 +48,18 @@
     "other": "browser"
   },
   "save_folder": "Downloads",
+  "places": {
+    "work": [
+      "{cfg:work}",
+      "~/DERPYBase"
+    ],
+    "team": [
+      "{cfg:team_path}",
+      "{cfg:link_path}/../DERPYBase Team",
+      "{place:work}/team"
+    ]
+  },
+  "allow": {},
   "menus": [
     {
       "title": "File",
@@ -105,6 +119,9 @@
       ]
     }
   ],
+  "tray": [],
+  "tooltip": "",
+  "tooltip_seconds": 30,
   "file_exts": [
     "csv",
     "xlsx",

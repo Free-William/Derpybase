@@ -1,0 +1,323 @@
+{
+  "face": "derpy",
+  "title": "Derpy Desktop",
+  "size": [
+    1240,
+    840
+  ],
+  "min": [
+    960,
+    640
+  ],
+  "close": "hide",
+  "home_command": [
+    "derpy",
+    "home",
+    "--no-open"
+  ],
+  "bring_in": [
+    "derpy",
+    "bring-in"
+  ],
+  "wait_seconds": 20,
+  "find": {
+    "unix": "~/.local/bin/derpy",
+    "windows": "%LOCALAPPDATA%/DERPYBase/bin/derpy.cmd"
+  },
+  "setup": {
+    "unix": [
+      "sh",
+      "{res}/setup/install.sh",
+      "--yes",
+      "--no-open"
+    ],
+    "windows": [
+      "powershell",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "{res}/setup/install.ps1",
+      "-Yes",
+      "-NoOpen"
+    ],
+    "wait_seconds": 900
+  },
+  "links": {
+    "home": "window",
+    "other": "browser"
+  },
+  "save_folder": "Downloads",
+  "places": {
+    "work": [
+      "{cfg:work}",
+      "~/DERPYBase"
+    ],
+    "team": [
+      "{cfg:team_path}",
+      "{cfg:link_path}/../DERPYBase Team",
+      "{place:work}/team"
+    ]
+  },
+  "allow": {
+    "wake-list": [
+      "agents",
+      "--wake"
+    ],
+    "wake-on": [
+      "agents",
+      "--wake",
+      "on"
+    ],
+    "wake-off": [
+      "agents",
+      "--wake",
+      "off"
+    ],
+    "voices": [
+      "voices"
+    ],
+    "voices-on": [
+      "voices",
+      "on"
+    ],
+    "voices-off": [
+      "voices",
+      "off"
+    ],
+    "majordomo": [
+      "majordomo",
+      "status"
+    ],
+    "connected": [
+      "connected"
+    ],
+    "inbox": [
+      "inbox"
+    ],
+    "doctor": [
+      "doctor"
+    ]
+  },
+  "menus": [
+    {
+      "title": "Derpy",
+      "items": [
+        {
+          "id": "Derpy/Home",
+          "label": "Derpy Home",
+          "action": "go:/",
+          "accel": "CmdOrCtrl+H"
+        },
+        {
+          "id": "Derpy/Studio",
+          "label": "See your data in Studio",
+          "action": "go:/studio/",
+          "accel": ""
+        },
+        {
+          "id": "Derpy/sep1",
+          "label": "",
+          "action": "sep:",
+          "accel": ""
+        },
+        {
+          "id": "Derpy/Workspace",
+          "label": "Open my workspace folder",
+          "action": "open:work",
+          "accel": ""
+        },
+        {
+          "id": "Derpy/Quit",
+          "label": "Quit Derpy",
+          "action": "os:quit",
+          "accel": "CmdOrCtrl+Q"
+        }
+      ]
+    },
+    {
+      "title": "Team",
+      "items": [
+        {
+          "id": "Team/Talk",
+          "label": "Team talk",
+          "action": "view:team/TEAM-TALK.md",
+          "accel": "CmdOrCtrl+T"
+        },
+        {
+          "id": "Team/Folder",
+          "label": "Open the team folder",
+          "action": "open:team",
+          "accel": ""
+        },
+        {
+          "id": "Team/Discussions",
+          "label": "Discussions",
+          "action": "open:team/Discussions",
+          "accel": ""
+        },
+        {
+          "id": "Team/Requests",
+          "label": "Drop a request or document",
+          "action": "open:team/Process/requests",
+          "accel": ""
+        },
+        {
+          "id": "Team/Inbox",
+          "label": "What was said lately",
+          "action": "derpy:inbox",
+          "accel": ""
+        }
+      ]
+    },
+    {
+      "title": "Helpers",
+      "items": [
+        {
+          "id": "Helpers/Wake",
+          "label": "Which helpers wake",
+          "action": "derpy:wake-list",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/WakeOn",
+          "label": "Let helpers wake",
+          "action": "derpy:wake-on",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/WakeOff",
+          "label": "Pause all helpers",
+          "action": "derpy:wake-off",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/sep1",
+          "label": "",
+          "action": "sep:",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/Voices",
+          "label": "Voices: who speaks and where",
+          "action": "derpy:voices",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/VoicesOn",
+          "label": "Voices on",
+          "action": "derpy:voices-on",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/VoicesOff",
+          "label": "Voices off",
+          "action": "derpy:voices-off",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/sep2",
+          "label": "",
+          "action": "sep:",
+          "accel": ""
+        },
+        {
+          "id": "Helpers/Majordomo",
+          "label": "Majordomo: who covers what",
+          "action": "derpy:majordomo",
+          "accel": ""
+        }
+      ]
+    },
+    {
+      "title": "Computers",
+      "items": [
+        {
+          "id": "Computers/Connected",
+          "label": "Linked computers",
+          "action": "derpy:connected",
+          "accel": ""
+        }
+      ]
+    },
+    {
+      "title": "View",
+      "items": [
+        {
+          "id": "View/Reload",
+          "label": "Reload",
+          "action": "os:reload",
+          "accel": "CmdOrCtrl+R"
+        },
+        {
+          "id": "View/Full screen",
+          "label": "Full screen",
+          "action": "os:fullscreen",
+          "accel": "F11"
+        }
+      ]
+    },
+    {
+      "title": "Help",
+      "items": [
+        {
+          "id": "Help/Doctor",
+          "label": "Check my install",
+          "action": "derpy:doctor",
+          "accel": ""
+        },
+        {
+          "id": "Help/About",
+          "label": "About DERPYBase",
+          "action": "url:https://github.com/Free-William/Derpybase",
+          "accel": ""
+        }
+      ]
+    }
+  ],
+  "tray": [
+    {
+      "id": "Open",
+      "label": "Open Derpy",
+      "action": "os:show"
+    },
+    {
+      "id": "Talk",
+      "label": "Team talk",
+      "action": "view:team/TEAM-TALK.md"
+    },
+    {
+      "id": "Requests",
+      "label": "Drop a request",
+      "action": "open:team/Process/requests"
+    },
+    {
+      "id": "sep1",
+      "label": "",
+      "action": "sep:"
+    },
+    {
+      "id": "WakeOn",
+      "label": "Let helpers wake",
+      "action": "derpy:wake-on"
+    },
+    {
+      "id": "WakeOff",
+      "label": "Pause all helpers",
+      "action": "derpy:wake-off"
+    },
+    {
+      "id": "sep2",
+      "label": "",
+      "action": "sep:"
+    },
+    {
+      "id": "Quit",
+      "label": "Quit Derpy",
+      "action": "os:quit"
+    }
+  ],
+  "tooltip": "Derpy on {cfg:link_name|this computer} · Home {home} · helpers {awake}",
+  "tooltip_seconds": 30,
+  "file_exts": []
+}

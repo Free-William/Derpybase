@@ -10,9 +10,9 @@
 //     under today's filters, with the filters named when they differ. Gone is said, never guessed.
 //   - Click a watch to jump back to its tile and flash the mark. Esc closes the tracker's focus; x removes a watch.
 'use strict';
+// esc is the page's own (app.html), as dock.js uses it
 (function(){
   const KEY = 'derpy-studio-watch', $ = s => document.querySelector(s);
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   let rows = []; try { rows = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { rows = []; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch (e) {} };
   const live = t => { let l = $('#watchlive'); if (!l){ l = document.createElement('div'); l.id = 'watchlive'; l.className = 'dsl-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } l.textContent = ''; setTimeout(() => { l.textContent = t; }, 30); };

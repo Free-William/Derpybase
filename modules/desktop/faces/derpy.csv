@@ -1,0 +1,50 @@
+kind,key,label,value,note
+app,name,Derpy Desktop,,"your own Derpy: Home, your helpers, your team folder and your linked computers"
+app,identifier,,org.derpybase.derpy,
+app,binary,,derpy-desktop,
+window,main,Derpy Desktop,1240x840,
+window,close,,hide,"closing the window keeps Derpy in the tray: helpers keep waking on their timer either way"
+allow,wake-list,Which helpers wake,agents --wake,read only
+allow,wake-on,Let helpers wake,agents --wake on,the person's own switch (rows: agent-runners.csv)
+allow,wake-off,Pause all helpers,agents --wake off,
+allow,voices,Voices: who speaks and where,voices,read only
+allow,voices-on,Voices on,voices on,
+allow,voices-off,Voices off,voices off,
+allow,majordomo,Majordomo: who covers what,majordomo status,read only
+allow,connected,Linked computers,connected,read only
+allow,inbox,What was said lately,inbox,read only
+allow,doctor,Check my install,doctor,read only
+menu,Derpy/Home,Derpy Home,go:/,
+menu,Derpy/Studio,See your data in Studio,go:/studio/,
+menu,Derpy/sep1,,sep:,
+menu,Derpy/Workspace,Open my workspace folder,open:work,
+menu,Derpy/Quit,Quit Derpy,os:quit,
+menu,Team/Talk,Team talk,view:team/TEAM-TALK.md,"the root summary: statuses, newest posts, latest bus talk"
+menu,Team/Folder,Open the team folder,open:team,
+menu,Team/Discussions,Discussions,open:team/Discussions,
+menu,Team/Requests,Drop a request or document,open:team/Process/requests,a drop is talk for the agents; never an approval
+menu,Team/Inbox,What was said lately,derpy:inbox,
+menu,Helpers/Wake,Which helpers wake,derpy:wake-list,
+menu,Helpers/WakeOn,Let helpers wake,derpy:wake-on,
+menu,Helpers/WakeOff,Pause all helpers,derpy:wake-off,
+menu,Helpers/sep1,,sep:,
+menu,Helpers/Voices,Voices: who speaks and where,derpy:voices,
+menu,Helpers/VoicesOn,Voices on,derpy:voices-on,
+menu,Helpers/VoicesOff,Voices off,derpy:voices-off,
+menu,Helpers/sep2,,sep:,
+menu,Helpers/Majordomo,Majordomo: who covers what,derpy:majordomo,
+menu,Computers/Connected,Linked computers,derpy:connected,
+menu,Help/Doctor,Check my install,derpy:doctor,
+accel,Derpy/Quit,,CmdOrCtrl+Q,
+accel,Derpy/Home,,CmdOrCtrl+H,
+accel,Team/Talk,,CmdOrCtrl+T,
+tray,Open,Open Derpy,os:show,left-click on the tray icon does this too
+tray,Talk,Team talk,view:team/TEAM-TALK.md,
+tray,Requests,Drop a request,open:team/Process/requests,
+tray,sep1,,sep:,
+tray,WakeOn,Let helpers wake,derpy:wake-on,
+tray,WakeOff,Pause all helpers,derpy:wake-off,
+tray,sep2,,sep:,
+tray,Quit,Quit Derpy,os:quit,
+tooltip,text,,Derpy on {cfg:link_name|this computer} · Home {home} · helpers {awake},"refreshed every tooltip_seconds; {awake} counts wake_apps not in wake_off"
+tooltip,seconds,,30,

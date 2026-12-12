@@ -1,0 +1,8 @@
+{
+  "productName": "Derpy Desktop",
+  "mainBinaryName": "derpy-desktop",
+  "identifier": "org.derpybase.derpy",
+  "bundle": {
+    "fileAssociations": []
+  }
+}

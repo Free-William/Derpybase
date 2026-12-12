@@ -19,7 +19,7 @@ import csv, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 FEEL = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
-sys.path.insert(0, os.path.join(REPO, 'tools', 'pagekit'))
+sys.path.insert(0, os.path.join(REPO, 'semantic-layer', 'ux', 'pagekit'))
 import pagekit  # noqa: E402
 sys.path.insert(0, FEEL)
 import feel_rows as feel  # noqa: E402  (the feel tables and each look's CSS, shared with Studio)

@@ -23,7 +23,13 @@ python tools/dup-scan/fat.py > /tmp/fat.csv        # where we get fat: code vs r
 
 **When it fails on your change**, use the shared piece that the finding names. If one of your files is built from another, add the pair to `generated.csv`. If the copy is deliberate, run `--write-baseline` and write the reason into its row, so a reviewer sees the choice.
 
-**The shared mutation runner** ([`tools/mutate/run.py`](../mutate/run.py)) is the first shared piece. Mutants are rows (`file, old, new, why`). Each mutant runs in a fresh temporary copy, so a killed run never leaves a broken source file behind. The verdict is as strict as Studio's `mut_verdict.js`: a mutant counts as caught only when a check fails. A crash or a timeout is reported, but it doesn't count. Twelve modules' runners now use it: their `mutate.py` is a short shim, the breaks are `mutants.csv` rows and the suite is in `mutate.csv`. bi-blend follows once PR 90 lands.
+**The shared mutation runner** ([`tools/mutate/run.py`](../mutate/run.py)) is the first shared piece. Mutants are rows (`file, old, new, why`). Each mutant runs in a fresh temporary copy, so a killed run never leaves a broken source file behind. The verdict is as strict as Studio's `mut_verdict.js`: a mutant counts as caught only when a check fails. A crash or a timeout is reported, but it doesn't count. Fourteen modules' runners now use it (decision forks and the dataset library joined on 12 December): their `mutate.py` is a short shim, the breaks are `mutants.csv` rows and the suite is in `mutate.csv`. bi-blend follows once PR 90 lands.
+
+**The one page filler** ([`semantic-layer/ux/pagekit`](../../semantic-layer/ux/pagekit/README.md)) is the second. A builder that uses it is cleared by the `page-fill` row. Studio's page recipe is rows there.
+
+**Built pages are not copies.** A page that inlines its sources (Groovy, its studio, the library, the forks page, the blocks demo) is listed in `generated.csv` with its builder. On 12 December, 435 of 467 new findings were unlisted built pages; 32 were real copies.
+
+**Left for a box with a browser** (each row kept in the baseline with its reason): the `esc-helper`, `audio-engine` and `accent-token` copies. Their variants behave differently (some `esc` skip the single quote; each audio engine keeps its own mute), so merging them changes what pages do, and the browser suites that would show it don't run in a cloud session.
 
 Standard library only. Known limits:
 - Copies are found by exact body after normalising. A copy with renamed variables shows up only through a pattern row.

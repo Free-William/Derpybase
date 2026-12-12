@@ -36,7 +36,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "tools", "pagekit"))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
 import pagekit  # noqa: E402  (one filler: each marker exactly once, safe inside <script>)
 ROWS = os.path.join(HERE, "rows")
 LOG_HEAD = ["at", "by", "item", "attr", "value"]

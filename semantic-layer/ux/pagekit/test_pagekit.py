@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""pagekit: each check with a known-bad input it must refuse.  python tools/pagekit/test_pagekit.py"""
+"""pagekit: each check with a known-bad input it must refuse.  python semantic-layer/ux/pagekit/test_pagekit.py"""
 import os
 import tempfile
 import unittest
@@ -84,7 +84,7 @@ class Slots(unittest.TestCase):
 
 class RealSlots(unittest.TestCase):
     def test_studio_slots_are_valid_rows(self):
-        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "semantic-layer", "ux", "studio_slots.csv")
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "studio_slots.csv")
         rows = P.rows(p)
         self.assertEqual(len({r["marker"] for r in rows}), len(rows), "a marker listed twice")
         base = os.path.dirname(p)

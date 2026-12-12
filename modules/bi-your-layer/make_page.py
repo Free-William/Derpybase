@@ -11,7 +11,7 @@ VIZ = os.path.join(ROOT, "semantic-layer", "ux", "viz")
 read = lambda *p: open(os.path.join(*p), encoding="utf-8").read()
 
 
-sys.path.insert(0, os.path.join(ROOT, "tools", "pagekit"))
+sys.path.insert(0, os.path.join(ROOT, "semantic-layer", "ux", "pagekit"))
 import pagekit  # noqa: E402  (one filler: each marker exactly once, safe inside <script>)
 safe_js = pagekit.script
 

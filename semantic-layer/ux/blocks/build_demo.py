@@ -10,7 +10,7 @@ file that opens from disk: the rows, blocks.js, blocks.css and demo/demo.js insi
 import csv, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'tools', 'pagekit'))
+sys.path.insert(0, os.path.join(HERE, '..', 'pagekit'))
 import pagekit  # noqa: E402  (one filler: each marker exactly once, safe inside <script>)
 OUT = os.environ.get('BLOCKS_OUT') or os.path.join(HERE, 'blocks_demo.html')
 

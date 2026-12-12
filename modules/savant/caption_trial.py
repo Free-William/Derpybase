@@ -4,9 +4,11 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import json
+from math import log
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bi-improve"))
@@ -55,6 +57,49 @@ def issue_features(item):
 def issue_labels(item):
     inventory = dict(fields=[item], folders=[], relationships=[], drills=["out of scope"], ordering="")
     return {row["kind"] for row in improve.issues(inventory)}
+
+
+def learn_issues(examples, weights):
+    labeled = [(issue_features(item), issue_labels(item)) for item in examples]
+    labels = sorted(set().union(*(expected for _, expected in labeled)))
+    domains = defaultdict(set)
+    for features, expected in labeled:
+        for label in labels:
+            weights["issue-prior", "all"][(label, label in expected)] += 1
+        for feature in features:
+            domains[feature.split("=", 1)[0]].add(feature)
+            for label in labels:
+                weights["issue", feature][(label, label in expected)] += 1
+    return labels, domains
+
+
+def predict_issues(item, labels, domains, weights):
+    priors = weights.get(("issue-prior", "all"), {})
+    predicted = set()
+    for label in labels:
+        positive, negative = priors.get((label, True), 0), priors.get((label, False), 0)
+        score = log((positive + 1) / (negative + 1))
+        for feature in issue_features(item):
+            counts = weights.get(("issue", feature))
+            if counts is None:
+                continue
+            # Each feature family contributes one categorical observation.
+            size = len(domains[feature.split("=", 1)[0]])
+            score += log((counts.get((label, True), 0) + 1) / (positive + size))
+            score -= log((counts.get((label, False), 0) + 1) / (negative + size))
+        if score > 0:
+            predicted.add(label)
+    return predicted
+
+
+def weight_rows(weights):
+    for (kind, key), votes in sorted(weights.items()):
+        for label, count in sorted(votes.items()):
+            if kind in ("issue", "issue-prior"):
+                label, positive = label
+                yield kind, key, label, str(positive).lower(), count
+            else:
+                yield kind, key, label, "", count
 
 
 def ask_ollama(url, model, train, test):
@@ -106,26 +151,22 @@ def run(metadata, output, holdout, ollama=None, model=None):
                 weights["token", token][label] += 1
 
     issue_examples = [field(s, a, raw) for s, a in train for raw in (False, True)]
-    labels = sorted(set().union(*(issue_labels(item) for item in issue_examples)))
-    for item in issue_examples:
-        expected = issue_labels(item)
-        for feature in issue_features(item):
-            for label in labels:
-                weights["issue", feature][(label, label in expected)] += 1
+    labels, domains = learn_issues(issue_examples, weights)
 
     output.mkdir(parents=True, exist_ok=True)
-    write_rows(output / "caption-trial-weights.csv", ["model", "feature", "label", "votes"],
-               [(kind, key, label, count) for (kind, key), votes in sorted(weights.items())
-                for label, count in sorted(votes.items())])
+    write_rows(output / "caption-trial-weights.csv", ["model", "feature", "label", "positive", "votes"],
+               weight_rows(weights))
 
     local = {}
     if ollama:
         local, receipt = ask_ollama(ollama, model, train_captions, test_captions)
         write_rows(output / "caption-trial-compute.csv", ["backend", "model", "input_tokens", "output_tokens", "done_reason"],
-                   [("DERPY Ollama", model, receipt["prompt_eval_count"], receipt["eval_count"],
+                   [(f"Ollama ({urlsplit(ollama).hostname})", model,
+                     receipt["prompt_eval_count"], receipt["eval_count"],
                      receipt.get("done_reason", ""))])
 
     results = []
+    seen_names = {subject.rsplit(".", 1)[1] for subject, _ in train_captions}
     for subject, attrs in test_captions:
         name = subject.rsplit(".", 1)[1]
         lexical = " ".join(winner(weights.get(("token", token)), token.capitalize()) for token in words(name))
@@ -135,26 +176,17 @@ def run(metadata, output, holdout, ollama=None, model=None):
         for method, prediction in predictions.items():
             expected = attrs["caption"]
             match = (prediction or "").casefold() == expected.casefold()
-            results.append(("caption", subject, method, expected, prediction, int(match)))
+            split = "seen" if name in seen_names else "unseen"
+            results.append(("caption", subject, method, expected, prediction, int(match), split))
     for subject, attrs in test:
         for raw in (False, True):
             item = field(subject, attrs, raw)
             expected = issue_labels(item)
-            predicted = set()
-            for label in labels:
-                # Each observed feature supplies one vote. Smooth class probabilities
-                # so a rare positive in one bucket cannot dominate on its own.
-                scores = []
-                for feature in issue_features(item):
-                    counts = weights.get(("issue", feature), {})
-                    yes, no = counts.get((label, True), 0), counts.get((label, False), 0)
-                    if yes or no:
-                        scores.append((yes + 1) / (yes + no + 2))
-                if scores and sum(scores) > len(scores) / 2:
-                    predicted.add(label)
-            results.append(("issues", subject + (":raw" if raw else ":curated"), "votes",
-                            "|".join(sorted(expected)), "|".join(sorted(predicted)), int(expected == predicted)))
-    write_rows(output / "caption-trial-results.csv", ["task", "subject", "method", "expected", "prediction", "match"], results)
+            predicted = predict_issues(item, labels, domains, weights)
+            results.append(("issues", subject + (":raw" if raw else ":curated"), "naive-bayes",
+                            "|".join(sorted(expected)), "|".join(sorted(predicted)), int(expected == predicted), ""))
+    write_rows(output / "caption-trial-results.csv",
+               ["task", "subject", "method", "expected", "prediction", "match", "name_split"], results)
 
 
 if __name__ == "__main__":

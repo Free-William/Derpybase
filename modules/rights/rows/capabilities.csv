@@ -1,0 +1,10 @@
+capability,meaning,tableau,power_bi
+view,see the content and the rows the row rules allow,View,Read (Viewer)
+filter,change filters on the content,Filter,Read (Viewer)
+download_summary,download summarised data,Download Summary Data,Export summarized data
+download_full,download row-level data,Download Full Data,Export underlying data
+share,share the content with others,Share Customized,Reshare
+edit,change the content,Web Edit / Overwrite,Contributor / Build
+export_to_tool,send the content or its data to another tool,Download Workbook/Save a Copy,Analyze in Excel / Build
+ai_read,an AI agent reads the rows it is allowed to see,AI Access,(no equivalent)
+set_rights,approve changes to rights rows,Set Permissions,Admin / Member (manage permissions)

@@ -1,0 +1,25 @@
+attr,meaning,type,allowed,blank_meaning
+rights.kind,what kind of principal this is,code,user|group|agent|service,
+rights.label,name shown to people for a principal or rule,text,,
+rights.login,the sign-in name a BI tool returns for this principal (USERNAME() in Tableau or USERPRINCIPALNAME() in Power BI),text,,
+rights.principal,the principal (user group agent or * for everyone) a rule or entitlement is for,text,,
+rights.key,the entitlement key (which data attribute an entitlement grants values of),text,,
+rights.value,one entitled value of an entitlement key,text,,
+rights.applies_to,the entity kind (key prefix) a row or column rule governs,text,,
+rights.effect,whether a rule allows or denies,code,allow|deny,
+rights.attr,the data attribute a rule tests or governs (* for every attribute),text,,
+rights.op,how a row rule tests a row,code,all|eq|entitled|self|under|held,
+rights.arg,the operand of a row rule (literal for eq; entitlement key for entitled; verbatim expression for held),text,,none
+rights.unless,a principal a deny rule never applies to,text,,none
+rights.treatment,what a column rule does to an attribute,code,show|mask|aggregate_only|hide,
+rights.object,the content path a capability grant is on (project:x/workbook:y; parents cover children),text,,
+rights.capability,the capability a grant allows or denies,text,,
+rights.setting,the value of one rights setting,text,,
+rights.why,why a rule or grant exists in plain words,text,,none
+claim.region,region the claim was serviced in,code,East|West|North,
+claim.payer,payer that settled the claim,text,,
+claim.member,member the claim is for,text,,
+claim.care_manager,principal id of the care manager responsible for the member,text,,
+claim.dx,diagnosis group on the claim,text,,
+claim.amount,paid amount in USD,decimal,,
+claim.vip,whether the member is a staff member or other protected person whose records only the privacy office sees,code,yes|no,

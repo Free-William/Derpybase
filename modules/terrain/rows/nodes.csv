@@ -20,3 +20,7 @@ g.5.1.2,g.5.1,groovy,3,newcomer,lost,0.20,"Why is the song longer now?","An expl
 g.2.2.1,g.2.2,groovy,3,newcomer,undo,0.40,"Okay, bring the whole band back, but keep the drums a bit louder than before.","Six solos cleared and the drum group level raised; risk of missing a solo now that the change is spread over six strips (the g.2.1 forecast's weak spot)",claude/terrain,
 g.2.2.2,g.2.2,groovy,3,tinkerer,isolate,0.25,"Now just the hats.","Solo moved again; more lasting edits",claude/terrain,
 terrain,,meta,0,,,1,"The terrain module itself",,claude/terrain,
+g.9,g,groovy,1,tinkerer,leap,0.02,"Can the song be a weather map? Like each part is a cloud and the busy bits are storms.","Most likely the balls panel added with a look that reads as weather, or refused as not rows; a small chance of something genuinely new (intensity as a drawn layer)",claude/terrain,
+g.10,g,groovy,1,teacher,leap,0.02,"Could my class vote on what comes next, like a game?","No tables for votes; the answer may misuse chance or seed (chance as a crowd), or say it can't; likely a late find about what a 'game' needs in rows",claude/terrain,
+g.11,g,groovy,1,tinkerer,leap,0.02,"Make the drums argue with the bass.","Call and response: new patterns where drums and bass alternate bars; works first try and is musical",claude/terrain,
+g.12,g,groovy,1,newcomer,leap,0.02,"Can it sound like it's playing in the next room, through a wall?","Low-pass filter plus room reverb on the master; works; named only",claude/terrain,

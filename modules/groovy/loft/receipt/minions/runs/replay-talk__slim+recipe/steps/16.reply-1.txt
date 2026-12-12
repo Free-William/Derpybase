@@ -1,0 +1,1 @@
+{"add": [{"table": "panels", "row": {"panel": "browser", "title": "Browser", "area": "left", "order": 1, "key": "b", "tables": "sounds|samples|instruments|patterns", "about": "Everything you have: the sounds, instruments and loops"}}]}

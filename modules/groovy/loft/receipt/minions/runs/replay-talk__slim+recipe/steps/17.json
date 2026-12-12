@@ -1,0 +1,30 @@
+{
+ "n": 17,
+ "title": "Bubbles",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "panels": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "panels",
+    "row": {
+     "panel": "balls",
+     "title": "Balls",
+     "area": "main",
+     "order": "4",
+     "key": "l",
+     "tables": "balls|notes|channels|strips",
+     "about": "The song as balls and bubbles moving along a timeline: pick a look to see every note, or each strip's loudness, as it plays"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

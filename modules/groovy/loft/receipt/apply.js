@@ -21,7 +21,7 @@ const n = process.argv[2] ? +process.argv[2] : 0;
 function applyOps(arg){ return window.LOFT.propose(arg.ops, arg.label); }
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loft-gate-')), page = path.join(tmp, 'loft.html');
-  const b = spawnSync('python3', [path.join(LOFT, 'build.py')], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_ROWS: fs.existsSync(path.join(RUN, 'empty')) ? path.join(RUN, 'empty') : path.join(HERE, 'empty'), LOFT_OUT: page, LOFT_NOBUILDLOG: '1'})});
+  const b = spawnSync(process.env.PYTHON || 'python3', [path.join(LOFT, 'build.py')], {encoding: 'utf-8', env: Object.assign({}, process.env, {LOFT_ROWS: fs.existsSync(path.join(RUN, 'empty')) ? path.join(RUN, 'empty') : path.join(HERE, 'empty'), LOFT_OUT: page, LOFT_NOBUILDLOG: '1'})});
   if (b.status !== 0){ console.log('The empty studio did not build:\n' + b.stdout + b.stderr); process.exit(2); }
   const browser = await chromium.launch(), p = await browser.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file://' + page); await p.waitForFunction(() => document.querySelector('.lf-app[data-ready]'));

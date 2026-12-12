@@ -187,6 +187,44 @@ class TestCatalogGates(unittest.TestCase):
         edit_csv(bp, lambda rows: [{"component_id": "viz-core", "offering_id": "studio", "role": "foundation", "why": ""}])
         self.assertIn("O6", self.rule_ids())
 
+    def test_O6_duplicate_primary_path_and_extra_alias(self):
+        cp = os.path.join(self.tmp, "offerings", "rows", "components.csv")
+        # Exact duplicate current_path under a second component id and offering (with trailing-slash / ./ normalization).
+        edit_csv(
+            cp,
+            lambda rows: rows
+            + [
+                dict(
+                    next(r for r in rows if r["id"] == "viz-core"),
+                    id="second-viz-home",
+                    primary_offering="studio",
+                    current_path="./semantic-layer/ux/viz",
+                    extra_paths="",
+                )
+            ],
+        )
+        findings = [f for f in catalog.check_catalog(self.tmp) if f[0] == "O6"]
+        self.assertTrue(any("second-viz-home" in f[2] and "viz-core" in f[2] for f in findings), findings)
+
+        # Duplicate via extra_paths alias onto another component's current_path.
+        edit_csv(
+            cp,
+            lambda rows: [
+                dict(r, extra_paths="modules/alpha") if r["id"] == "demo-app" else r
+                for r in rows
+                if r["id"] != "second-viz-home"
+            ],
+        )
+        findings = [f for f in catalog.check_catalog(self.tmp) if f[0] == "O6"]
+        self.assertTrue(any("demo-app" in f[2] and "alpha" in f[2] for f in findings), findings)
+
+        # Intentional parent-directory inventory row (semantic-layer/ on viz-core) remains clean alongside a sibling child path.
+        edit_csv(
+            cp,
+            lambda rows: [dict(r, extra_paths="") if r["id"] == "demo-app" else r for r in rows],
+        )
+        self.assertEqual([f for f in catalog.check_catalog(self.tmp) if f[0] == "O6"], [])
+
     def test_O7_manifest_mismatch_and_adapter_needs(self):
         p = os.path.join(self.tmp, "offerings", "rows", "components.csv")
         edit_csv(p, lambda rows: [dict(r, kind="adapter", needs="x") if r["id"] == "alpha" else r for r in rows])

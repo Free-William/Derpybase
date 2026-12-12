@@ -1305,7 +1305,7 @@
       "id": "O6",
       "kind": "one_home_many_bundles",
       "limit": "",
-      "says": "Valid primary_offering and bundles.csv references: no self-bundle, no workshop bundled into user offerings, no core depending on an offering, non-empty why.",
+      "says": "Valid primary_offering, unique normalized path ownership across components.csv (current_path and extra_paths), and valid bundles.csv references: no self-bundle, no workshop bundled into user offerings, no core depending on an offering, non-empty why.",
       "severity": "error",
       "why": "Solves Venn-diagram overlap without duplicating module homes or breaking Core inward arrows."
     },

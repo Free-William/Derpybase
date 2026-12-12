@@ -20,6 +20,7 @@ Standard library only.
 import csv
 import json
 import os
+import posixpath
 import re
 import sys
 
@@ -102,6 +103,14 @@ def load_manifests(root):
 
 def split_tokens(val):
     return [x for x in (val or "").split() if x]
+
+
+def norm_rel_path(path):
+    p = (path or "").strip().replace("\\", "/")
+    if not p:
+        return ""
+    norm = posixpath.normpath(p).strip("/")
+    return "" if norm == "." else norm
 
 
 def md_path_link(path, label=None):
@@ -348,13 +357,33 @@ def check_catalog(root=DEFAULT_ROOT):
 
     # O6: One Home, Many Bundles
     if "one_home_many_bundles" in rules_by_kind:
+        path_owners = {}
         for c in cat["components"]:
+            cid = c["id"]
             if c["primary_offering"] not in off_by_id:
-                add("one_home_many_bundles", "%s: unknown primary_offering %r" % (c["id"], c["primary_offering"]))
+                add("one_home_many_bundles", "%s: unknown primary_offering %r" % (cid, c["primary_offering"]))
             if c["kind"] not in VALID_KINDS:
-                add("one_home_many_bundles", "%s: unknown kind %r" % (c["id"], c["kind"]))
+                add("one_home_many_bundles", "%s: unknown kind %r" % (cid, c["kind"]))
             if c["status"] not in VALID_STATUS:
-                add("one_home_many_bundles", "%s: unknown status %r" % (c["id"], c["status"]))
+                add("one_home_many_bundles", "%s: unknown status %r" % (cid, c["status"]))
+            owned_fields = [("current_path", c["current_path"])] + [
+                ("extra_paths", p) for p in split_tokens(c.get("extra_paths"))
+            ]
+            for field, raw_path in owned_fields:
+                norm = norm_rel_path(raw_path)
+                if not norm:
+                    if field == "current_path":
+                        add("one_home_many_bundles", "%s: empty current_path" % cid)
+                    continue
+                if norm in path_owners and path_owners[norm][0] != cid:
+                    prev_id, prev_off, prev_field = path_owners[norm]
+                    add(
+                        "one_home_many_bundles",
+                        "components.csv: path %r claimed by %r (%s, %s) and already owned by %r (%s, %s)"
+                        % (norm, cid, c["primary_offering"], field, prev_id, prev_off, prev_field),
+                    )
+                else:
+                    path_owners.setdefault(norm, (cid, c["primary_offering"], field))
         seen_edges = set()
         for b in cat["bundles"]:
             cid, oid = b["component_id"], b["offering_id"]

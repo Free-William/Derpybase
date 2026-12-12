@@ -94,3 +94,15 @@ aim,joker,every,12
 aim,grow,min,2
 aim,lead,min,2
 aim,joker,min,2
+rig,storybook,rw,210px
+rig,pilot,rw,200px
+rig,fieldguide,rw,210px
+rig,bonkers,rw,200px
+rig,storybook,dh,34px
+rig,pilot,dh,32px
+rig,fieldguide,dh,34px
+rig,workshop,dh,34px
+rig,storybook,cards,3
+rig,bonkers,cards,4
+rig,pasta,rw,190px
+rig,pasta,dh,34px

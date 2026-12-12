@@ -9,3 +9,4 @@ depth,Depth,"How far the page leaves the flat: shadows that lift, cards that til
 lean,Next steps,"Whether a menu item, when you rest on it, pulls in what people usually do next so two steps become one"
 hold,Holding,"Whether a panel, a shelf or a tile can be locked so nothing in it is moved, dropped or taken off by accident"
 aim,Aim,"Whether Studio learns where you usually head from each part of the page, and makes that target bigger, or waits for you with a copy of it"
+rig,Room,"Which extra pieces the page grows around the chart: a codex for the fields, an outline of what is in play, a drawer of what happened, a hand of next steps, an action bar, a workbench, noodles"

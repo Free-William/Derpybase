@@ -11,12 +11,13 @@ VIZ = os.path.join(ROOT, "semantic-layer", "ux", "viz")
 read = lambda *p: open(os.path.join(*p), encoding="utf-8").read()
 
 
+sys.path.insert(0, os.path.join(ROOT, "tools", "pagekit"))
+import pagekit  # noqa: E402  (one filler: each marker exactly once, safe inside <script>)
+safe_js = pagekit.script
+
+
 def safe_json(obj):
-    return json.dumps(obj, separators=(",", ":")).replace("</", "<\\/")
-
-
-def safe_js(src):
-    return src.replace("</script", "<\\/script")
+    return pagekit.js(obj, separators=(",", ":"))
 
 
 def make(out_dir):
@@ -27,9 +28,7 @@ def make(out_dir):
     app = os.environ.get("YL_SRC_APP") or os.path.join(HERE, "app.js")
     parts = {"/*VIZCSS*/": read(VIZ, "viz.css"), "/*DATA*/": safe_json(data), "/*VIZJS*/": safe_js(read(VIZ, "viz.js")),
              "/*WRITERSJS*/": safe_js(read(writers)), "/*APPJS*/": safe_js(read(app))}
-    for k, v in parts.items():
-        assert page.count(k) == 1, "placeholder %s appears %d times" % (k, page.count(k))
-        page = page.replace(k, v)
+    page = pagekit.fill(page, parts, "page.html")
     dest = os.environ.get("YL_DEST") or os.path.join(out_dir, "your_layer.html")
     with open(dest, "w", encoding="utf-8") as f:
         f.write(page)

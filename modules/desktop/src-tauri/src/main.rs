@@ -6,7 +6,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::{Component, Path, PathBuf};
@@ -43,6 +43,8 @@ struct State(Mutex<Live>);
 
 const SHELL_JSON: &str = include_str!(concat!(env!("OUT_DIR"), "/shell.json"));
 static WINDOWS: AtomicUsize = AtomicUsize::new(1);
+/// Menu actions still running, so a second click on the same one brings its window forward instead of running it twice.
+static RUNNING: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 
 fn shell() -> &'static Shell {
     static S: std::sync::OnceLock<Shell> = std::sync::OnceLock::new();
@@ -260,9 +262,14 @@ fn home_window<R: Runtime>(app: &AppHandle<R>, url: WebviewUrl) -> tauri::Result
     let label = if n == 1 { "main".to_string() } else { format!("page{n}") };
     let handle = app.clone();
     let save = user_dir().join(&s.save_folder);
-    WebviewWindowBuilder::new(app, label, url)
-        .title(&s.title).inner_size(s.size[0], s.size[1]).min_inner_size(s.min[0], s.min[1])
-        .on_document_title_changed(|w, t| { let _ = w.set_title(&t); })
+    let mut b = WebviewWindowBuilder::new(app, label, url);
+    if !cfg!(target_os = "macos") { if let Ok(m) = app_menu(app) { b = b.menu(m); } }
+    b.title(&s.title).inner_size(s.size[0], s.size[1]).min_inner_size(s.min[0], s.min[1])
+        .on_document_title_changed(|w, t| {
+            // Only Home's pages name the window; the local starting page leaves the face's own title alone.
+            let local = w.url().map(|u| u.host_str() != Some("127.0.0.1")).unwrap_or(true);
+            if !local && !t.trim().is_empty() { let _ = w.set_title(&t); }
+        })
         .on_new_window(move |u, _features| {
             let port = port_of(&handle);
             let ours = port.is_some() && u.host_str() == Some("127.0.0.1") && u.port() == port;
@@ -298,15 +305,27 @@ fn enc(s: &str) -> String {
 fn receipt<R: Runtime>(app: &AppHandle<R>, title: &str, what: &str, text: &str, ok: bool) { receipt_kind(app, title, what, text, ok, "output") }
 
 fn receipt_kind<R: Runtime>(app: &AppHandle<R>, title: &str, what: &str, text: &str, ok: bool, kind: &str) {
+    let (h, title, what, text, kind) = (app.clone(), title.to_string(), what.to_string(), text.to_string(), kind.to_string());
+    std::thread::spawn(move || { open_receipt(&h, &title, &what, &text, ok, &kind); });
+}
+
+/// Builds a receipt window (call off the main thread). kind "running" shows a progress bar until fill_receipt.
+fn open_receipt<R: Runtime>(app: &AppHandle<R>, title: &str, what: &str, text: &str, ok: bool, kind: &str)
+    -> Option<tauri::WebviewWindow<R>> {
     let body = serde_json::json!({"title": title, "what": what, "text": text, "ok": ok, "kind": kind}).to_string();
     let n = WINDOWS.fetch_add(1, Ordering::SeqCst);
     let url = WebviewUrl::App(format!("receipt.html#{}", enc(&body)).into());
-    let h = app.clone();
-    let title = format!("{title} · {}", shell().title);
-    std::thread::spawn(move || {
-        let _ = WebviewWindowBuilder::new(&h, format!("receipt{n}"), url).title(title)
-            .inner_size(760.0, 560.0).min_inner_size(420.0, 300.0).build();
-    });
+    WebviewWindowBuilder::new(app, format!("receipt{n}"), url).title(format!("{title} · {}", shell().title))
+        .inner_size(760.0, 560.0).min_inner_size(420.0, 300.0).build().ok()
+}
+
+/// Hands a running receipt its result. Sent twice, a moment apart, in case the page was still loading the first time.
+fn fill_receipt<R: Runtime>(w: &tauri::WebviewWindow<R>, what: &str, text: &str, ok: bool) {
+    let d = serde_json::json!({"what": what, "text": text, "ok": ok, "kind": "output"}).to_string();
+    let js = format!("window.fill ? fill({d}) : (window.pending = {d})");
+    let _ = w.eval(&js);
+    std::thread::sleep(Duration::from_millis(1200));
+    let _ = w.eval(&js);
 }
 
 fn show_main<R: Runtime>(app: &AppHandle<R>) {
@@ -351,19 +370,24 @@ fn run_action<R: Runtime>(app: &AppHandle<R>, label: &str, action: &str) {
             let (Some(argv), Some(derpy)) = (s.allow.get(key), derpy.or_else(find_derpy)) else {
                 return receipt(app, label, key, "derpy isn't installed on this computer yet.", false);
             };
-            let (h, label, argv) = (app.clone(), label.to_string(), argv.clone());
+            let busy = { let mut r = RUNNING.lock().unwrap(); !r.get_or_insert_with(HashSet::new).insert(key.to_string()) };
+            if busy { return; }   // already running: its window is open and filling
+            let (h, label, argv, key) = (app.clone(), label.to_string(), argv.clone(), key.to_string());
             std::thread::spawn(move || {
+                let what = format!("derpy {}", argv.join(" "));
+                // The window comes up at once with a progress bar; some of these read the whole shared folder.
+                let w = open_receipt(&h, &label, &what, "", true, "running");
                 let mut c = Command::new(&derpy);
                 c.args(&argv);
                 quiet(&mut c).stdout(Stdio::piped()).stderr(Stdio::piped());
-                let what = format!("derpy {}", argv.join(" "));
-                match c.output() {
-                    Ok(o) => {
-                        let text = format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
-                        receipt(&h, &label, &what, &tail(&text, 200), o.status.success());
-                    }
-                    Err(e) => receipt(&h, &label, &what, &e.to_string(), false),
-                }
+                let (text, ok) = match c.output() {
+                    Ok(o) => (tail(&format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)), 200),
+                              o.status.success()),
+                    Err(e) => (e.to_string(), false),
+                };
+                if let Some(r) = RUNNING.lock().unwrap().as_mut() { r.remove(&key); }
+                refresh_tooltip(&h);
+                match w { Some(w) => fill_receipt(&w, &what, &text, ok), None => receipt(&h, &label, &what, &text, ok) }
             });
         }
         _ => {}
@@ -386,6 +410,22 @@ fn on_menu<R: Runtime>(app: &AppHandle<R>, id: &str) {
     let found = if let Some(t) = id.strip_prefix("tray:") { s.tray.iter().find(|i| i.id == t) }
                 else { s.menus.iter().flat_map(|m| m.items.iter()).find(|i| i.id == id) };
     if let Some(it) = found { run_action(app, &it.label, &it.action); }
+}
+
+fn refresh_tooltip<R: Runtime>(app: &AppHandle<R>) {
+    if let Some(t) = app.tray_by_id("main") { let _ = t.set_tooltip(Some(tooltip_text())); }
+}
+
+/// The window menu, from the rows; each Home window gets its own copy (receipts get none).
+fn app_menu<R: Runtime, M: Manager<R>>(app: &M) -> tauri::Result<Menu<R>> {
+    let mut tops = Vec::new();
+    for m in &shell().menus {
+        let items = build_items(app, &m.items, "")?;
+        let refs: Vec<&dyn IsMenuItem<R>> = items.iter().map(|b| b.as_ref()).collect();
+        tops.push(Submenu::with_items(app, &m.title, true, &refs)?);
+    }
+    let refs: Vec<&dyn IsMenuItem<R>> = tops.iter().map(|i| i as _).collect();
+    Menu::with_items(app, &refs)
 }
 
 /// The tray's hover text, from a row: {cfg:key|fallback}, {home} (up/off), {awake} (helpers that wake).
@@ -442,14 +482,8 @@ fn main() {
         }))
         .manage(State(Mutex::new(Live::default())))
         .setup(move |app| {
-            let mut tops = Vec::new();
-            for m in &s.menus {
-                let items = build_items(app, &m.items, "")?;
-                let refs: Vec<&dyn IsMenuItem<_>> = items.iter().map(|b| b.as_ref()).collect();
-                tops.push(Submenu::with_items(app, &m.title, true, &refs)?);
-            }
-            let refs: Vec<&dyn IsMenuItem<_>> = tops.iter().map(|i| i as _).collect();
-            app.set_menu(Menu::with_items(app, &refs)?)?;
+            // macOS has one menu bar for the app; elsewhere each Home window carries its own (see home_window).
+            if cfg!(target_os = "macos") { app.set_menu(app_menu(app)?)?; }
 
             if !s.tray.is_empty() {
                 let items = build_items(app, &s.tray, "tray:")?;
@@ -457,7 +491,7 @@ fn main() {
                 let menu = Menu::with_items(app, &refs)?;
                 let mut tb = TrayIconBuilder::with_id("main").menu(&menu).show_menu_on_left_click(false)
                     .tooltip(&s.title)
-                    .on_menu_event(|app, ev| on_menu(app, &ev.id().0))
+                    // No on_menu_event here: menu events are app-wide, and the Builder's handler already takes "tray:" ids.
                     .on_tray_icon_event(|tray, ev| {
                         if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = ev {
                             show_main(tray.app_handle());
@@ -467,7 +501,7 @@ fn main() {
                 tb.build(app)?;
                 let h = app.handle().clone();
                 std::thread::spawn(move || loop {
-                    if let Some(t) = h.tray_by_id("main") { let _ = t.set_tooltip(Some(tooltip_text())); }
+                    refresh_tooltip(&h);
                     std::thread::sleep(Duration::from_secs(s.tooltip_seconds.max(5)));
                 });
             }
@@ -482,6 +516,7 @@ fn main() {
                 match ensure_home(&res, &show) {
                     Some(((p, t), derpy)) => {
                         *handle.state::<State>().0.lock().unwrap() = Live { addr: Some((p, t.clone())), derpy: Some(derpy) };
+                        refresh_tooltip(&handle);   // "Home up" now, not at the next half-minute tick
                         if files.is_empty() {
                             let _ = win.navigate(format!("http://127.0.0.1:{p}/?t={t}").parse().unwrap());
                         } else {

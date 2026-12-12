@@ -1,0 +1,75 @@
+model,feature,label,votes
+field,cal_year,Calendar year,1
+field,chain_id,Held chain,1
+field,held_amt,"Held source amount (row, USD)",1
+field,hold_code,Hold code,1
+field,maturity,Month maturity,1
+field,member_days,Member days (row),1
+field,member_id,Member,2
+field,mm_any,"Member months, any day (row)",1
+field,mm_mid,"Member months, mid-month (row)",1
+field,month_key,Month,2
+field,month_start,Month start,1
+field,payer_code,Payer,3
+field,payer_name,Payer name,1
+field,provider_name,Billing provider,1
+field,sex,Sex,1
+field,svc_month,Service month,1
+issue,caption_present=False,"('database name', True)",30
+issue,caption_present=False,"('no description', True)",30
+issue,caption_present=True,"('database name', False)",20
+issue,caption_present=True,"('no description', False)",18
+issue,caption_present=True,"('no description', True)",2
+issue,caption_starts_digit=False,"('database name', False)",20
+issue,caption_starts_digit=False,"('database name', True)",30
+issue,caption_starts_digit=False,"('no description', False)",18
+issue,caption_starts_digit=False,"('no description', True)",32
+issue,caption_starts_z=False,"('database name', False)",20
+issue,caption_starts_z=False,"('database name', True)",30
+issue,caption_starts_z=False,"('no description', False)",18
+issue,caption_starts_z=False,"('no description', True)",32
+issue,description_length=0,"('database name', False)",7
+issue,description_length=0,"('database name', True)",30
+issue,description_length=0,"('no description', False)",5
+issue,description_length=0,"('no description', True)",32
+issue,description_length=10,"('database name', False)",10
+issue,description_length=10,"('no description', False)",10
+issue,description_length=5,"('database name', False)",1
+issue,description_length=5,"('no description', False)",1
+issue,description_length=8,"('database name', False)",1
+issue,description_length=8,"('no description', False)",1
+issue,description_length=9,"('database name', False)",1
+issue,description_length=9,"('no description', False)",1
+issue,hidden=False,"('database name', False)",10
+issue,hidden=False,"('database name', True)",30
+issue,hidden=False,"('no description', False)",8
+issue,hidden=False,"('no description', True)",32
+issue,hidden=True,"('database name', False)",10
+issue,hidden=True,"('no description', False)",10
+issue,name_has_underscore=False,"('database name', False)",2
+issue,name_has_underscore=False,"('database name', True)",2
+issue,name_has_underscore=False,"('no description', False)",2
+issue,name_has_underscore=False,"('no description', True)",2
+issue,name_has_underscore=True,"('database name', False)",18
+issue,name_has_underscore=True,"('database name', True)",28
+issue,name_has_underscore=True,"('no description', False)",16
+issue,name_has_underscore=True,"('no description', True)",30
+issue,name_lowercase=True,"('database name', False)",20
+issue,name_lowercase=True,"('database name', True)",30
+issue,name_lowercase=True,"('no description', False)",18
+issue,name_lowercase=True,"('no description', True)",32
+token,cal,Calendar,1
+token,chain,Held,1
+token,code,code,1
+token,hold,Hold,1
+token,id,chain,1
+token,month,Month,1
+token,month,month,1
+token,name,name,1
+token,name,provider,1
+token,payer,Payer,1
+token,provider,Billing,1
+token,sex,Sex,1
+token,start,start,1
+token,svc,Service,1
+token,year,year,1

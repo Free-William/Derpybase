@@ -1,0 +1,91 @@
+task,subject,method,expected,prediction,match
+caption,column:dim_provider.provider_name,bi-improve,Billing provider,Provider Name,0
+caption,column:dim_provider.provider_name,votes,Billing provider,Billing provider,1
+caption,column:dim_provider.provider_name,qwen2.5:3b,Billing provider,Provider Name,0
+caption,column:dim_provider.specialty,bi-improve,Specialty,Specialty,1
+caption,column:dim_provider.specialty,votes,Specialty,Specialty,1
+caption,column:dim_provider.specialty,qwen2.5:3b,Specialty,Specialty,1
+caption,column:fct_claim.allowed_amt,bi-improve,"Allowed (row, USD)",Allowed Amount,0
+caption,column:fct_claim.allowed_amt,votes,"Allowed (row, USD)",Allowed Amt,0
+caption,column:fct_claim.allowed_amt,qwen2.5:3b,"Allowed (row, USD)",Allowed Amount,0
+caption,column:fct_claim.bill_kind,bi-improve,Bill kind,Bill Kind,1
+caption,column:fct_claim.bill_kind,votes,Bill kind,Bill Kind,1
+caption,column:fct_claim.bill_kind,qwen2.5:3b,Bill kind,Bill Kind,1
+caption,column:fct_claim.billed_amt,bi-improve,"Billed (row, USD)",Billed Amount,0
+caption,column:fct_claim.billed_amt,votes,"Billed (row, USD)",Billed Amt,0
+caption,column:fct_claim.billed_amt,qwen2.5:3b,"Billed (row, USD)",Billed Amount,0
+caption,column:fct_claim.chain_id,bi-improve,Claim chain,Chain ID,0
+caption,column:fct_claim.chain_id,votes,Claim chain,Held chain,0
+caption,column:fct_claim.chain_id,qwen2.5:3b,Claim chain,Chain ID,0
+caption,column:fct_claim.claim_count,bi-improve,Counts as a claim (row),Claim Count,0
+caption,column:fct_claim.claim_count,votes,Counts as a claim (row),Claim Count,0
+caption,column:fct_claim.claim_count,qwen2.5:3b,Counts as a claim (row),Claim Count,0
+caption,column:fct_claim.claim_status,bi-improve,Claim status,Claim Status,1
+caption,column:fct_claim.claim_status,votes,Claim status,Claim Status,1
+caption,column:fct_claim.claim_status,qwen2.5:3b,Claim status,Claim Status,1
+caption,column:fct_claim.dx_code,bi-improve,Primary diagnosis,Diagnosis Code,0
+caption,column:fct_claim.dx_code,votes,Primary diagnosis,Dx code,0
+caption,column:fct_claim.dx_code,qwen2.5:3b,Primary diagnosis,DX Code,0
+caption,column:fct_claim.member_id,bi-improve,Member,Member ID,0
+caption,column:fct_claim.member_id,votes,Member,Member,1
+caption,column:fct_claim.member_id,qwen2.5:3b,Member,Member ID,0
+caption,column:fct_claim.paid_amt,bi-improve,"Paid (row, USD)",Paid Amount,0
+caption,column:fct_claim.paid_amt,votes,"Paid (row, USD)",Paid Amt,0
+caption,column:fct_claim.paid_amt,qwen2.5:3b,"Paid (row, USD)",Paid Amount,0
+caption,column:fct_claim.paid_month,bi-improve,Paid month (key),Paid Month,0
+caption,column:fct_claim.paid_month,votes,Paid month (key),Paid Month,0
+caption,column:fct_claim.paid_month,qwen2.5:3b,Paid month (key),Paid Month,0
+caption,column:fct_claim.payer_code,bi-improve,Payer,Payer Code,0
+caption,column:fct_claim.payer_code,votes,Payer,Payer,1
+caption,column:fct_claim.payer_code,qwen2.5:3b,Payer,Payer Code,0
+caption,column:fct_claim.provider_name,bi-improve,Billing provider,Provider Name,0
+caption,column:fct_claim.provider_name,votes,Billing provider,Billing provider,1
+caption,column:fct_claim.provider_name,qwen2.5:3b,Billing provider,Billing Provider,1
+caption,column:fct_claim.settle_rule,bi-improve,Settlement rule,Settle Rule,0
+caption,column:fct_claim.settle_rule,votes,Settlement rule,Settle Rule,0
+caption,column:fct_claim.settle_rule,qwen2.5:3b,Settlement rule,Settle Rule,0
+caption,column:fct_claim.svc_month,bi-improve,Service month,Service Month,1
+caption,column:fct_claim.svc_month,votes,Service month,Service month,1
+caption,column:fct_claim.svc_month,qwen2.5:3b,Service month,Service Month,1
+issues,column:dim_provider.provider_name:curated,votes,,no description,0
+issues,column:dim_provider.provider_name:raw,votes,database name|no description,database name|no description,1
+issues,column:dim_provider.specialty:curated,votes,thin description,database name|no description,0
+issues,column:dim_provider.specialty:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.age_band_on_svc:curated,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.age_band_on_svc:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.allowed_amt:curated,votes,,no description,0
+issues,column:fct_claim.allowed_amt:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.bill_kind:curated,votes,,no description,0
+issues,column:fct_claim.bill_kind:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.billed_amt:curated,votes,,no description,0
+issues,column:fct_claim.billed_amt:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.chain_id:curated,votes,,no description,0
+issues,column:fct_claim.chain_id:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.claim_count:curated,votes,,,1
+issues,column:fct_claim.claim_count:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.claim_status:curated,votes,,no description,0
+issues,column:fct_claim.claim_status:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.dx_code:curated,votes,,no description,0
+issues,column:fct_claim.dx_code:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.load_batch:curated,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.load_batch:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.loaded_at:curated,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.loaded_at:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.member_id:curated,votes,,,1
+issues,column:fct_claim.member_id:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.paid_amt:curated,votes,,no description,0
+issues,column:fct_claim.paid_amt:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.paid_date:curated,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.paid_date:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.paid_month:curated,votes,,no description,0
+issues,column:fct_claim.paid_month:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.payer_code:curated,votes,,,1
+issues,column:fct_claim.payer_code:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.plan_on_svc:curated,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.plan_on_svc:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.provider_name:curated,votes,,,1
+issues,column:fct_claim.provider_name:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.settle_rule:curated,votes,,no description,0
+issues,column:fct_claim.settle_rule:raw,votes,database name|no description,database name|no description,1
+issues,column:fct_claim.svc_month:curated,votes,,no description,0
+issues,column:fct_claim.svc_month:raw,votes,database name|no description,database name|no description,1

@@ -25,7 +25,7 @@ Same draft standard and visual bar as the healthcare Studio: consumer apps and g
 
 Tamsin Reed, a gnome Evoker with the Sage background, is about to reach wizard level 4. Her player opens Studio and asks: *"Help me pick my level 4 feat and spells, based on what went wrong in our sessions."*
 
-![The AI builds the dashboard through the field list and shelves](images/campaign-ai-builds.png)
+![On a tabletop campaign, "Build it in front of me" drives the Build tab: fields go onto the shelves one step at a time, a rumour is filtered out because it is not canon, and tiles are pinned to the Level up page.](images/campaign-studio.gif)
 
 1. **The AI reads the sheet and the SRD.** The Wizard Features table says level 4 brings Ability Score Improvement (a feat), a fourth cantrip, two spellbook spells and a third level 2 slot.
 2. **It filters first.** Viewing as Tamsin, rows scoped to the GM or to other characters are removed before anything is counted.

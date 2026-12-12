@@ -1,0 +1,52 @@
+context,action,label
+menu,move,Pick
+menu,confirm,Choose
+menu,back,Close
+palette,confirm,Run
+palette,move,Choose
+palette,back,Close
+chooser,move,Move
+chooser,confirm,Choose
+chooser,back,Close
+text,back,Done typing
+text,move,Move on
+text,tab_prev,Prev tab
+text,tab_next,Next tab
+field,confirm,Add
+field,context,Menu
+field,move,Move
+field,tools,Tools
+field,region_next,Region
+field,tab_next,Tab
+chip,confirm,Open
+chip,context,Menu
+chip,move,Move
+chip,back,Region start
+chip,region_next,Region
+chip,tab_next,Tab
+tab,confirm,Open
+tab,tab_next,Next tab
+tab,move,Move
+tab,palette,Search
+charttype,confirm,Show as
+charttype,context,Menu
+charttype,move,Move
+charttype,region_next,Region
+chart,confirm,Select
+chart,context,Menu
+chart,move,Move
+chart,scroll,Scroll
+chart,region_next,Region
+default,confirm,Choose
+default,context,Menu
+default,move,Move
+default,tools,Tools
+default,chooser,Form
+default,palette,Search
+default,region_next,Region
+default,tab_next,Tab
+tools,move,Move
+tools,confirm,Choose
+tools,back,Close
+tools,tools,Close tools
+tools,region_next,Region

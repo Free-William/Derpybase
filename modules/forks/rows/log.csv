@@ -252,6 +252,72 @@ at,by,item,attr,value
 2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLVASPREbooGwrFsxtcwyJCY
 2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_pick,receipts
 2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_why,Only your passkey signature counts for irreversible steps (decision card).
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,ask,Where do a menu item's usual next steps go when pulled in?
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,area,studio-ux
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,stakes,reversible
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,status,open
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,label,Add them below the item (or past its wedge in a ring); the menu's own items never move
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,depth,built
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,label,Split menu: move the likely items to the top of the menu
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,depth,sketched
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,evidence,doc:Sears and Shneiderman 1994; Findlater and McGrenere 2004
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/next-submenu,label,A separate Next submenu at the bottom
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/next-submenu,depth,named
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,chose,add-below
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,why,Stable menus: adaptive reordering costs people more than it saves in the studies; adding keeps every item where it was and still makes two steps one press
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement,status,chosen
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:next-steps-placement/add-below,verdict,chosen
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,ask,How does a locked shelf or tile refuse changes?
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,area,studio-ux
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,stakes,reversible
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,status,open
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,label,"Refuse at the door (drop, x, menu item, carried panel) and put back at renderAll/renderBuild/renderDash"
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,depth,built
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,label,Refuse only at the known doors
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,depth,sketched
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,label,Freeze the shelf arrays so any change throws
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,depth,sketched
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,chose,door-and-render
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,why,"Doors give clear feedback with no flicker; the render backstop holds roads nobody listed (snap keys, AI replay, undo) and ones added later"
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement,status,chosen
+2026-12-12T05:48:41Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-and-render,verdict,chosen
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,ask,How see-through is the glass box form?
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,area,studio-ux
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,stakes,reversible
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,status,open
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,label,Panels 74% opaque over a pale colour field
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,depth,tried
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,result,invisible at full screen: reads as plain white
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,label,"Panels 60% opaque over a strong colour field, tree rows clear"
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,depth,built
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,evidence,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,chose,strong-60
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,why,Visible at a glance and text contrast still checked by test_more
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength,status,chosen
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:glass-strength/strong-60,verdict,chosen
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,ask,"Which further form families to try next, blind, on other models?"
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,where,branch:claude/adaptive-all-the-way
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,area,studio-ux
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,stakes,reversible
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms,status,open
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/scent-trace,label,"Codex arm: viz tricks on the chrome (usage scent, flow-line traces)"
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/scent-trace,depth,named
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/scent-trace,evidence,drive:1hcMj5tLCJb24KK4q8xqJs-kSlURMK72G
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/fields-not-a-list,label,Antigravity arm: the field list as a bubble map / inventory grid
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/fields-not-a-list,depth,named
+2026-12-12T05:48:42Z,claude/adaptive-all-the-way,fork:interface-forms-next-arms/fields-not-a-list,evidence,drive:1hcMj5tLCJb24KK4q8xqJs-kSlURMK72G
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,verdict,saved
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:next-steps-placement/reorder-split,revisit_if,"a person prefers the likely items on top, or usage shows the pulled-in steps are missed"
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:next-steps-placement/next-submenu,verdict,saved
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,verdict,data
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,verdict,data
+2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,verdict,data
 2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,ask,"Where do row, column and capability rules get enforced?"
 2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,where,modules/rights
 2026-12-12T05:45:45Z,claude/rights,fork:rights-enforce,area,rights

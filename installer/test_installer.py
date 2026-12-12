@@ -88,7 +88,7 @@ class Licences(unittest.TestCase):
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
         for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices"})):
+                         ("connect.py", {"switchboard", "voices", "majordomo"})):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}

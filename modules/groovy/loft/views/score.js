@@ -28,7 +28,14 @@ function ops(T, bpm){ const R = LOFT.R, C = LOFT.COLS, o = {add: [], set: [], re
     row('routes', {from: c.channel, to: master, kind: 'main', amount: 1}); });
   T.tones.filter(t => used.has(t.channel)).forEach(t => row('tones', t)); T.patterns.forEach(p => row('patterns', p)); T.notes.forEach(n => row('notes', n));
   let bar = 1, n = 0; const has = {}; T.notes.forEach(x => { has[x.pattern + '|' + x.channel] = 1; });
-  T.song.slice().sort((a, b) => a.order - b.order).forEach(s => { const bars = Math.max(1, +s.bars || 1); chans.forEach(c => { if (has[s.pattern + '|' + c.channel]) row('clips', {clip: 's' + (++n), track: c.channel, pattern: s.pattern, bar, bars, mute: 0}); }); bar += bars; });
+  const baseBpm = bpm || +((T.effects.find(e => e.unit === 'transport' && e.param === 'bpm') || {}).value) || 100;
+  let lastBpm = baseBpm;
+  const tempoPoints = [];
+  T.song.slice().sort((a, b) => a.order - b.order).forEach(s => { const bars = Math.max(1, +s.bars || 1);
+    const sb = s.bpm !== '' && s.bpm != null && !isNaN(+s.bpm) ? +s.bpm : baseBpm;
+    if (sb !== lastBpm){ if (!tempoPoints.length && bar > 1) tempoPoints.push({bar: 1, value: baseBpm}); tempoPoints.push({bar, value: sb}); lastBpm = sb; }
+    chans.forEach(c => { if (has[s.pattern + '|' + c.channel]) row('clips', {clip: 's' + (++n), track: c.channel, pattern: s.pattern, bar, bars, mute: 0}); }); bar += bars; });
+  tempoPoints.forEach(tp => row('automation', {owner: 'song', param: 'bpm', bar: tp.bar, value: tp.value}));
   const song = (p, v) => { if (LOFT.find('params', {owner: 'song', param: p})) o.set.push({table: 'params', where: {owner: 'song', param: p}, to: {value: v}}); };
   song('bars', bar - 1); song('loop', 0); song('swing', 50); if (bpm) song('bpm', bpm);
   return {ops: o, bars: bar - 1, parts: chans.length}; }

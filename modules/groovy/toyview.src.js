@@ -138,8 +138,10 @@ function draw(el, tables, opts){
   const S = {playing: false, pattern: opts.pattern && R.patterns.some(p => p.pattern === opts.pattern) ? opts.pattern : R.patterns[0].pattern, mode: opts.mode === 'song' ? 'song' : 'pattern',
     bpm: num(opts.bpm, num((R.patterns[0] || {}).bpm, num(R.fx['transport.bpm'], 110))), step: -1, fired: 0, landed: 0, G: null, own: false, sounded: false, timers: new Set()};
   const pat = id => R.patterns.find(p => p.pattern === id) || R.patterns[0];
-  const stepDur = () => 60 / S.bpm / 4;
-  const swing = (k, c) => k % 2 && String(c.swing) !== '0' ? (num(R.fx['transport.swing'], 50) / 50 - 1) * stepDur() : 0;
+  const patDiv = P => num(P && P.div, 4);
+  const secBpm = s => s && s.bpm !== '' && s.bpm != null ? num(s.bpm, S.bpm) : S.bpm;
+  const stepDur = (P, s) => 60 / secBpm(s) / patDiv(P);
+  const swing = (k, c, P, s) => patDiv(P) === 4 && k % 2 && String(c.swing) !== '0' ? (num(R.fx['transport.swing'], 50) / 50 - 1) * stepDur(P, s) : 0;
 
   // the DOM, built with createElement and textContent only
   const root = mk('div', 'tv'); root.setAttribute('role', 'group'); root.setAttribute('aria-label', 'Groovy: a beat made of rows');
@@ -160,10 +162,10 @@ function draw(el, tables, opts){
   function lightSong(g){ const kids = song.children; let at = 0; R.song.forEach((x, i) => { const len = num(pat(x.pattern).steps, 16) * num(x.bars, 1); if (kids[i]) kids[i].classList.toggle('now', S.mode === 'song' ? g >= at && g < at + len : x.pattern === S.pattern); at += len; }); }
   let cells = {};
   function renderGrid(){
-    const P = pat(S.pattern), n = num(P.steps, 16); grid.textContent = ''; cells = {};
+    const P = pat(S.pattern), n = num(P.steps, 16), dv = patDiv(P); grid.textContent = ''; cells = {};
     grid.style.gridTemplateColumns = `minmax(64px,110px) repeat(${n},minmax(12px,1fr))`;
     R.channels.forEach(c => { const name = mk('div', 'tv-name'), sw = mk('i'); sw.style.background = c.color; name.append(sw, doc.createTextNode(c.name || c.channel)); grid.appendChild(name); cells[c.channel] = [];
-      for (let k = 0; k < n; k++){ const d = mk('div', 'tv-cell' + (k % 4 === 0 && k ? ' beat' : '')); d.style.setProperty('--c', c.color);
+      for (let k = 0; k < n; k++){ const d = mk('div', 'tv-cell' + (k % dv === 0 && k ? ' beat' : '')); d.style.setProperty('--c', c.color);
         if (R.notes.some(x => x.pattern === P.pattern && x.channel === c.channel && x.step === k)) d.classList.add('on'); grid.appendChild(d); cells[c.channel].push(d); } });
     sel.value = S.mode === 'song' ? '__song' : P.pattern; tempo.textContent = Math.round(S.bpm) + ' bpm';
     root.classList.toggle('tv-calm', calm()); renderSong(); lightSong(-1); sizeCanvas();
@@ -189,15 +191,15 @@ function draw(el, tables, opts){
   // the clock: steps scheduled a little ahead; sound on the audio clock, sight on timers
   const now = () => (win.performance ? win.performance.now() : Date.now()) / 1000;
   let Q = null, iv = 0;
-  function songAt(g){ let at = 0; for (const s of R.song){ const P = pat(s.pattern), len = num(P.steps, 16) * num(s.bars, 1); if (g < at + len) return {pid: P.pattern, step: (g - at) % num(P.steps, 16), g}; at += len; } return null; }
+  function songAt(g){ let at = 0; for (const s of R.song){ const P = pat(s.pattern), len = num(P.steps, 16) * num(s.bars, 1); if (g < at + len) return {pid: P.pattern, step: (g - at) % num(P.steps, 16), g, sec: s}; at += len; } return null; }
   const songLen = () => R.song.reduce((a, s) => a + num(pat(s.pattern).steps, 16) * num(s.bars, 1), 0);
   function fire(pos, t){
-    const P = pat(pos.pid), sd = stepDur(), G = S.G, lead = G ? G.C.currentTime - now() : 0, hits = [];
+    const P = pat(pos.pid), sd = stepDur(P, pos.sec), G = S.G, lead = G ? G.C.currentTime - now() : 0, hits = [];
     R.notes.forEach(x => { if (x.pattern !== P.pattern || x.step !== pos.step) return; const c = R.channels.find(y => y.channel === x.channel); if (!c) return;
       const pass = String(pos.pass);
       if (hash(num(R.fx['groove.seed'], 1) + '|chance|' + pass + '|' + P.pattern + '|' + x.channel + '|' + pos.step) >= x.chance) return;
       hits.push(x); const r = Math.max(1, Math.min(4, Math.round(x.ratchet) || 1));
-      if (G) for (let i = 0; i < r; i++) voice(G, R, c, x.pitch, Math.max(.02, Math.min(1, x.velocity)), t + swing(pos.step, c) + i * sd / r + lead, {semi: x.semi, hold: x.gate * sd / r}); });
+      if (G) for (let i = 0; i < r; i++) voice(G, R, c, x.pitch, Math.max(.02, Math.min(1, x.velocity)), t + swing(pos.step, c, P, pos.sec) + i * sd / r + lead, {semi: x.semi, hold: x.gate * sd / r}); });
     S.fired += hits.length;
     const p = Object.assign({}, pos), id = setTimeout(() => { S.timers.delete(id); show(p, hits); }, Math.max(0, (t - now()) * 1000)); S.timers.add(id);
   }
@@ -205,7 +207,7 @@ function draw(el, tables, opts){
     if (S.mode === 'song'){ const g = (pos.g + 1) % Math.max(1, songLen()), a = songAt(g); return Object.assign(a, {pass: 's' + (g === 0 ? pos.loop + 1 : pos.loop) + '.' + g, loop: g === 0 ? pos.loop + 1 : pos.loop}); }
     const n = num(pat(S.pattern).steps, 16), step = (pos.step + 1) % n, loop = step === 0 ? pos.loop + 1 : pos.loop; return {pid: S.pattern, step, g: step, loop, pass: 'p' + loop};
   }
-  function tick(){ const t = now(); if (t - Q.t > .3) Q.t = t + .02; while (Q.t - t < .12){ fire(Q.pos, Q.t); Q.t += stepDur(); Q.pos = advance(Q.pos); } }
+  function tick(){ const t = now(); if (t - Q.t > .3) Q.t = t + .02; while (Q.t - t < .12){ const P = pat(Q.pos.pid); fire(Q.pos, Q.t); Q.t += stepDur(P, Q.pos.sec); Q.pos = advance(Q.pos); } }
   function show(pos, hits){
     if (!S.playing) return;
     if (pos.pid !== S.pattern){ S.pattern = pos.pid; renderGrid(); }

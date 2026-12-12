@@ -1,5 +1,5 @@
-pattern,name,steps,color
-intro,Intro,16,#4b3fd1
-groove,Groove,16,#b8401f
-lift,Lift,16,#2e7a3c
-break,Break,16,#93378a
+pattern,name,steps,color,div
+intro,Intro,16,#4b3fd1,4
+groove,Groove,16,#b8401f,4
+lift,Lift,16,#2e7a3c,4
+break,Break,16,#93378a,4

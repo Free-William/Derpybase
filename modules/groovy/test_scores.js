@@ -54,10 +54,10 @@ const b64 = f => fs.readFileSync(f).toString('base64');
   // ---- the hard MIDI files
   const M = f => parse(path.join(HERE, 'corpus', 'midi', f));
   const t0 = await M('type0-running-status.mid'); ok(!t0.bad && t0.T.notes.length === 16, 'type 0 with running status and note-on velocity 0 as note-off', t0.bad || t0.T.notes.length);
-  const tc = await M('tempo-changes.mid'); ok(!tc.bad && Math.round(tc.bpm) === 90 && why(tc, /tempo changes/), 'tempo changes: the first tempo, the others named');
+  const tc = await M('tempo-changes.mid'); ok(!tc.bad && Math.round(tc.bpm) === 90 && tc.T.song.map(s => (s.bpm || '90') + ':' + s.bars).join() === '90:2,120:2,160:2' && why(tc, /2 tempo changes.*followed/), 'tempo changes: carried as per-section bpm rows (90, 120, 160)', tc.T && tc.T.song);
   const mc = await M('meter-changes.mid'); ok(!mc.bad && mc.T.patterns.some(x => x.steps === '12') && why(mc, /time signature changes/) && why(mc, /padded to 16/), 'meter changes followed: a 3/4 bar is 12 steps, 7/8 padded and said so', mc.T && mc.T.patterns.map(x => x.steps));
   const ba = await M('bends-and-automation.mid'); ok(!ba.bad && why(ba, /pitch bends/) && why(ba, /sustain pedal/), 'pitch bends and controllers are named, not lost silently');
-  const tr = await M('triplets-and-32nds.mid'); ok(!tr.bad && why(tr, /between two sixteenths/) && why(tr, /ratchets/) && !why(tr, /^swing/), 'triplets are held, 32nd repeats become ratchets, and triplets are not mistaken for swing', tr.receipt);
+  const tr = await M('triplets-and-32nds.mid'); ok(!tr.bad && tr.T.patterns[0].div === '3' && tr.T.patterns[0].steps === '12' && tr.T.notes.filter(x => x.pattern === tr.T.patterns[0].pattern).length === 12 && why(tr, /triplets \(3\/beat\)/) && why(tr, /ratchets/) && !why(tr, /^swing/) && !why(tr, /between two steps/), 'triplets ride a 3/beat grid with zero held notes, 32nd repeats become ratchets, and triplets are not mistaken for swing', tr.receipt);
   const kit = await M('gm-full-kit.mid'); ok(!kit.bad && ['tom_low', 'tom_mid', 'tom_high', 'crash', 'ride', 'cowbell', 'conga', 'tambourine'].every(s => kit.T.channels.some(c => c.sound === s)), 'the General MIDI kit: toms, crash, ride, cowbell, conga and tambourine get sound rows', kit.T && kit.T.channels.map(c => c.sound));
   ok(why(kit, /drum key 76/), 'a drum with no sound row is held and named');
   const many = await M('many-tracks-channels.mid'); ok(!many.bad && many.T.channels.length >= 16, 'sixteen channels on ten tracks', many.T && many.T.channels.length);
@@ -72,7 +72,67 @@ const b64 = f => fs.readFileSync(f).toString('base64');
   const grace = await X(`<measure number="1">${att}<note><grace/><pitch><step>D</step><octave>4</octave></pitch></note>${n('C', 4, 16)}</measure>`);
   ok(!grace.bad && grace.T.notes.length === 1 && why(grace, /grace/), 'a grace note is held and named');
   const tri = await X(`<measure number="1"><attributes><divisions>6</divisions></attributes>${n('C', 4, 4)}${n('D', 4, 4)}${n('E', 4, 4)}${n('F', 4, 12)}</measure>`);
-  ok(!tri.bad && tri.T.notes.length === 2 && why(tri, /between two sixteenths/), 'triplet notes off the grid are held; those on it stay', tri.T && tri.T.notes.length);
+  ok(!tri.bad && tri.T.patterns[0].div === '3' && tri.T.patterns[0].steps === '12' && tri.T.notes.map(x => x.pitch + '@' + x.step).join() === 'C4@0,D4@2,E4@4,F4@6' && !why(tri, /between two steps/), 'quarter-note triplets land on a 3/beat pattern grid with zero notes held', tri.T && [tri.T.patterns[0], tri.T.notes.map(x => x.pitch + '@' + x.step)]);
+  // mixed straight eighths + eighth-note triplets in 3/4 (like Apres un reve): div=6, steps=18
+  const mixed34 = await X(`<measure number="1"><attributes><divisions>6</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>${n('C', 4, 3)}${n('D', 4, 3)}${n('E', 4, 2)}${n('F', 4, 2)}${n('G', 4, 2)}${n('A', 4, 6)}</measure>`);
+  ok(!mixed34.bad && mixed34.T.patterns[0].div === '6' && mixed34.T.patterns[0].steps === '18' && mixed34.T.notes.map(x => x.step).join() === '0,3,6,8,10,12', 'mixed straight eighths and triplets in 3/4 use a 6/beat (18-step) grid', mixed34.T && [mixed34.T.patterns[0], mixed34.T.notes.map(x => x.step)]);
+  // non-repeat 32nd-note scale run (like W3C beams-ties): div=8, steps=32
+  const run32 = await X(`<measure number="1"><attributes><divisions>8</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${['C', 'D', 'E', 'F', 'G', 'A', 'B'].map(s => n(s, 5, 1)).join('')}${n('C', 6, 25)}</measure>`);
+  ok(!run32.bad && run32.T.patterns[0].div === '8' && run32.T.patterns[0].steps === '32' && run32.T.notes.length === 8 && run32.T.notes[7].gate === '25', 'non-repeat 32nd-note runs use an 8/beat (32-step) grid with full bar gate', run32.T && [run32.T.patterns[0], run32.T.notes.length]);
+  // quintuplets: div=5, steps=20
+  const quint = await X(`<measure number="1"><attributes><divisions>5</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${['C', 'D', 'E', 'F', 'G'].map(s => n(s, 4, 1)).join('')}${n('A', 4, 15)}</measure>`);
+  ok(!quint.bad && quint.T.patterns[0].div === '5' && quint.T.patterns[0].steps === '20' && quint.T.notes.map(x => x.step).join() === '0,1,2,3,4,5', 'quintuplets use a 5/beat (20-step) grid', quint.T && quint.T.patterns[0]);
+  // mixed straight sixteenths + triplets in one 4/4 bar: div=12, steps=48
+  const mix12 = await X(`<measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${n('C', 4, 3)}${n('D', 4, 3)}${n('E', 4, 3)}${n('F', 4, 3)}${n('G', 4, 4)}${n('A', 4, 4)}${n('B', 4, 4)}${n('C', 5, 24)}</measure>`);
+  ok(!mix12.bad && mix12.T.patterns[0].div === '12' && mix12.T.patterns[0].steps === '48' && mix12.T.notes.map(x => x.step).join() === '0,3,6,9,12,16,20,24', 'mixed sixteenths and triplets in one 4/4 bar use a 12/beat (48-step) grid', mix12.T && mix12.T.patterns[0]);
+  // unrepresentable 7-tuplet is still held honestly, never rounded silently
+  const sept = await X(`<measure number="1"><attributes><divisions>7</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>${['C', 'D', 'E', 'F', 'G', 'A', 'B'].map(s => n(s, 4, 1)).join('')}${n('C', 5, 21)}</measure>`);
+  ok(!sept.bad && sept.T.notes.length === 2 && why(sept, /between two steps/), 'an unrepresentable 7-tuplet is still held and named, never rounded silently', sept.T && sept.T.notes.length);
+  // MusicXML tempo changes (including mid-bar tempo note and repeat back to initial tempo)
+  const xtc = await X(`<measure number="1">${att}<direction><sound tempo="90"/></direction>${n('C', 4, 16)}</measure><measure number="2"><direction><sound tempo="135"/></direction>${n('D', 4, 16)}</measure><measure number="3">${n('E', 4, 8)}<direction><sound tempo="180"/></direction>${n('F', 4, 8)}</measure><measure number="4">${n('G', 4, 16)}</measure>`);
+  ok(!xtc.bad && xtc.T.song.map(s => (s.bpm || '90') + ':' + s.bars).join() === '90:1,135:1,135:1,180:1' && why(xtc, /mid-bar/) && why(xtc, /2 tempo changes.*followed/), 'MusicXML tempo changes become section bpm rows; a mid-bar tempo change moves to the next bar and says so', xtc.T && [xtc.T.song, xtc.receipt]);
+  // repeat with tempo change restores bar 1's tempo on pass 2
+  const rptT = await X(`<measure number="1">${att}<barline location="left"><repeat direction="forward"/></barline><direction><sound tempo="90"/></direction>${n('C', 4, 16)}</measure><measure number="2"><direction><sound tempo="140"/></direction>${n('D', 4, 16)}<barline location="right"><repeat direction="backward"/></barline></measure>`);
+  ok(!rptT.bad && rptT.T.song.map(s => s.bpm || '90').join() === '90,140,90,140', 'repeating back to bar 1 restores bar 1\'s tempo', rptT.T && rptT.T.song);
+  // two parts where Part 1 plays straight quarters and Part 2 plays triplets share one div=3 bar
+  const twoP = await p.evaluate(() => {
+    const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Bass</part-name></score-part><score-part id="P2"><part-name>Lead</part-name></score-part></part-list>
+      <part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>C</step><octave>3</octave></pitch><duration>4</duration></note><note><pitch><step>G</step><octave>2</octave></pitch><duration>12</duration></note></measure></part>
+      <part id="P2"><measure number="1"><attributes><divisions>3</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration></note><note><pitch><step>E</step><octave>5</octave></pitch><duration>9</duration></note></measure></part></score-partwise>`;
+    const r = GROOVY_MXL.read(xml, GROOVY.rows()); return r.bad ? {bad: r.bad} : {div: r.T.patterns[0].div, steps: r.T.patterns[0].steps, notes: r.T.notes.map(x => x.channel + ':' + x.pitch + '@' + x.step).sort(), held: r.receipt.filter(x => /between/.test(x.why))};
+  });
+  ok(!twoP.bad && twoP.div === '3' && twoP.steps === '12' && twoP.notes.length === 6 && !twoP.held.length && twoP.notes.includes('bass:G2@3'), 'straight part + triplet part share a 3/beat grid with zero held notes', twoP);
+  // MusicXML + MIDI round trips of tuplets and tempo changes together
+  const rtTT = await p.evaluate(() => {
+    const base = JSON.parse(JSON.stringify(GROOVY.rows()));
+    const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Lead</part-name></score-part></part-list><part id="P1">
+      <measure number="1"><attributes><divisions>3</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><direction><sound tempo="90"/></direction><note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration></note><note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration></note><note><pitch><step>G</step><octave>4</octave></pitch><duration>1</duration></note><note><pitch><step>C</step><octave>5</octave></pitch><duration>9</duration></note></measure>
+      <measure number="2"><attributes><divisions>4</divisions></attributes><direction><sound tempo="150"/></direction><note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration></note><note><pitch><step>F</step><octave>4</octave></pitch><duration>4</duration></note><note><pitch><step>A</step><octave>4</octave></pitch><duration>8</duration></note></measure></part></score-partwise>`;
+    const a = GROOVY_MXL.read(xml, base);
+    const outXml = GROOVY_MXL.write(a.T, a.T.song, 'tt');
+    const b = GROOVY_MXL.read(outXml, base);
+    // also verify GROOVY.score() and midiFile() round-trip when loaded into GROOVY
+    const keep = JSON.stringify(GROOVY.rows());
+    const R = GROOVY.rows(); Object.keys(a.T).forEach(k => { R[k] = JSON.parse(JSON.stringify(a.T[k])); });
+    const sc = GROOVY.score();
+    const mid = GROOVY_MXL.readMidi(GROOVY.midiFile().bytes.buffer, base, 'tt.mid');
+    const back = JSON.parse(keep); Object.keys(back).forEach(k => { R[k] = back[k]; });
+    return {
+      aDivs: a.T.patterns.map(x => x.div + ':' + x.steps).join(),
+      bDivs: b.T && b.T.patterns.map(x => x.div + ':' + x.steps).join(),
+      mDivs: mid.T && mid.T.patterns.map(x => x.div + ':' + x.steps).join(),
+      aSong: a.T.song.map(s => (s.bpm || a.bpm) + ':' + s.bars).join(),
+      bSong: b.T && b.T.song.map(s => (s.bpm || b.bpm) + ':' + s.bars).join(),
+      mSong: mid.T && mid.T.song.map(s => (s.bpm || mid.bpm) + ':' + s.bars).join(),
+      aNotes: a.T.notes.map(x => x.pitch + '@' + x.step).join(),
+      bNotes: b.T && b.T.notes.map(x => x.pitch + '@' + x.step).join(),
+      mNotes: mid.T && mid.T.notes.map(x => x.pitch + '@' + x.step).join(),
+      secs: +sc.seconds.toFixed(4),
+      wantSecs: +(4 * 60 / 90 + 4 * 60 / 150).toFixed(4),
+      rules: GROOVY.problems(a.T).concat(b.T ? GROOVY.problems(b.T) : ['bad b'], mid.T ? GROOVY.problems(mid.T) : ['bad m'])
+    };
+  });
+  ok(!rtTT.rules.length && rtTT.aDivs === '3:12,4:16' && rtTT.bDivs === rtTT.aDivs && rtTT.mDivs === rtTT.aDivs && rtTT.aSong === '90:1,150:1' && rtTT.bSong === rtTT.aSong && rtTT.mSong === rtTT.aSong && rtTT.bNotes === rtTT.aNotes && rtTT.mNotes === rtTT.aNotes && Math.abs(rtTT.secs - rtTT.wantSecs) < .001, 'tuplets + tempo changes round-trip cleanly through both MusicXML and MIDI, with exact playback seconds', rtTT);
   const stac = await X(`<measure number="1">${att}${n('C', 4, 4, '<notations><articulations><staccato/></articulations></notations>')}${n('D', 4, 4, '<notations><articulations><accent/></articulations></notations>')}</measure>`);
   ok(!stac.bad && stac.T.notes[0].gate === '2' && +stac.T.notes[1].velocity > +stac.T.notes[0].velocity, 'staccato halves the gate; an accent plays harder');
   const trem = await X(`<measure number="1">${att}${n('C', 4, 4, '<notations><ornaments><tremolo type="single">2</tremolo></ornaments></notations>')}${n('D', 4, 4, '<notations><ornaments><tremolo type="single">3</tremolo></ornaments></notations>')}</measure>`);

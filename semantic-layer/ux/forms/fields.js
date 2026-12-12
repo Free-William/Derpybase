@@ -64,6 +64,10 @@ function renameResults(){
       DOCK.rename(row.dataset.id, row);
     });
     button.addEventListener('dblclick', event => event.stopPropagation());
+    // The tree uses Enter to add a field. Leave native button activation in charge here.
+    button.addEventListener('keydown', event => {
+      if (event.key === 'Enter') event.stopPropagation();
+    });
     row.appendChild(button);
   }
 }

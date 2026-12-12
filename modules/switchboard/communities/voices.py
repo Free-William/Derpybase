@@ -420,7 +420,7 @@ def clean(text, rules=()):
     for r in rules:
         if r.get("match"):
             text = re.sub(r["match"], r["replace"], text, flags=re.M)
-    return text
+    return text.strip()
 
 
 # 12-08: Ember's daily status wrote "Hettie noticed Alice has been quiet ... and there is no Alice", with the

@@ -24,6 +24,8 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 - **The gamer check.** Before any UX is called done (Studio, portable Derpy, the village), check it against a variety of best-of game interfaces: feedback for every action, optional sound with a remembered mute, visible flow lines, state at a glance, restrained juice, discoverability and accessibility. Name the games you checked against in the PR or post.
 - **The usability floor.** The gamer check covers feel, not layout. Authoring UX must also pass the usability floor (testing/usability): never less than Tableau or Power BI, and nothing nested more deeply. Reviewers do real tasks at realistic scale (300+ fields, 2+ layers) and count actions and scrolls; screenshots support findings, never decide them. No parity claim until check_floor.py --gate is clean.
 - **Data first, code last.** Build as close to a pure data-driven application as plausible: rules, behaviour and config are rows per the DERPYBase spec, with code only where rows truly can't do it. All else equal, prefer rows even at a minor performance cost.
+- **Set the low bar higher.** Whenever we match a baseline (Tableau, Power BI, a common practice), treat it as the floor, not the target: name one way ours goes above it before calling the work done.
+- **Go beyond the conventional concept.** As standard practice, after the conventional version of an idea works, try at least one unconventional take on its own fork and keep it as data whether or not it wins.
 
 ## Green commitments
 

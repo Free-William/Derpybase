@@ -22,6 +22,7 @@
 | [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [AI improvement](ai.md) |
 | [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [AI improvement](ai.md) |
 | [Green Derpy](../modules/green/README.md) | Compute, energy, carbon and water as rows, and a ledger anyone can check | [AI improvement](ai.md) |
+| [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [AI improvement](ai.md) |
 <!-- parts:end -->
 
 **Try it:** the [installer](../installer/README.md) is one command on Windows, macOS or Linux.

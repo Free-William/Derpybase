@@ -33,6 +33,7 @@
 | [Dataset library](../modules/library/README.md) | Outside datasets as rows: where each lives, its licence, credit and checksum, never the data itself | [Connect](connect.md) |
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety | [Playground](playground.md) |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot |  |
+| [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [AI improvement](ai.md), [Connect](connect.md) |
 <!-- parts:end -->
 
 **Try it:** [open Studio in your browser](https://free-william.github.io/Derpybase/), or see [every feature move](../docs/gallery/studio.md).

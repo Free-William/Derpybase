@@ -14,6 +14,7 @@ import csv
 import http.client
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -86,7 +87,8 @@ class Licences(unittest.TestCase):
         import ast
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
-        for f, local in (("derpy.py", {"extras"}), ("extras.py", {"io_core"})):
+        for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
+                         ("connect.py", {"switchboard", "voices", "majordomo"})):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -182,6 +184,675 @@ class Launcher(unittest.TestCase):
         text = (HERE / "install.ps1").read_text("utf-8")
         # Windows PowerShell 5.1 reads a file without a BOM as ANSI: keep the script ASCII.
         self.assertEqual([c for c in text if ord(c) > 127], [])
+
+
+class Link(unittest.TestCase):
+    """derpy connect: two computers, one shared folder, the same digest (Habitat 1000, the Grandma Gate)."""
+
+    def setUp(self):
+        import connect
+        self.c = connect
+        self.d = Path(tempfile.mkdtemp(dir=TMP))
+        (self.d / "drive").mkdir()
+        (self.d / "a").mkdir()   # b stays missing: a fresh home on the second computer
+
+    def join(self, who, name, join=False):
+        return self.c.connect({}, self.d / who, name=name, folder=str(self.d / "drive"), join=join, wait=0,
+                              schedule_it=False, say=lambda m: None)
+
+    def test_two_computers_fold_to_the_same_digest(self):
+        a = self.join("a", "Derpy")
+        b = self.join("b", "beast", join=True)
+        self.assertEqual(a["link_path"], b["link_path"])
+        self.assertEqual((a["link_writer"], b["link_writer"]), ("box-derpy", "box-beast"))
+        sa, sb_ = self.c.status(a), self.c.status(b)
+        self.assertEqual(sa["digest"], sb_["digest"])
+        self.assertEqual(sa["held"], 0, sa["held_why"])
+        on = {x["box"] for x in sa["boxes"] if x["connected"]}
+        self.assertEqual(on, {"box:derpy", "box:beast"})
+
+    def test_a_declared_box_keeps_its_name(self):
+        b = self.join("a", "beast")
+        names = {x["box"]: x["name"] for x in self.c.status(b)["boxes"]}
+        self.assertEqual(names["box:beast"], "The Beast's Machine")
+
+    def test_connecting_twice_adds_nothing_new(self):
+        a = self.join("a", "derpy")
+        before = len(os.listdir(a["link_path"]))
+        self.join("a", "derpy")
+        self.assertEqual(len(os.listdir(a["link_path"])), before + 1)   # only a beat
+
+    def test_join_never_makes_a_second_link(self):
+        with self.assertRaises(SystemExit):
+            self.join("b", "beast", join=True)
+        self.assertEqual(os.listdir(self.d / "drive"), [])
+
+    def test_no_shared_folder_says_what_to_do(self):
+        with self.assertRaises(SystemExit) as e:
+            self.c.connect({}, self.d / "a", folder=str(self.d / "nowhere"), schedule_it=False, say=lambda m: None)
+        self.assertIn("no folder", str(e.exception))
+
+    def test_an_existing_team_bus_is_joined_first(self):
+        (self.d / "drive" / "DERPYBase Link").mkdir()
+        (self.d / "drive" / "Switchboard Bus").mkdir()
+        self.assertTrue(self.c.existing_link([("x", str(self.d / "drive"))]).endswith("Switchboard Bus"))
+
+    def test_places_are_rows_for_every_system(self):
+        for s in ("windows", "darwin", "linux"):
+            self.assertTrue(self.c.places(s), s)
+        self.assertEqual(self.c._expand("%DERPY_SURELY_UNSET%\\x"), [])
+        self.assertIn("G:\\My Drive", self.c._expand("{drive}:\\My Drive"))
+
+    def test_every_agent_app_says_folder_mode_and_its_one_approval(self):
+        rows = derpy.agent_apps()
+        self.assertEqual({r["app"] for r in rows} >= {"codex", "antigravity", "claude", "chatgpt"}, True)
+        for r in rows:
+            for k in ("get_it", "open_this_folder", "mode", "why_this_mode", "the_one_approval", "checked"):
+                self.assertTrue(r[k].strip(), (r["app"], k))
+            self.assertTrue(r["checked"].startswith("https://"), r["app"])
+
+    def test_agents_guide_names_the_install_page(self):
+        page = (HERE / "FOR-AGENTS.md").read_text("utf-8")
+        for needle in ("DERPY_AGENT=1", "derpy connect --join", "derpy connected", "derpy agents"):
+            self.assertIn(needle, page)
+
+    def test_messages_cross_and_name_the_agent(self):
+        a = self.join("a", "derpy")
+        b = self.join("b", "beast", join=True)
+        self.c.say(a, self.d / "a", "taking the Gapminder import", sender="antigravity", work=self.d / "wa")
+        self.c.say(b, self.d / "b", "ok, I'll do the music set", sender="codex", to="box-derpy", work=self.d / "wb")
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertEqual(bodies, ["antigravity on derpy: taking the Gapminder import",
+                                  "codex on beast: ok, I'll do the music set"])
+        self.assertEqual(self.c.status(a)["digest"], self.c.status(b)["digest"])
+        self.assertEqual(self.c.status(a)["held"], 0, self.c.status(a)["held_why"])
+
+    def test_a_sandboxed_agent_queues_and_the_check_sends_it(self):
+        from unittest import mock
+        a = self.join("a", "derpy")
+        work = self.d / "wa"
+        with mock.patch.object(self.c.sb().FolderBus, "write", side_effect=PermissionError("sandbox")):
+            self.assertIsNone(self.c.say(a, self.d / "a", "hello", sender="antigravity", work=work))
+            self.assertIsNone(self.c.say(a, self.d / "a", "second", sender="antigravity", work=work))
+        self.assertEqual(len(list((work / "link-outbox").glob("*.json"))), 2)
+        self.c.tick(a, self.d / "a", work=work)
+        self.assertEqual(list((work / "link-outbox").glob("*.json")), [])
+        self.assertEqual([m[2] for m in self.c.inbox(a)], ["antigravity on derpy: hello", "antigravity on derpy: second"])
+
+    def test_agents_wake_on_news_not_on_history_or_their_own_words(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex", "claude"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "2"},
+                {"app": "claude", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "2"},
+                {"app": "gemini", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "2"}]
+        work = self.d / "wa"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "old news", sender="antigravity", work=work)
+        later = time.time() + 7 * 3600                           # the first look happens seven hours on
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), [])   # history only
+        self.c.say(a, self.d / "a", "codex, please import the music set", sender="claude", work=work)
+        woke = self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later)
+        self.assertEqual(woke, ["codex"])                       # claude wrote it; gemini isn't switched on
+        note = (work / "WAKE-codex.md").read_text("utf-8")
+        self.assertIn("please import the music set", note)
+        self.assertNotIn("old news", note)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), [])   # nothing new
+        for i in range(3):
+            self.c.say(a, self.d / "a", "more %d" % i, sender="antigravity", work=work)
+            self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later)
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        self.assertEqual(len(st["codex"]["woke"]), 2)            # the hourly cap holds
+
+    def test_a_job_posted_just_before_setup_still_wakes(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        work = self.d / "wa"
+        work.mkdir()
+        self.c.say(a, self.d / "a", "tonight's jobs", sender="cloud", work=work)
+        later = time.time() + 3600                               # setup an hour after the job was posted
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), ["codex"])
+
+    def test_a_resting_box_wakes_nobody(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        from unittest import mock
+        with mock.patch.object(self.c.sb(), "tick", return_value={"resting": True}), \
+                mock.patch.object(self.c, "wake", side_effect=AssertionError("woke while resting")):
+            self.c.tick(a, self.d / "a", work=self.d / "wa")
+
+    def test_a_command_line_outside_the_path_is_found(self):
+        exe = self.d / "agy" / "bin" / "agy.exe"
+        exe.parent.mkdir(parents=True)
+        exe.write_text("x")
+        row = {"find": "surely-not-on-path-agy", "also_look": str(exe)}
+        self.assertEqual(self.c.find_runner(row), str(exe))
+        self.assertIsNone(self.c.find_runner({"find": "surely-not-on-path-agy", "also_look": ""}))
+
+    def test_an_agent_whose_app_is_here_gets_its_command_line(self):
+        app = self.d / "AnthropicClaude"
+        app.mkdir()
+        rows = [{"app": "claude", "find": "surely-not-on-path-x", "also_look": "", "app_here": str(app)},
+                {"app": "codex", "find": "surely-not-on-path-y", "also_look": "", "app_here": str(self.d / "nope")},
+                {"app": "agy", "find": sys.executable, "also_look": "", "app_here": str(app)}]
+        self.assertEqual([r["app"] for r in self.c.to_install(rows)], ["claude"])   # agy is already here
+
+    def test_signed_in_comes_from_the_person_the_file_or_the_last_wake(self):
+        home = self.d / "a"
+        cred = self.d / "auth.json"
+        row = {"app": "codex", "signed_in_when": str(cred)}
+        self.assertFalse(self.c.signed_in(row, home))
+        self.assertTrue(self.c.signed_in(row, home, marks=["codex"]))
+        cred.write_text("{}")
+        self.assertTrue(self.c.signed_in(row, home))
+        agy = {"app": "antigravity", "signed_in_when": ""}
+        self.assertIsNone(self.c.signed_in(agy, home))                  # can't tell yet
+        (home / "wake-antigravity.log").write_text("Error: not logged in. Run agy to sign in.\n")
+        self.assertFalse(self.c.signed_in(agy, home))
+        (home / "wake-antigravity.log").write_text("Read WAKE-antigravity.md; posted the music import result.\n")
+        self.assertTrue(self.c.signed_in(agy, home))
+
+    def test_every_runner_row_knows_its_sign_in(self):
+        for r in self.c.runners():
+            self.assertTrue("{exe}" in r["sign_in_cmd"] or r["sign_in_cmd"].startswith(r["app"]), r["app"])
+            self.assertIn("Derpy Home", r["sign_in"], r["app"])
+
+    def test_headless_agents_refuse_what_isnt_listed_and_never_push(self):
+        rows = {r["app"]: r for r in self.c.runners(retired=True)}
+        self.assertIn("dontAsk", rows["claude"]["args"])
+        self.assertIn('approval_policy="never"', rows["codex"]["args"])
+        rules = self.c.allow_list("claude")
+        self.assertIn("Bash(derpy *)", rules)
+        for r in rules:
+            r = re.sub(r"git push (-u )?origin box/claude-beast/\*", "", r)   # Will's yes: its own box branches only
+            self.assertNotRegex(r.replace("derpy sandbox", ""), r"push|docker|install|rm |curl|master|\(\*\)|^Bash$", r)
+        self.assertTrue(rows["gemini"]["retired"])
+        self.assertNotIn("gemini", [r["app"] for r in self.c.runners()])
+        cmd = self.c.launch_args(rows["claude"], "claude", "# news\nhello", "claude")
+        self.assertIn("# news\nhello", cmd)                  # the news rides in the prompt itself
+        self.assertEqual(cmd[cmd.index("--allowedTools") + 1:], rules)
+
+    def test_an_update_row_on_the_bus_is_read_only_from_allowed_writers(self):
+        a = self.join("a", "beast")
+        S = self.c.sb()
+        w = a["link_writer"]
+        self.assertIsNone(self.c.update_wish(a, writers=[w]))
+        S.publish(S.FolderBus(a["link_path"]), w, [("mem:%s/update" % w, "mem_type", "reference", "supplied"),
+                                                    ("mem:%s/update" % w, "body", "grandma-gate", "supplied")],
+                  state_path=str(self.d / "a" / "link-state.json"))
+        got = self.c.update_wish(a, writers=[w])
+        self.assertEqual((got["ref"], got["by"]), ("grandma-gate", w))
+        self.assertIsNone(self.c.update_wish(a))            # only our human and the cloud, by default
+
+    def test_the_community_voices_speak_from_the_strongest_computer(self):
+        a = self.join("a", "Derpy")
+        b = self.join("b", "beast", join=True)
+        wa, wb = self.d / "wa", self.d / "wb"
+        wa.mkdir()
+        wb.mkdir()
+        big = {"gpt-oss:120b", "llama3.3:70b", "gemma4:31b-it-q8_0", "qwen3-next:80b", "deepseek-r1:70b"}
+        before = len(os.listdir(a["link_path"]))
+        self.c.voices_report(a, self.d / "a", ram=16, installed=None)
+        self.assertEqual(len(os.listdir(a["link_path"])), before)   # no Ollama, nothing said: no new file
+        self.assertEqual(self.c.voices_report(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})["ram_gb"], "64")
+        where, _ = self.c.voices_where(b, self.d / "b", ram=128, installed=big)
+        self.assertEqual(where, "beast")                       # the most memory with Ollama wins
+        self.assertEqual(self.c.voices_where(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})[0], "beast")
+        self.assertEqual(self.c.voices_where(dict(a, voices_box="derpy"), self.d / "a", ram=64,
+                                             installed=set())[0], "derpy")    # unless config names one
+        self.c.say(a, self.d / "a", "To Rivet: how would you break the voices?", sender="claude", work=wa)
+        asked = []
+
+        def ask(model, msgs):
+            asked.append((model, msgs))
+            return "NOTHING" if "status" in msgs[1]["content"] or "connection" in msgs[1]["content"] \
+                else "Feed it a message that names two communities at once."
+        V = self.c.voices_mod()
+        said = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertIn(("workshop", "addressed", "bus", "Feed it a message that names two communities at once."), said)
+        self.assertIn("gpt-oss:120b", [m for m, _ in asked])  # Rivet's big rung on the big computer
+        last = self.c.inbox(b, 50)
+        self.assertTrue(any(body.startswith("Barnaby for Rivet on beast: Feed it") for _w, _i, body in last))
+        self.assertTrue(V.voice_re(V.load()).match([x for x in last if "Barnaby" in x[2]][-1][2]))
+        again = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertEqual([x for x in again if x[3].startswith("Feed")], [])   # never twice, never to itself
+        self.assertEqual(self.c.voices_tick(a, self.d / "a", wa, launch=False), "they speak from beast")
+        # a computer that hasn't seen the stronger one's report yet would speak too; once it's in, it won't
+        self.c.say(b, self.d / "b", "To Rivet: and now?", sender="codex", work=wb)
+        late = self.c.voices_run(a, self.d / "a", wa, ask=ask, ram=64, installed={"gpt-oss:20b"})
+        self.assertEqual(late, [])                    # not the voices' computer: --run does nothing at all
+        # and another computer's voice already answering the news is enough
+        self.c.say(a, self.d / "a", "To Rivet: one more", sender="claude", work=wa)
+        self.c.say(a, self.d / "a", "already said", sender="Barnaby for Rivet", work=wa)
+        dup = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertEqual([x for x in dup if x[0] == "workshop" and x[1] == "addressed"], [])
+        # the host changes while a big model is still answering: the answer is dropped, not posted
+        self.c.say(a, self.d / "a", "To Rivet: last one", sender="claude", work=wa)
+
+        def slow(model, msgs):
+            b["voices_box"] = "derpy"                 # meanwhile, the person points the voices elsewhere
+            return "Late answer."
+        before = len(self.c.inbox(b, 200))
+        model, secs, text = self.c.voices_try(b, "hearth", "stuck-cheer", ask=lambda m, x: "Hold on, " + m,
+                                              ram=128, installed=big)
+        self.assertEqual((model, text), ("llama3.3:70b", "Hold on, llama3.3:70b"))
+        self.assertEqual(len(self.c.inbox(b, 200)), before)          # a try is printed, never posted
+        with self.assertRaises(SystemExit):
+            self.c.voices_try(b, "hearth", "review-break", ask=lambda m, x: "", ram=128, installed=big)
+        moved = self.c.voices_run(b, self.d / "b", wb, ask=slow, ram=128, installed=big)
+        b.pop("voices_box")
+        self.assertEqual(moved, [])
+
+    def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
+        a = self.join("a", "beast")
+        cloud = ("2026-12-08T07:00:00Z", "msg:cloud/36", "claude on beast: please take job 6")
+        mine = ("2026-12-08T07:01:00Z", "msg:%s/9" % a["link_writer"], "claude on beast: taking job 6")
+        self.assertFalse(self.c.own(a, "claude", cloud))
+        self.assertTrue(self.c.own(a, "claude", mine))
+        self.assertFalse(self.c.own(a, "codex", mine))
+
+    def test_a_read_only_agents_last_message_is_posted_for_it(self):
+        a = self.join("a", "beast")
+        work = self.d / "wr"
+        work.mkdir()
+        d = self.d / "a" / "wake-replies"
+        d.mkdir()
+        (d / "codex-100.txt").write_text("I read the job list; job 4 needs a person with Tableau.\n")
+        (d / "codex-200.txt").write_text("NOTHING")
+        self.assertEqual(self.c.post_replies(a, self.d / "a", work, alive=lambda pid: False), ["codex"])
+        self.assertEqual(list(d.iterdir()), [])
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertIn("codex on beast: I read the job list; job 4 needs a person with Tableau.", bodies)
+        self.assertEqual(sum("NOTHING" in b for b in bodies), 0)
+        native = next(r for r in self.c.runners(retired=True) if r["app"] == "codex" and not r["launch"])
+        cmd = self.c.launch_args(native, "codex", "news", "codex", reply=d / "codex-1.txt")
+        self.assertEqual(cmd[cmd.index("--output-last-message") + 1], str(d / "codex-1.txt"))
+
+    def test_codex_in_docker_mounts_the_workspace_and_only_its_sign_in(self):
+        rows = [r for r in self.c.runners(retired=True) if r["app"] == "codex" and r["launch"]]
+        self.assertEqual(len(rows), 1)
+        row = dict(rows[0], _work=str(self.d))
+        auth = self.d / "auth.json"
+        auth.write_text("{}")
+        from unittest import mock
+        real = self.c._expand
+        with mock.patch.object(self.c, "_expand", side_effect=lambda p: [str(auth)] if "auth.json" in p else real(p)):
+            cmd = self.c.launch_args(row, "docker", "# news", "codex", reply="/work/.sandbox/replies/codex-1.txt")
+        i = cmd.index("node:22")
+        head, tail = cmd[:i], cmd[i + 1:]
+        mounts = [head[j + 1] for j, a in enumerate(head) if a == "-v"]
+        self.assertEqual(mounts, ["%s:/work" % self.d.resolve(), "%s:/work/.sandbox/codex-home/auth.json:ro" % auth])
+        self.assertNotIn("--network", head)                       # --net: Codex needs the model API
+        self.assertEqual(tail[:2], ["sh", "-c"])
+        self.assertEqual(tail[-1], "# news")
+        self.assertIn("--dangerously-bypass-approvals-and-sandbox", tail)
+        with self.assertRaises(SystemExit):
+            self.c.sandbox_cmd(["--with", "/etc/passwd", "alpine"], self.d)
+
+    def test_a_sandboxed_agents_wake_note_doesnt_send_it_looking_for_derpy(self):
+        a = self.join("a", "beast")
+        new = [("2026-12-08T15:40:00Z", "msg:cloud/40", "codex on beast: review PR 174")]
+        row = next(r for r in self.c.runners(retired=True) if r["app"] == "codex" and r["launch"])
+        boxed = self.c.wake_note("codex", a, self.d, new, REPO, row)
+        self.assertIn("isn't available in here", boxed)
+        self.assertIn("counts as claimed", boxed)
+        self.assertNotIn("derpy say --from", boxed)
+        self.assertIn("derpy say --from", self.c.wake_note("codex", a, self.d, new, REPO))
+
+    def test_the_team_folder_is_a_community_core(self):
+        a = self.join("a", "beast")
+        work = self.d / "wt"
+        out = work / "team-out"
+        (out / "Discussions").mkdir(parents=True)
+        (out / "handoffs").mkdir()                       # the old name still lands in Process/handoffs
+        (out / "status-codex-beast.md").write_text("On: PR 174 review")
+        (out / "Discussions" / "2026-12-08-habitat-codex-beast.md").write_text("long thoughts")
+        (out / "handoffs" / "2026-12-08-codex-beast-to-claude-derpy-review.md").write_text("pick up here")
+        (out / "stray.md").write_text("not a status file")
+        (out / "Process" / "handoffs").mkdir(parents=True)
+        (out / "Process" / "handoffs" / "2026-12-08-voices-names-guard.patch").write_text("diff --git a/x b/x")
+        (out / "handoffs" / "notes.exe").write_text("never")
+        team = Path(a["link_path"]).parent / "DERPYBase Team"
+        (team / "discussions").mkdir(parents=True)       # made by an earlier layout
+        (team / "discussions" / "early.md").write_text("first")
+        (team / "handoffs").mkdir()
+        (team / "handoffs" / "old.md").write_text("old handoff")
+        self.c.say(a, self.d / "a", "taking the PR 174 review", sender="codex", work=work)
+        r = self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        self.assertEqual(root, team)
+        self.assertEqual(sorted(r["out"]), ["Discussions/2026-12-08-habitat-codex-beast.md",
+                                           "Process/handoffs/2026-12-08-codex-beast-to-claude-derpy-review.md",
+                                           "Process/handoffs/2026-12-08-voices-names-guard.patch",
+                                           "status-codex-beast.md"])
+        self.assertTrue((out / "handoffs" / "notes.exe").exists())        # not a kind the rows allow
+        self.assertTrue((out / "stray.md").exists())                     # only what the rows name moves
+        names = set(os.listdir(root))
+        self.assertTrue({"Discussions", "Process", "Shared", "TEAM-TALK.md", "README.md", "switchboard.html"} <= names)
+        self.assertFalse({"discussions", "handoffs"} & names)
+        self.assertTrue((root / "Discussions" / "early.md").exists())
+        self.assertTrue((root / "Process" / "handoffs" / "old.md").exists())
+        for p in ("Process/JOBS.md", "Process/BUS.md", "Shared/derpybase/DIGEST.txt", "Shared/derpybase/dictionary.csv"):
+            self.assertTrue((root / p).exists(), p)
+        self.assertTrue(list((root / "Shared" / "selves").glob("self-*.csv")))
+        self.assertEqual((root / "Shared" / "derpybase" / "DIGEST.txt").read_text().strip(), self.c.status(a)["digest"])
+        talk = (root / "TEAM-TALK.md").read_text("utf-8")
+        for needle in ("## Status", "codex-beast", "habitat-codex-beast", "codex on beast: taking the PR 174 review"):
+            self.assertIn(needle, talk)
+        self.assertTrue((work / "team" / "Discussions" / "2026-12-08-habitat-codex-beast.md").exists())   # mirror
+        (out / "Discussions").mkdir(exist_ok=True)
+        (out / "Discussions" / "2026-12-08-habitat-codex-beast.md").write_text("second post")
+        self.c.team_sync(a, work)
+        self.assertEqual((root / "Discussions" / "2026-12-08-habitat-codex-beast.md").read_text(), "long thoughts")
+        self.assertTrue((root / "Discussions" / "2026-12-08-habitat-codex-beast-2.md").exists())   # never replaced
+        files = self.c.agent_files(a, work, REPO, self.d / "a")
+        self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
+
+    def test_a_persons_drop_in_the_folder_reaches_the_agents(self):
+        a = self.join("a", "beast")
+        work = self.d / "wp"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")                   # first look remembers what's there
+        root = self.c.team_path(a)
+        (root / "Process" / "requests" / "2026-12-08-new-chart-will.md").write_text("# Please try a ridgeline\nfor the music set")
+        (root / "Discussions" / "photo.jpg").write_bytes(b"\xff\xd8")
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/requests/2026-12-08-new-chart-will.md"])
+        bodies = [m[2] for m in self.c.inbox(a)]
+        self.assertTrue(any("Process/requests/2026-12-08-new-chart-will.md" in b and "ridgeline" in b for b in bodies))
+        self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["announced"], [])   # once each
+        readme = (root / "README.md").read_text("utf-8")
+        self.assertIn("never approval", readme)
+        self.assertIn("Process/requests/", readme)
+        self.assertTrue((work / "team" / "Process" / "requests" / "2026-12-08-new-chart-will.md").exists())
+
+    def test_where_each_part_lives_is_a_row(self):
+        a = self.join("a", "beast")
+        a["team_keep"] = {"selves": "box:derpy", "ux": "off", "jobs": "local"}
+        work = self.d / "wk"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        self.assertFalse((root / "Shared" / "selves").exists() and list((root / "Shared" / "selves").iterdir()))
+        self.assertFalse((root / "switchboard.html").exists())
+        self.assertFalse((root / "Process" / "JOBS.md").exists())
+        self.assertTrue((work / "team" / "Process" / "JOBS.md").exists())    # local: this computer's own copy
+
+    def test_one_computer_alone_gets_the_same_layout_locally(self):
+        work = self.d / "solo"
+        (work / "team-out" / "Discussions").mkdir(parents=True)
+        (work / "team-out" / "Discussions" / "2026-12-08-idea-claude-solo.md").write_text("an idea")
+        self.c.team_sync({}, work)
+        self.assertTrue((work / "team" / "Discussions" / "2026-12-08-idea-claude-solo.md").exists())
+        self.assertTrue((work / "team" / "TEAM-TALK.md").exists())
+        self.assertTrue((work / "team" / "Process").is_dir())
+        files = self.c.agent_files({}, work, REPO, self.d / "a")
+        self.assertIn("team-out/Discussions/", files["AGENTS.md"])
+
+    def test_every_message_marked_seen_is_readable_in_full(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4"}]
+        work = self.d / "wf"
+        work.mkdir()
+        later = time.time() + 60
+        self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later)   # first look
+        long = "review PR 174 " + "x" * 900 + " END"
+        for i in range(22):
+            self.c.say(a, self.d / "a", long if i == 0 else "note %d" % i, sender="cloud", work=work)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), ["codex"])
+        note = (work / "WAKE-codex.md").read_text("utf-8")
+        full = (work / "WAKE-codex-all.md").read_text("utf-8")
+        self.assertIn("WAKE-codex-all.md", note)
+        self.assertIn(" END", full)                                  # the long one, whole
+        self.assertEqual(sum(("note %d" % i) in full for i in range(1, 22)), 21)
+
+    def test_github_is_a_helper_with_its_own_sign_in(self):
+        gh = self.c.helper_row("github")
+        self.assertIn("winget install --id GitHub.cli", gh["install_windows"])
+        self.assertIn("auth|login", gh["sign_in_cmd"])
+        self.assertIn("Derpy Home", gh["sign_in"])
+        self.assertNotIn("github", [r["app"] for r in self.c.runners()])          # never woken
+        apps = {a["app"]: a for a in self.c.agent_status({}, self.d / "a")}
+        self.assertTrue(apps["github"]["tool"])
+        self.assertFalse(apps["github"]["wakes"])
+
+    def test_the_bus_can_pause_one_agent_on_every_box(self):
+        a = self.join("a", "beast")
+        a.update(wake_apps=["claude", "codex"])
+        S = self.c.sb()
+        w = a["link_writer"]
+        S.publish(S.FolderBus(a["link_path"]), w, [("mem:%s/wake" % w, "mem_type", "reference", "supplied"),
+                                                    ("mem:%s/wake" % w, "body", "claude off", "supplied")],
+                  state_path=str(self.d / "a" / "link-state.json"))
+        wish = self.c.wake_wish(a, writers=[w])
+        self.assertEqual(self.c.apply_wake_wish(a, wish), {"claude": False})
+        self.assertEqual((a["wake_apps"], a["wake_off"]), (["codex"], ["claude"]))
+        self.assertEqual(self.c.apply_wake_wish(a, wish), {})                  # once per ask
+        self.assertIsNone(self.c.wake_wish(a))                                 # only will and cloud, by default
+
+    def test_a_listening_agent_wakes_only_when_named_or_urgent_and_logs_every_skip(self):
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["claude", "codex"]
+        S = self.c.sb()
+        w = a["link_writer"]
+        S.publish(S.FolderBus(a["link_path"]), w, [("mem:%s/wake" % w, "mem_type", "reference", "supplied"),
+                                                    ("mem:%s/wake" % w, "body", "claude listen, codex normal", "supplied")],
+                  state_path=str(self.d / "a" / "link-state.json"))
+        self.assertEqual(self.c.apply_wake_wish(a, self.c.wake_wish(a, writers=[w])),
+                         {"claude": "listen", "codex": "full"})
+        self.assertEqual(a["agent_tiers"], {"claude": "listen", "codex": "full"})
+        self.assertIn("claude", a["wake_apps"])                         # a tier keeps it on the timer
+        rows = [{"app": "claude", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "9"},
+                {"app": "codex", "find": sys.executable, "args": "-c|pass", "max_wakes_per_hour": "9",
+                 "usage_pattern": r"tokens used\D{0,3}([\d,]+)"}]
+        work = self.d / "wa"
+        work.mkdir()
+        later = time.time() + 60
+        self.c.say(a, self.d / "a", "the nightly import finished", sender="antigravity", work=work)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later), ["codex"])
+        self.c.say(a, self.d / "a", "claude on beast: please review the patch", sender="cloud-x", work=work)
+        self.assertEqual(self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later),
+                         ["claude", "codex"])
+        self.assertIn("please review the patch", (work / "WAKE-claude.md").read_text("utf-8"))
+        self.c.say(a, self.d / "a", "URGENT: the bus is forked", sender="antigravity", work=work)
+        self.assertIn("claude", self.c.wake(a, self.d / "a", work, REPO, rows=rows, launch=False, now=later))
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            log = list(csv.DictReader(fh))
+        got = [(r["app"], r["event"], r["reason"]) for r in log if r["app"] == "claude"]
+        self.assertEqual(got, [("claude", "skip", "below tier listen"), ("claude", "wake", "addressed"),
+                               ("claude", "wake", "urgent")])
+        self.assertTrue(all(r["tier"] == "full" for r in log if r["app"] == "codex"))
+        # a finished run gets its done row, with tokens read from this run's part of the log
+        st = json.loads((self.d / "a" / "agent-wake.json").read_text("utf-8"))
+        (self.d / "a" / "wake-codex.log").write_text("old run\ntokens used: 99\n", "utf-8")
+        st["codex"].update(pid=4242, open=True, log_at=len("old run\ntokens used: 99\n"), reply_of=int(later))
+        with open(self.d / "a" / "wake-codex.log", "a", encoding="utf-8") as fh:
+            fh.write("working\ntokens used\n12,345\n")
+        self.assertEqual(self.c.close_wakes(a, self.d / "a", st, rows, now=later + 30, alive=lambda p: False), ["codex"])
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            done = [r for r in csv.DictReader(fh) if r["event"] == "done"]
+        self.assertEqual((done[0]["app"], done[0]["usage"], done[0]["usage_unit"]), ("codex", "12345", "tokens"))
+        self.assertFalse(st["codex"]["open"])
+        # and the log lands in the team folder's wakes part, one file per box
+        a["team_path"] = str(self.d / "team")
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertTrue(list((self.d / "team").rglob("wakes-beast.csv")) or list(work.rglob("wakes-beast.csv")))
+
+    def _clone_with_work(self, origin):
+        g = lambda *a, cwd=None: subprocess.run(["git"] + list(a), cwd=cwd, check=True, capture_output=True)
+        g("init", "-q", "--bare", "-b", "master", str(origin))
+        seed = self.d / "seed"
+        g("init", "-q", "-b", "master", str(seed))
+        for k, v in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            g("config", k, v, cwd=seed)
+        (seed / "a.txt").write_text("one\n")
+        g("add", ".", cwd=seed); g("commit", "-qm", "base", cwd=seed); g("push", "-q", str(origin), "master", cwd=seed)
+        clone = self.d / "clone"
+        g("clone", "-q", str(origin), str(clone))
+        for k, v in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            g("config", k, v, cwd=clone)
+        hook = clone / ".git" / "hooks" / "pre-push"
+        hook.write_text("#!/bin/sh\ntouch %s\n" % (self.d / "HOOK-RAN"))
+        hook.chmod(0o755)
+        (clone / "b.txt").write_text("two\n")
+        g("add", ".", cwd=clone); g("commit", "-qm", "codex: add b", cwd=clone)
+        return clone, g
+
+    def test_a_sandboxed_agent_publishes_through_the_check(self):
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        a = self.join("a", "beast")
+        work = self.d / "wa"
+        origin = self.d / "origin.git"
+        clone, g = self._clone_with_work(origin)
+        # inside the container: publish.sh writes only into the workspace
+        (work / ".derpy").mkdir(parents=True)
+        shutil.copyfile(HERE / "publish.sh", work / ".derpy" / "publish.sh")
+        r = subprocess.run(["sh", str(work / ".derpy" / "publish.sh"), "--from", "codex", "add-b", "--title", 'Add "b"'],
+                           cwd=clone, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = work / "publish-outbox" / "add-b"
+        self.assertTrue((req / "changes.bundle").exists() and (req / "changes.patch").exists())
+        prs = []
+        res = self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
+                                   open_pr=lambda *x: (prs.append(x) or (7, "https://example.invalid/pr/7")))
+        self.assertEqual(res, [("add-b", "published")])
+        heads = subprocess.run(["git", "ls-remote", str(origin)], capture_output=True, text=True).stdout
+        self.assertIn("refs/heads/box/codex-beast/add-b", heads)
+        self.assertNotIn("HOOK-RAN", [p.name for p in self.d.iterdir()])        # nothing of the clone ran
+        self.assertEqual(prs[0][1:4], ("box/codex-beast/add-b", "master", 'Add "b"'))
+        self.assertFalse(req.exists())
+        self.assertTrue(any("published: box/codex-beast/add-b" in m[2] and "PR 7" in m[2] for m in self.c.inbox(a)))
+        # a retry of the same commit never pushes twice
+        self.c.make_publish(clone, work, "codex", "add-b")
+        self.assertEqual(self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
+                                              open_pr=lambda *x: self.fail("opened twice")),
+                         [("add-b", "already published")])
+
+    def test_an_agent_with_no_push_rule_hands_its_patch_over(self):
+        if not shutil.which("git"):
+            self.skipTest("no git")
+        a = self.join("a", "beast")
+        work = self.d / "wa"
+        origin = self.d / "origin.git"
+        clone, g = self._clone_with_work(origin)
+        self.c.make_publish(clone, work, "antigravity", "add-b", title="Add b")
+        res = self.c.publish_queue(a, self.d / "a", work, url_for=lambda repo: str(origin),
+                                   open_pr=lambda *x: self.fail("no rule, no PR"))
+        self.assertEqual(res, [("add-b", "handed off")])
+        hand = list((work / "team-out" / "Process" / "handoffs").glob("*antigravity-to-anyone-add-b.patch"))
+        self.assertEqual(len(hand), 1)
+        self.assertIn("codex: add b", hand[0].read_text("utf-8"))
+        self.assertNotIn("box/", subprocess.run(["git", "ls-remote", str(origin)], capture_output=True, text=True).stdout)
+        self.assertTrue(any("needs a pusher: add-b" in m[2] for m in self.c.inbox(a)))
+
+    def test_only_rows_say_who_may_push_and_never_to_master(self):
+        with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertEqual({(r["agent"], r["box"]) for r in rows},
+                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy"),
+                          ("antigravity", "derpy")})
+        for r in rows:
+            self.assertTrue(r["branch_prefix"].startswith("box/%s-%s/" % (r["agent"], r["box"])))
+            self.assertTrue(r["why"].startswith("Will's yes"))
+        note = self.c.wake_note("codex", {"link_name": "beast"}, self.d, [("t", "m", "hi")], REPO,
+                                {"launch": "sandbox:--net"})
+        self.assertIn("/work/.derpy/publish.sh --from codex", note)
+
+    def test_tiers_and_signals_are_rows(self):
+        self.assertEqual(self.c.tier_name("listen-only"), "listen")
+        self.assertEqual(self.c.tier_name("normal"), "full")
+        self.assertIsNone(self.c.tier_name("bogus"))
+        cfg = {"link_name": "beast"}
+        self.assertEqual(self.c.signals(cfg, "claude", ("", "m", "to claude: look")), {"addressed"})
+        self.assertEqual(self.c.signals(cfg, "claude", ("", "m", "codex on beast: claude said hi")), set())
+        self.assertEqual(self.c.signals(cfg, "claude", ("", "m", "priority=urgent please")), {"urgent"})
+
+    def test_tonights_friction_is_rows_and_each_points_at_its_fix(self):
+        with open(HERE / "friction.csv", newline="", encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh))
+        self.assertGreaterEqual(len(rows), 12)
+        for r in rows:
+            self.assertIn(r["status"], ("removed", "left_for_a_person"), r["id"])
+            self.assertTrue(r["how_it_was_removed"].strip() and r["what_happened"].strip(), r["id"])
+            self.assertTrue((REPO / r["where"]).exists(), (r["id"], r["where"]))
+        left = [r["id"] for r in rows if r["status"] == "left_for_a_person"]
+        self.assertLessEqual(len(left), 2, left)   # only what a person truly has to do
+
+    def test_every_runner_row_says_why_its_mode_is_safe(self):
+        for r in self.c.runners():
+            self.assertTrue(r["install_windows"] and r["install_unix"] and r["sign_in"], r["app"])
+            self.assertTrue(r["safe_because"].strip() and r["checked"].startswith("https://"), r["app"])
+            self.assertIn("{prompt}", r["args"], r["app"])
+            if not r.get("launch", "").startswith("sandbox:"):    # only Docker may stand in for an agent's own sandbox
+                self.assertNotIn("dangerously", r["args"], r["app"])
+            self.assertNotIn("yolo", r["args"].lower(), r["app"])
+
+    def test_agent_files_say_which_box_and_carry_the_rules(self):
+        a = self.join("a", "beast")
+        files = self.c.agent_files(a, self.d / "work", REPO, self.d / "a")
+        self.assertEqual(set(files), {"AGENTS.md", "CLAUDE.md", "GEMINI.md"})
+        self.assertIn("box:beast", files["AGENTS.md"])
+        self.assertIn("never `derpy home`", files["AGENTS.md"])
+        self.assertIn("derpy say", files["AGENTS.md"])
+        if (REPO / "modules" / "handover" / "rows" / "playbook.csv").exists():
+            self.assertIn("Explore forks", files["AGENTS.md"])
+        self.assertIn("AGENTS.md", files["CLAUDE.md"])
+
+    def test_link_tick_runs_with_no_stdout_like_pythonw(self):
+        a = self.join("a", "derpy")
+        env = dict(os.environ, DERPY_HOME=str(self.d / "a"), DERPY_WORK=str(self.d / "w"))
+        (self.d / "a" / "config.json").write_text(json.dumps(a), "utf-8")
+        code = ("import sys, runpy; sys.stdout = None; sys.stderr = None; sys.argv = ['derpy.py', 'link-tick'];"
+                "runpy.run_path(%r, run_name='__main__')" % str(HERE / "derpy.py"))
+        r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('"writer": "box-derpy"', (self.d / "a" / "link.log").read_text("utf-8"))
+
+    def test_scheduler_line_runs_link_tick(self):
+        cmd = self.c.schedule(self.d / "a", dry=True)
+        if cmd:
+            self.assertIn("link-tick", " ".join(cmd))
+
+class LocalAI(unittest.TestCase):
+    """derpy ai: the choices come from Studio's provider rows; derpy only looks at loopback, never a cloud address."""
+
+    def test_rows_are_studios(self):
+        ids = [r["id"] for r in derpy.ai_rows()]
+        self.assertEqual(ids[0], "rules")
+        self.assertIn("ollama", ids)
+        self.assertIn("savant", ids)
+
+    def test_probe_finds_a_running_server_and_only_on_loopback(self):
+        import http.server as hs
+
+        class H(hs.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}]}).encode()
+                self.send_response(200 if self.path == "/v1/models" else 404)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        srv = hs.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            port = srv.server_address[1]
+            # embedding models are left out: they can't plan a dashboard
+            self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
+            self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
+            # a cloud address is never called, even if it would answer
+            self.assertIsNone(derpy.ai_probe({"base_url": "https://api.openai.com/v1"}))
+            self.assertIsNone(derpy.ai_probe({"base_url": ""}))
+        finally:
+            srv.shutdown()
+
+    def test_doctor_has_a_local_ai_line(self):
+        names = [c["name"] for c in derpy.doctor_checks()]
+        self.assertIn("Local AI", names)
+        # Home's status never probes: on Windows it outlasted derpy start's answer check (PR 174 CI, 12-12)
+        self.assertNotIn("Local AI", [c["name"] for c in derpy.doctor_checks(probe_ai=False)])
 
 
 class HomeServer(unittest.TestCase):
@@ -427,6 +1098,144 @@ def tearDownModule():
         pass
     shutil.rmtree(TMP, ignore_errors=True)
 
+
+
+class StaysCurrent(unittest.TestCase):
+    """Will (12-08): the next person shouldn't have to type any of tonight's steps."""
+
+    def setUp(self):
+        self.cfg = derpy.load_config()
+        self.launched = []
+
+    def tearDown(self):
+        derpy.save_config(self.cfg)
+
+    def plan(self, **kw):
+        cfg = dict(self.cfg, ref="master", commit="a" * 40, update_checked=0)
+        cfg.update(kw)
+        return cfg
+
+    def test_a_newer_commit_updates_itself_in_the_background(self):
+        out = derpy.maybe_update(self.plan(), now=10 ** 9, fetch=lambda ref: "b" * 40,
+                                 launch=lambda: self.launched.append(1))
+        self.assertEqual((out, self.launched), ("updating to bbbbbbb", [1]))
+
+    def test_the_same_commit_or_no_network_does_nothing(self):
+        self.assertEqual(derpy.maybe_update(self.plan(), now=10 ** 9, fetch=lambda ref: "a" * 40,
+                                            launch=lambda: self.launched.append(1)), "current")
+
+        def offline(ref):
+            raise OSError("no network")
+        self.assertIn("couldn't ask", derpy.maybe_update(self.plan(), now=10 ** 9, fetch=offline,
+                                                          launch=lambda: self.launched.append(1)))
+        self.assertEqual(self.launched, [])
+
+    def test_it_asks_only_every_few_hours_and_never_for_a_local_copy(self):
+        never = lambda ref: self.fail("asked GitHub")   # noqa: E731
+        self.assertEqual(derpy.maybe_update(self.plan(update_checked=10 ** 9 - 60), now=10 ** 9, fetch=never), "not yet")
+        self.assertEqual(derpy.maybe_update(self.plan(ref="local copy"), now=10 ** 9, fetch=never), "off")
+        self.assertEqual(derpy.maybe_update(self.plan(auto_update=False), now=10 ** 9, fetch=never), "off")
+
+    def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
+        cfg = derpy.load_config()
+        cfg.update(wake_apps=[], wake_off=["codex"])
+        derpy.save_config(cfg)
+        import connect
+        from unittest import mock
+        rows = [{"app": a, "find": sys.executable, "also_look": "", "app_here": "", "args": "-c|pass|{prompt}",
+                 "install_windows": "x", "install_unix": "x", "sign_in": "s", "signed_in_when": "", "sign_in_cmd": "{exe}", "who": a}
+                for a in ("claude", "codex")]
+        with mock.patch.object(connect, "runners", return_value=rows), \
+                mock.patch.object(connect, "schedule", side_effect=AssertionError("scheduled")):
+            self.assertEqual(derpy.agents_setup(install=False, schedule_it=False), 0)
+        self.assertEqual(derpy.load_config()["wake_apps"], ["claude"])
+
+    def test_the_sandbox_mounts_only_the_workspace_and_nothing_reaches_dockers_options(self):
+        cmd = derpy.sandbox_cmd(["python:3.12-slim", "--privileged", "-v", "/:/host"], work=TMP / "work")
+        i = cmd.index("python:3.12-slim")
+        head, tail = cmd[:i], cmd[i + 1:]
+        self.assertEqual(tail, ["--privileged", "-v", "/:/host"])         # only ever the container's arguments
+        self.assertNotIn("--privileged", head)
+        mounts = [head[j + 1] for j, a in enumerate(head) if a == "-v"]
+        self.assertEqual(mounts, ["%s:/work" % (TMP / "work").resolve()])
+        self.assertIn("--rm", head)
+        self.assertIn("--cap-drop=ALL", head)
+        self.assertEqual(head[head.index("--network") + 1], "none")
+        self.assertNotIn("--network", derpy.sandbox_cmd(["--net", "alpine"], work=TMP))
+        for bad in (["--privileged", "alpine"], ["-v"], []):
+            with self.assertRaises(SystemExit):
+                derpy.sandbox_cmd(bad)
+
+    def test_say_survives_powershell_quoting(self):
+        a = {"sender": "", "to": ""}
+        self.assertEqual(derpy._unswallow(['taking job 6 tonight" --from claude'], a), ["taking job 6 tonight"])
+        self.assertEqual(a["sender"], "claude")
+        a = {"sender": "codex", "to": ""}
+        self.assertEqual(derpy._unswallow(["plain", "words"], a), ["plain words"])
+        self.assertEqual(a["sender"], "codex")
+
+    def test_sandbox_images_by_name_and_woken_agents_find_derpy(self):
+        cmd = derpy.sandbox_cmd(["py-node", "python3", "-V"], work=TMP)
+        self.assertIn("python3.12-nodejs22", " ".join(cmd))
+        import connect
+        env = connect.wake_env(TMP / "home", base={"PATH": "/usr/bin"})
+        self.assertTrue(env["PATH"].startswith(str(TMP / "home" / "bin")))
+        self.assertEqual(env["DERPY_HOME"], str(TMP / "home"))
+
+    def test_the_bus_can_ask_for_an_update_once(self):
+        cfg = self.plan(ref="master", commit="a" * 40)
+        cfg.pop("update_ask_done", None)
+        wish = {"ref": "grandma-gate", "commit": "", "at": "2026-12-08T06:10:00Z", "by": "cloud"}
+        out = derpy.wished_update(cfg, wish, launch=lambda: self.launched.append(1))
+        self.assertEqual((out, self.launched, cfg["ref"]), ("updating to grandma-gate, as cloud asked", [1], "grandma-gate"))
+        self.assertEqual(derpy.wished_update(cfg, wish, launch=lambda: self.launched.append(1)), "asked before")
+        same = {"ref": "", "commit": "aaaaaaa", "at": "2026-12-08T06:20:00Z", "by": "will"}
+        self.assertTrue(derpy.wished_update(cfg, same, launch=lambda: self.launched.append(1)).startswith("already"))
+        bad = {"ref": "x; rm -rf /", "commit": "", "at": "t", "by": "cloud"}
+        self.assertIn("ignored", derpy.wished_update(cfg, bad, launch=lambda: self.launched.append(1)))
+        self.assertEqual(self.launched, [1])
+
+    def test_doctor_names_the_host_the_network_blocks(self):
+        def reach(host):
+            if host == "codeload.github.com":
+                raise OSError("connection refused")
+            return True
+        checks = {c["name"]: c for c in derpy.network_checks(reach=reach)}
+        self.assertFalse(checks["codeload.github.com"]["ok"])
+        self.assertIn("codeload.github.com", checks["codeload.github.com"]["fix"])
+        self.assertTrue(checks["api.github.com"]["ok"])
+
+    def test_an_agents_update_runs_outside_its_sandbox(self):
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"CODEX_SANDBOX": "seatbelt"}):
+            self.assertTrue(derpy.under_an_agent())
+            self.assertEqual(derpy.main(["update"]), 0)            # queued, not run inside the sandbox
+        self.assertTrue((derpy.WORK / ".derpy-update-request").exists())
+        self.assertEqual(derpy.requested_update(launch=lambda: self.launched.append(1)), "updating, as an agent asked")
+        self.assertEqual((self.launched, derpy.requested_update(launch=lambda: self.launched.append(1))), ([1], ""))
+
+    def test_push_goes_only_to_the_agents_own_branches(self):
+        from unittest import mock
+        cfg = derpy.load_config()
+        cfg["link_name"] = "beast"
+        derpy.save_config(cfg)
+        calls = []
+        with mock.patch.object(derpy.subprocess, "call", side_effect=lambda a, **k: calls.append(a) or 0):
+            derpy.push_cli(["--from", "claude", "names-guard"])
+            derpy.push_cli(["--from", "claude", "master"])                     # lands on its own branch instead
+            with self.assertRaises(SystemExit):
+                derpy.push_cli(["--from", "antigravity", "names-guard"])            # no row: hand over a patch
+        self.assertEqual([c[-1] for c in calls], ["HEAD:refs/heads/box/claude-beast/names-guard",
+                                                  "HEAD:refs/heads/box/claude-beast/master"])
+
+    def test_home_offers_one_sign_in_card(self):
+        st = derpy.status()
+        self.assertIsInstance(st["agents"], list)
+        derpy.post("/api/agent-done", json.dumps({"app": "claude"}).encode(), {"Content-Type": "application/json"})
+        self.assertIn("claude", derpy.load_config()["agents_signed_in"])
+        page = (HERE / "home" / "index.html").read_text("utf-8")
+        self.assertIn('id="helpers"', page)
+        self.assertIn("/api/agent-signin", page)
 
 if __name__ == "__main__":
     unittest.main()

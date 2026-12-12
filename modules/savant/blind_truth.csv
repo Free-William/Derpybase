@@ -1,0 +1,14 @@
+model,from_table,from_column,to_table,to_column,labelled_by,note
+flights,FLIGHT,carrier_code,CARRIER,code,savant thread before any run,
+flights,FLIGHT,tail_nr,AIRCRAFT,tail_nr,savant thread before any run,
+flights,FLIGHT,route_id,ROUTE,id,savant thread before any run,
+flights,AIRCRAFT,carrier_code,CARRIER,code,savant thread before any run,
+flights,ROUTE,orig_airport_code,AIRPORT,code,savant thread before any run,
+flights,ROUTE,dest_airport_code,AIRPORT,code,savant thread before any run,
+flights,RUNWAY,airport_code,AIRPORT,code,savant thread before any run,
+people,EMPLOYEE,DEPARTMENT_CODE,DEPARTMENT,DEPARTMENT_CODE,savant thread before any run,
+people,EMPLOYEE,MANAGER_ID,EMPLOYEE,EMPLOYEE_ID,savant thread before any run,"a self-join; v0 never proposes those (known gap)"
+people,EMPLOYEE_EXIT,EMPLOYEE_ID,EMPLOYEE,EMPLOYEE_ID,savant thread before any run,
+sap,CUSTOMER,BUSINESS_PARTNER,BUSINESS_PARTNER,BP_NUMBER,savant thread before any run,"names differ: only the values say it"
+sap,CUSTOMER_SALES_AREA,BUSINESS_PARTNER,BUSINESS_PARTNER,BP_NUMBER,savant thread before any run,
+renamed,orders,customer_id,customers,id,the model file (declared relationship),

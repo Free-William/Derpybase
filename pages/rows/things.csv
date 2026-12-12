@@ -48,3 +48,6 @@ bench,Pinwheel Bench,docs/15-pinwheel-bench.md,"The flagship as a benchmark for 
 status,STATUS.md,STATUS.md,"What exists, what has run and who checked it"
 what-went-wrong,What went wrong,testing/usability/what-went-wrong.md,"Five Build-tab gaps found in a minute after 1,502 passing checks, and how the process changed"
 gallery,The features gallery,docs/gallery/README.md,"Every feature with its clip"
+savant,The semantic layer savant,modules/savant/README.md,"A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve"
+tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
+majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"

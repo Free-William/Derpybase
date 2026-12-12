@@ -23,6 +23,7 @@
 | [Dossier builder](../modules/dossier/README.md) | Documents and history turned into a checked dossier of rows |  |
 | [Report Workshop](../starters/report-workshop.md) | Requirements, SQL and mockups to a semantic layer and dashboards |  |
 | [Dataset library](../modules/library/README.md) | Outside datasets as rows: where each lives, its licence, credit and checksum, never the data itself | [Studio](studio.md) |
+| [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [Studio](studio.md), [AI improvement](ai.md) |
 <!-- parts:end -->
 
 **Try it:** [data in and out](../docs/20-data-in-and-out.md), or bring a report request to the [Report Workshop](../starters/report-workshop.md).

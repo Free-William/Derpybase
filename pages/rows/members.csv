@@ -79,3 +79,10 @@ start,workflow
 start,installer
 start,kernel
 start,report-workshop
+studio,savant
+ai,savant
+connect,savant
+ai,tasks
+ai,majordomo
+portable,majordomo
+team,majordomo

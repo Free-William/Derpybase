@@ -27,14 +27,14 @@ through, what is held, and which gaps we closed.
 - **Our own score.** [`../scores/ode-to-joy.musicxml`](../scores/ode-to-joy.musicxml) is Beethoven's theme, which is
   in the public domain, encoded here from the tune rather than taken from any edition. It is also run as a
   compressed `.mxl`.
-- **Round trips of Groovy's shipped song:**
-  - MIDI out and back in: every note comes back on the same bar, channel, step and pitch, with its ratchet.
-  - MusicXML out and back in: every note comes back on the same bar, channel, step and pitch.
+- **Round trips of Groovy's shipped song (plus tuplets and tempo changes):**
+  - MIDI out and back in: every note comes back on the same bar, channel, step and pitch, with its ratchet, pattern `div`, and per-section `bpm`.
+  - MusicXML out and back in: every note comes back on the same bar, channel, step and pitch, with its `div` and per-section `bpm`.
   - A swung, humanized MIDI export comes back with its swing dial set and its notes on the grid.
 
 Run it yourself with `node modules/groovy/corpus/run_corpus.js <files or folders>`. It prints, for each file, what
 was made and what was held. For MusicXML it also lists every element the importer neither reads nor knows to be
-layout only. The 48 checks in `test_scores.js` pin the behaviour described below.
+layout only. The 64 checks in `test_scores.js` pin the behaviour described below.
 
 ## Result
 
@@ -60,33 +60,32 @@ the whole import back.
 | tutorial-tablature (guitar) | Transposing parts played at written pitch | They play at concert pitch: `transpose` is applied, and the receipt says so |
 | tutorial-chord-symbols | Chord symbols were ignored | They become a chords channel (21 chord kinds, plus slash bass notes), each held until the next symbol |
 | Spec articulations | Staccato and tremolo were ignored | Staccato halves the gate and staccatissimo quarters it. A single-note tremolo becomes repeated sixteenths, or ratchets when faster |
-| Ode to Joy | Gates stopped at 4 steps, so half and whole notes were cut short | Gates go up to 16 steps (a 4/4 bar). The gate lane draws up to that |
+| Ode to Joy | Gates stopped at 4 steps, so half and whole notes were cut short | Gates go up to one full bar of the pattern (at least 16 steps, up to 48 on a 12/beat bar). The gate lane scales to match |
 | voice-direction example | Two `backup`s in a row went before the bar's start and broke a row rule | A backup stops at the start of the bar |
 | sysex-and-meta.mid | Sysex events threw off the reading, so the file seemed empty | Fixed. It was a real bug in reading the event's length |
+| triplets-and-32nds.mid, *Après un rêve*, beams-ties | Triplets, tuplets and non-repeat 32nd runs were held on a fixed sixteenth grid | `patterns.csv` now carries `div` (steps per beat: 3, 4, 5, 6, 8 or 12; default 4) and patterns run up to 48 steps. Each measure picks the coarsest grid that fits its notes (straight sixteenths first), beat markers follow `div`, and both MIDI and MusicXML round-trip tuplets. Ratios outside `{3,4,5,6,8,12}` (such as 7-tuplets) are still held and named |
+| tempo-changes.mid, multi-tempo scores | A song had one tempo row; later tempo changes were held | `song.csv` now carries an optional per-section `bpm` column (40–240 bpm; empty inherits `transport.bpm`). Tempo changes start a new section, play in the clock/WAV/MIDI/MusicXML exports, and write `song\|bpm` automation rows in Groovy Studio. Mid-bar tempo changes move to the next bar and are named on the receipt |
 
 ## Gaps still open (held and named, never guessed)
 
 These features don't fit Groovy's rows yet. Each would need a change to what a row can hold, so each one is a design
 choice rather than a quick fix.
 
-1. **Triplets and tuplets, and anything finer than a sixteenth that isn't an even repeat.** This is most of what
-   the W3C files held: the triplets in *Après un rêve* and the 32nd runs in beams-ties (16 receipt lines each). Groovy's clock is one sixteenth a
-   step. To carry them, a pattern would need its own step length, such as a 12- or 24-per-bar triplet grid running at
-   its own rate.
-2. **Tempo changes.** A song has one tempo row. To carry them, the song rows would need a tempo per section (cheap),
-   or a tempo map (more work).
-3. **Pitch bend and controller automation:** volume, pan, mod wheel and sustain. These would be automation rows: a
+1. **Pitch bend and controller automation:** volume, pan, mod wheel and sustain. These would be automation rows: a
    value over time per channel. That is the next table the mixer would grow.
-4. **Swing that changes from bar to bar.** One swing dial covers the song; a per-pattern swing would carry this.
-5. **Lyrics, slurs, fermatas, ornaments (trills, turns), arpeggios, glides, crescendo wedges and pedal marks** are
+2. **Swing that changes from bar to bar** (outside exact triplet/dotted grids). One swing dial covers the song; a
+   per-pattern swing would carry arbitrary bar-by-bar swing percentages.
+3. **Lyrics, slurs, fermatas, ornaments (trills, turns), arpeggios, glides, crescendo wedges and pedal marks** are
    counted on the receipt but not played. Of these, wedges (a velocity ramp) and fermatas (holding a note) would be
    the cheapest to add.
-6. **Grace notes,** which have no time of their own on a sixteenth grid.
-7. **Two voices in one part striking one pitch class on one step.** On a melodic channel only one note sounds per
+4. **Grace notes,** which have no time of their own on a step grid.
+5. **Two voices in one part striking one pitch class on one step.** On a melodic channel only one note sounds per
    step, so the second is held. Chords channels already take several.
-8. **Natural and artificial harmonics** (`harmonic`), chord-symbol alterations (`degree`, such as "add 9" or a flat
+6. **Natural and artificial harmonics** (`harmonic`), chord-symbol alterations (`degree`, such as "add 9" or a flat
    five) and `other-dynamics` are read as plain notes, plain chords and the previous dynamic.
-9. **Part grouping** (a piano's two staves): the staves come in as one channel, with chords where they meet.
+7. **Part grouping** (a piano's two staves): the staves come in as one channel, with chords where they meet.
+   (Rare subdivisions outside `div` ∈ `{3, 4, 5, 6, 8, 12}` — such as 7-tuplets or incommensurate 5:4 + 3:2 in one
+   bar — and continuous *ritardando* ramps within a bar are still held and named.)
 
 Things we chose not to cover:
 - **Proprietary project files** such as other apps' `.flp`, `.als` or `.logicx`. They are closed formats. Standard

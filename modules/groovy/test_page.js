@@ -38,6 +38,8 @@ for (const [table, edit, says, name] of [
   ['tones', s => s.replace(/^kick,1,.*$/m, ''), /kick has no tones row/, 'a channel with no sound-dial row'],
   ['tones', s => s + 'bass,2,0,1,1900,40,0,0.005,0.3\n', /resonance/, 'a resonance beyond 15'],
   ['tones', s => s + 'kick,2,0,1,1900,1,0,0.01,\n', /drum, so it has no attack/, 'an attack on a drum'],
+  ['patterns', s => s.replace('intro,Intro,16,#4b3fd1,4', 'intro,Intro,16,#4b3fd1,7'), /div must be/, 'a pattern div Groovy does not know'],
+  ['song', s => s + '7,lift,1,,300\n', /bpm must be/, 'a song section tempo beyond 240'],
 ]){ const r = badBuild(table, edit); ok(r.code === 1 && !r.wrote && says.test(r.text), `the build refuses ${name}`, r.text); }
 
 (async () => {
@@ -191,12 +193,14 @@ for (const [table, edit, says, name] of [
   ok(await p.evaluate(() => GROOVY.rows().patterns.find(x => x.pattern === GROOVY.state.pattern).name) === 'Intro two', 'renaming writes the pattern row');
   await p.selectOption('[data-patsteps]', '8');
   ok(await p.evaluate(() => GROOVY.rows().notes.filter(n => n.pattern === GROOVY.state.pattern).every(n => +n.step < 8) && document.querySelectorAll('.rw-row[data-ch="kick"] .rw-step').length === 8), 'eight steps: the grid shrinks and notes past the end go');
+  await p.selectOption('[data-patsteps]', '12'); await p.selectOption('[data-patdiv]', '3');
+  ok(await p.evaluate(() => { const P = GROOVY.rows().patterns.find(x => x.pattern === GROOVY.state.pattern); const beats = [...document.querySelectorAll('.rw-ruler i.beat')].map(i => i.dataset.step).join(); return P.div === '3' && beats === '0,3,6,9' && Math.abs(GROOVY.stepDur(P) - 60 / (+GROOVY.rows().effects.find(e => e.param === 'bpm').value) / 3) < 1e-9; }), 'triplet grid (div=3): writes the pattern row, moves beat markers to every 3 steps, and sets stepDur to 1/3 beat');
   await p.click('[data-act="patdel"]');
   ok((await rows(p, 'patterns')).length === shipped.patterns, 'Delete removes the pattern row');
 
-  // ---- 6. (2.5) the song: rows of (order, pattern, bars) drawn as a timeline you drag patterns onto, reorder and stretch
+  // ---- 6. (2.5) the song: rows of (order, pattern, bars, label, bpm) drawn as a timeline you drag patterns onto, reorder and stretch
   const order = () => p.evaluate(() => GROOVY.rows().song.slice().sort((a, b) => a.order - b.order).map(s => s.pattern + ':' + s.bars));
-  ok((await order()).join() === 'intro:1,groove:2,lift:2,break:1,groove:1,lift:2' && await p.evaluate(() => Object.keys(GROOVY.rows().song[0]).join()) === 'order,pattern,bars,label', 'the song is rows of order, pattern and bars', await order());
+  ok((await order()).join() === 'intro:1,groove:2,lift:2,break:1,groove:1,lift:2' && await p.evaluate(() => Object.keys(GROOVY.rows().song[0]).join()) === 'order,pattern,bars,label,bpm', 'the song is rows of order, pattern, bars, label and bpm', await order());
   ok(await p.evaluate(() => { const bs = [...document.querySelectorAll('.rw-block')], w = bs.map(b => b.getBoundingClientRect().width); return bs.length === 6 && Math.abs(w[1] / w[0] - 2) < .15 && Math.abs(w[2] / w[3] - 2) < .15; }), 'each block on the timeline is as wide as its bars');
   const center = async sel => { const b = await (await p.$(sel)).boundingBox(); return {x: b.x + b.width / 2, y: b.y + b.height / 2, b}; };
   const dragTo = async (from, x, y) => { await p.mouse.move(from.x, from.y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(from.x + (x - from.x) * i / 8, from.y + (y - from.y) * i / 8); await p.mouse.up(); };
@@ -211,6 +215,11 @@ for (const [table, edit, says, name] of [
   ok((await order()).length === 8 && (await order())[7] === 'lift:1', 'a click on a palette pattern adds it at the end', await order());
   await p.click('.rw-block[data-sec="7"] .rw-secgo'); await p.click('.rw-secedit [data-act="secmore"]'); await p.click('.rw-secedit [data-act="secleft"]');
   ok((await order()).slice(-2).join() === 'lift:2,break:3', 'the picked section\'s editor writes bars and order too (for the keyboard)', await order());
+  const secsBefore = await p.evaluate(() => GROOVY.score().seconds);
+  await p.fill('.rw-secedit [data-secbpm]', '120'); await p.press('.rw-secedit [data-secbpm]', 'Enter'); await p.dispatchEvent('.rw-secedit [data-secbpm]', 'change');
+  const secT = await p.evaluate(() => ({bpm: GROOVY.rows().song.slice().sort((a, b) => a.order - b.order)[6].bpm, secs: GROOVY.score().seconds, badge: document.querySelector('.rw-block[data-sec="6"]').textContent}));
+  ok(secT.bpm === '120' && Math.abs(secT.secs - secsBefore) > 1 && /120 bpm/.test(secT.badge), 'section tempo writes song.bpm, badges the block, and changes song duration', secT);
+  await p.fill('.rw-secedit [data-secbpm]', ''); await p.dispatchEvent('.rw-secedit [data-secbpm]', 'change');
   await p.click('.rw-secedit [data-act="secdel"]'); await p.click('.rw-block[data-sec="6"] .rw-secgo'); await p.click('.rw-secedit [data-act="secdel"]');
   ok((await order()).join() === 'intro:1,groove:2,lift:2,break:1,groove:1,lift:2', 'Remove takes section rows out', await order());
   const walk = await p.evaluate(() => { const S = GROOVY.state; S.mode = 'song'; GROOVY.rows().effects.find(e => e.param === 'loop').value = '0'; const out = []; let pos = {g: -1}; for (let i = 0; i < 16 * 10; i++){ pos = GROOVY.advance(pos); if (pos.step === 0) out.push(GROOVY.rows().song.slice().sort((a, b) => a.order - b.order)[pos.sec].pattern + pos.rep); } S.mode = 'pattern'; return out; });

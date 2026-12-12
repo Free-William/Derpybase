@@ -38,6 +38,9 @@ def load(ROWS=ROWS):
     T, COLS = {}, {}
     for name in BASE:
         COLS[name], T[name] = table(os.path.join(GROOVY, 'rows', name + '.csv'))
+        if name == 'patterns' and 'div' in COLS[name]:
+            COLS[name] = [c for c in COLS[name] if c != 'div']
+            T[name] = [{c: r[c] for c in COLS[name]} for r in T[name]]
     for path in sorted(glob.glob(os.path.join(ROWS, '*.csv'))):
         name = os.path.basename(path)[:-4]
         cols, rows = table(path)
@@ -174,7 +177,7 @@ def main():
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
     }
     page = groovy.pagekit.fill(page, parts, 'page.html')
-    with open(OUT, 'w', encoding='utf-8') as f:
+    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(page)
     print('Groovy: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))
 

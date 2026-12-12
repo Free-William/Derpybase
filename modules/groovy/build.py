@@ -32,13 +32,14 @@ COLS = {
     'tones': ['channel', 'rev', 'tune', 'decay', 'cutoff', 'resonance', 'drive', 'attack', 'release'],
     'mixer': ['channel', 'level', 'pan', 'mute', 'solo', 'echo', 'reverb'],
     'effects': ['unit', 'param', 'value', 'about'],
-    'patterns': ['pattern', 'name', 'steps', 'color'],
+    'patterns': ['pattern', 'name', 'steps', 'color', 'div'],
     'notes': ['pattern', 'channel', 'step', 'pitch', 'velocity', 'semi', 'gate', 'chance', 'ratchet'],
-    'song': ['order', 'pattern', 'bars', 'label'],
+    'song': ['order', 'pattern', 'bars', 'label', 'bpm'],
 }
 KINDS = {'drum', 'bass', 'chords', 'lead'}
 WAVES = {'', 'sine', 'triangle', 'square', 'sawtooth'}
-STEPS = {8, 12, 16, 24, 32}
+STEPS = {6, 8, 9, 12, 16, 18, 20, 24, 32, 36, 48}
+DIVS = {3, 4, 5, 6, 8, 12}
 EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('echo', 'steps'): (1, 8),
            ('echo', 'feedback'): (0, .85), ('echo', 'tone'): (0, 1), ('reverb', 'seconds'): (.2, 5),
            ('groove', 'humanize'): (0, 1), ('groove', 'seed'): (1, 999999),
@@ -48,8 +49,8 @@ EFFECTS = {('transport', 'bpm'): (40, 240), ('transport', 'swing'): (50, 75), ('
 # cutoff (Hz) and resonance (Q), drive 0..1, and attack and release in seconds for the melodic channels
 TONES = {'tune': (-24, 24), 'decay': (.25, 4), 'cutoff': (60, 16000), 'resonance': (.5, 15), 'drive': (0, 1),
          'attack': (.001, .5), 'release': (.02, 3)}
-# a step's dials besides velocity (notes.csv): pitch in semitones, gate length in steps (up to a whole 4/4 bar), chance 0..1, ratchet 1..4
-STEPDIALS = {'semi': (-12, 12, True), 'gate': (.1, 16, False), 'chance': (0, 1, False), 'ratchet': (1, 4, True)}
+# a step's dials besides velocity (notes.csv): pitch in semitones, gate length in steps (up to one bar of the pattern, at least 16), chance 0..1, ratchet 1..4
+STEPDIALS = {'semi': (-12, 12, True), 'gate': (.1, 48, False), 'chance': (0, 1, False), 'ratchet': (1, 4, True)}
 NOTE = re.compile(r'^([A-G])(#|b)?(-?\d)$')
 SEMI = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 
@@ -178,6 +179,9 @@ def check(T, voices):
     for r in T['patterns']:
         if num(r['steps']) not in STEPS:
             bad.append('pattern %s: steps must be one of %s' % (r['pattern'], ', '.join(map(str, sorted(STEPS)))))
+        dv = num(r.get('div') or '4')
+        if dv not in DIVS:
+            bad.append('pattern %s: div must be one of %s' % (r['pattern'], ', '.join(map(str, sorted(DIVS)))))
         if not re.match(r'^#[0-9a-fA-F]{6}$', r['color']):
             bad.append('pattern %s: colour %r is not #rrggbb' % (r['pattern'], r['color']))
     seen = set()
@@ -195,6 +199,7 @@ def check(T, voices):
         if v is None or not 0 < v <= 1:
             bad.append('%s: velocity must be above 0 and at most 1' % where)
         for k, (lo, hi, whole) in STEPDIALS.items():
+            hi = max(16, num(p['steps']) or 16) if k == 'gate' else hi
             v = num(r[k])
             if v is None or not lo <= v <= hi or (whole and v != int(v)):
                 bad.append('%s: %s must be %s from %g to %g' % (where, k, 'a whole number' if whole else 'a number', lo, hi))
@@ -215,6 +220,10 @@ def check(T, voices):
         n = num(r['bars'])
         if n is None or n != int(n) or not 1 <= n <= 64:
             bad.append('song section %s: bars must be a whole number from 1 to 64' % r['order'])
+        if r.get('bpm', '') != '':
+            bv = num(r['bpm'])
+            if bv is None or not 40 <= bv <= 240:
+                bad.append('song section %s: bpm must be empty or between 40 and 240' % r['order'])
     fx = {(r['unit'], r['param']): num(r['value']) for r in T['effects']}
     lf, lt = fx.get(('song', 'from')), fx.get(('song', 'to'))
     if lf is not None and lt is not None and (lf != int(lf) or lt != int(lt) or lf > lt):
@@ -254,7 +263,7 @@ def main():
         '/*GROOVYJS*/': safe(open(os.path.join(HERE, 'groovy.js'), encoding='utf-8').read()),
     }
     page = pagekit.fill(page, parts, 'page.html')
-    with open(OUT, 'w', encoding='utf-8') as f:
+    with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(page)
     # ToyView: the portable player (toyview.src.js) with the voices and the shipped rows inside, one file for the
     # Tableau and Power BI plugins. It is written only for the real rows, not for the test's bad-row builds.
@@ -266,7 +275,7 @@ def main():
               + '\n})();\nif (typeof module === "object" && module.exports) module.exports = ToyView; else root.ToyView = ToyView;\n'
               '})(typeof window !== "undefined" ? window : this);\n')
         assert 'innerHTML' not in tv and 'outerHTML' not in tv and 'insertAdjacentHTML' not in tv, 'toyview.js must not use innerHTML'
-        with open(os.path.join(HERE, 'toyview.js'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(HERE, 'toyview.js'), 'w', encoding='utf-8', newline='\n') as f:
             f.write(tv)
     print('Groovy: wrote %s (%d KB) from %s' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024,
           ', '.join('%d %s' % (len(T[t]), t) for t in COLS)))

@@ -1,0 +1,17 @@
+key,value
+id,rights
+version,0.1.0
+kind,pack
+title,Rights: row and column security and capabilities as rows
+for,"Who may see which rows, which columns and do what, at least as well as Tableau and Power BI do it, enforced by one evaluator over rows that came through the kernel's gate, and carried out to both tools"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/rights/rights.py kit rights-kit
+tests,python -m unittest modules/rights/test_rights.py
+status_design,proposed
+status_source,first pass
+status_run,"25 tests (TOM with DERPY_TOMCHECK) and 28/28 deliberate breaks caught in a cloud container; Microsoft's TOM loads the five exported roles; not yet opened in Tableau or Power BI Desktop"

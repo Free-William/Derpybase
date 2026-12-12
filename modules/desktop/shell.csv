@@ -1,0 +1,21 @@
+kind,key,label,value,note
+app,version,,0.2.0,both faces share one version
+window,min,,960x640,smallest size
+home,command,,derpy home --no-open,starts Derpy Home without a browser (reuses one already running)
+home,wait_seconds,,20,how long to wait for Home's port before showing help
+home,bring_in,,derpy bring-in,a double-clicked file is handed to this (path appended)
+home,find_unix,,~/.local/bin/derpy,where the installer puts derpy when it isn't on PATH yet
+home,find_windows,,%LOCALAPPDATA%/DERPYBase/bin/derpy.cmd,
+setup,unix,,sh {res}/setup/install.sh --yes --core --no-open,"first run with no derpy anywhere: the normal installer from inside the app, core only (Home's Add button brings the data tools later)"
+setup,windows,,powershell -NoProfile -ExecutionPolicy Bypass -File {res}/setup/install.ps1 -Yes -Core -NoOpen,
+setup,wait_seconds,,1800,"uv + Python on a slow line (CI 12-12: the full install took ~15 min)"
+link,home,,window,a page on Derpy Home that asks for a new tab opens as a new app window
+link,other,,browser,any other address opens in your normal browser (never inside the app)
+save,folder,,Downloads,"downloads (Studio's CSV, exports) land here, under your user folder"
+place,work,,{cfg:work}|~/DERPYBase,"your workspace: config's work, else the installer's default"
+place,team,,{cfg:team_path}|{cfg:link_path}/../DERPYBase Team|{place:work}/team,"the team folder: linked computers share it beside the bus, a lone computer keeps it in the workspace"
+menu,View/Reload,Reload,os:reload,
+menu,View/Full screen,Full screen,os:fullscreen,
+menu,Help/About,About DERPYBase,url:https://github.com/Free-William/Derpybase,
+accel,View/Reload,,CmdOrCtrl+R,
+accel,View/Full screen,,F11,

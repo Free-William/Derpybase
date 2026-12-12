@@ -11,6 +11,7 @@ the dataset rows. Run: python3 modules/library/world.py
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import library as L
+pagekit = L.pagekit
 
 DIGITS = {'pop': -3}          # population to the nearest thousand; everything else by size below
 
@@ -75,8 +76,8 @@ def build(lib=None, coll='world'):
             'receipts': receipts}
     here = os.path.dirname(os.path.abspath(__file__))
     tpl = open(os.path.join(here, 'world.src.html'), encoding='utf-8').read()
-    page = tpl.replace('/*DATA*/', 'window.WORLD=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';') \
-              .replace('/*WORLDJS*/', open(os.path.join(here, 'world.js'), encoding='utf-8').read().replace('</script', '<\\/script'))
+    page = pagekit.fill(tpl, {'/*DATA*/': 'window.WORLD=' + pagekit.js(data, ensure_ascii=False, separators=(',', ':')) + ';',
+                              '/*WORLDJS*/': pagekit.script(pagekit.read(os.path.join(here, 'world.js')))}, 'world.src.html')
     open(os.path.join(here, 'world.html'), 'w', encoding='utf-8').write(page)
     return data
 

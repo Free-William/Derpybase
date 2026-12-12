@@ -34,6 +34,8 @@
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety | [Playground](playground.md) |
 | [The usability floor](../testing/usability/README.md) | Never less than Tableau or Power BI, never more clicks; measured by a probe, not a screenshot |  |
 | [The semantic layer savant](../modules/savant/README.md) | A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve | [AI improvement](ai.md), [Connect](connect.md) |
+| [Derpy Desktop](../modules/desktop/README.md) | Studio in its own window and your own Derpy in the tray, each face made of rows | [Portable](portable.md) |
+| [Rights](../modules/rights/README.md) | Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI | [Core](core.md) |
 <!-- parts:end -->
 
 **Try it:** [open Studio in your browser](https://free-william.github.io/Derpybase/), or see [every feature move](../docs/gallery/studio.md).

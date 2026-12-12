@@ -20,6 +20,7 @@
 | [The viz kit](../semantic-layer/ux/viz/) | The default viewer's charts: every semantic-layer element is itself a viz, and Studio, Selves and team views draw with it | [Studio](studio.md) |
 | [CSV, JSON lines and SQLite loaders](../modules/data-io/io_core.py) | The standard-library loaders the core needs and nothing more | [Portable](portable.md), [Connect](connect.md) |
 | [Row-app engine](../apps/rowapp/README.md) | One shared engine that turns a folder of CSV into a working app | [Playground](playground.md) |
+| [Rights](../modules/rights/README.md) | Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI | [Studio](studio.md) |
 <!-- parts:end -->
 
 **Try it:** `cd kernel && python3 test_derpybase_mini.py` runs 20 tests and 145 checks in about two seconds. Then the CLI quick start in [the kernel README](../kernel/README.md) shows a hold, a refusal and an approval.

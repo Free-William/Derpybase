@@ -53,3 +53,6 @@ tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is d
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
 tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"
 process-log,Process log,modules/process-log/README.md,"Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw"
+dbt-side,Beside your dbt project,modules/dbt-side/README.md,"Reads a dbt project as rows, writes back documented assumptions and checks, and proves every check in real dbt"
+desktop,Derpy Desktop,modules/desktop/README.md,"Studio in its own window and your own Derpy in the tray, each face made of rows"
+rights,Rights,modules/rights/README.md,"Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI"

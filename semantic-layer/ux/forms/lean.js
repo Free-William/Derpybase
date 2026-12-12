@@ -20,7 +20,8 @@ const KEY = 'derpy-lean', el = () => document.getElementById('ctxmenu');
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const say = t => { try { window.FEEL && FEEL.announce ? FEEL.announce(t) : (typeof toast === 'function' && toast(t)); } catch (e) {} };
-const words = b => ((b.querySelector('.tx') || b).textContent || '').replace(/[▸✓]/g, '').replace(/\s+/g, ' ').trim();
+// an item's own words, without its key hint (Enter, F2) or its submenu arrow
+const words = b => { const t = b.querySelector('.tx'); if (t) return t.textContent.replace(/\s+/g, ' ').trim(); const c = b.cloneNode(true); c.querySelectorAll('.kb, .ic').forEach(x => x.remove()); return (c.textContent || '').replace(/[▸✓]/g, '').replace(/\s+/g, ' ').trim(); };
 const mine = n => n.nodeType === 1 && n.classList.contains('fm-lean');
 let learned = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(learned)); } catch (e) {} };

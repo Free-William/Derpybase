@@ -1,0 +1,29 @@
+marker,kind,sources,join,why
+/*MODEL*/,json,store.json,,"The semantic layer model, built from the store by studio_bridge.py"
+/*VIZJS*/,script,viz/vendor/geo-new-england.js|viz/viz.js,,"The chart engine (library-free), after the ZIP3 tiles and state outlines it maps (viz/geo_extract.js from us-atlas, ISC, and us-zips, MIT)"
+/*VIZCSS*/,text,viz/viz.css,,The chart engine's styles
+/*SNAPCSS*/,text,snap/snap.css|snap/links.css|snap/pull.css,,Snap: the Build shelves as pieces that snap together
+/*SNAPJS*/,script,snap/snap.js|snap/links.js|snap/pull.js,nl,Snap runs after the main script and uses its globals
+/*DASHCSS*/,text,dash/dash.css,,Dashboard slicers and click-to-cross-filter
+/*DASHJS*/,script,dash/dash.js,,Runs after snap and wraps the dashboard's globals
+/*FLOWCSS*/,text,snap/kit.css|flow/flow.css|flow/layers.css,,Flows: charts built from nodes; SnapKit draws the board
+/*FLOWJS*/,fn,flow_js,,"The flow grammar, the tab, and the real energy rows (EIA MER) and the wood-to-gas plant as globals"
+/*PICKERCSS*/,text,picker/picker.css,,The piece picker: the whole semantic layer searched and ticked down to a project set
+/*LAYERSJS*/,script,dock/layers.js,,Layers for the dock
+/*PICKERJS*/,script,picker/picker.js,,"Runs after snap, dash and flow, and uses the page's globals"
+/*DOCKCSS*/,text,dock/dock.css,,"Build shaped like Tableau and Power BI: a Data panel that resizes, tucks and pops out"
+/*DOCKJS*/,script,dock/dock.js,,Right-click menus on every object; runs after the picker
+/*ADAPTCSS*/,text,adapt/adapt.css|adapt/canvas.css|../../modules/library/tree.css|../../modules/library/studio.css|../../modules/homes/studio.css,,"Adapt: Build's workspace as rows, plus the dataset library's and the homes' workspaces"
+/*ADAPTJS*/,fn,adapt_js,,"The workspace rows (adapt/*.csv), the parity floor's depths, the canvas, and the library's rows and tree"
+/*HYBCSS*/,text,hybrids/tab.css|hybtab/tab.css|hybtab/tip.css,,"Network and chart hybrids; tip.css is the gallery's tooltip style, which kit.js's K.tip needs"
+<script>/*HYBJS*/</script>,fn,hyb_js,,"Each hybrid form is its own <script>, as in the gallery, so one that fails to parse leaves the others working"
+/*ROUTESJS*/,script,plan/routes.js,,"Prompt routes, answered before the word plan (agentPlan calls them first)"
+/*CYTOSCAPE*/,script,viz/vendor/cytoscape-3.35.0.min.js,,"Cytoscape.js (MIT, vendored with its licence) for network views"
+/*FEELCSS*/,fn,feel_css,,"Sound, motion and themes: each look's variables as one CSS block, the skin made from Studio's own sheets, then looks.css and toy.css"
+/*FEELJS*/,fn,feel_js,,"The feel rows (feel/*.csv) and feel.js, toy.js and styles.js; feel runs last and wraps the globals above"
+/*BYOMCSS*/,text,byom/byom.css,,"Bring your own AI: the ask box's styles"
+/*BYOMJS*/,fn,byom_js,,"The provider, reply-contract and gate rows (byom/*.csv) and byom.js, which runs last and wraps runAgent"
+/*KNOWN*/,fn,known,,"The kernel's two-clock counts, so the belief-over-time chart checks itself against the kernel"
+/*DOTFLOW*/,fn,dotflow,,The patient-journeys engine (journeys/build_journeys.py)
+/*TRIAGE*/,fn,triage,,The patient-journeys config
+/*JOURNEYS*/,fn,journeys,,The patient-journeys synthetic data

@@ -167,7 +167,7 @@ Will's point, and the one this story keeps proving: **models were never the bott
 
 That changes what's worth rushing. If process carries this much, there's no hurry for slightly better coders. The better use of time is working out which highly custom models would fill real gaps, and building those carefully. It's true of DERPYBase in general and truer of the portable workflow, which brings the same habits to any chat with no software at all ([use the AI workflow anywhere](07-use-the-ai-workflow-anywhere.md)).
 
-The evidence so far is a hint, not a result. In the blind blends (in review as PR 53), simply telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, but the samples are small and every builder and scorer was Claude. The next test is the same comparison with other model families building and scoring.
+The evidence so far is a hint, not a result. In the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53), merged), simply telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps, but the samples are small and every builder and scorer was Claude. The next test is the same comparison with other model families building and scoring.
 
 ## What's next
 

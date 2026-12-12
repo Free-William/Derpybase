@@ -1,0 +1,27 @@
+file,old,new,why
+tasks.py,why = None if v in START else,why = None if True else,why = None if v in START else
+tasks.py,elif cur == v:,elif False:,elif cur == v:
+tasks.py,if rule is None:,if False:,if rule is None:
+tasks.py,"elif not allowed(rule, by, it, human):",elif False:,"elif not allowed(rule, by, it, human):"
+tasks.py,elif rule['needs'] and not it.get(rule['needs']):,elif False:,elif rule['needs'] and not it.get(rule['needs']):
+tasks.py,"if v in ('claimed', 'running') and not it.get('owner'):",if False:,"if v in ('claimed', 'running') and not it.get('owner'):"
+tasks.py,if v == 'running' and cur == 'done':,if False:,if v == 'running' and cur == 'done':
+tasks.py,"if v in ('checked', 'dropped'):","if v in ('checked',):","if v in ('checked', 'dropped'):"
+tasks.py,(w == 'not-owner' and by != item.get('owner')),(w == 'not-owner'),(w == 'not-owner' and by != item.get('owner'))
+tasks.py,(w == 'owner' and by == item.get('owner')),(w == 'owner'),(w == 'owner' and by == item.get('owner'))
+tasks.py,(w == 'human' and by == human),(w == 'human'),(w == 'human' and by == human)
+tasks.py,(w == 'poster' and by == item.get('poster')),(w == 'poster'),(w == 'poster' and by == item.get('poster'))
+tasks.py,if not it.get('needs'):,if False:,if not it.get('needs'):
+tasks.py,elif by != it['needs']:,elif False:,elif by != it['needs']:
+tasks.py,"it['answer'], it['needs'], it['answered'] = v, '', r['at']","it['answer'], it['answered'] = v, r['at']","it['answer'], it['needs'], it['answered'] = v, '', r['at']"
+tasks.py,"elif a == 'owner' and it.get('owner') and v != it['owner'] and by not in (it['owner'], human):",elif False:,elif a == 'owner' and it.get('owner') and v != it['owner'] and by not in (it['ow
+tasks.py,if v.startswith('-'):,if False:,if v.startswith('-'):
+tasks.py,elif v not in it[a]:,else:,elif v not in it[a]:
+tasks.py,"m['from'] in (cur, '*')",m['from'] == cur,"m['from'] in (cur, '*')"
+tasks.py,                if v == 'open':\n,                if False:\n,if v == 'open':
+tasks.py,"if t and hours(t, at) >= int(r['max_hours']):",if t:,"if t and hours(t, at) >= int(r['max_hours']):"
+tasks.py,if k == 'missing': return not it.get(v),if k == 'missing': return True,if k == 'missing': return not it.get(v)
+tasks.py,if k == 'owner': return it.get('owner') in away,if k == 'owner': return True,if k == 'owner': return it.get('owner') in away
+tasks.py,return int(it.get(name) or 0) >= int(n),return True,return int(it.get(name) or 0) >= int(n)
+tasks.py,"if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']",pass,"if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']"
+tasks.py,if not MATCH.match(c):,if False:,if not MATCH.match(c):

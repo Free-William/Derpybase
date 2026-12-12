@@ -1,0 +1,34 @@
+file,old,new,why
+pbi_improve.py,"m = re.match(r""([^\\s=.]+)(.*)$"", rest)","m = re.match(r""([^\\s=]+)(.*)$"", rest)","m = re.match(r""([^\s=.]+)(.*)$"", rest)"
+pbi_improve.py,"while k >= 0 and lines[k].startswith(""\\t"" * d + ""///"") and _depth(lines[k]) == d:",while False:,"while k >= 0 and lines[k].startswith(""\t"" * d + ""///"") and _"
+pbi_improve.py,"while j < n and lines[j].strip() != ""```"":","while j < n and lines[j].strip() != ""```"" and False:","while j < n and lines[j].strip() != ""```"":"
+pbi_improve.py,"return {r[""from""] for r in inv[""relationships""] if r[""to""][0] not in auto}","return {r[""from""] for r in inv[""relationships""]}","return {r[""from""] for r in inv[""relationships""] if r[""to""][0"
+pbi_improve.py,"if f[""summarize""] not in (None, ""none"") and KEYISH.search(f[""name""]):",if False:,"if f[""summarize""] not in (None, ""none"") and KEYISH.search(f["
+pbi_improve.py,"if desc and not f[""description""]:\n                    add(s, ""description"", desc, ""ours"", ""from","if desc:\n                    add(s, ""description"", desc, ""ours"", ""from","if desc and not f[""description""]: add(s, ""description"", desc"
+pbi_improve.py,"and (t[""name""], f[""name""]) not in inv[""used""]:",:,"and (t[""name""], f[""name""]) not in inv[""used""]:"
+pbi_improve.py,"if r[""status""] == ""proposed"" and (origin is None or r[""origin""] == origin) and KINDS.get(a) in kinds]","if r[""status""] == ""proposed"" and (origin is None or r[""origin""] == origin)]","if r[""status""] == ""proposed"" and (origin is None or r[""origi"
+pbi_improve.py,"return (v, None) if v in SUMMARIZE else","return (v, None) if True else","return (v, None) if v in SUMMARIZE else"
+pbi_improve.py,"return None, ""hidden takes true or false, not %r"" % v","return v, None","return None, ""hidden takes true or false, not %r"" % v"
+pbi_improve.py,"if have[""levels""] != v:",if False:,"if have[""levels""] != v:"
+pbi_improve.py,if tgt is None or v == name:,if False:,if tgt is None or v == name:
+pbi_improve.py,"if kind == ""measure"" and a in (""summarize"", ""sort_by""):",if False:,"if kind == ""measure"" and a in (""summarize"", ""sort_by""):"
+pbi_improve.py,"ops.append((ann[""decl""], ""replace"", re.sub(r""=\\s*\\w+\\s*$"", ""= User"", lines[ann[""decl""]])))",pass,"ops.append((ann[""decl""], ""replace"", re.sub(r""=\s*\w+\s*$"", """
+pbi_improve.py,"ops.append((idx, ""delete"", None) if line is None else (idx, ""replace"", line))","ops.append((idx, ""replace"", line or lines[idx]))","ops.append((idx, ""delete"", None) if line is None else (idx, "
+pbi_improve.py,"ops.append((o[""desc_from""], ""replace_range"", (o[""decl""], _desc_block(v, d))))","ops.append((o[""decl""], ""insert"", _desc_block(v, d)))","ops.append((o[""desc_from""], ""replace_range"", (o[""decl""], _de"
+pbi_improve.py,if _sig(after) != _sig(inv):,if False:,if _sig(after) != _sig(inv):
+pbi_improve.py,if dest == root or root.startswith(dest + os.sep) or dest.startswith(root + os.sep):,if dest == root:,if dest == root or root.startswith(dest + os.sep) or dest.st
+pbi_improve.py,"f.write((b""\\xef\\xbb\\xbf"" if bom else b"""") + text.replace(""\\n"", nl).encode(""utf-8""))","f.write(text.encode(""utf-8""))","f.write((b""\xef\xbb\xbf"" if bom else b"""") + text.replace(""\n"
+pbi_improve.py,"if a == ""suggested_name"":",if False:,"if a == ""suggested_name"":"
+pbi_improve.py,"    for t in inv[""tables""]:\n        if t[""auto_date""]:\n            continue\n        out.append(blend.row(subject(""table""","    for t in inv[""tables""]:\n        if False:\n            continue\n        out.append(blend.row(subject(""table""","for t in inv[""tables""]: if t[""auto_date""]: continue out.appe"
+pbi_improve.py,"if (f.get(a) or (False if a == ""hidden"" else None)) == v:\n                continue",if False:\n                continue,"if (f.get(a) or (False if a == ""hidden"" else None)) == v: co"
+pbi_improve.py,"if f[""expr""] and _ROW_RATIO.search(f[""expr""]) and not f[""description""]:",if False:,"if f[""expr""] and _ROW_RATIO.search(f[""expr""]) and not f[""des"
+pbi_improve.py,if os.listdir(dest) and not ours:,if False:,if os.listdir(dest) and not ours:
+pbi_improve.py,"shutil.rmtree(dest, ignore_errors=True)      # never leave",pass      # never leave,"shutil.rmtree(dest, ignore_errors=True) # never leave"
+pbi_improve.py,return not (a and b_ and a != b_),return True,return not (a and b_ and a != b_)
+pbi_improve.py,if len(im) == 1 and not re.search(,if len(im) == 1 and True or re.search(,if len(im) == 1 and not re.search(
+pbi_improve.py,        if _THEIRS_ONLY.match(line):\n            continue,        pass,if _THEIRS_ONLY.match(line): continue
+pbi_improve.py,            src = mine            # a column,"            src = ((ours or {}).get(""sums"", {}).get((t[""db_table""], f.get(""source_column"") or f[""name""])) if same and f[""summarize""] not in (None, ""none"") else None) or mine  # a column",src = mine # a column
+pbi_improve.py,"return None              # ""Allowed to Billed""","pass              # ""Allowed to Billed""","return None # ""Allowed to Billed"""
+pbi_improve.py,"elif not have and not (attrs.get(""levels"")","elif False and not (attrs.get(""levels"")","elif not have and not (attrs.get(""levels"")"
+pbi_improve.py,"v = v.replace(""\\r\\n"", ""\\n"").replace(""\\r"", ""\\n"")",pass,"v = v.replace(""\r\n"", ""\n"").replace(""\r"", ""\n"")"
+pbi_improve.py,i = expr_end if expr_end > i + 1 else i + 1,i += 1,i = expr_end if expr_end > i + 1 else i + 1

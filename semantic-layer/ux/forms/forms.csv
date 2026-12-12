@@ -18,3 +18,20 @@ shape,studio,Studio,"As Studio ships",1
 shape,pill,Pill,"Round, soft and roomy, with bigger targets",
 shape,block,Block,"Square corners, heavy outlines, capitals: reads from across a room",
 shape,line,Line,"No boxes, only a rule under each control: the quietest page",
+box,studio,Studio,"As Studio ships",1
+box,curved,Curved,"Soft, deep curves on every panel and card, like a phone's sheets",
+box,notch,Cut corners,"Corners cut on the diagonal with a lit edge, as a game's heads-up display frames things",
+box,bevel,Raised,"Panels and buttons stand up from the page with a lit top edge, and sink when pressed",
+box,glass,Glass,"Frosted panes over a soft colour field: the page behind shows through, the words stay solid",
+box,sketch,Drawn,"Every frame drawn by hand, a little wobbly, as on a whiteboard",
+box,frame,Framed,"A double rule round each panel, as a map or a game's inventory frames it",
+depth,flat,Flat,"As Studio ships",1
+depth,lift,Lift,"Soft shadows under every panel; a control rises under the pointer and sinks when pressed",
+depth,tilt,Tilt,"Cards and tiles lean toward the pointer with a light that follows it, as a card game does",
+depth,stack,Stack,"Each panel is the top sheet of a small stack, so the page reads as layers",
+depth,block,Blocks,"Each panel is a solid block with a lit side, as in a building game",
+lean,off,Off,"Menus offer one step at a time",1
+lean,peek,Peek,"Rest on an item and the steps people usually take next are named under it",
+lean,pull,Pull in,"Rest on an item and its usual next steps slide in as choices: one press does both",
+hold,free,Free,"Everything can be moved, dropped and taken off, as Studio ships",1
+hold,lock,Locks,"Each panel, shelf and tile gets a lock; a locked one refuses moves, drops and removals and says why",

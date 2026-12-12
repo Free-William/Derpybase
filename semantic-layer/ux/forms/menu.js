@@ -123,7 +123,7 @@ function dress(){
 }
 function watch(){
   const m = el(); if (!m || m.dataset.fmWatch) return; m.dataset.fmWatch = '1';
-  new MutationObserver(() => { if (!mine) dress(); }).observe(m, {childList: true, attributes: true, attributeFilter: ['hidden']});
+  new MutationObserver(recs => { if (mine) return; if (recs.every(r => r.type === 'childList' && [...r.addedNodes, ...r.removedNodes].every(n => n.nodeType === 1 && n.classList.contains('fm-lean')))) return; dress(); }).observe(m, {childList: true, attributes: true, attributeFilter: ['hidden']});
   m.addEventListener('focusin', () => { say(m); mark(m); });
   m.addEventListener('pointermove', e => {
     if (!m.classList.contains('fm-radial') || m.classList.contains('fm-moreopen')) return;
@@ -135,6 +135,7 @@ function watch(){
   document.addEventListener('pointerup', e => {
     if (e.button !== 2 || m.hidden || !m.classList.contains('fm-radial') || m.classList.contains('fm-moreopen')) return;
     if (!start.armed || Date.now() - down < num('hold', 220)) return;
+    const sat = e.target.closest && e.target.closest('.fm-then'); if (sat){ e.preventDefault(); sat.click(); return; }
     const b = point(m, e.clientX, e.clientY); if (b){ e.preventDefault(); b.click(); }
   }, true);
   m.addEventListener('click', e => {
@@ -164,5 +165,5 @@ function watch(){
 }
 watch(); document.addEventListener('DOMContentLoaded', watch); window.addEventListener('load', watch);
 F.on(f => { if (f === 'menu' && window.DOCK && DOCK.closeMenu) DOCK.closeMenu(false); });
-F.menu = {dress, point: (x, y) => { const m = el(); return m ? point(m, x, y) : null; }, at: () => Object.assign({}, at)};
+F.menu = {aim: (x, y, target) => { at = {x, y, target: target || null}; more = false; }, dress, point: (x, y) => { const m = el(); return m ? point(m, x, y) : null; }, at: () => Object.assign({}, at)};
 })();

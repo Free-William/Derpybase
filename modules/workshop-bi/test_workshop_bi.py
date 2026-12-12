@@ -25,8 +25,8 @@ check(rc == 0 and os.path.exists(os.path.join(bi, "Sunny Hollow ED visits.twbx")
       "a Tableau workbook and a Power BI project are written")
 with open(os.path.join(bi, "receipt.md"), encoding="utf-8") as f:
     receipt = f.read()
-check(receipt.count("| written |") == 1 and receipt.count("| left out |") == 4 and "as its check proved" in receipt and "built on a held field" in receipt and "| mapping:region | check:region |" in receipt and "Nothing outside themselves" in receipt,
-      "only the tile that is proved and has a sheet is written; the other four are left out, each with its reason")
+check(receipt.count("| written |") == 1 and receipt.count("| left out |") == 5 and "as its check proved" in receipt and "built on a held field" in receipt and "| mapping:region | check:region |" in receipt and "Nothing outside themselves" in receipt,
+      "only the tile that is proved and has a sheet is written; the other five are left out, each with its reason")
 with zipfile.ZipFile(os.path.join(bi, "Sunny Hollow ED visits.twbx")) as z:
     twb = ET.fromstring(z.read("Sunny Hollow ED visits.twb"))
 check([w.get("name") for w in twb.iter("worksheet")] == ["Member months, by month"]
@@ -49,6 +49,18 @@ for name in sorted(os.listdir(os.path.join(HERE, "sunny-hollow"))):
     if os.path.isfile(a):
         with open(a, "rb") as f, open(b2, "rb") as g:
             check(f.read() == g.read(), "the committed %s is exactly what the build writes" % name)
+# Switch the certified line to a bar, keeping its two breakdown columns and proof.
+rows = os.path.join(out, "rows.csv")
+with open(rows, encoding="utf-8", newline="") as f:
+    contents = f.read()
+with open(rows, "w", encoding="utf-8", newline="") as f:
+    f.write(contents.replace("tile:a-mm-region,mark,line,", "tile:a-mm-region,mark,bar,"))
+multi = os.path.join(TMP, "bi-multi")
+build_bi.main([os.path.join(SAMPLE, "data"), multi] + ARGS)
+with open(os.path.join(multi, "receipt.md"), encoding="utf-8") as f:
+    omitted = f.read()
+check("BI export supports one breakdown column per tile" in omitted and omitted.count("| written |") == 1,
+      "a proved multi-column bar is left out with its reason and the supported tile still exports")
 with open(os.path.join(HERE, "build_bi.py"), encoding="utf-8") as f:
     check("ET.SubElement" not in f.read() and sorted(n for n in os.listdir(HERE) if n.endswith(".py")) == ["build_bi.py", "test_workshop_bi.py"],
           "one adapter script, and it builds no Tableau or Power BI structure of its own")

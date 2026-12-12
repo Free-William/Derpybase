@@ -153,8 +153,8 @@ class TellApart(unittest.TestCase):
 
 
 class Archetypes(unittest.TestCase):
-    def test_two_homes_never_share_an_archetype(self):
-        self.assertTrue(any("blur" in f[2] for f in I.check(edit(lambda d: [
+    def test_coach_offers_distinct_starting_archetypes(self):
+        self.assertTrue(any("repeats the coaching proposal" in f[2] for f in I.check(edit(lambda d: [
             a.update(value="Bard (Grace & Codex)") for a in d["archetypes"]
             if a["home"] == "green" and a["kind"] == "class"]))))
 
@@ -175,10 +175,25 @@ class Archetypes(unittest.TestCase):
         self.assertTrue(any("receipt" in f[2] for f in I.check(edit(lambda d: [
             a.update(source=" ") for a in d["archetypes"] if a["status"] == "observed"]))))
 
-    def test_only_what_play_showed_reaches_the_prompt(self):
-        p = I.packet(D, "workshop")
-        self.assertIn("Taps the brass bell twice", p)
-        self.assertNotIn("Guardian", p)      # a proposal is coach material
+    def test_two_members_can_choose_the_same_class(self):
+        def choose(d):
+            for row in d["archetypes"]:
+                if row["home"] in ("hearth", "workshop") and row["kind"] == "class":
+                    row.update(status="chosen", value="Bard", who={"hearth": "tansy", "workshop": "barnaby"}[row["home"]])
+        self.assertEqual(I.check(edit(choose)), [])
+
+    def test_play_requires_a_selected_source_for_this_home(self):
+        source = "msg:box-derpy/334 (DH01-R01-O)"
+        job = {"community": "workshop", "duty": "addressed", "msgs": []}
+        self.assertNotIn("Taps the brass bell twice", I.packet(D, "workshop"))
+        self.assertNotIn("Taps the brass bell twice", I.messages(D, job, {"model": "fixture"})[0]["content"])
+        p = I.packet(D, "workshop", [source])
+        self.assertIn("barnaby, Daggerheart, habit: Taps the brass bell twice", p)
+        self.assertNotIn("Guardian", p)
+        with self.assertRaises(ValueError):
+            I.packet(D, "kite", [source])
+        with self.assertRaises(ValueError):
+            I.packet(D, "workshop", ["homes.csv; Daggerheart SRD class list"])
 
 
 class Grid(unittest.TestCase):

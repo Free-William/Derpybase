@@ -27,7 +27,7 @@ document.addEventListener('contextmenu', e => {
   if (e.target.closest && e.target.closest('input, textarea, select, .ctxmenu')) return;
   if (e.button === 2 || e.clientX || e.clientY) at = {x: e.clientX, y: e.clientY, target: e.target};
   else { const r = e.target.getBoundingClientRect(); at = {x: r.left + Math.min(24, r.width / 2), y: r.bottom + 2, target: e.target}; }
-  more = false;
+  more = false; aimedAt = performance.now();
 }, true);
 
 const items = m => [...m.querySelectorAll('button[role^="menuitem"]')].filter(b => !b.classList.contains('fm-more'));
@@ -104,7 +104,7 @@ function strip(m){
   const t = at.target && at.target.closest ? at.target.closest('[data-id], .tile, .vpiece, [data-v], [data-dsheet], .gnode') || at.target : null;
   // beside the thing when the thing is small (a field, a piece, a tab); on something large (a chart, a tile) at the pointer
   const tr = t && document.contains(t) ? t.getBoundingClientRect() : null;
-  const r = tr && tr.height <= num('strip-near', 80) && at.x >= tr.left - 4 && at.x <= tr.right + 4 ? {left: Math.max(tr.left, at.x - 60), bottom: tr.bottom, top: tr.top, width: tr.width} : {left: at.x - 14, bottom: at.y + 10, top: at.y - 10, width: 0};
+  const r = tr && tr.height <= num('strip-near', 80) && at.x >= tr.left - 4 && at.x <= tr.right + 4 ? {left: Math.max(tr.left, at.x - 60), bottom: Math.min(tr.bottom, at.y + 28), top: Math.max(tr.top, at.y - 28), width: tr.width}   /* never further than a row from the pointer */ : {left: at.x - 14, bottom: at.y + 10, top: at.y - 10, width: 0};
   const w = Math.min(680, innerWidth - 16); m.style.maxWidth = w + 'px';
   const h = m.getBoundingClientRect().height || 44;
   clampTo(m, r.left, r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6, m.getBoundingClientRect().width, h);
@@ -174,5 +174,10 @@ function watch(){
 }
 watch(); document.addEventListener('DOMContentLoaded', watch); window.addEventListener('load', watch);
 F.on(f => { if (f === 'menu' && window.DOCK && DOCK.closeMenu) DOCK.closeMenu(false); });
-F.menu = {aim: (x, y, target) => { at = {x, y, target: target || null}; more = false; }, dress, point: (x, y) => { const m = el(); return m ? point(m, x, y) : null; }, at: () => Object.assign({}, at)};
+// The press that opens a menu can also nudge the page (the chart takes focus and the pane settles by a pixel), and that
+// scroll arrives just after the menu is up. dock.js closes its menu on any scroll, so the menu would vanish as it appears.
+// A scroll in the first moments after the press is never the person scrolling: it is kept from closing the menu.
+let aimedAt = -1e9;
+window.addEventListener('scroll', e => { if (performance.now() - aimedAt < +F.token('menu', 'settle', 160) && !(el() && e.target instanceof Node && el().contains(e.target))) e.stopPropagation(); }, true);
+F.menu = {aim: (x, y, target) => { at = {x, y, target: target || null}; more = false; aimedAt = performance.now(); }, dress, point: (x, y) => { const m = el(); return m ? point(m, x, y) : null; }, at: () => Object.assign({}, at)};
 })();

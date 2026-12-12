@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,7 +48,12 @@ def read(name, root=ROWS):
 def load(root=ROWS):
     return {"voices": read("voices.csv", root), "duties": read("voice-duties.csv", root),
             "rules": read("voice-rules.csv", root),
-            "roster": read("roster.csv", root), "self": read("self.csv", root), "workflow": read("workflow.csv", root)}
+            "roster": read("roster.csv", root), "self": read("self.csv", root), "workflow": read("workflow.csv", root),
+            # Hearth interprets for a home with no speaker here (interpret.py)
+            "homes": read("homes.csv", root), "profiles": read("profiles.csv", root),
+            "interpreting": read("interpreting.csv", root), "grid": read("voice-grid.csv", root),
+            "tellapart": read("tell-apart.csv", root), "systems": read("game-systems.csv", root),
+            "archetypes": read("archetypes.csv", root)}
 
 
 def speakers(d):
@@ -169,13 +175,109 @@ def memory_gb():
         return 0
 
 
-def ollama_models(base=OLLAMA, timeout=3):
-    """The models Ollama has here, or None if Ollama isn't running."""
+STATES = {"ready": "running", "no-models": "running, with no models", "warming": "starting up",
+          "stopped": "not running", "unreachable": "not answering", "paused": "paused on purpose"}
+STALE_H = 6   # a computer silent on the link this long isn't ticking, so it isn't speaking: its report places nothing
+SEEN_H = 26   # the report is rewritten on change or once a day: an Ollama observation older than this is unknown
+
+
+def in_container():
+    """This check runs inside a container (a sandboxed wake), whose own loopback can't see the host's Ollama."""
+    return os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv")
+
+
+def ollama_probe(base=OLLAMA, timeout=3):
+    """(state, models or None, detail), one of STATES. 12-09: Ollama wasn't running on DERPY and the link only knew
+    yes or no, so a stopped Ollama, one still starting at sign-in and one with no models all looked alike."""
+    import socket
+    import urllib.error
     try:
         with urllib.request.urlopen(base + "/api/tags", timeout=timeout) as r:
-            return {m["name"] for m in json.load(r).get("models", [])}
-    except Exception:
+            models = {m["name"] for m in json.load(r).get("models", [])}
+        return ("ready" if models else "no-models"), models, "%d models" % len(models)
+    except urllib.error.HTTPError as e:                  # 5xx: listening, not serving yet. 4xx: wrong route or refused
+        if e.code >= 500:
+            return "warming", None, "HTTP %s" % e.code
+        return "unreachable", None, "HTTP %s from %s/api/tags (wrong address or refused)" % (e.code, base)
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ConnectionRefusedError):
+            return "stopped", None, "nothing listening at %s" % base
+        if isinstance(e.reason, (socket.timeout, TimeoutError)):
+            return "warming", None, "no answer in %s s" % timeout
+        return "unreachable", None, str(e.reason)
+    except (socket.timeout, TimeoutError):               # connected, but the answer is slow: still loading
+        return "warming", None, "no answer in %s s" % timeout
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return "unreachable", None, str(e) or e.__class__.__name__
+
+
+def ollama_models(base=OLLAMA, timeout=3):
+    """The models Ollama has here, or None if Ollama isn't running."""
+    return ollama_probe(base, timeout)[1]
+
+
+def _run_target(value):
+    """The program a Run value starts: the quoted path, or everything up to the first .exe."""
+    v = (value or "").strip()
+    if v.startswith('"'):
+        return v[1:].split('"', 1)[0]
+    m = re.match(r"(.+?\.exe)\b", v, re.I)
+    return m.group(1) if m else v.split(" ", 1)[0]
+
+
+def _reg_values(path):
+    """[(name, value)] under HKCU\\path, or [] (read only)."""
+    out = []
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k:
+            for i in range(winreg.QueryInfoKey(k)[1]):
+                out.append(winreg.EnumValue(k, i)[:2])
+    except (OSError, ImportError):
+        pass
+    return out
+
+
+def at_sign_in(appdata=None, registry=None, approved=None, exists=os.path.exists):
+    """Where Ollama is set to start at sign-in on Windows, read only: Startup-folder shortcuts and HKCU Run values.
+    Ollama's own installer adds Startup\\Ollama.lnk; more than one entry starts it twice. None off Windows.
+    A name alone doesn't prove it starts (review of PR 189): an entry Windows' Startup apps page turned off
+    (StartupApproved, odd first byte) is marked (disabled), and a Run value whose program is gone (target missing).
+    A shortcut's own target isn't read (that needs the shell), so a Startup entry says (target unchecked).
+    Scheduled tasks and machine-wide entries aren't scanned. approved: {name: bytes} for tests."""
+    if os.name != "nt" and appdata is None:
         return None
+    if approved is None:
+        approved = {}
+        if os.name == "nt" and registry is None:
+            base = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved"
+            for sub in ("StartupFolder", "Run"):
+                approved.update({n: v for n, v in _reg_values(base + "\\" + sub) if isinstance(v, bytes)})
+
+    def off(name):
+        b = approved.get(name)
+        return bool(b) and b[0] & 1 == 1
+
+    out = []
+    folder = os.path.join(appdata if appdata is not None else os.environ.get("APPDATA", ""),
+                          "Microsoft", "Windows", "Start Menu", "Programs", "Startup")
+    if os.path.isdir(folder):
+        for f in sorted(os.listdir(folder)):
+            if "ollama" in f.lower():
+                out.append("Startup\\" + f + (" (disabled)" if off(f) else " (target unchecked)"
+                                              if f.lower().endswith(".lnk") else ""))
+    if registry is None:
+        registry = _reg_values(r"Software\Microsoft\Windows\CurrentVersion\Run") if os.name == "nt" else []
+    for name, value in registry:
+        if "ollama" in ("%s %s" % (name, value)).lower():
+            out.append("Run\\" + name + (" (disabled)" if off(name) else "" if exists(_run_target(value))
+                                         else " (target missing)"))
+    return out
+
+
+def starts_at_sign_in(entries):
+    """The entries that would really start it: not disabled, target not known to be missing."""
+    return [e for e in entries or [] if not e.endswith(("(disabled)", "(target missing)"))]
 
 
 def has(installed, model):
@@ -241,21 +343,56 @@ def pull_ok(d, ram_gb, installed, free):
     return want, need, free - need >= KEEP_FREE_GB
 
 
-def report_body(ram_gb, installed):
-    return "ram_gb=%d ollama=%s models=%d" % (ram_gb, "yes" if installed is not None else "no",
-                                             len(installed or ()))
+def report_body(ram_gb, installed, state=None):
+    return "ram_gb=%d ollama=%s models=%d%s" % (ram_gb, "yes" if installed is not None else "no",
+                                               len(installed or ()), " state=%s" % state if state else "")
 
 
 def parse_report(body):
     return dict(kv.split("=", 1) for kv in (body or "").split() if "=" in kv)
 
 
-def host(reports, prefer=""):
-    """Which computer the voices run on: config's choice if it reported, else the most memory with Ollama.
-    reports: {box name: parsed report}."""
+def _age_h(stamp, now=None):
+    t = dt.datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+    return ((time.time() if now is None else now) - t) / 3600
+
+
+def stale(report, now=None):
+    """Too old to place the voices. Two clocks, kept apart (review of PR 189: a fresh beat made an old Ollama
+    result look current): heard= is the computer's last beat on the link (silent STALE_H hours: not ticking);
+    seen= is when its Ollama report was written (older than SEEN_H: the Ollama state is unknown)."""
+    heard, seen = report.get("heard"), report.get("seen")
+    return bool(heard and _age_h(heard, now) > STALE_H) or bool(seen and _age_h(seen, now) > SEEN_H)
+
+
+def usable(report, now=None):
+    """Ollama answers there with at least one model, not paused, and both clocks are recent."""
+    return (report.get("ollama") == "yes" and report.get("models", "1") != "0" and report.get("state") != "paused"
+            and not stale(report, now))
+
+
+def waiting(report, now=None):
+    """Why this computer's voices can't speak yet, or "" when they can: shown for a computer our human pinned, which
+    keeps the voices even while its Ollama is stopped, starting or empty (it waits; it never hands them on)."""
+    if report.get("state") == "paused":
+        return "paused on purpose (derpy voices on resumes)"
+    if report.get("ollama") != "yes":
+        return "Ollama %s" % STATES.get(report.get("state"), "not running")
+    if report.get("models", "1") == "0":
+        return "Ollama has no models"
+    if report.get("heard") and _age_h(report["heard"], now) > STALE_H:
+        return "not heard on the link since %s" % report["heard"]
+    if report.get("seen") and _age_h(report["seen"], now) > SEEN_H:
+        return "Ollama last checked %s: unknown since" % report["seen"]
+    return ""
+
+
+def host(reports, prefer="", now=None):
+    """Which computer the voices run on: config's choice if it reported (even while waiting(): the pin stands), else
+    the most memory with Ollama answering and a model, among computers recently heard. {box name: parsed report}."""
     if prefer and prefer in reports:
         return prefer
-    ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items() if r.get("ollama") == "yes"]
+    ok = [(int(r.get("ram_gb", "0") or 0), name) for name, r in reports.items() if usable(r, now)]
     return max(ok, key=lambda x: (x[0], [-ord(ch) for ch in x[1]]))[1] if ok else None
 
 
@@ -268,8 +405,9 @@ def strip_sender(body):
 
 
 def voice_re(d):
-    names = "|".join(sorted({re.escape(s["community_name"]) for s in speakers(d).values()}))
-    return re.compile(r"^[\w .'-]{1,60} for (%s) on [\w-]{1,40}: " % names)
+    names = "|".join(sorted({re.escape(s["community_name"]) for s in speakers(d).values()} |
+                            {re.escape(h["home_name"]) for h in d.get("homes", [])}))
+    return re.compile(r"^[\w .'()-]{1,60} for (%s) on [\w-]{1,40}: " % names)   # "Tansy (Hearth) for Patch" too
 
 
 def names_of(s, community):
@@ -337,12 +475,22 @@ def due(d, msgs, state, now):
                 add(c, u)
             if u["when"] == "weekly" and state.setdefault("weekly", {}).get(c) != week:
                 add(c, u)
+    import interpret as I       # a home with no speaker of its own: Hearth answers when it's addressed by name
+    for h in I.unvoiced(d):
+        for u in d["duties"]:
+            if u["community"] in ("all", h["home"]) and u["when"] == "addressed" and I.allowed(d, u["id"]):
+                for m in new:
+                    if not vre.match(m[2]) and re.search(r"(^|\W)(to|ask|@)\s*(%s)\b|^\s*(%s)\s*[:,]"
+                                                         % ((re.escape(h["home_name"]),) * 2), strip_sender(m[2]),
+                                                         re.I):
+                        add(h["home"], u, m)
     state["seen"] = sorted(seen | {m[1] for m in new})
     out = [j for j in jobs.values() if j["msgs"] or d_when(d, j["duty"]) in ("daily", "weekly")]
     for j in out:
         if d_when(d, j["duty"]) in ("daily", "weekly"):
             j["context"] = [m for m in msgs if not vre.match(m[2])][-15:]
-    return sorted(out, key=lambda j: (VOICED.index(j["community"]), j["duty"]))
+    homes = I.order(d)
+    return sorted(out, key=lambda j: (homes.index(j["community"]) if j["community"] in homes else 99, j["duty"]))
 
 
 def _bad(pattern):
@@ -377,6 +525,14 @@ def _parse(s):
 
 # ----------------------------------------------------------------------------------------- what it says
 
+def house_rules(d, addressed):
+    """A direct invitation can ask for an idea. Listening duties keep the usual silence rule."""
+    rules = d.get("rules", [])
+    if addressed:
+        return ["- " + (r.get("addressed_rule") or r["rule"]) for r in rules]
+    return ["- " + r["rule"] for r in rules]
+
+
 def messages(d, job, model_row, box=""):
     """The chat for one job, built from rows: who the voice is, what its community values, the duty, the news."""
     c = job["community"]
@@ -401,7 +557,7 @@ def messages(d, job, model_row, box=""):
         "You run on %s, on a local model (%s), so what you say costs no premium tokens. Speak for the community, "
         "not for yourself alone; name a member of your community when one of them should do something."
         % ("the %s computer" % box if box else "this computer", model_row["model"]),
-        "House rules:"] + ["- %s" % r["rule"] for r in d.get("rules", [])]
+        "House rules:"] + house_rules(d, duty["when"] == "addressed")
     user = ["Your duty now: %s." % duty["ask"]]
     if job["msgs"]:
         user += ["", "The messages:"] + ["- %s  %s" % (w, b[:1500]) for w, _i, b in job["msgs"][-8:]]
@@ -449,6 +605,7 @@ def strangers(text, known):
     written. At the start of a sentence it counts only when it reads as a someone (followed by 's or a verb like
     noticed/said/has) and isn't in known in any case. Days, months, paths, @handles and model tags pass."""
     words = set(re.findall(r"[A-Za-z][A-Za-z'-]*", known or ""))
+    words.update(w[:-2] for w in tuple(words) if w.endswith("'s"))
     lower = {w.lower() for w in words}
     out = []
     for m in NAME.finditer(text or ""):
@@ -457,7 +614,7 @@ def strangers(text, known):
             continue
         if ACRONYM_AFTER.match(text[m.end():]) or ACRONYM_BEFORE.search(text[:m.start()]):
             continue
-        before = text[:m.start()].rstrip(" \t*_\"'(")
+        before = text[:m.start()].rstrip(" \t*_\"'(“‘")
         initial = not before or before[-1] in ".!?:;\n-#>|"
         if initial and (w in NOBODY or w.lower() in lower or not PERSONISH.match(text[m.end():])):
             continue
@@ -534,8 +691,14 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
     sp = speakers(d)
     t = dt.datetime.fromtimestamp(now, dt.timezone.utc)
     import time as _t
+    import interpret as I
     for j in jobs:
-        ladder = fitting(sp[j["community"]]["rungs"], ram_gb, installed)
+        own = sp.get(j["community"])
+        ladder = fitting(own["rungs"], ram_gb, installed) if own else []
+        via = None
+        if not ladder and I.interpreter(d) in sp and I.allowed(d, j["duty"]):   # Hearth speaks for it, labelled
+            ladder = fitting(sp[I.interpreter(d)]["rungs"], ram_gb, installed)
+            via = I.interpreter(d) if ladder else None
         if not ladder:
             log("voices: %s has no model here (wants %s)" % (j["community"], to_pull(d, ram_gb, installed)))
             continue
@@ -546,7 +709,7 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
         for r in ladder:            # a rung that fails (12-08: HTTP 500 on a 122B) hands over to the next one down
             t0 = _t.time()
             try:
-                text = guarded(ask, r["model"], messages(d, j, r, box), d, log,
+                text = guarded(ask, r["model"], (I.messages if via else messages)(d, j, r, box), d, log,
                                "%s/%s" % (j["community"], j["duty"]))
                 log("voices: %s/%s on %s, %.0f s" % (j["community"], j["duty"], r["model"], _t.time() - t0))
                 break
@@ -558,7 +721,11 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
         done(d, j, state, now)
         if not text or (still_mine and not still_mine(j)):   # an answer can take minutes on a big model
             continue
-        who = sender(d, j["community"])
+        if via:
+            who = I.label(d, j["community"], sp[via]["name"].split()[0])
+            text = "%s\n\n%s" % (text, I.footer(d, j["community"]))
+        else:
+            who = sender(d, j["community"])
         if j["where"] == "bus":
             say(text[:3000], who, j["community"])
         elif j["where"] == "status":

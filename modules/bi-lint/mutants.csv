@@ -1,0 +1,23 @@
+file,old,new,why
+lint.py,"        f = re.sub(r""\\{\\s*(FIXED|INCLUDE|EXCLUDE)\\b[^{}]*\\}"", ""[lod]"", f, flags=re.I)",        break,"f = re.sub(r""\{\s*(FIXED|INCLUDE|EXCLUDE)\b[^{}]*\}"", ""[lod]"
+lint.py,        if _constant(op):\n            continue,        pass,if _constant(op): continue
+lint.py,"f = re.sub(r""//[^\\n]*"", """", formula or """")","f = formula or """"","f = re.sub(r""//[^\n]*"", """", formula or """")"
+lint.py,"if c and der in (""Sum"", ""Avg"") and row_ratio(","if c and der in (""Sum"",) and row_ratio(","if c and der in (""Sum"", ""Avg"") and row_ratio("
+lint.py,"if der == ""CountD"" and tc is not None and tc.get(""type"") == ""PctTotal"" and part_whole:","if tc is not None and tc.get(""type"") == ""PctTotal"" and part_whole:","if der == ""CountD"" and tc is not None and tc.get(""type"") == "
+lint.py,"if marks & {""Bar"", ""Area""}:",if True:,"if marks & {""Bar"", ""Area""}:"
+lint.py,            if lo > 0:,            if True:,if lo > 0:
+lint.py,"return ""(%s)"" % _expand(c[""formula""], dsn, cs, depth + 1) if c else m.group(0)",return m.group(0),"return ""(%s)"" % _expand(c[""formula""], dsn, cs, depth + 1) if"
+lint.py,if not on_view:\n                continue,if False:\n                continue,if not on_view: continue
+lint.py,"return tag.rsplit(""..."", 1)[-1] if tag.startswith(""_.fcp."") else tag",return tag,"return tag.rsplit(""..."", 1)[-1] if tag.startswith(""_.fcp."") "
+lint.py,return 1 if n else 0,return 0,return 1 if n else 0
+lint.py,"if fields and all(x in dims or x.lower() == ""[parameters]"" for x in fields):",if False:,"if fields and all(x in dims or x.lower() == ""[parameters]"" f"
+lint.py,"if fields and CONVERT.search(label) and ""[lod]"" not in op:",if False:,"if fields and CONVERT.search(label) and ""[lod]"" not in op:"
+lint.py,"if rest[:1] in ""-+"" and rest[:1]:",if False:,"if rest[:1] in ""-+"" and rest[:1]:"
+lint.py,"                marks.add(""Bar"")",                pass,"marks.add(""Bar"")"
+lint.py,and not DATE_PART.search(b_):,:,and not DATE_PART.search(b_):
+lint.py,"if e.get(""scale"") in (""log"", ""symlog""):",if False:,"if e.get(""scale"") in (""log"", ""symlog""):"
+lint.py,"""fixedminindependentmax"", ""fixedminuniformmax""):","""fixedminindependentmax""):","""fixedminindependentmax"", ""fixedminuniformmax""):"
+lint.py,"part_whole = ""Pie"" in marks or stacked",part_whole = True,"part_whole = ""Pie"" in marks or stacked"
+lint.py,and not TABLE_CALC.search(_strip(ex)):,:,and not TABLE_CALC.search(_strip(ex)):
+lint.py,"if rid == ""L4"" and field in zero_seen:",if False:,"if rid == ""L4"" and field in zero_seen:"
+lint.py,"r = dict(rules[""L1""], severity=""check"",","r = dict(rules[""L1""], severity=""misleading"",","r = dict(rules[""L1""], severity=""check"","

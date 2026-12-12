@@ -672,3 +672,52 @@ at,by,item,attr,value
 2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,status,chosen
 2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,verdict,chosen
 2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/studio-recording,revisit_if,"When Studio can draw part-by-offering membership itself, re-record it there per the buildable-from-our-UX rule"
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move,ask,"How does a person move a dashboard tile, by pointer and by keyboard?"
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move,where,branch:claude/dash-arrange
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move,stakes,reversible
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move,status,open
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/live-reorder,label,"Pointer drag by title or grip; the tile follows, the others slide out of the way (DOM order only), one redraw on drop"
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/live-reorder,depth,built
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/live-reorder,evidence,semantic-layer/ux/dash/arrange.js
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/html5-dnd,label,Native HTML5 drag and drop with a drop line
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/html5-dnd,depth,sketched
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/carry-keys,label,"Keyboard carry: Enter on the grip, arrows move, Enter drops, Escape puts back (rows: move_keys.csv)"
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/carry-keys,depth,built
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/carry-keys,evidence,semantic-layer/ux/dash/move_keys.csv
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/alt-arrows,label,Alt+Arrow shortcuts on a focused tile
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/alt-arrows,depth,sketched
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/html5-dnd,verdict,dropped
+2026-12-12T21:48:13Z,claude/dash-arrange,fork:dash-tile-move/html5-dnd,result,"Its drag image is a frozen picture: the other tiles can't slide while it is carried, and touch has no native drag"
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-tile-move/alt-arrows,verdict,dropped
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-tile-move/alt-arrows,result,"Alt+Left is the browser's Back, and Alt+Shift switches keyboard layouts on Windows"
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-tile-move,chose,live-reorder
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-tile-move,why,"Matches Tableau and Power BI (drag), adds the slide; the carry keys and menu rows cover keyboard and screen reader users"
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-tile-move,status,chosen
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-tile-move/live-reorder,verdict,chosen
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus,ask,How are 45 bars in a tile reached by keyboard without 45 tab stops?
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus,where,branch:claude/dash-arrange
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus,stakes,reversible
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus,status,open
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-dash,label,"Roving tabindex in the dashboard layer: marks take real focus, one stop per chart"
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-dash,depth,built
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-dash,evidence,semantic-layer/ux/dash/arrange.js
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-engine,label,"The same roving tabindex inside the chart engine (viz.js), for Build charts too"
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-engine,depth,sketched
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/activedescendant,label,Keep the svg as the stop and point aria-activedescendant at the mark
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/activedescendant,depth,named
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-engine,verdict,saved
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-engine,revisit_if,A screen reader test on the Build chart shows the class-walk (svg stop + live region) falls short
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/activedescendant,verdict,dropped
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/activedescendant,result,Weak support inside SVG across screen readers
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus,chose,roving-dash
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus,why,Fixes the dashboard now without touching Build's tested chart keyboard (318 checks); the engine version is saved
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus,status,chosen
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-mark-focus/roving-dash,verdict,chosen
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap,ask,Unconventional take (U9): can the dashboard arrange itself by meaning?
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap,where,branch:claude/dash-arrange
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap,stakes,reversible
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap,status,open
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap/by-story,label,"One press orders tiles by a rows rule: money layer, care layer, then tiles that mix both (the story Present tells)"
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap/by-story,depth,sketched
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap/by-story,verdict,saved
+2026-12-12T21:48:14Z,claude/dash-arrange,fork:dash-arrange-leap/by-story,revisit_if,Present's takeaways or the adaptive UX want a story order; it would be one more moves.csv row with a sort rule

@@ -38,8 +38,12 @@ body[data-fm-fields="card"] #tree .fh{min-height:24px}
 /* The Data panel skips drawing rows that are off screen and guesses their height (dock.css: 26px, the studio row). A form
    that changes a row's height makes that guess wrong, and the list then shifts under the pointer after a scroll, so a
    press lands on a neighbour. In those forms every row is laid out for real; a few hundred rows cost nothing to lay out. */
-body[data-fm-fields]:not([data-fm-fields="rich"]) .treebody .obj,body[data-fm-shape]:not([data-fm-shape="studio"]) .treebody .obj{content-visibility:visible}
+body:is([data-fm-fields="name"],[data-fm-fields="card"]) .treebody .obj,body[data-fm-shape]:not([data-fm-shape="studio"]) .treebody .obj{content-visibility:visible}
 /* a card keeps its full height before its text is written (and whatever shape is on), so writing it moves nothing */
 body[data-fm-fields="card"] #tree .obj[data-id]{min-height:var(--fm-fields-rowh,110px)!important;height:var(--fm-fields-rowh,110px);box-sizing:border-box;align-content:flex-start;overflow:hidden}
 /* a card is tall, so a pill's full rounding would cut its corners away (and a press near a corner would miss it) */
 body[data-fm-fields="card"] #tree .obj[data-id]{border-radius:min(var(--fm-shape-r,10px),14px)!important}
+
+/* A search action shares the row without taking space from the resting field list. */
+#tree .fm-rename{flex:none}
+#tree .obj:has(.dren) .fm-rename{display:none}

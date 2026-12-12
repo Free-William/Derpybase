@@ -15,6 +15,7 @@ drill,deep,Deep,"A card that opens straight down to its rule and its rows",
 fields,name,Names,"Only the names, for scanning hundreds of fields",
 fields,rich,Marks,"A name with its small marks: where it comes from, its shape, how much it is used",1
 fields,card,Cards,"Each field as a card with its meaning in words",
+fields,rename,Rename results,"Show a Rename button beside each field while searching the Data panel",
 shape,studio,Studio,"As Studio ships",1
 shape,pill,Pill,"Round, soft and roomy, with bigger targets",
 shape,block,Block,"Square corners, heavy outlines, capitals: reads from across a room",

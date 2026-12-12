@@ -1,0 +1,16 @@
+{
+ "n": 4,
+ "title": "An electric piano (correction)",
+ "tries": [
+  {
+   "refused": [
+    "routes: bass needs exactly one main route (it has 2)",
+    "routes: chords needs exactly one main route (it has 2)",
+    "routes: lead needs exactly one main route (it has 2)"
+   ],
+   "add": 92,
+   "set": 1,
+   "remove": 0
+  }
+ ]
+}

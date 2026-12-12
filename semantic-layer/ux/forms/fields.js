@@ -4,7 +4,8 @@
 // Field-row forms. Studio draws each field in the Data panel as a row (app.html objHTML) and dock.js makes it draggable
 // and gives it its menu. This file never replaces that element. The name form is all CSS (fields.css). The card form
 // restyles the same element and writes a small block into it (type, meaning, where it comes from, status), and only for
-// the rows that are near the screen, so a tree of hundreds of fields still scrolls smoothly. The block is taken out again
+// the rows that are near the screen, so a tree of hundreds of fields still scrolls smoothly (a row keeps its full card height
+// from the rowh token before its text is written, so the list never shifts under the pointer). The block is taken out again
 // when the form changes, so the rows come back exactly as Studio draws them. What is shown is read from the field's own
 // dictionary row (FB, built from the store); nothing is made up here.
 (function(){

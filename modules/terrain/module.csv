@@ -14,4 +14,4 @@ command,python modules/terrain/terrain.py build
 tests,python -m unittest modules/terrain/test_terrain.py
 status_design,proposed
 status_source,first pass
-status_run,"First tree on Groovy: 21 nodes named, 11 walked by fresh blind Sonnet answerers through the studio's own gate, 28 finds (17 late)"
+status_run,"Groovy tree 30 nodes (15 walked) and Studio dashboard tree 21 nodes (11 walked) by fresh blind answerers through each target's own gate; 58 finds, 7 crossing ideas judged (4 gems)"

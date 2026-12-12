@@ -30,6 +30,14 @@ const XML = `<?xml version="1.0"?><score-partwise version="4.0"><work><work-titl
   const peak = await p.evaluate(async () => { const buf = await LOFT.render({fromBar: 1, toBar: 1, tail: 0}), d = buf.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i += 5) pk = Math.max(pk, Math.abs(d[i])); return pk; });
   ok(peak > 0.01, 'its first bar renders to sound', peak);
   await p.evaluate(() => LOFT.undo()); ok(await p.evaluate(o => LOFT.R.clips.length === o.clips && LOFT.R.tracks.length === o.tracks, before), 'one Undo brings the old song back');
+  // tuplets + tempo changes: patterns keep div, tempo changes become song|bpm automation rows
+  const ttXml = `<?xml version="1.0"?><score-partwise version="4.0"><work><work-title>Triplet Tempo</work-title></work><part-list><score-part id="P1"><part-name>Lead</part-name></score-part></part-list><part id="P1">`
+    + `<measure number="1"><attributes><divisions>3</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><direction><sound tempo="90"/></direction>${note('C', 4, 'eighth', 1)}${note('E', 4, 'eighth', 1)}${note('G', 4, 'eighth', 1)}${note('C', 5, 'half', 9)}</measure>`
+    + `<measure number="2"><attributes><divisions>4</divisions></attributes><direction><sound tempo="150"/></direction>${note('D', 4, 'whole', 16)}</measure></part></score-partwise>`;
+  const rTT = await open(ttXml, 'tt.musicxml');
+  const sTT = await p.evaluate(() => ({steps: LOFT.R.patterns.map(x => x.steps).join(), auto: LOFT.R.automation.filter(a => a.owner === 'song' && a.param === 'bpm').map(a => a.bar + ':' + a.value).join(), problems: LOFT.problems(LOFT.R)}));
+  ok(rTT.ok && sTT.steps === '12,16' && sTT.auto === '1:90,2:150' && !sTT.problems.length, 'tuplets keep pattern steps and tempo changes become song bpm automation rows in Studio', sTT);
+  await p.evaluate(() => LOFT.undo());
   ok(await p.evaluate(() => document.querySelector('#lf-browser .br-lib').hidden), 'with no pieces folder beside the page, the library button stays hidden');
   // the library: the same page served beside a pieces folder (an index and one file, written here)
   const http = require('http'), fs = require('fs'), html = fs.readFileSync(path.join(__dirname, '..', 'loft.html'));

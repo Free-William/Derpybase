@@ -33,7 +33,7 @@ header :focus-visible{outline:2px solid #a9a3ff;outline-offset:2px}
 .rw-panel button,.rw-btn{background:var(--f-panel,#fff);border:1px solid var(--f-line,#e4e2dc);border-radius:var(--f-rs,7px);padding:3px 10px;color:var(--f-ink,#1c1c21);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .rw-panel button:hover:not(:disabled),.rw-btn:hover{border-color:var(--f-accent,#4b3fd1)}
 .rw-panel button:disabled{opacity:.45;cursor:default}
-.rw-panel select,.rw-panel input[type=text]{border:1px solid var(--f-line,#e4e2dc);border-radius:6px;background:var(--f-panel,#fff);padding:2px 5px;max-width:100%}
+.rw-panel select,.rw-panel input[type=text],.rw-panel input[type=number]{border:1px solid var(--f-line,#e4e2dc);border-radius:6px;background:var(--f-panel,#fff);padding:2px 5px;max-width:100%}
 .rw-panel input[type=range]{accent-color:var(--c,var(--f-accent,#4b3fd1))}
 .rw-panel :focus-visible{outline:2px solid var(--f-accent,#4b3fd1);outline-offset:2px}
 
@@ -65,7 +65,7 @@ header :focus-visible{outline:2px solid #a9a3ff;outline-offset:2px}
 .rw-ruler i.beat{border-left-color:var(--f-line,#e4e2dc)}
 .rw-ruler i.now{border-left-color:var(--f-accent,#4b3fd1);color:var(--f-accent,#4b3fd1)}
 .rw-panel .rw-step{position:relative;height:30px;padding:0;justify-content:center;border-radius:6px;border:1.5px solid var(--f-line2,#efede8);background:var(--f-panel2,#f0efeb);overflow:hidden}
-.rw-panel .rw-step:nth-child(8n+5),.rw-panel .rw-step:nth-child(8n+6),.rw-panel .rw-step:nth-child(8n+7),.rw-panel .rw-step:nth-child(8n+8){background:var(--f-bg,#f6f5f2)}
+.rw-panel .rw-step.alt{background:var(--f-bg,#f6f5f2)}
 .rw-panel .rw-step.beat{border-left-color:var(--f-muted,#8a8894)}
 .rw-panel .rw-step[aria-pressed=true]{background:var(--c);border-color:var(--c)}
 .rw-step span{font-size:10.5px;font-weight:700;color:#fff;line-height:1}
@@ -234,6 +234,7 @@ body.feel-calm *,body.feel-calm *::before,body.feel-calm *::after{transition:non
 .rw-secedit{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--f-line2,#efede8)}
 .rw-secedit label,.rw-bars{display:inline-flex;align-items:center;gap:5px}
 .rw-secedit input[type=text]{width:110px}
+.rw-secedit input[type=number]{width:68px}
 .rw-bars output{min-width:18px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 
 /* edits (2.6) */

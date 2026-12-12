@@ -3,18 +3,22 @@
 //
 // Sheet music in and out of Groovy, as MusicXML (the open score format; https://www.w3.org/2021/06/musicxml40/).
 //
-// In: a score becomes rows. Each part is a channel; each measure, all parts together, is a pattern, and measures that
-// come out the same are one pattern played again; the measures in playing order (repeats and first and second
-// endings walked) are the song. Tempo goes to the transport row, dynamics and accents to velocity, note lengths to
-// gate. Groovy's grid is sixteenth notes, so anything that doesn't land on one is held, not rounded: a held note is
-// left out and named on the receipt, with its measure, part and why. So are things rows don't carry (lyrics,
-// slurs, D.C. and segno jumps). Compressed .mxl files are opened in the browser (DecompressionStream).
+// In: a score becomes rows. Each part is a channel; each measure, all parts together, is a pattern (with its own
+// steps-per-beat grid `div` when a measure holds triplets, quintuplets, sextuplets or 32nds), and measures that come
+// out the same are one pattern played again; the measures in playing order (repeats, endings and D.C./D.S. jumps
+// walked) are the song, with per-section tempo changes carried in song.bpm. Dynamics and accents go to velocity, note
+// lengths to gate. Anything that still doesn't fit Groovy's grids is held, not rounded: a held note is left out and
+// named on the receipt, with its measure, part and why. Compressed .mxl files are opened in the browser (DecompressionStream).
 //
-// Out: the song as a score: a part per channel, a measure per bar of the song, divisions 4 (a sixteenth is 1).
+// Out: the song as a score: a part per channel, a measure per bar of the song, divisions matching each pattern's div
+// (4 for sixteenths, 3 for triplets, 6 for sextuplets, 8 for 32nds, 5 for quintuplets, 12 for mixed sixteenths + triplets),
+// and a metronome/sound direction wherever a song section changes tempo.
 // Drums are written as unpitched notes on a percussion staff.
 (function(){
 'use strict';
-const STEPS = [8, 12, 16, 24, 32];
+const STEPS = [6, 8, 9, 12, 16, 18, 20, 24, 32, 36, 48];
+const DIVS = [4, 3, 6, 8, 5, 12];
+const DIV_NAME = {3: 'triplets (3/beat)', 4: 'sixteenths (4/beat)', 5: 'quintuplets (5/beat)', 6: 'sextuplets (6/beat)', 8: '32nds (8/beat)', 12: 'sixteenths + triplets (12/beat)'};
 const DYN = {pppp: .15, ppp: .2, pp: .3, p: .42, mp: .55, mf: .65, f: .8, ff: .9, fff: .97, ffff: 1, sf: .9, sfz: .92, fz: .9, rf: .85, fp: .8};
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SEMI = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
 const COLORS = ['#5b45c9', '#bd2f63', '#93378a', '#2e7a3c', '#b8401f', '#22689e', '#9a5a00', '#1d7468'];
@@ -25,6 +29,23 @@ const nameOf = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 const midiOf = n => { const m = /^([A-G])(#|b)?(-?\d)$/.exec(n || ''); return m ? 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; };
 const slug = s => (String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'part').slice(0, 20);
 const r3 = v => Math.round(v * 1000) / 1000;
+// Pick the smallest steps-per-quarter-note grid in DIVS that fits the measure's notes (in quarter-note units).
+// Straight sixteenths (4) always win when they fit all notes; otherwise choose the coarsest tuplet/32nd grid that
+// gives a supported step count and fits strictly more notes cleanly.
+function pickDiv(notesQ, beatsQ, tol4, tolAlt){
+  if (!notesQ.length) return 4;
+  const fit = (d, tol) => notesQ.reduce((a, q) => a + (Math.abs(q * d - Math.round(q * d)) <= tol ? 1 : 0), 0);
+  const base = fit(4, tol4);
+  if (base === notesQ.length) return 4;
+  let bestD = 4, bestC = base;
+  for (const d of [3, 6, 8, 5, 12]){
+    const st = beatsQ * d, rs = Math.round(st);
+    if (Math.abs(st - rs) > 1e-4 || !STEPS.includes(rs)) continue;
+    const c = fit(d, tolAlt);
+    if (c > bestC){ bestC = c; bestD = d; if (c === notesQ.length) break; }
+  }
+  return bestD;
+}
 
 // ------------------------------------------------------------------ .mxl: a zip whose META-INF/container.xml names the score
 async function unzipScore(buf){
@@ -59,29 +80,44 @@ function read(xml, base){
   const parts = kids(top, 'part'); if (!parts.length) return {bad: ['the score has no parts']};
   let bpm = null; const counts = {};
   const count = (k, n) => { counts[k] = (counts[k] || 0) + (n || 1); };
-  // every part, measure by measure: notes as {m, step, midi or drum, gate, vel}
+  // every part, measure by measure: first collect raw notes in quarter-note time so we can pick each measure's step grid (div)
   const P = parts.map((part, pi) => {
-    const id = part.getAttribute('id'), name = names[id] || id; let div = 1, beats = 4, type = 4, vel = .7, perc = false, trans = 0; const harm = [];
+    const id = part.getAttribute('id'), name = names[id] || id; let div = 1, beats = 4, type = 4, vel = .7, perc = false, trans = 0, curBpm = null, pendingBpm = null; const harm = [];
     const measures = [];
+    const setTempo = (M, tv, pos) => {
+      if (!(tv > 0)) return;
+      if (bpm == null){ bpm = tv; curBpm = tv; M.bpm = tv; return; }
+      if (curBpm == null) curBpm = bpm;
+      if (Math.abs(tv - curBpm) <= .01) return;
+      if (pos === 0 || !M.raw.length){
+        if (M.bpm != null && Math.abs(M.bpm - tv) > .01) count('extra tempo changes inside the same bar');
+        M.bpm = tv; curBpm = tv;
+      } else {
+        pendingBpm = tv; curBpm = tv;
+        held(M.num, '', `tempo change to ${Math.round(tv)} bpm mid-bar`, 'a section has one tempo, so it starts on the next bar');
+      }
+    };
     kids(part, 'measure').forEach((mx, mi) => {
-      const M = {i: mi, num: mx.getAttribute('number') || String(mi + 1), notes: [], fwd: false, back: false, ending: null, endType: null, times: 2, jump: null};
+      const M = {i: mi, num: mx.getAttribute('number') || String(mi + 1), raw: [], notes: [], fwd: false, back: false, ending: null, endType: null, times: 2, jump: null, bpm: null};
+      if (pendingBpm != null){ M.bpm = pendingBpm; pendingBpm = null; }
       let pos = 0, last = 0, maxPos = 0;
       for (const el of mx.children){
         const tag = el.localName;
         if (tag === 'attributes'){ if (kid(el, 'divisions')) div = +txt(el, 'divisions') || div; const t = kid(el, 'time'); if (t && kid(t, 'beats')){ beats = +txt(t, 'beats') || beats; type = +txt(t, 'beat-type') || type; }
           kids(el, 'clef').forEach(c => { if (txt(c, 'sign') === 'percussion') perc = true; });
           const tr = kid(el, 'transpose'); if (tr){ trans = (+txt(tr, 'chromatic') || 0) + 12 * (+txt(tr, 'octave-change') || 0); if (trans) held(M.num, name, `a transposing part (${trans > 0 ? '+' : ''}${trans} semitones)`, 'its written notes were moved to the pitch they sound at'); } }
-        else if (tag === 'harmony'){ const rt = kid(el, 'root'), off = +txt(el, 'offset') || 0; if (rt) harm.push({m: mi, at: pos + off, root: SEMI[txt(rt, 'root-step')] + Math.round(+txt(rt, 'root-alter') || 0), kind: txt(el, 'kind') || 'major', bass: kid(el, 'bass') ? SEMI[txt(kid(el, 'bass'), 'bass-step')] + Math.round(+txt(kid(el, 'bass'), 'bass-alter') || 0) : null, div}); }
-        else if (tag === 'direction'){ const s = kid(el, 'sound'); if (s) flags(M, s); if (s && s.getAttribute('tempo')){ const tv = +s.getAttribute('tempo'); if (bpm == null) bpm = tv; else if (Math.abs(tv - bpm) > .01) count('tempo changes (the song plays at the first)'); }
+        else if (tag === 'harmony'){ const rt = kid(el, 'root'), off = +txt(el, 'offset') || 0; if (rt) harm.push({m: mi, atQ: (pos + off) / div, root: SEMI[txt(rt, 'root-step')] + Math.round(+txt(rt, 'root-alter') || 0), kind: txt(el, 'kind') || 'major', bass: kid(el, 'bass') ? SEMI[txt(kid(el, 'bass'), 'bass-step')] + Math.round(+txt(kid(el, 'bass'), 'bass-alter') || 0) : null}); }
+        else if (tag === 'direction'){ const s = kid(el, 'sound'); let gotTempo = false;
+          if (s){ flags(M, s); if (s.getAttribute('tempo')){ setTempo(M, +s.getAttribute('tempo'), pos); gotTempo = true; } }
           if (s && s.getAttribute('dynamics')) vel = Math.max(.05, Math.min(1, +s.getAttribute('dynamics') / 100 * .9));
-          for (const dt of kids(el, 'direction-type')){ const mt = kid(dt, 'metronome'); if (mt && bpm == null && kid(mt, 'per-minute')){ const q = {whole: 4, half: 2, quarter: 1, eighth: .5}[txt(mt, 'beat-unit')] || 1; bpm = +txt(mt, 'per-minute') * q * (kid(mt, 'beat-unit-dot') ? 1.5 : 1); }
+          for (const dt of kids(el, 'direction-type')){ const mt = kid(dt, 'metronome'); if (mt && !gotTempo && kid(mt, 'per-minute')){ const q = {whole: 4, half: 2, quarter: 1, eighth: .5}[txt(mt, 'beat-unit')] || 1; setTempo(M, +txt(mt, 'per-minute') * q * (kid(mt, 'beat-unit-dot') ? 1.5 : 1), pos); gotTempo = true; }
             if (kid(dt, 'wedge') && kid(dt, 'wedge').getAttribute('type') !== 'stop') count('crescendo and diminuendo wedges'); if (kid(dt, 'pedal')) count('pedal marks');
             const dy = kid(dt, 'dynamics'); if (dy && dy.children[0] && !(s && s.getAttribute('dynamics'))) vel = DYN[dy.children[0].localName] || vel;
             const w = kid(dt, 'words') ? txt(dt, 'words') : '';
             if (w){ if (/\bD\.?\s?C\.?(?=\s|$)|da capo/i.test(w)) M.dacapo = true; if (/\bD\.?\s?S\.?(?=\s|$)|dal segno/i.test(w)) M.dalsegno = true; if (/^\s*fine\s*$/i.test(w)) M.fine = true; if (/to coda/i.test(w)) M.tocoda = true; }
             if (kid(dt, 'segno')) M.segno = true; if (kid(dt, 'coda')) M.coda = true; } }
         else if (tag === 'backup'){ pos = Math.max(0, pos - (+txt(el, 'duration') || 0)); } // never before the measure starts
-        else if (tag === 'sound') flags(M, el);
+        else if (tag === 'sound'){ flags(M, el); if (el.getAttribute('tempo')) setTempo(M, +el.getAttribute('tempo'), pos); }
         else if (tag === 'forward'){ pos += +txt(el, 'duration') || 0; maxPos = Math.max(maxPos, pos); }
         else if (tag === 'barline'){ const r = kid(el, 'repeat'), en = kid(el, 'ending'); if (kid(el, 'segno')) M.segno = true; if (kid(el, 'coda')) M.coda = true;
           if (r && r.getAttribute('direction') === 'forward') M.fwd = true; if (r && r.getAttribute('direction') === 'backward'){ M.back = true; if (r.getAttribute('times')) M.times = +r.getAttribute('times') || 2; }
@@ -93,7 +129,7 @@ function read(xml, base){
           const nt = kid(el, 'notations'); kids(el, 'lyric').length && count('lyrics', kids(el, 'lyric').length);
           if (nt){ if (kid(nt, 'slur')) count('slurs'); const orn = kid(nt, 'ornaments'); if (orn && [...orn.children].some(c => c.localName !== 'tremolo')) count('ornaments (trills, turns, mordents)'); if (kid(nt, 'fermata')) count('fermatas'); if (kid(nt, 'arpeggiate')) count('arpeggios (played together)'); if (kid(nt, 'glissando') || kid(nt, 'slide')) count('glides'); }
           const ties = kids(el, 'tie').map(t => t.getAttribute('type'));
-          if (kid(el, 'grace')){ held(M.num, name, 'a grace note', 'it has no time of its own on a sixteenth grid'); continue; }
+          if (kid(el, 'grace')){ held(M.num, name, 'a grace note', 'it has no time of its own on a step grid'); continue; }
           if (kid(el, 'cue')) continue;
           const pitch = kid(el, 'pitch'), un = kid(el, 'unpitched');
           let midi = null, drum = null;
@@ -104,24 +140,20 @@ function read(xml, base){
             else { const ds = txt(un, 'display-step'), oc = +txt(un, 'display-octave'), dm = 12 * (oc + 1) + SEMI[ds], nh = txt(el, 'notehead');
               drum = nh === 'x' || nh === 'cross' ? (nh === 'x' && dm >= 81 ? 'ohat' : 'hat') : dm <= 65 ? 'kick' : dm <= 74 ? 'snare' : 'hat'; } }
           else continue;
-          const q = div / 4, s = at / q, g = dur / q, label = midi != null ? nameOf(midi) : drum;
-          if (ties.includes('stop') && !ties.includes('start') || ties.includes('stop')){ // a tied continuation lengthens the note it continues
-            const prev = [...measures.flatMap(x => x.notes), ...M.notes].reverse().find(n => n.midi === midi && n.drum === drum); if (prev){ prev.len += g; continue; } }
-          if (Math.abs(s - Math.round(s)) > 1e-6){ held(M.num, name, `${label} at beat ${r3(at / div + 1)}`, 'it falls between two sixteenths (a triplet or a shorter note)'); continue; }
+          const atQ = at / div, durQ = dur / div;
+          if (ties.includes('stop')){ // a tied continuation lengthens the note it continues
+            const prev = [...measures.flatMap(x => x.raw), ...M.raw].reverse().find(n => n.midi === midi && n.drum === drum); if (prev){ prev.durQ += durQ; continue; } }
           let v = vel; const ar = nt && kid(nt, 'articulations'); if (ar && (kid(ar, 'accent') || kid(ar, 'strong-accent'))) v = Math.min(1, v + .15);
           if (el.getAttribute('dynamics')) v = Math.max(.05, Math.min(1, +el.getAttribute('dynamics') / 100 * .9));
-          let len = g; if (ar && kid(ar, 'staccatissimo')) len = g * .25; else if (ar && (kid(ar, 'staccato') || kid(ar, 'spiccato'))) len = g * .5;
-          // a single-note tremolo is a run of repeats: one slash eighths, two sixteenths, three or four a ratchet inside each step
+          let lenQ = durQ; if (ar && kid(ar, 'staccatissimo')) lenQ = durQ * .25; else if (ar && (kid(ar, 'staccato') || kid(ar, 'spiccato'))) lenQ = durQ * .5;
           const orn = nt && kid(nt, 'ornaments'), tr = orn && kid(orn, 'tremolo');
-          if (tr && (tr.getAttribute('type') || 'single') === 'single'){ const marks = +tr.textContent || 3, sub = 4 / Math.pow(2, marks);
-            if (sub >= 1){ for (let k = 0; k < g - 1e-6; k += sub) M.notes.push({step: Math.round(s) + k, midi, drum, len: sub, vel: v, m: M.num}); }
-            else for (let k = 0; k < g - 1e-6; k++) M.notes.push({step: Math.round(s) + k, midi, drum, len: 1, vel: v, m: M.num, ratchet: Math.min(4, Math.round(1 / sub))});
-            continue; }
-          if (tr) count('two-note tremolos (played as written)');
-          M.notes.push({step: Math.round(s), midi, drum, len, vel: v, m: M.num});
+          let trem = 0;
+          if (tr && (tr.getAttribute('type') || 'single') === 'single') trem = +tr.textContent || 3;
+          else if (tr) count('two-note tremolos (played as written)');
+          M.raw.push({atQ, durQ: lenQ, midi, drum, vel: v, m: M.num, trem});
         }
       }
-      M.len = maxPos / (div / 4); M.steps = Math.round(beats * 16 / type);
+      M.beatsQ = beats * 4 / type; M.lenQ = maxPos / div;
       measures.push(M);
     });
     const out = [{id, name, measures, perc}];
@@ -129,14 +161,42 @@ function read(xml, base){
     if (harm.length){ const KIND = {major: [0, 4, 7], minor: [0, 3, 7], augmented: [0, 4, 8], diminished: [0, 3, 6], dominant: [0, 4, 7, 10], 'major-seventh': [0, 4, 7, 11], 'minor-seventh': [0, 3, 7, 10],
         'diminished-seventh': [0, 3, 6, 9], 'half-diminished': [0, 3, 6, 10], 'augmented-seventh': [0, 4, 8, 10], 'major-minor': [0, 3, 7, 11], 'major-sixth': [0, 4, 7, 9], 'minor-sixth': [0, 3, 7, 9],
         'dominant-ninth': [0, 4, 7, 10, 14], 'major-ninth': [0, 4, 7, 11, 14], 'minor-ninth': [0, 3, 7, 10, 14], 'suspended-second': [0, 2, 7], 'suspended-fourth': [0, 5, 7], power: [0, 7], 'dominant-11th': [0, 4, 7, 10, 17], 'dominant-13th': [0, 4, 7, 10, 21]};
-      const hm = measures.map(M => ({i: M.i, num: M.num, steps: M.steps, notes: []}));
+      const hm = measures.map(M => ({i: M.i, num: M.num, beatsQ: M.beatsQ, raw: [], notes: []}));
       harm.forEach((h, k) => { const iv = KIND[h.kind]; if (!iv){ if (h.kind !== 'none') held(measures[h.m].num, name, `a ${h.kind} chord symbol`, 'Groovy knows the common chord kinds; this one was left out'); return; }
-        const q = h.div / 4, st = h.at / q; if (Math.abs(st - Math.round(st)) > 1e-6) return; const nx = harm[k + 1], end = nx && nx.m === h.m ? nx.at / q : measures[h.m].steps, root = 48 + ((h.root % 12) + 12) % 12;
-        iv.forEach(x => hm[h.m].notes.push({step: Math.round(st), midi: root + x, drum: null, len: Math.max(1, end - st), vel: .55, m: measures[h.m].num}));
-        if (h.bass != null) hm[h.m].notes.push({step: Math.round(st), midi: 36 + ((h.bass % 12) + 12) % 12, drum: null, len: Math.max(1, end - st), vel: .55, m: measures[h.m].num}); });
+        const nx = harm[k + 1], endQ = nx && nx.m === h.m ? nx.atQ : measures[h.m].beatsQ, durQ = Math.max(.25, endQ - h.atQ), root = 48 + ((h.root % 12) + 12) % 12;
+        iv.forEach(x => hm[h.m].raw.push({atQ: h.atQ, durQ, midi: root + x, drum: null, vel: .55, m: measures[h.m].num, trem: 0, isHarm: true}));
+        if (h.bass != null) hm[h.m].raw.push({atQ: h.atQ, durQ, midi: 36 + ((h.bass % 12) + 12) % 12, drum: null, vel: .55, m: measures[h.m].num, trem: 0, isHarm: true}); });
       out.push({id: id + '_chords', name: name + ' chords', measures: hm, perc: false}); }
     return out;
   }).flat();
+  // second pass: choose each measure's step grid (div) across all parts together, then convert quarter-note times to steps
+  const nMeasures = P[0].measures.length;
+  for (let mi = 0; mi < nMeasures; mi++){
+    const m0 = P[0].measures[mi], beatsQ = m0.beatsQ || 4;
+    const allQ = P.flatMap(p => p.measures[mi] ? p.measures[mi].raw.map(r => r.atQ) : []);
+    const pDiv = pickDiv(allQ, beatsQ, 1e-4, 1e-4);
+    const mBpm = P.map(p => p.measures[mi] && p.measures[mi].bpm).find(v => v != null);
+    m0.bpm = mBpm != null ? mBpm : null;
+    P.forEach(p => {
+      const M = p.measures[mi]; if (!M) return;
+      M.div = pDiv; M.steps = Math.round((M.beatsQ || beatsQ) * pDiv);
+      M.raw.forEach(rn => {
+        const s = rn.atQ * pDiv, g = rn.durQ * pDiv, label = rn.midi != null ? nameOf(rn.midi) : rn.drum;
+        if (Math.abs(s - Math.round(s)) > 1e-4){
+          if (!rn.isHarm) held(M.num, p.name, `${label} at beat ${r3(rn.atQ + 1)}`, 'it falls between two steps (finer than Groovy\'s grid)');
+          return;
+        }
+        if (rn.trem){
+          const sub = pDiv / Math.pow(2, rn.trem);
+          if (sub >= 1 - 1e-6){ const stepBy = Math.round(sub); for (let k = 0; k < g - 1e-6; k += stepBy) M.notes.push({step: Math.round(s) + k, midi: rn.midi, drum: rn.drum, len: stepBy, vel: rn.vel, m: M.num}); }
+          else for (let k = 0; k < g - 1e-6; k++) M.notes.push({step: Math.round(s) + k, midi: rn.midi, drum: rn.drum, len: 1, vel: rn.vel, m: M.num, ratchet: Math.min(4, Math.round(1 / sub))});
+          return;
+        }
+        M.notes.push({step: Math.round(s), midi: rn.midi, drum: rn.drum, len: g, vel: rn.vel, m: M.num});
+      });
+    });
+  }
+  if (nMeasures && bpm != null && P[0].measures[0].bpm == null) P[0].measures[0].bpm = bpm;
   for (const k in counts) receipt.push({measure: '', part: '', what: `${counts[k]} ${k}`, why: 'rows don\'t carry them'});
   return build(P, order(P[0].measures, receipt), bpm, title, receipt, base);
 }
@@ -198,29 +258,43 @@ function build(P, order, bpm, title, receipt, base, opt){
     add(p.id, kind, p.name, tmpl(kind), {root: nameOf(notes[0].midi), low: nameOf(lo), high: nameOf(hi)});
   });
   if (!T.channels.length) return {bad: [P.some(p => p.measures.length) ? 'the score has only rests (or only notes Groovy holds), so there is nothing to play' : 'the score has no notes Groovy can play']};
-  // patterns: one per distinct measure (all parts together); the song: runs of the same pattern merged into bars
-  const pats = {}; let pn = 0, cut16 = 0;
+  // patterns: one per distinct measure (all parts together); the song: runs of the same pattern + tempo merged into bars
+  const clampBpm = v => Math.round(Math.max(40, Math.min(240, v)));
+  const plays = bpm ? clampBpm(bpm) : null;
+  const pats = {}, altDivs = new Set(); let pn = 0, cutBar = 0, tupletBars = 0, tempoChanges = 0, curBpm = plays;
+  const clampedTempos = new Set();
   order.forEach(i => {
-    let steps = P[0].measures[i].steps, rows = [];
-    if (!STEPS.includes(steps)){ const to = STEPS.find(s => s >= steps) || 32; held(P[0].measures[i].num, '', `a measure of ${steps} sixteenths`, `Groovy's patterns are 8, 12, 16, 24 or 32 steps; it was padded to ${to}`); steps = to; }
+    const M0 = P[0].measures[i], pDiv = M0.div || 4;
+    let steps = M0.steps, rows = [];
+    if (!STEPS.includes(steps)){ const to = STEPS.find(s => s >= steps) || 48; held(M0.num, '', `a measure of ${steps} steps`, `Groovy's patterns are ${STEPS.join(', ')} steps; it was padded to ${to}`); steps = to; }
+    if (pDiv !== 4){ tupletBars++; altDivs.add(DIV_NAME[pDiv] || (pDiv + '/beat')); }
+    const maxGate = Math.max(16, steps);
     P.forEach(p => { const M = p.measures[i]; if (!M) return; M.notes.forEach(n => { if (n.step >= steps || n.step < 0) return; const ch = chOf[p.perc ? p.id + '|' + n.drum : p.id]; if (!ch) return;
-      rows.push({channel: ch, step: n.step, pitch: n.midi != null ? nameOf(n.midi) : '', velocity: String(r3(Math.max(.05, n.vel))), semi: '0', gate: String(r3(Math.max(.1, Math.min(16, (n.len > 16 && cut16++, n.len))))), chance: '1', ratchet: String(n.ratchet || 1)}); }); });
+      rows.push({channel: ch, step: n.step, pitch: n.midi != null ? nameOf(n.midi) : '', velocity: String(r3(Math.max(.05, n.vel))), semi: '0', gate: String(r3(Math.max(.1, Math.min(maxGate, (n.len > maxGate && cutBar++, n.len))))), chance: '1', ratchet: String(n.ratchet || 1)}); }); });
     // one note per channel per step, except chords
-    const seen = new Set(); rows = rows.filter(r => { const c = T.channels.find(x => x.channel === r.channel), k = r.channel + '|' + r.step + (c.poly === '1' ? '|' + r.pitch : ''); if (seen.has(k)){ held(P[0].measures[i].num, c.name, `${r.pitch || c.name} at step ${r.step + 1}`, 'the channel already plays a note on that step (two voices in one part)'); return false; } seen.add(k); return true; });
-    const key = steps + '#' + rows.map(r => [r.channel, r.step, r.pitch, r.velocity, r.semi, r.gate, r.chance, r.ratchet].join(':')).sort().join(',');
-    if (!pats[key]){ pn++; const id = 'm' + P[0].measures[i].num.replace(/[^0-9a-z]/gi, ''), pid = T.patterns.some(p => p.pattern === id) ? id + '_' + pn : id;
-      pats[key] = pid; T.patterns.push({pattern: pid, name: 'Bar ' + P[0].measures[i].num, steps: String(steps), color: COLORS[(pn - 1) % COLORS.length]});
+    const seen = new Set(); rows = rows.filter(r => { const c = T.channels.find(x => x.channel === r.channel), k = r.channel + '|' + r.step + (c.poly === '1' ? '|' + r.pitch : ''); if (seen.has(k)){ held(M0.num, c.name, `${r.pitch || c.name} at step ${r.step + 1}`, 'the channel already plays a note on that step (two voices in one part)'); return false; } seen.add(k); return true; });
+    const key = pDiv + '/' + steps + '#' + rows.map(r => [r.channel, r.step, r.pitch, r.velocity, r.semi, r.gate, r.chance, r.ratchet].join(':')).sort().join(',');
+    if (!pats[key]){ pn++; const id = 'm' + M0.num.replace(/[^0-9a-z]/gi, ''), pid = T.patterns.some(p => p.pattern === id) ? id + '_' + pn : id;
+      pats[key] = pid; T.patterns.push({pattern: pid, name: 'Bar ' + M0.num, steps: String(steps), color: COLORS[(pn - 1) % COLORS.length], div: String(pDiv)});
       rows.forEach(r => T.notes.push(Object.assign({pattern: pid}, r))); }
+    if (M0.bpm != null){
+      const mb = clampBpm(M0.bpm);
+      if (mb !== Math.round(M0.bpm) && !clampedTempos.has(Math.round(M0.bpm))){ clampedTempos.add(Math.round(M0.bpm)); receipt.push({measure: M0.num, part: '', what: `a tempo of ${Math.round(M0.bpm)} bpm`, why: `Groovy plays 40 to 240 bpm, so it plays at ${mb}`}); }
+      if (curBpm != null && mb !== curBpm) tempoChanges++;
+      curBpm = mb;
+    }
+    const secBpm = curBpm != null && plays != null && curBpm !== plays ? String(curBpm) : '';
     const pid = pats[key], lastS = T.song[T.song.length - 1];
-    if (lastS && lastS.pattern === pid && +lastS.bars < 64) lastS.bars = String(+lastS.bars + 1);
-    else T.song.push({order: String(T.song.length + 1), pattern: pid, bars: '1', label: T.song.length ? 'Bar ' + P[0].measures[i].num : String(title).slice(0, 30)});
+    if (lastS && lastS.pattern === pid && (lastS.bpm || '') === secBpm && +lastS.bars < 64) lastS.bars = String(+lastS.bars + 1);
+    else T.song.push({order: String(T.song.length + 1), pattern: pid, bars: '1', label: T.song.length ? 'Bar ' + M0.num : String(title).slice(0, 30), bpm: secBpm});
   });
   if (T.song.length > 999) return {bad: ['the score is longer than Groovy\'s song can hold']};
   const fx = (u, p, v) => { const r = T.effects.find(e => e.unit === u && e.param === p); if (r) r.value = String(v); };
-  const plays = bpm ? Math.round(Math.max(40, Math.min(240, bpm))) : null;
-  if (bpm){ fx('transport', 'bpm', plays); if (plays !== Math.round(bpm)) receipt.push({measure: '', part: '', what: `a tempo of ${Math.round(bpm)} bpm`, why: `Groovy plays 40 to 240 bpm, so it plays at ${plays}`}); }
+  if (bpm){ fx('transport', 'bpm', plays); if (plays !== Math.round(bpm) && !clampedTempos.has(Math.round(bpm))) receipt.push({measure: '', part: '', what: `a tempo of ${Math.round(bpm)} bpm`, why: `Groovy plays 40 to 240 bpm, so it plays at ${plays}`}); }
+  if (tempoChanges) receipt.push({measure: '', part: '', what: `${tempoChanges} tempo change${tempoChanges === 1 ? '' : 's'}`, why: 'followed: each tempo change starts a song section at its own bpm'});
+  if (tupletBars) receipt.push({measure: '', part: '', what: `${tupletBars} bar${tupletBars === 1 ? '' : 's'} on ${[...altDivs].join(', ')}`, why: 'followed: each pattern keeps its own step grid (div)'});
   fx('transport', 'swing', (opt && opt.swing) || 50); fx('groove', 'humanize', 0); fx('song', 'loop', 0); fx('song', 'from', 1); fx('song', 'to', 1);
-  const longs = cut16; if (longs) receipt.push({measure: '', part: '', what: `${longs} notes longer than a 4/4 bar`, why: 'a gate holds at most 16 sixteenths (a 4/4 bar), so longer tied notes are cut there'});
+  if (cutBar) receipt.push({measure: '', part: '', what: `${cutBar} notes longer than a bar`, why: 'a gate holds at most one bar of the pattern, so longer tied notes are cut there'});
   return {T, receipt, title, bpm: plays, written: bpm, measures: ms.length, played: order.length};
 }
 
@@ -250,8 +324,8 @@ function readMidi(buf, base, fname){
   const fmt = u16(8), ntr = u16(10), div = u16(12);
   if (fmt === 2) return {bad: ['this is a type 2 MIDI file (separate songs); Groovy reads types 0 and 1']};
   if (div & 0x8000) return {bad: ['this MIDI file counts time in SMPTE frames, not beats; Groovy needs beats to find the grid']};
-  const ctl = {bends: 0, cc: {}, touch: 0, tempos: 0, progs: 0};
-  let p = 8 + u32(4), bpm = null; const tsList = []; const notes = [], names = {}, progs = {};
+  const ctl = {bends: 0, cc: {}, touch: 0, progs: 0};
+  let p = 8 + u32(4), bpm = null; const tsList = [], tempoList = []; const notes = [], names = {}, progs = {};
   for (let t = 0; t < ntr && p + 8 <= b.length; t++){
     if (str(p, 4) !== 'MTrk') return {bad: [`track ${t + 1} is damaged (no MTrk)`]};
     const end = p + 8 + u32(p + 4); let q = p + 8, tick = 0, run = 0; const open = {};
@@ -260,7 +334,7 @@ function readMidi(buf, base, fname){
       tick += vlq(); let st = b[q];
       if (st & 0x80) q++; else st = run;
       if (st === 0xFF){ const ty = b[q++], len = vlq(), d = b.subarray(q, q + len); q += len;
-        if (ty === 0x51){ const v = 60e6 / (d[0] << 16 | d[1] << 8 | d[2]); if (bpm == null) bpm = v; else if (Math.abs(v - bpm) > .01) ctl.tempos++; }
+        if (ty === 0x51){ const v = 60e6 / (d[0] << 16 | d[1] << 8 | d[2]); tempoList.push({tick, bpm: v}); }
         else if (ty === 0x58){ tsList.push({tick, n: d[0], d: Math.pow(2, d[1])}); }
         else if (ty === 0x03 && !names[t]) names[t] = new TextDecoder().decode(d).trim();
         continue; }
@@ -275,12 +349,32 @@ function readMidi(buf, base, fname){
     p = end;
   }
   if (!notes.length) return {bad: ['the MIDI file has no notes']};
+  tempoList.sort((a, b) => a.tick - b.tick);
+  if (tempoList.length) bpm = tempoList[0].bpm;
   const q16 = div / 4, lastOn = Math.max(...notes.map(n => n.on));
-  // bars from the time signatures, each where it falls: a bar is beats x 16 / beat-type sixteenths
+  // bars from the time signatures, each where it falls: a bar is beats x 4 / beat-type quarter notes
   tsList.sort((a, b) => a.tick - b.tick); const bars = []; let meters = 0;
   for (let t = 0, k = 0, cur = {n: 4, d: 4}; t <= lastOn && bars.length < 5000;){
     while (k < tsList.length && tsList[k].tick <= t){ if (bars.length && (tsList[k].n !== cur.n || tsList[k].d !== cur.d)) meters++; cur = tsList[k++]; }
-    const st = Math.max(1, Math.round(cur.n * 16 / cur.d)); bars.push({start: t, steps: st}); t += st * q16; }
+    const beatsQ = cur.n * 4 / cur.d, st = Math.max(1, Math.round(beatsQ * 4)); bars.push({start: t, end: t + beatsQ * div, beatsQ, steps: st, div: 4, bpm: null}); t += beatsQ * div; }
+  // attach per-bar tempos from tempoList; mid-bar tempo changes apply on the next bar and are noted on the receipt
+  if (tempoList.length){
+    let ti = 0, curT = tempoList[0].bpm, pendingT = null;
+    bars.forEach((b, bi) => {
+      let atStart = null;
+      while (ti < tempoList.length && tempoList[ti].tick <= b.start){ atStart = tempoList[ti++].bpm; }
+      if (atStart != null){ b.bpm = atStart; curT = atStart; pendingT = null; }
+      else if (pendingT != null){ b.bpm = pendingT; curT = pendingT; pendingT = null; }
+      else if (bi === 0){ b.bpm = curT; }
+      while (ti < tempoList.length && tempoList[ti].tick < b.end){
+        const ev = tempoList[ti++];
+        if (Math.abs(ev.bpm - curT) > .01){
+          pendingT = ev.bpm; curT = ev.bpm;
+          held(String(bi + 1), '', `tempo change to ${Math.round(ev.bpm)} bpm mid-bar`, 'a section has one tempo, so it starts on the next bar');
+        }
+      }
+    });
+  }
   if (meters) receipt.push({measure: '', part: '', what: `${meters} time signature changes`, why: 'followed: each bar is a pattern of its own length'});
   const barAt = tick => { let lo = 0, hi = bars.length - 1; while (lo < hi){ const mid = (lo + hi + 1) >> 1; if (bars[mid].start <= tick) lo = mid; else hi = mid - 1; } return lo; };
   const nbars = bars.length;
@@ -302,25 +396,35 @@ function readMidi(buf, base, fname){
     if (off.length >= 4 && off.length >= .6 * all.length && evenOff <= .1 * off.length){ // (late notes on the downbeats too would be triplets, not swing)
       const med = off.slice().sort((a, b) => a - b)[off.length >> 1], near = off.filter(f => Math.abs(f - med) <= .1).length;
       if (near >= .8 * off.length){ swing = {f: med, pct: Math.round(Math.min(75, 50 * (1 + med)))}; receipt.push({measure: '', part: '', what: `swing ${swing.pct}%`, why: `the off sixteenths came about ${Math.round(med * 100)}% of a step late, so that became the swing dial and the notes sit on the grid`}); } } }
+  // per-bar step grid (div): pick straight sixteenths (4) whenever all notes fit, otherwise the coarsest tuplet/32nd grid
+  const barNotesQ = Array.from({length: nbars}, () => []);
+  for (const g in groups) groups[g].forEach(n => {
+    let m = barAt(n.on), s16 = (n.on - bars[m].start) / q16; const k = Math.floor(s16 + 1e-9);
+    if (swing && k % 2 === 1 && Math.abs(s16 - k - swing.f) <= .1) s16 = k;
+    barNotesQ[m].push(s16 / 4);
+  });
+  bars.forEach((b, m) => {
+    b.div = pickDiv(barNotesQ[m], b.beatsQ, 1 / 3, .12);
+    b.steps = Math.max(1, Math.round(b.beatsQ * b.div));
+  });
   let moved = 0, maxMs = 0;
   const P = Object.keys(groups).map((g, gi) => { const [t, ch] = g.split('|').map(Number), perc = ch === 9;
     const name = (names[t] && Object.keys(groups).filter(x => x.startsWith(t + '|')).length === 1 ? names[t] : (names[t] ? names[t] + ' ' : '') + (perc ? 'Drums' : 'Ch ' + (ch + 1))) || 'Track ' + (t + 1);
-    const measures = bars.map((b, m) => ({i: m, num: String(m + 1), steps: b.steps, notes: []}));
-    groups[g].forEach(n => { let m = barAt(n.on), s = (n.on - bars[m].start) / q16; const k = Math.floor(s + 1e-9);
-      if (swing && k % 2 === 1 && Math.abs(s - k - swing.f) <= .1) s = k; // swung: on the grid, the dial plays it late
-      let r = Math.round(s); if (r >= bars[m].steps && m + 1 < nbars){ s -= bars[m].steps; m++; r = 0; }
+    const measures = bars.map((b, m) => ({i: m, num: String(m + 1), steps: b.steps, div: b.div, bpm: b.bpm, notes: []}));
+    groups[g].forEach(n => { let m = barAt(n.on), pDiv = bars[m].div, qStep = div / pDiv, s = (n.on - bars[m].start) / qStep;
+      if (pDiv === 4 && swing){ const k = Math.floor(s + 1e-9); if (k % 2 === 1 && Math.abs(s - k - swing.f) <= .1) s = k; } // swung: on the grid, the dial plays it late
+      let r = Math.round(s); if (r >= bars[m].steps && m + 1 < nbars){ s -= bars[m].steps; m++; pDiv = bars[m].div; qStep = div / pDiv; r = 0; }
       const drum = perc ? GM_KIT[n.key] : null; if (perc && !drum){ held(String(m + 1), name, `drum key ${n.key}`, 'Groovy has no drum for it'); return; }
-      if (Math.abs(s - r) > 1 / 3){ held(String(m + 1), name, perc ? drum : nameOf(n.key), 'it falls between two sixteenths (a triplet or a shorter note)'); return; }
-      if (s !== r){ moved++; maxMs = Math.max(maxMs, Math.abs(s - r) * 60000 / (bpm || 120) / 4); }
+      if (Math.abs(s - r) > 1 / 3){ held(String(m + 1), name, perc ? drum : nameOf(n.key), 'it falls between two steps (finer than Groovy\'s grid)'); return; }
+      if (Math.abs(s - r) > 1e-6){ moved++; maxMs = Math.max(maxMs, Math.abs(s - r) * 60000 / (bars[m].bpm || bpm || 120) / pDiv); }
       if (!measures[m]) return;
-      measures[m].notes.push({step: r, midi: perc ? null : n.key, drum, len: Math.max(.1, (n.off - n.on) / q16), vel: n.vel / 127, m: String(m + 1), ratchet: n.ratchet || 1}); });
+      measures[m].notes.push({step: r, midi: perc ? null : n.key, drum, len: Math.max(.1, (n.off - n.on) / qStep), vel: n.vel / 127, m: String(m + 1), ratchet: n.ratchet || 1}); });
     return {id: 'T' + g.replace('|', 'c'), name, measures, perc}; });
   const CCN = {1: 'mod wheel', 7: 'volume', 10: 'pan', 11: 'expression', 64: 'sustain pedal', 91: 'reverb send', 93: 'chorus send'};
-  if (ctl.tempos) receipt.push({measure: '', part: '', what: `${ctl.tempos} tempo changes`, why: `a Groovy song has one tempo; it plays at the first (${Math.round(bpm)} bpm)`});
   if (ctl.bends) receipt.push({measure: '', part: '', what: `${ctl.bends} pitch bends`, why: 'notes keep their written pitch; Groovy has no bend'});
   const ccs = Object.keys(ctl.cc); if (ccs.length) receipt.push({measure: '', part: '', what: ccs.map(c => `${ctl.cc[c]} ${CCN[c] || 'controller ' + c}`).join(', '), why: 'controller moves are automation, which Groovy rows don\'t carry yet'});
   if (ctl.touch) receipt.push({measure: '', part: '', what: `${ctl.touch} aftertouch`, why: 'pressure after the attack is not carried'});
-  if (moved) receipt.push({measure: '', part: '', what: `${moved} notes moved onto the grid`, why: `they were up to ${Math.round(maxMs)} ms off a sixteenth (swing or a human feel); Groovy keeps that as its swing and humanize dials instead`});
+  if (moved) receipt.push({measure: '', part: '', what: `${moved} notes moved onto the grid`, why: `they were up to ${Math.round(maxMs)} ms off a step (swing or a human feel); Groovy keeps that as its swing and humanize dials instead`});
   const ord = []; for (let i = 0; i < nbars; i++) ord.push(i);
   return build(P, ord, bpm, String(fname || 'MIDI file').replace(/\.(mid|midi)$/i, ''), receipt, base, {swing: swing ? swing.pct : 50});
 }
@@ -335,41 +439,50 @@ function write(R, list, title, receipt){
   // where each General MIDI drum sits on a percussion staff
   const DISP = {36: ['F', 4], 38: ['C', 5], 39: ['D', 5], 42: ['G', 5], 46: ['A', 5], 70: ['E', 5], 41: ['A', 4], 47: ['D', 5], 50: ['E', 5], 49: ['A', 5], 51: ['F', 5], 56: ['B', 4], 63: ['E', 4], 54: ['B', 5]};
   const toneOf = c => +((R.tones || []).filter(t => t.channel === c.channel).sort((a, b) => +b.rev - +a.rev)[0] || {tune: 0}).tune || 0;
-  const TYPES = [[16, 'whole', 0], [12, 'half', 1], [8, 'half', 0], [6, 'quarter', 1], [4, 'quarter', 0], [3, 'eighth', 1], [2, 'eighth', 0], [1, '16th', 0]];
-  const bars = []; list.forEach(s => { for (let b = 0; b < +s.bars; b++) bars.push(s.pattern); });
+  // note-value tables per pattern div: [duration_in_steps, type, dot, actual, normal]
+  const TYPES_BY_DIV = {
+    4: [[16, 'whole', 0], [12, 'half', 1], [8, 'half', 0], [6, 'quarter', 1], [4, 'quarter', 0], [3, 'eighth', 1], [2, 'eighth', 0], [1, '16th', 0]],
+    3: [[12, 'whole', 0], [9, 'half', 1], [6, 'half', 0], [3, 'quarter', 0], [2, 'quarter', 0, 3, 2], [1, 'eighth', 0, 3, 2]],
+    5: [[20, 'whole', 0], [15, 'half', 1], [10, 'half', 0], [5, 'quarter', 0], [2, 'eighth', 0, 5, 4], [1, '16th', 0, 5, 4]],
+    6: [[24, 'whole', 0], [18, 'half', 1], [12, 'half', 0], [9, 'quarter', 1], [6, 'quarter', 0], [3, 'eighth', 0], [2, 'eighth', 0, 3, 2], [1, '16th', 0, 3, 2]],
+    8: [[32, 'whole', 0], [24, 'half', 1], [16, 'half', 0], [12, 'quarter', 1], [8, 'quarter', 0], [6, 'eighth', 1], [4, 'eighth', 0], [3, '16th', 1], [2, '16th', 0], [1, '32nd', 0]],
+    12: [[48, 'whole', 0], [36, 'half', 1], [24, 'half', 0], [18, 'quarter', 1], [12, 'quarter', 0], [9, 'eighth', 1], [6, 'eighth', 0], [4, 'eighth', 0, 3, 2], [3, '16th', 0], [2, '16th', 0, 3, 2], [1, '32nd', 0, 3, 2]],
+  };
+  const bars = []; list.forEach(s => { const sb = s.bpm !== '' && s.bpm != null && !isNaN(+s.bpm) ? +s.bpm : bpm; for (let b = 0; b < +s.bars; b++) bars.push({pid: s.pattern, bpm: sb}); });
   let out = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0">\n  <work><work-title>${esc(title || 'Groovy song')}</work-title></work>\n  <identification><encoding><software>Groovy (DERPYBase)</software></encoding></identification>\n  <part-list>\n`;
   const gmOf = c => gmKey(R, c.sound);
   chans.forEach((c, i) => { out += c.kind === 'drum'
     ? `    <score-part id="P${i + 1}"><part-name>${esc(c.name)}</part-name><score-instrument id="P${i + 1}-I1"><instrument-name>${esc(c.name)}</instrument-name></score-instrument><midi-instrument id="P${i + 1}-I1"><midi-channel>10</midi-channel><midi-unpitched>${gmOf(c) + 1}</midi-unpitched></midi-instrument></score-part>\n`
     : `    <score-part id="P${i + 1}"><part-name>${esc(c.name)}</part-name></score-part>\n`; });
   out += '  </part-list>\n';
-  // a run of sixteenths written as tied note values that fit
-  const pieces = n => { const o = []; while (n > 0){ const t = TYPES.find(x => x[0] <= n); o.push(t); n -= t[0]; } return o; };
-  const noteXML = (c, pitch, len, chord, tieS, tieE, vel) => { let body = ''; const insRef = c.kind === 'drum' ? `<instrument id="P${chans.indexOf(c) + 1}-I1"/>` : '';
+  // a run of steps written as tied note values that fit the pattern's div
+  const pieces = (n, d) => { const T = TYPES_BY_DIV[d] || TYPES_BY_DIV[4], o = []; while (n > 0){ const t = T.find(x => x[0] <= n) || T[T.length - 1]; o.push(t); n -= t[0]; } return o; };
+  const tmXML = t => t[3] ? `<time-modification><actual-notes>${t[3]}</actual-notes><normal-notes>${t[4]}</normal-notes></time-modification>` : '';
+  const noteXML = (c, pitch, t, chord, tieS, tieE, vel) => { let body = ''; const insRef = c.kind === 'drum' ? `<instrument id="P${chans.indexOf(c) + 1}-I1"/>` : '';
     if (c.kind === 'drum'){ const d = DISP[gmOf(c)] || ['C', 5]; body = `<unpitched><display-step>${d[0]}</display-step><display-octave>${d[1]}</display-octave></unpitched>`; }
     else { const m = /^([A-G])(#|b)?(-?\d)$/.exec(pitch || c.root || 'C4') || /^([A-G])(#|b)?(-?\d)$/.exec('C4'); body = `<pitch><step>${m[1]}</step>${m[2] ? `<alter>${m[2] === '#' ? 1 : -1}</alter>` : ''}<octave>${m[3]}</octave></pitch>`; }
-    const t = TYPES.find(x => x[0] === len) || pieces(len)[0];
-    return `<note${vel != null ? ` dynamics="${Math.round(vel / .9 * 100)}"` : ''}>${chord ? '<chord/>' : ''}${body}<duration>${len}</duration>${tieE ? '<tie type="stop"/>' : ''}${tieS ? '<tie type="start"/>' : ''}${insRef}<voice>1</voice><type>${t[1]}</type>${t[2] ? '<dot/>' : ''}${tieS || tieE ? `<notations>${tieE ? '<tied type="stop"/>' : ''}${tieS ? '<tied type="start"/>' : ''}</notations>` : ''}</note>`; };
-  const rest = len => pieces(len).map(t => `<note><rest/><duration>${t[0]}</duration><voice>1</voice><type>${t[1]}</type>${t[2] ? '<dot/>' : ''}</note>`).join('');
+    return `<note${vel != null ? ` dynamics="${Math.round(vel / .9 * 100)}"` : ''}>${chord ? '<chord/>' : ''}${body}<duration>${t[0]}</duration>${tieE ? '<tie type="stop"/>' : ''}${tieS ? '<tie type="start"/>' : ''}${insRef}<voice>1</voice><type>${t[1]}</type>${t[2] ? '<dot/>' : ''}${tmXML(t)}${tieS || tieE ? `<notations>${tieE ? '<tied type="stop"/>' : ''}${tieS ? '<tied type="start"/>' : ''}</notations>` : ''}</note>`; };
+  const rest = (len, d) => pieces(len, d).map(t => `<note><rest/><duration>${t[0]}</duration><voice>1</voice><type>${t[1]}</type>${t[2] ? '<dot/>' : ''}${tmXML(t)}</note>`).join('');
   chans.forEach((c, ci) => {
-    out += `  <part id="P${ci + 1}">\n`; let lastSteps = 0;
-    bars.forEach((pid, bi) => {
-      const P = R.patterns.find(p => p.pattern === pid), n = +P.steps; let m = `    <measure number="${bi + 1}">`;
-      if (n !== lastSteps){ m += `<attributes><divisions>4</divisions>${bi === 0 ? '<key><fifths>0</fifths></key>' : ''}<time><beats>${n / 4}</beats><beat-type>4</beat-type></time>${bi === 0 ? (c.kind === 'drum' ? '<clef><sign>percussion</sign></clef>' : +((/(-?\d)$/.exec(c.root || 'C4') || [0, 4])[1]) < 3 ? '<clef><sign>F</sign><line>4</line></clef>' : '<clef><sign>G</sign><line>2</line></clef>') : ''}</attributes>`; lastSteps = n; }
-      if (bi === 0 && ci === 0) m += `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${Math.round(bpm)}</per-minute></metronome></direction-type><sound tempo="${Math.round(bpm)}"/></direction>`;
+    out += `  <part id="P${ci + 1}">\n`; let lastSteps = 0, lastDiv = 0, lastBpm = null;
+    bars.forEach((bar, bi) => {
+      const pid = bar.pid, P = R.patterns.find(p => p.pattern === pid), n = +P.steps, d = +P.div || 4; let m = `    <measure number="${bi + 1}">`;
+      if (n !== lastSteps || d !== lastDiv){ const beats = n % d === 0 ? n / d : n * 2 / d, btype = n % d === 0 ? 4 : 8;
+        m += `<attributes><divisions>${d}</divisions>${bi === 0 ? '<key><fifths>0</fifths></key>' : ''}<time><beats>${beats}</beats><beat-type>${btype}</beat-type></time>${bi === 0 ? (c.kind === 'drum' ? '<clef><sign>percussion</sign></clef>' : +((/(-?\d)$/.exec(c.root || 'C4') || [0, 4])[1]) < 3 ? '<clef><sign>F</sign><line>4</line></clef>' : '<clef><sign>G</sign><line>2</line></clef>') : ''}</attributes>`; lastSteps = n; lastDiv = d; }
+      if (ci === 0 && (bi === 0 || Math.abs(bar.bpm - lastBpm) > .01)){ m += `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${Math.round(bar.bpm)}</per-minute></metronome></direction-type><sound tempo="${Math.round(bar.bpm)}"/></direction>`; lastBpm = bar.bpm; }
       const ns = R.notes.filter(x => x.pattern === pid && x.channel === c.channel), on = [...new Set(ns.map(x => +x.step))].sort((a, b) => a - b);
       let at = 0;
-      on.forEach((s, k) => { if (s > at) m += rest(s - at); const here = ns.filter(x => +x.step === s), next = k + 1 < on.length ? on[k + 1] : n;
+      on.forEach((s, k) => { if (s > at) m += rest(s - at, d); const here = ns.filter(x => +x.step === s), next = k + 1 < on.length ? on[k + 1] : n;
         const len = Math.max(1, Math.min(next - s, Math.round(Math.min(...here.map(x => +x.gate || 1))) || 1));
-        const ps = pieces(len); let first = true;
+        const ps = pieces(len, d); let first = true;
         // the pitch that plays: the written pitch, the step's semitones and the channel's whole-semitone tune
         const tune = toneOf(c), eff = x => { const by = (+x.semi || 0) + Math.round(tune), w = midiOf(x.pitch) != null ? x.pitch : (c.root || 'C4');
           return by ? nameOf(Math.max(0, Math.min(127, (midiOf(w) != null ? midiOf(w) : 60) + by))) : w; };   // unchanged pitches keep their spelling
         here.forEach(x => { if ((+x.ratchet || 1) > 1) lost.ratchet++; if (x.chance !== undefined && x.chance !== '' && +x.chance < 1) lost.chance++; });
         if (c.kind !== 'drum' && tune !== Math.round(tune)) lost.tune++;
-        ps.forEach((t, pi) => { here.forEach((x, hi) => { m += noteXML(c, c.kind === 'drum' ? null : eff(x), t[0], hi > 0, pi < ps.length - 1, pi > 0, first ? +x.velocity : null); }); first = false; });
+        ps.forEach((t, pi) => { here.forEach((x, hi) => { m += noteXML(c, c.kind === 'drum' ? null : eff(x), t, hi > 0, pi < ps.length - 1, pi > 0, first ? +x.velocity : null); }); first = false; });
         at = s + len; });
-      if (at < n) m += rest(n - at);
+      if (at < n) m += rest(n - at, d);
       out += m + '</measure>\n';
     });
     out += '  </part>\n';

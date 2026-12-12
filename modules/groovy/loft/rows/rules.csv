@@ -24,10 +24,10 @@ notes,pattern,ref,patterns.pattern,a note needs a pattern that exists
 notes,channel,ref,channels.channel,a note needs a channel that exists
 notes,velocity,range,0.01|1,velocity runs from just above 0 to 1
 notes,semi,range,-12|12|whole,a step's pitch dial is whole semitones from -12 to 12
-notes,gate,range,0.1|16,gate runs from a tenth of a step to a whole bar
+notes,gate,range,0.1|48,gate runs from a tenth of a step to a whole bar
 notes,chance,range,0|1,chance runs from 0 to 1
 notes,ratchet,range,1|4|whole,a ratchet is 1 to 4 hits
-patterns,steps,in,8|12|16|24|32,a pattern has 8 12 16 24 or 32 steps
+patterns,steps,in,6|8|9|12|16|18|20|24|32|36|48,a pattern has 6 8 9 12 16 18 20 24 32 36 or 48 steps
 tracks,track,ref,channels.channel,a track plays a channel that exists
 tracks,group,ref,strips.strip,a track's group is a mixer strip
 clips,track,ref,tracks.track,a clip sits on a track that exists

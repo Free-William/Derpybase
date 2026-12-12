@@ -11,9 +11,9 @@ into Tableau or Power BI one of three ways, each with an honest receipt:
 | **2 · Every visualization** | All 26 of ours (8 charts, the 10 hybrids, the 8 flows), drawn in full. Charts the tool draws natively travel whole in the file. | The rest travel as a frozen picture (SVG) plus the nearest native sheet: it looks right, but it doesn't refresh, filter or answer clicks. |
 | **3 · Our suite, inside the tool** | Build in Studio; our plugin (PR 65) draws the real thing inside Tableau or Power BI, after the tool's own filters and row-level security. Flow clicks select members back in the host. | An admin step (the states extension for charts, the hybrids extension for hybrids and flows): a Tableau site safe list, or a Power BI organizational visual (org visuals don't export to PowerPoint or email subscriptions; Report Server is out). The plugin reads summary rows, so it refuses a box plot in words. |
 
-![Connect and gather](../../docs/images/bi-three-ways-connect.png)
-![Three lanes for a chart](../../docs/images/bi-three-ways-lanes.png)
-![Three lanes for a flow](../../docs/images/bi-three-ways-flow.png)
+![Connect and gather](../../docs/images/bi-three-ways-connect.gif)
+![Three lanes for a chart](../../docs/images/bi-three-ways-lanes.gif)
+![Three lanes for a flow](../../docs/images/bi-three-ways-flow.gif)
 
 ## Build it
 

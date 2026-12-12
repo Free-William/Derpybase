@@ -31,7 +31,7 @@ Replay steps through the kernel's own receipts in the order the loads were learn
 
 | The road, replayed from the gate's receipts | The gate: admitted, held, refused |
 |---|---|
-| ![Studio's road page: cards for intake, gate, store, two clocks, views and wiki with their counts; a replay of the gate's receipts in the order loads were learned, including one refused unit; and a comparison of where the semantic layer lives in BI tools and in DERPYBase](images/pipeline-replay.png) | ![Studio's gate page: every admission attempt with its numbered receipt, a Sankey from payer to kind of load to outcome, and the refused East Calder eligibility unit with its 99 reasons and its rollback](images/pipeline-gate.png) |
+|  |  |
 
 **2. Two clocks on anything that can change:** when it was true, and when we learned it. Pick a report cutoff, and the bars show what the store believed then.
 
@@ -43,7 +43,7 @@ Replay steps through the kernel's own receipts in the order the loads were learn
 
 The runout triangle below shows each service month filling in as later loads arrive. The page checks itself against the kernel's two-clock question at all three cutoffs. A report from back then stays as it was sent, and what changed afterwards sits beside it.
 
-![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](images/pipeline-two-clocks.png)
+![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](images/pipeline-two-clocks.gif)
 
 **3. Every hop is a row you can read.** One source row followed end to end:
 
@@ -61,7 +61,7 @@ The runout triangle below shows each service month filling in as later loads arr
 
 A link the rule can't decide is held, not guessed.
 
-![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](images/pipeline-lineage.png)
+![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](images/pipeline-lineage.gif)
 
 ## Where files arrive, and where holds get decided
 
@@ -148,8 +148,6 @@ Generate draft files from Studio for the version of Power BI or Tableau your tea
 
 Power BI’s held states matched too. One wrinkle remains: in one run, the Studio sample’s first refresh in Power BI stopped on a Calendar error and then worked on retry. Full native verification still needs audience filtering, interactions and edits coming back as proposals.
 
-![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](images/semantic-bi-roundtrip.png)
-
 **The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its month-by-month Sankey with each tool's own parts, with no custom visual or extension:
 
 - **Power BI:** one DAX measure draws the whole picture as an SVG image from the live model. Click a month in the chart beside it to move. The values are live, but the months and nodes are fixed when you export.
@@ -171,7 +169,7 @@ Campaign Studio applies the same pattern to an invented tabletop campaign, The S
 
 - **Rules:** rules text comes from SRD 5.2.1 rows, credited.
 
-![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](images/campaign-gm-lens.png)
+![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](images/campaign-gm-lens.gif)
 
 *Rules text in the campaign example: this work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The campaign, characters and links are invented. The code is in [`semantic-layer/campaign/`](../semantic-layer/campaign/README.md).*
 

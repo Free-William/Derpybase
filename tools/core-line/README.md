@@ -2,7 +2,7 @@
 
 What needs only the rows and the spec is **core**. What reaches an outside tool, account or heavy runtime is an **adapter** module. **Packs** are rows, rules and pages on the core. **Workshop** tools are the team's own and never installed. The clauses are in [the candidate spec text](../../spec/candidate-core-and-modules.md); this folder checks them.
 
-![The core line, drawn from these rows](../../docs/images/core-line-map.png)
+![The map builds up: the core in the middle, packs on the left, adapters on the right, Studio as the workbench over all of it, then the red arrows that point the wrong way today, and the known crossings, each with its fix.](../../docs/images/core-line.gif)
 
 | File | What it is |
 |---|---|

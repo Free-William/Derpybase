@@ -14,7 +14,7 @@
 | [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Studio, with a new **Power BI · Tableau** tab: compatibility meters, downloads, expected results, and an import X-ray, including a picker that X-rays your own .bim, .tmdl, .tds or .twb in the browser (nothing is uploaded) and downloads its terms as proposed dictionary rows. |
 | [`images/semantic-bi-roundtrip.png`](images/semantic-bi-roundtrip.png) | A screenshot of that tab. |
 
-![The Power BI · Tableau tab](images/semantic-bi-roundtrip.png)
+![Picking Power BI or Tableau shows which of Studio's cues are kept, which change (with their replacement written underneath) and which are lost. Taken in the Studio default work style with the adaptive layer on: the Tools tab sits at the right edge, and the For this task strip appears when a rule fits what is on the shelves.](images/flex-motion-what-survives.gif)
 
 ---
 

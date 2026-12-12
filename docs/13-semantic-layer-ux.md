@@ -31,7 +31,7 @@
 
 **Blind-build note.** The field context in this draft (the "what breaks" lines especially) was written **after** its author opened `data/stage-a/planted/planted_cases.csv`. So this dictionary isn't blind, and nobody should use it to anchor a flagship build before the answer key is published.
 
-![Raising the bar](images/semantic-raising-the-bar.png)
+![The same Build session runs at once in six work styles: Studio as it ships, Storybook, Pilot, Pasta, Workshop and Bonkers. Each adds Age band, adds Claims and takes one step back, using the pieces its room grows: a codex, a dealt card, an action bar's Undo slot, a drawer's story line.](images/studio-rooms.gif)
 
 ---
 

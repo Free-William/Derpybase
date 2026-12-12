@@ -14,7 +14,7 @@ Every starter here is a small, self-contained way into DERPYBase. Each has:
 
 Every prompt carries seven **working rules**, a short form of the spec's eight core rules (spec section 2, summarised in [`DERPYBASE-IN-BRIEF.md`](../DERPYBASE-IN-BRIEF.md)), so your AI doesn't have to read the whole spec first. It helps if it does.
 
-![Doorways into one store](../docs/images/doorways.svg)
+![Built in Studio, then presented full screen: one line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.](../docs/images/studio-many-worlds.gif)
 
 | Starter | For | The one refusal | Level (spec 17 tier) |
 |---|---|---|---|

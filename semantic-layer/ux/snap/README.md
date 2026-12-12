@@ -4,8 +4,6 @@ DERPYBase Studio's Build tab used to have three Tableau-style shelves. Will aske
 
 ![Snap pieces: a piece that fits snaps in, one that doesn't is refused with the fix, then the sentence snaps back together from empty](../../../docs/images/studio-snap.gif)
 
-![Before and after](../../../docs/images/studio-snap-before-after.png)
-
 ## The idea: the shape of a piece is drawn from the model
 
 The shelves read as one sentence: **Show** *measures* **by** *dimensions* **only** *filters* **as** *chart*.

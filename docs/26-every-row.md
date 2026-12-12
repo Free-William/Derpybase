@@ -21,9 +21,9 @@ The **Every row** tab draws all 22,203 values staged from the payers' files, one
 | **Load by load** | admission unit | 27 units in the order they were learned, coloured by outcome |
 | **Layers** | semantic layer | Finance and Care over the same rows, coloured by what each row is about |
 
-![The gate preset: one mark per staged value, held values hollow](images/rows-gate.png)
+![The gate preset: one mark per staged value, held values hollow](images/rows-gate.gif)
 
-![Two clocks: the runout triangle made of the rows themselves](images/rows-clocks.png)
+![Two clocks: the runout triangle made of the rows themselves](images/rows-clocks.gif)
 
 Any column can be the grouping, a second grouping (a grid of small waffles), or the colour. Switching moves the same marks with a staggered transition, so a viewer can watch a group of rows land somewhere else.
 

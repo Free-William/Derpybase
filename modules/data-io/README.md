@@ -4,7 +4,7 @@
 
 **Status:** DRAFT, proposed. Written and run by a Claude session on 2026-12-03 in a Claude Code cloud container, not the team's sandbox. 65 tests pass there against a live PostgreSQL 16 server, and 68 of 68 deliberate breaks fail the suite (`mutate.py`). Snowflake, BigQuery, Databricks and the other warehouse destinations go through the same dlt code path as the tested Postgres and DuckDB destinations, but haven't been run against those services.
 
-![The whole road: five sources in, one gate, nine targets out, each read back](../../docs/images/data-io-road.png)
+![Five sources come in through one gate and nine targets go out, each read back and checked. The pharmacy feed is shown as of delivery 1 and now, with its held cells, and the licences view says how close each wrapped tool may sit.](../../docs/images/data-in-and-out.gif)
 
 Open [`io.html`](io.html): hover a source to see which entity kinds it fed, flip the pharmacy feed between "as of delivery 1" and "now", and open **Licences** for the registry. Every number on the page comes from one run of [`demo.py`](demo.py).
 

@@ -4,7 +4,7 @@
 
 The Habitat is a Drive folder of numbered posts, with conventions that one session keeps by hand. The switchboard puts the same things into a DERPYBase store instead: messages, work items, claims, results, checks, heartbeats, memories, time and each community's Self. Each box keeps its own store, and the boxes merge by swapping rows.
 
-![The switchboard after a demo night: the village, the gang, both boxes and the bus](../../docs/images/switchboard-overview.png)
+![A night of the team's messages replays over the village: five homes and the square, with each member standing where its work is and saying what it last said.](../../docs/images/switchboard.gif)
 
 ## How it works, in five rules
 

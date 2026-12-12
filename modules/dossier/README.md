@@ -6,7 +6,7 @@ A dossier is one place for everything you'd tell an employer, a collaborator or 
 
 It's built the way the [apps made of rows](../../apps/rowapp/README.md) are: the app is [a pack of CSV files](pack/) drawn by the shared engine, and [`dossier.py`](dossier.py) is the small part that isn't rows.
 
-![Where applications went: a flow read from the status history](../../docs/images/dossier-flow.png)
+![A job hunt replays on the "what we knew on" clock: a Sankey of where applications went grows from the store's status history, then the skills map, a resume tailored to one posting, and a blueprint for an app of your own.](../../docs/images/dossier.gif)
 
 ## What you get
 
@@ -19,8 +19,7 @@ It's built the way the [apps made of rows](../../apps/rowapp/README.md) are: the
 | **Your timeline** | Education, jobs, projects and interests on one line of years, from the dates the facts were true. |
 | **Build your own** | The top tier. Describe an idea by what it's made of (stages, dates, amounts, links, sources that disagree, suggestions, history). The blueprint shows the closest things already built on DERPYBase, and one command writes a small working app of your own with exactly those parts. |
 
-![Your timeline](../../docs/images/dossier-life.png)
-![A resume written for one posting](../../docs/images/dossier-resume.png)
+![A resume written for one posting](../../docs/images/dossier-resume.gif)
 
 ## Run it
 

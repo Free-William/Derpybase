@@ -6,7 +6,7 @@
 
 Open [`two-tools.html`](two-tools.html): Tableau's data pane (T1) on the left, Power BI's field list (P1, read back from the TMDL written) on the right, both published from the same `metadata.csv`. Hover a field on either side and it lights up on the other, with its rows in the middle; the check numbers the database computed for each tool sit side by side. `python make_page.py --pg URL` rebuilds it from a fresh run.
 
-![Tableau's data pane and Power BI's field list from one metadata.csv, the rows behind a field between them](../../docs/images/bi-two-tools-same-rows.png)
+![Tableau's data pane and Power BI's field list from one metadata.csv, the rows behind a field between them](../../docs/images/bi-two-tools-same-rows.gif)
 
 ## The pipeline
 

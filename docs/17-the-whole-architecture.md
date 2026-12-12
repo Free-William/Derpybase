@@ -48,8 +48,6 @@ Eight steps, 36 seconds, looping. Each step has a short plain-words caption at t
 - **Phones** get a vertical hourglass: files at the top, people at the bottom.
 - `?t=12` opens paused at a moment; `?rec=1` hides the controls for recording.
 
-![The last step: the outline traces itself](images/architecture-hourglass-shape.png)
-
 ## How it's built
 
 [`architecture_bridge.py`](../semantic-layer/ux/architecture_bridge.py) reads `pipeline.json`, Studio's embedded model in `studio.html` and `LAYER_IDS` in `app.html`, and writes the counts into `architecture_app.html` to make `architecture.html`. The template types no count of its own. The picture is plain canvas drawing, positioned along one flow axis so the same code draws landscape and portrait. The particles are seeded, so the page can draw any moment exactly; that's how the GIF is recorded frame by frame (`record/record_architecture.js`, then `record/architecture_to_gif.sh`).

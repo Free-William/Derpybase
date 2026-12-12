@@ -29,6 +29,7 @@
       "sh",
       "{res}/setup/install.sh",
       "--yes",
+      "--core",
       "--no-open"
     ],
     "windows": [
@@ -39,9 +40,10 @@
       "-File",
       "{res}/setup/install.ps1",
       "-Yes",
+      "-Core",
       "-NoOpen"
     ],
-    "wait_seconds": 900
+    "wait_seconds": 1800
   },
   "links": {
     "home": "window",

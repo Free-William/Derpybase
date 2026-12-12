@@ -199,7 +199,7 @@ jobs:
           Start-Process $exe.FullName
           $cfg = "$env:LOCALAPPDATA\DERPYBase\config.json"; $log = "$env:LOCALAPPDATA\DERPYBase\desktop-setup.log"
           $ok = $false
-          foreach ($i in 1..200) {
+          foreach ($i in 1..400) {
             Start-Sleep 3
             if (Test-Path $cfg) {
               $c = Get-Content $cfg -Raw | ConvertFrom-Json

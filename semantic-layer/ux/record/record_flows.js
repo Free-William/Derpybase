@@ -25,7 +25,7 @@ const {open} = require('./capture');
   await cap.click('.fl-canvas rect[data-node="ed"]'); await cap.wait(2200);
   // at rest after the node edit, the adaptive strip brings Reset nodes and Node rows up from the bottom of the page
   await cap.move(1180, 300, 600); await cap.wait(2600);
-  await p.evaluate(() => { const s = document.getElementById('adstrip'); s && s.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }); await cap.wait(1400);
+  // the strip sits in reach on its own (sticky since PR 153), so the pointer goes straight to it
   const r = await p.$('#adstrip [data-adcopy="flreset"]'); if (r){ await cap.glide(r, {scroll: false}); await cap.wait(1600); }
   await cap.stop(2400);
   if (cap.errs.length) console.log('page errors:', cap.errs);

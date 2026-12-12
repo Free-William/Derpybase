@@ -60,7 +60,7 @@ Read more: [Groovy: a music studio made of rows](../../modules/groovy/loft/READM
 
 Two teams each count 3 active customers and mean different people. The decision card, the crosstab and the drill into the rule behind a cell are pieces, built on the starter's own five rows.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Storyteller work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -72,7 +72,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Six starters and the healthcare flagship put very different things into one row shape, and each keeps a refusal of its own. On the bench the world, how far to go, the shape and which statuses to keep are pieces of one sentence.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Presenter work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -84,7 +84,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Eleven starters each give a small sample, a first result you can make yourself, and one refusal: a tempting shortcut that would give the wrong answer, such as merging two guests by name alone.
 
-Built with: Built in Studio's hybrids bench from a sentence, shown in its Present view..
+Built with: Built in Studio's Hybrids tab from a sentence, in the Learner work style, shown in its Present view..
 
 Read more: [Starters: pick a doorway, or invent one](../../starters/README.md) · added 2026-12-02
 

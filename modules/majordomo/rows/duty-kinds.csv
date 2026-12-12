@@ -1,0 +1,5 @@
+task_class,grace_s,retries,ack_s,cooldown_s,local_only,why
+coordination,900,2,900,1800,no,"The coordinating role itself (A I). Missed polls happen; three checks of grace before calling it lost."
+review,600,1,900,1200,no,"A review job."
+witness-chore,300,0,1200,60,yes,"The witness test's harmless multi-step chore: short timers so the end-to-end run fits in about an hour, local-only so it skips straight to local routes. ack_s 1200: two checks plus an agent's start-up (DERPY witness 12-11 showed 600 is too tight)."
+chore,600,1,900,900,no,"Default for other jobs."

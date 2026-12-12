@@ -2,7 +2,7 @@ $ (cd semantic-layer/ux && node dock/mutations.js)
 # exit 0
 caught   the drop zones lose their strips · the drop zones are thin strips: Show, then by, then only · as · with side by side {"dir":"row","row":["row","r
 caught   the drop zones stick even when they would take most of the frame · known-bad: in a short window the zones would take most of the frame, so they scroll with the page instead {"st
-caught   the drop zones never stick · the drop zones stay in view while the chart scrolls under them {"stick":false,"top":36,"ct":76,"share":0.16558
+caught   the drop zones never stick · the drop zones stay in view while the chart scrolls under them {"stick":false,"top":53,"ct":75,"share":0.16540
 caught   the panel width is not saved · dragging the grip widens the Data panel, and the width is saved {"w1":{"w":410,"saved":null,"col":"410px"},"l0
 caught   the grip ignores the arrow keys · arrow keys on the grip resize it too 
 caught   Ctrl+B does nothing · Ctrl+B tucks the Data panel into a 40 px rail and the page takes the room {"t1":{"tucked":false,"col":"310px",
@@ -13,8 +13,8 @@ caught   folder headings scroll away · folder headings stick while their object
 caught   the hover card stays on top of a menu · opening a menu puts the hover card away 
 caught   Esc does not give focus back · Esc closes the menu and gives focus back to the field 
 caught   a text box loses the browser's own menu · a list or text box inside the chart keeps the browser's own menu {"prevented":true,"open":true}
-caught   a menu at the corner runs off screen · a menu opened at the window corner stays on screen {"r":1635,"b":1050.5625,"W":1440,"H":1000}
-caught   a keyboard menu opens where the pointer last was · …placed under the field, not at the window corner {"mt":296,"ob":308.53125,"ml":154,"ol":0}
+caught   a menu at the corner runs off screen · a menu opened at the window corner stays on screen {"r":1635,"b":1032.375,"W":1440,"H":1000}
+caught   a keyboard menu opens where the pointer last was · …placed under the field, not at the window corner {"mt":296,"ob":307.921875,"ml":154,"ol":0}
 caught   Move earlier moves nothing · "Move earlier" swaps it with the piece before it {"before":["payer","month","age_band"],"after":["payer","mont
 caught   Add puts the field on the wrong shelf · right-click on a field opens its menu, focus on the first item {"open":true,"items":["Add to Show","Open its f
 caught   the menu lets the arrow keys fall through · arrow keys move through the menu 

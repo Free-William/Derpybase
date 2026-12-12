@@ -1,0 +1,4 @@
+held rules 0.625 2343
+held model 0.84 2343
+heronwood rules 12 / 24
+heronwood model 15 / 24

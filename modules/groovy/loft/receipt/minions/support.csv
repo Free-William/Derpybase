@@ -1,0 +1,5 @@
+level,state,recipe,what_the_model_gets
+full,full,0,"The harness and every table of the studio as CSV, as Claude got it in the talk run"
+slim,slim,0,"The harness and the studio, with the fixed rule and finding tables left out and the notes summed up per loop"
+slim+recipe,slim,1,"Slim, plus one accepted answer to the most similar ask from Groovy's other runs (the first script, house, techno, dense), found by the recipe savant"
+full+recipe,full,1,"Full, plus the recipe savant's nearest accepted answer"

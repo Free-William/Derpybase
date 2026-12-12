@@ -28,11 +28,14 @@
   derpy agents --install [APP]            add an agent's command line with its maker's installer (claude, codex, antigravity)
   derpy sandbox [--net] IMAGE [CMD]           run CMD in a throwaway container with only the workspace mounted
   derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
+  derpy majordomo [status]   recovery: which duty is covered by whom (owner: appoint/pause/resume/reconcile)
+  derpy majordomo witness [--check]   the end-to-end recovery witness on a disposable duty
   derpy voices [on|off]      the five communities' voices: which computer they speak from, and each one's model
   derpy voices --pull        download (with Ollama) the models this computer's voices would use; big downloads
   derpy voices --try COMMUNITY DUTY   one voice's duty now on the latest messages, printed with its seconds, not posted
   derpy voices --ps          what Ollama holds in memory, and the voices' last log lines
   derpy voices --box NAME    speak from that computer instead of the one with the most memory (--box auto undoes)
+  derpy ai                   which AI can plan your Studio dashboards: local models found running, and the rest
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
@@ -58,6 +61,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+import urllib.request
 import webbrowser
 from pathlib import Path
 
@@ -780,9 +784,76 @@ def network_checks(timeout=6, reach=None):
                         "fix": "" if good else "let this computer reach https://%s (firewall, proxy or VPN), or ask "
                                                "whoever runs the network" % r["host"]})
     return out
+# Bring your own AI: the choices are Studio's own rows (semantic-layer/ux/byom/providers.csv). derpy only looks for
+# local servers on this computer (GET /models on loopback); it never calls a cloud model and never holds a key.
+AI_ROWS = REPO / "semantic-layer" / "ux" / "byom" / "providers.csv"
 
 
-def doctor_checks():
+def ai_rows():
+    if not AI_ROWS.is_file():
+        return []
+    with AI_ROWS.open(newline="", encoding="utf-8") as f:
+        return sorted(csv.DictReader(f), key=lambda r: int(r["order"] or 99))
+
+
+def ai_chatty(model_id):
+    """False for embedding and other models that can't write a plan (Studio's byom/not_chat.csv)."""
+    path = AI_ROWS.parent / "not_chat.csv"
+    if not path.is_file():
+        return True
+    with path.open(newline="", encoding="utf-8") as f:
+        return not any(r["pattern"].lower() in str(model_id).lower() for r in csv.DictReader(f))
+
+
+def ai_probe(row, timeout=1.0):
+    """The chat models a local server lists ([] if it has none), or None when nothing answers. Loopback only."""
+    url = (row.get("base_url") or "").rstrip("/")
+    host = urllib.parse.urlsplit(url).hostname
+    if not url or host not in ("localhost", "127.0.0.1", "::1"):
+        return None
+    try:
+        with urllib.request.urlopen(url + "/models", timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8") or "{}")
+        return [m.get("id", "?") for m in data.get("data", []) if ai_chatty(m.get("id", ""))]
+    except (OSError, ValueError):
+        return None
+
+
+def ai_local():
+    return [(r, ai_probe(r)) for r in ai_rows() if r["kind"] in ("local", "builtin") and r["base_url"] and r["status"] == "ready"]
+
+
+def ai_report():
+    rows = ai_rows()
+    if not rows:
+        say("This copy has no AI choices yet: derpy update")
+        return 1
+    say("Studio's ask box can plan dashboards with the built-in rules (always there), or with an AI you choose.")
+    say("Pick it beside the ask box in Studio. Pages Home serves are on 127.0.0.1, which local servers allow as is.\n")
+    say("On this computer:")
+    for r, models in ai_local():
+        if models is not None:
+            ok("%-38s running at %s%s" % (r["name"], r["base_url"], (": " + ", ".join(models[:6])) if models else ""))
+            if r["kind"] == "local" and not models:
+                note("    → it has no chat model yet (embedding models can't plan): ollama pull %s" % (r["model"] or "a chat model"))
+            elif r["model"] and models and r["model"] not in models:
+                note("    → %s isn't installed; Studio will use the closest one it has: pick it in Studio's Model box" % r["model"])
+        else:
+            say("  {y}○{x} %-38s not running%s" % (r["name"], (" (" + r["get_it"] + ")") if r["get_it"] else ""))
+            if r["kind"] == "builtin" and r.get("origin_note"):
+                note("    → " + r["origin_note"])     # the row says how to start it (core line: no module path here)
+    say("\nIn the cloud, with your own key (typed into Studio, kept in your browser, sent only to that provider):")
+    for r in rows:
+        if r["kind"] == "cloud":
+            say("  · %-38s %s" % (r["name"], r["get_it"]))
+    note("\nHow to set up each one: docs/32-bring-your-own-ai.md")
+    return 0
+
+
+def doctor_checks(probe_ai=True):
+    """probe_ai=False for Home's /api/status: probing loopback AI servers from inside Home's own request took past
+    derpy start's 1.5 s answer check on Windows (a refused port costs about a second there each, and Savant's row
+    names Home's own port 8765), so Home never looked started. derpy doctor and derpy ai still probe."""
     cfg = load_config()
     checks = []
 
@@ -804,6 +875,11 @@ def doctor_checks():
     if cfg.get("postgres"):
         add("Postgres server", pg_running(cfg), "127.0.0.1:%d" % cfg["postgres"]["port"], "derpy postgres start")
     add("Pieces", bool(tools()), ", ".join(t["key"] for t in tools()))
+    if not probe_ai:
+        return checks
+    found = [r["name"].split(" (")[0] for r, m in ai_local() if m is not None]
+    add("Local AI", bool(found), ("running: " + ", ".join(found)) if found else "none running (optional: Studio uses its built-in rules)",
+        "derpy ai shows the choices")
     return checks
 
 
@@ -971,7 +1047,7 @@ def status():
             demos[name] = [p.relative_to(d).as_posix() for p in sorted(d.rglob("*")) if p.is_file()][:60]
     return {"version": VERSION, "ref": cfg.get("ref"), "commit": cfg.get("commit"), "work": str(WORK),
             "home": str(HOME), "user": getpass.getuser(), "tools": tools(), "plans": plans[:6], "exports": exports,
-            "demos": demos, "store": store_exists(), "doctor": doctor_checks(),
+            "demos": demos, "store": store_exists(), "doctor": doctor_checks(probe_ai=False),
             "postgres": {"installed": pg_bin_dir() is not None, "running": pg_running(cfg),
                          "port": (cfg.get("postgres") or {}).get("port"),
                          "external": bool(os.environ.get("DERPY_PG_URL"))},
@@ -1823,6 +1899,8 @@ def link_cli(cmd, argv):
         return 0
     if cmd == "voices":
         return voices_cli(link, cfg, argv)
+    if cmd == "majordomo":
+        return majordomo_cli(link, cfg, argv)
     if cmd == "disconnect":
         link.unschedule()
         for k in ("link_path", "link_writer"):
@@ -1830,6 +1908,79 @@ def link_cli(cmd, argv):
         save_config(cfg)
         ok("this computer no longer keeps in step; the link folder and its history stay where they are")
         return 0
+
+
+OWNER_EVENTS = ("appoint", "pause", "resume", "reconcile", "keep_cover", "reassign")
+
+
+def majordomo_cli(link, cfg, argv):
+    """derpy majordomo: the installed recovery route (modules/majordomo). Owner commands run only here, on the box
+    itself (rows/routes.csv); agents send worker commands with --from or through WORK/majordomo-inbox/."""
+    import time as _t
+    if argv[:1] == ["witness"]:
+        say(link.majordomo_witness(cfg, HOME, WORK, check="--check" in argv))
+        return 0
+    if argv[:1] == ["tick"]:
+        say(json.dumps(link.majordomo_tick(cfg, HOME, WORK), indent=1, default=str))
+        return 0
+    M, md = link.majordomo_open(cfg, HOME)
+    try:
+        if not argv or argv[0] == "status":
+            for d in md.duties():
+                say("  {o}%-24s{x} %-9s lead %-12s holder %-12s gen %d cp %d" % (
+                    d["duty"], d["state"], d["lead"], d["holder"] or "-", d["gen"], d["cp"]))
+                say("  {d}%s{x}" % md.display(d))
+            if not md.duties():
+                note("no Majordomo duties on this computer: derpy majordomo appoint DUTY LEAD [--class review]")
+            age = md.supervision_age()
+            if age is not None and age > 900:
+                note("the monitor last ran %d minutes ago: is the five-minute check running?" % (age // 60))
+            return 0
+        sender, cmd_id, kw = "owner", None, {}
+        args, it = [], iter(argv)
+        for a in it:
+            if a in ("--from", "--id", "--class", "--brief"):
+                v = next(it, "")
+                if a == "--from":
+                    sender = v
+                elif a == "--id":
+                    cmd_id = v
+                else:
+                    kw[{"--class": "task_class", "--brief": "brief"}[a]] = v
+            else:
+                args.append(a)
+        if len(args) < 2:
+            raise SystemExit("derpy majordomo [--from APP] [--id ID] EVENT DUTY [LEAD | key=value ...]  "
+                             "(events: modules/majordomo/rows/transitions.csv)")
+        ev, duty, rest = args[0], args[1], args[2:]
+        for r in rest:
+            if "=" in r:
+                k, v = r.split("=", 1)
+                kw[k] = v
+            elif ev in ("appoint", "reassign"):
+                kw["lead"] = r
+            elif ev == "reconcile" and r in ("happened", "not_happened"):
+                kw["happened"] = r
+            elif ev == "reconcile":
+                kw["evidence_sha256"] = r
+        role = "owner" if sender == "owner" else "worker"
+        if role == "owner" and ev not in OWNER_EVENTS:
+            raise SystemExit("%s is an agent's command: add --from APP" % ev)
+        if role == "worker" and ev in OWNER_EVENTS:
+            raise SystemExit("%s is the person's command (team rule T10): run it without --from" % ev)
+        d = md.duty(duty)
+        if role == "worker" and d and "ticket" not in kw:
+            kw["ticket"] = str(d["gen"])
+        cmd = dict(kw, sender=sender, duty=duty, event=ev, cmd_id=cmd_id or "%s-%s-%d" % (sender, ev, _t.time_ns()))
+        try:
+            r = md.apply(cmd, role)
+        except M.Refused as e:
+            raise SystemExit("refused: %s" % e.code)
+        ok("%s %s: %s%s" % (ev, duty, r["outcome"], " (retry: original receipt)" if r.get("duplicate") else ""))
+        say("  {d}%s{x}" % r["notice"])
+        return 0
+    finally:
+        md.close()
 
 
 def voices_cli(link, cfg, argv):
@@ -1959,7 +2110,7 @@ def main(argv=None):
         return publish_cli(argv)
     if cmd == "stop":
         return stop_background()
-    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices"):
+    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):
         return link_cli(cmd, argv)
     if cmd == "setup":
         setup()
@@ -2074,10 +2225,12 @@ def main(argv=None):
         ok_, text = dossier(*(argv or ["help"]), check=False)
         print(text)
         return 0 if ok_ else 1
+    if cmd == "ai":
+        return ai_report()
     if cmd == "doctor":
         say(TIGER)
         worst = 0
-        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server")
+        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server", "Local AI")
         for c in doctor_checks() + network_checks():
             if c["ok"]:
                 ok("%-16s %s" % (c["name"], c["detail"]))

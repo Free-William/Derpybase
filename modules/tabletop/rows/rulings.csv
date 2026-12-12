@@ -1,0 +1,5 @@
+campaign,ruling,question,ruling_text,rule_ref,house,by,rogers
+po01,R1,How do actions resolve?,"As written: an action roll with position (controlled, risky, desperate) and effect (limited, standard, great). Stress 9, trauma 4.",fitd:action-roll,no,claude,ok
+po01,R2,What does a PASS cost?,"Nothing. A character who passes keeps their place, their claims and their friends, and the turn resolves without them.",,yes,claude,ok
+po01,R3,Where does displaced rain go?,"Rain in this world is moved, never removed. Whatever a patch of sunshine keeps dry, somewhere else in the building gets the water. The GM says where, in the result.",,yes,claude,ok
+po01,R4,Who rules on the sunshine claims?,"The Clerk of Weather rules after turn 1 plans are in, on the criteria printed in the gazette. The owner does not decide it in advance.",,yes,claude,ok

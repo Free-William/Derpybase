@@ -1,0 +1,21 @@
+b01 OK   pass  | retelling
+b02 MISS pass  | rounded number not in rows
+b03 OK   fail name dim_member | dim_member is not in this subject's rows
+b04 OK   pass  | retelling
+b05 OK   fail value word measure (rows say role fk) | wrong role word
+b06 OK   pass  | retelling
+b07 OK   fail number 36 | invented count
+b08 OK   pass  | retelling
+b09 MISS pass  | summarize not in rows (count)
+b10 OK   pass  | 'two or more' from table_points_at_2plus
+b11 OK   fail value word average (rows say summarize sum); value word count (rows say summarize sum) | average vs sum
+b12 OK   pass  | retelling
+b13 OK   pass  | 'one' and 'per row' are not claims the rows hold but read fine
+b14 OK   fail number 0; number 14 | invented range
+b15 OK   pass  | retelling
+b16 MISS pass  | 100% match is not what cont>=.5 says, but 1.00 confidence makes it pass (relation blind spot)
+b17 OK   fail name dim_calendar | wrong table
+b18 OK   pass  | retelling
+b19 MISS pass  | thousands is a claim the rows don't make
+b20 OK   fail value word spike (rows say hunch scale) | spike vs scale
+16/20

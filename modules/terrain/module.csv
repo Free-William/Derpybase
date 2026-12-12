@@ -1,0 +1,17 @@
+key,value
+id,terrain
+version,0.1.0
+kind,pack
+title,Terrain
+for,"Explore a tree of human-like next asks a few levels ahead, with sealed forecasts, so late enhancements and quirks turn up before a person hits them"
+needs,
+python,
+depends,groovy
+core_contract,merge-5
+licence,Apache-2.0
+panel,views/terrain.html|Terrain|preview
+command,python modules/terrain/terrain.py build
+tests,python -m unittest modules/terrain/test_terrain.py
+status_design,proposed
+status_source,first pass
+status_run,"Groovy and Studio dashboard trees, 72 nodes from six writers (Claude, Antigravity, Codex trimming qwen2.5:3b and granite3.3:8b, granite3.3:8b, phi4:14b); 31 walked by fresh blind answerers through each target's own gate; 70 finds (42 late); 13 crossing ideas judged"

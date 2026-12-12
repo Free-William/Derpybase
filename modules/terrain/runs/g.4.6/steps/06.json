@@ -1,0 +1,819 @@
+{
+ "n": 6,
+ "title": "Thunderstorm rolling into the drop",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "channels": 1,
+  "patterns": 3,
+  "notes": 11,
+  "automation": 12,
+  "clips": 3,
+  "inserts": 1,
+  "instruments": 1,
+  "params": 34,
+  "partials": 6,
+  "routes": 2,
+  "samples": 2,
+  "strips": 1,
+  "tracks": 1,
+  "zones": 2
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "channels",
+    "row": {
+     "channel": "thunder",
+     "name": "Thunder",
+     "kind": "bass",
+     "sound": "",
+     "color": "#5a6b8c",
+     "poly": "0",
+     "root": "A1",
+     "low": "C1",
+     "high": "C3",
+     "order": "10",
+     "swing": "0"
+    }
+   },
+   {
+    "table": "samples",
+    "row": {
+     "sample": "rumble",
+     "name": "Distant rumble",
+     "seconds": "6",
+     "root": "A1",
+     "about": "Low noise and a deep hum that swell in slowly and fade over seconds"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "rumble",
+     "partial": "r1",
+     "kind": "noise",
+     "ratio": "1",
+     "amp": "0.9",
+     "decay": "3",
+     "attack": "0.8"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "rumble",
+     "partial": "r2",
+     "kind": "sine",
+     "ratio": "1",
+     "amp": "0.7",
+     "decay": "3.5",
+     "attack": "1"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "rumble",
+     "partial": "r3",
+     "kind": "noise",
+     "ratio": "3",
+     "amp": "0.5",
+     "decay": "2",
+     "attack": "1.2"
+    }
+   },
+   {
+    "table": "samples",
+    "row": {
+     "sample": "crack",
+     "name": "Thunder crack",
+     "seconds": "1.5",
+     "root": "C3",
+     "about": "A sharp burst of noise with a thud under it"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "crack",
+     "partial": "c1",
+     "kind": "noise",
+     "ratio": "6",
+     "amp": "1",
+     "decay": "0.25",
+     "attack": "0.0005"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "crack",
+     "partial": "c2",
+     "kind": "noise",
+     "ratio": "1",
+     "amp": "0.8",
+     "decay": "0.9",
+     "attack": "0.001"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "crack",
+     "partial": "c3",
+     "kind": "sine",
+     "ratio": "0.5",
+     "amp": "0.6",
+     "decay": "0.4",
+     "attack": "0.001"
+    }
+   },
+   {
+    "table": "instruments",
+    "row": {
+     "instrument": "thunder",
+     "name": "Thunder",
+     "kind": "sampler",
+     "channel": "thunder"
+    }
+   },
+   {
+    "table": "zones",
+    "row": {
+     "instrument": "thunder",
+     "zone": "z1",
+     "sample": "rumble",
+     "low": "C1",
+     "high": "B2",
+     "start": "0",
+     "end": "1",
+     "gain": "1"
+    }
+   },
+   {
+    "table": "zones",
+    "row": {
+     "instrument": "thunder",
+     "zone": "z2",
+     "sample": "crack",
+     "low": "C3",
+     "high": "C3",
+     "start": "0",
+     "end": "1",
+     "gain": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "transpose",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "tune",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "p_a",
+     "value": "0.001"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "p_d",
+     "value": "0.01"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "p_s",
+     "value": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "p_r",
+     "value": "0.01"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "p_env",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "p_lfo",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_type",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "cutoff",
+     "value": "16000"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "res",
+     "value": "0.5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_a",
+     "value": "0.001"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_d",
+     "value": "0.01"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_s",
+     "value": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_r",
+     "value": "0.1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_env",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_vel",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_lfo",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "f_key",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "drive",
+     "value": "0.2"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "gain",
+     "value": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "a_a",
+     "value": "0.001"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "a_d",
+     "value": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "a_s",
+     "value": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "a_r",
+     "value": "2"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "a_vel",
+     "value": "0.5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "a_lfo",
+     "value": "0.25"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "l_wave",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "l_rate",
+     "value": "0.3"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "l_delay",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder",
+     "param": "voices",
+     "value": "4"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "thunder",
+     "name": "Thunder",
+     "kind": "channel",
+     "color": "#5a6b8c",
+     "order": "13",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "thunder",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "thunder",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.6"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "thunder",
+     "slot": "1",
+     "unit": "filter",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder#1",
+     "param": "type",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder#1",
+     "param": "cutoff",
+     "value": "400"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "thunder#1",
+     "param": "res",
+     "value": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "thunder",
+     "group": "master",
+     "height": "1",
+     "order": "10"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "roll1",
+     "name": "Far thunder",
+     "steps": "32",
+     "color": "#5a6b8c"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "roll2",
+     "name": "Near thunder",
+     "steps": "32",
+     "color": "#3d4f73"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "strike",
+     "name": "Strike",
+     "steps": "32",
+     "color": "#1f2a44"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll1",
+     "channel": "thunder",
+     "step": "0",
+     "pitch": "A1",
+     "velocity": "0.3",
+     "semi": "0",
+     "gate": "16",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll1",
+     "channel": "thunder",
+     "step": "14",
+     "pitch": "C2",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "10",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll1",
+     "channel": "thunder",
+     "step": "24",
+     "pitch": "A1",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll2",
+     "channel": "thunder",
+     "step": "0",
+     "pitch": "A1",
+     "velocity": "0.5",
+     "semi": "0",
+     "gate": "10",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll2",
+     "channel": "thunder",
+     "step": "10",
+     "pitch": "A1",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "6",
+     "chance": "1",
+     "ratchet": "3"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll2",
+     "channel": "thunder",
+     "step": "16",
+     "pitch": "C2",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "8",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll2",
+     "channel": "thunder",
+     "step": "24",
+     "pitch": "A1",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "6",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "roll2",
+     "channel": "thunder",
+     "step": "30",
+     "pitch": "A1",
+     "velocity": "0.9",
+     "semi": "0",
+     "gate": "2",
+     "chance": "1",
+     "ratchet": "4"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "strike",
+     "channel": "thunder",
+     "step": "0",
+     "pitch": "C3",
+     "velocity": "1",
+     "semi": "0",
+     "gate": "4",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "strike",
+     "channel": "thunder",
+     "step": "1",
+     "pitch": "A1",
+     "velocity": "1",
+     "semi": "0",
+     "gate": "15",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "strike",
+     "channel": "thunder",
+     "step": "16",
+     "pitch": "A1",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "16",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "s25",
+     "track": "thunder",
+     "pattern": "roll1",
+     "bar": "17",
+     "bars": "2",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "s26",
+     "track": "thunder",
+     "pattern": "roll2",
+     "bar": "19",
+     "bars": "2",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "s27",
+     "track": "thunder",
+     "pattern": "strike",
+     "bar": "21",
+     "bars": "2",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:thunder",
+     "param": "level",
+     "bar": "17",
+     "value": "0.3"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:thunder",
+     "param": "level",
+     "bar": "19",
+     "value": "0.55"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:thunder",
+     "param": "level",
+     "bar": "20.7",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:thunder",
+     "param": "level",
+     "bar": "21",
+     "value": "1"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:thunder",
+     "param": "level",
+     "bar": "23",
+     "value": "0.7"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:thunder",
+     "param": "level",
+     "bar": "25",
+     "value": "0.4"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "thunder#1",
+     "param": "cutoff",
+     "bar": "17",
+     "value": "300"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "thunder#1",
+     "param": "cutoff",
+     "bar": "19",
+     "value": "900"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "thunder#1",
+     "param": "cutoff",
+     "bar": "20.7",
+     "value": "2500"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "thunder#1",
+     "param": "cutoff",
+     "bar": "21",
+     "value": "6000"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "thunder#1",
+     "param": "cutoff",
+     "bar": "23",
+     "value": "1500"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "thunder#1",
+     "param": "cutoff",
+     "bar": "25",
+     "value": "500"
+    }
+   }
+  ]
+ }
+}

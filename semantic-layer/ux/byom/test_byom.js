@@ -32,7 +32,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
     const ctx = await b.newContext(Object.assign({viewport: {width: 1440, height: 1000}}, o || {})), p = await ctx.newPage();
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(m.text()); });
     const calls = []; p.calls = calls;
-    await ctx.route(/^https?:\/\/(localhost|127\.0\.0\.1|api\.|openrouter|generativelanguage)/, r => { const u = r.request().url(); calls.push({url: u, headers: r.request().headers(), body: r.request().postData()}); if (/127\.0\.0\.1:8765/.test(u)) return (p.savant || (rt => rt.abort('connectionrefused')))(r); return (p.reply || (rt => rt.fulfill(oa(JSON.stringify(GOOD)))))(r); });
+    await ctx.route(/^https?:\/\/(localhost|127\.0\.0\.1|api\.|openrouter|generativelanguage)/, r => { const u = r.request().url(); calls.push({url: u, headers: r.request().headers(), body: r.request().postData()}); if (/127\.0\.0\.1:8701/.test(u)) return (p.savant || (rt => rt.abort('connectionrefused')))(r); return (p.reply || (rt => rt.fulfill(oa(JSON.stringify(GOOD)))))(r); });
     await p.goto(URL); await p.waitForFunction(() => window.BYOM && window.DViz);
     await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); AG.speed = 8; });
     return {ctx, p};
@@ -170,7 +170,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
   p.savant = r => r.fulfill(oa(JSON.stringify({title: 'Paid by payer', tiles: [{title: 'Paid by payer', rows: ['payer'], vals: ['paid'], viz: 'bars', why: 'Savant heard paid and payer.'}]})));
   await p.evaluate(() => { state.dash = []; });
   await askFor(p, 'paid by payer');
-  { const t = await titles(p), l = await logText(p), sv = p.calls.filter(c => /127\.0\.0\.1:8765\/v1\/chat\/completions$/.test(c.url));
+  { const t = await titles(p), l = await logText(p), sv = p.calls.filter(c => /127\.0\.0\.1:8701\/v1\/chat\/completions$/.test(c.url));
     check('savant fallback builds its plan', t.length === 1 && t[0] === 'Paid by payer', t);
     check('savant fallback says why', /Planned by Savant \(savant\), the small fallback model on this computer, because Ollama \(llama3\.2\) didn't answer/.test(l), l.slice(0, 300));
     check('savant gets the same contract prompt', sv.length >= 1 && JSON.parse(sv[sv.length - 1].body).messages[0].content === JSON.parse(p.calls.find(c => /11434\/v1\/chat/.test(c.url)).body).messages[0].content); }

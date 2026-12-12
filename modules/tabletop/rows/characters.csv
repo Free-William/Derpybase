@@ -1,0 +1,9 @@
+character,world,campaign,name,player,home,role,playbook,summary
+odalys,patent-office,po01,Odalys Penwhistle,claude,,player,Inventor (house playbook),"A failed meteorology apprentice who grew up under the third-floor stairwell leak. She built a ceiling lattice of salvaged mirrors that puts one patch of sunshine on Desk 7 every afternoon. She files first and asks permission second."
+tobias,patent-office,po01,Tobias Fenn,gm,,rival,,"Night clerk. For eleven years he has logged a patch of sunshine that appears on Desk 7 some Thursdays when the copper roof is wet. His logbook is the only record of it."
+ida,patent-office,po01,Ida Mossgrove,gm,,friend,,"Records clerk who keeps the drip pans. She knows which documents the Records Hall will refuse to certify, and why."
+calloway,patent-office,po01,Mr. Calloway,gm,,purveyor,,"Night janitor. Odalys owes him a dry pair of socks every week."
+clerk,patent-office,po01,The Clerk of Weather,gm,,npc,,"Rules on every weather patent. Has not been dry since taking the job."
+nell,orchard,dh01,Nell Halfrest,chatgpt,hearth,player,Bard / Troubadour,"Ember's traveler. Dwarf ferry singer who supplies the ending to other people's sentences."
+bea,orchard,dh01,Bea Underbeam,chatgpt,workshop,player,Guardian / Stalwart,"Rivet's traveler. Dwarf who maintains the kiln warning bells."
+orris,orchard,dh01,Orris Vale,chatgpt,lantern,player,Wizard / School of Knowledge,"Wick's traveler. Katari who tunes church clocks."

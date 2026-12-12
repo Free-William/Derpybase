@@ -7,6 +7,16 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tasks
 
+
+def _raised(kind, exc, tb):
+    """tasks.py raising while a check runs is a failed check, reported as one (the shared mutation runner reads FAIL lines)."""
+    import traceback
+    print('FAIL tasks.py raised while checking: %s: %s' % (kind.__name__, exc))
+    traceback.print_tb(tb, limit=3)
+    sys.exit(1)
+
+
+sys.excepthook = _raised
 T = tasks.load()
 fails = 0
 total = 0

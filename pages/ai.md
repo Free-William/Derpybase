@@ -17,6 +17,7 @@
 | [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Portable](portable.md) |
 | [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Portable](portable.md) |
 | [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved |  |
+| [Terrain](../modules/terrain/README.md) | What a person might ask next, explored as a tree a few levels ahead with sealed forecasts, so late enhancements and quirks turn up before anyone hits them |  |
 | [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Portable](portable.md) |
 | [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |

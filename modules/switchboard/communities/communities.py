@@ -7,6 +7,8 @@ rows/roster.csv      who works in each community: local residents, cloud free ag
 rows/workflow.csv    each community's craft, step by step, with the check each step must pass and its known-bad case
 rows/self.csv        the parts of each Self that lean into its specialty: rubric, house memory, and its bar
 rows/companions.csv  the non-LLM companions. A companion with a module is that module, carried in its Self
+rows/voices.csv      who speaks for each community on the link, and its model at each size of computer (voices.py)
+rows/voice-duties.csv  when each voice takes part in the work (voices.py)
 
   python communities.py check            the rules below; exits 1 on any problem
   python communities.py space            each companion's size against its Self's space, and how it travels
@@ -30,7 +32,8 @@ RESIDENT_CAP = 80             # our human's ceiling (2026-12-05); companions hav
 SELF_START, SELF_YEAR = 10 * 2 ** 20, 100 * 2 ** 20   # a Self's space grows like a member's store
 JOINED = "2026-12-04"
 MIN_MAKERS = 3                # distinct makers among a representative community's residents
-SHIP_OK = {"Apache-2.0", "MIT", "Gemma terms", "Llama 3.2 Community", "Llama 3.1 Community", "Llama 2 Community",
+SHIP_OK = {"Apache-2.0", "MIT", "Gemma terms", "Llama 3.3 Community", "Llama 3.2 Community", "Llama 3.1 Community",
+           "Llama 2 Community",
            "CC-BY-SA-4.0", "MiniCPM Model License"}   # licences whose outputs may ship; anything else stays in play
 
 
@@ -40,7 +43,10 @@ def read(name, root=ROWS):
 
 
 def load(root=ROWS):
-    return {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette", "custom-models")}
+    d = {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette", "custom-models")}
+    d["voices"], d["duties"] = read("voices.csv", root), read("voice-duties.csv", root)
+    d["rules"] = read("voice-rules.csv", root)
+    return d
 
 
 def residents(d):
@@ -124,6 +130,14 @@ def check(d):
         if comp["module"] and not os.path.exists(os.path.join(ROOT, comp["module"], "module.csv")) \
                 and not comp.get("manifest_in"):
             out.append(("C11", comp["id"], "%s has no module.csv" % comp["module"]))
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import voices   # C13 and C14: one voice per community, on the strongest computer, with a part in the work
+    out += voices.check(d)
+    for v in d["voices"]:
+        if v["lane"] == "ship" and v["licence"] not in SHIP_OK:
+            out.append(("C13", "%s/%s" % (v["community"], v["model"]),
+                        "licence %r doesn't let its words ship" % v["licence"]))
     return out
 
 

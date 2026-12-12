@@ -1,0 +1,14 @@
+{
+ "n": 7,
+ "title": "Faster (correction)",
+ "tries": [
+  {
+   "refused": [
+    "nothing changed: these rows are already there"
+   ],
+   "add": 0,
+   "set": 0,
+   "remove": 0
+  }
+ ]
+}

@@ -1,0 +1,1964 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""derpy connect: link your computers through a folder they already share. No addresses, no ports, no accounts.
+
+Every computer with DERPYBase writes small signed-by-chain batch files into one folder that Google Drive, OneDrive,
+Dropbox or Syncthing keeps in step between them (the Switchboard bus). Each computer folds the whole folder through
+the kernel's gate, so every computer ends with the same store and the same digest. Nothing listens on the network.
+
+  derpy connect                 find the shared folder, make or join the link, add this computer, keep it in step
+  derpy connect --join          join only: wait for a link another computer made (never make a second one)
+  derpy connect --name beast    the name this computer goes by (default: its computer name)
+  derpy connect --folder PATH   use this folder as the shared folder (when the search can't find it)
+  derpy connected               who's linked, when each computer last checked in, and the digest to compare
+  derpy disconnect              stop keeping this computer in step (the link and its history stay)
+
+Where it looks for a shared folder is rows, in link-places.csv. Which link folder names it joins is LINK_NAMES.
+"""
+import csv
+import json
+import os
+import platform
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(REPO / "modules" / "switchboard"))
+
+LINK_NAMES = ("Switchboard Bus", "Switchboard bus", "DERPYBase Link")   # joined in this order; the last is made
+NEW_LINK = LINK_NAMES[-1]
+TASK = "DERPYBase link"
+
+
+def system():
+    s = platform.system().lower()
+    return "windows" if s.startswith("win") else s   # windows, darwin, linux
+
+
+def sb():
+    import switchboard
+    return switchboard
+
+
+# ------------------------------------------------------------------------------------------- finding the folder
+
+def _expand(path):
+    path = re.sub(r"%(\w+)%", lambda m: os.environ.get(m.group(1), "\0"), path)
+    if "\0" in path:
+        return []   # an environment variable that isn't set
+    path = os.path.expanduser(path)
+    if "{drive}" in path:
+        import string
+        return [path.replace("{drive}", d) for d in string.ascii_uppercase[3:]]
+    if any(c in path for c in "*?["):
+        import glob
+        return sorted(glob.glob(path))
+    return [path]
+
+
+def places(os_name=None):
+    """The rows of link-places.csv for this computer, in order."""
+    os_name = os_name or system()
+    with open(HERE / "link-places.csv", newline="", encoding="utf-8") as fh:
+        return [r for r in csv.DictReader(fh) if r["os"] in (os_name, "any")]
+
+
+def shared_folders(os_name=None):
+    """[(provider, folder)] that exist on this computer, in the order the rows give."""
+    out, seen = [], set()
+    for r in places(os_name):
+        for p in _expand(r["path"]):
+            key = os.path.normcase(os.path.abspath(p))
+            if key not in seen and os.path.isdir(p):
+                seen.add(key)
+                out.append((r["provider"], p))
+    return out
+
+
+def existing_link(roots):
+    """The first link folder (by LINK_NAMES order) found directly in any shared folder."""
+    for name in LINK_NAMES:
+        for _prov, root in roots:
+            p = os.path.join(root, name)
+            if os.path.isdir(p):
+                return p
+    return None
+
+
+# ----------------------------------------------------------------------------------------------- identity
+
+def slug(name):
+    s = re.sub(r"[^a-z0-9]+", "-", (name or "").lower()).strip("-")
+    return s[:24] or "computer"
+
+
+def box_rows(name, writer, joined, known=False):
+    """The rows that add this computer: the box (unless the link already declares it) and its own writer."""
+    box = "box:" + name
+    nice = name.replace("-", " ").title()
+    rows = [] if known else [
+        (box, "kind", "box", "supplied"), (box, "name", nice, "supplied"),
+        (box, "os", "%s %s" % (platform.system(), platform.release()), "supplied"),
+        (box, "can", "DERPYBase, linked with derpy connect", "supplied")]
+    return rows + [("member:" + writer, "kind", "member", "supplied"),
+            ("member:" + writer, "name", "%s (this computer's DERPYBase)" % nice, "supplied"),
+            ("member:" + writer, "family", "tool", "supplied"),
+            ("member:" + writer, "writer", "yes", "supplied"),
+            ("member:" + writer, "home", "community:green", "supplied"),
+            ("member:" + writer, "box", box, "supplied"),
+            ("member:" + writer, "joined", joined, "supplied")]
+
+
+# ------------------------------------------------------------------------------------------- keeping in step
+
+def _task_command(derpy_home):
+    """What the scheduler runs: the private Python's windowless twin on Windows, so no console flashes."""
+    py = Path(sys.executable)
+    if system() == "windows":
+        w = py.with_name("pythonw.exe")
+        py = w if w.exists() else py
+    return [str(py), str(HERE / "derpy.py"), "link-tick"]
+
+
+def schedule(derpy_home, minutes=5, dry=False):
+    """Run `derpy link-tick` every few minutes while you're signed in. No administrator needed."""
+    cmd = _task_command(derpy_home)
+    s = system()
+    if s == "windows":
+        tr = " ".join('"%s"' % c for c in cmd)
+        args = ["schtasks", "/Create", "/F", "/SC", "MINUTE", "/MO", str(minutes), "/TN", TASK, "/TR", tr]
+    elif s == "darwin":
+        plist = Path.home() / "Library" / "LaunchAgents" / "com.derpybase.link.plist"
+        body = ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+                '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>'
+                '<key>Label</key><string>com.derpybase.link</string><key>ProgramArguments</key><array>%s</array>'
+                '<key>StartInterval</key><integer>%d</integer><key>RunAtLoad</key><true/></dict></plist>\n'
+                % ("".join("<string>%s</string>" % c for c in cmd), minutes * 60))
+        if dry:
+            return ["launchd", str(plist)] + cmd   # what the plist would run
+        plist.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+        plist.write_text(body, "utf-8")
+        args = ["launchctl", "load", str(plist)]
+    else:
+        if not shutil.which("crontab"):
+            return None
+        line = "*/%d * * * * %s >/dev/null 2>&1  # %s" % (minutes, " ".join("'%s'" % c for c in cmd), TASK)
+        if dry:
+            return ["crontab", line]
+        old = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+        keep = [l for l in old.splitlines() if TASK not in l]
+        subprocess.run(["crontab", "-"], input="\n".join(keep + [line]) + "\n", text=True, check=True)
+        return ["crontab", line]
+    if dry:
+        return args
+    r = subprocess.run(args, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout).strip())
+    return args
+
+
+def unschedule():
+    s = system()
+    if s == "windows":
+        subprocess.run(["schtasks", "/Delete", "/F", "/TN", TASK], capture_output=True)
+    elif s == "darwin":
+        plist = Path.home() / "Library" / "LaunchAgents" / "com.derpybase.link.plist"
+        subprocess.run(["launchctl", "unload", str(plist)], capture_output=True)
+        if plist.exists():
+            plist.unlink()
+    elif shutil.which("crontab"):
+        old = subprocess.run(["crontab", "-l"], capture_output=True, text=True).stdout
+        keep = [l for l in old.splitlines() if TASK not in l]
+        subprocess.run(["crontab", "-"], input="\n".join(keep) + "\n", text=True)
+
+
+# ---------------------------------------------------------------------------------------------- the commands
+
+def connect(cfg, derpy_home, name=None, folder=None, join=False, wait=600, schedule_it=True, say=print,
+            now=None):
+    """Make or join the link, add this computer, beat, keep it in step. Returns the config keys to save."""
+    S = sb()
+    roots = [("your folder", folder)] if folder else shared_folders()
+    if folder and not os.path.isdir(folder):
+        raise SystemExit("There's no folder at %s." % folder)
+    if not roots:
+        raise SystemExit(
+            "I couldn't find a folder that your computers share.\n"
+            "  Install Google Drive for desktop (or OneDrive, Dropbox, Syncthing) on each computer and sign in with the\n"
+            "  same account, then run derpy connect again. Or tell me the folder: derpy connect --folder PATH")
+    link = existing_link(roots)
+    if not link and join:
+        say("  waiting for the link another computer made to show up (up to %d minutes)..." % (wait // 60))
+        until = time.time() + wait
+        while not link and time.time() < until:
+            time.sleep(10)
+            link = existing_link(roots)
+    if not link:
+        if join:
+            raise SystemExit("No link showed up in %s. Run derpy connect (without --join) on the first computer, "
+                             "wait a minute for it to sync, then try again." % roots[0][1])
+        link = os.path.join(roots[0][1], NEW_LINK)
+        say("  making a new link: %s (%s)" % (link, roots[0][0]))
+    else:
+        say("  found your link: %s" % link)
+    bus = S.FolderBus(link)
+    Path(derpy_home).mkdir(parents=True, exist_ok=True)   # the cursor lives here; a fresh home may not exist yet
+    state = str(Path(derpy_home) / "link-state.json")
+    f = S.fold(bus.entries())
+    root = f.app.get("root_writer", "will")
+    ents = S.current(f)
+    name = slug(name or cfg.get("link_name") or socket.gethostname())
+    writer = "box-" + name
+    today = S.utc(now)[:10]
+    if not bus.entries():
+        if join:
+            raise SystemExit("The link folder is empty: start it from the first computer.")
+        gen = S.genesis_rows(today)
+        known = any(r[0] == "box:" + name for r in gen)
+        S.publish(bus, root, gen + box_rows(name, writer, today, known=known), state_path=state,
+                  note="link started by derpy connect on %s" % name, written_at=S.utc(now))
+        say("  started the link and added this computer as box:%s" % name)
+    elif ("member:" + writer) not in ents:
+        S.publish(bus, root, box_rows(name, writer, today, known=("box:" + name) in ents), state_path=state,
+                  note="box:%s joined with derpy connect" % name, written_at=S.utc(now))
+        say("  added this computer to the link as box:%s" % name)
+    else:
+        say("  this computer is already in the link as box:%s" % name)
+    S.publish(bus, writer, [], state_path=state, note="connected", written_at=S.utc(now))
+    if schedule_it:
+        try:
+            how = schedule(derpy_home)
+            say("  keeping in step every 5 minutes while you're signed in" if how else
+                "  (no scheduler here: run derpy link-tick now and then, or leave Derpy Home open)")
+        except Exception as e:   # the link works without it; say so plainly
+            say("  (couldn't set up the every-5-minutes check: %s. derpy link-tick does one by hand.)" % e)
+    return {"link_path": link, "link_name": name, "link_writer": writer}
+
+
+def tick(cfg, derpy_home, work=None, now=None):
+    S = sb()
+    if work:
+        flush(cfg, derpy_home, work, now=now)   # what sandboxed agents queued since the last check
+    bus = S.FolderBus(cfg["link_path"])
+    out = S.tick(bus, cfg["link_writer"], state_path=str(Path(derpy_home) / "link-state.json"), now=now)
+    if work:
+        out["replied"] = post_replies(cfg, derpy_home, work)
+        out["published"] = publish_queue(cfg, derpy_home, work)   # agents' queued work goes to GitHub from here
+        out["team"] = team_sync(cfg, work, derpy_home=derpy_home)   # answers from agents that couldn't post themselves
+    switched = apply_wake_wish(cfg, wake_wish(cfg))      # mem:cloud/wake "claude off" pauses an agent on every box
+    if switched:
+        out["wake_switched"] = switched
+        if cfg.get("_save"):
+            cfg["_save"](cfg)
+    if work:      # before the wakes, so an offer posted now wakes its agent in this same check (DERPY witness 12-11)
+        out["majordomo"] = majordomo_tick(cfg, derpy_home, work, now=now)
+    if work and cfg.get("wake_apps") and not out.get("resting"):   # the play floor holds: resting wakes nobody
+        out["woke"] = wake(cfg, derpy_home, work, REPO, now=now)
+    if work:
+        out["voices"] = voices_tick(cfg, derpy_home, work, now=now, resting=out.get("resting"))
+    return out
+
+
+def majordomo_mod():
+    """Majordomo's rows and logic live in modules/majordomo (the installed recovery route)."""
+    p = str(REPO / "modules" / "majordomo")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import majordomo
+    return majordomo
+
+
+def majordomo_open(cfg, derpy_home):
+    M = majordomo_mod()
+    return M, M.Majordomo(Path(derpy_home) / "majordomo.db", box=cfg.get("link_name") or "this-computer")
+
+
+def majordomo_tick(cfg, derpy_home, work, now=None, inject=None, deliver=True):
+    """The monitor's pass, inside the five-minute check (outside every agent, so it survives any agent's loss):
+    apply the agents' inbox commands, read capacity signals from their wake logs, detect, offer, fall back,
+    then deliver queued notices on the link in order and rewrite the banner. A duty-free box does nothing.
+    Returns {"inbox": n, "made": [...], "sent": n, "queued": n}."""
+    M, md = majordomo_open(cfg, derpy_home)
+    try:
+        if not md.duties() and not (Path(work) / "majordomo-inbox").is_dir():
+            return {}
+        t = now if now is not None else time.time()
+        since = t - 3600 if md.supervision_age(t) is None else t - md.supervision_age(t)
+        enabled = list(cfg.get("wake_apps") or [])
+        res = {"inbox": len(M.read_inbox(md, Path(work) / "majordomo-inbox"))}
+        res["made"] = md.tick(enabled, set(cfg.get("wake_off") or []),
+                              M.read_signals(derpy_home, enabled, since), now=t, inject=inject)
+        res.update(majordomo_deliver(cfg, derpy_home, work, md, M, now=t) if deliver else {})
+        majordomo_banner(md, derpy_home)
+        return res
+    finally:
+        md.close()
+
+
+def majordomo_deliver(cfg, derpy_home, work, md, M, now=None):
+    """Queued notices go on the link oldest first, one per meaningful transition; an offer also carries the
+    @-addressed brief that wakes the offered agent for real. A notice counts as delivered only when the link
+    took it (a message id). Offline, they stay queued in order; more than five waiting go as one catch-up."""
+    q = md.outbox()
+    sent = 0
+    newest = {}
+    for n in q:
+        if n["kind"] in ("offered", "handback_offered"):
+            newest[(n["duty"], n["kind"])] = n["id"]
+    live = lambda n: newest.get((n["duty"], n["kind"])) == n["id"]
+    if len(q) > 5:                       # one catch-up, but a live offer or handback still goes on its own
+        rest = [n for n in q if not live(n)]
+        text = "Majordomo catch-up (%d notices while the link was out): " % len(q) + " | ".join(
+            n["text"] for n in rest if n["attention"])[:1500]
+        q = ([dict(rest[-1], text=text, kind="catch-up", _ids=[n["id"] for n in rest])] if rest else []) + \
+            [n for n in q if live(n)]
+    for n in q:
+        d = md.duty(n["duty"]) or {}
+        body = n["text"]
+        if n["kind"] == "offered" and d.get("state") == "offered" and live(n):
+            body = M.offer_text(d, cfg.get("link_name", "")) + " " + body
+        elif n["kind"] == "handback_offered" and d.get("state") == "returning" and live(n):
+            body = ("@%s duty %s is ready to hand back: send {\"from\":\"%s\",\"duty\":\"%s\",\"event\":"
+                    "\"handback\",\"ticket\":\"%d\",\"cmd_id\":\"handback-%d\"} to the majordomo inbox. " % (
+                        d["lead"], d["duty"], d["lead"], d["duty"], d["gen"], d["gen"])) + body
+        try:      # straight to the link: the notice table is already the durable outbox, so a sandboxed caller
+            mid = _send(cfg, derpy_home, {"text": "Majordomo: " + body}, now=now)   # never leaves a second copy
+        except (OSError, KeyError):
+            mid = None
+        if not mid:
+            break
+        for i in n.get("_ids") or [n["id"]]:
+            md.delivered(i, "link " + mid)
+        if n["kind"] == "offered" and live(n):
+            md.offer_delivered(n["duty"])        # the time to accept starts when the agent can see the offer
+        sent += 1
+    return {"sent": sent, "queued": len(md.outbox())}
+
+
+def majordomo_witness(cfg, derpy_home, work, check=False, now=None):
+    """The end-to-end witness (modules/majordomo/rows/witness.csv) on a disposable duty. The first call runs
+    steps 1-7 and posts a real @-addressed offer, which wakes the fallback agent; `--check` later looks for that
+    agent's verified progress (step 8), then runs the handback (9-10) and writes the report into
+    team-out/Discussions. Every step is labelled SIMULATED, LIVE, LIVE-HOST or LIVE-AGENT. Returns the report."""
+    M, md = majordomo_open(cfg, derpy_home)
+    t = now if now is not None else time.time()
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    log = []
+    try:
+        meta = md.db.execute("select v from meta where k='witness'").fetchone()
+        w = json.loads(meta["v"]) if meta else None
+
+        def step(n, mode, fn, expect):
+            try:
+                r = fn()
+                got = r.get("notice", "") if isinstance(r, dict) else str(r)
+                ok = (r.get("state") if isinstance(r, dict) else "") or "done"
+            except M.Refused as e:
+                got, ok = "refused: %s" % e.code, "rejected"
+            log.append({"step": n, "mode": mode, "result": ok, "expect": expect, "shown": got})
+            return ok
+
+        def save():
+            md.db.execute("insert or replace into meta values('witness', ?)", (json.dumps(w),))
+
+        if not check:
+            if w and md.duty(w["duty"]) and md.duty(w["duty"])["state"] != "closed":      # retire the last run
+                md.apply(dict(sender="owner", duty=w["duty"], event="close", cmd_id="w-close"), "owner")
+            duty = "witness-" + time.strftime("%Y%m%d-%H%M", time.gmtime(t))
+            w = {"duty": duty, "started": stamp, "log": []}
+            O = lambda ev, **k: md.apply(dict(k, sender="owner", duty=duty, event=ev, cmd_id="w-%s" % ev), "owner")
+            step(1, "LIVE-HOST", lambda: O("appoint", lead="claude", task_class="witness-chore",
+                                          brief="harmless chore: write step-N.txt into WORK/majordomo-witness"), "active")
+            g = md.duty(duty)["gen"]
+            step(2, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="checkpoint", cmd_id="w-cp1",
+                                                       ticket=str(g), cp="1", next_step="write step-2.txt in "
+                                                       "WORK/majordomo-witness"), "worker"), "active")
+            step(3, "SIMULATED", lambda: md.apply(dict(sender="monitor:" + md.box, duty=duty, event="lost",
+                                                       cmd_id="w-lost", reason="exhausted",
+                                                       allowance="claude-weekly"), "monitor", "SIMULATED"), "waiting")
+            md.close()
+            r = majordomo_tick(cfg, derpy_home, work, now=t, deliver=False)
+            M, md = majordomo_open(cfg, derpy_home)
+            d = md.duty(duty)
+            log.append({"step": 4, "mode": "LIVE", "result": d["state"], "expect": "offered",
+                        "shown": md.display(d) + " made=%s" % [x.get("outcome") or x.get("refused") for x in r.get("made", [])]})
+            w["first_alternate"] = d["holder"]
+            md.close()
+            majordomo_tick(cfg, derpy_home, work, now=t + 1, inject={duty: "expired"}, deliver=False)
+            M, md = majordomo_open(cfg, derpy_home)
+            d = md.duty(duty)
+            log.append({"step": 5, "mode": "SIMULATED", "result": d["state"], "expect": "waiting",
+                        "shown": md.display(d)})
+            md.close()
+            majordomo_tick(cfg, derpy_home, work, now=t + 2)
+            M, md = majordomo_open(cfg, derpy_home)
+            d = md.duty(duty)
+            w["fallback"] = d["holder"]
+            if d["state"] == "offered":
+                notice = md.db.execute("select route from notice where duty=? and kind='offered' "
+                                       "order by id desc limit 1", (duty,)).fetchone()
+                route = notice["route"] if notice else ""
+                if route:
+                    delivery = "offered to %s after %s was lost. Delivery receipt: %s" % (
+                        d["holder"], w["first_alternate"], route)
+                else:
+                    delivery = "offer to %s queued, awaiting a link receipt" % d["holder"]
+            else:
+                delivery = "no current offer (%s)" % d["state"]
+            log.append({"step": 6, "mode": "LIVE", "result": d["state"], "expect": "offered",
+                        "shown": md.display(d) + " (" + delivery + ")"})
+            step(7, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="checkpoint",
+                                                       cmd_id="w-cp-late", ticket=str(g), cp="1"), "worker"),
+                 "rejected")
+            w["log"] = log
+            save()
+            return ("witness started on %s: duty %s, %s. "
+                    "Use `derpy majordomo witness --check` to check progress." % (md.box, duty, delivery))
+        if not w:
+            return "no witness running: derpy majordomo witness"
+        if w.get("report"):                 # finished: reading it again changes nothing and sends nothing
+            return w["report"]
+        duty, log = w["duty"], w["log"]
+        d = md.duty(duty)
+        if any(x["step"] == 10 for x in log):  # finished by an older build that left the duty open: close it now
+            if d and d["state"] != "closed":
+                md.apply(dict(sender="owner", duty=duty, event="close", cmd_id="w-close-late"), "owner")
+            w["report"] = "witness %s already finished (step 10 recorded); its duty is closed now." % duty
+            save()
+            return w["report"]
+        prog = md.db.execute("select sender, mode, at from event where duty=? and event='progress' and "
+                             "outcome='verified_progress' order by id", (duty,)).fetchall()
+        if not prog:
+            return "waiting for %s: duty %s is %s (%s). Check WORK/majordomo-inbox/refused/ for refused files." % (
+                w["fallback"], duty, d["state"], md.display(d))
+        if not any(x["step"] == 8 for x in log):
+            log.append({"step": 8, "mode": "LIVE-AGENT", "result": d["state"], "expect": "covering",
+                        "shown": "%s reported progress cp=%d (%s)" % (prog[0]["sender"], d["cp"], md.display(d))})
+        md.close()
+        majordomo_tick(cfg, derpy_home, work, now=max(t, d["cooled_at"] or 0), inject={duty: "available"})
+        M, md = majordomo_open(cfg, derpy_home)
+        d = md.duty(duty)
+        log.append({"step": 9, "mode": "SIMULATED", "result": d["state"], "expect": "returning",
+                    "shown": md.display(d)})
+        step(10, "LIVE-HOST", lambda: md.apply(dict(sender="claude", duty=duty, event="handback", cmd_id="w-handback",
+                                                    ticket=str(md.duty(duty)["gen"])), "worker"), "active")
+        notices = md.db.execute("select kind, text, delivered, route from notice where duty=? order by id",
+                                (duty,)).fetchall()
+        report = ["# Majordomo witness on %s" % md.box, "",
+                  "%s, duty `%s` (disposable). Started %s, checked %s. Modes: SIMULATED = injected fault; LIVE = "
+                  "the installed monitor in the five-minute check; LIVE-HOST = `derpy majordomo` on the box standing in "
+                  "for the named role; LIVE-AGENT = a real agent woken by the real offer." % (
+                      md.box, duty, w["started"], stamp), "",
+                  "| Step | Mode | Result | Expected | Shown |", "|---:|---|---|---|---|"]
+        report += ["| %s | %s | %s | %s | %s |" % (x["step"], x["mode"], x["result"], x["expect"],
+                                                   x["shown"].replace("|", "/")) for x in log]
+        report += ["", "## Notices and delivery receipts", ""]
+        report += ["- %s: %s (delivered: %s)" % (n["kind"], n["text"], n["route"] or "not yet") for n in notices]
+        text = "\n".join(report) + "\n"
+        out = Path(work) / "team-out" / "Discussions" / ("%s-majordomo-witness-%s.md" % (stamp[:10], md.box))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, "utf-8")
+        if md.duty(duty)["state"] == "active":      # a finished witness is closed, or the monitor would find its
+            md.apply(dict(sender="owner", duty=duty, event="close", cmd_id="w-close-done"), "owner")  # lead silent
+        w.update(log=log, report=text)          # and offer it again (DERPY rerun, 12-11: gens 7, 9 and 10)
+        save()
+        return text
+    finally:
+        md.close()
+
+
+def majordomo_banner(md, derpy_home):
+    """HOME/majordomo-banner.md, copied into the team folder (Process/majordomo) by the team sync, so Console,
+    Pocket and anyone reading the folder see the same persistent banner."""
+    lines = md.banner()
+    text = "# Majordomo on %s\n\n%s\n" % (md.box, "\n".join(lines) if lines else "Nothing needs attention: every "
+                                                                              "duty is with its designated lead.")
+    (Path(derpy_home) / "majordomo-banner.md").write_text(text, "utf-8")
+
+
+def update_wish(cfg, writers=None):
+    """What the bus asks this computer to run: the newest mem:<writer>/update row from a writer allowed to ask
+    (update_from in config; our human and the cloud by default). Its body is a branch, a branch@commit, or
+    @commit, in the words the bus already has (a memory: mem_type reference, body). It can only point at this
+    repository on GitHub, and the box still checks GitHub for itself."""
+    S = sb()
+    writers = writers or cfg.get("update_from") or ["will", "cloud"]
+    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    best = None
+    for w in writers:
+        e = ents.get("mem:%s/update" % w)
+        if not e or not e.get("body", "").strip():
+            continue
+        at = e.get("_since", {}).get("body", "")
+        ref, _, commit = e["body"].strip().partition("@")
+        if best is None or at > best["at"]:
+            best = {"ref": ref.strip(), "commit": commit.strip(), "at": at, "by": w}
+    return best
+
+
+TEAM_FOLDER = "DERPYBase Team"
+KEEPS = ("shared", "local", "off")     # or box:<name>: that computer alone keeps it
+
+
+def team_rows(cfg=None):
+    """The team folder's parts, as rows (team-folders.csv): the root (summary, statuses, the switchboard page),
+    Process (handoffs, jobs, the bus), Discussions, and Shared (the shared DERPYBase and the Selves). Where each
+    part lives is its keep value, which config can override per part (team_keep: {"selves": "box:beast"}):
+    shared (the shared drive), box:<name> (only that computer keeps it), local (each computer its own copy in
+    its workspace), off."""
+    rows = _rows("team-folders.csv")
+    over = (cfg or {}).get("team_keep") or {}
+    for r in rows:
+        r["keep"] = over.get(r["part"], r["keep"])
+    return rows
+
+
+def team_path(cfg, work=None):
+    """Linked: the team folder sits beside the link folder in the shared drive. One computer alone: the same
+    layout is a plain folder in the workspace (WORK/team), so single-box and multi-box tools see one shape."""
+    if cfg.get("link_path"):
+        return Path(cfg.get("team_path") or Path(cfg["link_path"]).parent / TEAM_FOLDER)
+    return Path(work) / "team" if work else None
+
+
+def _keeps_here(r, cfg):
+    """Where this computer puts a part: 'shared', 'local', or None (not here)."""
+    k = r["keep"]
+    if k == "off":
+        return None
+    if k.startswith("box:"):
+        return "shared" if k == "box:" + cfg.get("link_name", "") else None
+    return k if k in KEEPS else "shared"
+
+
+def team_sync(cfg, work, cap_mb=None, derpy_home=None):
+    """Keep the team folder and the workspace in step, with no prompt for a sandboxed agent:
+    - out: what agents left in WORK/team-out/ (same layout) moves to where its part lives. A post never
+      replaces someone else's file; a status file replaces only its own.
+    - made: the parts the check builds (summary, switchboard page, jobs, bus, Selves, the shared DERPYBase),
+      written by one computer so two never fight over a file.
+    - in: the shared folder is mirrored read-only into WORK/team/ (newest first, within each part's max_mb).
+    Returns {"out": [...], "made": [...], "in": n}. Stops quietly where it can't reach the shared drive."""
+    root = team_path(cfg, work)
+    res = {"out": [], "made": [], "in": 0}
+    if not root:
+        return res
+    work = Path(work)
+    linked = bool(cfg.get("link_path"))
+    rows = team_rows(cfg)
+    src, mirror, local = work / "team-out", work / "team", work / "team"
+    try:
+        _migrate(root)
+        for r in rows:
+            if r["folder"]:
+                (root if _keeps_here(r, cfg) == "shared" else local).joinpath(r["folder"]).mkdir(parents=True, exist_ok=True)
+        readme = team_readme(cfg)
+        if not (root / "README.md").exists() or (root / "README.md").read_text("utf-8", "replace") != readme:
+            (root / "README.md").write_text(readme, "utf-8")
+        res["out"] = _team_out(cfg, rows, src, root, local)
+        res["wakes"] = _team_wakes(cfg, rows, root, local, derpy_home)
+        res["majordomo"] = _team_wakes(cfg, rows, root, local, derpy_home, part="majordomo",
+                                       src_name="majordomo-banner.md")
+        if not linked or writes_team_talk(cfg):
+            res["made"] = _team_made(cfg, rows, root, local, work)
+            if linked and derpy_home:
+                res["announced"] = announce_drops(cfg, rows, root, derpy_home, work)
+        if linked:
+            res["in"] = _team_in(rows, cfg, root, mirror)
+    except OSError:
+        pass                                              # a sandboxed caller: the scheduled check does it
+    return res
+
+
+def _team_wakes(cfg, rows, root, local, derpy_home, part="wakes", src_name="wake-log.csv"):
+    """Each box copies its own file into a part written by each box (its file only, so boxes never fight over
+    one): the wake log into wakes, the Majordomo banner into majordomo."""
+    r = next((r for r in rows if r["part"] == part), None)
+    src = Path(derpy_home) / src_name if derpy_home else None
+    place = _keeps_here(r, cfg) if r else None
+    if not (place and src and src.exists()):
+        return None
+    dest = (root if place == "shared" else local) / r["folder"] / r["file_name"].replace(
+        "{box}", cfg.get("link_name") or "this-computer")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not dest.exists() or dest.read_bytes() != src.read_bytes():
+        shutil.copyfile(src, dest)
+    return str(dest)
+
+
+def _migrate(root):
+    """Earlier layouts: discussions -> Discussions (Will named it), handoffs/ -> Process/handoffs."""
+    if not root.is_dir():
+        return
+    for c in [c for c in root.iterdir() if c.is_dir()]:
+        if c.name == "discussions":
+            tmp = c.with_name("discussions.renaming")
+            c.rename(tmp)
+            tmp.rename(root / "Discussions")
+        elif c.name.lower() == "handoffs":
+            (root / "Process").mkdir(exist_ok=True)
+            dest = root / "Process" / "handoffs"
+            if not dest.exists():
+                c.rename(dest)
+
+
+def _part_for(rel, rows):
+    """Which agent-written part a file in team-out belongs to, by its folder (old names still land)."""
+    if len(rel.parts) == 1:
+        return next((r for r in rows if r["part"] == "status"), None) if rel.name.startswith("status-") else None
+    # a status file is .md; a post or handoff may be a patch, a picture or a table (agent_files in the rows)
+    top = rel.parent.as_posix().lower()                  # handoffs/ or Process/handoffs/ both land
+    for r in rows:
+        if "agents" in r["written_by"] and r["folder"] and top in (r["folder"].lower(), r["folder"].split("/")[-1].lower()):
+            return r
+    return None
+
+
+def _team_out(cfg, rows, src, root, local):
+    moved = []
+    if not src.is_dir():
+        return moved
+    for f in sorted(p for p in src.rglob("*") if p.is_file()):
+        rel = f.relative_to(src)
+        r = _part_for(rel, rows)
+        place = _keeps_here(r, cfg) if r else None
+        if not place or f.suffix.lower().lstrip(".") not in (r.get("agent_files") or "md").split("|"):
+            continue                                      # only what the rows name (kinds of file too), where it lives
+        base = root if place == "shared" else local
+        dest = base / r["folder"] / rel.name if r["folder"] else base / rel.name
+        if dest.exists() and r["part"] != "status":
+            stem, n = dest.stem, 2
+            while dest.exists():
+                dest = dest.with_name("%s-%d%s" % (stem, n, dest.suffix))
+                n += 1
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(f, dest)
+        f.unlink()
+        moved.append(dest.relative_to(base).as_posix())
+    return moved
+
+
+def _team_made(cfg, rows, root, local, work):
+    """The parts the check builds from the bus and the folder."""
+    made = []
+    S = sb()
+    f = S.fold(S.FolderBus(cfg["link_path"]).entries()) if cfg.get("link_path") else None
+
+    def put(r, name, data):
+        place = _keeps_here(r, cfg)
+        if not place:
+            return
+        dest = (root if place == "shared" else local) / r["folder"] / name if r["folder"] else \
+            (root if place == "shared" else local) / name
+        data = data.encode("utf-8") if isinstance(data, str) else data
+        if len(data) > float(r["max_mb"] or 1) * 1024 * 1024:
+            return
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if not dest.exists() or dest.read_bytes() != data:
+            dest.write_bytes(data)
+            made.append(dest.relative_to(root if place == "shared" else local).as_posix())
+
+    by = {r["part"]: r for r in rows}
+    shared_root = root
+    put(by["summary"], "TEAM-TALK.md", team_talk(cfg, shared_root, f))
+    if f is not None:
+        ents = S.current(f)
+        put(by["jobs"], "JOBS.md", team_jobs(ents))
+        put(by["bus"], "BUS.md", "# The bus, newest first\n\n" + "\n".join(
+            "- %s  %s" % (w.replace("T", " ")[:16], b) for w, _m, b in reversed(inbox(cfg, last=200))) + "\n")
+        if _keeps_here(by["ux"], cfg):
+            tmp = Path(work) / ".team-page"
+            page = Path(S.write_page(f, str(tmp)))
+            put(by["ux"], "switchboard.html", page.read_bytes())
+        homes = sorted(e[len("community:"):] for e in ents if e.startswith("community:"))
+        for home in homes:
+            try:
+                _name, data = S.export_self(f, home)
+            except Exception:
+                continue
+            put(by["selves"], "self-%s.csv" % home, data)
+        put(by["derpybase"], "DIGEST.txt", "%s\n" % f.digest)
+        for name in ("dictionary.csv", "rules.csv"):
+            p = Path(S.PACK) / name
+            if p.exists():
+                put(by["derpybase"], name, p.read_bytes())
+    return made
+
+
+def announce_drops(cfg, rows, root, derpy_home, work):
+    """Every new file in the channels people and agents write to (Discussions/, Process/...) gets one line on the
+    bus, so a person's drop wakes the agents it concerns like any message. The first look only remembers what's
+    there. Returns the announced paths."""
+    seen_p = Path(derpy_home) / "team-seen.json"
+    first = not seen_p.exists()
+    seen = set(json.loads(seen_p.read_text("utf-8"))) if not first else set()
+    new = []
+    for r in rows:
+        if "people" not in r["written_by"] or not r["folder"] or _keeps_here(r, cfg) != "shared":
+            continue
+        d = root / r["folder"]
+        for p in sorted(d.glob("*")) if d.is_dir() else []:
+            rel = p.relative_to(root).as_posix()
+            if p.is_file() and rel not in seen:
+                if first:
+                    seen.add(rel)
+                else:
+                    new.append((r, p, rel))
+    for r, p, rel in new[:20]:                           # the rest go out next check
+        seen.add(rel)
+        head = _first_line(p) if p.suffix.lower() in (".md", ".txt") else p.suffix.lstrip(".") + " file"
+        say(cfg, derpy_home, "new in the team folder: %s (%s): %s" % (rel, r["part"], head[:200]), work=work)
+    seen_p.write_text(json.dumps(sorted(seen)), "utf-8")
+    return [rel for _r, _p, rel in new[:20]]
+
+
+def _team_in(rows, cfg, root, mirror):
+    got = 0
+    for r in rows:
+        if _keeps_here(r, cfg) != "shared" and not r["keep"].startswith("box:"):
+            continue
+        base = root / r["folder"] if r["folder"] else root
+        if not base.is_dir():
+            continue
+        pattern = "*" if r["folder"] else r["file_name"].replace("{who}", "*")
+        files = sorted((p for p in base.glob(pattern) if p.is_file()), key=lambda p: p.stat().st_mtime, reverse=True)
+        budget = float(r["max_mb"] or 1) * 1024 * 1024
+        for p in files:
+            budget -= p.stat().st_size
+            if budget < 0:
+                break
+            m = mirror / p.relative_to(root)
+            if not m.exists() or m.stat().st_mtime < p.stat().st_mtime:
+                m.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(p, m)
+                got += 1
+    for extra in ("README.md",):
+        if (root / extra).exists():
+            shutil.copy2(root / extra, mirror / extra)
+    return got
+
+
+def team_jobs(ents):
+    items = [e for k, e in ents.items() if k.startswith("work:") and e.get("mode") != "play"]
+    order = {"open": 0, "running": 1, "done": 2, "checked": 3}
+    items.sort(key=lambda e: (order.get(e.get("status", "open"), 9), e["id"]))
+    lines = ["# Jobs on the bus", "", "| job | status | owner | title |", "|---|---|---|---|"]
+    lines += ["| %s | %s | %s | %s |" % (e["id"], e.get("status", "open"), e.get("owner", "").replace("member:", ""),
+                                         " ".join(e.get("title", "").split())[:120]) for e in items]
+    return "\n".join(lines) + "\n"
+
+
+def writes_team_talk(cfg):
+    """One computer writes the built parts, so two never fight over one file in the shared drive: the linked
+    computer whose box name sorts first among those checking in."""
+    try:
+        on = sorted(b["box"] for b in status(cfg)["boxes"] if b.get("connected"))
+    except Exception:
+        return False
+    return bool(on) and on[0] == "box:" + cfg.get("link_name", "")
+
+
+def _first_line(f):
+    for line in f.read_text("utf-8", "replace").splitlines():
+        line = line.strip().lstrip("#").strip()
+        if line:
+            return line[:160]
+    return ""
+
+
+def team_talk(cfg, root, f=None, last=40):
+    """TEAM-TALK.md: where a person (or an agent) starts. Built from the bus and the team folder."""
+    lines = ["# What the team is doing", "",
+             "Built every few minutes from the bus and this folder. Newest first. Times are UTC.", "", "## Status", ""]
+    stats = sorted(root.glob("status-*.md"))
+    lines += ["- **%s**: %s" % (p.stem[7:], " ".join(p.read_text("utf-8", "replace").split())[:300]) for p in stats] \
+        or ["- (no status files yet)"]
+    if f is not None:
+        ents = sb().current(f)
+        busy = [e for k, e in ents.items() if k.startswith("work:") and e.get("owner") and
+                e.get("status", "open") in ("open", "running")]
+        lines += ["", "## Being worked on now", ""]
+        lines += ["- %s: %s (%s)" % (e.get("owner", "").replace("member:", ""), " ".join(e.get("title", "").split())[:140],
+                                     e["id"]) for e in busy] or ["- (nothing claimed)"]
+    for folder, title in (("Discussions", "Newest discussions"), ("Process/handoffs", "Newest handoffs")):
+        posts = sorted((root / folder).glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:10] \
+            if (root / folder).is_dir() else []
+        lines += ["", "## %s" % title, ""]
+        lines += ["- [%s](%s/%s): %s" % (p.stem, folder, p.name, _first_line(p)) for p in posts] or ["- (none yet)"]
+    if cfg.get("link_path"):
+        lines += ["", "## On the bus", ""]
+        for when, _mid, body in reversed(inbox(cfg, last=last)):
+            lines.append("- %s  %s" % (when.replace("T", " ")[:16], " ".join(body.split())[:400]))
+    lines += ["", "More: Process/ (handoffs, JOBS.md, BUS.md), Discussions/, Shared/ (the DERPYBase and the Selves), "
+              "switchboard.html.", ""]
+    return "\n".join(lines)
+
+
+def team_readme(cfg=None):
+    """The folder's front page, for people and for any AI they point at it: the rules (team-rules.csv), then
+    each part (team-folders.csv)."""
+    lines = ["# DERPYBase Team folder", "",
+             "The community core: everything the team is doing, in one folder. People, the AIs they use and the "
+             "team's agents all work here the same way: read, then drop files into the right channel.", "",
+             "## How to use it", ""]
+    lines += ["%d. %s" % (i, r["rule"]) for i, r in enumerate(_rows("team-rules.csv"), 1)]
+    lines += ["", "## What's where", ""]
+    for r in team_rows(cfg):
+        lines += ["### %s (%s)" % (r["folder"] + "/" if r["folder"] else "This folder", r["part"]), "",
+                  r["what_goes_here"], "",
+                  "File: `%s`. Written by: %s. Lives: %s (up to %s MB)." % (r["file_name"], r["written_by"], r["keep"],
+                                                                         r["max_mb"]), ""]
+    lines += ["Where each part lives is a row (shared, box:<name>, local or off), so a tight drive can keep big "
+              "parts on one computer.", ""]
+    return "\n".join(lines)
+
+
+def team_agent_lines(cfg):
+    """The AGENTS.md section, from the same rows."""
+    rows = [r for r in team_rows(cfg) if "agents" in r["written_by"]]
+    out = ["", "## The team folder: status, Process, Discussions, Shared", "",
+           "The bus is for short coordination; the team folder holds the rest. Start at `team/TEAM-TALK.md` (who's "
+           "on what, newest posts and handoffs). Write into `team-out/` here and read `team/` here: the five-minute "
+           "check moves your files to where they live and keeps `team/` fresh, so you never need permission for "
+           "the shared drive.", ""]
+    out += ["- **%s** (`team-out/%s`): %s" % (r["part"], (r["folder"] + "/" + r["file_name"]) if r["folder"]
+                                              else r["file_name"], r["what_goes_here"]) for r in rows]
+    out += ["", "`{who}` is your --from name and box (e.g. `codex-beast`), `{date}` is YYYY-MM-DD, `{topic}` a few "
+            "words with dashes. When you post a discussion or a handoff, say one line on the bus pointing to it. Post "
+            "in Discussions/ now and then even without a task: it's where the team keeps the connections it notices. "
+            "Also there for you: `team/Process/JOBS.md`, `team/Shared/selves/`, `team/switchboard.html`."]
+    return out
+
+
+def wake_wish(cfg, writers=None):
+    """The bus can switch agents' timers: the newest mem:<will|cloud>/wake row, body like "claude off" or
+    "claude on, codex on". Returns ({app: True/False}, at) or None."""
+    S = sb()
+    writers = writers or cfg.get("update_from") or ["will", "cloud"]
+    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    best = None
+    for w in writers:
+        e = ents.get("mem:%s/wake" % w)
+        if e and e.get("body", "").strip():
+            at = e.get("_since", {}).get("body", "")
+            if best is None or at > best[1]:
+                best = (e["body"], at)
+    if not best:
+        return None
+    want = {}
+    for part in re.split(r"[,;]", best[0]):
+        m = re.fullmatch(r"\s*([a-z0-9_-]+)\s+([a-z-]+)\s*", part.lower())
+        if not m:
+            continue
+        word = m.group(2)
+        if word in ("on", "off"):
+            want[m.group(1)] = word == "on"
+        elif tier_name(word):
+            want[m.group(1)] = tier_name(word)       # "claude listen": wakes, but launches only for its tier
+    return want, best[1]
+
+
+def apply_wake_wish(cfg, wish):
+    """Once per ask: an off goes into wake_off (setup won't turn it back on), an on takes it out again. A tier
+    word (agent-tiers.csv) switches the agent on at that tier: "claude listen" keeps it waking, launching only
+    for messages that name it or say urgent; "claude full" lifts it again."""
+    if not wish or cfg.get("wake_ask_done") == wish[1]:
+        return {}
+    want, at = wish
+    apps, off = set(cfg.get("wake_apps") or []), set(cfg.get("wake_off") or [])
+    tiers = dict(cfg.get("agent_tiers") or {})
+    for app, on in want.items():
+        (apps.add if on else apps.discard)(app)
+        (off.discard if on else off.add)(app)
+        if isinstance(on, str):
+            tiers[app] = on
+    cfg.update(wake_apps=sorted(apps), wake_off=sorted(off), agent_tiers=tiers, wake_ask_done=at)
+    return want
+
+
+def status(cfg, now=None):
+    """Every linked computer, when it last checked in, and this computer's digest of the whole link."""
+    S = sb()
+    f = S.fold(S.FolderBus(cfg["link_path"]).entries())
+    ents = S.current(f)
+    t = now if now is not None else time.time()
+    fresh = float(f.app.get("beat_minutes", 15)) * 60 * 2
+    boxes = []
+    for eid, e in sorted(ents.items()):
+        if e.get("kind") != "box":
+            continue
+        writers = [m[7:] for m, me in ents.items() if me.get("kind") == "member" and me.get("box") == eid
+                   and me.get("writer") == "yes"]
+        pulses = [ents.get("beat:" + w, {}).get("_since", {}).get("pulse") for w in writers]
+        pulses = [p for p in pulses if p]
+        last = max(pulses, key=S.parse_time) if pulses else None
+        boxes.append({"box": eid, "name": e.get("name", eid), "last_seen": last,
+                      "connected": bool(last and t - S.parse_time(last) <= fresh),
+                      "this_computer": eid == "box:" + cfg.get("link_name", "")})
+    held = [r for r in f.ledger if r["state"] != "admitted"]
+    return {"link": cfg["link_path"], "digest": f.digest, "files": len(f.ledger), "held": len(held),
+            "held_why": [(r["name"], r["why"]) for r in held[:5]], "boxes": boxes}
+
+
+def show(st, say=print):
+    say("  link: %s" % st["link"])
+    for b in st["boxes"]:
+        dot = "●" if b["connected"] else "○"
+        say("  %s %-28s %s%s" % (dot, b["name"], "connected" if b["connected"] else
+                                 ("last seen %s" % b["last_seen"] if b["last_seen"] else "not seen yet"),
+                                 "  (this computer)" if b["this_computer"] else ""))
+    say("  digest %s over %d files%s" % (st["digest"][:12], st["files"],
+                                         ", %d held (see below)" % st["held"] if st["held"] else ""))
+    for n, why in st["held_why"]:
+        say("    held %s: %s" % (n, why))
+    say("  Two computers are in step when both show the same digest.")
+
+
+# ---------------------------------------------------------------------------------------- talking on the link
+
+_LAST_STAMP = [0]
+
+
+def _stamp():
+    """Nanoseconds that only go up within this process. Windows' clock ticks about every 15 ms, so two messages said
+    back to back got the same time_ns and sorted by their random suffix (CI, 12-09: 'second' before 'hello')."""
+    _LAST_STAMP[0] = max(time.time_ns(), _LAST_STAMP[0] + 1)
+    return _LAST_STAMP[0]
+
+
+def say(cfg, derpy_home, text, sender="", to="", work=None, now=None):
+    """Post a message on the link, signed by this computer's writer. An agent on this computer names itself in
+    sender, so the other computer sees who said it: 'codex on beast: ...'.
+
+    The message is written first into link-outbox in the workspace, the one folder an agent's sandbox lets it
+    write to, then sent at once if this process may reach the link. If the sandbox stops it (the link lives in
+    the Drive folder), it waits in the outbox and the next scheduled check sends it, so an agent never needs an
+    approval prompt to talk. Returns the message id, or None when it's queued."""
+    import secrets as _s
+    S = sb()
+    box = Path(work) / "link-outbox"
+    box.mkdir(parents=True, exist_ok=True)
+    item = {"text": text, "sender": sender, "to": to, "at": S.utc(now)}
+    name = "%020d-%s.json" % (_stamp(), _s.token_hex(3))   # sorts in the order they were said
+    (box / name).write_text(json.dumps(item), "utf-8")
+    sent = flush(cfg, derpy_home, work, now=now)
+    return sent.get(name)
+
+
+def _send(cfg, derpy_home, item, now=None):
+    S = sb()
+    sender, to = item.get("sender", ""), item.get("to", "")
+    who = "%s on %s" % (sender, cfg["link_name"]) if sender else cfg["link_name"]
+    to = ("member:" + to) if to and not to.startswith(("member:", "community:")) else to
+    kw = {"to": to} if to.startswith("member:") else ({"community": to} if to else {})
+    if item.get("speaks_for"):          # a community's voice, signed for it where our human lets this writer
+        kw["speaks_for"] = item["speaks_for"]
+    return S.say(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "%s: %s" % (who, item["text"]),
+                 state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now), **kw)
+
+
+def flush(cfg, derpy_home, work, now=None):
+    """Send what's waiting in the workspace's link-outbox, oldest first. Stops at the first one this process
+    isn't allowed to send (a sandboxed agent), leaving it and the rest for the scheduled check.
+    Returns {outbox file name: message id} for what went."""
+    box = Path(work) / "link-outbox"
+    sent = {}
+    if not box.is_dir():
+        return sent
+    for f in sorted(box.glob("*.json")):
+        try:
+            item = json.loads(f.read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        try:
+            sent[f.name] = _send(cfg, derpy_home, item, now=now)
+        except OSError:
+            break
+        f.unlink()
+    return sent
+
+
+def inbox(cfg, last=10):
+    """The newest messages on the link, oldest first: [(when, id, body)]."""
+    S = sb()
+    f = S.fold(S.FolderBus(cfg["link_path"]).entries())
+    place = {}                                   # the bus's own order, which every computer folds the same way
+    for i, r in enumerate(f.ledger):
+        m = S.NAME_RE.fullmatch(r["name"])
+        if m:
+            place["msg:%s/%d" % (m.group(1), int(m.group(2)))] = i
+    msgs = [(place.get(eid, -1), e.get("_since", {}).get("body", ""), eid, e.get("body", ""))
+            for eid, e in S.current(f).items() if e.get("kind") == "message"]
+    return [m[1:] for m in sorted(msgs)[-last:]]
+
+
+# ------------------------------------------------------------------------------- the agents' house rules
+
+def agent_files(cfg, work, repo, home, playbook=None):
+    """{file name: text} for the workspace: AGENTS.md (Codex and Antigravity read it on their own), and CLAUDE.md
+    and GEMINI.md pointing at it. Written from rows: the team's playbook (if this copy has it) and the config."""
+    playbook = playbook or (Path(repo) / "modules" / "handover" / "rows" / "playbook.csv")
+    rules = []
+    if Path(playbook).exists():
+        with open(playbook, newline="", encoding="utf-8") as fh:
+            rules = [r for r in csv.DictReader(fh) if r["id"].startswith("U")]
+    linked = cfg.get("link_path")
+    box = cfg.get("link_name", "")
+    lines = [
+        "# Working on this computer's DERPYBase",
+        "",
+        "Written by `derpy agents --setup` from rows; run it again to refresh. Don't edit by hand.",
+        "",
+        "You're an AI agent (Codex, Antigravity, Claude or another) working in this person's DERPYBase workspace.",
+        "",
+        "## Where things are",
+        "",
+        "- **This folder** (`%s`) is the person's workspace: drop files, intake plans, their store, exports. "
+        "Work here." % work,
+        "- **DERPYBase itself** is in `%s`. Don't edit it: `derpy update` replaces it. To change DERPYBase's own "
+        "code, work in a clone of github.com/Free-William/Derpybase instead." % repo,
+        "- **The `derpy` command** does everything Derpy Home does. `derpy help` lists it all.",
+        "",
+        "## Commands you'll use",
+        "",
+        "| To | Run |",
+        "|---|---|",
+        "| check the install | `derpy doctor` |",
+        "| open Derpy Home (in the background) | `derpy start` (never `derpy home`: it holds your shell) |",
+        "| bring in a file, approve, load | `derpy bring-in FILE`, `derpy approve NAME`, `derpy load NAME` |",
+        "| see the data in Studio | `derpy studio` |",
+        "| export | `derpy send-out xlsx` (or csv, parquet, sqlite, postgres) |",
+        "| push your work branch (only where push-rules.csv allows) | `derpy push --from YOUR-NAME branch-name` (from inside your clone) |",
+        "| run something in a container | `derpy sandbox py-node python3 job.py` (images by name: python, node, py-node; only this folder, no network unless `--net`) |",
+    ]
+    if linked:
+        lines += [
+            "| see who's linked | `derpy connected` |",
+            "| talk to the other computer | `derpy say --from YOUR-NAME -- your text` (your name is below; the `--` form survives any shell's quoting) |",
+            "| read what was said | `derpy inbox` |",
+            "",
+            "## This computer is linked",
+            "",
+            "This computer is **box:%s** on the link in `%s`. Everything you post goes out signed by this computer's "
+            "writer (`%s`), with your app's name in front, so name yourself with `--from`. Read `derpy inbox` before "
+            "you start, and say what you're taking on so an agent on the other computer doesn't do it too. "
+            "`derpy say` never needs permission to write outside this folder: if your sandbox keeps it from the "
+            "link, the message waits in `link-outbox` here and goes out with the next check (within five minutes)."
+            % (box, linked, cfg.get("link_writer", "")),
+            "",
+            "### Your name on the link",
+            "",
+            "Use exactly this `--from` name, so everyone (and the timer that wakes agents) can tell you apart:",
+            "",
+        ] + ["- %s: `derpy say --from %s -- ...`" % (r["who"], r["app"]) for r in runners()]
+    else:
+        lines += ["", "This computer isn't linked to another yet. `derpy connect` links it (see FOR-AGENTS.md)."]
+    lines += team_agent_lines(cfg)
+    lines += [
+        "",
+        "## Ground rules",
+        "",
+        "- Ask the person only about what the evidence and approved rules leave open. Draft first, ask second.",
+        "- Nothing loads into the store until the person approves it. A value that doesn't fit is held with its "
+        "reason, not guessed.",
+        "- No administrator rights, and nothing outside this folder, without the person's yes.",
+    ]
+    for r in rules:
+        lines.append("- **%s** %s" % (r["rule"], r["how"]))
+    lines += ["", "The whole page for agents: `%s`." % (Path(repo) / "installer" / "FOR-AGENTS.md"), ""]
+    body = "\n".join(lines)
+    pointer = "Read AGENTS.md in this folder first: it says where things are, the commands, and the rules.\n"
+    return {"AGENTS.md": body, "CLAUDE.md": pointer, "GEMINI.md": pointer}
+
+
+# ------------------------------------------------------------------------------- waking the agents by timer
+
+WAKE_PROMPT = "Read WAKE-{app}.md in this folder and do what it says."
+
+
+def runners(path=None, retired=False):
+    """The rows of agent-runners.csv: how each agent app runs headless, and why that mode is safe. A retired row
+    (its maker stopped it) stays as history but is never found, installed or woken."""
+    with open(path or HERE / "agent-runners.csv", newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    if retired:
+        return rows
+    sysname = system()
+    rows = [r for r in rows if not (r.get("retired") or "").strip()
+            and (not (r.get("on_system") or "").strip() or sysname in r["on_system"].split("|"))]
+    pick = {}                    # one row per app: the first one this computer can run, else the first listed
+    for r in rows:
+        if r["app"] not in pick or (not find_runner(pick[r["app"]]) and find_runner(r)):
+            pick[r["app"]] = r
+    return [r for r in rows if pick[r["app"]] is r]
+
+
+def _rows(name):
+    with open(HERE / name, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def sandbox_cmd(argv, work):
+    """derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...] -> the docker command. The only door to docker:
+    the workspace is the one folder mounted, plus only the named extra mounts in sandbox-mounts.csv (read-only,
+    one file each); the fixed flags are rows (sandbox-flags.csv); nothing the caller passes after IMAGE can
+    reach docker's own options (never --privileged, another host path or docker.sock). No network unless --net."""
+    argv = list(argv)
+    net, extra = False, []
+    mounts = {r["name"]: r for r in _rows("sandbox-mounts.csv")}
+    while argv and argv[0] in ("--net", "--with"):
+        flag = argv.pop(0)
+        if flag == "--net":
+            net = True
+        elif argv and argv[0] in mounts:
+            extra.append(mounts[argv.pop(0)])
+        else:
+            raise SystemExit("derpy sandbox --with takes one of: %s" % ", ".join(mounts))
+    if not argv or not re.fullmatch(r"[a-z0-9][a-z0-9._/:@-]*", argv[0]):
+        raise SystemExit("derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...]   (IMAGE like python, py-node)")
+    image = {r["name"]: r["image"] for r in _rows("sandbox-images.csv")}.get(argv[0], argv[0])
+    rest = argv[1:]
+    w = Path(work).resolve()
+    cmd = ["docker", "run"] + [r["flag"] for r in _rows("sandbox-flags.csv")] + ["-v", "%s:/work" % w, "-w", "/work"]
+    for m in extra:
+        host = next(iter(_expand(m["host"])), None)
+        if not host or not os.path.isfile(host):
+            raise SystemExit("derpy sandbox --with %s: %s isn't on this computer" % (m["name"], m["host"]))
+        cmd += ["-v", "%s:%s:ro" % (host, m["container"])]
+    if not net:
+        cmd += ["--network", "none"]
+    if hasattr(os, "getuid"):
+        cmd += ["--user", "%d:%d" % (os.getuid(), os.getgid())]   # files it writes belong to the person
+    return cmd + [image] + rest
+
+
+def allow_list(app, path=None):
+    """What a headless agent may do without anyone there: rows in agent-allow.csv, one rule each."""
+    with open(path or HERE / "agent-allow.csv", newline="", encoding="utf-8") as fh:
+        return [r["rule"] for r in csv.DictReader(fh) if r["app"] == app]
+
+
+def launch_args(row, exe, note, app, reply=""):
+    """The headless command. The wake note goes in the prompt itself, so an agent whose sandbox refuses even
+    to read a file still sees its news; a .cmd launcher can't carry line breaks, so it gets the file pointer."""
+    via = (row.get("launch") or "").strip()
+    if via.startswith("sandbox:"):            # sandbox:<--net and --with options>:<image>:<script row>
+        _, opts, image = via.split(":", 2)
+        inner = [a.replace("{reply}", str(reply)) for a in row["args"].split("|") if a != "{prompt}"]
+        script = _rows("sandbox-scripts.csv")
+        body = next(r["script"] for r in script if r["name"] == image)
+        return sandbox_cmd(opts.split() + [image, "sh", "-c", body, "sh"] + inner + [note], work=row["_work"])
+    script = os.name == "nt" and exe.lower().endswith((".cmd", ".bat"))
+    prompt = WAKE_PROMPT.format(app=app) if script else note
+    out = []
+    for a in row["args"].split("|"):
+        if a == "{allow}":
+            out += allow_list(app)
+        else:
+            out.append(a.replace("{prompt}", prompt).replace("{reply}", str(reply)))
+    return (["cmd", "/c", exe] if script else [exe]) + out
+
+
+def find_runner(row):
+    """The agent's command line: on the PATH, or where its own installer or the app puts it (the scheduled check
+    runs without a terminal's PATH tweaks, so the usual places are rows too)."""
+    for exe in row["find"].split("|"):
+        p = shutil.which(exe)
+        if p:
+            return p
+    for pattern in (row.get("also_look") or "").split("|"):
+        for p in _expand(pattern.strip()) if pattern.strip() else []:
+            if os.path.isfile(p):
+                return p
+    return None
+
+
+def install_runner(row, run=True):
+    """Install an agent's command line with its maker's own installer (the row says which). Returns the command."""
+    cmd = row["install_windows"] if system() == "windows" else row["install_unix"]
+    if not run:
+        return cmd
+    if cmd.startswith("npm ") and not shutil.which("npm"):
+        raise RuntimeError("needs Node.js (npm) first: https://nodejs.org")
+    if system() == "windows":
+        args = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd]
+    else:
+        args = ["sh", "-c", cmd]
+    r = subprocess.run(args)
+    if r.returncode != 0:
+        raise RuntimeError("the installer stopped (exit %d)" % r.returncode)
+    return cmd
+
+
+def _here(patterns):
+    """True when any of the |-separated places exists on this computer."""
+    for pattern in (patterns or "").split("|"):
+        if pattern.strip() and any(os.path.exists(p) for p in _expand(pattern.strip())):
+            return True
+    return False
+
+
+def uses(row):
+    """This person already uses the agent's maker here (its desktop app or its settings folder is on the
+    computer), so its command line is worth adding without asking: they chose that app already."""
+    return _here(row.get("app_here"))
+
+
+def to_install(rows=None):
+    """The agent command lines to add on their own: the maker's app is here and its command line isn't."""
+    return [r for r in (rows or runners()) if uses(r) and not find_runner(r)]
+
+
+AUTH_TROUBLE = re.compile(r"(not (logged|signed) in|log ?in (first|required)|please (log|sign) ?in|"
+                          r"authentication (failed|required)|failed to authenticate|not authenticated|unauthori[sz]ed|\b401\b|credentials? (not found|missing|expired))", re.I)
+
+
+def signed_in(row, derpy_home, marks=()):
+    """True, False, or None when this computer can't tell. Sources, most sure first: the person said so on
+    Derpy Home; the maker's own credentials file; what the last timed wake printed."""
+    if row["app"] in marks:
+        return True
+    if _here(row.get("signed_in_when")):
+        return True
+    log = Path(derpy_home) / ("wake-%s.log" % row["app"])
+    tail = ""
+    if log.exists():
+        with open(log, "rb") as fh:
+            fh.seek(max(0, log.stat().st_size - 4096))
+            tail = fh.read().decode("utf-8", "replace")
+    if tail and AUTH_TROUBLE.search(tail):
+        return False
+    if tail.strip():
+        return True                      # it ran and said something other than "sign in"
+    return False if (row.get("signed_in_when") or "").strip() else None
+
+
+def helper_tools():
+    """Tools the agents lean on that aren't agents (rows in helper-tools.csv): shown on Derpy Home's helper card
+    with the same Add it and Sign in buttons, never woken."""
+    return _rows("helper-tools.csv")
+
+
+def helper_row(app):
+    return next((r for r in runners() + helper_tools() if r["app"] == app), None)
+
+
+def agent_status(cfg, derpy_home, rows=None):
+    """One line per agent app for Derpy Home: is it here, does the timer wake it, is it signed in."""
+    out = []
+    for r in rows or runners():
+        exe = find_runner(r)
+        out.append({"app": r["app"], "here": bool(exe), "used": uses(r), "exe": exe or "",
+                    "wakes": r["app"] in (cfg.get("wake_apps") or []),
+                    "signed_in": signed_in(r, derpy_home, cfg.get("agents_signed_in") or ()) if exe else None,
+                    "sign_in": r["sign_in"], "install": install_runner(r, run=False)})
+    if rows is None:
+        for r in helper_tools():
+            exe = find_runner(r)
+            out.append({"app": r["app"], "here": bool(exe), "used": uses(r), "exe": exe or "", "wakes": False,
+                        "tool": True, "signed_in": signed_in(r, derpy_home, cfg.get("agents_signed_in") or ())
+                        if exe else None, "sign_in": r["sign_in"], "install": install_runner(r, run=False)})
+    return out
+
+
+def sign_in_command(row):
+    exe = find_runner(row)
+    if not exe:
+        return None
+    return [a.replace("{exe}", exe) for a in (row.get("sign_in_cmd") or "{exe}").split("|")]
+
+
+def open_sign_in(row, launch=True):
+    """Open a terminal window running the agent's own sign-in, so the person types nothing. Returns the
+    command, or None when this computer has no terminal to open (then Derpy Home shows the command)."""
+    cmd = sign_in_command(row)
+    if not cmd:
+        return None
+    s = system()
+    if s == "windows":
+        if cmd[0].lower().endswith((".cmd", ".bat")):
+            cmd = ["cmd", "/c"] + cmd
+        args = ["cmd", "/c", "start", "Sign in to %s" % row["app"], "cmd", "/k"] + cmd
+    elif s == "darwin":
+        line = " ".join("'%s'" % c.replace("'", "'\\''") for c in cmd)
+        args = ["osascript", "-e", 'tell application "Terminal" to do script "%s"' % line.replace('"', '\\"'),
+                "-e", 'tell application "Terminal" to activate']
+    else:
+        term = next((t for t in ("x-terminal-emulator", "gnome-terminal", "konsole", "xterm") if shutil.which(t)), None)
+        if not term:
+            return None
+        args = [term, "--"] + cmd if term == "gnome-terminal" else [term, "-e"] + cmd
+    if launch:
+        subprocess.Popen(args, cwd=str(Path.home()))
+    return args
+
+
+def own(cfg, app, msg):
+    """This agent's own words: written by this computer's writer AND signed with its --from. A message from the
+    cloud that starts "claude on beast: ..." is addressed to it, not by it."""
+    _when, mid, body = msg
+    return mid.startswith("msg:%s/" % cfg.get("link_writer", "")) and \
+        body.lower().startswith(("%s on %s:" % (app, cfg.get("link_name", ""))).lower())
+
+
+def tier_name(word):
+    """The tier a word names (agent-tiers.csv: tier or also_called), or None."""
+    w = (word or "").strip().lower()
+    for r in _rows("agent-tiers.csv"):
+        if w == r["tier"] or w in r["also_called"].split("|"):
+            return r["tier"]
+    return None
+
+
+def signals(cfg, app, msg):
+    """Which wake signals a message carries for this app (wake-signals.csv: addressed, urgent)."""
+    body = msg[2]
+    got = set()
+    for r in _rows("wake-signals.csv"):
+        pat = r["pattern"].replace("{app}", re.escape(app)).replace("{box}", re.escape(cfg.get("link_name", "")))
+        if re.search(pat, body, re.I | re.M):
+            got.add(r["signal"])
+    return got
+
+
+def tier_filter(cfg, app, new):
+    """The messages this agent's tier lets launch it, and why: (messages, tier, reason)."""
+    tier = tier_name((cfg.get("agent_tiers") or {}).get(app, "full")) or "full"
+    wants = next(r["wakes_for"] for r in _rows("agent-tiers.csv") if r["tier"] == tier).split("|")
+    if "any" in wants:
+        return new, tier, "news"
+    keep, why = [], set()
+    for m in new:
+        hit = signals(cfg, app, m) & set(wants)
+        if hit:
+            keep.append(m)
+            why |= hit
+    return keep, tier, "+".join(sorted(why)) if keep else "below tier " + tier
+
+
+WAKE_LOG = ["at", "box", "app", "tier", "event", "reason", "messages", "seconds", "usage", "usage_unit"]
+
+
+def log_wake(derpy_home, row):
+    """One row per wake, skip and finished run in HOME/wake-log.csv, so what waking costs is data over time."""
+    p = Path(derpy_home) / "wake-log.csv"
+    new = not p.exists()
+    with open(p, "a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=WAKE_LOG, lineterminator="\n")
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in WAKE_LOG})
+
+
+def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
+    """A run that has ended gets its done row: seconds from launch to its log's last write, and usage where
+    the runner prints it (usage_pattern in agent-runners.csv), read from the part of its log this run wrote."""
+    alive = alive or _alive
+    t = now if now is not None else time.time()
+    pats = {r["app"]: r.get("usage_pattern") or "" for r in rows}
+    done = []
+    for app, st in state.items():
+        if not st.get("open") or not st.get("pid") or alive(st["pid"]):
+            continue
+        log = Path(derpy_home) / ("wake-%s.log" % app)
+        start = float(st.get("reply_of") or t)
+        end, usage = t, ""
+        if log.exists():
+            end = log.stat().st_mtime
+            with open(log, "rb") as fh:
+                fh.seek(int(st.get("log_at") or 0))
+                text = fh.read().decode("utf-8", "replace")
+            m = re.findall(pats.get(app), text, re.I) if pats.get(app) else []
+            if m:
+                usage = m[-1].replace(",", "")
+        log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                              "box": cfg.get("link_name", ""), "app": app, "tier": st.get("tier", ""),
+                              "event": "done", "seconds": int(max(0, end - start)),
+                              "usage": usage, "usage_unit": "tokens" if usage else ""})
+        st["open"] = False
+        done.append(app)
+    return done
+
+
+def wake_plan(cfg, derpy_home, now=None, rows=None):
+    """Which agents to wake this check, and with which new messages. An app wakes when the link has messages it
+    hasn't been shown that it didn't write itself, it isn't still running from last time, and it's under its
+    hourly cap. Returns [(row, exe, [messages])]; the cursors live in agent-wake.json."""
+    rows = rows if rows is not None else runners()
+    enabled = cfg.get("wake_apps") or []
+    state_p = Path(derpy_home) / "agent-wake.json"
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    t = now if now is not None else time.time()
+    msgs = inbox(cfg, last=200)
+    plan = []
+    for r in rows:
+        app = r["app"]
+        if app not in enabled:
+            continue
+        exe = find_runner(r)
+        if not exe:
+            continue
+        if app not in state:   # first look: what's older than six hours is history; anything newer is news
+            old = [m[1] for m in msgs if not m[0] or t - sb().parse_time(m[0]) > 6 * 3600]
+            state[app] = {"seen": old, "woke": []}
+            if len(old) < len(msgs):
+                state_p.write_text(json.dumps(state), "utf-8")
+                st, seen = state[app], set(old)
+                new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
+                new = _by_tier(cfg, derpy_home, app, st, new, t)
+                state_p.write_text(json.dumps(state), "utf-8")
+                if new:
+                    plan.append((r, exe, new))
+                continue
+            state_p.write_text(json.dumps(state), "utf-8")
+            continue
+        st = state[app]
+        seen = set(st.get("seen", []))
+        new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
+        if not new:
+            continue
+        before = len(new)
+        new = _by_tier(cfg, derpy_home, app, st, new, t)
+        if len(new) < before:
+            state_p.write_text(json.dumps(state), "utf-8")
+        if not new:
+            continue
+        pid = st.get("pid")
+        if pid and _alive(pid):
+            continue
+        recent = [x for x in st.get("woke", []) if t - x < 3600]
+        cap = int(r.get("max_wakes_per_hour") or 4)
+        got = set().union(*(signals(cfg, app, m) for m in new))
+        cap += max([int(b["extra_wakes_per_hour"]) for b in _rows("wake-burst.csv") if b["signal"] in got] or [0])
+        if len(recent) >= cap:
+            if st.get("capped_at", 0) < t - 3600 or st.get("capped_n") != len(new):   # one skip row per held batch
+                st.update(capped_at=t, capped_n=len(new))
+                state_p.write_text(json.dumps(state), "utf-8")
+                log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                                      "box": cfg.get("link_name", ""), "app": app, "event": "skip",
+                                      "reason": "hourly cap %d (%s)" % (cap, "+".join(sorted(got)) or "news"),
+                                      "messages": len(new)})
+            continue
+        plan.append((r, exe, new))
+    return plan
+
+
+def _by_tier(cfg, derpy_home, app, st, new, t):
+    """Below this agent's tier: marked seen and logged as a skip, with no model launch (it costs no tokens)."""
+    keep, tier, reason = tier_filter(cfg, app, new)
+    skipped = [m for m in new if m not in keep]
+    if skipped:
+        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in skipped})
+        log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                              "box": cfg.get("link_name", ""), "app": app, "tier": tier, "event": "skip",
+                              "reason": "below tier " + tier, "messages": len(skipped)})
+    return keep
+
+
+def _alive(pid):
+    try:
+        if os.name == "nt":
+            out = subprocess.run(["tasklist", "/FI", "PID eq %d" % int(pid), "/NH"], capture_output=True, text=True)
+            return str(pid) in out.stdout
+        os.kill(int(pid), 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def wake_note(app, cfg, work, new, repo, row=None):
+    lines = ["# You were woken by this computer's DERPYBase", "",
+             "Nobody typed to you: the link's five-minute check started you because there are new messages. "
+             "Read AGENTS.md in this folder first if you haven't this session.", "",
+             "## New on the link since you last looked", ""]
+    shown = new[-20:]                       # it rides in the prompt, so keep it short; every word is in the file
+    cut = len(new) > len(shown) or any(len(b) > 600 for _w, _m, b in shown)
+    if cut:
+        lines.append("- **Not all of it fits here: read `WAKE-%s-all.md` in this folder (/work in a container), "
+                     "which has all %d new messages in full, oldest first.**" % (app, len(new)))
+    lines += ["- %s  %s" % (when, body if len(body) <= 600 else body[:600] + " ... (rest in WAKE-%s-all.md)" % app)
+              for when, _mid, body in shown]
+    if row and (row.get("launch") or "").startswith("sandbox:"):
+        lines += ["", "## What to do (you're inside a throwaway container)", "",
+                  "1. `derpy` isn't available in here, so don't look for it, and don't give up because of it. The "
+                  "lines above are your assignment: whatever is addressed to you (%s, %s on %s, or box:%s) counts as "
+                  "claimed by you. Ignore the rest." % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
+                  "2. Work in /work (this computer's workspace; nothing else of the computer is here). The network "
+                  "is on: clone what you need with git into /work/.sandbox/repos/ (for example "
+                  "`git clone https://github.com/Free-William/Derpybase`). Read, test and review freely. To publish code, "
+                  "commit on a branch in your clone, then run `sh /work/.derpy/publish.sh --from %s NAME --title "
+                  "\"what it does\"` there: the five-minute check pushes it to your own branch and opens a draft "
+                  "pull request, then says so on the link. Never push any other way. "
+                  "A long review or a handoff goes in /work/team-out/Discussions/ or /work/team-out/Process/handoffs/ "
+                  "(see /work/AGENTS.md); /work/team/ has the team's status files and posts." % app,
+                  "3. Your final message is posted on the link for you, signed `%s on %s`: make it the result "
+                  "itself (findings, verdicts, and where any file you wrote is, under /work). If nothing needs "
+                  "you, end with the single word NOTHING." % (app, cfg.get("link_name", "")),
+                  "4. Stay within the owner's risk policy: no pushes except through publish.sh, no installs outside this container, nothing "
+                  "sent outside the project except your final message.",
+                  "5. Only a job that truly needs a desktop app (Tableau, Power BI, a browser you can see) goes "
+                  "back as `needs an interactive session: <job>`.",
+                  "6. Messages signed '<name> for Ember/Skye/Wick/Bramble/Rivet' are the communities' voices: weigh "
+                  "what they say. To ask one, start your final message with 'To Rivet:' (or the community you mean).",
+                  ""]
+        return "\n".join(lines)
+    lines += ["", "## What to do", "",
+              "1. Act on what's addressed to you (%s, %s on %s, or box:%s) or open for anyone. Ignore the rest."
+              % (app, app, cfg.get("link_name", ""), cfg.get("link_name", "")),
+              "2. Before you start anything, say what you're taking on: `derpy say --from %s -- taking ...`. "
+              "If someone already took it, leave it." % app,
+              "3. When you finish, say what you did and where the result is, the same way.",
+              "4. If nothing needs you, stop without posting. Don't reply just to acknowledge.",
+              "5. Stay within the owner's risk policy: routine and sandboxed work goes ahead; merging, installing on "
+              "the host, spending, or sending anything outside the project waits for their signed approval.",
+              "6. Leave time for play: if `derpy inbox` or the link says you're resting, don't start new work.",
+              "7. You run headless: no screen, no clicking apps, and commands outside your allow list are refused. "
+              "If a job needs a desktop app (Tableau, Power BI, a browser) or a refused command, don't try: say "
+              "`needs an interactive session: <job>` with --from %s, and leave it for a person to open one. Python, "
+              "Node and other tools run through `derpy sandbox py-node ...` (add --net to fetch packages)." % app,
+              "8. Messages signed '<name> for Ember/Skye/Wick/Bramble/Rivet' are the five communities' voices (local "
+              "models on the strongest computer): weigh what they say, and ask one with `derpy say --from %s -- "
+              "To Rivet: ...` when its community's eye would help (Rivet breaks things, Skye looks at the feel, Wick "
+              "checks receipts, Bramble weighs order and risk, Ember notices who's stuck)." % app,
+              "9. If your sandbox won't let you run derpy at all, your final message is posted on the link for you, "
+              "signed with your name: make it exactly what you'd say there, or the single word NOTHING. If you "
+              "already posted with derpy say, end with NOTHING.",
+              ""]
+    return "\n".join(lines)
+
+
+def post_replies(cfg, derpy_home, work, alive=None):
+    """An agent whose sandbox can't run derpy (Codex on Windows runs read-only) still answers: its runner row
+    writes its last message to wake-replies, and the next check posts it for it, signed with its name. A reply
+    of NOTHING posts nothing. Returns the apps whose replies went out."""
+    dirs = [d for d in (Path(derpy_home) / "wake-replies", Path(work) / ".sandbox" / "replies") if d.is_dir()]
+    if not dirs:
+        return []
+    state_p = Path(derpy_home) / "agent-wake.json"
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    alive = alive or _alive
+    posted = []
+    for f in sorted(f for d in dirs for f in d.glob("*.txt")):
+        app = f.stem.rsplit("-", 1)[0]
+        pid = state.get(app, {}).get("pid")
+        if pid and f.stem == "%s-%s" % (app, state.get(app, {}).get("reply_of", "")) and alive(pid):
+            continue                                       # still working: it writes the file when it ends
+        text = f.read_text("utf-8", "replace").strip()
+        f.unlink()
+        if text and text.upper().strip(" .") != "NOTHING":
+            say(cfg, derpy_home, text[:4000], sender=app, work=work)
+            posted.append(app)
+    return posted
+
+
+def wake_env(derpy_home, base=None):
+    """The woken agent's environment: derpy's own launcher folder first on the PATH (a scheduled task keeps the
+    PATH it started with, so a fresh install's PATH change may not be there yet), and this computer's home."""
+    env = dict(os.environ if base is None else base)
+    bins = [str(Path(derpy_home) / "bin")]
+    if env.get("DERPY_BIN"):
+        bins.append(env["DERPY_BIN"])
+    bins.append(str(Path.home() / ".local" / "bin"))
+    env["PATH"] = os.pathsep.join(bins + [env.get("PATH", "")])
+    env["DERPY_HOME"] = str(derpy_home)
+    return env
+
+
+def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
+    """Start each agent that has news, headless, in its safe mode, in the workspace. Returns the apps woken."""
+    t = now if now is not None else time.time()
+    state_p = Path(derpy_home) / "agent-wake.json"
+    plan = wake_plan(cfg, derpy_home, now=t, rows=rows)        # may write first-look cursors, so read after it
+    state = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    close_wakes(cfg, derpy_home, state, rows if rows is not None else runners(), now=t)
+    woke = []
+    for r, exe, new in plan:
+        app = r["app"]
+        note = wake_note(app, cfg, work, new, repo, r)
+        (Path(work) / ("WAKE-%s.md" % app)).write_text(note, "utf-8")
+        # every new message, whole: the cursor below marks them seen, so all of them must be readable
+        (Path(work) / ("WAKE-%s-all.md" % app)).write_text(
+            "# All %d new messages for %s, oldest first\n\n" % (len(new), app) +
+            "\n\n".join("## %s  (%s)\n\n%s" % (when, mid, body) for when, mid, body in new) + "\n", "utf-8")
+        name = "%s-%d.txt" % (app, int(t))
+        if (r.get("launch") or "").startswith("sandbox:"):     # the container sees only the workspace
+            (Path(work) / ".sandbox" / "replies").mkdir(parents=True, exist_ok=True)
+            reply = "/work/.sandbox/replies/" + name
+            r = dict(r, _work=str(work))
+        else:
+            reply = Path(derpy_home) / "wake-replies" / name
+            reply.parent.mkdir(parents=True, exist_ok=True)
+        cmd = launch_args(r, exe, note, app, reply)
+        pid = None
+        log_p = Path(derpy_home) / ("wake-%s.log" % app)
+        log_at = log_p.stat().st_size if log_p.exists() else 0
+        if launch:
+            log = open(log_p, "ab")
+            kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
+            pid = subprocess.Popen(cmd, cwd=str(work), stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                   env=wake_env(derpy_home), **kw).pid
+        st = state.setdefault(app, {})
+        st["seen"] = sorted(set(st.get("seen", [])) | {m[1] for m in new})
+        st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
+        st["pid"] = pid
+        st["reply_of"] = int(t)
+        _k, tier, reason = tier_filter(cfg, app, new)
+        st.update(open=bool(pid), log_at=log_at, tier=tier)
+        log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                              "box": cfg.get("link_name", ""), "app": app, "tier": tier, "event": "wake",
+                              "reason": reason, "messages": len(new)})
+        woke.append(app)
+    state_p.write_text(json.dumps(state), "utf-8")
+    return woke
+
+
+# ---------------------------------------------------------------------------- the five communities' voices
+
+def voices_mod():
+    """The voices' rows and logic live with the communities (modules/switchboard/communities/voices.py)."""
+    p = str(REPO / "modules" / "switchboard" / "communities")
+    if p not in sys.path:
+        sys.path.insert(0, p)
+    import voices
+    return voices
+
+
+def voices_reports(cfg):
+    """{box name: report} from every computer's mem:<writer>/voices row on the link."""
+    S, V = sb(), voices_mod()
+    out = {}
+    for eid, e in S.current(S.fold(S.FolderBus(cfg["link_path"]).entries())).items():
+        m = re.fullmatch(r"mem:box-([\w-]+)/voices", eid)
+        if m and e.get("body"):
+            out[m.group(1)] = V.parse_report(e["body"])
+    return out
+
+
+def voices_report(cfg, derpy_home, now=None, ram=None, installed=False):
+    """Tell the link how much memory this computer has and whether Ollama runs here, when it changes (or once
+    a day), so every computer agrees which one is strongest. A computer that has never had Ollama writes nothing,
+    so linking one adds no extra file. Returns the report."""
+    S, V = sb(), voices_mod()
+    t = now if now is not None else time.time()
+    ram = V.memory_gb() if ram is None else ram
+    installed = V.ollama_models() if installed is False else installed
+    body = V.report_body(ram, installed)
+    p = Path(derpy_home) / "voices.json"
+    st = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    if installed is None and not st.get("reported"):
+        return V.parse_report(body)            # no Ollama and never said otherwise: nothing to tell the link
+    if st.get("reported") != body or t - st.get("reported_at", 0) > 86400:
+        S.remember(S.FolderBus(cfg["link_path"]), cfg["link_writer"], "voices", body, mem_type="reference",
+                   description="this computer's memory and Ollama, for placing the community voices",
+                   state_path=str(Path(derpy_home) / "link-state.json"), written_at=S.utc(now))
+        st.update(reported=body, reported_at=t)
+        p.write_text(json.dumps(st), "utf-8")
+    return V.parse_report(body)
+
+
+def voices_where(cfg, derpy_home, now=None, ram=None, installed=False):
+    """(host box name or None, this computer's report)."""
+    me = voices_report(cfg, derpy_home, now=now, ram=ram, installed=installed)
+    reports = voices_reports(cfg)
+    reports[cfg["link_name"]] = me
+    return voices_mod().host(reports, cfg.get("voices_box", "")), me
+
+
+def voices_tick(cfg, derpy_home, work, now=None, resting=False, launch=True):
+    """Each check: report this computer, and if it's the voices' computer and there's something for them,
+    start `derpy voices --run` in the background (one at a time). Off with `derpy voices off`."""
+    if cfg.get("voices") == "off":
+        return "off"
+    try:
+        where, me = voices_where(cfg, derpy_home, now=now)
+    except OSError as e:
+        return "can't reach the link: %s" % e
+    if where != cfg["link_name"]:
+        return "they speak from %s" % where if where else "no computer with Ollama has reported yet"
+    if resting:
+        return "resting"
+    p = Path(derpy_home) / "voices.json"
+    st = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    if st.get("pid") and _alive(st["pid"]):
+        return "still speaking"
+    V = voices_mod()
+    t = now if now is not None else time.time()
+    probe = json.loads(json.dumps(st))         # a dry look: the run itself takes the jobs
+    jobs = V.due(V.load(), inbox(cfg, last=200), probe, t)
+    if not jobs:
+        if "seen" not in st:                   # first look: keep the baseline so history isn't news later
+            st["seen"] = probe["seen"]
+            p.write_text(json.dumps(st), "utf-8")
+        return "nothing for them"
+    if launch:
+        log = open(Path(derpy_home) / "voices.log", "ab")
+        kw = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
+        st["pid"] = subprocess.Popen([sys.executable, str(HERE / "derpy.py"), "voices", "--run"], cwd=str(work),
+                                     stdin=subprocess.DEVNULL, stdout=log, stderr=log, **kw).pid
+        p.write_text(json.dumps(st), "utf-8")
+    return "speaking: %s" % ", ".join("%s/%s" % (j["community"], j["duty"]) for j in jobs)
+
+
+def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=False, log=print):
+    """Do what's due now, in the foreground: each voice answers with the biggest model this computer has for it.
+    Posts on the link (signed for the community where our human lets this writer) and leaves status and
+    discussion files in WORK/team-out for the team folder."""
+    S, V = sb(), voices_mod()
+    t = now if now is not None else time.time()
+    d = V.load()
+    ram = V.memory_gb() if ram is None else ram
+    installed = V.ollama_models() if installed is False else installed
+    if installed is None:
+        log("voices: Ollama isn't running on this computer")
+        return []
+    me = V.parse_report(V.report_body(ram, installed))
+    where = V.host(dict(voices_reports(cfg), **{cfg["link_name"]: me}), cfg.get("voices_box", ""))
+    if where != cfg["link_name"]:            # 12-08: a 30 GB box ran every voice by hand while derpy was host
+        log("voices: they speak from %s, not this computer; nothing to do here" % where)
+        return []
+    p = Path(derpy_home) / "voices.json"
+    st = json.loads(p.read_text("utf-8")) if p.exists() else {}
+    jobs = V.due(d, inbox(cfg, last=200), st, t)
+    st["pid"] = os.getpid()
+    p.write_text(json.dumps(st), "utf-8")      # seen is saved first, so a crash never repeats a reply forever
+    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    mine = ents.get("member:" + cfg["link_writer"], {})
+
+    def speak(text, who, community):
+        c = "community:" + community
+        item = {"text": text, "sender": who, "at": S.utc(now),
+                "speaks_for": c if S.belongs(mine, c, ents) else ""}
+        box = Path(work) / "link-outbox"
+        box.mkdir(parents=True, exist_ok=True)
+        (box / ("%020d-voice.json" % _stamp())).write_text(json.dumps(item), "utf-8")
+        flush(cfg, derpy_home, work, now=now)
+
+    def leave(rel, text):
+        f = Path(work) / "team-out" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, "utf-8")
+
+    def still_mine(job):
+        """Only the voices' computer speaks, and only once per news: two computers can both think they're it for a
+        few minutes while the shared drive syncs a new report (12-08: Barnaby spoke from beast and derpy)."""
+        if voices_mod().host(dict(voices_reports(cfg), **{cfg["link_name"]: me}),
+                             cfg.get("voices_box", "")) != cfg["link_name"]:
+            return False
+        if not job["msgs"]:
+            return True
+        msgs = inbox(cfg, last=200)
+        ids = [m[1] for m in msgs]
+        last = max((ids.index(m[1]) for m in job["msgs"] if m[1] in ids), default=-1)
+        tag = V.sender(d, job["community"]) + " on "
+        return not any(b.startswith(tag) for _w, _i, b in msgs[last + 1:])
+
+    try:
+        said = V.run(d, jobs, st, t, ram, installed, speak, leave, ask=ask or V.chat, box=cfg.get("link_name", ""),
+                     log=log, still_mine=still_mine)
+    finally:
+        st["pid"] = None
+        p.write_text(json.dumps(st), "utf-8")
+    return said
+
+
+def voices_try(cfg, community, duty, ask=None, ram=None, installed=False, log=print):
+    """Run one voice's duty now, on the latest few messages, and return (model, seconds, text) WITHOUT posting:
+    for timing a model or checking what a voice would say. Nothing is counted against its caps."""
+    V = voices_mod()
+    d = V.load()
+    ram = V.memory_gb() if ram is None else ram
+    installed = V.ollama_models() if installed is False else installed
+    sp = V.speakers(d)
+    if community not in sp:
+        raise SystemExit("no voice for %r (one of: %s)" % (community, ", ".join(sp)))
+    u = next((x for x in d["duties"] if x["id"] == duty and x["community"] in ("all", community)), None)
+    if not u:
+        raise SystemExit("%s has no duty %r (one of: %s)" % (community, duty, ", ".join(
+            x["id"] for x in d["duties"] if x["community"] in ("all", community))))
+    msgs = inbox(cfg, last=15)
+    job = {"community": community, "duty": duty, "where": u["where"],
+           "msgs": msgs[-3:] if u["when"] in ("message", "addressed") else []}
+    if u["when"] in ("daily", "weekly"):
+        job["context"] = msgs
+    for r in V.fitting(sp[community]["rungs"], ram, installed):
+        t0 = time.time()
+        try:
+            text = V.guarded(ask or V.chat, r["model"], V.messages(d, job, r, cfg.get("link_name", "")), d, log,
+                             "%s/%s" % (community, duty))
+            return r["model"], time.time() - t0, text
+        except Exception as e:
+            log("voices: %s failed after %.0f s: %s" % (r["model"], time.time() - t0, e))
+    return None, 0.0, ""
+
+
+# ---- publishing: an agent queues its work in the workspace, the five-minute check pushes it --------------------
+
+NAME_OK = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}")
+
+
+def make_publish(clone, work, agent, name, title="", base="master", body=""):
+    """derpy publish, for an agent whose shell has git but no push rights (or no network): write
+    WORK/publish-outbox/NAME/ (request.csv, changes.bundle, changes.patch, body.md) from the clone's HEAD. The
+    same files publish.sh writes inside a container. Returns the folder."""
+    if not (NAME_OK.fullmatch(name) and NAME_OK.fullmatch(agent) and re.fullmatch(r"[A-Za-z0-9._/-]+", base)):
+        raise ValueError("NAME and AGENT: letters, digits, . _ - only")
+
+    def g(*a):
+        # a clone made inside a sandbox has another owner, and git refuses it ("dubious ownership"): trust it for
+        # this one command only (run from any folder of the clone), never as a global setting
+        return subprocess.run(["git", "-c", "safe.directory=*", "-C", str(clone)] + list(a),
+                              capture_output=True, text=True)
+    g("fetch", "-q", "origin", base)
+    rng = "origin/%s..HEAD" % base if g("rev-parse", "-q", "--verify", "origin/" + base).returncode == 0 else "HEAD"
+    out = Path(work) / "publish-outbox"
+    tmp = out / ("." + name + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    r = g("bundle", "create", "-q", str(tmp / "changes.bundle"), rng, "HEAD")
+    if r.returncode:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise RuntimeError("nothing to publish (no commits on top of %s?): %s" % (base, r.stderr.strip()))
+    patch = g("format-patch", "-q", "--stdout", *(["--root", "HEAD"] if rng == "HEAD" else [rng]))
+    (tmp / "changes.patch").write_text(patch.stdout, "utf-8")
+    (tmp / "body.md").write_text(body or g("log", "--format=- %s", rng).stdout, "utf-8")
+    with open(tmp / "request.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerows([("key", "value"), ("agent", agent), ("name", name), ("base", base),
+                     ("sha", g("rev-parse", "HEAD").stdout.strip()), ("title", title or name),
+                     ("made_at", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))])
+    shutil.rmtree(out / name, ignore_errors=True)
+    tmp.rename(out / name)
+    return out / name
+
+
+def push_rule(cfg, agent):
+    """This agent's push-rules.csv row on this computer, or None."""
+    box = cfg.get("link_name", "")
+    return next((r for r in _rows("push-rules.csv") if r["agent"] == agent and r["box"] == box), None)
+
+
+def _receipts(derpy_home):
+    p = Path(derpy_home) / "publish-receipts.csv"
+    if not p.exists():
+        return []
+    with open(p, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _receipt(derpy_home, row):
+    p = Path(derpy_home) / "publish-receipts.csv"
+    cols = ["at", "box", "agent", "name", "sha", "branch", "pr", "result"]
+    new = not p.exists()
+    with open(p, "a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+        if new:
+            w.writeheader()
+        w.writerow({k: row.get(k, "") for k in cols})
+
+
+def _git(*a, cwd=None):
+    r = subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull] + list(a), cwd=cwd, capture_output=True,
+                       text=True)
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def _open_pr(repo, branch, base, title, body):
+    """A draft pull request through the GitHub command line's REST door (the person's own sign-in)."""
+    gh = shutil.which("gh") or next((p for p in (r"C:\Program Files\GitHub CLI\gh.exe",) if Path(p).exists()), None)
+    if not gh:
+        return None, "no gh here"
+    r = subprocess.run([gh, "api", "repos/%s/pulls" % repo, "-X", "POST", "-f", "head=" + branch, "-f", "base=" + base,
+                        "-f", "title=" + title, "-f", "body=" + body, "-F", "draft=true"],
+                       capture_output=True, text=True)
+    try:
+        got = json.loads(r.stdout or "{}")
+    except ValueError:
+        got = {}
+    if got.get("number"):
+        return got["number"], got.get("html_url", "")
+    if "already exists" in (r.stdout + r.stderr):
+        return "open", "a pull request for this branch was already open; the push updated it"
+    return None, (r.stdout + r.stderr).strip()[:300]
+
+
+def publish_queue(cfg, derpy_home, work, now=None, open_pr=None, url_for=None):
+    """The check's side, on the host, outside any sandbox: each request in WORK/publish-outbox is fetched from
+    its bundle into derpy's own cache repository (no hooks; nothing of the agent's clone runs here), pushed to
+    the agent's own branch from push-rules.csv, and opened as a draft pull request. Never master. A receipt row
+    is checked first, so a retry never pushes twice. With no rule or a failed push (no sign-in), the patch goes
+    to Process/handoffs with a "needs a pusher" line. Returns [(name, result)]."""
+    out = Path(work) / "publish-outbox"
+    if not out.is_dir():
+        return []
+    open_pr = open_pr or _open_pr
+    t = now if now is not None else time.time()
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    done = []
+    for d in sorted(p for p in out.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        try:
+            with open(d / "request.csv", newline="", encoding="utf-8") as fh:
+                req = {r["key"]: r["value"] for r in csv.DictReader(fh)}
+        except (OSError, KeyError):
+            continue
+        agent, name, base, sha = (req.get(k, "") for k in ("agent", "name", "base", "sha"))
+        title = req.get("title") or name
+        body = (d / "body.md").read_text("utf-8", "replace") if (d / "body.md").exists() else ""
+        rule = push_rule(cfg, agent)
+        bad = not (NAME_OK.fullmatch(agent) and NAME_OK.fullmatch(name) and name == d.name
+                   and re.fullmatch(r"[0-9a-f]{40}", sha) and re.fullmatch(r"[A-Za-z0-9._/-]+", base or "x"))
+        branch = (rule["branch_prefix"] + name) if rule else ""
+        rec = dict(at=stamp, box=cfg.get("link_name", ""), agent=agent, name=name, sha=sha, branch=branch)
+        if branch and any(r["sha"] == sha and r["branch"] == branch and r["result"] == "published"
+                          for r in _receipts(derpy_home)):
+            shutil.rmtree(d, ignore_errors=True)               # already done: a retry never pushes twice
+            done.append((name, "already published"))
+            continue
+        why = "the request is malformed" if bad else ("" if rule else "no push rule for %s on %s (push-rules.csv)"
+                                                      % (agent, cfg.get("link_name", "") or "this computer"))
+        if not why:
+            repo = rule.get("repo") or "Free-William/Derpybase"
+            url = (url_for or (lambda r: "https://github.com/%s.git" % r))(repo)
+            cache = Path(derpy_home) / "publish-cache.git"
+            if not cache.exists():
+                _git("init", "-q", "--bare", str(cache))
+            _git("fetch", "-q", url, "+refs/heads/%s:refs/remotes/base/%s" % (base, base), cwd=cache)
+            rc, msg = _git("fetch", "-q", str(d / "changes.bundle"), "+HEAD:refs/publish/" + name, cwd=cache)
+            if rc == 0 and _git("rev-parse", "refs/publish/" + name, cwd=cache)[1] != sha:
+                rc, msg = 1, "the bundle's HEAD isn't the commit the request names"
+            if rc == 0:
+                rc, msg = _git("push", "-q", url, "refs/publish/%s:refs/heads/%s" % (name, branch), cwd=cache)
+            if rc:
+                why = "the push failed: " + (msg.splitlines()[-1][:200] if msg else "no reason given")
+            else:
+                num, info = open_pr(repo, branch, base, title, body + "\n\nPublished by %s on %s through derpy "
+                                    "publish." % (agent, cfg.get("link_name", "")))
+                link = ("PR %s %s" % (num, info)).strip() if isinstance(num, int) else (
+                    "PR already open" if num else "no PR yet (%s): open one at https://github.com/%s/pull/new/%s"
+                    % (info, repo, branch))
+                say(cfg, derpy_home, "published: %s (%s) for %s: %s" % (branch, sha[:8], agent, link),
+                    sender=agent, work=work)
+                _receipt(derpy_home, dict(rec, pr=str(num or ""), result="published"))
+                done.append((name, "published"))
+        if why:
+            hand = Path(work) / "team-out" / "Process" / "handoffs"
+            hand.mkdir(parents=True, exist_ok=True)
+            stem = "%s-%s-to-anyone-%s" % (stamp[:10], agent or "agent", name or d.name)
+            if (d / "changes.patch").exists():
+                shutil.copyfile(d / "changes.patch", hand / (stem + ".patch"))
+            (hand / (stem + ".md")).write_text(
+                "# Needs a pusher: %s\n\nFrom %s on %s. Base %s, commit %s.\nWhy it wasn't pushed: %s\n\n"
+                "Apply with `git am %s.patch` on %s, push, and open a pull request.\n\n%s\n"
+                % (title, agent, cfg.get("link_name", ""), base, sha, why, stem, base, body), "utf-8")
+            say(cfg, derpy_home, "needs a pusher: %s from %s (%s). Patch: Process/handoffs/%s.patch"
+                % (name, agent, why, stem), sender=agent, work=work)
+            _receipt(derpy_home, dict(rec, result="handed off: " + why))
+            done.append((name, "handed off"))
+        shutil.rmtree(d, ignore_errors=True)
+    return done

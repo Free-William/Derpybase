@@ -5,7 +5,7 @@ app,binary,,derpy-desktop,
 window,main,Derpy Desktop,1240x840,
 window,close,,hide,"closing the window keeps Derpy in the tray: helpers keep waking on their timer either way"
 allow,wake-list,Which helpers wake,agents --wake,read only
-allow,wake-on,Let helpers wake,agents --wake on,the person's own switch (rows: agent-runners.csv)
+allow,wake-on,Let helpers wake,agents --wake on,"the person's own switch: wakes the helpers the last pause stopped, never one this computer lacks"
 allow,wake-off,Pause all helpers,agents --wake off,
 allow,voices,Voices: who speaks and where,voices,read only
 allow,voices-on,Voices on,voices on,

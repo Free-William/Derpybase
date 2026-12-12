@@ -38,6 +38,9 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
     check(`${rig}: mounts exactly the pieces its rows name`, !extra.length && !missing.length, {extra, missing});
     // the snap wiring overlay covers the whole sentence: a room that paints it hides every chip (workshop once did)
     const ov = await p.evaluate(() => { const w = document.querySelector('#snapwires'); if (!w) return 'none'; const c = getComputedStyle(w); return c.backgroundColor + ' ' + c.backgroundImage; });
+    // the usability floor: a room takes no page row and no list row of its own (the field list keeps its height)
+    const rows = await p.evaluate(() => ({app: getComputedStyle(document.querySelector('.app')).gridTemplateRows.split(' ').length, tree: Math.round(document.getElementById('tree').getBoundingClientRect().top), dbar: document.getElementById('dbar').getBoundingClientRect().height}));
+    check(`${rig}: no extra page row, and the list's toolbar stays one line`, rows.app === 2 && rows.dbar < 40, rows);
     check(`${rig}: the sentence's wiring overlay stays see-through`, ov === 'none' || ov === 'rgba(0, 0, 0, 0) none', ov);
     await p.context().close();
   }

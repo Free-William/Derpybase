@@ -130,10 +130,12 @@ function press(slot){ const r = SLOTS.find(x => x.rig === rig() && x.slot === St
 // ------------------------------------------------------------ codex: the field list's second step
 let cOpen = false, cTab = 'all', cQ = '';
 function codexBtn(){
-  const p = piece('codex'), head = $('.pane.left .treehead'); let b = $('#rg-codexbtn');
+  // a small button in the list's own toolbar, not a row of its own: the field list keeps its height
+  const p = piece('codex'), head = $('#dbar') || $('.pane.left .treehead'); let b = $('#rg-codexbtn');
   if (!p || !head){ if (b) b.remove(); return; }
-  if (!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'rg-codexbtn'; b.className = 'rg-codexbtn'; head.appendChild(b); b.onclick = () => codex(!cOpen); }
-  b.textContent = cOpen ? `◂ Back to the list` : `Open the ${p.label.toLowerCase()} ▸`; b.setAttribute('aria-expanded', String(cOpen));
+  if (!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'rg-codexbtn'; b.className = 'rg-codexbtn'; const t = document.getElementById('dtuckbtn'); head.insertBefore(b, t && t.parentElement === head ? t : null); b.onclick = () => codex(!cOpen); }
+  b.textContent = cOpen ? '◂' : '📖'; b.setAttribute('aria-expanded', String(cOpen));
+  b.title = cOpen ? 'Back to the list' : `Open the ${p.label.toLowerCase()}`; b.setAttribute('aria-label', b.title);
 }
 function codex(on){
   const p = piece('codex'), host = $('.pane.center'); cOpen = !!(on && p && host);

@@ -1,20 +1,20 @@
 key,value
 id,swatch
-version,0.1.0
+version,0.2.0
 kind,pack
 title,Swatch (a companion)
-for,"Checks a palette: WCAG contrast against a background, and whether colour-blind eyes can still tell every pair apart"
+for,"Checks every shipped palette: WCAG contrast against its background, whether colour-blind eyes can tell every pair apart, and that code matches palettes.csv"
 needs,
 python,
 depends,
 core_contract,merge-5
 licence,Apache-2.0
 panel,
-command,"python modules/swatch/swatch.py check ""#ea580c,#0ea5e9"" --on ""#ffffff"""
-tests,python modules/switchboard/communities/test_communities.py
+command,"python modules/swatch/swatch.py gate"
+tests,python -m unittest modules/swatch/test_swatch.py
 status_design,proposed
 status_source,first pass
-status_run,"tests in a cloud container; first run flagged the homes' own palette (see communities README)"
+status_run,"26 shipped palettes audited on master@4dbdb781; unit tests, 14/14 mutations, and CI palette-gate workflow verified on Windows Python"
 companion_name,Swatch Hartley
 companion_creature,colour-blind chameleon
 companion_home,kite

@@ -1,0 +1,158 @@
+palette,group,source,bg,check,colours,vision,value,why
+studio-viz-8,studio,semantic-layer/ux/viz/viz.js,#ffffff,contrast,#56B4E9,typical,2.31,below 3.0:1 against #ffffff
+studio-viz-8,studio,semantic-layer/ux/viz/viz.js,#ffffff,contrast,#E69F00,typical,2.25,below 3.0:1 against #ffffff
+studio-viz-8,studio,semantic-layer/ux/viz/viz.js,#ffffff,tell-apart,#CC79A7|#8f8f9c,protan,10.4,only 10.4 apart for protan vision (needs 12)
+studio-viz-8,studio,semantic-layer/ux/viz/viz.js,#ffffff,tell-apart,#CC79A7|#8f8f9c,deutan,3.4,only 3.4 apart for deutan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,contrast,#56B4E9,typical,2.31,below 3.0:1 against #ffffff
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,contrast,#E69F00,typical,2.25,below 3.0:1 against #ffffff
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,contrast,#F0E442,typical,1.32,below 3.0:1 against #ffffff
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,typical,10.0,only 10.0 apart for typical vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,protan,8.5,only 8.5 apart for protan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#CC79A7|#8f8f9c,protan,10.4,only 10.4 apart for protan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#0072B2|#6b4e9b,protan,9.8,only 9.8 apart for protan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#CC79A7|#8f8f9c,deutan,3.4,only 3.4 apart for deutan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#0072B2|#6b4e9b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,tritan,6.5,only 6.5 apart for tritan vision (needs 12)
+studio-app-12,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#D55E00|#b4372b,tritan,11.9,only 11.9 apart for tritan vision (needs 12)
+studio-sources,studio,semantic-layer/ux/app.html,#ffffff,contrast,#D08C00,typical,2.83,below 3.0:1 against #ffffff
+studio-sources,studio,semantic-layer/ux/app.html,#ffffff,contrast,#9a9aa3,typical,2.79,below 3.0:1 against #ffffff
+studio-sources,studio,semantic-layer/ux/app.html,#ffffff,tell-apart,#CC79A7|#9a9aa3,deutan,2.5,only 2.5 apart for deutan vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,contrast,#D08C00,typical,2.83,below 3.0:1 against #ffffff
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,contrast,#56B4E9,typical,2.31,below 3.0:1 against #ffffff
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,contrast,#E69F00,typical,2.25,below 3.0:1 against #ffffff
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#D08C00|#E69F00,typical,9.3,only 9.3 apart for typical vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#D08C00|#E69F00,protan,9.2,only 9.2 apart for protan vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#D08C00|#6b8e23,protan,7.8,only 7.8 apart for protan vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#D08C00|#E69F00,deutan,9.2,only 9.2 apart for deutan vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#b4372b|#6b8e23,deutan,10.3,only 10.3 apart for deutan vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#b4372b|#8a5a00,deutan,9.6,only 9.6 apart for deutan vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#6b8e23|#8a5a00,deutan,10.7,only 10.7 apart for deutan vision (needs 12)
+studio-store-10,studio,semantic-layer/ux/store_studio_app.html,#ffffff,tell-apart,#D08C00|#E69F00,tritan,7.3,only 7.3 apart for tritan vision (needs 12)
+hybrids-kcol-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,contrast,#56B4E9,typical,2.31,below 3.0:1 against #ffffff
+hybrids-kcol-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,contrast,#c3c3cc,typical,1.75,below 3.0:1 against #ffffff
+hybrids-kcol-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,contrast,#4b3fd1,typical,2.39,below 3.0:1 against #1b1b22
+hybrids-kcol-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,contrast,#6b4e9b,typical,2.6,below 3.0:1 against #1b1b22
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,contrast,#56B4E9,typical,2.31,below 3.0:1 against #ffffff
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,contrast,#E69F00,typical,2.25,below 3.0:1 against #ffffff
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,contrast,#F0E442,typical,1.32,below 3.0:1 against #ffffff
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#009E73|#2f8f5b,typical,10.0,only 10.0 apart for typical vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#009E73|#2f8f5b,protan,8.5,only 8.5 apart for protan vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#CC79A7|#8f8f9c,protan,10.4,only 10.4 apart for protan vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#0072B2|#6b4e9b,protan,9.8,only 9.8 apart for protan vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#009E73|#2f8f5b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#CC79A7|#8f8f9c,deutan,3.4,only 3.4 apart for deutan vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#0072B2|#6b4e9b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#009E73|#2f8f5b,tritan,6.5,only 6.5 apart for tritan vision (needs 12)
+hybrids-cat-light,hybrids,semantic-layer/ux/hybrids/kit.js,#ffffff,tell-apart,#D55E00|#b4372b,tritan,11.9,only 11.9 apart for tritan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,contrast,#4b3fd1,typical,2.39,below 3.0:1 against #1b1b22
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,contrast,#6b4e9b,typical,2.6,below 3.0:1 against #1b1b22
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,contrast,#b4372b,typical,2.87,below 3.0:1 against #1b1b22
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#009E73|#2f8f5b,typical,10.0,only 10.0 apart for typical vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#009E73|#2f8f5b,protan,8.5,only 8.5 apart for protan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#CC79A7|#8f8f9c,protan,10.4,only 10.4 apart for protan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#0072B2|#6b4e9b,protan,9.8,only 9.8 apart for protan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#009E73|#2f8f5b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#CC79A7|#8f8f9c,deutan,3.4,only 3.4 apart for deutan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#0072B2|#6b4e9b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#009E73|#2f8f5b,tritan,6.5,only 6.5 apart for tritan vision (needs 12)
+hybrids-cat-dark,hybrids,semantic-layer/ux/hybrids/kit.js,#1b1b22,tell-apart,#D55E00|#b4372b,tritan,11.9,only 11.9 apart for tritan vision (needs 12)
+hybrids-payers,hybrids,semantic-layer/ux/hybrids/entries/_scene-kit.js,#ffffff,contrast,#D08C00,typical,2.83,below 3.0:1 against #ffffff
+hybrids-origin,hybrids,semantic-layer/ux/hybrids/entries/_scene-kit.js,#ffffff,contrast,#56B4E9,typical,2.31,below 3.0:1 against #ffffff
+hybrids-origin,hybrids,semantic-layer/ux/hybrids/entries/_scene-kit.js,#ffffff,contrast,#E69F00,typical,2.25,below 3.0:1 against #ffffff
+hybrids-reshape,hybrids,semantic-layer/ux/hybrids/entries/scene-reshape.js,#ffffff,tell-apart,#c06a2b|#4d8a3a,protan,4.8,only 4.8 apart for protan vision (needs 12)
+hybrids-reshape,hybrids,semantic-layer/ux/hybrids/entries/scene-reshape.js,#ffffff,tell-apart,#2f7d8c|#9c6b9e,protan,11.9,only 11.9 apart for protan vision (needs 12)
+hybrids-reshape,hybrids,semantic-layer/ux/hybrids/entries/scene-reshape.js,#ffffff,tell-apart,#2f7d8c|#9c6b9e,deutan,6.0,only 6.0 apart for deutan vision (needs 12)
+hybrids-reshape,hybrids,semantic-layer/ux/hybrids/entries/scene-reshape.js,#ffffff,tell-apart,#2f7d8c|#4d8a3a,tritan,11.3,only 11.3 apart for tritan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#2a86c7|#0072B2,typical,7.8,only 7.8 apart for typical vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#2a86c7|#0072B2,protan,7.7,only 7.7 apart for protan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#d55e00|#8a6d12,protan,2.6,only 2.6 apart for protan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#2a86c7|#7a4fb0,deutan,8.7,only 8.7 apart for deutan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#2a86c7|#0072B2,deutan,7.7,only 7.7 apart for deutan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#b65c9b|#CC79A7,deutan,11.4,only 11.4 apart for deutan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#7a4fb0|#0072B2,deutan,1.0,only 1.0 apart for deutan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#3d7d6a|#009E73,deutan,11.7,only 11.7 apart for deutan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#2a86c7|#0072B2,tritan,7.9,only 7.9 apart for tritan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#b65c9b|#CC79A7,tritan,9.6,only 9.6 apart for tritan vision (needs 12)
+flow-cat,flow,modules/bi-plugin/core/flow_rows.js,#ffffff,tell-apart,#3d7d6a|#0072B2,tritan,8.7,only 8.7 apart for tritan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#be185d|#b4236b,typical,10.7,only 10.7 apart for typical vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#be185d|#b4236b,protan,8.2,only 8.2 apart for protan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#a16207|#c2410c,protan,7.0,only 7.0 apart for protan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#6d28d9|#4b3fd1,protan,7.3,only 7.3 apart for protan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#be185d|#b4236b,deutan,10.7,only 10.7 apart for deutan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#be185d|#3d7d6a,deutan,10.4,only 10.4 apart for deutan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#a16207|#c2410c,deutan,2.6,only 2.6 apart for deutan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#6d28d9|#4b3fd1,deutan,2.6,only 2.6 apart for deutan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#b4236b|#3d7d6a,deutan,1.6,only 1.6 apart for deutan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#2a86c7|#7a4fb0,deutan,8.7,only 8.7 apart for deutan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#0e7490|#2a86c7,tritan,10.6,only 10.6 apart for tritan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#0e7490|#3d7d6a,tritan,4.7,only 4.7 apart for tritan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#be185d|#b4236b,tritan,10.7,only 10.7 apart for tritan vision (needs 12)
+flow-hue,flow,semantic-layer/ux/flow/flow.js,#ffffff,tell-apart,#be185d|#c2410c,tritan,4.2,only 4.2 apart for tritan vision (needs 12)
+flow-layers-hue,flow,semantic-layer/ux/flow/layers_tab.js,#ffffff,tell-apart,#be185d|#b4236b,typical,10.7,only 10.7 apart for typical vision (needs 12)
+flow-layers-hue,flow,semantic-layer/ux/flow/layers_tab.js,#ffffff,tell-apart,#be185d|#b4236b,protan,8.2,only 8.2 apart for protan vision (needs 12)
+flow-layers-hue,flow,semantic-layer/ux/flow/layers_tab.js,#ffffff,tell-apart,#2a86c7|#7a4fb0,deutan,8.7,only 8.7 apart for deutan vision (needs 12)
+flow-layers-hue,flow,semantic-layer/ux/flow/layers_tab.js,#ffffff,tell-apart,#be185d|#b4236b,deutan,10.7,only 10.7 apart for deutan vision (needs 12)
+flow-layers-hue,flow,semantic-layer/ux/flow/layers_tab.js,#ffffff,tell-apart,#c2410c|#be185d,tritan,4.2,only 4.2 apart for tritan vision (needs 12)
+flow-layers-hue,flow,semantic-layer/ux/flow/layers_tab.js,#ffffff,tell-apart,#be185d|#b4236b,tritan,10.7,only 10.7 apart for tritan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#b8401f|#2e7a3c,protan,10.3,only 10.3 apart for protan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#9a5a00|#7d6a00,protan,3.9,only 3.9 apart for protan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#22689e|#93378a,protan,9.6,only 9.6 apart for protan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#b8401f|#9a5a00,deutan,5.0,only 5.0 apart for deutan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#b8401f|#7d6a00,deutan,2.8,only 2.8 apart for deutan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#9a5a00|#7d6a00,deutan,3.0,only 3.0 apart for deutan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#b8401f|#bd2f63,tritan,7.7,only 7.7 apart for tritan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#2e7a3c|#1d7468,tritan,3.8,only 3.8 apart for tritan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#2e7a3c|#22689e,tritan,11.2,only 11.2 apart for tritan vision (needs 12)
+groovy-channels,groovy,modules/groovy/rows/channels.csv,#ffffff,tell-apart,#1d7468|#22689e,tritan,8.0,only 8.0 apart for tritan vision (needs 12)
+groovy-patterns,groovy,modules/groovy/rows/patterns.csv,#ffffff,tell-apart,#b8401f|#2e7a3c,protan,10.3,only 10.3 apart for protan vision (needs 12)
+groovy-plugin,groovy,modules/bi-plugin/core/groovy_rows.js,#ffffff,tell-apart,#b8401f|#2e7a3c,protan,10.3,only 10.3 apart for protan vision (needs 12)
+groovy-plugin,groovy,modules/bi-plugin/core/groovy_rows.js,#ffffff,tell-apart,#93378a|#22689e,protan,9.6,only 9.6 apart for protan vision (needs 12)
+groovy-plugin,groovy,modules/bi-plugin/core/groovy_rows.js,#ffffff,tell-apart,#b8401f|#9a5a00,deutan,5.0,only 5.0 apart for deutan vision (needs 12)
+groovy-plugin,groovy,modules/bi-plugin/core/groovy_rows.js,#ffffff,tell-apart,#2e7a3c|#22689e,tritan,11.2,only 11.2 apart for tritan vision (needs 12)
+switchboard-families,homes,modules/switchboard/demo-night/switchboard.html,#ffffff,contrast,#ca8a04,typical,2.94,below 3.0:1 against #ffffff
+switchboard-families,homes,modules/switchboard/demo-night/switchboard.html,#ffffff,tell-apart,#2563eb|#7c3aed,deutan,1.7,only 1.7 apart for deutan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#2563eb|#4f46e5,protan,10.1,only 10.1 apart for protan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#d97706|#ea580c,protan,8.0,only 8.0 apart for protan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#7c3aed|#4f46e5,protan,3.5,only 3.5 apart for protan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#2563eb|#7c3aed,deutan,1.7,only 1.7 apart for deutan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#2563eb|#4f46e5,deutan,6.2,only 6.2 apart for deutan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#d97706|#ea580c,deutan,2.1,only 2.1 apart for deutan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#7c3aed|#4f46e5,deutan,4.8,only 4.8 apart for deutan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#2563eb|#4f46e5,tritan,10.0,only 10.0 apart for tritan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#db2777|#ea580c,tritan,9.6,only 9.6 apart for tritan vision (needs 12)
+tasks-areas,tasks,modules/tasks/rows/areas.csv,#ffffff,tell-apart,#0891b2|#16a34a,tritan,10.7,only 10.7 apart for tritan vision (needs 12)
+tasks-lanes,tasks,modules/tasks/rows/lanes.csv,#ffffff,contrast,#9ca3af,typical,2.54,below 3.0:1 against #ffffff
+tasks-lanes,tasks,modules/tasks/rows/lanes.csv,#ffffff,tell-apart,#8b5cf6|#2563eb,protan,3.3,only 3.3 apart for protan vision (needs 12)
+tasks-lanes,tasks,modules/tasks/rows/lanes.csv,#ffffff,tell-apart,#6b7280|#0d9488,deutan,6.3,only 6.3 apart for deutan vision (needs 12)
+tasks-lanes,tasks,modules/tasks/rows/lanes.csv,#ffffff,tell-apart,#8b5cf6|#2563eb,deutan,11.2,only 11.2 apart for deutan vision (needs 12)
+tasks-lanes,tasks,modules/tasks/rows/lanes.csv,#ffffff,tell-apart,#059669|#0d9488,tritan,2.9,only 2.9 apart for tritan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,contrast,#f59e0b,typical,2.15,below 3.0:1 against #ffffff
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,contrast,#0ea5e9,typical,2.77,below 3.0:1 against #ffffff
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,contrast,#ca8a04,typical,2.94,below 3.0:1 against #ffffff
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#f59e0b|#ca8a04,protan,11.5,only 11.5 apart for protan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#f59e0b|#65a30d,protan,7.4,only 7.4 apart for protan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#b45309|#c2410c,protan,3.7,only 3.7 apart for protan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#ca8a04|#65a30d,protan,4.2,only 4.2 apart for protan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#d97757|#e11d48,deutan,9.5,only 9.5 apart for deutan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#b45309|#65a30d,deutan,9.9,only 9.9 apart for deutan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#b45309|#c2410c,deutan,0.7,only 0.7 apart for deutan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#ca8a04|#65a30d,deutan,10.8,only 10.8 apart for deutan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#65a30d|#c2410c,deutan,9.8,only 9.8 apart for deutan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#f59e0b|#ca8a04,tritan,10.4,only 10.4 apart for tritan vision (needs 12)
+tasks-people,tasks,modules/tasks/rows/people.csv,#ffffff,tell-apart,#4285f4|#0ea5e9,tritan,11.5,only 11.5 apart for tritan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,contrast,#56B4E9,typical,2.31,below 3.0:1 against #ffffff
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,contrast,#E69F00,typical,2.25,below 3.0:1 against #ffffff
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,contrast,#F0E442,typical,1.32,below 3.0:1 against #ffffff
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,typical,10.0,only 10.0 apart for typical vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,protan,8.5,only 8.5 apart for protan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#CC79A7|#8f8f9c,protan,10.4,only 10.4 apart for protan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#0072B2|#6b4e9b,protan,9.8,only 9.8 apart for protan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#CC79A7|#8f8f9c,deutan,3.4,only 3.4 apart for deutan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#0072B2|#6b4e9b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#009E73|#2f8f5b,tritan,6.5,only 6.5 apart for tritan vision (needs 12)
+campaign-pal,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#D55E00|#b4372b,tritan,11.9,only 11.9 apart for tritan vision (needs 12)
+campaign-sources,campaign,semantic-layer/campaign/app.html,#ffffff,contrast,#E69F00,typical,2.25,below 3.0:1 against #ffffff
+campaign-sources,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#0072B2|#6b4e9b,protan,9.8,only 9.8 apart for protan vision (needs 12)
+campaign-sources,campaign,semantic-layer/campaign/app.html,#ffffff,tell-apart,#0072B2|#6b4e9b,deutan,8.6,only 8.6 apart for deutan vision (needs 12)

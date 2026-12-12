@@ -1,0 +1,14 @@
+{
+ "n": 5,
+ "title": "A big moment (correction)",
+ "tries": [
+  {
+   "refused": [
+    "nothing changed: these rows are already there"
+   ],
+   "add": 0,
+   "set": 1,
+   "remove": 0
+  }
+ ]
+}

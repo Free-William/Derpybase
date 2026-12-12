@@ -1,0 +1,1 @@
+{"add": [{"table": "panels", "row": {"panel": "balls", "title": "Bubbles", "area": "dock", "order": "8", "key": "l", "tables": "notes|strips|balls", "about": "The song as balls and bubbles moving along a timeline, with a bubble for each mixer strip as big as it is loud"}}], "set": [], "remove": []}

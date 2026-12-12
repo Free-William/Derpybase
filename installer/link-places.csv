@@ -1,0 +1,14 @@
+os,provider,path,note
+windows,Google Drive,{drive}:\My Drive,Google Drive for desktop puts My Drive on its own drive letter (G: unless it was taken)
+windows,Google Drive,~\Google Drive\My Drive,older Google Drive for desktop setups that mirror into your user folder
+windows,Google Drive,~\My Drive,Google Drive for desktop set to mirror files into your user folder
+windows,OneDrive,%OneDrive%,the OneDrive folder Windows signs you into
+windows,Dropbox,~\Dropbox,Dropbox's default folder
+darwin,Google Drive,~/Library/CloudStorage/GoogleDrive-*/My Drive,Google Drive for desktop on a Mac
+darwin,OneDrive,~/Library/CloudStorage/OneDrive*,OneDrive on a Mac
+darwin,Dropbox,~/Library/CloudStorage/Dropbox,Dropbox on a Mac
+darwin,Dropbox,~/Dropbox,older Dropbox setups
+linux,Google Drive,~/GoogleDrive,a folder that rclone or Insync keeps in step with Google Drive
+linux,Google Drive,~/Google Drive,a folder that rclone or Insync keeps in step with Google Drive
+linux,Dropbox,~/Dropbox,Dropbox's default folder
+any,Syncthing,~/Sync,Syncthing's default folder

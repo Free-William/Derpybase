@@ -1,0 +1,2 @@
+name,script,why
+codex,"export CODEX_HOME=/work/.sandbox/codex-home HOME=/work/.sandbox/home; mkdir -p $HOME $CODEX_HOME; d=/work/.sandbox/codex; [ -x $d/bin/codex ] || npm install -g --prefix $d @openai/codex >$HOME/codex-install.log 2>&1 || exit 3; exec $d/bin/codex exec ""$@""","installs Codex's command line inside the workspace once (never on the host), keeps its state in the workspace, and runs it with the runner row's arguments"

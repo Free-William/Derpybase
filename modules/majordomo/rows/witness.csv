@@ -1,0 +1,11 @@
+step,mode,event,as,args,expect_state,why
+1,LIVE-HOST,appoint,owner,lead=claude task_class=witness-chore,active,"A disposable duty: nothing real depends on it."
+2,LIVE-HOST,checkpoint,claude,cp=1 next_step=write step-2.txt in WORK/majordomo-witness,active,"The lead saves the brief and its first step."
+3,SIMULATED,lost,monitor,reason=exhausted allowance=claude-weekly,waiting,"Injected exhaustion of the lead (no real allowance is spent). Claude's real weekly allowance is low too, but the witness doesn't rely on that."
+4,LIVE,tick,monitor,,offered,"The real monitor ranks candidates and offers the duty to the first alternate, with the selection basis in the notice."
+5,SIMULATED,expired,monitor,,waiting,"Injected: the first alternate never acknowledges (time skipped past ack_s)."
+6,LIVE,tick,monitor,,offered,"The monitor falls back to the next eligible local route and posts a real @-addressed offer on the link: that wakes the agent for real."
+7,LIVE-HOST,checkpoint,claude,cp=1 stale=yes,rejected,"A delayed write from the old lead's generation is rejected."
+8,LIVE-AGENT,accept+load+progress,fallback,cp=2,covering,"The woken agent accepts, loads the checkpoint, writes step-2.txt and reports progress cp=2 through its inbox. `derpy majordomo witness --check` waits for this."
+9,SIMULATED,available,monitor,lead=claude,returning,"Injected: the lead's allowance is back. Cooldown for this class is 60 s."
+10,LIVE-HOST,handback,claude,,active,"Clean return to the designated lead at checkpoint 2."

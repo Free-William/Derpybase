@@ -22,6 +22,8 @@ import csv, datetime, html, json, os, re, statistics, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROWS, VIEWS = os.path.join(HERE, 'rows'), os.path.join(HERE, 'views')
 REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(REPO, 'semantic-layer', 'ux', 'pagekit'))
+import pagekit  # noqa: E402  the one way to fill a page
 LOG_HEAD = ['at', 'by', 'item', 'attr', 'value']
 WITHHELD = '(title awaits a neutral rewrite)'
 THREAD_RE = re.compile(r'thread=cmsg_016xNmGAQMb4prbZVRNVYvsL(\w+)')
@@ -538,9 +540,12 @@ def build(rows=ROWS, views=VIEWS):
             'origins': origins, 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
     with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
         page = f.read()
-    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    feel = os.path.join(REPO, 'semantic-layer', 'ux', 'feel')
+    read = lambda n: open(os.path.join(feel, n), encoding='utf-8').read()
+    page = pagekit.fill(page, {'/*FEEL_CSS*/': read('feel.css'), '/*DATA*/null': pagekit.js(data, ensure_ascii=False, separators=(',', ':')),
+                               '/*FEEL_JS*/': pagekit.script(read('feel.js'))}, 'history.html')
     with open(os.path.join(views, 'history.html'), 'w', encoding='utf-8') as f:
-        f.write(page.replace('/*DATA*/null', blob))
+        f.write(page)
     md = [f'# History (generated from modules/history/rows; change the rows, not this file)', '',
           f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
           f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '

@@ -27,7 +27,10 @@ const nameOf = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 const hzOf = m => 440 * Math.pow(2, (m - 69) / 12);
 
 // ------------------------------------------------------------------ the rows
-const STEPS = [8, 12, 16, 24, 32];
+const STEPS = [6, 8, 9, 12, 16, 18, 20, 24, 32, 36, 48];
+const DIVS = [3, 4, 5, 6, 8, 12];
+const DIV_LABELS = {3: 'Triplets (3/beat)', 4: '16ths (4/beat)', 5: 'Quintuplets (5/beat)', 6: 'Sextuplets (6/beat)', 8: '32nds (8/beat)', 12: '16ths+Triplets (12/beat)'};
+const OPT_COLS = {patterns: {div: '4'}, song: {bpm: ''}};
 const FXR = {'transport.bpm': [40, 240], 'transport.swing': [50, 75], 'groove.humanize': [0, 1], 'groove.seed': [1, 999999], 'song.loop': [0, 1], 'song.from': [1, 999], 'song.to': [1, 999], 'echo.steps': [1, 8], 'echo.feedback': [0, .85], 'echo.tone': [0, 1], 'reverb.seconds': [.2, 5], 'master.level': [0, 1], 'master.tone': [0, 1], 'master.limit': [-40, 0]};
 const MIXR = {level: [0, 1], pan: [-1, 1], mute: [0, 1], solo: [0, 1], echo: [0, 1], reverb: [0, 1]};
 // A channel's sound dials (tones.csv). A turn of a dial appends a row with the next rev; the newest rev is the sound.
@@ -60,16 +63,17 @@ function problems(T){
   T.channels.forEach(r => { if (!T.tones.some(x => x.channel === r.channel)) bad.push(`channel ${r.channel} has no tones row`); });
   T.mixer.forEach(r => { if (!ch[r.channel]) bad.push(`mixer: channel "${r.channel}" is not in channels`); for (const k in MIXR) if (!inR(r[k], MIXR[k])) bad.push(`mixer ${r.channel}: ${k} must be between ${MIXR[k][0]} and ${MIXR[k][1]}`); });
   for (const k in FXR){ const [u, p] = k.split('.'), r = T.effects.find(e => e.unit === u && e.param === p); if (!r) bad.push(`effects: no row for ${u} ${p}`); else if (!inR(r.value, FXR[k]) || (k === 'groove.seed' && +r.value !== Math.round(+r.value))) bad.push(`effects: ${u} ${p} must be between ${FXR[k][0]} and ${FXR[k][1]}`); }
-  T.patterns.forEach(r => { if (!STEPS.includes(+r.steps)) bad.push(`pattern ${r.pattern}: steps must be one of ${STEPS.join(', ')}`); });
+  T.patterns.forEach(r => { if (!STEPS.includes(+r.steps)) bad.push(`pattern ${r.pattern}: steps must be one of ${STEPS.join(', ')}`); if (!DIVS.includes(+(r.div || 4))) bad.push(`pattern ${r.pattern}: div must be one of ${DIVS.join(', ')}`); });
   const seen = new Set();
   T.notes.forEach((r, i) => { const p = pat[r.pattern], c = ch[r.channel], w = `notes row ${i + 2}`; if (!p){ bad.push(`${w}: pattern "${r.pattern}" is not in patterns`); return; } if (!c){ bad.push(`${w}: channel "${r.channel}" is not in channels`); return; }
     if (!/^\d+$/.test(r.step) || +r.step >= +p.steps) bad.push(`${w}: step ${r.step} is outside pattern ${r.pattern}`);
     if (!(+r.velocity > 0 && +r.velocity <= 1)) bad.push(`${w}: velocity must be above 0 and at most 1`);
-    for (const k in STEPD){ const d = STEPD[k]; if (!inR(r[k], [d.lo, d.hi]) || (d.whole && +r[k] !== Math.round(+r[k]))) bad.push(`${w}: ${k} must be ${d.whole ? 'a whole number' : 'a number'} from ${d.lo} to ${d.hi}`); }
+    for (const k in STEPD){ const d = STEPD[k], hi = k === 'gate' ? Math.max(16, +p.steps || 16) : d.hi; if (!inR(r[k], [d.lo, hi]) || (d.whole && +r[k] !== Math.round(+r[k]))) bad.push(`${w}: ${k} must be ${d.whole ? 'a whole number' : 'a number'} from ${d.lo} to ${hi}`); }
     if (c.kind === 'drum'){ if (r.pitch) bad.push(`${w}: ${c.channel} is a drum, so its notes have no pitch`); }
     else { const m = midi(r.pitch); if (m == null || m < midi(c.low) || m > midi(c.high)) bad.push(`${w}: pitch "${r.pitch}" is not between ${c.low} and ${c.high}`); }
     const k = [r.pattern, r.channel, r.step, c.poly === '1' ? r.pitch : ''].join('|'); if (seen.has(k)) bad.push(`${w}: ${c.channel} already has a note at step ${r.step} in ${r.pattern}`); seen.add(k); });
-  T.song.forEach(r => { if (!pat[r.pattern]) bad.push(`song section ${r.order}: pattern "${r.pattern}" is not in patterns`); if (!/^\d+$/.test(r.bars) || +r.bars < 1 || +r.bars > 64) bad.push(`song section ${r.order}: bars must be a whole number from 1 to 64`); });
+  T.song.forEach(r => { if (!pat[r.pattern]) bad.push(`song section ${r.order}: pattern "${r.pattern}" is not in patterns`); if (!/^\d+$/.test(r.bars) || +r.bars < 1 || +r.bars > 64) bad.push(`song section ${r.order}: bars must be a whole number from 1 to 64`);
+    if (r.bpm !== '' && r.bpm != null && !inR(r.bpm, [40, 240])) bad.push(`song section ${r.order}: bpm must be empty or between 40 and 240`); });
   { const f = T.effects.find(e => e.unit === 'song' && e.param === 'from'), t = T.effects.find(e => e.unit === 'song' && e.param === 'to'); if (f && t && (!/^\d+$/.test(f.value) || !/^\d+$/.test(t.value) || +f.value > +t.value)) bad.push('effects: the song loop must run from a whole bar to a later (or the same) one'); }
   if (!T.song.length) bad.push('song: it needs at least one section'); if (!T.patterns.length) bad.push('patterns: it needs at least one pattern');
   return bad;
@@ -82,12 +86,15 @@ const LIVE = {};
 const TONEROW = id => { let best = null; R.tones.forEach(t => { if (t.channel === id && (!best || +t.rev > +best.rev)) best = t; }); return best; };
 function tone(id){ const r = TONEROW(id) || {}, o = {}; for (const k in TONER) o[k] = r[k] === '' || r[k] == null ? (k === 'attack' ? .002 : k === 'release' ? .08 : 0) : +r[k]; return Object.assign(o, LIVE[id] || {}); }
 const songList = () => R.song.slice().sort((a, b) => +a.order - +b.order);
-// The song as a timeline: each section starts where the one before it ends and lasts its bars (16 steps a bar); its
-// pattern plays from the top and repeats as often as fits.
-function songMap(){ let at = 0; return songList().map((s, i) => { const o = {s, i, start: at, len: +s.bars * 16, P: PAT(s.pattern)}; at += o.len; return o; }); }
-const songSteps = () => songList().reduce((a, s) => a + +s.bars * 16, 0);
-function loopRange(){ const bars = songSteps() / 16, f = Math.max(1, Math.min(bars, fx('song', 'from'))), t = Math.max(f, Math.min(bars, fx('song', 'to'))); return {on: fx('song', 'loop') === 1, from: f, to: t, a: (f - 1) * 16, b: t * 16}; }
-function songAt(g){ const m = songMap(); let o = m[m.length - 1]; for (const x of m) if (g < x.start + x.len){ o = x; break; } const into = g - o.start, n = +(o.P || {steps: 16}).steps; return {sec: o.i, rep: Math.floor(into / n), step: into % n, g}; }
+const patDiv = P => +(P && P.div) || 4;
+const secBpm = s => s && s.bpm !== '' && s.bpm != null && !isNaN(+s.bpm) ? +s.bpm : fx('transport', 'bpm');
+// The song as a timeline: each section starts where the one before it ends and lasts its bars (each bar is its pattern's steps, at its pattern's div and its section's bpm).
+function songMap(){ let at = 0, bar = 0; return songList().map((s, i) => { const P = PAT(s.pattern) || {steps: 16, div: 4}, st = +P.steps || 16, o = {s, i, start: at, len: +s.bars * st, barStart: bar, bars: +s.bars, P, bpm: secBpm(s), sd: stepDur(P, s)}; at += o.len; bar += o.bars; return o; }); }
+const songBars = () => songList().reduce((a, s) => a + +s.bars, 0);
+const songSteps = () => songMap().reduce((a, o) => a + o.len, 0);
+function barToStep(bar){ const m = songMap(); for (const o of m) if (bar <= o.barStart + o.bars) return o.start + (bar - 1 - o.barStart) * (+o.P.steps || 16); return songSteps(); }
+function loopRange(){ const bars = songBars(), f = Math.max(1, Math.min(bars, fx('song', 'from'))), t = Math.max(f, Math.min(bars, fx('song', 'to'))); return {on: fx('song', 'loop') === 1, from: f, to: t, a: barToStep(f), b: barToStep(t + 1)}; }
+function songAt(g){ const m = songMap(); let o = m[m.length - 1]; for (const x of m) if (g < x.start + x.len){ o = x; break; } const into = g - o.start, n = +(o.P || {steps: 16}).steps; return {sec: o.i, rep: Math.floor(into / n), step: into % n, g, bar: o.barStart + Math.floor(into / n)}; }
 function fx(u, p){ const r = R.effects.find(e => e.unit === u && e.param === p); return r ? +r.value : 0; }
 function setFx(u, p, v){ const r = R.effects.find(e => e.unit === u && e.param === p), b = FXR[u + '.' + p]; if (r) r.value = u + '.' + p === 'groove.seed' ? String(Math.round(Math.max(b[0], Math.min(b[1], v)))) : fmt(Math.max(b[0], Math.min(b[1], v))); }
 const notesAt = (p, c, s) => R.notes.filter(n => n.pattern === p && n.channel === c && +n.step === s);
@@ -103,10 +110,10 @@ const FVOICE = {kick: 1, snare: 1, clap: 1, hat: 1, ohat: 1, shake: 1, pluck: 1,
 const VROOT = {ping: 523.25, bell: 523.25, note: 523.25, mark: 523.25, blip: 523.25, boop: 392.44, la: 392.44, squelch: 261.63, doo: 261.63};
 const cut = t => 120 * Math.pow(100, t); // a 0..1 tone dial to a low-pass cutoff, 120 Hz to 12 kHz
 const vol = () => FEEL.volume * 2.2; // the same loudness as Studio's cues (feel.js master)
-const stepDur = () => 60 / fx('transport', 'bpm') / 4;
-// Swing delays every second sixteenth: 50% straight, 66.7% a triplet feel, 75% a dotted sixteenth. A channel whose
-// swing is 0 stays straight.
-const swingAt = (step, id) => step % 2 && !(id && (CH(id) || {}).swing === '0') ? (fx('transport', 'swing') / 50 - 1) * stepDur() : 0;
+const stepDur = (P, s) => 60 / secBpm(s) / patDiv(P);
+// Swing delays every second sixteenth (on div=4 patterns): 50% straight, 66.7% a triplet feel, 75% a dotted sixteenth.
+// A channel whose swing is 0 stays straight; triplet/tuplet grids stay straight too.
+const swingAt = (step, id, P, s) => patDiv(P) === 4 && step % 2 && !(id && (CH(id) || {}).swing === '0') ? (fx('transport', 'swing') / 50 - 1) * stepDur(P, s) : 0;
 // Humanize: each hit moves up to 20 ms either way and its velocity up to 20% either way, at full humanize.
 const HUM_T = .02, HUM_V = .2;
 function impulse(C, sec){ const n = Math.max(1, Math.floor(C.sampleRate * sec)), b = C.createBuffer(2, n, C.sampleRate); let s = 9137;
@@ -165,17 +172,17 @@ const seed = () => fx('groove', 'seed');
 const rnd = (...k) => hash(seed() + '|' + k.join('|'));
 // Every note row at a step, each with whether it plays this pass, and its hits: one per ratchet, spread evenly over the
 // step, each held for its share of the gate. dt is seconds after the step's place on the grid.
-function stepNotes(pid, step, pass){
-  const sd = stepDur(), out = [];
+function stepNotes(pid, step, pass, sec){
+  const P = PAT(pid), sd = stepDur(P, sec), out = [];
   R.notes.forEach(n => { if (n.pattern !== pid || +n.step !== step || !audible(n.channel)) return;
-    const plays = rnd('chance', pass, pid, n.channel, step) < +n.chance, r = Math.max(1, Math.min(4, +n.ratchet || 1)), base = swingAt(step, n.channel), hits = [], hu = fx('groove', 'humanize');
+    const plays = rnd('chance', pass, pid, n.channel, step) < +n.chance, r = Math.max(1, Math.min(4, +n.ratchet || 1)), base = swingAt(step, n.channel, P, sec), hits = [], hu = fx('groove', 'humanize');
     if (plays) for (let i = 0; i < r; i++){ const w = k => (rnd(k, pass, pid, n.channel, step, n.pitch, i) * 2 - 1) * hu;
       hits.push({dt: base + i * sd / r + w('ht') * HUM_T, vel: Math.max(.02, Math.min(1, +n.velocity * (1 + w('hv') * HUM_V))), gate: (+n.gate || 1) / r}); }
     out.push({n, channel: n.channel, pitch: n.pitch, semi: +n.semi || 0, plays, hits}); });
   return out;
 }
 async function renderOffline(pid, seconds){
-  const P = PAT(pid), sd = stepDur(), n = +P.steps, len = seconds || n * sd + 1.2, C = new OfflineAudioContext(2, Math.ceil(len * 44100), 44100), G = graph(C, true);
+  const P = PAT(pid), sd = stepDur(P), n = +P.steps, len = seconds || n * sd + 1.2, C = new OfflineAudioContext(2, Math.ceil(len * 44100), 44100), G = graph(C, true);
   let played = 0; for (let k = 0; k < n; k++) stepNotes(pid, k, 'p0').forEach(x => { let ok = false; x.hits.forEach(h => { ok = voice(G, x.channel, x.pitch, h.vel, k * sd + h.dt, {semi: x.semi, gate: h.gate, step: sd}) || ok; }); if (ok) played++; });
   const b = await C.startRendering(); let peak = 0, sq = 0; for (let ch = 0; ch < 2; ch++){ const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > peak) peak = v; sq += v * v; } }
   return {peak, rms: Math.sqrt(sq / (b.length * 2)), played, seconds: len};
@@ -197,17 +204,17 @@ function advance(pos){
   let {sec, rep, step} = pos, loop = pos.loop || 0; const n = +(PAT(S.pattern) || {steps: 16}).steps; if (++step >= n){ step = 0; loop++; } return {sec, rep, step, loop}; }
 const passOf = pos => S.mode === 'song' ? 's' + pos.sec + '.' + pos.rep : 'p' + (pos.loop || 0);
 function fireStep(pos, t){
-  const pid = patAt(pos), P = PAT(pid); if (!P) return; if (pos.step >= +P.steps) pos.step = 0;
-  const at = t + swingAt(pos.step), delay = Math.max(0, at - nowS()), G = audio(), sd = stepDur(), lead = G ? G.C.currentTime - nowS() : 0;
-  const all = stepNotes(pid, pos.step, passOf(pos)), hits = all.filter(x => x.plays);
-  all.forEach(x => { S.log.push({t: t + (x.hits[0] ? x.hits[0].dt : swingAt(pos.step)), pattern: pid, channel: x.channel, step: pos.step, pitch: x.pitch, velocity: +x.n.velocity, sec: pos.sec, plays: x.plays, hits: x.hits.length, pass: passOf(pos)});
+  const pid = patAt(pos), P = PAT(pid), sec = S.mode === 'song' ? songList()[pos.sec] : null; if (!P) return; if (pos.step >= +P.steps) pos.step = 0;
+  const sd = stepDur(P, sec), at = t + swingAt(pos.step, null, P, sec), delay = Math.max(0, at - nowS()), G = audio(), lead = G ? G.C.currentTime - nowS() : 0;
+  const all = stepNotes(pid, pos.step, passOf(pos), sec), hits = all.filter(x => x.plays);
+  all.forEach(x => { S.log.push({t: t + (x.hits[0] ? x.hits[0].dt : swingAt(pos.step, null, P, sec)), pattern: pid, channel: x.channel, step: pos.step, pitch: x.pitch, velocity: +x.n.velocity, sec: pos.sec, plays: x.plays, hits: x.hits.length, pass: passOf(pos), bpm: secBpm(sec), div: patDiv(P)});
     if (x.plays) S.fired++; if (G) x.hits.forEach(h => voice(G, x.channel, x.pitch, h.vel, t + h.dt + lead, {semi: x.semi, gate: h.gate, step: sd})); });
   if (S.log.length > 4000) S.log.splice(0, 1000);
   const p = Object.assign({}, pos); setTimeout(() => show(p, pid, hits), delay * 1000);
 }
 function tick(){ const now = nowS(); if (now - Q.t > .3) Q.t = now + .02; // the tab slept: carry on from now
   if (A && !A.offline) A.mLvl.gain.setTargetAtTime(fx('master', 'level') * vol(), A.C.currentTime, .05);
-  while (Q.t - now < .12){ fireStep(Q.pos, Q.t); Q.t += stepDur(); Q.pos = advance(Q.pos); } }
+  while (Q.t - now < .12){ const pid = patAt(Q.pos), P = PAT(pid), sec = S.mode === 'song' ? songList()[Q.pos.sec] : null; fireStep(Q.pos, Q.t); Q.t += stepDur(P, sec); Q.pos = advance(Q.pos); } }
 function start(){ if (S.playing) return; normal(); S.playing = true; S.fired = 0;
   const L = loopRange(), g0 = S.mode !== 'song' ? 0 : L.on ? (songMap()[S.from].start >= L.a && songMap()[S.from].start < L.b ? songMap()[S.from].start : L.a) : songMap()[S.from].start;
   Q = {pos: S.mode === 'song' ? songAt(g0) : {sec: 0, rep: 0, step: 0, loop: 0}, t: nowS() + .06};
@@ -216,15 +223,16 @@ function start(){ if (S.playing) return; normal(); S.playing = true; S.fired = 0
 function stop(){ if (!S.playing) return; S.playing = false; clearInterval(timer); cancelAnimationFrame(raf); Balls.clear(); S.step = -1; markStep(-1); paintTransport(); paintSongNow(); meters(); say('Stopped.'); }
 function restart(){ if (S.playing){ stop(); start(); } }
 function show(pos, pid, hits){ if (!S.playing) return;
-  S.step = pos.step; S.sec = pos.sec; S.rep = pos.rep; S.g = pos.g || 0; S.stepAt = performance.now();
+  S.step = pos.step; S.sec = pos.sec; S.rep = pos.rep; S.g = pos.g || 0; S.bar = pos.bar; S.stepAt = performance.now();
   if (pid !== S.pattern){ S.pattern = pid; renderPats(); renderGrid(); renderLane(); }
   markStep(pos.step); paintTransport(); paintSongNow(); hits.forEach(x => meterHit(x.channel, x.hits[0] ? x.hits[0].vel : 0)); Balls.land(pos.step, hits);
   if (!FEEL.calm()) hits.forEach(n => { const b = $(`.rw-row[data-ch="${n.channel}"] .rw-step[data-step="${pos.step}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(1.22)', filter: 'brightness(1.25)'}, {transform: 'scale(1)', filter: 'none'}], {duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)'}); } });
 }
 function markStep(k){ $$('.rw-step.now,.rw-ruler i.now,.rw-pc.now,.rw-vb.now').forEach(c => c.classList.remove('now', 'pulse')); if (k < 0) return;
   const on = $$(`.rw-step[data-step="${k}"],.rw-ruler i[data-step="${k}"],.rw-pc[data-step="${k}"],.rw-vb[data-step="${k}"]`); on.forEach(c => c.classList.add('now'));
-  // on the beat (every fourth step) the playhead pulses, unless motion is reduced
-  if (k % 4 === 0 && S.playing && !FEEL.calm()){ const r = $(`.rw-ruler i[data-step="${k}"]`); if (r && r.animate){ S.pulses = (S.pulses || 0) + 1; r.animate([{transform: 'scaleY(1.6)', opacity: 1}, {transform: 'scaleY(1)', opacity: .9}], {duration: 220, easing: 'ease-out'}); }
+  // on the beat (every div steps) the playhead pulses, unless motion is reduced
+  const dv = patDiv(PAT(S.pattern));
+  if (k % dv === 0 && S.playing && !FEEL.calm()){ const r = $(`.rw-ruler i[data-step="${k}"]`); if (r && r.animate){ S.pulses = (S.pulses || 0) + 1; r.animate([{transform: 'scaleY(1.6)', opacity: 1}, {transform: 'scaleY(1)', opacity: .9}], {duration: 220, easing: 'ease-out'}); }
     $$(`.rw-step[data-step="${k}"]`).forEach(c => c.classList.add('pulse')); } }
 // Meters: with sound on they read each strip's analyser. With sound off there is nothing to measure, so they follow the
 // notes instead (each hit sets the strip to its velocity times its level, falling away over a tenth of a second), so
@@ -253,23 +261,24 @@ function paintTransport(){
   $$('[data-mode]').forEach(x => x.setAttribute('aria-checked', x.dataset.mode === S.mode));
   $$('[data-fx]').forEach(i => { if (document.activeElement !== i) i.value = fx(...i.dataset.fx.split('.')); });
   $$('[data-out]').forEach(o => { const k = o.dataset.out, v = fx(...k.split('.')); o.textContent = k === 'groove.humanize' ? Math.round(v * 100) + '%' : k === 'echo.steps' ? echoTxt(v) : k === 'master.limit' ? v + ' dB' : k === 'reverb.seconds' ? v + ' s' : v + (k === 'transport.swing' ? '%' : ''); });
-  const P = PAT(S.pattern), l = songList(), sec = l[S.sec];
-  $('[data-pos]').textContent = !S.playing ? '' : S.mode === 'song' && sec ? `Bar ${Math.floor(S.g / 16) + 1} · ${sec.label || PAT(sec.pattern).name} · ${S.step + 1}` : `${P.name} · ${S.step + 1}/${P.steps}`;
+  const P = PAT(S.pattern), l = songList(), sec = l[S.sec], sb = sec ? secBpm(sec) : fx('transport', 'bpm');
+  $('[data-pos]').textContent = !S.playing ? '' : S.mode === 'song' && sec ? `Bar ${(S.bar != null ? S.bar : Math.floor(S.g / 16)) + 1} · ${sec.label || PAT(sec.pattern).name} · ${S.step + 1}${sec.bpm ? ` · ${sb} bpm` : ''}` : `${P.name} · ${S.step + 1}/${P.steps}`;
   $('.rw-quiet').hidden = !!FEEL.sound;
 }
 function renderPats(){
-  const P = PAT(S.pattern), used = R.song.filter(s => s.pattern === S.pattern).length;
+  const P = PAT(S.pattern), dv = patDiv(P), used = R.song.filter(s => s.pattern === S.pattern).length;
   $('.rw-pats').innerHTML = `<h2>Patterns</h2><div class="rw-chips" role="radiogroup" aria-label="Pattern to edit">${R.patterns.map(p => { const n = R.notes.filter(x => x.pattern === p.pattern).length;
       return `<button type="button" role="radio" class="rw-chip" data-act="pat" data-pat="${esc(p.pattern)}" aria-checked="${p.pattern === S.pattern}" style="--c:${esc(p.color)}"><i aria-hidden="true"></i>${esc(p.name)} <small>${n}</small></button>`; }).join('')}</div>
     <div class="rw-patops"><label>Name <input type="text" data-patname value="${esc(P.name)}" maxlength="24"></label>
       <label>Steps <select data-patsteps>${STEPS.map(n => `<option${n === +P.steps ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label title="Steps per beat: 4 for sixteenths, 3 for triplets, 6 for sextuplets, 8 for 32nds">Grid <select data-patdiv>${DIVS.map(d => `<option value="${d}"${d === dv ? ' selected' : ''}>${esc(DIV_LABELS[d])}</option>`).join('')}</select></label>
       <button type="button" data-act="patnew">+ New</button><button type="button" data-act="patdup">Duplicate</button><button type="button" data-act="patclear">Clear</button><button type="button" data-act="patdel">Delete</button>
       <small class="rw-hint">${used ? `In the song ${used} time${used === 1 ? '' : 's'}.` : 'Not in the song yet.'}</small></div>`;
 }
 function stepLabel(c, ns){ if (!ns.length) return ''; if (c.kind === 'drum') return +ns[0].semi ? (+ns[0].semi > 0 ? '+' : '') + ns[0].semi : ''; if (ns.length > 1) return ns.length + '♪'; return esc(ns[0].pitch.replace(/-?\d$/, '')); }
 function renderGrid(){
-  const P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`, ae = document.activeElement, refocus = ae && ae.classList && ae.classList.contains('rw-step') && ae.closest('.rw-grid');
-  const ruler = `<div class="rw-row rw-rulerrow"><div class="rw-head"><b>${esc(P.name)}</b><small>${n} steps</small></div><div class="rw-ruler" style="grid-template-columns:${cols}" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i data-step="${k}"${k % 4 === 0 ? ' class="beat"' : ''}>${k % 4 === 0 ? k / 4 + 1 : ''}</i>`).join('')}</div></div>`;
+  const P = PAT(S.pattern), n = +P.steps, dv = patDiv(P), cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`, ae = document.activeElement, refocus = ae && ae.classList && ae.classList.contains('rw-step') && ae.closest('.rw-grid');
+  const ruler = `<div class="rw-row rw-rulerrow"><div class="rw-head"><b>${esc(P.name)}</b><small>${n} steps${dv !== 4 ? ` · ${dv}/beat` : ''}</small></div><div class="rw-ruler" style="grid-template-columns:${cols}" aria-hidden="true">${Array.from({length: n}, (_, k) => `<i data-step="${k}"${k % dv === 0 ? ' class="beat"' : ''}>${k % dv === 0 ? k / dv + 1 : ''}</i>`).join('')}</div></div>`;
   $('.rw-grid').style.setProperty('--n', n); $('.rw-lane').style.setProperty('--n', n);
   $('.rw-grid').innerHTML = ruler + chans().map(c => { const s = SND(c.sound), m = MIX(c.channel), on = audible(c.channel);
     return `<div class="rw-row${S.sel === c.channel ? ' sel' : ''}${on ? '' : ' off'}" data-ch="${esc(c.channel)}" style="--c:${esc(c.color)}">
@@ -277,19 +286,19 @@ function renderGrid(){
         <select data-sound aria-label="${esc(c.name)} sound">${R.sounds.filter(x => x.kind === c.kind).map(x => `<option value="${esc(x.sound)}"${x.sound === c.sound ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
         <button type="button" class="rw-ms" data-act="mute" aria-pressed="${m.mute === '1'}" aria-label="Mute ${esc(c.name)}" title="Mute">M</button><button type="button" class="rw-ms" data-act="solo" aria-pressed="${m.solo === '1'}" aria-label="Solo ${esc(c.name)}" title="Solo">S</button></div>
       <div class="rw-steps" style="grid-template-columns:${cols}" role="group" aria-label="${esc(c.name)} steps">${Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? Math.max(...ns.map(x => +x.velocity)) : 0;
-        const f = ns[0] || {}, maybe = ns.length && +f.chance < 1, rat = +f.ratchet || 1, sm = +f.semi || 0;
-        return `<button type="button" class="rw-step${k % 4 === 0 ? ' beat' : ''}${maybe ? ' maybe' : ''}" data-step="${k}" tabindex="${c.channel === S.cur.ch && k === Math.min(S.cur.k, n - 1) ? 0 : -1}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) + (sm ? `, ${sm > 0 ? '+' : ''}${sm} semitones` : '') + (+f.gate !== 1 ? `, gate ${+f.gate}` : '') + (maybe ? `, ${Math.round(f.chance * 100)}% chance` : '') + (rat > 1 ? `, ${rat} hits` : '') : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span>${rat > 1 ? `<em aria-hidden="true">${'•'.repeat(rat)}</em>` : ''}<i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
+        const f = ns[0] || {}, maybe = ns.length && +f.chance < 1, rat = +f.ratchet || 1, sm = +f.semi || 0, alt = Math.floor(k / dv) % 2 === 1;
+        return `<button type="button" class="rw-step${k % dv === 0 ? ' beat' : ''}${alt ? ' alt' : ''}${maybe ? ' maybe' : ''}" data-step="${k}" tabindex="${c.channel === S.cur.ch && k === Math.min(S.cur.k, n - 1) ? 0 : -1}" aria-pressed="${!!ns.length}" aria-label="${esc(c.name)} step ${k + 1}${ns.length ? (c.kind === 'drum' ? '' : ' ' + ns.map(x => x.pitch).join(' ')) + ', velocity ' + Math.round(v * 100) + (sm ? `, ${sm > 0 ? '+' : ''}${sm} semitones` : '') + (+f.gate !== 1 ? `, gate ${+f.gate}` : '') + (maybe ? `, ${Math.round(f.chance * 100)}% chance` : '') + (rat > 1 ? `, ${rat} hits` : '') : ''}" style="--v:${v}"><span>${stepLabel(c, ns)}</span>${rat > 1 ? `<em aria-hidden="true">${'•'.repeat(rat)}</em>` : ''}<i aria-hidden="true"></i></button>`; }).join('')}</div></div>`; }).join('');
   markStep(S.playing ? S.step : -1); if (refocus) focusStep(); Balls.dirty();
 }
 function renderLane(){
-  const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`, ae = document.activeElement, back = ae && ae.closest && ae.closest('.rw-lane') && (ae.classList.contains('rw-pc') ? 'pc' : ae.classList.contains('rw-vb') ? 'vb' : ''); let roll = '';
+  const c = CH(S.sel), P = PAT(S.pattern), n = +P.steps, dv = patDiv(P), cols = `repeat(${n},minmax(var(--stepw,24px),1fr))`, ae = document.activeElement, back = ae && ae.closest && ae.closest('.rw-lane') && (ae.classList.contains('rw-pc') ? 'pc' : ae.classList.contains('rw-vb') ? 'vb' : ''); let roll = '';
   // the piano roll and the lane bars are one tab stop each (review fix 5): arrow keys move inside them
   const tab = rovers(c, n);
   if (c.kind !== 'drum'){ const lo = midi(c.low), hi = midi(c.high), on = {}; R.notes.forEach(x => { if (x.pattern === S.pattern && x.channel === c.channel) on[x.pitch + '@' + x.step] = 1; });
     const rows = []; for (let m = hi; m >= lo; m--){ const nm = nameOf(m), blk = nm.includes('#');
-      rows.push(`<div class="rw-key${blk ? ' blk' : ''}${m % 12 === 0 ? ' c' : ''}"><button type="button" class="rw-kl" data-act="key" data-pitch="${nm}" tabindex="-1" title="Hear ${nm}">${nm}</button><div class="rw-pcs" style="grid-template-columns:${cols}">${Array.from({length: n}, (_, k) => `<button type="button" class="rw-pc${k % 4 === 0 ? ' beat' : ''}" data-pitch="${nm}" data-step="${k}" tabindex="${nm === tab.pitch && k === tab.k ? 0 : -1}" aria-pressed="${!!on[nm + '@' + k]}" aria-label="${nm} at step ${k + 1}"></button>`).join('')}</div></div>`); }
+      rows.push(`<div class="rw-key${blk ? ' blk' : ''}${m % 12 === 0 ? ' c' : ''}"><button type="button" class="rw-kl" data-act="key" data-pitch="${nm}" tabindex="-1" title="Hear ${nm}">${nm}</button><div class="rw-pcs" style="grid-template-columns:${cols}">${Array.from({length: n}, (_, k) => `<button type="button" class="rw-pc${k % dv === 0 ? ' beat' : ''}" data-pitch="${nm}" data-step="${k}" tabindex="${nm === tab.pitch && k === tab.k ? 0 : -1}" aria-pressed="${!!on[nm + '@' + k]}" aria-label="${nm} at step ${k + 1}"></button>`).join('')}</div></div>`); }
     roll = `<div class="rw-roll" role="group" aria-label="${esc(c.name)} notes: a pitch per row, a step per column">${rows.join('')}</div>`; }
-  const L = LANES[S.lane], vb = Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? laneVal(ns, S.lane) : null;
+  const L = laneSpec(S.lane), vb = Array.from({length: n}, (_, k) => { const ns = notesAt(S.pattern, c.channel, k), v = ns.length ? laneVal(ns, S.lane) : null;
     return `<div class="rw-vb${ns.length ? '' : ' none'}" data-step="${k}" role="slider" tabindex="${k === tab.vb ? 0 : -1}" title="${esc(L.tip)}" aria-label="${esc(c.name)} ${L.label.toLowerCase()} at step ${k + 1}" aria-valuemin="${L.lo}" aria-valuemax="${L.hi}" aria-valuenow="${v == null ? '' : v}" aria-valuetext="${v == null ? 'no note' : esc(String(L.fmt(v)))}" aria-disabled="${!ns.length}" style="${barStyle(S.lane, v)}"><i></i><b>${v == null || S.lane === 'velocity' ? '' : esc(String(laneShort(S.lane, v)))}</b></div>`; }).join('');
   $('.rw-lane').style.setProperty('--c', c.color);
   $('.rw-lane').innerHTML = `<div class="rw-lanehead" style="--c:${esc(c.color)}"><h3><i aria-hidden="true"></i>${esc(c.name)} <small>${esc(SND(c.sound).name)} · ${c.kind === 'drum' ? 'drum' : c.poly === '1' ? 'chords: several notes a step' : 'one note a step'}</small></h3>
@@ -368,8 +377,9 @@ function renderMixer(){
 // The song panel: a palette of patterns to drag onto the timeline, a ruler with the loop range, the timeline (a block
 // per section, as wide as its bars, dragged to reorder and stretched by its right edge) and an editor for the picked block.
 function renderSong(){
-  const m = songMap(), total = songSteps() / 16, secs = total * 16 * stepDur(), L = loopRange(), cols = `repeat(${total},minmax(30px,1fr))`, sel = m[S.secSel] || m[0];
-  $('.rw-song').innerHTML = `<h2>Song <small>${m.length} sections, ${total} bars, ${Math.floor(secs / 60)}:${String(Math.round(secs % 60)).padStart(2, '0')} at ${fx('transport', 'bpm')} bpm</small></h2>
+  const m = songMap(), total = songBars(), secs = m.reduce((a, o) => a + o.len * o.sd, 0), L = loopRange(), cols = `repeat(${total},minmax(30px,1fr))`, sel = m[S.secSel] || m[0];
+  const bpms = [...new Set(m.map(o => Math.round(o.bpm)))], bpmTxt = bpms.length > 1 ? `${Math.min(...bpms)}–${Math.max(...bpms)} bpm` : `${fx('transport', 'bpm')} bpm`;
+  $('.rw-song').innerHTML = `<h2>Song <small>${m.length} sections, ${total} bars, ${Math.floor(secs / 60)}:${String(Math.round(secs % 60)).padStart(2, '0')} at ${bpmTxt}</small></h2>
     <div class="rw-palette" role="group" aria-label="Patterns to put in the song"><span class="rw-hint">Drag a pattern onto the timeline, or click it to add it at the end:</span>
       ${R.patterns.map(p => `<button type="button" class="rw-src" data-src="${esc(p.pattern)}" style="--c:${esc(p.color)}" title="Drag onto the timeline, or click to add ${esc(p.name)} at the end"><i aria-hidden="true"></i>${esc(p.name)}</button>`).join('')}
       <button type="button" class="rw-looptog" data-act="looptog" aria-pressed="${L.on}" title="Play only the loop range of the song">⟲ Loop bars ${L.from}–${L.to}</button></div>
@@ -377,12 +387,13 @@ function renderSong(){
       <div class="rw-tlruler" style="grid-template-columns:${cols}" title="Drag along the ruler to set the loop range">${Array.from({length: total}, (_, b) => `<i data-bar="${b + 1}">${b + 1}</i>`).join('')}
         <div class="rw-loop${L.on ? ' on' : ''}" style="left:${(L.from - 1) / total * 100}%;width:${(L.to - L.from + 1) / total * 100}%"><span class="rw-lh" data-lh="from" role="slider" tabindex="0" aria-label="Loop starts at bar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${L.from}" title="Loop start: drag, or use the arrow keys"></span><span class="rw-lh" data-lh="to" role="slider" tabindex="0" aria-label="Loop ends after bar" aria-valuemin="1" aria-valuemax="${total}" aria-valuenow="${L.to}" title="Loop end: drag, or use the arrow keys"></span></div></div>
       <ol class="rw-track rw-secs" style="grid-template-columns:${cols}" aria-label="The song timeline">${m.map(o => `<li class="rw-sec rw-block${o.i === S.secSel ? ' sel' : ''}" data-sec="${o.i}" style="--c:${esc(o.P.color)};grid-column:span ${o.s.bars}">
-          <button type="button" class="rw-secgo" data-act="secgo" title="Pick this section: play from here and edit ${esc(o.P.name)}. Drag to move it."><b>${esc(o.s.label || o.P.name)}</b><small>${esc(o.P.name)} · ${o.s.bars} bar${+o.s.bars === 1 ? '' : 's'}</small></button>
+          <button type="button" class="rw-secgo" data-act="secgo" title="Pick this section: play from here and edit ${esc(o.P.name)}. Drag to move it."><b>${esc(o.s.label || o.P.name)}</b><small>${esc(o.P.name)} · ${o.s.bars} bar${+o.s.bars === 1 ? '' : 's'}${o.s.bpm ? ` · ${esc(o.s.bpm)} bpm` : ''}</small></button>
           <span class="rw-grip" data-grip aria-hidden="true" title="Drag to stretch or shrink"></span></li>`).join('')}</ol>
       <div class="rw-tlhead" aria-hidden="true"></div></div></div>
     <div class="rw-secedit" data-sec="${sel.i}" role="group" aria-label="Section ${sel.i + 1}"><b>Section ${sel.i + 1}</b>
       <label>Pattern <select data-secpat>${R.patterns.map(p => `<option value="${esc(p.pattern)}"${p.pattern === sel.s.pattern ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label>Label <input type="text" data-seclabel value="${esc(sel.s.label)}" maxlength="24"></label>
+      <label title="Optional tempo for this section (40 to 240 bpm; leave blank to follow the song tempo)">Tempo <input type="number" data-secbpm min="40" max="240" step="1" placeholder="${fx('transport', 'bpm')}" value="${esc(sel.s.bpm || '')}" inputmode="numeric"> <small>bpm</small></label>
       <span class="rw-bars">Bars <button type="button" data-act="secless" aria-label="Section ${sel.i + 1}: one bar shorter" title="One bar shorter">−</button><output>${sel.s.bars}</output><button type="button" data-act="secmore" aria-label="Section ${sel.i + 1}: one bar longer" title="One bar longer">+</button></span>
       <button type="button" data-act="secleft" aria-label="Move section ${sel.i + 1} earlier" title="Earlier"${sel.i ? '' : ' disabled'}>← Earlier</button><button type="button" data-act="secright" aria-label="Move section ${sel.i + 1} later" title="Later"${sel.i < m.length - 1 ? '' : ' disabled'}>Later →</button>
       <button type="button" data-act="secdel" aria-label="Remove section ${sel.i + 1}" title="Remove this section">✕ Remove</button>
@@ -390,13 +401,14 @@ function renderSong(){
   paintSongNow();
 }
 function paintSongNow(){ $$('.rw-sec').forEach(e => { const i = +e.dataset.sec; e.classList.toggle('now', S.playing && S.mode === 'song' && i === S.sec); e.classList.toggle('from', !S.playing && S.mode === 'song' && i === S.from); });
-  const h = $('.rw-tlhead'); if (h){ const on = S.playing && S.mode === 'song'; h.style.display = on ? '' : 'none'; if (on) h.style.left = (S.g / songSteps() * 100).toFixed(3) + '%'; } }
+  const h = $('.rw-tlhead'); if (h){ const on = S.playing && S.mode === 'song'; h.style.display = on ? '' : 'none';
+    if (on){ const m = songMap(), o = m[S.sec] || m[0], frac = (o.barStart + S.rep + S.step / Math.max(1, +o.P.steps)) / Math.max(1, songBars()); h.style.left = (frac * 100).toFixed(3) + '%'; } } }
 // song edits from the timeline
-function insertSection(pid, at){ const l = songList(); at = Math.max(0, Math.min(l.length, at)); l.forEach((s, i) => { if (i >= at) s.order = String(i + 2); else s.order = String(i + 1); });
-  R.song.push({order: String(at + 1), pattern: pid, bars: String(Math.max(1, Math.ceil(+PAT(pid).steps / 16))), label: ''}); S.secSel = at; FEEL.play('snap'); say(`Put ${PAT(pid).name} in the song as section ${at + 1}.`); commit(['song', 'pats']); }
+function insertSection(pid, at){ const l = songList(), P = PAT(pid); at = Math.max(0, Math.min(l.length, at)); l.forEach((s, i) => { if (i >= at) s.order = String(i + 2); else s.order = String(i + 1); });
+  R.song.push({order: String(at + 1), pattern: pid, bars: String(Math.max(1, Math.ceil(+P.steps / (4 * patDiv(P))))), label: '', bpm: ''}); S.secSel = at; FEEL.play('snap'); say(`Put ${P.name} in the song as section ${at + 1}.`); commit(['song', 'pats']); }
 function moveSection(i, to){ const l = songList(); if (to === i || to === i + 1) return false; const [x] = l.splice(i, 1); l.splice(to > i ? to - 1 : to, 0, x); l.forEach((s, k) => { s.order = String(k + 1); }); S.secSel = l.indexOf(x); say(`Moved ${x.label || PAT(x.pattern).name} to section ${S.secSel + 1}.`); commit(['song']); return true; }
 function setBars(i, n){ const s = songList()[i]; n = Math.max(1, Math.min(64, Math.round(n))); if (+s.bars === n) return false; s.bars = String(n); commit(['song']); say(`Section ${i + 1} is ${n} bar${n === 1 ? '' : 's'}.`); return true; }
-function setLoop(f, t, on){ const total = songSteps() / 16; f = Math.max(1, Math.min(total, Math.round(f))); t = Math.max(f, Math.min(total, Math.round(t))); setFx('song', 'from', f); setFx('song', 'to', t); if (on != null) setFx('song', 'loop', on ? 1 : 0); commit(['song']); }
+function setLoop(f, t, on){ const total = songBars(); f = Math.max(1, Math.min(total, Math.round(f))); t = Math.max(f, Math.min(total, Math.round(t))); setFx('song', 'from', f); setFx('song', 'to', t); if (on != null) setFx('song', 'loop', on ? 1 : 0); commit(['song']); }
 let rowsTab = 'notes';
 function toCSV(t){ const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v); return [COLS[t].join(',')].concat(R[t].map(r => COLS[t].map(c => q(r[c] == null ? '' : r[c])).join(','))).join('\n') + '\n'; }
 function parseCSV(text){ const out = []; let row = [], f = '', q = false;
@@ -466,11 +478,12 @@ function rowOp(id, a, k){ const c = CH(id), P = PAT(S.pattern), n = +P.steps, mi
 function pop(id, k){ if (FEEL.calm()) return; requestAnimationFrame(() => { const b = $(`.rw-row[data-ch="${id}"] .rw-step[data-step="${k}"]`); if (b && b.animate){ S.anims++; b.animate([{transform: 'scale(.82)'}, {transform: 'scale(1.08)'}, {transform: 'scale(1)'}], {duration: 220, easing: 'cubic-bezier(.34,1.56,.64,1)'}); } }); }
 // the lanes: a step's value for the lane shown (the loudest note's, for a chord), drawn as a bar from the bottom, or from
 // the middle for pitch
+const laneSpec = k => k === 'gate' ? Object.assign({}, LANES.gate, {hi: Math.max(16, +(PAT(S.pattern) || {steps: 16}).steps)}) : LANES[k];
 const snapL = (L, v) => { v = Math.max(L.lo, Math.min(L.hi, Math.round(v / L.step) * L.step)); return +v.toFixed(2); };
 const laneVal = (ns, k) => k === 'velocity' ? Math.max(...ns.map(x => +x.velocity)) : +ns[0][k];
 const laneShort = (k, v) => k === 'semi' ? (v > 0 ? '+' : '') + v : k === 'chance' ? Math.round(v * 100) : k === 'ratchet' ? '×' + v : k === 'gate' ? v : '';
-function barStyle(k, v){ const L = LANES[k]; if (v == null) return '--v:0;--b:0'; if (L.mid != null){ const u = (v - L.lo) / (L.hi - L.lo); return `--v:${Math.abs(u - .5).toFixed(3)};--b:${Math.min(u, .5).toFixed(3)}`; } return `--v:${(v / L.hi).toFixed(3)};--b:0`; }
-function setLane(k, v, lane){ lane = lane || S.lane; const L = LANES[lane], ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return false; v = snapL(L, v); ns.forEach(n => { n[lane] = fmt(v); });
+function barStyle(k, v){ const L = laneSpec(k); if (v == null) return '--v:0;--b:0'; if (L.mid != null){ const u = (v - L.lo) / (L.hi - L.lo); return `--v:${Math.abs(u - .5).toFixed(3)};--b:${Math.min(u, .5).toFixed(3)}`; } return `--v:${(v / L.hi).toFixed(3)};--b:0`; }
+function setLane(k, v, lane){ lane = lane || S.lane; const L = laneSpec(lane), ns = notesAt(S.pattern, S.sel, k); if (!ns.length) return false; v = snapL(L, v); ns.forEach(n => { n[lane] = fmt(v); });
   const b = $(`.rw-vb[data-step="${k}"]`); if (b){ b.setAttribute('style', barStyle(lane, lane === 'velocity' ? laneVal(ns, lane) : v)); b.setAttribute('aria-valuenow', v); b.setAttribute('aria-valuetext', L.fmt(v)); const t = b.querySelector('b'); if (t) t.textContent = lane === 'velocity' ? '' : laneShort(lane, v); } return true; }
 const setVel = (k, v) => setLane(k, v, 'velocity');
 function refuse(msg){ FEEL.play('refuse'); say(msg); const h = $('.rw-pats .rw-hint'); if (h) h.textContent = msg; }
@@ -515,13 +528,13 @@ function act(a, el){
     case 'key': preview(S.sel, el.dataset.pitch, .8); lastPitch[S.sel] = el.dataset.pitch; return;
     case 'pat': S.pattern = el.dataset.pat; renderPats(); renderGrid(); renderLane(); renderSong(); say(`Editing ${PAT(S.pattern).name}.`); return;
     case 'patnew': case 'patdup': { const src = PAT(S.pattern), p = uid('p', x => PAT(x)), dup = a === 'patdup';
-      R.patterns.push({pattern: p, name: dup ? (src.name + ' copy').slice(0, 24) : 'Pattern ' + (R.patterns.length + 1), steps: dup ? src.steps : '16', color: PCOL[R.patterns.length % PCOL.length]});
+      R.patterns.push({pattern: p, name: dup ? (src.name + ' copy').slice(0, 24) : 'Pattern ' + (R.patterns.length + 1), steps: dup ? src.steps : '16', color: PCOL[R.patterns.length % PCOL.length], div: dup ? (src.div || '4') : '4'});
       if (dup) R.notes.filter(n => n.pattern === src.pattern).forEach(n => R.notes.push(Object.assign({}, n, {pattern: p})));
       S.pattern = p; FEEL.play('snap'); say(dup ? `Copied ${src.name}.` : 'New empty pattern.'); commit(); return; }
     case 'patclear': { const n = R.notes.filter(x => x.pattern === S.pattern).length; R.notes = R.notes.filter(x => x.pattern !== S.pattern); say(`Cleared ${n} notes from ${PAT(S.pattern).name}.`); commit(); return; }
     case 'patdel': { if (R.patterns.length < 2) return refuse('A song needs at least one pattern, so the last one stays.');
       const gone = S.pattern, name = PAT(gone).name, secs = R.song.filter(s => s.pattern === gone).length; R.patterns = R.patterns.filter(p => p.pattern !== gone); R.notes = R.notes.filter(n => n.pattern !== gone); R.song = R.song.filter(s => s.pattern !== gone);
-      if (!R.song.length) R.song.push({order: '1', pattern: R.patterns[0].pattern, bars: '1', label: ''}); S.pattern = R.patterns[0].pattern;
+      if (!R.song.length) R.song.push({order: '1', pattern: R.patterns[0].pattern, bars: '1', label: '', bpm: ''}); S.pattern = R.patterns[0].pattern;
       const with_ = secs ? ` and the ${secs} song section${secs === 1 ? '' : 's'} that used it` : '';
       say(`Deleted ${name}${with_}.`); restart(); commit(); // the edit's label is the short sentence; then say how to get it back
       const msg = `Deleted ${name}${with_}. Undo brings ${secs ? (secs === 1 ? 'both' : 'them all') : 'it'} back.`; say(msg); toast(msg, true); return; }
@@ -574,8 +587,13 @@ function wire(){
     else if (t.matches('[data-sound]')){ const id = t.closest('[data-ch]').dataset.ch, c = CH(id); c.sound = t.value; commit(['grid', 'lane']); preview(id, c.kind === 'drum' ? '' : c.root, .8); say(`${c.name} plays ${SND(c.sound).name}.`); }
     else if (t.matches('[data-patname]')){ const v = t.value.trim().slice(0, 24); if (v) PAT(S.pattern).name = v; commit(['pats', 'grid', 'song']); }
     else if (t.matches('[data-patsteps]')){ const n = +t.value, P = PAT(S.pattern), drop = R.notes.filter(x => x.pattern === P.pattern && +x.step >= n); P.steps = String(n); R.notes = R.notes.filter(x => !drop.includes(x)); commit(); say(`${P.name} has ${n} steps${drop.length ? `; ${drop.length} notes past the end were removed` : ''}.`); }
+    else if (t.matches('[data-patdiv]')){ const d = +t.value, P = PAT(S.pattern); if (DIVS.includes(d)){ P.div = String(d); commit(); say(`${P.name}: ${DIV_LABELS[d]}.`); } }
     else if (t.matches('[data-secpat]')){ songList()[+t.closest('[data-sec]').dataset.sec].pattern = t.value; commit(['song', 'pats']); }
     else if (t.matches('[data-seclabel]')){ songList()[+t.closest('[data-sec]').dataset.sec].label = t.value.trim().slice(0, 24); commit(['song']); }
+    else if (t.matches('[data-secbpm]')){ const s = songList()[+t.closest('[data-sec]').dataset.sec], raw = t.value.trim();
+      if (raw === ''){ s.bpm = ''; commit(['song']); say(`Section ${s.order} follows the song tempo (${fx('transport', 'bpm')} bpm).`); }
+      else { const v = +raw; if (!(isFinite(v) && v >= 40 && v <= 240)){ const m = 'Section tempo must be empty or from 40 to 240 bpm.'; t.value = s.bpm || ''; t.classList.add('rw-bad'); setTimeout(() => t.classList.remove('rw-bad'), 1200); FEEL.play('refuse'); say(m); toast(m); return; }
+        s.bpm = String(Math.round(v)); t.value = s.bpm; commit(['song']); say(`Section ${s.order} tempo: ${s.bpm} bpm.`); } }
     else if (t.matches('[data-load]')) load(t.dataset.load, t.files && t.files[0], t);
     else if (t.matches('[data-import],[data-ximport]')) importSong(t.files && t.files[0], t);
     else if (t.matches('[data-xscore]')) importScore(t.files && t.files[0], t); });
@@ -589,12 +607,12 @@ function wire(){
     else if (e.key === ' '){ e.preventDefault(); t.click(); } }, true);
   // the timeline: drag a pattern in, drag a block to move it, drag its right edge to stretch it, drag the loop range
   let td = null, ghost = null, swallow = false;
-  const barW = () => { const tr = $('.rw-track'); return tr ? tr.getBoundingClientRect().width / (songSteps() / 16) : 40; };
+  const barW = () => { const tr = $('.rw-track'); return tr ? tr.getBoundingClientRect().width / Math.max(1, songBars()) : 40; };
   const slotAt = x => { const bs = $$('.rw-block'); for (let i = 0; i < bs.length; i++){ const r = bs[i].getBoundingClientRect(); if (x < r.left + r.width / 2) return i; } return bs.length; };
   const overTrack = (x, y) => { const r = $('.rw-tl').getBoundingClientRect(); return x >= r.left - 20 && x <= r.right + 20 && y >= r.top - 30 && y <= r.bottom + 30; };
   const mark = i => { let mk = $('.rw-ins'); if (i == null){ if (mk) mk.remove(); return; } if (!mk){ mk = document.createElement('div'); mk.className = 'rw-ins'; $('.rw-tl').appendChild(mk); }
     const bs = $$('.rw-block'), tl = $('.rw-tl').getBoundingClientRect(), x = i < bs.length ? bs[i].getBoundingClientRect().left : bs[bs.length - 1].getBoundingClientRect().right; mk.style.left = (x - tl.left - 2) + 'px'; };
-  const barAt = x => { const r = $('.rw-track').getBoundingClientRect(); return Math.floor((x - r.left) / r.width * songSteps() / 16) + 1; };
+  const barAt = x => { const r = $('.rw-track').getBoundingClientRect(); return Math.floor((x - r.left) / r.width * songBars()) + 1; };
   document.addEventListener('pointerdown', e => { if (e.button > 0) return; const t = e.target.closest && e.target;
     if (!t || !t.closest('.rw-song')) return;
     const src = t.closest('.rw-src'), grip = t.closest('[data-grip]'), blk = t.closest('.rw-block'), lh = t.closest('[data-lh]'), ruler = t.closest('.rw-tlruler');
@@ -604,12 +622,12 @@ function wire(){
     else if (lh){ e.preventDefault(); td = {type: 'loop', which: lh.dataset.lh}; }
     else if (ruler){ e.preventDefault(); const b = barAt(e.clientX); td = {type: 'range', b0: b}; const L = loopRange(); setFx('song', 'from', b); setFx('song', 'to', b); paintLoop(); }
     if (td && t.setPointerCapture && td.type !== 'add' && td.type !== 'move') try { t.setPointerCapture(e.pointerId); } catch (er) {} });
-  function paintLoop(){ const L = loopRange(), total = songSteps() / 16, el = $('.rw-loop'); if (!el) return; el.style.left = (L.from - 1) / total * 100 + '%'; el.style.width = (L.to - L.from + 1) / total * 100 + '%';
+  function paintLoop(){ const L = loopRange(), total = songBars(), el = $('.rw-loop'); if (!el) return; el.style.left = (L.from - 1) / total * 100 + '%'; el.style.width = (L.to - L.from + 1) / total * 100 + '%';
     const [a, b] = $$('[data-lh]'); a.setAttribute('aria-valuenow', L.from); b.setAttribute('aria-valuenow', L.to); const tg = $('[data-act="looptog"]'); if (tg) tg.textContent = `⟲ Loop bars ${L.from}–${L.to}`; }
   document.addEventListener('pointermove', e => { if (!td) return;
     if (td.type === 'stretch'){ const n = Math.max(1, Math.min(64, td.bars + Math.round((e.clientX - td.x) / td.w))); td.n = n; td.el.style.gridColumn = 'span ' + n; td.el.querySelector('small').textContent = `${PAT(songList()[td.i].pattern).name} · ${n} bar${n === 1 ? '' : 's'}`; return; }
-    if (td.type === 'loop'){ const b = barAt(e.clientX), L = loopRange(); if (td.which === 'from') setFx('song', 'from', Math.max(1, Math.min(L.to, b))); else setFx('song', 'to', Math.max(L.from, Math.min(songSteps() / 16, b))); paintLoop(); return; }
-    if (td.type === 'range'){ const b = Math.max(1, Math.min(songSteps() / 16, barAt(e.clientX))); setFx('song', 'from', Math.min(td.b0, b)); setFx('song', 'to', Math.max(td.b0, b)); paintLoop(); return; }
+    if (td.type === 'loop'){ const b = barAt(e.clientX), L = loopRange(); if (td.which === 'from') setFx('song', 'from', Math.max(1, Math.min(L.to, b))); else setFx('song', 'to', Math.max(L.from, Math.min(songBars(), b))); paintLoop(); return; }
+    if (td.type === 'range'){ const b = Math.max(1, Math.min(songBars(), barAt(e.clientX))); setFx('song', 'from', Math.min(td.b0, b)); setFx('song', 'to', Math.max(td.b0, b)); paintLoop(); return; }
     if (!td.moved && Math.hypot(e.clientX - td.x, e.clientY - td.y) < 6) return;
     td.moved = true; e.preventDefault();
     if (!ghost){ ghost = document.createElement('div'); ghost.className = 'rw-ghost'; const P = PAT(td.type === 'add' ? td.pid : songList()[td.i].pattern); ghost.textContent = P.name; ghost.style.setProperty('--c', P.color); document.body.appendChild(ghost); if (td.el) td.el.classList.add('dragging'); }
@@ -639,7 +657,7 @@ function wire(){
     knobTurn(el, v, false); clearTimeout(kt); kt = setTimeout(() => knobTurn(el, +el.getAttribute('aria-valuenow'), true), 400); }, true);
   // velocity: drag across the bars like drawing a bar chart; arrows on a focused bar
   let drag = null;
-  const velAt = (lane, e) => { const r = lane.getBoundingClientRect(), n = +PAT(S.pattern).steps, k = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))), u = 1 - (e.clientY - r.top) / r.height, L = LANES[S.lane];
+  const velAt = (lane, e) => { const r = lane.getBoundingClientRect(), n = +PAT(S.pattern).steps, k = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n))), u = 1 - (e.clientY - r.top) / r.height, L = laneSpec(S.lane);
     return {k, v: L.mid != null ? L.lo + u * (L.hi - L.lo) : u * L.hi}; };
   document.addEventListener('pointerdown', e => { const lane = e.target.closest && e.target.closest('.rw-vel'); if (!lane) return; e.preventDefault(); drag = lane; lane.setPointerCapture && lane.setPointerCapture(e.pointerId); const p = velAt(lane, e); setLane(p.k, p.v); });
   document.addEventListener('pointermove', e => { if (!drag) return; const p = velAt(drag, e); setLane(p.k, p.v); });
@@ -688,9 +706,9 @@ function wire(){
   const q = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)'); if (q && q.addEventListener) q.addEventListener('change', () => meters());
 }
 function load(t, file, input){ const msg = $('.rw-loadmsg'); if (!file) return;
-  const rd = new FileReader(); rd.onload = () => { const rows = parseCSV(String(rd.result)), head = (rows.shift() || []).map(h => h.trim()), miss = COLS[t].filter(c => !head.includes(c));
+  const rd = new FileReader(); rd.onload = () => { const rows = parseCSV(String(rd.result)), head = (rows.shift() || []).map(h => h.trim()), opt = OPT_COLS[t] || {}, miss = COLS[t].filter(c => !(c in opt) && !head.includes(c));
     if (miss.length){ msg.textContent = `Not loaded: ${t}.csv needs the column${miss.length > 1 ? 's' : ''} ${miss.join(', ')}.`; FEEL.play('refuse'); input.value = ''; return; }
-    const next = Object.assign({}, R, {[t]: rows.map(r => { const o = {}; COLS[t].forEach(c => { o[c] = (r[head.indexOf(c)] || '').trim(); }); return o; })}), bad = problems(next);
+    const next = Object.assign({}, R, {[t]: rows.map(r => { const o = {}; COLS[t].forEach(c => { const idx = head.indexOf(c); o[c] = idx >= 0 ? (r[idx] || '').trim() : (c in opt ? opt[c] : ''); }); return o; })}), bad = problems(next);
     if (bad.length){ msg.textContent = `Not loaded: ${bad.length} problem${bad.length > 1 ? 's' : ''}. ${bad.slice(0, 3).join('; ')}${bad.length > 3 ? '…' : ''}`; FEEL.play('refuse'); input.value = ''; return; }
     stop(); R = next; if (A){ try { A.C.close(); } catch (e) {} A = null; } say(`Loaded ${t}.csv.`); commit(); renderAll(); $('.rw-loadmsg').textContent = `Loaded ${R[t].length} rows into ${t}.csv.`; FEEL.play('done'); };
   rd.readAsText(file); }
@@ -746,7 +764,7 @@ const Balls = (() => {
     ctx.globalAlpha = 1; }
   function frame(){ let drawn = 0, flying = 0, rmax = 0; if (!S.playing || S.step < 0 || !FC){ if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height); return; }
     if (FEEL.calm()) return still(); cues = [];
-    const L = layout(); if (!L) return; const now = performance.now(), f = S.step + Math.min(.999, (now - (S.stepAt || now)) / (stepDur() * 1000));
+    const L = layout(); if (!L) return; const now = performance.now(), curSd = stepDur(PAT(S.pattern), S.mode === 'song' ? songList()[S.sec] : null), f = S.step + Math.min(.999, (now - (S.stepAt || now)) / (curSd * 1000));
     ctx.clearRect(0, 0, cv.width, cv.height);
     // landings: a ring that opens and fades, a soft flash and a burst of dots, all sized by velocity
     bursts = bursts.filter(b => now - b.t < BURST_MS);
@@ -843,8 +861,8 @@ const ALLCOLS = [...new Set(Object.values(COLS).flat())];
 function songCSV(){ const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
   return [['table'].concat(ALLCOLS).join(',')].concat(Object.keys(COLS).flatMap(t => R[t].map(r => [t].concat(ALLCOLS.map(c => COLS[t].includes(c) ? q(r[c] == null ? '' : r[c]) : '')).join(',')))).join('\n') + '\n'; }
 function parseSong(text){ const rows = parseCSV(text), head = (rows.shift() || []).map(h => h.trim()), ti = head.indexOf('table'); if (ti < 0) return {bad: ['the file has no "table" column, so it is not a Groovy song']};
-  const T = EMPTY(), miss = []; for (const t in COLS) COLS[t].forEach(c => { if (!head.includes(c)) miss.push(`${t}.${c}`); }); if (miss.length) return {bad: [`missing column${miss.length > 1 ? 's' : ''} ${miss.slice(0, 4).join(', ')}`]};
-  for (const r of rows){ const t = (r[ti] || '').trim(); if (!COLS[t]) return {bad: [`a row names the table "${t}", which Groovy doesn't have`]}; const o = {}; COLS[t].forEach(c => { o[c] = (r[head.indexOf(c)] || '').trim(); }); T[t].push(o); }
+  const T = EMPTY(), miss = []; for (const t in COLS){ const opt = OPT_COLS[t] || {}; COLS[t].forEach(c => { if (!(c in opt) && !head.includes(c)) miss.push(`${t}.${c}`); }); } if (miss.length) return {bad: [`missing column${miss.length > 1 ? 's' : ''} ${miss.slice(0, 4).join(', ')}`]};
+  for (const r of rows){ const t = (r[ti] || '').trim(); if (!COLS[t]) return {bad: [`a row names the table "${t}", which Groovy doesn't have`]}; const o = {}, opt = OPT_COLS[t] || {}; COLS[t].forEach(c => { const idx = head.indexOf(c); o[c] = idx >= 0 ? (r[idx] || '').trim() : (c in opt ? opt[c] : ''); }); T[t].push(o); }
   const bad = problems(T); return bad.length ? {bad} : {T}; }
 function importSong(file, input){ const msg = $('.rw-importmsg'); if (!file) return; const rd = new FileReader();
   rd.onload = () => { const r = parseSong(String(rd.result)); input.value = '';
@@ -886,29 +904,43 @@ function download(name, blob){
   if (DL){ DL.save({filename: name, data: blob}).catch(e => { const c = e && e.code, ext = name.split('.').pop();
     say(c === 'declined' ? 'Not saved.' : c === 'rejected_extension' || c === 'extension_not_enabled' ? `This viewer can't save .${ext} files. Open groovy.html from the repository to get the ${ext.toUpperCase()} file; CSV saves here.` : 'This viewer could not save the file.'); }); return; }
   const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
-// The whole song as note events, played the way the clock plays it (swing, humanize, chance, ratchets), for WAV and MIDI.
-function score(){ const sd = stepDur(), total = songSteps(), ev = [];
-  for (let g = 0; g < total; g++){ const pos = songAt(g), pid = songList()[pos.sec].pattern;
-    stepNotes(pid, pos.step, 's' + pos.sec + '.' + pos.rep).forEach(x => x.hits.forEach(h => ev.push({t: Math.max(0, g * sd + h.dt), channel: x.channel, pitch: x.pitch, semi: x.semi, vel: h.vel, gate: h.gate}))); }
-  return {ev, seconds: total * sd, sd}; }
+// The whole song as note events, played the way the clock plays it (swing, humanize, chance, ratchets, per-pattern div
+// and per-section tempo), for WAV and MIDI.
+function score(){ const list = songList(), total = songSteps(), ev = [], tempos = [], meters = [];
+  let tSec = 0, beat = 0, lastBpm = null, lastMeter = '';
+  for (let g = 0; g < total; g++){
+    const pos = songAt(g), sec = list[pos.sec], pid = sec.pattern, P = PAT(pid), dv = patDiv(P), bpm = secBpm(sec), sd = stepDur(P, sec);
+    if (pos.step === 0){
+      if (lastBpm == null || Math.abs(bpm - lastBpm) > .01){ tempos.push({beat, bpm}); lastBpm = bpm; }
+      const n = +P.steps || 16, num = n % dv === 0 ? n / dv : n * 2 / dv, den = n % dv === 0 ? 4 : 8, mk = num + '/' + den;
+      if (mk !== lastMeter){ meters.push({beat, num, den}); lastMeter = mk; }
+    }
+    stepNotes(pid, pos.step, 's' + pos.sec + '.' + pos.rep, sec).forEach(x => x.hits.forEach(h => ev.push({t: Math.max(0, tSec + h.dt), beat: Math.max(0, beat + h.dt / sd / dv), sd, div: dv, bpm, channel: x.channel, pitch: x.pitch, semi: x.semi, vel: h.vel, gate: h.gate})));
+    tSec += sd; beat += 1 / dv;
+  }
+  return {ev, seconds: tSec, sd: stepDur(), tempos, meters}; }
 async function wavFile(){ const sc = score(), len = sc.seconds + 2.5, rate = 44100, C = new OfflineAudioContext(2, Math.ceil(len * rate), rate), G = graph(C, true);
-  sc.ev.forEach(e => voice(G, e.channel, e.pitch, e.vel, e.t, {semi: e.semi, gate: e.gate, step: sc.sd}));
+  sc.ev.forEach(e => voice(G, e.channel, e.pitch, e.vel, e.t, {semi: e.semi, gate: e.gate, step: e.sd}));
   const b = await C.startRendering(), L = b.getChannelData(0), Rt = b.getChannelData(1); let peak = 0; for (let i = 0; i < L.length; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(Rt[i]));
   const k = peak > 0 ? .89 / peak : 1, n = L.length, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf), str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   str(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 4, true);
   for (let i = 0, o = 44; i < n; i++, o += 4){ v.setInt16(o, Math.max(-32767, Math.min(32767, Math.round(L[i] * k * 32767))), true); v.setInt16(o + 2, Math.max(-32767, Math.min(32767, Math.round(Rt[i] * k * 32767))), true); }
   return {blob: new Blob([buf], {type: 'audio/wav'}), bytes: buf, seconds: len, peak, notes: sc.ev.length}; }
-// MIDI: format 1, 96 ticks a quarter (24 a step). Track 1 holds the tempo; then a track per channel with notes. Drums go
-// to MIDI channel 10 on the General MIDI drum notes; melodic channels get their own channel and a General MIDI program.
+// MIDI: format 1, 96 ticks a quarter (24 a sixteenth, 32 an eighth-triplet, 16 a sextuplet, 12 a 32nd, 8 a 12/beat step).
+// Track 1 holds the tempo and meter map; then a track per channel with notes. Drums go to MIDI channel 10 on the General
+// MIDI drum notes; melodic channels get their own channel and a General MIDI program.
 const GM_DRUM = {kick: 36, snare: 38, clap: 39, hat: 42, ohat: 46, shake: 70}, GM_PROG = {bass: 38, chords: 89, lead: 80};
-function midiFile(){ const sc = score(), PPQ = 96, tk = t => Math.max(0, Math.round(t / sc.sd * PPQ / 4)), u32 = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255];
+function midiFile(){ const sc = score(), PPQ = 96, bt = b => Math.max(0, Math.round(b * PPQ)), u32 = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255];
   const vlq = n => { const b = [n & 127]; while ((n >>>= 7)) b.unshift((n & 127) | 128); return b; }, txt = s => [...unescape(encodeURIComponent(s))].map(c => c.charCodeAt(0));
   const track = E => { E.sort((a, b) => a.tick - b.tick || a.ord - b.ord); let last = 0; const out = []; E.forEach(e => { out.push(...vlq(e.tick - last), ...e.bytes); last = e.tick; }); out.push(0, 0xFF, 0x2F, 0); return [0x4D, 0x54, 0x72, 0x6B, ...u32(out.length), ...out]; };
-  const us = Math.round(60e6 / fx('transport', 'bpm')), tracks = [track([{tick: 0, ord: 0, bytes: [0xFF, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255]}, {tick: 0, ord: 0, bytes: [0xFF, 0x58, 4, 4, 2, 24, 8]}, {tick: 0, ord: 0, bytes: [0xFF, 0x03, ...vlq(txt('Groovy').length), ...txt('Groovy')]}])];
+  const T0 = [{tick: 0, ord: 0, bytes: [0xFF, 0x03, ...vlq(txt('Groovy').length), ...txt('Groovy')]}];
+  (sc.tempos.length ? sc.tempos : [{beat: 0, bpm: fx('transport', 'bpm')}]).forEach(x => { const us = Math.round(60e6 / x.bpm); T0.push({tick: bt(x.beat), ord: 0, bytes: [0xFF, 0x51, 3, us >> 16 & 255, us >> 8 & 255, us & 255]}); });
+  (sc.meters.length ? sc.meters : [{beat: 0, num: 4, den: 4}]).forEach(x => { const dd = Math.round(Math.log2(x.den)); T0.push({tick: bt(x.beat), ord: 0, bytes: [0xFF, 0x58, 4, x.num, dd, 24, 8]}); });
+  const tracks = [track(T0)];
   let mch = 0, notes = 0;
   chans().forEach(c => { const ev = sc.ev.filter(e => e.channel === c.channel); if (!ev.length) return; const drum = c.kind === 'drum', T = tone(c.channel); let ch = 9; if (!drum){ if (mch === 9) mch++; ch = mch++; } const E = [{tick: 0, ord: 0, bytes: [0xFF, 0x03, ...vlq(txt(c.name).length), ...txt(c.name)]}];
     if (!drum) E.push({tick: 0, ord: 0, bytes: [0xC0 | ch, GM_PROG[c.kind] || 0]});
-    ev.forEach(e => { const s = SND(c.sound), key = drum ? (window.GROOVY_MXL ? window.GROOVY_MXL.gmKey(R, c.sound) : (GM_DRUM[s.voice] || 37)) : Math.max(0, Math.min(127, midi(e.pitch) + Math.round(T.tune) + e.semi)), on = tk(e.t), off = Math.max(on + 1, tk(e.t + e.gate * sc.sd)), vel = Math.max(1, Math.min(127, Math.round(e.vel * 127)));
+    ev.forEach(e => { const s = SND(c.sound), key = drum ? (window.GROOVY_MXL ? window.GROOVY_MXL.gmKey(R, c.sound) : (GM_DRUM[s.voice] || 37)) : Math.max(0, Math.min(127, midi(e.pitch) + Math.round(T.tune) + e.semi)), on = bt(e.beat), off = Math.max(on + 1, bt(e.beat + e.gate / e.div)), vel = Math.max(1, Math.min(127, Math.round(e.vel * 127)));
       E.push({tick: on, ord: 2, bytes: [0x90 | ch, key, vel]}, {tick: off, ord: 1, bytes: [0x80 | ch, key, 0]}); notes++; });
     tracks.push(track(E)); });
   const bytes = new Uint8Array([0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, tracks.length >> 8, tracks.length & 255, 0, PPQ, ...tracks.flat()]); return {bytes, notes, tracks: tracks.length}; }

@@ -1,0 +1,14 @@
+node,column,field,value,origin,status,basis
+model.alder_valley.stg_attendance,,description,"One row per recorded attendance exception (absent, excused, half day, tardy). A student with no row on a school day was present.",supplied,approved,A6
+model.alder_valley.stg_attendance,attendance_code,description,"A absent unexcused, E absent excused, H half day, T tardy (raw_attendance_codes).",observed,approved,seed raw_attendance_codes
+model.alder_valley.stg_attendance,status,description,"Whether the office has posted the entry (posted) or not yet (pending). Not the student's status: see stg_students.status.",observed,approved,A7
+model.alder_valley.stg_attendance,is_absent,description,"True for code A only. Policy AP-4 4.2 also counts E; the chronic absence figure needs both (assumption A1).",observed,approved,A1
+model.alder_valley.stg_students,status,description,"Whether the student is enrolled (active) or has left the district (withdrawn). Not the attendance entry's status.",observed,approved,A7
+model.alder_valley.stg_enrollments,,description,One row per enrolment at a school: the days a student could have attended.,inferred,proposed,
+model.alder_valley.fct_student_attendance,school_days,description,Instructional days at the student's school for the whole term (not the days the student was enrolled; assumption A2).,observed,approved,A2
+model.alder_valley.fct_student_attendance,days_absent,description,"Posted code A entries only: excused absences and half days are not counted (assumptions A1, A3, A5).",observed,approved,A1|A3|A5
+model.alder_valley.fct_student_attendance,absence_rate,description,days_absent / school_days. Differs from policy AP-4 4.1 for late joiners and leavers (assumption A2).,observed,approved,A2
+model.alder_valley.fct_student_attendance,is_chronically_absent,description,"absence_rate >= 0.10. Policy AP-4 counts 30 students this term; this column flags 12 (check C1).",observed,approved,C1
+model.alder_valley.fct_student_attendance,is_chronically_absent,meta.derpy.requirement,R1|R2|R3,supplied,approved,
+model.alder_valley.fct_student_attendance,is_chronically_absent,meta.derpy.assumptions,A1|A2|A3|A5,supplied,approved,
+model.alder_valley.fct_student_attendance,is_chronically_absent,meta.derpy.status,held: disagrees with policy AP-4 (check C1),supplied,approved,C1

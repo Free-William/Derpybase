@@ -46,6 +46,10 @@ def load(root=ROWS):
     d = {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette", "custom-models")}
     d["voices"], d["duties"] = read("voices.csv", root), read("voice-duties.csv", root)
     d["rules"] = read("voice-rules.csv", root)
+    d["homes"], d["profiles"] = read("homes.csv", root), read("profiles.csv", root)
+    d["interpreting"], d["grid"] = read("interpreting.csv", root), read("voice-grid.csv", root)
+    d["tellapart"] = read("tell-apart.csv", root)
+    d["systems"], d["archetypes"] = read("game-systems.csv", root), read("archetypes.csv", root)
     return d
 
 
@@ -134,6 +138,8 @@ def check(d):
         sys.path.insert(0, HERE)
     import voices   # C13 and C14: one voice per community, on the strongest computer, with a part in the work
     out += voices.check(d)
+    import interpret   # C15: Hearth interprets for homes with no speaker; every home on every profile, with receipts
+    out += interpret.check(d)
     for v in d["voices"]:
         if v["lane"] == "ship" and v["licence"] not in SHIP_OK:
             out.append(("C13", "%s/%s" % (v["community"], v["model"]),

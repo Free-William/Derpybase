@@ -1,0 +1,4 @@
+lens,title,shows,about
+voices,Who can speak,route,"Each home's halo is its route on the chosen computer: speaks for itself, Hearth interprets, the cloud agent interprets, or a gap"
+craft,What each home asks,question,"Each home's question from homes.csv sits under it; members show their stage in the home's workflow"
+game,Game archetypes,archetype,"Each home's proposed or chosen archetype in the active game system (archetypes.csv); only the home's own member can choose"

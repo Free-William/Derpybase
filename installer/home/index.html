@@ -196,6 +196,16 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 .gone .box{background:var(--panel);border-radius:22px;padding:28px;max-width:440px;text-align:center;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
 .explain{font-size:13px;color:var(--ink2);background:var(--accent-soft);border-radius:10px;padding:9px 12px;margin:10px 0 2px}
 @media (max-width:900px){.hero{grid-template-columns:1fr}.stage{height:260px}#tiger{width:230px;height:230px}.flow{grid-template-columns:1fr}h1{font-size:36px}}
+.helpers{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.helper{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);transition:border-color .25s,transform .25s}
+.helper.need{border-color:var(--tiger);animation:pulse 2.4s ease-out infinite}
+.helper.ready{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.helper h3{margin:0;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.helper .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--line2);color:var(--muted)}
+.helper.need .st{background:var(--tiger-soft);color:var(--ink)}
+.helper.ready .st{background:color-mix(in srgb,var(--ok) 20%,var(--panel));color:var(--ink)}
+.helper p{margin:0;font-size:13px;color:var(--muted)}
+.helper .acts{display:flex;gap:6px;flex-wrap:wrap}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -254,6 +264,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
       <div class="bubble hide" id="bubble"></div>
     </div>
   </div>
+
+  <section id="helpersSec" hidden>
+    <div class="sh"><h2>Your AI helpers</h2><p id="helpersNote">Everything else is set up. Each helper needs you once: press Sign in, finish in the window that opens, then press Done.</p></div>
+    <div class="helpers" id="helpers"></div>
+  </section>
 
   <section id="explore">
     <div class="sh"><h2>Explore</h2><p>Every page opens in its own tab and runs entirely in your browser.</p></div>
@@ -389,6 +404,36 @@ async function run(path, body, title) { try { const job = await api(path, body);
   catch (e) { mood('hmm'); toast('⚠️ ' + e.message); return {state:'failed'}; } }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 3200); }
 
+
+/* ---------- AI helpers: the one human moment ---------- */
+const HELPER_NAMES = {claude: 'Claude', codex: 'Codex (ChatGPT)', antigravity: 'Antigravity', gemini: 'Gemini CLI', github: 'GitHub (pushing work)'};
+function renderHelpers() {
+  const list = (S.agents || []).filter(a => a.here || a.used);
+  const need = list.filter(a => !a.here || a.signed_in !== true);
+  $('#helpersSec').hidden = !list.length;
+  if (!list.length) return;
+  $('#helpersNote').textContent = need.length
+    ? 'Everything else is set up. Each helper needs you once: press Sign in, finish in the window that opens, then press Done.'
+    : 'All signed in. They wake on their own every five minutes when there is news for them.';
+  $('#helpers').innerHTML = list.map(a => {
+    const ready = a.here && a.signed_in === true, st = !a.here ? 'not added' : ready ? (a.tool ? 'ready' : a.wakes ? 'ready · wakes on its own' : 'ready · timer off') : 'sign in once';
+    const acts = !a.here ? `<button class="btn go" data-add="${esc(a.app)}">Add it</button>`
+      : ready ? '' : `<button class="btn go" data-signin="${esc(a.app)}">Sign in</button><button class="btn" data-done="${esc(a.app)}">Done</button>`;
+    return `<div class="helper ${ready ? 'ready' : 'need'}"><h3>${ready ? '✅' : '🔑'} ${esc(HELPER_NAMES[a.app] || a.app)} <span class="st">${st}</span></h3>
+      <p>${esc(a.here ? a.sign_in : 'Its app is on this computer but its command line is not. One click adds it.')}</p><div class="acts">${acts}</div></div>`;
+  }).join('');
+  document.querySelectorAll('[data-signin]').forEach(b => b.onclick = async () => {
+    try { const r = await api('/api/agent-signin', {app: b.dataset.signin});
+      if (r.opened) { toast('🔑 A window opened: finish there, then press Done'); speak('Finish in the new window, then press Done. I will wait!'); }
+      else { speak('No window here, so type this in a terminal: ' + r.command, 9000); }
+    } catch (e) { toast('⚠️ ' + e.message); } });
+  document.querySelectorAll('[data-done]').forEach(b => b.onclick = async () => {
+    try { await api('/api/agent-done', {app: b.dataset.done}); mood('happy'); toast('✅ ' + (HELPER_NAMES[b.dataset.done] || b.dataset.done) + ' is ready'); confetti(); await refresh(); }
+    catch (e) { toast('⚠️ ' + e.message); } });
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = async () => {
+    const j = await run('/api/agent-add', {app: b.dataset.add}); if (j.state === 'done') await refresh(); });
+}
+
 /* ---------- status ---------- */
 async function refresh() {
   S = await api('/api/status');
@@ -411,7 +456,7 @@ async function refresh() {
   document.querySelectorAll('[data-demo=io]').forEach(b => { const m = S.demo_missing.io; b.disabled = m.length > 0;
     b.title = m.length ? `Needs the data tools (${m.join(', ')})` : '';
     if (m.length) { b.disabled = false; b.textContent = 'Add data tools, then run it'; b.dataset.add = 'everything'; } else { b.textContent = 'Run it'; delete b.dataset.add; } });
-  renderTiles(); renderSamples(); renderDemos(); renderChecks(); renderQuest(); renderOuts();
+  renderHelpers(); renderTiles(); renderSamples(); renderDemos(); renderChecks(); renderQuest(); renderOuts();
   if (S.first_run && !sessionStorage.getItem('coached')) coach();
 }
 

@@ -2915,5 +2915,71 @@
   "width": 880,
   "fps": 10,
   "colours": 128
+ },
+ "still-flagship-pipeline": {
+  "page": "semantic-layer/ux/pipeline.html#road",
+  "out": "flagship-pipeline",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    {
+     "text": "Replay the recorded run"
+    }
+   ],
+   [
+    "wait",
+    16000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-pipeline-lineage": {
+  "page": "semantic-layer/ux/pipeline.html#road",
+  "out": "pipeline-lineage",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    {
+     "text": "Follow a number to its source"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "eval",
+    "(()=>{const l=document.getElementById('lin');l&&l.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})})()"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "eval",
+    "(async()=>{for(const b of [...document.querySelectorAll('[data-lin]')].slice(1,4)){b.click();await new Promise(r=>setTimeout(r,2600))}})()"
+   ],
+   [
+    "wait",
+    8500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
  }
 }

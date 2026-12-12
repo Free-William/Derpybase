@@ -71,17 +71,18 @@ a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @keyframes grow{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 .lane{stroke:var(--text-secondary);stroke-width:2;stroke-linecap:round;animation:grow .7s ease-out both}
+/*FEEL_CSS*/
 </style>
 </head>
 <body>
 <div class="viz-root">
-<div class="top">
+<header class="top">
  <div>
   <h1>How ideas became work</h1>
   <p class="sub" id="lede"></p>
  </div>
- <div class="bar"><button id="theme" title="Light or dark">Theme</button><button id="snd" aria-pressed="false" title="Soft clicks on changes (off by default; remembered)">Sound off</button></div>
-</div>
+ <div class="bar"><button id="theme" title="Light or dark">Theme</button></div>
+</header>
 <div class="tiles" id="tiles"></div>
 
 <section id="act">
@@ -145,6 +146,7 @@ a{color:var(--accent)}
 <div id="tip" role="tooltip"></div>
 <script>
 const D=/*DATA*/null;
+/*FEEL_JS*/
 const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -152,11 +154,9 @@ const T=s=>new Date(s.length<=10?s+'T12:00:00Z':s).getTime();
 const tip=$('#tip');
 function showTip(ev,h){tip.innerHTML=h;tip.classList.add('on');const x=Math.min(ev.clientX+14,innerWidth-380),y=Math.min(ev.clientY+14,innerHeight-tip.offsetHeight-8);tip.style.left=x+'px';tip.style.top=y+'px'}
 function hideTip(){tip.classList.remove('on')}
-// sound: off by default, remembered
-let snd=localStorage.getItem('history.sound')==='on',ac;
-function blip(f=520){if(!snd)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.04,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.09);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}
-const sb=$('#snd');const setS=()=>{sb.textContent=snd?'Sound on':'Sound off';sb.setAttribute('aria-pressed',snd)};setS();
-sb.onclick=()=>{snd=!snd;localStorage.setItem('history.sound',snd?'on':'off');setS();blip(660)};
+// sound: the shared feel layer (feel.js, folded in by history.py): off by default, one remembered switch for every page
+const CUE={420:'unsnap',520:'tick',560:'tap',600:'open',660:'toggle',700:'snap',740:'pin',330:'refuse'};
+function blip(f=520){if(window.FEEL)FEEL.play(CUE[f]||'tick')}
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';blip()};
 
 const S=D.summary;

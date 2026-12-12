@@ -23,3 +23,9 @@ s21,ohat,lift,21,6,0
 s22,bass,lift,21,6,0
 s23,chords,lift,21,6,0
 s24,lead,lift,21,6,0
+b01,kick,intro_busy,27,4,0
+b02,hat,intro_busy,27,4,0
+b03,shaker,intro_busy,27,4,0
+b04,bass,intro_busy,27,4,0
+b05,chords,intro_busy,27,4,0
+b06,lead,intro_busy,27,4,0

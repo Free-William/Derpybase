@@ -1,1 +1,2 @@
 instrument,name,kind,channel
+whoosh,Whoosh,sampler,whoosh

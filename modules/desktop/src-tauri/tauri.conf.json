@@ -65,7 +65,7 @@
       }
     ],
     "shortDescription": "Universal Data Curation System",
-    "licenseFile": "../../../LICENSE.md",
+    "licenseFile": "licence.txt",
     "resources": {
       "../../../installer/install.sh": "setup/install.sh",
       "../../../installer/install.ps1": "setup/install.ps1"

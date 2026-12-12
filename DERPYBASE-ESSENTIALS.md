@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-12T20:22Z from commit `a326e837` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T20:33Z from commit `e2656032` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 48bf0347636fcaea095da727b4d9c988702c44bb8ca489bceaf1d72cb4d6928f  AGENTS.md
-cb77b72a30e8264ec8d869b5039465efcd9a02b368f447d6a74eec39b27f15d6  README.md
+4073ed9175dcd01fe0e8e9c8b2bcf9f52258d1530cbaf8edc6076588ac07ad18  README.md
 0b5756824996febc3afdf7060735f90d205de27f7b99a0bc7e752f1944d6b6e4  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 f9904b05dc64bb51dd820ff4ee810282f6f23d0889285259eb009ff4bdabdc88  STATUS.md
@@ -234,7 +234,7 @@ Every page has the same menu on top. [Proof](pages/proof.md) has the evidence an
 - **What made them trust it.** The limits it admits: an approval it can't verify is recorded as unverifiable, a plain single-file app beat the rows on click-through, and the flagship comparison hasn't run.
 - **Where they got lost.** Breadth. The core was hard to find under everything around it, which is why this page now leads with the map and every other page fits on one screen.
 
-**Who's behind it.** Will Holz spent twenty years doing this work by hand: BI and Tableau, pipelines and semantic layers, healthcare claims, finance close. He first used AI as a developer in mid-September 2026. The spec work started on 24 November, and everything here was built since then by a team of AI models he directs, with process as his main tool. If you want to know how he works, read [the decision trail](decision-trail/README.md), [decision forks](modules/forks/README.md) and [what went wrong](testing/usability/what-went-wrong.md): they show the calls he made, the options he weighed and how he takes being wrong.
+**Who's behind it.** Will Holz spent twenty years doing this work by hand: BI and Tableau, pipelines and semantic layers, healthcare claims, finance close. He first used AI as a developer in mid-September 2026, the spec work started on 24 November, and a team of AI models built everything here since then under his direction. What he brought is judgment, and it's on the record. The [blind blends](apps/rowapp/blind2/RESULTS.md) were scored against rules written and sealed before any build, and the result that went against us (in round 2 the code-size claim did not hold up) is kept beside the one that went for us. The [kernel](kernel/README.md) counts a check only once it has caught a deliberate break. [STATUS.md](STATUS.md) lets every claim climb only as far as its evidence. And when 1,502 passing checks said Studio was fine, he opened it, found five basic gaps in a minute, and changed the process rather than the tests ([what went wrong](testing/usability/what-went-wrong.md)). His calls, and the options he turned down, are in [the decision trail](decision-trail/README.md) and [decision forks](modules/forks/README.md).
 
 ## The four pieces
 

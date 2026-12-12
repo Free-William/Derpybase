@@ -512,6 +512,60 @@ class Challenge(Base):
 class WitnessFindings(Wiring):
     """Antigravity's live DERPY witness, 12-11 (Discussions/2026-12-11-majordomo-witness-derpy-stalled-...)."""
 
+    def test_reading_completed_witness_again_preserves_report_and_receipts(self):
+        self.C.majordomo_witness(self.cfg, self.home, self.work)
+        _, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            duty = md.duties()[0]
+            for event in ("accept", "load", "progress"):
+                command = dict(sender=duty["holder"], duty=duty["duty"], event=event,
+                               cmd_id=event, ticket=duty["gen"])
+                if event == "progress":
+                    command["cp"] = 2
+                md.apply(command, "worker")
+        finally:
+            md.close()
+        report = self.C.majordomo_witness(self.cfg, self.home, self.work, check=True, now=2e9)
+        self.assertIn("| 10 | LIVE-HOST | active | active |", report)
+        sent = list(self.sent)
+        reread = self.C.majordomo_witness(self.cfg, self.home, self.work, check=True, now=2e9 + 360)
+        self.assertEqual(reread, report)
+        self.assertEqual(self.sent, sent)
+
+    def test_finished_witness_is_closed_and_never_reoffered_past_grace(self):
+        t0 = 1_800_000_000.0
+        self.C.majordomo_witness(self.cfg, self.home, self.work, now=t0)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        w = json.loads(md.db.execute("select v from meta where k='witness'").fetchone()["v"])
+        duty = w["duty"]
+        g = md.duty(duty)["gen"]
+        for ev, extra in (("accept", {}), ("load", {}), ("progress", {"cp": "2"})):
+            md.apply(dict(sender="antigravity", duty=duty, event=ev, cmd_id=ev, ticket=str(g), **extra),
+                     "worker", now=t0 + 10)
+        md.close()
+        t_done = t0 + 120
+        self.C.majordomo_witness(self.cfg, self.home, self.work, check=True, now=t_done)
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        md.apply(dict(sender="owner", duty="ctrl-1", event="appoint", cmd_id="c-app",
+                      lead="claude", task_class="witness-chore"), "owner", now=t_done)
+        md.apply(dict(sender="claude", duty="ctrl-1", event="checkpoint", cmd_id="c-cp1",
+                      ticket="1", cp="1", next_step="real work"), "worker", now=t_done)
+        md.close()
+        before = len(self.sent)
+        self.C.majordomo_tick(self.cfg, self.home, self.work, now=t_done + 305)
+        new = self.sent[before:]
+        M_, md = self.C.majordomo_open(self.cfg, self.home)
+        try:
+            self.assertEqual(md.duty(duty)["state"], "closed")
+            kinds = [r["kind"] for r in md.db.execute("select kind from notice where duty=? order by id", (duty,))]
+            self.assertIn("handback_offered", kinds)
+            self.assertIn("restored", kinds)
+            self.assertFalse(any(duty in s and "you're offered" in s for s in new))
+            self.assertEqual(md.duty("ctrl-1")["state"], "offered")
+            self.assertTrue(any("ctrl-1" in s and "you're offered" in s for s in new))
+        finally:
+            md.close()
+
     def test_time_to_accept_starts_at_delivery(self):
         M_, md = self.C.majordomo_open(self.cfg, self.home)
         md.apply(dict(sender="owner", duty="d1", event="appoint", cmd_id="a", lead="claude",

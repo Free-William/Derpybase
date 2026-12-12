@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-12T22:53Z from commit `a22ceb1a` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T23:12Z from commit `a61772e` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
-69ca4b6e475ea3a1035ccf87c8a3adc59a6dcbbbadaad3b60112f3e7516255ec  README.md
+abc1e210d7e86b609ed86f2fb2e6246c6402889f384063466c1eb36d3e0d310c  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -162,12 +162,18 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 A claims analyst wants a table. A data steward wants to know who approved the definition of "paid amount". An AI assistant needs to know which figures it can safely add up. They're all asking about the same information, and most teams explain it three times, in three places that slowly drift apart. DERPYBase keeps one curated record and draws all three answers from it. When something changes, its links say what to rebuild.
 
+<p align="center"><img src="pages/diagrams/one-store-many-views.svg" width="760" alt="One curated store of facts, meaning, relationships and approvals. From it, each reader gets its own shape: a wide table or star for the analyst, a native Tableau or Power BI model for the BI tool, the approval trail for the steward, and a brief of the definitions a task needs for the AI assistant. Each view names the revision it was built from."></p>
+
 ## What's different about it
 
 1. **Store it once, the way it really is.** Every fact, definition, relationship, rule and decision is a row in one tall table. Each row says where it came from, when it was true, when it was learned, and which person or policy approved it. Data and metadata are the same kind of row, so a field's owner, its lineage and the hierarchy it belongs to can be linked, versioned and approved like any fact. Nothing is edited in place: a correction is a new row beside the old one.
 2. **Generate the shape each reader needs.** The shape you store and the shape people read no longer have to match. A wide table or a star for an analyst, a native Power BI model or Tableau data source for a BI tool, the approval trail for a steward, a brief of the five definitions a task needs for an AI: each is drawn from the same rows, says which revision it was built from, and can be rebuilt.
 3. **Hold, don't guess.** A gate admits a batch, refuses it whole with its reasons, or holds what it can't place until a person or an approved rule decides. When two teams mean different things by "active customer", both meanings stay visible, and a blank counts only where a rule says how to read it.
 4. **Follow a change through.** A new row's links say which outputs depended on the old value, so those are rebuilt and the rest stay byte-identical. `python3 project/demo_propagation.py` shows it on the project's own pages.
+
+**Data and meaning live in the same store.** A claim line holds two values. Following the data, you reach them through the member, the claim and the line. Following the meaning, you reach the same two values through the definitions that say which is paid and which is allowed. Both paths are rows, held to the same gate, so a question can start from either side.
+
+<p align="center"><img src="pages/diagrams/data-and-meaning.svg" width="600" alt="The same two values reached two ways. Data relationships: member M1 has claim C9, which has line L7, and the line contains $120 and $175. Metadata relationships: Financial measures holds Paid amount and Allowed amount, which define $120 as paid and $175 as allowed. Both kinds are rows in one store, so either path can be followed."></p>
 
 <p align="center"><img src="docs/images/studio-tower.gif" width="560" alt="The tower, built in Studio&#x27;s hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of."> <img src="docs/images/always-has-been-meme.png" width="260" alt="Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”"></p>
 
@@ -199,7 +205,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 - **Curation got cheaper.** AI can draft definitions, propose mappings and joins, find duplicates and lay out the exceptions. A person still approves; they no longer type it all.
 - **Computing the views got cheaper.** Modern engines turn tall rows into the wide tables and stars people already use, fast. The kernel's store loaded 992,506 rows in about nine seconds.
-- **The loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition could spread just as fast, which is why every proposal waits at the gate.
+
+**And the loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition could spread just as fast, which is why every proposal stops at the gate. [The loop, drawn](pages/approach.md#why-now).
 
 ## The spec runs everything else
 
@@ -210,9 +217,20 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 - **[Groovy](modules/groovy/README.md):** a song is rows, so undo, redo and replaying the whole session from empty come from the data.
 - **The team itself:** its process, decisions, forks and status are rows, and this page's menu and map are drawn from rows too.
 
-![The equipment loan desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.](docs/images/row-app-rules.gif)
+**How the parts tie together: a tiny core, and five offerings built on it.** Every offering plans with the semantic engine, loads through the kernel's gate, or is made of rows on the row-app engine. Each box below opens its part. [Open the animated map](https://free-william.github.io/Derpybase/map.html), where the boxes link too, or see [every part and where it sits](pages/core.md#the-module-map).
 
-*One of the row apps drawing its own rules and history from its rows. [The approach](pages/approach.md) goes deeper: the kinds of relationship, a test where a correct total hides a wrong identity, and the costs we measure separately.*
+<!-- map:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+<p align="center">
+<a href="docs/24-studio-in-depth.md"><img src="pages/diagrams/tiles/map-studio.svg" width="132" height="66" alt="Studio: build and dashboards" title="Studio: build and dashboards"></a><a href="docs/14-studio-bi-roundtrip.md"><img src="pages/diagrams/tiles/map-roundtrip.svg" width="132" height="66" alt="Tableau + Power BI: round trip, plugins" title="Tableau + Power BI: round trip, plugins"></a><a href="semantic-layer/ux/adapt/README.md"><img src="pages/diagrams/tiles/map-adapt.svg" width="132" height="66" alt="Adaptive workspace: the layout is rows" title="Adaptive workspace: the layout is rows"></a><img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><a href="docs/20-data-in-and-out.md"><img src="pages/diagrams/tiles/map-dataio.svg" width="132" height="66" alt="Data in and out: files, databases" title="Data in and out: files, databases"></a><a href="modules/dbt-side/README.md"><img src="pages/diagrams/tiles/map-dbt.svg" width="132" height="66" alt="Beside dbt: reads it as rows" title="Beside dbt: reads it as rows"></a><br>
+<img src="pages/diagrams/tiles/map-strip-0.svg" width="792" height="54" alt=""><br>
+<img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><a href="docs/12-the-semantic-layer.md"><img src="pages/diagrams/tiles/map-engine.svg" width="132" height="66" alt="Semantic engine: planner, relationships" title="Semantic engine: planner, relationships"></a><a href="spec/DERPYbase-spec-draft-0.1-merge-5.md"><img src="pages/diagrams/tiles/map-spec.svg" width="132" height="66" alt="The spec: what a row must carry" title="The spec: what a row must carry"></a><a href="kernel/README.md"><img src="pages/diagrams/tiles/map-kernel.svg" width="132" height="66" alt="Kernel: the gate and the store" title="Kernel: the gate and the store"></a><a href="apps/rowapp/README.md"><img src="pages/diagrams/tiles/map-rowapp.svg" width="132" height="66" alt="Row-app engine: apps from CSV" title="Row-app engine: apps from CSV"></a><img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><br>
+<img src="pages/diagrams/tiles/map-strip-1.svg" width="792" height="54" alt=""><br>
+<a href="modules/switchboard/README.md"><img src="pages/diagrams/tiles/map-switch.svg" width="132" height="66" alt="Switchboard: team work as rows" title="Switchboard: team work as rows"></a><a href="modules/forks/README.md"><img src="pages/diagrams/tiles/map-forks.svg" width="132" height="66" alt="Decision forks: options kept" title="Decision forks: options kept"></a><a href="modules/savant/README.md"><img src="pages/diagrams/tiles/map-savant.svg" width="132" height="66" alt="Savant: a small model as rows" title="Savant: a small model as rows"></a><a href="installer/README.md"><img src="pages/diagrams/tiles/map-install.svg" width="132" height="66" alt="Derpy Home: your own box" title="Derpy Home: your own box"></a><a href="apps/rowapp/packs/"><img src="pages/diagrams/tiles/map-apps.svg" width="132" height="66" alt="Six row apps: CRM to finance close" title="Six row apps: CRM to finance close"></a><a href="modules/groovy/README.md"><img src="pages/diagrams/tiles/map-groovy.svg" width="132" height="66" alt="Groovy: a song made of rows" title="Groovy: a song made of rows"></a>
+</p>
+<!-- map:end -->
+
+*[The approach](pages/approach.md) goes deeper: the kinds of relationship, a test where a correct total hides a wrong identity, and the costs we measure separately.*
 
 ## Check it yourself in two minutes
 
@@ -247,9 +265,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <td width="50%"><a href="docs/videos/adaptive-task.mp4"><img src="docs/images/adaptive-task.gif" width="100%" alt="One task changes shape and Studio's tools follow it: the panels that fit the question come forward and the rest step back."></a><br><b>The interface follows the task.</b> As the question changes shape, the tools that fit it come forward (<a href="docs/videos/adaptive-task.mp4">video, 1:32</a>).</td>
 </tr></table>
 
-**A tiny core, and five offerings built on it.** Each part lives in one place, and an offering is a list of parts kept as rows, so one part can sit in several. The map below is drawn from those rows.
 
-<p align="center"><img src="pages/module-map.svg" width="760" alt="The core and five offerings as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one offering."></p>
 
 | | |
 |---|---|

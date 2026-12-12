@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 862 330" width="862" height="330" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<title id="t">One store, the view each reader needs</title>
+<desc id="d">One curated store of facts, meaning, relationships and approvals. From it, each reader gets its own shape: a wide table or star for the analyst, a native Tableau or Power BI model for the BI tool, the approval trail for the steward, and a brief of the definitions a task needs for the AI assistant. Each view names the revision it was built from.</desc>
+<style>
+:root{--bg:#ffffff;--ink:#191919;--ink2:#5f5f5f;--box:#f4f4f4;--edge:#c9c9c9;--grp:#fafafa;--grpline:#e2e2e2;--line:#8a8a8a;--blue:#257de0;--amber:#b77900}
+@media (prefers-color-scheme: dark){:root{--bg:#141414;--ink:#efefef;--ink2:#a3a3a3;--box:#1f1f1f;--edge:#3a3a3a;--grp:#262626;--grpline:#363636;--line:#b5b5b5;--blue:#4d9bf0;--amber:#e0a52a}}
+.bg{fill:var(--bg)} .t{fill:var(--ink);font-weight:600} .s{fill:var(--ink2)} .title{fill:var(--ink);font-weight:650}
+.box{fill:var(--box);stroke:var(--edge);stroke-width:1.2} .value{stroke:var(--blue);stroke-width:1.6} .store{stroke:var(--blue);stroke-width:2.4}
+.gate{stroke:var(--amber);stroke-width:1.8;stroke-dasharray:6 4} .grp{fill:var(--grp);stroke:var(--grpline);stroke-width:1} .gl{fill:var(--ink2);font-weight:600}
+.wire{fill:none;stroke:var(--line);stroke-width:1.4} .head{fill:var(--line)} .pill{fill:var(--box);stroke:var(--edge)} .pt{fill:var(--ink);font-weight:600}
+.dot{fill:var(--blue)}
+.in{opacity:0;animation:pop .5s cubic-bezier(.2,.8,.2,1) forwards}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s ease-out forwards}
+.dot{offset-rotate:0deg;opacity:0;animation:run 2.4s ease-in-out infinite}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes run{0%{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion: reduce){.in,.draw{animation:none;opacity:1;stroke-dashoffset:0}.dot{display:none}}
+</style>
+<rect class="bg" width="862" height="330" rx="12"/>
+<text class="title" x="24" y="34" font-size="16">One store, the view each reader needs</text>
+<path class="wire draw" d="M314.8,124.0 L314.8,140.0 Q314.8,148.0 306.8,148.0 L124.0,148.0 Q116.0,148.0 116.0,156.0 L116.0,231.0" style="--len:306;animation-delay:0.30s"/><polygon class="head in" points="111.0,231.0 121.0,231.0 116.0,240.0" style="animation-delay:0.85s"/>
+<path class="wire draw" d="M395.6,124.0 L395.6,140.0 Q395.6,148.0 387.6,148.0 L334.0,148.0 Q326.0,148.0 326.0,156.0 L326.0,231.0" style="--len:177;animation-delay:0.30s"/><polygon class="head in" points="321.0,231.0 331.0,231.0 326.0,240.0" style="animation-delay:0.85s"/>
+<path class="wire draw" d="M476.4,124.0 L476.4,140.0 Q476.4,148.0 484.4,148.0 L528.0,148.0 Q536.0,148.0 536.0,156.0 L536.0,231.0" style="--len:167;animation-delay:0.30s"/><polygon class="head in" points="531.0,231.0 541.0,231.0 536.0,240.0" style="animation-delay:0.85s"/>
+<path class="wire draw" d="M557.2,124.0 L557.2,140.0 Q557.2,148.0 565.2,148.0 L738.0,148.0 Q746.0,148.0 746.0,156.0 L746.0,231.0" style="--len:296;animation-delay:0.30s"/><polygon class="head in" points="741.0,231.0 751.0,231.0 746.0,240.0" style="animation-delay:0.85s"/>
+<g class="in" style="animation-delay:0.00s"><rect class="box store" x="234.0" y="64.0" width="404.0" height="60" rx="12"/><text class="t" x="436.0" y="89.0" font-size="14" text-anchor="middle">The curated rows</text><text class="s" x="436.0" y="108.0" font-size="12" text-anchor="middle">facts · meaning · links · approvals</text></g>
+<g class="in" style="animation-delay:0.45s"><rect class="box" x="24.0" y="240.0" width="184.0" height="60" rx="12"/><text class="t" x="116.0" y="265.0" font-size="14" text-anchor="middle">Analyst</text><text class="s" x="116.0" y="284.0" font-size="12" text-anchor="middle">wide table or star</text></g>
+<g class="in" style="animation-delay:0.45s"><rect class="box" x="234.0" y="240.0" width="184.0" height="60" rx="12"/><text class="t" x="326.0" y="265.0" font-size="14" text-anchor="middle">BI tool</text><text class="s" x="326.0" y="284.0" font-size="12" text-anchor="middle">Tableau or Power BI model</text></g>
+<g class="in" style="animation-delay:0.45s"><rect class="box" x="444.0" y="240.0" width="184.0" height="60" rx="12"/><text class="t" x="536.0" y="265.0" font-size="14" text-anchor="middle">Steward</text><text class="s" x="536.0" y="284.0" font-size="12" text-anchor="middle">who defined and approved it</text></g>
+<g class="in" style="animation-delay:0.45s"><rect class="box" x="654.0" y="240.0" width="184.0" height="60" rx="12"/><text class="t" x="746.0" y="265.0" font-size="14" text-anchor="middle">AI assistant</text><text class="s" x="746.0" y="284.0" font-size="12" text-anchor="middle">the definitions a task needs</text></g>
+<circle class="dot" r="3.2" style="offset-path:path('M314.8,124.0 L314.8,140.0 Q314.8,148.0 306.8,148.0 L124.0,148.0 Q116.0,148.0 116.0,156.0 L116.0,231.0');animation-delay:1.65s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M395.6,124.0 L395.6,140.0 Q395.6,148.0 387.6,148.0 L334.0,148.0 Q326.0,148.0 326.0,156.0 L326.0,231.0');animation-delay:1.87s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M476.4,124.0 L476.4,140.0 Q476.4,148.0 484.4,148.0 L528.0,148.0 Q536.0,148.0 536.0,156.0 L536.0,231.0');animation-delay:2.09s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M557.2,124.0 L557.2,140.0 Q557.2,148.0 565.2,148.0 L738.0,148.0 Q746.0,148.0 746.0,156.0 L746.0,231.0');animation-delay:2.31s"/>
+<text class="s" x="838" y="322" font-size="10" text-anchor="end">Drawn from pages/diagrams/rows</text>
+</svg>

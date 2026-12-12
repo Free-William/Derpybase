@@ -5,6 +5,7 @@ members.csv (which page shows which part; a part may sit on several pages). Writ
 
 - the top-bar menu between <!-- menu:start --> and <!-- menu:end --> in README.md and every page;
 - each page's parts table between <!-- parts:start --> and <!-- parts:end -->;
+- pages/diagrams/*.svg: the approach diagrams, from pages/diagrams/rows (see draw.py);
 - pages/module-map.svg: the core and the five offerings as columns, every part as a row,
   and a line through each part that sits in more than one, so the overlap is the picture.
 
@@ -19,6 +20,9 @@ import posixpath
 import re
 import sys
 from html import escape
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diagrams'))
+import draw as diagrams  # noqa: E402  the approach diagrams, drawn from pages/diagrams/rows
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROWS = os.path.join(ROOT, 'pages', 'rows')
@@ -176,6 +180,7 @@ def render(root=ROOT):
     """Return {path: new text} for every generated file."""
     pages, things, members = load(root)
     files = {}
+    files.update(diagrams.tiles(root)[0])
     for p in pages:
         path = os.path.join(root, p['path'])
         with open(path, encoding='utf-8') as f:
@@ -183,14 +188,18 @@ def render(root=ROOT):
         text = replace_block(text, 'menu', menu(pages, p['path']))
         if p['kind'] != 'home':
             text = replace_block(text, 'parts', parts_table(pages, things, members, p))
+        if '<!-- map:start -->' in text:
+            base = '../' * p['path'].count('/')
+            text = replace_block(text, 'map', diagrams.tiles(root, base=base)[1])
         files[p['path']] = text
     files[MAP] = module_map(pages, things, members)
+    files.update(diagrams.render(root)[0])
     return files
 
 
 def main(argv):
     pages, things, members = load()
-    bad = problems(pages, things, members)
+    bad = problems(pages, things, members) + diagrams.render(ROOT)[1]
     files = render()
     stale = []
     for path, text in files.items():
@@ -199,6 +208,7 @@ def main(argv):
         if old != text:
             stale.append(path)
             if '--check' not in argv:
+                os.makedirs(os.path.dirname(full), exist_ok=True)
                 with open(full, 'w', encoding='utf-8', newline='\n') as f:
                     f.write(text)
     for b in bad:

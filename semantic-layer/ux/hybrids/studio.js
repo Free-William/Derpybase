@@ -139,7 +139,9 @@
     // In Present the whole picture fits one screen, the way Groovy's lanes shrink to make room: a picture taller than
     // the window is drawn again wider and scaled down until it fits, so nothing waits below the fold.
     function fit(d) {
-      const room = Math.max(240, (root.innerHeight || 800) - (drawEl.getBoundingClientRect().top - rootEl.getBoundingClientRect().top) - 16), W = drawEl.clientWidth;
+      // the bench is scrolled to its top first; inside Studio's Hybrids tab the header stays above it, so the room left is measured from where the canvas really sits
+      const dt = drawEl.getBoundingClientRect().top, rt = rootEl.getBoundingClientRect().top;
+      const room = Math.max(240, (root.innerHeight || 800) - Math.max(dt, dt - rt) - 16), W = drawEl.clientWidth;
       // how tall the picture really is: the lowest edge of anything drawn, which can run past the canvas's own box
       const tall = () => { const t = d.getBoundingClientRect().top; let m = 0; d.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.height && r.bottom - t > m) m = r.bottom - t; }); [...d.querySelectorAll('*')].forEach(e => { if (e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflowY !== 'visible') m = Math.max(m, e.getBoundingClientRect().top - t + e.scrollHeight); }); return Math.ceil(m); };
       let H = tall(); if (H <= room + 1) return;

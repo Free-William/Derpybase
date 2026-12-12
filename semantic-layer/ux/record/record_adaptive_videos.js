@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Two headline videos of the adaptive interface, in HD with the page's own (muted) sounds, made the same way as
 // record_feel.js: lossless frames from capture.js, the soundtrack rendered from FEEL.log, ffmpeg puts them together.
-//   node record_adaptive_videos.js people   "Your interface, your way": five people ask Studio the same question.
-//                                            Each picks a work style (feel/work_styles.csv: theme, workspace, how tool
-//                                            buttons read, spacing), adds the same date, and the For this task strip
-//                                            fills in that person's interface. It ends on all five side by side.
+//   node record_adaptive_videos.js people   "Your interface, your way": six people ask Studio the same question.
+//                                            Each picks a work style (feel/work_styles.csv: room, theme, menus, shapes,
+//                                            workspace), adds the same date, and the For this task strip
+//                                            fills in that person's interface. It ends on all six side by side.
 //   node record_adaptive_videos.js task     "It grows with the task": one session. Start from a data source, Focus
 //                                            folds what the task doesn't need, each change of question brings its
 //                                            tools with a reason and takes the old ones away, your × wins, a model
@@ -83,11 +83,12 @@ const vis = async (cap, sel) => { for (const e of await cap.page.$$(sel)){ const
 const rest = async (cap, ms) => { await cap.move(1268, 640); await untip(cap); await cap.wait(ms); await untip(cap); };
 
 const PEOPLE = [
-  ['learner', 'New to dashboards', 'Learner: Chalkboard, every tool out and named in words, roomy. Every tool is already in reach, so nothing needs copying.'],
-  ['deepfocus', 'Heads-down analyst', 'Deep focus: Ink, Focus folds the rest, icons only, compact'],
-  ['presenter', 'Showing the board on Thursday', 'Presenter: Stage, Focus, big words, roomy'],
-  ['nightowl', 'Late shift, low light', 'Night owl: Night, Focus, icons, regular spacing'],
-  ['playful', 'Here for the fun of it', 'Playful: 8-bit, Focus, icons only'],
+  ['learner', 'New to dashboards', 'Learner: the Field guide room on Chalkboard. Numbered steps, fields as cards with their meaning, every tool out and named.'],
+  ['storyteller', 'Writing the quarterly story', 'Storyteller: the Storybook room on Paper. Chapters down the side, quiet lines, Focus folds the rest.'],
+  ['cockpit', 'Power user, every panel in view', 'Cockpit: the Pilot room on Terminal. A tool rail, actions beside the thing, details open deep.'],
+  ['tinkerer', 'Likes to build by hand', 'Tinkerer: the Workshop room on Amber. A workbench of slots, tools on a belt, menus as tiles.'],
+  ['pasta', 'Here for lunch', 'Pasta bar: the Pasta room on Trattoria. Angel-hair wiring, bars as flat pasta, a menu of what is in play.'],
+  ['bonkers', 'Way too far, on purpose', 'Bonkers: rainbow rivers for wiring, a ring menu, Focus. Everything still works.'],
 ];
 const SCENES = {
   // each person is a fresh session (a new page), as they would be: the adaptive layer's memory of one person's
@@ -98,7 +99,7 @@ const SCENES = {
       const [style, who, what] = PEOPLE[i];
       const cap = await begin('people-' + i), p = cap.page;
       await cap.start(); await cap.wait(400);
-      if (i === 0) await cap.title('Same question. Five people.', 'Each gets the interface they are comfortable in, and it still adapts to the task.', 3600, true);
+      if (i === 0) await cap.title('Same question. Six people.', 'Each gets the interface they are comfortable in, and it still adapts to the task.', 3600, true);
       await cap.title(who, what, 0);
       await cap.click('#feelopen'); await cap.wait(650);
       await cap.glide(`#feelmenu input[name=feelstyle][value="${style}"]`, {dx: 30}); await cap.wait(350);
@@ -113,7 +114,7 @@ const SCENES = {
       shots.push([who, (await p.screenshot({type: 'jpeg', quality: 72})).toString('base64')]);
       parts.push(await finish(cap, 'people-' + i, 300));
     }
-    // the end card is its own small page (Studio's page is too heavy to fade five full-size shots smoothly)
+    // the end card is its own small page (Studio's page is too heavy to fade six full-size shots smoothly)
     const dir = path.join(__dirname, 'frames', 'adaptive-endcard'); fs.mkdirSync(dir, {recursive: true});
     shots.forEach(([, b], i) => fs.writeFileSync(path.join(dir, `s${i}.jpg`), Buffer.from(b, 'base64')));
     fs.writeFileSync(path.join(dir, 'end.html'), `<!doctype html><meta charset="utf-8"><style>
@@ -121,12 +122,12 @@ const SCENES = {
       .g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:20px 24px 0}
       figure{margin:0;opacity:0;transform:scale(.96);animation:in .5s ease forwards}
       img{width:100%;display:block;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.45)} figcaption{font:600 15px/1.3 inherit;margin-top:6px;opacity:.9}
-      .t{position:absolute;right:24px;bottom:40px;width:calc((100% - 76px)/3);opacity:0;animation:in .6s ease 2.6s forwards}
+      .t{position:absolute;left:24px;right:24px;bottom:22px;opacity:0;animation:in .6s ease 2.6s forwards}
       .t b{display:block;font-size:27px;line-height:1.2} .t span{display:block;font-size:16px;opacity:.8;margin-top:8px}
       @keyframes in{to{opacity:1;transform:none}}
       @media (prefers-reduced-motion: reduce){figure,.t{animation-duration:.01s}}</style>
       <div class="g">${shots.map(([w], i) => `<figure style="animation-delay:${.3 + i * .4}s"><img src="s${i}.jpg" alt=""><figcaption>${w}</figcaption></figure>`).join('')}</div>
-      <div class="t"><b>Same rows, same answer, five interfaces</b><span>A work style is one row in feel/work_styles.csv: a theme, a workspace, how tools read, spacing.</span></div>`);
+      <div class="t"><b>Same rows, same answer, six interfaces</b><span>A work style is one row in feel/work_styles.csv: a room, a theme, menus, drill depth, shapes, a workspace.</span></div>`);
     const end = await open('file://' + path.join(dir, 'end.html'), {name: 'adaptive-people-end', W, H, settle: 300});
     await end.start(); await end.page.waitForTimeout(6800);
     const edir = end.dir; await end.stop(4200);

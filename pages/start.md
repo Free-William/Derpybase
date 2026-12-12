@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | **Start** |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | [Why](why.md) | [How we work](team.md) | **Start** |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # Start here
@@ -16,6 +16,35 @@
 | Your own computer | The [installer](../installer/README.md) and Derpy Home |
 | An afternoon | [The healthcare flagship tour](../docs/01-the-tour.md) |
 | A question about why | [Design ideas worth noticing](../docs/06-design-ideas.md) |
+
+## What's in the box
+
+```
+DERPYBASE-IN-BRIEF.md      the pattern on one page
+pages/                     the short pages behind the top menu, drawn from rows: core, offerings, proof, how we work
+AGENTS.md, llms.txt        how an AI assistant should use this repository
+STATUS.md                  what exists, what has run and who checked it
+PUBLISHED-FILES.sha256     the export manifest: every published file and its digest (reviewed at each release)
+starters/                  worked examples, optional prompts and "invent your own"
+spec/                      the full DERPYBase design, draft 0.1, merge 5
+docs/                      the flagship tour, the Pinwheel world, how we work, reading the data, glossary, Studio in depth, the story so far, diagrams
+docs/gallery/              the features gallery: one CSV row per feature, its thumbnails and the page drawn from them
+docs/notebooklm/           a reader adapter: sources and prompts for NotebookLM
+scenario/                  the flagship scenario catalogue and the Stage A decisions
+data/stage-a/              the flagship's input files and planted-case list
+cast/                      the flagship's members: original puppet-world characters
+decision-trail/            the team's messages and the reasons behind decisions
+kernel/                    the reference kernel: core rules in about 650 lines of Python and SQLite, with witness tests
+semantic-layer/            DERPYBase Studio: the semantic layer, the pipeline page, Campaign Studio and the architecture pictures
+modules/                   modules that blend with tools you run or fill a gap: Tableau and Power BI, import and export, the switchboard, Groovy
+apps/rowapp/               apps made of rows: one engine and six apps, each a folder of CSV
+bench/                     Pinwheel Bench: the flagship test as a benchmark for AI data agents
+semantic-layer/ux/journeys/
+                           patient journeys: the dot-flow viz type, its data generator, a standalone page and witness tests
+tools/code-size/           the line counter and figures behind "how little code it takes"
+team/                      Team DERPY as rows: the generator for the team picture and the roster
+project/                   the project itself as rows: a generated status page, decision views and agent briefs (a pilot beside STATUS.md)
+```
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

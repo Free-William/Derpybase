@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | **Proof** | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Approach](approach.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | **Proof** | [Why](why.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # Proof
@@ -11,6 +11,26 @@
 **Re-run it from a clean copy.** The kernel suite (20 tests, 145 checks), its 47 deliberate breaks, the Stage A pipeline (byte-identical output) and the core-line gate all run with the standard library from a fresh clone. Three things worth noticing along the way: mutation-tested checks everywhere, hash-sealed reproducibility, and [decision forks](../modules/forks/README.md).
 
 **What went wrong, kept in the open.** After 1,502 passing browser checks, a gamer check and three practitioner reviews, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](../testing/usability/what-went-wrong.md) says why the process missed them and how it changed: a measuring probe, a Tableau-shaped control page and a parity gate. The flagship's first three-way comparison hasn't run, so there is no flagship result yet.
+
+## The story so far
+
+<a href="../docs/gallery/team-and-ai.md#the-story-so-far"><img align="right" width="176" height="110" src="../docs/gallery/thumbs/story-so-far.gif" alt="The story so far: how little code it takes, six weeks drawn to scale, and the rigor numbers."></a>
+
+**A Universal Data Curation System reaches well past reports.** When something is made of data, most of it can be rows: rules, history, audit and the replay of any past moment come with the store, and the code that's left is mostly screens. Six working apps are each about 50 lines of CSV on one shared engine. The finance-close app is 52 of them, on the engine and kernel it shares with the others (about 1,100 lines together when [measured](../tools/code-size/results.csv); they have grown to about 1,600 since); a plain "make an app like this" build took 891, and the accounting module of an open-source ERP is about 92,000 ([how little code it takes](../docs/22-the-story-so-far.md#how-little-code-it-takes), with scope and method). The first targets are where Will Holz, who started DERPYBase, has done the work by hand for years: BI and Tableau, pipelines and semantic layers, healthcare claims and PMPM, and finance close.
+
+<br clear="right">
+
+<a href="../docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img align="right" width="176" height="110" src="../docs/gallery/thumbs/row-app-service-desk.gif" alt="A service desk made of rows fills in as its clock replays three weeks of tickets."></a>
+
+**It went fast, and it stayed tight.** Every suite is built to be broken on purpose: in the six suites [the story so far](../docs/22-the-story-so-far.md#fast-and-tight) tallies, 246 of 246 deliberate breaks were caught, and Studio's page and engine suites catch every one of theirs ([site evidence](../site/evidence/)). Fresh reviewers who didn't write the code found 125 problems, among them a script-injection hole, a way past a rules gate and drill-down that showed claims to an audience that couldn't read them, and [all 125 are fixed](../docs/22-the-story-so-far.md#fast-and-tight). The kernel's store came through 300 hard kills mid-write with no broken store, and Postgres, Studio and Tableau Desktop agree to the cent.
+
+With those checks in place, the pattern took six days at Thanksgiving, Studio reached clean opens in Power BI Desktop and Tableau Desktop in under two days, and on 2 December alone 28 pull requests landed the Tableau modules, every architecture from one tall table, the row apps, licence-checked import and export, kernel durability, an installer and a scale kit for the kernel's store that loaded 992,506 rows in about nine seconds ([everything from that day](../docs/22-the-story-so-far.md#2-december-one-day-28-pull-requests)).
+
+<br clear="right">
+
+<a href="../docs/gallery/team-and-ai.md#how-hard-work-gets-checked"><img align="right" width="176" height="110" src="../docs/gallery/thumbs/overlapping-checkers.gif" alt="Six steps and six checkers, each covering two neighbouring steps, one from scratch and one who knows the history."></a>
+
+**Hard work is checked by overlapping agents.** Nobody grades their own homework: answer keys are written by someone else and sealed by hash before anyone builds. Each checker gets a different, overlapping set of steps, one starting from scratch and one knowing the history, and the friction between them finds the bugs. For the kernel and the exports, the checkers come from different model families. Every check must fail once, on a deliberate mistake, before it counts; done means opened in the real tool with every checked value matching; and holds are answers. [How we work](../docs/03-how-we-work.md) lists the catches, and [the story so far](../docs/22-the-story-so-far.md#the-mistakes-we-kept) keeps the mistakes.
 
 <!-- parts:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

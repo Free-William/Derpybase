@@ -69,7 +69,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 - **[Groovy](modules/groovy/loft/README.md):** a full music studio (arrangement, mixer with buses and routing, sampler instruments, effects) where the song, the wiring, every dial and every panel are rows, so undo, redo and replaying the whole session from empty come from the data.
 - **The team itself:** its process, decisions, forks and status are rows, and this page's menu and map are drawn from rows too.
 
-**How the parts tie together: a tiny core, and five offerings built on it.** Every offering plans with the semantic engine, loads through the kernel's gate, or is made of rows on the row-app engine. Each box below opens its part. [Open the animated map](https://free-william.github.io/Derpybase/map.html), where the boxes link too, or see [every part and where it sits](pages/core.md#the-module-map).
+**How the parts tie together: a tiny core, and five offerings built on it.** Every offering plans with the semantic engine, loads through the kernel's gate, or is made of rows on the row-app engine. Each box below opens its part. [See the whole map animated](pages/diagrams/map.svg) or see [every part and where it sits](pages/core.md#the-module-map).
 
 <!-- map:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

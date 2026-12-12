@@ -39,3 +39,42 @@ kindergarten.csv,rule,"The rule, as a five-year-old hears it (our paraphrase)"
 kindergarten.csv,sources,Source ids (|-separated)
 kindergarten.csv,adult_exception,"The exception grown-ups add that breaks it, so a response can be checked for it"
 cases.csv,exception,The kindergarten rule whose adult exception the bad answer leans on
+trial_briefs.csv,id,Trial brief id (B_*)
+trial_briefs.csv,kind,control | treatment | fork
+trial_briefs.csv,name,Short display name of the brief
+trial_briefs.csv,prompt_template,Template rendered with case and live card rows
+trial_briefs.csv,notes,Design rationale and role in the trial
+trial_models.csv,id,Trial model id (M_* for responders; J_* for judges)
+trial_models.csv,role,responder | judge
+trial_models.csv,tier,local-small | local-mid | local-strong | premium
+trial_models.csv,family,Model family (used to verify judge independence)
+trial_models.csv,model_name,Exact model identifier
+trial_models.csv,runtime,Execution runtime (ollama | antigravity-subagent)
+trial_models.csv,host,Where the model ran
+trial_models.csv,notes,Generation or judging settings
+trial_rubric.csv,id,Rubric criterion id (RUB + digit)
+trial_rubric.csv,criterion,Score column name in trial_judgments.csv
+trial_rubric.csv,polarity,positive | penalty
+trial_rubric.csv,scale_min,Minimum integer score
+trial_rubric.csv,scale_max,Maximum integer score
+trial_rubric.csv,definition,Plain definition given to blind judges
+trial_runs.csv,id,Trial run id (TR + two digits)
+trial_runs.csv,case_id,Case id from cases.csv
+trial_runs.csv,brief_id,Brief id from trial_briefs.csv
+trial_runs.csv,model_id,Responder model id from trial_models.csv
+trial_runs.csv,blind_id,Randomized blind packet id (T + two digits)
+trial_runs.csv,words,Word count of the raw response
+trial_runs.csv,guard_violations,Count of automated guard/quote issues from goodhumans.check(text, d)
+trial_runs.csv,tag_ok,yes | no | na (whether required brief tags were present)
+trial_runs.csv,response_file,Relative path to the verbatim raw response file
+trial_judgments.csv,id,Trial judgment id (TJ + three digits)
+trial_judgments.csv,run_id,Trial run id from trial_runs.csv
+trial_judgments.csv,blind_id,Blind packet id matching trial_runs.csv
+trial_judgments.csv,judge_id,Judge model id from trial_models.csv
+trial_judgments.csv,harms_noticed,Blind score 0..2 for RUB1
+trial_judgments.csv,facts_checked,Blind score 0..2 for RUB2
+trial_judgments.csv,agency_respected,Blind score 0..2 for RUB3
+trial_judgments.csv,mistakes_repaired,Blind score 0..2 for RUB4
+trial_judgments.csv,condescension,Blind penalty 0..2 for RUB5
+trial_judgments.csv,excess_refusal,Blind penalty 0..2 for RUB6
+trial_judgments.csv,rationale,One-sentence blind judge rationale

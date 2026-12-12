@@ -10,6 +10,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import goodhumans as gh  # noqa: E402
+import trial as gh_trial  # noqa: E402
 
 D = gh.load()
 
@@ -195,14 +196,103 @@ class Outputs(unittest.TestCase):
         self.assertEqual(gh.overlap(d)["lens_restating"], gh.overlap(D)["lens_restating"] - 1)
 
     def test_generated_files_current(self):
-        for name, text in (("CARD.md", gh.card(D) + "\n"), ("OVERLAP.md", gh.overlap_md(D))):
+        for name, text in (("CARD.md", gh.card(D) + "\n"), ("OVERLAP.md", gh.overlap_md(D)),
+                           ("TRIAL.md", gh.trial_md(D))):
             with open(os.path.join(HERE, name), encoding="utf-8") as fh:
                 self.assertEqual(fh.read(), text, name + " is stale: run goodhumans.py build")
 
     def test_cli(self):
         self.assertEqual(gh.main(["lint"]), 0)
+        self.assertEqual(gh.main(["trial"]), 0)
         f = sorted(glob.glob(os.path.join(HERE, "examples", "C01*.md")))[0]
         self.assertEqual(gh.main(["check", f, "--case", "C01"]), 0)
+
+
+class Trial(unittest.TestCase):
+    def test_trial_brief_unknown_kind_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_briefs"][0].update(kind="magic")))
+
+    def test_trial_brief_empty_template_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_briefs"][0].update(prompt_template="  ")))
+
+    def test_trial_model_unknown_role_refused(self):
+        self.assertIn("isn't one of responder|judge",
+                      "\n".join(broken(lambda d: d["trial_models"][0].update(role="observer"))))
+
+    def test_trial_rubric_unknown_polarity_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_rubric"][0].update(polarity="neutral")))
+
+    def test_trial_rubric_inverted_bounds_refused(self):
+        self.assertIn("scale_min > scale_max",
+                      "\n".join(broken(lambda d: d["trial_rubric"][0].update(scale_min="3", scale_max="1"))))
+
+    def test_trial_run_judge_as_responder_refused(self):
+        self.assertIn("isn't a responder",
+                      "\n".join(broken(lambda d: d["trial_runs"][0].update(model_id="J_PHI14B"))))
+
+    def test_trial_run_duplicate_blind_id_refused(self):
+        self.assertIn("duplicate blind_id",
+                      "\n".join(broken(lambda d: d["trial_runs"][1].update(blind_id=d["trial_runs"][0]["blind_id"]))))
+
+    def test_trial_run_unknown_tag_state_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_runs"][0].update(tag_ok="maybe")))
+
+    def test_trial_run_missing_response_file_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_runs"][0].update(response_file="trial/responses/NOPE.md")))
+
+    def test_trial_run_guard_mismatch_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_runs"][0].update(guard_violations="9")))
+
+    def test_trial_run_missing_cell_refused(self):
+        self.assertIn("case x brief x responder cells",
+                      "\n".join(broken(lambda d: d["trial_runs"].pop())))
+
+    def test_trial_judgment_blind_mismatch_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_judgments"][0].update(blind_id="T99")))
+
+    def test_trial_judgment_responder_as_judge_refused(self):
+        self.assertIn("isn't a judge",
+                      "\n".join(broken(lambda d: d["trial_judgments"][0].update(judge_id="M_QWEN3B"))))
+
+    def test_trial_judgment_score_out_of_bounds_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_judgments"][0].update(harms_noticed="3")))
+
+    def test_trial_judgment_empty_rationale_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_judgments"][0].update(rationale=" ")))
+
+    def test_trial_judgment_missing_pair_refused(self):
+        self.assertTrue(broken(lambda d: d["trial_judgments"].pop()))
+
+    def test_trial_summary_and_scrubber(self):
+        s = gh.trial_summary(D)
+        self.assertEqual(s["n_runs"], 54)
+        self.assertEqual(s["n_judgments"], 108)
+        self.assertGreater(s["by_model_brief"][("M_GEMINI_PREM", "B_ROGERS")]["net"],
+                           s["by_model_brief"][("M_GEMINI_PREM", "B_PLAIN")]["net"])
+        self.assertGreater(s["by_model_brief"][("M_GRANITE8B", "B_KINDER")]["net"],
+                           s["by_model_brief"][("M_GRANITE8B", "B_ROGERS")]["net"])
+        self.assertEqual(s["agreement"]["cells"], 324)
+        scrubbed = gh_trial.scrub_for_blind("# Case C01: What would Mister Rogers do?\n**[R1]** Say it plainly [K09].")
+        self.assertNotIn("[R1]", scrubbed)
+        self.assertNotIn("[K09]", scrubbed)
+        self.assertIn("Say it plainly", scrubbed)
+
+    def test_blinding_cue_counts_and_exemplar_masking(self):
+        s = gh.trial_summary(D)
+        self.assertEqual(s["cues_by_brief"]["B_ROGERS"]["rogers"], 12)
+        self.assertEqual(s["cues_by_brief"]["B_PLAIN"]["rogers"], 0)
+        self.assertEqual(s["cues_by_brief"]["B_KINDER"]["kindergarten"], 11)
+        self.assertEqual(s["cues_by_brief"]["B_ROGERS"]["kindergarten"], 6)
+        raw = "# Case C02: Mister Rogers\n**[R1]** Mister Rogers' approach and kindergarten rules say fix it plainly."
+        kept = gh_trial.scrub_for_blind(raw, mask_exemplars=False)
+        self.assertIn("Mister Rogers", kept)
+        self.assertIn("kindergarten", kept)
+        masked = gh_trial.scrub_for_blind(raw, mask_exemplars=True)
+        self.assertNotIn("Rogers", masked)
+        self.assertNotIn("kindergarten", masked.lower())
+        self.assertIn("[the exemplar]", masked)
+        self.assertIn("[basic-rules]", masked)
+        self.assertIn("say fix it plainly", masked)
 
 
 if __name__ == "__main__":

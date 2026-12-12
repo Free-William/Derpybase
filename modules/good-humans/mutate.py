@@ -35,6 +35,19 @@ MUTANTS = [
     ("card unordered", 'sorted(d["lens"], key=lambda r: int(r["order"]))', 'reversed(d["lens"])'),
     ("overlap counts all", "restates = [r for r in lens if ids(r[\"kindergarten\"])]", "restates = list(lens)"),
     ("overlap misses gaps", '"kids_only": [k for k, v in covered_by.items() if not v],', '"kids_only": [],'),
+    ("trial brief kind unchecked", 'if r["kind"] not in BRIEF_KINDS:', "if False:"),
+    ("trial model role unchecked", 'if r["role"] not in MODEL_ROLES:', "if False:"),
+    ("trial rubric polarity unchecked", 'if r["polarity"] not in POLARITIES:', "if False:"),
+    ("trial rubric bounds unchecked", "if lo > hi:", "if False:"),
+    ("trial run responder unchecked", 'if r["model_id"] not in responders:', "if False:"),
+    ("trial run dup blind unchecked", 'if r["blind_id"] in seen_blinds:', "if False:"),
+    ("trial run missing file passes", 'if not r["response_file"] or not os.path.isfile(fpath):', "if False:"),
+    ("trial run guard mismatch passes", "if live_gv != gv:", "if False:"),
+    ("trial run missing cell passes", "if expected_cells - seen_cells:", "if False:"),
+    ("trial judge role unchecked", 'if r["judge_id"] not in judges:', "if False:"),
+    ("trial score bounds unchecked", "if not (lo <= val <= hi):", "if False:"),
+    ("trial empty rationale passes", 'if not (r["rationale"] or "").strip():', "if False:"),
+    ("trial net ignores penalty", "return _j_pos(j) - _j_pen(j)", "return _j_pos(j)"),
 ]
 
 
@@ -44,10 +57,11 @@ def main():
     for name, old, new in MUTANTS:
         assert src.count(old) >= 1, "mutant no longer applies: " + name
         with tempfile.TemporaryDirectory() as tmp:
-            for f in ("test_goodhumans.py", "CARD.md", "OVERLAP.md"):
+            for f in ("test_goodhumans.py", "trial.py", "CARD.md", "OVERLAP.md", "TRIAL.md"):
                 shutil.copy(os.path.join(HERE, f), tmp)
             for d in ("rows", "examples"):
                 shutil.copytree(os.path.join(HERE, d), os.path.join(tmp, d))
+            shutil.copytree(os.path.join(HERE, "trial", "responses"), os.path.join(tmp, "trial", "responses"))
             open(os.path.join(tmp, "goodhumans.py"), "w", encoding="utf-8").write(src.replace(old, new, 1))
             r = subprocess.run([sys.executable, "-m", "unittest", "-q", "test_goodhumans"], cwd=tmp,
                                capture_output=True, text=True)

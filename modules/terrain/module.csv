@@ -14,4 +14,4 @@ command,python modules/terrain/terrain.py build
 tests,python -m unittest modules/terrain/test_terrain.py
 status_design,proposed
 status_source,first pass
-status_run,"Groovy tree 30 nodes (15 walked) and Studio dashboard tree 21 nodes (11 walked) by fresh blind answerers through each target's own gate; 63 finds (39 late), 7 crossing ideas judged (4 gems)"
+status_run,"Groovy and Studio dashboard trees, 72 nodes from six writers (Claude, Antigravity, Codex trimming qwen2.5:3b and granite3.3:8b, granite3.3:8b, phi4:14b); 31 walked by fresh blind answerers through each target's own gate; 70 finds (42 late); 13 crossing ideas judged"

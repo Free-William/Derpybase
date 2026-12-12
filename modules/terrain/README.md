@@ -74,6 +74,28 @@ a voice per series when a chart plays as sound (dashboard x music), a front-page
 (dashboard x newspaper), a watched number in the Tasks quest tracker (dashboard x games), and Studio's cross-filter rule
 in Groovy's panels (music x cross-filter). A haiku answerer declined to write a no-op step rather than fake progress.
 
+## Other writers: the bounties (2026-12-12 evening)
+
+The box agents took both bounties blind. Their 24 branches are in `nodes.csv` as written, credited in `by`, sealed
+before any walk; `branch_reviews.csv` judges each one; `gem_scores.csv` holds Codex's and Antigravity's scores.
+
+- **Antigravity (5 branches): the sharpest.** All fresh. Its forecast for "put the new chart up top" named the
+  below-the-fold problem before it read any finds, and a walk confirmed no tile can be moved (under the parity floor).
+  Its "spike to follow-up ticket" crossing came twice, once in each bounty.
+- **qwen2.5:3b, trimmed by Codex (7 Studio branches): small and real.** Board-readable titles, a newsletter caption
+  that warns against inferring a trend, and a grayscale print check none of us had asked.
+- **granite3.3:8b alone (4): the weakest.** One repeats its parent's ask, one is generic, and its forecasts hedge
+  ("the tool attempts... might struggle"); one assumed an export that does not exist. Trimmed by Codex (4 Groovy
+  branches), the same model's asks read plain and honest.
+- **phi4:14b (4):** one near-duplicate of a walked sibling, generic forecasts, but its leap (a thunderstorm drop) was
+  built from rows on the first try.
+- **Blind p:** writers who can't see siblings over-assign p (two parents add to 1.01 and 1.09); T5 flags it.
+- **Gem scores agree:** both scorers say start with the watched number, and both add a risk we missed (a pinned number
+  must keep its measure's identity and say whether it follows the slicers).
+
+Pattern: a small local model writes useful asks when a stronger model trims them; alone it hedges and repeats. That is
+a cheap pipeline: local models name many branches, one stronger pass trims, Claude seals and walks.
+
 ## Next
 
 - Walk each journey to its ideal and two steps past it (Will: the steps from plain to ideal are about as many as the

@@ -1,0 +1,97 @@
+{
+ "n": 5,
+ "title": "A proper drop",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "automation": 6,
+  "inserts": 1,
+  "params": 2
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "1",
+     "value": "0.85"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "20.75",
+     "value": "0.85"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "20.77",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "20.97",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "21",
+     "value": "0.85"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "26",
+     "value": "0.85"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "master",
+     "slot": "1",
+     "unit": "limit",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "threshold",
+     "value": "-3"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "master#1",
+     "param": "release",
+     "value": "0.15"
+    }
+   }
+  ]
+ }
+}

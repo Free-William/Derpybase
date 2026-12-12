@@ -1,0 +1,7 @@
+id,kind,path,expect,says
+C01,rules_exist,modules/handover/rows/playbook.csv,,"Every rule a change row names is a row in the playbook, so the full text travels in the kit."
+C02,contains,AGENTS.md,modules/process-log/PROCESS.md,"AGENTS.md (read by Codex, Antigravity and Claude Code) points at the process log."
+C03,contains,modules/handover/DERPY.md,process log,"DERPY.md, the one page every agent reads first, says to catch up on the process log."
+C04,contains,modules/handover/README.md,modules/process-log/PROCESS.md,"The handover README points team agents at the process log."
+C05,fresh,modules/process-log/PROCESS.md,,"The committed digest matches the rows, so nobody reads a stale copy."
+C06,contains,llms.txt,modules/process-log/PROCESS.md,"llms.txt, the front door for any model reading the site, points at the process log."

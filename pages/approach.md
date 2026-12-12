@@ -70,9 +70,9 @@ Three costs are worth measuring separately: curation (review minutes, errors tha
 
 Once the meaning lives in the data, an application is mostly data too. Six [apps made of rows](../apps/rowapp/README.md) (a service desk, a work tracker, a finance close, a CRM, a data catalog and an equipment loan desk) are each about 50 lines of CSV on one shared engine: their states, allowed moves, computed fields and views are rows, and their history, audit and replay come with the store. Studio's own workspace layout is rows, a [Groovy](../modules/groovy/README.md) song is rows, and the menu on this page is drawn from rows. Code is for what rows truly can't do.
 
-<p align="center"><a href="https://free-william.github.io/Derpybase/map.html"><img src="diagrams/map.svg" width="760" alt="The core in the middle: the kernel (the gate and the store), the spec, the semantic engine and the row-app engine. Above it, Studio and Connect plan with the semantic engine and load through the gate. Below it, AI improvement saves its work as rows, Portable runs the kernel on your own box, and the Playground apps are made of rows on the row-app engine. Each box links to its part."></a></p>
+<p align="center"><a href="diagrams/map.svg"><img src="diagrams/map.svg" width="760" alt="The core in the middle: the kernel (the gate and the store), the spec, the semantic engine and the row-app engine. Above it, Studio and Connect plan with the semantic engine and load through the gate. Below it, AI improvement saves its work as rows, Portable runs the kernel on your own box, and the Playground apps are made of rows on the row-app engine. Each box links to its part."></a></p>
 
-*Open the map on its own page and every box links to its part.*
+*Every box in [the clickable map on the front page](../README.md#the-spec-runs-everything-else) opens its part.*
 
 ![The equipment loan desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.](../docs/images/row-app-rules.gif)
 

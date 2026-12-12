@@ -843,7 +843,10 @@ def ai_report():
     return 0
 
 
-def doctor_checks():
+def doctor_checks(probe_ai=True):
+    """probe_ai=False for Home's /api/status: probing loopback AI servers from inside Home's own request took past
+    derpy start's 1.5 s answer check on Windows (a refused port costs about a second there each, and Savant's row
+    names Home's own port 8765), so Home never looked started. derpy doctor and derpy ai still probe."""
     cfg = load_config()
     checks = []
 
@@ -865,6 +868,8 @@ def doctor_checks():
     if cfg.get("postgres"):
         add("Postgres server", pg_running(cfg), "127.0.0.1:%d" % cfg["postgres"]["port"], "derpy postgres start")
     add("Pieces", bool(tools()), ", ".join(t["key"] for t in tools()))
+    if not probe_ai:
+        return checks
     found = [r["name"].split(" (")[0] for r, m in ai_local() if m is not None]
     add("Local AI", bool(found), ("running: " + ", ".join(found)) if found else "none running (optional: Studio uses its built-in rules)",
         "derpy ai shows the choices")
@@ -1035,7 +1040,7 @@ def status():
             demos[name] = [p.relative_to(d).as_posix() for p in sorted(d.rglob("*")) if p.is_file()][:60]
     return {"version": VERSION, "ref": cfg.get("ref"), "commit": cfg.get("commit"), "work": str(WORK),
             "home": str(HOME), "user": getpass.getuser(), "tools": tools(), "plans": plans[:6], "exports": exports,
-            "demos": demos, "store": store_exists(), "doctor": doctor_checks(),
+            "demos": demos, "store": store_exists(), "doctor": doctor_checks(probe_ai=False),
             "postgres": {"installed": pg_bin_dir() is not None, "running": pg_running(cfg),
                          "port": (cfg.get("postgres") or {}).get("port"),
                          "external": bool(os.environ.get("DERPY_PG_URL"))},

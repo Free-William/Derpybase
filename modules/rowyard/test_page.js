@@ -145,6 +145,44 @@ for (const [table, edit, says, name] of [
   await page.click('#sound');
   ok(errors.length === 0, 'no page errors', errors);
 
+  // ---- Moving and inspecting a delivery with the playability controls
+  await R(() => window.ROWYARD.openLevel(window.ROWYARD.M.by.first));
+  await page.locator('.tool[data-tool="select"]').click();
+  await drag([1, 1], [1, 0]);
+  ok(await R(() => window.ROWYARD.state().tiles['1,0']?.dir === 'E' && !window.ROWYARD.state().tiles['1,1']), 'drag-move preserves the belt direction');
+  await page.click('#multi'); await cell(2, 1).click(); await cell(3, 1).click();
+  ok(await page.locator('.cell.multi').count() === 2, 'the multi-select toggle marks two tiles');
+  await drag([2, 1], [3, 1]);
+  ok(/Move blocked/.test(await caption()) && await R(() => window.ROWYARD.S.log.length) === 5, 'an occupied destination blocks the entire group without an edit');
+  await drag([2, 1], [2, 2]);
+  ok(await R(() => ['2,2', '3,2'].every(k => k in window.ROWYARD.state().tiles) && window.ROWYARD.S.log.at(-1).act === 'move'), 'dragging translates both selected tiles with one edit');
+  await page.click('#undo');
+  ok(await R(() => ['2,1', '3,1'].every(k => k in window.ROWYARD.state().tiles)), 'one undo restores the group');
+  await page.click('#redo');
+  ok(await R(() => ['2,2', '3,2'].every(k => k in window.ROWYARD.state().tiles)), 'one redo reapplies the group');
+  await page.locator('#rowsbox details').evaluate(d => { d.open = true; });
+  const movedCSV = await page.locator('#csv').inputValue();
+  await page.click('#clear'); await page.fill('#csv', movedCSV); await page.click('#load');
+  ok(await R(() => ['1,0', '2,2', '3,2'].every(k => k in window.ROWYARD.state().tiles)), 'the exported move rows reconstruct the yard');
+  await cell(1, 0).focus(); await page.keyboard.press('Alt+ArrowRight');
+  ok(await R(() => window.ROWYARD.state().tiles['2,0']?.dir === 'E'), 'keyboard movement uses the same edit');
+  const beforeZoom = (await cell(1, 0).boundingBox()).width;
+  await page.click('#zoomin');
+  ok((await cell(1, 0).boundingBox()).width > beforeZoom, 'Zoom in enlarges the board cells');
+  await page.click('#zoomreset');
+  ok((await cell(1, 0).boundingBox()).width === beforeZoom, 'Fit restores the default zoom');
+  await page.fill('#csv', C.toCSV(['act', 'x', 'y', 'kind', 'dir', 'key', 'value'], sol('first')));
+  await page.click('#load');
+  await page.click('#step'); await page.waitForTimeout(550);
+  ok(await page.locator('#pause').textContent() === 'Resume' && /step 1/.test(await caption()) && await R(() => window.ROWYARD.S.busy), 'Step starts a delivery, advances once and waits');
+  await page.click('#step');
+  ok(/step 2.+Paused/.test(await caption()), 'Step advances a paused delivery by one more step');
+  await page.click('#pause'); await page.click('#pause');
+  ok(await page.locator('#pause').textContent() === 'Resume', 'a running delivery can be paused again');
+  await page.click('#pause'); await waitRun();
+  ok(await R(() => window.ROWYARD.S.result.won), 'resuming produces the same winning verdict');
+  ok(errors.length === 0, 'no page errors after the playability controls', errors);
+
   // ---- 8. reduced motion from the system, a phone, dark theme
   const calmCtx = await browser.newContext({viewport: {width: 390, height: 800}, reducedMotion: 'reduce', colorScheme: 'dark', hasTouch: true}); const ph = await calmCtx.newPage(); await ph.goto('file://' + PAGE); await ph.waitForSelector('.cell');
   ok(await ph.evaluate(() => window.ROWYARD.calm) === true, 'a system that asks for less motion gets it without a click');

@@ -52,10 +52,25 @@
   function means(M, kind, slot, word) { const list = (M.verbs[kind] || {})[slot] || []; const hit = list.find(w => w.word === word) || list[0]; return hit ? hit.means : ''; }
 
   // ---- the player's build is an edit log; the layout is what the log folds to (so undo, replay and export are free)
+  // The entire translation is one edit row, so a collision or undo cannot split the group.
+  function moveTiles(level, tiles, fixed, sources, dx, dy) {
+    if (!sources.length || !Number.isInteger(dx) || !Number.isInteger(dy) || (!dx && !dy)) return false;
+    const selected = new Set(sources);
+    if (selected.size !== sources.length || sources.some(k => !Object.hasOwn(tiles, k))) return false;
+    const moved = sources.map(k => ({...tiles[k], x: tiles[k].x + dx, y: tiles[k].y + dy}));
+    for (const t of moved) {
+      const k = key(t.x, t.y);
+      if (t.x < 0 || t.y < 0 || t.x >= level.w || t.y >= level.h || fixed[k] || (tiles[k] && !selected.has(k))) return false;
+    }
+    sources.forEach(k => delete tiles[k]);
+    moved.forEach(t => { tiles[key(t.x, t.y)] = t; });
+    return true;
+  }
   function fold(level, log) {
     const tiles = {}, fixedSet = {}, defs = []; const fixed = {}; level.fixed.forEach(t => { fixed[key(t.x, t.y)] = t; });
     for (const e of log) { const k = key(+e.x, +e.y), inside = +e.x >= 0 && +e.y >= 0 && +e.x < level.w && +e.y < level.h;
       if (e.act === 'place') { if (inside && !fixed[k] && level.tools.indexOf(e.kind) >= 0 && DIRS[e.dir]) tiles[k] = {x: +e.x, y: +e.y, kind: e.kind, dir: e.dir, set: {}}; }
+      else if (e.act === 'move') moveTiles(level, tiles, fixed, String(e.key || '').split(';'), +e.x, +e.y);
       else if (e.act === 'remove') delete tiles[k];
       else if (e.act === 'turn') { if (tiles[k] && DIRS[e.dir]) tiles[k].dir = e.dir; }
       else if (e.act === 'set') { if (tiles[k]) tiles[k].set[e.key] = e.value; else if (fixed[k]) (fixedSet[k] = fixedSet[k] || {})[e.key] = e.value; }
@@ -144,5 +159,5 @@
     return set;
   }
 
-  return {DIRS, TURN, OPP, key, parseCSV, toCSV, model, means, fold, tileMap, dictOf, evaluate, judge, wanted, runAll, propose, canon};
+  return {DIRS, TURN, OPP, key, parseCSV, toCSV, model, means, fold, moveTiles, tileMap, dictOf, evaluate, judge, wanted, runAll, propose, canon};
 });

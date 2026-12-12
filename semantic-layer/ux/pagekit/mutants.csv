@@ -4,9 +4,12 @@ pagekit.py,"    return re.sub(r""</(script)"", r""<\\\\/\\1"", text, flags=re.I)
 pagekit.py,        if n != 1:,        if n < 1:,doubled marker passes
 pagekit.py,        if n != 1:,        if n > 1:,missing marker passes
 pagekit.py,"        if r.get(""kind"") not in KINDS:",        if False:,unknown kind passes
-pagekit.py,"        if not r.get(""marker"") or not r.get(""sources""):",        if False:,blank sources pass
 pagekit.py,"    text = (""\\n"" if r.get(""join"") == ""nl"" else """").join(parts)","    text = """".join(parts)",join ignored
 pagekit.py,"        return text.replace(""</"", ""<\\\\/"")",        return text,json slot not escaped
 pagekit.py,"        return fns[r[""sources""]](page)","        return fns[r[""sources""]]("""")",fn sees no page
 pagekit.py,"        if r[""sources""] not in fns:",        if False:,"unknown fn gives a KeyError, not a named stop"
 pagekit.py,flags=re.I),),script escape case-sensitive
+pagekit.py,"        if not r.get(""marker""):",        if False:,blank marker passes
+pagekit.py,"        if not r.get(""sources"") or """" in r[""sources""].split(""|""):","        if not r.get(""sources""):",empty source entry passes
+pagekit.py,"        if (r.get(""join"") or """") not in JOINS:",        if False:,unknown join passes
+pagekit.py,"        if r[""marker""] in seen:",        if False:,marker listed twice passes

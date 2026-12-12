@@ -193,8 +193,8 @@ def studio_page():
     S = dict(zip(names, scripts))
     shell = grab('<body>', '<script>').replace('<div class="lf-app">', '<div class="lf-app lf-hosted">', 1)
     add = ('\n<!-- Groovy, as a module in this page (modules/groovy/loft/build.py --studio) -->\n<style>' + styles[-2] + '\n' + styles[-1] + '</style>\n' + shell
-           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + open(os.path.join(HERE, '..', 'musicxml.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
-           + '\n' + open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read().replace('</script', '<\\/script') + '</script>\n')
+           + '\n<script>' + S['voices'] + '</script>\n<script>if (!window.BLOCKS){' + S['blocks'] + '}</script>\n<script>' + groovy.pagekit.script(open(os.path.join(HERE, '..', 'musicxml.js'), encoding='utf-8').read()) + '</script>\n<script>' + S['rows'] + '</script>\n<script>' + S['loft']
+           + '\n' + groovy.pagekit.script(open(os.path.join(HERE, 'host_studio.js'), encoding='utf-8').read()) + '</script>\n')
     i = studio.rindex('</body>')
     out = os.environ.get('LOFT_STUDIO_OUT') or os.path.join(os.path.dirname(OUT), 'groovy-in-studio.html')   # LOFT_STUDIO_OUT: write it elsewhere (the site build)
     with open(out, 'w', encoding='utf-8') as f:

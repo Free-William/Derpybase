@@ -10,13 +10,14 @@ data in the wrong place, and nothing says so. Here:
   script(text)     JavaScript or JSON text that is safe inside <script> ("</script", any case, is written "<\\/script")
   fill(page, {marker: text, ...}, name)
                    fills each marker in order; a marker that isn't there exactly once stops the build, naming it
-  slots(path, base, fns)
-                   a page's slots as rows (slots.csv): marker, kind, sources, join, why. Kinds:
+  rows(path)       a page's slots as rows (slots.csv): marker, kind, sources, join, why, checked on read. Kinds:
                      text    the source files, joined (CSS, HTML)
                      script  the source files, joined, made safe for <script>
                      json    a JSON file's text, made safe for <script>
                      fn      computed by the builder: sources names a function in fns, called with the page so far
-                   sources are paths from base, separated by "|"; join is "nl" for a newline between files, else none.
+                   sources are paths from base, separated by "|"; join is "nl" for a newline between files, or empty.
+                   A row with no marker, no sources, an empty source, an unknown kind or join, or a marker
+                   listed twice stops the build.
   build(template, slots_csv, fns, name)
                    reads the template and fills every slot row, in row order.
 
@@ -28,6 +29,7 @@ import os
 import re
 
 KINDS = ("text", "script", "json", "fn")
+JOINS = ("", "nl")
 
 
 def js(obj, **kw):
@@ -58,11 +60,19 @@ def fill(page, values, name="page"):
 def rows(path):
     with open(path, newline="", encoding="utf-8") as f:
         out = list(csv.DictReader(f))
+    seen = set()
     for i, r in enumerate(out, 2):
         if r.get("kind") not in KINDS:
             raise SystemExit("%s line %d: kind %r is not one of %s" % (path, i, r.get("kind"), ", ".join(KINDS)))
-        if not r.get("marker") or not r.get("sources"):
-            raise SystemExit("%s line %d: marker and sources are required" % (path, i))
+        if not r.get("marker"):
+            raise SystemExit("%s line %d: a marker is required" % (path, i))
+        if not r.get("sources") or "" in r["sources"].split("|"):
+            raise SystemExit("%s line %d: sources must name each file (no empty entry)" % (path, i))
+        if (r.get("join") or "") not in JOINS:
+            raise SystemExit("%s line %d: join %r is not one of nl or empty" % (path, i, r.get("join")))
+        if r["marker"] in seen:
+            raise SystemExit("%s line %d: marker %s is listed twice" % (path, i, r["marker"]))
+        seen.add(r["marker"])
     return out
 
 

@@ -4,9 +4,14 @@
 
 1. **Import** the team's own semantic layer and its metadata: their Tableau data source (`Claims (Heronwood).tds`, with
    the workbook that uses it) or their Power BI project (`Heronwood Claims.pbip`, TMDL model plus a report).
-2. **See it** with our metadata visualizations: a model map, health meters with the issues behind them (numbered
-   captions, database names, summed ratios, missing descriptions, auto date tables), the data pane before and after,
-   and a field card with the gathered statistics.
+2. **See it**, theirs and then ours. First the layer as the team's tool shows it (its own data pane, fields with problems
+   marked) beside what a field carries there and in ours (`become.csv`). One press, **Make it ours**, takes what our
+   semantic layer holds: each name flies from the tool's pane into ours, where every field shows its readable caption
+   over the kept name, the table and column it comes from, its role, the problems fixed, its description, a built-in
+   chart of its values and the gathered counts, beside a graph of the model. Ctrl+Z takes it back. Below that, our
+   metadata visualizations: a model map, health meters with the issues behind them (numbered captions, database names,
+   summed ratios, missing descriptions, auto date tables), the data pane before and after, and a field card with the
+   gathered statistics.
 3. **Enrich** it: take what our layer, our rules or the fill pass propose, one by one or a source at a time, or write
    your own (rename, describe, move to a folder, hide, from the right-click menu or the editor). Undo and redo all of it.
 4. **Build a dashboard** from six sheets and four layouts. The axis titles are your captions, so a rename shows up there.
@@ -33,14 +38,14 @@ python3 make_page.py OUT            # OUT/your_layer.html: one file that opens f
 node test_your_layer.js OUT         # the whole journey in Chromium for both tools at three widths, then check_saved.py
 node test_twin.js OUT 40            # 40 random approval sets: the browser writers must equal the Python modules
 node mutations.js OUT               # 17 known-bad copies; every one must be caught
-node record_clip.js OUT DEST        # DEST/bi-your-layer.webm
+node record_clip.js OUT DEST        # DEST/bi-your-layer.webm, plus bi-your-layer.marks.json (where each part starts)
 ```
 
 Optional validators, as for the other BI modules: `DERPY_TWB_XSD` (Tableau's published schema, advisory),
 `DERPY_PBIR_SCHEMAS` (Microsoft's report schemas) and `DERPY_TOMCHECK` (Microsoft's TOM loads the model). Playwright is
 found through `NODE_PATH=$(npm root -g)`.
 
-The page is built from rows: `tiles.csv` (each sheet: its mark, its Tableau shelves, its Power BI visual and roles),
+The page is built from rows: `become.csv` (what a field carries in Tableau's layer, in Power BI's, and in ours), `tiles.csv` (each sheet: its mark, its Tableau shelves, its Power BI visual and roles),
 `layouts.csv` (slot fractions), and `parity.csv` (each command, its depth here and the parity floor row it answers).
 The pictures are drawn by Studio's DViz (`semantic-layer/ux/viz/viz.js`, read only).
 
@@ -74,7 +79,7 @@ Checked here:
   and don't overlap, and its windows line up; the Power BI team model equals its twin byte for byte, keeps every name,
   and its page holds every placed visual in its space; both Power BI copies pass Microsoft's PBIR schemas and load in
   TOM. 42 of 42 checks pass with all three validators set; `YL_STRICT=1` turns a skipped validator into a failure.
-- **Browser:** 85 checks over the whole journey for both tools at 1280, 1440 and 1920 wide, with no console errors.
+- **Browser:** 99 checks over the whole journey for both tools at 1280, 1440 and 1920 wide, with no console errors.
   The rail, keyboard (1–5, Ctrl+Z, Ctrl+Y, Ctrl+S, /, Esc, Shift+F10, F2, arrow keys in the field lists), right-click
   menu (it fits on screen), drag and press-then-place all work; focus comes back to the field after a menu or a rename;
   a bundle take never replaces your own edit; a drop from outside the page is ignored.

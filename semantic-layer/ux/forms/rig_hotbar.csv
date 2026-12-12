@@ -1,0 +1,25 @@
+rig,slot,icon,label,press
+pilot,1,↶,Undo,#undo
+pilot,2,↷,Redo,#redo
+pilot,3,〰,Wiring,#wiretoggle
+pilot,4,⛁,Sources,#srctoggle
+pilot,5,✦,Synthetic,"#pmode [data-p=synth]"
+pilot,6,●,Live,"#pmode [data-p=live]"
+pilot,7,📌,Pin,#pin
+pilot,8,⌘,Search,#cmdbtn
+pilot,9,📖,Pages,#drawerbtn
+workshop,1,↶,Undo,#undo
+workshop,2,↷,Redo,#redo
+workshop,3,🔩,Wiring,#wiretoggle
+workshop,4,🪵,Sources,#srctoggle
+workshop,5,🧪,Sketch,"#pmode [data-p=synth]"
+workshop,6,🔥,Live,"#pmode [data-p=live]"
+workshop,7,📌,Pin,#pin
+workshop,8,🔎,Search,#cmdbtn
+bonkers,1,🥄,Undo,#undo
+bonkers,2,🍴,Redo,#redo
+bonkers,3,🌈,Rivers,#wiretoggle
+bonkers,4,👀,Sources,"#srctoggle"
+bonkers,5,✨,Sparkle,"#pmode [data-p=synth]"
+bonkers,6,🔥,Live,"#pmode [data-p=live]"
+bonkers,7,📌,Pin,#pin

@@ -13,7 +13,6 @@ if (!ROWS || !ROWS.work_styles || !FEEL) return;
 const STY = Object.fromEntries(ROWS.work_styles.map(r => [r.style, r])), KEY = 'derpy-style';
 const q = new URLSearchParams(location.search), ASK = STY[q.get('style')] ? q.get('style') : null;
 const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const FAMS = window.FORMS ? Object.keys(FORMS.FAM) : ['shell', 'menu', 'drill', 'fields', 'shape'];   // every family in forms/families.csv
 let busy = false, cur = ASK || (STY[get()] ? get() : null);
 

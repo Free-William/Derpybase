@@ -15,7 +15,6 @@
 'use strict';
 const F = window.FORMS; if (!F) return;
 const $ = s => document.querySelector(s);
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const tok = (n, d) => F.token('drill', n, d);
 const num = (n, d) => { const v = parseFloat(tok(n, d)); return isFinite(v) ? v : d; };
 const path = n => String(tok(n, '') || '').split('>').map(s => s.trim()).filter(Boolean);

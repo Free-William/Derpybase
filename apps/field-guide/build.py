@@ -53,11 +53,11 @@ def data():
 
 
 def main(argv):
-    with open(os.path.join(HERE, 'shell.html'), encoding='utf-8') as f:
-        shell = f.read()
-    blob = json.dumps(data(), separators=(',', ':'), ensure_ascii=False).replace('</', '<\\/')
-    assert shell.count('/*__DATA__*/null') == 1
-    html = shell.replace('/*__DATA__*/null', blob)
+    sys.path.insert(0, os.path.join(HERE, '..', '..', 'semantic-layer', 'ux', 'pagekit'))
+    import pagekit  # noqa: E402
+    shell = pagekit.read(os.path.join(HERE, 'shell.html'))
+    blob = pagekit.js(data(), separators=(',', ':'), ensure_ascii=False)
+    html = pagekit.fill(shell, {'/*UICOREJS*/': pagekit.ui_core(), '/*__DATA__*/null': blob}, 'shell.html')
     import re
     for bad in ('bulbagarden', 'HybridShivam', 'pokeapi.co/media', 'serebii', 'pokemon.com'):
         assert bad.lower() not in html.lower(), f'image source {bad!r} leaked into the page'

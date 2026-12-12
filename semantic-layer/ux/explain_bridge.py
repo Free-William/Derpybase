@@ -24,6 +24,7 @@ Python 3.9+, standard library only.
 import json
 import os
 import re
+import sys
 
 import pipeline_bridge as pb
 
@@ -155,15 +156,17 @@ def build_page(data):
     css = app[app.index("<style>") + 7: app.index("</style>")]
     css = re.sub(r"/\*[A-Z]+CSS\*/\n?", "", css)  # Studio's module-sheet placeholders are filled by studio_bridge only
     rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()  # noqa: E731
+    sys.path.insert(0, os.path.join(HERE, "pagekit"))
+    import pagekit  # noqa: E402
     page = rd("explain_app.html")
-    for marker in ("/*STUDIO_CSS*/", "/*SNAPCSS*/", "/*KITCSS*/", "<script>/*KITJS*/</script>", "/*DATA*/null"):
+    for marker in ("/*STUDIO_CSS*/", "/*SNAPCSS*/", "/*KITCSS*/", "<script>/*UICOREJS*/</script>", "<script>/*KITJS*/</script>", "/*DATA*/null"):
         assert page.count(marker) == 1, marker
     page = (page.replace("/*STUDIO_CSS*/", css).replace("/*SNAPCSS*/", rd("snap", "snap.css"))
             .replace("/*KITCSS*/", rd("snap", "kit.css"))
-            .replace("<script>/*KITJS*/</script>", "<script>" + rd("snap", "kit.js").replace("</script", "<\\/script") + "</script>")
+            .replace("<script>/*UICOREJS*/</script>", "<script>" + pagekit.ui_core() + "</script>")
+            .replace("<script>/*KITJS*/</script>", "<script>" + pagekit.script(rd("snap", "kit.js")) + "</script>")
             .replace("/*DATA*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")))
-    with open(os.path.join(HERE, "explain.html"), "w", encoding="utf-8") as f:
-        f.write(page)
+    pagekit.write(os.path.join(HERE, "explain.html"), page)
 
 
 def main():

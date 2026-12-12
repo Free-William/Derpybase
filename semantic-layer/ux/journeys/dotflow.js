@@ -83,7 +83,6 @@
 @media (max-width:820px){.dfv-tip.on{left:2vw!important;right:2vw;top:auto!important;bottom:8px;width:auto;max-height:44vh;overflow:auto;pointer-events:auto}.dfv{grid-template-columns:1fr;padding:8px}.dfv .dfv-row{flex-direction:column-reverse;align-items:stretch}.dfv .dfv-clock{text-align:left}.dfv .dfv-clock b{font-size:19px}.dfv .dfv-kpi{min-width:0;flex:1 1 30%;padding:5px 7px}.dfv .dfv-kpi b{font-size:15px}.dfv-tip{width:min(330px,94vw)}.dfv .dfv-lay button{min-height:34px}}
 `;
   function injectCSS() { if (document.getElementById('dfv-css')) return; const s = document.createElement('style'); s.id = 'dfv-css'; s.textContent = css; document.head.appendChild(s); }
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 

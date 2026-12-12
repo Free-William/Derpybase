@@ -20,8 +20,9 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const LJS = process.argv[3] || path.join(__dirname, 'layers.js');
+const uiCore = fs.readFileSync(path.join(__dirname, '..', 'pagekit', 'ui_core.js'), 'utf8');
 const src = fs.readFileSync(LJS, 'utf8');
-const L = (() => { const m = {exports: {}}; new Function('module', 'globalThis', src)(m, {}); return m.exports; })();
+const L = (() => { const m = {exports: {}}; new Function('module', 'globalThis', uiCore + '\n' + src)(m, {}); return m.exports; })();
 const D = require(path.join(__dirname, 'energy', 'energy_rows.json'));
 let n = 0; const failed = [];
 const check = (name, cond, extra) => { n++; if (!cond){ failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 400) : ''); } };

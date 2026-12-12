@@ -138,12 +138,12 @@ a{color:var(--accent)}
   </section>
 </main>
 <script>/*DATA*/</script>
+<script>/*UICOREJS*/</script>
 <script>/*TREEJS*/</script>
 <script>
 (function(){
 'use strict';
 const L = window.LIB, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const you = [];   // decisions you made: rows {name, taxon, at, supersedes}
 const ds = id => L.library.find(d => d.dataset === id) || {};
 

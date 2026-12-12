@@ -26,12 +26,12 @@ def make(out_dir):
     # mutations swap a source for a broken copy through these variables, to prove the tests notice
     writers = os.environ.get("YL_SRC_WRITERS") or os.path.join(HERE, "writers.js")
     app = os.environ.get("YL_SRC_APP") or os.path.join(HERE, "app.js")
-    parts = {"/*VIZCSS*/": read(VIZ, "viz.css"), "/*DATA*/": safe_json(data), "/*VIZJS*/": safe_js(read(VIZ, "viz.js")),
+    parts = {"/*VIZCSS*/": read(VIZ, "viz.css"), "/*DATA*/": safe_json(data),
+             "/*UICOREJS*/": pagekit.ui_core(), "/*VIZJS*/": safe_js(read(VIZ, "viz.js")),
              "/*WRITERSJS*/": safe_js(read(writers)), "/*APPJS*/": safe_js(read(app))}
     page = pagekit.fill(page, parts, "page.html")
     dest = os.environ.get("YL_DEST") or os.path.join(out_dir, "your_layer.html")
-    with open(dest, "w", encoding="utf-8") as f:
-        f.write(page)
+    pagekit.write(dest, page)
     return dest
 
 

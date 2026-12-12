@@ -13,7 +13,6 @@
 const FEEL = window.FEEL, VX = window.GROOVY_VOICES, COLS = window.GROOVY_COLS, SHIPPED = window.GROOVY_ROWS;
 if (!FEEL || !VX || !COLS || !SHIPPED) return;
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const fmt = v => String(Math.round(v * 100) / 100);
 let lastSaid = '', lastSaidAt = 0;

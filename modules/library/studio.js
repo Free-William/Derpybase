@@ -7,7 +7,6 @@
 'use strict';
 const A = window.ADAPT, L = window.LIB;
 if (!A || !A.source || !A.kit || !L || !window.TREE) return;
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const uses = Object.fromEntries(L.licences.map(l => [l.licence, l.use]));
 let tree = null, linksEl = null; const you = [];
 

@@ -2036,6 +2036,20 @@ window.GROOVY_MXL = {read, readMidi, write, unzipScore, midiOf, gmKey};
 </script>
 <script>// SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+// Shared browser UI core helpers (pagekit/ui_core.js).
+// HTML escaper: escapes &, <, >, ", '; null and undefined become ''.
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+var UI = (typeof globalThis !== 'undefined' && globalThis.UI) || {};
+UI.esc = esc;
+if (typeof globalThis !== 'undefined') { globalThis.UI = UI; globalThis.esc = esc; }
+if (typeof module !== 'undefined' && module.exports) module.exports = { esc, UI };
+</script>
+<script>// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
 // Groovy: a beat-making toy whose song is rows. Seven tables (sounds, channels, mixer, effects, patterns, notes, song)
 // arrive as window.GROOVY_ROWS; the page is drawn from them and every edit writes them, so the CSV you download is the
@@ -2049,7 +2063,6 @@ window.GROOVY_MXL = {read, readMidi, write, unzipScore, midiOf, gmKey};
 const FEEL = window.FEEL, VX = window.GROOVY_VOICES, COLS = window.GROOVY_COLS, SHIPPED = window.GROOVY_ROWS;
 if (!FEEL || !VX || !COLS || !SHIPPED) return;
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const fmt = v => String(Math.round(v * 100) / 100);
 let lastSaid = '', lastSaidAt = 0;

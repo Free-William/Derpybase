@@ -6,7 +6,6 @@
 'use strict';
 const A = window.ADAPT, H = window.HOMES;
 if (!A || !A.source || !A.kit || !H) return;
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const calm = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const play = (n, el) => { try { window.FEEL && FEEL.play && FEEL.play(n, el ? {el} : undefined); } catch (e) {} };
 const say = t => { try { A.say(t); } catch (e) {} };

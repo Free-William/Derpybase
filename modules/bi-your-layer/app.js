@@ -10,7 +10,6 @@
   const D = JSON.parse(document.getElementById('yldata').textContent);
   const DV = window.DViz, W = window.YLW;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const NF = new Intl.NumberFormat('en-US');
   const money = v => (v == null ? '' : '$' + NF.format(Math.round(v)));
   const NF2 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});

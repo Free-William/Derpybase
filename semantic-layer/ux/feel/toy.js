@@ -14,7 +14,6 @@
 const FEEL = window.FEEL, R = window.FEEL_ROWS || {}, FC = window.FlowCore;
 if (!FEEL || !FC || !(R.toy_pads || []).length || !(R.toy_patterns || []).length) return;
 const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const PADS = R.toy_pads.map((r, i) => ({pad: r.pad, player: r.player, label: r.label, voice: r.voice, hz: +r.hz, x: +r.x, y: +r.y, i}));
 const PAD = {}; PADS.forEach(p => { PAD[p.pad] = p; });
 const PLAYERS = [...new Set(PADS.map(p => p.player))];

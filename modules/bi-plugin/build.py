@@ -58,6 +58,7 @@ def powerbi(audit=True):
 
 HYB = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "hybrids")
 FLOW = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "flow")
+PAGEKIT = os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit")
 
 
 def hybrid_entries():
@@ -73,7 +74,8 @@ def hybrid_entries():
     return "\n".join("// ---- %s\n%s" % (os.path.basename(f), open(f).read()) for f in files)
 
 
-HYB_SHARED = [(os.path.join(HYB, "kit.js"), "hybrid_kit.js"), (os.path.join(HERE, "core", "recipe_rows.js"), "recipe_rows.js"),
+HYB_SHARED = [(os.path.join(PAGEKIT, "ui_core.js"), "ui_core.js"),
+              (os.path.join(HYB, "kit.js"), "hybrid_kit.js"), (os.path.join(HERE, "core", "recipe_rows.js"), "recipe_rows.js"),
               (os.path.join(HERE, "core", "hybrids_view.js"), "hybrids_view.js"), (os.path.join(HERE, "core", "hybrids.css"), "hybrids.css"),
               # the Flows tab's own grammar and drawing (semantic-layer/ux/flow), and the host-rows adapter for them
               (os.path.join(FLOW, "core.js"), "flow_core.js"), (os.path.join(FLOW, "view.js"), "flow_view.js"),

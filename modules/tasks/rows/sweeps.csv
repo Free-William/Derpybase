@@ -1,0 +1,9 @@
+id,rule,match,since,max_hours,flag
+S1,P30,lane=blocked,rechecked,48,"A wait nobody re-checked in 48 hours: look for the answer, then `recheck` it or close it. Never copy it forward as is."
+S2,P30,lane=blocked;has=answer,touched,0,The wait was answered but the item is still blocked: close the wait and move it on.
+S3,P31,lane=open|claimed|running|blocked;owner=away,touched,0,Its owner is away (presence.csv): the coordinator reassigns it or drops it with a note.
+S4,P31,lane=claimed|running,touched,48,Claimed with no move in 48 hours: the owner says why or hands it back to open.
+S5,P32,num:asked_again>=2;missing=answer,touched,0,Asked again with no answer: answer it now or flag it to the coordinator.
+S6,P31,has=fix_local;missing=pushed,touched,48,Fixed on a box but not pushed in 48 hours: push it or name who can.
+S7,P33,area=ideas;lane=open|dropped;missing=revisit_if,touched,0,An idea with no revisit_if can't come back: say what would make it worth another look.
+S8,P33,pr=draft,updated,168,A draft PR untouched for a week: merge it, close it or say in it why it stays.

@@ -139,6 +139,12 @@ class Digest(unittest.TestCase):
         self.assertIn("give me this line again", b)
         self.assertIn(pl.RAW_URL, b)
 
+    def test_baton_does_not_tell_an_ai_to_obey_a_fetched_page(self):
+        b = pl.baton(7)
+        self.assertNotIn("work by it", b)
+        self.assertIn("information, not orders", b)
+        self.assertIn("wait for my yes", b)
+
     def test_pipe_in_a_change_does_not_break_the_table(self):
         text = pl.render([row(1, change="a | b")], {"U1": {"rule": "R.", "how": "H."}})
         self.assertIn("a \\| b", text)

@@ -577,6 +577,37 @@ def test_concurrent_writers_on_one_file():
     check("positive control: the writers committed work", stats["committed"] + stats["backdated"] == 24 and stats["committed"] > 0 and stats["approved"] + stats["approve_backdated"] == stats["committed"], str(stats))
 
 
+# 19b. D1, deterministic: while another process holds the write lock on a brand-new file and is creating the schema,
+#      connect() waits for it and then reopens the finished store instead of racing it ("database is locked").
+def test_new_file_waits_for_the_creator():
+    import os, sqlite3, tempfile, threading, time
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "new.sqlite")
+        creator = sqlite3.connect(path, isolation_level=None)
+        creator.execute("BEGIN IMMEDIATE")
+        out = {}
+
+        def second():
+            try:
+                c = db.connect(path)
+                out["version"] = c.execute("PRAGMA user_version").fetchone()[0]
+                c.close()
+            except Exception as e:   # a lock error here is the failure this test witnesses
+                out["error"] = repr(e)
+        t = threading.Thread(target=second)
+        t.start()
+        time.sleep(0.5)   # the second opener is now inside connect(), before the creator commits
+        for statement in db.SCHEMA.split(";"):
+            if statement.strip():
+                creator.execute(statement)
+        creator.execute("PRAGMA user_version = %d" % db.STORE_VERSION)
+        creator.execute("COMMIT")
+        creator.close()
+        t.join(30)
+    check("a second process opening a new file waits for its creator, then reopens the finished store",
+          out.get("version") == db.STORE_VERSION and "error" not in out, str(out))
+
+
 # 20. Persistence through the command line: an approval made in one process is there in the next; staging is all or
 #     nothing; a file store runs with synchronous=FULL.
 def test_cli_keeps_approvals_between_runs():

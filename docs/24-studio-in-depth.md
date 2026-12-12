@@ -61,7 +61,7 @@ The runout triangle below shows each service month filling in as later loads arr
 
 A link the rule can't decide is held, not guessed.
 
-![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](images/pipeline-lineage.png)
+![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](images/pipeline-lineage.gif)
 
 ## Where files arrive, and where holds get decided
 

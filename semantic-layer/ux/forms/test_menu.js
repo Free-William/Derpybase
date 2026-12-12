@@ -111,7 +111,7 @@ let pass = 0, total = 0; const check = (name, ok, got) => { total++; if (ok) pas
   p = await open('palette'); await field(p, 2);
   check('palette: the same choices as the list', JSON.stringify(await labels(p)) === JSON.stringify(want));
   check('palette: the box to type in has focus and a name', await p.evaluate(() => document.activeElement.classList.contains('fmq') && !!document.activeElement.getAttribute('aria-label')));
-  check('palette: it sits in the middle of the page', await p.evaluate(() => { const r = document.getElementById('ctxmenu').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2) < 4; }));
+  check('palette: it opens at the pointer (within 60 px) and whole on the page', await p.evaluate(() => { const r = document.getElementById('ctxmenu').getBoundingClientRect(), a = FORMS.menu.at(); return a.x >= r.left - 60 && a.x <= r.right + 60 && a.y >= r.top - 60 && a.y <= r.bottom + 60 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
   await p.keyboard.type('renam'); await p.waitForTimeout(120);
   const vis = () => p.evaluate(() => [...document.querySelectorAll('#ctxmenu button[data-mi]')].filter(x => !x.hidden).map(x => x.textContent.trim()));
   check('palette: typing narrows to the matching choices', (await vis()).length >= 1 && (await vis()).every(t => /renam/i.test(t)), await vis());

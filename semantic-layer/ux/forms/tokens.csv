@@ -83,3 +83,5 @@ lean,peek,n,2
 lean,pull,n,3
 lean,peek,wait,180
 lean,pull,wait,160
+shell,stage,rail,232px
+menu,palette,palette-w,400

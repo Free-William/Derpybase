@@ -1,0 +1,18 @@
+key,action,label
+ArrowRight,next,Next tile
+ArrowDown,next,
+PageDown,next,
+" ",next,
+Enter,next,
+ArrowLeft,prev,Previous tile
+ArrowUp,prev,
+PageUp,prev,
+Backspace,prev,
+Home,first,First tile
+End,last,Last tile
+a,auto,Play or pause the story
+f,full,Full screen on or off
+b,blank,Blank the screen (press again to come back)
+e,export,Export menu
+?,help,These keys
+Escape,exit,Back to the dashboard

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 952 378" width="952" height="378" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<title id="t">A correct total, a wrong identity</title>
+<desc id="d">Run A keys cities by their label: Illinois $120 and Massachusetts $175 both point at one Springfield node weighing $295 with two parents, and the tree is held for review. Run B keys them by stable ids IL-001 and MA-001: two nodes, $120 and $175, no conflict. The total is $295 both times.</desc>
+<style>
+:root{--bg:#ffffff;--ink:#191919;--ink2:#5f5f5f;--box:#f4f4f4;--edge:#c9c9c9;--grp:#fafafa;--grpline:#e2e2e2;--line:#8a8a8a;--blue:#257de0;--amber:#b77900}
+@media (prefers-color-scheme: dark){:root{--bg:#141414;--ink:#efefef;--ink2:#a3a3a3;--box:#1f1f1f;--edge:#3a3a3a;--grp:#262626;--grpline:#363636;--line:#b5b5b5;--blue:#4d9bf0;--amber:#e0a52a}}
+.bg{fill:var(--bg)} .t{fill:var(--ink);font-weight:600} .s{fill:var(--ink2)} .title{fill:var(--ink);font-weight:650}
+.box{fill:var(--box);stroke:var(--edge);stroke-width:1.2} .value{stroke:var(--blue);stroke-width:1.6} .store{stroke:var(--blue);stroke-width:2.4}
+.gate{stroke:var(--amber);stroke-width:1.8;stroke-dasharray:6 4} .grp{fill:var(--grp);stroke:var(--grpline);stroke-width:1} .gl{fill:var(--ink2);font-weight:600}
+.wire{fill:none;stroke:var(--line);stroke-width:1.4} .head{fill:var(--line)} .pill{fill:var(--box);stroke:var(--edge)} .pt{fill:var(--ink);font-weight:600}
+.dot{fill:var(--blue)}
+.in{opacity:0;animation:pop .5s cubic-bezier(.2,.8,.2,1) forwards}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s ease-out forwards}
+.dot{offset-rotate:0deg;opacity:0;animation:run 2.4s ease-in-out infinite}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes run{0%{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion: reduce){.in,.draw{animation:none;opacity:1;stroke-dashoffset:0}.dot{display:none}}
+</style>
+<rect class="bg" width="952" height="378" rx="12"/>
+<text class="title" x="24" y="34" font-size="16">A correct total, a wrong identity</text>
+<g class="in" style="animation-delay:0s"><rect class="grp" x="10.0" y="60.0" width="432.0" height="288.0" rx="10"/><text class="gl" x="22.0" y="78.0" font-size="12">Run A: keyed by label</text></g>
+<g class="in" style="animation-delay:0s"><rect class="grp" x="510.0" y="60.0" width="432.0" height="288.0" rx="10"/><text class="gl" x="522.0" y="78.0" font-size="12">Run B: keyed by stable id</text></g>
+<path class="wire draw" d="M116.0,158.0 L116.0,174.0 Q116.0,182.0 124.0,182.0 L170.7,182.0 Q178.7,182.0 178.7,190.0 L178.7,265.0" style="--len:170;animation-delay:0.30s"/><polygon class="head in" points="173.66666666666669,265.0 183.66666666666669,265.0 178.66666666666669,274.0" style="animation-delay:0.85s"/>
+<path class="wire draw" d="M336.0,158.0 L336.0,174.0 Q336.0,182.0 328.0,182.0 L281.3,182.0 Q273.3,182.0 273.3,190.0 L273.3,265.0" style="--len:170;animation-delay:0.30s"/><polygon class="head in" points="268.33333333333337,265.0 278.33333333333337,265.0 273.33333333333337,274.0" style="animation-delay:0.85s"/>
+<path class="wire draw" d="M616.0,158.0 L616.0,265.0" style="--len:107;animation-delay:1.20s"/><polygon class="head in" points="611.0,265.0 621.0,265.0 616.0,274.0" style="animation-delay:1.75s"/>
+<path class="wire draw" d="M836.0,158.0 L836.0,265.0" style="--len:107;animation-delay:1.20s"/><polygon class="head in" points="831.0,265.0 841.0,265.0 836.0,274.0" style="animation-delay:1.75s"/>
+<g class="in" style="animation-delay:0.00s"><rect class="box" x="24.0" y="98.0" width="184.0" height="60" rx="12"/><text class="t" x="116.0" y="133.0" font-size="14" text-anchor="middle">Illinois $120</text></g>
+<g class="in" style="animation-delay:0.00s"><rect class="box" x="244.0" y="98.0" width="184.0" height="60" rx="12"/><text class="t" x="336.0" y="133.0" font-size="14" text-anchor="middle">Massachusetts $175</text></g>
+<g class="in" style="animation-delay:0.45s"><rect class="box gate" x="84.0" y="274.0" width="284.0" height="60" rx="12"/><text class="t" x="226.0" y="299.0" font-size="14" text-anchor="middle">Springfield $295</text><text class="s" x="226.0" y="318.0" font-size="12" text-anchor="middle">two parents: held for review</text></g>
+<g class="in" style="animation-delay:0.90s"><rect class="box" x="524.0" y="98.0" width="184.0" height="60" rx="12"/><text class="t" x="616.0" y="133.0" font-size="14" text-anchor="middle">Illinois $120</text></g>
+<g class="in" style="animation-delay:0.90s"><rect class="box" x="744.0" y="98.0" width="184.0" height="60" rx="12"/><text class="t" x="836.0" y="133.0" font-size="14" text-anchor="middle">Massachusetts $175</text></g>
+<g class="in" style="animation-delay:1.35s"><rect class="box value" x="524.0" y="274.0" width="184.0" height="60" rx="12"/><text class="t" x="616.0" y="309.0" font-size="14" text-anchor="middle">IL-001 $120</text></g>
+<g class="in" style="animation-delay:1.35s"><rect class="box value" x="744.0" y="274.0" width="184.0" height="60" rx="12"/><text class="t" x="836.0" y="309.0" font-size="14" text-anchor="middle">MA-001 $175</text></g>
+<circle class="dot" r="3.2" style="offset-path:path('M116.0,158.0 L116.0,174.0 Q116.0,182.0 124.0,182.0 L170.7,182.0 Q178.7,182.0 178.7,190.0 L178.7,265.0');animation-delay:2.55s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M336.0,158.0 L336.0,174.0 Q336.0,182.0 328.0,182.0 L281.3,182.0 Q273.3,182.0 273.3,190.0 L273.3,265.0');animation-delay:2.77s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M616.0,158.0 L616.0,265.0');animation-delay:2.99s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M836.0,158.0 L836.0,265.0');animation-delay:3.21s"/>
+<text class="s" x="928" y="370" font-size="10" text-anchor="end">Drawn from pages/diagrams/rows</text>
+</svg>

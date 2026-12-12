@@ -6,7 +6,7 @@
 
 # Playground
 
-**Showcases that prove the rest works.** A beat maker whose song is rows. Six business apps of about 50 lines of CSV each. A tabletop campaign as a semantic layer. Small worlds, from a field journal to a museum of impossible objects, each with one refusal it must keep. If something made of data can be rows, it shows up here first.
+**Showcases that prove the rest works.** A full music studio made of rows. Six business apps of about 50 lines of CSV each. A tabletop campaign as a semantic layer. Small worlds, from a field journal to a museum of impossible objects, each with one refusal it must keep. If something made of data can be rows, it shows up here first.
 
 ## Groovy: past the dashboard
 
@@ -24,7 +24,7 @@
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [Groovy](../modules/groovy/README.md) | A beat maker whose song is rows, played with Studio's own voices |  |
+| [Groovy](../modules/groovy/loft/README.md) | A full music studio made of rows: arrangement, mixer, routing, instruments and effects, played with Studio's own voices |  |
 | [Six apps made of rows](../apps/rowapp/packs/) | CRM, data catalog, equipment loans, finance close, service desk and work tracking, about 50 lines of CSV each |  |
 | [Row-app engine](../apps/rowapp/README.md) | One shared engine that turns a folder of CSV into a working app | [Core](core.md) |
 | [Campaign Studio](../docs/25-studio-campaign.md) | A tabletop campaign as a semantic layer |  |

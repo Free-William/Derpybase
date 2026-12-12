@@ -2,9 +2,9 @@
 
 Starters and modules: doorways in, and where DERPYBase runs. 15 features, each with its full clip. [Back to the whole gallery](README.md#modules).
 
-[Groovy: beats as rows](#groovy-a-beat-maker-whose-song-is-rows) · [Groovy, by prompts](#the-groovy-studio-built-by-prompts-that-only-write-rows) · [Groovy inside Studio](#groovy-inside-studio-one-interface-a-music-workspace) · [Groovy: the studio](#the-groovy-studio-finished-and-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Crossing the line](#when-each-country-crossed-the-line) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
+[Groovy: beats as rows](#groovys-first-step-a-beat-maker-made-of-rows) · [Groovy, by prompts](#the-groovy-studio-built-by-prompts-that-only-write-rows) · [Groovy inside Studio](#groovy-inside-studio-one-interface-a-music-workspace) · [Groovy: the studio](#the-groovy-studio-finished-and-playing) · [Typed: same total](#same-total-different-people-built-from-a-sentence) · [Typed: many worlds](#many-worlds-built-from-a-sentence) · [Many worlds](#starters-many-worlds-one-row-shape) · [Row app: service desk](#a-service-desk-built-in-front-of-you) · [Row app: rules, drawn](#an-apps-rules-and-history-drawn) · [Dossier](#the-dossier-builder) · [Crossing the line](#when-each-country-crossed-the-line) · [Data in and out](#data-in-and-out-through-one-gate) · [Derpy Home](#derpy-home-install-open-load-a-file) · [Derpy in a box](#derpy-in-a-box) · [Fleet](#fleet-linux-vms-as-rows)
 
-## Groovy: a beat maker whose song is rows
+## Groovy's first step: a beat maker made of rows
 
 <img src="../images/groovy.gif" width="720" alt="The Groove pattern plays while a ball per channel arcs from hit to hit. Two lead notes and a clap are clicked in, the toy switches from looping the pattern to playing the song, and the notes table at the bottom of the page shows the same song as rows, now 141 of them.">
 

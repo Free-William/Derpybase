@@ -155,6 +155,16 @@ def main(out):
             imgs.add(extra)
     for i in sorted(imgs):
         shutil.copy(os.path.join(ROOT, "docs", "images", i), os.path.join(out, "images", i))
+    # The approach map, inlined so its boxes are real links (a README shows it as an image, where links can't fire).
+    # pages/build.py draws it from pages/diagrams/rows; every box links to its part on GitHub.
+    svg = open(os.path.join(ROOT, "pages", "diagrams", "map.svg"), encoding="utf-8").read()
+    open(os.path.join(out, "map.html"), "w", encoding="utf-8").write(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>DERPYBase: how the parts tie together</title><style>body{margin:0;padding:24px;background:#fff;font-family:system-ui,sans-serif}'
+        '@media (prefers-color-scheme: dark){body{background:#141414;color:#efefef}} svg{max-width:100%;height:auto} a:focus-visible rect{outline:2px solid #257de0}'
+        'a{cursor:pointer} a:hover rect{filter:brightness(1.08)} p{max-width:760px} a.back{color:inherit}</style></head><body>'
+        + svg + '<p>Each box opens its part on GitHub. Drawn from <a class="back" href="https://github.com/Free-William/Derpybase/tree/master/pages/diagrams/rows">'
+        'pages/diagrams/rows</a>. <a class="back" href="./">Back to Studio</a>.</p></body></html>\n')
     open(os.path.join(out, ".nojekyll"), "w").close()
     print(f"wrote {out}: index.html, {len(PAGES)} pages, {GROOVY}, {len(imgs)} images")
 

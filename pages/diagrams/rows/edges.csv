@@ -1,0 +1,27 @@
+diagram,from,to,label,step,route
+data-and-meaning,member,claim,,1,down
+data-and-meaning,claim,line,,2,down
+data-and-meaning,fin,paid,,1,down
+data-and-meaning,fin,allowed,,1,down
+data-and-meaning,line,v120,contains,3,down
+data-and-meaning,line,v175,contains,3,down
+data-and-meaning,paid,v120,defines,3,down
+data-and-meaning,allowed,v175,defines,3,down
+one-store-many-views,store,analyst,,1,down
+one-store-many-views,store,bi,,1,down
+one-store-many-views,store,steward,,1,down
+one-store-many-views,store,ai,,1,down
+curation-loop,draft,gate,,1,down
+curation-loop,gate,defined,approved,2,down
+curation-loop,defined,discover,,3,down
+curation-loop,discover,context,,4,down
+curation-loop,context,draft,next round is cheaper,5,loop
+same-label,a-il,a-sp,,1,down
+same-label,a-ma,a-sp,,1,down
+same-label,b-il,b-il1,,3,down
+same-label,b-ma,b-ma1,,3,down
+map,studio,engine,plans with,1,down
+map,dataio,kernel,loads through the gate,1,down
+map,savant,kernel,proposes rows,2,up
+map,install,kernel,runs,2,up
+map,apps,rowapp,made of rows,2,up

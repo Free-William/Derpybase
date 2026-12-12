@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 619 594" width="619" height="594" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<title id="t">The curation loop</title>
+<desc id="d">AI drafts definitions, mappings and joins. A person or an approved rule decides at the gate. More gets defined, so relationships and dependencies become discoverable, so AI gets more relevant, reliable context, so the next round of curation is cheaper and better, and the loop returns to the drafting step.</desc>
+<style>
+:root{--bg:#ffffff;--ink:#191919;--ink2:#5f5f5f;--box:#f4f4f4;--edge:#c9c9c9;--grp:#fafafa;--grpline:#e2e2e2;--line:#8a8a8a;--blue:#257de0;--amber:#b77900}
+@media (prefers-color-scheme: dark){:root{--bg:#141414;--ink:#efefef;--ink2:#a3a3a3;--box:#1f1f1f;--edge:#3a3a3a;--grp:#262626;--grpline:#363636;--line:#b5b5b5;--blue:#4d9bf0;--amber:#e0a52a}}
+.bg{fill:var(--bg)} .t{fill:var(--ink);font-weight:600} .s{fill:var(--ink2)} .title{fill:var(--ink);font-weight:650}
+.box{fill:var(--box);stroke:var(--edge);stroke-width:1.2} .value{stroke:var(--blue);stroke-width:1.6} .store{stroke:var(--blue);stroke-width:2.4}
+.gate{stroke:var(--amber);stroke-width:1.8;stroke-dasharray:6 4} .grp{fill:var(--grp);stroke:var(--grpline);stroke-width:1} .gl{fill:var(--ink2);font-weight:600}
+.wire{fill:none;stroke:var(--line);stroke-width:1.4} .head{fill:var(--line)} .pill{fill:var(--box);stroke:var(--edge)} .pt{fill:var(--ink);font-weight:600}
+.dot{fill:var(--blue)}
+.in{opacity:0;animation:pop .5s cubic-bezier(.2,.8,.2,1) forwards}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw .7s ease-out forwards}
+.dot{offset-rotate:0deg;opacity:0;animation:run 2.4s ease-in-out infinite}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes run{0%{offset-distance:0%;opacity:0}12%{opacity:1}88%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion: reduce){.in,.draw{animation:none;opacity:1;stroke-dashoffset:0}.dot{display:none}}
+</style>
+<rect class="bg" width="619" height="594" rx="12"/>
+<text class="title" x="24" y="34" font-size="16">The curation loop</text>
+<path class="wire draw" d="M216.0,124.0 L216.0,165.0" style="--len:41;animation-delay:0.30s"/><polygon class="head in" points="211.0,165.0 221.0,165.0 216.0,174.0" style="animation-delay:0.85s"/>
+<path class="wire draw" d="M216.0,234.0 L216.0,275.0" style="--len:41;animation-delay:0.75s"/><polygon class="head in" points="211.0,275.0 221.0,275.0 216.0,284.0" style="animation-delay:1.30s"/>
+<path class="wire draw" d="M216.0,344.0 L216.0,385.0" style="--len:41;animation-delay:1.20s"/><polygon class="head in" points="211.0,385.0 221.0,385.0 216.0,394.0" style="animation-delay:1.75s"/>
+<path class="wire draw" d="M216.0,454.0 L216.0,495.0" style="--len:41;animation-delay:1.65s"/><polygon class="head in" points="211.0,495.0 221.0,495.0 216.0,504.0" style="animation-delay:2.20s"/>
+<path class="wire draw" d="M408.0,534.0 L499.6,534.0 Q507.6,534.0 507.6,526.0 L507.6,102.0 Q507.6,94.0 499.6,94.0 L417.0,94.0" style="--len:630;animation-delay:2.10s"/><polygon class="head in" points="417.0,89.0 417.0,99.0 408.0,94.0" style="animation-delay:2.65s"/>
+<g class="in" style="animation-delay:0.00s"><rect class="box" x="24.0" y="64.0" width="384.0" height="60" rx="12"/><text class="t" x="216.0" y="99.0" font-size="14" text-anchor="middle">AI drafts definitions, mappings and joins</text></g>
+<g class="in" style="animation-delay:0.45s"><rect class="box gate" x="24.0" y="174.0" width="384.0" height="60" rx="12"/><text class="t" x="216.0" y="209.0" font-size="14" text-anchor="middle">A person or an approved rule decides at the gate</text></g>
+<g class="in" style="animation-delay:0.90s"><rect class="box" x="24.0" y="284.0" width="384.0" height="60" rx="12"/><text class="t" x="216.0" y="319.0" font-size="14" text-anchor="middle">More of the data is explicitly defined</text></g>
+<g class="in" style="animation-delay:1.35s"><rect class="box" x="24.0" y="394.0" width="384.0" height="60" rx="12"/><text class="t" x="216.0" y="429.0" font-size="14" text-anchor="middle">Relationships and dependencies become discoverable</text></g>
+<g class="in" style="animation-delay:1.80s"><rect class="box" x="24.0" y="504.0" width="384.0" height="60" rx="12"/><text class="t" x="216.0" y="539.0" font-size="14" text-anchor="middle">AI gets more relevant, reliable context</text></g>
+<g class="in" style="animation-delay:1.05s"><rect class="pill" x="183.2" y="237.0" width="65.6" height="24" rx="12"/><text class="pt" x="216.0" y="253.5" font-size="12" text-anchor="middle">approved</text></g>
+<g class="in" style="animation-delay:2.40s"><rect class="pill" x="428.0" y="302.0" width="159.2" height="24" rx="12"/><text class="pt" x="507.6" y="318.5" font-size="12" text-anchor="middle">next round is cheaper</text></g>
+<circle class="dot" r="3.2" style="offset-path:path('M216.0,124.0 L216.0,165.0');animation-delay:3.45s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M216.0,234.0 L216.0,275.0');animation-delay:3.67s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M216.0,344.0 L216.0,385.0');animation-delay:3.89s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M216.0,454.0 L216.0,495.0');animation-delay:4.11s"/>
+<circle class="dot" r="3.2" style="offset-path:path('M408.0,534.0 L499.6,534.0 Q507.6,534.0 507.6,526.0 L507.6,102.0 Q507.6,94.0 499.6,94.0 L417.0,94.0');animation-delay:4.33s"/>
+<text class="s" x="595" y="586" font-size="10" text-anchor="end">Drawn from pages/diagrams/rows</text>
+</svg>

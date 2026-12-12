@@ -14,11 +14,15 @@ A claims analyst wants a table. A data steward wants to know who approved the de
 
 Everything is a row in one tall table: a fact (claim line L7 paid $120), a definition (what "paid" means and who owns it), a relationship (L7 belongs to claim C9, which belongs to episode E4), a rule (bill kind rolls up to claim form) and a decision (who approved that rule, and when). Each row carries where it came from, when it was true, when it was learned, and whether a named person or policy approved it. Nothing is edited in place: a correction is a new row beside the old one.
 
+<p align="center"><img src="diagrams/data-and-meaning.svg" width="600" alt="The same two values reached two ways. Data relationships: member M1 has claim C9, which has line L7, and the line contains $120 and $175. Metadata relationships: Financial measures holds Paid amount and Allowed amount, which define $120 as paid and $175 as allowed. Both kinds are rows in one store, so either path can be followed."></p>
+
 The part that's easy to miss is that **data and metadata get the same treatment**. A field's owner, its lineage, which calculations use it and which hierarchy it belongs to are rows too, so they can be linked, versioned, approved and queried like any fact. Each kind of link keeps its own meaning: ownership doesn't authorise summing, and lineage doesn't grant access.
 
 ## Generate the shape each reader needs
 
 The stored shape and the shape people read no longer have to be the same thing.
+
+<p align="center"><img src="diagrams/one-store-many-views.svg" width="760" alt="One curated store of facts, meaning, relationships and approvals. From it, each reader gets its own shape: a wide table or star for the analyst, a native Tableau or Power BI model for the BI tool, the approval trail for the steward, and a brief of the definitions a task needs for the AI assistant. Each view names the revision it was built from."></p>
 
 | Reader | What they get, drawn from the same rows |
 |---|---|
@@ -38,6 +42,8 @@ A gate admits a batch, refuses it whole with its reasons, or holds what it can't
 
 Holds also catch problems a total hides. In the semantic layer's tree builder, two cities both labelled Springfield (Illinois $120, Massachusetts $175) become one node weighing $295 with two parents, and the tree is held for review. Give them stable ids and they become two nodes with no conflict. The grand total is $295 both times. **A correct total can hide a wrong identity**, and only the curated key decides which it is.
 
+<p align="center"><img src="diagrams/same-label.svg" width="760" alt="Run A keys cities by their label: Illinois $120 and Massachusetts $175 both point at one Springfield node weighing $295 with two parents, and the tree is held for review. Run B keys them by stable ids IL-001 and MA-001: two nodes, $120 and $175, no conflict. The total is $295 both times."></p>
+
 ## Follow a change through
 
 When a fact or a definition changes, its links say what depends on it. `python3 project/demo_propagation.py` adds one new evidence row to the project's own store: three outputs change, the dependency index predicted all three, and the brief given to a blind reviewer stays byte-identical. That index covers the project's own pages and briefs today. Across the semantic layer, each field's links show what uses it, and following every kind of link automatically is still being built.
@@ -56,11 +62,21 @@ Both costs have moved.
 - **Computing the views got cheaper.** Modern engines and materialised views turn tall rows into familiar wide tables and stars quickly. The reference kernel's store loaded 992,506 rows in about nine seconds.
 - **The loop feeds itself.** Better-described data gives AI assistants better context, and better-informed assistants make the next round of curation cheaper. A wrong definition would spread just as efficiently, which is why the gate holds instead of guessing and every proposal waits for approval.
 
+<p align="center"><img src="diagrams/curation-loop.svg" width="440" alt="AI drafts definitions, mappings and joins. A person or an approved rule decides at the gate. More gets defined, so relationships and dependencies become discoverable, so AI gets more relevant, reliable context, so the next round of curation is cheaper and better, and the loop returns to the drafting step."></p>
+
 Three costs are worth measuring separately: curation (review minutes, errors that survive review), computation (refresh time, storage, staleness) and consumption (does each reader get what they need). Speed is a bonus; a fast wrong payment figure is still wrong.
 
 ## Applications made of data
 
 Once the meaning lives in the data, an application is mostly data too. Six [apps made of rows](../apps/rowapp/README.md) (a service desk, a work tracker, a finance close, a CRM, a data catalog and an equipment loan desk) are each about 50 lines of CSV on one shared engine: their states, allowed moves, computed fields and views are rows, and their history, audit and replay come with the store. Studio's own workspace layout is rows, a [Groovy](../modules/groovy/README.md) song is rows, and the menu on this page is drawn from rows. Code is for what rows truly can't do.
+
+<p align="center"><a href="https://free-william.github.io/Derpybase/map.html"><img src="diagrams/map.svg" width="760" alt="The core in the middle: the kernel (the gate and the store), the spec, the semantic engine and the row-app engine. Above it, Studio and Connect plan with the semantic engine and load through the gate. Below it, AI improvement saves its work as rows, Portable runs the kernel on your own box, and the Playground apps are made of rows on the row-app engine. Each box links to its part."></a></p>
+
+*Open the map on its own page and every box links to its part.*
+
+![The equipment loan desk shows its own machinery: the status rules as a map of states and allowed moves, then every recorded change as a mark on a time grid, then the desk replays from empty.](../docs/images/row-app-rules.gif)
+
+*One of the row apps drawing its own rules and history from its rows.*
 
 ## The same idea, pointed at AI work
 

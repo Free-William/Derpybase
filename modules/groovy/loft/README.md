@@ -1,6 +1,6 @@
 # Groovy: a music studio made of rows
 
-Groovy is a beat toy whose song is rows. The studio is the same idea taken as far as it would go in one pass: an
+Groovy is a full music studio made of rows. It began as a beat toy whose song is rows, and the studio is that idea taken as far as it would go in one pass: an
 arrangement of clips on tracks, a mixer with group and send buses, a browser, and a sampler instrument with a
 waveform, envelopes, a filter, an LFO, effects and a keyboard. All of it is data. The song, the mixer's wiring, the
 instrument's samples, every dial on every panel, the panels themselves, the rules the rows are held to, and the list

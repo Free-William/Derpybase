@@ -1,0 +1,12 @@
+diagram,id,label
+data-and-meaning,data,Data relationships
+data-and-meaning,meta,Metadata relationships
+data-and-meaning,values,Values in the store
+same-label,runa,"Run A: keyed by label"
+same-label,runb,"Run B: keyed by stable id"
+map,g-studio,Studio
+map,g-connect,Connect
+map,g-core,The core: one curated store
+map,g-ai,AI improvement
+map,g-portable,Portable
+map,g-play,Playground

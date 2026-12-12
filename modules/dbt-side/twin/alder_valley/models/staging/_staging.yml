@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: stg_students
+    description: One row per student.
+    columns:
+      - name: student_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['active', 'withdrawn']
+
+  - name: stg_attendance
+    columns:
+      - name: attendance_code
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['A', 'E', 'H', 'T']
+      - name: student_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_students')
+                field: student_id

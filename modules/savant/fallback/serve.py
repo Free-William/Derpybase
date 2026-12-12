@@ -15,7 +15,7 @@ message instead (explain/explain.csv).
 Anything it can't express in a tile (a filter, say) goes into 'refusals' in plain words instead of being dropped
 silently. The Ask box's gates check every tile as they would any model's.
 
-  python fallback/serve.py [--port 8765]                    then: base_url http://127.0.0.1:8765/v1, model savant
+  python fallback/serve.py [--port 8701]                    then: base_url http://127.0.0.1:8701/v1, model savant
   python fallback/serve.py --ask FIELDS.txt "question"      one answer, printed
 """
 import argparse
@@ -175,14 +175,31 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def serve(port=8765, host="127.0.0.1"):
+def row_port():
+    """The port comes from Studio's provider row (semantic-layer/ux/byom/providers.csv, id savant), so the row and the
+    server can't drift. 8701 is below Derpy Home's ports (8765 up), so both run side by side (12-12)."""
+    import csv
+    import urllib.parse
+    path = os.path.join(HERE, "..", "..", "..", "semantic-layer", "ux", "byom", "providers.csv")
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["id"] == "savant":
+                    return urllib.parse.urlsplit(r["base_url"]).port or 8701
+    except OSError:
+        pass
+    return 8701
+
+
+def serve(port=None, host="127.0.0.1"):
+    port = port or row_port()
     srv = ThreadingHTTPServer((host, port), Handler)
     return srv
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=None)
     ap.add_argument("--ask", nargs=2, metavar=("FIELDS", "QUESTION"))
     x = ap.parse_args()
     if x.ask:
@@ -190,5 +207,5 @@ if __name__ == "__main__":
             print(json.dumps(answer(fields_from_prompt(f.read()), x.ask[1]), indent=2))
     else:
         s = serve(x.port)
-        print("savant on http://127.0.0.1:%d/v1 (model 'savant'); Ctrl+C stops it" % x.port)
+        print("savant on http://127.0.0.1:%d/v1 (model 'savant'); Ctrl+C stops it" % s.server_address[1])
         s.serve_forever()

@@ -1,0 +1,16 @@
+file,old,new,why
+savant.py,"out.append({""subject"": s, ""attr"": a, ""value"": v, ""origin"": ""savant"", ""status"": ""proposed"",","out.append({""subject"": s, ""attr"": a, ""value"": v, ""origin"": ""savant"", ""status"": ""approved"",","out.append({""subject"": s, ""attr"": a, ""value"": v, ""origin"": ""savant"", ""status"": """
+savant.py,"            if lab in (""measure"", ""technical""):\n                continue",            pass,"if lab in (""measure"", ""technical""):"
+savant.py,"                if on == tn:\n                    continue\n                for ok in oc[""unique_cols""]:\n                    lf =","                for ok in oc[""unique_cols""]:\n                    lf =",if on == tn:
+savant.py,"            m.W[m.feat[r[""feature""]], labels.index(r[""label""])] = float(r[""weight""])","            m.W[m.feat[r[""feature""]], labels.index(r[""label""])] = float(r[""weight""]) if r[""weight""][0] in ""-0123456789"" else 0","m.W[m.feat[r[""feature""]], labels.index(r[""label""])] = float(r[""weight""])"
+savant.py,    rnd = np.random.default_rng(seed),    rnd = np.random.default_rng(),rnd = np.random.default_rng(seed)
+savant.py,        if s in DROPPABLE or len(s) <= 2 and not w:,        if False:,if s in DROPPABLE or len(s) <= 2 and not w:
+savant.py,        if w is None or n < 2:\n            w = t,"        if w is None or n < 2:\n            w = """"",if w is None or n < 2:
+features.py,    while len(t) > 1 and t[0] in PREFIXES:,    while t and t[0] in PREFIXES:,while len(t) > 1 and t[0] in PREFIXES:
+features.py,"    s = re.sub(r""([a-z0-9])([A-Z])"", r""\\1_\\2"", name)",    s = name,"s = re.sub(r""([a-z0-9])([A-Z])"", r""\1_\2"", name)"
+features.py,"                return [word[:j]] + (segment(tail, known) if tail not in known else [tail])",                return [word],"return [word[:j]] + (segment(tail, known) if tail not in known else [tail])"
+bridge.py,"        if r.get(""status"") != ""proposed"" or r.get(""origin"") != ""savant"":",        if False:,"if r.get(""status"") != ""proposed"" or r.get(""origin"") != ""savant"":"
+bridge.py,"        if have.get(""value"") not in (None, """"):",        if False:,"if have.get(""value"") not in (None, """"):"
+savant.py,"    pairs = [(a, b) for a, b in zip(vc, vp) if a not in (None, """") and b not in (None, """")]","    pairs = list(zip(vc, vp))","pairs = [(a, b) for a, b in zip(vc, vp) if a not in (None, """") and b not in (Non"
+savant.py,"            rows = con.execute(""select %s from %s limit %d""","            rows = con.execute(""select %s from %s order by random() limit %d""","rows = con.execute(""select %s from %s limit %d"""
+evaluate.py,                    ok = p.get(attr) == a[attr],                    ok = attr in p,ok = p.get(attr) == a[attr]

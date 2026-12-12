@@ -1,0 +1,34 @@
+# Rights (modules/rights): tests, Microsoft's TOM on the exported Power BI roles, and deliberate breaks.
+name: rights
+
+on:
+  pull_request:
+    paths: ["modules/rights/**", "kernel/derpybase_mini.py", ".github/workflows/rights.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/rights/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build Microsoft's TOM check
+        run: dotnet build -c Release tools/bi-check/tomcheck
+      - name: Tests (TOM included)
+        env:
+          DERPY_TOMCHECK: tools/bi-check/tomcheck/bin/Release/net8.0/tomcheck.dll
+        run: python -m unittest modules/rights/test_rights.py
+      - name: Deliberate breaks
+        run: python modules/rights/mutate.py

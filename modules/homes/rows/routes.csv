@@ -1,0 +1,6 @@
+order,route,when,label,glyph,dash,about
+1,native,state=native-seen,Speaks for itself,●,,"The home's own speaker answered on this kind of computer (voice-grid.csv, with a receipt)"
+2,candidate,state=candidate,Might speak for itself,◐,4 3,"A route is on record but not verified"
+3,hearth,hearth=native-seen,Hearth interprets,↻,2 3,"No speaker of its own here, so Hearth speaks for it from its rows (interpreting.csv)"
+4,cloud,profile=one-cloud,The one cloud agent interprets,☁,1 3,"No local model at all: the person's one cloud agent speaks for it from its packet"
+5,gap,*,Nobody can speak for it yet,✕,1 5,"No speaker of its own and no interpreter seen on this kind of computer"

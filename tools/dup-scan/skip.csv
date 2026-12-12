@@ -1,0 +1,6 @@
+path,kind,reason
+kernel/,out-of-scope,"The kernel is reviewed on its own (mutations.py, witness checks); this checker covers everything outside it"
+apps/rowapp/blind2/,frozen,"Sealed blind-build experiment: each build keeps its own engine copy on purpose, and the README results quote them"
+apps/rowapp/blend/,frozen,"Sealed blend experiment builds (scored in apps/rowapp/baseline/RESULTS.md); their engine work is already in the shared engine"
+apps/rowapp/baseline/,frozen,"Plain-prompt baseline builds kept as evidence"
+tools/dup-scan/test_check.py,self,"Its fixtures spell every pattern on purpose"

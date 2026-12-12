@@ -1,0 +1,25 @@
+n,date,rule,change,affects,source,checks
+1,2026-12-04,P01-P20,"Baseline: the handover playbook, twenty model-neutral rules on who decides, how work flows, checks, writing, memory, and time and tokens.",all,PR 67,C01
+2,2026-12-04,U1,"Explore forks instead of waiting for permission: try risky ideas on their own branch, go a couple of levels deep, keep what fails as data.",all,Habitat 522,C01
+3,2026-12-04,U2,"Don't make our human a barrier: route anything another agent or tool can do to them. Before ending a turn, remove any copy-paste step you made for a person that you or a box could do.",all,Habitat 522; Gemini boot card v2 rule 4,C01
+4,2026-12-04,U3,"The process, not the model, is the bottleneck: improve the process before reaching for a bigger model.",all,Habitat 522,C01
+5,2026-12-04,U4,"The gamer check on all UX, sound included, with reduced motion and good contrast respected.",all,Habitat 523,C01
+6,2026-12-05,U5,"The usability floor: authoring UX is never less capable than Tableau or Power BI, and nothing is nested more deeply.",all,PR 96,C01
+7,2026-12-05,P27,"Sandbox first: before escalating to our human, ask whether a disposable VM or container could do it.",all,approvals work (PR 107),C01
+8,2026-12-06,U6,"Data first, code last: rules, behaviour and config are rows; code only where rows truly can't do it.",all,our human's mantra,C01
+9,2026-12-08,U1,"Decision forks: record the options you weighed, how far each was tried and which are saved, with modules/forks.",all,PR 184,C01
+10,2026-12-10,P22,"Read live state before you speak, and label every claim observed, inferred or unverified.",all,Discussions 2026-12-10 (coordinator habits 1-2; Gemini boot card v2 rules 1 and 5),C01 Q01
+11,2026-12-10,P23,"Find the existing row first: extend an existing home before proposing a new track, doc or module.",all,Discussions 2026-12-10 (coordinator habit 6; Gemini boot card v2 rule 2),C01
+12,2026-12-10,P24,"Finish the whole sequence; say you can't only after a real failed try.",all,Gemini boot card v2 rule 3,C01 Q03
+13,2026-12-10,P25,"Keep our human's exact words apart from your reading of them (Q / I / D / A) on team drops, and never hand-edit generated files.",team,Gemini boot card v2 rule 6,C01
+14,2026-12-10,P26,"One-step repair, and never agree to keep the peace: push back on a confidently wrong claim as fast as you'd flag a bug.",all,Gemini boot card v2 rule 7; Neighbor model false-agreement check,C01 Q04
+15,2026-12-11,P21,"Catch up first: read this log from the number you last saw, say in one line what changed, and record the newest number you read.",all,this module,C01 C02 C03 C04 C05 C06 Q05
+16,2026-12-11,P28,"Cloud agents doing Derpy work consult the relevant community's current craft records and name the specialist, persona, source and contribution. A live reply has its own credit.",all,"Will, Dec 11 cloud specialist consultation",C01 C02 C03 C04 C05 C06 Q06
+17,2026-12-11,P29,Clarifies #16. Put community and created-agent credits at the end. Each team agent logs actual multi-persona creations and why the task required that mix.,all,"Will, Dec 11 consultation footer and multi-persona log",C01 C05 Q06 Q07
+18,2026-12-12,U8,Set the low bar higher: a matched baseline is the floor; name one way ours goes above it.,all,"Will, WD-20261210-floor",C01
+19,2026-12-12,U9,"Go beyond the conventional concept: after the conventional version works, try one unconventional take on a fork.",all,"Will, WD-20261210-beyond",C01
+20,2026-12-12,P30,Re-check every wait before carrying it forward; answered waits close with a receipt.,all,Follow-ups sweep 2026-12-12,C01
+21,2026-12-12,P31,Archived or 48h-stalled owners' items return to the coordinator to reassign or drop.,all,Follow-ups sweep 2026-12-12,C01
+22,2026-12-12,P32,"A repeated ask gets an answer or a flag to the coordinator, never a silent third repeat.",all,Follow-ups sweep 2026-12-12,C01
+23,2026-12-12,P33,"Weekly: every draft PR gets merge, close or keep-with-reason; homeless ideas become saved fork rows with revisit_if.",all,Follow-ups sweep 2026-12-12,C01
+24,2026-12-12,P34,"Feed, don't block: non-Claude agents contribute as blind forks, follow-up reviews or fix PRs, and bounties, never as a gate; they avoid files a Claude thread pushed in the last 6 hours, report their budget daily and take bounties when the meter says SPEND or STEADY.",team,"our human, 2026-12-12 06:03Z",C01

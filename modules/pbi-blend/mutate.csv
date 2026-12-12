@@ -1,0 +1,3 @@
+key,value
+suite,python -W ignore -m unittest test_pbi_blend
+needs,"DERPY_PG_URL, DERPY_TOMCHECK and DERPY_PBIR_SCHEMAS set so the live and Microsoft checks count too"

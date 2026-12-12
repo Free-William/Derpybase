@@ -18,11 +18,11 @@ Read more: [Feel: sound, motion and themes for DERPYBase Studio](../../semantic-
 
 ## Themes: a look, a sound pack and a motion set
 
-<img src="../images/studio-themes.gif" width="720" alt="The Feel menu steps through all fifteen themes on one dashboard, from Boardroom and Paper to Amber, 8-bit, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.">
+<img src="../images/studio-themes.gif" width="720" alt="The Feel menu steps through all twenty-one themes on one dashboard, from Boardroom, Ink, Terminal and Ledger to Amber, 8-bit, Mycelium and Trattoria, with a cross-filter in each so its wave and sounds play.">
 
-**The Feel menu steps through all fifteen themes on one dashboard, from Boardroom and Paper to Amber, 8-bit, Mycelium and Arcade, with a cross-filter in each so its wave and sounds play.**
+**The Feel menu steps through all twenty-one themes on one dashboard, from Boardroom, Ink, Terminal and Ledger to Amber, 8-bit, Mycelium and Trattoria, with a cross-filter in each so its wave and sounds play.**
 
-A theme is a row that names a look, a sound pack and a motion set, so adding one is adding rows. Six are professional, including High contrast and a Quiet one with no sound or motion; nine are for fun. A single chart can take its own theme from its ♪ menu. Every theme passes the same contrast audit in the tests. With sound: docs/videos/studio-feel-themes.mp4.
+A theme is a row that names a look, a sound pack and a motion set, so adding one is adding rows. Eleven are professional, including High contrast and a Quiet one with no sound or motion; ten are for fun. A single chart can take its own theme from its ♪ menu. Every theme passes the same contrast audit in the tests. With sound: docs/videos/studio-feel-themes.mp4.
 
 Built with: Studio: the Feel menu in the header.
 

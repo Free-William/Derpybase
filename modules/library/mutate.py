@@ -1,10 +1,28 @@
 #!/usr/bin/env python3
-"""Deliberate breaks of library.py: each must make test_library.py fail. Prints caught/survived and exits 1 if any
-survives. library.py is restored after every run, even on Ctrl-C."""
+"""Deliberate breaks of library.py and creators.py: each must make test_library.py fail. Prints caught/survived and exits
+1 if any survives. Each file is restored after every run, even on Ctrl-C."""
 import os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'library.py')
+CREATORS = [
+    ('creator AI no ignored', "if c['ai_ok'] == 'no': return c['ai_evidence']", "if False: return c['ai_evidence']"),
+    ('creator reserved ignored', "if c['welcome'] == 'reserved': return", "if False: return"),
+    ('unapproved creator featured', "if c['status'] != 'approved': return", "if False: return"),
+    ('welcome uncited', "and 'https://' not in c['welcome_evidence']: return", "and False: return"),
+    ('count source uncited', "if not o['source'].startswith('https://'): return", "if False: return"),
+    ('lift cap ignored', "small = (reach is not None and reach < book.num('lift_reach_max'))", "small = (reach is not None)"),
+    ('proposer approves', "row['status'] = 'proposed';", "row['status'] = row['status'] or 'proposed';"),
+    ('refused creator stays', "book.creators.remove(row);", "pass;"),
+    ('AI concern ignored', "if c['ai_ok'] == 'concerned': return", "if False: return"),
+    ('no check needed', "if not k: return 'no neighbour check yet", "if False: return 'no neighbour check yet"),
+    ('failed check featured', "if k['result'] == 'fail': return 'fails the Mister Rogers", "if False: return 'fails the Mister Rogers"),
+    ('fail needs no lens', "if not k['lens'] or any(x not in lens", "if False and (x not in lens"),
+    ('track of unfeatured creator', "if why: return f'{c[\"name\"]} is not featured", "if False: return f'{c[\"name\"]} is not featured"),
+    ('track licence unchecked', "if use not in ('derive', 'derive-share'): return", "if False: return"),
+    ('welcome pass dropped', "card['pass'] = 'welcome'; welcome.append(card)", "card['pass'] = 'welcome'"),
+    ('track dataset unchecked', "not in {d['dataset'] for d in book.lib.t['datasets']}: return", "and False: return"),
+]
 MUTANTS = [
     ('https gate off', "return '' if r['url'].startswith('https://') else", "return '' if True else"),
     ('refused licences pass', "if use == 'refuse':", "if use == 'never':"),
@@ -31,6 +49,14 @@ MUTANTS = [
 
 
 def main():
+    caught = survived = 0
+    for src, muts in ((SRC, MUTANTS), (os.path.join(HERE, 'creators.py'), CREATORS)):
+        c, s = run(src, muts); caught += c; survived += s
+    print(f'{caught}/{len(MUTANTS) + len(CREATORS)} mutations caught')
+    return 1 if survived else 0
+
+
+def run(SRC, MUTANTS):
     orig = open(SRC, encoding='utf-8').read(); bak = SRC + '.bak'; shutil.copy(SRC, bak)
     caught = survived = 0
     try:
@@ -43,8 +69,7 @@ def main():
             print(('caught  ' if ok else 'SURVIVED') + ' ' + name)
     finally:
         shutil.copy(bak, SRC); os.remove(bak)
-    print(f'{caught}/{len(MUTANTS)} mutations caught')
-    return 1 if survived else 0
+    return caught, survived
 
 
 if __name__ == '__main__':

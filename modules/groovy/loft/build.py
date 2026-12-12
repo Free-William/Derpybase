@@ -174,7 +174,7 @@ def main():
         '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
-        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
+        '/*ROWS*/': 'window.LOFT_WILD=' + js(table(os.path.join(HERE, 'wild', 'wild.csv'))[1] if os.path.exists(os.path.join(HERE, 'wild', 'wild.csv')) else []) + ';\nwindow.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
     }
     for k, v in parts.items():

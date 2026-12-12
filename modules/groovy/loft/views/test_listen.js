@@ -52,6 +52,8 @@ let pass = 0, fail = 0; const ok = (c, name, detail) => { if (c) pass++; else { 
   ok(tp.ok && tp.bpm === 70 && /again at 70 bpm/.test(tp.label) && tp.box, 'a tempo given by hand is kept, and the shelf offers the correction', tp);
   const un = await E(() => { LOFT.undo(); LOFT.undo(); LOFT.undo(); return {notes: LOFT.R.notes.length, now: LOFT.credits.now(), first: LOFT.R.channels.length}; });
   ok(un.now === null && un.first > 0, 'Undo takes each step back, down to the song that was there', un);
+  const who = await E(() => { LOFT.credits.close(); const b = document.querySelector('.ls-row[data-song=tectonic] .ls-what'); if (!b) return null; b.click(); const c = document.querySelector('.cr-card'); return {tag: b.tagName, card: !!c, text: c ? c.textContent.slice(0, 400) : '', song: (LOFT.credits.now() || {}).song}; });
+  ok(who && who.tag === 'BUTTON' && who.card && /Tectonic/.test(who.text) && /Farbro/.test(who.text) && who.song !== 'tectonic', 'a press on a song\'s name on the shelf opens its maker\'s credit card, whichever song is open', who);
   ok(errs.length === 0, 'no page errors', errs.slice(0, 5));
   await browser.close(); srv.close(); fs.rmSync(TMP, {recursive: true, force: true});
   console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

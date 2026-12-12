@@ -1,2 +1,7 @@
 key,value,about
 colour_rank,order,"Colour follows this rank (the biggest seven groups get the categorical slots, the rest fold into Other); if the view holds only one group at that rank, the next rank down that splits it is used"
+loved_love_min,0.9,"A creator counts as loved at this love score (0 to 1, from signals.csv) or at loved_reach_min, unless the lift-up pass takes them"
+loved_reach_min,1000000,"Reach (plays and the like) at which a creator counts as loved whatever the love score; equal to lift_reach_max, so no creator falls between the two passes"
+lift_love_min,0.6,"The lift-up pass takes creators people love at least this much..."
+lift_reach_max,1000000,"...whose measured reach is below this (an unmeasured reach counts only for a solo creator)"
+art_kinds,music|art|games|film|writing|palettes|samples,"Kinds of creative work that go through the creator gate: a person, not just a licence, decides whether they want to be part of it"

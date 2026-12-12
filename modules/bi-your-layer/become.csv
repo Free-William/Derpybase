@@ -1,0 +1,9 @@
+id,label,tableau,powerbi,ours
+name,Name,"a caption, often ""02 Paid Amount"" to force an order",the warehouse name,"a readable caption, the tool's own name kept underneath"
+meaning,Meaning,an optional comment you hover for,an optional description you hover for,"a description on every field, saying where it came from"
+place,Folders and order,"flat folders, listed A to Z","display folders, often none","folders that say what they hold, in a set order"
+lineage,Where it comes from,hidden in the connection,hidden in Power Query,the table and column on every field
+values,Its values,nothing,nothing,"rows, distinct values and blanks, from read-only queries"
+picture,A picture of it,nothing,nothing,a built-in chart of every field's values
+problems,Problems,nothing,nothing,"found, named, and crossed out as you fix them"
+model,The model,a join diagram on another tab,a diagram on another tab,a graph of tables and joins beside the fields

@@ -1523,7 +1523,7 @@ def close_wakes(cfg, derpy_home, state, rows, now=None, alive=None):
         if not st.get("open") or not st.get("pid") or alive(st["pid"]):
             continue
         log = Path(derpy_home) / ("wake-%s.log" % app)
-        start = float(st.get("reply_of") or t)
+        start = float(st.get("started") or st.get("reply_of") or t)
         end, usage = t, ""
         if log.exists():
             end = log.stat().st_mtime
@@ -1563,17 +1563,10 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
         if app not in state:   # first look: what's older than six hours is history; anything newer is news
             old = [m[1] for m in msgs if not m[0] or t - sb().parse_time(m[0]) > 6 * 3600]
             state[app] = {"seen": old, "woke": []}
-            if len(old) < len(msgs):
-                state_p.write_text(json.dumps(state), "utf-8")
-                st, seen = state[app], set(old)
-                new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
-                new = _by_tier(cfg, derpy_home, app, st, new, t)
-                state_p.write_text(json.dumps(state), "utf-8")
-                if new:
-                    plan.append((r, exe, new))
-                continue
             state_p.write_text(json.dumps(state), "utf-8")
-            continue
+            if len(old) == len(msgs):
+                continue
+            # anything newer goes through the same checks as later news (tier, still running, docker, cap)
         st = state[app]
         seen = set(st.get("seen", []))
         new = [m for m in msgs if m[1] not in seen and not own(cfg, app, m)]
@@ -1587,6 +1580,15 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         pid = st.get("pid")
         if pid and _alive(pid):
+            continue
+        if (r.get("launch") or "").startswith("sandbox:") and not docker_up(exe):
+            # the container can't start: keep the news unseen for when Docker is back, and say why, once per batch
+            if st.get("nodocker_at", 0) < t - 3600 or st.get("nodocker_n") != len(new):
+                st.update(nodocker_at=t, nodocker_n=len(new))
+                state_p.write_text(json.dumps(state), "utf-8")
+                log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),
+                                      "box": cfg.get("link_name", ""), "app": app, "event": "skip",
+                                      "reason": "docker not running (start Docker Desktop)", "messages": len(new)})
             continue
         recent = [x for x in st.get("woke", []) if t - x < 3600]
         cap = int(r.get("max_wakes_per_hour") or 4)
@@ -1603,6 +1605,21 @@ def wake_plan(cfg, derpy_home, now=None, rows=None):
             continue
         plan.append((r, exe, new))
     return plan
+
+
+_DOCKER = {}
+
+
+def docker_up(exe="docker"):
+    """Is Docker's engine answering? Docker Desktop doesn't always start with Windows, and a sandboxed runner
+    launched without it dies in under a second. Asked once per check (cached by exe for this process)."""
+    if exe not in _DOCKER:
+        try:
+            _DOCKER[exe] = subprocess.run([exe, "info", "--format", "{{.ServerVersion}}"], capture_output=True,
+                                          timeout=20, stdin=subprocess.DEVNULL).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            _DOCKER[exe] = False
+    return _DOCKER[exe]
 
 
 def _by_tier(cfg, derpy_home, app, st, new, t):
@@ -1764,6 +1781,7 @@ def wake(cfg, derpy_home, work, repo, now=None, rows=None, launch=True):
         st["woke"] = [x for x in st.get("woke", []) if t - x < 3600] + [t]
         st["pid"] = pid
         st["reply_of"] = int(t)
+        st["started"] = time.time() if now is None else t     # the launch itself, after the minute of planning
         _k, tier, reason = tier_filter(cfg, app, new)
         st.update(open=bool(pid), log_at=log_at, tier=tier)
         log_wake(derpy_home, {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)),

@@ -1,0 +1,608 @@
+# SPDX-License-Identifier: Apache-2.0
+# DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+"""History: where ideas came from, and how fast and how deeply the team acted on them, as rows.
+
+Everything is rows (rows/*.csv). log.csv is the append-only history of the idea register: one row per fact
+(at, by, item, attr, value), so a correction adds rows and never overwrites the earlier attribution. The rest is
+derived from rows that already exist (threads, pull requests, the process log, decision forks, terrain), so nobody
+writes a retrospective by hand again. Code only does what rows can't: read the spreadsheet, screen, check, draw.
+
+  python3 modules/history/history.py import XLSX [--private OUT.csv]   register -> proposed rows (screened)
+  python3 modules/history/history.py asks CSV                          thread asks (thread,asked_at,title) -> rows/asks.csv
+  python3 modules/history/history.py fetch                             every pull request -> rows/prs.csv (needs gh)
+  python3 modules/history/history.py check ITEM --by WHO --family F --verdict ok|differs --note "..."
+  python3 modules/history/history.py approve ITEM --by WHO --receipt KIND:REF
+  python3 modules/history/history.py correct ITEM --by WHO --source "..." --date D --claim "..." --changes origin|trigger|outcome
+  python3 modules/history/history.py build                             checks, then views/*.csv, HISTORY.md, history.html
+  python3 modules/history/history.py append-only BASE_LOG              H1 against the base branch's log
+Stdlib only, except import, which needs openpyxl.
+"""
+import csv, datetime, html, json, os, re, statistics, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROWS, VIEWS = os.path.join(HERE, 'rows'), os.path.join(HERE, 'views')
+REPO = os.path.dirname(os.path.dirname(HERE))
+LOG_HEAD = ['at', 'by', 'item', 'attr', 'value']
+WITHHELD = '(title awaits a neutral rewrite)'
+THREAD_RE = re.compile(r'thread=cmsg_016xNmGAQMb4prbZVRNVYvsL(\w+)')
+
+
+class Refused(Exception):
+    pass
+
+
+def rd(name, rows=ROWS):
+    p = os.path.join(rows, name + '.csv')
+    if not os.path.exists(p):
+        return []
+    with open(p, newline='', encoding='utf-8') as f:
+        return list(csv.DictReader(f))
+
+
+def wr(path, head, rows):
+    with open(path, 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, head, lineterminator='\n', extrasaction='ignore')
+        w.writeheader()
+        w.writerows(rows)
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def append(new, rows=ROWS):
+    p = os.path.join(rows, 'log.csv')
+    fresh = not os.path.exists(p)
+    with open(p, 'a', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, LOG_HEAD, lineterminator='\n')
+        if fresh:
+            w.writeheader()
+        w.writerows(new)
+
+
+# ---- the public-safety screen (rows/screen.csv) ----
+
+def screen(texts, rules=None):
+    """The ids of the screen rows any text matches. Matching anywhere holds the whole item."""
+    rules = rules if rules is not None else rd('screen')
+    hit = []
+    for r in rules:
+        pat = r['pattern']
+        if pat.startswith('hex:'):  # a term that must not appear in the public repo, even in the screen itself
+            pat = bytes.fromhex(pat[4:]).decode('utf-8')
+        rx = re.compile(pat, re.I)
+        if any(rx.search(t or '') for t in texts):
+            hit.append(r['id'])
+    return hit
+
+
+def named(texts, rules=None):
+    """The ids of the names rows any text matches: public rows describe an idea as what it is, not who it came from."""
+    return screen(texts, rules if rules is not None else rd('names'))
+
+
+def neutral(row, rules, keep=()):
+    """A copy of row with every text field that names a contributor blanked (keys in keep are left alone)."""
+    return {k: ('' if k not in keep and named([v], rules) else v) for k, v in row.items()}
+
+
+# ---- fold the log into items ----
+
+def fold(log):
+    """item -> {attr: value (latest), '_hist': {attr: [(at, by, value), ...]}, 'checks': [...]}"""
+    items = {}
+    for r in log:
+        d = items.setdefault(r['item'], {'_hist': {}, 'checks': [], 'corrections': []})
+        a, v = r['attr'], r['value']
+        d['_hist'].setdefault(a, []).append((r['at'], r['by'], v))
+        if a == 'check':
+            d['checks'].append(json.loads(v))
+        elif a == 'correction':
+            d['corrections'].append(json.loads(v))
+        else:
+            d[a] = v
+    return items
+
+
+def family_of(by, sources):
+    for s in sources:
+        if s['proposer'] == by:
+            return s['family']
+    return by.split('/')[0]
+
+
+# ---- import the register ----
+
+def cell_text(c):
+    v = c.value
+    if isinstance(v, datetime.datetime):
+        return v.strftime('%Y-%m-%d')
+    return '' if v is None else str(v).strip()
+
+
+def read_register(xlsx):
+    import openpyxl  # only import needs it
+    wb = openpyxl.load_workbook(xlsx)
+    out = {'records': [], 'families': [], 'links': [], 'guide': [], 'refs': []}
+    tl = list(wb['Timeline'].iter_rows(min_row=3))
+    head = [cell_text(c) for c in tl[0]]
+    for row in tl[1:]:
+        rec = {}
+        for h, c in zip(head, row):
+            rec[h] = cell_text(c)
+            if c.hyperlink is not None and h in ('Open record', 'Second link'):
+                rec[h] = c.hyperlink.target or ''
+        if rec.get('ID'):
+            out['records'].append(rec)
+    for r in list(wb['Top 15'].iter_rows(min_row=4, values_only=True)):
+        if r and r[0] not in (None, ''):
+            out['families'].append(dict(zip(['rank', 'family', 'value', 'distinct', 'appeal', 'evidence', 'why',
+                                             'next_demo', 'records'], [('' if x is None else str(x)) for x in r])))
+    for r in list(wb['Connections'].iter_rows(min_row=4, values_only=True)):
+        if r and r[0]:
+            out['links'].append(dict(zip(['from', 'to', 'relationship', 'from_title', 'to_title', 'what'],
+                                         [('' if x is None else str(x)) for x in r[:6]])))
+    for r in list(wb['Start'].iter_rows(min_row=4, values_only=True)):
+        if r and r[0]:
+            out['guide'].append({'key': str(r[0]), 'text': '' if r[1] is None else str(r[1])})
+    for r in list(wb['Team reading'].iter_rows(min_row=4, values_only=True)):
+        if r and r[1]:
+            out['refs'].append(dict(zip(['date', 'item', 'idea', 'reference', 'borrow'],
+                                        [cell_text(type('c', (), {'value': x})()) for x in r[:5]])))
+    return out
+
+
+def import_register(xlsx, private=None, rows=ROWS, at=None):
+    reg = read_register(xlsx)
+    fields, rules, names = rd('fields', rows), rd('screen', rows), rd('names', rows)
+    at = at or now()
+    seen = set(fold(rd('log', rows)))
+    new, private_rows, held = [], [], []
+    for rec in reg['records']:
+        item = 'reg:' + rec['ID']
+        texts = [rec.get(f['column'], '') for f in fields]
+        hits = screen(texts, rules)
+        facts = [(f['attr'], rec.get(f['column'], ''), f['public'] == 'yes') for f in fields if rec.get(f['column'])]
+        for a, v, _ in facts:
+            private_rows.append({'at': at, 'by': 'chatgpt/astra', 'item': item, 'attr': a, 'value': v})
+        if item in seen:
+            continue
+        if hits:
+            held.append(item)
+            new.append({'at': at, 'by': 'claude/history', 'item': item, 'attr': 'state', 'value': 'held'})
+            new.append({'at': at, 'by': 'claude/history', 'item': item, 'attr': 'held_by', 'value': ' '.join(hits)})
+            continue
+        for a, v, public in facts:
+            if public and named([v], names):  # says who: kept in the private copy, flagged for a neutral rewrite
+                new.append({'at': at, 'by': 'claude/history', 'item': item, 'attr': 'withheld', 'value': a})
+            elif public:
+                new.append({'at': at, 'by': 'chatgpt/astra', 'item': item, 'attr': a, 'value': v})
+        new.append({'at': at, 'by': 'claude/history', 'item': item, 'attr': 'source', 'value': 'register'})
+        new.append({'at': at, 'by': 'claude/history', 'item': item, 'attr': 'state', 'value': 'proposed'})
+    append(new, rows)
+    ok = lambda d: not screen(list(d.values()), rules)
+    wr(os.path.join(rows, 'families.csv'), ['rank', 'family', 'value', 'distinct', 'appeal', 'evidence', 'why',
+                                           'next_demo', 'records'],
+       [neutral(f, names) for f in reg['families'] if ok(f)])
+    wr(os.path.join(rows, 'links.csv'), ['from', 'to', 'relationship', 'what'],
+       [neutral(l, names) for l in reg['links'] if ok(l)])
+    wr(os.path.join(rows, 'guide.csv'), ['key', 'text'],
+       [g for g in reg['guide'] if ok(g) and not named([g['key'], g['text']], names)
+        and g['key'] not in ('Whose idea?', 'Prompt status')])  # attribution caveats go with the attribution
+    wr(os.path.join(rows, 'refs.csv'), ['date', 'item', 'idea', 'reference', 'borrow'],
+       [neutral(r, names, keep=('reference',)) for r in reg['refs'] if ok(r)])
+    if private:
+        wr(private, LOG_HEAD, private_rows)
+    print(f'{len(reg["records"])} register records: {len(held)} held by the screen, '
+          f'{len(new)} rows appended. Private copy: {private or "not written"}')
+    return held
+
+
+def import_asks(path, rows=ROWS):
+    rules, names = rd('screen', rows), rd('names', rows)
+    with open(path, newline='', encoding='utf-8') as f:
+        got = list(csv.DictReader(f))
+    keep = [dict(r, title=WITHHELD if named([r['title']], names) else r['title'])
+            for r in got if not screen([r['title']], rules)]
+    old = {r['thread']: r for r in rd('asks', rows)}
+    for r in keep:
+        old[r['thread']] = r
+    wr(os.path.join(rows, 'asks.csv'), ['thread', 'asked_at', 'title'], sorted(old.values(), key=lambda r: r['asked_at']))
+    print(f'{len(got)} threads, {len(got) - len(keep)} held by the screen, {len(old)} in rows/asks.csv')
+
+
+# ---- pull requests (a snapshot of GitHub, as rows) ----
+
+def cited(body):
+    """Rigor evidence as the PR body cites it: the largest test/check count and deliberate-break count."""
+    body = body or ''
+    tests = [int(n.replace(',', '')) for n, _ in
+             re.findall(r'(\d[\d,]*)\s+(?:\w+\s){0,2}?(tests?|checks)\b', body)]
+    breaks = [(int(a), int(b)) for a, b in
+              re.findall(r'(\d+)\s*/\s*(\d+)\s+(?:\w+\s){0,1}?(?:mutations|mutants|deliberate breaks|breaks|planted breaks)', body)]
+    t = max(tests) if tests else 0
+    b = max(breaks, key=lambda x: x[1]) if breaks else (0, 0)
+    return t, b[0], b[1]
+
+
+def pr_row(p, rules, names=None):
+    m = THREAD_RE.search(p.get('body') or '')
+    t, bc, bp = cited(p.get('body'))
+    title = p['title'] if not screen([p['title']], rules) else '(held)'
+    if named([title], names):
+        title = WITHHELD
+    return {'pr': p['number'], 'title': title, 'opened': p['created_at'], 'merged': p.get('merged_at') or '',
+            'closed': p.get('closed_at') or '', 'branch': p['head']['ref'], 'thread': m.group(1) if m else '',
+            'tests_cited': t, 'breaks_caught': bc, 'breaks_planted': bp}
+
+
+PR_HEAD = ['pr', 'title', 'opened', 'merged', 'closed', 'branch', 'thread', 'tests_cited',
+           'breaks_caught', 'breaks_planted']
+
+
+def fetch(rows=ROWS, repo='Free-William/Derpybase'):
+    rules, got, page = rd('screen', rows), [], 1
+    while True:
+        out = subprocess.run(['gh', 'api', f'repos/{repo}/pulls?state=all&per_page=100&page={page}'],
+                             capture_output=True, text=True, check=True).stdout
+        batch = json.loads(out)
+        got += batch
+        if len(batch) < 100:
+            break
+        page += 1
+    wr(os.path.join(rows, 'prs.csv'), PR_HEAD, sorted((pr_row(p, rules, rd('names', rows)) for p in got), key=lambda r: r['pr']))
+    print(f'{len(got)} pull requests -> rows/prs.csv')
+
+
+# ---- checks, approvals, corrections ----
+
+def known(item, rows=ROWS):
+    items = fold(rd('log', rows))
+    if item not in items:
+        raise Refused(f'{item} is not in the log')
+    if items[item].get('state') == 'held':
+        raise Refused(f'{item} is held by the screen; work on it in the private copy')
+    return items[item]
+
+
+def add_check(item, by, family, verdict, note, rows=ROWS):
+    d = known(item, rows)
+    proposer = family_of(d['_hist'].get('title', [('', 'chatgpt/astra', '')])[0][1], rd('sources', rows))
+    if family == proposer:
+        raise Refused(f'{by} is in the proposer\'s family ({family}); a check needs another family')
+    if verdict not in ('ok', 'differs'):
+        raise Refused('verdict is ok or differs')
+    at = now()
+    v = json.dumps({'by': by, 'family': family, 'verdict': verdict, 'note': note}, ensure_ascii=False)
+    state = d.get('state')
+    fams = {c['family'] for c in d['checks'] if c['verdict'] == 'ok'} | ({family} if verdict == 'ok' else set())
+    nxt = 'disputed' if verdict == 'differs' else ('approved' if len(fams) >= 2 else 'checked')
+    if state == 'approved' and verdict == 'ok':
+        nxt = 'approved'
+    append([{'at': at, 'by': by, 'item': item, 'attr': 'check', 'value': v},
+            {'at': at, 'by': by, 'item': item, 'attr': 'state', 'value': nxt}], rows)
+    print(f'{item}: {state} -> {nxt}')
+
+
+def approve(item, by, receipt, rows=ROWS):
+    known(item, rows)
+    if ':' not in receipt:
+        raise Refused('a receipt is KIND:REF (for example chat:cmsg_... or github:review-123)')
+    at = now()
+    append([{'at': at, 'by': by, 'item': item, 'attr': 'approved_by', 'value': f'{by} {receipt}'},
+            {'at': at, 'by': by, 'item': item, 'attr': 'state', 'value': 'approved'}], rows)
+
+
+def correct(item, by, source, date, claim, changes, rows=ROWS, attr=None, to=None):
+    """The register's correction protocol: keep the ID, add the earlier source, date and exact claim, say what it
+    changes; the former attribution stays in the log as history. With attr and to, the corrected value is appended
+    too (for example a person overruling an origin reading), so the view shows it and the log keeps both."""
+    d = known(item, rows)
+    if changes not in ('origin', 'trigger', 'outcome', 'none'):
+        raise Refused('changes is origin, trigger, outcome or none')
+    if screen([source, claim]):
+        raise Refused('the correction matches the public-safety screen; record it in the private copy')
+    if (attr is None) != (to is None) or (attr and attr not in d['_hist']):
+        raise Refused('--attr and --to go together, and attr must be one the item already has')
+    at = now()
+    v = json.dumps({'by': by, 'source': source, 'date': date, 'claim': claim, 'changes': changes,
+                    'attr': attr or '', 'was': d.get(attr, '') if attr else '', 'to': to or ''}, ensure_ascii=False)
+    new = [{'at': at, 'by': by, 'item': item, 'attr': 'correction', 'value': v}]
+    if attr:
+        new.append({'at': at, 'by': by, 'item': item, 'attr': attr, 'value': to})
+    append(new, rows)
+
+
+# ---- views ----
+
+def hours(a, b):
+    if not a or not b:
+        return None
+    f = lambda s: datetime.datetime.fromisoformat(s.replace('Z', '+00:00'))
+    return round((f(b) - f(a)).total_seconds() / 3600, 2)
+
+
+def forks_by_pr():
+    """pr number -> (decisions, options) from the decision-forks log."""
+    p = os.path.join(REPO, 'modules', 'forks', 'rows', 'log.csv')
+    if not os.path.exists(p):
+        return {}, {}
+    with open(p, newline='', encoding='utf-8') as f:
+        log = list(csv.DictReader(f))
+    where, opts = {}, {}
+    for r in log:
+        it = r['item']
+        if r['attr'] == 'where' and it.startswith('fork:') and r['value'].startswith(('pr:', 'branch:')):
+            where.setdefault(r['value'], set()).add(it)
+        if it.startswith('option:') or (it.count('/') == 1 and r['attr'] == 'depth'):
+            opts.setdefault(it.split('/')[0].replace('option:', 'fork:'), set()).add(it)
+    return {ref: ds for ref, ds in where.items()}, opts
+
+
+def action_rows(rows=ROWS):
+    """One row per ask: when it came, first build, first and last merge, how much was explored, and the rigor
+    cited beside the speed (H3)."""
+    asks, prs = rd('asks', rows), rd('prs', rows)
+    where, opts = forks_by_pr() or ({}, {})
+    by = {}
+    for p in prs:
+        if p['thread']:
+            by.setdefault(p['thread'], []).append(p)
+    out = []
+    for a in asks:
+        ps = sorted(by.get(a['thread'], []), key=lambda p: p['opened'])
+        merged = sorted(p['merged'] for p in ps if p['merged'])
+        first_pr = ps[0]['opened'] if ps else ''
+        # the largest count any of the ask's PRs cites: later PRs usually restate a suite's running total
+        tests = max([int(p['tests_cited'] or 0) for p in ps] or [0])
+        best = max(ps, key=lambda p: int(p['breaks_planted'] or 0), default=None)
+        caught, planted = (int(best['breaks_caught'] or 0), int(best['breaks_planted'] or 0)) if best else (0, 0)
+        ds = set()
+        for p in ps:
+            ds |= where.get('pr:' + str(p['pr']), set()) | where.get('branch:' + p['branch'], set())
+        decisions, options = len(ds), sum(len(opts.get(d, ())) for d in ds)
+        rigor = (f'{tests} tests/checks cited' if tests else '') + \
+                (('; ' if tests else '') + f'{caught}/{planted} deliberate breaks caught' if planted else '')
+        out.append({'thread': a['thread'], 'title': a['title'], 'asked_at': a['asked_at'], 'first_pr': first_pr,
+                    'first_merge': merged[0] if merged else '', 'last_merge': merged[-1] if merged else '',
+                    'hours_to_first_pr': hours(a['asked_at'], first_pr) if first_pr else '',
+                    'hours_to_first_merge': hours(a['asked_at'], merged[0]) if merged else '',
+                    'prs': len(ps), 'merged': len(merged), 'fork_decisions': decisions, 'fork_options': options,
+                    'tests_cited': tests, 'breaks_caught': caught, 'breaks_planted': planted,
+                    'rigor': rigor or 'none cited', 'pr_list': ' '.join(str(p['pr']) for p in ps)})
+    return out
+
+
+ACTION_HEAD = ['thread', 'title', 'asked_at', 'first_pr', 'first_merge', 'last_merge', 'hours_to_first_pr',
+               'hours_to_first_merge', 'prs', 'merged', 'fork_decisions', 'fork_options', 'tests_cited',
+               'breaks_caught', 'breaks_planted', 'rigor', 'pr_list']
+
+
+def origin_rows(rows=ROWS):
+    """History that writes itself: an origin row for every ask, PR, merge, process change, fork decision and
+    terrain tree, derived from rows that exist anyway."""
+    out = []
+    for a in rd('asks', rows):
+        out.append({'at': a['asked_at'], 'kind': 'ask', 'ref': 'thread:' + a['thread'], 'title': a['title'],
+                    'by': 'will (thread opened)'})
+    for p in rd('prs', rows):
+        out.append({'at': p['opened'], 'kind': 'pr', 'ref': 'pr:' + p['pr'], 'title': p['title']})
+        if p['merged']:
+            out.append({'at': p['merged'], 'kind': 'merge', 'ref': 'pr:' + p['pr'], 'title': p['title']})
+    pl = os.path.join(REPO, 'modules', 'process-log', 'rows', 'changes.csv')
+    if os.path.exists(pl):
+        with open(pl, newline='', encoding='utf-8') as f:
+            for c in csv.DictReader(f):
+                out.append({'at': c['date'], 'kind': 'rule', 'ref': f"process:{c['n']} {c['rule']}",
+                            'title': c['change'][:160]})
+    fl = os.path.join(REPO, 'modules', 'forks', 'rows', 'log.csv')
+    if os.path.exists(fl):
+        with open(fl, newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                if r['attr'] == 'ask' and r['item'].startswith('fork:'):
+                    out.append({'at': r['at'], 'kind': 'fork', 'ref': r['item'], 'title': r['value']})
+    tn = os.path.join(REPO, 'modules', 'terrain', 'rows', 'nodes.csv')
+    if os.path.exists(tn):
+        with open(tn, newline='', encoding='utf-8') as f:
+            trees = {}
+            for n in csv.DictReader(f):
+                trees[n['tree']] = trees.get(n['tree'], 0) + 1
+        for t, n in trees.items():
+            out.append({'at': '2026-12-12', 'kind': 'terrain', 'ref': 'terrain:' + t,
+                        'title': f'{n} next asks named in the {t} tree'})
+    rules, names = rd('screen', rows), rd('names', rows)
+    return sorted((o for o in out if not screen([o['title']], rules) and not named([o['title']], names)),
+                  key=lambda o: o['at'])
+
+
+def idea_rows(items):
+    out = []
+    for item, d in sorted(items.items(), key=lambda kv: (kv[1].get('date', ''), kv[1].get('seq', '').zfill(4))):
+        if d.get('state') == 'held' or not item.startswith('reg:'):
+            continue
+        c = d['corrections'][-1] if d['corrections'] else None
+        out.append({'item': item, 'date': d.get('date', ''), 'title': d.get('title', '') or WITHHELD,
+                    'trigger': d.get('trigger', ''), 'result': d.get('result', ''),
+                    'stage': d.get('stage', ''), 'theme': d.get('theme', ''),
+                    'source_type': d.get('source_type', ''), 'top15': d.get('top15', ''),
+                    'withheld': ' '.join(v for _, _, v in d['_hist'].get('withheld', [])),
+                    'state': d.get('state', ''), 'checks': len(d['checks']),
+                    'receipts': ' '.join(sorted({'pr:' + n for n in re.findall(r'\bPRs? ?#?(\d{1,3})\b', ' '.join(
+                        d.get(a, '') for a in ('trigger', 'result')))},
+                        key=lambda r: int(r[3:]))),
+                    'corrected': (f"{c['date']} {c['source']}: {c['claim']}" +
+                                  (f" ({c['attr']} was {c['was']!r})" if c.get('attr') else '')) if c else ''})
+    return out
+
+
+IDEA_HEAD = ['item', 'date', 'title', 'trigger', 'result', 'stage', 'theme', 'source_type', 'top15', 'withheld',
+             'state', 'checks', 'receipts', 'corrected']
+
+
+def run_checks(rows=ROWS, base_log=None):
+    """H1-H7 (rows/checks.csv). Returns a list of (id, problem)."""
+    bad = []
+    log = rd('log', rows)
+    if base_log is not None:
+        for i, (a, b) in enumerate(zip(base_log, log)):
+            if a != b:
+                bad.append(('H1', f'log row {i + 2} changed or moved'))
+                break
+        if len(log) < len(base_log):
+            bad.append(('H1', 'log.csv lost rows'))
+    items, rules, sources, names = fold(log), rd('screen', rows), rd('sources', rows), rd('names', rows)
+    fields = rd('fields', rows)
+    PUBLIC_ATTRS = {f['attr'] for f in fields if f['public'] == 'yes'}
+    PRIVATE_ATTRS = {f['attr'] for f in fields if f['public'] != 'yes'}
+    for item, d in items.items():
+        if d.get('state') == 'held':
+            texty = [a for a in d['_hist'] if a not in ('state', 'held_by')]
+            if texty:
+                bad.append(('H2', f'{item} is held but has {", ".join(texty)} in the public log'))
+            continue
+        for a, hist in d['_hist'].items():
+            for _, _, v in hist:
+                if screen([v], rules):
+                    bad.append(('H2', f'{item}.{a} matches the screen but is not held'))
+        if item.startswith('reg:') and not d.get('source_type'):
+            bad.append(('H4', f'{item} has no source type'))
+        for a, hist in d['_hist'].items():
+            if a in PUBLIC_ATTRS and named([hist[-1][2]], names):
+                bad.append(('H8', f'{item}.{a} says who it came from'))
+            if a in PRIVATE_ATTRS:
+                bad.append(('H8', f'{item}.{a} is a private column in the public log'))
+        if d.get('state') in ('checked', 'approved') and not d.get('approved_by'):
+            proposer = family_of(d['_hist'].get('title', [('', 'chatgpt/astra', '')])[0][1], sources)
+            fams = {c['family'] for c in d['checks'] if c['verdict'] == 'ok'}
+            if not fams or proposer in fams:
+                bad.append(('H5', f'{item} is {d["state"]} without a check from another family'))
+    if not rd('guide', rows):
+        bad.append(('H4', "the reader's caveats (rows/guide.csv) are missing"))
+    for name in ('families', 'links', 'guide', 'asks', 'prs'):
+        for r in rd(name, rows):
+            if named([v for k, v in r.items() if k in ('title', 'what', 'why', 'next_demo', 'text', 'family')],
+                     names):
+                bad.append(('H8', f'{name}.csv names a contributor: {list(r.values())[:2]}'))
+    for l in rd('links', rows):
+        for end in ('from', 'to'):
+            if 'reg:' + l[end] not in items:
+                bad.append(('H6', f'link {l["from"]}->{l["to"]}: {l[end]} unknown'))
+    for f in rd('families', rows):
+        for rid in re.findall(r'(?:KI|EX)-\d+', f['records']):
+            if 'reg:' + rid not in items:
+                bad.append(('H6', f'family {f["rank"]} names {rid}, unknown'))
+    for a in action_rows(rows):
+        if (a['hours_to_first_pr'] != '' or a['hours_to_first_merge'] != '') and not a['rigor']:
+            bad.append(('H3', f'{a["thread"]} shows speed with no rigor column'))
+    for item, d in items.items():
+        for c in d['corrections']:
+            if not (c.get('source') and c.get('date') and c.get('changes')):
+                bad.append(('H7', f'{item} has a correction without source, date or changes'))
+    return bad
+
+
+def summary(acts):
+    sp = [a['hours_to_first_pr'] for a in acts if a['hours_to_first_pr'] != '']
+    sm = [a['hours_to_first_merge'] for a in acts if a['hours_to_first_merge'] != '']
+    with_rigor = [a for a in acts if a['rigor'] != 'none cited']
+    return {'asks': len(acts), 'with_pr': len(sp), 'median_h_first_pr': round(statistics.median(sp), 1) if sp else None,
+            'median_h_first_merge': round(statistics.median(sm), 1) if sm else None,
+            'with_merge': len(sm), 'with_rigor': len(with_rigor),
+            'median_tests': statistics.median([a['tests_cited'] for a in with_rigor if a['tests_cited']] or [0]),
+            'with_breaks': sum(1 for a in acts if a['breaks_planted']),
+            'decisions': sum(a['fork_decisions'] for a in acts),
+            'prs': sum(a['prs'] for a in acts), 'merged': sum(a['merged'] for a in acts)}
+
+
+def build(rows=ROWS, views=VIEWS):
+    bad = run_checks(rows)
+    for cid, why in bad:
+        print(f'{cid}: {why}', file=sys.stderr)
+    if bad:
+        raise Refused(f'{len(bad)} checks failed; nothing written')
+    items = fold(rd('log', rows))
+    ideas, acts, origins = idea_rows(items), action_rows(rows), origin_rows(rows)
+    os.makedirs(views, exist_ok=True)
+    wr(os.path.join(views, 'ideas.csv'), IDEA_HEAD, ideas)
+    wr(os.path.join(views, 'action.csv'), ACTION_HEAD, acts)
+    wr(os.path.join(views, 'origins.csv'), ['at', 'kind', 'ref', 'title'], origins)
+    s = summary(acts)
+    held = sum(1 for d in items.values() if d.get('state') == 'held')
+    states = {}
+    for i in ideas:
+        states[i['state']] = states.get(i['state'], 0) + 1
+    held_ids = {k[4:] for k, d in items.items() if d.get('state') == 'held'}
+    links = [l for l in rd('links', rows) if l['from'] not in held_ids and l['to'] not in held_ids]
+    data = {'ideas': ideas, 'actions': acts, 'links': links, 'families': rd('families', rows),
+            'guide': rd('guide', rows), 'visits': rd('visits', rows), 'rules': rd('rules', rows),
+            'origins': origins, 'summary': s, 'held': held, 'states': states, 'checks': rd('checks', rows)}
+    with open(os.path.join(HERE, 'page.html'), encoding='utf-8') as f:
+        page = f.read()
+    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    with open(os.path.join(views, 'history.html'), 'w', encoding='utf-8') as f:
+        f.write(page.replace('/*DATA*/null', blob))
+    md = [f'# History (generated from modules/history/rows; change the rows, not this file)', '',
+          f'{len(ideas)} register records shown ({", ".join(f"{v} {k}" for k, v in sorted(states.items()))}), '
+          f'{held} held by the public-safety screen. {len(origins)} origin rows derived from asks, pull requests, '
+          'the process log, decision forks and terrain.', '',
+          '## Idea to action (speed beside rigor)', '',
+          f"{s['asks']} asks; {s['with_pr']} reached a pull request, median **{s['median_h_first_pr']} h** from ask to "
+          f"first PR; {s['with_merge']} merged, median **{s['median_h_first_merge']} h** to first merge. Beside that: "
+          f"{s['with_rigor']} of {s['asks']} asks cite rigor evidence in their PRs (median {s['median_tests']} tests or checks "
+          f"where cited; {s['with_breaks']} name deliberate breaks caught), as cited in PR bodies, not re-run here. "
+          f"{s['decisions']} decision forks are tied to these PRs.",
+          '', '| Ask | Asked (UTC) | h to first PR | h to merge | PRs (merged) | Forks | Rigor cited |', '|---|---|---|---|---|---|---|']
+    for a in sorted(acts, key=lambda a: a['asked_at']):
+        md.append(f"| {a['title']} | {a['asked_at'][:16].replace('T', ' ')} | {a['hours_to_first_pr']} | "
+                  f"{a['hours_to_first_merge']} | {a['prs']} ({a['merged']}) | {a['fork_decisions']} | {a['rigor']} |")
+    md += ['', '## How to read the register', '']
+    md += [f"- **{g['key']}.** {g['text']}" for g in rd('guide', rows)]
+    with open(os.path.join(views, 'HISTORY.md'), 'w', encoding='utf-8') as f:
+        f.write('\n'.join(md) + '\n')
+    print(f'{len(ideas)} ideas, {len(acts)} asks, {len(origins)} origin rows -> views/')
+
+
+def main(argv):
+    if not argv:
+        print(__doc__)
+        return 0
+    cmd, args = argv[0], argv[1:]
+
+    def opt(name, default=None):
+        if name in args:
+            return args[args.index(name) + 1]
+        return default
+    try:
+        if cmd == 'import':
+            import_register(args[0], private=opt('--private'))
+        elif cmd == 'asks':
+            import_asks(args[0])
+        elif cmd == 'fetch':
+            fetch()
+        elif cmd == 'check':
+            add_check(args[0], opt('--by'), opt('--family'), opt('--verdict'), opt('--note', ''))
+        elif cmd == 'approve':
+            approve(args[0], opt('--by'), opt('--receipt', ''))
+        elif cmd == 'correct':
+            correct(args[0], opt('--by'), opt('--source', ''), opt('--date', ''), opt('--claim', ''),
+                    opt('--changes', ''), attr=opt('--attr'), to=opt('--to'))
+        elif cmd == 'build':
+            build()
+        elif cmd == 'append-only':
+            with open(args[0], newline='', encoding='utf-8') as f:
+                base = list(csv.DictReader(f))
+            bad = [b for b in run_checks(base_log=base) if b[0] == 'H1']
+            for b in bad:
+                print(f'{b[0]}: {b[1]}', file=sys.stderr)
+            return 1 if bad else 0
+        else:
+            print(__doc__)
+            return 2
+    except Refused as e:
+        print(f'Refused: {e}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

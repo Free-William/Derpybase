@@ -47,7 +47,7 @@ Measured 2026-12-12, each style at all three sizes:
 | Pasta | 43 | at 1280×800 the chart has 35%; the field list has 65 to 69% below 1920 wide |
 | Bonkers | 42 | at 1280×800 chart 35% and drop zones 22%; field list 65 to 69% below 1920 wide |
 | Cockpit | 41 | field list 65 to 66% below 1920 wide; at 1280×800 the chart is not fully in view after a drag from the list's end; at 1440×900 a mark's hover values and a reorder drag did not work with both side lists open |
-| Tinkerer | 41 | chart 31 to 35% and drop zones 21 to 29% at every size; field list 65 to 66% below 1920 wide |
+| Tinkerer | 41 | drop zones 21 to 29% at every size; chart 31 to 35% and field list 65 to 66% below 1920 wide; at 1280×800 the chart is not fully in view after a drag from the list's end |
 
 The field-list shortfall appears in exactly the styles that have a room (`rig`): the room's extra row takes the height.
 Not tried with people.

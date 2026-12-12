@@ -54,3 +54,15 @@
 .ctxmenu.fm-strip.fm-in{animation:fm-slide .13s ease-out both}
 @keyframes fm-slide{from{opacity:0;transform:translateY(-5px)}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ctxmenu.fm-in,.ctxmenu.fm-in *{animation:none!important}.ctxmenu.fm-radial button[data-fm-slot]{transition:none}.ctxmenu .fm-nope{animation:none}}
+/* ---- tiles: big squares with the icon on top, four to a row */
+.ctxmenu.fm-tiles{display:grid;grid-template-columns:repeat(4,92px);gap:6px;padding:8px;border-radius:14px;max-width:none;width:auto}
+.ctxmenu.fm-tiles[hidden]{display:none}
+.ctxmenu.fm-tiles .ch{grid-column:1/-1;border:0;margin:0;padding:2px 4px 4px}
+.ctxmenu.fm-tiles .sep,.ctxmenu.fm-tiles .why{display:none}
+.ctxmenu.fm-tiles .fm-lean{grid-column:1/-1}
+.ctxmenu.fm-tiles button[role^="menuitem"]{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:92px;min-height:84px;padding:10px 6px 8px;border:1px solid var(--line,#d8d8e2);border-radius:10px;white-space:normal;text-align:center;font-size:11.5px;line-height:1.2;transition:transform .1s cubic-bezier(.2,.9,.3,1.3),border-color .1s}
+.ctxmenu.fm-tiles button[role^="menuitem"] .ic{font-size:22px;width:auto;height:26px;margin:0}
+.ctxmenu.fm-tiles button[role^="menuitem"] .kb{display:none}
+.ctxmenu.fm-tiles button[role^="menuitem"]:is(:hover,:focus){border-color:var(--accent,#4b3fd1);transform:scale(1.05);box-shadow:0 6px 16px rgba(20,20,40,.2);outline:2px solid var(--accent,#4b3fd1);outline-offset:1px}
+.ctxmenu.fm-tiles.fm-in{animation:fm-drop .14s ease-out both}
+@media (prefers-reduced-motion:reduce){.ctxmenu.fm-tiles button{transition:none}}

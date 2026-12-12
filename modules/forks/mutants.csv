@@ -1,0 +1,76 @@
+file,old,new,why
+forks.py,if not by.strip():,if False:,writer not required
+forks.py,            ts(at)\n        except ValueError as e:\n            raise Refused(str(e)),            pass\n        except ValueError as e:\n            raise Refused(str(e)),any time accepted
+forks.py,        if not k:\n            raise Refused,        if False:\n            raise Refused,any item accepted
+forks.py,        if not rule:\n,        if not rule and False:\n,unknown attr accepted
+forks.py,"if value == """" or value != value.strip()",if value != value.strip(),empty value accepted
+forks.py,or value != value.strip() or,or,untrimmed accepted
+forks.py,"elif allowed and value not in allowed.split(""|""):",elif False:,value list ignored
+forks.py,if not math.isfinite(x) or x < 0:,if not math.isfinite(x):,negative minutes
+forks.py,"if value.startswith(""-"") and rule[""many""] != ""yes"":",if False:,removal on single
+forks.py,"            if did not in state[""decisions""]:\n                raise Refused(""%s: open","            if False:\n                raise Refused(""%s: open",options before open
+forks.py,"if k == ""decision"" and attr != ""ask"":",if False:,first row not ask
+forks.py,"if value not in state[""decisions""][did][""options""]:",if False:,pick any option
+forks.py,"if not m or m.group(1) not in state[""decisions""]:",if False:,incident any fork
+forks.py,"        trial.append(r)\n        state = fold(trial, many)",        pass,gate sees no batch
+forks.py,        if attr in many:\n,        if False:\n,multi becomes single
+forks.py,if value[1:] in vals:\n                    vals.remove(value[1:]),if False:\n                    pass,removal ignored
+forks.py,"if t.get(""stakes"", ""reversible"") in stakes and len(t[""options""]) < n]","if t.get(""stakes"", ""reversible"") in stakes and len(t[""options""]) < n - 1]",K1 off by one
+forks.py,"if t.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]","if n_explored(depths, t) < n]",stakes filter off
+forks.py,"return depths.get(o.get(""depth"", ""named""), {}).get(""counts_as_explored"") == ""yes""",return True,explored ignores rows
+forks.py,"if not d.get(""why"") or d[""_last""][""why""] < d[""_last""][""chose""]:",if False:,K3 off
+forks.py,"if o.get(""verdict"") == ""saved"" and not o.get(""revisit_if""):",if False:,K4 off
+forks.py,"and not o.get(""evidence""):",and False:,K5 off
+forks.py,"if o[""added_i""] > first_choice:","if o[""added_i""] < first_choice:",K6 wrong way
+forks.py,"                    if not ps:\n                        flag(item, ""chose %s with no human pick first"" % then[""chose""])","                    if False:\n                        flag(item, ""chose %s with no human pick first"" % then[""chose""])",K7 off
+forks.py,"if base.get(""stakes"", ""reversible"") in stakes and n_explored(depths, base) < n:",if False:,K8 off
+forks.py,"if (at - d[""opened""]).total_seconds() > n * 3600:",if False:,K9 off
+forks.py,if d.get(a) and d[a] not in opts:,if False:,K10 off
+forks.py,"n = int(c[""n""]) if c[""n""] else 0",n = 2,threshold hard-coded
+forks.py,"""swap"": bool(agent) and agent != then[""human_pick""]","""swap"": bool(agent)",swap counts agreement
+forks.py,"prior = upto(log, i, strict=True, many=many)[""decisions""][d[""id""]]","prior = fold(log, many)[""decisions""][d[""id""]]",ready ignores timing
+forks.py,"and d.get(""status"") != ""closed""]",],closed still waiting
+forks.py,".replace(""</"", ""<\\\\/"")",,page unescaped
+forks.py,"(""; "".join(r.get(h, [])) if isinstance(r.get(h), list) else r.get(h, """"))","r.get(h, """")",wide drops lists
+forks.py,"or (getattr(args, ""strict"", False) and f[""severity""] == ""warn"")",,check exit ignores strict
+forks.py,if not math.isfinite(x) or x < 0:,if x < 0:,NaN minutes
+forks.py,"""%Y-%m-%dT%H:%M:%SZ"" if s.count("":"") == 2 else ""%Y-%m-%dT%H:%MZ"")","""%Y-%m-%dT%H:%M:%SZ"" if False else ""%Y-%m-%dT%H:%MZ"")",seconds dropped
+forks.py,"raise ValueError(""time %r is not a real UTC date and time"" % s)","return dt.datetime(2000, 1, 1)",bad dates crash
+forks.py,    check_log(log)\n    trial = list(log),    trial = list(log),log rows unchecked
+forks.py,"for ci, t in (at_each or [(None, d)])","for ci, t in [(None, d)]",K1 uses today
+forks.py,"then = snap(ci)[""decisions""][d[""id""]]",then = d,K7 uses today
+forks.py,"then = snap(li)[""decisions""].get(m.group(1)) if m else None","then = fold(log, many)[""decisions""].get(m.group(1)) if m else None",K8 uses today
+forks.py,"return fold(log[:i] if strict else log[:i + 1], many)","return fold(log[:i + 1], many)",ties count as before
+forks.py,"if explored(depths, o) and not o.get(""evidence""):","if explored(depths, o) and o.get(""verdict"") in (""saved"", ""chosen"", ""data"") and not o.get(""evidence""):",K5 back to verdicts
+forks.py,"if then.get(""origin"") == ""reconstructed"":\n        ready = None",if False:\n        ready = None,reconstructed known
+forks.py,"""swap_rate"": round(len(swaps) / len(compared), 2) if compared else None","""swap_rate"": round(len(swaps) / len(picked), 2) if picked else None",rate counts uncompared
+forks.py,"        if c[""id""] in ids:\n",        if False:\n,duplicate checks pass
+forks.py,"        if c[""kind""] not in KINDS:\n",        if False:\n,unknown kinds pass
+forks.py,"        if (r[""on""], r[""attr""]) in attrs:\n",        if False:\n,duplicate attrs pass
+forks.py,"return {a for (on, a), r in attrs.items() if r[""many""] == ""yes""}","return {""where"", ""evidence""}",many hard-coded
+forks.py,"    return fold(log[:i] if strict else log[:i + 1], many)","    t = ts(log[i][""at""])\n    return fold([r for r in log if (ts(r[""at""]) < t if strict else ts(r[""at""]) <= t)], many)",history by time
+forks.py,"if o[""added_i""] > first_choice:","if o[""added""] > ts(log[first_choice][""at""]):",K6 by time
+forks.py,"if t.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]","if d.get(""stakes"", ""reversible"") in stakes and n_explored(depths, t) < n]",stakes from today
+forks.py,"for ci in d.get(""_all"", {}).get(""chose"", []):","for ci in d.get(""_all"", {}).get(""chose"", [])[-1:]:",K7 only latest choice
+forks.py,"                    if then.get(""stakes"", ""reversible"") not in stakes:\n                        continue","                    if d.get(""stakes"", ""reversible"") not in stakes:\n                        continue",K7 stakes from today
+forks.py,"elif ps[""strength""] < n or not ps[""verifiable""]:",elif False:,K7 any receipt
+forks.py,"elif ps[""strength""] < n or not ps[""verifiable""]:","elif ps[""strength""] < n:",K7 unverified ok
+forks.py,"elif then[""human_pick""] != then[""chose""]:",elif False:,K7 pick mismatch ok
+forks.py,"for li in inc.get(""_all"", {}).get(""decision"", []):","for li in inc.get(""_all"", {}).get(""decision"", [])[-1:]:",K8 only last link
+forks.py,"if base.get(""stakes"", ""reversible"") in stakes and n_explored(depths, base) < n:","if decisions[then[""id""]].get(""stakes"", ""reversible"") in stakes and n_explored(depths, base) < n:",K8 stakes from today
+forks.py,"base = snap(fc)[""decisions""][then[""id""]] if fc is not None else then",base = then,K8 ignores choice
+forks.py,"if then.get(""origin"") == ""reconstructed"":","if d.get(""origin"") == ""reconstructed"":",origin from today
+forks.py,"if not d.get(""picked_by"") or not d.get(""pick_receipt""):",if False:,pick needs no receipt
+forks.py,"if people.get(value, {}).get(""kind"") != ""human"":",if False:,anyone picks
+forks.py,"if value.split("":"", 1)[0] not in receipts or "":"" not in value","if "":"" not in value",any receipt kind
+forks.py,"return {""strength"": int(r.get(""strength"", 0) or 0)","return {""strength"": 9",receipt strength ignored
+forks.py,"at_each = [(ci, snap(ci)[""decisions""][d[""id""]]) for ci in d.get(""_all"", {}).get(""chose"", [])]","at_each = [(ci, snap(ci)[""decisions""][d[""id""]]) for ci in d.get(""_all"", {}).get(""chose"", [])[:1]]",K2 only first choice
+forks.py,"fc = then.get(""_last"", {}).get(""chose"")","fc = then.get(""_first"", {}).get(""chose"")",K8 first choice
+forks.py,        if [a.get(h) for h in LOG_HEAD] != [b.get(h) for h in LOG_HEAD]:\n,        if False:\n,reorder allowed
+forks.py,    if len(new_log) < len(old_log):\n,    if False:\n,lost rows allowed
+forks.py,"csv.writer(f, lineterminator=""\\n"").writerows([[r.get(h, """") for h in LOG_HEAD] for r in log[:n]])","csv.writer(f, lineterminator=""\\n"").writerows(sorted([[r.get(h, """") for h in LOG_HEAD] for r in log[:n]]))",seal digest ignores order
+forks.py,"        if prefix_digest(log, k) != s[""sha256""]:\n",        if False:\n,seals unchecked
+forks.py,        if k < last:\n,        if False:\n,seals may shrink
+forks.py,        if k > len(log):\n,        if False:\n,seal past the log
+forks.py,"    check_seals(log, load_seals(rows))\n    gate(new_rows",    gate(new_rows,append skips seals
+forks.py,                if seals[:len(old)] != old:\n,                if False:\n,base seals ignored

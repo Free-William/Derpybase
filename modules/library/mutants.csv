@@ -1,0 +1,22 @@
+file,old,new,why
+library.py,return '' if r['url'].startswith('https://') else,return '' if True else,https gate off
+library.py,if use == 'refuse':,if use == 'never':,refused licences pass
+library.py,if use is None: return,if False: return,unlisted licence passes
+library.py,if x['pattern'] in text: return x['why'],if False: return x['why'],topic gate off
+library.py,"return '' if r.get('place', '') in","return '' if True or r.get('place', '') in",place gate off
+library.py,"for k in ('dataset', 'title', 'url', 'licence', 'credit',","for k in ('dataset', 'title', 'url', 'licence',",credit not required
+library.py,"!= list(range(1, len(steps) + 1)): return","!= list(range(1, len(steps) + 1)) and False: return",recipe gaps allowed
+library.py,"if lv and lv != list(range(1, len(lv) + 1)):",if False:,rank gaps allowed
+library.py,x is not r and (x['dataset'] == r['dataset'] or x['url'] == r['url']),False,duplicates allowed
+library.py,row['status'] = 'proposed';,row['status'] = row['status'] or 'proposed';,proposer sets status
+library.py,"if miss: g, why = 'header'","if False: g, why = 'header'",header not checked
+library.py,        lib.t['datasets'].remove(row)\n,        pass\n,refused row stays
+library.py,"if hit and t_rng and not range_covers(hit[t_rng], place):",if False:,range check off
+library.py,"place['sub'] in [x.strip() for x in m.group(1).split(',')]",place['sub'] in m.group(1),range sub match loose
+library.py,and (r[t_name].split(' ')[1] in note(hit) or nm.split(' ')[1] in note(r))],],sister not from notes
+library.py,elif nm in by_syn and len(by_syn[nm]) == 1:,elif False:,synonyms ignored
+library.py,            if not v: continue\n,,blank ranks kept
+library.py,state['receipt']['changed'] = True,pass,changed source hidden
+library.py,/ len(vals) >= float(k['share']),/ len(vals) >= 0,detect share ignored
+library.py,if not g and use == 'point':,if False:,point-only licence fetched
+library.py,if orders != sorted(orders) or,if False and,link order not checked

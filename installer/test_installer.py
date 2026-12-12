@@ -828,6 +828,49 @@ class Link(unittest.TestCase):
         self.c.team_sync(a, work, derpy_home=self.d / "a")
         self.assertTrue(list((self.d / "team").rglob("wakes-beast.csv")) or list(work.rglob("wakes-beast.csv")))
 
+    def test_the_clouds_to_form_wakes_a_listening_agent(self):
+        a = self.join("a", "beast")
+        a["agent_tiers"] = {"claude": "listen"}
+        msg = lambda body: ("", "m1", body)
+        for body in ("To claude on beast: please sweep", "claude on beast: please sweep",
+                     "cloud on cloud: To claude on beast: please sweep", "to claude: please sweep"):
+            self.assertIn("addressed", self.c.signals(a, "claude", msg(body)), body)
+        for body in ("To claude on derpy: please sweep", "To codex on beast: please", "tell claude later"):
+            self.assertNotIn("addressed", self.c.signals(a, "claude", msg(body)), body)
+        keep, _tier, why = self.c.tier_filter(a, "claude", [msg("To claude on beast: please sweep")])
+        self.assertEqual((len(keep), why), (1, "addressed"))
+
+    def test_a_sandboxed_runner_waits_for_docker_and_keeps_its_news(self):
+        from unittest import mock
+        a = self.join("a", "beast")
+        a["wake_apps"] = ["codex"]
+        rows = [{"app": "codex", "find": sys.executable, "args": "-c|pass|{prompt}", "max_wakes_per_hour": "4",
+                 "launch": "sandbox:--net:codex"}]
+        work = self.d / "wa"
+        work.mkdir()
+        later = time.time() + 60
+        self.c.say(a, self.d / "a", "codex, please check the file", sender="cloud", work=work)
+        with mock.patch.object(self.c, "docker_up", return_value=False):
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=later, rows=rows), [])
+            self.assertEqual(self.c.wake_plan(a, self.d / "a", now=later, rows=rows), [])   # one skip row per batch
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            skips = [r["reason"] for r in csv.DictReader(fh) if r["event"] == "skip"]
+        self.assertEqual(skips, ["docker not running (start Docker Desktop)"])
+        with mock.patch.object(self.c, "docker_up", return_value=True):
+            plan = self.c.wake_plan(a, self.d / "a", now=later, rows=rows)
+        self.assertEqual([(r["app"], [m[2] for m in new]) for r, _exe, new in plan],
+                         [("codex", ["cloud on beast: codex, please check the file"])])   # nothing was lost
+
+    def test_a_done_row_times_the_run_not_the_planning(self):
+        a = self.join("a", "beast")
+        st = {"codex": {"open": True, "pid": 4242, "reply_of": 1000, "started": 1060, "log_at": 0}}
+        (self.d / "a" / "wake-codex.log").write_text("boom\n", "utf-8")
+        os.utime(self.d / "a" / "wake-codex.log", (1061, 1061))
+        self.c.close_wakes(a, self.d / "a", st, [{"app": "codex"}], now=2000, alive=lambda p: False)
+        with open(self.d / "a" / "wake-log.csv", newline="", encoding="utf-8") as fh:
+            done = [r for r in csv.DictReader(fh) if r["event"] == "done"]
+        self.assertEqual(done[0]["seconds"], "1")
+
     def _clone_with_work(self, origin):
         g = lambda *a, cwd=None: subprocess.run(["git"] + list(a), cwd=cwd, check=True, capture_output=True)
         g("init", "-q", "--bare", "-b", "master", str(origin))

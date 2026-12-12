@@ -56,8 +56,6 @@ From the Postgres run: **24 native, 36 presentation fallback, 2 left out** in Ta
 
 `blend.py publish ... --several-facts` writes **one** data source with every fact table (claims, member months, held chains) related through the dimensions they share. Tableau aggregates each measure on its own table at the viz's grain before they meet, so **PMPM travels** as `(SUM([paid_amt])) / (SUM([mm_any]))`, written inline because a multi-fact data source can't publish a calculation that refers to another. The hand-off workbook gets a PMPM sheet. A table no approved relationship links to a fact stays out and is named in the receipt, as in the split. Postgres says BB 126.23, EC 390.61, HW 370.24. Only paid month is left out.
 
-![T1c: one data source, PMPM in the data pane, the database's numbers beside it](../../docs/images/bi-blend-several-facts.png)
-
 - **Fields one fact can't reach:** in a multi-fact data source, a fact repeats its total on every row of a field it has no relationship to, and a filter there doesn't reach it either (Tableau's docs). Member months have no provider; claims have no member-month plan or age band. So a measure that reads two facts gets a caveat naming the only tables it can be split by (here Calendar, Member, Payer), and the receipt lists every other table as a fallback for it.
 - **Older Tableau:** before 2024.2.1 Desktop can't open a multi-fact data source. Leave the flag off and you get the split.
 - **Not seen in Desktop yet:** whether Desktop needs a feature flag in the file's change manifest for multi-fact models. The schema leaves that list open. That's the first question in the T1c kit.

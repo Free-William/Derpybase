@@ -2,7 +2,8 @@
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
 // Record the clip for the README and the site: a person doing the whole loop, Tableau then Power BI, at 1280x760.
-//   node record_clip.js OUT DEST_DIR      -> DEST_DIR/bi-your-layer.webm (record_clip.sh turns it into .mp4 and .gif)
+// Each tool opens on its own layer as the team built it, then becomes ours on one press, before enriching and saving.
+//   node record_clip.js OUT DEST_DIR      -> DEST_DIR/bi-your-layer.webm and bi-your-layer.marks.json (where each part starts)
 const fs = require('fs'), path = require('path');
 const {chromium} = require('playwright');
 const OUT = path.resolve(process.argv[2] || 'out'), DEST = path.resolve(process.argv[3] || OUT);
@@ -38,42 +39,61 @@ const OUT = path.resolve(process.argv[2] || 'out'), DEST = path.resolve(process.
     const filled = await page.locator(to_ + '.full').count();
     if (!filled) throw new Error('clip: ' + from + ' did not land in ' + to_);
   }
-  await pause(1200);
+  const t0 = Date.now(), marks = {};
+  const mark = k => { marks[k] = ((Date.now() - t0) / 1000).toFixed(1); };
+  async function theirsThenOurs(tool, hold) {
+    // their layer as their tool shows it, what a field carries there and in ours, then one press: ours
+    await page.evaluate(() => document.getElementById('become').scrollIntoView({behavior: 'smooth', block: 'start'})); await pause(1100);
+    mark(tool + '-theirs');
+    await glide('#bc-pane .ff.bad >> nth=0', {wait: 700});
+    await glide('#bc-pane .ff.bad >> nth=3', {wait: 700});
+    await glide('#bc-right .bc-cmp tbody tr >> nth=0', {wait: 600});
+    await glide('#bc-right .bc-cmp tbody tr >> nth=5', {wait: hold});
+    mark(tool + '-ours');
+    await click('#go-ours', 3000);
+    await glide('#bc-fields .br >> nth=0', {wait: 700});
+    await glide('#bc-right .bc-graph', {wait: 900});
+    await page.evaluate(() => document.getElementById('bc-fields').scrollBy({top: 420, behavior: 'smooth'})); await pause(1500);
+    await glide('#bc-fields .br >> nth=8', {wait: 900});
+    mark(tool + '-ours-done');
+  }
+  await pause(1000);
   // Tableau
-  await click('#go-import', 2600);
-  await to('s2'); await pause(500);
-  await glide('#pane-before .ff >> nth=1', {wait: 900});
-  await glide('#map .tn >> nth=2', {wait: 600});
+  await click('#go-import', 3800);   // the read log runs, then the page moves to step 2 by itself
+  await theirsThenOurs('tableau', 1200);
+  await to('s2'); await pause(1400);
   await to('s3');
-  await click('#takes .take[data-o="ours"]', 900);
   await click('#takes .take[data-o="rule"]', 700);
   await click('#takes .take[data-o="llm"]', 900);
-  await to('s2'); await pause(1400);
+  await to('s2'); await pause(900);
   const f = '#pane-after .ff[data-s="field:svc_month"]';
   await glide(f); await page.locator(f).click({button: 'right'}); await pause(700);
   await click('#ctx button:has-text("Rename")', 300);
-  await page.keyboard.press('Control+A'); await page.keyboard.type('Month of service', {delay: 60}); await page.keyboard.press('Enter'); await pause(1200);
+  await page.keyboard.press('Control+A'); await page.keyboard.type('Month of service', {delay: 60}); await page.keyboard.press('Enter'); await pause(1100);
   await to('s4');
   await drag('#tiles .tile[data-t="t_payer"]', '#canvas .slot[data-i="0"]');
   await drag('#tiles .tile[data-t="t_month"]', '#canvas .slot[data-i="1"]');
   await drag('#tiles .tile[data-t="t_setting"]', '#canvas .slot[data-i="2"]');
-  await pause(1400);
+  await pause(1200);
   await to('s5'); await pause(600);
   await click('#saves .fl button[data-k="twbx"]', 1600);
+  mark('tableau-end');
   // Power BI
   await page.evaluate(() => scrollTo({top: 0, behavior: 'smooth'})); await pause(700);
   await click('#tool-powerbi', 700);
-  await click('#go-import', 2400);
+  await click('#go-import', 3400);
+  await theirsThenOurs('powerbi', 500);
   await to('s3');
-  await click('#takes .take[data-o="ours"]', 700);
   await click('#takes .take[data-o="rule"]', 700);
-  await to('s2'); await pause(1600);
   await to('s4');
   await drag('#tiles .tile[data-t="t_payer"]', '#canvas .slot[data-i="0"]');
   await drag('#tiles .tile[data-t="t_month"]', '#canvas .slot[data-i="1"]');
   await pause(1000);
   await to('s5');
   await click('#saves .fl button[data-k="pbi-demo"]', 2200);
+  mark('end');
+  // seconds from the page opening: where to cut the README GIF (Tableau) and its thumbnail (the press)
+  fs.writeFileSync(path.join(DEST, 'bi-your-layer.marks.json'), JSON.stringify(marks, null, 1));
   const v = page.video();
   await ctx.close(); await browser.close();
   const p = await v.path();

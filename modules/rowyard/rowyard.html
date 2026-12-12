@@ -75,10 +75,12 @@ main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr)
 .tool[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .tool[aria-pressed="true"] kbd { color: inherit; border-color: currentColor; }
 
-#boardwrap { position: relative; width: max-content; max-width: 100%; }
+#boardpan { overflow: auto; max-width: 100%; }
+#boardwrap { position: relative; width: max-content; }
 #board { display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-auto-rows: var(--cell); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; gap: 0;
   background-image: radial-gradient(var(--line) 1px, transparent 1.5px); background-size: var(--cell) var(--cell); background-position: calc(6px + var(--cell) / 2) calc(6px + var(--cell) / 2); }
-#board.painting { touch-action: none; }
+#board.painting, #board.selecting .cell:not(.empty):not(.fixed) { touch-action: none; }
+.cell.multi { outline: 2px dashed currentColor; outline-offset: -3px; }
 #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cell { position: relative; border: 0; background: transparent; padding: 0; border-radius: 9px; display: grid; place-items: center; color: var(--ink); min-width: 0; }
 .cell:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
@@ -195,9 +197,17 @@ details summary { cursor: pointer; }
       <details id="hintbox"><summary>Hint</summary><p id="lhint"></p></details>
     </section>
     <div id="tools" role="toolbar" aria-label="Tools"></div>
-    <div id="boardwrap"><div id="board" role="group" aria-label="The yard"></div><canvas id="fx" aria-hidden="true"></canvas></div>
+    <div class="runbar">
+      <button class="btn" id="multi" aria-pressed="false">Multi-select</button>
+      <button class="btn" id="zoomout" aria-label="Zoom out">−</button>
+      <button class="btn" id="zoomin" aria-label="Zoom in">+</button>
+      <button class="btn" id="zoomreset" aria-label="Fit yard">Fit</button>
+    </div>
+    <div id="boardpan"><div id="boardwrap"><div id="board" role="group" aria-label="The yard"></div><canvas id="fx" aria-hidden="true"></canvas></div></div>
     <div class="runbar">
       <button class="btn primary" id="run">Run the delivery</button>
+      <button class="btn" id="pause" disabled>Pause</button>
+      <button class="btn" id="step">Step</button>
       <button class="btn" id="next" hidden>Next level</button>
       <button class="btn" id="undo">Undo</button>
       <button class="btn" id="redo">Redo</button>
@@ -273,10 +283,25 @@ details summary { cursor: pointer; }
   function means(M, kind, slot, word) { const list = (M.verbs[kind] || {})[slot] || []; const hit = list.find(w => w.word === word) || list[0]; return hit ? hit.means : ''; }
 
   // ---- the player's build is an edit log; the layout is what the log folds to (so undo, replay and export are free)
+  // The entire translation is one edit row, so a collision or undo cannot split the group.
+  function moveTiles(level, tiles, fixed, sources, dx, dy) {
+    if (!sources.length || !Number.isInteger(dx) || !Number.isInteger(dy) || (!dx && !dy)) return false;
+    const selected = new Set(sources);
+    if (selected.size !== sources.length || sources.some(k => !Object.hasOwn(tiles, k))) return false;
+    const moved = sources.map(k => ({...tiles[k], x: tiles[k].x + dx, y: tiles[k].y + dy}));
+    for (const t of moved) {
+      const k = key(t.x, t.y);
+      if (t.x < 0 || t.y < 0 || t.x >= level.w || t.y >= level.h || fixed[k] || (tiles[k] && !selected.has(k))) return false;
+    }
+    sources.forEach(k => delete tiles[k]);
+    moved.forEach(t => { tiles[key(t.x, t.y)] = t; });
+    return true;
+  }
   function fold(level, log) {
     const tiles = {}, fixedSet = {}, defs = []; const fixed = {}; level.fixed.forEach(t => { fixed[key(t.x, t.y)] = t; });
     for (const e of log) { const k = key(+e.x, +e.y), inside = +e.x >= 0 && +e.y >= 0 && +e.x < level.w && +e.y < level.h;
       if (e.act === 'place') { if (inside && !fixed[k] && level.tools.indexOf(e.kind) >= 0 && DIRS[e.dir]) tiles[k] = {x: +e.x, y: +e.y, kind: e.kind, dir: e.dir, set: {}}; }
+      else if (e.act === 'move') moveTiles(level, tiles, fixed, String(e.key || '').split(';'), +e.x, +e.y);
       else if (e.act === 'remove') delete tiles[k];
       else if (e.act === 'turn') { if (tiles[k] && DIRS[e.dir]) tiles[k].dir = e.dir; }
       else if (e.act === 'set') { if (tiles[k]) tiles[k].set[e.key] = e.value; else if (fixed[k]) (fixedSet[k] = fixedSet[k] || {})[e.key] = e.value; }
@@ -365,7 +390,7 @@ details summary { cursor: pointer; }
     return set;
   }
 
-  return {DIRS, TURN, OPP, key, parseCSV, toCSV, model, means, fold, tileMap, dictOf, evaluate, judge, wanted, runAll, propose, canon};
+  return {DIRS, TURN, OPP, key, parseCSV, toCSV, model, means, fold, moveTiles, tileMap, dictOf, evaluate, judge, wanted, runAll, propose, canon};
 });
 
 </script>
@@ -407,9 +432,11 @@ window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First deliver
   const state = () => C.fold(S.level, S.log);
   const tileAt = (x, y) => C.tileMap(S.level, state())[C.key(x, y)];
   let live = null; // the yard worked out quietly after every edit: feeds the sentence pickers and the in/out ledger
-  function push(e, quiet) { S.log.push(e); S.redo = []; changed(quiet); }
+  const group = new Set();
+  let multi = false, zoom = 1, playback = null, startPaused = false;
+  function push(e, quiet) { if (S.busy) return; S.log.push(e); S.redo = []; changed(quiet); }
   function changed(keepResult) { if (!keepResult) { S.result = null; S.proposal = null; } for (const k in cells) cells[k].classList.remove('lit'); live = C.runAll(M, S.level, state()); save(); render(); }
-  function openLevel(L) { S.level = L; S.log = (saved.logs[L.id] || []).slice(); S.redo = []; S.sel = null; S.dir = 'E'; S.tool = L.tools.length === 1 ? L.tools[0] : 'select'; S.result = null; S.d = 1; S.proposal = null;
+  function openLevel(L) { if (S.busy) return; group.clear(); multi = false; S.level = L; S.log = (saved.logs[L.id] || []).slice(); S.redo = []; S.sel = null; S.dir = 'E'; S.tool = L.tools.length === 1 ? L.tools[0] : 'select'; S.result = null; S.d = 1; S.proposal = null;
     buildBoard(); changed(); say(''); }
 
   // ---- board
@@ -417,7 +444,8 @@ window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First deliver
   function buildBoard() { const b = $('board'); b.textContent = ''; b.style.setProperty('--w', S.level.w); for (const k in cells) delete cells[k];
     for (let y = 0; y < S.level.h; y++) for (let x = 0; x < S.level.w; x++) { const c = el('button', 'cell'); c.type = 'button'; c.dataset.x = x; c.dataset.y = y; c.tabIndex = x === 0 && y === 0 ? 0 : -1; cells[C.key(x, y)] = c; b.appendChild(c); }
     size(); }
-  function size() { const wrap = $('boardwrap').parentElement, avail = wrap.clientWidth - 14; const cell = Math.max(34, Math.min(64, Math.floor(avail / S.level.w)));
+  function size() { const avail = $('boardpan').clientWidth - 14; const fit = Math.max(34, Math.min(64, Math.floor(avail / S.level.w)));
+    const cell = Math.round(fit * zoom);
     document.documentElement.style.setProperty('--cell', cell + 'px'); const cv = $('fx'), r = $('board').getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
   function glyphOf(t) { const m = M.machines[t.kind]; return m ? m.glyph : '?'; }
   function drawCell(k, t, d) { const c = cells[k], x = +c.dataset.x, y = +c.dataset.y; const keep = ['pop', 'pulse', 'shake', 'winflash', 'lit'].filter(n => c.classList.contains(n));
@@ -434,9 +462,11 @@ window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First deliver
       const I = d && d.res.info[k]; if (d && d.res.unset.indexOf(k) >= 0) c.classList.add('unset');
       if (I && S.result && t.kind !== 'belt' && t.kind !== 'dock') { const nin = I.main.length, nout = I.out.length; if (t.kind === 'store' || nin !== nout || I.side.length) { const bd = el('span', 'badge' + (nout > nin ? ' made' : nout < nin ? ' less' : ''), t.kind === 'store' ? String(nin) : nin + '›' + nout); c.appendChild(bd); } }
       c.setAttribute('aria-label', where + m.title.toLowerCase() + (t.name ? ' ' + t.name : '') + (t.kind === 'store' ? '' : ', sending ' + DIRNAME[t.dir]) + (t.fixed ? ', fixed' : '')); }
-    if (S.sel && S.sel.x === x && S.sel.y === y) c.classList.add('sel'); }
+    if (S.sel && S.sel.x === x && S.sel.y === y) c.classList.add('sel');
+    if (group.has(k)) c.classList.add('multi');
+    c.setAttribute('aria-pressed', String(group.has(k) || !!(S.sel && S.sel.x === x && S.sel.y === y))); }
   function shownDelivery() { const src = S.result || live; return src && (src.deliveries[S.d - 1] || src.deliveries[0]); }
-  function renderBoard() { const map = C.tileMap(S.level, state()), d = shownDelivery(); for (const k in cells) drawCell(k, map[k], d); $('board').classList.toggle('painting', S.tool === 'belt'); }
+  function renderBoard() { const map = C.tileMap(S.level, state()), d = shownDelivery(); for (const k in cells) drawCell(k, map[k], d); $('board').classList.toggle('painting', S.tool === 'belt'); $('board').classList.toggle('selecting', S.tool === 'select'); }
 
   // ---- tools
   function renderTools() { const bar = $('tools'); bar.textContent = ''; const list = ['select'].concat(S.level.tools, ['erase']);
@@ -450,25 +480,70 @@ window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First deliver
   function removeAt(x, y) { const t = tileAt(x, y); if (!t) return; if (t.fixed) { bump(x, y, 'shake'); say('The ' + M.machines[t.kind].title.toLowerCase() + ' is part of the yard and stays where it is.', 'bad'); return; }
     push({act: 'remove', x, y}); if (S.sel && S.sel.x === x && S.sel.y === y) S.sel = null; SND.remove(); render(); }
   function bump(x, y, cls) { const c = cells[C.key(x, y)]; if (!c || calm) return; c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 900); }
-  function act(x, y) { const t = tileAt(x, y);
+  function move(x, y, dx, dy) {
+    if (S.busy || (!dx && !dy)) return;
+    const k = C.key(x, y), folded = state();
+    const sources = group.has(k) ? [...group] : [k];
+    const fixed = Object.fromEntries(S.level.fixed.map(t => [C.key(t.x, t.y), t]));
+    if (!C.moveTiles(S.level, folded.tiles, fixed, sources, dx, dy)) {
+      say('Move blocked by the edge of the yard or an occupied square.', 'bad');
+      return;
+    }
+    group.clear();
+    if (sources.length > 1) for (const source of sources) {
+      const [sx, sy] = source.split(',').map(Number);
+      group.add(C.key(sx + dx, sy + dy));
+    }
+    S.sel = {x: x + dx, y: y + dy};
+    push({act: 'move', x: dx, y: dy, key: sources.join(';')});
+    const target = cells[C.key(S.sel.x, S.sel.y)];
+    for (const c of Object.values(cells)) c.tabIndex = c === target ? 0 : -1;
+    target.focus();
+    SND.place();
+    say(sources.length === 1 ? 'Moved one tile.' : 'Moved ' + sources.length + ' tiles together.');
+  }
+  function act(x, y, extend) {
+    if (S.busy) return;
+    const t = tileAt(x, y), k = C.key(x, y);
+    if (S.tool === 'select' && (multi || extend) && t && !t.fixed) {
+      if (extend && !group.size && S.sel) {
+        const previous = tileAt(S.sel.x, S.sel.y);
+        if (previous && !previous.fixed && C.key(S.sel.x, S.sel.y) !== k) group.add(C.key(S.sel.x, S.sel.y));
+      }
+      if (group.has(k)) group.delete(k); else group.add(k);
+      S.sel = {x, y}; S.proposal = null; render();
+      say(group.size + ' selected. Drag a tile or use Alt + arrow keys to move.');
+      return;
+    }
+    group.clear();
     if (t) { if (S.tool === 'erase') return removeAt(x, y); if (S.sel && S.sel.x === x && S.sel.y === y && !t.fixed && S.tool === t.kind) return turn(x, y); S.sel = {x, y}; S.proposal = null; render(); return; }
     if (M.machines[S.tool]) return place(x, y, S.tool, S.dir); S.sel = null; render(); }
   let drag = null, longPress = null, suppressClick = false;
   const cellFrom = ev => { const e = document.elementFromPoint(ev.clientX, ev.clientY); return e && e.closest ? e.closest('.cell') : null; };
-  $('board').addEventListener('pointerdown', ev => { const c = ev.target.closest('.cell'); if (!c || ev.button === 2) return; suppressClick = false;
+  $('board').addEventListener('pointerdown', ev => { const c = ev.target.closest('.cell'); if (!c || ev.button !== 0 || S.busy) return; suppressClick = false;
+    const tile = tileAt(+c.dataset.x, +c.dataset.y);
+    if (S.tool === 'select' && tile && !tile.fixed) drag = {x: +c.dataset.x, y: +c.dataset.y, moving: true};
     if (S.tool === 'belt') drag = {x: +c.dataset.x, y: +c.dataset.y, moved: false};
     if (ev.pointerType === 'touch') { clearTimeout(longPress); longPress = setTimeout(() => { suppressClick = true; drag = null; openMenu(+c.dataset.x, +c.dataset.y); }, 550); } });
-  window.addEventListener('pointermove', ev => { if (!drag) return; const c = cellFrom(ev); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y, dx = x - drag.x, dy = y - drag.y; if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+  window.addEventListener('pointermove', ev => { if (!drag) return; const c = cellFrom(ev); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y, dx = x - drag.x, dy = y - drag.y;
+    if (drag.moving) { if (dx || dy) { clearTimeout(longPress); drag.moved = true; suppressClick = true; } return; }
+    if (Math.abs(dx) + Math.abs(dy) !== 1) return;
     clearTimeout(longPress); const dir = dx === 1 ? 'E' : dx === -1 ? 'W' : dy === 1 ? 'S' : 'N'; S.dir = dir; const a = tileAt(drag.x, drag.y), b = tileAt(x, y);
     if (!a) push({act: 'place', x: drag.x, y: drag.y, kind: 'belt', dir}); else if (a.kind === 'belt' && a.dir !== dir) push({act: 'turn', x: drag.x, y: drag.y, dir});
     if (!b) { push({act: 'place', x, y, kind: 'belt', dir}); bump(x, y, 'pop'); SND.place(); }
     drag = {x, y, moved: true}; suppressClick = true; });
-  window.addEventListener('pointerup', () => { clearTimeout(longPress); drag = null; });
+  window.addEventListener('pointerup', ev => {
+    clearTimeout(longPress);
+    const c = cellFrom(ev), origin = drag;
+    drag = null;
+    if (origin?.moving && origin.moved && c) move(origin.x, origin.y, +c.dataset.x - origin.x, +c.dataset.y - origin.y);
+  });
   window.addEventListener('pointercancel', () => { clearTimeout(longPress); drag = null; });
-  $('board').addEventListener('click', ev => { const c = ev.target.closest('.cell'); if (!c) return; if (suppressClick) { suppressClick = false; return; } act(+c.dataset.x, +c.dataset.y); });
+  $('board').addEventListener('click', ev => { const c = ev.target.closest('.cell'); if (!c) return; if (suppressClick) { suppressClick = false; return; } act(+c.dataset.x, +c.dataset.y, ev.shiftKey || ev.ctrlKey || ev.metaKey); });
   $('board').addEventListener('contextmenu', ev => { const c = ev.target.closest('.cell'); if (!c) return; ev.preventDefault(); openMenu(+c.dataset.x, +c.dataset.y); });
   $('board').addEventListener('keydown', ev => { const c = ev.target.closest('.cell'); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y; const mv = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1]}[ev.key];
-    if (mv) { const n = cells[C.key(x + mv[0], y + mv[1])]; if (n) { c.tabIndex = -1; n.tabIndex = 0; n.focus(); } ev.preventDefault(); }
+    if (mv && ev.altKey && S.tool === 'select') { move(x, y, ...mv); ev.preventDefault(); }
+    else if (mv) { const n = cells[C.key(x + mv[0], y + mv[1])]; if (n) { c.tabIndex = -1; n.tabIndex = 0; n.focus(); } ev.preventDefault(); }
     else if (ev.key === 'r' || ev.key === 'R') { turn(x, y); ev.preventDefault(); }
     else if (ev.key === 'Delete' || ev.key === 'Backspace') { removeAt(x, y); ev.preventDefault(); } });
   document.addEventListener('keydown', ev => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) return;
@@ -478,7 +553,7 @@ window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First deliver
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const list = ['select'].concat(S.level.tools, ['erase']), i = +ev.key - 1; if (ev.key.length === 1 && i >= 0 && i < list.length) { S.tool = list[i]; render(); } });
 
   // ---- right-click menu (also long-press, and the keyboard's menu key)
-  function openMenu(x, y) { const m = $('menu'), t = tileAt(x, y); m.textContent = ''; const add = (label, fn) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.onclick = () => { closeMenu(); fn(); }; m.appendChild(b); };
+  function openMenu(x, y) { if (S.busy) return; const m = $('menu'), t = tileAt(x, y); m.textContent = ''; const add = (label, fn) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.onclick = () => { closeMenu(); fn(); }; m.appendChild(b); };
     if (t) { add('Read its sentence', () => { S.sel = {x, y}; render(); $('inspector').scrollIntoView({block: 'nearest', behavior: calm ? 'auto' : 'smooth'}); });
       if (!t.fixed) { add('Turn it', () => { S.sel = {x, y}; turn(x, y); }); add('Remove it', () => removeAt(x, y)); } }
     else S.level.tools.forEach(k => add('Place a ' + M.machines[k].title.toLowerCase() + ' here', () => place(x, y, k, S.dir)));
@@ -566,31 +641,42 @@ window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First deliver
   function light(row, d) { for (const k in cells) cells[k].classList.remove('lit'); if (!row) return; const mine = id => row.src.indexOf(id) >= 0; let n = 0;
     for (const k in d.res.info) { const I = d.res.info[k]; if (I.out.concat(I.main, I.side).some(r => r.src.some(mine))) { cells[k].classList.add('lit'); n++; } } return n; }
   // ---- header, level list, run bar
-  function renderChrome() { const nav = $('levels'); nav.textContent = ''; M.levels.forEach(L => { const b = el('button', 'lv' + (L === S.level ? ' on' : '') + (saved.won[L.id] ? ' won' : '')); b.type = 'button'; b.appendChild(el('b', '', String(L.n))); b.appendChild(document.createTextNode(L.title)); if (L === S.level) b.setAttribute('aria-current', 'true'); b.onclick = () => openLevel(L); nav.appendChild(b); });
+  function renderPlayback() {
+    $('pause').disabled = !playback;
+    $('pause').textContent = playback?.paused ? 'Resume' : 'Pause';
+    $('step').disabled = S.busy && !playback;
+    $('step').textContent = playback ? 'Step' : 'Step delivery';
+  }
+  function renderChrome() {
+    renderPlayback();
+    $('multi').setAttribute('aria-pressed', String(multi));
+    $('inspector').inert = S.busy;
+    for (const id of ['multi', 'zoomout', 'zoomin', 'zoomreset']) $(id).disabled = S.busy;
+    const nav = $('levels'); nav.textContent = ''; M.levels.forEach(L => { const b = el('button', 'lv' + (L === S.level ? ' on' : '') + (saved.won[L.id] ? ' won' : '')); b.type = 'button'; b.appendChild(el('b', '', String(L.n))); b.appendChild(document.createTextNode(L.title)); if (L === S.level) b.setAttribute('aria-current', 'true'); b.onclick = () => openLevel(L); nav.appendChild(b); });
     $('ltitle').textContent = S.level.n + '. ' + S.level.title; $('lbrief').textContent = S.level.brief; $('lhint').textContent = S.level.hint;
     $('run').textContent = S.level.deliveries > 1 ? 'Run both deliveries' : 'Run the delivery'; $('run').disabled = S.busy; $('undo').disabled = !S.log.length; $('redo').disabled = !S.redo.length; $('clear').disabled = !S.log.length; $('replay').disabled = !S.log.length || S.busy;
     $('edits').textContent = S.log.length + (S.log.length === 1 ? ' edit row' : ' edit rows'); const i = M.levels.indexOf(S.level); $('next').hidden = !(S.result && S.result.won && i < M.levels.length - 1);
     $('sound').setAttribute('aria-pressed', String(soundOn)); $('sound').textContent = soundOn ? 'Sound is on' : 'Sound is off'; $('calm').setAttribute('aria-pressed', String(calm)); document.body.classList.toggle('calm', calm); }
   function render() { renderChrome(); renderTools(); renderBoard(); renderInspector(); renderPaperwork(); }
 
-  function undo() { if (!S.log.length || S.busy) return; S.redo.push(S.log.pop()); changed(); say('Undone.'); }
-  function redo() { if (!S.redo.length || S.busy) return; S.log.push(S.redo.pop()); changed(); say('Redone.'); }
+  function undo() { if (!S.log.length || S.busy) return; group.clear(); S.sel = null; S.redo.push(S.log.pop()); changed(); say('Undone.'); }
+  function redo() { if (!S.redo.length || S.busy) return; group.clear(); S.sel = null; S.log.push(S.redo.pop()); changed(); say('Redone.'); }
   $('undo').onclick = undo; $('redo').onclick = redo;
-  $('clear').onclick = () => { if (S.busy) return; const old = S.log; S.log = []; S.redo = old.slice().reverse(); S.sel = null; changed(); say('Cleared. Redo brings it back one edit at a time.'); };
+  $('clear').onclick = () => { if (S.busy) return; const old = S.log; group.clear(); S.log = []; S.redo = old.slice().reverse(); S.sel = null; changed(); say('Cleared. Redo brings it back one edit at a time.'); };
   $('replay').onclick = () => { if (S.busy || !S.log.length) return; const full = S.log, sel = S.sel; S.busy = true; S.sel = null; let i = 0; const step = () => { S.log = full.slice(0, i); live = C.runAll(M, S.level, state()); S.result = null; render(); say('Replaying edit ' + i + ' of ' + full.length + '.'); if (i < full.length) { i++; setTimeout(step, calm ? 0 : 140); } else { S.busy = false; S.sel = sel; changed(); say('Replayed ' + full.length + ' edit rows from an empty yard.'); } }; step(); };
   $('next').onclick = () => { const i = M.levels.indexOf(S.level); if (M.levels[i + 1]) openLevel(M.levels[i + 1]); $('ltitle').scrollIntoView({block: 'nearest'}); };
   $('sound').onclick = () => { soundOn = !soundOn; if (soundOn) { audio(); if (AC && AC.state === 'suspended') AC.resume(); SND.word(); } save(); renderChrome(); say(soundOn ? 'Sound is on. It stays quiet.' : 'Sound is off.'); };
   $('calm').onclick = () => { calm = !calm; save(); renderChrome(); say(calm ? 'Less motion: deliveries show their result at once.' : 'Motion is on.'); };
   $('copy').onclick = () => { const t = $('csv'); const done = () => say('Copied your build as ' + S.log.length + ' rows.'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(done, () => { t.select(); say('Select the rows and copy them.'); }); else { t.select(); say('Select the rows and copy them.'); } };
-  $('load').onclick = () => { if (S.busy) return; let rows; try { rows = C.parseCSV($('csv').value); } catch (e) { rows = null; } const ACTS = ['place', 'remove', 'turn', 'set', 'define', 'retire'];
-    if (!rows || rows.some(r => ACTS.indexOf(r.act) < 0)) { say('Those rows were not loaded: every row needs an act of place, remove, turn, set, define or retire.', 'bad'); return; } S.log = rows; S.redo = []; S.sel = null; changed(); say('Loaded ' + rows.length + ' edit rows.'); };
+  $('load').onclick = () => { if (S.busy) return; let rows; try { rows = C.parseCSV($('csv').value); } catch (e) { rows = null; } const ACTS = ['place', 'move', 'remove', 'turn', 'set', 'define', 'retire'];
+    if (!rows || rows.some(r => ACTS.indexOf(r.act) < 0)) { say('Those rows were not loaded: every row needs an act of place, move, remove, turn, set, define or retire.', 'bad'); return; } group.clear(); S.log = rows; S.redo = []; S.sel = null; changed(); say('Loaded ' + rows.length + ' edit rows.'); };
 
   // ---- running a delivery: the answer comes from Core at once; the animation only shows it
   const ctx = () => $('fx').getContext('2d');
   function centre(k) { const c = cells[k], b = $('board').getBoundingClientRect(), r = c.getBoundingClientRect(); return {x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, s: r.width}; }
   function strip(g, row, x, y, s, alpha, ring) { const attrs = Object.keys(row.v).slice(0, 4), cw = Math.max(5, Math.min(9, s * .15)), w = attrs.length * cw + 4, h = cw + 4; g.globalAlpha = alpha; g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--panel'); g.strokeStyle = ring || getComputedStyle(document.documentElement).getPropertyValue('--ink'); g.lineWidth = 1;
     g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.stroke(); attrs.forEach((a, i) => { const v = row.v[a]; if (v === '') return; g.fillStyle = swatch(a, v); g.fillRect(x - w / 2 + 2 + i * cw, y - h / 2 + 2, cw - 1, cw); }); g.globalAlpha = 1; }
-  function animate(d, done) { if (calm) return done(); const T = 430, items = [], cues = []; let maxDepth = 0; const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function animate(d, done) { if (calm && !startPaused) return done(); const T = 430, items = [], cues = []; let maxDepth = 0; const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     for (const k in d.res.info) { const I = d.res.info[k]; if (!I.out.length && !I.dropped.length && !I.held.length) continue; const c = centre(k), t0 = I.depth * T; maxDepth = Math.max(maxDepth, I.depth); const dir = C.DIRS[I.tile.dir];
       if (I.tile.kind !== 'store') { const to = I.to ? centre(I.to) : {x: c.x + dir[0] * c.s * .7, y: c.y + dir[1] * c.s * .7}; I.out.forEach((r, i) => items.push({r, a: c, b: to, t0: t0 + (i / Math.max(1, I.out.length)) * T * .6, dur: T * .85, fade: !I.to, ring: I.to ? null : css('--bad')})); }
       I.dropped.forEach((r, i) => items.push({r, a: c, b: {x: c.x, y: c.y + c.s * .75}, t0: t0 + i * 40, dur: T, fade: true, ring: css('--hold')}));
@@ -598,19 +684,51 @@ window.ROWYARD_ROWS = {"levels":[{"level":"first","n":"1","title":"First deliver
       const nin = I.main.length, nout = I.out.length, kind = I.tile.kind; let label = '', col = css('--ink'), snd = () => SND.step(I.depth);
       if (I.held.length) { label = 'held ' + I.held.length; col = css('--hold'); snd = SND.held; } else if (kind !== 'dock' && kind !== 'store' && nout > nin) { label = '+' + (nout - nin); col = css('--made'); snd = SND.made; } else if (kind !== 'dock' && nout < nin) { label = '−' + (nin - nout); col = css('--hold'); }
       cues.push({k, t: t0, label, col, snd, c, fired: false, quiet: kind === 'belt'}); }
-    const total = (maxDepth + 1) * T + 350, g = ctx(), cv = $('fx'), dpr = window.devicePixelRatio || 1, start = performance.now(); const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-    (function frame(now) { const t = now - start; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-      for (const q of cues) { if (!q.fired && t >= q.t) { q.fired = true; if (!q.quiet) { bump.apply(null, q.k.split(',').map(Number).concat(['pulse'])); q.snd(); } }
-        if (q.label && t >= q.t && t < q.t + 900) { const u = (t - q.t) / 900; g.globalAlpha = 1 - u * u; g.fillStyle = q.col; g.font = '600 14px ' + css('--mono'); g.textAlign = 'center'; g.fillText(q.label, q.c.x, q.c.y - q.c.s * .42 - u * 14); g.globalAlpha = 1; } }
-      for (const it of items) { const u = (t - it.t0) / it.dur; if (u < 0 || u > 1) continue; const e = ease(u); strip(g, it.r, it.a.x + (it.b.x - it.a.x) * e, it.a.y + (it.b.y - it.a.y) * e, it.a.s, it.fade ? 1 - e : 1, it.ring); }
-      if (t < total) requestAnimationFrame(frame); else { g.clearRect(0, 0, cv.width, cv.height); done(); } })(start); }
+    const total = (maxDepth + 1) * T + 350, g = ctx(), cv = $('fx'), dpr = window.devicePixelRatio || 1, clock = {paused: startPaused, elapsed: 0, last: performance.now()}; playback = clock; renderPlayback();
+    const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    (function frame(now) { if (!clock.paused) clock.elapsed += now - clock.last;
+      clock.last = now;
+      const t = clock.elapsed; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      for (const q of cues) { if (!q.fired && t >= q.t) { q.fired = true; if (!q.quiet && !calm) { bump.apply(null, q.k.split(',').map(Number).concat(['pulse'])); q.snd(); } }
+        if (!calm && q.label && t >= q.t && t < q.t + 900) { const u = (t - q.t) / 900; g.globalAlpha = 1 - u * u; g.fillStyle = q.col; g.font = '600 14px ' + css('--mono'); g.textAlign = 'center'; g.fillText(q.label, q.c.x, q.c.y - q.c.s * .42 - u * 14); g.globalAlpha = 1; } }
+      if (!calm) for (const it of items) { const u = (t - it.t0) / it.dur; if (u < 0 || u > 1) continue; const e = ease(u); strip(g, it.r, it.a.x + (it.b.x - it.a.x) * e, it.a.y + (it.b.y - it.a.y) * e, it.a.s, it.fade ? 1 - e : 1, it.ring); }
+      if (t < total) requestAnimationFrame(frame); else { g.clearRect(0, 0, cv.width, cv.height); playback = null; done(); } })(clock.last); }
   function run() { if (S.busy) return; closeMenu(); const result = C.runAll(M, S.level, state()); S.busy = true; S.result = null; S.proposal = null; renderChrome(); let i = 0;
     const finish = () => { S.busy = false; S.result = result; const bad = result.deliveries.find(d => !d.verdict.ok); S.d = bad ? bad.n : result.deliveries.length; render(); const sk = result.deliveries[0].res.storeKey.split(',').map(Number);
       if (result.won) { saved.won[S.level.id] = true; save(); renderChrome(); SND.won(); bump(sk[0], sk[1], 'winflash'); say('The store took ' + (S.level.deliveries > 1 ? 'every delivery' : 'the delivery') + '. ' + S.level.title + ' is done.', 'good'); if (!$('next').hidden) $('next').focus(); }
       else { const v = bad.verdict, r = bad.res, why = r.errors[0] || (r.unset.length ? 'A machine has a blank in its sentence, so it passes every row.' : v.spilled ? v.spilled + (v.spilled === 1 ? ' row fell' : ' rows fell') + ' off a belt.' : v.held && v.missing ? 'The gate held ' + v.held + (v.held === 1 ? ' row' : ' rows') + '. Look in the holding yard.' : v.copied ? v.copied + (v.copied === 1 ? ' row arrived' : ' rows arrived') + ' more often than ordered.' : v.extra ? v.extra + (v.extra === 1 ? ' row' : ' rows') + ' arrived that nobody ordered.' : v.missing + (v.missing === 1 ? ' ordered row' : ' ordered rows') + ' did not arrive.');
         SND.lost(); bump(sk[0], sk[1], 'shake'); say('The store refused ' + (S.level.deliveries > 1 ? 'delivery ' + bad.n : 'the delivery') + (bad.n > 1 ? ', after taking the one before' : '') + '. ' + why, 'bad'); } };
     const next = () => { const d = result.deliveries[i]; if (!d) return finish(); S.d = d.n; if (S.level.deliveries > 1) say('Delivery ' + d.n + ' is on the belts.'); animate(d, () => { i++; if (!d.verdict.ok) finish(); else next(); }); }; next(); }
-  $('run').onclick = run;
+  $('run').onclick = () => { startPaused = false; run(); };
+  $('pause').onclick = () => {
+    if (!playback) return;
+    playback.paused = !playback.paused;
+    startPaused = playback.paused;
+    renderPlayback();
+    say(playback.paused ? 'Delivery paused.' : 'Delivery resumed.');
+  };
+  $('step').onclick = () => {
+    startPaused = true;
+    if (!S.busy) run();
+    if (!playback) return;
+    playback.paused = true;
+    playback.elapsed += 430;
+    renderPlayback();
+    say('Delivery ' + S.d + ', step ' + Math.ceil(playback.elapsed / 430) + '. Paused.');
+  };
+  $('multi').onclick = () => {
+    if (S.busy) return;
+    multi = !multi; S.tool = 'select'; group.clear(); render();
+    say(multi ? 'Multi-select on. Pick tiles, then drag to move them.' : 'Multi-select off.');
+  };
+  for (const [id, change] of Object.entries({zoomout: -.25, zoomin: .25, zoomreset: 0})) {
+    $(id).onclick = () => {
+      if (S.busy) return;
+      zoom = change ? Math.max(.75, Math.min(2, zoom + change)) : 1;
+      size();
+      say('Yard zoom ' + Math.round(100 * zoom) + ' percent.');
+    };
+  }
   window.addEventListener('resize', () => { size(); });
 
   window.ROWYARD = {C, M, S, run, push, openLevel, state, get live() { return live; }, get calm() { return calm; }, get sound() { return soundOn; }, get audio() { return AC; }};

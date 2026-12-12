@@ -4,7 +4,7 @@ People who work with health plan data often remember a member who broke all the 
 
 The setting is **Pinwheel Population Health**, an invented company that takes data from three invented payers and gives them attribution, care gaps, risk, utilization and cost views. ([More about the world.](02-the-pinwheel-world.md))
 
-![The flagship test, end to end: three payer feeds, the gate, the store, spin-offs, two BI layers, and the audit trail back](images/flagship-pipeline.svg)
+![The flagship road, replayed in Studio from the recorded run: the payer feeds, the gate, the store and what is built from it](images/flagship-pipeline.gif)
 
 The members' names and stories are in [`cast/`](../cast/README.md). Each one is an original puppet-world character with a realistic, ordinary health problem. The eight below are the **showcase stacks**, where several hard cases pile onto one family the way they do in real life.
 

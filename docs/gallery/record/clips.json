@@ -193,7 +193,7 @@
   "trim": 19.5
  },
  "hybrids-build": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -268,7 +268,8 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=storyteller&adaptlevel=off"
  },
  "row-app-rules": {
   "page": "apps/rowapp/packs/equipment-loans/out/app.html",
@@ -413,10 +414,10 @@
   ]
  },
  "hybrids-build-loom": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -458,13 +459,14 @@
     1100,
     700
    ]
-  ]
+  ],
+  "query": "style=presenter&adaptlevel=off"
  },
  "hybrids-build-corona": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -506,13 +508,14 @@
     1100,
     700
    ]
-  ]
+  ],
+  "query": "style=learner&adaptlevel=off"
  },
  "hybrids-build-knockout": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -554,7 +557,8 @@
     1100,
     700
    ]
-  ]
+  ],
+  "query": "style=nightowl&adaptlevel=off"
  },
  "derpy-home": {
   "page": "$DERPY_HOME_URL",
@@ -790,7 +794,7 @@
   "hold": 1500
  },
  "build-tower": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -872,10 +876,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=bonkers&adaptlevel=off"
  },
  "build-hourglass": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -957,10 +962,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=ledger&adaptlevel=off"
  },
  "build-tall-to-star": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1042,10 +1048,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=cockpit&adaptlevel=off"
  },
  "build-hybrid-layer": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1127,10 +1134,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=playful&adaptlevel=off"
  },
  "build-pivot": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1212,10 +1220,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=deepfocus&adaptlevel=off"
  },
  "build-same-total": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1297,10 +1306,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=storyteller&adaptlevel=off"
  },
  "build-many-worlds": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1382,7 +1392,8 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=presenter&adaptlevel=off"
  },
  "studio-picker": {
   "page": "semantic-layer/ux/studio.html",
@@ -1509,7 +1520,8 @@
   ],
   "width": 900,
   "fps": 10,
-  "colours": 96
+  "colours": 96,
+  "query": "style=learner&adaptlevel=off"
  },
  "flows-journeys": {
   "page": "semantic-layer/ux/studio.html",
@@ -1566,12 +1578,13 @@
   ],
   "width": 900,
   "fps": 10,
-  "colours": 128
+  "colours": 128,
+  "query": "style=nightowl&adaptlevel=off"
  },
  "beast-window-web": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1647,7 +1660,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1658,12 +1671,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=learner&adaptlevel=off"
  },
  "bramble-hub-fragility": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1702,7 +1716,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1713,12 +1727,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=nightowl&adaptlevel=off"
  },
  "opus-scatter-net": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1757,7 +1772,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1768,12 +1783,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=pasta&adaptlevel=off"
  },
  "ember-er-handoff": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1812,7 +1828,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1823,12 +1839,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=bonkers&adaptlevel=off"
  },
  "bramble-payer-exit": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1867,7 +1884,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1878,12 +1895,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=ledger&adaptlevel=off"
  },
  "ember-patient-threads": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1922,7 +1940,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1933,12 +1951,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=cockpit&adaptlevel=off"
  },
  "wick-code-twins": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1977,7 +1996,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1988,12 +2007,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=playful&adaptlevel=off"
  },
  "opus-bars-open": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -2032,7 +2052,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -2043,7 +2063,8 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=deepfocus&adaptlevel=off"
  },
  "groovy": {
   "page": "modules/groovy/groovy.html",
@@ -2133,7 +2154,7 @@
   ]
  },
  "present-tower": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "w": 1200,
   "h": 760,
   "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
@@ -2205,10 +2226,11 @@
   "hold": 2600,
   "out": "studio-tower",
   "width": 900,
-  "colours": 128
+  "colours": 128,
+  "query": "style=storyteller&adaptlevel=off"
  },
  "present-same-total": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "w": 1200,
   "h": 760,
   "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
@@ -2280,10 +2302,11 @@
   "hold": 2600,
   "out": "studio-same-total",
   "width": 900,
-  "colours": 128
+  "colours": 128,
+  "query": "style=presenter&adaptlevel=off"
  },
  "present-many-worlds": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "w": 1200,
   "h": 760,
   "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
@@ -2355,6 +2378,608 @@
   "hold": 2600,
   "out": "studio-many-worlds",
   "width": 900,
+  "colours": 128,
+  "query": "style=learner&adaptlevel=off"
+ },
+ "still-pipeline-two-clocks": {
+  "page": "semantic-layer/ux/pipeline.html#store",
+  "out": "pipeline-two-clocks",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "slide",
+    "#asof",
+    1,
+    0,
+    4000
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "slide",
+    "#asof",
+    0,
+    1,
+    4000
+   ],
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    {
+     "text": "CUT-2024-YE"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    {
+     "text": "CUT-FINAL"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    {
+     "text": "First learned in each load"
+    }
+   ],
+   [
+    "wait",
+    2000
+   ],
+   [
+    "click",
+    {
+     "text": "Known by each load"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-rows-gate": {
+  "page": "semantic-layer/ux/pipeline.html#rows:gate",
+  "out": "rows-gate",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "▶ Play recorded time"
+    }
+   ],
+   [
+    "wait",
+    14000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-rows-clocks": {
+  "page": "semantic-layer/ux/pipeline.html#rows:clocks",
+  "out": "rows-clocks",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "▶ Play recorded time"
+    }
+   ],
+   [
+    "wait",
+    14000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-bi-two-tools": {
+  "page": "modules/pbi-blend/two-tools.html",
+  "out": "bi-two-tools-same-rows",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.paid\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.paid\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_payer.payer_name\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_payer.payer_name\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"hierarchy:dim_month.Year > Month\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"hierarchy:dim_month.Year > Month\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.pmpm\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.pmpm\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_provider.specialty\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_provider.specialty\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-bi-three-ways-connect": {
+  "page": "modules/bi-three-ways/out/three_ways.html",
+  "out": "bi-three-ways-connect",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    "#go-connect"
+   ],
+   [
+    "wait",
+    3200
+   ],
+   [
+    "click",
+    "#go-gather"
+   ],
+   [
+    "wait",
+    5000
+   ]
+  ],
+  "width": 880,
+  "fps": 8,
+  "colours": 96
+ },
+ "still-campaign-level-up": {
+  "page": "semantic-layer/campaign/studio-campaign.html",
+  "out": "campaign-level-up",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "Level up"
+    }
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "scroll",
+    500,
+    1500
+   ],
+   [
+    "wait",
+    2500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-campaign-gm-lens": {
+  "page": "semantic-layer/campaign/studio-campaign.html",
+  "out": "campaign-gm-lens",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const s=document.getElementById('lens');s.value='gm';s.dispatchEvent(new Event('change',{bubbles:true}))})()"
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "eval",
+    "(()=>{const s=document.getElementById('lens');s.value='tamsin';s.dispatchEvent(new Event('change',{bubbles:true}))})()"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "eval",
+    "(()=>{const s=document.getElementById('lens');s.value='gm';s.dispatchEvent(new Event('change',{bubbles:true}))})()"
+   ],
+   [
+    "wait",
+    3000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-campaign-gate-proposed": {
+  "page": "semantic-layer/campaign/studio-campaign.html",
+  "out": "campaign-gate-proposed",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "Propose to my character s"
+    }
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    {
+     "text": "Character sheet"
+    }
+   ],
+   [
+    "wait",
+    3500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-dossier-resume": {
+  "page": "modules/dossier/sample/out/app.html",
+  "out": "dossier-resume",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "Tailored resume"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "scroll",
+    400,
+    1500
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    {
+     "text": "Cover letter"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-bi-three-ways-lanes": {
+  "page": "modules/bi-three-ways/out/three_ways.html",
+  "out": "bi-three-ways-lanes",
+  "w": 1280,
+  "h": 800,
+  "pre": [
+   [
+    "eval",
+    "(async()=>{document.getElementById('go-connect').click();await new Promise(r=>setTimeout(r,2500));document.getElementById('go-gather').click()})()"
+   ],
+   [
+    "wait",
+    7000
+   ],
+   [
+    "eval",
+    "document.getElementById('build').scrollIntoView({block:'start'})"
+   ],
+   [
+    "wait",
+    600
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    "#tiers .vz[data-v=\"bar\"]"
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "eval",
+    "document.getElementById('lanes').scrollIntoView({behavior:'smooth',block:'start'})"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    ".toolsw button[data-tool=\"powerbi\"]"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    ".toolsw button[data-tool=\"tableau\"]"
+   ],
+   [
+    "wait",
+    2500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
   "colours": 128
+ },
+ "still-bi-three-ways-flow": {
+  "page": "modules/bi-three-ways/out/three_ways.html",
+  "out": "bi-three-ways-flow",
+  "w": 1280,
+  "h": 800,
+  "pre": [
+   [
+    "eval",
+    "(async()=>{document.getElementById('go-connect').click();await new Promise(r=>setTimeout(r,2500));document.getElementById('go-gather').click()})()"
+   ],
+   [
+    "wait",
+    7000
+   ],
+   [
+    "eval",
+    "document.getElementById('build').scrollIntoView({block:'start'})"
+   ],
+   [
+    "wait",
+    600
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    "#fam button[data-fam=\"flow\"]"
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "click",
+    "#tiers .vz[data-v=\"flow-sankey\"]"
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "eval",
+    "document.getElementById('lanes').scrollIntoView({behavior:'smooth',block:'start'})"
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "click",
+    ".toolsw button[data-tool=\"powerbi\"]"
+   ],
+   [
+    "wait",
+    3000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 128
+ },
+ "still-flagship-pipeline": {
+  "page": "semantic-layer/ux/pipeline.html#road",
+  "out": "flagship-pipeline",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    900
+   ],
+   [
+    "click",
+    {
+     "text": "Replay the recorded run"
+    }
+   ],
+   [
+    "wait",
+    16000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-pipeline-lineage": {
+  "page": "semantic-layer/ux/pipeline.html#road",
+  "out": "pipeline-lineage",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    700
+   ],
+   [
+    "click",
+    {
+     "text": "Follow a number to its source"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "eval",
+    "(()=>{const l=document.getElementById('lin');l&&l.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})})()"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "eval",
+    "(async()=>{for(const b of [...document.querySelectorAll('[data-lin]')].slice(1,4)){b.click();await new Promise(r=>setTimeout(r,2600))}})()"
+   ],
+   [
+    "wait",
+    8500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
  }
 }

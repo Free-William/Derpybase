@@ -8,7 +8,7 @@ It is small on purpose. Four logistic regressions and a learned word table: **2,
 
 ## Where it helps, and where it doesn't
 
-Scores against the plain-rules baseline ([`rules.py`](rules.py): declared keys believed, a date type is a date, a number that isn't an id is a measure, `_id`/`_code` names link to the table that owns them, captions from bi-improve's own `pretty()`). Every number is in [`results.csv`](results.csv); `python run_all.py` rebuilds all of it in about 10 seconds, byte for byte.
+Scores against the plain-rules baseline ([`rules.py`](rules.py): declared keys believed, a date type is a date, a number that isn't an id is a measure, `_id`/`_code` names link to the table that owns them, captions from bi-improve's own `pretty()`). Every number is in [`results.csv`](results.csv); `python run_all.py` rebuilds all of it in about 20 seconds on four CPU cores, byte for byte.
 
 | Test set | How much it says | Relationships F1 (rules → savant) | Role | Summarize | Captions, exact |
 |---|---|---|---|---|---|

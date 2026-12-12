@@ -749,7 +749,8 @@ class Link(unittest.TestCase):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         self.assertEqual({(r["agent"], r["box"]) for r in rows},
-                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy")})
+                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy"),
+                          ("antigravity", "derpy")})
         for r in rows:
             self.assertTrue(r["branch_prefix"].startswith("box/%s-%s/" % (r["agent"], r["box"])))
             self.assertTrue(r["why"].startswith("Will's yes"))

@@ -1,0 +1,5 @@
+claim_id,paid_cents,dx1,dx2,dx3,dx4,dx5,dx6,dx7,dx8,dx9,dx10,dx11,dx12,dx13,dx14,dx15,dx16,dx17,dx18,dx19,dx20,dx21,dx22,dx23,dx24,dx25,dx26
+C1,5000,TARGET,,,,,,,,,,,,,,,,,,,,,,,,,TARGET
+C2,2000,OTHER,,,,,,,,,,,,,,,,,,,,,,,,,TARGET
+C3,5000,OTHER,,,,,,,,,,,,,,,,,,,,,,,,,
+C4,9999,OTHER,,,,,,,,,,,,,,,,,,,,,,,,,

@@ -1,0 +1,172 @@
+{
+ "n": 8,
+ "title": "Something soft underneath",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "tones": 1,
+  "channels": 1,
+  "patterns": 1,
+  "notes": 3,
+  "clips": 2,
+  "routes": 2,
+  "strips": 1,
+  "tracks": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "channels",
+    "row": {
+     "channel": "pad",
+     "name": "Glass pad",
+     "kind": "chords",
+     "sound": "chord_glass",
+     "color": "#4f7f9e",
+     "poly": "1",
+     "root": "A3",
+     "low": "C3",
+     "high": "C5",
+     "order": "11",
+     "swing": "0"
+    }
+   },
+   {
+    "table": "tones",
+    "row": {
+     "channel": "pad",
+     "rev": "1",
+     "tune": "0",
+     "decay": "1",
+     "cutoff": "2200",
+     "resonance": "0.7",
+     "drive": "0",
+     "attack": "0.9",
+     "release": "2.5"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "haze",
+     "name": "Haze",
+     "steps": "16",
+     "color": "#4f7f9e"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "haze",
+     "channel": "pad",
+     "step": "0",
+     "pitch": "E3",
+     "velocity": "0.35",
+     "semi": "0",
+     "gate": "16",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "haze",
+     "channel": "pad",
+     "step": "0",
+     "pitch": "A3",
+     "velocity": "0.35",
+     "semi": "0",
+     "gate": "16",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "haze",
+     "channel": "pad",
+     "step": "0",
+     "pitch": "C4",
+     "velocity": "0.35",
+     "semi": "0",
+     "gate": "16",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "pad",
+     "group": "master",
+     "height": "1",
+     "order": "11"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "p1",
+     "track": "pad",
+     "pattern": "haze",
+     "bar": "3",
+     "bars": "6",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "p2",
+     "track": "pad",
+     "pattern": "haze",
+     "bar": "17",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "pad",
+     "name": "Glass pad",
+     "kind": "channel",
+     "color": "#4f7f9e",
+     "order": "13",
+     "level": "0.6",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "-3"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "pad",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "pad",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.4"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

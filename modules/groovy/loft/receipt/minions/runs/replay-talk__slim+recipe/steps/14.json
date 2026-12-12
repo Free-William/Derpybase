@@ -1,0 +1,28 @@
+{
+ "n": 14,
+ "title": "Faster",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "params": 1
+ },
+ "ops": {
+  "add": [],
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "bpm"
+    },
+    "to": {
+     "value": "120"
+    }
+   }
+  ],
+  "remove": []
+ }
+}

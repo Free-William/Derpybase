@@ -1,0 +1,125 @@
+{
+ "add": [
+  {
+   "table": "routes",
+   "row": {
+    "from": "chords",
+    "to": "room",
+    "kind": "send",
+    "amount": "0.35"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c1",
+    "track": "kick",
+    "pattern": "pulse",
+    "bar": "1",
+    "bars": "24",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c12",
+    "track": "shaker",
+    "pattern": "intro",
+    "bar": "41",
+    "bars": "24",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c13",
+    "track": "ohat",
+    "pattern": "lift",
+    "bar": "21",
+    "bars": "12",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c14",
+    "track": "ohat",
+    "pattern": "lift",
+    "bar": "41",
+    "bars": "24",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c15",
+    "track": "chords",
+    "pattern": "groove",
+    "bar": "25",
+    "bars": "8",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c16",
+    "track": "chords",
+    "pattern": "break",
+    "bar": "33",
+    "bars": "7",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c17",
+    "track": "chords",
+    "pattern": "groove",
+    "bar": "41",
+    "bars": "24",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c18",
+    "track": "lead",
+    "pattern": "riff",
+    "bar": "29",
+    "bars": "4",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c20",
+    "track": "lead",
+    "pattern": "riff",
+    "bar": "41",
+    "bars": "24",
+    "mute": "0"
+   }
+  }
+ ],
+ "set": [
+  {
+   "table": "params",
+   "where": {
+    "owner": "song",
+    "param": "bars"
+   },
+   "to": {
+    "value": "64"
+   }
+  }
+ ],
+ "remove": []
+}

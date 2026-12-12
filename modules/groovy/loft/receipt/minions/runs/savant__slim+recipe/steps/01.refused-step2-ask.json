@@ -1,0 +1,43 @@
+{
+ "n": 1,
+ "title": "Where do I mix",
+ "tries": [
+  {
+   "refused": [
+    "no strips row matches {\"strip\":\"clap\"}",
+    "no strips row matches {\"strip\":\"ohat\"}",
+    "no strips row matches {\"strip\":\"hat\"}",
+    "no strips row matches {\"strip\":\"chords\"}",
+    "no strips row matches {\"strip\":\"lead\"}"
+   ],
+   "add": 34,
+   "set": 5,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "routes row 3: a route starts at a strip that exists (\"kick\" is not in strips)",
+    "routes row 4: a route starts at a strip that exists (\"snare\" is not in strips)",
+    "routes row 5: a route starts at a strip that exists (\"clap\" is not in strips)",
+    "routes row 6: a route starts at a strip that exists (\"hat\" is not in strips)",
+    "routes row 7: a route starts at a strip that exists (\"ohat\" is not in strips)",
+    "routes row 8: a route starts at a strip that exists (\"shaker\" is not in strips)",
+    "routes row 9: a route starts at a strip that exists (\"bass\" is not in strips)",
+    "routes row 10: a route starts at a strip that exists (\"chords\" is not in strips)"
+   ],
+   "add": 34,
+   "set": 0,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "routes row 3: a route starts at a strip that exists (\"kick\" is not in strips)",
+    "routes row 4: a route starts at a strip that exists (\"pluck\" is not in strips)",
+    "routes row 5: a route starts at a strip that exists (\"bell\" is not in strips)"
+   ],
+   "add": 26,
+   "set": 0,
+   "remove": 0
+  }
+ ]
+}

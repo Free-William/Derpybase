@@ -66,6 +66,8 @@ def prepare(nid):
     steps = os.path.join(d, 'steps')
     os.makedirs(steps, exist_ok=True)
     shutil.copytree(os.path.join(RECEIPT, 'talk', 'empty'), os.path.join(d, 'empty'), dirs_exist_ok=True)
+    if node['tree'] == 'studio':
+        return prepare_studio(nid, node, d, steps)
     m = re.fullmatch(r'groovy:talk:(\d+)', node['run'])
     if m:  # a trunk node: the talk run's own accepted steps
         for i in range(1, int(m.group(1)) + 1):
@@ -91,6 +93,25 @@ def prepare(nid):
     print(f'Ready: {os.path.relpath(d, REPO)}/ASK.md (step {nn:02d})')
 
 
+def prepare_studio(nid, node, d, steps):
+    """A Studio walk: the parent's action steps (or none for the trunk) and an ASK.md with the Studio harness note."""
+    if node['parent']:
+        src = os.path.join(run_dir(node['parent']), 'steps')
+        for f in accepted(src):
+            shutil.copy(os.path.join(src, f), steps)
+    if not node['parent']:
+        open(os.path.join(steps, '01.json'), 'w').write('[]\n')
+        return
+    nn = len(accepted(steps)) + 1
+    rel = os.path.relpath(d, REPO)
+    with open(os.path.join(d, 'ASK.md'), 'w', encoding='utf-8') as f:
+        f.write(f'# Step {nn:02d}: the ask\n\n> {node["ask"]}\n\nYour run folder is `{rel}`. Write `{rel}/steps/{nn:02d}.json`. '
+                f'Look first with `node modules/terrain/drivers/studio.js {rel} {nn - 1:02d}`. Do not open anything under '
+                f'modules/terrain/ except this file, the harness note below and your run folder, and nothing under semantic-layer/.\n\n'
+                + open(os.path.join(HERE, 'drivers', 'STUDIO.md'), encoding='utf-8').read())
+    print(f'Ready: {rel}/ASK.md (step {nn:02d})')
+
+
 def step_summary(nid):
     """What the gate recorded for a node's own step: tries, refusals, rows."""
     steps = os.path.join(run_dir(nid), 'steps')
@@ -98,6 +119,9 @@ def step_summary(nid):
     tries = [f for f in os.listdir(steps) if f.endswith('.json')] if os.path.isdir(steps) else []
     if not own:
         return None
+    if own[-1].endswith('.json') and json.load(open(os.path.join(steps, own[-1]), encoding='utf-8')).__class__ is list:
+        acts = json.load(open(os.path.join(steps, own[-1]), encoding='utf-8'))
+        return {'n': len(own), 'tries': 1, 'rows': {'actions': len(acts)}, 'refused': []}
     rec = json.load(open(os.path.join(steps, own[-1]), encoding='utf-8'))
     return {'n': rec.get('n'), 'tries': len(rec.get('tries', [])), 'rows': rec.get('rows', {}),
             'refused': [t['refused'] for t in rec.get('tries', []) if t.get('refused')]}

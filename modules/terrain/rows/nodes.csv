@@ -24,3 +24,12 @@ g.9,g,groovy,1,tinkerer,leap,0.02,"Can the song be a weather map? Like each part
 g.10,g,groovy,1,teacher,leap,0.02,"Could my class vote on what comes next, like a game?","No tables for votes; the answer may misuse chance or seed (chance as a crowd), or say it can't; likely a late find about what a 'game' needs in rows",claude/terrain,
 g.11,g,groovy,1,tinkerer,leap,0.02,"Make the drums argue with the bass.","Call and response: new patterns where drums and bass alternate bars; works first try and is musical",claude/terrain,
 g.12,g,groovy,1,newcomer,leap,0.02,"Can it sound like it's playing in the next room, through a wall?","Low-pass filter plus room reverb on the master; works; named only",claude/terrain,
+s,,studio,0,officer,vague,1,"First visit: Studio opens on the starter dashboard (four tiles, invented claims data)",,claude/terrain,studio:first-visit
+s.1,s,studio,1,officer,vague,0.20,"Can I see this just for one insurer?","A slicer (+ Slicer, Payer) or a click on a bar; both exist; found in a few actions",claude/terrain,
+s.2,s,studio,1,officer,lost,0.15,"What does PMPM mean?","The meaning is in the field list search and on hover, not on the tile itself; a person may not find it from the dashboard",claude/terrain,
+s.3,s,studio,1,officer,add,0.15,"Add a chart of how claims change month by month.","The ask box builds a tile; may land on Build rather than adding to the dashboard; how to add a tile to the dashboard may be the quirk",claude/terrain,
+s.4,s,studio,1,officer,reuse,0.10,"Can I get this into a slide for my board meeting?","Downloads exist on Build tiles or charts; from the Dashboard the way out may be deeper than in Tableau or Power BI (a parity floor quirk)",claude/terrain,
+s.5,s,studio,1,officer,correct,0.08,"The colours are hard for me to tell apart.","Feel themes exist; a colour-blind safe choice may not be named as such",claude/terrain,
+s.6,s,studio,1,tinkerer,leap,0.02,"Make this dashboard feel like a game score screen.","The Feel menu has game-like themes and sound; likely works and is fun; a late find about what a 'score screen' layout would need",claude/terrain,
+s.7,s,studio,1,teacher,leap,0.02,"Can the dashboard tell my class the story, one chart at a time?","Replay per tile exists; a whole-dashboard story mode may not; likely a late find",claude/terrain,
+s.8,s,studio,1,officer,undo,0.05,"I closed a chart by accident. Get it back.","Ctrl+Z or an undo; may not cover the dashboard",claude/terrain,

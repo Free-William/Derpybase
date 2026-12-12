@@ -1,0 +1,40 @@
+{
+ "n": 5,
+ "title": "Weather map",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "panels": 2
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "panels",
+    "row": {
+     "panel": "balls",
+     "title": "Weather map",
+     "area": "main",
+     "order": "3",
+     "key": "b",
+     "tables": "notes|clips|strips",
+     "about": "The song as weather: each part is a cloud, as big as it is loud, and the busy bits are the storms"
+    }
+   },
+   {
+    "table": "panels",
+    "row": {
+     "panel": "insight",
+     "title": "Pressure charts",
+     "area": "main",
+     "order": "4",
+     "key": "i",
+     "tables": "notes|clips|patterns",
+     "about": "Song charts of where the song is busy, like a pressure map for the storms"
+    }
+   }
+  ]
+ }
+}

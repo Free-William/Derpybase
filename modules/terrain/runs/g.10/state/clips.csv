@@ -23,3 +23,5 @@ s21,ohat,lift,21,6,0
 s22,bass,lift,21,6,0
 s23,chords,lift,21,6,0
 s24,lead,lift,21,6,0
+v01,lead,vote_a,27,2,0
+v02,ohat,vote_b,27,2,1

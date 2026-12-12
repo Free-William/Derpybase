@@ -113,8 +113,6 @@ def system_lines(d, home, voice, where):
                                       a["source"]) for a in play]
     out.append("Interpreting rules:")
     out += ["- " + r["text"].format(home_name=n) for r in rows(d, "rule")]
-    out.append("House rules:")
-    out += ["- " + r["rule"] for r in d.get("rules", [])]
     return out
 
 
@@ -126,6 +124,7 @@ def messages(d, job, model_row, box=""):
     sysl = system_lines(d, job["community"], voice, where)
     sysl.append("You run on a local model (%s)." % model_row["model"])
     duty = next(u for u in d["duties"] if u["id"] == job["duty"])
+    sysl += ["House rules:"] + V.house_rules(d, duty["when"] == "addressed")
     user = ["Your duty now, for %s: %s." % ((home_row(d, job["community"]) or {}).get("home_name", ""), duty["ask"])]
     if job.get("msgs"):
         user += ["", "The messages:"] + ["- %s  %s" % (w, b[:1500]) for w, _i, b in job["msgs"][-8:]]
@@ -140,6 +139,7 @@ def packet(d, home):
     lines = ["# Speak for %s, from its rows" % h["home_name"], ""]
     lines += system_lines(d, home, CLOUD, "on this person's computers")
     lines += ["", "End every answer with: " + footer(d, home),
+              "House rules:", *V.house_rules(d, addressed=True),
               "Then answer the person's message to %s below." % h["home_name"]]
     return "\n".join(lines)
 

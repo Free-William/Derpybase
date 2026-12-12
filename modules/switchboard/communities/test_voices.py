@@ -369,6 +369,9 @@ class WhatTheySay(unittest.TestCase):
         known = V.known_text(D, self.status_prompt()[1])
         self.assertEqual(V.strangers("Hettie noticed Alice has been quiet since yesterday, and there is no Alice.",
                                      known), ["Alice"])
+        self.assertEqual(V.strangers("I speak for the Green.", "The Green's rubric"), [])
+        self.assertEqual(V.strangers("“Welcome to the orchard.”", ""), [])
+        self.assertEqual(V.strangers("“Alice said hello.”", ""), ["Alice"])
         self.assertEqual(V.strangers("Alice has been quiet. Ember is watching.", known), ["Alice"])
         self.assertEqual(V.strangers("Marjorie's note was lost.", known), ["Marjorie"])
         self.assertEqual(V.strangers("Alice reviewed the queue.", known), ["Alice"])      # 12-08 codex: missed

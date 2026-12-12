@@ -1,0 +1,1 @@
+{"add": [], "set": [{"table": "params", "where": {"owner": "song", "param": "bars"}, "to": {"value": "60"}}], "remove": []}

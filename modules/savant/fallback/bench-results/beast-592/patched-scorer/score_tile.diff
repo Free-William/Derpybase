@@ -1,0 +1,12 @@
+149a150,152
+>     # BEAST diagnostic patch (Habitat 592 reply): a reply of the wrong shape is a miss with a reason, not a crash
+>     if not isinstance(obj, dict):
+>         return False, "not a plan: top level is %s" % type(obj).__name__
+150a154,160
+>     if not isinstance(tiles, list) or not all(isinstance(t, dict) for t in tiles):
+>         return False, "not a plan: tiles are not a list of objects"
+>     for t in tiles:
+>         for k in ("rows", "vals"):
+>             v = t.get(k)
+>             if v is not None and (not isinstance(v, list) or not all(isinstance(x, (str, int, float)) for x in v)):
+>                 return False, "not a plan: %s is not a list of field ids" % k

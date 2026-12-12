@@ -1,0 +1,34 @@
+{
+ "planted": {
+  "rules": {
+   "precision": 0.8783068783068783,
+   "recall": 0.967930029154519,
+   "F1": 0.9209431345353675,
+   "false alarms per 10k clean cells": 20.41812774646012,
+   "kind right when found": 0.9917168674698795,
+   "recall drift": 1.0,
+   "recall duplicate": 1.0,
+   "recall frozen": 0.9899699097291875,
+   "recall scale": 1.0,
+   "recall sign": 1.0,
+   "recall spike": 0.34615384615384615
+  },
+  "hunches": {
+   "precision": 0.8800521512385919,
+   "recall": 0.9839650145772595,
+   "F1": 0.9291121816930489,
+   "false alarms per 10k clean cells": 20.41812774646012,
+   "kind right when found": 0.9703703703703703,
+   "recall drift": 1.0,
+   "recall duplicate": 1.0,
+   "recall frozen": 0.9899699097291875,
+   "recall scale": 1.0,
+   "recall sign": 1.0,
+   "recall spike": 0.7692307692307693
+  }
+ },
+ "clean": {
+  "rules": 211,
+  "hunches": 210
+ }
+}

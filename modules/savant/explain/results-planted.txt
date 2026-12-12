@@ -1,0 +1,16 @@
+text                                        n  flagged
+template                                   61       0%
+changed number                             61     100%
+invented percent                           61     100%
+name from another subject                  61     100%
+invented code                              61     100%
+invented caption                           61     100%
+swapped numbers                            60      83%
+
+text                                        n  flagged
+template                                  194       0%
+changed number                            194      99%
+invented percent                          194      99%
+invented code                             194     100%
+invented caption                          194     100%
+swapped numbers                           194     100%

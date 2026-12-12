@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Breaks one bring-your-own-AI rule at a time in a copy of the built page and runs test_byom.js on it. Every mutation
+// must be caught (a FAIL line and a non-zero exit, see mut_verdict.js). Each anchor must occur exactly once.
+// Run: node byom/mutations.js [path/to/studio.html]
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path'), {spawn} = require('child_process');
+const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
+const src = fs.readFileSync(PAGE, 'utf8');
+const M = [
+  ['the reach gate lets an invented field through', "if (!f) hold('reach', `${name}: “${id}”`);", "if (!f) ok.push(id);"],
+  ['the role gate lets a field sit on any shelf', "else if (!r.allowed.split('|').includes(f.role)) hold('role'", "else if (false) hold('role'"],
+  ['the built gate lets an unbuilt measure through', "else if (f.role === 'measure' && !okMeasure(f)) hold('built'", "else if (false) hold('built'"],
+  ['the choice gate takes any chart', "if (r.allowed.split('|').includes(v)) out[r.key] = v; else hold", "if (true) out[r.key] = v; else hold"],
+  ['the size gate takes any number of fields', "if (lim && (ids.length < lim[0] || ids.length > lim[1])) hold", "if (false) hold"],
+  ['the reason gate takes a tile with no why', "if (r.required === 'yes') hold(r.type === 'fields' ? 'size' : 'reason'", "if (false) hold(r.type === 'fields' ? 'size' : 'reason'"],
+  ['the pairs gate ignores the dictionary', "hold('pairs', `", "void ('pairs', `"],
+  ['a held tile is built anyway', "if (held.length === before) plan.tiles.push(", "plan.tiles.push("],
+  ['unbuilt measures are offered to the model', "(f.role !== 'measure' || okMeasure(f)) && (!window.PICKER", "(true) && (!window.PICKER"],
+  ['the whole layer is sent, not the project set', " && (!window.PICKER || PICKER.shows(f.id)));", ");"],
+  ['the key is always remembered', "(c.remember ? localStorage : sessionStorage).setItem(KS, c.key)", "localStorage.setItem(KS, c.key)"],
+  ['the Anthropic browser header is missing', "'anthropic-dangerous-direct-browser-access': 'true'", "'x-none': 'true'"],
+  ['no small-model fallback before the rules', "for (const f of PROV.filter(x => x.kind === 'builtin'", "for (const f of [].filter(x => x.kind === 'builtin'"],
+  ['Esc does not stop a slow model', "if (ctl){ ctl.abort('user'); fx('close'); }", "if (false){ }"],
+  ['a replay calls the model', "if (replay || ctl ||", "if (ctl ||"],
+  ['the rules planner is not put back', "finally { window.agentPlan = rules; }", "finally { }"],
+  ['misplaced fields are held, not moved', "if (home){ lists[k] = lists[k].filter", "if (false){ lists[k] = lists[k].filter"],
+  ['an uninstalled model name gives up at once', "const pick = closest(c.model, await installed(c, ac.signal));", "const pick = null;"],
+  ['embedding models are offered as chat models', "const chatty = id => !NOT_CHAT.some(", "const chatty = id => true || !NOT_CHAT.some("],
+  ['the fallback inherits the spent clock', "timer = setTimeout(() => ac.abort('time'), limit);", "timer = setTimeout(() => (ac.abort('time'), ctl.abort('time')), limit);"],
+  ['Esc does not reach a fallback attempt', "if (ctl.signal.aborted) user(); else ctl.signal.addEventListener('abort', user);", "void 0;"],
+  ['a refusal is dropped', "plan.refusals = obj.refusals.slice(", "plan.refusals = [].slice("],
+  ['prose around the JSON breaks the read', "replace(/```(?:json)?/gi, ''), a = s.indexOf('{')", "replace(/```(?:json)?/gi, ''), a = 0"],
+  ['reduced motion still animates', "@media (prefers-reduced-motion: reduce){.byom-pop,#askbtn.byom-busy{animation:none}", "@media (max-width: 1px){.byom-pop,#askbtn.byom-busy{animation:none}"],
+  ['the log still says the rules planned it', "${replay ? '' : esc(plan.planner ||", "${replay ? '' : esc(null ||"],
+];
+const {why, tally} = require('../mut_verdict.js');
+const T = tally(), broken = [];
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'byommut-'));
+const run = f => new Promise(res => { const c = spawn(process.execPath, [path.join(__dirname, 'test_byom.js'), f]);
+  let stdout = '', stderr = '', done = false; c.stdout.on('data', d => stdout += d); c.stderr.on('data', d => stderr += d);
+  const t = setTimeout(() => { if (!done){ done = true; c.kill('SIGKILL'); res({status: null, stdout, stderr, error: {code: 'ETIMEDOUT'}}); } }, 300000);
+  c.on('close', code => { if (!done){ done = true; clearTimeout(t); res({status: code, stdout, stderr}); } }); });
+const jobs = [];
+M.forEach(([name, a, b], i) => {
+  const hits = src.split(a).length - 1;
+  if (hits !== 1) { broken.push(name); console.log(`MISSING or repeated anchor (${hits} hits) for mutation:`, name); return; }
+  const f = path.join(dir, `studio-${i}.html`); fs.writeFileSync(f, src.replace(a, () => b)); jobs.push([name, f]);
+});
+(async () => {
+  let k = 0; const res = new Array(jobs.length);
+  await Promise.all([0, 1, 2, 3].map(async () => { while (k < jobs.length){ const j = k++; res[j] = await run(jobs[j][1]); } }));
+  jobs.forEach(([name], j) => { const r = res[j], v = T.add(name, r); console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, '·', why(r)); });
+  fs.rmSync(dir, {recursive: true, force: true});
+  console.log(T.line('byom mutations', M.length));
+  process.exit(T.ok(M.length) && !broken.length ? 0 : 1);
+})();

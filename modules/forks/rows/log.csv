@@ -1,0 +1,254 @@
+at,by,item,attr,value
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,ask,What do we call the beat-making toy made of rows?
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,where,pr:106
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,where,pr:132
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,where,commit:bbea5262
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,area,groovy
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,stakes,reversible
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,origin,reconstructed
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,status,open
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name/rowdy,label,Rowdy (and Rowdy Loft for the studio)
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name/rowdy,depth,shipped
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name/rowdy,evidence,pr:106
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name/rowdy,evidence,pr:129
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name/rowdy,result,Shipped and used in clips.
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,chose,rowdy
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,why,The name the building thread used; no record of other names being compared.
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name,status,chosen
+2026-12-06T02:40:39Z,claude/decision-forks,fork:beat-toy-name/rowdy,verdict,chosen
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name/groovy,label,"Groovy (studio is just Groovy, no Loft)"
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name/groovy,depth,shipped
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name/groovy,evidence,pr:132
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name/groovy,evidence,commit:bbea5262
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name/groovy,verdict,chosen
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name,picked_by,will
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name,pick_receipt,note:PR 132 renames at Will's ask (merge bbea5262)
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name,human_pick,groovy
+2026-12-07T04:58:36Z,claude/decision-forks,fork:beat-toy-name,human_why,Renamed Rowdy to Groovy and dropped Loft.
+2026-12-07T05:12:12Z,claude/decision-forks,fork:beat-toy-name/rowdy,verdict,data
+2026-12-08T18:30Z,claude/decision-forks,fork:beat-toy-name,note,"Reconstructed: times are git receipts (PR 106 opened 2026-12-06T02:40:39Z; PR 132 opened 2026-12-07T04:58:36Z, merged as bbea5262 at 05:12:12Z), upper bounds rather than the moments decided. Whether Groovy was considered before Will asked isn't recorded."
+2026-12-07T05:12:12Z,claude/decision-forks,fork:beat-toy-name,status,closed
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,ask,Ship the time-layered (stacked sheets) Sankey in Monday's launch?
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,where,commit:85932857
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,where,commit:6813d23e
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,area,studio
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,stakes,costly
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,origin,reconstructed
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,status,open
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch/ship,label,Ship it in the launch
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch/ship,depth,built
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch/ship,evidence,commit:85932857
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch/ship,evidence,branch:launch-flow-layers
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch/ship,result,Bundled on studio-launch with its tests.
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,chose,ship
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,why,Built and green; the launch thread bundled it.
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch,status,chosen
+2026-12-05T01:02:42Z,claude/decision-forks,fork:sankey-at-launch/ship,verdict,chosen
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch/pull,label,"Take it out for now, try again later"
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch/pull,depth,shipped
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch/pull,evidence,commit:6813d23e
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch/pull,result,Rolled back from the launch; the drawing stays and the rework is parked.
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch/pull,verdict,chosen
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch,picked_by,will
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch,pick_receipt,note:commit 6813d23e quotes Will
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch,human_pick,pull
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch,human_why,Remove that for now and we'll try again later.
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch/ship,verdict,saved
+2026-12-05T09:28:06Z,claude/decision-forks,fork:sankey-at-launch/ship,revisit_if,Retry after launch toward the perfect version (Will 12-05).
+2026-12-08T18:30Z,claude/decision-forks,fork:sankey-at-launch,note,"Reconstructed: times are git receipts (bundle 85932857 at 01:02:42Z, rollback 6813d23e at 09:28:06Z), upper bounds rather than the moments decided. The commits can't show whether holding it back was considered before Will asked."
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,ask,How does BEAST (Windows) reach the switchboard bus folder?
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,where,commit:ca37662
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,area,switchboard
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,stakes,reversible
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,origin,reconstructed
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,status,open
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/rclone,label,rclone mount of the Drive folder
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/rclone,depth,sketched
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/rclone,result,Works on the Linux sandbox; rclone isn't on BEAST.
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/rclone,verdict,data
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/drive-app,label,Google Drive desktop app's synced folder as --bus
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/drive-app,depth,shipped
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/drive-app,evidence,commit:ca37662
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/drive-app,result,"Files carry their own order, so any folder copy folds the same."
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,chose,drive-app
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,why,"Already installed on BEAST, and the fold doesn't care how the folder is synced; Will had asked why not the regular Drive app."
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path,status,chosen
+2026-12-04T18:17:06Z,claude/decision-forks,fork:beast-bus-path/drive-app,verdict,chosen
+2026-12-08T18:30Z,claude/decision-forks,fork:beast-bus-path,note,Reconstructed: the time is commit ca37662. Will's question prompted the option; it isn't recorded as a separate pick.
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals,ask,How do Will's phone approvals reach BEAST?
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals,where,pr:107
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals,where,commit:3f807a92
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals,area,approvals
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals,stakes,costly
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals,origin,reconstructed
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals,status,open
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals/shared-page,label,One shared DERPYBase page that only passes signed approvals
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals/shared-page,depth,sketched
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals/tailnet,label,Tailscale or a local-network page per box
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals/tailnet,depth,named
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals/tailnet,result,Declined on the card.
+2026-12-06T02:40Z,claude/decision-forks,fork:phone-approvals/tailnet,verdict,dropped
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals,picked_by,will
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals,pick_receipt,"note:the team's notes of Will's decision card, 02:45Z"
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals,human_pick,shared-page
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals,human_why,Picked on the decision card.
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals,chose,shared-page
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals,why,"Works from the project chat on a phone anywhere, holds no personal data, generalizes to other owners."
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals,status,chosen
+2026-12-06T02:45Z,claude/decision-forks,fork:phone-approvals/shared-page,verdict,chosen
+2026-12-06T02:54:34Z,claude/decision-forks,fork:phone-approvals/shared-page,depth,built
+2026-12-06T02:54:34Z,claude/decision-forks,fork:phone-approvals/shared-page,evidence,pr:107
+2026-12-06T02:54:34Z,claude/decision-forks,fork:phone-approvals/shared-page,evidence,commit:3f807a92
+2026-12-06T02:54:34Z,claude/decision-forks,fork:phone-approvals/shared-page,result,Built after the pick.
+2026-12-08T18:30Z,claude/decision-forks,fork:phone-approvals,note,"Reconstructed from the team's notes of Will's decision card (02:45Z); the card is the primary record and wasn't checked. Options before the card are as the notes record them. The build (3f807a92, 02:54:34Z) followed the pick."
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,ask,"How many communities, and which archetypes?"
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,where,docs/08-who-is-team-derpy.md
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,where,modules/switchboard/communities
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,area,communities
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,stakes,costly
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,origin,reconstructed
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,status,open
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/five,label,Five archetypes plus the Green as the square
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/five,depth,shipped
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/five,evidence,docs/08-who-is-team-derpy.md
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/five,evidence,modules/switchboard/communities
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/mend-separate,label,Keep Mend as its own community
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/mend-separate,depth,named
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/mend-separate,verdict,saved
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/mend-separate,revisit_if,"Once each Self's storage and data distinctness is known, if Mend's craft stays distinct from Lantern's."
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,picked_by,will
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,pick_receipt,note:team notes and docs/08-who-is-team-derpy.md
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,human_pick,five
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,human_why,"Chose five; not final, the team may propose a better set."
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,chose,five
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,why,Few enough to stay distinct archetypes; Mend folds into Lantern.
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count,status,chosen
+2026-12-03T22:00Z,claude/decision-forks,fork:community-count/five,verdict,chosen
+2026-12-08T18:30Z,claude/decision-forks,fork:community-count,note,"Reconstructed from the team's notes (Will chose five on December 3; docs/08 says the same). The time is approximate and the Mend revisit criterion is ours, not Will's words."
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage,ask,Where do decision forks live?
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage,where,pr:184
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage,area,forks
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage,stakes,reversible
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage,origin,live
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage,status,open
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage/switchboard,label,Switchboard work items with --fork-of
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage/switchboard,depth,sketched
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage/switchboard,evidence,modules/switchboard/switchboard.py
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage/switchboard,result,"Covers trying a fork on a branch, but has no place for options weighed, depth, or a person's later pick."
+2026-12-08T17:10Z,claude/decision-forks,fork:forks-storage/switchboard,verdict,data
+2026-12-08T17:12Z,claude/decision-forks,fork:forks-storage/log,label,Own module: one append-only log through a gate
+2026-12-08T17:12Z,claude/decision-forks,fork:forks-storage/log,depth,built
+2026-12-08T17:12Z,claude/decision-forks,fork:forks-storage/log,evidence,modules/forks
+2026-12-08T17:30Z,claude/decision-forks,fork:forks-storage/wide,label,Wide tables (decisions.csv + options.csv) edited in place
+2026-12-08T17:30Z,claude/decision-forks,fork:forks-storage/wide,depth,tried
+2026-12-08T17:30Z,claude/decision-forks,fork:forks-storage/wide,evidence,modules/forks/views/decisions.csv
+2026-12-08T17:30Z,claude/decision-forks,fork:forks-storage/wide,evidence,modules/forks/views/options.csv
+2026-12-08T17:30Z,claude/decision-forks,fork:forks-storage/wide,result,"Easier to read in a spreadsheet, but edits overwrite history. Folded in as generated views; the log stays the source."
+2026-12-08T17:30Z,claude/decision-forks,fork:forks-storage/wide,verdict,data
+2026-12-08T17:35Z,claude/decision-forks,fork:forks-storage,chose,log
+2026-12-08T17:35Z,claude/decision-forks,fork:forks-storage,why,"Corrections sit beside originals (same shape as the Tasks log), and wide tables come free as views."
+2026-12-08T17:35Z,claude/decision-forks,fork:forks-storage,status,chosen
+2026-12-08T17:35Z,claude/decision-forks,fork:forks-storage/log,verdict,chosen
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks,ask,How are the automated checks on forks defined?
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks,where,pr:184
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks,area,forks
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks,stakes,reversible
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks,origin,live
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks,status,open
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks/rows,label,"Check rows (kind, stakes, n, severity, says, why); kinds in code"
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks/rows,depth,built
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks/rows,evidence,modules/forks/rows/checks.csv
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks/code,label,Checks written only in code
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks/code,depth,named
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks/code,result,"Hides the rules from the database (data first, code last)."
+2026-12-08T17:15Z,claude/decision-forks,fork:forks-checks/code,verdict,dropped
+2026-12-08T17:16Z,claude/decision-forks,fork:forks-checks/expr,label,A small expression language in the check rows
+2026-12-08T17:16Z,claude/decision-forks,fork:forks-checks/expr,depth,sketched
+2026-12-08T17:16Z,claude/decision-forks,fork:forks-checks/expr,verdict,saved
+2026-12-08T17:16Z,claude/decision-forks,fork:forks-checks/expr,revisit_if,When a third check comes up that no existing kind can express.
+2026-12-08T17:40Z,claude/decision-forks,fork:forks-checks,chose,rows
+2026-12-08T17:40Z,claude/decision-forks,fork:forks-checks,why,"Thresholds, stakes and wording live in rows; ten kinds cover every check asked for so far without a parser."
+2026-12-08T17:40Z,claude/decision-forks,fork:forks-checks,status,chosen
+2026-12-08T17:40Z,claude/decision-forks,fork:forks-checks/rows,verdict,chosen
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold,ask,"Does the page fold the log itself, or show the folded state the build embeds?"
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold,where,pr:184
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold,area,forks
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold,stakes,reversible
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold,origin,live
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold,status,open
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold/embed,label,"Embed the build's fold, checks and analysis"
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold/embed,depth,built
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold/embed,evidence,modules/forks/page.html
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold/js-fold,label,"Second fold in JavaScript, tested equal (as Tasks does)"
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold/js-fold,depth,sketched
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold/js-fold,verdict,saved
+2026-12-08T17:20Z,claude/decision-forks,fork:forks-page-fold/js-fold,revisit_if,"When the page should take new rows itself (open, add an option, prefer) from the browser."
+2026-12-08T17:42Z,claude/decision-forks,fork:forks-page-fold,chose,embed
+2026-12-08T17:42Z,claude/decision-forks,fork:forks-page-fold,why,"One fold, one place for bugs; the page only reads."
+2026-12-08T17:42Z,claude/decision-forks,fork:forks-page-fold,status,chosen
+2026-12-08T17:42Z,claude/decision-forks,fork:forks-page-fold/embed,verdict,chosen
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history,ask,How do the historical checks avoid being rewritten by later rows?
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history,where,pr:184
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history,where,review:Codex on BEAST 6246560615
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history,area,forks
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history,stakes,reversible
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history,origin,live
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history,status,open
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/snapshot,label,"Fold the log up to the moment that matters (choice, pick, incident)"
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/snapshot,depth,built
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/snapshot,evidence,modules/forks/forks.py
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/snapshot,result,"Later rows can't clear or create K1, K2, K7, K8 or a swap; costs a fold per moment, fine at this size."
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/frozen,label,Write a frozen summary row at each choice
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/frozen,depth,sketched
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/frozen,verdict,saved
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/frozen,revisit_if,If logs grow so large that folding per moment gets slow.
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/accept,label,Keep checking today's state and document it
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/accept,depth,named
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/accept,result,Codex showed it lets late work erase the very flags root cause needs.
+2026-12-08T18:15Z,claude/decision-forks,fork:forks-history/accept,verdict,dropped
+2026-12-08T18:20Z,claude/decision-forks,fork:forks-history,chose,snapshot
+2026-12-08T18:20Z,claude/decision-forks,fork:forks-history,why,"Derived from the log alone, so nothing new to keep in step, and it answers what was on the table at the time."
+2026-12-08T18:20Z,claude/decision-forks,fork:forks-history,status,chosen
+2026-12-08T18:20Z,claude/decision-forks,fork:forks-history/snapshot,verdict,chosen
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust,ask,What makes a recorded human pick trustworthy enough for an irreversible step?
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust,where,pr:184
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust,where,review:Codex on BEAST 6247567305
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust,area,forks
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust,stakes,costly
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust,origin,live
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust,status,open
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/author,label,Trust the row's writer field (by=will)
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/author,depth,tried
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/author,evidence,commit:f289e8c8
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/author,result,"Codex showed any agent can type by=will; the field is a claim, not proof."
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/author,verdict,data
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/receipts,label,Receipt kinds as rows with a strength; K7 needs strong and verifiable
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/receipts,depth,built
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/receipts,evidence,modules/forks/rows/receipts.csv
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/receipts,evidence,modules/forks/rows/people.csv
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/signed,label,Verify a passkey-signed approval token now (modules/approvals)
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/signed,depth,sketched
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/signed,verdict,saved
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/signed,revisit_if,When modules/approvals (PR 107) is on master: add its verifier and flip approval to verifiable in receipts.csv.
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/github,label,Check the GitHub author of a linked review or comment
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/github,depth,sketched
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/github,result,"Our sessions post under Will's login, so it proves the account, not the hand; kept as a medium receipt."
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-pick-trust/github,verdict,data
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-pick-trust,chose,receipts
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-pick-trust,why,"Only a passkey signature is Will-only; until it can be verified here, K7 keeps flagging irreversible choices instead of trusting a typed name."
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-pick-trust,status,chosen
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-pick-trust/receipts,verdict,chosen
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-history/order,label,The log's append order is the clock; times are for people
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-history/order,depth,built
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-history/order,evidence,modules/forks/forks.py
+2026-12-08T19:15Z,claude/decision-forks,fork:forks-history/order,result,Same-time and backdated rows land where they were appended and can't change what earlier rows saw (Codex's second review).
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-history,chose,order
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-history,why,Times can tie or be backdated; the order rows were appended can't.
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-history,status,chosen
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-history/order,verdict,chosen
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-history/snapshot,verdict,data
+2026-12-08T19:25Z,claude/decision-forks,fork:forks-history/snapshot,result,"Folding by time let same-time and backdated rows rewrite the past (Codex, second review); kept the snapshot idea, keyed by append order."
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,picked_by,will
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLVASPREbooGwrFsxtcwyJCY
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_pick,receipts
+2026-12-08T19:26:24Z,claude/decision-forks,fork:forks-pick-trust,human_why,Only your passkey signature counts for irreversible steps (decision card).

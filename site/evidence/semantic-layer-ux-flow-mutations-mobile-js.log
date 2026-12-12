@@ -1,6 +1,6 @@
 $ (cd semantic-layer/ux && node flow/mutations_mobile.js)
 # exit 0
-caught   the title row stays side by side on a phone care board: the lede gets the full width, not a column beside the title {"lede":58,"over":[],"svgW":620,"scrol
+caught   the title row stays side by side on a phone care board: the lede gets the full width, not a column beside the title {"lede":73,"over":[],"svgW":620,"scrol
 caught   the care drawing shrinks to the screen again care board: the drawing keeps a readable size and scrolls sideways {"lede":356,"over":[],"svgW":342,"scrolls":
 caught   the care drawing cannot scroll sideways care board: the drawing keeps a readable size and scrolls sideways {"lede":356,"over":[],"svgW":620,"scrolls":
 caught   the energy board grows to its widest drawing energy board: the layered drawing keeps a readable size and scrolls sideways {"over":[],"main":356,"svgW":728,

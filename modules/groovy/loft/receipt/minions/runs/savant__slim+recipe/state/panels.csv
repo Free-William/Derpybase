@@ -1,0 +1,4 @@
+panel,title,area,order,key,tables,about
+rows,Rows,dock,5,w,,Every table as it stands now and every edit you have made
+prompts,Prompts,dock,7,p,,The song built again from an empty studio by asks that only write rows. Each answer lands as one edit
+balls,Bubbles,dock,8,l,notes|strips|balls,"The song as balls and bubbles moving along a timeline, with a bubble for each mixer strip as big as it is loud"

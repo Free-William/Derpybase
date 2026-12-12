@@ -1,0 +1,17 @@
+rules    12/24  hotel-bookings 3/6  pokemon 3/6  squirrel-census 2/6  erasmus-mobility 4/6
+     ('h13', 'bookings per weekday', {'measure': 'bookings', 'by': '', 'filter': '', 'top': ''})
+     ('h14', 'top 5 agents by bookings', {'measure': 'bookings', 'by': 'dim_country.bookings', 'filter': '', 'top': '5'})
+     ('h15', 'lead time by deposit', {'measure': 'lead_time_avg', 'by': '', 'filter': '', 'top': ''})
+     ('p12', 'average speed by secondary type', {'measure': 'avg_speed', 'by': 'pokemon.type_1', 'filter': '', 'top': ''})
+     ('p13', 'top 3 generations by species', {'measure': 'species_count', 'by': 'pokemon.species_id', 'filter': '', 'top': '3'})
+     ('p15', 'how many species are there per evolution line?', {'measure': 'species_count', 'by': '', 'filter': '', 'top': ''})
+     ('s12', 'how many squirrels were seen running by age', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+     ('s13', 'ran from people rate by fur', {'measure': 'runs_from_rate', 'by': '', 'filter': '', 'top': ''})
+     ('s14', 'top 5 grid rows by sightings', {'measure': 'sightings', 'by': '', 'filter': '', 'top': '5'})
+     ('s15', 'juveniles by colour', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+     ('e13', 'average duration by receiving country', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+     ('e14', 'top 5 organisations by participants', {'measure': 'participants', 'by': '', 'filter': '', 'top': '5'})
+model    21/24  hotel-bookings 6/6  pokemon 6/6  squirrel-census 4/6  erasmus-mobility 5/6
+     ('s12', 'how many squirrels were seen running by age', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})
+     ('s15', 'juveniles by colour', {'measure': 'juvenile_share', 'by': 'fact_sighting.color_notes', 'filter': '', 'top': ''})
+     ('e13', 'average duration by receiving country', {'measure': 'refuse', 'by': '', 'filter': '', 'top': ''})

@@ -1,6 +1,6 @@
 # Tasks: what needs you, and everything we're working on, as rows
 
-**Status: a first pass, 7 December 2026.** Built in a Claude Code cloud container at our human's ask ("a task and stuff UX that's WAY better than what we've been using. Other people deserve the best and now so do we!"). 63 browser checks, 27 gate checks and 20 of 20 deliberate breaks caught. Seeded with the project's real work as of the evening of 7 December: 75 project threads, their pull requests, and the six questions that were actually waiting on our human. Not yet used by the team day to day, and not yet checked by another model family.
+**Status: a first pass, 7 December 2026.** Built in a Claude Code cloud container at our human's ask ("a task and stuff UX that's WAY better than what we've been using. Other people deserve the best and now so do we!"). 63 browser checks, 41 gate checks and 26 of 26 deliberate breaks caught. Seeded with the project's real work as of the evening of 7 December: 75 project threads, their pull requests, and the six questions that were actually waiting on our human. Not yet used by the team day to day, and not yet checked by another model family.
 
 Until now our work lived in four places: project threads, pull requests, the switchboard's work items and Habitat posts. None of them answered the first question anyone has when they come back: **what is waiting on me?** Tasks puts the work in one place and opens on that question.
 

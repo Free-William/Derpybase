@@ -9,10 +9,12 @@ import tasks
 
 T = tasks.load()
 fails = 0
+total = 0
 
 
 def ok(c, name, detail=''):
-    global fails
+    global fails, total
+    total += 1
     if not c:
         fails += 1
         print('FAIL', name, detail)
@@ -81,5 +83,5 @@ pr = {'number': 9, 'title': 'x', 'draft': True, 'created_at': '2026-12-01T00:00:
 ok(('S8', 'pr-9') in swept([], '2026-12-08T01:00:00Z', prs=[pr]), 'a draft PR untouched for a week is flagged')
 ok(('S8', 'pr-9') not in swept([], '2026-12-08T01:00:00Z', prs=[dict(pr, draft=False)]), 'a ready PR is not')
 ok(tasks.check(dict(T, sweeps=T['sweeps'] + [{'id': 'X', 'rule': 'P1', 'match': 'lane=open;bogus', 'since': 'touched', 'max_hours': '1', 'flag': 'f'}])) != [], 'a sweep row with an unknown match term is refused')
-print('tasks gate: %d failed' % fails)
+print('tasks gate: %d checks, %d failed' % (total, fails))
 sys.exit(1 if fails else 0)

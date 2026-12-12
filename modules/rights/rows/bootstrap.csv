@@ -1,0 +1,9 @@
+entity,attr,value,valid_from,valid_to
+user:sam,rights.kind,user,,
+user:sam,rights.label,Sam (site admin),,
+user:sam,rights.login,sam@heronwood.example,,
+grant:sam-rights,rights.principal,user:sam,,
+grant:sam-rights,rights.object,rights,,
+grant:sam-rights,rights.capability,set_rights,,
+grant:sam-rights,rights.effect,allow,,
+grant:sam-rights,rights.why,The first person who may approve rights changes; installed by the owner,,

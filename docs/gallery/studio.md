@@ -276,7 +276,7 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 The words are planned in the page, with no language model. Each step says which word set which piece, and a piece that will not fit says why and offers the fix.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Storyteller work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
 
@@ -288,7 +288,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 About 190 handoffs between 21 providers in one picture, with handoffs per month on top to brush a window. The clip is the bench replaying its own recipe: the same pieces a person would pick.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Presenter work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
 
@@ -300,7 +300,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Fifteen diagnosis chapters and 33 chords from the same claim rows. The hub is Checkups, which shares patients with 10 of the other 14 chapters.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Learner work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
 
@@ -312,7 +312,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Copperbeech Regional Hospital holds 52% of paid. Click a provider to remove it and the chart under the web shows what is left. The recipe is a sentence, so the same view can be asked for in words.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Night owl work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-04
 
@@ -324,7 +324,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Across all 18 months the 21 providers form one network through 79 shared-patient pairs, but no single month links more than 10 of them: every month splits into 8 to 11 groups. Brush the bars, or use the keyboard, to set the window. BEAST-Claude built it on the Windows box, and a second session recounted its numbers (evidence batch 12-hybrids-518).
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Storyteller work style: pieces, or a typed sentence.
 
 Read more: [PR 94](https://github.com/Free-William/Derpybase/pull/94) · added 2026-12-05
 
@@ -336,7 +336,7 @@ Read more: [PR 94](https://github.com/Free-William/Derpybase/pull/94) · added 2
 
 Money falls faster than the web: taking out the top 4 providers by paid leaves only 14% of paid dollars, but 39% of the 44 provider pairs that share two or more patients, and strands none of the 153 patients.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Night owl work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -348,7 +348,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Providers who share patients with more others tend to be paid more (rank correlation 0.64 across 21 providers), and the hospital leads on both. A scatter and a network in one picture: placing a network by two measures is one piece.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Pasta bar work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -360,7 +360,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Of 26 patients with an ER visit, 18 had no office or outpatient visit in the next 45 days. The 8 who did were seen next by 7 different providers. The node for nobody is the point: a gap is drawn, not left out.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Bonkers work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -372,7 +372,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Copperbeech Regional Hospital alone carries 52% of all paid dollars: 86% of East Calder's paid, 47% of Bluebonnet's and 28% of Heronwood's, so its exit would hit East Calder three times as hard as Heronwood.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Ledger work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -384,7 +384,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 All 94 of the 153 patients who saw only one provider belong to nine office doctors. Not one patient of the other 12 providers (hospitals, ER, specialists) is theirs alone.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Cockpit work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -396,7 +396,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 The stray code 'f32.a ' is one $76 chain with a blank description, for a patient already under F32.A. Merged, F32.A goes from $6,439 to $6,515 with the same 15 patients, and the web goes from 33 nodes to 32.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Pasta bar work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -408,7 +408,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Family medicine's eight providers barely share patients with each other (one pair), yet 44 of their patients also show up at the acute care hospital.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Deep focus work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -432,7 +432,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 The fold from tall rows to a star or to one big table is a form on the hybrids bench, so the join's shape is a piece anyone can swap.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Cockpit work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 
@@ -444,7 +444,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Who is in the set and how much they cost are separate steps, and each is a piece: where the run stops, AND or OR, and the maturity guard. The bench explains a piece it had to move.
 
-Built with: The hybrids bench: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Playful work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 

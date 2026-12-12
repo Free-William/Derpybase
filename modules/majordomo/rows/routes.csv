@@ -1,0 +1,4 @@
+role,route,why
+owner,host,"Owner commands (appoint, pause, resume, reconcile, keep_cover, reassign) come only through `derpy majordomo` run on the box itself, never from the workspace inbox or the link. Sandboxed agents can't reach that route. Known limit: an agent running natively on the host (Antigravity on DERPY) can run the host command too, so team rule T10 forbids agents to issue owner commands; signed approvals (PR 107) close this later."
+monitor,tick,"The five-minute link check is the monitor: it runs outside every agent, so recovery survives the loss of any worker (A1). It signs as monitor:<box>."
+worker,inbox,"Agents send accept, load, checkpoint, begin, progress and available as one JSON file each in WORK/majordomo-inbox/ (the one folder their sandbox can write), or with `derpy majordomo --from APP` on the host. The generation ticket fences stale writers."

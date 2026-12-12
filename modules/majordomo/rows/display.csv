@@ -1,0 +1,5 @@
+paused,risk,text,why
+yes,yes,"Paused. Check whether the earlier action happened before retrying.","The relief3 case: a Pause that lands while an action is unverified must keep the risk visible, before and after a reconnect."
+yes,no,"Paused. {last_verified} Pause remains in force.","After reconciliation the verified outcome shows, and the Pause still holds."
+no,yes,"On hold. Check whether the earlier action happened before retrying.","Commits wait until the earlier effect is verified."
+no,no,"{last}","Otherwise the latest notice."

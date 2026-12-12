@@ -1,0 +1,42 @@
+{
+ "n": 2,
+ "title": "Make it a song",
+ "tries": [
+  {
+   "refused": [
+    "clips row 2: a clip plays a pattern that exists (\"pulse\" is not in patterns)",
+    "clips row 3: a clip plays a pattern that exists (\"pulse\" is not in patterns)",
+    "clips row 4: a clip plays a pattern that exists (\"tick\" is not in patterns)",
+    "clips row 5: a clip plays a pattern that exists (\"tick\" is not in patterns)",
+    "clips row 6: a clip plays a pattern that exists (\"rumble\" is not in patterns)",
+    "clips row 8: a clip plays a pattern that exists (\"rumble\" is not in patterns)",
+    "clips row 9: a clip plays a pattern that exists (\"slap\" is not in patterns)",
+    "clips row 10: a clip plays a pattern that exists (\"slap\" is not in patterns)"
+   ],
+   "add": 21,
+   "set": 1,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "clips row 2: a clip plays a pattern that exists (\"pulse\" is not in patterns)",
+    "clips row 3: a clip plays a pattern that exists (\"rumble\" is not in patterns)",
+    "clips row 11: a clip plays a pattern that exists (\"riff\" is not in patterns)",
+    "clips row 13: a clip plays a pattern that exists (\"riff\" is not in patterns)"
+   ],
+   "add": 13,
+   "set": 1,
+   "remove": 0
+  },
+  {
+   "refused": [
+    "clips row 2: a clip plays a pattern that exists (\"pulse\" is not in patterns)",
+    "clips row 9: a clip plays a pattern that exists (\"riff\" is not in patterns)",
+    "clips row 10: a clip plays a pattern that exists (\"riff\" is not in patterns)"
+   ],
+   "add": 10,
+   "set": 1,
+   "remove": 0
+  }
+ ]
+}

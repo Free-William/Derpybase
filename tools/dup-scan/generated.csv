@@ -24,3 +24,4 @@ modules/library/page.html,modules/library/page.src.html,modules/library/library.
 modules/library/world.html,modules/library/world.src.html,modules/library/world.py
 modules/forks/index.html,modules/forks/page.html,modules/forks/forks.py
 semantic-layer/ux/blocks/blocks_demo.html,semantic-layer/ux/blocks/blocks.js,semantic-layer/ux/blocks/build_demo.py
+modules/tasks/tasks.html,modules/tasks/page.html,modules/tasks/tasks.py

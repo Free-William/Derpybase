@@ -1,0 +1,36 @@
+{
+ "n": 15,
+ "title": "An ending",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "automation": 2
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "25",
+     "value": "0.85"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:master",
+     "param": "level",
+     "bar": "27",
+     "value": "0"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

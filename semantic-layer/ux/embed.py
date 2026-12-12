@@ -91,6 +91,13 @@ def feel_js(page):
     return 'window.FEEL_ROWS=' + js(feel.tables(FEEL_ROWS), ensure_ascii=False) + ';\n' + script('\n'.join(read(os.path.join('feel', f)) for f in ('feel.js', 'toy.js', 'styles.js')))
 
 
+def byom_js(page):
+    """Bring your own AI: the ask box can send your words to a model you choose (byom/providers.csv), under a reply
+    contract (byom/contract.csv) and gates (byom/gates.csv). byom.js runs last and wraps runAgent."""
+    rows = {n: csv_rows(os.path.join('byom', n + '.csv')) for n in ('providers', 'contract', 'gates', 'not_chat')}
+    return 'window.BYOM_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('byom', 'byom.js')))
+
+
 def known(page):
     return json.dumps(json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}, sort_keys=True)
 
@@ -108,7 +115,7 @@ def journeys_part(i):
     return part
 
 
-FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'known': known,
+FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'known': known,
        'dotflow': journeys_part(0), 'triage': journeys_part(1), 'journeys': journeys_part(2)}
 
 if __name__ == '__main__':

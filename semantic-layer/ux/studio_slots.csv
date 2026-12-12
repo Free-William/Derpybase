@@ -21,6 +21,8 @@ marker,kind,sources,join,why
 /*CYTOSCAPE*/,script,viz/vendor/cytoscape-3.35.0.min.js,,"Cytoscape.js (MIT, vendored with its licence) for network views"
 /*FEELCSS*/,fn,feel_css,,"Sound, motion and themes: each look's variables as one CSS block, the skin made from Studio's own sheets, then looks.css and toy.css"
 /*FEELJS*/,fn,feel_js,,"The feel rows (feel/*.csv) and feel.js, toy.js and styles.js; feel runs last and wraps the globals above"
+/*BYOMCSS*/,text,byom/byom.css,,"Bring your own AI: the ask box's styles"
+/*BYOMJS*/,fn,byom_js,,"The provider, reply-contract and gate rows (byom/*.csv) and byom.js, which runs last and wraps runAgent"
 /*KNOWN*/,fn,known,,"The kernel's two-clock counts, so the belief-over-time chart checks itself against the kernel"
 /*DOTFLOW*/,fn,dotflow,,The patient-journeys engine (journeys/build_journeys.py)
 /*TRIAGE*/,fn,triage,,The patient-journeys config

@@ -29,6 +29,7 @@ P,accent-token::modules/library/world.src.html,3,Studio's colours pasted per pag
 P,accent-token::modules/pbi-blend/two_tools_page.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/switchboard/communities/board.template.html,2,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/switchboard/page.html,1,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/tasks/tasks.css,2,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::project/ladder_page.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::semantic-layer/campaign/app.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::semantic-layer/ux/app.html,1,Studio's colours pasted per page; the dark accent has drifted
@@ -48,6 +49,7 @@ P,audio-engine::modules/library/tree.js,1,Each page with its own audio engine ke
 P,audio-engine::modules/library/world.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::modules/switchboard/communities/board.template.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::modules/switchboard/page.html,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
+P,audio-engine::modules/tasks/tasks.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::semantic-layer/ux/picker/picker.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::semantic-layer/ux/snap/kit.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
 P,audio-engine::semantic-layer/ux/snap/snap.js,1,Each page with its own audio engine keeps its own mute: muting one page doesn't mute the next
@@ -72,6 +74,7 @@ P,esc-helper::modules/library/world.js,1,"About 100 copies in 15 variants; some 
 P,esc-helper::modules/pbi-blend/two_tools_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/switchboard/communities/board.template.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/switchboard/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
+P,esc-helper::modules/tasks/tasks.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::project/ladder_page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/campaign/app.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/adapt/adapt.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"

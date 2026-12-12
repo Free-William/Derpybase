@@ -20,3 +20,19 @@ library.py,state['receipt']['changed'] = True,pass,changed source hidden
 library.py,/ len(vals) >= float(k['share']),/ len(vals) >= 0,detect share ignored
 library.py,if not g and use == 'point':,if False:,point-only licence fetched
 library.py,if orders != sorted(orders) or,if False and,link order not checked
+creators.py,if c['ai_ok'] == 'no': return c['ai_evidence'],if False: return c['ai_evidence'],creator AI no ignored
+creators.py,if c['welcome'] == 'reserved': return,if False: return,creator reserved ignored
+creators.py,if c['status'] != 'approved': return,if False: return,unapproved creator featured
+creators.py,and 'https://' not in c['welcome_evidence']: return,and False: return,welcome uncited
+creators.py,if not o['source'].startswith('https://'): return,if False: return,count source uncited
+creators.py,small = (reach is not None and reach < book.num('lift_reach_max')),small = (reach is not None),lift cap ignored
+creators.py,row['status'] = 'proposed';,row['status'] = row['status'] or 'proposed';,proposer approves
+creators.py,book.creators.remove(row);,pass;,refused creator stays
+creators.py,if c['ai_ok'] == 'concerned': return,if False: return,AI concern ignored
+creators.py,if not k: return 'no neighbour check yet,if False: return 'no neighbour check yet,no check needed
+creators.py,if k['result'] == 'fail': return 'fails the Mister Rogers,if False: return 'fails the Mister Rogers,failed check featured
+creators.py,if not k['lens'] or any(x not in lens,if False and (x not in lens,fail needs no lens
+creators.py,"if why: return f'{c[""name""]} is not featured","if False: return f'{c[""name""]} is not featured",track of unfeatured creator
+creators.py,"if use not in ('derive', 'derive-share'): return",if False: return,track licence unchecked
+creators.py,card['pass'] = 'welcome'; welcome.append(card),card['pass'] = 'welcome',welcome pass dropped
+creators.py,not in {d['dataset'] for d in book.lib.t['datasets']}: return,and False: return,track dataset unchecked

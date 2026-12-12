@@ -15,7 +15,7 @@ const F = window.FORMS; if (!F) return;
 const R = F.ROWS, body = document.body, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ITEMS = R.menubar || [], WHEN = Object.fromEntries((R.menubar_when || []).map(r => [r.when, r.why]));
 const MENUS = [...new Set(ITEMS.map(r => r.menu))];
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const {esc} = F;   // forms.js's one escaper
 const G = n => { try { return eval(n); } catch (e) { return undefined; } };
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const st = () => G('state') || {};

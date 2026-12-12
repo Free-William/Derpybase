@@ -148,8 +148,8 @@ rung's approximate `size_gb`). `derpy voices --pull` refuses unless 50 GB would 
 - `review PR n`: Rivet says how it would break it, Skye gives one point on look and feel;
 - a job list: Bramble weighs the order, the risks, and whether a sandbox could do what waits on a person;
 - `result:`: Wick asks for the receipt if there isn't one;
-- someone stuck (`needs Will:`, `blocked`): Ember thanks them and asks who else could do it, so the person isn't
-  the barrier;
+- someone stuck (`needs Will:`, `blocked`): Ember thanks them and asks who else could do it, so the person's
+  time goes to what needs them;
 - daily: `status-<community>.md` in the team folder; weekly: one connection in Discussions.
 
 **House rules** are rows too (`rows/voice-rules.csv`): only what the messages show, a receipt for every claim,

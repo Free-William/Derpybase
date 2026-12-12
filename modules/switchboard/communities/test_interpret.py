@@ -111,6 +111,21 @@ class Speaking(unittest.TestCase):
         jobs = V.due(D, [msg(1, "Tansy (Hearth) for Patch on derpy: To Ember: Patch's rows say ...")], {}, NOW)
         self.assertEqual(jobs and [j for j in jobs if j["duty"] == "addressed"], [])
 
+    def test_direct_and_listening_prompts_use_their_own_rules(self):
+        silence = next(r["rule"] for r in D["rules"] if r["id"] == "nothing")
+        for model in ("gemma3:4b", "gemma3:12b", "llama3.3:70b"):
+            for build, home in ((V.messages, "hearth"), (I.messages, "mend")):
+                job = {"community": home, "duty": "addressed", "msgs": []}
+                direct = build(D, job, {"model": model})[0]["content"]
+                self.assertNotIn(silence, direct)
+                self.assertIn("explicitly pass", direct)
+                self.assertIn("your own suggestion", direct)
+                job["duty"] = "stuck-cheer"
+                self.assertIn(silence, build(D, job, {"model": model})[0]["content"])
+        for home in I.order(D):
+            self.assertNotIn(silence, I.packet(D, home))
+            self.assertIn("explicitly pass", I.packet(D, home))
+
     def test_the_cloud_packet_is_model_neutral(self):
         p = I.packet(D, "green")
         self.assertIn("Sign as Your cloud agent (Hearth) for Chorus", p)

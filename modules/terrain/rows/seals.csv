@@ -1,3 +1,4 @@
 tree,rows,sha256,sealed_at,note
 groovy,1,5092aac48d24707ebdedea61ec8bb78643bd1561bde964d984c5d05b76e6806e,2026-12-12T17:45:54Z,trunk only
 groovy,9,bc69170023eb4f14e8f4ea4361406cecd783bd6d92db24768802fd7d515db0ba,2026-12-12T17:46:16Z,"level 1 named with forecasts, before any level-1 run"
+groovy,16,3bd992112fdddee1c18601c37fd8c5695d09ce8b16b2bd61fad0ed43b6fa2c2f,2026-12-12T17:47:55Z,"level 2 named after reading level-1 answers, before any level-2 run"

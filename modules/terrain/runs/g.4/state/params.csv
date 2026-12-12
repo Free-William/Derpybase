@@ -10,3 +10,5 @@ song,seed,2026
 song,volume,0.85
 room#1,seconds,1.6
 room#1,mix,1
+master#1,threshold,-3
+master#1,release,0.15

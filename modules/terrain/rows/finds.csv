@@ -1,1 +1,10 @@
 node,kind,said,late,evidence
+g.2,quirk,"Solo is a row, so 'for a sec' became a lasting change to the song; the answer chose solo because it is the easiest to undo",no,runs/g.2/steps/05.json; agent report
+g.2,failure,"The gate's sound check listens to bar 1 only. With kick and bass soloed (they enter at bars 5 and 3) it reported SILENT though the change was right: our own harness has a blind spot",yes,gate output rms 0 on bar 1
+g.4,capability,"A drop done as master level automation (0.85 to 0 for the last quarter bar before bar 21) plus a limiter, accepted first try",no,runs/g.4/steps/05.json
+g.4,quirk,"Cutting the master also kills the reverb tail, so the drop is a hard digital gap rather than a room going quiet",yes,agent report
+g.4,enhancement,"The studio has no riser or impact sound, so the natural next ask (a whoosh into the drop) needs a sample built from partials",yes,agent report; empty instruments and samples tables
+g.5,quirk,"No idea of versions: 'flip between them' means editing five clips' pattern by hand",no,runs/g.5/steps/05.json
+g.5,quirk,"The answer silently changed what plays: the start is now the new sparse version and the old intro pattern is left unused",yes,clips s01-s05 now intro_sparse; pattern intro has no clips
+g.5,enhancement,"Versions as rows: a clip could name a set of alternative patterns with one 'scene' switch, so flipping is one row",yes,follows from the two quirks above
+g.5,quirk,"The answering agent tried to read an earlier step's file outside its folder before auto mode stopped it: the blind boundary held because of the sandbox, not the note",yes,agent report

@@ -89,7 +89,7 @@ class RealSlots(unittest.TestCase):
         self.assertEqual(len({r["marker"] for r in rows}), len(rows), "a marker listed twice")
         base = os.path.dirname(p)
         for r in rows:
-            if r["kind"] != "fn":
+            if r["kind"] in ("text", "script"):  # json slots read build outputs (store.json is written by studio_bridge.py)
                 for s in r["sources"].split("|"):
                     self.assertTrue(os.path.exists(os.path.join(base, s)), "%s: %s is missing" % (r["marker"], s))
 

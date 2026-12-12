@@ -1,0 +1,105 @@
+set,warehouses,task,proposer,score
+in,80,role,rules,0.8319
+in,80,role,savant,0.9988
+in,80,summarize,rules,0.7449
+in,80,summarize,savant,1.0000
+in,80,hidden,rules,0.8989
+in,80,hidden,savant,0.9888
+in,80,relationship precision,rules,0.9691
+in,80,relationship precision,savant,0.9636
+in,80,relationship recall,rules,0.5751
+in,80,relationship recall,savant,0.8718
+in,80,relationship F1,rules,0.7218
+in,80,relationship F1,savant,0.9154
+in,80,hierarchy precision,rules,0.0000
+in,80,hierarchy precision,savant,0.8918
+in,80,hierarchy recall,rules,0.0000
+in,80,hierarchy recall,savant,0.9189
+in,80,hierarchy F1,rules,0.0000
+in,80,hierarchy F1,savant,0.9052
+in,80,caption exact,rules,0.2457
+in,80,caption exact,savant,0.6762
+in,80,caption word F1,rules,0.5067
+in,80,caption word F1,savant,0.8310
+in,80,folder,rules,0.0000
+in,80,folder,savant,0.7159
+held,120,role,rules,0.8357
+held,120,role,savant,0.9926
+held,120,summarize,rules,0.6850
+held,120,summarize,savant,0.9125
+held,120,hidden,rules,0.9063
+held,120,hidden,savant,0.9856
+held,120,relationship precision,rules,1.0000
+held,120,relationship precision,savant,0.9638
+held,120,relationship recall,rules,0.5971
+held,120,relationship recall,savant,0.8618
+held,120,relationship F1,rules,0.7477
+held,120,relationship F1,savant,0.9099
+held,120,hierarchy precision,rules,0.0000
+held,120,hierarchy precision,savant,0.9266
+held,120,hierarchy recall,rules,0.0000
+held,120,hierarchy recall,savant,0.8597
+held,120,hierarchy F1,rules,0.0000
+held,120,hierarchy F1,savant,0.8919
+held,120,caption exact,rules,0.2584
+held,120,caption exact,savant,0.4453
+held,120,caption word F1,rules,0.5288
+held,120,caption word F1,savant,0.6341
+held,120,folder,rules,0.0000
+held,120,folder,savant,0.5076
+heronwood,1,role,rules,0.7391
+heronwood,1,role,savant,0.9348
+heronwood,1,summarize,rules,1.0000
+heronwood,1,summarize,savant,1.0000
+heronwood,1,hidden,rules,0.7632
+heronwood,1,hidden,savant,0.9474
+heronwood,1,relationship precision,rules,0.7857
+heronwood,1,relationship precision,savant,1.0000
+heronwood,1,relationship recall,rules,0.7333
+heronwood,1,relationship recall,savant,1.0000
+heronwood,1,relationship F1,rules,0.7586
+heronwood,1,relationship F1,savant,1.0000
+heronwood,1,hierarchy precision,rules,0.0000
+heronwood,1,hierarchy precision,savant,0.0000
+heronwood,1,hierarchy recall,rules,0.0000
+heronwood,1,hierarchy recall,savant,0.0000
+heronwood,1,hierarchy F1,rules,0.0000
+heronwood,1,hierarchy F1,savant,0.0000
+heronwood,1,caption exact,rules,0.2558
+heronwood,1,caption exact,savant,0.4186
+heronwood,1,caption word F1,rules,0.6517
+heronwood,1,caption word F1,savant,0.6949
+tpcds,1,role,rules,0.6364
+tpcds,1,role,savant,1.0000
+tpcds,1,summarize,rules,0.6667
+tpcds,1,summarize,savant,1.0000
+tpcds,1,relationship precision,rules,0.0000
+tpcds,1,relationship precision,savant,1.0000
+tpcds,1,relationship recall,rules,0.0000
+tpcds,1,relationship recall,savant,1.0000
+tpcds,1,relationship F1,rules,0.0000
+tpcds,1,relationship F1,savant,1.0000
+ossie-flights,1,relationship precision,rules,0.0000
+ossie-flights,1,relationship precision,savant,1.0000
+ossie-flights,1,relationship recall,rules,0.0000
+ossie-flights,1,relationship recall,savant,0.8571
+ossie-flights,1,relationship F1,rules,0.0000
+ossie-flights,1,relationship F1,savant,0.9231
+ossie-people,1,relationship precision,rules,0.5000
+ossie-people,1,relationship precision,savant,1.0000
+ossie-people,1,relationship recall,rules,0.3333
+ossie-people,1,relationship recall,savant,0.6667
+ossie-people,1,relationship F1,rules,0.4000
+ossie-people,1,relationship F1,savant,0.8000
+ossie-sap,1,relationship precision,rules,0.0000
+ossie-sap,1,relationship precision,savant,1.0000
+ossie-sap,1,relationship recall,rules,0.0000
+ossie-sap,1,relationship recall,savant,1.0000
+ossie-sap,1,relationship F1,rules,0.0000
+ossie-sap,1,relationship F1,savant,1.0000
+ossie-renamed,1,relationship precision,rules,0.0000
+ossie-renamed,1,relationship precision,savant,1.0000
+ossie-renamed,1,relationship recall,rules,0.0000
+ossie-renamed,1,relationship recall,savant,1.0000
+ossie-renamed,1,relationship F1,rules,0.0000
+ossie-renamed,1,relationship F1,savant,1.0000

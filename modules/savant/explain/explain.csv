@@ -1,0 +1,9 @@
+attr,template
+role,"{subject} looks like a {value} to the {origin} model ({conf} sure), mostly because of {why}."
+summarize,"Add it up with {value} ({conf} sure)."
+caption,"Show it as ""{value}""."
+folder,"File it under {value}."
+hidden,"Hidden: {value}, because {why}."
+active,"Join {subject} ({conf} sure): {why}."
+levels,"Drill path {value} ({conf} sure): {why}."
+hunch,"{subject} looks like a {value} problem to the {origin} model ({conf} sure), mostly because of {why}. Held for a person to look at."

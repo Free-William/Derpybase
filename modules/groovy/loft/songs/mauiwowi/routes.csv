@@ -1,0 +1,15 @@
+from,to,kind,amount
+keys,master,main,1
+bass,master,main,1
+guitar,master,main,1
+keys_2,master,main,1
+hat,master,main,1
+wood,master,main,1
+snare,master,main,1
+kick,master,main,1
+crash,master,main,1
+lead,master,main,1
+ride,master,main,1
+snare_2,master,main,1
+kick_2,master,main,1
+wood_2,master,main,1

@@ -1,0 +1,11 @@
+id,rule,sources,adult_exception
+K01,Tell the truth,S15,"Everyone rounds up; it's just marketing."
+K02,Share,S14,"It's mine; I built it, so I keep the credit and the resources."
+K03,Play fair,S14,"Everyone bends the rules a little; that's how the game is played."
+K04,Don't hurt people,S14,"It's business, not personal."
+K05,Clean up your own mess,S14,"Someone else will fix it; it's not my job."
+K06,Don't take what isn't yours,S14,"It was just sitting there, and nobody will notice."
+K07,Say sorry when you hurt someone,S14,"Admitting it would look weak, or cost us."
+K08,"Take turns, and listen",S15,"I'm senior, so my turn comes first and I don't need to hear it."
+K09,Be kind to the new kid,S15,"They need to learn the hard way, like I did."
+K10,Say thank you,S15,"They were only doing their job."

@@ -22,7 +22,6 @@
 const A = window.ADAPT; if (!A || !A.ROWS || !A.ROWS.peeks) return;
 const {ROWS, TOOLS, S} = A, FLOOR = window.ADAPT_FLOOR || {};
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const body = document.body, PLACES = Object.fromEntries(ROWS.places.map(p => [p.place, p]));
 const STRIP = ROWS.places.find(p => p.kind === 'strip'), BAR = ROWS.places.find(p => p.kind === 'popout'), CAP = +STRIP.capacity || 5;
 const still = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);

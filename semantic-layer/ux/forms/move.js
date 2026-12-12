@@ -37,7 +37,6 @@ const M = Object.fromEntries(MOV.map(m => [m.id, m]));
 const BL = 'beside-left', BR = 'beside-right', DOCKS = ['top', 'bottom', BL, BR];
 const EDGE = MOV.filter(m => m.host === 'main'), PAGE = MOV.filter(m => m.host === 'build');
 const typing = t => !!(t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]),textarea,select,[contenteditable]'));
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const OFF = new URLSearchParams(location.search).get('move') === 'off';
 const calm = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const play = n => { if (window.FEEL && FEEL.play) try { FEEL.play(n); } catch (e) {} };

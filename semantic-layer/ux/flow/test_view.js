@@ -12,6 +12,7 @@
 const fs = require('fs'), path = require('path');
 let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
+const uiCore = fs.readFileSync(path.join(__dirname, '..', 'pagekit', 'ui_core.js'), 'utf8');
 const core = fs.readFileSync(path.join(__dirname, 'core.js'), 'utf8'), view = fs.readFileSync(path.join(__dirname, 'view.js'), 'utf8');
 const M = require(path.join(__dirname, '..', 'store.json')), rows = M.facts.claim_event['CUT-2025-H1'];
 let n = 0; const failed = [];
@@ -42,7 +43,7 @@ const AS_STUDIO = {journeys: {nodes: ['n_setting'], links: ['l_next'], follow: [
   // a blank page: core.js + view.js, nothing else
   const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.setContent('<!DOCTYPE html><html><body><div id="v" style="width:900px"></div></body></html>');
-  await p.addScriptTag({content: core}); await p.addScriptTag({content: view});
+  await p.addScriptTag({content: uiCore}); await p.addScriptTag({content: core}); await p.addScriptTag({content: view});
   const got = await p.evaluate(({B, rows, names, cols}) => { const nodes = a => FlowCore.preset(a), out = {}, NF = new Intl.NumberFormat('en-US');
     const opts = {width: 900, height: 500, T: Date.UTC(2024, 9, 1), money: c => '$' + NF.format(Math.round(c / 100)), payers: Object.fromEntries(Object.keys(names).map(k => [k, {name: names[k], color: cols[k]}]))};
     const el = document.getElementById('v');
@@ -56,8 +57,9 @@ const AS_STUDIO = {journeys: {nodes: ['n_setting'], links: ['l_next'], follow: [
   const norm = s => s.replace(/\s+/g, ' ').replace(/="([^"]*)"/g, (m, v) => '="' + v.replace(/&#39;/g, "'").replace(/&quot;/g, '"') + '"');
   for (const k of Object.keys(BOARDS)){
     const want = await (async () => { const pg = await b.newPage(); await pg.setContent(`<div id="w">${studio[k].svg}</div>`); const h = await pg.evaluate(() => document.getElementById('w').innerHTML); await pg.close(); return h; })();
-    if (norm(got[k].svg) !== norm(want)){ const a = norm(got[k].svg), w = norm(want), i = [...a].findIndex((c, j) => c !== w[j]); console.log(k, "\n got:", a.slice(i - 120, i + 120), "\n want:", w.slice(i - 120, i + 120)); }
-    check(`${k}: FlowView draws Studio’s picture (${studio[k].mode}${studio[k].hy ? ' + ' + studio[k].hy : ''})`, norm(got[k].svg) === norm(want), {len: [got[k].svg.length, want.length], at: [...norm(got[k].svg)].findIndex((c, i) => c !== norm(want)[i])});
+    const a = norm(got[k].svg), w = norm(want);
+    if (a !== w){ const i = [...a].findIndex((c, j) => c !== w[j]); console.log(k, "\n got:", a.slice(i - 120, i + 120), "\n want:", w.slice(i - 120, i + 120)); }
+    check(`${k}: FlowView draws Studio’s picture (${studio[k].mode}${studio[k].hy ? ' + ' + studio[k].hy : ''})`, a === w, a === w ? undefined : {len: [got[k].svg.length, want.length], at: [...a].findIndex((c, i) => c !== w[i])});
   }
   check('a journeys board is reported as journeys, and drawn as its still frame (dots)', got.journeys.r.mode === 'journeys' && got.journeys.r.members === 152 && /fl-dot/.test(got.journeys.svg));
   check('draw reports the mode and hybrid', got.dots.r.mode === 'dots' && got.charts.r.hybrid === 'payer' && got.strip.r.hybrid === 'strip' && got.sankey.r.members === 152, [got.dots.r, got.charts.r]);

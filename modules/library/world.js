@@ -7,7 +7,6 @@
 // Both take opts.follow (a Set shared with the page), opts.onChange(api), opts.onFollow(id) and return an api.
 (function(){
 'use strict';
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FB = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'];
 const slot = i => `var(--s${i + 1},${FB[i % FB.length]})`;

@@ -30,7 +30,6 @@
 //   spec.toothWords {tab, socket}                     what a tooth means here (default needs / has); spec.keyLabel heads the slot key
 (function(){
 'use strict';
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduced() ? 0 : ms));
 const clone = s => JSON.parse(JSON.stringify(s));

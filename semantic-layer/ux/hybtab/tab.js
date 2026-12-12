@@ -64,7 +64,6 @@
   T.mount = mount;
 
   // ------------------------------------------------------------ the AI box: a routed hybrid ask
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   async function runPlan(plan, ask) {
     const hy = plan.hybrid, log = document.getElementById('agentlog');
     AG.running = true; AG.stop = false;

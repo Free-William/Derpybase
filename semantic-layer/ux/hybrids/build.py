@@ -249,7 +249,10 @@ def main(out=None):
     entries.sort(key=lambda p: (order.index(p.stem) if p.stem in order else len(order), p.stem))
     rows = (HERE / 'rows.json').read_text(encoding='utf-8')
     kit = (HERE / 'kit.js').read_text(encoding='utf-8')
-    safe = lambda t: t.replace('</script', '<\\/script')
+    sys.path.insert(0, str(HERE.parent / 'pagekit'))
+    import pagekit  # noqa: E402
+    safe = pagekit.script
+    ui_core = pagekit.ui_core()
     js = '\n'.join(f'<script>// ---- {p.name}\n' + safe(p.read_text(encoding='utf-8')) + '</script>' for p in entries)
     bench_js = safe((HERE / 'plan.js').read_text(encoding='utf-8')) + '\n' + safe((HERE / 'studio.js').read_text(encoding='utf-8'))
     tab_css = (HERE / 'tab.css').read_text(encoding='utf-8')
@@ -277,12 +280,13 @@ def main(out=None):
 <script type="application/json" id="hk-rows">{rows}</script>
 <script>window.PIPE = {pipe};</script>
 <script>window.HD = {hd}; window.TWO = {two}; window.EXPL = {expl}; window.WORLDS = {worlds};</script>
+<script>{ui_core}</script>
 <script>{kit}</script>
 {js}
 <script>{bench_js}</script>
 <script>{BOOT}</script>
 </body></html>"""
-    out.write_text(page, encoding='utf-8')
+    pagekit.write(str(out), page)
     print(f'{len(entries)} entries -> {out}')
 
 

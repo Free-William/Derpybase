@@ -209,7 +209,7 @@ def embed(studio_html):
         text2 = re.sub(r'(<script id="bi-export" type="application/json">)(.*?)(</script>)', lambda m: m.group(1) + payload + m.group(3), text, count=1, flags=re.S)
         if text2 == text and "/*BIEXPORT*/" not in text:
             raise SystemExit("studio.html has no bi-export block; rebuild it from app.html")
-        with open(studio_html, "w", encoding="utf-8") as f:
+        with open(studio_html, "w", encoding="utf-8", newline="\n") as f:
             f.write(text2)
         print("embedded the Power BI / Tableau tab payload (%d KB)" % (len(payload) // 1024))
     finally:

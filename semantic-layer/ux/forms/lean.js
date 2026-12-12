@@ -17,7 +17,6 @@
 const F = window.FORMS; if (!F) return;
 const ROWS = (F.ROWS.lean_next || []).map(r => Object.assign({}, r, {w: +r.weight || 1}));
 const KEY = 'derpy-lean', el = () => document.getElementById('ctxmenu');
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const say = t => { try { window.FEEL && FEEL.announce ? FEEL.announce(t) : (typeof toast === 'function' && toast(t)); } catch (e) {} };
 const words = b => ((b.querySelector('.tx') || b).textContent || '').replace(/[▸✓]/g, '').replace(/\s+/g, ' ').trim();

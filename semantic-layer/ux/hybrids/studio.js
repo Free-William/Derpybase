@@ -13,7 +13,6 @@
 // one button; every move works from the keyboard; a live region says what changed; a replay builds the view piece by
 // piece in front of you and ends on exactly the recipe it shows.
 (function (root) {
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const J = JSON.stringify, clone = o => JSON.parse(J(o)), same = (a, b) => J(a) === J(b);
   const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STEP_MS = 110, FLY_MS = 140;   // with the flight, about 250 ms a step

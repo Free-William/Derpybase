@@ -10,7 +10,6 @@
 (function(root){
 const C = root.FlowCore;
 const NF = new Intl.NumberFormat('en-US');
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const plural = (n, w) => `${NF.format(n)} ${w}${n === 1 ? '' : 's'}`;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];

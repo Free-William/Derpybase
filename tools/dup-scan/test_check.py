@@ -170,6 +170,15 @@ class Patterns(Tree):
         self.assertNotIn(("P", "esc-helper::m/test_page.js"), f)
         self.assertIn(("P", "esc-helper::m/page.js"), f)
 
+    def test_esc_helper_allows_ui_core_and_ignores_aliases(self):
+        self.put("semantic-layer/ux/pagekit/ui_core.js", "function esc(s) { return s; }")
+        self.put("m/alias.js", "const esc = UI.esc;\nconst other = api.esc;")
+        self.put("m/copy.js", "function esc(s) { return String(s); }")
+        f = self.found()
+        self.assertNotIn(("P", "esc-helper::semantic-layer/ux/pagekit/ui_core.js"), f)
+        self.assertNotIn(("P", "esc-helper::m/alias.js"), f)
+        self.assertIn(("P", "esc-helper::m/copy.js"), f)
+
     def test_pasted_colour_tokens(self):
         self.put("m/page.html", "<style>:root{--accent:#4b3fd1}</style>")
         self.put("m/theme.html", "<style>:root{--accent:var(--f-accent)}</style>")

@@ -12,6 +12,7 @@ import VisualConstructorOptions = powerbi.extensibility.visual.VisualConstructor
 import VisualUpdateOptions = powerbi.extensibility.visual.VisualUpdateOptions;
 import IVisual = powerbi.extensibility.visual.IVisual;
 
+import "./vendor/ui_core.js";
 import "./vendor/hybrid_kit.js";
 import "./vendor/hybrid_entries.js";
 import "./vendor/flow_core.js";

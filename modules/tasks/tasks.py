@@ -199,20 +199,20 @@ def build():
     items, held = fold(T)
     if held:
         raise SystemExit('the shipped log has held rows; nothing written:\n  ' + '\n  '.join('%(at)s %(by)s %(item)s %(attr)s=%(value)s: %(why)s' % h for h in held))
+    sys.path.insert(0, os.path.join(REPO, 'semantic-layer', 'ux', 'pagekit'))
+    import pagekit  # noqa: E402
     safe = lambda s: s.replace('</', '<\\/')
     page = open(os.path.join(HERE, 'page.html'), encoding='utf-8').read()
     parts = {
         '/*CSS*/': open(os.path.join(HERE, 'tasks.css'), encoding='utf-8').read(),
-        '/*ROWS*/': 'window.TASKS_ROWS=' + safe(json.dumps(T, ensure_ascii=False, separators=(',', ':'))) + ';',
+        '/*ROWS*/': 'window.TASKS_ROWS=' + pagekit.js(T, ensure_ascii=False, separators=(',', ':')) + ';',
         '/*VOICES*/': '// feel.js\'s voice section, copied verbatim by tasks.py\nwindow.TASKS_VOICES=(function(){\n' + safe(vcode)
                       + '\nreturn {voices: VOICES, names: Object.keys(VOICES)};\n})();',
+        '/*UICOREJS*/': pagekit.ui_core(),
         '/*JS*/': safe(open(os.path.join(HERE, 'tasks.js'), encoding='utf-8').read()),
     }
-    for k, v in parts.items():
-        if k not in page: raise SystemExit('page.html has no ' + k)
-        page = page.replace(k, v)
-    with open(OUT, 'w', encoding='utf-8') as fh:
-        fh.write(page)
+    page = pagekit.fill(page, parts, 'page.html')
+    pagekit.write(OUT, page)
     print('wrote %s: %d items, %d rows, 0 held' % (os.path.relpath(OUT), len(items), len(T['log'])))
 
 

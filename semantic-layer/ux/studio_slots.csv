@@ -1,4 +1,5 @@
 marker,kind,sources,join,why
+/*UICOREJS*/,script,pagekit/ui_core.js,,"Shared browser HTML escaper (esc / UI.esc)"
 /*MODEL*/,json,store.json,,"The semantic layer model, built from the store by studio_bridge.py"
 /*VIZJS*/,script,viz/vendor/geo-new-england.js|viz/viz.js,,"The chart engine (library-free), after the ZIP3 tiles and state outlines it maps (viz/geo_extract.js from us-atlas, ISC, and us-zips, MIT)"
 /*VIZCSS*/,text,viz/viz.css,,The chart engine's styles

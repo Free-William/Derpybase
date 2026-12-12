@@ -9,6 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 UX = os.path.join(ROOT, "semantic-layer", "ux")
 PLUG = os.path.join(ROOT, "modules", "bi-plugin")
+sys.path.insert(0, os.path.join(UX, "pagekit"))
+import pagekit  # noqa: E402
 sys.path.insert(0, PLUG)
 import build as plugin_build                       # the plugins' own list of hybrid cards (pipeline scenes left out)
 
@@ -54,6 +56,7 @@ def make(out_dir):
         "/*FLOWCSS*/": read(UX, "flow", "flow.css"),
         "/*DATA*/": safe_json(data),
         "/*LOOKS*/": safe_json(looks),
+        "/*UICOREJS*/": pagekit.ui_core(),
         "/*VIZJS*/": safe_js(read(UX, "viz", "viz.js")),
         "/*HYBJS*/": safe_js(hyb_js),
         "/*FLOWJS*/": safe_js(flow_js),

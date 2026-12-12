@@ -85,10 +85,10 @@ footer{color:var(--mute);font-size:13px;max-width:1080px;margin:auto;padding:0 2
 </main>
 <footer>Made with <code>python forks.py build</code>. Sound is off until you press ♪ or <kbd>M</kbd>.</footer>
 <div id="caption" role="status" aria-live="polite"></div>
+<script>/*UICOREJS*/</script>
 <script>
 const DATA = /*DATA*/null;
 const $ = (s, el = document) => el.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rank = d => +((DATA.depths[d || "named"] || DATA.depths.named).rank);
 const maxRank = Math.max(...Object.values(DATA.depths).map(d => +d.rank));
 const A = DATA.analysis;

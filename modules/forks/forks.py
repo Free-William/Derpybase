@@ -592,7 +592,10 @@ def page(state, a, flags, depths, checks):
             "flags": flags, "depths": depths, "checks": checks}
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
         tpl = f.read()
-    return pagekit.fill(tpl, {"/*DATA*/null": pagekit.js(data, sort_keys=True, ensure_ascii=False)}, "page.html")
+    return pagekit.fill(tpl, {
+        "/*UICOREJS*/": pagekit.ui_core(),
+        "/*DATA*/null": pagekit.js(data, sort_keys=True, ensure_ascii=False),
+    }, "page.html")
 
 
 def build(rows=ROWS, at=None, write=True):

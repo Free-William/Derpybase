@@ -46,6 +46,12 @@ for _r in _csv.DictReader(open(os.path.join('..', '..', 'testing', 'usability', 
 LIB = os.path.join('..', '..', 'modules', 'library')
 library_js = 'window.LIB=' + open(os.path.join(LIB, 'lib.json'), encoding='utf-8').read().replace('</', '<\\/') + ';\n' + open(os.path.join(LIB, 'tree.js'), encoding='utf-8').read() + '\n' + open(os.path.join(LIB, 'studio.js'), encoding='utf-8').read()
 library_css = open(os.path.join(LIB, 'tree.css'), encoding='utf-8').read() + open(os.path.join(LIB, 'studio.css'), encoding='utf-8').read()
+# Homes and agents (modules/homes, reading modules/switchboard/communities/rows): the seven homes, their agents, who can speak for each on
+# which computer, and a probability tree of sealed forecasts, as one more card in "Start from a source". homes.json is
+# the rows studio.py build gathers.
+HV = os.path.join('..', '..', 'modules', 'homes')
+library_js += '\n;window.HOMES=' + open(os.path.join(HV, 'homes.json'), encoding='utf-8').read().replace('</', '<\\/') + ';\n' + open(os.path.join(HV, 'studio.js'), encoding='utf-8').read()
+library_css += open(os.path.join(HV, 'studio.css'), encoding='utf-8').read()
 page=page.replace('/*ADAPTCSS*/',open(os.path.join('adapt','adapt.css'), encoding='utf-8').read()+open(os.path.join('adapt','canvas.css'), encoding='utf-8').read()+library_css)
 page=page.replace('<script>/*ADAPTJS*/</script>','<script>window.ADAPT_ROWS='+json.dumps(adapt_rows, ensure_ascii=False).replace('</','<\\/')+';window.ADAPT_FLOOR='+json.dumps(adapt_floor)+';\n'+(open(os.path.join('adapt','adapt.js'), encoding='utf-8').read()+'\n'+open(os.path.join('adapt','canvas.js'), encoding='utf-8').read()+'\n'+open(os.path.join('adapt','source.js'), encoding='utf-8').read()+'\n'+library_js).replace('</script','<\\/script')+'</script>')
 # Hybrids: network and chart hybrids built from pieces or a typed prompt (hybrids/ is the kit, the forms and the workbench;

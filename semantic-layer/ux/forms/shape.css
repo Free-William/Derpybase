@@ -120,4 +120,23 @@ body[data-fm-shape="block"] aside.pane.left :is(button, select){font-size: 11.5p
 
 /* wider shapes (capitals, bigger targets) wrap rows instead of clipping them */
 body[data-fm-shape]:not([data-fm-shape="studio"]) #buildpane>.bar{flex-wrap:wrap;overflow:visible}
-body[data-fm-shape]:not([data-fm-shape="studio"]) header nav,body[data-fm-shape]:not([data-fm-shape="studio"]) #tabs{flex-wrap:wrap}
+/* the header's tabs stay on one row and scroll sideways: a second row would take its height from the field list and the chart */
+body[data-fm-shape]:not([data-fm-shape="studio"]) #tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body[data-fm-shape]:not([data-fm-shape="studio"]) #tabs::-webkit-scrollbar{display:none}
+body[data-fm-shape]:not([data-fm-shape="studio"]) #tabs>*{flex:0 0 auto}
+/* the Data panel's head keeps a compact height in every shape (above the 24 px minimum) and none of its rows wraps, so the
+   field list keeps the share of the window the usability floor asks for (testing/usability, P3: 70%) */
+body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left .treehead button,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left .treehead input,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #pickhead button{min-height:26px!important;height:26px!important;padding-top:0!important;padding-bottom:0!important;line-height:1.1}
+body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #dbar,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #lens,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left .dopts,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #dlayer{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:0}
+body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #dbar::-webkit-scrollbar,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #lens::-webkit-scrollbar,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #dlayer::-webkit-scrollbar{display:none}
+body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #dbar>*,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #lens>button,body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #dlayer>*{flex:0 0 auto}
+body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left .treehead{gap:2px;padding-top:3px;padding-bottom:3px}
+body[data-fm-shape]:not([data-fm-shape="studio"]) .main>.left #pickhead{padding-top:2px;padding-bottom:2px}
+
+/* wider shapes must not make the drop zones taller (the usability floor gives them a fifth of the window): a row keeps to
+   one line and scrolls sideways when its pieces do not fit, with a soft edge to say there is more */
+body.snap[data-fm-shape]:not([data-fm-shape="studio"]):not([data-fm-shell="guide"]) #buildpane>.shelves .chips{flex-wrap:nowrap!important;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
+body.snap[data-fm-shape]:not([data-fm-shape="studio"]):not([data-fm-shell="guide"]) #buildpane>.shelves .chips::-webkit-scrollbar{display:none}
+body.snap[data-fm-shape]:not([data-fm-shape="studio"]):not([data-fm-shell="guide"]) #buildpane>.shelves .chips>*{flex:0 0 auto}
+/* and the plate's four short lines sit two by two, so the third row is no taller than its pieces */
+body.snap[data-fm-shape]:not([data-fm-shape="studio"]):not([data-fm-shell="guide"]):not([data-fm-shell="stage"]) #buildpane>.shelves #snapplate{display:grid;grid-template-columns:auto auto;column-gap:10px;align-content:center}

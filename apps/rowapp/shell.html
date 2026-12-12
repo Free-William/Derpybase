@@ -134,6 +134,7 @@ form.new{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:c
 @media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule);padding:6px;position:sticky;top:0;z-index:5;max-height:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}nav button{width:auto;flex:none;gap:8px;white-space:nowrap;min-height:36px;padding:6px 10px}
 header{padding:10px 14px}header p{display:none}header h1{font-size:17px}.clock{width:100%;gap:6px}.clock label{font-size:12px}main{padding:14px 12px 60px}nav .sep{display:none}.tlrow,.axis{grid-template-columns:110px 1fr}.paper{padding:18px}.clock{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+.tile-line{display:block;width:100%;height:65%}.tile-axis{display:flex;justify-content:space-between;font-size:11px}.tile-axis span:only-child{margin:auto}
 </style>
 </head>
 <body>
@@ -428,8 +429,39 @@ bars(v){const g=v.group_by,m=opt(v,'measure');const items=ofKind(v);const keys=a
  const val=k=>items.filter(e=>e[g]==k).reduce((s,e)=>s+(m?num(e[m]):1),0);const max=Math.max(1,...keys.map(val));
  return `<div class="bars">${keys.map(k=>`<div><span>${esc(show(g,k)||'(blank)')}</span><i style="width:${val(k)/max*100}%"></i><span class="n">${fmt(val(k))}</span></div>`).join('')}</div><p class="sub">${esc(m?'Sum of '+label(m):'Count')} by ${esc(label(g))}.</p>`},
 tiles(v){const sl=opt(v,'slot')||'slot',val=opt(v,'value')||'value',mk=opt(v,'mark')||'mark',why=opt(v,'held')||'';
- const pairs=t=>String(t).split('; ').map(r=>r.split(' | ')).map(r=>({k:r.length>1?r[0]:'',n:r[r.length-1]}));
+ const pairs=t=>String(t).split('; ').map(r=>r.split(' | ')).map(r=>({keys:r.slice(0,-1),k:r.slice(0,-1).join(' · '),n:r[r.length-1]}));
+ const line=(e,d)=>{
+  const by=String(e[opt(v,'by')||'by']||'').split('|').map(c=>c.trim()).filter(Boolean);
+  const values=d.map(p=>p.n.trim()===''?NaN:Number(p.n));
+  if(values.some(n=>!Number.isFinite(n)))return '<div class="held">A line needs numeric values.</div>';
+  if(by.length&&d.some(p=>p.keys.length!==by.length))return '<div class="held">The proved values do not match the line breakdown.</div>';
+  const xs=[...new Set(d.map(p=>p.keys[0]||''))];
+  const series=new Map();
+  const lo=Math.min(0,...values), hi=Math.max(1,...values);
+  const colors=['#2563eb','#a13e58','#26754f','#855400'];
+  for(const p of d){
+   const columns=p.keys.slice(1), key=JSON.stringify(columns);
+   if(!series.has(key))series.set(key,{label:columns.join(' · '),points:new Map()});
+   const points=series.get(key).points, x=p.keys[0]||'';
+   if(points.has(x))return '<div class="held">A line needs one value per axis position and series.</div>';
+   points.set(x,p);
+  }
+  const plots=[...series.values()].map(({label,points},i)=>{
+   const color=colors[i%colors.length];
+   let path='', pen='M';
+   const dots=xs.map((x,j)=>{
+    const point=points.get(x);
+    if(!point){pen='M';return ''}
+    const px=12+216*(xs.length===1?.5:j/(xs.length-1)), py=78-68*(num(point.n)-lo)/(hi-lo);
+    path+=pen+px+','+py+' ';pen='L';
+    return `<circle cx="${px}" cy="${py}" r="3" fill="${color}"><title>${esc(point.k+' · '+point.n)}</title></circle>`;
+   }).join('');
+   return {label,color,svg:`<path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-dasharray="${i?2+i*2+' 3':''}"/>${dots}`};
+  });
+  return `<svg class="tile-line" viewBox="0 0 240 88" role="img" aria-label="${esc(nameOf(e.id)+': '+d.map(p=>p.k+' '+p.n).join('; '))}">${plots.map(p=>p.svg).join('')}</svg><div class="tile-axis">${xs.map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="chips">${plots.filter(p=>p.label).map(p=>`<span class="pill" style="border-color:${p.color}">${esc(p.label)}</span>`).join('')}</div>`;
+ };
  const draw=(e,d)=>{const m=e[mk],max=Math.max(1,...d.map(x=>num(x.n)));
+  if(m=='line')return line(e,d);
   if(m=='number')return `<div class="big">${esc(d[0].n)}</div>`;
   if(m=='filter')return `<div class="chips">${d.map(x=>`<span class="pill">${esc(x.k||x.n)}</span>`).join('')}</div>`;
   if(m=='table')return `<table>${d.map(x=>`<tr><td>${esc(x.k)}</td><td class="n">${esc(x.n)}</td></tr>`).join('')}</table>`;

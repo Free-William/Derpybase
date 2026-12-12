@@ -25,8 +25,8 @@ check(rc == 0 and os.path.exists(os.path.join(bi, "Sunny Hollow ED visits.twbx")
       "a Tableau workbook and a Power BI project are written")
 with open(os.path.join(bi, "receipt.md"), encoding="utf-8") as f:
     receipt = f.read()
-check(receipt.count("| written |") == 1 and receipt.count("| left out |") == 4 and "as its check proved" in receipt and "built on a held field" in receipt and "| mapping:region | check:region |" in receipt and "Nothing outside themselves" in receipt,
-      "only the tile that is proved and has a sheet is written; the other four are left out, each with its reason")
+check(receipt.count("| written |") == 1 and receipt.count("| left out |") == 5 and "as its check proved" in receipt and "built on a held field" in receipt and "| mapping:region | check:region |" in receipt and "Nothing outside themselves" in receipt,
+      "only the tile that is proved and has a sheet is written; the other five are left out, each with its reason")
 with zipfile.ZipFile(os.path.join(bi, "Sunny Hollow ED visits.twbx")) as z:
     twb = ET.fromstring(z.read("Sunny Hollow ED visits.twb"))
 check([w.get("name") for w in twb.iter("worksheet")] == ["Member months, by month"]

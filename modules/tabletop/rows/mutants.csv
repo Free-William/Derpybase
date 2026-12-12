@@ -1,0 +1,15 @@
+mutant,table,match,column,value,caught_by
+X1,worlds,world=orbit,system,nope,C2
+X2,rulings,ruling=R2,house,no,C6
+X3,turns,turn=1,plans_due,2026-12-30,C4
+X4,claim_points,claim=X-0001&n=4,side,case,C8
+X5,plan_kinds,kind=pass,penalty,lose a turn,C9
+X6,character_stats,stat=action:sway,value,2,C11
+X7,art,art=sun-desk,alt,,C13
+X8,theme_names,name=Odalyzard,character,odalis,C12
+X9,items,section=column,kind,box_score,C16
+X10,plans,character=odalys,kind,skip,C5
+X11,claim_points,claim=X-0001&side=case,side,weakness,C7
+X12,rulings,ruling=R1,rogers,,C10
+X13,turns,turn=1,opens,2026-12-19,C4
+X14,character_stats,stat=action:study&source=background,source,free,C11

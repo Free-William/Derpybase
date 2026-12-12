@@ -72,7 +72,7 @@ Read more: [Every row, drawn as itself: an end-to-end pass on a data-made UX](..
 
 The five-row example. Matching captions don't collapse two measures: both stay, each under its own name, until the owners adopt one definition or rename one. Every mark traces to its source rows.
 
-Built with: Built in Studio's hybrids bench from a sentence, shown in its Present view..
+Built with: Built in Studio's Hybrids tab from a sentence, in the Presenter work style, shown in its Present view..
 
 Read more: [Starter: two meanings of "active customer" (enterprise definitions, kept honest)](../../starters/two-meanings.md) · added 2026-12-04
 

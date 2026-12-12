@@ -1,0 +1,15 @@
+gem,by,build,first_step,risk,source
+s.9,codex@beast,yes,"Two timbres and an audible key on Hear this chart; listeners name the series and month of a known spike","Voices must bind to series keys, not order, or a slicer changes who sounds like what",drive:1N5isDV2hbnUUy07psbysBPGDzW6AzXIH
+s.10,codex@beast,yes,"One lead tile and two briefs from Storyteller sentences in Paper, with filter scope and cutoff beside each headline","One masthead date implies one snapshot when tiles carry different cutoffs",drive:1N5isDV2hbnUUy07psbysBPGDzW6AzXIH
+s.11,codex@beast,yes,"Pin one measure with frozen value, unit, filter and cutoff, linked back to its tile","Editing the measure under the same name silently changes the pin; save identity and definition revision",drive:1N5isDV2hbnUUy07psbysBPGDzW6AzXIH
+g.13,codex@beast,yes,"Click a track to highlight its clips and notes; Escape clears; song rows identical before and after","Shared returns belong to several tracks; dimming them misleads",drive:1N5isDV2hbnUUy07psbysBPGDzW6AzXIH
+g.9,codex@beast,later,"A static per-bar density strip beside the balls view","A dense pattern can be inaudible after routing; label it note density",drive:1N5isDV2hbnUUy07psbysBPGDzW6AzXIH
+g.10,codex@beast,later,"Switch between two whole clip sets at a bar boundary","Swaps strand sustained notes and cut tails",drive:1N5isDV2hbnUUy07psbysBPGDzW6AzXIH
+s.12,codex@beast,later,"Walk s.12 with 300 values; prototype visible rows only","Sparklines change shape as other slicers move",drive:1N5isDV2hbnUUy07psbysBPGDzW6AzXIH
+s.9,antigravity-derpy,yes,"Series to a small row table of timbres (4 to 6, rest as other) with a voice key","Mud past 3 or 4 voices; incomplete months must not sound like a crash; honour mute",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
+s.10,antigravity-derpy,yes,"A front-page form reusing Paper + Storyteller, cutoff dateline and held footnote","A 28pt auto headline turns raw counts or incomplete drops into conclusions; force caveats into the subhead",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
+s.11,antigravity-derpy,yes,"A Watch this number action (tile and Ctrl K) writing one pin row the corner tracker reads, click to jump back","Locked versus live: badge whether the number follows slicers",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
+g.13,antigravity-derpy,yes,"UI-only focus state, never in song rows, with a Focused chip","Visual focus must not become audio solo or stick",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
+g.9,antigravity-derpy,later,"Move balls looks into a looks.csv row table and add a weather row","Per-look canvas code drifts from rows; reduced motion",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
+g.10,antigravity-derpy,later,"Scenes switch first (yes now), voting later","Quantise swaps to bars; school networks",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh
+s.12,antigravity-derpy,yes,"Walk s.12, then lazy sparklines for the top 25 visible options","300-value open stalls; keep SVGs aria-hidden",drive:115c42ai0_kca16_Txw3M7b6b-4EFGnYh

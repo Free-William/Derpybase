@@ -1,0 +1,79 @@
+{
+ "n": 7,
+ "title": "Whole band back, drums louder",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "strips": 7
+ },
+ "ops": {
+  "set": [
+   {
+    "table": "strips",
+    "where": {
+     "strip": "kick"
+    },
+    "to": {
+     "solo": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "snare"
+    },
+    "to": {
+     "solo": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "clap"
+    },
+    "to": {
+     "solo": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "hat"
+    },
+    "to": {
+     "solo": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "ohat"
+    },
+    "to": {
+     "solo": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "shaker"
+    },
+    "to": {
+     "solo": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "drums"
+    },
+    "to": {
+     "level": "0.95"
+    }
+   }
+  ]
+ }
+}

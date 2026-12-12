@@ -1,0 +1,1 @@
+[{"do":"click","at":"#adtab"},{"do":"type","at":"input[placeholder^=\"Search 3 tools\"]","text":"pin"},{"do":"wait","ms":500}]

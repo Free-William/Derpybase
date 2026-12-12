@@ -1,0 +1,1 @@
+[{"do":"click","at":"#askq"},{"do":"type","at":"#askq","text":"Add a chart of how claims change month by month"},{"do":"click","at":"#askbtn"},{"do":"wait","ms":15000}]

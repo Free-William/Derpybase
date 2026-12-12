@@ -1,0 +1,1 @@
+[{"do":"click","at":"text=Bluebonnet Mutual"},{"do":"wait","ms":800},{"do":"hover","at":"text=Claims (settled) by Month"},{"do":"key","key":"PageDown"},{"do":"key","key":"PageDown"},{"do":"wait","ms":500}]

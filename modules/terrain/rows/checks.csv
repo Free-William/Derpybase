@@ -1,0 +1,6 @@
+id,severity,says,why
+T1,warn,"An expanded node has fewer than two children named.","Terrain, not a path: every place we stop to look ahead names at least two ways the person could go next."
+T2,error,"A node was run before its row was sealed.","The guess about what a branch turns up only counts as a forecast if it was written down before the branch ran."
+T3,warn,"A run node has no finds row.","Every branch we walk is data, including the ones where nothing surprising turned up (kind none)."
+T4,error,"A finds row names a node that does not exist.","Finds hang off the tree."
+T5,warn,"The children of a node add up to more than p 1.","Blind writers estimate p without seeing siblings; normalise before choosing what to walk, and keep the raw guesses as written."

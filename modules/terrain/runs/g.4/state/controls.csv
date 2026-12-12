@@ -1,0 +1,58 @@
+panel,section,param,kind,label,lo,hi,step,unit,curve,options,tip,order
+sampler,pitch,transpose,knob,Transpose,-24,24,1,st,lin,,Moves every key up or down by semitones,1
+sampler,pitch,tune,knob,Tune,-100,100,1,ct,lin,,"Fine tuning, in hundredths of a semitone",2
+sampler,pitch,p_a,fader,A,0.001,4,0.001,s,log,,Pitch attack: how long it takes to arrive,3
+sampler,pitch,p_d,fader,D,0.01,4,0.001,s,log,,Pitch decay: how long it takes to settle,4
+sampler,pitch,p_s,fader,S,0,1,0.001,,lin,,Pitch sustain: where it settles while the key is held,5
+sampler,pitch,p_r,fader,R,0.01,6,0.001,s,log,,Pitch release: how long it takes to leave,6
+sampler,pitch,p_env,knob,Env,-24,24,0.5,st,lin,,How far the pitch envelope bends each note,7
+sampler,pitch,p_lfo,knob,LFO,0,12,0.01,st,lin,,How far the wobble moves the pitch,8
+sampler,filter,f_type,select,Shape,0,2,1,,lin,Low pass|High pass|Band pass,Which part of the sound the filter lets through,9
+sampler,filter,cutoff,knob,Cutoff,40,16000,1,Hz,log,,Where the filter starts to close,10
+sampler,filter,res,knob,Res,0.5,15,0.1,,log,,A ringing peak at the cutoff,11
+sampler,filter,f_a,fader,A,0.001,4,0.001,s,log,,Filter attack: how long it takes to arrive,12
+sampler,filter,f_d,fader,D,0.01,4,0.001,s,log,,Filter decay: how long it takes to settle,13
+sampler,filter,f_s,fader,S,0,1,0.001,,lin,,Filter sustain: where it settles while the key is held,14
+sampler,filter,f_r,fader,R,0.01,6,0.001,s,log,,Filter release: how long it takes to leave,15
+sampler,filter,f_env,knob,Env,-5,5,0.1,oct,lin,,How many octaves the filter envelope opens (or closes) the cutoff,16
+sampler,filter,f_vel,knob,Vel,0,1,0.01,,lin,,Harder notes open the filter more,17
+sampler,filter,f_lfo,knob,LFO,0,3,0.01,oct,lin,,How far the wobble moves the cutoff,18
+sampler,filter,f_key,knob,Key,0,1,0.01,,lin,,Higher keys open the filter more,19
+sampler,filter,drive,knob,Drive,0,1,0.01,,lin,,Pushes the note into a soft curve before the filter,20
+sampler,amp,gain,knob,Gain,0,1.5,0.01,,lin,,How loud the instrument is before its mixer strip,21
+sampler,amp,a_a,fader,A,0.001,4,0.001,s,log,,Loudness attack: how long it takes to arrive,22
+sampler,amp,a_d,fader,D,0.01,4,0.001,s,log,,Loudness decay: how long it takes to settle,23
+sampler,amp,a_s,fader,S,0,1,0.001,,lin,,Loudness sustain: where it settles while the key is held,24
+sampler,amp,a_r,fader,R,0.01,6,0.001,s,log,,Loudness release: how long it takes to leave,25
+sampler,amp,a_vel,knob,Vel,0,1,0.01,,lin,,How much a harder note is louder,26
+sampler,amp,a_lfo,knob,LFO,0,1,0.01,,lin,,How deep the wobble moves the loudness,27
+sampler,lfo,l_wave,select,Wave,0,3,1,,lin,Sine|Triangle|Square|Saw,The shape of the wobble,28
+sampler,lfo,l_rate,knob,Rate,0.05,20,0.01,Hz,log,,How fast the wobble goes,29
+sampler,lfo,l_delay,knob,Delay,0,2,0.01,s,lin,,How long a note is held before the wobble fades in,30
+sampler,master,voices,knob,Voices,1,16,1,,lin,,How many notes can sound at once; the oldest gives way,31
+unit:drive,,amount,knob,Amount,0,1,0.01,,lin,,How hard the sound is pushed,32
+unit:drive,,tone,knob,Tone,500,16000,1,Hz,log,,A low-pass after the drive,33
+unit:filter,,type,select,Shape,0,2,1,,lin,Low pass|High pass|Band pass,Which part of the sound the filter lets through,34
+unit:filter,,cutoff,knob,Cutoff,40,16000,1,Hz,log,,Where the filter starts to close,35
+unit:filter,,res,knob,Res,0.5,15,0.1,,log,,A ringing peak at the cutoff,36
+unit:chorus,,rate,knob,Speed,0.05,5,0.01,Hz,log,,How fast the copy wanders,37
+unit:chorus,,depth,knob,Depth,0,1,0.01,,lin,,How far the copy wanders,38
+unit:chorus,,mix,knob,Mix,0,1,0.01,,lin,,How much of the copy you hear,39
+unit:delay,,steps,knob,Time,1,8,1,steps,lin,,"Echo time in sixteenth steps, so it follows the tempo",40
+unit:delay,,feedback,knob,Repeats,0,0.85,0.01,,lin,,How much of each echo comes back,41
+unit:delay,,tone,knob,Tone,300,12000,1,Hz,log,,Each repeat gets darker below this,42
+unit:delay,,mix,knob,Mix,0,1,0.01,,lin,,How much echo you hear beside the sound,43
+unit:reverb,,seconds,knob,Size,0.2,5,0.1,s,lin,,How long the room rings,44
+unit:reverb,,mix,knob,Mix,0,1,0.01,,lin,,How much room you hear beside the sound,45
+unit:limit,,threshold,knob,Ceiling,-40,0,0.5,dB,lin,,Peaks above this are held down,46
+unit:limit,,release,knob,Let go,0.02,1,0.01,s,log,,How quickly it lets go again,47
+strip,,level,fader,Level,0,1,0.01,,lin,,How loud this strip is,48
+strip,,pan,knob,Pan,-1,1,0.01,,lin,,Left to right,49
+strip,,low,knob,Low,-12,12,0.5,dB,lin,,Lifts or cuts the lows (below 200 Hz),50
+strip,,mid,knob,Mid,-12,12,0.5,dB,lin,,Lifts or cuts the middle (around 1 kHz),51
+strip,,high,knob,High,-12,12,0.5,dB,lin,,Lifts or cuts the highs (above 5 kHz),52
+route,,amount,knob,Send,0,1,0.01,,lin,,How much of this strip goes down this route,53
+song,,bpm,number,Tempo,40,240,1,bpm,lin,,Beats a minute; a step is a sixteenth note,54
+song,,swing,knob,Swing,50,75,1,%,lin,,"Delays every second sixteenth, from 50% (straight) to 75%",55
+song,,humanize,knob,Humanize,0,1,0.05,,lin,,"A small, seeded wobble in timing and velocity",56
+song,,volume,knob,Volume,0,4,0.01,,lin,,The whole mix. Above 1 it lifts a quiet mix,57

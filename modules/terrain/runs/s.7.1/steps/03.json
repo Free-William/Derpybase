@@ -1,0 +1,1 @@
+[{"do":"click","at":"#cmdbtn"},{"do":"type","text":"full"},{"do":"wait","ms":600}]

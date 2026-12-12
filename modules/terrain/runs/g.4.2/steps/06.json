@@ -1,0 +1,233 @@
+{
+ "n": 6,
+ "title": "A whole-beat cut with the echo ringing",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "automation": 20,
+  "inserts": 1,
+  "params": 4
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "room",
+     "slot": "2",
+     "unit": "delay",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#2",
+     "param": "steps",
+     "value": "3"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#2",
+     "param": "feedback",
+     "value": "0.6"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#2",
+     "param": "tone",
+     "value": "3000"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#2",
+     "param": "mix",
+     "value": "1"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:drums",
+     "param": "level",
+     "bar": "20.74",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:drums",
+     "param": "level",
+     "bar": "20.75",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:drums",
+     "param": "level",
+     "bar": "20.99",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:drums",
+     "param": "level",
+     "bar": "21",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "20.74",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "20.75",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "20.99",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:bass",
+     "param": "level",
+     "bar": "21",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:chords",
+     "param": "level",
+     "bar": "20.74",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:chords",
+     "param": "level",
+     "bar": "20.75",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:chords",
+     "param": "level",
+     "bar": "20.99",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:chords",
+     "param": "level",
+     "bar": "21",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:lead",
+     "param": "level",
+     "bar": "20.74",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:lead",
+     "param": "level",
+     "bar": "20.75",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:lead",
+     "param": "level",
+     "bar": "20.99",
+     "value": "0"
+    }
+   },
+   {
+    "table": "automation",
+    "row": {
+     "owner": "strip:lead",
+     "param": "level",
+     "bar": "21",
+     "value": "0.8"
+    }
+   }
+  ],
+  "remove": [
+   {
+    "table": "automation",
+    "where": {
+     "owner": "strip:master",
+     "bar": "20.75"
+    }
+   },
+   {
+    "table": "automation",
+    "where": {
+     "owner": "strip:master",
+     "bar": "20.77"
+    }
+   },
+   {
+    "table": "automation",
+    "where": {
+     "owner": "strip:master",
+     "bar": "20.97"
+    }
+   },
+   {
+    "table": "automation",
+    "where": {
+     "owner": "strip:master",
+     "bar": "21"
+    }
+   }
+  ]
+ }
+}

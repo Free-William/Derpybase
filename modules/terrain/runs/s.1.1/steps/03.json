@@ -1,0 +1,1 @@
+[{"do":"click","at":"[aria-label=\"Remove the Payer slicer\"]"},{"do":"wait","ms":600}]

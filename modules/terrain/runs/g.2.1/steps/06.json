@@ -1,0 +1,34 @@
+{
+ "n": 6,
+ "title": "Undo the solos",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "strips": 2
+ },
+ "ops": {
+  "set": [
+   {
+    "table": "strips",
+    "where": {
+     "strip": "kick"
+    },
+    "to": {
+     "solo": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "bass"
+    },
+    "to": {
+     "solo": "0"
+    }
+   }
+  ]
+ }
+}

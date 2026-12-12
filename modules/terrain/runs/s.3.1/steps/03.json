@@ -1,0 +1,1 @@
+[{"do":"click","at":"button:has-text('Edit') >> nth=4"},{"do":"wait","ms":1500},{"do":"click","at":"text=Line?"},{"do":"wait","ms":1500}]

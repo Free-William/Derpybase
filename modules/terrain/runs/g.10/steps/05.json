@@ -1,0 +1,253 @@
+{
+ "n": 5,
+ "title": "Class vote on what comes next",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "patterns": 2,
+  "notes": 12,
+  "clips": 2,
+  "panels": 1,
+  "params": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "panels",
+    "row": {
+     "panel": "balls",
+     "title": "Balls",
+     "area": "main",
+     "order": "3",
+     "key": "b",
+     "tables": "notes|channels|strips",
+     "about": "Watch the song as balls and bubbles, and see which choice for what comes next is louder"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "vote_a",
+     "name": "Vote A: sing",
+     "steps": "16",
+     "color": "#bd2f63"
+    }
+   },
+   {
+    "table": "patterns",
+    "row": {
+     "pattern": "vote_b",
+     "name": "Vote B: dance",
+     "steps": "16",
+     "color": "#22689e"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_a",
+     "channel": "lead",
+     "step": "0",
+     "pitch": "A4",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_a",
+     "channel": "lead",
+     "step": "4",
+     "pitch": "C5",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_a",
+     "channel": "lead",
+     "step": "8",
+     "pitch": "E4",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_a",
+     "channel": "lead",
+     "step": "12",
+     "pitch": "G4",
+     "velocity": "0.8",
+     "semi": "0",
+     "gate": "3",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "0",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "3",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "4",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "8",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "11",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "12",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "vote_b",
+     "channel": "ohat",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.7",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "v01",
+     "track": "lead",
+     "pattern": "vote_a",
+     "bar": "27",
+     "bars": "2",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "v02",
+     "track": "ohat",
+     "pattern": "vote_b",
+     "bar": "27",
+     "bars": "2",
+     "mute": "1"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "bars"
+    },
+    "to": {
+     "value": "28"
+    }
+   }
+  ],
+  "remove": []
+ }
+}

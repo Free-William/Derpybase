@@ -1,0 +1,14 @@
+move,kind,prior,says,source
+vague,open,0.20,"Asks for a whole thing in loose words and lets the answer pick the details (""make me a workstation"")",groovy talk asks 1 and 4
+add,grow,0.25,"""Now add this"": one more thing on top of what came back",groovy talk asks 6 8 9; Will 2026-12-12
+correct,fix,0.15,"""No, I mean ..."": the answer missed what the person meant and they say so in their own words",minions checks.csv; Will 2026-12-07
+soften,fix,0.08,"Likes it but one quality is off (""a bit harsh"", ""it drags"")",groovy talk asks 7 and 14
+undo,fix,0.05,"Takes something back (""take that one away again"")",groovy talk ask 13
+isolate,look,0.06,"Wants to hear or see one part alone (""can I hear just the bass"")",team idea Habitat 584
+lost,look,0.06,"Has lost track and asks to see how it fits together (""where does the sound go"")",groovy talk asks 12 and 16
+why,look,0.04,"Asks why something is the way it is, which tests whether the tool can explain itself",DERPYBase rule: every row explains itself
+compare,look,0.04,"Wants two versions side by side to choose (""which is better"")",decision forks 2026-12-08
+reuse,grow,0.04,"Brings outside material in or takes work out (""open a piece from a file"", ""send it to a friend"")",groovy talk ask 16
+stretch,edge,0.03,"Pushes past what the tool was shown doing (much longer, many more parts, an odd request)",quirk hunting; Will 2026-12-12
+leap,drift,0.03,"A sideways jump from another world into this one (""can you pull one of those moving bubble things in here"" in a music mixer): low odds, sometimes the best idea; walk them deliberately and keep the ones that work",groovy talk ask 17; Will 2026-12-12 (the place the weights get weird)
+cross,drift,0.03,"Two contexts that rarely meet, paired on purpose (business dashboards x a music toy gave moving bubbles): most are nonsense, a few are gems; walk several and keep the gems",Will 2026-12-12 18:00Z

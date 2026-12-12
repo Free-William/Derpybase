@@ -1,0 +1,28 @@
+{
+ "n": 2,
+ "title": "Where do I mix",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "panels": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "panels",
+    "row": {
+     "panel": "mixer",
+     "title": "Mixer",
+     "area": "main",
+     "order": "2",
+     "key": "m",
+     "tables": "strips|routes",
+     "about": "Set each strip's level, pan, mute, solo and tone, and see where its sound goes"
+    }
+   }
+  ]
+ }
+}

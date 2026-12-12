@@ -52,6 +52,10 @@ def adapt_js(page):
             floor[r['id']] = min(d)
     LIB = os.path.join('..', '..', 'modules', 'library')
     library = 'window.LIB=' + read(os.path.join(LIB, 'lib.json')).replace('</', '<\\/') + ';\n' + read(os.path.join(LIB, 'tree.js')) + '\n' + read(os.path.join(LIB, 'studio.js'))
+    # Homes and agents (modules/homes, from the communities' rows): the seven homes, their agents, who can speak for each
+    # on which computer, and a probability tree of sealed forecasts, as one more card in "Start from a source".
+    HV = os.path.join('..', '..', 'modules', 'homes')
+    library += '\n;window.HOMES=' + read(os.path.join(HV, 'homes.json')).replace('</', '<\\/') + ';\n' + read(os.path.join(HV, 'studio.js'))
     return ('window.ADAPT_ROWS=' + js(rows, ensure_ascii=False) + ';window.ADAPT_FLOOR=' + json.dumps(floor) + ';\n'
             + script('\n'.join(read(os.path.join('adapt', f)) for f in ('adapt.js', 'canvas.js', 'source.js')) + '\n' + library))
 

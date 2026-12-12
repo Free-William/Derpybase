@@ -13,7 +13,7 @@ marker,kind,sources,join,why
 /*PICKERJS*/,script,picker/picker.js,,"Runs after snap, dash and flow, and uses the page's globals"
 /*DOCKCSS*/,text,dock/dock.css,,"Build shaped like Tableau and Power BI: a Data panel that resizes, tucks and pops out"
 /*DOCKJS*/,script,dock/dock.js,,Right-click menus on every object; runs after the picker
-/*ADAPTCSS*/,text,adapt/adapt.css|adapt/canvas.css|../../modules/library/tree.css|../../modules/library/studio.css,,"Adapt: Build's workspace as rows, plus the dataset library's workspace"
+/*ADAPTCSS*/,text,adapt/adapt.css|adapt/canvas.css|../../modules/library/tree.css|../../modules/library/studio.css|../../modules/homes/studio.css,,"Adapt: Build's workspace as rows, plus the dataset library's and the homes' workspaces"
 /*ADAPTJS*/,fn,adapt_js,,"The workspace rows (adapt/*.csv), the parity floor's depths, the canvas, and the library's rows and tree"
 /*HYBCSS*/,text,hybrids/tab.css|hybtab/tab.css|hybtab/tip.css,,"Network and chart hybrids; tip.css is the gallery's tooltip style, which kit.js's K.tip needs"
 <script>/*HYBJS*/</script>,fn,hyb_js,,"Each hybrid form is its own <script>, as in the gallery, so one that fails to parse leaves the others working"

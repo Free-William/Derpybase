@@ -7,7 +7,7 @@ F,semantic-layer/campaign/app.html::flyChip,1,Same function body in another file
 F,semantic-layer/ux/app.html::flyChip,1,Same function body in another file
 F,semantic-layer/ux/record/record_pull.js::drag,1,Same function body in another file
 F,semantic-layer/ux/record/record_snap.js::drag,1,Same function body in another file
-P,accent-token::apps/field-guide/shell.html,2,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::apps/field-guide/shell.html,2,"Deliberate domain palette (field-guide teal, Green Derpy green), not Studio's accent pasted: keep (Antigravity, PR 202 review)"
 P,accent-token::docs/drawn/index.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::docs/images/src/box_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::docs/images/src/check_visual.html,1,Studio's colours pasted per page; the dark accent has drifted
@@ -22,7 +22,7 @@ P,accent-token::modules/bi-plugin/core/hybrids.css,1,Studio's colours pasted per
 P,accent-token::modules/bi-three-ways/page.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/bi-your-layer/page.html,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/data-io/io_page.html,1,Studio's colours pasted per page; the dark accent has drifted
-P,accent-token::modules/green/page.html,2,Studio's colours pasted per page; the dark accent has drifted
+P,accent-token::modules/green/page.html,2,"Deliberate domain palette (field-guide teal, Green Derpy green), not Studio's accent pasted: keep (Antigravity, PR 202 review)"
 P,accent-token::modules/groovy/loft/views/insight.css,1,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/library/page.src.html,3,Studio's colours pasted per page; the dark accent has drifted
 P,accent-token::modules/library/world.src.html,3,Studio's colours pasted per page; the dark accent has drifted
@@ -66,7 +66,6 @@ P,esc-helper::modules/dossier/home.html,1,"About 100 copies in 15 variants; some
 P,esc-helper::modules/forks/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/green/page.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/groovy/groovy.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
-P,esc-helper::modules/groovy/musicxml.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/homes/studio.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/library/page.src.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::modules/library/studio.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
@@ -84,7 +83,6 @@ P,esc-helper::semantic-layer/ux/adapt/source.js,1,"About 100 copies in 15 varian
 P,esc-helper::semantic-layer/ux/app.html,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/feel/styles.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/feel/toy.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
-P,esc-helper::semantic-layer/ux/flow/journeys.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/flow/layers.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/flow/loops.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
 P,esc-helper::semantic-layer/ux/flow/view.js,1,"About 100 copies in 15 variants; some skip the single quote, some print undefined"
@@ -107,11 +105,7 @@ P,mutation-runner-inplace::modules/bi-blend/mutate.py,2,Edits the real source fi
 P,mutation-runner-js-loose::modules/bi-plugin/mutations.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-js-loose::modules/bi-plugin/mutations_recipes.js,1,Counts a crash or a timeout as a caught mutation
-P,mutation-runner-py::coordination/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
-P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
-P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,page-fill::apps/field-guide/build.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
 P,page-fill::modules/bi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
 P,page-fill::modules/bi-improve/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data

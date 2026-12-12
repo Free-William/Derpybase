@@ -114,24 +114,28 @@ def byom_js(page):
 
 
 def known(page):
-    return json.dumps(json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}, sort_keys=True)
+    return js(json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}, sort_keys=True)
 
 
-_journeys = []
+def journeys_parts():
+    """The patient-journeys engine, config and data (journeys/build_journeys.py), computed once per build."""
+    got = []
 
-
-def journeys_part(i):
-    def part(page):
-        if not _journeys:
-            sys.path.insert(0, 'journeys')
-            from build_journeys import bundle
-            _journeys.extend(bundle())
-        return _journeys[i]
+    def part(i):
+        def fill(page):
+            if not got:
+                sys.path.insert(0, 'journeys')
+                from build_journeys import bundle
+                got.extend(bundle())
+            return got[i]
+        return fill
     return part
 
 
 FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'known': known,
-       'dotflow': journeys_part(0), 'triage': journeys_part(1), 'journeys': journeys_part(2)}
+       'dotflow': None, 'triage': None, 'journeys': None}
+_jp = journeys_parts()
+FNS.update(dotflow=_jp(0), triage=_jp(1), journeys=_jp(2))
 
 if __name__ == '__main__':
     page = build('app.html', 'studio_slots.csv', FNS, 'studio.html')  # before opening studio.html: the hybrids read the old one

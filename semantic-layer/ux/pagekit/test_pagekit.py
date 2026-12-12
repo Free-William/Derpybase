@@ -2,10 +2,13 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """pagekit: each check with a known-bad input it must refuse.  python semantic-layer/ux/pagekit/test_pagekit.py"""
 import os
+import shutil
+import sys
 import tempfile
 import unittest
 
-import pagekit as P
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pagekit as P  # noqa: E402
 
 
 class Escape(unittest.TestCase):
@@ -48,6 +51,7 @@ class Fill(unittest.TestCase):
 class Slots(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
         for name, text in {"a.css": "a{}", "b.css": "b{}", "x.js": "s='</script>'", "y.js": "t=1", "m.json": '{"k":"</b>"}',
                            "t.html": "<style>/*CSS*/</style><script>/*JS*/</script><script>/*M*/</script>/*F*/"}.items():
             with open(os.path.join(self.d, name), "w", encoding="utf-8") as f:
@@ -77,6 +81,24 @@ class Slots(unittest.TestCase):
         with self.assertRaises(SystemExit):
             P.build(os.path.join(self.d, "t.html"), self.slots("/*CSS*/,text,,,s\n"))
 
+    def test_blank_marker_refused(self):
+        with self.assertRaises(SystemExit) as e:
+            P.rows(self.slots(",text,a.css,,s\n"))
+        self.assertIn("marker is required", str(e.exception))
+
+    def test_empty_source_entry_refused(self):
+        with self.assertRaises(SystemExit):
+            P.build(os.path.join(self.d, "t.html"), self.slots("/*CSS*/,text,a.css|,,s\n"))
+
+    def test_unknown_join_refused(self):
+        with self.assertRaises(SystemExit):
+            P.build(os.path.join(self.d, "t.html"), self.slots("/*CSS*/,text,a.css|b.css,space,s\n"))
+
+    def test_marker_listed_twice_refused(self):
+        with self.assertRaises(SystemExit) as e:
+            P.rows(self.slots("/*CSS*/,text,a.css,,s\n/*CSS*/,text,b.css,,s\n"))
+        self.assertIn("twice", str(e.exception))
+
     def test_unknown_function_refused(self):
         with self.assertRaises(SystemExit) as e:
             P.build(os.path.join(self.d, "t.html"), self.slots("/*F*/,fn,nope,,c\n"), {})
@@ -95,8 +117,15 @@ class RealSlots(unittest.TestCase):
     def test_studio_slots_are_valid_rows(self):
         p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "studio_slots.csv")
         rows = P.rows(p)
-        self.assertEqual(len({r["marker"] for r in rows}), len(rows), "a marker listed twice")
         base = os.path.dirname(p)
+        app = P.read(os.path.join(base, "app.html"))
+        for r in rows:
+            self.assertEqual(app.count(r["marker"]), 1, "%s must be in app.html exactly once" % r["marker"])
+        order = [r["marker"] for r in rows]
+        skinned = {"/*VIZCSS*/", "/*SNAPCSS*/", "/*DASHCSS*/", "/*FLOWCSS*/", "/*PICKERCSS*/", "/*DOCKCSS*/", "/*ADAPTCSS*/", "/*HYBCSS*/"}
+        feel = order.index("/*FEELCSS*/")
+        self.assertTrue(all(order.index(m) < feel for m in skinned),
+                        "FEELCSS skins the page's own sheets as they stand, so each of them is filled before it")
         for r in rows:
             if r["kind"] in ("text", "script"):  # json slots read build outputs (store.json is written by studio_bridge.py)
                 for s in r["sources"].split("|"):

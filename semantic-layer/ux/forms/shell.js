@@ -35,7 +35,11 @@ let px = -1, py = -1, dragging = false;
 const holds = k => $$(E[k].row.holds).filter(e => e.offsetParent || e.getClientRects().length);
 const within = (k, el) => !!el && el !== body && $$(E[k].row.holds).some(h => h.contains(el));
 const menuOpen = () => { const m = document.getElementById('ctxmenu'); return !!m && !m.hidden; };
-const byKeys = k => { const a = document.activeElement; try { return within(k, a) && a.matches(':focus-visible'); } catch (e) { return within(k, a); } };
+// the keyboard holds an edge open only while the keyboard is what the person is using: focus left behind in a field
+// (a menu closed with Esc puts it back there) must not pin the panel wide once the pointer is moving again
+let keysLast = false;
+addEventListener('keydown', e => { if (e.key !== 'Escape') keysLast = true; }, true); addEventListener('pointerdown', () => { keysLast = false; }, true); addEventListener('pointermove', e => { if (e.movementX || e.movementY) keysLast = false; }, {capture: true, passive: true});
+const byKeys = k => { if (!keysLast) return false; const a = document.activeElement; try { return within(k, a) && a.matches(':focus-visible'); } catch (e) { return within(k, a); } };
 const over = k => [...holds(k), E[k].tab].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && px >= r.left - 16 && px <= r.right + 16 && py >= r.top - 16 && py <= r.bottom + 16; });
 const kept = k => E[k].pin || dragging || menuOpen() || byKeys(k);
 function show(k, on, pin){
@@ -60,23 +64,32 @@ function mountEdges(){
     b.innerHTML = `<span class="shl-g" aria-hidden="true"></span><span class="shl-t">${esc(row.label)}</span><span class="shl-s"></span>`;
     b.setAttribute('aria-label', `${row.label}: ${row.about}`); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-pressed', 'false'); b.title = row.about;
     main.prepend(b); E[row.edge] = {row, tab: b, open: false, pin: false, t: 0};
-    b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && !E[row.edge].open) show(row.edge, true, false); });
+    b.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch' && !E[row.edge].open && !(row.edge === 'data' && body.classList.contains('dtuck'))) show(row.edge, true, false); });
     b.addEventListener('click', e => {
-      const s = E[row.edge]; show(row.edge, !s.pin, !s.pin);
+      const s = E[row.edge];
+      // a tucked Data panel comes back first (dock.js owns tucking); the tab then widens it as usual
+      if (row.edge === 'data' && body.classList.contains('dtuck') && window.DOCK && DOCK.tuck){ DOCK.tuck(false); show('data', false); return; }
+      show(row.edge, !s.pin, !s.pin);
       if (s.open && e.detail === 0){ const f = $(row.focus) || holds(row.edge)[0]; f && f.focus && f.focus(); }   // from the keyboard: go in
       if (!s.open){ px = py = -1; }
     });
   }
   document.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; if (live('stage')) settleAll(); }, {passive: true});
-  document.addEventListener('focusin', e => { if (!live('stage')) return; for (const k in E) if (within(k, e.target) && !E[k].open) show(k, true, false); else if (!within(k, e.target)) settle(k); });
+  document.addEventListener('focusin', e => { if (!live('stage')) return; let keys = false; try { keys = e.target.matches(':focus-visible') && !e.target.matches('input, textarea, select'); } catch (x) {}
+    for (const k in E) if (within(k, e.target) && !E[k].open){ if (keys && !(k === 'data' && body.classList.contains('dtuck'))) show(k, true, false); } else if (!within(k, e.target)) settle(k); });
   document.addEventListener('focusout', () => { if (live('stage')) setTimeout(settleAll, 0); });
-  // a drag needs somewhere to land: the sentence opens, and both stay while the drag lasts
-  document.addEventListener('dragstart', e => { if (!live('stage')) return; dragging = true; if (E.top && e.target.closest && e.target.closest('#tree, #buildpane')) show('top', true, E.top.pin); }, true);
+  // a drag lands on the line as it is: opening the sentence mid-drag would move the very zone the hand is heading for.
+  // Whatever is open when a drag starts stays open while it lasts
+  document.addEventListener('dragstart', () => { if (live('stage')) dragging = true; }, true);
   const dragEnd = e => { if (!dragging) return; dragging = false; if (e.clientX || e.clientY){ px = e.clientX; py = e.clientY; } setTimeout(settleAll, 60); };
   document.addEventListener('dragend', dragEnd, true); document.addEventListener('drop', dragEnd, true);
-  // the Data panel's own "hide" button and Ctrl+B mean the tab here: desk's tucked rail is left as the person set it
-  addEventListener('click', e => { if (!live('stage') || !e.target.closest || !e.target.closest('.pane.left [data-dtuck]')) return; e.preventDefault(); e.stopImmediatePropagation(); show('data', false); E.data.tab.focus(); }, true);
-  addEventListener('keydown', e => { if (!live('stage') || !E.data || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key !== 'b' && e.key !== 'B')) return; e.preventDefault(); e.stopImmediatePropagation(); const o = !E.data.open; show('data', o, o); if (o){ const f = $(E.data.row.focus); f && f.focus(); } else E.data.tab.focus(); }, true);
+  // the Data panel's own "hide" button and Ctrl+B stay dock.js's: tucked is tucked in every layout. Tucking closes the wide panel first
+  addEventListener('click', e => { if (live('stage') && E.data && E.data.open && e.target.closest && e.target.closest('.pane.left [data-dtuck]')) show('data', false); }, true);
+  // a plain wheel over a line that holds more than fits moves it sideways (a wheel has no sideways of its own)
+  // a piece dragged to the end of a line that holds more than it shows moves the line along, so a neighbour that is out of
+  // sight can still be dropped on in the one drag
+  document.addEventListener('dragover', e => { const c = e.target.closest && e.target.closest('#buildpane>.shelves .chips'); if (!c || c.scrollWidth <= c.clientWidth + 1 || getComputedStyle(c).overflowX !== 'auto') return; const r = c.getBoundingClientRect(), edge = 28; if (e.clientX < r.left + edge) c.scrollLeft -= 14; else if (e.clientX > r.right - edge) c.scrollLeft += 14; }, true);
+  document.addEventListener('wheel', e => { if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const c = e.target.closest && e.target.closest('#buildpane>.shelves .chips'); if (!c || c.scrollWidth <= c.clientWidth + 1 || getComputedStyle(c).overflowX !== 'auto') return; const was = c.scrollLeft; c.scrollLeft += e.deltaY; if (c.scrollLeft !== was) e.preventDefault(); }, {passive: false});
   // Esc puts both away, unless Esc is closing something else first (asked on the way down, before that thing closes)
   addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !live('stage') || menuOpen() || $('#cmdk.on') || ($('#fmpanel') && !$('#fmpanel').hidden) || body.classList.contains('dfull')) return;

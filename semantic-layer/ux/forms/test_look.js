@@ -36,7 +36,7 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
   // what to measure: a plain button, a shelf and a tree row, and the styles each shape rules over
   const SAMPLE = () => {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-    const btn = [...document.querySelectorAll('#buildpane button.chipbtn, button.chipbtn')].find(vis);
+    const btn = [...document.querySelectorAll('button.chipbtn')].filter(e => !e.closest('.treehead, #pickhead')).find(vis);   // the Data panel's head keeps compact controls in every shape, so the field list keeps its share of the window
     const shelf = [...document.querySelectorAll('.shelf')].find(vis);
     const row = [...document.querySelectorAll('#tree .obj[data-id]')].find(vis);
     const pick = (e, k) => { const c = getComputedStyle(e); return {r: c.borderTopLeftRadius, b: c.borderTopWidth, h: c.minHeight, case: c.textTransform, ls: c.letterSpacing, w: c.fontWeight, color: c.color, bg: c.backgroundColor}; };
@@ -104,6 +104,14 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
   check('fields=card: every field in view shows its meaning, type, source and status', cd.vis > 3 && cd.filled === cd.vis && cd.types === cd.vis && cd.from === cd.vis && cd.st === cd.vis, cd);
   check('fields=card: the meaning is the dictionary\'s own words', cd.bad.length === 0, cd.bad);
   check('fields=card: text is written for rows near the screen only (lazy)', cd.all > cd.vis ? cd.totalFilled < cd.all : true, cd);
+  { // a row far down the list, scrolled to: it must stay where it landed while the cards around it get their text
+    await p.evaluate(() => FORMS.set('fields', 'card')); await p.waitForTimeout(300);
+    const land = await p.evaluate(async () => { const o = [...document.querySelectorAll('#tree .obj[data-id]')].pop(); o.scrollIntoView({block: 'center'}); const y0 = o.getBoundingClientRect().top, h0 = o.getBoundingClientRect().height; const T = document.getElementById('tree'), s0 = [T.scrollTop, T.scrollHeight, T.clientHeight, document.body.dataset.fmShape, T.querySelectorAll('.obj[data-id]').length]; await new Promise(r => setTimeout(r, 400)); const r = o.getBoundingClientRect(), t = document.getElementById('tree').getBoundingClientRect(); const out = {s0, s1: [T.scrollTop, T.scrollHeight, T.clientHeight], y0, y1: r.top, h0, h1: r.height, inList: r.top >= t.top && r.bottom <= t.bottom + 1, filled: !!o.querySelector('.fm-fc')}; document.getElementById('tree').scrollTop = 0; return out; });
+    check('fields=card: the list does not shift under the pointer after a scroll (a card has its full height before its text is written)', Math.abs(land.y1 - land.y0) < 1 && Math.abs(land.h1 - land.h0) < 1 && land.inList && land.filled, land);
+    await p.waitForTimeout(150);
+    const corner = await p.evaluate(async () => { FORMS.set('shape', 'pill'); await new Promise(r => setTimeout(r, 250)); const o = document.querySelector('#tree .obj[data-id]'), r = o.getBoundingClientRect(); const hit = (dx, dy) => { const e = document.elementFromPoint(r.left + dx, r.top + dy); return !!e && o.contains(e); }; const out = {tl: hit(12, 8), bl: hit(12, r.height - 8), tr: hit(r.width - 12, 8), radius: getComputedStyle(o).borderTopLeftRadius}; FORMS.set('shape', 'studio'); return out; });
+    check('fields=card with the pill shape: a card keeps its corners (a press 12 px in from a corner lands on the card)', corner.tl && corner.bl && corner.tr, corner);
+    await p.waitForTimeout(250); }
   // scrolling the tree fills the rows that come into view
   const scrolled = await cardP.evaluate(async () => { const sc = document.querySelector('#tree').closest('.treebody') || document.querySelector('#tree'); const before = document.querySelectorAll('#tree .fm-fc').length; sc.scrollTop = sc.scrollHeight; await new Promise(r => setTimeout(r, 500)); const rows = [...document.querySelectorAll('#tree .obj[data-id]')], last = rows[rows.length - 1]; sc.scrollTop = 0; return {before, after: document.querySelectorAll('#tree .fm-fc').length, last: !!last.querySelector('.fm-fc')}; });
   check('fields=card: rows that scroll into view get their text', scrolled.after > scrolled.before && scrolled.last, scrolled);

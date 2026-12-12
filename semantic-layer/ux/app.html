@@ -706,6 +706,7 @@ td:has(>.stpart){white-space:nowrap}
 /*BYOMCSS*/
 /*HYBCSS*/
 /*FEELCSS*/
+/*PRESENTCSS*/
 </style>
 </head>
 <body>
@@ -2767,7 +2768,7 @@ function closeCmd(){ $('#cmdk').classList.toggle('on', false); }
 function filterCmd(){
   const q = $('#cmdq').value.toLowerCase().split(/\s+/).filter(Boolean);
   const all = commands();
-  CMD.items = (q.length ? all.filter(c => q.every(w => (c.k+' '+c.t+' '+(c.d||'')).toLowerCase().includes(w))) : all.filter(c => c.k==='Preset' || c.k==='Go' || c.k==='View')).slice(0, 40);
+  CMD.items = (q.length ? all.filter(c => q.every(w => (c.k+' '+c.t+' '+(c.d||'')+' '+(c.w||'')).toLowerCase().includes(w))) : all.filter(c => c.k==='Preset' || c.k==='Go' || c.k==='View')).slice(0, 40);
   CMD.i = 0; drawCmd();
 }
 function drawCmd(){ $('#cmdlist').innerHTML = CMD.items.map((c,i) => `<div class="it${i===CMD.i?' on':''}" data-i="${i}"><span class="k">${c.k}</span><span>${esc(c.t)}</span>${c.d?`<span class="d">${esc(c.d)}</span>`:''}</div>`).join('') || '<div class="hint" style="padding:10px;line-height:1.6">No matches. Try a field (“paid”), a tab (“dashboard”), a chart (“line”) or a cutoff (“2025”).</div>'; const on = $('#cmdlist .on'); if (on) on.scrollIntoView({block:'nearest'}); }
@@ -3798,6 +3799,7 @@ function fitSvgLabels(root){
 <script>/*ROUTESJS*/</script>
 <script>/*FEELJS*/</script>
 <script>/*BYOMJS*/</script>
+<script>/*PRESENTJS*/</script>
 <script>/*DOTFLOW*/</script>
 <script>/*TRIAGE*/</script>
 <script id="journeys" type="application/json">/*JOURNEYS*/</script>

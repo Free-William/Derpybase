@@ -352,10 +352,10 @@ svg text{font-family:var(--sans)}
 <div id="agentlog"></div>
 <div id="toast"></div>
 <script id="model" type="application/json">/*MODEL*/</script>
+<script>/*UICOREJS*/</script>
 <script>
 const M = JSON.parse(document.getElementById('model').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SRC = {SHEET:['Character sheet','#0072B2'], LOG:['Session log','#009E73'], SRD:['SRD 5.2.1','#D55E00'], GM:['GM','#6b4e9b'], AI:['AI-inferred, proposed','#E69F00']};
 const SP = Object.fromEntries(M.srd.spells.map(s => [s.key, s]));
 const FT = Object.fromEntries(M.srd.feats.map(f => [f.key, f]));

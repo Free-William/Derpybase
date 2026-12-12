@@ -208,7 +208,6 @@
   };
 
   // ------------------------------------------------------------ small drawing helpers
-  const esc = K => K.esc;
   S.text = (K, x, y, s, o = {}) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${o.a || 'start'}" style="font-size:${o.px || 12}px;font-weight:${o.w || 600};fill:${o.c || 'var(--ink2)'};stroke:none${o.op != null ? ';opacity:' + o.op : ''}">${K.esc(s)}</text>`;
   // greedy wrap by character width, for labels in a narrow box
   S.wrap = (s, w, px) => { const per = Math.max(4, Math.floor(w / (px * .56))), out = []; let line = ''; for (const word of String(s).split(' ')) { if ((line + ' ' + word).trim().length > per && line) { out.push(line); line = word; } else line = (line + ' ' + word).trim(); } if (line) out.push(line); return out; };

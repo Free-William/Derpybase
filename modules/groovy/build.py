@@ -251,11 +251,11 @@ def main():
         '/*FLOWCORE*/': '// FlowCore (semantic-layer/ux/flow/core.js), unchanged: the balls in motion ride its whereAt\n' + safe(open(os.path.join(REPO, 'semantic-layer', 'ux', 'flow', 'core.js'), encoding='utf-8').read()),
         '/*ROWS*/': 'window.GROOVY_COLS=' + js(COLS) + ';\nwindow.GROOVY_ROWS=' + js(T) + ';',
         '/*MXL*/': '// musicxml.js: sheet music and MIDI files in, MusicXML out\n' + safe(open(os.path.join(HERE, 'musicxml.js'), encoding='utf-8').read()),
+        '/*UICOREJS*/': pagekit.ui_core(),
         '/*GROOVYJS*/': safe(open(os.path.join(HERE, 'groovy.js'), encoding='utf-8').read()),
     }
     page = pagekit.fill(page, parts, 'page.html')
-    with open(OUT, 'w', encoding='utf-8') as f:
-        f.write(page)
+    pagekit.write(OUT, page)
     # ToyView: the portable player (toyview.src.js) with the voices and the shipped rows inside, one file for the
     # Tableau and Power BI plugins. It is written only for the real rows, not for the test's bad-row builds.
     if not os.environ.get('GROOVY_OUT'):

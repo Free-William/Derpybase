@@ -268,6 +268,7 @@ footer a{color:var(--ink2)}
   <p style="font-size:12.5px;color:var(--muted)">The atlas is for the mouse; everything in it is also in the list, which takes the keyboard. The address bar keeps what you are looking at, so a link opens the same view.</p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
+<script>/*UICOREJS*/</script>
 <script>
 'use strict';
 const D = /*__DATA__*/null;
@@ -318,7 +319,6 @@ const calm = () => FEEL.less || matchMedia('(prefers-reduced-motion: reduce)').m
 // ------------------------------------------------------------------ helpers
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
 function html(node, markup){ const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + markup, 'text/html'); node.replaceChildren(...[...doc.body.childNodes].map(n => document.importNode(n, true))); return node; }
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();

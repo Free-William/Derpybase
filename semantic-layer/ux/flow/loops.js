@@ -15,7 +15,6 @@
 // (no innerHTML), like FlowLayers and FlowView, so the BI plugins can take it.
 (function(root){
 'use strict';
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fm = v => (Math.round(v * 1000) % 10 ? v.toFixed(3) : v.toFixed(2)) + ' MJ', fv = v => fm(v).replace(' MJ', '');
 
 // ------------------------------------------------------------------ the model

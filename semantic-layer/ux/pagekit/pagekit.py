@@ -27,6 +27,7 @@ import json
 import os
 import re
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 KINDS = ("text", "script", "json", "fn")
 
 
@@ -38,6 +39,11 @@ def js(obj, **kw):
 def script(text):
     """Text that can sit inside <script>: "</script" written "<\\/script"."""
     return re.sub(r"</(script)", r"<\\/\1", text, flags=re.I)
+
+
+def ui_core():
+    """The shared browser UI helper (pagekit/ui_core.js), safe inside <script>."""
+    return script(read(os.path.join(HERE, "ui_core.js")))
 
 
 def read(path):

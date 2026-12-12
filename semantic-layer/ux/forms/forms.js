@@ -14,7 +14,6 @@ const KEY = 'derpy-forms', body = document.body;
 const FAM = Object.fromEntries(ROWS.families.map(f => [f.family, f]));
 const OF = f => ROWS.forms.filter(r => r.family === f), ROW = (f, v) => ROWS.forms.find(r => r.family === f && r.form === v);
 const DEF = f => (OF(f).find(r => +r.default) || OF(f)[0] || {}).form;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const q = new URLSearchParams(location.search);
 const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })();
 const ASKED = {};   // ?form.<family>=<form> opens in a form without saving (recorders and checks)

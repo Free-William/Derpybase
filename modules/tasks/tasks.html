@@ -351,6 +351,20 @@ return {voices: VOICES, names: Object.keys(VOICES)};
 })();</script>
 <script>// SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+// Shared browser UI core helpers (pagekit/ui_core.js).
+// HTML escaper: escapes &, <, >, ", '; null and undefined become ''.
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+var UI = (typeof globalThis !== 'undefined' && globalThis.UI) || {};
+UI.esc = esc;
+if (typeof globalThis !== 'undefined') { globalThis.UI = UI; globalThis.esc = esc; }
+if (typeof module !== 'undefined' && module.exports) module.exports = { esc, UI };
+</script>
+<script>// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
 // Tasks: the page. Everything it shows is folded from rows (window.TASKS_ROWS), and everything you do appends rows.
 // The moves an item may make, the views, the keys and the sounds are rows too. fold() is the same function as
@@ -359,7 +373,6 @@ return {voices: VOICES, names: Object.keys(VOICES)};
 'use strict';
 const R = window.TASKS_ROWS, VO = window.TASKS_VOICES || {voices: {}};
 const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const by = (k, rows) => Object.fromEntries(rows.map(r => [r[k], r]));
 const APP = Object.fromEntries(R.app.map(r => [r.key, r.value]));
 const LANES = R.lanes.slice().sort((a, b) => a.order - b.order), LANE = by('status', LANES);

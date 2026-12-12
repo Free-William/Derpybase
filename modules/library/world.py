@@ -77,8 +77,9 @@ def build(lib=None, coll='world'):
     here = os.path.dirname(os.path.abspath(__file__))
     tpl = open(os.path.join(here, 'world.src.html'), encoding='utf-8').read()
     page = pagekit.fill(tpl, {'/*DATA*/': 'window.WORLD=' + pagekit.js(data, ensure_ascii=False, separators=(',', ':')) + ';',
+                              '/*UICOREJS*/': pagekit.ui_core(),
                               '/*WORLDJS*/': pagekit.script(pagekit.read(os.path.join(here, 'world.js')))}, 'world.src.html')
-    open(os.path.join(here, 'world.html'), 'w', encoding='utf-8').write(page)
+    pagekit.write(os.path.join(here, 'world.html'), page)
     return data
 
 

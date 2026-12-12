@@ -11,7 +11,6 @@
   const LOOKS = JSON.parse(document.getElementById('looks').textContent);
   const DV = window.DViz, P = window.DerpyPlugin, HV = window.DerpyHybridsView;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const NF = new Intl.NumberFormat('en-US');
   const money = v => v == null ? '' : '$' + NF.format(Math.round(v));
   const still = () => document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;

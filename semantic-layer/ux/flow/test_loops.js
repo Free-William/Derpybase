@@ -16,7 +16,8 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
-const load = f => { const m = {exports: {}}; new Function('module', 'globalThis', fs.readFileSync(f, 'utf8'))(m, {}); return m.exports; };
+const uiCore = fs.readFileSync(path.join(__dirname, '..', 'pagekit', 'ui_core.js'), 'utf8');
+const load = f => { const m = {exports: {}}; new Function('module', 'globalThis', uiCore + '\n' + fs.readFileSync(f, 'utf8'))(m, {}); return m.exports; };
 const LPJ = process.argv[3] || path.join(__dirname, 'loops.js'), LJ = process.argv[4] || path.join(__dirname, 'layers.js');
 const LP = load(LPJ), L = load(LJ);
 const D = require(path.join(__dirname, 'energy', 'wood_to_gas.json'));

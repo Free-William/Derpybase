@@ -8,7 +8,6 @@
 'use strict';
 const R = window.TASKS_ROWS, VO = window.TASKS_VOICES || {voices: {}};
 const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const by = (k, rows) => Object.fromEntries(rows.map(r => [r[k], r]));
 const APP = Object.fromEntries(R.app.map(r => [r.key, r.value]));
 const LANES = R.lanes.slice().sort((a, b) => a.order - b.order), LANE = by('status', LANES);

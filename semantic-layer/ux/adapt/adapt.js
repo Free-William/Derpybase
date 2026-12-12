@@ -21,7 +21,6 @@
 const ROWS = window.ADAPT_ROWS, FLOOR = window.ADAPT_FLOOR || {};
 if (!ROWS || typeof renderBuild !== 'function') return;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const body = document.body, KEY = 'derpy-adapt';
 const TOOLS = Object.fromEntries(ROWS.tools.map(t => [t.tool, t])), PLACES = Object.fromEntries(ROWS.places.map(p => [p.place, p]));
 const WS = Object.fromEntries(ROWS.workspaces.map(w => [w.workspace, w]));

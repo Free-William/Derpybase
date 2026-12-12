@@ -15,7 +15,6 @@
 const F = window.FORMS; if (!F) return;
 const ROWS = F.ROWS.hold_locks || [], BY = Object.fromEntries(ROWS.map(r => [r.id, r]));
 const KEY = 'derpy-locks', body = document.body;
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const cue = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const say = t => { try { window.FEEL && FEEL.announce && FEEL.announce(t); } catch (e) {} try { typeof toast === 'function' && toast(t); } catch (e) {} };
 let locks = (() => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { return new Set(); } })();

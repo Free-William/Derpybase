@@ -22,7 +22,6 @@
 const F = window.FORMS; if (!F) return;
 const R = F.ROWS, body = document.body, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const STEPS = R.shell_steps || [], EDGES = R.shell_edges || [], WAS = 'derpy-shell-was';
-const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const form = () => F.get('shell');
 // a form is live only on Build's own surface (another tab, or an Adapt workspace with its own kit, keeps its layout)
 const live = f => form() === f && body.classList.contains('on-build') && !body.classList.contains('adkit');

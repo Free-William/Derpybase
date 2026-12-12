@@ -16,7 +16,6 @@
 const A = window.ADAPT; if (!A || !A.ROWS || !A.ROWS.starts || typeof FB === 'undefined' || typeof ENT === 'undefined' || typeof dimOK !== 'function') return;
 const {ROWS, S} = A, STEP = Object.fromEntries(ROWS.starts.map(r => [r.step, r.value]));
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
 const body = document.body, TD = typeof TIME_DIMS !== 'undefined' ? TIME_DIMS : ['month', 'year'];
 const sound = n => { try { window.FEEL && FEEL.play && FEEL.play(n); } catch (e) {} };
 const nm = id => (FB[id] && (FB[id].caption || FB[id].name)) || id;

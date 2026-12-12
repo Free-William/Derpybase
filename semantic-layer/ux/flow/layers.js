@@ -17,7 +17,6 @@
 // mounts them with DOMParser (no innerHTML), so the BI plugins can take it like FlowView.
 (function(root){
 'use strict';
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fq = v => (v >= 10 ? v.toFixed(1) : v.toFixed(2));
 const fmtQ = v => fq(v) + ' quads';
 

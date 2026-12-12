@@ -6,8 +6,11 @@
 bundle() is also used by ../embed.py to put the same viz into Studio's "Patient journeys" tab.
 """
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'pagekit'))
+import pagekit  # noqa: E402
 
 def read(name):
     with open(os.path.join(HERE, name), encoding='utf-8') as f:
@@ -22,9 +25,13 @@ def bundle():
 
 def main():
     eng, cfg, data = bundle()
-    page = read('journeys_app.html').replace('/*DOTFLOW*/', eng).replace('/*TRIAGE*/', cfg).replace('/*DATA*/', data)
-    with open(os.path.join(HERE, 'journeys.html'), 'w', encoding='utf-8') as f:
-        f.write(page)
+    page = pagekit.fill(read('journeys_app.html'), {
+        '/*UICOREJS*/': pagekit.ui_core(),
+        '/*DOTFLOW*/': eng,
+        '/*TRIAGE*/': cfg,
+        '/*DATA*/': data,
+    }, 'journeys_app.html')
+    pagekit.write(os.path.join(HERE, 'journeys.html'), page)
     print('journeys.html', len(page), 'bytes')
 
 if __name__ == '__main__':

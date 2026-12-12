@@ -2,6 +2,8 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """pagekit: each check with a known-bad input it must refuse.  python semantic-layer/ux/pagekit/test_pagekit.py"""
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 
@@ -27,6 +29,25 @@ class Escape(unittest.TestCase):
         P.write(p, "a\nb\n")
         with open(p, "rb") as f:
             self.assertEqual(f.read(), b"a\nb\n")
+
+    def test_ui_core_escapes_html_and_nulls(self):
+        src = P.ui_core()
+        self.assertIn("function esc(", src)
+        self.assertIn("UI.esc = esc", src)
+        self.assertNotIn("</script", src.lower())
+        node = shutil.which("node")
+        if node:
+            js = (
+                src
+                + "\nconst assert = require('assert');"
+                + "\nassert.strictEqual(esc(null), '');"
+                + "\nassert.strictEqual(esc(undefined), '');"
+                + "\nassert.strictEqual(esc(0), '0');"
+                + "\nassert.strictEqual(esc('&<>\"\\''), '&amp;&lt;&gt;&quot;&#39;');"
+                + "\nassert.strictEqual(UI.esc, esc);"
+            )
+            r = subprocess.run([node, "-e", js], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
 
 
 class Fill(unittest.TestCase):

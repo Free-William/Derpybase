@@ -15,6 +15,20 @@ html,body{margin:0;background:#f6f5f2}
 <div class="bar"><b>DERPYBase Studio</b><small>flex · patient journeys (a DotFlow viz)</small><span class="draft">SYNTHETIC DATA</span></div>
 <div id="flow"></div>
 <script>// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+// Shared browser UI core helpers (pagekit/ui_core.js).
+// HTML escaper: escapes &, <, >, ", '; null and undefined become ''.
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+var UI = (typeof globalThis !== 'undefined' && globalThis.UI) || {};
+UI.esc = esc;
+if (typeof globalThis !== 'undefined') { globalThis.UI = UI; globalThis.esc = esc; }
+if (typeof module !== 'undefined' && module.exports) module.exports = { esc, UI };
+</script>
+<script>// SPDX-License-Identifier: Apache-2.0
 // DotFlow: a reusable viz type for "many individuals moving between places over time".
 // One dot per item. Items carry a path ([[zone, t_enter], ...]), static attributes and time series
 // (step series such as a status, linear series such as cost so far). Zones sit on an abstract map: not
@@ -99,7 +113,6 @@ html,body{margin:0;background:#f6f5f2}
 @media (max-width:820px){.dfv-tip.on{left:2vw!important;right:2vw;top:auto!important;bottom:8px;width:auto;max-height:44vh;overflow:auto;pointer-events:auto}.dfv{grid-template-columns:1fr;padding:8px}.dfv .dfv-row{flex-direction:column-reverse;align-items:stretch}.dfv .dfv-clock{text-align:left}.dfv .dfv-clock b{font-size:19px}.dfv .dfv-kpi{min-width:0;flex:1 1 30%;padding:5px 7px}.dfv .dfv-kpi b{font-size:15px}.dfv-tip{width:min(330px,94vw)}.dfv .dfv-lay button{min-height:34px}}
 `;
   function injectCSS() { if (document.getElementById('dfv-css')) return; const s = document.createElement('style'); s.id = 'dfv-css'; s.textContent = css; document.head.appendChild(s); }
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
 

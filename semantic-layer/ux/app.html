@@ -899,6 +899,7 @@ td:has(>.stpart){white-space:nowrap}
 <div class="rpop" id="rpop"></div>
 <script id="model" type="application/json">/*MODEL*/</script>
 <script id="known" type="application/json">/*KNOWN*/</script>
+<script>/*UICOREJS*/</script>
 <script>/*VIZJS*/</script>
 <script>/*CYTOSCAPE*/</script>
 <script id="bi-export" type="application/json">/*BIEXPORT*/</script>
@@ -907,7 +908,6 @@ td:has(>.stpart){white-space:nowrap}
 const M = JSON.parse(document.getElementById('model').textContent);
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SRC_COL = {BB:'#0072B2', HW:'#009E73', EC:'#D08C00', RF:'#CC79A7', NONE:'#9a9aa3'};
 const SRC_NAME = {BB:'Bluebonnet Mutual', HW:'Heronwood Advantage', EC:'East Calder Medicaid', RF:'Reference', NONE:'Calendar'};
 const PAYERS = ['BB','HW','EC'];

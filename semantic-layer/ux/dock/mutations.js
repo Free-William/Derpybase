@@ -6,10 +6,10 @@
 // Each anchor must occur exactly once in studio.html, so a break lands where it is meant to.
 // Run: node dock/mutations.js [path/to/studio.html]
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), {spawnSync} = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), {spawn} = require('child_process');
 const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
 const src = fs.readFileSync(PAGE, 'utf8');
-const M = [
+const ALL = [
   // [name, find, replace]
   ['the drop zones lose their strips', 'grid-template-areas:"vals vals vals vals" "rows rows rows rows" "filt as with plate";', 'grid-template-areas:"vals rows filt as" "with plate . .";'],
   ['the drop zones stick even when they would take most of the frame', 'sh.offsetHeight > 0 && sh.offsetHeight <= pane.clientHeight * .45;', 'sh.offsetHeight > 0;'],
@@ -63,26 +63,53 @@ const M = [
   ['New calculation needs the menu again', "if (e.target.closest('[data-dcalc]')) return blankCalc();", ''],
   ['a command leaves its menu open', '  closeMenu(false); it.run();\n});', '  it.run();\n});'],
 ];
+// DOCK_MUT=words runs only the mutations whose name has those words (for working on one check)
+const M = ALL.filter(m => !process.env.DOCK_MUT || m[0].includes(process.env.DOCK_MUT));
 const {why, tally} = require('../mut_verdict.js');
 const T = tally(), broken = [];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dockmut-'));
-// three at a time, each test run stops at its first failed check (DOCK_FAILFAST), so the run fits in the evidence pass
-const {spawn} = require('child_process');
-const run = (f) => new Promise(res => { const c = spawn(process.execPath, [path.join(__dirname, 'test_dock.js'), f], {env: Object.assign({}, process.env, {DOCK_FAILFAST: '1'})});
-  let stdout = '', stderr = '', done = false; c.stdout.on('data', d => stdout += d); c.stderr.on('data', d => stderr += d);
-  const t = setTimeout(() => { if (!done){ done = true; c.kill('SIGKILL'); res({status: null, stdout, stderr, error: {code: 'ETIMEDOUT'}}); } }, 300000);
-  c.on('close', code => { if (!done){ done = true; clearTimeout(t); res({status: code, stdout, stderr}); } }); });
+const WORKERS = Math.max(1, Math.min(+(process.env.DOCK_WORKERS || 0) || Math.min(3, os.cpus().length || 1), M.length || 1));
+const killTree = c => {
+  try {
+    if (process.platform !== 'win32' && c.pid) process.kill(-c.pid, 'SIGKILL');
+    else c.kill('SIGKILL');
+  } catch (e) { try { c.kill('SIGKILL'); } catch (_) {} }
+};
+// up to three at a time (or DOCK_WORKERS), each test run stops at its first failed check (DOCK_FAILFAST) and closes its browser cleanly
+const run = (f) => new Promise(res => {
+  const c = spawn(process.execPath, [path.join(__dirname, 'test_dock.js'), f], {
+    env: Object.assign({}, process.env, {DOCK_FAILFAST: '1'}),
+    detached: process.platform !== 'win32',
+  });
+  let stdout = '', stderr = '', done = false;
+  c.stdout.on('data', d => stdout += d);
+  c.stderr.on('data', d => stderr += d);
+  const t = setTimeout(() => { if (!done){ done = true; killTree(c); res({status: null, stdout, stderr, error: {code: 'ETIMEDOUT'}}); } }, 300000);
+  c.on('error', err => { if (!done){ done = true; clearTimeout(t); res({status: 2, stdout, stderr: stderr + String(err), error: err}); } });
+  c.on('close', code => { if (!done){ done = true; clearTimeout(t); res({status: code, stdout, stderr}); } });
+});
 const jobs = [];
 M.forEach(([name, a, b], i) => {
   const hits = src.split(a).length - 1;
   if (hits !== 1) { broken.push(name); console.log(`MISSING or repeated anchor (${hits} hits) for mutation:`, name); return; }
-  const f = path.join(dir, `studio-${i}.html`); fs.writeFileSync(f, src.replace(a, () => b)); jobs.push([name, f]);
+  jobs.push([name, a, b, i]);
 });
 (async () => {
   let k = 0; const res = new Array(jobs.length);
-  await Promise.all([0, 1, 2].map(async () => { while (k < jobs.length){ const j = k++; res[j] = await run(jobs[j][1]); } }));
+  try {
+    await Promise.all(Array.from({length: WORKERS}, async () => {
+      while (k < jobs.length){
+        const j = k++, [, a, b, i] = jobs[j];
+        // write each mutated copy only while its worker runs, keeping /tmp usage to WORKERS * studio.html (~25 MB instead of ~426 MB)
+        const f = path.join(dir, `studio-${i}.html`);
+        fs.writeFileSync(f, src.replace(a, () => b));
+        try { res[j] = await run(f); } finally { fs.rmSync(f, {force: true}); }
+      }
+    }));
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
   jobs.forEach(([name], j) => { const r = res[j], v = T.add(name, r); console.log(v === 'caught' ? 'caught  ' : v.toUpperCase().padEnd(8), name, '·', why(r)); });
-  fs.rmSync(dir, {recursive: true, force: true});
   console.log(T.line('dock mutations', M.length));
-  process.exit(T.ok(M.length) && !broken.length ? 0 : 1);
+  process.exitCode = T.ok(M.length) && !broken.length ? 0 : 1;
 })();

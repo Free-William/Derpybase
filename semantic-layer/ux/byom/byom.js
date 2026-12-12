@@ -51,7 +51,7 @@ function prompt(){
   return ['You plan dashboards for DERPYBase Studio, a semantic layer. Reply with ONE JSON object and nothing else.',
     'Plan keys:', ...R.contract.filter(r => r.level === 'plan').map(line),
     'Each tile has these keys:', ...R.contract.filter(r => r.level === 'tile').map(line),
-    'Rules: use only field ids from the list below and never invent one. Prefer approved fields. If the ask cannot be met with these fields, return no tiles and say why in refusals. Do not guess numbers: Studio computes them.',
+    'Rules: rows and vals are lists of field ids in quotes, like "rows": ["<dimension id>"], "vals": ["<measure id>"], never positions or numbers. A field id is the text before the first " | " in the list below, copied exactly. Use only those ids and never invent one. Prefer approved fields. If the ask cannot be met with these fields, return no tiles and say why in refusals. Do not guess numbers: Studio computes them.',
     'Never group a number by a field the dictionary says to avoid it with:', ...avoids().map(x => `- ${x.from} by ${x.to}: ${x.reason}`),
     'Fields (id | role | name | grain | approval | meaning):',
     ...F.map(f => [f.id, f.role, f.name, f.grain || '', f.approval || '', (f.meaning || '').slice(0, 160)].join(' | ')),

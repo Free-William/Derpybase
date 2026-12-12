@@ -93,6 +93,7 @@ const GOOD = {title: 'Where the money goes', tiles: [
     check('prompt leaves out fields outside the project set', out[1] === 0 && out[2] > 0, out);
     check('prompt small enough for a small local model', out[3] < 12000, out[3]); }
   check('prompt leaves out unbuilt measures, even when they are in the project set', await p.evaluate(() => { PICKER.all(); const s = BYOM.prompt(), un = FIELDS.filter(f => f.role === 'measure' && ['not_built', 'deprecated'].includes(f.status)); const r = un.length > 0 && un.every(f => PICKER.shows(f.id) && !s.includes('\n' + f.id + ' | ')); PICKER.starter(); return r; }));
+  check('prompt says ids are quoted text, not positions', /never positions or numbers/.test(sys) && /text before the first " \| "/.test(sys));
   check('ask is the user message', req.messages[1].content === 'where does the money go?');
   const leak = await p.evaluate(s => { const names = new Set(); for (const r of (typeof factRows === 'function' ? factRows('member_month') : []).slice(0, 400)) for (const k of ['member_name', 'name', 'member_key']) if (r[k] && String(r[k]).length > 5) names.add(String(r[k])); return [...names].filter(x => s.includes(x)); }, sys + req.messages[1].content);
   check('no data rows sent', leak.length === 0, leak);

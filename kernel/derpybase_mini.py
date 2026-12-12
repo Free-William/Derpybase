@@ -366,7 +366,9 @@ def _admit(conn, batch_id, learned_at, policy=None, run_id=None, finalize=None):
             if term["type"] not in TYPES:
                 refusals.append("%s: attribute '%s' declares an unsupported type '%s'" % (srow, attr, term["type"]))
                 continue
-            bad = [d for d in (vf, vt) if d is not None and not _type_ok("date", d)]
+            # Validity bounds are stored as supplied and compared lexically by believed().
+            bad = [d for d in (vf, vt) if d is not None and
+                   (not DATE_RE.fullmatch(d) or not _type_ok("date", d))]
             if bad:
                 if srow not in bad_interval:   # one reason per source row, naming the first attribute it reached
                     bad_interval.add(srow)

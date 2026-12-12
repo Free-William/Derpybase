@@ -1,0 +1,44 @@
+rig,part,label
+storybook,vals,Chapter 1 · The hero
+storybook,rows,Chapter 2 · The cast
+storybook,filters,Chapter 3 · The setting
+storybook,viz,Chapter 4 · How it is told
+storybook,locks,Sealed
+storybook,story,The story so far
+storybook,why,Why the page changed
+storybook,pins,Bound chapters
+pilot,vals,Gauges
+pilot,rows,Axes
+pilot,filters,Limits
+pilot,viz,Display
+pilot,locks,Locks
+pilot,story,Flight log
+pilot,why,Autopilot notes
+pilot,pins,Waypoints
+fieldguide,vals,Measured
+fieldguide,rows,Grouped by
+fieldguide,filters,Only where
+fieldguide,viz,Sketched as
+fieldguide,locks,Pressed and kept
+fieldguide,story,Journal
+fieldguide,why,Why it changed
+fieldguide,pins,Specimens pinned
+workshop,pins,Recipes
+workshop,story,Steps taken
+workshop,why,Why it changed
+bonkers,vals,Big numbers
+bonkers,rows,Splitters
+bonkers,filters,Bouncers
+bonkers,viz,Wearing
+bonkers,locks,Reserved
+bonkers,story,The saga
+bonkers,why,Plot twists
+bonkers,pins,Trophies
+pasta,vals,Primi
+pasta,rows,Secondi
+pasta,filters,Senza
+pasta,viz,Served as
+pasta,locks,Reserved
+pasta,story,The order
+pasta,why,From the kitchen
+pasta,pins,To take home

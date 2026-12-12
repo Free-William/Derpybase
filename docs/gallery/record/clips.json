@@ -2380,5 +2380,540 @@
   "width": 900,
   "colours": 128,
   "query": "style=learner&adaptlevel=off"
+ },
+ "still-pipeline-two-clocks": {
+  "page": "semantic-layer/ux/pipeline.html#store",
+  "out": "pipeline-two-clocks",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "slide",
+    "#asof",
+    1,
+    0,
+    4000
+   ],
+   [
+    "wait",
+    700
+   ],
+   [
+    "slide",
+    "#asof",
+    0,
+    1,
+    4000
+   ],
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    {
+     "text": "CUT-2024-YE"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    {
+     "text": "CUT-FINAL"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    {
+     "text": "First learned in each load"
+    }
+   ],
+   [
+    "wait",
+    2000
+   ],
+   [
+    "click",
+    {
+     "text": "Known by each load"
+    }
+   ],
+   [
+    "wait",
+    1500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-rows-gate": {
+  "page": "semantic-layer/ux/pipeline.html#rows:gate",
+  "out": "rows-gate",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "▶ Play recorded time"
+    }
+   ],
+   [
+    "wait",
+    14000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-rows-clocks": {
+  "page": "semantic-layer/ux/pipeline.html#rows:clocks",
+  "out": "rows-clocks",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "▶ Play recorded time"
+    }
+   ],
+   [
+    "wait",
+    14000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-bi-two-tools": {
+  "page": "modules/pbi-blend/two-tools.html",
+  "out": "bi-two-tools-same-rows",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.paid\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.paid\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_payer.payer_name\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_payer.payer_name\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"hierarchy:dim_month.Year > Month\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"hierarchy:dim_month.Year > Month\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.pmpm\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"measure:fct_claim.pmpm\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_provider.specialty\"] >> nth=0"
+   ],
+   [
+    "wait",
+    1300
+   ],
+   [
+    "hover",
+    ".f[data-s=\"column:dim_provider.specialty\"] >> nth=1"
+   ],
+   [
+    "wait",
+    1300
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-bi-three-ways-connect": {
+  "page": "modules/bi-three-ways/out/three_ways.html",
+  "out": "bi-three-ways-connect",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    "#go-connect"
+   ],
+   [
+    "wait",
+    3200
+   ],
+   [
+    "click",
+    "#go-gather"
+   ],
+   [
+    "wait",
+    5000
+   ]
+  ],
+  "width": 880,
+  "fps": 8,
+  "colours": 96
+ },
+ "still-campaign-level-up": {
+  "page": "semantic-layer/campaign/studio-campaign.html",
+  "out": "campaign-level-up",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "Level up"
+    }
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "scroll",
+    500,
+    1500
+   ],
+   [
+    "wait",
+    2500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-campaign-gm-lens": {
+  "page": "semantic-layer/campaign/studio-campaign.html",
+  "out": "campaign-gm-lens",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    1200
+   ],
+   [
+    "eval",
+    "(()=>{const s=document.getElementById('lens');s.value='gm';s.dispatchEvent(new Event('change',{bubbles:true}))})()"
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "eval",
+    "(()=>{const s=document.getElementById('lens');s.value='tamsin';s.dispatchEvent(new Event('change',{bubbles:true}))})()"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "eval",
+    "(()=>{const s=document.getElementById('lens');s.value='gm';s.dispatchEvent(new Event('change',{bubbles:true}))})()"
+   ],
+   [
+    "wait",
+    3000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-campaign-gate-proposed": {
+  "page": "semantic-layer/campaign/studio-campaign.html",
+  "out": "campaign-gate-proposed",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "Propose to my character s"
+    }
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    {
+     "text": "Character sheet"
+    }
+   ],
+   [
+    "wait",
+    3500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-dossier-resume": {
+  "page": "modules/dossier/sample/out/app.html",
+  "out": "dossier-resume",
+  "w": 1280,
+  "h": 800,
+  "steps": [
+   [
+    "wait",
+    800
+   ],
+   [
+    "click",
+    {
+     "text": "Tailored resume"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ],
+   [
+    "scroll",
+    400,
+    1500
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "click",
+    {
+     "text": "Cover letter"
+    }
+   ],
+   [
+    "wait",
+    3000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 112
+ },
+ "still-bi-three-ways-lanes": {
+  "page": "modules/bi-three-ways/out/three_ways.html",
+  "out": "bi-three-ways-lanes",
+  "w": 1280,
+  "h": 800,
+  "pre": [
+   [
+    "eval",
+    "(async()=>{document.getElementById('go-connect').click();await new Promise(r=>setTimeout(r,2500));document.getElementById('go-gather').click()})()"
+   ],
+   [
+    "wait",
+    7000
+   ],
+   [
+    "eval",
+    "document.getElementById('build').scrollIntoView({block:'start'})"
+   ],
+   [
+    "wait",
+    600
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    "#tiers .vz[data-v=\"bar\"]"
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "eval",
+    "document.getElementById('lanes').scrollIntoView({behavior:'smooth',block:'start'})"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    ".toolsw button[data-tool=\"powerbi\"]"
+   ],
+   [
+    "wait",
+    2500
+   ],
+   [
+    "click",
+    ".toolsw button[data-tool=\"tableau\"]"
+   ],
+   [
+    "wait",
+    2500
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 128
+ },
+ "still-bi-three-ways-flow": {
+  "page": "modules/bi-three-ways/out/three_ways.html",
+  "out": "bi-three-ways-flow",
+  "w": 1280,
+  "h": 800,
+  "pre": [
+   [
+    "eval",
+    "(async()=>{document.getElementById('go-connect').click();await new Promise(r=>setTimeout(r,2500));document.getElementById('go-gather').click()})()"
+   ],
+   [
+    "wait",
+    7000
+   ],
+   [
+    "eval",
+    "document.getElementById('build').scrollIntoView({block:'start'})"
+   ],
+   [
+    "wait",
+    600
+   ]
+  ],
+  "steps": [
+   [
+    "wait",
+    600
+   ],
+   [
+    "click",
+    "#fam button[data-fam=\"flow\"]"
+   ],
+   [
+    "wait",
+    1200
+   ],
+   [
+    "click",
+    "#tiers .vz[data-v=\"flow-sankey\"]"
+   ],
+   [
+    "wait",
+    1500
+   ],
+   [
+    "eval",
+    "document.getElementById('lanes').scrollIntoView({behavior:'smooth',block:'start'})"
+   ],
+   [
+    "wait",
+    3500
+   ],
+   [
+    "click",
+    ".toolsw button[data-tool=\"powerbi\"]"
+   ],
+   [
+    "wait",
+    3000
+   ]
+  ],
+  "width": 880,
+  "fps": 10,
+  "colours": 128
  }
 }

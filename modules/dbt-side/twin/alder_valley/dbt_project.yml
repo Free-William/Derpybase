@@ -1,0 +1,27 @@
+# Alder Valley Schools: an invented district's dbt project, written the way a busy team often has it.
+# It is DERPYBase's synthetic twin of a dbt project: every school, student and value is made up.
+name: alder_valley
+version: "1.0.0"
+config-version: 2
+profile: alder_valley
+
+flags:
+  send_anonymous_usage_stats: false   # a twin never phones home
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+seeds:
+  alder_valley:
+    +schema: raw
+    raw_students:
+      +column_types: {grade_level: integer}
+
+models:
+  alder_valley:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

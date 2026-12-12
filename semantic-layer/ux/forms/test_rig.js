@@ -4,7 +4,7 @@
 // Checks for the rig family (forms/rig.js): rig=none mounts nothing; each rig mounts the pieces its rows name and no
 // others; the outline lists what is in play under the rig's own words; the drawer's story goes back a step; a dealt
 // card adds its field; an action-bar slot and Alt+its number press the page's own Undo; the codex adds a field and
-// Esc steps back to the list; pasta turns the bars into pasta sheets with legend swatches to match; googly eyes sit
+// Esc steps back to the list; no room paints over the sentence; pasta turns the bars into pasta sheets with legend swatches to match; googly eyes sit
 // on every chip; reduced motion keeps the wiring still; no page errors. Run: node forms/test_rig.js [studio.html]
 'use strict';
 const path = require('path');
@@ -36,6 +36,9 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
     const m = await mounted(p), w = await want(p, rig), keys = new Set(w.map(k => k in KEY ? KEY[k] : k).filter(Boolean));
     const extra = Object.entries(m).filter(([k, v]) => v && !keys.has(k)).map(([k]) => k), missing = [...keys].filter(k => !m[k]);
     check(`${rig}: mounts exactly the pieces its rows name`, !extra.length && !missing.length, {extra, missing});
+    // the snap wiring overlay covers the whole sentence: a room that paints it hides every chip (workshop once did)
+    const ov = await p.evaluate(() => { const w = document.querySelector('#snapwires'); if (!w) return 'none'; const c = getComputedStyle(w); return c.backgroundColor + ' ' + c.backgroundImage; });
+    check(`${rig}: the sentence's wiring overlay stays see-through`, ov === 'none' || ov === 'rgba(0, 0, 0, 0) none', ov);
     await p.context().close();
   }
 

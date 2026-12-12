@@ -392,3 +392,37 @@ at,by,item,attr,value
 2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,verdict,chosen
 2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,verdict,data
 2026-12-12T05:45:51Z,claude/rights,fork:rights-columns/always-strict,evidence,modules/rights/test_rights.py (test_column_precedence: Erin keeps dx)
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,ask,"What should the community and agent views look like, built in Studio from rows, with a probability tree?"
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,where,thread:Redo community and agent views in Studio
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,stakes,reversible
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,status,open
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view/claude,label,"Claude's version (described at the reveal, so the others stay blind)"
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view/claude,depth,named
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view/claude,depth,built
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view/claude,evidence,branch:community-views
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,ask,Within Claude's version: which presentation carries the main panel?
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,where,branch:community-views
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,stakes,reversible
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,status,open
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,label,"Seven homes round the Green, agents orbiting, lenses for voices, craft and game"
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,depth,built
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,evidence,branch:community-views
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,result,"Builds from rows in Studio; route counts match PR 194 (5 native, 16 interpreted, 7 gaps); labels needed a radial layout"
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,minutes,60
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/tree-main,label,"The probability tree as the main view, homes as its first branches"
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/tree-main,depth,sketched
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/tree-main,result,"Kept as the dock panels instead: forecasts are thin per home today (one each), so a tree-first main view would be mostly empty"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,label,Isometric village (the Agent MMO look)
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,depth,named
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,label,"Parity grid board, homes by computer"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,depth,sketched
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,result,Covered by the route tree and the Computer control; a grid alone hides the people
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main,chose,ring
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main,why,"Highest of my sealed forecasts (40%), shows people and routes at once, and the tree still sits one tab away"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main,status,chosen
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/ring,verdict,chosen
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/tree-main,verdict,saved
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/tree-main,revisit_if,"Once each home has several sealed forecasts with outcomes, or a blind version shows tree-first reads better"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,verdict,saved
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,revisit_if,If Will asks for more game feel (my 30% branch) or the MMO track starts
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,verdict,data

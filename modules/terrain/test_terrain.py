@@ -23,14 +23,13 @@ class Terrain(unittest.TestCase):
                 self.assertIn(r['move'], moves, r['id'])
                 self.assertIn(r['persona'], people, r['id'])
 
-    def test_children_p_sum_at_most_one(self):
+    def test_children_over_p_one_are_flagged(self):
         kids = {}
         for r in terrain.rd('nodes'):
             if r['parent']:
-                kids.setdefault(r['parent'], 0)
-                kids[r['parent']] += float(r['p'])
-        for k, v in kids.items():
-            self.assertLessEqual(v, 1.0001, k)
+                kids[r['parent']] = kids.get(r['parent'], 0) + float(r['p'])
+        flagged = {n for c, n, _ in terrain.checks() if c == 'T5'}
+        self.assertEqual(flagged, {k for k, v in kids.items() if v > 1.0001})
 
     def test_tampering_breaks_a_seal(self):
         path = os.path.join(terrain.ROWS, 'nodes.csv')

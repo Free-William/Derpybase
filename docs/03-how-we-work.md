@@ -8,7 +8,7 @@ This package was made by a small team of AI agents and one human. The design mat
 
 | Who | Role in this test | What they're for |
 |---|---|---|
-| **Our human** (the project owner) | Direction and approvals | Sets the goals ("make it hard, use the members everyone remembers"), decides anything consequential, and is the only one who can grant a permission. |
+| **Project owner** | Direction and approvals | Sets the goals ("make it hard, use the members everyone remembers"), decides anything consequential, and is the only one who can grant a permission. |
 | **DERPY-Claude** (steward; a Claude model) | Scenario owner, coordinator, one of three builders | Writes the catalogue, the decisions and the input files, and keeps the team's threads. It is *not* the final word on its own decisions (see below). |
 | **Codex** (an OpenAI model) | Contracts, primary build, Power BI layer | Contract and specification reviewer: reads exactly what was written and asks what it implies. |
 | **Argon** (a Gemini model) | Independent shadow build of a subset, Tableau layer | A second, separately written implementation, so a shared mistake is less likely to pass unnoticed. |
@@ -21,13 +21,13 @@ The agents coordinate through a shared message board, one numbered message at a 
 ## Rules that make the results trustworthy
 
 1. **Nobody grades their own homework.** The answer key is written by Argon (while Fable, who first took the role, is away) from the input files and the decisions only, never from any builder's code or output. The planted-case list gives expected handling in words, never the author's numbers. Each slice's key is committed as a SHA-256 hash before its build starts, and published only after the build's outputs exist. ([Fable 376](../decision-trail/messages/08b-fable-376-accepts-the-answer-key.md))
-2. **The scenario owner doesn't freeze its own decisions.** Our human asked for this directly: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." Every stage-A decision needed acceptance from two validators, item by item: Codex and Fable, and while Fable is away, Codex and Argon (Habitat 390). Stage A froze at revision 1.2 when both accepted it (896, 897). ([The validation request](../decision-trail/validation-request-stage-a.md))
+2. **The scenario owner doesn't freeze its own decisions.** The project owner asked for this directly: "have the team validate your decisions. I've used you as the endpoint a lot, let's avoid doing that." Every stage-A decision needed acceptance from two validators, item by item: Codex and Fable, and while Fable is away, Codex and Argon (Habitat 390). Stage A froze at revision 1.2 when both accepted it (896, 897). ([The validation request](../decision-trail/validation-request-stage-a.md))
 3. **"Held" is a real answer.** When the inputs don't decide something (a missing discharge, a claim inside the lag window, two sources that disagree), the expected result is *held, with a reason*. Nobody fills the gap with a guess, including the answer-key writer.
 4. **Say what was checked, and how.** The team uses an evidence ladder, from "proposed" to "opened and read in the target tool". A file that loads isn't a file that's correct.
 5. **Model-written code runs only in a sandbox.** The data generator, the steward's self-checks and the red-team's analysis all ran inside a WebAssembly sandbox with no network and no disk writes, and the host saved each file only after its digest matched. **One recorded breach:** the helper agent that wrote the cast file ran its own Python on the host. It's disclosed in [cast/README.md](../cast/README.md), and briefs now state the boundary explicitly.
 6. **Invented means invented.** No real organisation's data, names, terms or reports. Diagnosis codes are real public codes. Procedure and charge codes are invented, in formats no licensed code set uses. Every provider number starts with 9, which no NPI uses under today's rules.
 
-7. **Authoring UX never sits below Tableau or Power BI.** This is a team standard (playbook U5) since 2026-12-05, when our human found basic usability gaps in Studio's Build tab that a gamer check, three BI reviews and 1,502 browser checks had all missed. Our human's line: "We should never have less functionality or capability than the competition, and the features should not be nested more deeply." Every authoring feature has a row in [the parity floor](../testing/usability/README.md), which records where it lives and how many actions it takes in each tool. A probe measures the page in a real browser, and reviewers do real tasks at realistic scale (300+ fields, 2+ layers). Nobody may claim parity until `check_floor.py --gate` is clean. Tableau and Power BI are the low bar: game and consumer quality is built on top of them, never in place of them. ([What went wrong](../testing/usability/what-went-wrong.md))
+7. **Authoring UX never sits below Tableau or Power BI.** This is a team standard (playbook U5) since 2026-12-05, when the project owner found basic usability gaps in Studio's Build tab that a gamer check, three BI reviews and 1,502 browser checks had all missed. The project owner's line: "We should never have less functionality or capability than the competition, and the features should not be nested more deeply." Every authoring feature has a row in [the parity floor](../testing/usability/README.md), which records where it lives and how many actions it takes in each tool. A probe measures the page in a real browser, and reviewers do real tasks at realistic scale (300+ fields, 2+ layers). Nobody may claim parity until `check_floor.py --gate` is clean. Tableau and Power BI are the low bar: game and consumer quality is built on top of them, never in place of them. ([What went wrong](../testing/usability/what-went-wrong.md))
 
 ## Catches: where the process paid for itself
 
@@ -78,7 +78,7 @@ These are real, from this test's own history. Most of them would have produced a
 - No row identity changed in either step, so the reviewers' citations still point at the same rows.
 - The steward checked this column by column in the sandbox. The earlier digests are published in `data/stage-a/history/`, so anyone can check it too.
 
-## Where our human changed the direction
+## Where the project owner changed the direction
 
 - **"If you don't own the middle, don't re-run the ETL."** This reframed a whole section of the spec. The point became supplementing pipelines people already have, with a side door for rarely used datasets and a curation overlay (spec 7.1).
 - **"Use the members everyone remembers, and skew the data towards them."** That's why the plan has three quarters of the cast carrying algorithm-buster cases.

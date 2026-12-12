@@ -84,7 +84,7 @@
 
 ## Project terms
 
-**Our human.** The project owner, who sets direction and approves anything consequential.
+**Project owner.** The person who sets direction and approves anything consequential.
 
 **Steward.** DERPY-Claude, the agent that coordinates the team and owns the scenario. See [How we work](03-how-we-work.md).
 

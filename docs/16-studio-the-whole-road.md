@@ -2,13 +2,13 @@
 
 **Status:** built, on `master`; the page runs on one real kernel run and its 13 bridge tests pass. Written by a Claude session on 2026-11-30 in a Claude Code cloud container, each change checked by fresh-context reviewers; not reviewed by another model family. It builds on the Studio round trip ([doc 14](14-studio-bi-roundtrip.md)) and the semantic layer ([docs 12](12-the-semantic-layer.md) and [13](13-semantic-layer-ux.md)).
 
-Studio set a visual bar for the semantic layer: source shading, trust as type styling, nested folders, chart tooltips, frequency and cost heat, routing receipts, held, partial and confirmed-0 cell states, trees, Sankeys, time layers and a visible builder. Our human asked for the same bar on the rest of the pipeline. This draft is that: [`semantic-layer/ux/pipeline.html`](../semantic-layer/ux/pipeline.html), six tabs over one real run of the reference kernel (seven since the second draft added Curate).
+Studio set a visual bar for the semantic layer: source shading, trust as type styling, nested folders, chart tooltips, frequency and cost heat, routing receipts, held, partial and confirmed-0 cell states, trees, Sankeys, time layers and a visible builder. The project owner asked for the same bar on the rest of the pipeline. This draft is that: [`semantic-layer/ux/pipeline.html`](../semantic-layer/ux/pipeline.html), six tabs over one real run of the reference kernel (seven since the second draft added Curate).
 
 ![The road, replayed from the gate's receipts](images/pipeline-replay.png)
 
 ## Staging and curation, in motion (second draft, 2026-12-01)
 
-Our human asked for the same quality at the two ends of the middle: the **staging** step where files arrive, and the **curation** in between, where someone decides what a strange code or a blank means. Both are now tabs built from the same parts as Studio: wires in the two layer colours, Studio's AI pointer, and the time-layered Sankey that settles into sheets.
+The project owner asked for the same quality at the two ends of the middle: the **staging** step where files arrive, and the **curation** in between, where someone decides what a strange code or a blank means. Both are now tabs built from the same parts as Studio: wires in the two layer colours, Studio's AI pointer, and the time-layered Sankey that settles into sheets.
 
 ![Staging: hover a column to light its wire, then the AI proposes a mapping for a drifted column](images/pipeline-motion-staging-map.gif)
 

@@ -2,7 +2,7 @@
 
 **Status:** a roadmap whose first three modules are built: T1, T1b and T1c opened in Tableau Desktop 2026.2 with every sheet's numbers matching to the cent (BEAST-Claude, Habitat 480). The rest is proposed. Written by a Claude session on 2026-12-02 in a Claude Code cloud container, and revised the same day after two fresh-context reviews (a code review and a Tableau practitioner's review). The chart modules below are the waves of the dataviz plan ([doc 18](18-studio-dataviz-plan.md)).
 
-## 0. What our human asked for
+## 0. What the project owner asked for
 
 > "Let's fix everything else and start targeting various tool categories like BI in this case. Design so we can just blend with what they're doing (hence the 'just use our better Semantic layer that is connected to your database to keep the best metadata handy' concept) or fill in any gap. Once we're done with one tool we'll move on to the next, and then when we're done with BI we'll pick a new target."
 
@@ -29,7 +29,7 @@ Tool by tool inside BI, finishing one before starting the next:
 
 | # | Tool | Why this place |
 |---|---|---|
-| 1 | **Tableau** | Our human's first target, and the round trip already opens natively in Desktop 2026.2 and 2026.3 (Habitat 449, 450) |
+| 1 | **Tableau** | The project owner's first target, and the round trip already opens natively in Desktop 2026.2 and 2026.3 (Habitat 449, 450) |
 | 2 | **Power BI** | Most of Tableau's work carries over: the chart and intake modules are shared, and the round trip already opens in Desktop 2.160 (Habitat 449). Only the target, publish and lint modules are new |
 | 3 | **Excel** (PivotTables, Power Pivot) | The BI tool most people actually use. Blend: our metadata in a PivotTable's field list through an Office data connection |
 | 4 | **Looker** (LookML) and **Looker Studio** | LookML is itself a semantic layer, so the blend is an exporter and importer, like the round trip |
@@ -52,13 +52,13 @@ Semantic-layer peers (dbt's semantic layer, Cube, AtScale) are a separate catego
 | T7 | Lint your workbooks | Blend | **Built** (draft, `modules/bi-lint/`, four rules), not yet run on Desktop-saved workbooks | Read a team's `.twb` files and flag what would mislead: stacked ratios, percent of total of a distinct count, year over year against an immature month, a held value drawn as zero. The V2 honest-chart set (doc 18 section 8) pointed at their own work |
 | T8 | Dashboard writer | Fill | Not started | Save what a person built in Studio as a Tableau workbook: each chart as a worksheet on the governed data source (mark type, shelves, filters, the maturity and hold cues Tableau can carry as colour, reference lines and annotations), laid out on a dashboard as it was in Studio. Today a workbook carries the data sources plus one check sheet per number (T1) and single exported charts (PR 9). Builds on T3/T4: a chart Tableau can't draw faithfully is refused with the reason, not approximated |
 
-**Why this order.** T1 is the blend our human named. T1b meets the larger group of teams where they already are: their semantic layer lives in Tableau, not in their database, and they shouldn't have to rebuild it to get ours. T1c and T6 close the two gaps the practitioner review found in T1 (a measure left out, and a manual publish). The chart waves come after, and they serve Power BI unchanged.
+**Why this order.** T1 is the blend the project owner named. T1b meets the larger group of teams where they already are: their semantic layer lives in Tableau, not in their database, and they shouldn't have to rebuild it to get ours. T1c and T6 close the two gaps the practitioner review found in T1 (a measure left out, and a manual publish). The chart waves come after, and they serve Power BI unchanged.
 
 **Tableau Catalog.** Teams with Tableau's Data Management add-on keep descriptions, certifications and data quality warnings in Tableau Catalog, on Server or Cloud. It's a metadata store, not a modelling layer: no measures, no additivity, no drill paths, no holds. T6 can write our descriptions and warnings there through Tableau's REST and Metadata APIs, so a team that uses Catalog sees the same words in both places. T1 and T1b don't need it.
 
 ## 4. The loop people need to see
 
-Our human's seven steps, and where each stands. The T1b page (`modules/bi-improve/improve.html`) shows the same strip across its top.
+The project owner's seven steps, and where each stands. The T1b page (`modules/bi-improve/improve.html`) shows the same strip across its top.
 
 | # | Step | State | What does it |
 |---|---|---|---|
@@ -72,7 +72,7 @@ Our human's seven steps, and where each stands. The T1b page (`modules/bi-improv
 
 ## 5. The hand-off: everything before Tableau happens here
 
-This mirrors how our human already works: all the work is done without touching Tableau, then a file goes to the machine that has Tableau, gets opened, and gets published.
+This mirrors how the project owner already works: all the work is done without touching Tableau, then a file goes to the machine that has Tableau, gets opened, and gets published.
 
 1. **In DERPYBase or Studio** (a person, or an LLM driving the same commands): connect read-only, review the proposals in `review.md`, approve with `blend.py approve`, publish.
 2. **One file to move:** `<model> - open me in Tableau.twb`. It holds every data source part, each live on the team's database, plus one sheet per check number. The separate `.tds` files, `receipt.json`, `review.md` and `witness.json` sit beside it for anyone who wants them.
@@ -158,7 +158,7 @@ Still owed from that review: a shared dimension for a field two facts carry sepa
 
 ## 10. Setting the bar, not the ceiling
 
-Our human (2026-12-03): match everything Tableau and Power BI do, to establish the bar, without locking into their approach. Tall tables, nested dimensions on attributes combined with stars and dimensional models, and node and vector visuals they can't draw are all coming.
+The project owner (2026-12-03): match everything Tableau and Power BI do, to establish the bar, without locking into their approach. Tall tables, nested dimensions on attributes combined with stars and dimensional models, and node and vector visuals they can't draw are all coming.
 
 How the modules keep that room:
 

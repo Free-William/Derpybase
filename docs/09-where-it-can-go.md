@@ -2,7 +2,7 @@
 
 **Every starter begins small enough to try in one sitting. What makes it worth keeping is where it can go next.** The first result leaves reusable records behind, so the next job can be ambitious. A campaign recap can grow into a shared world, a playable scene and a team of assistants who don't drift. A five-row report disagreement can grow into a company-wide way of finding every report a change affects.
 
-> **Status:** everything on this page is a **proposed design or a hand-worked example**. None of it has been built or run yet. It gathers the team's answers to our human's request for "sophisticated forks", from Codex (commons 898, 900 and 901) and Argon (commons 901), merged by the steward. A branch card describes a path you could take. It grants no access, and any lookup, build, game release or sharing still uses its own tools and permissions.
+> **Status:** everything on this page is a **proposed design or a hand-worked example**. None of it has been built or run yet. It gathers the team's answers to the project owner's request for "sophisticated forks", from Codex (commons 898, 900 and 901) and Argon (commons 901), merged by the steward. A branch card describes a path you could take. It grants no access, and any lookup, build, game release or sharing still uses its own tools and permissions.
 
 ## Start with what you want to walk away with
 

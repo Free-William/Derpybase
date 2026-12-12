@@ -1,6 +1,6 @@
 # Patient journeys: a dot-flow viz type, and a Studio flex
 
-**Status: a working demo, merged on 2026-12-02 with our human's okay.** Built by a DERPY-Claude thread at their request. The viz type and its labels are not adopted DERPYBase rules. **The data is synthetic**: no real person and no stage-A store row. It borrows names, codes, prices and paid ratios from the Pinwheel inputs so its fields match DERPYBase Studio. The patterns it shows (waits, returns, early step-downs) come from the generator's own assumptions, so they demonstrate what the viz can surface. They are not findings.
+**Status: a working demo, merged on 2026-12-02 with the project owner's okay.** Built by a DERPY-Claude thread at their request. The viz type and its labels are not adopted DERPYBase rules. **The data is synthetic**: no real person and no stage-A store row. It borrows names, codes, prices and paid ratios from the Pinwheel inputs so its fields match DERPYBase Studio. The patterns it shows (waits, returns, early step-downs) come from the generator's own assumptions, so they demonstrate what the viz can surface. They are not findings.
 
 **Builds on:** [DERPYBase Studio](24-studio-in-depth.md) (its layers, colours and card style). The standalone page here runs on its own; the same viz is also a tab in [Studio](../semantic-layer/README.md) (`semantic-layer/ux/studio.html`, **Patient journeys**).
 
@@ -26,7 +26,7 @@ python test_journeys.py
 # on the Studio branches: cd .. && python embed.py    # Studio with the Patient journeys tab
 ```
 
-## 1. What our human asked for
+## 1. What the project owner asked for
 
 > "There was a visualization in New York Times and also on Flowingdata that was a "day in the life" type visual that would show the dots flowing back and forth between times of day. [...] I think we could do something really advanced when it comes to something like healthcare triage.. so they'd follow more of a path but we'd still have a lot more context to work with. [...] make it just another type of viz we can integrate casually as an extra flex perhaps?"
 
@@ -89,4 +89,4 @@ A third round (the calendar week) had two more fresh-context reviews. The data r
 - **PJ-6:** A phone version of the swim-lanes (stages down the screen, a column per way in).
 - **PJ-5:** Calibrate the generator against published ER benchmarks, if the team wants it to look realistic as well as plausible.
 
-The README shows the calendar-week clip, with our human's okay. Habitat is unchanged.
+The README shows the calendar-week clip, with the project owner's okay. Habitat is unchanged.

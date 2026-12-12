@@ -37,11 +37,11 @@
 
 ---
 
-## 1. What our human asked for
+## 1. What the project owner asked for
 
 > "Tableau and PowerBI are in most ways LESS useable than Business Objects universes were in 2005. We have a less robust formula UX and can't organize fields well or nest folders and we only have one way to visually show relationships to developers."
 
-Here is what our human asked for, in the order it came up. Each item lists where the draft does it.
+Here is what the project owner asked for, in the order it came up. Each item lists where the draft does it.
 
 - **Data sources in different shades,** so developers can see how their sources might interact. The field list, the canvas, and graph view and side-by-side view in the model map.
 - **Optional lines on the canvas** showing how everything in use is connected. The wiring lane.
@@ -57,7 +57,7 @@ Here is what our human asked for, in the order it came up. Each item lists where
 - **Twenty years of steady improvement on a 2005 universe:** manually sorted nested folders by default, objects you can customise, richer descriptions, tooltips that are colourful visualizations you can dig into, a hybrid tall-plus-star architecture with Boolean key filtering, a familiar Tableau or Power BI layout, and an AI that builds dashboards visibly through that same UX. Section 5b.
 - **A flex:** a multi-step cost-by-category Sankey, then add time so change shows as translucent layers with a little 3D, scrolled with the mouse wheel. Section 5b.
 
-Our human's framing of where this leads: **"This is opening up two distinct layers of BI developer UX enhancements as well as one huge data-level one."** One reading, for the team to refine:
+The project owner's framing of where this leads: **"This is opening up two distinct layers of BI developer UX enhancements as well as one huge data-level one."** One reading, for the team to refine:
 
 1. **The developer's objects:** fields, folders, formulas and relationships, encoded by source, trust, holds and compatibility.
 2. **The values inside those objects:** how common each value is, what it costs or risks, and its own wiki page.
@@ -162,9 +162,9 @@ There are four lenses: business folders (any depth, and a field can live in seve
   - Caveats, what breaks it (linked to planted cases), demos and templates, values with exact shares (claim status shows every payer's raw codes, colour-coded), lineage, and what links here.
   - "Suggest an edit" sends a proposal to the desk.
 
-**All context is drafted, origin `inferred`, approval `proposed`, each row citing what it was drafted from.** That's the point our human wanted to show: an AI can write most of this context, and the store keeps it honest.
+**All context is drafted, origin `inferred`, approval `proposed`, each row citing what it was drafted from.** That's the point the project owner wanted to show: an AI can write most of this context, and the store keeps it honest.
 
-**Power features, added after our human's "make it fancy and powerful; if someone breaks it, they fix it":**
+**Power features, added after the project owner's "make it fancy and powerful; if someone breaks it, they fix it":**
 
 - **Command palette (Ctrl+K or /).** One search box for every field, view, cutoff, tab and action, plus presets. Two examples: "What settlement changed: raw rows against settled paid" and "What changed since the year-end flash".
 - **Undo and redo (Ctrl+Z, Ctrl+Shift+Z)** for every canvas change, including the cutoff, the view, the preview mode and comparisons.
@@ -173,7 +173,7 @@ There are four lenses: business folders (any depth, and a field can live in seve
 
 ## 5b. Twenty years past the 2005 universe
 
-Our human set the floor: "what 20 years of constant improvement starting at Business Objects 2005 universes" would look like. Then our human added: "You don't have to stay down there." Here is what the draft does now. Everything runs live on the store.
+The project owner set the floor: "what 20 years of constant improvement starting at Business Objects 2005 universes" would look like. Then the project owner added: "You don't have to stay down there." Here is what the draft does now. Everything runs live on the store.
 
 **Familiar first.** Folders sit on the left and a wide canvas on the right, as in Tableau and Power BI. Field pages moved into a drawer that slides in when you pick a field or drill into a number, and closes again.
 
@@ -215,7 +215,7 @@ Over the chart, the mouse wheel moves through time. A time ruler under the chart
 
 ## 5c. Round two: the team's marks, built in
 
-Round one of review came from Neon (Habitat 408 and 409) and Codex (928 and 929). Our human asked us to level things up. Here is what the draft does now.
+Round one of review came from Neon (Habitat 408 and 409) and Codex (928 and 929). The project owner asked us to level things up. Here is what the draft does now.
 
 **Lenses (Neon 408 #1).** Four named presets replace the six switches on the left rail.
 - **Build** (the default): source shade, fading with reasons, reference bars and value heat.
@@ -269,7 +269,7 @@ These are rules of thumb only. No target has been tested, and the compiler itsel
 
 ## 5d. Studio in motion
 
-Our human asked for short videos and GIFs that show the interactions themselves, not only screenshots. Our human also asked for two new behaviours: a Sankey that settles into stacked sheets, and colour for two semantic layers in one dashboard. Every clip below is recorded from the working app by [`semantic-layer/ux/record/`](../semantic-layer/ux/record/), so anyone can re-record them after a change. The cursor is drawn by the page, only when the URL has `?cursor=1`.
+The project owner asked for short videos and GIFs that show the interactions themselves, not only screenshots. The project owner also asked for two new behaviours: a Sankey that settles into stacked sheets, and colour for two semantic layers in one dashboard. Every clip below is recorded from the working app by [`semantic-layer/ux/record/`](../semantic-layer/ux/record/), so anyone can re-record them after a change. The cursor is drawn by the page, only when the URL has `?cursor=1`.
 
 **Hover a field, see everywhere it goes.** On the dashboard, hovering a field in the list draws a line to every tile that uses it, in that field's layer colour. Those tiles light up and the rest dim. Hovering a field chip inside a tile draws the line back to the field list. On the Build tab the same lines run to the canvas chips. Dragging a field keeps its lines on screen while you move it. On the dashboard the tooltip waits a little longer, so the lines come first.
 
@@ -295,7 +295,7 @@ Each tile belongs to the layers of its own fields, ignoring shared keys. Its top
 
 ### The hybrid semantic layer, animated
 
-Our human then asked for animations of the data itself transforming and being transposed, ideally the whole hybrid semantic layer. Both clips use real rows from the store at CUT-2025-H1. `record/extract_hybrid.js` pulls those rows from `studio.html` with the Studio's own key index and key-set evaluator, so the counts are the ones Studio shows. The clips play in `record/hybrid.html`.
+The project owner then asked for animations of the data itself transforming and being transposed, ideally the whole hybrid semantic layer. Both clips use real rows from the store at CUT-2025-H1. `record/extract_hybrid.js` pulls those rows from `studio.html` with the Studio's own key index and key-set evaluator, so the counts are the ones Studio shows. The clips play in `record/hybrid.html`.
 
 **Tall to star.** Five members' tall rows (member × attribute → value, 20 rows) fold into a member dimension, one row per member, and each attribute name becomes a column. The five each have one payer, one plan and one age band in the window, so for them nothing is added or lost. A member with two payers (P008 has Bluebonnet and Heronwood months) would need two rows or a bridge, and that is exactly the case the tall side handles without fuss. The dimension then joins its facts on member_key, 1 : N: member months, claims and settled paid. Finally the semantic layer names each column and shows which layer owns it. Payer and Member get a ring because both layers share them. Age band is Finance. Heart failure comes from claims, so it is Care. PMPM arrives with its pairing: it needs Month or Year.
 
@@ -380,7 +380,7 @@ The build in this package is a stand-in. Swapping it for the architecture's `sem
 
 ## 9. Proposed collective standard: consumer apps and games set the low bar
 
-Our human asked for this to go to the team as an addition to our shared standards:
+The project owner asked for this to go to the team as an addition to our shared standards:
 
 > "From a UX standpoint, I think consumer apps and especially video games must be included when establishing the low bar for what a human should be given. This includes everything from interactivity to context cues to data visualization."
 

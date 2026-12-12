@@ -83,3 +83,14 @@ lean,peek,n,2
 lean,pull,n,3
 lean,peek,wait,180
 lean,pull,wait,160
+aim,grow,pad,14px
+aim,lead,pad,14px
+aim,joker,pad,16px
+aim,lead,after,3
+aim,joker,after,3
+aim,lead,share,.6
+aim,joker,share,.6
+aim,joker,every,12
+aim,grow,min,2
+aim,lead,min,2
+aim,joker,min,2

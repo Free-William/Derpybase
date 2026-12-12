@@ -88,10 +88,11 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
   await p.evaluate(() => { FORMS.set('lean', 'off', true); });
   const chip = await p.evaluate(() => { const c = document.querySelector('#buildpane .shelves .chip[data-id]'); const r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5, button: 2})); return c.dataset.id; });
   await p.evaluate(() => { const b = [...document.querySelectorAll('#ctxmenu [data-mi]')].find(b => !b.getAttribute('aria-disabled') && /Open its field page/.test(b.textContent)); b && b.click(); });
-  await p.evaluate(() => { const c = document.querySelector('#buildpane .shelves .chip[data-id]'); const r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5, button: 2})); });
+  await p.waitForTimeout(600);   // the field page opens and redraws; a menu opened during that is closed by its scroll
+  await p.waitForFunction(() => { const c = document.querySelector('#buildpane .shelves .chip[data-id]'); const r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5, button: 2})); return [...document.querySelectorAll('#ctxmenu:not([hidden]) [data-mi]')].some(b => /Copy its name/.test(b.textContent)); }, null, {timeout: 5000, polling: 200});
   await p.evaluate(() => { const b = [...document.querySelectorAll('#ctxmenu [data-mi]')].find(b => /Copy its name/.test(b.textContent)); b && b.click(); });
   const learned = await p.evaluate(() => FORMS.lean.learned());
-  check('lean: two steps taken by hand on the same kind of thing are counted on this device', JSON.stringify(learned) !== learnedBefore && learned['Open its field'] && Object.keys(learned['Open its field']).some(k => k.startsWith('Copy its name')), learned);
+  check('lean: two steps taken by hand on the same kind of thing are counted on this device', JSON.stringify(learned) !== learnedBefore && !!learned['Open its field'] && Object.keys(learned['Open its field']).some(k => k.startsWith('Copy its name')), learned);
   check('lean: the count lives only in localStorage derpy-lean', await p.evaluate(() => !!localStorage.getItem('derpy-lean')));
 
   // ---- menus: tiles and ring keep every item

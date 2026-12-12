@@ -1,9 +1,9 @@
 clip,track,pattern,bar,bars,mute
-s01,shaker,intro_sparse,1,8,0
-s02,chords,intro_sparse,1,8,0
-s03,bass,intro_sparse,3,6,0
-s04,kick,intro_sparse,5,4,0
-s05,hat,intro_sparse,5,4,0
+s01,shaker,intro_busy,1,8,0
+s02,chords,intro_busy,1,8,0
+s03,bass,intro_busy,3,6,0
+s04,kick,intro_busy,5,4,0
+s05,hat,intro_busy,5,4,0
 s06,kick,groove,9,8,0
 s07,snare,groove,9,8,0
 s08,clap,groove,13,4,0
@@ -23,9 +23,3 @@ s21,ohat,lift,21,6,0
 s22,bass,lift,21,6,0
 s23,chords,lift,21,6,0
 s24,lead,lift,21,6,0
-b01,kick,intro_busy,27,4,0
-b02,hat,intro_busy,27,4,0
-b03,shaker,intro_busy,27,4,0
-b04,bass,intro_busy,27,4,0
-b05,chords,intro_busy,27,4,0
-b06,lead,intro_busy,27,4,0

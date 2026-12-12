@@ -1,0 +1,58 @@
+# Terrain: explore what a person might ask next, a few levels ahead
+
+Will (2026-12-12): scripts that read like a real person ("now add this", "no, I mean...") gave Groovy sturdier results
+than one big prompt. Separately: use the way a language model ranks likely next steps to walk a couple of steps down
+several paths, where enhancements show up that were not visible at the first step. Combine the two, and use it not just
+for clip scripts but for growing our tools and processes and finding our quirks before someone else does. "Explore the
+terrain, don't just follow one path." Later the same day: lean into the odd jumps too (the bubbles ask in a music
+mixer), the place where the weights get weird, and find out which of those silly ideas work.
+
+## How it works (all rows)
+
+| rows | a row is |
+|---|---|
+| `moves.csv` | a kind of human move: vague, add, correct, soften, undo, isolate, lost, why, compare, reuse, stretch, leap, with a prior and where we saw it |
+| `personas.csv` | who is asking (newcomer, tinkerer, teacher) and which moves they lean on |
+| `nodes.csv` | one possible next ask: parent, depth, persona, move, **p** (how likely a person asks it next), the ask in their words, and **expect**, our forecast of what the branch will turn up. Append-only |
+| `seals.csv` | a hash over the first N nodes rows, made and committed before any of them is walked (the forecast only counts if it came first) |
+| `walks.csv` | a node that was walked: who answered and under which seal |
+| `finds.csv` | what a branch turned up: capability, quirk, failure, enhancement or none; **late** = no forecast above it saw it coming |
+| `checks.csv` | T1 at least two children wherever we stop to look ahead; T2 nothing walked before it was sealed; T3 every walk leaves a find; T4 finds hang off the tree |
+
+`terrain.py` only seals, prepares a run folder (the parent's accepted steps plus an ASK.md for a fresh answerer),
+checks and draws `views/terrain.html`. Each walk is a fresh agent that sees only the studio as the branch left it, and
+answers through Groovy's own gate (`modules/groovy/loft/receipt/apply.js`): rows only, refusals kept.
+
+The loop: name several next asks with p and a sealed forecast → walk the likely ones and the rich-looking ones → read
+what came back and react as the person would (that reaction is the next level) → mark what was late.
+
+## First tree: Groovy after "make it a song" (2026-12-12)
+
+Trunk: the talk run's asks 1-4. Level 1: eight asks named (p 0.04 to 0.20), three walked (hear just the bass and kick,
+a drop, two versions of the start). Level 2: seven named after reading the answers, six walked. Level 3: four named, two
+walked. 11 walks by fresh Sonnet answerers, every one accepted on the first try. **28 finds, 17 late.**
+
+What only showed up by going deeper or wider:
+
+- **An audition layer is missing.** "Hear just", "for a sec" and "let me hear the busy one" (three different branches)
+  all became lasting edits to the song; one put four bars on the end that a person then had to correct. No single branch
+  says it; the terrain does.
+- **Versions as one switch.** Two branches built busy and sparse patterns; flipping means editing every clip.
+- **A section-event row.** One musical cut took 16 automation rows; a "cut these strips from bar to bar" row would keep
+  the intent in one row.
+- **Sampler defaults.** A whoosh from nothing worked first try, but needed 31 dial rows.
+- **Our own gate was half deaf.** It listened to bar 1 only, so 4 of 9 answers could not hear their change and 2 got a
+  false SILENT. **Folded in:** `apply.js` now renders every bar and names the loudest and the silent ones.
+- **The blind note alone does not hold.** 2 of 11 answerers tried to open an earlier step before the sandbox stopped them.
+- **Dogfooding.** Marking a node walked by editing its row broke the seals over it; nodes are append-only now and walks
+  are their own rows (the reseal note in `seals.csv` says so).
+
+Forecasts that held: the solo-is-permanent quirk, no versions concept, the drop working first try, one-correction cost.
+Forecasts that missed: the spread-out undo (six solos) worked fine; the "echo" answer noticed the master cut problem.
+
+## Next
+
+- `leap` moves on purpose: odd asks from other worlds, walked and kept when they work.
+- Studio interfaces (the status dashboard first), same loop, through Studio's own gates.
+- Blind personas and branches from ChatGPT and Gemini (feed, don't block); score forecasts like the futures kit.
+- The four-way comparison: one prompt, a fixed human script, lookahead only, and the combined tree, on one target.

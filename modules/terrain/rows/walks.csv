@@ -1,0 +1,12 @@
+node,by,answerer,seal_rows
+g.2,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",9
+g.4,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",9
+g.5,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",9
+g.2.1,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",16
+g.2.2,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",16
+g.4.1,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",16
+g.4.2,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",16
+g.5.1,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",16
+g.5.2,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",16
+g.5.1.1,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",20
+g.2.2.1,claude/terrain,"claude-sonnet (Agent tool, fresh, blind to other steps)",20

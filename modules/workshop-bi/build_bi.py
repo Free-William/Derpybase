@@ -98,6 +98,8 @@ def main(argv):
             receipt.append((t, "left out", t["why_held"]))
         elif t.get("mark") not in PBI_TYPE or not t.get("by"):
             receipt.append((t, "left out", "proved, but a %s tile has no sheet to be written as yet" % t.get("mark")))
+        elif "|" in t["by"]:
+            receipt.append((t, "left out", "proved, but BI export supports one breakdown column per tile"))
         else:
             tiles.append(t)
     if not tiles:

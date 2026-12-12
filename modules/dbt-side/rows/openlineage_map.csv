@@ -1,0 +1,11 @@
+scope,path,attr,type,meaning
+job,job.facets.jobType.integration,ol_integration,code,"The tool that ran the job, as OpenLineage reports it (DBT, AIRFLOW, SPARK, DAGSTER...)"
+job,job.facets.jobType.jobType,ol_job_type,code,"What kind of job ran (MODEL, TEST, TASK, DAG, QUERY...)"
+job,job.facets.sql.query,ol_sql,text,The SQL the job ran (as compiled)
+job,eventType,ol_last_state,code,"The job's last reported state (START, RUNNING, COMPLETE, FAIL, ABORT)"
+job,eventTime,ol_last_event_at,text,When the job's last event was reported
+dataset,facets.documentation.description,ol_description,text,The dataset's description as the producing tool sent it
+dataset,facets.dataSource.uri,ol_source_uri,text,Where the dataset lives
+edge,inputs,reads,,The job reads the dataset
+edge,outputs,writes,,The job writes the dataset
+column_edge,facets.columnLineage.fields,fed_by,,The column is computed from the other column

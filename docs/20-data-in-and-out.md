@@ -49,5 +49,5 @@ From one cloud run (2026-12-03): 65 tests pass, including live PostgreSQL 16 (re
 
 1. Run `dlt:snowflake` against a real account. It's a configuration change, not code.
 2. ADBC (Apache-2.0) as an Arrow-native path to Snowflake, BigQuery and Flight SQL.
-3. Read dbt's `manifest.json` for descriptions and tests: dbt Core is Apache-2.0, and many teams' meanings already live there.
+3. Read dbt's `manifest.json` for descriptions and tests: dbt Core is Apache-2.0, and many teams' meanings already live there. Started in [modules/dbt-side](../modules/dbt-side/README.md) (draft): it reads dbt's artifacts as rows, writes assumptions and requirement checks back, and proves them in real dbt.
 4. Debezium change events as supersession: a CDC stream is already "a newer value replaces, the old one is kept".

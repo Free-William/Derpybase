@@ -36,6 +36,8 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "semantic-layer", "ux", "pagekit"))
+import pagekit  # noqa: E402  (one filler: each marker exactly once, safe inside <script>)
 ROWS = os.path.join(HERE, "rows")
 LOG_HEAD = ["at", "by", "item", "attr", "value"]
 ID = r"[a-z0-9][a-z0-9-]*"
@@ -590,8 +592,7 @@ def page(state, a, flags, depths, checks):
             "flags": flags, "depths": depths, "checks": checks}
     with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
         tpl = f.read()
-    blob = json.dumps(data, sort_keys=True, ensure_ascii=False).replace("</", "<\\/")
-    return tpl.replace("/*DATA*/null", blob)
+    return pagekit.fill(tpl, {"/*DATA*/null": pagekit.js(data, sort_keys=True, ensure_ascii=False)}, "page.html")
 
 
 def build(rows=ROWS, at=None, write=True):

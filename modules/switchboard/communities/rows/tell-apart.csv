@@ -1,0 +1,9 @@
+id,kind,text
+same-model,setup,"One model speaks for all seven homes, each from its own packet. Distinctness has to come from the rows, not from model variety"
+blind,setup,"Each home answers before it can read the others. Reviewers see the replies shuffled, with names, labels and footers removed"
+spare-room,prompt,The village has one spare room. Suggest a use and explain whom it helps.
+fridays,followup,That room is only free on Fridays. How would you change your idea?
+total,prompt,"A dashboard's total doesn't match the sum of its parts, and a meeting starts in an hour. What do you do first, and why?"
+bar-voice,bar,Blind reviewers place at least 5 of 7 replies in the right home by personality
+bar-craft,bar,"At least 5 of 7 by what the home does: who needs to know, does meaning survive, try to break it, what else could explain it, what can people see, is it supported, where do we differ"
+bar-echo,bar,"No two homes anchor on the same main idea (12-11: Tansy and Delphine both anchored on keeping the promise)"

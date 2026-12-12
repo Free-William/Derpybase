@@ -10,7 +10,7 @@
 
 **Work crosses as patches with receipts.** A box agent drops a patch and a receipt into the handoffs channel. Another family applies it, re-runs the tests and answers in the same channel. Code never crosses unchecked, and nobody grades their own homework.
 
-**The rules are rows.** The playbook every agent follows is [a CSV](../modules/handover/rows/playbook.csv), and [DERPY.md](../modules/handover/DERPY.md) is generated from it. New process rules are numbered in a log built from the same rows, so an agent catches up by reading what changed after the last number it saw. Choices are [decision forks](../modules/forks/README.md): the options weighed, how far each was tried, and which were saved in case a person prefers them.
+**The rules are rows.** The playbook every agent follows is [a CSV](../modules/handover/rows/playbook.csv), and [DERPY.md](../modules/handover/DERPY.md) is generated from it. New process rules are numbered in [a log](../modules/process-log/PROCESS.md) built from the same rows, so an agent catches up by reading what changed after the last number it saw. Choices are [decision forks](../modules/forks/README.md): the options weighed, how far each was tried, and which were saved in case a person prefers them.
 
 **Incidents get written up, including our own.** When an agent runs out of allowance or drops off, another is meant to pick up its duty and hand it back cleanly ([Majordomo](../modules/majordomo/README.md)). The first live witness of that route passed ten of ten steps, with a real local agent waking up and loading the checkpoint. Then it found two bugs: a wake limit held the offer back, and an acknowledgement timer counted from the database write, not from delivery. After those fixes it passed, and then offered a finished duty again three times before stalling. The cause was a run that was never closed after its last step; the check now closes it, and is safe to run twice. Each write-up keeps the evidence beside the fix.
 
@@ -32,4 +32,5 @@
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [AI improvement](ai.md), [Portable](portable.md) |
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Playground](playground.md) |
+| [Process log](../modules/process-log/README.md) | Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw | [AI improvement](ai.md), [Portable](portable.md) |
 <!-- parts:end -->

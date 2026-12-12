@@ -52,3 +52,4 @@ savant,The semantic layer savant,modules/savant/README.md,"A small model stored 
 tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
 tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"
+process-log,Process log,modules/process-log/README.md,"Every change to how agents work, numbered and built from rows, so any agent catches up from the last number it saw"

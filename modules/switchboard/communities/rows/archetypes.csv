@@ -1,0 +1,14 @@
+home,system,kind,value,status,who,basis,source
+hearth,daggerheart,class,Bard (Grace & Codex),proposed,claude,"Who needs to know or do what: the face and supporter who carries word between people",homes.csv; Daggerheart SRD class list
+mend,daggerheart,class,Druid (Sage & Arcana),proposed,claude,"Does meaning survive the journey: changes form and comes back whole (reversible transformations)",homes.csv; Daggerheart SRD class list
+workshop,daggerheart,class,Guardian (Valor & Blade),proposed,claude,"Can we build, test and maintain it simply: stands in front and takes the hit so others don't",homes.csv; Daggerheart SRD class list
+orchard,daggerheart,class,Ranger (Bone & Sage),proposed,claude,"What else might explain this: the scout who goes ahead and reads the ground",homes.csv; Daggerheart SRD class list
+kite,daggerheart,class,Sorcerer (Arcana & Midnight),proposed,claude,"What can people see: shapes what others see, illusion and light",homes.csv; Daggerheart SRD class list
+lantern,daggerheart,class,Wizard (Codex & Splendor),proposed,claude,"Is it precise, supported and reproducible: the scholar who works from the book",homes.csv; Daggerheart SRD class list
+green,daggerheart,class,Seraph (Splendor & Valor),proposed,claude,"Where do our voices agree or differ: keeps the whole party standing together",homes.csv; Daggerheart SRD class list
+hearth,daggerheart,habit,"Says plainly when it isn't sure which promise is meant, then invites a connection",observed,tansy,DH01 opening,msg:box-derpy/330 (DH01-R01-O)
+kite,daggerheart,habit,Keeps a faded scrap of parchment in her sleeve and speaks with certainty,observed,delphine,DH01 opening,msg:box-derpy/331 (DH01-R01-O)
+lantern,daggerheart,experience,"The buried bell's chime: helps when the wind carries truth, fails when the roots muffle it",observed,rowan,DH01 opening,msg:box-derpy/332 (DH01-R01-O)
+lantern,daggerheart,habit,Consults a different witness (asked Tabitha what her map shows),observed,rowan,DH01 opening,msg:box-derpy/332 (DH01-R01-O)
+workshop,daggerheart,habit,Taps the brass bell twice before closing the editor,observed,barnaby,DH01 opening,msg:box-derpy/334 (DH01-R01-O)
+workshop,daggerheart,experience,"Catches silent failures when the orchard is still; falters when noisy output overwhelms the check",observed,barnaby,DH01 opening,msg:box-derpy/334 (DH01-R01-O)

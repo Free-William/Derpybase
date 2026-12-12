@@ -1,0 +1,37 @@
+version: 2
+
+# Marts feed the board's dashboards. Keep tests light: the nightly run has to finish by 6am.
+
+models:
+  - name: fct_student_attendance
+    description: Attendance by student for the autumn term. Feeds the chronic absence dashboard.
+    columns:
+      - name: student_id
+        data_tests: [unique, not_null]
+      - name: absence_rate
+      - name: is_chronically_absent
+
+unit_tests:
+  - name: rate_is_days_absent_over_school_days
+    model: fct_student_attendance
+    given:
+      - input: ref('stg_enrollments')
+        rows:
+          - {student_id: S1, school_id: X}
+      - input: ref('stg_calendar')
+        rows:
+          - {school_id: X, calendar_date: 2026-09-01}
+          - {school_id: X, calendar_date: 2026-09-02}
+      - input: ref('stg_attendance')
+        rows:
+          - {student_id: S1, is_absent: true, status: posted}
+    expect:
+      rows:
+        - {student_id: S1, days_absent: 1, absence_rate: 0.5, is_chronically_absent: true}
+
+exposures:
+  - name: chronic_absence_dashboard
+    type: dashboard
+    owner: {name: Data team}
+    depends_on: [ref('fct_student_attendance')]
+    description: The board's monthly chronic absence view.

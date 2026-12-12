@@ -1,0 +1,19 @@
+file,old,new,why
+check.py,"if n and not (pat[""unless""] and re.search(pat[""unless""], text)):","if n:",unless ignored
+check.py,"            if pat.get(""tests"", ""yes"") == ""no"" and TESTISH.search(p):\n                continue","            pass",tests counted for UI patterns
+check.py,"for a in (pat.get(""allowed_in"") or """").split(""|"") if a):","for a in () if a):",shared home not allowed
+check.py,"found[(""P"", ""vendored-deps::"" + v)] = 1","pass",node_modules missed
+check.py,"or p in outputs:",":",generated pages counted as patterns
+check.py,"and p not in outs]","]",generated pages counted as copies
+check.py,"return any(path == s or path.startswith(s if s.endswith(""/"") else s + ""/"") for s in skips)","return False",skip.csv ignored
+check.py,"return any(part in BUILT_DIRS or part == ""node_modules"" for part in path.split(""/"")[:-1])","return False",out folders scanned
+check.py,"if len(data) >= MIN_BYTES:","if True:",tiny files counted
+check.py,"        if len(ps) > 1:\n            groups.append(sorted(ps))","        if len(ps) > 9:\n            groups.append(sorted(ps))",identical files missed
+check.py,"isinstance(n.body[0].value.value, str) and len(n.body) > 1) else n.body","False) else n.body",docstring hides a copy
+check.py,"if tok.type not in (tokenize.COMMENT,","if tok.type not in (",comments break a match
+check.py,"        if len(files) > 1:","        if len(members) > 1:",same-file repeats counted
+check.py,"if body.count(","if 99 or body.count(",short JS functions counted
+check.py,"(?![^>]*type=\""application/json\"")","",JSON blocks read as code
+check.py,"if n > base.get(k, (0, """"))[0])","if k not in base)",growth of a known copy passes
+check.py,"return 1 if new else 0","return 0",new copy does not fail
+check.py,"why = (base.get((c, k)) or (0, """"))[1] or","why =",reasons dropped on rewrite

@@ -78,7 +78,7 @@ def hyb_js(page):
     return '\n'.join('<script>' + script(t) + '</script>' for t in parts)
 
 
-FEEL_ROWS = ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces', 'toy_pads', 'toy_patterns', 'toy_notes', 'work_styles')
+FEEL_ROWS = ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces', 'toy_pads', 'toy_patterns', 'toy_notes', 'work_styles', 'series_voices')
 
 
 def feel_css(page):

@@ -13,6 +13,12 @@ The page (tasks.html) folds the same log with the same rows, and test_page.js ch
     python3 modules/tasks/tasks.py move ID STATUS [--by claude] [--result ...] [--blocked-on ...] [--note ...]
     python3 modules/tasks/tasks.py answer ID "Option" [--by will]
     python3 modules/tasks/tasks.py import FILE.csv       -> append the rows the page exported (Export changes)
+    python3 modules/tasks/tasks.py recheck ID "what you found" [--by claude]   -> a wait was re-checked today
+    python3 modules/tasks/tasks.py sweep [--at TIME] [--prs PRS.json] [--strict]  -> loose ends, by rows/sweeps.csv
+
+The sweep is how loose ends stop slipping (Habitat follow-ups sweep, 12 Dec): waits carried forward unchecked,
+work left with an absent owner (rows/presence.csv), asks repeated with no answer, box fixes never pushed, ideas
+with no way back, and draft PRs nobody drives. Each check is a row; this file only knows how to read a match.
 
 TASKS_ROWS and TASKS_OUT (environment) point at another rows folder or output file; the tests use them.
 Standard library only.
@@ -35,10 +41,14 @@ COLS = {
     'keys': ['key', 'command', 'label'],
     'cues': ['event', 'voice', 'i', 'caption'],
     'log': ['at', 'by', 'item', 'attr', 'value'],
+    'sweeps': ['id', 'rule', 'match', 'since', 'max_hours', 'flag'],
+    'presence': ['who', 'state', 'since', 'why'],
 }
+PRESENCE = {'active', 'away'}
+SINCE = {'touched', 'posted', 'asked', 'rechecked', 'updated'}
 MULTI = {'link', 'after', 'step', 'stepdone'}          # these attrs gather values; '-value' takes one away
 ATTRS = {'title', 'area', 'guild', 'status', 'owner', 'needs', 'ask', 'options', 'answer', 'result', 'blocked_on',
-         'note', 'due'} | MULTI
+         'note', 'due', 'rechecked', 'revisit_if', 'fix_local', 'pushed', 'asked_again'} | MULTI
 START = {'open', 'claimed', 'running'}                  # the statuses a new item may start in
 FORMS = {'inbox', 'board', 'list', 'tree', 'timeline'}
 WHO = {'anyone', 'owner', 'not-owner', 'poster', 'human'}
@@ -82,6 +92,14 @@ def check(T):
     app = {r['key']: r['value'] for r in T['app']}
     for k in ('you', 'human'):
         if app.get(k) not in people: bad.append('app %s: %r is not in people.csv' % (k, app.get(k)))
+    for r in T['presence']:
+        if r['who'] not in people: bad.append('presence %s: not in people.csv' % r['who'])
+        if r['state'] not in PRESENCE: bad.append('presence %s: state %r is not one of %s' % (r['who'], r['state'], '|'.join(sorted(PRESENCE))))
+    for r in T['sweeps']:
+        if r['since'] not in SINCE: bad.append('sweeps %s: since %r is not one of %s' % (r['id'], r['since'], '|'.join(sorted(SINCE))))
+        if not r['max_hours'].isdigit(): bad.append('sweeps %s: max_hours %r is not a whole number' % (r['id'], r['max_hours']))
+        for c in r['match'].split(';'):
+            if not MATCH.match(c): bad.append('sweeps %s: %r is not a match term' % (r['id'], c))
     for n, r in enumerate(T['log'], 2):
         if not WHEN.match(r['at']): bad.append('log line %d: time %r is not YYYY-MM-DDTHH:MM:SSZ' % (n, r['at']))
         if r['by'] not in people: bad.append('log line %d: %r is not in people.csv' % (n, r['by']))
@@ -155,6 +173,7 @@ def fold(T):
         else:
             it[a] = v
             if a == 'needs' and v: it['asked'] = r['at']
+            if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']
         if why:
             held.append({'at': r['at'], 'by': by, 'item': r['item'], 'attr': a, 'value': v, 'why': why})
         else:
@@ -197,6 +216,44 @@ def build():
     print('wrote %s: %d items, %d rows, 0 held' % (os.path.relpath(OUT), len(items), len(T['log'])))
 
 
+MATCH = re.compile(r'^(lane=[a-z|]+|area=[a-z|]+|has=[a-z_]+|missing=[a-z_]+|owner=away|num:[a-z_]+>=\d+|pr=draft)$')
+
+
+def hours(a, b):
+    p = lambda x: datetime.datetime.strptime(x, '%Y-%m-%dT%H:%M:%SZ')
+    return (p(b) - p(a)).total_seconds() / 3600
+
+
+def matches(term, it, away):
+    k, _, v = term.partition('=')
+    if k == 'lane': return it.get('status') in v.split('|')
+    if k == 'area': return it.get('area') in v.split('|')
+    if k == 'has': return bool(it.get(v))
+    if k == 'missing': return not it.get(v)
+    if k == 'owner': return it.get('owner') in away
+    if k == 'pr': return bool(it.get('draft'))
+    name, _, n = term[4:].partition('>=')
+    try: return int(it.get(name) or 0) >= int(n)
+    except ValueError: return False
+
+
+def sweep(T, at, prs=()):
+    """Every loose end the sweep rows find at time `at`: (rule, row id, item id, title, flag), oldest rule first."""
+    items, _ = fold(T)
+    away = {r['who'] for r in T['presence'] if r['state'] == 'away'}
+    pool = list(items.values()) + [{'id': 'pr-%s' % p['number'], 'title': p['title'], 'draft': p.get('draft'),
+                                    'updated': p['updated_at'], 'posted': p['created_at'], 'touched': p['updated_at']}
+                                   for p in prs]
+    out = []
+    for r in T['sweeps']:
+        for it in pool:
+            if not all(matches(c, it, away) for c in r['match'].split(';')): continue
+            t = it.get(r['since']) or it.get('touched') or it.get('posted')
+            if t and hours(t, at) >= int(r['max_hours']):
+                out.append((r['rule'], r['id'], it['id'], it.get('title', ''), r['flag']))
+    return out
+
+
 def now():
     return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -226,6 +283,8 @@ def main(argv=None):
     m.add_argument('--result'); m.add_argument('--blocked-on'); m.add_argument('--note')
     w = sub.add_parser('answer'); w.add_argument('id'); w.add_argument('option'); w.add_argument('--by', default='will')
     i = sub.add_parser('import'); i.add_argument('file')
+    c = sub.add_parser('recheck'); c.add_argument('id'); c.add_argument('found'); c.add_argument('--by', default='claude')
+    s = sub.add_parser('sweep'); s.add_argument('--at'); s.add_argument('--prs'); s.add_argument('--strict', action='store_true')
     o = p.parse_args(argv)
     if o.cmd == 'build':
         return build()
@@ -241,7 +300,17 @@ def main(argv=None):
             print('%-12s %-12s %s%s' % (it['id'], lanes.get(it.get('status'), '?'), it.get('title', ''), flag))
         for h in held: print('HELD %(at)s %(by)s %(item)s %(attr)s=%(value)s: %(why)s' % h)
         return 1 if held else 0
+    if o.cmd == 'sweep':
+        T = load(); bad = check(T)
+        if bad: raise SystemExit('\n'.join(bad))
+        prs = json.load(open(o.prs, encoding='utf-8')) if o.prs else []
+        found = sweep(T, o.at or now(), prs)
+        for f in found: print('%-4s %-4s %-14s %s\n               -> %s' % f)
+        print('%d loose end(s)' % len(found))
+        return 1 if (found and o.strict) else 0
     t = now()
+    if o.cmd == 'recheck':
+        return append([[t, o.by, o.id, 'rechecked', o.found]])
     if o.cmd == 'add':
         iid = o.id or re.sub(r'[^a-z0-9]+', '-', o.title.lower()).strip('-')[:24]
         rows = [[t, o.by, iid, 'title', o.title], [t, o.by, iid, 'area', o.area], [t, o.by, iid, 'status', 'open']]

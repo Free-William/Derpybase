@@ -26,6 +26,12 @@ MUTANTS = [
     ("elif v not in it[a]:", "else:"),
     ("m['from'] in (cur, '*')", "m['from'] == cur"),
     ("                if v == 'open':\n", "                if False:\n"),
+    ("if t and hours(t, at) >= int(r['max_hours']):", "if t:"),
+    ("if k == 'missing': return not it.get(v)", "if k == 'missing': return True"),
+    ("if k == 'owner': return it.get('owner') in away", "if k == 'owner': return True"),
+    ("return int(it.get(name) or 0) >= int(n)", "return True"),
+    ("if a == 'rechecked': it['found'], it['rechecked'] = v, r['at']", "pass"),
+    ("if not MATCH.match(c):", "if False:"),
 ]
 caught = 0
 for old, new in MUTANTS:

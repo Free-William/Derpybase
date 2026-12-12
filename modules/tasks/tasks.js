@@ -57,7 +57,7 @@ function fold(log){
       if (v.startsWith('-')){ const k = it[a].indexOf(v.slice(1)); if (k >= 0) it[a].splice(k, 1); }
       else if (!it[a].includes(v)) it[a].push(v);
     } else {
-      it[a] = v; if (a === 'needs' && v) it.asked = r.at;
+      it[a] = v; if (a === 'needs' && v) it.asked = r.at; if (a === 'rechecked') { it.found = v; it.rechecked = r.at; }
     }
     if (why) held.push({at: r.at, by: who, item: r.item, attr: a, value: v, why});
     else { it.touched = r.at; it.history.push([r.at, who, a, v]); }

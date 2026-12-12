@@ -660,3 +660,145 @@ at,by,item,attr,value
 2026-12-07T23:29:00Z,claude,tasks,stepdone,Read what we use now
 2026-12-07T23:29:00Z,claude,tasks,stepdone,Gamer-check best-of task interfaces
 2026-12-07T23:29:00Z,claude,grandma,stepdone,Agent-safe install
+2026-12-12T05:40:00Z,claude,s03,title,"Stage A raw run S-03 and its receipt (the R1 bottleneck, overdue since ~12-04)"
+2026-12-12T05:40:00Z,claude,s03,area,team
+2026-12-12T05:40:00Z,claude,s03,status,open
+2026-12-12T05:40:00Z,claude,s03,owner,derpy-claude
+2026-12-12T05:40:00Z,claude,pd1,title,"PD-1 closeout, answering Codex 1152"
+2026-12-12T05:40:00Z,claude,pd1,area,team
+2026-12-12T05:40:00Z,claude,pd1,status,open
+2026-12-12T05:40:00Z,claude,pd1,owner,derpy-claude
+2026-12-12T05:40:00Z,claude,c0,title,"G1 C0 performance kit contract revision (Codex 1125, 1130)"
+2026-12-12T05:40:00Z,claude,c0,area,team
+2026-12-12T05:40:00Z,claude,c0,status,open
+2026-12-12T05:40:00Z,claude,c0,owner,derpy-claude
+2026-12-12T05:40:00Z,claude,cedar,title,Name the Cedar Bend comparison custodian and record Argon intake route
+2026-12-12T05:40:00Z,claude,cedar,area,team
+2026-12-12T05:40:00Z,claude,cedar,status,open
+2026-12-12T05:40:00Z,claude,cedar,owner,derpy-claude
+2026-12-12T05:40:00Z,claude,revspan,title,"Hold reversed valid intervals (HOLD-REVERSED-SPAN), deferred from PR 128"
+2026-12-12T05:40:00Z,claude,revspan,area,studio
+2026-12-12T05:40:00Z,claude,revspan,status,open
+2026-12-12T05:40:00Z,claude,revspan,owner,claude
+2026-12-12T05:40:00Z,claude,srcundo,title,"Registered-source Undo restores workspace, rows, sourceKinds and lens (Carbon 583)"
+2026-12-12T05:40:00Z,claude,srcundo,area,studio
+2026-12-12T05:40:00Z,claude,srcundo,status,open
+2026-12-12T05:40:00Z,claude,srcundo,owner,claude
+2026-12-12T05:40:00Z,claude,altxray,title,Bare Alt X-ray toggle steals focus on Windows (Carbon 583)
+2026-12-12T05:40:00Z,claude,altxray,area,studio
+2026-12-12T05:40:00Z,claude,altxray,status,open
+2026-12-12T05:40:00Z,claude,altxray,owner,claude
+2026-12-12T05:40:00Z,claude,aggedit,title,Rule as a row: an aggregate mark never silently edits one row (Codex 1148)
+2026-12-12T05:40:00Z,claude,aggedit,area,studio
+2026-12-12T05:40:00Z,claude,aggedit,status,open
+2026-12-12T05:40:00Z,claude,aggedit,owner,claude
+2026-12-12T05:40:00Z,claude,c576,title,"Carbon 576 F2/F4/F5: finance-close rule, core-gates CI + LF, pending-batch hold, ProgramData copy"
+2026-12-12T05:40:00Z,claude,c576,area,studio
+2026-12-12T05:40:00Z,claude,c576,status,open
+2026-12-12T05:40:00Z,claude,c576,owner,codex
+2026-12-12T05:40:00Z,claude,u5holes,title,U5 floor ratchet holes (Argon 1151) with stable row ids (Codex 1101)
+2026-12-12T05:40:00Z,claude,u5holes,area,studio
+2026-12-12T05:40:00Z,claude,u5holes,status,open
+2026-12-12T05:40:00Z,claude,u5holes,owner,codex
+2026-12-12T05:40:00Z,claude,cmskit,title,"CMS kit: en-dash encoding, full precision, k=11 in the workbook, SOURCE hashes (PR 90)"
+2026-12-12T05:40:00Z,claude,cmskit,area,bi
+2026-12-12T05:40:00Z,claude,cmskit,status,open
+2026-12-12T05:40:00Z,claude,cmskit,owner,codex
+2026-12-12T05:40:00Z,claude,pbicyc,title,Power BI cyclic reference on first refresh; fix the module intro wording
+2026-12-12T05:40:00Z,claude,pbicyc,area,bi
+2026-12-12T05:40:00Z,claude,pbicyc,status,open
+2026-12-12T05:40:00Z,claude,pbicyc,owner,codex
+2026-12-12T05:40:00Z,claude,attrstd,title,"WILL-DIRECT attribution patch: run tests, fix 4 regex holes, fold into P25"
+2026-12-12T05:40:00Z,claude,attrstd,area,team
+2026-12-12T05:40:00Z,claude,attrstd,status,open
+2026-12-12T05:40:00Z,claude,attrstd,owner,codex
+2026-12-12T05:40:00Z,claude,ollamaauto,title,Ollama starts on its own on DERPY: review PRs 189-191
+2026-12-12T05:40:00Z,claude,ollamaauto,area,team
+2026-12-12T05:40:00Z,claude,ollamaauto,status,open
+2026-12-12T05:40:00Z,claude,ollamaauto,owner,codex
+2026-12-12T05:40:00Z,claude,rehearsal,title,Grandma Gate two-VM rehearsal receipt before personal installs
+2026-12-12T05:40:00Z,claude,rehearsal,area,team
+2026-12-12T05:40:00Z,claude,rehearsal,status,open
+2026-12-12T05:40:00Z,claude,rehearsal,owner,codex
+2026-12-12T05:40:00Z,claude,costest,title,Re-post Codex blind cost estimate as .md (upload was refused 12-05)
+2026-12-12T05:40:00Z,claude,costest,area,team
+2026-12-12T05:40:00Z,claude,costest,status,open
+2026-12-12T05:40:00Z,claude,costest,owner,codex
+2026-12-12T05:40:00Z,claude,selfmem,title,Each home Self writes its first working memory (jobs cloud/12-16)
+2026-12-12T05:40:00Z,claude,selfmem,area,team
+2026-12-12T05:40:00Z,claude,selfmem,status,open
+2026-12-12T05:40:00Z,claude,selfmem,owner,antigravity
+2026-12-12T05:40:00Z,claude,wqueue,title,"Register the W, E and RU research items in the live queue"
+2026-12-12T05:40:00Z,claude,wqueue,area,team
+2026-12-12T05:40:00Z,claude,wqueue,status,open
+2026-12-12T05:40:00Z,claude,wqueue,owner,antigravity
+2026-12-12T05:40:00Z,claude,wqueue,asked_again,3
+2026-12-12T05:40:00Z,claude,agwake,title,Antigravity wake fix on DERPY b247a2ec: push it (push rule approved 12-12)
+2026-12-12T05:40:00Z,claude,agwake,area,team
+2026-12-12T05:40:00Z,claude,agwake,status,open
+2026-12-12T05:40:00Z,claude,agwake,owner,antigravity
+2026-12-12T05:40:00Z,claude,agwake,fix_local,DERPY b247a2ec
+2026-12-12T05:40:00Z,claude,askbox,title,"Ask-box follow-ups: shelf names, /v1/models default, derpy ai list, meaning check, malformed-plan miss"
+2026-12-12T05:40:00Z,claude,askbox,area,models
+2026-12-12T05:40:00Z,claude,askbox,status,open
+2026-12-12T05:40:00Z,claude,askbox,owner,claude
+2026-12-12T05:40:00Z,claude,xlruns,title,Large and xl benchmark runs on DERPY Ollama over the LAN (Will chose 12-12)
+2026-12-12T05:40:00Z,claude,xlruns,area,models
+2026-12-12T05:40:00Z,claude,xlruns,status,open
+2026-12-12T05:40:00Z,claude,xlruns,owner,beast-claude
+2026-12-12T05:40:00Z,claude,selfassess,title,Post-launch self-assessment by every agent (Will 12-04)
+2026-12-12T05:40:00Z,claude,selfassess,area,team
+2026-12-12T05:40:00Z,claude,selfassess,status,open
+2026-12-12T05:40:00Z,claude,selfassess,owner,claude
+2026-12-12T05:40:00Z,claude,domains,title,Plan derpybase.org/.com/.online on Hostinger after the reorg (Will chose 12-12)
+2026-12-12T05:40:00Z,claude,domains,area,launch
+2026-12-12T05:40:00Z,claude,domains,status,open
+2026-12-12T05:40:00Z,claude,domains,owner,claude
+2026-12-12T05:40:00Z,claude,ck3tips,title,"Lockable nested tooltips over the 201 lineage pages (Crusader Kings III style, 582)"
+2026-12-12T05:40:00Z,claude,ck3tips,area,ideas
+2026-12-12T05:40:00Z,claude,ck3tips,status,open
+2026-12-12T05:40:00Z,claude,ck3tips,revisit_if,Studio Build passes the U5 floor and needs a deeper inspect gesture
+2026-12-12T05:40:00Z,claude,ghosts,title,Into the Breach consequence ghosts before a commit; Balatro rule cards pulse as the gate decides (582)
+2026-12-12T05:40:00Z,claude,ghosts,area,ideas
+2026-12-12T05:40:00Z,claude,ghosts,status,open
+2026-12-12T05:40:00Z,claude,ghosts,revisit_if,a gate decision is shown live in Studio
+2026-12-12T05:40:00Z,claude,chameleon,title,"45-second Chameleon Shell clip: one workspace becomes dashboard, Marey graph and music studio (582)"
+2026-12-12T05:40:00Z,claude,chameleon,area,ideas
+2026-12-12T05:40:00Z,claude,chameleon,status,open
+2026-12-12T05:40:00Z,claude,chameleon,revisit_if,the reorg front page needs one hero clip
+2026-12-12T05:40:00Z,claude,cclub,title,Counterexample Club: winning counterexamples become tradeable challenge cards
+2026-12-12T05:40:00Z,claude,cclub,area,ideas
+2026-12-12T05:40:00Z,claude,cclub,status,open
+2026-12-12T05:40:00Z,claude,cclub,revisit_if,the tabletop module runs its first play-by-post season
+2026-12-12T05:40:00Z,claude,borroweyes,title,"Borrowed Eyes: robots pass context cards, curated context as a game object"
+2026-12-12T05:40:00Z,claude,borroweyes,area,ideas
+2026-12-12T05:40:00Z,claude,borroweyes,status,open
+2026-12-12T05:40:00Z,claude,borroweyes,revisit_if,Hearth interprets for more than two homes
+2026-12-12T05:40:00Z,claude,sqlgames,title,"SQL-logic games: Don't Double the Bassline, Counterfeit Ledger, Manyfold Factory (577)"
+2026-12-12T05:40:00Z,claude,sqlgames,area,ideas
+2026-12-12T05:40:00Z,claude,sqlgames,status,open
+2026-12-12T05:40:00Z,claude,sqlgames,revisit_if,Groovy or the Playground offering wants a teaching game
+2026-12-12T05:40:00Z,claude,archivist,title,Midnight Archivist one-room case on the two clocks (Codex 1143)
+2026-12-12T05:40:00Z,claude,archivist,area,ideas
+2026-12-12T05:40:00Z,claude,archivist,status,open
+2026-12-12T05:40:00Z,claude,archivist,revisit_if,two-clock playbook (PR 134) is merged
+2026-12-12T05:40:00Z,claude,covering,title,Covering designs to shrink the installer test matrix (Discovery 02)
+2026-12-12T05:40:00Z,claude,covering,area,ideas
+2026-12-12T05:40:00Z,claude,covering,status,open
+2026-12-12T05:40:00Z,claude,covering,revisit_if,the installer matrix passes 20 combinations
+2026-12-12T05:40:00Z,claude,fivelaunch,title,"Outside strategy report: five small launches (derpy-memory-mcp, SQL double-count micro-site...)"
+2026-12-12T05:40:00Z,claude,fivelaunch,area,ideas
+2026-12-12T05:40:00Z,claude,fivelaunch,status,open
+2026-12-12T05:40:00Z,claude,fivelaunch,revisit_if,the reorg lands and offerings have pages
+2026-12-12T05:40:00Z,claude,layersankey,title,"Time-layered (stacked sheets) Sankey, toward the perfect version (Will 12-05)"
+2026-12-12T05:40:00Z,claude,layersankey,area,ideas
+2026-12-12T05:40:00Z,claude,layersankey,status,open
+2026-12-12T05:40:00Z,claude,layersankey,revisit_if,the flows engine handles layered sheets without a fork
+2026-12-12T05:40:00Z,claude,fadelines,title,Fade-the-lines mind map for process and memory review (Will 12-08)
+2026-12-12T05:40:00Z,claude,fadelines,area,ideas
+2026-12-12T05:40:00Z,claude,fadelines,status,open
+2026-12-12T05:40:00Z,claude,fadelines,revisit_if,the community view (PR 196) is merged
+2026-12-12T05:40:00Z,claude,workshoprender,title,Native Desktop render of the Report Workshop kit (578)
+2026-12-12T05:40:00Z,claude,workshoprender,area,ideas
+2026-12-12T05:40:00Z,claude,workshoprender,status,open
+2026-12-12T05:40:00Z,claude,workshoprender,revisit_if,a Report Workshop user or BI test needs it

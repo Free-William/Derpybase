@@ -19,7 +19,7 @@ The second clip is the same studio [built again by prompts](#built-again-by-prom
 **Open it:** `loft.html` is one self-contained file that opens from disk. Sound stays off until you turn it on.
 **Build it:** `python3 modules/groovy/loft/build.py` checks the rows against `rows/rules.csv` and stops at the first
 build with a bad row, naming each one. Then it writes `loft.html`.
-**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 427 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
+**Test it:** `node modules/groovy/loft/test_loft.js` runs 75 whole-page checks, then each view's own file: 479 in all. `node modules/groovy/loft/test_studio.js` checks Groovy inside Studio's page (14, after `build.py --studio`).
 
 ## What it has
 
@@ -246,6 +246,73 @@ renditions yet; they were checked against the authors' recordings by measurement
 first import was found and fixed. None of the three artists has a picture of their own on the pages we found, so the picture is a
 cover drawn from the song's own clips with their initials; a `thumbnail` link in the credits row replaces it. A `video` link (the artist's own music video, a public interview or
 their music page, linked and never copied) adds "See the artist in their own video" to the card.
+
+
+## By ear
+
+Most artists who share their music share recordings, not notes. So the Browser has a shelf, "Hear it, then rebuild
+it by ear": play the artist's own recording, pick one, and Groovy listens to it and writes down what it can make
+out, as rows, in one edit. It is a first pass and it is rough, and the credit card says so: the notes are the
+studio's guess, not the artist's.
+
+Then you tell it where a cool bit is ("0:37 to 0:45") and it listens to that stretch again with a finer ear. That
+is one more edit, and it adds what the bit needs: rolls as ratchets on the hats and snares, and where the sound
+sweeps brighter or duller, an automation lane on the master's high band. If it heard the tempo wrong, type the right
+one and it listens again at that tempo.
+
+The listener ([`views/ear_core.js`](views/ear_core.js)) is plain signal arithmetic, with no model: tempo from how
+often the sound gets suddenly louder, then at each sixteenth whether something low thumped, something bright
+hissed or something in the middle cracked, and which low and high pitch are sounding.
+
+**How close it gets, measured.** For the three songs above we hold the authors' true notes, so
+[`songs/measure_ear.js`](songs/measure_ear.js) compares what it hears in a recording of the whole song with them
+([`songs/by_ear.csv`](songs/by_ear.csv)). Precision is how many of the hits it heard were real; recall is how many
+real hits it heard.
+
+| Song | Tempo heard / true | Kick precision, recall | Hat | Snare | Bass note name right |
+|---|---|---|---|---|---|
+| Buzzer Beater | 128 / 128 | 0.47, 0.51 | 0.47, 0.21 | 0.39, 0.39 | 0.53 |
+| Mauiwowi | 102 / 102 | 0.92, 0.23 | 0.92, 0.19 | 0.86, 0.32 | 0.34 |
+| Tectonic | 140 / 140 | 0.22, 0.41 | 0.04, 0.59 | 0.01, 0.23 | 0.69 |
+
+So: the tempo is right on all three, and the notes are about half right at best. Tectonic has few drums, so most of
+the drums it hears there are not drums. On a 75 second excerpt of Tectonic that starts elsewhere it hears 93.3 bpm,
+two thirds of the truth, which is what the tempo box is for. Chords and lead are not measured. Nobody has listened
+to a first pass.
+
+The recordings on the shelf are 75 second excerpts ([`songs/audio/`](songs/audio)) of each author's own project
+played by LMMS itself, under the songs' licences. The page plays and listens to a recording; it never copies it
+into rows.
+
+## More looks, and "Do something wild"
+
+`wild/wild.csv` holds more ways to draw the song, one row each. A row of kind `look` is one more look in the Bubbles
+picker with every song: **Strings** (the timeline as an instrument: a string per channel, and each note is a bead that
+plucks its string as it passes the bridge) and **Cat choir** (a cat per channel that sings while its channel sounds).
+
+A row of kind `wild` is a face of a die. **Do something wild**, in the Bubbles bar, rolls it and puts on whatever
+comes up: a look to draw and, where the row names one, a skin for the whole studio (inside DERPYBase Studio the skin
+reaches Studio's own panels too). **Roll again** rolls again and **Back to normal** takes it off.
+
+| Face | What it does |
+|---|---|
+| 1 All meat | The studio turns to meat. A skewer each for drums, bass, chords and lead; a note is a chunk that browns as it nears the fire |
+| 2 The crossing | A small game. The tune and the bass are the ground and a rest is a gap. Press a gap to lay a plank before the sprouts get there, or they float over on a balloon. Planks and balloon rides are counted |
+| 3 Fireworks | Every note is a rocket that bursts on its beat, higher for a higher note |
+| 4 Under the sea | A fish each for drums, bass, chords and lead. A note drifts in as a crumb and the fish that eats it blows a bubble |
+| 5 The studio dances | Every panel bops on the beat |
+| 6 Garden | A bed each for drums, bass, chords and lead. A note is a bud that opens on its beat |
+
+The roll is the browser's own random numbers (`crypto.getRandomValues`, with the uneven remainder thrown away so every
+face is as likely as the next). Roll again is a roll among the other faces, so it always changes something. Nothing
+picks the face ahead of time: the test swaps the random numbers for known ones
+and the roll follows them. Every face draws the notes the song plays, handed over by the Bubbles view, so none keeps a
+song of its own; a plank in the crossing is never a row of the song. With less motion asked for the die shows its face
+at once, nothing sways or tumbles, and the dancing studio stays put.
+
+What is code here: the eight drawings (`views/wild.js`) and the skins (`views/wild.css`). What is rows: which looks
+and faces exist, their names, what carries the lane, colour and size, which skin a face wears, and the die's order.
+A new row that reuses a layout is a new look or face with no code.
 
 ## What the page replays
 

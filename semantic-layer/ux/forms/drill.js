@@ -87,6 +87,14 @@ function more(){
   const b = tip.querySelector('[data-ta]'); if (b) b.focus({preventScroll: true});   // the button that was pressed is gone: keep focus inside the card
   return true;
 }
+// A card that can be entered can also lie over the thing you were heading for. A right-click on the card's own text (not
+// on one of its buttons or links) is meant for what is under it: the card closes and the press goes through.
+document.addEventListener('contextmenu', e => {
+  const tip = $('#tip'); if (!tip || !e.isTrusted || !tip.contains(e.target) || (e.target.closest && e.target.closest('button, a, input, select, textarea, [data-ta], [data-fm-more]'))) return;
+  e.preventDefault(); e.stopPropagation(); tip.classList.remove('on'); if (window.TIP){ TIP.over = false; clearTimeout(TIP.t); }
+  const was = tip.style.pointerEvents; tip.style.pointerEvents = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); tip.style.pointerEvents = was;
+  if (under && !tip.contains(under)) under.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, view: window, button: 2, buttons: 2, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY}));
+}, true);
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#tip [data-fm-more]')){ e.preventDefault(); e.stopPropagation(); more(); } }, true);
 // a row reached by keyboard speaks as a hover does, in the forms that open on focus
 document.addEventListener('focusin', e => {

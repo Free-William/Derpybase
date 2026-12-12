@@ -53,7 +53,7 @@ fields,rich,marks,1
 fields,rich,meaning,0
 fields,card,marks,1
 fields,card,meaning,1
-fields,card,rowh,58px
+fields,card,rowh,110px
 menu,radial,edge,102
 menu,radial,arm,10
 menu,radial,hold,220
@@ -83,6 +83,9 @@ lean,peek,n,2
 lean,pull,n,3
 lean,peek,wait,180
 lean,pull,wait,160
+shell,stage,rail,232px
+menu,palette,palette-w,400
+menu,radial,under,8
 aim,grow,pad,14px
 aim,lead,pad,14px
 aim,joker,pad,16px

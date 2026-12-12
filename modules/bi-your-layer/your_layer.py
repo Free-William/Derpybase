@@ -55,6 +55,7 @@ def read_rows(path):
 
 
 TILES = read_rows(os.path.join(HERE, "tiles.csv"))
+BECOME = read_rows(os.path.join(HERE, "become.csv"))   # what a field carries in the tool's layer, and in ours
 LAYOUTS = [{"id": r["id"], "name": r["name"], "slots": [[float(x) for x in s.split()] for s in r["slots"].split("|")]}
            for r in read_rows(os.path.join(HERE, "layouts.csv"))]
 
@@ -286,7 +287,7 @@ def build(out):
                 os.makedirs(os.path.dirname(p), exist_ok=True)
                 with open(p, "w", encoding="utf-8", newline="\n") as f:
                     f.write(v)
-    data = {"by": VERSION, "tableau": tab, "powerbi": pbi, "tiles": TILES, "layouts": LAYOUTS,
+    data = {"by": VERSION, "tableau": tab, "powerbi": pbi, "tiles": TILES, "layouts": LAYOUTS, "become": BECOME,
             "claims": TW.claims(db_path)}
     with open(os.path.join(out, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, separators=(",", ":"), default=_jsonable)

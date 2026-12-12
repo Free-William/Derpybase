@@ -1368,7 +1368,7 @@
   // SVG file: the chart plus its receipt as a footer, standalone (styles inlined)
   DV.svgFile = function (svg, footer) {
     const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg); const w = vb ? +vb[1] : 800, h = vb ? +vb[2] : 320, fh = footer ? 16 + 13 * footer.length : 0;
-    let s = svg.replace(/<svg ([^>]*)viewBox="0 0 [\d.]+ [\d.]+"/, `<svg xmlns="http://www.w3.org/2000/svg" $1viewBox="0 0 ${w} ${h + fh}" width="${w * 1.5}" height="${(h + fh) * 1.5}"`)
+    let s = svg.replace(/<svg ([^>]*)viewBox="0 0 [\d.]+ [\d.]+"/, (m, a) => `<svg xmlns="http://www.w3.org/2000/svg" ${a.replace(/\s*xmlns="[^"]*"\s*/g, ' ').trimStart()}viewBox="0 0 ${w} ${h + fh}" width="${w * 1.5}" height="${(h + fh) * 1.5}"`)
       .replace(/ tabindex="0"/, '').replace(/ class="dv-in[^"]*"/g, '').replace(/ style="--d:\d+ms"/g, '');
     s = s.replace(/(<svg[^>]*>)/, `$1<style>${DV.CSS_EXPORT}</style><rect width="100%" height="100%" fill="#fff"/>`);
     if (footer) s = s.replace(/<\/svg>$/, `<g transform="translate(0,${h + 10})"><line x1="0" x2="${w}" y1="0" y2="0" stroke="#e4e2dc"/>${footer.map((l, i) => `<text x="2" y="${14 + 13 * i}" class="dv-t" font-size="10" fill="#76767f">${esc(l)}</text>`).join('')}</g></svg>`);

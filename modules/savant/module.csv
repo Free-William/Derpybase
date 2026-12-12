@@ -1,0 +1,17 @@
+key,value
+id,savant
+version,0.1.0
+kind,adapter
+title,"The semantic layer savant: a small model that proposes rows"
+for,"Point it at a warehouse and get proposed roles, links, aggregations, captions, folders, hides and drill paths as rows, each with its reason, for a person or a rule to accept"
+needs,numpy
+python,
+depends,bi-improve bi-blend
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,"python modules/savant/savant.py --help"
+tests,"python modules/savant/test_savant.py"
+status_design,experiment
+status_source,"written by one Claude session; no fresh-context review yet"
+status_run,"15 tests and 15/15 mutations in a cloud container; blind Ossie relationships 11 of 13; LoRA half not yet run on a real model"

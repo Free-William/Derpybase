@@ -1,0 +1,13 @@
+id,case,dim_prefix,fact_prefix,p_alt,types,keys,col_prefix,note
+kimball,snake,dim_,fct_|fact_,0.25,typed,natural,,"The textbook star: dim_ and fct_ prefixes, mostly full names"
+terse,snake,d_,f_,0.8,typed,natural,,A team that abbreviates everything
+plain,snake,,,0.4,typed,natural,,No prefixes at all; tables are just nouns
+landing,snake,raw_,raw_,0.5,text,natural,,A CSV landing zone: every column typed as text
+mixedcamel,camel,,,0.5,typed,natural,,camelCase from an application database
+pascal,pascal,Dim,Fact,0.4,typed,natural,,"PascalCase, as SQL Server teams often write"
+shout,upper_snake,DIM_,FACT_,0.5,typed,natural,,UPPER_SNAKE from an older warehouse
+tbl,pascal,tbl,tbl,0.6,text,natural,,"Access-era tbl prefixes, everything text"
+squash,squash,,,0.3,typed,natural,,Words run together with no separator
+tpc,snake,,,0.3,typed,surrogate,alias,Benchmark style: integer surrogate keys named _sk and every column prefixed with its table initials
+skimball,snake,dim_,fct_|fact_,0.3,typed,surrogate,,A star with integer surrogate keys
+pascalkey,pascal,Dim,Fact,0.3,typed,surrogate,,SQL Server style: DimCustomer.CustomerKey integer surrogates

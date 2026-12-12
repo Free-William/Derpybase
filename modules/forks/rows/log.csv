@@ -318,3 +318,23 @@ at,by,item,attr,value
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,verdict,data
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,verdict,data
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,verdict,data
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning,ask,How should Studio use where a person heads to put things where they want?
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning,where,branch:claude/adaptive-aim
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning,area,studio-ux
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning,stakes,reversible
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning,status,open
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/grow-not-move,label,Grow the likely target's hot area and ring; never move it; copies only via the strip
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/grow-not-move,depth,built
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/grow-not-move,evidence,branch:claude/adaptive-aim
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/move-homes,label,Move the control itself to where the person usually ends up
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/move-homes,depth,sketched
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/move-homes,evidence,doc:Findlater 2009 (adaptive layouts that move cost more)
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,label,Snap the pointer toward the predicted target (sticky/bubble cursor)
+2026-12-12T06:20:10Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,depth,named
+2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning,chose,grow-not-move
+2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning,why,"Homes never move (adaptive promise); a bigger target helps without surprising, and a copy on the strip passes the same gates as every proposal"
+2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning,status,chosen
+2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/grow-not-move,verdict,chosen
+2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/move-homes,verdict,data
+2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,verdict,saved
+2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,revisit_if,"controller or touch users want assisted aim, as console games do"

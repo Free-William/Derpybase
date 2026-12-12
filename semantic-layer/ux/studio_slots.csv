@@ -6,6 +6,8 @@ marker,kind,sources,join,why
 /*SNAPJS*/,script,snap/snap.js|snap/links.js|snap/pull.js,nl,Snap runs after the main script and uses its globals
 /*DASHCSS*/,text,dash/dash.css|dash/watch.css,,Dashboard slicers and click-to-cross-filter
 /*DASHJS*/,script,dash/dash.js,,Runs after snap and wraps the dashboard's globals
+/*DASHMOVECSS*/,text,dash/arrange.css,,"Arrange the dashboard: the tile grip, a lifted tile, the slide and settle, focused marks"
+/*DASHMOVEJS*/,fn,dash_move_js,,"The move, key and tuning rows (dash/move*.csv) and arrange.js: drag or carry a tile, and one tab stop per chart"
 /*FLOWCSS*/,text,snap/kit.css|flow/flow.css|flow/layers.css,,Flows: charts built from nodes; SnapKit draws the board
 /*FLOWJS*/,fn,flow_js,,"The flow grammar, the tab, and the real energy rows (EIA MER) and the wood-to-gas plant as globals"
 /*PICKERCSS*/,text,picker/picker.css,,The piece picker: the whole semantic layer searched and ticked down to a project set

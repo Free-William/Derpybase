@@ -9,3 +9,6 @@ postgres,psycopg2-binary,psycopg2,LGPL-3.0-or-later,import,psycopg2,"dlt's Postg
 ossie,pyyaml,yaml,MIT,import,,"Read and write Apache Ossie models as YAML (modules/ossie)",Optional: JSON works without it
 ossie,jsonschema,jsonschema,MIT,import,,"Check an Ossie model against Apache's published schema (format checks only)",Optional
 ossie,sqlglot,sqlglot,MIT,import,,"Check that Ossie SQL expressions parse (format checks only)",Optional
+dbt,dbt-core,dbt,Apache-2.0,protocol,,"dbt-side runs the real dbt Core on your project (as its own program, never imported)","dbt Core v1 (Python). dbt Core 2.0 (Rust) is also Apache-2.0; the precompiled Fusion binary is not"
+dbt,dbt-duckdb,dbt.adapters.duckdb,Apache-2.0,protocol,,"The DuckDB adapter, so the synthetic twin builds with no warehouse",
+dbt,ruamel.yaml,ruamel.yaml,MIT,import,,"Writes into your project's YAML in place, keeping your comments and layout",

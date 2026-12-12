@@ -1,0 +1,37 @@
+file,old,new,why
+improve.py,"if (kind == ""field"" and a not in WRITABLE)","if False and (kind == ""field"" and a not in WRITABLE)","if (kind == ""field"" and a not in WRITABLE)"
+improve.py,"if kind == ""field"" and name not in byname:",if False:,"if kind == ""field"" and name not in byname:"
+improve.py,        if cap in caps:,        if False:,if cap in caps:
+improve.py,    return out\n\n\ndef save(,    return []\n\n\ndef save(,return out def save(
+improve.py,"new = o[""description""] + (""\\nTeam note: "" + f[""description""] if f[""description""] else """")","new = o[""description""]","new = o[""description""] + (""\nTeam note: "" + f[""description""]"
+improve.py,"elif f[""folder""] and strip_prefix(f[""folder""])[1] is not None:",elif False:,"elif f[""folder""] and strip_prefix(f[""folder""])[1] is not Non"
+improve.py,"        many, one = (fx, fy) if dx > dy else (fy, fx)","        many, one = (fy, fx) if dx > dy else (fx, fy)","many, one = (fx, fy) if dx > dy else (fy, fx)"
+improve.py,"    return bool(re.search(r""/\\s*(?:\\[|\\(|[A-Za-z_]\\w*\\s*\\()"", x))","    return ""/"" in f[""formula""]","return bool(re.search(r""/\s*(?:\[|\(|[A-Za-z_]\w*\s*\()"", x)"
+improve.py,"                        shutil.copyfileobj(r, w, 1 << 20)",                        w.write(b''),"shutil.copyfileobj(r, w, 1 << 20)"
+improve.py,"        lay.set(""dim-ordering"", ""ordinal"")",        pass,"lay.set(""dim-ordering"", ""ordinal"")"
+improve.py,"            put(b.tableau_folder(w[""folder""]), item, front=True)",            pass,"put(b.tableau_folder(w[""folder""]), item, front=True)"
+improve.py,"            if r[""attr""] not in WRITABLE:\n                skipped",            if False:\n                skipped,"if r[""attr""] not in WRITABLE: skipped"
+improve.py,and not UNITS.match(s[m.end():]),,and not UNITS.match(s[m.end():])
+improve.py,"if not rep[""changed""]:\n        return None, rep","if False:\n        return None, rep","if not rep[""changed""]: return None, rep"
+improve.py,"touched = touched or (r[""origin""] != ""tableau"" and (kind == ""drill"" or a in (""folder"", ""hidden"", ""position"")))",touched = True,"touched = touched or (r[""origin""] != ""tableau"" and (kind == "
+improve.py,"if o and o.get(""value_labels"") and not f[""value_labels""]:",if False:,"if o and o.get(""value_labels"") and not f[""value_labels""]:"
+improve.py,and KINDS.get(a) in kinds:,:,what the reviewers found: and KINDS.get(a) in kinds:
+improve.py,"and byname[x][""remote""] and byname[x][""remote""] == byname[y][""remote""]]",],"what the reviewers found: and byname[x][""remote""] and byname[x][""remote""] == byname[y]"
+improve.py,"        if many[""folder""]:\n            continue",        pass,"what the reviewers found: if many[""folder""]: continue"
+improve.py,"    return tag.split(""}"")[-1].rsplit(""..."", 1)[-1]","    return tag.split(""}"")[-1]","what the reviewers found: return tag.split(""}"")[-1].rsplit(""..."", 1)[-1]"
+improve.py,"""graph"": """".join(_canon(g) for g in _all(ds, ""object-graph"")),","""graph"": _canon(ds.find(""object-graph"")),","what the reviewers found: ""graph"": """".join(_canon(g) for g in _all(ds, ""object-graph"")"
+improve.py,"    return ET.canonicalize(ET.tostring(el, encoding=""unicode""), strip_text=True) if el is not None else """"","    return ET.tostring(el, encoding=""unicode"") if el is not None else """"","what the reviewers found: return ET.canonicalize(ET.tostring(el, encoding=""unicode""), "
+improve.py,"        if labels and labels != f[""value_labels""]:",        if labels:,"what the reviewers found: if labels and labels != f[""value_labels""]:"
+improve.py,"            v, why = check_value(r[""attr""], v)\n            if why:",            why = None\n            if why:,"what the reviewers found: v, why = check_value(r[""attr""], v) if why:"
+improve.py,"            v, why = check_value(a, v)\n            if why:",            why = None\n            if why:,"what the reviewers found: v, why = check_value(a, v) if why:"
+improve.py,"r.get(""agg"") not in (""Count"", ""CountD"")",True,"what the reviewers found: r.get(""agg"") not in (""Count"", ""CountD"")"
+improve.py,    for ds in _datasources(ET.fromstring(text)):,    for ds in _datasources(ET.fromstring(text))[:1]:,what the reviewers found: for ds in _datasources(ET.fromstring(text)):
+improve.py,"and ds.find(""connection"").get(""class"") == ""sqlproxy""",and False,"what the reviewers found: and ds.find(""connection"").get(""class"") == ""sqlproxy"""
+improve.py,"w.get(""hidden"") is True and not byname[n][""hidden""] and n in used:",False:,"what the reviewers found: w.get(""hidden"") is True and not byname[n][""hidden""] and n in"
+improve.py,    had = {fo[0] for fo in folders if fo[2]},    had = {fo[0] for fo in folders},what the reviewers found: had = {fo[0] for fo in folders if fo[2]}
+improve.py,"        return k if k.startswith(""#"") and k.endswith(""#"") else ""#%s#"" % k","        return '""%s""' % k","what the reviewers found: return k if k.startswith(""#"") and k.endswith(""#"") else ""#%s#"
+improve.py,"        if f[""user_filter""]:",        if False:,"what the reviewers found: if f[""user_filter""]:"
+improve.py,            zout.comment = zin.comment,            pass,what the reviewers found: zout.comment = zin.comment
+improve.py,"    crlf = ""\\r\\n"" in text",    crlf = False,"what the reviewers found: crlf = ""\r\n"" in text"
+improve.py,"""Server matches on that name, not on the file name. ","""","what the reviewers found: ""Server matches on that name, not on the file name."
+improve.py,"        p(""field:"" + many[""name""], ""caption"", ""%s (%s)"" % (capnow(many), many[""table""]), ""inferred"",","        p(""field:"" + many[""name""], ""note"", ""%s (%s)"" % (capnow(many), many[""table""]), ""inferred"",","what the reviewers found: p(""field:"" + many[""name""], ""caption"", ""%s (%s)"" % (capnow(ma"

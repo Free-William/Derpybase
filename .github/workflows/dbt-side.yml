@@ -1,0 +1,30 @@
+# dbt side by side (modules/dbt-side): every check runs the real dbt Core on the synthetic twin, so "it works in dbt"
+# is re-proved on every change, not claimed once.
+name: dbt-side
+
+on:
+  pull_request:
+    paths: ["modules/dbt-side/**", "modules/ossie/schema/**", "kernel/derpybase_mini.py", ".github/workflows/dbt-side.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/dbt-side/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dbt-side:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dbt Core and the DuckDB adapter
+        run: pip install -r modules/dbt-side/requirements.txt
+      - name: Checks and deliberate breaks, in real dbt
+        run: python modules/dbt-side/test_dbt_side.py

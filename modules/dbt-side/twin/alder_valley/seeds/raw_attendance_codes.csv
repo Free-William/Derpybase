@@ -1,0 +1,5 @@
+attendance_code,label
+A,"Absent, unexcused"
+E,"Absent, excused"
+H,Half day
+T,Tardy

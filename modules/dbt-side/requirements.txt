@@ -1,0 +1,6 @@
+# What the real-dbt checks need (all Apache-2.0 or MIT). dbt runs as its own program; nothing here is vendored.
+dbt-core>=1.10,<2
+dbt-duckdb>=1.9
+ruamel.yaml>=0.18
+jsonschema>=4
+# optional, for the OpenLineage fixture: openlineage-dbt (Apache-2.0)

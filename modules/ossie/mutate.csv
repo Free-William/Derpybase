@@ -1,0 +1,3 @@
+key,value
+suite,python -W ignore test_ossie_bridge.py
+timeout,900

@@ -153,9 +153,15 @@ def main():
         out = []
         for s in _csv.DictReader(open(os.path.join(sdir, 'songs.csv'), encoding='utf-8')):
             st = os.path.join(sdir, s['song'], 'state')   # a run's state holds whole tables, so they are read as they are
+            if not os.path.isdir(st): st = os.path.join(HERE, 'songs', s['song'])   # a song brought in from its author's project file (songs/from_lmms.py)
             src = T if s['song'] == 'first' else {t: table(os.path.join(st, t + '.csv'))[1] for t in keep} if os.path.isdir(st) else None
             if src: out.append({'song': s['song'], 'title': s['title'], 'about': s['about'], 'rows': {t: src[t] for t in keep}})
         songs = js(out)
+    # who made each song (songs/credits.csv) and things worth knowing about them (songs/facts.csv, one source a fact)
+    credits = 'null'
+    if os.path.exists(os.path.join(HERE, 'songs', 'credits.csv')) and not os.environ.get('LOFT_ROWS'):
+        credits = js({'credits': table(os.path.join(HERE, 'songs', 'credits.csv'))[1], 'facts': table(os.path.join(HERE, 'songs', 'facts.csv'))[1],
+                      'quotes': table(os.path.join(HERE, 'songs', 'quotes.csv'))[1] if os.path.exists(os.path.join(HERE, 'songs', 'quotes.csv')) else []})
     page = rd(os.path.join(HERE, 'page.html'))
     parts = {
         '/*FEELCSS*/': rd(os.path.join(feel, 'feel.css')).replace('/*FEELLOOKS*/', look_css),
@@ -168,7 +174,7 @@ def main():
         '/*BLOCKSJS*/': '// Studio\'s blocks (semantic-layer/ux/blocks/blocks.js), unchanged\n' + safe(rd(os.path.join(UX, 'blocks', 'blocks.js'))),
         '/*VIZJS*/': '// Studio\'s chart engine (semantic-layer/ux/viz/viz.js), unchanged\n' + safe(rd(os.path.join(UX, 'viz', 'viz.js'))),
         '/*EXTRA*/': extra_js,
-        '/*ROWS*/': 'window.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';',
+        '/*ROWS*/': 'window.LOFT_WILD=' + js(table(os.path.join(HERE, 'wild', 'wild.csv'))[1] if os.path.exists(os.path.join(HERE, 'wild', 'wild.csv')) else []) + ';\nwindow.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
     }
     for k, v in parts.items():

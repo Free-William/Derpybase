@@ -56,6 +56,9 @@ const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); cons
   if (edits){ await think(); await think(); await think();
     const s2 = await p.evaluate(() => ADAPT.onStrip());
     check('after a node edit, Reset nodes and Node rows come up to the strip', s2.includes('flreset') && s2.includes('flcsv'), s2);
+    // found while re-recording Flows: by the time a node is edited the page is scrolled down to the picture
+    const far = await p.evaluate(() => { const v = document.querySelector('#v-flows'); v.scrollTop = 900; const r = document.querySelector('#adstrip').getBoundingClientRect(), vr = v.getBoundingClientRect(); const top = document.elementFromPoint(r.left + 12, r.top + r.height / 2); const o = {scrolled: v.scrollTop, top: r.top, viewTop: vr.top, h: r.height, onTop: !!(top && top.closest('#adstrip'))}; v.scrollTop = 0; return o; });
+    check('scrolled far down Flows, the strip stays in sight at the top of the view and nothing covers it', far.scrolled >= 800 && far.h > 0 && far.top >= far.viewTop - 1 && far.top < far.viewTop + 60 && far.onTop, far);
     check('the strip stands above the flow, with its reason announced', await p.evaluate(() => { const st = document.getElementById('adstrip'); return !!st.closest('#flowsmount') && st.getBoundingClientRect().top < 300 && st.getBoundingClientRect().width > 0 && /bottom of the page/.test(ADAPT.S.said) && ADAPT.depth('flreset') === 1; }));
     await p.click('#adstrip [data-adtool="flreset"]'); await p.waitForTimeout(400);
     check('Reset nodes on the strip resets them', await p.evaluate(() => !/ visits$/.test(document.querySelector('#v-flows input.fl-name').value)));

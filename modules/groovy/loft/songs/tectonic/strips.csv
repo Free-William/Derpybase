@@ -1,0 +1,18 @@
+strip,name,kind,color,order,level,pan,mute,solo,low,mid,high
+old_computer_games,Old Computer Games,channel,#b8401f,1,0.8,-0.07,0,0,0,0,0
+powerstrings,PowerStrings,channel,#9a5a00,2,0.25,0.28,0,0,0,0,0
+bell,Bell,channel,#7d6a00,3,0.54,-0.14,0,0,0,0,0
+light_drops,Light Drops,channel,#2e7a3c,4,0.8,0.0,0,0,0,0,0
+resonant_pad,Resonant Pad,channel,#1f7a70,5,0.8,0.0,0,0,0,0,0
+venus_harp,Venus Harp,channel,#2a6f9e,6,0.8,-0.18,0,0,0,0,0
+open_hat,Open hat,channel,#4b3fd1,7,0.13,0.0,0,0,0,0,0
+crash,Crash,channel,#5b45c9,8,0.77,0.0,0,0,0,0,0
+wood,Wood,channel,#93378a,9,0.61,0.0,0,0,0,0,0
+snare,Snare,channel,#bd2f63,10,0.46,0.0,0,0,0,0,0
+wood_2,Wood #2,channel,#8a6d1f,11,0.8,0.0,0,0,0,0,0
+kick,Kick,channel,#5a6b2a,12,1,0.36,0,0,0,0,0
+kick_2,Kick #2,channel,#b8401f,13,0.8,-0.2,0,0,0,0,0
+mid_tom,Mid tom,channel,#9a5a00,14,0.56,0.3,0,0,0,0,0
+open_hat_2,Open hat #2,channel,#7d6a00,15,0.62,-0.02,0,0,0,0,0
+shaker,Shaker,channel,#2e7a3c,16,0.32,-0.28,0,0,0,0,0
+master,Master,master,#33333c,17,1,0,0,0,0,0,0

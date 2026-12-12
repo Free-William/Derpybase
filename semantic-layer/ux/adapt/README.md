@@ -161,7 +161,11 @@ A finding worth keeping: Flows already wrote two of these by hand ("Show only th
 node edit" appear near the picture when they apply). Two rules that copied the same switches were removed as
 duplicates. Those hand-written buttons are the natural next thing to turn into rule rows.
 
-Evidence: `node adapt/test_tabs.js` (24 checks). Not covered: the other tabs, per-tile tools, and the parity probe on
+The strip is sticky on these tabs, because their views scroll: a copy that arrives while you are far down the page
+stays at the top of the view. (Found while re-recording Flows: it used to land 800 px above the fold with nothing
+to say it had arrived.)
+
+Evidence: `node adapt/test_tabs.js` (25 checks). Not covered: the other tabs, per-tile tools, and the parity probe on
 Flows (the probe's tasks are Build's).
 
 ## Start from a source

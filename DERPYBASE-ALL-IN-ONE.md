@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-12T06:17Z from commit `d069b5c4` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T06:29Z from commit `6abcf5b8` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,7 +29,7 @@
 ## Sources (path and SHA-256)
 
 ```
-7c4372fcb6e67a8265aca416573bb9a5c1f600b4de8671f53f9659d30434de39  AGENTS.md
+48bf0347636fcaea095da727b4d9c988702c44bb8ca489bceaf1d72cb4d6928f  AGENTS.md
 d5eb472ad19df20f7760a5e2ef9ef55da24950c6f9f67288706bd3acd477b0e0  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
@@ -92,7 +92,7 @@ ceb92e2e2be27f962af8dd9b448e1e18c3f22d6fab84ae1d141d76cf485789bc  docs/notebookl
 
 You are probably helping a person explore DERPYBase, try a starter, invent a new one, or understand the healthcare flagship test. This page tells you how to help well and how to represent the work accurately.
 
-**If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
+**If you're a Team DERPY agent carrying on the team's work** (Codex, ChatGPT, Antigravity or another Claude session, rather than helping a person explore), read [`modules/handover/DERPY.md`](modules/handover/DERPY.md) first (one page: who we are, the rules, the green commitments, the communities), then [`modules/process-log/PROCESS.md`](modules/process-log/PROCESS.md) from the number you last saw (every change to how we work, numbered; record the newest number you read as `process-seen: N` in your status file), then [`modules/handover/README.md`](modules/handover/README.md): it says where the team's handover kit, switchboard and Habitat are, and how to claim work under your own writer id.
 
 **If you can read only a few files,** ask for [`DERPYBASE-ALL-IN-ONE.md`](DERPYBASE-ALL-IN-ONE.md), which holds the core documents plus the full spec and the healthcare flagship (newer module docs are read in the repository), or [`DERPYBASE-ESSENTIALS.md`](DERPYBASE-ESSENTIALS.md), which holds the core. Both are generated from the repository's files and list a digest for each source. The CSV data isn't in them.
 

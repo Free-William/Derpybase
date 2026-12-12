@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 1184" width="826" height="1184" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 1206" width="826" height="1206" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <title id="t">DERPYBase: the core and five offerings, drawn from rows</title>
-<desc id="d">48 parts as rows, 6 columns. 18 parts sit in more than one column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>
+<desc id="d">49 parts as rows, 6 columns. 19 parts sit in more than one column; a line joins their dots. Drawn from pages/rows by pages/build.py.</desc>
 <style>
 :root{--bg:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e6e6e6;--dot:#191919;--shared:#257de0}
 @media (prefers-color-scheme: dark){:root{--bg:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#333333;--dot:#efefef;--shared:#338ced}}
@@ -11,21 +11,21 @@
 @keyframes pop{to{opacity:1}} @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion: reduce){.col,.link{animation:none;opacity:1;stroke-dashoffset:0}}
 </style>
-<rect class="bg" width="826" height="1184" rx="10"/>
+<rect class="bg" width="826" height="1206" rx="10"/>
 <text class="ink" x="16" y="28" font-size="17" font-weight="600">One store, many doorways</text>
-<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one offering (18 of 48).</text>
+<text class="ink2" x="16" y="48" font-size="12">Each part lives once. Blue: a part that sits in more than one offering (19 of 49).</text>
 <text class="ink" x="296.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Core</text>
-<line class="grid" x1="296.0" y1="86" x2="296.0" y2="1142"/>
+<line class="grid" x1="296.0" y1="86" x2="296.0" y2="1164"/>
 <text class="ink" x="388.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Studio</text>
-<line class="grid" x1="388.0" y1="86" x2="388.0" y2="1142"/>
+<line class="grid" x1="388.0" y1="86" x2="388.0" y2="1164"/>
 <text class="ink" x="480.0" y="78" font-size="12" font-weight="600" text-anchor="middle">AI improvement</text>
-<line class="grid" x1="480.0" y1="86" x2="480.0" y2="1142"/>
+<line class="grid" x1="480.0" y1="86" x2="480.0" y2="1164"/>
 <text class="ink" x="572.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Portable</text>
-<line class="grid" x1="572.0" y1="86" x2="572.0" y2="1142"/>
+<line class="grid" x1="572.0" y1="86" x2="572.0" y2="1164"/>
 <text class="ink" x="664.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Connect</text>
-<line class="grid" x1="664.0" y1="86" x2="664.0" y2="1142"/>
+<line class="grid" x1="664.0" y1="86" x2="664.0" y2="1164"/>
 <text class="ink" x="756.0" y="78" font-size="12" font-weight="600" text-anchor="middle">Playground</text>
-<line class="grid" x1="756.0" y1="86" x2="756.0" y2="1142"/>
+<line class="grid" x1="756.0" y1="86" x2="756.0" y2="1164"/>
 <line class="grid" x1="16" y1="109" x2="810" y2="109"/>
 <text class="ink" x="16" y="102" font-size="12">CSV, JSON lines and SQLite loaders</text>
 <line class="link" x1="296.0" y1="98" x2="664.0" y2="98" style="animation-delay:1.40s"/>
@@ -155,58 +155,63 @@
 <circle class="col sh" cx="480.0" cy="736" r="5" style="animation-delay:0.83s"><title>Majordomo: AI improvement, Portable</title></circle>
 <circle class="col sh" cx="572.0" cy="736" r="5" style="animation-delay:1.04s"><title>Majordomo: AI improvement, Portable</title></circle>
 <line class="grid" x1="16" y1="769" x2="810" y2="769"/>
-<text class="ink" x="16" y="762" font-size="12">Decision forks</text>
-<circle class="col dot" cx="480.0" cy="758" r="5" style="animation-delay:0.85s"><title>Decision forks: AI improvement</title></circle>
+<text class="ink" x="16" y="762" font-size="12">Process log</text>
+<line class="link" x1="480.0" y1="758" x2="572.0" y2="758" style="animation-delay:2.30s"/>
+<circle class="col sh" cx="480.0" cy="758" r="5" style="animation-delay:0.85s"><title>Process log: AI improvement, Portable</title></circle>
+<circle class="col sh" cx="572.0" cy="758" r="5" style="animation-delay:1.05s"><title>Process log: AI improvement, Portable</title></circle>
 <line class="grid" x1="16" y1="791" x2="810" y2="791"/>
-<text class="ink" x="16" y="784" font-size="12">Coordination as rows</text>
-<circle class="col dot" cx="480.0" cy="780" r="5" style="animation-delay:0.86s"><title>Coordination as rows: AI improvement</title></circle>
+<text class="ink" x="16" y="784" font-size="12">Decision forks</text>
+<circle class="col dot" cx="480.0" cy="780" r="5" style="animation-delay:0.86s"><title>Decision forks: AI improvement</title></circle>
 <line class="grid" x1="16" y1="813" x2="810" y2="813"/>
-<text class="ink" x="16" y="806" font-size="12">Status as rows</text>
-<circle class="col dot" cx="480.0" cy="802" r="5" style="animation-delay:0.88s"><title>Status as rows: AI improvement</title></circle>
+<text class="ink" x="16" y="806" font-size="12">Coordination as rows</text>
+<circle class="col dot" cx="480.0" cy="802" r="5" style="animation-delay:0.88s"><title>Coordination as rows: AI improvement</title></circle>
 <line class="grid" x1="16" y1="835" x2="810" y2="835"/>
-<text class="ink" x="16" y="828" font-size="12">Field notes</text>
-<circle class="col dot" cx="480.0" cy="824" r="5" style="animation-delay:0.90s"><title>Field notes: AI improvement</title></circle>
+<text class="ink" x="16" y="828" font-size="12">Status as rows</text>
+<circle class="col dot" cx="480.0" cy="824" r="5" style="animation-delay:0.90s"><title>Status as rows: AI improvement</title></circle>
 <line class="grid" x1="16" y1="857" x2="810" y2="857"/>
-<text class="ink" x="16" y="850" font-size="12">Decision trail</text>
-<circle class="col dot" cx="480.0" cy="846" r="5" style="animation-delay:0.91s"><title>Decision trail: AI improvement</title></circle>
+<text class="ink" x="16" y="850" font-size="12">Field notes</text>
+<circle class="col dot" cx="480.0" cy="846" r="5" style="animation-delay:0.91s"><title>Field notes: AI improvement</title></circle>
 <line class="grid" x1="16" y1="879" x2="810" y2="879"/>
-<text class="ink" x="16" y="872" font-size="12">Tasks</text>
-<circle class="col dot" cx="480.0" cy="868" r="5" style="animation-delay:0.93s"><title>Tasks: AI improvement</title></circle>
+<text class="ink" x="16" y="872" font-size="12">Decision trail</text>
+<circle class="col dot" cx="480.0" cy="868" r="5" style="animation-delay:0.93s"><title>Decision trail: AI improvement</title></circle>
 <line class="grid" x1="16" y1="901" x2="810" y2="901"/>
-<text class="ink" x="16" y="894" font-size="12">Installer and Derpy Home</text>
-<circle class="col dot" cx="572.0" cy="890" r="5" style="animation-delay:1.14s"><title>Installer and Derpy Home: Portable</title></circle>
+<text class="ink" x="16" y="894" font-size="12">Tasks</text>
+<circle class="col dot" cx="480.0" cy="890" r="5" style="animation-delay:0.94s"><title>Tasks: AI improvement</title></circle>
 <line class="grid" x1="16" y1="923" x2="810" y2="923"/>
-<text class="ink" x="16" y="916" font-size="12">Fleet</text>
-<circle class="col dot" cx="572.0" cy="912" r="5" style="animation-delay:1.16s"><title>Fleet: Portable</title></circle>
+<text class="ink" x="16" y="916" font-size="12">Installer and Derpy Home</text>
+<circle class="col dot" cx="572.0" cy="912" r="5" style="animation-delay:1.16s"><title>Installer and Derpy Home: Portable</title></circle>
 <line class="grid" x1="16" y1="945" x2="810" y2="945"/>
-<text class="ink" x="16" y="938" font-size="12">Data in and out</text>
-<circle class="col dot" cx="664.0" cy="934" r="5" style="animation-delay:1.37s"><title>Data in and out: Connect</title></circle>
+<text class="ink" x="16" y="938" font-size="12">Fleet</text>
+<circle class="col dot" cx="572.0" cy="934" r="5" style="animation-delay:1.17s"><title>Fleet: Portable</title></circle>
 <line class="grid" x1="16" y1="967" x2="810" y2="967"/>
-<text class="ink" x="16" y="960" font-size="12">Apache Ossie</text>
-<circle class="col dot" cx="664.0" cy="956" r="5" style="animation-delay:1.39s"><title>Apache Ossie: Connect</title></circle>
+<text class="ink" x="16" y="960" font-size="12">Data in and out</text>
+<circle class="col dot" cx="664.0" cy="956" r="5" style="animation-delay:1.39s"><title>Data in and out: Connect</title></circle>
 <line class="grid" x1="16" y1="989" x2="810" y2="989"/>
-<text class="ink" x="16" y="982" font-size="12">Dossier builder</text>
-<circle class="col dot" cx="664.0" cy="978" r="5" style="animation-delay:1.40s"><title>Dossier builder: Connect</title></circle>
+<text class="ink" x="16" y="982" font-size="12">Apache Ossie</text>
+<circle class="col dot" cx="664.0" cy="978" r="5" style="animation-delay:1.40s"><title>Apache Ossie: Connect</title></circle>
 <line class="grid" x1="16" y1="1011" x2="810" y2="1011"/>
-<text class="ink" x="16" y="1004" font-size="12">Report Workshop</text>
-<circle class="col dot" cx="664.0" cy="1000" r="5" style="animation-delay:1.42s"><title>Report Workshop: Connect</title></circle>
+<text class="ink" x="16" y="1004" font-size="12">Dossier builder</text>
+<circle class="col dot" cx="664.0" cy="1000" r="5" style="animation-delay:1.42s"><title>Dossier builder: Connect</title></circle>
 <line class="grid" x1="16" y1="1033" x2="810" y2="1033"/>
-<text class="ink" x="16" y="1026" font-size="12">Pinboard</text>
-<circle class="col dot" cx="756.0" cy="1022" r="5" style="animation-delay:1.63s"><title>Pinboard: Playground</title></circle>
+<text class="ink" x="16" y="1026" font-size="12">Report Workshop</text>
+<circle class="col dot" cx="664.0" cy="1022" r="5" style="animation-delay:1.43s"><title>Report Workshop: Connect</title></circle>
 <line class="grid" x1="16" y1="1055" x2="810" y2="1055"/>
-<text class="ink" x="16" y="1048" font-size="12">Groovy</text>
-<circle class="col dot" cx="756.0" cy="1044" r="5" style="animation-delay:1.65s"><title>Groovy: Playground</title></circle>
+<text class="ink" x="16" y="1048" font-size="12">Pinboard</text>
+<circle class="col dot" cx="756.0" cy="1044" r="5" style="animation-delay:1.65s"><title>Pinboard: Playground</title></circle>
 <line class="grid" x1="16" y1="1077" x2="810" y2="1077"/>
-<text class="ink" x="16" y="1070" font-size="12">Six apps made of rows</text>
-<circle class="col dot" cx="756.0" cy="1066" r="5" style="animation-delay:1.66s"><title>Six apps made of rows: Playground</title></circle>
+<text class="ink" x="16" y="1070" font-size="12">Groovy</text>
+<circle class="col dot" cx="756.0" cy="1066" r="5" style="animation-delay:1.66s"><title>Groovy: Playground</title></circle>
 <line class="grid" x1="16" y1="1099" x2="810" y2="1099"/>
-<text class="ink" x="16" y="1092" font-size="12">Campaign Studio</text>
-<circle class="col dot" cx="756.0" cy="1088" r="5" style="animation-delay:1.67s"><title>Campaign Studio: Playground</title></circle>
+<text class="ink" x="16" y="1092" font-size="12">Six apps made of rows</text>
+<circle class="col dot" cx="756.0" cy="1088" r="5" style="animation-delay:1.67s"><title>Six apps made of rows: Playground</title></circle>
 <line class="grid" x1="16" y1="1121" x2="810" y2="1121"/>
-<text class="ink" x="16" y="1114" font-size="12">Starters</text>
-<circle class="col dot" cx="756.0" cy="1110" r="5" style="animation-delay:1.69s"><title>Starters: Playground</title></circle>
+<text class="ink" x="16" y="1114" font-size="12">Campaign Studio</text>
+<circle class="col dot" cx="756.0" cy="1110" r="5" style="animation-delay:1.69s"><title>Campaign Studio: Playground</title></circle>
 <line class="grid" x1="16" y1="1143" x2="810" y2="1143"/>
-<text class="ink" x="16" y="1136" font-size="12">Tabletop campaigns</text>
-<circle class="col dot" cx="756.0" cy="1132" r="5" style="animation-delay:1.71s"><title>Tabletop campaigns: Playground</title></circle>
-<text class="ink2" x="16" y="1166" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: parts shared across offerings.</text>
+<text class="ink" x="16" y="1136" font-size="12">Starters</text>
+<circle class="col dot" cx="756.0" cy="1132" r="5" style="animation-delay:1.71s"><title>Starters: Playground</title></circle>
+<line class="grid" x1="16" y1="1165" x2="810" y2="1165"/>
+<text class="ink" x="16" y="1158" font-size="12">Tabletop campaigns</text>
+<circle class="col dot" cx="756.0" cy="1154" r="5" style="animation-delay:1.72s"><title>Tabletop campaigns: Playground</title></circle>
+<text class="ink2" x="16" y="1188" font-size="11">Drawn from pages/rows/members.csv by pages/build.py. Lines: parts shared across offerings.</text>
 </svg>

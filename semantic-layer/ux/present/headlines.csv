@@ -1,0 +1,10 @@
+kind,template,when
+compare,{hi} leads on {n},"Two or more categories, the top less than twice the lowest"
+compare_big,{hi} at {x}× {lo} on {n},"The top is between twice and twenty times the lowest (past that a ratio says more about the lowest than the top)"
+top_of,{hi} tops {count} on {n},"Two or more dimensions together: the top combination, out of how many"
+single,{hi}: {n} at {v},One category
+trend_up,{n} up {pct}% since {first},"A trend that rose by 2% or more, first month to last"
+trend_down,{n} down {pct}% since {first},"A trend that fell by 2% or more, first month to last"
+trend_flat,{n} steady since {first},"A trend that moved less than 2%, first month to last"
+one,{n}: {v},A single number
+none,No result yet for {n},Nothing eligible with these filters

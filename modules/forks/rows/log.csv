@@ -318,3 +318,50 @@ at,by,item,attr,value
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/door-only,verdict,data
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:lock-enforcement/freeze-arrays,verdict,data
 2026-12-12T05:48:48Z,claude/adaptive-all-the-way,fork:glass-strength/subtle-74,verdict,data
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,ask,How do we split DERPYBase into a core and offerings for the README and project parts?
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,where,thread:reorganize-readme
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,stakes,reversible
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,status,open
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split/coordinator,label,"Tiny core plus five offerings (Studio, AI improvement, Portable, Connect, Playground); a part lives once and may sit in several"
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split/coordinator,depth,built
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split/coordinator,evidence,branch:claude/reorg-offerings
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/chatgpt-blind,label,ChatGPT's blind sketch (asked in team Discussions 2026-12-12)
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/chatgpt-blind,depth,named
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/gemini-blind,label,Gemini's blind sketch (asked in team Discussions 2026-12-12)
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/gemini-blind,depth,named
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split,chose,coordinator
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split,why,The only sketch in hand when the draft was built; Will's own outline maps onto it one to one
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split,status,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/coordinator,verdict,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/chatgpt-blind,revisit_if,When its sketch lands in Discussions: compare and fold in the best parts
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/gemini-blind,revisit_if,When its sketch lands in Discussions: compare and fold in the best parts
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,ask,Where does a part's offering membership live?
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,where,thread:reorganize-readme
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,stakes,reversible
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,status,open
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,label,"One rows table (pages/rows/members.csv) over one parts table, covering modules and non-module parts alike"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,depth,built
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,evidence,branch:claude/reorg-offerings
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/module-csv,label,An offering key in each modules/*/module.csv
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/module-csv,depth,sketched
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,chose,members-csv
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,why,"Kernel, Studio, starters and docs aren't modules, so module.csv alone would split membership over two places; one table keeps it once and the check makes every new module take a row"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,status,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,verdict,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/module-csv,revisit_if,"If every part, kernel and Studio included, gets a module.csv"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,ask,How do we draw the module map on the front page?
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,where,thread:reorganize-readme
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,stakes,reversible
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,status,open
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,label,"Animated SVG dot matrix drawn by pages/build.py from the rows, light and dark, reduced motion respected"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,depth,built
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,evidence,branch:claude/reorg-offerings
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/pil-gif,label,An animated GIF rendered from the same rows
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/pil-gif,depth,sketched
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/studio-recording,label,A Studio membership view recorded as a clip
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/studio-recording,depth,sketched
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,chose,svg-matrix
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,why,"Drawn straight from the rows in CI, crisp, about 10 KB, rebuilds with no browser; animates on GitHub"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,status,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,verdict,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/studio-recording,revisit_if,"When Studio can draw part-by-offering membership itself, re-record it there per the buildable-from-our-UX rule"

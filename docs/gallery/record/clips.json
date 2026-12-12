@@ -1520,7 +1520,8 @@
   ],
   "width": 900,
   "fps": 10,
-  "colours": 96
+  "colours": 96,
+  "query": "style=learner&adaptlevel=off"
  },
  "flows-journeys": {
   "page": "semantic-layer/ux/studio.html",
@@ -1577,7 +1578,8 @@
   ],
   "width": 900,
   "fps": 10,
-  "colours": 128
+  "colours": 128,
+  "query": "style=nightowl&adaptlevel=off"
  },
  "beast-window-web": {
   "page": "semantic-layer/ux/studio.html#hybrids",

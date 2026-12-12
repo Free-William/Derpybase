@@ -364,6 +364,7 @@ def check_no_stills(readme_text, keep=('derpy-tiger.png', 'always-has-been-meme.
     for src in re.findall(r'!\[[^\]]*\]\(([^)\s]+)\)|<img[^>]*\ssrc="([^"]+)"', readme_text):
         src = src[0] or src[1]
         if os.path.basename(src) in keep: continue
+        if src == 'pages/module-map.svg': continue  # animated SVG drawn from pages/rows (pages/build.py)
         if not src.endswith('.gif'): out.append(f'README shows a still image: {src}')
     return out
 

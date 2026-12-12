@@ -38,7 +38,7 @@ const STUDIO = path.resolve(__dirname, '..', '..', '..', 'semantic-layer', 'ux',
     const vis = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.display !== 'none' && r.bottom > 0 && r.top < innerHeight; };
     const txt = el => (el.getAttribute('aria-label') || el.textContent || el.value || el.placeholder || el.title || '').replace(/\s+/g, ' ').trim().slice(0, 70);
     const on = document.querySelector('#tabs button.on');
-    const controls = [...document.querySelectorAll('button, [role=button], input, select, textarea, [role=menuitem], [role=option], [role=tab], [role=checkbox], a[href], [contenteditable=true]')].filter(vis)
+    const controls = [...document.querySelectorAll('button, [role=button], input, select, textarea, [role=menuitem], [role=option], [role=tab], [role=checkbox], a[href], [data-cfk], [contenteditable=true]')].filter(vis)
       .map(el => ({tag: el.tagName.toLowerCase(), id: el.id || undefined, text: txt(el)})).filter(c => c.text || c.id).slice(0, 160);
     const tiles = [...document.querySelectorAll('#tiles > *')].filter(vis).map(t => (t.querySelector('h3, h4, .title, header') || t).textContent.replace(/\s+/g, ' ').trim().slice(0, 90));
     const live = [...document.querySelectorAll('[aria-live]')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).map(s => s.slice(0, 200));

@@ -1,0 +1,16 @@
+key,value
+id,desktop
+version,0.2.0
+kind,adapter
+title,"Desktop apps: DERPYBase Studio and Derpy Desktop"
+for,"Studio in its own window, and your own Derpy in the tray (Home, helpers, team folder, linked computers); one shell, each face made of rows"
+needs,"tauri (build only: Rust + the OS webview); users need nothing beyond the normal install"
+python,
+depends,installer
+core_contract,merge-5
+licence,Apache-2.0
+command,"python modules/desktop/gen.py"
+tests,"python modules/desktop/test_gen.py"
+status_design,proposed
+status_source,spike
+status_run,"built and opened on Linux (Xvfb) in the cloud; Windows/Mac builds not yet run"

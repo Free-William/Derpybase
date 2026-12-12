@@ -1786,25 +1786,41 @@ def voices_mod():
 
 
 def voices_reports(cfg):
-    """{box name: report} from every computer's mem:<writer>/voices row on the link."""
+    """{box name: report} from every computer's mem:<writer>/voices row on the link, with two clocks kept apart:
+    heard= the computer's latest beat (its last contact) and seen= when its Ollama report was written. A fresh beat
+    never makes an old Ollama observation look current (review of PR 189)."""
     S, V = sb(), voices_mod()
     out = {}
-    for eid, e in S.current(S.fold(S.FolderBus(cfg["link_path"]).entries())).items():
+    ents = S.current(S.fold(S.FolderBus(cfg["link_path"]).entries()))
+    for eid, e in ents.items():
         m = re.fullmatch(r"mem:box-([\w-]+)/voices", eid)
         if m and e.get("body"):
-            out[m.group(1)] = V.parse_report(e["body"])
+            out[m.group(1)] = r = V.parse_report(e["body"])
+            heard = ents.get("beat:box-" + m.group(1), {}).get("_since", {}).get("pulse")
+            seen = e.get("_since", {}).get("body")
+            if heard:
+                r["heard"] = heard
+            if seen:
+                r["seen"] = seen
     return out
 
 
-def voices_report(cfg, derpy_home, now=None, ram=None, installed=False):
-    """Tell the link how much memory this computer has and whether Ollama runs here, when it changes (or once
-    a day), so every computer agrees which one is strongest. A computer that has never had Ollama writes nothing,
-    so linking one adds no extra file. Returns the report."""
+def voices_report(cfg, derpy_home, now=None, ram=None, installed=False, state=None, paused=None):
+    """Tell the link how much memory this computer has and whether Ollama runs here (and its state: ready, starting
+    up, stopped, paused...), when it changes (or once a day), so every computer agrees which one is strongest. A
+    computer that has never had Ollama writes nothing, so linking one adds no extra file. A check inside a container
+    that can't see Ollama writes nothing either: its loopback isn't the host's, so it mustn't replace the host's
+    observation. `derpy voices off` reports paused. Returns the report."""
     S, V = sb(), voices_mod()
     t = now if now is not None else time.time()
     ram = V.memory_gb() if ram is None else ram
-    installed = V.ollama_models() if installed is False else installed
-    body = V.report_body(ram, installed)
+    if installed is False:
+        state, installed, _ = V.ollama_probe()
+    if paused if paused is not None else cfg.get("voices") == "off":
+        state = "paused"
+    body = V.report_body(ram, installed, state)
+    if installed is None and state != "paused" and V.in_container():
+        return V.parse_report(body)            # a container's refused loopback says nothing about the host
     p = Path(derpy_home) / "voices.json"
     st = json.loads(p.read_text("utf-8")) if p.exists() else {}
     if installed is None and not st.get("reported"):
@@ -1818,18 +1834,22 @@ def voices_report(cfg, derpy_home, now=None, ram=None, installed=False):
     return V.parse_report(body)
 
 
-def voices_where(cfg, derpy_home, now=None, ram=None, installed=False):
+def voices_where(cfg, derpy_home, now=None, ram=None, installed=False, state=None):
     """(host box name or None, this computer's report)."""
-    me = voices_report(cfg, derpy_home, now=now, ram=ram, installed=installed)
+    me = voices_report(cfg, derpy_home, now=now, ram=ram, installed=installed, state=state)
     reports = voices_reports(cfg)
     reports[cfg["link_name"]] = me
-    return voices_mod().host(reports, cfg.get("voices_box", "")), me
+    return voices_mod().host(reports, cfg.get("voices_box", ""), now=now), me
 
 
 def voices_tick(cfg, derpy_home, work, now=None, resting=False, launch=True):
     """Each check: report this computer, and if it's the voices' computer and there's something for them,
     start `derpy voices --run` in the background (one at a time). Off with `derpy voices off`."""
-    if cfg.get("voices") == "off":
+    if cfg.get("voices") == "off":             # the pause lives in config, so it holds across sign-in and restarts
+        try:
+            voices_report(cfg, derpy_home, now=now, paused=True)     # say so, so no one places the voices here
+        except OSError:
+            pass
         return "off"
     try:
         where, me = voices_where(cfg, derpy_home, now=now)
@@ -1839,6 +1859,9 @@ def voices_tick(cfg, derpy_home, work, now=None, resting=False, launch=True):
         return "they speak from %s" % where if where else "no computer with Ollama has reported yet"
     if resting:
         return "resting"
+    why = voices_mod().waiting(me, now)
+    if why:                                    # pinned here but not ready: nothing launched, nothing taken
+        return "waiting: %s" % why
     p = Path(derpy_home) / "voices.json"
     st = json.loads(p.read_text("utf-8")) if p.exists() else {}
     if st.get("pid") and _alive(st["pid"]):
@@ -1869,12 +1892,19 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
     t = now if now is not None else time.time()
     d = V.load()
     ram = V.memory_gb() if ram is None else ram
-    installed = V.ollama_models() if installed is False else installed
-    if installed is None:
-        log("voices: Ollama isn't running on this computer")
+    if cfg.get("voices") == "off":
+        log("voices: paused on purpose (derpy voices on resumes); nothing taken")
         return []
-    me = V.parse_report(V.report_body(ram, installed))
-    where = V.host(dict(voices_reports(cfg), **{cfg["link_name"]: me}), cfg.get("voices_box", ""))
+    state, detail = None, ""
+    if installed is False:
+        state, installed, detail = V.ollama_probe()
+    if not installed:                          # stopped, starting, or no models: nothing taken, nothing saved, so
+        state = state or ("no-models" if installed is not None else None)    # the same work is due once it answers
+        log("voices: Ollama is %s on this computer%s; the work waits for it"
+            % (V.STATES.get(state, "not running"), " (%s)" % detail if detail else ""))
+        return []
+    me = V.parse_report(V.report_body(ram, installed, state))
+    where = V.host(dict(voices_reports(cfg), **{cfg["link_name"]: me}), cfg.get("voices_box", ""), now=now)
     if where != cfg["link_name"]:            # 12-08: a 30 GB box ran every voice by hand while derpy was host
         log("voices: they speak from %s, not this computer; nothing to do here" % where)
         return []
@@ -1904,7 +1934,7 @@ def voices_run(cfg, derpy_home, work, now=None, ask=None, ram=None, installed=Fa
         """Only the voices' computer speaks, and only once per news: two computers can both think they're it for a
         few minutes while the shared drive syncs a new report (12-08: Barnaby spoke from beast and derpy)."""
         if voices_mod().host(dict(voices_reports(cfg), **{cfg["link_name"]: me}),
-                             cfg.get("voices_box", "")) != cfg["link_name"]:
+                             cfg.get("voices_box", ""), now=now) != cfg["link_name"]:
             return False
         if not job["msgs"]:
             return True

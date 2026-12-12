@@ -1,0 +1,4 @@
+key,value
+suite,python -m unittest -q test_rights
+skips_ok,1
+needs,"DERPY_TOMCHECK set to Microsoft's TOM check (tools/bi-check/tomcheck): the 1 skipped test checks the vendor loads our roles, not the rules mutated here"

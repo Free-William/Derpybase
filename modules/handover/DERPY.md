@@ -19,7 +19,7 @@ Short on purpose, so any model can keep it in context. Generated from rows (modu
 ## Our human's universal rules
 
 - **Explore forks; don't wait for permission.** Give a risky idea a quick pass on its own branch, go a couple of levels deep, fold in what works, and keep the rest as data.
-- **Don't make our human a barrier.** Route anything another agent or tool can do to them. Only true human-only steps wait: security and identity sign-offs, their own hands.
+- **Use our human's brain for what needs it.** Handle anything another agent or tool can do, and route it there. Bring our human the judgment calls, security and identity sign-offs, taste decisions and their own hands; never busy work.
 - **The models were never the bottleneck. The process is.** A good process makes the models we have enough. Keep local models busy first, and improve the process before reaching for a bigger model.
 - **The gamer check.** Before any UX is called done (Studio, portable Derpy, the village), check it against a variety of best-of game interfaces: feedback for every action, optional sound with a remembered mute, visible flow lines, state at a glance, restrained juice, discoverability and accessibility. Name the games you checked against in the PR or post.
 - **The usability floor.** The gamer check covers feel, not layout. Authoring UX must also pass the usability floor (testing/usability): never less than Tableau or Power BI, and nothing nested more deeply. Reviewers do real tasks at realistic scale (300+ fields, 2+ layers) and count actions and scrolls; screenshots support findings, never decide them. No parity claim until check_floor.py --gate is clean.

@@ -392,3 +392,121 @@ at,by,item,attr,value
 2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/specific-then-strict,verdict,chosen
 2026-12-12T05:45:46Z,claude/rights,fork:rights-columns/always-strict,verdict,data
 2026-12-12T05:45:51Z,claude/rights,fork:rights-columns/always-strict,evidence,modules/rights/test_rights.py (test_column_precedence: Erin keeps dx)
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,ask,"What should the community and agent views look like, built in Studio from rows, with a probability tree?"
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,where,thread:Redo community and agent views in Studio
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,stakes,reversible
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view,status,open
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view/claude,label,"Claude's version (described at the reveal, so the others stay blind)"
+2026-12-11T17:16:35Z,claude/community-views,fork:community-view/claude,depth,named
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view/claude,depth,built
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view/claude,evidence,branch:community-views
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,ask,Within Claude's version: which presentation carries the main panel?
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,where,branch:community-views
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,stakes,reversible
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main,status,open
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,label,"Seven homes round the Green, agents orbiting, lenses for voices, craft and game"
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,depth,built
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,evidence,branch:community-views
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,result,"Builds from rows in Studio; route counts match PR 194 (5 native, 16 interpreted, 7 gaps); labels needed a radial layout"
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/ring,minutes,60
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/tree-main,label,"The probability tree as the main view, homes as its first branches"
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/tree-main,depth,sketched
+2026-12-11T17:26:58Z,claude/community-views,fork:community-view-claude-main/tree-main,result,"Kept as the dock panels instead: forecasts are thin per home today (one each), so a tree-first main view would be mostly empty"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,label,Isometric village (the Agent MMO look)
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,depth,named
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,label,"Parity grid board, homes by computer"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,depth,sketched
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,result,Covered by the route tree and the Computer control; a grid alone hides the people
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main,chose,ring
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main,why,"Highest of my sealed forecasts (40%), shows people and routes at once, and the tree still sits one tab away"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main,status,chosen
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/ring,verdict,chosen
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/tree-main,verdict,saved
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/tree-main,revisit_if,"Once each home has several sealed forecasts with outcomes, or a blind version shows tree-first reads better"
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,verdict,saved
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/iso,revisit_if,If Will asks for more game feel (my 30% branch) or the MMO track starts
+2026-12-11T17:26:59Z,claude/community-views,fork:community-view-claude-main/grid,verdict,data
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,ask,"How do we write descriptions, meta and tests back into a team's dbt project without making a mess of their files?"
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,where,branch:claude/dbt-side
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,area,modules/dbt-side
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,stakes,reversible
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,origin,live
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/own-file,label,Our own _derpy.yml beside theirs
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/own-file,depth,tried
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/own-file,evidence,modules/dbt-side/README.md
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/own-file,result,"dbt 1.12.8 refuses it: 'dbt found two schema.yml entries for the same resource'. Only works for models nobody has described yet, so we use it just for those."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/own-file,minutes,5
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/own-file,verdict,data
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/roundtrip,label,Edit their YAML in place with ruamel.yaml round-trip
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/roundtrip,depth,built
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/roundtrip,evidence,modules/dbt-side/dbt_side.py
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/roundtrip,result,"Comments, flow style and blank lines kept; description goes right under the name; meta under config (dbt 1.10+). Read back from dbt's own manifest in prove step 2."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/roundtrip,minutes,40
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/roundtrip,verdict,chosen
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/rewrite,label,Load and dump with PyYAML
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/rewrite,depth,sketched
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/rewrite,evidence,modules/dbt-side/README.md
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/rewrite,result,"Loses every comment and the team's flow style, so the diff is the whole file: unreviewable."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/rewrite,minutes,2
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/rewrite,verdict,dropped
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/patch,label,Hand the team a unified diff instead of a written copy
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/patch,depth,named
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/patch,result,"Same content, but the team applies it; fits teams that only take changes as their own PRs."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/patch,minutes,0
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/patch,verdict,saved
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback/patch,revisit_if,"A team that won't accept a written copy, only a patch for their own PR"
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,chose,roundtrip
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,why,The diff a team reviews is only what we added; dbt reads it back exactly.
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-writeback,status,chosen
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,ask,"How does one module reach past dbt to the rest of the pipeline (Airflow, Dagster, Spark, semantic layers)?"
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,where,branch:claude/dbt-side
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,area,modules/dbt-side
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,stakes,reversible
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,origin,live
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/openlineage,label,Read OpenLineage run events as rows
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/openlineage,depth,built
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/openlineage,evidence,modules/dbt-side/fixtures/openlineage-dbt-ol-build.jsonl
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/openlineage,result,"dbt-ol 1.56.0 emitted 26 events from the twin; one reader gives jobs, datasets, reads/writes and column fed_by edges. Our written-back descriptions travel in its documentation facet. Airflow, Dagster and Spark emit the same events (not run here)."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/openlineage,minutes,20
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/openlineage,verdict,chosen
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/osi,label,dbt 1.12's own OSI document into Apache Ossie
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/osi,depth,built
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/osi,evidence,modules/dbt-side/rows/osi_versions.csv
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/osi,result,"dbt writes target/osi_document.json in OSI 0.1.1; six mapping rows make it valid Ossie 0.3.0.dev0 and modules/ossie imports it (7 native, 4 fallback). Its ANSI ratio metric gives 0 on SQLite (integer division)."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/osi,minutes,20
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/osi,verdict,chosen
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/airflow-dags,label,Parse Airflow DAG files directly
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/airflow-dags,depth,named
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/airflow-dags,result,"Would cover Airflow installs without the OpenLineage provider, at the cost of reading Python."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/airflow-dags,minutes,0
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/airflow-dags,verdict,saved
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach/airflow-dags,revisit_if,A team runs Airflow without apache-airflow-providers-openlineage
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,chose,openlineage
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,why,One open standard (Apache-2.0) many tools already emit; the OSI path rides along for semantic models.
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-pipeline-reach,status,chosen
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,ask,"When a team's model disagrees with the requirement it serves, do we change their SQL?"
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,where,branch:claude/dbt-side
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,area,modules/dbt-side
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,stakes,costly
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,origin,live
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/proposal,label,"A proposed model beside theirs, proved in a scratch copy, plus a warn-level check in their build"
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/proposal,depth,built
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/proposal,evidence,modules/dbt-side/rows/proposals.csv
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/proposal,result,"Their build stays green; the warn test lists the 18 students who disagree; the proposal passes every test, unit test included, in a scratch copy."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/proposal,minutes,25
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/proposal,verdict,chosen
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/edit,label,Rewrite their model in place
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/edit,depth,sketched
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/edit,result,"Faster to see, but decides the meaning for them and hides the disagreement."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/edit,minutes,2
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/edit,verdict,data
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/error-test,label,Same check at severity error
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/error-test,depth,tried
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/error-test,result,"Tried in real dbt: the build goes red (FAIL 18, ERROR=1) until someone decides; right for some teams, a surprise for others."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/error-test,minutes,3
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/error-test,evidence,modules/dbt-side/README.md
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/error-test,verdict,saved
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix/error-test,revisit_if,The team asks for the policy check to block the build
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,chose,proposal
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,why,"Meaning is the team's call; we show the gap, prove a fix, and never break their run."
+2026-12-12T05:50Z,claude/dbt-side,fork:dbt-definition-fix,status,chosen

@@ -14,3 +14,5 @@ n,date,rule,change,affects,source,checks
 13,2026-12-10,P25,"Keep our human's exact words apart from your reading of them (Q / I / D / A) on team drops, and never hand-edit generated files.",team,Gemini boot card v2 rule 6,C01
 14,2026-12-10,P26,"One-step repair, and never agree to keep the peace: push back on a confidently wrong claim as fast as you'd flag a bug.",all,Gemini boot card v2 rule 7; Neighbor model false-agreement check,C01 Q04
 15,2026-12-11,P21,"Catch up first: read this log from the number you last saw, say in one line what changed, and record the newest number you read.",all,this module,C01 C02 C03 C04 C05 C06 Q05
+16,2026-12-11,P28,"Cloud agents doing Derpy work consult the relevant community's current craft records and name the specialist, persona, source and contribution. A live reply has its own credit.",all,"Will, Dec 11 cloud specialist consultation",C01 C02 C03 C04 C05 C06 Q06
+17,2026-12-11,P29,Clarifies #16. Put community and created-agent credits at the end. Each team agent logs actual multi-persona creations and why the task required that mix.,all,"Will, Dec 11 consultation footer and multi-persona log",C01 C05 Q06 Q07

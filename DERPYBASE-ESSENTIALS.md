@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-08T16:51Z from commit `194eb341` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T05:05Z from commit `85ca698d` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 7c4372fcb6e67a8265aca416573bb9a5c1f600b4de8671f53f9659d30434de39  AGENTS.md
-23526c8535a5e97ae680c4763372616a416430b02272f922ff375abad7eb947d  README.md
+1e338b98c3b79d1cb61857bdfbde680ca6f33ba756d65327f748937277743670  README.md
 44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 b0470611ffc95d0018b80fa8d1c6ce9d11c31b187d7be8bfd80fbd6613d3d738  STATUS.md
@@ -192,7 +192,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/modules.md#many-worlds-built-from-a-sentence"><img src="docs/gallery/thumbs/build-many-worlds.gif" width="128" height="80" alt="Many worlds, built from a sentence" title="Many worlds, built from a sentence"></a>
 <a href="docs/gallery/modules.md#a-service-desk-built-in-front-of-you"><img src="docs/gallery/thumbs/row-app-service-desk.gif" width="128" height="80" alt="A service desk, built in front of you" title="A service desk, built in front of you"></a>
 <a href="docs/gallery/modules.md#the-dossier-builder"><img src="docs/gallery/thumbs/dossier.gif" width="128" height="80" alt="The dossier builder" title="The dossier builder"></a>
-<a href="docs/gallery/modules.md#when-each-country-crossed-the-line"><img src="docs/gallery/thumbs/library-world.gif" width="128" height="80" alt="When each country crossed the line (in review, PR 148)" title="When each country crossed the line (in review, PR 148)"></a>
+<a href="docs/gallery/modules.md#when-each-country-crossed-the-line"><img src="docs/gallery/thumbs/library-world.gif" width="128" height="80" alt="When each country crossed the line" title="When each country crossed the line"></a>
 <a href="docs/gallery/modules.md#derpy-home-install-open-load-a-file"><img src="docs/gallery/thumbs/derpy-home.gif" width="128" height="80" alt="Derpy Home: install, open, load a file" title="Derpy Home: install, open, load a file"></a>
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="128" height="80" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
@@ -372,6 +372,7 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |
+| Use your own AI with it | [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a model on your own computer, or a cloud model with your own key, right in Studio's ask box | 5 min |
 | Use the AI workflow on everyday work | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): no DERPYBase needed, and where "process, not models" is truest | 5 min |
 | Test an AI data agent | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed) | 15 min |
 | See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |

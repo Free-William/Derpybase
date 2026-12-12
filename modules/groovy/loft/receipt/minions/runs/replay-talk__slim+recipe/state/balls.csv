@@ -1,0 +1,9 @@
+look,title,layout,lane_by,color_by,shape_by,size_by,y_by,trail,order,about
+stream,One stream,stream,none,channel,none,velocity,pitch,gate,1,Every note is a ball in one stream. Colour is the channel; height is the pitch with the drums along the bottom; size is how hard it is hit
+lanes,Bouncing lanes,stream,channel,channel,none,velocity,lane,gate,2,A lane per channel. Balls hop along their lane and land on the line on the beat. The tail is how long the note is held
+shapes,Shapes,stream,kind,pitch,channel,velocity,pitch,none,3,Shape is the channel and colour is the note name so the same note is the same colour whoever plays it. Lanes are drums bass chords and lead
+river,Pitch river,stream,group,velocity,kind,gate,pitch,comet,4,A lane per mixer group. Size is how long the note lasts and colour is how hard it is hit from cool to hot
+orbit,Orbit,orbit,channel,channel,none,velocity,lane,gate,5,One lap is one bar and each channel has its own ring. The hand sweeps round and each ball rings as it passes
+plinko,Through the mixer,fall,none,channel,none,velocity,lane,none,6,Each note drops from its channel through the mixer's routes to the master. A smaller ball takes each send
+clock,Note clock,clock,none,channel,none,velocity,lane,comet,7,The twelve notes round a clock face. A sounding note lights its hour and the shape between them is the chord. The drums pulse in the middle
+bubbles,Loudness bubbles,bubbles,none,channel,none,none,lane,none,8,One bubble per mixer strip and as big as that strip is loud right now. With sound on it is the live meter

@@ -1,0 +1,20 @@
+key,command,label
+mod+k,palette,Open the command palette
+/,search,Search
+c,new,New item
+1,view:inbox,Needs you
+2,view:board,Board
+3,view:list,List
+4,view:tree,Tree
+5,view:timeline,Timeline
+j,next,Next item
+k,prev,Previous item
+enter,open,Open the item
+escape,close,Close
+x,select,Select the item
+s,status,Change status (radial menu)
+p,pin,Pin the item to your tracker
+mod+z,undo,Undo
+m,sound,Sound on or off
+t,theme,Light or dark
+?,help,Show the keys

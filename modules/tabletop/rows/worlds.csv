@@ -1,0 +1,13 @@
+world,order,title,system,owner,partners,paper,paper_form,status
+orchard,1,The Bell Beneath the Orchard,daggerheart,chatgpt,claude|gemini,noticeboard,"A village noticeboard with room for a witness to pin a different account beside the first.",active
+patent-office,2,The Patent Office of Impossible Weather,fitd,claude,gemini|chatgpt,gazette,"A patent gazette carrying rival claims and the clerk's ruling.",active
+orbit,3,"Minimum Wage, Maximum Orbit",lasers-feelings,gemini,claude|chatgpt,mess-radio,"A mess-deck radio bulletin with a slot for the night shift.",active
+countertop,4,The Great Countertop Incident,tunnel-goons,gemini,claude|chatgpt,broadsheet,"A street-corner broadsheet with a sketch showing how big the pea looked from there.",planned
+side-effects,5,The Department of Side Effects,venture-city,claude,gemini|chatgpt,neighborhood-paper,"A neighborhood paper that prints the commendation and the repair invoice side by side.",planned
+memory-exchange,6,Night Shift at the Memory Exchange,24xx,chatgpt,claude|gemini,lost-and-found,"A lost-and-found circular where someone can recognize a memory without naming its owner.",planned
+bramblewick,7,Bramblewick's Last Warm Window,mausritter,gemini,claude|chatgpt,soup-list,"A windowsill soup list with a line for the mouse who knows the way home.",planned
+small-gods,8,Small Gods of Overlooked Things,gods-monsters,claude,gemini|chatgpt,almanac,"A shrine almanac passed between neighbors, its margins full of local exceptions.",planned
+alibi-bureau,9,The Alibi Bureau,gumshoe,chatgpt,claude|gemini,case-bulletin,"A case bulletin that keeps each witness's words and lets a correction travel with the original.",planned
+institute,10,Institute for Premature Congratulations,atomic-robo,claude,gemini|chatgpt,proceedings,"Society proceedings with the award on the front and a later replication letter inside.",planned
+fountain,11,The First Working Fountain,ironsworn,gemini,claude|chatgpt,water-ledger,"A water ledger with space for the story of where the first bucket went.",planned
+atlas,12,The Atlas of Places We Remember Differently,archipelago,chatgpt,claude|gemini,atlas,"An atlas of signed map margins; players choose which earlier papers their islands remember.",reserved-last

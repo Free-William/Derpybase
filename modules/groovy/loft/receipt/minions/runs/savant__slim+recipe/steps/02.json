@@ -1,0 +1,393 @@
+{
+ "n": 2,
+ "title": "Too much too soon",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "clips": 33,
+  "params": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c1",
+     "track": "kick",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c2",
+     "track": "kick",
+     "pattern": "groove",
+     "bar": "9",
+     "bars": "20",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c3",
+     "track": "kick",
+     "pattern": "groove",
+     "bar": "37",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c4",
+     "track": "kick",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c5",
+     "track": "kick",
+     "pattern": "groove",
+     "bar": "53",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c6",
+     "track": "kick",
+     "pattern": "intro",
+     "bar": "57",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c7",
+     "track": "hat",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c8",
+     "track": "hat",
+     "pattern": "groove",
+     "bar": "9",
+     "bars": "20",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c9",
+     "track": "hat",
+     "pattern": "intro",
+     "bar": "33",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c10",
+     "track": "hat",
+     "pattern": "groove",
+     "bar": "37",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c11",
+     "track": "hat",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c12",
+     "track": "hat",
+     "pattern": "groove",
+     "bar": "53",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c13",
+     "track": "hat",
+     "pattern": "intro",
+     "bar": "57",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c14",
+     "track": "ohat",
+     "pattern": "intro",
+     "bar": "1",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c15",
+     "track": "ohat",
+     "pattern": "groove",
+     "bar": "9",
+     "bars": "20",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c16",
+     "track": "ohat",
+     "pattern": "groove",
+     "bar": "37",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c17",
+     "track": "ohat",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c18",
+     "track": "ohat",
+     "pattern": "groove",
+     "bar": "53",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c19",
+     "track": "clap",
+     "pattern": "groove",
+     "bar": "13",
+     "bars": "16",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c20",
+     "track": "clap",
+     "pattern": "groove",
+     "bar": "37",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c21",
+     "track": "clap",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c22",
+     "track": "snare",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c23",
+     "track": "bass",
+     "pattern": "groove",
+     "bar": "9",
+     "bars": "20",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c24",
+     "track": "bass",
+     "pattern": "groove",
+     "bar": "37",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c25",
+     "track": "bass",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c26",
+     "track": "bass",
+     "pattern": "groove",
+     "bar": "53",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c27",
+     "track": "chords",
+     "pattern": "groove",
+     "bar": "17",
+     "bars": "12",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c28",
+     "track": "chords",
+     "pattern": "break",
+     "bar": "29",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c29",
+     "track": "chords",
+     "pattern": "groove",
+     "bar": "37",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c30",
+     "track": "chords",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c31",
+     "track": "chords",
+     "pattern": "groove",
+     "bar": "53",
+     "bars": "4",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c32",
+     "track": "lead",
+     "pattern": "break",
+     "bar": "37",
+     "bars": "8",
+     "mute": "0"
+    }
+   },
+   {
+    "table": "clips",
+    "row": {
+     "clip": "c33",
+     "track": "lead",
+     "pattern": "lift",
+     "bar": "45",
+     "bars": "8",
+     "mute": "0"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "bars"
+    },
+    "to": {
+     "value": "60"
+    }
+   }
+  ],
+  "remove": []
+ }
+}

@@ -1,0 +1,7 @@
+name,label,table,expr,unit,meaning
+tracks,Tracks,fact_track,count(track),tracks,Every track and kit that passed the creator rules
+playlist_minutes,Playlist minutes,fact_track,sum(length_s) / 60,minutes,Total length of songs with a recorded length
+creators,Creators,dim_creator,count(creator),creators,"Every creator we looked at, featured or not"
+featured_creators,Featured creators,dim_creator,sum(list != 'ask'),creators,"Creators on the loved, lift-up or welcome lists (or public domain)"
+average_love,Average love,dim_creator,avg(love),score,Mean love score of creators with a love signal counted
+counted_values,Counted values,fact_observation,count(observation),counts,Sourced counts behind the love and reach scores

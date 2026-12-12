@@ -1,0 +1,442 @@
+{
+ "n": 6,
+ "title": "An electric piano",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "channels": 1,
+  "instruments": 1,
+  "panels": 1,
+  "params": 31,
+  "partials": 6,
+  "routes": 1,
+  "samples": 1,
+  "strips": 1,
+  "tracks": 1,
+  "zones": 1
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "channels",
+    "row": {
+     "channel": "keys",
+     "name": "Electric piano",
+     "kind": "chords",
+     "sound": "",
+     "color": "#b0702a",
+     "poly": "1",
+     "root": "A3",
+     "low": "C2",
+     "high": "C6",
+     "order": "10",
+     "swing": "1"
+    }
+   },
+   {
+    "table": "instruments",
+    "row": {
+     "instrument": "epiano",
+     "name": "Electric piano",
+     "kind": "sampler",
+     "channel": "keys"
+    }
+   },
+   {
+    "table": "samples",
+    "row": {
+     "sample": "ep_tine",
+     "name": "Electric piano tine",
+     "seconds": "4",
+     "root": "A3",
+     "about": "A warm round note with a bell-like ping on top that fades fast, like a struck metal tine"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "ep_tine",
+     "partial": "p1",
+     "kind": "sine",
+     "ratio": "1",
+     "amp": "1",
+     "decay": "3.5",
+     "attack": "0.002"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "ep_tine",
+     "partial": "p2",
+     "kind": "sine",
+     "ratio": "2",
+     "amp": "0.3",
+     "decay": "1.6",
+     "attack": "0.002"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "ep_tine",
+     "partial": "p3",
+     "kind": "sine",
+     "ratio": "3",
+     "amp": "0.1",
+     "decay": "0.8",
+     "attack": "0.002"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "ep_tine",
+     "partial": "p4",
+     "kind": "sine",
+     "ratio": "7",
+     "amp": "0.16",
+     "decay": "0.3",
+     "attack": "0.001"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "ep_tine",
+     "partial": "p5",
+     "kind": "sine",
+     "ratio": "14",
+     "amp": "0.07",
+     "decay": "0.08",
+     "attack": "0.0005"
+    }
+   },
+   {
+    "table": "partials",
+    "row": {
+     "sample": "ep_tine",
+     "partial": "p6",
+     "kind": "noise",
+     "ratio": "8",
+     "amp": "0.03",
+     "decay": "0.02",
+     "attack": "0.0005"
+    }
+   },
+   {
+    "table": "zones",
+    "row": {
+     "instrument": "epiano",
+     "zone": "all",
+     "sample": "ep_tine",
+     "low": "C2",
+     "high": "C6",
+     "start": "0",
+     "end": "1",
+     "gain": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "transpose",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "tune",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "p_a",
+     "value": "0.001"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "p_d",
+     "value": "0.1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "p_s",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "p_r",
+     "value": "0.1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "p_env",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "p_lfo",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_type",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "cutoff",
+     "value": "3500"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "res",
+     "value": "0.7"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_a",
+     "value": "0.001"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_d",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_s",
+     "value": "0.4"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_r",
+     "value": "0.6"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_env",
+     "value": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_vel",
+     "value": "0.5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_lfo",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "f_key",
+     "value": "0.5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "drive",
+     "value": "0.1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "gain",
+     "value": "0.8"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "a_a",
+     "value": "0.002"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "a_d",
+     "value": "2.5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "a_s",
+     "value": "0.3"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "a_r",
+     "value": "0.5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "a_vel",
+     "value": "0.7"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "a_lfo",
+     "value": "0.15"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "l_wave",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "l_rate",
+     "value": "4.5"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "l_delay",
+     "value": "0"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "epiano",
+     "param": "voices",
+     "value": "8"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "keys",
+     "group": "master",
+     "height": "1",
+     "order": "10"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "keys",
+     "name": "Electric piano",
+     "kind": "channel",
+     "color": "#b0702a",
+     "order": "12",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "keys",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "panels",
+    "row": {
+     "panel": "instrument",
+     "title": "Instrument",
+     "area": "main",
+     "order": "3",
+     "key": "i",
+     "tables": "instruments|zones|samples|partials|params",
+     "about": "Shape an instrument's sound: its recipe of partials, its key zones and its dials"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

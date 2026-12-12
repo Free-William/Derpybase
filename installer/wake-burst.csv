@@ -1,0 +1,2 @@
+signal,extra_wakes_per_hour,why
+duty_offer,2,"An agent at its hourly cap may still wake twice more in the hour for a Majordomo duty offer addressed to it: recovery can't wait an hour, and two keeps a runaway loop bounded. Every wake held by the cap is logged as a skip (wake-log.csv)."

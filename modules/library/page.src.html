@@ -54,6 +54,27 @@ main{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;paddi
 @keyframes arrive{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
 .focuscard dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13px}.focuscard dt{color:var(--ink2)}
 .rows{grid-column:1/-1}
+.makers{grid-column:1/-1}
+.makers .lede{margin:0 0 10px;color:var(--ink2);max-width:80ch}
+.makers h3{font-size:15px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.makers h3 .chip{font-weight:500}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mk{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s,box-shadow .18s}
+.mk:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:var(--shadow)}
+.mk.lift{border-color:color-mix(in srgb,var(--s4) 55%,var(--line))}
+.mk-thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;display:grid;place-items:center;font:800 24px/1 system-ui,sans-serif;color:var(--ink);overflow:hidden}
+.mk b{font-size:15px;display:block}.mk .meta{font-size:12px;color:var(--ink2)}
+.mk .why{font-size:12px;margin:4px 0}.mk .why a{color:var(--ink)}
+.mk .acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mk .acts a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:2px 9px;transition:border-color .15s,background .15s}
+.mk .acts a:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.mk .acts a.support{border-color:color-mix(in srgb,var(--s5) 60%,transparent)}
+.mk .credit{font-size:11px;color:var(--ink2);margin-top:5px;font-style:italic}
+.mk-check{font-size:11px;color:var(--s6);margin-top:4px}.mk-note{margin-top:5px;font-size:11px}
+.pl{margin:10px 0}.pl ol{margin:6px 0 0;padding-left:22px;columns:2 320px;column-gap:24px}.pl li{break-inside:avoid;margin:0 0 8px}.pl .credit{font-size:11.5px;color:var(--ink2);font-style:italic}
+.mk-ask{font-size:12px;color:var(--ink2);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.mk-ask div{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.mk,.mk:hover{transition:none;transform:none}}
 .rows table{border-collapse:collapse;width:100%;font-size:12px}.rows th,.rows td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .rows th{color:var(--ink2);font-weight:600;position:sticky;top:0;background:var(--surface)}
 .rows .scroll{max-height:320px;overflow:auto}
@@ -103,6 +124,11 @@ a{color:var(--accent)}
     <div class="card"><h2>Links to the taxonomy</h2><div id="decide"></div><div id="links"></div></div>
     <div class="card focuscard"><h2>Focus</h2><div id="focus"><p class="note">Rest on or press any branch.</p></div></div>
     <div class="card"><h2>In Studio</h2><div id="studio"></div></div>
+  </section>
+  <section class="card makers" id="makers" aria-labelledby="mk-h">
+    <h2 id="mk-h">The people who make the art</h2>
+    <p class="lede">For music, art and games the library looks for what people love and share most, and also does a lift-up pass for creators who are less known but loved by the people who find them. A creator is featured only if they welcome it, in their own words or through the open licence they chose, haven't asked to be kept out of AI projects, and pass a quick Mister Rogers check: nothing that demeans people. Every count links to the page it came from.</p>
+    <div id="mk"></div>
   </section>
   <section class="card rows">
     <h2>The rows behind this</h2>
@@ -203,13 +229,47 @@ $('#studio').innerHTML = `<p class="note">Studio reads the same rows: a column o
   + L.views.map(v => `<div class="sigrow"><span class="chip live">taxon ≥ 1</span>→<b>${esc(v.title)}</b></div>`).join('')
   + `<p class="note">Nothing moves without its reason, and you can send any of them away.</p>`;
 
+// ---- creators: loved and shared, the lift-up pass, and who we ask first
+(function(){
+  const C = L.creators; if (!C) return;
+  const big = v => v >= 1e9 ? (v / 1e9).toFixed(1).replace(/\.0$/, '') + ' billion' : v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, '') + ' million' : v >= 1e4 ? Math.round(v / 1e3) + 'k' : Math.round(v).toLocaleString();
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+  const short = u => { try { const x = new URL(u), p = x.pathname.replace(/\/$/, ''); const t = x.hostname.replace(/^www\./, '') + (p ? p.slice(p.lastIndexOf('/')) : ''); return t.length > 30 ? t.slice(0, 29) + '…' : t; } catch (e) { return u; } };
+  const cite = t => String(t).split(/(https:\/\/[^\s:]+(?::\d+)?[^\s]*?)(?=:\s|\s|$)/).map((x, i) => i % 2 ? `<a href="${esc(x)}" target="_blank" rel="noopener">${esc(host(x))}</a>` : esc(x)).join('');
+  const mono = c => { let h = 0; for (const ch of c.creator) h = (h * 31 + ch.charCodeAt(0)) % 7; return `<div class="mk-thumb" style="background:color-mix(in srgb,var(--s${h + 1}) 26%,var(--surface));box-shadow:inset 0 0 0 2px var(--s${h + 1})" aria-hidden="true">${esc((c.name.match(/[A-Za-z0-9]/) || ['?'])[0].toUpperCase())}</div>`; };
+  const thumb = c => c.thumbnail ? `<img class="mk-thumb" src="${esc(c.thumbnail)}" alt="" title="${esc(c.thumbnail_from)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.mono" data-mono="${esc(mono(c))}">` : mono(c);
+  const why = c => c.evidence.slice().sort((a, b) => (b.kind === 'reach') - (a.kind === 'reach') || b.value - a.value).slice(0, 2)
+    .map(e => `<a href="${esc(e.source)}" target="_blank" rel="noopener">${big(e.value)} ${esc(e.unit)}</a> on ${esc(host(e.source))}${e.note ? ` <span class="meta">(${esc(e.note)})</span>` : ''}`).join(' · ');
+  const card = c => `<article class="mk ${esc(c.pass)}" data-creator="${esc(c.creator)}">${thumb(c)}<div><b>${esc(c.name)}</b><span class="meta">${esc(c.kind)} · ${esc(c.licence)}${c.size === 'solo' ? ' · solo creator' : ''}</span>
+    <div class="why">${why(c) || '<span class="meta">counts not gathered yet</span>'}</div>
+    <div class="acts"><a href="${esc(c.homepage)}" target="_blank" rel="noopener">Visit ${esc(host(c.homepage))}</a>${c.links.split('|').filter(Boolean).filter(u => u !== c.homepage && u !== c.support).slice(0, 2).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(short(u))}</a>`).join('')}${c.support ? `<a class="support" href="${esc(c.support)}" target="_blank" rel="noopener">♥ Support them</a>` : ''}</div>
+    <div class="credit">Credit: ${esc(c.credit_line)}</div>
+    ${c.check && c.check.result === 'clear' ? `<div class="mk-check" title="Searched: ${esc(c.check.searched)}. ${esc(c.check.finding)}">✓ Mister Rogers check, ${esc(c.check.checked_at)}</div>` : ''}</div></article>`;
+  const SETS = {playlist: 'The playlist', kit: 'Drum kits for Groovy', bach: 'Bach chorales (public domain)'};
+  const mmss = t => t.length || '';
+  function playlist(T){
+    if (!T.length) return '';
+    const by = {}; T.forEach(t => (by[t.set] = by[t.set] || []).push(t));
+    return `<h3>Playlist and sample kits <span class="chip ok">${T.length}</span><span class="meta" style="font-weight:400">only from creators featured above; each links to where it lives</span></h3>` +
+      Object.keys(by).map(k => `<div class="pl" data-set="${esc(k)}"><b>${esc(SETS[k] || k)}</b><ol>${by[k].map(t => `<li data-track="${esc(t.track)}"><a href="${esc(t.page.startsWith('dataset:') ? '#' : t.page)}" ${t.page.startsWith('dataset:') ? '' : 'target="_blank" rel="noopener"'}>${esc(t.title)}</a> <span class="meta">${esc([t.genre, t.mood, mmss(t)].filter(Boolean).join(' · '))}</span><div class="credit">${esc(t.credit)}${t.support ? ` <a class="pl-support" href="${esc(t.support)}" target="_blank" rel="noopener" title="Support them">♥</a>` : ''}</div></li>`).join('')}</ol></div>`).join('');
+  }
+  $('#mk').innerHTML =
+    `<h3>Loved and shared <span class="chip ok">${C.loved.length}</span></h3><div class="mk-grid">${C.loved.map(card).join('')}</div>` +
+    `<h3>Lift-up pass <span class="chip live">${C.lift.length}</span><span class="meta" style="font-weight:400">less reach, a lot of love from the people who find them</span></h3><div class="mk-grid">${C.lift.map(card).join('')}</div>` +
+    ((C.welcome || []).length ? `<h3>Welcome, love not counted yet <span class="chip">${C.welcome.length}</span><span class="meta" style="font-weight:400">they said yes; we haven't found a count of how much people love it</span></h3><div class="mk-grid">${C.welcome.map(card).join('')}</div>` : '') +
+    playlist(C.tracks || []) +
+    (C.ask.length ? `<div class="mk-ask"><b>Not featured: we ask first</b>${C.ask.map(c => `<div data-ask="${esc(c.creator)}"><b>${esc(c.name)}</b>: ${cite(c.why_not)}${c.contact ? ` <span class="meta">(ask: ${esc(c.contact)})</span>` : ''}</div>`).join('')}</div>` : '');
+})();
+
 // ---- rows behind it
 let rowTab = 'lineage';
-const TABS = {lineage: 'Lineage rows (this view)', links: 'Links', decisions: 'Your decisions', datasets: 'datasets.csv', columns: 'columns.csv', rules: 'link_rules.csv', receipts: 'Fetch receipts'};
+const TABS = {lineage: 'Lineage rows (this view)', links: 'Links', decisions: 'Your decisions', datasets: 'datasets.csv', columns: 'columns.csv', rules: 'link_rules.csv', receipts: 'Fetch receipts', creators: 'creators.csv', tracks: 'tracks.csv'};
 function tableOf(){
   return {lineage: () => tree.rows(), links: () => L.links.map(l => Object.assign({}, l, {reason: l.reason.slice(0, 140)})), decisions: () => you,
     datasets: () => L.library.map(d => ({dataset: d.dataset, licence: d.licence, status: d.status, found_by: d.found_by, sha256: d.sha256, url: d.url})),
-    columns: () => L.columns, rules: () => L.rules, receipts: () => L.receipts}[rowTab]();
+    columns: () => L.columns, rules: () => L.rules, receipts: () => L.receipts,
+    tracks: () => (L.creators.tracks || []).map(t => ({track: t.track, creator: t.creator, title: t.title, kind: t.kind, set: t.set, genre: t.genre, mood: t.mood, length: t.length, licence: t.licence, page: t.page})),
+    creators: () => [...L.creators.loved, ...L.creators.lift, ...(L.creators.welcome || []), ...L.creators.ask].map(c => ({creator: c.creator, name: c.name, pass: c.pass || 'ask first', love: c.love == null ? '' : c.love.toFixed(2), reach: c.reach == null ? '' : c.reach, welcome: c.welcome, ai_ok: c.ai_ok, licence: c.licence, homepage: c.homepage}))}[rowTab]();
 }
 function rowTable(){
   $('#rowtabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<button class="btn" data-rows="${k}" aria-pressed="${k === rowTab}">${esc(t)}</button>`).join('') + `<button class="btn" data-dl="${rowTab}">⤓ CSV</button><button class="btn" data-copy="1">Copy CSV</button>`;

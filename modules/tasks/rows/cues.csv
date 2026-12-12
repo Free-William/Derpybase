@@ -1,0 +1,19 @@
+event,voice,i,caption
+claim,blip,2,claimed
+start,tap,,started
+block,bonk,,blocked
+done,ping,4,done
+check,ping,6,checked by someone else
+sendback,unsnap,,sent back
+drop,close,,dropped
+reopen,open,,reopened
+release,unsnap,,claim let go
+held,refuse,,held by the gate
+answer,snap,,answered
+new,mark,3,new item
+undo,unsnap,,undone
+open,open,,opened
+close,close,,closed
+view,tab,,view changed
+step,tick,,step ticked
+inboxzero,woo,,inbox zero

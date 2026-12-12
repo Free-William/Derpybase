@@ -11,3 +11,4 @@ R1,installer,dossier,Derpy Home's dossier tile and its home.html,F7: tiles read 
 R1,io-basics,bi-blend,io_core.py adds bi-blend's folder to the path to reach dbconnect.py,F5: dbconnect moves to modules/connect/ and io_core stops reaching for it
 R2,switchboard,data-io,"Not a dependency: demo-night/app.html embeds the team's store, and one holding row's link value is the text modules/data-io/connectors.csv",After launch: the checker skips paths inside embedded JSON data
 R6,switchboard,data-io,"Same false edge as the R2 row: a link value inside embedded store rows, not code that loads data-io",After launch: the checker skips paths inside embedded JSON data
+R1,installer,switchboard,"derpy connect (installer/connect.py) links computers with switchboard.py's folder bus, fold and tick","F7: switchboard declares connect as its own commands in its manifest, or the bus (FolderBus, fold, publish, tick) moves into the core"

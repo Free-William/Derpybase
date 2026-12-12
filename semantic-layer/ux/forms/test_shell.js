@@ -3,7 +3,7 @@
 //
 // Checks for the shell forms (forms/shell.js, forms/shell.css): Build as desk, stage, ledger, guide and cockpit.
 //  - each form puts its name on <body>, and the chart is on screen at the size the form promises:
-//    stage's chart is taller than desk's; at rest the Data panel is a rail of names and the sentence one line, both live,
+//    stage's chart is taller than desk's; at rest the Data panel is a rail of names and the sentence two lines, both live,
 //    and each opens to full size from a tab on its edge;
 //    ledger shows the table of numbers, filled, beside the chart while the chart type is bars;
 //    guide shows four numbered steps down the side with their texts from rows, the next one to do marked;
@@ -77,7 +77,7 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
     if (form === 'stage'){
       const open1 = k => p.evaluate(k => document.body.classList.contains('shl-' + k), k);
       const rail = await p.evaluate(() => parseFloat(FORMS.token('shell', 'rail', '232')));
-      check('stage: the chart is taller than desk\'s (at least 1.25 times) and wider', vb.h >= deskBox.vizbox.h * 1.25 && vb.w > deskBox.vizbox.w + 60, {stage: vb, desk: deskBox.vizbox});
+      check('stage: the chart is taller than desk\'s (at least 1.15 times) and wider', vb.h >= deskBox.vizbox.h * 1.15 && vb.w > deskBox.vizbox.w + 60, {stage: vb, desk: deskBox.vizbox});
       check('stage: the picture itself is drawn bigger than on desk, not only its box', (await box(p, '#vizbox .vchart')).h > 300, await box(p, '#vizbox .vchart'));
       check('stage: a tab on the left edge and one on the top edge are always there and say what they hold', await shown(p, '#shl-h-data') && await shown(p, '#shl-h-top') && await p.evaluate(() => { const d = document.getElementById('shl-h-data'), t = document.getElementById('shl-h-top'), dr = d.getBoundingClientRect(), tr = t.getBoundingClientRect(), m = document.querySelector('.main').getBoundingClientRect(); return dr.left <= m.left + parseFloat(FORMS.token('shell', 'rail', '232')) + 1 && tr.top <= m.top + 1 && /Data/.test(d.textContent) && /Sentence/.test(t.textContent) && /Data panel/.test(d.getAttribute('aria-label')) && d.tagName === 'BUTTON' && t.tagName === 'BUTTON' && d.getAttribute('aria-expanded') === 'false'; }));
       check('stage: the top tab also reads the sentence as it stands', await p.evaluate(() => document.querySelector('#shl-h-top .shl-s').textContent === chartTitle() && chartTitle().length > 8));
@@ -86,7 +86,7 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
       const L0 = await box(p, '.pane.left'), T0 = await box(p, '#tree'), S0 = await box(p, '#buildpane>.shelves');
       check('stage at rest: the Data panel is on screen as a rail of the width its row gives', await shown(p, '.pane.left') && await shown(p, '#tree') && Math.abs(L0.w - rail) <= 1 && L0.x === 0, {L0, rail});
       check('stage at rest: the field list keeps at least 70% of the window height', T0.h / 900 >= .7 || (Math.min(T0.b, 900) - T0.y) / 900 >= .7, T0);
-      check('stage at rest: the sentence is on screen as one line above the chart, with the toolbar and the chart types', await shown(p, '#buildpane>.shelves') && await shown(p, '#buildpane>.bar') && await shown(p, '#vizbar') && S0.h <= 48 && S0.b <= vb.y + 1, {S0, vb});
+      check('stage at rest: the sentence is on screen as two lines above the chart, with the toolbar and the chart types', await shown(p, '#buildpane>.shelves') && await shown(p, '#buildpane>.bar') && await shown(p, '#vizbar') && S0.h <= 84 && S0.b <= vb.y + 1, {S0, vb});
       check('stage at rest: every drop zone is inside that line (none runs down behind the chart)', await p.evaluate(() => { const v = document.getElementById('vizbox').getBoundingClientRect(); return ['sh-vals', 'sh-rows', 'sh-filters', 'snapas', 'snapplate'].every(id => { const e = document.getElementById(id); if (!e || !e.getClientRects().length) return true; return e.getBoundingClientRect().bottom <= v.top + 1; }); }));
       const far = await p.evaluate(() => { const c = [...document.querySelectorAll('#sh-vals .chip')].pop(); if (!c) return null; const sc = document.getElementById('sh-vals'); sc.scrollLeft = sc.scrollWidth; const r = c.getBoundingClientRect(), box = sc.getBoundingClientRect(); return {x: Math.max(r.left, box.left) + 20, y: r.top + r.height / 2, inBox: r.left >= box.left - 1 && r.right <= box.right + 1 || r.width > box.width}; });
       await p.mouse.click(far.x, far.y, {button: 'right'}); await settle(p, 300);
@@ -104,12 +104,12 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
       await p.hover('#shl-h-top'); await settle(p, 320);
       const S1 = await box(p, '#buildpane>.shelves');
       check('stage: hovering the top tab opens the sentence to its full rows', await open1('top') && S1.h > S0.h + 40, {S0, S1});
-      check('stage: the open sentence lies over the chart, and the chart has not moved or shrunk', S1.b > vb.y + 20 && Math.abs((await box(p, '#vizbox')).h - vb.h) < 1 && Math.abs((await box(p, '#vizbox')).y - vb.y) < 1, {S1, vb});
+      check('stage: the open sentence lies over what is under it, and the chart has not moved or shrunk', S1.b > S0.y + S0.h + 40 && Math.abs((await box(p, '#vizbox')).h - vb.h) < 1 && Math.abs((await box(p, '#vizbox')).y - vb.y) < 1, {S1, vb});
       await p.screenshot({path: path.join(SHOTS, 'test-stage-sentence.png')});
       await p.mouse.move(S1.x + 300, S1.y + 60); await p.waitForTimeout(700);
       check('stage: it stays open while the pointer is on it', await open1('top'));
       await p.mouse.move(720, 760); await p.waitForTimeout(900);
-      check('stage: it goes back to one line once the pointer has left for the chart', !(await open1('top')) && (await box(p, '#buildpane>.shelves')).h <= 48 && await p.evaluate(() => document.getElementById('shl-h-top').getAttribute('aria-expanded') === 'false'));
+      check('stage: it goes back to its two lines once the pointer has left for the chart', !(await open1('top')) && (await box(p, '#buildpane>.shelves')).h <= 84 && await p.evaluate(() => document.getElementById('shl-h-top').getAttribute('aria-expanded') === 'false'));
       await p.hover('#shl-h-data'); await settle(p, 320);
       check('stage: hovering the left tab widens the Data panel to its full width over the chart, which does not move', await open1('data') && (await box(p, '.pane.left')).w >= 300 && Math.abs((await box(p, '#vizbox')).x - vb.x) < 1, await box(p, '.pane.left'));
       await p.mouse.move(900, 700); await p.waitForTimeout(900);
@@ -118,7 +118,7 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
       await p.click('#shl-h-top'); await p.mouse.move(720, 760); await p.waitForTimeout(800);
       check('stage: a press on a tab keeps it open after the pointer leaves, and the tab says it is pressed', await open1('top') && await p.evaluate(() => document.getElementById('shl-h-top').getAttribute('aria-pressed') === 'true'));
       await p.click('#shl-h-top'); await p.mouse.move(720, 760); await settle(p, 320);
-      check('stage: a second press puts it back to one line', !(await open1('top')) && await p.evaluate(() => document.getElementById('shl-h-top').getAttribute('aria-pressed') === 'false'));
+      check('stage: a second press puts it back to its two lines', !(await open1('top')) && await p.evaluate(() => document.getElementById('shl-h-top').getAttribute('aria-pressed') === 'false'));
       // keyboard
       await p.keyboard.press('Shift'); await p.focus('#shl-h-data');
       check('stage: a tab shows focus (an outline)', await p.evaluate(() => { const c = getComputedStyle(document.getElementById('shl-h-data')); return document.activeElement.id === 'shl-h-data' && c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2; }));
@@ -217,11 +217,27 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
     await firstShown(p, 'month'); await settle(p, 200);
     const src = await box(p, '[data-shl-test="month"]');
     await p.mouse.move(src.x + 60, src.y + src.h / 2); await p.mouse.down(); await p.mouse.move(src.x + 90, src.y + src.h / 2 + 6, {steps: 4}); await settle(p, 350);
-    if (form === 'stage') check('stage: starting a drag from the Data panel opens the sentence, so there is somewhere to drop', await shown(p, '#buildpane>.shelves') && await shown(p, '.pane.left'));
+    if (form === 'stage') check('stage: a drag from the rail leaves the page as it is (the zones in the two lines are where it lands)', !(await p.evaluate(() => document.body.classList.contains('shl-top'))) && (await box(p, '#buildpane>.shelves')).h <= 84);
     const dst = await box(p, '#sh-rows');
     await p.mouse.move(dst.x + dst.w - 30, dst.y + dst.h / 2, {steps: 12}); await p.waitForTimeout(120); await p.mouse.up(); await settle(p, 450);
     check(`${form}: a field dragged from the Data panel onto "by" lands there`, (await sentence(p)).rows.includes('month'), await sentence(p));
-    if (form === 'stage') await putAway(p, form);
+    if (form === 'stage'){
+      await putAway(p, form);
+      const ids = await p.evaluate(() => [...document.querySelectorAll('#sh-rows .chip[data-id]')].map(c => c.getAttribute('data-id')));
+      if (ids.length >= 2){
+        const fits = await p.evaluate(ids => { const s = document.getElementById('sh-rows').getBoundingClientRect(); return ids.slice(0, 2).every(i => { const r = document.querySelector(`#sh-rows .chip[data-id="${i}"]`).getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1; }); }, ids);
+        if (fits) await p.dragAndDrop(`#sh-rows .chip[data-id="${ids[1]}"]`, `#sh-rows .chip[data-id="${ids[0]}"]`, {targetPosition: {x: 4, y: 10}, timeout: 8000}).catch(e => console.log('  drag error', e.message.slice(0, 300)));
+        else {   // the second piece is out of sight in its line: wheel to it, pick it up, carry it to the line's start (the line moves along), drop on the first
+          const L = await box(p, '#sh-rows'); await p.mouse.move(L.x + L.w / 2, L.y + L.h / 2);
+          for (let i = 0; i < 12; i++){ await p.mouse.wheel(0, 120); await p.waitForTimeout(40); if (await p.evaluate(i => { const s = document.getElementById('sh-rows').getBoundingClientRect(), r = document.querySelector(`#sh-rows .chip[data-id="${i}"]`).getBoundingClientRect(); return r.left >= s.left && r.left + 30 <= s.right; }, ids[1])) break; }
+          const c1 = await box(p, `#sh-rows .chip[data-id="${ids[1]}"]`); await p.mouse.move(c1.x + 14, c1.y + c1.h / 2); await p.mouse.down(); await p.mouse.move(c1.x + 8, c1.y + c1.h / 2, {steps: 3});
+          for (let i = 0; i < 80; i++){ await p.mouse.move(L.x + 8 + (i % 2), L.y + L.h / 2); await p.waitForTimeout(20); if (await p.evaluate(() => document.getElementById('sh-rows').scrollLeft) === 0) break; }
+          check('stage at rest: a piece carried to the start of its line moves the line along to what was out of sight', await p.evaluate(() => document.getElementById('sh-rows').scrollLeft) === 0);
+          const c0 = await box(p, `#sh-rows .chip[data-id="${ids[0]}"]`); await p.mouse.move(c0.x + 4, c0.y + 10, {steps: 4}); await p.waitForTimeout(80); await p.mouse.up(); }
+        await settle(p, 400);
+        check('stage at rest: a piece dragged onto its neighbour in its line changes their order', await p.evaluate(() => document.querySelector('#sh-rows .chip[data-id]').getAttribute('data-id')) === ids[1], ids); }
+      await putAway(p, form);
+    }
     check(`${form}: the chart is drawn again from the new sentence, on screen`, (await sentence(p)).viz === 'bars' && await shown(p, '#vizbox .vchart') && inside(await box(p, '#vizbox'), await box(p, '.pane.center'), 2), await sentence(p));
     if (form === 'stage') check('stage: one measure by payer and month is drawn to fill the stage (the picture is at least 60% of the box\'s height)', (await box(p, '#vizbox .vchart')).h >= .6 * (await box(p, '#vizbox')).h, {chart: await box(p, '#vizbox .vchart'), box: await box(p, '#vizbox')});
     await p.screenshot({path: path.join(SHOTS, `test-${form}-built.png`)});
@@ -283,7 +299,7 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
   await p.evaluate(() => FORMS.set('shell', 'stage')); await settle(p, 300);
   check('stage does not reach another tab: no tabs on the edges of the Dashboard', await p.evaluate(() => [...document.querySelectorAll('.shl-h')].every(h => getComputedStyle(h).display === 'none')));
   await p.evaluate(() => switchTab('build')); await settle(p, 500);
-  check('and back on Build the form is still stage', await shown(p, '#shl-h-data') && (await box(p, '#vizbox')).h > d0.vizbox.h * 1.25);
+  check('and back on Build the form is still stage', await shown(p, '#shl-h-data') && (await box(p, '#vizbox')).h > d0.vizbox.h * 1.1);
   await p.evaluate(() => FORMS.set('shell', 'desk')); await settle(p, 500);
   check('desk after all of that: still exactly desk', same(d0, await snap()) && (await cls()) === c0);
   // the chooser offers the five
@@ -301,7 +317,7 @@ const FORMS = ['desk', 'stage', 'ledger', 'guide', 'cockpit'];
       const vb = await box(p, '#vizbox'), pane = await box(p, '.pane.center');
       check(`${form} at ${w}x${h}: no sideways page scrollbar`, await noSideScroll(p));
       check(`${form} at ${w}x${h}: the chart is on screen and inside the page`, await shown(p, '#vizbox .vchart') && inside(vb, pane, 2) && vb.h > 220 && vb.w > 300, {vb, pane});
-      if (form === 'stage') check(`stage at ${w}x${h}: the chart is at least 1.15 times desk's height`, vb.h >= dv.h * 1.15, {stage: vb.h, desk: dv.h});
+      if (form === 'stage') check(`stage at ${w}x${h}: the chart is at least 1.1 times desk's height`, vb.h >= dv.h * 1.1, {stage: vb.h, desk: dv.h});
       if (form === 'ledger') check(`ledger at ${w}x${h}: table and chart side by side, neither clipped by the page`, await shown(p, '#reswrap') && apart(await box(p, '#reswrap'), vb) && inside(await box(p, '#reswrap'), pane, 2));
       if (form === 'guide') check(`guide at ${w}x${h}: four steps, the chart beside them`, await p.evaluate(() => document.querySelectorAll('#buildpane>.shelves>[data-shl-n]').length === 4) && vb.x > (await box(p, '#buildpane>.shelves')).r);
       if (form === 'cockpit'){

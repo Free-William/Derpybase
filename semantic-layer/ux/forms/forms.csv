@@ -1,6 +1,6 @@
 family,form,title,suits,default
 shell,desk,Desk,"Fields on the left, the sentence on top, the chart below: the shape Tableau and Power BI users know",1
-shell,stage,Stage,"The chart leads: the Data panel narrows to a rail of names and the sentence to one line, and each opens fully from its edge",
+shell,stage,Stage,"The chart leads: the Data panel narrows to a rail of names and the sentence to two lines, and each opens fully from its edge",
 shell,ledger,Ledger,"The table of numbers leads and the chart sits beside it, for people who think in rows",
 shell,guide,Guide,"The sentence becomes numbered steps down the side, each saying what it is for",
 shell,cockpit,Cockpit,"Everything in view at once: fields, chart, and every tool listed beside it",

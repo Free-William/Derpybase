@@ -21,10 +21,10 @@ let pass = 0, total = 0; const check = (name, ok, got) => { total++; if (ok) pas
   // ---- ring
   p = await open('radial'); await field(p, 2);
   check('ring: the same choices as the list, none lost', JSON.stringify(await labels(p)) === JSON.stringify(want), await labels(p));
-  const ring = await p.evaluate(() => { const m = document.getElementById('ctxmenu'), r = m.getBoundingClientRect(); const s = [...m.querySelectorAll('[data-fm-slot]')].map(x => { const q = x.getBoundingClientRect(); return {slot: +x.dataset.fmSlot, angle: +x.dataset.fmAngle, l: q.left, r: q.right, t: q.top, b: q.bottom, more: x.classList.contains('fm-more')}; }); return {s, cx: r.left, cy: r.top, ringTok: +FORMS.token('menu', 'ring', 8), over: m.querySelectorAll('.fm-over').length, vw: innerWidth, vh: innerHeight}; });
+  const ring = await p.evaluate(() => { const m = document.getElementById('ctxmenu'), r = m.getBoundingClientRect(); const s = [...m.querySelectorAll('[data-fm-slot]')].map(x => { const q = x.getBoundingClientRect(); return {slot: +x.dataset.fmSlot, angle: +x.dataset.fmAngle, l: q.left, r: q.right, t: q.top, b: q.bottom, more: x.classList.contains('fm-more')}; }); return {s, cx: r.left + r.width / 2, cy: r.top + r.height / 2, ringTok: +FORMS.token('menu', 'ring', 8), over: m.querySelectorAll('.fm-over').length, vw: innerWidth, vh: innerHeight}; });
   check('ring: no more slots than the ring row allows', ring.s.length <= ring.ringTok && ring.s.length >= 4, ring.s.length);
   check('ring: angles are evenly spread from 0 (up), clockwise', ring.s.every((x, i) => x.angle === Math.round(i * 360 / ring.s.length)), ring.s.map(x => x.angle));
-  check('ring: what does not fit sits behind a More slice', want.length <= ring.ringTok ? ring.over === 0 : ring.s.some(x => x.more) && ring.over === want.length - (ring.s.length - 1), ring.over);
+  check('ring: what does not fit is listed under the ring straight away, each on screen (no extra press to reach a choice)', want.length <= ring.ringTok ? ring.over === 0 : ring.over === want.length - ring.s.length && await p.evaluate(() => [...document.querySelectorAll('#ctxmenu .fm-over')].every(x => { const q = x.getBoundingClientRect(); return x.offsetParent !== null && q.top >= 0 && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth; })), ring.over);
   check('ring: every slot is on the page', ring.s.every(x => x.l >= 0 && x.r <= ring.vw && x.t >= 0 && x.b <= ring.vh), ring.s);
   const overlap = ring.s.some((a, i) => ring.s.some((c, j) => j > i && a.l < c.r - 1 && c.l < a.r - 1 && a.t < c.b - 1 && c.t < a.b - 1));
   check('ring: no two slots overlap', !overlap);
@@ -39,12 +39,13 @@ let pass = 0, total = 0; const check = (name, ok, got) => { total++; if (ok) pas
   await p.mouse.click(ring.cx + 3, ring.cy + 3); await p.waitForTimeout(150);
   check('ring: a press in the dead zone closes without choosing', !(await shown(p)));
   await field(p, 2);
-  if (ring.over){ await p.click('#ctxmenu .fm-more'); await p.waitForTimeout(200);
-    check('ring: More opens the rest and keeps the menu open', await shown(p) && await p.evaluate(() => [...document.querySelectorAll('#ctxmenu .fm-over')].every(x => x.offsetParent !== null)));
-    check('ring: focus goes to the first of the rest', await p.evaluate(() => document.activeElement.classList.contains('fm-over'))); }
+  if (ring.over){
+    const lo = await p.evaluate(() => { const x = document.querySelector('#ctxmenu .fm-over:not([aria-disabled="true"])'); const q = x.getBoundingClientRect(); return {x: q.left + 30, y: q.top + q.height / 2, text: x.textContent.trim()}; });
+    await p.mouse.move(lo.x, lo.y, {steps: 8}); await p.waitForTimeout(120);
+    check('ring: the list under the ring takes the pointer (the wedges do not steal it)', await p.evaluate(t => document.elementFromPoint(t.x, t.y).closest('button').textContent.trim() === t.text, lo), lo); }
   await p.keyboard.press('Escape'); await p.waitForTimeout(120); check('ring: Escape closes', !(await shown(p)));
   // choosing does the same thing as in the list: "Copy its name" is harmless and tells us through the live region or clipboard; use a toggle-free command: open field page
-  await field(p, 2); const did = await p.evaluate(() => { const m = document.getElementById('ctxmenu'); const x = [...m.querySelectorAll('button[data-mi]')].find(q => /field page/i.test(q.textContent)); if (!x) return null; if (x.classList.contains('fm-over')) m.querySelector('.fm-more').click(); x.click(); return true; }); await p.waitForTimeout(300);
+  await field(p, 2); const did = await p.evaluate(() => { const m = document.getElementById('ctxmenu'); const x = [...m.querySelectorAll('button[data-mi]')].find(q => /field page/i.test(q.textContent)); if (!x) return null; x.click(); return true; }); await p.waitForTimeout(300);
   check('ring: choosing runs the command and closes the menu', did && !(await shown(p)) && await p.evaluate(() => document.body.classList.contains('drawer')), did);
   // a menu that asks for typed text stays a list
   await field(p, 2); await p.evaluate(() => { const m = document.getElementById('ctxmenu'); const x = [...m.querySelectorAll('button[data-mi]')].find(q => /rename/i.test(q.textContent)); x && x.click(); }); await p.waitForTimeout(300);
@@ -84,15 +85,16 @@ let pass = 0, total = 0; const check = (name, ok, got) => { total++; if (ok) pas
   // the ring opens at the pointer, and nothing is pointed at until the pointer moves
   const where = await p.evaluate(() => { const r = document.querySelectorAll('#tree .obj[data-id]')[2].getBoundingClientRect(); return {x: r.left + 150, y: r.top + r.height / 2}; });
   await p.mouse.click(where.x, where.y, {button: 'right'}); await p.waitForTimeout(300);
-  const ctr = await p.evaluate(() => { const r = document.getElementById('ctxmenu').getBoundingClientRect(); return {x: r.left, y: r.top, slot: document.activeElement.dataset.fmSlot}; });
+  const ctr = await p.evaluate(() => { const r = document.getElementById('ctxmenu').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, slot: document.activeElement.dataset.fmSlot, box: [r.left, r.top, r.right, r.bottom]}; });
   check('ring: its centre is within 60 px of the pointer', Math.hypot(ctr.x - where.x, ctr.y - where.y) <= 60, [ctr, where]);
+  check('ring: the menu element has a real box and the pointer is inside it', ctr.box[2] - ctr.box[0] > 200 && where.x >= ctr.box[0] && where.x <= ctr.box[2] && where.y >= ctr.box[1] && where.y <= ctr.box[3], ctr.box);
   await p.mouse.move(where.x + 3, where.y + 2); await p.waitForTimeout(80);
   check('ring: a pointer that has barely moved points at nothing new', await p.evaluate(() => document.activeElement.dataset.fmSlot) === ctr.slot);
   await p.keyboard.press('Escape');
   // press, flick, let go
   await p.mouse.move(where.x, where.y); await p.mouse.down({button: 'right'}); await p.waitForTimeout(320);
   const open1 = await shown(p);
-  if (open1){ const tgt2 = await p.evaluate(() => { const m = document.getElementById('ctxmenu'), r = m.getBoundingClientRect(); const x = [...m.querySelectorAll('[data-fm-slot]')].find(q => /field page/i.test(q.textContent)); const a = (+x.dataset.fmAngle - 90) * Math.PI / 180; return {x: r.left + Math.cos(a) * 150, y: r.top + Math.sin(a) * 150}; });
+  if (open1){ const tgt2 = await p.evaluate(() => { const m = document.getElementById('ctxmenu'), r = m.getBoundingClientRect(); const x = [...m.querySelectorAll('[data-fm-slot]')].find(q => /field page/i.test(q.textContent)) || m.querySelector('[data-fm-slot]:not([aria-disabled="true"])'); const a = (+x.dataset.fmAngle - 90) * Math.PI / 180; return {x: r.left + r.width / 2 + Math.cos(a) * 150, y: r.top + r.height / 2 + Math.sin(a) * 150}; });
     await p.mouse.move(tgt2.x, tgt2.y, {steps: 5}); await p.waitForTimeout(60); await p.mouse.up({button: 'right'}); await p.waitForTimeout(350);
     check('ring: hold, flick and let go chooses the wedge', !(await shown(p)) && await p.evaluate(() => document.body.classList.contains('drawer'))); }
   else { await p.mouse.up({button: 'right'}); check('ring: hold, flick and let go (this browser opens the menu on release, so there is nothing to hold)', true); }

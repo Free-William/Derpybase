@@ -78,14 +78,18 @@ function mountEdges(){
   document.addEventListener('focusin', e => { if (!live('stage')) return; let keys = false; try { keys = e.target.matches(':focus-visible') && !e.target.matches('input, textarea, select'); } catch (x) {}
     for (const k in E) if (within(k, e.target) && !E[k].open){ if (keys && !(k === 'data' && body.classList.contains('dtuck'))) show(k, true, false); } else if (!within(k, e.target)) settle(k); });
   document.addEventListener('focusout', () => { if (live('stage')) setTimeout(settleAll, 0); });
-  // a drag needs somewhere to land: the sentence opens, and both stay while the drag lasts
-  document.addEventListener('dragstart', e => { if (!live('stage')) return; dragging = true; if (E.top && e.target.closest && e.target.closest('#tree, #buildpane')) show('top', true, E.top.pin); }, true);
+  // a drag lands on the line as it is: opening the sentence mid-drag would move the very zone the hand is heading for.
+  // Whatever is open when a drag starts stays open while it lasts
+  document.addEventListener('dragstart', () => { if (live('stage')) dragging = true; }, true);
   const dragEnd = e => { if (!dragging) return; dragging = false; if (e.clientX || e.clientY){ px = e.clientX; py = e.clientY; } setTimeout(settleAll, 60); };
   document.addEventListener('dragend', dragEnd, true); document.addEventListener('drop', dragEnd, true);
   // the Data panel's own "hide" button and Ctrl+B stay dock.js's: tucked is tucked in every layout. Tucking closes the wide panel first
   addEventListener('click', e => { if (live('stage') && E.data && E.data.open && e.target.closest && e.target.closest('.pane.left [data-dtuck]')) show('data', false); }, true);
-  // a plain wheel over a one-line row that holds more than fits moves it sideways (a wheel has no sideways of its own)
-  document.addEventListener('wheel', e => { if (!live('stage') || body.classList.contains('shl-top') || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const c = e.target.closest && e.target.closest('#buildpane>.shelves .chips'); if (!c || c.scrollWidth <= c.clientWidth + 1) return; const was = c.scrollLeft; c.scrollLeft += e.deltaY; if (c.scrollLeft !== was) e.preventDefault(); }, {passive: false});
+  // a plain wheel over a line that holds more than fits moves it sideways (a wheel has no sideways of its own)
+  // a piece dragged to the end of a line that holds more than it shows moves the line along, so a neighbour that is out of
+  // sight can still be dropped on in the one drag
+  document.addEventListener('dragover', e => { const c = e.target.closest && e.target.closest('#buildpane>.shelves .chips'); if (!c || c.scrollWidth <= c.clientWidth + 1 || getComputedStyle(c).overflowX !== 'auto') return; const r = c.getBoundingClientRect(), edge = 28; if (e.clientX < r.left + edge) c.scrollLeft -= 14; else if (e.clientX > r.right - edge) c.scrollLeft += 14; }, true);
+  document.addEventListener('wheel', e => { if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const c = e.target.closest && e.target.closest('#buildpane>.shelves .chips'); if (!c || c.scrollWidth <= c.clientWidth + 1 || getComputedStyle(c).overflowX !== 'auto') return; const was = c.scrollLeft; c.scrollLeft += e.deltaY; if (c.scrollLeft !== was) e.preventDefault(); }, {passive: false});
   // Esc puts both away, unless Esc is closing something else first (asked on the way down, before that thing closes)
   addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !live('stage') || menuOpen() || $('#cmdk.on') || ($('#fmpanel') && !$('#fmpanel').hidden) || body.classList.contains('dfull')) return;

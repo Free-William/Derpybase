@@ -36,7 +36,7 @@ const check = (name, cond, extra) => { n++; if (cond) console.log('ok  ', name);
   // what to measure: a plain button, a shelf and a tree row, and the styles each shape rules over
   const SAMPLE = () => {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-    const btn = [...document.querySelectorAll('#buildpane button.chipbtn, button.chipbtn')].find(vis);
+    const btn = [...document.querySelectorAll('button.chipbtn')].filter(e => !e.closest('.treehead, #pickhead')).find(vis);   // the Data panel's head keeps compact controls in every shape, so the field list keeps its share of the window
     const shelf = [...document.querySelectorAll('.shelf')].find(vis);
     const row = [...document.querySelectorAll('#tree .obj[data-id]')].find(vis);
     const pick = (e, k) => { const c = getComputedStyle(e); return {r: c.borderTopLeftRadius, b: c.borderTopWidth, h: c.minHeight, case: c.textTransform, ls: c.letterSpacing, w: c.fontWeight, color: c.color, bg: c.backgroundColor}; };

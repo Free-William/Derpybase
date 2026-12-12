@@ -53,15 +53,17 @@ c = {i[6:]: e for i, e in ents.items() if e.get("kind") == "check"}
 check({k: (v["got"], v["break_got"], v["result"]) for k, v in c.items() if k != "no-break"} == {
     "member-months": ("2026-07 | 5; 2026-08 | 5; 2026-09 | 6", "7", "passed"), "ed-visits": ("7", "21", "passed"),
     "ed-by-month": ("2026-07 | 3; 2026-08 | 2; 2026-09 | 2", "2026-07 | 1; 2026-08 | 3; 2026-09 | 3; 2026-10 | 1", "passed"),
+    "monthly-rate": ("2026-07 | 600.0; 2026-08 | 400.0; 2026-09 | 333.3", "2026-07 | 200.0; 2026-08 | 600.0; 2026-09 | 333.3", "passed"),
+    "member-months-region": ("2026-07 | North | 3; 2026-07 | South | 2; 2026-08 | North | 2; 2026-08 | South | 3; 2026-09 | North | 3; 2026-09 | South | 3", c["member-months"]["got"], "passed"),
     "quarter": ("437.5", "444.4", "passed"), "reconcile": ("8", "7", "passed"), "region": ("North | 3; South | 4", "North | 2; South | 5", "passed")},
-      "six checks pass and each catches its trap: 7 visits not 21, the quarter 437.5 not 444.4, service months not paid months, "
+      "eight checks pass and each catches its trap: 7 visits not 21, the quarter 437.5 not 444.4, service months not paid months, "
       "service-month region not latest region, and every ED claim counted or listed")
 check(own_holds(data, "check:") == [
     ("check:born-passed", "result", "a record can't start with result 'passed'"),
     ("check:no-break", "result", "a check passes only when it gives the expected value and its break ran and gave a different one")],
       "a check born passed is held, and so is one called passed with no break shown, even by a person")
 check(c["no-break"]["result"] == "not run", "the check with no break stays not run")
-check(ents["statement:req-01"]["proved"] == 2 and ents["statement:req-03"]["checks"] == 2 and ents["statement:req-03"]["proved"] == 1,
+check(ents["statement:req-01"]["proved"] == 3 and ents["statement:req-03"]["checks"] == 2 and ents["statement:req-03"]["proved"] == 1,
       "each requirement says how many of its checks have passed")
 db = prove.tables(os.path.join(HERE, "samples", "sunny-hollow", "data"))
 check(prove.answer(db, "DELETE FROM claims").startswith("could not run") and prove.answer(db, "SELECT COUNT(*) FROM claims") == "13",
@@ -69,17 +71,18 @@ check(prove.answer(db, "DELETE FROM claims").startswith("could not run") and pro
 
 # ---- Design and Build: two designs as rows, and a dashboard that draws only what is proved
 t = {i[5:]: e for i, e in ents.items() if e.get("kind") == "tile"}
-check(ents["design:a"]["sealed"] == "sealed" and ents["design:a"]["tiles"] == 5 and ents["design:b"]["tiles"] == 4
-      and ents["design:b"]["follows"] == "design:a", "the design from the requirements is sealed with five tiles, and the mockup's design, four tiles, follows it")
+check(ents["design:a"]["sealed"] == "sealed" and ents["design:a"]["tiles"] == 6 and ents["design:b"]["tiles"] == 4
+      and ents["design:b"]["follows"] == "design:a", "the design from the requirements is sealed with six tiles, and the mockup's design, four tiles, follows it")
 check(own_holds(data, "design:") + own_holds(data, "tile:") == [
     ("design:too-early", "sealed", "a design from the mockup starts only after the design from requirements is sealed"),
     ("tile:a-late", "mark", "a tile joins a design that is still open: a sealed design takes no new tiles")],
       "a design from the mockup started before the first was sealed is held, and so is a tile added to the sealed design")
 check({k: v["shown"] for k, v in t.items() if v["certified"] == "yes"} == {
-    "a-mm": "2026-07 | 5; 2026-08 | 5; 2026-09 | 6", "a-region": "North | 3; South | 4"},
-      "the dashboard draws two tiles, member months and region, each from what its passed check gave")
+    "a-mm": "2026-07 | 5; 2026-08 | 5; 2026-09 | 6", "a-region": "North | 3; South | 4",
+    "a-mm-region": c["member-months-region"]["got"]},
+      "the dashboard draws three tiles, including the member-month line by month and region, each from what its passed check gave")
 check(all(v["shown"] == "" and v["why_held"].startswith("Not drawn: its mapping is held (") for v in t.values() if v["certified"] == "no")
-      and t["a-rate"]["why_held"] == "Not drawn: its mapping is held (built on a held field)" and ents["design:b"]["drawn"] == 0,
+      and t["a-rate"]["check"] == "check:monthly-rate" and t["a-rate"]["why_held"] == "Not drawn: its mapping is held (built on a held field)" and ents["design:b"]["drawn"] == 0,
       "every other tile draws nothing and says why; nothing on the mockup's design may be drawn yet")
 check(t["a-quarter"]["check"] == "check:quarter" and ents["check:quarter"]["result"] == "passed" and t["a-quarter"]["certified"] == "no",
       "a passed check is not enough: the quarter tile's number is proved, but the field built for it averages months, so it isn't drawn")
@@ -91,7 +94,7 @@ check(sorted(i for i, e in ents.items() if e.get("kind") == "question" and e.get
 docs = data["docs"]
 s2t = [x["text"] for x in docs["s2t"]["subjects"]["design:a"]]
 ask = docs["ask"]["subjects"]
-check(sum(t.startswith("Requirement: ") for t in s2t) == 5 and sum(t.endswith("(drawn)") for t in s2t) == 2
+check(sum(t.startswith("Requirement: ") for t in s2t) == 6 and sum(t.endswith("(drawn)") for t in s2t) == 3
       and any("Expected 437.5, gave 437.5. Average the three monthly rates gives 444.4" in t for t in s2t),
       "source to target: every tile with its requirement, its field, its quoted evidence and its check")
 check([k for k, v in ask.items() if v] == ["dataset:v_ed_visits"]

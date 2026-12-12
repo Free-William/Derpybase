@@ -9,6 +9,7 @@ tile:a-rate,slot,0 0 .62 .56
 tile:a-rate,by,v_ed_visits.month
 tile:a-rate,->part_of,design:a
 tile:a-rate,->draws,mapping:ed-rate
+tile:a-rate,->proved_by,check:monthly-rate
 tile:a-rate,mark,bar
 tile:a-quarter,kind,tile
 tile:a-quarter,name,"Quarter rate per 1,000"
@@ -34,7 +35,15 @@ tile:a-mm,->proved_by,check:member-months
 tile:a-mm,mark,bar
 tile:a-gaps,kind,tile
 tile:a-gaps,name,Members with diabetes and no HbA1c test in 12 months
-tile:a-gaps,slot,.5 .56 .5 .44
+tile:a-gaps,slot,.5 .78 .5 .22
 tile:a-gaps,->part_of,design:a
 tile:a-gaps,->draws,mapping:care-gap-list
 tile:a-gaps,mark,table
+tile:a-mm-region,kind,tile
+tile:a-mm-region,name,"Member months, by month and region"
+tile:a-mm-region,slot,.5 .56 .5 .22
+tile:a-mm-region,by,v_member_month.month|v_member_month.region
+tile:a-mm-region,->part_of,design:a
+tile:a-mm-region,->draws,mapping:member-months
+tile:a-mm-region,->proved_by,check:member-months-region
+tile:a-mm-region,mark,line

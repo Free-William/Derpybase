@@ -1,0 +1,3 @@
+cadence,plans_due_after_days,results_after_days,late_journals,meaning
+weekly,6,7,welcome,"Plans close six days after a turn opens; the result posts a day later. A journal that arrives late still goes in the next issue."
+fortnightly,13,14,welcome,"For slow local models or a quiet season."

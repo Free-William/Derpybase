@@ -8,9 +8,11 @@ flagged: that twin is the rule's known-bad input.
 Set DERPY_TWB_XSD to a clone of tableau/tableau-document-schemas to check the fixture's sheets against Tableau's
 2026.3 schema (advisory: the schema wants explain-data, which Desktop's own files don't carry).
 """
+import csv
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -31,6 +33,18 @@ class Lint(unittest.TestCase):
         with open(cls.twb, "w", encoding="utf-8") as f:
             f.write(tw.workbook())
         cls.res = lint.lint(cls.twb)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _write_rules(self, rows, fields=lint.RULE_FIELDS):
+        p = os.path.join(tempfile.mkdtemp(dir=self.tmp), "rules.csv")
+        with open(p, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        return p
 
     def test_every_sheet_gets_exactly_its_rule(self):
         got = {}
@@ -87,14 +101,121 @@ class Lint(unittest.TestCase):
         self.assertEqual(sorted(f["rule"] for f in res["findings"]), sorted(f["rule"] for f in self.res["findings"]))
 
     def test_never_writes_the_workbook(self):
-        before = open(self.twb, "rb").read()
+        with open(self.twb, "rb") as fh:
+            before = fh.read()
         out = os.path.join(self.tmp, "out")
         rc = lint.main([self.twb, "--out", out])
         self.assertEqual(rc, 1)                                   # something was flagged
-        self.assertEqual(open(self.twb, "rb").read(), before)
-        j = json.load(open(os.path.join(out, "lint.json")))
+        with open(self.twb, "rb") as fh:
+            self.assertEqual(fh.read(), before)
+        with open(os.path.join(out, "lint.json"), encoding="utf-8") as fh:
+            j = json.load(fh)
         self.assertEqual([r["id"] for r in j["rules"]], ["L1", "L2", "L3", "L4"])
-        self.assertIn("Read-only", open(os.path.join(out, "lint.md")).read())
+        with open(os.path.join(out, "lint.md"), encoding="utf-8") as fh:
+            self.assertIn("Read-only", fh.read())
+
+    def test_rules_table_is_valid_and_shared(self):
+        rows = lint.load_rules()
+        keys = {(r["id"], r["tool"], r["variant"]) for r in rows}
+        self.assertEqual(keys, {
+            ("L1", "tableau", "base"), ("L1", "tableau", "avg"), ("L1", "powerbi", "dax"),
+            ("L2", "tableau", "base"), ("L3", "tableau", "base"), ("L4", "tableau", "base"),
+        })
+        self.assertEqual(lint.RULES, lint.public_rules())
+        self.assertEqual(lint.main(["--check-rules"]), 0)
+        with self.assertRaises(KeyError):
+            lint.rule("L99")
+
+    def test_rules_table_rejects_known_bad_rows(self):
+        good = lint.load_rules()
+        # 1. missing required column
+        bad_cols = self._write_rules([{k: r[k] for k in lint.RULE_FIELDS if k != "fix"} for r in good],
+                                     fields=[k for k in lint.RULE_FIELDS if k != "fix"])
+        with self.assertRaisesRegex(ValueError, "missing required column"):
+            lint.load_rules(bad_cols)
+        # 2. empty table
+        empty = self._write_rules([])
+        with self.assertRaisesRegex(ValueError, "empty"):
+            lint.load_rules(empty)
+        # 3. blank required field
+        blank = [dict(r) for r in good]
+        blank[0]["why"] = ""
+        with self.assertRaisesRegex(ValueError, "missing required field 'why'"):
+            lint.load_rules(self._write_rules(blank))
+        # 4. unknown tool
+        bad_tool = [dict(r) for r in good]
+        bad_tool[0]["tool"] = "excel"
+        with self.assertRaisesRegex(ValueError, "unknown tool"):
+            lint.load_rules(self._write_rules(bad_tool))
+        # 5. unknown severity
+        bad_sev = [dict(r) for r in good]
+        bad_sev[0]["severity"] = "warning"
+        with self.assertRaisesRegex(ValueError, "unknown severity"):
+            lint.load_rules(self._write_rules(bad_sev))
+        # 6. duplicate key
+        dup = [dict(r) for r in good] + [dict(good[0])]
+        with self.assertRaisesRegex(ValueError, "duplicate rule key"):
+            lint.load_rules(self._write_rules(dup))
+        # 7. inconsistent name for same rule id across tools
+        bad_name = [dict(r) for r in good]
+        for r in bad_name:
+            if r["id"] == "L1" and r["tool"] == "powerbi":
+                r["name"] = "different-name"
+        with self.assertRaisesRegex(ValueError, "disagrees"):
+            lint.load_rules(self._write_rules(bad_name))
+        # 8. invalid regex pattern
+        bad_pat = [dict(r) for r in good]
+        bad_pat[-1]["pattern"] = "[unclosed"
+        bad_pat_path = self._write_rules(bad_pat)
+        with self.assertRaisesRegex(ValueError, "invalid regex"):
+            lint.load_rules(bad_pat_path)
+        self.assertEqual(lint.main(["--check-rules", "--rules", bad_pat_path]), 1)
+
+    def test_dax_row_ratio_uses_shared_rule_row(self):
+        yes = [
+            "AVERAGEX(fct_claim, DIVIDE(fct_claim[allowed_amt], fct_claim[billed_amt]))",
+            "SUMX('Fact Claim', 'Fact Claim'[paid_amt] / 'Fact Claim'[claim_count])",
+            "averagex(t, t[a]/t[b])",
+        ]
+        no = [
+            "",
+            None,
+            "DIVIDE(SUM(fct_claim[paid_amt]), SUM(fct_claim[claim_count]))",
+            "// AVERAGEX(fct_claim, DIVIDE(fct_claim[a], fct_claim[b]))\nSUM(fct_claim[a])",
+            "-- SUMX(fct_claim, fct_claim[a] / fct_claim[b])\nSUM(fct_claim[a])",
+            "/* AVERAGEX(t, DIVIDE(t[a], t[b])) */ SUM(t[a])",
+            '"AVERAGEX(t, DIVIDE(t[a], t[b]))"',
+        ]
+        for expr in yes:
+            self.assertTrue(lint.dax_row_ratio(expr), expr)
+        for expr in no:
+            self.assertFalse(lint.dax_row_ratio(expr), expr)
+        # editing the powerbi rule pattern in a temp rules.csv changes what dax_row_ratio flags
+        custom = [dict(r) for r in lint.load_rules()]
+        for r in custom:
+            if (r["id"], r["tool"], r["variant"]) == ("L1", "powerbi", "dax"):
+                r["pattern"] = r"\bCUSTOM_RATIO_FN\s*\("
+        p = self._write_rules(custom)
+        self.assertFalse(lint.dax_row_ratio(yes[0], path=p))
+        self.assertTrue(lint.dax_row_ratio("CUSTOM_RATIO_FN(fct_claim[a])", path=p))
+
+    def test_custom_rules_csv_drives_lint_output(self):
+        custom = [dict(r) for r in lint.load_rules()]
+        for r in custom:
+            if (r["id"], r["tool"], r["variant"]) == ("L1", "tableau", "base"):
+                r["why"] = "SENTINEL_L1_WHY"
+                r["fix"] = "SENTINEL_L1_FIX"
+            elif (r["id"], r["tool"], r["variant"]) == ("L1", "tableau", "avg"):
+                r["severity"] = "misleading"
+                r["why"] = "SENTINEL_L1_AVG_WHY"
+        p = self._write_rules(custom)
+        res = lint.lint(self.twb, rules_path=p)
+        summed = next(f for f in res["findings"] if f["sheet"] == "Paid per claim by payer")
+        avg = next(f for f in res["findings"] if f["sheet"] == "Paid per claim, averaged")
+        self.assertEqual(summed["why"], "SENTINEL_L1_WHY")
+        self.assertEqual(summed["fix"], "SENTINEL_L1_FIX")
+        self.assertEqual(avg["severity"], "misleading")
+        self.assertEqual(avg["why"], "SENTINEL_L1_AVG_WHY")
 
     def test_a_clean_workbook_exits_zero(self):
         clean = [s for s in tw.SHEETS if s[1] is None]

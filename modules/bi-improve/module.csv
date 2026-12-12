@@ -6,7 +6,7 @@ title,"Tableau: fix up a data source you already have"
 for,"Bring in a Tableau data source, see what's missing, fill it in, and get one file back for Tableau"
 needs,tableau
 python,
-depends,bi-blend connect
+depends,bi-blend bi-lint connect
 core_contract,merge-5
 licence,Apache-2.0
 panel,"improve.html|Tableau: fix up a data source you already have|BI module · Tableau"

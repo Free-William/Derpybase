@@ -11,7 +11,7 @@ M = [
  ("improve.py", 'new = o["description"] + ("\\nTeam note: " + f["description"] if f["description"] else "")', 'new = o["description"]'),
  ("improve.py", 'elif f["folder"] and strip_prefix(f["folder"])[1] is not None:', 'elif False:'),
  ("improve.py", '        many, one = (fx, fy) if dx > dy else (fy, fx)', '        many, one = (fy, fx) if dx > dy else (fx, fy)'),
- ("improve.py", '    return bool(re.search(r"/\\s*(?:\\[|\\(|[A-Za-z_]\\w*\\s*\\()", x))', '    return "/" in f["formula"]'),
+ ("improve.py", '    return bilint.row_ratio(f["formula"], dims=dims, names=names)', '    return "/" in f["formula"]'),
  ("improve.py", "                        shutil.copyfileobj(r, w, 1 << 20)", "                        w.write(b'')"),
  ("improve.py", '        lay.set("dim-ordering", "ordinal")', '        pass'),
  ("improve.py", '            put(b.tableau_folder(w["folder"]), item, front=True)', '            pass'),

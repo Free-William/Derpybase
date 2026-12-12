@@ -4,8 +4,9 @@
 """T7 · Lint your Tableau workbooks (DRAFT).
 
 A blend module: it reads a team's own .twb or .twbx files and flags the sheets that would mislead a reader, with the
-reason and the fix. It never edits a workbook. The rules are rows (RULES below, also written to lint.json), so a
-Power BI version (P5 in doc 19) adds rows, not a new design.
+reason and the fix. It never edits a workbook. Every rule lives as a row in modules/bi-lint/rules.csv (copied into
+lint.json) and is shared with bi-improve (T1b) and pbi-improve (P1b), so Power BI's workbook linter (P5 in doc 19)
+adds rows, not a new design.
 
 Every rule reads what Tableau's own file says, checked against Tableau's published schema (tableau-document-schemas,
 2026.3): column-instance derivations, table-calc types, mark classes, axis encodings.
@@ -19,9 +20,11 @@ Every rule reads what Tableau's own file says, checked against Tableau's publish
   L4  missing-as-zero     a field drawn on the sheet reads ZN() or IFNULL(x, 0): a missing or held value is drawn as
                           a true zero (DERPYBase keeps "no eligible result" apart from zero)
 
-  python lint.py FILE.twb|.twbx [...] [--out DIR]       writes lint.md and lint.json; exit 1 when anything is flagged
+  python lint.py FILE.twb|.twbx [...] [--out DIR] [--rules CSV]  writes lint.md and lint.json; exit 1 when flagged
+  python lint.py --check-rules [--rules CSV]                     validates the shared rules.csv table
 """
 import argparse
+import csv
 import json
 import os
 import re
@@ -29,25 +32,88 @@ import sys
 import zipfile
 import xml.etree.ElementTree as ET
 
-VERSION = "bi-lint v0.1 (draft)"
-RULES = [
-    {"id": "L1", "name": "summed-ratio", "severity": "misleading",
-     "why": "a ratio computed row by row, then added up or averaged: big and small rows weigh the same, so the total isn't the ratio of the totals",
-     "fix": "compute the ratio of sums: SUM([a]) / SUM([b]) in the calculation, and drag it on as AGG()"},
-    {"id": "L2", "name": "pct-of-distinct", "severity": "misleading",
-     "why": "percent of total over a distinct count, drawn as parts of a whole (a pie or a stack): one member can sit in several parts, so the slices add to more than 100%",
-     "fix": "show the parts side by side (bars, not a pie or a stack), or count something the parts don't share; the percentages themselves are right"},
-    {"id": "L3", "name": "truncated-bar", "severity": "misleading",
-     "why": "a bar or area chart whose value axis starts above zero, or is logarithmic: bar length no longer shows size",
-     "fix": "let the axis include zero (Edit Axis > Automatic, Include zero), or draw dots or a line instead of bars"},
-    {"id": "L4", "name": "missing-as-zero", "severity": "check",
-     "why": "ZN() or IFNULL(x, 0) draws a missing or held value as a true zero",
-     "fix": "leave missing values empty, or show them as a separate state; keep zero for a confirmed zero"},
-]
+HERE = os.path.dirname(os.path.abspath(__file__))
+RULES_PATH = os.path.join(HERE, "rules.csv")
+VERSION = "bi-lint v0.2 (draft)"
+RULE_FIELDS = ("id", "tool", "variant", "name", "severity", "pattern", "why", "fix", "caveat", "source")
+REQUIRED_RULE_FIELDS = ("id", "tool", "variant", "name", "severity", "why", "fix")
+SEVERITIES = ("misleading", "check")
+TOOLS = ("tableau", "powerbi")
+
+
+def check_rules(rows):
+    """Validate rows from rules.csv. Returns a list of error strings (empty means clean)."""
+    errs = []
+    if not rows:
+        return ["rules table is empty"]
+    seen = set()
+    names_by_id = {}
+    for idx, r in enumerate(rows, start=2):
+        rid = (r.get("id") or "").strip()
+        tool = (r.get("tool") or "").strip()
+        variant = (r.get("variant") or "").strip()
+        label = "row %d (%s/%s/%s)" % (idx, rid or "?", tool or "?", variant or "?")
+        for k in REQUIRED_RULE_FIELDS:
+            if not (r.get(k) or "").strip():
+                errs.append("%s: missing required field %r" % (label, k))
+        if tool and tool not in TOOLS:
+            errs.append("%s: unknown tool %r (expected one of %s)" % (label, tool, ", ".join(TOOLS)))
+        sev = (r.get("severity") or "").strip()
+        if sev and sev not in SEVERITIES:
+            errs.append("%s: unknown severity %r (expected one of %s)" % (label, sev, ", ".join(SEVERITIES)))
+        key = (rid, tool, variant)
+        if rid and tool and variant:
+            if key in seen:
+                errs.append("%s: duplicate rule key %r" % (label, key))
+            seen.add(key)
+        name = (r.get("name") or "").strip()
+        if rid and name:
+            prev = names_by_id.setdefault(rid, name)
+            if prev != name:
+                errs.append("%s: rule %s name %r disagrees with %r" % (label, rid, name, prev))
+        pat = (r.get("pattern") or "").strip()
+        if pat:
+            try:
+                re.compile(pat, re.I)
+            except re.error as e:
+                errs.append("%s: invalid regex pattern: %s" % (label, e))
+    return errs
+
+
+def load_rules(path=RULES_PATH, tool=None, variant=None):
+    """Read and validate the shared rule rows from rules.csv, optionally filtered by tool and/or variant."""
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        header = reader.fieldnames or []
+        missing = [c for c in RULE_FIELDS if c not in header]
+        if missing:
+            raise ValueError("%s: missing required column(s): %s" % (path, ", ".join(missing)))
+        raw = [{k: (r.get(k) or "").strip() for k in RULE_FIELDS} for r in reader]
+    errs = check_rules(raw)
+    if errs:
+        raise ValueError("; ".join(errs))
+    return [r for r in raw if (tool is None or r["tool"] == tool) and (variant is None or r["variant"] == variant)]
+
+
+def rule(rule_id, tool="tableau", variant="base", path=RULES_PATH):
+    """Return one validated rule row by (id, tool, variant)."""
+    hits = [r for r in load_rules(path, tool=tool, variant=variant) if r["id"] == rule_id]
+    if not hits:
+        raise KeyError("no rule row for (%s, %s, %s) in %s" % (rule_id, tool, variant, path))
+    return hits[0]
+
+
+def public_rules(path=RULES_PATH, tool="tableau", variant="base"):
+    """Rule rows in lint.json's five-key shape (id, name, severity, why, fix)."""
+    return [{"id": r["id"], "name": r["name"], "severity": r["severity"], "why": r["why"], "fix": r["fix"]}
+            for r in load_rules(path, tool=tool, variant=variant)]
+
+
+RULES = public_rules()
 AGG = re.compile(r"\b(SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|PERCENTILE|STDEV|STDEVP|VAR|VARP|TOTAL|WINDOW_\w+|RUNNING_\w+|"
                  r"CORR|COVAR|COVARP|LOOKUP|PREVIOUS_VALUE|RANK\w*|INDEX|SIZE|FIRST|LAST)\s*\(", re.I)
 LOD = re.compile(r"\{\s*(FIXED|INCLUDE|EXCLUDE)\b", re.I)
-ZERO_FILL = re.compile(r"\bZN\s*\(|\bIFNULL\s*\([^()]*(?:\([^()]*\)[^()]*)*,\s*0(?:\.0+)?\s*\)", re.I)
+ZERO_FILL = re.compile(rule("L4", "tableau", "base")["pattern"], re.I)
 
 
 def _base(tag):
@@ -60,10 +126,24 @@ def _iter(el, name):
 
 
 def _strip(formula):
-    """A formula without comments and string literals, so a '/' or ZN inside text doesn't count."""
-    f = re.sub(r"//[^\n]*", "", formula or "")
+    """A Tableau formula without comments and string literals, so a '/' or ZN inside text doesn't count."""
+    f = re.sub(r"//[^\n]*|/\*.*?\*/", "", formula or "", flags=re.S)
     f = re.sub(r'"(?:[^"]|"")*"', '""', f)
     return re.sub(r"'(?:[^']|'')*'", "''", f)
+
+
+def _strip_dax(expr):
+    """A DAX expression without comments and double-quoted strings (single-quoted 'Table' names stay intact)."""
+    f = re.sub(r"//[^\n]*|--[^\n]*|/\*.*?\*/", "", expr or "", flags=re.S)
+    return re.sub(r'"(?:[^"]|"")*"', '""', f)
+
+
+def dax_row_ratio(expr, path=RULES_PATH):
+    """True when a Power BI DAX measure matches the shared L1 powerbi/dax rule row from rules.csv."""
+    if not expr:
+        return False
+    pat = rule("L1", "powerbi", "dax", path=path)["pattern"]
+    return bool(pat and re.search(pat, _strip_dax(expr), re.I))
 
 
 # a divisor that converts each row rather than dividing two amounts: summing the converted rows is right
@@ -204,7 +284,7 @@ def dims_of(root):
             if _base(c.tag) == "column" and c.get("role") == "dimension"}
 
 
-def lint_sheet(root, ws, cs, dims=frozenset()):
+def lint_sheet(root, ws, cs, dims=frozenset(), zero_fill=ZERO_FILL):
     out = []
     name = ws.get("name")
     marks = drawn_marks(ws)
@@ -236,7 +316,7 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
                 out.append(("L1" if der == "Sum" else "L1a", name, cap, "%s(%s) where %s = %s" % (der.upper(), cap, cap, c["formula"].strip())))
             if der == "CountD" and tc is not None and tc.get("type") == "PctTotal" and part_whole:
                 out.append(("L2", name, cap, "percent of total of COUNTD(%s), drawn as %s" % (cap, "a pie" if "Pie" in marks else "a stack")))
-            if c and der not in ("None",) and ZERO_FILL.search(_strip(ex)) and not TABLE_CALC.search(_strip(ex)):
+            if c and der not in ("None",) and zero_fill.search(_strip(ex)) and not TABLE_CALC.search(_strip(ex)):
                 out.append(("L4", name, cap, "%s reads %s" % (cap, c["formula"].strip())))
     if marks & {"Bar", "Area"}:
         for e in _iter(ws, "encoding"):
@@ -263,18 +343,19 @@ def lint_sheet(root, ws, cs, dims=frozenset()):
     return keep
 
 
-def lint(path):
+def lint(path, rules_path=RULES_PATH):
     wb, root = load(path)
     cs = calcs(root)
-    rules = {r["id"]: r for r in RULES}
+    by_key = {(r["id"], r["variant"]): r for r in load_rules(rules_path, tool="tableau")}
+    l4_pat = by_key[("L4", "base")]["pattern"]
+    zero_fill = re.compile(l4_pat, re.I) if l4_pat else ZERO_FILL
     findings = []
     sheets = [ws for ws in _iter(root, "worksheet")]
     dims = dims_of(root)
     zero_seen = {}
     for ws in sheets:
-        for rid, sheet, field, detail in lint_sheet(root, ws, cs, dims):
-            r = dict(rules["L1"], severity="check", why="an average of a ratio computed row by row: every row weighs the "
-                     "same, which is sometimes meant (an average rate per claim) and often not") if rid == "L1a" else rules[rid]
+        for rid, sheet, field, detail in lint_sheet(root, ws, cs, dims, zero_fill=zero_fill):
+            r = by_key[("L1", "avg")] if rid == "L1a" else by_key[(rid, "base")]
             if rid == "L4" and field in zero_seen:       # once per field: the same calculation on ten sheets is one finding
                 zero_seen[field]["also_on"].append(sheet)
                 continue
@@ -303,14 +384,28 @@ def lint_md(results):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("files", nargs="+")
+    p.add_argument("files", nargs="*")
     p.add_argument("--out", default=".")
+    p.add_argument("--rules", default=RULES_PATH, help="path to shared rules.csv (default: modules/bi-lint/rules.csv)")
+    p.add_argument("--check-rules", action="store_true", help="validate rules.csv and exit")
     a = p.parse_args(argv)
-    results = [lint(f) for f in a.files]
+    if a.check_rules:
+        try:
+            rows = load_rules(a.rules)
+        except (OSError, ValueError) as e:
+            print("FAIL: %s" % e, file=sys.stderr)
+            return 1
+        tools = sorted({r["tool"] for r in rows})
+        ids = sorted({r["id"] for r in rows})
+        print("ok: %d rule rows (%s) across %s in %s" % (len(rows), ", ".join(ids), ", ".join(tools), a.rules))
+        return 0
+    if not a.files:
+        p.error("the following arguments are required: files (or pass --check-rules)")
+    results = [lint(f, rules_path=a.rules) for f in a.files]
     os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "lint.json"), "w") as f:
-        json.dump({"by": VERSION, "rules": RULES, "results": results}, f, indent=1)
-    with open(os.path.join(a.out, "lint.md"), "w") as f:
+    with open(os.path.join(a.out, "lint.json"), "w", encoding="utf-8") as f:
+        json.dump({"by": VERSION, "rules": public_rules(a.rules), "results": results}, f, indent=1)
+    with open(os.path.join(a.out, "lint.md"), "w", encoding="utf-8") as f:
         f.write(lint_md(results))
     n = sum(len(r["findings"]) for r in results)
     print("%d workbook(s), %d finding(s); lint.md and lint.json in %s" % (len(results), n, a.out))

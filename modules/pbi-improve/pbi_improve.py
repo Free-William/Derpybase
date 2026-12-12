@@ -43,8 +43,10 @@ import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bi-blend"))
+sys.path.insert(0, os.path.join(HERE, "..", "bi-lint"))
 import blend  # noqa: E402
 import dbconnect as dbc  # noqa: E402
+import lint as bilint  # noqa: E402
 
 b = blend.b
 VERSION = "pbi-improve v0.1 (draft)"
@@ -316,7 +318,6 @@ def their_rows(inv, learned_at=None):
 # ------------------------------------------------------------------------------------------------ 2. issues
 
 _SUM_COL = re.compile(r"^\s*SUM\s*\(\s*('?)([^'\[]+)\1\s*\[([^\]]+)\]\s*\)\s*$", re.I)
-_ROW_RATIO = re.compile(r"\b(AVERAGEX|SUMX)\s*\([^,]+,\s*(DIVIDE\s*\(|[^,()]*\]\s*/\s*)", re.I)
 
 
 def _many_side_keys(inv):
@@ -325,10 +326,11 @@ def _many_side_keys(inv):
     return {r["from"] for r in inv["relationships"] if r["to"][0] not in auto}
 
 
-def issues(inv):
+def issues(inv, rules_path=bilint.RULES_PATH):
     """What a person opening this model's field list would trip over, per table and field."""
     out = []
     rel_from = _many_side_keys(inv)
+    l1 = bilint.rule("L1", tool="powerbi", variant="dax", path=rules_path)
     for t in inv["tables"]:
         if t["auto_date"]:
             continue
@@ -353,8 +355,8 @@ def issues(inv):
                 out.append({"kind": "no_description", "subject": s, "why": "no description"})
             if not f["format"]:
                 out.append({"kind": "no_format", "subject": s, "why": "no format string: Power BI shows its general number format"})
-            if f["expr"] and _ROW_RATIO.search(f["expr"]):
-                out.append({"kind": "row_ratio", "subject": s, "why": "averages or adds up a row-by-row ratio; a ratio of sums is usually what's meant"})
+            if f["expr"] and bilint.dax_row_ratio(f["expr"], path=rules_path):
+                out.append({"kind": "row_ratio", "rule": l1["id"], "subject": s, "why": l1["why"]})
     for n in inv["auto_dates"]:
         if not n.startswith("DateTableTemplate"):
             out.append({"kind": "auto_date", "subject": subject("table", n), "why": "auto date/time made a hidden calendar for one date column; "
@@ -430,10 +432,11 @@ def _fmt_rule(name):
     return None
 
 
-def propose(inv, ours=None, learned_at=None):
+def propose(inv, ours=None, learned_at=None, rules_path=bilint.RULES_PATH):
     """Proposed rows, each with its origin: the semantic layer we hold where it knows the column ('ours'), else plain
     rules ('rule'). Nothing here reaches the file until approved."""
     t0 = learned_at or blend.now()
+    l1 = bilint.rule("L1", tool="powerbi", variant="dax", path=rules_path)
     out = []
 
     def add(s, a, v, origin, note):
@@ -491,10 +494,9 @@ def propose(inv, ours=None, learned_at=None):
                     add(s, "format", mine["format"], "ours", "format from our layer")
             if not f["format"] and not any(r["subject"] == s and r["attr"] == "format" for r in out) and _fmt_rule(f["name"]):
                 add(s, "format", _fmt_rule(f["name"]), "rule", "a format that matches the measure's name; check it")
-            if f["expr"] and _ROW_RATIO.search(f["expr"]) and not f["description"]:
-                add(s, "description", "Caveat: this averages a ratio computed row by row, so small rows weigh as much as large ones. "
-                    "A ratio of sums (DIVIDE(SUM(...), SUM(...))) is usually what's meant. The formula is the team's to change.",
-                    "rule", "flagged, not fixed: the formula is the team's")
+            if f["expr"] and bilint.dax_row_ratio(f["expr"], path=rules_path) and not f["description"]:
+                add(s, "description", l1["caveat"],
+                    "rule", "flagged by %s, not fixed: the formula is the team's" % l1["id"])
         for f in t["columns"] + t["measures"]:
             if f["hidden"]:
                 continue

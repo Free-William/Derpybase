@@ -476,9 +476,28 @@ class ReviewFindings(Base):
 
     def test_ratio_rule_ignores_safe_division(self):
         f = lambda fm: {"kind": "calc", "role": "measure", "aggregation": "Sum", "formula": fm}
-        for fm in ("[paid_amt]/100", "DATEDIFF('day',[a],[b])/7", "[a] // per [b]", '"a/b"', "SUM([a])/SUM([b])", "STDEV([a])/[b]"):
+        for fm in ("[paid_amt]/100", "DATEDIFF('day',[a],[b])/7", "[a] // per [b]", '"a/b"', "SUM([a])/SUM([b])", "STDEV([a])/[b]",
+                   "[paid_amt] / [fx_rate]", "[paid_amt] / [Parameters].[Scale]"):
             self.assertFalse(I._ratio_summed(f(fm)), fm)
         self.assertTrue(I._ratio_summed(f("[paid_amt] / [allowed_amt]")))
+
+    def test_ratio_summed_reads_shared_bi_lint_rules_table(self):
+        rows = [dict(r) for r in I.bilint.load_rules()]
+        for r in rows:
+            if (r["id"], r["tool"], r["variant"]) == ("L1", "tableau", "base"):
+                r["why"] = "SENTINEL_TAB_L1_WHY"
+                r["caveat"] = "SENTINEL_TAB_L1_CAVEAT"
+        custom = os.path.join(tempfile.mkdtemp(dir=self.tmp), "rules.csv")
+        with open(custom, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=I.bilint.RULE_FIELDS, lineterminator="\n")
+            w.writeheader()
+            w.writerows(rows)
+        inv = I.inventory(self.ds(self.tds))
+        rr = next(x for x in I.issues(inv, rules_path=custom) if x["kind"] == "ratio summed")
+        self.assertEqual(rr["rule"], "L1")
+        self.assertIn("SENTINEL_TAB_L1_WHY", rr["why"])
+        prop = {(r["subject"], r["attr"]): r for r in I.propose(inv, rules_path=custom) if r["status"] == "proposed"}
+        self.assertIn("SENTINEL_TAB_L1_CAVEAT", prop[("field:Calculation_1739204812", "description")]["value"])
 
     def test_tdsx_streamed_and_kept(self):
         tdsx = os.path.join(self.tmp, "team3.tdsx")

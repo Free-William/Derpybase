@@ -13,8 +13,9 @@
 
 ```
 python lint.py WORKBOOK.twb [MORE.twbx ...] --out DIR     # lint.md and lint.json; exit 1 when anything is flagged
-python -m unittest test_lint -v                            # 9 tests; DERPY_TWB_XSD checks the fixture against Tableau's schema
-python mutate.py                                           # 22 deliberate breaks, each must fail the suite
+python lint.py --check-rules [--rules PATH]                # validate the shared rules.csv table
+python -m unittest test_lint -v                            # 13 tests; DERPY_TWB_XSD checks the fixture against Tableau's schema
+python mutate.py                                           # 29 deliberate breaks, each must fail the suite
 ```
 
-The rules are rows (`RULES` in `lint.py`, copied into `lint.json`), so Power BI's version (P5, reading a `.pbip` report and its model) adds rows rather than a new design. Next rules, once we have Desktop-saved files to check their shapes against: "Include zero" switched off on an automatic axis (the schema has `domain-expand`, but we haven't seen Desktop write it), an axis judged per pane rather than per sheet, year over year against an immature month (needs our maturity rows), dual axes that aren't synchronized, and pies with more slices than anyone can compare.
+Every rule lives as a row in [`rules.csv`](rules.csv) (`id, tool, variant, name, severity, pattern, why, fix, caveat, source`), copied into `lint.json` and shared by `bi-lint` (T7), `bi-improve` (T1b) and `pbi-improve` (P1b). Power BI's workbook linter (P5, reading a `.pbip` report and its model) adds rows rather than a new design. Next rules, once we have Desktop-saved files to check their shapes against: "Include zero" switched off on an automatic axis (the schema has `domain-expand`, but we haven't seen Desktop write it), an axis judged per pane rather than per sheet, year over year against an immature month (needs our maturity rows), dual axes that aren't synchronized, and pies with more slices than anyone can compare.

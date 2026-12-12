@@ -6,7 +6,7 @@ title,"Your Power BI semantic model, improved"
 for,"Read a team's Power BI semantic model, enrich it from rows, and write it back"
 needs,power-bi
 python,
-depends,bi-blend bi-improve connect
+depends,bi-blend bi-improve bi-lint connect
 core_contract,merge-5
 licence,Apache-2.0
 panel,

@@ -39,7 +39,9 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bi-blend"))
+sys.path.insert(0, os.path.join(HERE, "..", "bi-lint"))
 import blend  # noqa: E402
+import lint as bilint  # noqa: E402
 
 b = blend.b
 VERSION = "bi-improve v0.1 (draft)"
@@ -52,7 +54,6 @@ PREFIX = re.compile(r"^\s*(\d{1,3})([a-z])?([.)\-_:]\s*|\s+)(?=\S)")          # 
 UNITS = re.compile(r"(?:days?|d|weeks?|wks?|wk|w|months?|mos?|m|quarters?|qtrs?|q|years?|yrs?|y|hours?|hrs?|h|minutes?|mins?|"
                    r"midnights?|nights?|visits?|claims?|percent|pct|x|times)\b", re.I)
 USER_FILTER = re.compile(r"\b(USERNAME|ISMEMBEROF|USERDOMAIN|FULLNAME|ISFULLNAME|ISUSERNAME|USERATTRIBUTE|USERATTRIBUTEINCLUDES)\s*\(", re.I)
-AGGS = r"SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|PERCENTILE|STDEV|STDEVP|VAR|VARP|TOTAL|WINDOW_\w+|RUNNING_\w+|CORR|COVAR|COVARP"
 # what approve-all approves together; hides are never in the default set (they can break sheets that use the field)
 KINDS = {"caption": "captions", "description": "descriptions", "value_labels": "descriptions", "folder": "pane",
          "position": "pane", "levels": "pane", "hidden": "hides"}
@@ -254,21 +255,19 @@ def pretty(name):
     return " ".join(ABBR.get(w) or (w if i and w in small else w.capitalize()) for i, w in enumerate(ws))
 
 
-def _ratio_summed(f):
-    """A row-level division added up on SUM. Comments and strings are ignored, a constant divisor is fine
-    ([paid]/100), and anything wrapped in an aggregate or table calculation is already a ratio of sums."""
+def _ratio_summed(f, dims=(), names=None):
+    """A row-level division added up on SUM, checked via bi-lint's shared L1 detector."""
     if not (f["kind"] == "calc" and f["role"] == "measure" and (f["aggregation"] or "Sum") == "Sum" and f["formula"]):
         return False
-    x = re.sub(r"//[^\n]*|/\*.*?\*/", " ", f["formula"], flags=re.S)
-    x = re.sub(r'"(?:[^"]|"")*"|\'(?:[^\']|\'\')*\'', '""', x)
-    if re.search(r"\b(%s)\s*\(" % AGGS, x, re.I):
-        return False
-    return bool(re.search(r"/\s*(?:\[|\(|[A-Za-z_]\w*\s*\()", x))
+    return bilint.row_ratio(f["formula"], dims=dims, names=names)
 
 
-def issues(inv):
+def issues(inv, rules_path=bilint.RULES_PATH):
     """What makes this data pane harder to use than it needs to be, field by field."""
     out = []
+    l1 = bilint.rule("L1", tool="tableau", variant="base", path=rules_path)
+    dims = {"[%s]" % f["name"] for f in inv["fields"] if f.get("role") == "dimension"}
+    names = {"[%s]" % f["name"]: (f.get("caption") or f["name"]) for f in inv["fields"]}
     shown = [f for f in inv["fields"] if not f["hidden"]]
     for f in shown:
         cap = f["caption"] or f["name"]
@@ -280,9 +279,9 @@ def issues(inv):
             out.append({"kind": "thin description", "subject": f["name"], "why": "%r says little more than the name" % f["description"]})
         if not f["caption"] and pretty(f["name"]):
             out.append({"kind": "database name", "subject": f["name"], "why": "shown as the column name %r" % f["name"]})
-        if _ratio_summed(f):
-            out.append({"kind": "ratio summed", "subject": f["name"],
-                        "why": "%r divides row by row and is added up on SUM: a sum of ratios isn't a ratio" % (f["caption"] or f["name"])})
+        if _ratio_summed(f, dims=dims, names=names):
+            out.append({"kind": "ratio summed", "rule": l1["id"], "subject": f["name"],
+                        "why": "%r: %s" % (cap, l1["why"])})
         if f["kind"] == "calc" and re.fullmatch(r"Calculation_\d+", f["name"]):
             out.append({"kind": "internal name", "subject": f["name"], "why": "Tableau's internal name; kept as it is, because workbooks refer to it"})
     for fname in inv["folders"]:
@@ -336,10 +335,11 @@ def our_layer(rows, cat):
     return by
 
 
-def propose(inv, ours=None, learned_at=None):
+def propose(inv, ours=None, learned_at=None, rules_path=bilint.RULES_PATH):
     """Proposed rows: from the semantic layer we hold where it knows the column, else from plain rules. Nothing here
     reaches the file until a person approves it."""
     t0 = learned_at or blend.now()
+    l1 = bilint.rule("L1", tool="tableau", variant="base", path=rules_path)
     ours = ours or {}
     out = []
 
@@ -417,14 +417,13 @@ def propose(inv, ours=None, learned_at=None):
           "the same caption as [%s]: told apart by its table until one copy is hidden" % (fy if many is fx else fx)["name"])
     # ratio summed: a caveat added to whatever description is proposed or there; the formula stays the team's
     cur = blend.current(out)
-    for x in issues(inv):
+    for x in issues(inv, rules_path=rules_path):
         if x["kind"] == "ratio summed":
             f = byname[x["subject"]]
             base = (cur.get("field:" + f["name"], {}).get("description") or {}).get("value") or f["description"]
             p("field:" + f["name"], "description",
-              ((base + "\n") if base else "") +
-              "Caveat: this divides row by row, and the pane adds it up on SUM. A sum of ratios isn't a ratio: use a ratio of sums.",
-              "inferred", "flagged, not fixed: %s. Changing the formula is the team's call" % x["why"])
+              ((base + "\n") if base else "") + l1["caveat"],
+              "inferred", "flagged by %s, not fixed: %s. Changing the formula is the team's call" % (l1["id"], x["why"]))
     # drill paths from the semantic layer we hold, where every level is a field here
     have = {(f["relation"], f["remote"]): f["name"] for f in fields if f["remote"] and not f["hidden"]}
     names = {d["name"] for d in inv["drills"]}

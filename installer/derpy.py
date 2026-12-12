@@ -1779,9 +1779,16 @@ def agents_cli(argv):
         what = argv[1] if len(argv) > 1 else "status"
         pick = argv[2:] or apps
         if what == "on":
+            if not argv[2:]:
+                # A bare "on" undoes the last bare "off": the helpers it paused, or else the ones this computer has.
+                # It never switches on a helper that isn't here (BEAST's check, 12-12).
+                paused = cfg.pop("wake_paused", None)
+                pick = paused if paused is not None else [r["app"] for r in link.runners() if link.find_runner(r)]
             cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | set(pick))
             cfg["wake_off"] = [a for a in (cfg.get("wake_off") or []) if a not in pick]
         elif what == "off":
+            if not argv[2:]:
+                cfg["wake_paused"] = sorted(a for a in (cfg.get("wake_apps") or []) if a not in (cfg.get("wake_off") or []))
             cfg["wake_apps"] = [a for a in (cfg.get("wake_apps") or []) if a not in pick]
             cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | set(pick))   # setup won't turn it back on
         save_config(cfg)

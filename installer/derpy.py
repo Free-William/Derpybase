@@ -17,6 +17,7 @@
   derpy demo io|blend        run the data in/out road or the Tableau blend demo into your workspace
   derpy postgres start|stop|status|url    a private local PostgreSQL (installed with the Postgres option)
   derpy add postgres|everything           add an option later, without running the installer again
+  derpy ai                   which AI can plan your Studio dashboards: local models found running, and the rest
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
   derpy uninstall [--everything]          remove DERPYBase (your workspace stays unless --everything)
@@ -42,6 +43,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+import urllib.request
 import webbrowser
 from pathlib import Path
 
@@ -733,6 +735,72 @@ def demo_steps(which):
 
 # --------------------------------------------------------------------------------------------- doctor
 
+# Bring your own AI: the choices are Studio's own rows (semantic-layer/ux/byom/providers.csv). derpy only looks for
+# local servers on this computer (GET /models on loopback); it never calls a cloud model and never holds a key.
+AI_ROWS = REPO / "semantic-layer" / "ux" / "byom" / "providers.csv"
+
+
+def ai_rows():
+    if not AI_ROWS.is_file():
+        return []
+    with AI_ROWS.open(newline="", encoding="utf-8") as f:
+        return sorted(csv.DictReader(f), key=lambda r: int(r["order"] or 99))
+
+
+def ai_chatty(model_id):
+    """False for embedding and other models that can't write a plan (Studio's byom/not_chat.csv)."""
+    path = AI_ROWS.parent / "not_chat.csv"
+    if not path.is_file():
+        return True
+    with path.open(newline="", encoding="utf-8") as f:
+        return not any(r["pattern"].lower() in str(model_id).lower() for r in csv.DictReader(f))
+
+
+def ai_probe(row, timeout=1.0):
+    """The chat models a local server lists ([] if it has none), or None when nothing answers. Loopback only."""
+    url = (row.get("base_url") or "").rstrip("/")
+    host = urllib.parse.urlsplit(url).hostname
+    if not url or host not in ("localhost", "127.0.0.1", "::1"):
+        return None
+    try:
+        with urllib.request.urlopen(url + "/models", timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8") or "{}")
+        return [m.get("id", "?") for m in data.get("data", []) if ai_chatty(m.get("id", ""))]
+    except (OSError, ValueError):
+        return None
+
+
+def ai_local():
+    return [(r, ai_probe(r)) for r in ai_rows() if r["kind"] in ("local", "builtin") and r["base_url"] and r["status"] == "ready"]
+
+
+def ai_report():
+    rows = ai_rows()
+    if not rows:
+        say("This copy has no AI choices yet: derpy update")
+        return 1
+    say("Studio's ask box can plan dashboards with the built-in rules (always there), or with an AI you choose.")
+    say("Pick it beside the ask box in Studio. Pages Home serves are on 127.0.0.1, which local servers allow as is.\n")
+    say("On this computer:")
+    for r, models in ai_local():
+        if models is not None:
+            ok("%-38s running at %s%s" % (r["name"], r["base_url"], (": " + ", ".join(models[:6])) if models else ""))
+            if r["kind"] == "local" and not models:
+                note("    → it has no chat model yet (embedding models can't plan): ollama pull %s" % (r["model"] or "a chat model"))
+            elif r["model"] and models and r["model"] not in models:
+                note("    → %s isn't installed; Studio will use the closest one it has: pick it in Studio's Model box" % r["model"])
+        else:
+            say("  {y}○{x} %-38s not running%s" % (r["name"], (" (" + r["get_it"] + ")") if r["get_it"] else ""))
+            if r["id"] == "savant":
+                note("    → python %s" % (REPO / "modules" / "savant" / "fallback" / "serve.py"))
+    say("\nIn the cloud, with your own key (typed into Studio, kept in your browser, sent only to that provider):")
+    for r in rows:
+        if r["kind"] == "cloud":
+            say("  · %-38s %s" % (r["name"], r["get_it"]))
+    note("\nHow to set up each one: docs/32-bring-your-own-ai.md")
+    return 0
+
+
 def doctor_checks():
     cfg = load_config()
     checks = []
@@ -755,6 +823,9 @@ def doctor_checks():
     if cfg.get("postgres"):
         add("Postgres server", pg_running(cfg), "127.0.0.1:%d" % cfg["postgres"]["port"], "derpy postgres start")
     add("Pieces", bool(tools()), ", ".join(t["key"] for t in tools()))
+    found = [r["name"].split(" (")[0] for r, m in ai_local() if m is not None]
+    add("Local AI", bool(found), ("running: " + ", ".join(found)) if found else "none running (optional: Studio uses its built-in rules)",
+        "derpy ai shows the choices")
     return checks
 
 
@@ -1386,10 +1457,12 @@ def main(argv=None):
         ok_, text = dossier(*(argv or ["help"]), check=False)
         print(text)
         return 0 if ok_ else 1
+    if cmd == "ai":
+        return ai_report()
     if cmd == "doctor":
         say(TIGER)
         worst = 0
-        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server")
+        optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server", "Local AI")
         for c in doctor_checks():
             if c["ok"]:
                 ok("%-16s %s" % (c["name"], c["detail"]))

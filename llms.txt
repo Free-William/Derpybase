@@ -15,6 +15,7 @@ If your tool reads only a few files, use DERPYBASE-ALL-IN-ONE.md (everything) or
 ## Try it
 - [Starters](starters/README.md): doorways with paste-in prompts
 - [Invent your own](starters/invent-your-own.md)
+- [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a local model (Ollama, LM Studio) or a cloud key in Studio's ask box, with the gates every plan passes
 - [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): the portable method, with no store needed
 - [Reference kernel](kernel/README.md): the core rules in about 650 lines of Python and SQLite, with 145 witness checks and 47 scripted mutations that each must fail them (source-reviewed by Codex; Web ChatGPT reports running an earlier suite with no failures)
 - [Cool Critters](starters/cool-critters.md)

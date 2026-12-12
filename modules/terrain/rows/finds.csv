@@ -44,3 +44,12 @@ s.4,quirk,"The tile hover card mentions 'the export' and Power BI, which reads a
 s.7,failure,"No story or present mode, and Replay showed nothing a presenter could see after 2.5 seconds",no,agent report
 studio,enhancement,"Seen across branches (s.4, s.7): Ctrl K search finds fields, tabs, charts and cutoffs but no actions (export, present, replay), so it can't be the way to discover a feature",yes,s.4 s.7 reports
 studio,enhancement,"Seen across branches (s.4 board slide, s.7 class story): one Present mode, a chart at a time full screen with its sentence, that also exports the same sequence as slides, answers both",yes,s.4 s.7 together
+s.1.1,capability,"Back to every insurer side by side in one action (the slicer chip's x), and the answer read the comparison off the tiles",no,runs/s.1.1/steps/03.json
+s.1.1,quirk,"No 'this one against the rest': the only route was to drop the filter. Click-to-highlight would have done it (it dims the others) but the answerer never found it from the screen",yes,agent report; dash README cross-highlight
+s.1.1,quirk,"The slicer's x has no visible label; it was found only by its screen-reader name",yes,agent report
+s.3.1,capability,"Edit on the new tile, then Line (marked suggested): claims by month as a line, with the incomplete months hatched and explained",no,runs/s.3.1/steps/03.json
+s.3.1,quirk,"The edit happened on Build and was not pinned back, so the dashboard tile is still a bar chart: the round trip back to the dashboard is a separate step a person can miss",yes,agent report
+s.3.1,quirk,"The hatched last three months still read as a steep decline in a line; 'going up or down' needs a trend number that leaves incomplete months out",yes,agent report
+s.4.1,failure,"No print either (on screen, Tools, Ctrl K), and the Tools drawer covers the right-hand tiles while open",no,agent report
+s.7.1,failure,"No way to make one chart big: right-click, double-click, Tools and Ctrl K checked; tiles sit in a fixed 2x2 grid",no,agent report
+studio,enhancement,"Seen across four branches (slide, print, class story, projector): getting the dashboard off the screen is the biggest gap. One Present mode (a tile at a time, full screen, its sentence, auto-advance) plus export of the same sequence to slides, PDF and images closes all four, and is a parity-floor item",yes,s.4 s.4.1 s.7 s.7.1

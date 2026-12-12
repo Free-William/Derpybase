@@ -39,3 +39,6 @@ s.1.2,s.1,studio,2,officer,undo,0.25,"Okay, show everyone again.","Clear the sli
 s.3.1,s.3,studio,2,officer,correct,0.40,"That's just a count. I wanted to see whether it's going up or down.","Edit the tile to a line, or ask again with 'trend'; the planner may still not know trend; maybe Compare cutoffs or a calculation",claude/terrain,
 s.4.1,s.4,studio,2,officer,soften,0.35,"Fine, can I at least print it?","Browser print with whatever the print styles give; may print the whole app chrome",claude/terrain,
 s.7.1,s.7,studio,2,teacher,isolate,0.35,"Can I make just one chart big for the projector?","No focus or full-screen per tile; maybe Edit opens it on Build bigger; a quirk",claude/terrain,
+s.3.2,s.3,studio,2,officer,why,0.20,"Why does the new chart say 3 held?","The held badge explains on hover or in the routing receipt; a good test of whether Studio explains itself to a non-BI person",claude/terrain,
+s.4.2,s.4,studio,2,officer,reuse,0.25,"Can I just send my board a link instead?","The page is a file; a link would need hosting; probably no share control",claude/terrain,
+s.7.2,s.7,studio,2,teacher,leap,0.10,"Can it go chart by chart on its own, like a screensaver, while the class walks in?","Nothing; a late find for the Present mode idea (auto-advance)",claude/terrain,

@@ -1,0 +1,25 @@
+id,question,measure,by,filter,top,note
+q01,What's total paid by payer?,measure:fct_claim.paid,column:dim_payer.payer_code,,,
+q02,How much did we pay each month?,measure:fct_claim.paid,column:dim_month.month_key,,,
+q03,show me claims by specialty,measure:fct_claim.claim_events,column:dim_provider.specialty,,,
+q04,Top 5 billing providers by paid amount,measure:fct_claim.paid,column:dim_provider.provider_name,,5,
+q05,PMPM by payer,measure:fct_claim.pmpm,column:dim_payer.payer_code,,,
+q06,allowed amount by bill kind,measure:fct_claim.allowed,column:fct_claim.bill_kind,,,
+q07,How many member months do we have per payer?,measure:fct_member_month.mm_any,column:dim_payer.payer_code,,,"any-day is the default member-month measure"
+q08,billed by claim status,measure:fct_claim.billed,column:fct_claim.claim_status,,,
+q09,claims per 1000 by age band,measure:fct_claim.per_1000,column:dim_age_band.age_band,,,
+q10,What did Bluebonnet Mutual pay by month?,measure:fct_claim.paid,column:dim_month.month_key,column:dim_payer.payer_name=Bluebonnet Mutual,,
+q11,paid for ED claims by payer,measure:fct_claim.paid,column:dim_payer.payer_code,column:fct_claim.bill_kind=ED,,
+q12,Which 3 specialties cost the most?,measure:fct_claim.paid,column:dim_provider.specialty,,3,"cost the most = paid"
+q13,held chains by payer,measure:held_chain.held_chains,column:dim_payer.payer_code,,,
+q14,member days by sex,measure:fct_member_month.member_days,column:dim_member.sex,,,
+q15,total claims,measure:fct_claim.claim_events,,,,
+q16,paid amount by calendar year,measure:fct_claim.paid,column:dim_month.cal_year,,,
+q17,Allowed by plan,measure:fct_claim.allowed,column:dim_plan.plan_code,,,
+q18,top 10 diagnoses by claims,measure:fct_claim.claim_events,column:fct_claim.dx_code,,10,
+q19,held amount by billing provider,measure:held_chain.held_amount,column:dim_provider.provider_name,,,
+q20,PMPM for East Calder Medicaid by month,measure:fct_claim.pmpm,column:dim_month.month_key,column:dim_payer.payer_name=East Calder Medicaid,,
+q21,revenue by sales rep,refuse,,,,"no revenue, no sales rep"
+q22,what's the average age of our members?,refuse,,,,"only age bands; an average age isn't in the layer"
+q23,profit margin by payer,refuse,,,,"no profit or margin"
+q24,how many employees work in cardiology?,refuse,,,,"no employees"

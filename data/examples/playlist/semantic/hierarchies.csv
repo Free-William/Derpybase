@@ -1,0 +1,7 @@
+hierarchy,level,table,field
+Sets,1,fact_track,set
+Sets,2,fact_track,genre
+Sets,3,fact_track,title
+Credit,1,dim_creator,list
+Credit,2,dim_creator,kind
+Credit,3,dim_creator,name

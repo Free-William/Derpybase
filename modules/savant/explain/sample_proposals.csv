@@ -1,0 +1,208 @@
+subject,attr,value,origin,status,note,learned_at
+column:dim_payer.payer_code,role,key,savant,proposed,"confidence 0.89; uniq=1 (+1.8), declared_pk (+1.2), first_column (+1.2)",2026-12-06T06:42:41Z
+column:dim_payer.payer_code,caption,Payer,savant,proposed,confidence 1.00; word table: payer->payer code->·,2026-12-06T06:42:41Z
+column:dim_payer.payer_code,folder,Payers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_payer.payer_code,hidden,false,savant,proposed,confidence 0.89; shown,2026-12-06T06:42:41Z
+column:dim_payer.payer_name,role,dimension,savant,proposed,"confidence 1.00; val:small_card (+1.5), type=text (+1.2), val:has_space (+1.1)",2026-12-06T06:42:41Z
+column:dim_payer.payer_name,caption,Payer name,savant,proposed,confidence 1.00; word table: payer->payer name->name,2026-12-06T06:42:41Z
+column:dim_payer.payer_name,folder,Payers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_payer.payer_name,hidden,false,savant,proposed,confidence 1.00; shown,2026-12-06T06:42:41Z
+column:dim_month.month_key,role,key,savant,proposed,"confidence 0.98; uniq=1 (+1.8), declared_pk (+1.2), first_column (+1.2)",2026-12-06T06:42:41Z
+column:dim_month.month_key,caption,Month,savant,proposed,confidence 1.00; word table: month->month key->·,2026-12-06T06:42:41Z
+column:dim_month.month_key,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_month.month_key,hidden,false,savant,proposed,confidence 0.98; shown,2026-12-06T06:42:41Z
+column:dim_month.cal_year,role,dimension,savant,proposed,"confidence 0.99; val:small_card (+1.5), uniq=low (+1.2), table_prefix=dim (+0.7)",2026-12-06T06:42:41Z
+column:dim_month.cal_year,caption,Quarter year,savant,proposed,confidence 1.00; word table: cal->quarter year->year,2026-12-06T06:42:41Z
+column:dim_month.cal_year,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_month.cal_year,hidden,false,savant,proposed,confidence 0.99; shown,2026-12-06T06:42:41Z
+column:dim_month.maturity,role,dimension,savant,proposed,"confidence 0.99; val:small_card (+1.5), type=text (+1.2), uniq=low (+1.2)",2026-12-06T06:42:41Z
+column:dim_month.maturity,caption,Maturity,savant,proposed,confidence 1.00; word table: maturity->maturity,2026-12-06T06:42:41Z
+column:dim_month.maturity,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_month.maturity,hidden,false,savant,proposed,confidence 0.99; shown,2026-12-06T06:42:41Z
+column:dim_month.month_start,role,key,savant,proposed,"confidence 0.54; uniq=1 (+1.8), names_own_table (+0.5), table_prefix=dim (+0.3)",2026-12-06T06:42:41Z
+column:dim_month.month_start,caption,Month start,savant,proposed,confidence 1.00; word table: month->month start->start,2026-12-06T06:42:41Z
+column:dim_month.month_start,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_month.month_start,hidden,false,savant,proposed,confidence 0.54; shown,2026-12-06T06:42:41Z
+column:dim_member.member_id,role,key,savant,proposed,"confidence 1.00; uniq=1 (+1.8), declared_pk (+1.2), first_column (+1.2)",2026-12-06T06:42:41Z
+column:dim_member.member_id,caption,Member,savant,proposed,confidence 1.00; word table: member->member id->·,2026-12-06T06:42:41Z
+column:dim_member.member_id,folder,Members,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_member.member_id,hidden,false,savant,proposed,confidence 1.00; shown,2026-12-06T06:42:41Z
+column:dim_member.sex,role,dimension,savant,proposed,"confidence 0.99; val:small_card (+1.5), type=text (+1.2), uniq=low (+1.2)",2026-12-06T06:42:41Z
+column:dim_member.sex,caption,Sex,savant,proposed,confidence 1.00; word table: sex->sex,2026-12-06T06:42:41Z
+column:dim_member.sex,folder,Members,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_member.sex,hidden,false,savant,proposed,confidence 0.99; shown,2026-12-06T06:42:41Z
+column:dim_provider.provider_name,role,dimension,savant,proposed,"confidence 0.78; type=text (+1.2), val:has_space (+1.1), table_prefix=dim (+0.7)",2026-12-06T06:42:41Z
+column:dim_provider.provider_name,caption,Provider name,savant,proposed,confidence 1.00; word table: provider->provider name->name,2026-12-06T06:42:41Z
+column:dim_provider.provider_name,folder,Providers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_provider.provider_name,hidden,false,savant,proposed,confidence 0.78; shown,2026-12-06T06:42:41Z
+column:dim_provider.specialty,role,dimension,savant,proposed,"confidence 0.99; val:small_card (+1.5), type=text (+1.2), val:has_space (+1.1)",2026-12-06T06:42:41Z
+column:dim_provider.specialty,caption,Specialty,savant,proposed,confidence 1.00; word table: specialty->specialty,2026-12-06T06:42:41Z
+column:dim_provider.specialty,folder,Providers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_provider.specialty,hidden,false,savant,proposed,confidence 0.99; shown,2026-12-06T06:42:41Z
+column:dim_plan.plan_code,role,key,savant,proposed,"confidence 0.98; uniq=1 (+1.8), declared_pk (+1.2), first_column (+1.2)",2026-12-06T06:42:41Z
+column:dim_plan.plan_code,caption,Plan,savant,proposed,confidence 1.00; word table: plan->plan code->·,2026-12-06T06:42:41Z
+column:dim_plan.plan_code,folder,Plans,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_plan.plan_code,hidden,false,savant,proposed,confidence 0.98; shown,2026-12-06T06:42:41Z
+column:dim_age_band.age_band,role,key,savant,proposed,"confidence 0.64; uniq=1 (+1.8), declared_pk (+1.2), first_column (+1.2)",2026-12-06T06:42:41Z
+column:dim_age_band.age_band,caption,Age band,savant,proposed,confidence 1.00; word table: age->age band->band,2026-12-06T06:42:41Z
+column:dim_age_band.age_band,folder,Age bands,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:dim_age_band.age_band,hidden,false,savant,proposed,confidence 0.64; shown,2026-12-06T06:42:41Z
+column:fct_member_month.member_id,role,fk,savant,proposed,"confidence 0.86; contained_in_other_key (+1.5), names_other_table (+1.0), val:is_code (+0.9)",2026-12-06T06:42:41Z
+column:fct_member_month.member_id,caption,Member,savant,proposed,confidence 1.00; word table: member->member id->·,2026-12-06T06:42:41Z
+column:fct_member_month.member_id,folder,Members,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.member_id,hidden,true,savant,proposed,confidence 0.86; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_member_month.payer_code,role,fk,savant,proposed,"confidence 0.51; contained_in_other_key (+1.5), names_other_table (+1.0), declared_fk (+0.6)",2026-12-06T06:42:41Z
+column:fct_member_month.payer_code,caption,Payer,savant,proposed,confidence 1.00; word table: payer->payer code->·,2026-12-06T06:42:41Z
+column:fct_member_month.payer_code,folder,Payers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.payer_code,hidden,true,savant,proposed,confidence 0.51; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_member_month.month_key,role,date,savant,proposed,confidence 0.79; links to the calendar dim_month.month_key (1.00),2026-12-06T06:42:41Z
+column:fct_member_month.month_key,caption,Month,savant,proposed,confidence 1.00; word table: month->month key->·,2026-12-06T06:42:41Z
+column:fct_member_month.month_key,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.month_key,hidden,true,savant,proposed,confidence 0.79; a fact's copy of the calendar key,2026-12-06T06:42:41Z
+column:fct_member_month.plan_code,role,fk,savant,proposed,confidence 0.46; links to dim_plan.plan_code (0.99),2026-12-06T06:42:41Z
+column:fct_member_month.plan_code,caption,Plan,savant,proposed,confidence 1.00; word table: plan->plan code->·,2026-12-06T06:42:41Z
+column:fct_member_month.plan_code,folder,Plans,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.plan_code,hidden,true,savant,proposed,confidence 0.46; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_member_month.age_band,role,fk,savant,proposed,confidence 0.65; links to dim_age_band.age_band (0.99),2026-12-06T06:42:41Z
+column:fct_member_month.age_band,caption,Age band,savant,proposed,confidence 1.00; word table: age->age band->band,2026-12-06T06:42:41Z
+column:fct_member_month.age_band,folder,Age bands,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.age_band,hidden,true,savant,proposed,confidence 0.65; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_member_month.dual_status,role,dimension,savant,proposed,"confidence 0.88; val:small_card (+1.5), type=text (+1.2), uniq=low (+1.2)",2026-12-06T06:42:41Z
+column:fct_member_month.dual_status,caption,Dual status,savant,proposed,confidence 1.00; word table: dual->dual status->status,2026-12-06T06:42:41Z
+column:fct_member_month.dual_status,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.dual_status,hidden,false,savant,proposed,confidence 0.88; shown,2026-12-06T06:42:41Z
+column:fct_member_month.mm_any,role,measure,savant,proposed,"confidence 0.76; val:is_num (+1.7), table_points_at_2plus (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_member_month.mm_any,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), val:int_only (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_member_month.mm_any,caption,Mm any,savant,proposed,confidence 1.00; word table: mm->mm any->any,2026-12-06T06:42:41Z
+column:fct_member_month.mm_any,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.mm_any,hidden,false,savant,proposed,confidence 0.76; shown,2026-12-06T06:42:41Z
+column:fct_member_month.mm_mid,role,measure,savant,proposed,"confidence 0.74; val:is_num (+1.7), table_points_at_2plus (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_member_month.mm_mid,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), val:int_only (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_member_month.mm_mid,caption,Mm mid,savant,proposed,confidence 1.00; word table: mm->mm mid->mid,2026-12-06T06:42:41Z
+column:fct_member_month.mm_mid,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.mm_mid,hidden,false,savant,proposed,confidence 0.74; shown,2026-12-06T06:42:41Z
+column:fct_member_month.member_days,role,measure,savant,proposed,"confidence 0.91; val:is_num (+1.7), table_points_at_2plus (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_member_month.member_days,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), val:int_only (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_member_month.member_days,caption,Member days,savant,proposed,confidence 1.00; word table: member->member days->days,2026-12-06T06:42:41Z
+column:fct_member_month.member_days,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_member_month.member_days,hidden,false,savant,proposed,confidence 0.91; shown,2026-12-06T06:42:41Z
+column:fct_claim.chain_id,role,key,savant,proposed,"confidence 0.96; uniq=1 (+1.8), declared_pk (+1.2), first_column (+1.2)",2026-12-06T06:42:41Z
+column:fct_claim.chain_id,caption,Chain,savant,proposed,confidence 1.00; word table: chain->chain id->·,2026-12-06T06:42:41Z
+column:fct_claim.chain_id,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.chain_id,hidden,true,savant,proposed,confidence 0.96; a fact's own row id,2026-12-06T06:42:41Z
+column:fct_claim.member_id,role,fk,savant,proposed,"confidence 1.00; uniq=>.1 (+1.6), contained_in_other_key (+1.5), names_other_table (+1.0)",2026-12-06T06:42:41Z
+column:fct_claim.member_id,caption,Member,savant,proposed,confidence 1.00; word table: member->member id->·,2026-12-06T06:42:41Z
+column:fct_claim.member_id,folder,Members,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.member_id,hidden,true,savant,proposed,confidence 1.00; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_claim.payer_code,role,fk,savant,proposed,"confidence 0.51; contained_in_other_key (+1.5), names_other_table (+1.0), declared_fk (+0.6)",2026-12-06T06:42:41Z
+column:fct_claim.payer_code,caption,Payer,savant,proposed,confidence 1.00; word table: payer->payer code->·,2026-12-06T06:42:41Z
+column:fct_claim.payer_code,folder,Payers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.payer_code,hidden,true,savant,proposed,confidence 0.51; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_claim.provider_name,role,fk,savant,proposed,confidence 0.89; links to dim_provider.provider_name (0.99),2026-12-06T06:42:41Z
+column:fct_claim.provider_name,caption,Provider,savant,proposed,confidence 1.00; word table: provider->provider name->name,2026-12-06T06:42:41Z
+column:fct_claim.provider_name,folder,Providers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.provider_name,hidden,true,savant,proposed,confidence 0.89; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_claim.svc_month,role,date,savant,proposed,confidence 0.61; links to the calendar dim_month.month_key (1.00),2026-12-06T06:42:41Z
+column:fct_claim.svc_month,caption,Service month,savant,proposed,confidence 1.00; word table: svc->service month->month,2026-12-06T06:42:41Z
+column:fct_claim.svc_month,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.svc_month,hidden,true,savant,proposed,confidence 0.61; a fact's copy of the calendar key,2026-12-06T06:42:41Z
+column:fct_claim.paid_month,role,date,savant,proposed,confidence 0.41; links to the calendar dim_month.month_key (0.97),2026-12-06T06:42:41Z
+column:fct_claim.paid_month,caption,Paid month,savant,proposed,confidence 1.00; word table: paid->paid month->month,2026-12-06T06:42:41Z
+column:fct_claim.paid_month,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.paid_month,hidden,true,savant,proposed,confidence 0.41; a fact's copy of the calendar key,2026-12-06T06:42:41Z
+column:fct_claim.bill_kind,role,dimension,savant,proposed,"confidence 0.78; val:small_card (+1.5), type=text (+1.2), uniq=low (+1.2)",2026-12-06T06:42:41Z
+column:fct_claim.bill_kind,caption,Billed type,savant,proposed,confidence 1.00; word table: bill->billed kind->type,2026-12-06T06:42:41Z
+column:fct_claim.bill_kind,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.bill_kind,hidden,false,savant,proposed,confidence 0.78; shown,2026-12-06T06:42:41Z
+column:fct_claim.claim_status,role,dimension,savant,proposed,"confidence 0.84; val:small_card (+1.5), type=text (+1.2), uniq=low (+1.2)",2026-12-06T06:42:41Z
+column:fct_claim.claim_status,caption,Claim status,savant,proposed,confidence 1.00; word table: claim->claim status->status,2026-12-06T06:42:41Z
+column:fct_claim.claim_status,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.claim_status,hidden,false,savant,proposed,confidence 0.84; shown,2026-12-06T06:42:41Z
+column:fct_claim.settle_rule,role,dimension,savant,proposed,"confidence 0.85; val:small_card (+1.5), type=text (+1.2), uniq=low (+1.2)",2026-12-06T06:42:41Z
+column:fct_claim.settle_rule,caption,Settle rule,savant,proposed,confidence 1.00; word table: settle->settle rule->rule,2026-12-06T06:42:41Z
+column:fct_claim.settle_rule,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.settle_rule,hidden,false,savant,proposed,confidence 0.85; shown,2026-12-06T06:42:41Z
+column:fct_claim.dx_code,role,fk,savant,proposed,"confidence 0.70; uniq=>.1 (+1.6), cue:id_word (+0.4), cue:ends_with_id_word (+0.3)",2026-12-06T06:42:41Z
+column:fct_claim.dx_code,caption,Diagnosis,savant,proposed,confidence 1.00; word table: dx->diagnosis code->·,2026-12-06T06:42:41Z
+column:fct_claim.dx_code,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.dx_code,hidden,true,savant,proposed,confidence 0.70; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_claim.plan_on_svc,role,fk,savant,proposed,confidence 0.66; links to dim_plan.plan_code (0.97),2026-12-06T06:42:41Z
+column:fct_claim.plan_on_svc,caption,Plan,savant,proposed,confidence 1.00; word table: plan->plan on->on svc->service,2026-12-06T06:42:41Z
+column:fct_claim.plan_on_svc,folder,Plans,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.plan_on_svc,hidden,true,savant,proposed,confidence 0.66; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_claim.age_band_on_svc,role,fk,savant,proposed,confidence 0.66; links to dim_age_band.age_band (0.97),2026-12-06T06:42:41Z
+column:fct_claim.age_band_on_svc,caption,Age band,savant,proposed,confidence 1.00; word table: age->age band->band on->on svc->service,2026-12-06T06:42:41Z
+column:fct_claim.age_band_on_svc,folder,Age bands,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.age_band_on_svc,hidden,true,savant,proposed,confidence 0.66; a fact's copy of a key,2026-12-06T06:42:41Z
+column:fct_claim.paid_amt,role,measure,savant,proposed,"confidence 0.99; val:is_num (+1.7), val:has_dot (+1.6), type=num (+1.0)",2026-12-06T06:42:41Z
+column:fct_claim.paid_amt,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), uniq=>.1 (+0.8), cue:money_word (+0.5)",2026-12-06T06:42:41Z
+column:fct_claim.paid_amt,caption,Paid amount,savant,proposed,confidence 1.00; word table: paid->paid amt->amount,2026-12-06T06:42:41Z
+column:fct_claim.paid_amt,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.paid_amt,hidden,false,savant,proposed,confidence 0.99; shown,2026-12-06T06:42:41Z
+column:fct_claim.allowed_amt,role,measure,savant,proposed,"confidence 0.91; val:is_num (+1.7), type=num (+1.0), table_points_at_2plus (+0.7)",2026-12-06T06:42:41Z
+column:fct_claim.allowed_amt,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), uniq=>.1 (+0.8), val:int_only (+0.7)",2026-12-06T06:42:41Z
+column:fct_claim.allowed_amt,caption,Allowed amount,savant,proposed,confidence 1.00; word table: allowed->allowed amt->amount,2026-12-06T06:42:41Z
+column:fct_claim.allowed_amt,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.allowed_amt,hidden,false,savant,proposed,confidence 0.91; shown,2026-12-06T06:42:41Z
+column:fct_claim.billed_amt,role,measure,savant,proposed,"confidence 0.98; val:is_num (+1.7), val:has_dot (+1.6), type=num (+1.0)",2026-12-06T06:42:41Z
+column:fct_claim.billed_amt,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), uniq=>.1 (+0.8), cue:money_word (+0.5)",2026-12-06T06:42:41Z
+column:fct_claim.billed_amt,caption,Billed amount,savant,proposed,confidence 1.00; word table: billed->billed amt->amount,2026-12-06T06:42:41Z
+column:fct_claim.billed_amt,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.billed_amt,hidden,false,savant,proposed,confidence 0.98; shown,2026-12-06T06:42:41Z
+column:fct_claim.claim_count,role,measure,savant,proposed,"confidence 0.70; val:is_num (+1.7), table_points_at_2plus (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_claim.claim_count,summarize,sum,savant,proposed,"confidence 1.00; table_points_at_2plus (+0.9), val:int_only (+0.7), type=int (+0.4)",2026-12-06T06:42:41Z
+column:fct_claim.claim_count,caption,Claim count,savant,proposed,confidence 1.00; word table: claim->claim count->count,2026-12-06T06:42:41Z
+column:fct_claim.claim_count,folder,Claims,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.claim_count,hidden,false,savant,proposed,confidence 0.70; shown,2026-12-06T06:42:41Z
+column:fct_claim.load_batch,role,technical,savant,proposed,"confidence 0.96; cue:tech_word (+1.3), table_points_at_2plus (+0.8), uniq=low (+0.5)",2026-12-06T06:42:41Z
+column:fct_claim.load_batch,caption,Load batch,savant,proposed,confidence 1.00; word table: load->load batch->batch,2026-12-06T06:42:41Z
+column:fct_claim.load_batch,folder,Admin,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.load_batch,hidden,true,savant,proposed,confidence 0.96; pipeline column,2026-12-06T06:42:41Z
+column:fct_claim.paid_date,role,date,savant,proposed,"confidence 0.99; uniq=>.5 (+1.3), val:is_date (+1.2), type=date (+0.8)",2026-12-06T06:42:41Z
+column:fct_claim.paid_date,caption,Paid date,savant,proposed,confidence 1.00; word table: paid->paid date->date,2026-12-06T06:42:41Z
+column:fct_claim.paid_date,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.paid_date,hidden,false,savant,proposed,confidence 0.99; shown,2026-12-06T06:42:41Z
+column:fct_claim.loaded_at,role,technical,savant,proposed,"confidence 0.91; cue:tech_word (+1.3), table_points_at_2plus (+0.8), val:is_ts (+0.6)",2026-12-06T06:42:41Z
+column:fct_claim.loaded_at,caption,Loaded at,savant,proposed,confidence 1.00; word table: loaded->loaded at->at,2026-12-06T06:42:41Z
+column:fct_claim.loaded_at,folder,Admin,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:fct_claim.loaded_at,hidden,true,savant,proposed,confidence 0.91; pipeline column,2026-12-06T06:42:41Z
+column:held_chain.chain_id,role,key,savant,proposed,"confidence 0.97; uniq=1 (+1.8), declared_pk (+1.2), first_column (+1.2)",2026-12-06T06:42:41Z
+column:held_chain.chain_id,caption,Chain,savant,proposed,confidence 1.00; word table: chain->chain id->·,2026-12-06T06:42:41Z
+column:held_chain.chain_id,folder,Held chains,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:held_chain.chain_id,hidden,true,savant,proposed,confidence 0.97; a fact's own row id,2026-12-06T06:42:41Z
+column:held_chain.payer_code,role,fk,savant,proposed,confidence 0.51; links to dim_payer.payer_code (0.99),2026-12-06T06:42:41Z
+column:held_chain.payer_code,caption,Payer,savant,proposed,confidence 1.00; word table: payer->payer code->·,2026-12-06T06:42:41Z
+column:held_chain.payer_code,folder,Payers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:held_chain.payer_code,hidden,true,savant,proposed,confidence 0.51; a fact's copy of a key,2026-12-06T06:42:41Z
+column:held_chain.svc_month,role,date,savant,proposed,confidence 0.60; links to the calendar dim_month.month_key (0.76),2026-12-06T06:42:41Z
+column:held_chain.svc_month,caption,Service month,savant,proposed,confidence 1.00; word table: svc->service month->month,2026-12-06T06:42:41Z
+column:held_chain.svc_month,folder,Time,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:held_chain.svc_month,hidden,true,savant,proposed,confidence 0.60; a fact's copy of the calendar key,2026-12-06T06:42:41Z
+column:held_chain.provider_name,role,fk,savant,proposed,confidence 0.99; links to dim_provider.provider_name (0.99),2026-12-06T06:42:41Z
+column:held_chain.provider_name,caption,Provider,savant,proposed,confidence 1.00; word table: provider->provider name->name,2026-12-06T06:42:41Z
+column:held_chain.provider_name,folder,Providers,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:held_chain.provider_name,hidden,true,savant,proposed,confidence 0.99; a fact's copy of a key,2026-12-06T06:42:41Z
+column:held_chain.hold_code,role,dimension,savant,proposed,"confidence 0.71; val:small_card (+1.5), type=text (+1.2), uniq=>.5 (+0.1)",2026-12-06T06:42:41Z
+column:held_chain.hold_code,caption,Hold,savant,proposed,confidence 1.00; word table: hold->hold code->·,2026-12-06T06:42:41Z
+column:held_chain.hold_code,folder,Held chains,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:held_chain.hold_code,hidden,false,savant,proposed,confidence 0.71; shown,2026-12-06T06:42:41Z
+column:held_chain.held_amt,role,measure,savant,proposed,"confidence 0.98; val:is_num (+1.7), val:has_dot (+1.6), type=num (+1.0)",2026-12-06T06:42:41Z
+column:held_chain.held_amt,summarize,sum,savant,proposed,"confidence 0.96; table_points_at_2plus (+0.9), cue:money_word (+0.5), val:small_card (+0.2)",2026-12-06T06:42:41Z
+column:held_chain.held_amt,caption,Held amount,savant,proposed,confidence 1.00; word table: held->held amt->amount,2026-12-06T06:42:41Z
+column:held_chain.held_amt,folder,Held chains,savant,proposed,confidence 1.00; rule: from the table it describes,2026-12-06T06:42:41Z
+column:held_chain.held_amt,hidden,false,savant,proposed,confidence 0.98; shown,2026-12-06T06:42:41Z
+relationship:fct_member_month.member_id->dim_member.member_id,active,true,savant,proposed,"confidence 1.00; names_target_entity (+1.4), declared_fk_here (+1.0), cont>=.5 (+0.5)",2026-12-06T06:42:41Z
+relationship:fct_member_month.payer_code->dim_payer.payer_code,active,true,savant,proposed,"confidence 1.00; names_target_entity (+1.4), declared_fk_here (+1.0), cont>=.5 (+0.5)",2026-12-06T06:42:41Z
+relationship:fct_member_month.month_key->dim_month.month_key,active,true,savant,proposed,"confidence 1.00; names_target_entity (+1.4), declared_fk_here (+1.0), cont>=.5 (+0.5)",2026-12-06T06:42:41Z
+relationship:fct_member_month.plan_code->dim_plan.plan_code,active,true,savant,proposed,"confidence 0.99; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:fct_member_month.age_band->dim_age_band.age_band,active,true,savant,proposed,"confidence 0.99; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:fct_claim.member_id->dim_member.member_id,active,true,savant,proposed,"confidence 1.00; names_target_entity (+1.4), declared_fk_here (+1.0), cont>=.5 (+0.5)",2026-12-06T06:42:41Z
+relationship:fct_claim.payer_code->dim_payer.payer_code,active,true,savant,proposed,"confidence 1.00; names_target_entity (+1.4), declared_fk_here (+1.0), cont>=.5 (+0.5)",2026-12-06T06:42:41Z
+relationship:fct_claim.provider_name->dim_provider.provider_name,active,true,savant,proposed,"confidence 0.99; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:fct_claim.svc_month->dim_month.month_key,active,true,savant,proposed,"confidence 1.00; names_target_entity (+1.4), declared_fk_here (+1.0), cont>=.5 (+0.5)",2026-12-06T06:42:41Z
+relationship:fct_claim.paid_month->dim_month.month_key,active,true,savant,proposed,"confidence 0.97; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:fct_claim.plan_on_svc->dim_plan.plan_code,active,true,savant,proposed,"confidence 0.97; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:fct_claim.age_band_on_svc->dim_age_band.age_band,active,true,savant,proposed,"confidence 0.97; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:held_chain.payer_code->dim_payer.payer_code,active,true,savant,proposed,"confidence 0.99; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:held_chain.svc_month->dim_month.month_key,active,true,savant,proposed,"confidence 0.76; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z
+relationship:held_chain.provider_name->dim_provider.provider_name,active,true,savant,proposed,"confidence 0.99; names_target_entity (+1.4), cont>=.5 (+0.5), same_type (+0.4)",2026-12-06T06:42:41Z

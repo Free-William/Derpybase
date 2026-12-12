@@ -314,6 +314,9 @@ class WhatTheySay(unittest.TestCase):
     def test_a_voice_is_never_taken_for_a_review(self):
         self.assertEqual(V.clean("review PR 184: a hash regression", D["rules"]), "View on PR 184: a hash regression")
         self.assertEqual(V.clean("We should review PR flow", D["rules"]), "We should review PR flow")
+        # 12-12: Ember's daily status ended a real line with "NOTHING" (mistral-small:24b on DERPY)
+        self.assertEqual(V.clean("- Snapshot not yet staged. NOTHING  \n", D["rules"]), "- Snapshot not yet staged.")
+        self.assertEqual(V.clean("A NOTHING-proof plan", D["rules"]), "A NOTHING-proof plan")
         self.assertIn("C14 voice-rules", rules(edit(lambda d: d.update(rules=[r for r in d["rules"]
                                                                               if r["id"] != "not-a-review"]))))
         self.assertIn("C14 not-a-review", rules(edit(lambda d: [r.update(match="(") for r in d["rules"]

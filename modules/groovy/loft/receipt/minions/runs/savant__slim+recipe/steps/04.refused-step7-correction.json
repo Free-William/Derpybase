@@ -1,0 +1,21 @@
+{
+ "n": 4,
+ "title": "Softer, and give it a part (correction)",
+ "tries": [
+  {
+   "refused": [
+    "notes row 140: a note needs a channel that exists (\"tine\" is not in channels)",
+    "notes row 141: a note needs a channel that exists (\"tine\" is not in channels)",
+    "notes row 142: a note needs a channel that exists (\"tine\" is not in channels)",
+    "notes row 143: a note needs a channel that exists (\"tine\" is not in channels)",
+    "notes row 144: a note needs a channel that exists (\"tine\" is not in channels)",
+    "notes row 145: a note needs a channel that exists (\"tine\" is not in channels)",
+    "notes row 146: a note needs a channel that exists (\"tine\" is not in channels)",
+    "notes row 147: a note needs a channel that exists (\"tine\" is not in channels)"
+   ],
+   "add": 27,
+   "set": 0,
+   "remove": 0
+  }
+ ]
+}

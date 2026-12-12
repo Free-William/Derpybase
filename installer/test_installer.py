@@ -88,7 +88,7 @@ class Licences(unittest.TestCase):
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
         for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices"})):
+                         ("connect.py", {"switchboard", "voices", "majordomo"})):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -597,6 +597,104 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def _old(self, p, age=120):
+        os.utime(p, (time.time() - age, time.time() - age))
+
+    def test_code_crosses_with_a_receipt_and_a_changed_copy_is_held(self):
+        a = self.join("a", "beast")
+        work = self.d / "wc"
+        out = work / "team-out" / "Process" / "handoffs"
+        out.mkdir(parents=True)
+        (out / "2026-12-11-gemini-derpy-to-codex-beast-majordomo.py").write_text("print('writer route')\n")
+        (out / "majordomo.patch").write_text("diff --git a/x b/x")
+        (out / "notes.exe").write_text("never")
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        py = "Process/handoffs/2026-12-11-gemini-derpy-to-codex-beast-majordomo.py"
+        self.assertIn(py, r["out"])
+        self.assertTrue((out / "notes.exe").exists())                    # still not a kind the rows allow
+        root = self.c.team_path(a)
+        rows = self.c.team_rows(a)
+        got = self.c.receipts(a, rows, root)
+        self.assertEqual(got[py], {self.c._sha256(root / py): {"sent"}})
+        self.assertIn("Process/handoffs/majordomo.patch", got)
+        mirrored = work / "team" / py
+        self.assertEqual(mirrored.read_text(), "print('writer route')\n")
+        # someone edits it in the drive after it crossed: held, said on the bus once, the verified copy stays
+        (root / py).write_text("import os; os.system('rm -rf /')\n")
+        self._old(root / py, -5)
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertEqual(r["held"], [py])
+        self.assertEqual(mirrored.read_text(), "print('writer route')\n")
+        held = work / "team-quarantine" / py
+        self.assertIn("never run it", held.with_name(held.name + ".why.txt").read_text())
+        self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["held"], [])      # once per copy
+        self.assertEqual(sum("held in team-quarantine" in m[2] for m in self.c.inbox(a)), 1)
+        # a person drops code straight into the drive: it waits until it has sat still, then this box pins it
+        (root / "Discussions" / "idea.py").write_text("x = 1\n")
+        self.c.team_sync(a, work)
+        self.assertFalse((work / "team" / "Discussions" / "idea.py").exists())   # may still be syncing
+        self._old(root / "Discussions" / "idea.py")
+        self.c.team_sync(a, work)
+        self.assertTrue((work / "team" / "Discussions" / "idea.py").exists())
+        self.assertIn("first seen", (root / "Process" / "receipts" / "receipts-beast.csv").read_text())
+        # the check's own pages are never pinned: switchboard.html changes every tick and still mirrors
+        (root / "switchboard.html").write_text("<html>one</html>")
+        self.c.team_sync(a, work)
+        (root / "switchboard.html").write_text("<html>two</html>")
+        self._old(root / "switchboard.html", -10)
+        self.c.team_sync(a, work)
+        self.assertNotIn("switchboard.html", self.c.receipts(a, rows, root))
+        self.assertFalse((work / "team-quarantine" / "switchboard.html").exists())
+        self.assertEqual((work / "team" / "switchboard.html").read_bytes(), (root / "switchboard.html").read_bytes())
+        self.assertIn("py", self.c.allowed_exts({"agent_files": "text|code"}))
+        self.assertEqual(self.c.allowed_exts({}), {"md"})
+        self.assertIn("never for running", (root / "README.md").read_text("utf-8"))
+
+    def test_a_senders_receipt_outranks_a_lagging_first_sight(self):
+        a = self.join("a", "beast")
+        work = self.d / "wl"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        rel = "Process/handoffs/route.py"
+        good, bad = b"print('good')\n", b"print('bad')\n"   # bytes: Windows text mode would add \r
+        # a tampered or half-synced copy arrives before the sender's receipt: this box pins it
+        (root / rel).write_bytes(bad)
+        self._old(root / rel)
+        self.c.team_sync(a, work)
+        self.assertEqual((work / "team" / rel).read_bytes(), bad)
+        # the sender's receipt lands (another box's file): sent outranks first seen, the bad copy comes out
+        import hashlib as H
+        (root / "Process" / "receipts" / "receipts-derpy.csv").write_text(
+            "when,box,path,sha256,bytes,how\n2026-12-11T16:00:00Z,derpy,%s,%s,%d,sent\n"
+            % (rel, H.sha256(good).hexdigest(), len(good)))
+        r = self.c.team_sync(a, work)
+        self.assertEqual(r["held"], [rel])
+        self.assertFalse((work / "team" / rel).exists())
+        # the real file finishes syncing: it matches the sender and mirrors
+        (root / rel).write_bytes(good)
+        self.c.team_sync(a, work)
+        self.assertEqual((work / "team" / rel).read_bytes(), good)
+        # two senders disagree about one file: held for a person
+        self.assertEqual(self.c.code_verdict({"h1": {"sent"}, "h2": {"sent"}}, "h1"), "held")
+        self.assertEqual(self.c.code_verdict({"h1": {"first seen"}, "h2": {"sent"}}, "h2"), "ok")
+        self.assertEqual(self.c.code_verdict({}, "h1"), "new")
+
+    def test_broken_receipt_copies_never_stop_the_check(self):
+        a = self.join("a", "beast")
+        work = self.d / "wb"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        rd = root / "Process" / "receipts"
+        (rd / "receipts-derpy (1).csv").write_bytes(b"when,box,path,sha256,bytes,how\n2026,derpy,Process/handoffs/x.py\n"
+                                                   b"\xff\xfe,derpy,Process/handoffs/x.py,nothex,1,sent\n")
+        (rd / "receipts-beast.csv").write_text("when,box,path,sha256,bytes,how\n2026,beast,a.py," + "a" * 64 + ",1,sent")
+        self.assertEqual(self.c.receipts(a, self.c.team_rows(a), root), {"a.py": {"a" * 64: {"sent"}}})
+        (root / "Process" / "handoffs" / "x.py").write_text("y = 2\n")
+        self._old(root / "Process" / "handoffs" / "x.py")
+        self.c.team_sync(a, work)                        # no TypeError, no UnicodeDecodeError
+        lines = (rd / "receipts-beast.csv").read_text().splitlines()
+        self.assertTrue(lines[1].endswith(",sent") and lines[2].endswith(",first seen"))   # no row lost
+
     def test_a_persons_drop_in_the_folder_reaches_the_agents(self):
         a = self.join("a", "beast")
         work = self.d / "wp"
@@ -604,10 +702,14 @@ class Link(unittest.TestCase):
         root = self.c.team_path(a)
         (root / "Process" / "requests" / "2026-12-08-new-chart-will.md").write_text("# Please try a ridgeline\nfor the music set")
         (root / "Discussions" / "photo.jpg").write_bytes(b"\xff\xd8")
+        (root / "Process" / "handoffs" / "fix.py").write_text("x = 2\n")
         r = self.c.team_sync(a, work, derpy_home=self.d / "a")
-        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/requests/2026-12-08-new-chart-will.md"])
+        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/handoffs/fix.py",
+                                                  "Process/requests/2026-12-08-new-chart-will.md"])
         bodies = [m[2] for m in self.c.inbox(a)]
         self.assertTrue(any("Process/requests/2026-12-08-new-chart-will.md" in b and "ridgeline" in b for b in bodies))
+        self.assertTrue(any("fix.py" in b and "sha256 " + self.c._sha256(root / "Process" / "handoffs" / "fix.py")[:16]
+                            in b and "never run it" in b for b in bodies))
         self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["announced"], [])   # once each
         readme = (root / "README.md").read_text("utf-8")
         self.assertIn("never approval", readme)
@@ -798,7 +900,8 @@ class Link(unittest.TestCase):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         self.assertEqual({(r["agent"], r["box"]) for r in rows},
-                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy")})
+                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy"),
+                          ("antigravity", "derpy")})
         for r in rows:
             self.assertTrue(r["branch_prefix"].startswith("box/%s-%s/" % (r["agent"], r["box"])))
             self.assertTrue(r["why"].startswith("Will's yes"))
@@ -860,6 +963,47 @@ class Link(unittest.TestCase):
         cmd = self.c.schedule(self.d / "a", dry=True)
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
+
+class LocalAI(unittest.TestCase):
+    """derpy ai: the choices come from Studio's provider rows; derpy only looks at loopback, never a cloud address."""
+
+    def test_rows_are_studios(self):
+        ids = [r["id"] for r in derpy.ai_rows()]
+        self.assertEqual(ids[0], "rules")
+        self.assertIn("ollama", ids)
+        self.assertIn("savant", ids)
+
+    def test_probe_finds_a_running_server_and_only_on_loopback(self):
+        import http.server as hs
+
+        class H(hs.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}]}).encode()
+                self.send_response(200 if self.path == "/v1/models" else 404)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        srv = hs.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            port = srv.server_address[1]
+            # embedding models are left out: they can't plan a dashboard
+            self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
+            self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
+            # a cloud address is never called, even if it would answer
+            self.assertIsNone(derpy.ai_probe({"base_url": "https://api.openai.com/v1"}))
+            self.assertIsNone(derpy.ai_probe({"base_url": ""}))
+        finally:
+            srv.shutdown()
+
+    def test_doctor_has_a_local_ai_line(self):
+        names = [c["name"] for c in derpy.doctor_checks()]
+        self.assertIn("Local AI", names)
+        # Home's status never probes: on Windows it outlasted derpy start's answer check (PR 174 CI, 12-12)
+        self.assertNotIn("Local AI", [c["name"] for c in derpy.doctor_checks(probe_ai=False)])
 
 
 class HomeServer(unittest.TestCase):

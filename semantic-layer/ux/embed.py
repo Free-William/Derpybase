@@ -90,10 +90,24 @@ sys.path.insert(0, 'feel')
 from skin import skin  # noqa: E402
 import re as _re
 _own = '\n'.join(_re.findall(r'<style>(.*?)</style>', page, flags=_re.S)).replace('/*FEELCSS*/', '')
-page=page.replace('/*FEELCSS*/',open(os.path.join('feel','feel.css'), encoding='utf-8').read().replace('/*FEELLOOKS*/', look_css + '\n' + skin(_own) + '\n' + open(os.path.join('feel','looks.css'), encoding='utf-8').read()) + '\n' + open(os.path.join('feel','toy.css'), encoding='utf-8').read())
-page=page.replace('<script>/*FEELJS*/</script>','<script>window.FEEL_ROWS='+json.dumps(feel_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+(open(os.path.join('feel','feel.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','toy.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','styles.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
+# Forms: the shapes the interface can take, as rows (forms/*.csv): layout, menus, drill-down, field rows, shape and
+# weight. forms.js is the small core; every other .js and .css in forms/ is one family's forms, loaded in name order.
+# They load before feel/styles.js, because a work style is a row that picks one form per family.
+def _fmrows(n): return list(_csv.DictReader(open(os.path.join('forms', n + '.csv'), newline='', encoding='utf-8')))
+forms_rows = {n: _fmrows(n) for n in sorted(f[:-4] for f in os.listdir('forms') if f.endswith('.csv'))}
+_fm = lambda ext: ['forms' + ext] + sorted(f for f in os.listdir('forms') if f.endswith(ext) and f != 'forms' + ext and not f.startswith(('test_', 'mutations')))
+forms_js = '\n'.join(open(os.path.join('forms', f), encoding='utf-8').read() for f in _fm('.js'))
+forms_css = '\n'.join(open(os.path.join('forms', f), encoding='utf-8').read() for f in _fm('.css'))
+page=page.replace('/*FEELCSS*/',open(os.path.join('feel','feel.css'), encoding='utf-8').read().replace('/*FEELLOOKS*/', look_css + '\n' + skin(_own) + '\n' + open(os.path.join('feel','looks.css'), encoding='utf-8').read()) + '\n' + open(os.path.join('feel','toy.css'), encoding='utf-8').read() + '\n' + forms_css)
+page=page.replace('<script>/*FEELJS*/</script>','<script>window.FORMS_ROWS='+json.dumps(forms_rows, ensure_ascii=False).replace('</','<\\/')+';window.FEEL_ROWS='+json.dumps(feel_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+(open(os.path.join('feel','feel.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','toy.js'), encoding='utf-8').read()+'\n'+forms_js+'\n'+open(os.path.join('feel','styles.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
 # The kernel's two-clock counts (claim versions known per service month at each cutoff, from believed()), so the
 # "belief over time" chart can check itself against the kernel in the page.
+# Bring your own AI: the ask box can send your words to a model you choose (byom/providers.csv), under a reply
+# contract (byom/contract.csv) and gates (byom/gates.csv). byom/byom.js runs last and wraps runAgent.
+def _byrows(n): return list(_csv.DictReader(open(os.path.join('byom', n + '.csv'), newline='', encoding='utf-8')))
+byom_rows = {n: _byrows(n) for n in ('providers', 'contract', 'gates', 'not_chat')}
+page=page.replace('/*BYOMCSS*/',open(os.path.join('byom','byom.css'), encoding='utf-8').read())
+page=page.replace('<script>/*BYOMJS*/</script>','<script>window.BYOM_ROWS='+json.dumps(byom_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+open(os.path.join('byom','byom.js'), encoding='utf-8').read().replace('</script','<\\/script')+'</script>')
 known = json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}
 page=page.replace('/*KNOWN*/',json.dumps(known, sort_keys=True))
 # The patient-journeys flex (a DotFlow viz on synthetic data): engine, config and data from journeys/.

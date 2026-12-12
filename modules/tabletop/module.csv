@@ -1,0 +1,17 @@
+key,value
+id,tabletop
+version,0.1.0
+kind,pack
+title,Tabletop campaigns
+for,"Play-by-post tabletop games as rows: worlds, campaigns, turns and deadlines, plans and journals, rulings, rival claims, characters, themes that reskin the cast, Derpy Doodles art, and each world's in-world paper drawn from the turn rows"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,gazette.html|Patent gazette|preview
+command,python modules/tabletop/tabletop.py build
+tests,python -m unittest modules/tabletop/test_tabletop.py
+status_design,proposed
+status_source,first pass
+status_run,"18 check rows clean, 14/14 planted breaks caught, 11 tests and a browser load with no console errors in a cloud container; one world (Patent Office) has content; not yet played"

@@ -1,0 +1,21 @@
+shape,template
+total_by,{agg} {m} by {d}
+total_by,{m} by {d}
+total_by,{m} per {d}
+total_by,show me {m} by {d}
+total_by,how much {m} for each {d}?
+total_by,{m} split by {d}
+total_by,what is {agg} {m} across {d}?
+top,top {n} {d} by {m}
+top,which {n} {d} have the most {m}?
+top,{n} biggest {d} by {m}
+top,the {n} highest {d} for {m}
+filter_by,{m} by {d} for {v}
+filter_by,{m} for {v} by {d}
+filter_by,what was {m} for {v} by {d}?
+single,{agg} {m}
+single,how much {m} is there?
+single,what's {agg} {m}?
+refuse,{x} by {d}
+refuse,{agg} {x}
+refuse,top {n} {d} by {x}

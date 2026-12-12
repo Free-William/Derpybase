@@ -1,0 +1,24 @@
+name,value,about
+key,Alt+M,The key that turns Arrange on and off (no other part of Studio uses it)
+threshold,5,Pixels a press must travel before it counts as a drag rather than a click
+band,92,Depth in pixels of the drop targets along each edge
+magnet,0.4,"How far the carried panel leans toward the place it will snap to (0 none, 1 all the way)"
+snap,14,"Snap distance in pixels: a floating panel let go of this close to the page's edge, or to another floating panel's edge, snaps to it"
+grid,8,Grid step in pixels a floating panel's place is rounded to when nothing is near enough to snap to
+ghost_opacity,0.92,How solid the carried copy of a panel is (0 clear to 1 solid)
+ghost_ms,80,How long the carried copy takes to ease after the pointer
+settle_ms,280,Length of the eased settle after a drop
+pulse_ms,560,Length of the one soft pulse when a panel lands
+no_ms,520,Length of the still red outline that says no when a drop is refused (nothing shakes)
+steady_ms,1400,How long the steady outline stays when motion is reduced
+undo_ms,7000,How long the Undo button stays up after a move made outside Arrange
+undo_depth,30,How many moves Undo remembers
+margin,8,Gap in pixels a floating panel keeps from the window's edges
+nudge,24,Pixels an arrow key moves a floating panel (Shift moves four times as far)
+gap,8,Gap in pixels between panels in a dock
+dock_share,0.45,The most of the page's height the top and bottom docks may take together
+side_share,0.34,The most of the page's width each column beside the chart may take
+side_min,200,The narrowest a column beside the chart is drawn when the chart needs the room
+main_min,520,"The narrowest the chart's own column may get; a column beside it that would leave less is refused"
+min_width,1000,"Below this window width every panel stays home, because the page is too narrow for docks"
+hover_ms,260,How long the pointer rests on a panel before its grip shows outside Arrange

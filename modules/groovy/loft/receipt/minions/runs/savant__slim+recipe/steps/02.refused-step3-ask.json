@@ -1,0 +1,14 @@
+{
+ "n": 2,
+ "title": "The drums as one thing",
+ "tries": [
+  {
+   "refused": [
+    "nothing changed: these rows are already there"
+   ],
+   "add": 0,
+   "set": 1,
+   "remove": 0
+  }
+ ]
+}

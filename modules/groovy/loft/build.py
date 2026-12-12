@@ -106,14 +106,10 @@ def main():
     feel = os.path.join(UX, 'feel')
     feel_js = open(os.path.join(feel, 'feel.js'), encoding='utf-8').read()
     vcode = groovy.voice_section(feel_js)
-    feel_rows = {n: list(csv.DictReader(open(os.path.join(feel, n + '.csv'), newline='', encoding='utf-8')))
-                 for n in ('themes', 'looks', 'sound_packs', 'motion_sets', 'tricks', 'cues', 'surfaces')}
-    looks = {}
-    for r in feel_rows['looks']:
-        looks.setdefault(r['look'], []).append('--%s:%s' % (r['var'], r['value']))
-    look_css = '\n'.join('[data-feel-look="%s"]{%s}' % (k, ';'.join(v)) for k, v in looks.items())
-    js = lambda o: json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
-    safe = lambda s: s.replace('</script', '<\\/script')
+    feel_rows = groovy.feel.tables()
+    look_css = groovy.feel.look_css(feel_rows['looks'])
+    js = lambda o: groovy.pagekit.js(o, ensure_ascii=False)
+    safe = groovy.pagekit.script
     rd = lambda p: open(p, encoding='utf-8').read()
     views = [p for p in sorted(glob.glob(os.path.join(HERE, 'views', '*.js'))) if not os.path.basename(p).startswith('test_')]
     if os.environ.get('LOFT_VIEWS'):  # build with only some views (a view under construction must not break the others)
@@ -177,10 +173,7 @@ def main():
         '/*ROWS*/': 'window.LOFT_WILD=' + js(table(os.path.join(HERE, 'wild', 'wild.csv'))[1] if os.path.exists(os.path.join(HERE, 'wild', 'wild.csv')) else []) + ';\nwindow.LOFT_COLS=' + js(COLS) + ';\nwindow.LOFT_ROWS=' + js(T) + ';\nwindow.LOFT_BUILD=' + run + ';\nwindow.LOFT_SONGS=' + songs + ';\nwindow.LOFT_CREDITS=' + credits + ';',
         '/*LOFTJS*/': '\n'.join(safe(rd(p)) for p in [os.path.join(HERE, 'core.js')] + views),
     }
-    for k, v in parts.items():
-        if page.count(k) != 1:
-            raise SystemExit('page.html: placeholder %s must appear exactly once' % k)
-        page = page.replace(k, v)
+    page = groovy.pagekit.fill(page, parts, 'page.html')
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(page)
     print('Groovy: wrote %s (%d KB) from %d tables, %d rows' % (os.path.relpath(OUT, REPO) if OUT.startswith(REPO) else OUT, len(page) // 1024, len(T), sum(len(v) for v in T.values())))

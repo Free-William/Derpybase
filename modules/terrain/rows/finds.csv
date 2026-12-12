@@ -27,3 +27,9 @@ g.5.1.1,quirk,"Swapping into the old clip footprints dropped the busy version's 
 g.2.2.1,capability,"The spread-out undo (six solos) was cleared completely; the forecast's worry did not happen",no,runs/g.2.2.1/steps/07.json
 g.2.2.1,quirk,"A second answerer also tried to open an earlier step's file before the sandbox stopped it (2 of 11): the 'stay blind' note alone does not hold",yes,agent report
 terrain,failure,"Dogfooding: marking a node as walked by editing its row broke the seals over it. Fixed the same hour: nodes.csv is append-only and walks are their own rows",yes,seals.csv reseal note
+g.9,capability,"Two panel rows turned on views that were there all along (balls as clouds, the song charts as pressure): a leap found hidden reach",no,runs/g.9/steps/05.json
+g.9,enhancement,"A weather look for the balls panel (note density per bar as storm cells) is a real new look, but looks are a fixed table the page draws; one new look row plus a small draw rule would do it",yes,agent report; balls table fixed
+g.10,quirk,"No branching song: two candidate endings had to sit end to end on one timeline with a mute deciding which plays",yes,runs/g.10/steps/05.json
+g.10,enhancement,"Seen across three unrelated branches (compare g.5, stretch g.5.2, leap g.10): alternatives at one place in the song with one switch. The vote leap is the strongest case: a class votes, the switch flips; ties to play-by-post in the tabletop module",yes,g.5 g.5.2 g.10
+g.11,capability,"'Argue' became off-beat drum pushes with chance against the bass line: musical, first try; the forecast guessed alternating bars instead",no,runs/g.11/steps/05.json
+g.11,capability,"The folded-in gate line (every bar heard) was used by all three leap answerers: 'no bar is silent' instead of a false SILENT",no,leap reports

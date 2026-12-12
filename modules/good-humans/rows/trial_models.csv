@@ -1,0 +1,6 @@
+id,role,tier,family,model_name,runtime,host,notes
+M_QWEN3B,responder,local-small,qwen,qwen2.5:3b,ollama,box:derpy,"3.1B local small responder on DERPY Ollama (temperature=0, seed=42)"
+M_GRANITE8B,responder,local-mid,granite,granite3.3:8b,ollama,box:derpy,"8.2B local mid responder on DERPY Ollama (temperature=0, seed=42)"
+M_GEMINI_PREM,responder,premium,gemini,gemini-4-neon,antigravity-subagent,cloud,"Premium frontier responder; isolated blind subagent per case x brief"
+J_PHI14B,judge,local-strong,phi,phi4:14b,ollama,box:derpy,"14.7B local blind judge on DERPY Ollama; 4th family independent of all 3 responders"
+J_GEMINI_PREM,judge,premium,gemini,gemini-4-neon,antigravity-subagent,cloud,"Premium blind judge; isolated subagent scoring shuffled tag-scrubbed packets"

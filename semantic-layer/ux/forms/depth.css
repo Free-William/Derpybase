@@ -1,0 +1,47 @@
+/* Depth forms: how far the page leaves the flat (family "depth", numbers as --fm-depth-<token>). Flat (the default)
+   has no rules here. Every motion here stops under reduced motion; the shadows and layers stay, because they are
+   shape, not motion. */
+
+/* ---- lift: soft shadows under surfaces; a control rises under the pointer and sinks when pressed */
+body[data-fm-depth="lift"] :is(.shelf, .card, .tile, .adpk, .fmpanel, .ctxmenu:not(.fm-radial), .main > .pane){
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink, #16161c) 10%, transparent), 0 6px 18px color-mix(in srgb, var(--ink, #16161c) 10%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--ink, #16161c) 22%, transparent);
+}
+body[data-fm-depth="lift"] :is(button, .chip, .vpiece, .rchip, .obj):not(.fm-radial *, .dgrip, :disabled, [aria-disabled="true"]){transition: transform .14s cubic-bezier(.2, .9, .3, 1.2), box-shadow .14s ease-out}
+body[data-fm-depth="lift"] :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip, :disabled, [aria-disabled="true"], #tree *):hover{transform: translateY(var(--fm-depth-y)); box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--ink, #16161c) 30%, transparent)}
+body[data-fm-depth="lift"] :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip):active{transform: translateY(1px); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink, #16161c) 25%, transparent); transition-duration: .05s}
+body[data-fm-depth="lift"] .tile:hover{transform: translateY(-3px); transition: transform .18s cubic-bezier(.2, .9, .3, 1.2)}
+
+/* ---- tilt: depth.js sets --fm-rx, --fm-ry, --fm-mx and --fm-my on the surface under the pointer */
+body[data-fm-depth="tilt"] :is(.tile, .card, .shelf, .adpk, .vcard){transform-style: preserve-3d; will-change: transform; transition: transform .25s cubic-bezier(.2, .8, .3, 1), box-shadow .25s ease-out}
+body[data-fm-depth="tilt"] :is(.tile, .card, .shelf, .adpk, .vcard).fm-tilting{
+  transform: perspective(900px) rotateX(var(--fm-rx, 0deg)) rotateY(var(--fm-ry, 0deg)) translateZ(0) translateY(calc(var(--fm-depth-lift) * -1));
+  box-shadow: calc(var(--fm-ry-n, 0) * -10px) calc(12px + var(--fm-rx-n, 0) * 10px) 30px -8px color-mix(in srgb, var(--ink, #16161c) 28%, transparent);
+  transition: transform .06s linear, box-shadow .06s linear;
+  background-image: radial-gradient(circle at var(--fm-mx, 50%) var(--fm-my, 50%), color-mix(in srgb, #fff 34%, transparent), transparent 55%);
+}
+/* the chart's own surface tilts far less: reading a chart must stay easy */
+body[data-fm-depth="tilt"] .tile.fm-tilting:has(svg){transform: perspective(1600px) rotateX(calc(var(--fm-rx, 0deg) * .4)) rotateY(calc(var(--fm-ry, 0deg) * .4)) translateY(-3px)}
+body[data-fm-depth="tilt"] :is(button, .chip, .vpiece):not(.fm-radial *, .dgrip):active{transform: scale(.96); transition: transform .05s}
+
+/* ---- stack: each surface is the top sheet of a small stack */
+body[data-fm-depth="stack"] :is(.shelf, .card, .tile, .adpk, .fmpanel){
+  box-shadow: 3px 3px 0 -1px var(--panel, #fff), 3px 3px 0 0 color-mix(in srgb, var(--ink, #16161c) 22%, transparent), 6px 6px 0 -1px var(--panel, #fff), 6px 6px 0 0 color-mix(in srgb, var(--ink, #16161c) 14%, transparent) !important;
+  margin-right: 6px; margin-bottom: 6px;
+}
+body[data-fm-depth="stack"] .tile:hover{box-shadow: 4px 4px 0 -1px var(--panel, #fff), 4px 4px 0 0 color-mix(in srgb, var(--ink, #16161c) 26%, transparent), 9px 9px 0 -1px var(--panel, #fff), 9px 9px 0 0 color-mix(in srgb, var(--ink, #16161c) 16%, transparent) !important; transform: translate(-1px, -1px); transition: transform .12s, box-shadow .12s}
+
+/* ---- block: a solid side, lit from the top left, as in a building game; pressing a control pushes it in */
+body[data-fm-depth="block"] :is(.shelf, .card, .tile, .adpk, .fmpanel, .ctxmenu:not(.fm-radial)){
+  box-shadow: var(--fm-depth-side) var(--fm-depth-side) 0 0 color-mix(in srgb, var(--accent, #4b3fd1) 45%, var(--ink, #16161c)) !important;
+  margin-right: var(--fm-depth-side); margin-bottom: var(--fm-depth-side);
+}
+body[data-fm-depth="block"] :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip, .x, .vtog, .fmx, .tb *, #tree *, #ctxmenu *){
+  box-shadow: 0 3px 0 0 color-mix(in srgb, var(--ink, #16161c) 55%, transparent) !important; transition: transform .06s, box-shadow .06s;
+}
+body[data-fm-depth="block"] :is(button, .chip, .vpiece, .rchip):not(.fm-radial *, .dgrip, .x, .vtog, .fmx, .tb *, #tree *, #ctxmenu *):active{transform: translateY(3px); box-shadow: 0 0 0 0 transparent !important}
+
+@media (prefers-reduced-motion: reduce){
+  body[data-fm-depth] :is(button, .chip, .vpiece, .rchip, .tile, .card, .shelf, .adpk, .vcard){transition: none !important}
+  body[data-fm-depth] :is(button, .chip, .vpiece, .rchip, .tile):hover{transform: none !important}
+  body[data-fm-depth="tilt"] .fm-tilting{transform: none !important}
+}

@@ -1,0 +1,12 @@
+id,title,tabs,container,focusable,enter,jump,modal
+menu,Menu,*,"#ctxmenu:not([hidden])","[role^=menuitem]:not([aria-disabled=true]),.dmin",,0,arrows
+palette,Command palette,*,"#cmdk.on","#cmdq,#cmdlist [data-i]","#cmdq",0,arrows
+chooser,Form chooser,*,"#fmpanel:not([hidden])","button",,0,spatial
+tabs,Tabs,*,"#tabs","button[data-tab]",".on",0,
+fields,Fields,build,"aside.pane.left","#q,#lens button,#sort button,#tree .obj[data-id]","#tree .obj[data-id]",1,
+actions,Actions,build,"#buildpane .bar","button,select,input",,1,
+sentence,Sentence,build,"#buildpane .shelves","[tabindex]:not([tabindex='-1']),button,.chip[data-id]",".chip[data-id]",1,
+charttypes,Chart types,build,"#vizbar","button","[data-viz].on",1,
+chart,Chart,build,"#vizbox","[tabindex]:not([tabindex='-1']),button,a[href],select,input",,1,
+tools,Tools,"build dash flows","#adbar","button,select,input,[tabindex]:not([tabindex='-1'])",,1,
+view,Page,!build,".view.on","button,select,input,a[href],[tabindex]:not([tabindex='-1']),summary",,1,

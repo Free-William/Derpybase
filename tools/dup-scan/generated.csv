@@ -17,3 +17,10 @@ modules/switchboard/communities/board.html,modules/switchboard/communities/board
 modules/switchboard/demo-night/switchboard.html,modules/switchboard/page.html,modules/switchboard/demo.py
 modules/switchboard/demo-night/app.html,apps/rowapp/shell.html,apps/rowapp/rowapp.py
 project/views/ladder.html,project/ladder_page.html,project/build_project.py
+modules/groovy/groovy.html,modules/groovy/page.html,modules/groovy/build.py
+modules/groovy/toyview.js,modules/groovy/toyview.src.js,modules/groovy/build.py
+modules/groovy/loft/loft.html,modules/groovy/loft/page.html,modules/groovy/loft/build.py
+modules/library/page.html,modules/library/page.src.html,modules/library/library.py
+modules/library/world.html,modules/library/world.src.html,modules/library/world.py
+modules/forks/index.html,modules/forks/page.html,modules/forks/forks.py
+semantic-layer/ux/blocks/blocks_demo.html,semantic-layer/ux/blocks/blocks.js,semantic-layer/ux/blocks/build_demo.py

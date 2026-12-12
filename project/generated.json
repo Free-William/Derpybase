@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-03T10:30:00Z",
+ "as_of": "2026-12-05T16:20:00Z",
  "outputs": {
   "decision-trail/README.md#stage-a-decisions": {
    "audience": "audience:public",
@@ -106,6 +106,7 @@
     "entity|item:catalogue",
     "entity|item:data-io",
     "entity|item:decisions",
+    "entity|item:hybrids",
     "entity|item:inputs",
     "entity|item:kernel",
     "entity|item:opened-bi",
@@ -141,7 +142,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:argon"
    ],
-   "sha256": "99673c4c5c3706849238cf647816fe623381adc8586096c7026a5db49625507f"
+   "sha256": "b0caf4cd5db9fd313de63864880ec6a39722569897f5765492481e3f7359c64f"
   },
   "project/briefs/blind-reviewer.md": {
    "audience": "audience:blind-reviewer",
@@ -168,7 +169,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:blind-reviewer"
    ],
-   "sha256": "d7ca70bae9df7eac62f54e6cea8128ffc55f0d2c7f4ca1d6542132a098aec777"
+   "sha256": "bd440c686c16e906bb549f65dd1c65c1a4b1e52caea082f625fbf5b6557c978a"
   },
   "project/briefs/codex.md": {
    "audience": "agent:codex",
@@ -236,6 +237,7 @@
     "entity|item:catalogue",
     "entity|item:data-io",
     "entity|item:decisions",
+    "entity|item:hybrids",
     "entity|item:inputs",
     "entity|item:kernel",
     "entity|item:opened-bi",
@@ -267,7 +269,7 @@
     "select|rule|audience=*",
     "select|rule|audience=agent:codex"
    ],
-   "sha256": "621dc6cbe22bbaecc5000564043ba6f659743acaea5bca66c01bf6bd45f213f3"
+   "sha256": "213cbfa05ab9aa38e121f3128c0103e9f8ac69c3d368779499947b77ab6d22a8"
   },
   "project/views/decisions.md": {
    "audience": "audience:public",
@@ -347,6 +349,9 @@
     "entity|ev:format-919",
     "entity|ev:format-937",
     "entity|ev:format-asks",
+    "entity|ev:hybrids-518-built",
+    "entity|ev:hybrids-518-recount",
+    "entity|ev:hybrids-518-review",
     "entity|ev:inputs-877",
     "entity|ev:inputs-878",
     "entity|ev:inputs-879",
@@ -424,6 +429,7 @@
     "entity|item:catalogue",
     "entity|item:data-io",
     "entity|item:decisions",
+    "entity|item:hybrids",
     "entity|item:inputs",
     "entity|item:kernel",
     "entity|item:opened-bi",
@@ -446,6 +452,7 @@
     "select|commit|item=item:catalogue",
     "select|commit|item=item:data-io",
     "select|commit|item=item:decisions",
+    "select|commit|item=item:hybrids",
     "select|commit|item=item:inputs",
     "select|commit|item=item:kernel",
     "select|commit|item=item:opened-bi",
@@ -468,6 +475,7 @@
     "select|ev|item=item:catalogue",
     "select|ev|item=item:data-io",
     "select|ev|item=item:decisions",
+    "select|ev|item=item:hybrids",
     "select|ev|item=item:inputs",
     "select|ev|item=item:kernel",
     "select|ev|item=item:opened-bi",
@@ -488,7 +496,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "9edeaab217680beca39fabd68c5097088923aa1ece6174be5351f1e73026f5fa"
+   "sha256": "392d3cd16f18299d1ae11d9d71fe52fad2332ec2e0e9579cdec79cae95bacf7e"
   },
   "project/views/status.md": {
    "audience": "audience:public",
@@ -542,6 +550,9 @@
     "entity|ev:format-919",
     "entity|ev:format-937",
     "entity|ev:format-asks",
+    "entity|ev:hybrids-518-built",
+    "entity|ev:hybrids-518-recount",
+    "entity|ev:hybrids-518-review",
     "entity|ev:inputs-877",
     "entity|ev:inputs-878",
     "entity|ev:inputs-879",
@@ -625,6 +636,7 @@
     "entity|item:catalogue",
     "entity|item:data-io",
     "entity|item:decisions",
+    "entity|item:hybrids",
     "entity|item:inputs",
     "entity|item:kernel",
     "entity|item:opened-bi",
@@ -649,6 +661,7 @@
     "select|commit|item=item:catalogue",
     "select|commit|item=item:data-io",
     "select|commit|item=item:decisions",
+    "select|commit|item=item:hybrids",
     "select|commit|item=item:inputs",
     "select|commit|item=item:kernel",
     "select|commit|item=item:opened-bi",
@@ -671,6 +684,7 @@
     "select|ev|item=item:catalogue",
     "select|ev|item=item:data-io",
     "select|ev|item=item:decisions",
+    "select|ev|item=item:hybrids",
     "select|ev|item=item:inputs",
     "select|ev|item=item:kernel",
     "select|ev|item=item:opened-bi",
@@ -692,7 +706,7 @@
     "select|rule|audience=*",
     "select|rule|audience=audience:public"
    ],
-   "sha256": "bc473a3c982756bae57e7b6756012aeedeec072bf5fe04d10676e7ca506d4446"
+   "sha256": "a9f4f6bb5b7103fb8d245fae771ea324dd3413b28831047a6c9b8ff5081567d9"
   }
  }
 }

@@ -44,6 +44,11 @@ name only real fields, hierarchies exist, and every hold points at a real row wh
   range (one negative, one 5,400 EUR). "Undefined" and "SC" meal codes mean the same thing, per the authors.
 - **erasmus-mobility**: 200 ages outside 5 to 90 held. Nationality "-" becomes a blank. Four columns that
   never vary in this extract (field and level of education, participant profile, group leader) are dropped.
+- **playlist**: built from our own rows (`modules/library/rows`), not a fetched file, so `raw/MANIFEST.csv` is
+  empty. dim_creator (every creator we looked at, with the list they're on and why not), fact_track (21 tracks and
+  kits, each with its credit line) and fact_observation (the sourced counts behind love and reach). One hold: Kevin
+  MacLeod's track page gives no length. `questions.csv` holds eight questions for Savant; they were written by the
+  thread that built the layer, so they are a seen set, not a blind one (Savant's fallback got 6 of 8 on 2026-12-07).
 - **squirrel-census**: 14 holds. Five tags the census used on two different sightings (10 rows,
   HOLD-CONFLICT) and four ages written as "?" (HOLD-UNKNOWN-CODE).
 

@@ -1,0 +1,27 @@
+decision,id,label,depth,verdict,revisit_if,result,evidence,minutes,added,by
+community-count,five,Five archetypes plus the Green as the square,shipped,chosen,,,docs/08-who-is-team-derpy.md; modules/switchboard/communities,,2026-12-03T22:00:00Z,claude/decision-forks
+community-count,mend-separate,Keep Mend as its own community,named,saved,"Once each Self's storage and data distinctness is known, if Mend's craft stays distinct from Lantern's.",,,,2026-12-03T22:00:00Z,claude/decision-forks
+beast-bus-path,rclone,rclone mount of the Drive folder,sketched,data,,Works on the Linux sandbox; rclone isn't on BEAST.,,,2026-12-04T18:17:06Z,claude/decision-forks
+beast-bus-path,drive-app,Google Drive desktop app's synced folder as --bus,shipped,chosen,,"Files carry their own order, so any folder copy folds the same.",commit:ca37662,,2026-12-04T18:17:06Z,claude/decision-forks
+sankey-at-launch,ship,Ship it in the launch,built,saved,Retry after launch toward the perfect version (Will 12-05).,Bundled on studio-launch with its tests.,commit:85932857; branch:launch-flow-layers,,2026-12-05T01:02:42Z,claude/decision-forks
+sankey-at-launch,pull,"Take it out for now, try again later",shipped,chosen,,Rolled back from the launch; the drawing stays and the rework is parked.,commit:6813d23e,,2026-12-05T09:28:06Z,claude/decision-forks
+phone-approvals,shared-page,One shared DERPYBase page that only passes signed approvals,built,chosen,,Built after the pick.,pr:107; commit:3f807a92,,2026-12-06T02:40:00Z,claude/decision-forks
+phone-approvals,tailnet,Tailscale or a local-network page per box,named,dropped,,Declined on the card.,,,2026-12-06T02:40:00Z,claude/decision-forks
+beat-toy-name,rowdy,Rowdy (and Rowdy Loft for the studio),shipped,data,,Shipped and used in clips.,pr:106; pr:129,,2026-12-06T02:40:39Z,claude/decision-forks
+beat-toy-name,groovy,"Groovy (studio is just Groovy, no Loft)",shipped,chosen,,,pr:132; commit:bbea5262,,2026-12-07T04:58:36Z,claude/decision-forks
+forks-storage,switchboard,Switchboard work items with --fork-of,sketched,data,,"Covers trying a fork on a branch, but has no place for options weighed, depth, or a person's later pick.",modules/switchboard/switchboard.py,,2026-12-08T17:10:00Z,claude/decision-forks
+forks-storage,log,Own module: one append-only log through a gate,built,chosen,,,modules/forks,,2026-12-08T17:12:00Z,claude/decision-forks
+forks-storage,wide,Wide tables (decisions.csv + options.csv) edited in place,tried,data,,"Easier to read in a spreadsheet, but edits overwrite history. Folded in as generated views; the log stays the source.",modules/forks/views/decisions.csv; modules/forks/views/options.csv,,2026-12-08T17:30:00Z,claude/decision-forks
+forks-checks,rows,"Check rows (kind, stakes, n, severity, says, why); kinds in code",built,chosen,,,modules/forks/rows/checks.csv,,2026-12-08T17:15:00Z,claude/decision-forks
+forks-checks,code,Checks written only in code,named,dropped,,"Hides the rules from the database (data first, code last).",,,2026-12-08T17:15:00Z,claude/decision-forks
+forks-checks,expr,A small expression language in the check rows,sketched,saved,When a third check comes up that no existing kind can express.,,,,2026-12-08T17:16:00Z,claude/decision-forks
+forks-page-fold,embed,"Embed the build's fold, checks and analysis",built,chosen,,,modules/forks/page.html,,2026-12-08T17:20:00Z,claude/decision-forks
+forks-page-fold,js-fold,"Second fold in JavaScript, tested equal (as Tasks does)",sketched,saved,"When the page should take new rows itself (open, add an option, prefer) from the browser.",,,,2026-12-08T17:20:00Z,claude/decision-forks
+forks-history,snapshot,"Fold the log up to the moment that matters (choice, pick, incident)",built,data,,"Folding by time let same-time and backdated rows rewrite the past (Codex, second review); kept the snapshot idea, keyed by append order.",modules/forks/forks.py,,2026-12-08T18:15:00Z,claude/decision-forks
+forks-history,frozen,Write a frozen summary row at each choice,sketched,saved,If logs grow so large that folding per moment gets slow.,,,,2026-12-08T18:15:00Z,claude/decision-forks
+forks-history,accept,Keep checking today's state and document it,named,dropped,,Codex showed it lets late work erase the very flags root cause needs.,,,2026-12-08T18:15:00Z,claude/decision-forks
+forks-history,order,The log's append order is the clock; times are for people,built,chosen,,Same-time and backdated rows land where they were appended and can't change what earlier rows saw (Codex's second review).,modules/forks/forks.py,,2026-12-08T19:15:00Z,claude/decision-forks
+forks-pick-trust,author,Trust the row's writer field (by=will),tried,data,,"Codex showed any agent can type by=will; the field is a claim, not proof.",commit:f289e8c8,,2026-12-08T19:15:00Z,claude/decision-forks
+forks-pick-trust,receipts,Receipt kinds as rows with a strength; K7 needs strong and verifiable,built,chosen,,,modules/forks/rows/receipts.csv; modules/forks/rows/people.csv,,2026-12-08T19:15:00Z,claude/decision-forks
+forks-pick-trust,signed,Verify a passkey-signed approval token now (modules/approvals),sketched,saved,When modules/approvals (PR 107) is on master: add its verifier and flip approval to verifiable in receipts.csv.,,,,2026-12-08T19:15:00Z,claude/decision-forks
+forks-pick-trust,github,Check the GitHub author of a linked review or comment,sketched,data,,"Our sessions post under Will's login, so it proves the account, not the hand; kept as a medium receipt.",,,2026-12-08T19:15:00Z,claude/decision-forks

@@ -525,6 +525,14 @@ def _parse(s):
 
 # ----------------------------------------------------------------------------------------- what it says
 
+def house_rules(d, addressed):
+    """A direct invitation can ask for an idea. Listening duties keep the usual silence rule."""
+    rules = d.get("rules", [])
+    if addressed:
+        return ["- " + (r.get("addressed_rule") or r["rule"]) for r in rules]
+    return ["- " + r["rule"] for r in rules]
+
+
 def messages(d, job, model_row, box=""):
     """The chat for one job, built from rows: who the voice is, what its community values, the duty, the news."""
     c = job["community"]
@@ -549,7 +557,7 @@ def messages(d, job, model_row, box=""):
         "You run on %s, on a local model (%s), so what you say costs no premium tokens. Speak for the community, "
         "not for yourself alone; name a member of your community when one of them should do something."
         % ("the %s computer" % box if box else "this computer", model_row["model"]),
-        "House rules:"] + ["- %s" % r["rule"] for r in d.get("rules", [])]
+        "House rules:"] + house_rules(d, duty["when"] == "addressed")
     user = ["Your duty now: %s." % duty["ask"]]
     if job["msgs"]:
         user += ["", "The messages:"] + ["- %s  %s" % (w, b[:1500]) for w, _i, b in job["msgs"][-8:]]
@@ -597,6 +605,7 @@ def strangers(text, known):
     written. At the start of a sentence it counts only when it reads as a someone (followed by 's or a verb like
     noticed/said/has) and isn't in known in any case. Days, months, paths, @handles and model tags pass."""
     words = set(re.findall(r"[A-Za-z][A-Za-z'-]*", known or ""))
+    words.update(w[:-2] for w in tuple(words) if w.endswith("'s"))
     lower = {w.lower() for w in words}
     out = []
     for m in NAME.finditer(text or ""):
@@ -605,7 +614,7 @@ def strangers(text, known):
             continue
         if ACRONYM_AFTER.match(text[m.end():]) or ACRONYM_BEFORE.search(text[:m.start()]):
             continue
-        before = text[:m.start()].rstrip(" \t*_\"'(")
+        before = text[:m.start()].rstrip(" \t*_\"'(“‘")
         initial = not before or before[-1] in ".!?:;\n-#>|"
         if initial and (w in NOBODY or w.lower() in lower or not PERSONISH.match(text[m.end():])):
             continue

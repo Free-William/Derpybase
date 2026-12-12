@@ -84,7 +84,7 @@ def grounding(d, home):
             "craft": [w for w in d["workflow"] if w["community"] == home]}
 
 
-def system_lines(d, home, voice, where):
+def system_lines(d, home, voice, where, play_sources=()):
     h = home_row(d, home) or {"home_name": home.title(), "question": "", "keeps": ""}
     g = grounding(d, home)
     n = h["home_name"]
@@ -106,15 +106,18 @@ def system_lines(d, home, voice, where):
         out.append("%s's craft, step by step: %s." % (n, "; ".join("%s (%s)" % (w["stage"], w["what"])
                                                                    for w in g["craft"])))
     sysname = {s["system"]: s["name"] for s in d.get("systems", [])}
-    play = [a for a in d.get("archetypes", []) if a["home"] == home and a["status"] in ("observed", "chosen")]
-    if play:   # a proposal is coach material and stays out; what the home chose or showed in play goes in
-        out += ["What %s has shown or chosen in play:" % n] + [
-            "- %s %s: %s (%s, %s)" % (sysname.get(a["system"], a["system"]), a["kind"], a["value"], a["status"],
-                                      a["source"]) for a in play]
+    play = [a for a in d.get("archetypes", []) if a["home"] == home and a["status"] in ("observed", "chosen")
+            and a["source"] and a["source"] in play_sources]
+    missing = set(play_sources) - {a["source"] for a in play}
+    if missing:
+        raise ValueError("No observed or chosen play row for %s from %s" % (home, ", ".join(sorted(missing))))
+    if play:
+        out.append("For this scene only, from the selected play records:")
+        for a in play:
+            out.append("- %s, %s, %s: %s (%s, %s)" % (a["who"], sysname.get(a["system"], a["system"]),
+                                                      a["kind"], a["value"], a["status"], a["source"]))
     out.append("Interpreting rules:")
     out += ["- " + r["text"].format(home_name=n) for r in rows(d, "rule")]
-    out.append("House rules:")
-    out += ["- " + r["rule"] for r in d.get("rules", [])]
     return out
 
 
@@ -126,20 +129,22 @@ def messages(d, job, model_row, box=""):
     sysl = system_lines(d, job["community"], voice, where)
     sysl.append("You run on a local model (%s)." % model_row["model"])
     duty = next(u for u in d["duties"] if u["id"] == job["duty"])
+    sysl += ["House rules:"] + V.house_rules(d, duty["when"] == "addressed")
     user = ["Your duty now, for %s: %s." % ((home_row(d, job["community"]) or {}).get("home_name", ""), duty["ask"])]
     if job.get("msgs"):
         user += ["", "The messages:"] + ["- %s  %s" % (w, b[:1500]) for w, _i, b in job["msgs"][-8:]]
     return [{"role": "system", "content": "\n".join(sysl)}, {"role": "user", "content": "\n".join(user)}]
 
 
-def packet(d, home):
+def packet(d, home, play_sources=()):
     """What a person pastes into (or an app sends to) their one cloud agent so it can speak for a home."""
     h = home_row(d, home)
     if not h:
         raise SystemExit("unknown home %r (homes.csv has %s)" % (home, ", ".join(order(d))))
     lines = ["# Speak for %s, from its rows" % h["home_name"], ""]
-    lines += system_lines(d, home, CLOUD, "on this person's computers")
+    lines += system_lines(d, home, CLOUD, "on this person's computers", play_sources)
     lines += ["", "End every answer with: " + footer(d, home),
+              "House rules:", *V.house_rules(d, addressed=True),
               "Then answer the person's message to %s below." % h["home_name"]]
     return "\n".join(lines)
 
@@ -248,7 +253,7 @@ def check(d):
             out.append(("C15", "%s/%s" % k, "native-seen means the home's own speaker (route native)"))
     systems = {s["system"]: s for s in d.get("systems", [])}
     members = {(r["community"], r["id"]) for r in d["roster"]}
-    taken = {}
+    proposed = {}
     for i, a in enumerate(d.get("archetypes", []), 2):
         w = "archetypes:%d" % i
         if a["home"] not in homes or a["system"] not in systems:
@@ -259,11 +264,11 @@ def check(d):
             out.append(("C15", w, "something seen in play names who showed it and its receipt"))
         if a["status"] == "chosen" and (a["home"], a["who"]) not in members:
             out.append(("C15", w, "an archetype is chosen by one of the home's own members"))
-        if a["kind"] in ("class", "playbook", "role") and a["status"] in ("proposed", "chosen"):
+        if a["kind"] in ("class", "playbook", "role") and a["status"] == "proposed":
             k = (a["system"], a["value"].split(" (")[0].strip().lower())
-            if k in taken and taken[k] != a["home"]:
-                out.append(("C15", w, "%s is already %s's: two homes on one archetype blur them" % (k[1], taken[k])))
-            taken[k] = a["home"]
+            if k in proposed and proposed[k] != a["home"]:
+                out.append(("C15", w, "%s repeats the coaching proposal for %s" % (k[1], proposed[k])))
+            proposed[k] = a["home"]
     for s in systems.values():
         if s["status"] == "active":
             for h in homes:
@@ -295,6 +300,7 @@ def main(argv=None):
     g.add_argument("--strict", action="store_true")
     p = sub.add_parser("packet")
     p.add_argument("home")
+    p.add_argument("--play-source", action="append", default=[], help="include play from this exact source field; repeat for more")
     t = sub.add_parser("trial")
     t.add_argument("out")
     t.add_argument("--seed", type=int)
@@ -313,7 +319,10 @@ def main(argv=None):
               % (len(order(d)), a.out))
         return 0
     if a.cmd == "packet":
-        print(packet(d, a.home))
+        try:
+            print(packet(d, a.home, a.play_source))
+        except ValueError as error:
+            ap.error(str(error))
         return 0
     cells = grid(d)
     for h, p, s, why in cells:

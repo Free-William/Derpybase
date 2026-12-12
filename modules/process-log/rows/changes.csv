@@ -22,3 +22,4 @@ n,date,rule,change,affects,source,checks
 21,2026-12-12,P31,Archived or 48h-stalled owners' items return to the coordinator to reassign or drop.,all,Follow-ups sweep 2026-12-12,C01
 22,2026-12-12,P32,"A repeated ask gets an answer or a flag to the coordinator, never a silent third repeat.",all,Follow-ups sweep 2026-12-12,C01
 23,2026-12-12,P33,"Weekly: every draft PR gets merge, close or keep-with-reason; homeless ideas become saved fork rows with revisit_if.",all,Follow-ups sweep 2026-12-12,C01
+24,2026-12-12,P34,"Feed, don't block: non-Claude agents contribute as blind forks, follow-up reviews or fix PRs, and bounties, never as a gate; they avoid files a Claude thread pushed in the last 6 hours, report their budget daily and take bounties when the meter says SPEND or STEADY.",team,"our human, 2026-12-12 06:03Z",C01

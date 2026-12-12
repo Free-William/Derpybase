@@ -1,0 +1,5 @@
+mode,label,start,auto_ms,scope,keys,what,zoom
+present,Present,▶ Present on the dashboard head; P on the dashboard; Ctrl K “present”,0,all,P,"One tile at a time, full screen, with its title and its sentence. Arrows move; Esc comes back to the dashboard where you left it.",1.3
+story,Play as a story,Ctrl K “story”; A inside Present,8000,all,A,"Present that moves on by itself, with a progress line under the slide. For a class, a lobby screen or a kiosk. Any key or click takes the wheel back.",1.3
+spotlight,Make it big,⛶ on a tile; double-click a tile's title; Ctrl K “big”,0,one,,"One chart as big as the screen allows, for a projector or a screen share. Esc comes back. Arrows still reach the other tiles.",1.15
+print,Print,Ctrl P on the dashboard; Print in Export; Ctrl K “print”,0,all,,"One tile per landscape page, title and sentence above the chart, drawn as vectors so it stays sharp on paper and in Save as PDF.",1.4

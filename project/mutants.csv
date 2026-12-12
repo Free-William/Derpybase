@@ -1,0 +1,17 @@
+file,old,new,why
+build_project.py,"cur = lambda a: not ver or a.get(""on_version"") == ver",cur = lambda a: True,Ignore the item's version
+build_project.py,"and a.get(""by"") not in owners and any(",and any(,Count the owner's own check as independent
+build_project.py,"if r and (any(a[""kind""] == ""built"" for _, a in now) or passing_runs):","if r and (any(a[""kind""] == ""built"" for _, a in evs) or passing_runs):",Let an old build lift a new version
+build_project.py,"if r == 4 and any(a[""kind""] == ""opened"" for _, a in now):","if r == 4 and any(a[""kind""] == ""opened"" for _, a in evs):","Let an old ""opened"" record lift a new version"
+build_project.py,"(a.get(""result"") == ""accepted-with-changes"" and a.get(""closed_by""))","(a.get(""result"") == ""accepted-with-changes"")","Count an unclosed acceptance ""with changes"""
+build_project.py,"if a.get(""effect"") == ""exclude-sensitivity"" and sens in a.get(""match"", """").split():",if False:,Ignore exclude rules
+build_project.py,"        if not sens:\n            return False, ""rule:deny-unrecorded""",        if False:\n            pass,Treat a row with no sensitivity as visible
+build_project.py,"allow = [r for r in self.rules if self.state.ents[r].get(""effect"") == ""allow-kinds""]",allow = [],Ignore allow-list rules
+build_project.py,"leaks = []\n    for path, text in outs.items():","leaks = []\n    for path, text in {}.items():",Leak check never fires
+build_project.py,"leaks = []\n    for path, text in outs.items():","leaks = []\n    for path, text in [(p, t) for p, t in outs.items() if ""#"" not in p]:",Leak check skips generated spans
+build_project.py,"    bad = []\n    for eid, attrs in sorted(state.ents.items()):","    bad = []\n    for eid, attrs in []:",References never checked
+build_project.py,"            res[path] = ""diverged""","            res[path] = ""stale""",A hand edit reads as stale
+build_project.py,"res[path] = ""untracked""   #","res[path] = ""stale""   #",An untracked page reads as stale
+build_project.py,"deps = [d for d in rd.deps if d[0] != ""entity"" or probe.visible(d[1])[0]]",deps = list(rd.deps),The index records ids the audience can't see
+build_project.py,"if r >= 2 and need and not info[""awaiting""]:",if r >= 2:,Decision acceptance ignores the validators list
+build_project.py,"        self.deps.add((""clock"",))\n        return self.state.as_of",        return self.state.as_of,The clock dependency not recorded

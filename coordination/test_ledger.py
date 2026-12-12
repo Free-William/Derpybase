@@ -243,7 +243,7 @@ def test_8_views_current():
     was = L.render_numbers(data["posts"], [], old)
     check("| 18 | patient-journeys | master |" in was and "| 15 | studio-campaign | PR 5 |" in was and
           "| 12 | studio-in-depth | master |" in was, "8c doc numbers 12, 15 and 18 show as reused, master included")
-    check(not re.search(r"^\| \d", reused, re.M) and "next to claim is **28**" in nums, "8c2 after batch 06, no doc number is used twice")
+    check(not re.search(r"^\| \d", reused, re.M) and "next to claim is **%d**" % (max(int(d["number"]) for d in data["docs"].values()) + 1) in nums, "8c2 after batch 06, no doc number is used twice")
     check("studio-the-whole-road" not in nums.split("### Doc numbers")[1].split("## Why")[0],
           "8d one doc on two stacked PRs isn't a collision")
 
@@ -305,7 +305,7 @@ def main():
         print("%-36s %s" % (t.__name__, "ok" if len(FAILS) == before else "FAIL"))
     print("\n%d tests, %d checks, %d failed" % (len(tests), CHECKS, len(FAILS)))
     for f in FAILS:
-        print("  FAIL", f)
+        print("FAIL", f)
     return 1 if FAILS else 0
 
 

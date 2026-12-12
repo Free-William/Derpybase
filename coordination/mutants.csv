@@ -1,0 +1,28 @@
+file,old,new,why
+ledger.py,"return (ts(r[""created""]), r[""drive_id""])","return (r[""drive_id""], ts(r[""created""]))",Order by file id before server time
+ledger.py,"return (ts(r[""created""]), r[""drive_id""])","return (r[""created""], r[""drive_id""])",Compare server times as text
+ledger.py,"used.add((p[""series""], lab))","used.add((""all"", lab))",Labels ignore the series
+ledger.py,"        if p.get(""label""):\n            out[p[""id""]]","        if False:\n            out[p[""id""]]",Published labels are recomputed
+ledger.py,for r in list(posts) + list(claims) if,for r in list(posts) if,Next number ignores claims
+ledger.py,"return min(mine, key=order_key) if mine else None","return max(mine, key=order_key) if mine else None","The claim winner is the latest, not the earliest"
+ledger.py,"mine += [dict(p, kind=""post"")","mine += [] and [dict(p, kind=""post"")",A claim beats an earlier post
+ledger.py,"        if w and w.get(""nonce"") == nonce:\n            return n",        return n,Claim without verifying
+ledger.py,"rec = parse_name(name, ""%012d"" % (i + 1), name.split(SEP)[-1])","rec = parse_name(name, ""%012d"" % int(os.stat(self.log).st_mtime), name.split(SEP)[-1])",The folder bus orders by file time
+ledger.py,"ts(l[""created""]) <= now < ts(l[""until""])","ts(l[""created""]) <= now",A lease runs past its expiry
+ledger.py,and not (rel is not None and rel <= now),and True,A release is ignored
+ledger.py,"min(t, released.get(r[""nonce""], t))",t,The last release read counts
+ledger.py," or ts(r[""created""]) <= ts(l[""created""])",,A release before its lease counts
+ledger.py," or r.get(""holder"") != l[""holder""]",,Anyone's release counts
+ledger.py,until - start > datetime.timedelta(hours=MAX_LEASE_HOURS):,False:,No cap on lease length
+ledger.py,    if until <= start:\n,    if False:\n,A lease may end before it starts
+ledger.py,live.sort(key=order_key),"live.sort(key=order_key, reverse=True)",The latest lease holds
+ledger.py,"        if o in (f, i):\n",        if False:\n,The owner may check their own work
+ledger.py,"if agents[o].get(""family"") in fams and len(fams) == 1:",if False:,Same-family checkers pass
+ledger.py,"if o == ""agent:steward"" and d.get(""needs_sandbox"") != ""yes"" and d.get(""state"") == ""open"":",if False:,The steward keeps any duty
+ledger.py,if n > MAX_OPEN_DUTIES:,if False:,No owner load cap
+ledger.py,if n > MAX_OPEN_CHECKS:,if False:,No checker load cap
+ledger.py,if not f or not i:,if False:,A missing checker passes
+ledger.py,"ok = r.get(""source_sha256"") == r[""sha256""]",ok = True,Receipts trust the claimed source
+ledger.py,    if held:\n        raise Stop,    if False:\n        raise Stop,Held rows don't stop the build
+ledger.py,"if any(s.startswith(path + "" (diverged"") for s in stale):",if False:,A diverged view is overwritten
+ledger.py,return 1 if (stale or probs) else 0,return 1 if probs else 0,Stale views pass --check

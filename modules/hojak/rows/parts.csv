@@ -1,0 +1,73 @@
+group,part,kind,geom,fill,stroke,sw,mirror,min_px,note
+tiger,ear,circle,24 21 11,coat,ink,2.4,yes,0,small round ears set wide like the folk tiger
+tiger,ear_in,circle,24 21 5.5,cinnabar,,,yes,24,cinnabar inner ear
+tiger,head,path,M50 13 C73 13 90 26 91 47 C92 69 77 88 50 88 C23 88 8 69 9 47 C10 26 27 13 50 13 Z,coat,ink,2.6,,0,broad flat folk-tiger head
+tiger,muzzle,ellipse,50 69 21 14 0,cream,,,,20,pale muzzle
+tiger,brow,path,M18 35 Q30 21 47 30 Q32 26.5 21 38.5 Z,stripe,,,yes,20,"brushed brow stripe, thick end out like a folk brush stroke"
+tiger,crown,path,M47 14 L53 14 L50 28 Z,stripe,,,,32,centre stripe on the crown
+tiger,ring1,circle,41 21 2.6,coat_shade,stripe,1.6,yes,48,ringed spot (the leopard-ring forehead of early hojakdo)
+tiger,ring2,circle,44.5 27.5 2.2,coat_shade,stripe,1.5,yes,64,second ringed spot
+tiger,cheek1,path,M8.5 50 Q19 49 26 58 Q17 55 9 57 Z,stripe,,,yes,20,tapered cheek stripe
+tiger,cheek2,path,M10.5 61 Q20 59.5 27 68.5 Q18 65.5 11.5 67.5 Z,stripe,,,yes,32,lower cheek stripe
+tiger,temple,path,M28 15.5 Q35 20 34.5 28.5 Q31.5 22 25 18.5 Z,stripe,,,yes,48,side crown stripe
+tiger,jaw,path,M17 74 Q24 76 30 82 Q22 80 18.5 79 Z,stripe,,,yes,48,jaw stripe
+tiger,eye_rim_l,circle,32 46 15.5,cinnabar,,,,0,cinnabar ring round the left eye
+tiger,eye_rim_r,circle,68 46 15.5,cinnabar,,,,0,cinnabar ring round the right eye
+tiger,eye_l,circle,32 46 12.5,eye,line,2.2,,0,wide yellow left eye
+tiger,eye_r,circle,68 46 12.5,eye,line,2.2,,0,wide yellow right eye
+tiger,pupil_l,circle,36 42 5,pupil,,,,0,"pupils both glance up and right, toward the magpie"
+tiger,pupil_r,circle,72 42 5,pupil,,,,0,
+tiger,gleam_l,circle,37.6 40.4 1.6,gleam,,,,40,eye glint
+tiger,gleam_r,circle,73.6 40.4 1.6,gleam,,,,40,
+tiger,nose,path,M43 58 Q50 54 57 58 Q54 64.5 50 64.5 Q46 64.5 43 58 Z,stripe,,,,16,
+tiger,lip,path,M50 64.5 L50 70.5,,line,1.6,,40,
+tiger,mouth,path,M34 69 Q50 74.5 66 69 Q59 84 50 84 Q41 84 34 69 Z,cinnabar,line,1.8,,16,the open grin
+tiger,fang,path,M39.5 70.8 L42.5 77.5 L45.5 72.2 Z,gleam,line,0.8,yes,24,two little fangs
+tiger,dot1,circle,38 64.5 1.1,stripe,,,yes,96,whisker dots
+tiger,dot2,circle,41.5 67 1.1,stripe,,,yes,96,
+tiger,whisk1,path,M25 63 L5 60,,line,1,yes,96,whiskers
+tiger,whisk2,path,M25 67 L6 70,,line,1,yes,96,
+magpie,tail,path,M60 54 L95 80 Q98 87 91 86 L56 62 Z,magpie,ink,1.4,,0,long magpie tail
+magpie,tail_sheen,path,M65 59 L91 80,,magpie_sheen,3,,48,blue-green tail sheen
+magpie,leg1,path,M47 61 L45 74 M41 74 L49 74,,magpie,2,,48,legs gripping the branch
+magpie,leg2,path,M54 61 L55 74 M51 74 L59 74,,magpie,2,,48,
+magpie,body,ellipse,50 50 21 13 -18,magpie,ink,1.4,,0,body
+magpie,belly,ellipse,49 56 12 6 -18,magpie_white,,,,0,white belly
+magpie,wing,path,M42 44 Q60 36 76 50 Q60 55 44 52 Z,magpie_sheen,ink,1,,24,wing with sheen
+magpie,shoulder,path,M45 45 Q54 41 61 45 Q54 49.5 46 49 Z,magpie_white,,,,32,white shoulder patch
+magpie,head,circle,29 37 10.5,magpie,ink,1.4,,0,head
+magpie,beak,path,M20 34.5 L8 38.5 L20 41.5 Z,magpie,ink,1.2,,0,beak (the messenger is mid-call)
+magpie,eye,circle,26.5 35 1.8,gleam,,,,32,eye
+pine,branch,path,M0 34 Q28 22 52 34 Q74 45 100 38,,bark,5,,0,pine branch
+pine,twig,path,M34 28 Q36 18 44 12,,bark,3,,32,small twig
+pine,fan1_clump,ellipse,18 20.54 10.14 5.98 0,pine_dark,,,,24,dark clump under the needles
+pine,fan1,fan,18 26 13 15 195 345,,pine,1.5,,24,needle cluster as a brushed fan
+pine,fan2_clump,ellipse,44 6.96 9.36 5.52 0,pine_dark,,,,24,dark clump under the needles
+pine,fan2,fan,44 12 12 15 195 345,,pine,1.5,,24,
+pine,fan3_clump,ellipse,62 32.54 10.14 5.98 0,pine_dark,,,,24,dark clump under the needles
+pine,fan3,fan,62 38 13 15 195 345,,pine,1.5,,24,
+pine,fan4_clump,ellipse,88 32.96 9.36 5.52 0,pine_dark,,,,24,dark clump under the needles
+pine,fan4,fan,88 38 12 15 195 345,,pine,1.5,,24,
+pine,fan5_clump,ellipse,30 38.62 8.58 5.06 0,pine_dark,,,,48,dark clump under the needles
+pine,fan5,fan,30 34 11 11 20 160,,pine,1.5,,48,needles hanging below
+pine,fan6_clump,ellipse,76 48.62 8.58 5.06 0,pine_dark,,,,48,dark clump under the needles
+pine,fan6,fan,76 44 11 11 20 160,,pine,1.5,,48,
+seal,ground,circle,50 50 47,paper,cinnabar,4,,0,round seal on paper
+seal,inner,circle,50 50 41.5,,cinnabar,1.2,,64,inner seal line
+tile,ground,rect,0 0 100 100 22,paper,paper_edge,2,,0,rounded app tile
+dmark,d,path,M18 10 L50 10 Q90 10 90 50 Q90 90 50 90 L18 90 Z,coat,ink,4,,0,the D of DERPYBase as a striped coat
+dmark,s1,path,M89 38 L62 42 L86 30 Z,stripe,,,,0,stripe
+dmark,s2,path,M90 52 L58 52 L90 60 Z,stripe,,,,0,stripe
+dmark,s3,path,M86 70 L62 64 L80 78 Z,stripe,,,,0,stripe
+dmark,s4,path,M50 12 L46 30 L58 13 Z,stripe,,,,20,stripe
+dmark,s5,path,M50 88 L46 72 L58 87 Z,stripe,,,,20,stripe
+dmark,eye_rim,circle,38 47 15,cinnabar,,,,0,one big folk-tiger eye
+dmark,eye,circle,38 47 11.5,eye,line,2.4,,0,
+dmark,pupil,circle,42 43 5,pupil,,,,0,
+dmark,gleam,circle,43.6 41.4 1.6,gleam,,,,32,
+ledge,stone,path,M-5 74 Q50 68 105 74 L105 105 L-5 105 Z,rock,ink,2.4,,0,blue-grey folk rock the tiger peeks over
+ledge,moss,path,M8 80 Q14 77 20 80 M84 81 Q90 78 96 81,,pine,2.4,,64,moss dabs on the rock
+ledge,paw_l,ellipse,30 74 12 7 0,coat,line,2,,0,paw
+ledge,paw_r,ellipse,70 74 12 7 0,coat,line,2,,0,paw
+ledge,toes_l,path,M26 69 L26 75 M31 68.5 L31 75 M36 69 L36 75,,line,1.4,,32,toes
+ledge,toes_r,path,M64 69 L64 75 M69 68.5 L69 75 M74 69 L74 75,,line,1.4,,32,toes

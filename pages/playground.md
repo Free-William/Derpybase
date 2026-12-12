@@ -33,6 +33,7 @@
 | [Almanac](../modules/almanac/) | A companion: dated predictions with odds, scored when they resolve | [AI improvement](ai.md) |
 | [Pinboard](../modules/pinboard/) | A companion: signs finished art into the portfolio with its makers and licence |  |
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety | [Studio](studio.md) |
+| [Hojak marks](../modules/hojak/README.md) | Logos and icons drawn from rows after the Korean folk tiger-and-magpie paintings, contrast-checked on both grounds |  |
 | [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper |  |
 <!-- parts:end -->
 

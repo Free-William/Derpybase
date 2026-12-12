@@ -1,0 +1,13 @@
+check,fg,bg,min,theme,why
+C1,ink,paper,4.5,both,outlines and the wordmark on the paper ground
+C2,cinnabar,paper,3,both,seal ring and tagline (large text) on paper
+C3,pupil,eye,4.5,both,the pupil must read on the yellow eye at any size: it is the whole expression
+C4,eye,cinnabar,1.8,both,the eye pops off its red rim (a shape cue; outline ink carries the edge)
+C5,stripe,coat,3,both,stripes read on the coat
+C6,coat,paper,1.4,both,"the coat separates from the paper by hue and an ink outline, so only a low floor here"
+C7,line,coat,3,both,inner detail lines against the coat
+C8,magpie_white,magpie,3,both,the magpie's white belly reads on black
+C9,pine,paper,3,both,pine needles on paper
+C10,ink,magpie,3,dark,"magpie outline vs its own black: needed on the dark ground, where ink turns light"
+C11,line,cream,4.5,both,lip and whisker lines on the pale muzzle
+C12,ink,coat,1.5,both,"outer outline vs coat: low floor because the outline separates coat from ground, which C1/C6 cover"

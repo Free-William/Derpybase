@@ -43,13 +43,14 @@ Measured 2026-12-12, each style at all three sizes:
 |---|---|---|
 | Studio, Deep focus, Presenter, Night owl, Playful | 45 of 45 | |
 | Ledger | 43 | at 1280×800 the chart has 39% of the window's height (floor 40%) and the field list just under 70% |
-| Learner, Storyteller | 43 | the Guide layout puts the four steps beside the chart, not above it, by design (the drop-zone task fails at every size); the field list has 61 to 66% of the window below 1920 wide |
-| Pasta | 43 | at 1280×800 the chart has 35%; the field list has 65 to 69% below 1920 wide |
-| Bonkers | 42 | at 1280×800 chart 35% and drop zones 22%; field list 65 to 69% below 1920 wide |
-| Cockpit | 41 | field list 65 to 66% below 1920 wide; at 1280×800 the chart is not fully in view after a drag from the list's end; at 1440×900 a mark's hover values and a reorder drag did not work with both side lists open |
-| Tinkerer | 41 | drop zones 21 to 29% at every size; chart 31 to 35% and field list 65 to 66% below 1920 wide; at 1280×800 the chart is not fully in view after a drag from the list's end |
+| Learner, Storyteller | 44 | the Guide layout puts the four steps beside the chart, not above it, by design (the drop-zone task fails at every size) |
+| Pasta | 44 | at 1280×800 the chart has 39% of the window's height (floor 40%) |
+| Bonkers | 43 | at 1280×800 chart 39% and drop zones 22% |
+| Tinkerer | 42 | the workbench's drop zones take 23 to 25% below 1920 wide (floor 20%); chart 35 to 38% below 1920 wide; at 1440×900 the field list has just under 70% |
+| Cockpit | 40 | at 1440×900 the field list has 69%, and a mark's hover values, Swap and a reorder drag did not work with both side lists open; at 1280×800 the chart is not fully in view after a drag from the list's end |
 
-The field-list shortfall appears in exactly the styles that have a room (`rig`): the room's extra row takes the height.
+The room rows were re-measured after PR 220. Rooms no longer take a row of the page: the story drawer docks under the
+outline column (a corner pill in Workshop), and the codex opener is a small button in the list's toolbar.
 Not tried with people.
 
 How the layouts keep the floor:

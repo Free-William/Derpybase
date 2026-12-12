@@ -1,0 +1,7 @@
+when,why
+always,
+view,"A view is on the canvas now, so it can be saved, exported and pinned"
+sources2,"This view now reads {n} sources ({names}), so they can be blended and their relationships opened"
+notasked,
+asked,"You asked for more view options"
+framed,"A device preview is on"

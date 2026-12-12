@@ -36,3 +36,16 @@ lean,peek,Peek,"Rest on an item and the steps people usually take next are named
 lean,pull,Pull in,"Rest on an item and its usual next steps slide in as choices: one press does both",
 hold,free,Free,"Everything can be moved, dropped and taken off, as Studio ships",1
 hold,lock,Locks,"Each panel, shelf and tile gets a lock; a locked one refuses moves, drops and removals and says why",
+aim,off,Off,"Nothing is learned and nothing grows",1
+aim,grow,Grow,"What you usually press when you start moving that way grows a bigger hot area before you get there",
+aim,lead,Lead,"Grow, and a tool you keep reaching a long way for gets a copy on the strip near the chart; its home stays",
+aim,joker,Joker,"Lead, and now and then one tool you have never tried is offered on the strip with a joker mark",
+rig,none,None,"No extra pieces: the page as the other families lay it out",1
+rig,storybook,Storybook,"The view as a story: chapters down the right, the next steps dealt as cards, the fields as character sheets, and the story so far in a drawer",
+rig,pilot,Pilot,"A flight deck: an action bar of numbered slots, instruments for what is in play on the right, and a flight log along the bottom",
+rig,fieldguide,Field guide,"A naturalist's kit: the field list opens into a field guide of cards, field notes on the right, and a journal along the bottom",
+rig,workshop,Workshop,"A workbench: the drop zones become crafting slots, the tools hang on a belt at the left, and pinned views fill a recipe book",
+rig,pasta,Pasta,"Angel hair wiring that wiggles from each field to where it is used, bars as sheets of flat pasta in shop shades, a menu of what is in play and the order so far",
+rig,bonkers,Bonkers,"Rainbow rivers for wiring, googly eyes on every chip, a hand of next steps and a sauce bar. Every piece still works",
+bar,off,Off,"No menu bar: menus open where you right-click",1
+bar,menus,Menus,"A File, Data and View menu bar. An item shows only when it can do something now, and a menu says why new items came in",

@@ -210,6 +210,7 @@ function place(id, zone, pos, opt){
   opt = opt || {}; const m = M[id];
   if (OFF) return {ok: false, why: 'Move is off (?move=off): every panel stays home'};
   if (!m) return {ok: false, why: 'No such panel: ' + id};
+  if (window.FORMS.hold && window.FORMS.hold.locked(id)){ const why = `${m.title} is locked: press its lock to move it`; if (!opt.quiet) refuse(id, why); return {ok: false, why}; }
   if (!m.zones.includes(zone)) return {ok: false, why: `${m.title} cannot go to ${Z[zone] ? Z[zone].title : zone}`};
   if (!roomFor(id, zone)){ const why = `No room ${Z[zone].title.toLowerCase()} at this window width: the chart needs it. Try a dock above or below.`; if (!opt.quiet) refuse(id, why); return {ok: false, why}; }
   const e = elOf(id), from = opt.from || (e && shown(e) ? rect(e) : null), was = at[id].zone, before = rowsNow();

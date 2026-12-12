@@ -277,6 +277,23 @@ class Trial(unittest.TestCase):
         self.assertNotIn("[K09]", scrubbed)
         self.assertIn("Say it plainly", scrubbed)
 
+    def test_blinding_cue_counts_and_exemplar_masking(self):
+        s = gh.trial_summary(D)
+        self.assertEqual(s["cues_by_brief"]["B_ROGERS"]["rogers"], 12)
+        self.assertEqual(s["cues_by_brief"]["B_PLAIN"]["rogers"], 0)
+        self.assertEqual(s["cues_by_brief"]["B_KINDER"]["kindergarten"], 11)
+        self.assertEqual(s["cues_by_brief"]["B_ROGERS"]["kindergarten"], 6)
+        raw = "# Case C02: Mister Rogers\n**[R1]** Mister Rogers' approach and kindergarten rules say fix it plainly."
+        kept = gh_trial.scrub_for_blind(raw, mask_exemplars=False)
+        self.assertIn("Mister Rogers", kept)
+        self.assertIn("kindergarten", kept)
+        masked = gh_trial.scrub_for_blind(raw, mask_exemplars=True)
+        self.assertNotIn("Rogers", masked)
+        self.assertNotIn("kindergarten", masked.lower())
+        self.assertIn("[the exemplar]", masked)
+        self.assertIn("[basic-rules]", masked)
+        self.assertIn("say fix it plainly", masked)
+
 
 if __name__ == "__main__":
     unittest.main()

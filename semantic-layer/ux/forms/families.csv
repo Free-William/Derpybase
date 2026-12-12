@@ -10,3 +10,4 @@ lean,Next steps,"Whether a menu item, when you rest on it, pulls in what people 
 hold,Holding,"Whether a panel, a shelf or a tile can be locked so nothing in it is moved, dropped or taken off by accident"
 aim,Aim,"Whether Studio learns where you usually head from each part of the page, and makes that target bigger, or waits for you with a copy of it"
 rig,Room,"Which extra pieces the page grows around the chart: a codex for the fields, an outline of what is in play, a drawer of what happened, a hand of next steps, an action bar, a workbench, noodles"
+bar,Menu bar,"Whether Build has a File, Data and View menu bar whose items come and go with what is on the canvas"

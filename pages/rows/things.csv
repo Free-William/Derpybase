@@ -51,3 +51,4 @@ gallery,The features gallery,docs/gallery/README.md,"Every feature with its clip
 savant,The semantic layer savant,modules/savant/README.md,"A small model stored as rows that proposes a warehouse's semantic layer for a person or a rule to approve"
 tasks,Tasks,modules/tasks/README.md,"What needs you and everything the team is doing, as one log of rows through a gate"
 majordomo,Majordomo,modules/majordomo/README.md,"When an agent runs out or drops off, another picks up its duty and hands it back cleanly"
+tabletop,Tabletop campaigns,modules/tabletop/README.md,"Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper"

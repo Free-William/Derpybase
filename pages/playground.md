@@ -21,6 +21,7 @@
 | [Almanac](../modules/almanac/) | A companion: dated predictions with odds, scored when they resolve | [AI improvement](ai.md) |
 | [Pinboard](../modules/pinboard/) | A companion: signs finished art into the portfolio with its makers and licence |  |
 | [Swatch](../modules/swatch/) | Palette checks: contrast and colour-blind safety | [Studio](studio.md) |
+| [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper |  |
 <!-- parts:end -->
 
 **Try it:** [open Groovy](https://free-william.github.io/Derpybase/groovy.html?groovy), or pick a [starter](../starters/README.md).

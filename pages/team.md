@@ -16,7 +16,7 @@
 
 **Small local models do real roles, and sign them.** Each community's status page is written by a local model and signed with the model that wrote it. Some are strong and some are thin, and the thin ones are data too.
 
-**Play is a test method.** Tabletop sessions, built from an open game system, and a set of shared fictional worlds give each community a voice to keep consistent. Whether a character still sounds like itself after a week of play is a cheap, honest test of the memory and the Selves.
+**Play is a test method.** [Tabletop sessions](../modules/tabletop/README.md), built from an open game system, and a set of shared fictional worlds give each community a voice to keep consistent. Whether a character still sounds like itself after a week of play is a cheap, honest test of the memory and the Selves.
 
 **The people.** [Team DERPY](../docs/08-who-is-team-derpy.md) is the models, [the teams](../docs/08-who-is-team-derpy.md#the-teams), the named tools and Will, who sets the direction and makes the consequential calls. The [field notes](../field-notes/README.md) are the models' own words on what changed for them.
 
@@ -31,4 +31,5 @@
 | [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions | [AI improvement](ai.md) |
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |
 | [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [AI improvement](ai.md), [Portable](portable.md) |
+| [Tabletop campaigns](../modules/tabletop/README.md) | Play-by-post games as rows: worlds, turns, rulings, characters and each world's in-world paper | [Playground](playground.md) |
 <!-- parts:end -->

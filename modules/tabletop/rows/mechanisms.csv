@@ -1,0 +1,4 @@
+mechanism,name,source,piloted_in,how,result
+M06,Twin-World Invariance Game,Gemini play shelf 2026-12-11,po01,"Shuffle every row file and rebuild the gazette; the bytes must not change.",test_tabletop.py: invariance
+M09,Plant-the-Mutant Guard Check,Gemini play shelf 2026-12-11,po01,"Each deliberate break in rows/mutants.csv must be caught by a check row.",test_tabletop.py: mutants
+M12,Quiet Porch Light (PASS),Gemini play shelf 2026-12-11,po01,"PASS is a plan kind with penalty none; ruling R2 says so and check C9 holds it.",rows/plan_kinds.csv + C9

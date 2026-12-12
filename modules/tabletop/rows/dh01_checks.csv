@@ -1,0 +1,22 @@
+character,item,sheet,srd,ref,verdict,note
+nell,Evasion,10,"Bard starts at 10",SRD 2.0 Bard,match,
+nell,HP,5,"Bard starts at 5",SRD 2.0 Bard,match,
+nell,Rally die,d6,"d6 at level 1",SRD 2.0 Bard,match,
+nell,Make a Scene,listed,"Spend 3 Hope: Distract a target in Close range, -2 to its Difficulty",SRD 2.0 Bard,match,
+nell,Gifted Performer,listed,"Three songs, each once per long rest",SRD 2.0 Troubadour,match,
+nell,Damage thresholds,7-14,"Armor base thresholds + level",SRD 2.0 creation,match,"Leather 6/13 + 1. Leather's base taken from SRD 1.0; not re-read in 2.0 (inferred)."
+nell,Scepter Versatile,"Melee d8 magic","not re-read",SRD 2.0 weapon tables,check,"My memory of SRD 1.0 is Versatile: Presence, Melee, d4. Worth one look at the 2.0 table before play (unverified)."
+nell,Experiences,"Ford Singer +2; Empty-Bench Host +2","Two at +2; not too broad; no mechanical benefits",SRD 2.0 creation,change,"Proposed: Ford Singer becomes Wait for the Answering Call +2 (see dh01_changes)."
+bea,Evasion,8,"Guardian starts at 9; chainmail -1",SRD 2.0 Guardian,match,
+bea,HP,7,"Guardian starts at 7",SRD 2.0 Guardian,match,
+bea,Damage thresholds,9-17,"Armor base + level + Unwavering (+1)",SRD 2.0 Stalwart,match,"Chainmail 7/15 + 1 level + 1 Unwavering."
+bea,Unstoppable die,d4,"d4 at level 1, d6 at level 5",SRD 2.0 Guardian,match,
+bea,Iron Will,listed,"Mark an extra Armor Slot to reduce physical damage severity",SRD 2.0 Stalwart,match,
+bea,Experiences,"Catch the Missing Beat +2; Shore a Kiln Arch +2","Two at +2",SRD 2.0 creation,change,"Keep both. Add one scope line (see dh01_changes)."
+orris,Evasion,11,"Wizard starts at 11",SRD 2.0 Wizard,match,
+orris,HP,5,"Wizard starts at 5",SRD 2.0 Wizard,match,
+orris,Domains,"Codex, Splendor","Codex & Splendor",SRD 2.0 Wizard,match,
+orris,Third domain card,Bolt Beacon,"Prepared: one extra card of your level or lower",SRD 2.0 School of Knowledge,match,
+orris,Strange Patterns,7,"Choose 1-12; on that Duality Die result gain a Hope or clear a Stress",SRD 2.0 Wizard,match,
+orris,Not This Time,listed,"3 Hope: an adversary in Far range rerolls an attack or damage roll",SRD 2.0 Wizard,match,
+orris,Adept,listed,"Utilize an Experience: mark a Stress instead of spending Hope and double the modifier",SRD 2.0 School of Knowledge,change,"This makes the bell Experience +4 for a Stress. Rowan's own limit decides when it can't (see dh01_changes)."

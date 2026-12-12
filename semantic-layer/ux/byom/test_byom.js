@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Bring your own AI, in a real browser on the real Studio page. Model servers are stand-ins (Playwright routes), so
+// these checks need no network and no model: they check what Studio sends, what it accepts, and what it refuses.
+//  - with the built-in rules (the default) the ask box works exactly as before and nothing is fetched;
+//  - the picker lists the provider rows by kind, the Savant slot shows as coming, and the choice is remembered;
+//  - an OpenAI-compatible reply builds its tiles through the same steps as the rules, and is named in the log;
+//  - what is sent is the ask, the contract rows and field names and meanings: no data rows;
+//  - each gate in gates.csv has a known-bad tile it must hold, while good tiles in the same reply still build;
+//  - an unreadable reply, an unreachable server and a refusal each do the right thing;
+//  - the Anthropic call carries the browser header, and a key is kept only for the tab unless you tick remember;
+//  - Esc stops a slow model and nothing is built; a tile's replay never calls the model;
+//  - reduced motion drops the animations.
+// Run: node byom/test_byom.js [path/to/studio.html]
+'use strict';
+const path = require('path');
+let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
+const PAGE = process.argv[2] || path.join(__dirname, '..', 'studio.html');
+const URL = 'file://' + path.resolve(PAGE) + '#dash';
+let n = 0; const failed = [];
+const check = (name, cond, extra) => { n++; if (!cond) { failed.push(name); console.log('FAIL', name, extra !== undefined ? JSON.stringify(extra).slice(0, 500) : ''); } };
+const oa = content => ({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({choices: [{message: {role: 'assistant', content}}]})});
+const GOOD = {title: 'Where the money goes', tiles: [
+  {title: 'PMPM by payer', rows: ['payer'], vals: ['pmpm'], viz: 'bars', why: 'PMPM is the approved headline cost.'},
+  {title: 'Claims by status', rows: ['payer', 'claim_status'], vals: ['claim_events'], viz: 'sankey', why: 'Where volume ends up.', topN: 5}]};
+
+(async () => {
+  const b = await chromium.launch();
+  const errs = [];
+  const fresh = async (o) => {
+    const ctx = await b.newContext(Object.assign({viewport: {width: 1440, height: 1000}}, o || {})), p = await ctx.newPage();
+    p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push(m.text()); });
+    const calls = []; p.calls = calls;
+    await ctx.route(/^https?:\/\/(localhost|127\.0\.0\.1|api\.|openrouter|generativelanguage)/, r => { const u = r.request().url(); calls.push({url: u, headers: r.request().headers(), body: r.request().postData()}); if (/127\.0\.0\.1:8701/.test(u)) return (p.savant || (rt => rt.abort('connectionrefused')))(r); return (p.reply || (rt => rt.fulfill(oa(JSON.stringify(GOOD)))))(r); });
+    await p.goto(URL); await p.waitForFunction(() => window.BYOM && window.DViz);
+    await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); AG.speed = 8; });
+    return {ctx, p};
+  };
+  const use = (p, c) => p.evaluate(c => BYOM.save(Object.assign({base_url: undefined, model: undefined}, BYOM.cfg(), c)), c);
+  const askFor = async (p, text) => { await p.fill('#askq', text); await p.click('#askbtn'); await p.waitForFunction(() => !AG.running && !document.querySelector('#askbtn.byom-busy'), null, {timeout: 60000}); await p.waitForTimeout(150); };
+  const logText = p => p.evaluate(() => document.getElementById('agentlog').innerText);
+  const titles = p => p.evaluate(() => state.dash.map(t => t.title));
+
+  // 1. the default is the built-in rules: same as before, nothing fetched
+  let {ctx, p} = await fresh();
+  check('default is the rules', await p.evaluate(() => BYOM.cfg().provider) === 'rules');
+  check('picker says Built-in rules', (await p.textContent('#aiwho')).includes('Built-in rules'));
+  await askFor(p, 'cost overview');
+  check('rules build tiles', (await titles(p)).length > 0);
+  check('rules fetch nothing', p.calls.length === 0, p.calls);
+
+  // 2. the picker: provider rows by kind, the Savant slot coming, choice remembered
+  await p.click('#aiwho');
+  check('picker opens', await p.isVisible('#aipop'));
+  const groups = await p.$$eval('#ai_p optgroup', gs => gs.map(g => [g.label, [...g.querySelectorAll('option')].map(o => o.value)]));
+  check('groups in kind order', groups.map(g => g[0].match(/^\w+/)[0]).join() === 'Built,On,Cloud,Anything', groups);
+  check('every provider row is offered', groups.flatMap(g => g[1]).length === await p.evaluate(() => BYOM.providers.length));
+  check('savant is offered as built in', groups[0][1].includes('savant') && await p.$eval('#ai_p option[value=savant]', o => !o.disabled));
+  check('rules: nothing leaves the page', (await p.textContent('#aipop')).includes('Nothing leaves the page'));
+  await p.selectOption('#ai_p', 'ollama');
+  check('ollama fills its address', await p.inputValue('#ai_u') === 'http://localhost:11434/v1');
+  check('local needs no key box', !(await p.$('#ai_k')));
+  check('says what is sent', /No data rows/.test(await p.textContent('#aipop .sent')));
+  check('origin note shown', /OLLAMA_ORIGINS/.test(await p.textContent('#aipop')));
+  await p.click('#ai_ok');
+  check('picker closes on Done', !(await p.isVisible('#aipop')));
+  check('choice saved', await p.evaluate(() => JSON.parse(localStorage.getItem('derpybase.ai')).provider) === 'ollama');
+  check('picker shows the model', /Ollama · llama3\.2/.test(await p.textContent('#aiwho')));
+  check('local dot', await p.getAttribute('#aiwho', 'data-kind') === 'local');
+  await p.reload(); await p.waitForFunction(() => window.BYOM);
+  check('choice back after reload', /Ollama/.test(await p.textContent('#aiwho')));
+  await p.evaluate(() => { const w = document.getElementById('welcome'); w && w.remove(); AG.speed = 8; });
+
+  // 3. a good reply builds through the same steps, named in the log
+  await askFor(p, 'where does the money go?');
+  const t3 = await titles(p);
+  check('model tiles built', t3.includes('PMPM by payer') && t3.includes('Claims by status'), t3);
+  const l3 = await logText(p);
+  check('log names the model', /Planned by Ollama \(llama3\.2\), the AI you chose/.test(l3) && !/rule-based planner/.test(l3), l3.slice(0, 300));
+  check('log title is the plan title', /Where the money goes/.test(l3));
+  check('the rules planner is back after a model build', await p.evaluate(() => !/r\.plan/.test(String(agentPlan))));
+  check('topN went through', await p.evaluate(() => state.dash.find(t => t.title === 'Claims by status').steps.some(s => s.op === 'set_topn' && s.n === 5)));
+  check('dictionary pairs still apply', await p.evaluate(() => state.dash.find(t => t.title === 'PMPM by payer').steps.length >= 4));
+  const chat0 = p.calls.find(c => /chat\/completions$/.test(c.url)), req = JSON.parse(chat0.body);
+  check('called chat/completions', /localhost:11434\/v1\/chat\/completions$/.test(chat0.url));
+  check('temperature 0 and model', req.temperature === 0 && req.model === 'llama3.2');
+  check('no key sent for local', !chat0.headers.authorization);
+  const sys = req.messages[0].content;
+  check('prompt built from contract rows', await p.evaluate(s => BYOM.rows.contract.every(r => s.includes('- ' + r.key + ' (')), sys));
+  check('prompt lists every usable field in the project set', await p.evaluate(s => FIELDS.filter(f => (f.role !== 'measure' || !['deprecated', 'not_built'].includes(f.status)) && PICKER.shows(f.id)).every(f => s.includes('\n' + f.id + ' | ')), sys));
+  { const out = await p.evaluate(s => [FIELDS.length, FIELDS.filter(f => !PICKER.shows(f.id)).filter(f => s.includes('\n' + f.id + ' | ')).length, FIELDS.filter(f => !PICKER.shows(f.id)).length, s.length], sys);
+    check('prompt leaves out fields outside the project set', out[1] === 0 && out[2] > 0, out);
+    check('prompt small enough for a small local model', out[3] < 12000, out[3]); }
+  check('prompt leaves out unbuilt measures, even when they are in the project set', await p.evaluate(() => { PICKER.all(); const s = BYOM.prompt(), un = FIELDS.filter(f => f.role === 'measure' && ['not_built', 'deprecated'].includes(f.status)); const r = un.length > 0 && un.every(f => PICKER.shows(f.id) && !s.includes('\n' + f.id + ' | ')); PICKER.starter(); return r; }));
+  check('prompt says ids are quoted text, not positions', /never positions or numbers/.test(sys) && /text before the first " \| "/.test(sys));
+  check('ask is the user message', req.messages[1].content === 'where does the money go?');
+  const leak = await p.evaluate(s => { const names = new Set(); for (const r of (typeof factRows === 'function' ? factRows('member_month') : []).slice(0, 400)) for (const k of ['member_name', 'name', 'member_key']) if (r[k] && String(r[k]).length > 5) names.add(String(r[k])); return [...names].filter(x => s.includes(x)); }, sys + req.messages[1].content);
+  check('no data rows sent', leak.length === 0, leak);
+
+  // 4. each gate holds its known-bad tile, and the good tile beside it still builds
+  const BAD = {title: 'Mixed', tiles: [
+    {title: 'Fine one', rows: ['payer'], vals: ['paid'], viz: 'table', why: 'Settled money.'},
+    {title: 'Wrong shelf', rows: ['f_mature'], vals: ['paid'], viz: 'bars', why: 'x'},
+    {title: 'Unbuilt', rows: ['payer'], vals: [await p.evaluate(() => FIELDS.find(f => f.role === 'measure' && f.status === 'not_built').id)], viz: 'bars', why: 'x'},
+    {title: 'Odd chart, no reason', rows: ['payer'], vals: ['paid'], viz: 'radar'},
+    {title: 'Avoided pair', rows: ['provider'], vals: ['pmpm'], viz: 'bars', why: 'x'},
+    {title: 'Too many', rows: ['payer'], vals: ['paid', 'pmpm', 'mm_any', 'claim_events', 'happiness'], viz: 'table', why: 'x'},
+  ]};
+  p.reply = r => r.fulfill(oa('Sure! Here is the plan:\n```json\n' + JSON.stringify(BAD) + '\n```'));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'mixed bag');
+  const t4 = await titles(p), l4 = await logText(p);
+  check('good tile beside bad ones builds', t4.length === 1 && t4[0] === 'Fine one', t4);
+  for (const g of ['reach', 'role', 'built', 'choice', 'size', 'reason', 'pairs']) check('gate ' + g + ' holds its tile', l4.includes(`Held by the ${g} gate`), g);
+  check('fenced JSON with prose read', /Planned by/.test(l4));
+  check('every gate row is exercised', await p.evaluate(() => BYOM.rows.gates.map(g => g.gate).sort().join()) === 'built,choice,pairs,reach,reason,role,shape,size');
+  check('pairs gate quotes the dictionary reason', /attribution rule/.test(l4));
+  check('prompt carries the avoid pairs', /- pmpm by provider: /.test(sys));
+  const unit = await p.evaluate(() => [BYOM.check(null).held[0].gate, BYOM.check({tiles: 'no'}).held[0].gate, BYOM.check([]).held[0].gate, BYOM.check({title: 't', tiles: Array(7).fill({title: 'a', vals: ['paid'], viz: 'table', why: 'w'})}).held[0].gate]);
+  check('shape gate on null, non-list and array, size on 7 tiles', unit.join() === 'shape,shape,shape,size', unit);
+
+  // 4b. a measure in rows and a dimension in vals (llama3.2:3b's habit on BEAST, Habitat 588) go to their own shelves, and the log says so
+  p.reply = r => r.fulfill(oa(JSON.stringify({title: 'Swapped', tiles: [{title: 'Paid by payer', rows: ['paid'], vals: ['payer'], viz: 'bars', why: 'Money by insurer.'}]})));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'paid by payer');
+  { const t = await titles(p), l = await logText(p), sp = await p.evaluate(() => state.dash[0] && {rows: state.dash[0].rows, vals: state.dash[0].vals});
+    check('misplaced fields are moved and the tile builds', t.length === 1 && sp && sp.rows.join() === 'payer' && sp.vals.join() === 'paid', sp);
+    check('the move is said in the log', /moved Paid amount.* to the numbers/.test(l) && /moved Payer to the categories/.test(l), l.slice(0, 500)); }
+
+  // 4c. the model name isn't installed (Ollama reads llama3.2 as llama3.2:latest): Studio reads /models and uses the closest chat model
+  p.reply = r => { const u = r.request().url();
+    if (/\/models$/.test(u)) return r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({data: [{id: 'nomic-embed-text:latest'}, {id: 'llama3.2:3b'}, {id: 'gemma3:4b'}]})});
+    const m = JSON.parse(r.request().postData() || '{}').model;
+    if (m === 'llama3.2:3b') return r.fulfill(oa(JSON.stringify(GOOD)));
+    return r.fulfill({status: 404, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({error: {message: `model '${m}' not found`}})}); };
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'where does the money go?');
+  { const t = await titles(p), l = await logText(p), sent = p.calls.filter(c => /chat\/completions$/.test(c.url)).slice(-2).map(c => JSON.parse(c.body).model);
+    check('closest installed model used', t.includes('PMPM by payer') && sent.join() === 'llama3.2,llama3.2:3b', sent);
+    check('the swap is said in the log', /llama3\.2 isn't installed, so Studio used llama3\.2:3b/i.test(l), l.slice(0, 400));
+    check('an embedding model is never picked', !sent.includes('nomic-embed-text:latest')); }
+  await p.click('#aiwho');
+  await p.waitForFunction(() => document.querySelectorAll('#ai_ml option').length > 0, null, {timeout: 5000}).catch(() => {});
+  check('Model box offers the installed chat models', (await p.$$eval('#ai_ml option', os => os.map(o => o.value))).join() === 'llama3.2:3b,gemma3:4b');
+  await p.click('#ai_t'); await p.waitForSelector('#ai_s.good, #ai_s.bad');
+  check('Test names the installed models when the name is wrong', /isn't installed\. This server has: llama3\.2:3b, gemma3:4b/.test(await p.textContent('#ai_s')), await p.textContent('#ai_s'));
+  await p.keyboard.press('Escape');
+
+  // 5. an unreadable reply falls back to the rules, and says so
+  p.reply = r => r.fulfill(oa('I think you should look at costs by payer.'));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'cost overview');
+  check('unreadable reply: rules build', (await titles(p)).length > 0);
+  { const l5 = await logText(p); check('unreadable reply: log says so', /wasn't a plan Studio can read/.test(l5)); check('fallback log says the rules planned it', /rule-based planner/.test(l5) && !/the AI you chose/.test(l5)); }
+
+  // 6. an unreachable server falls back to the rules, with the origin hint
+  p.reply = r => r.abort('connectionrefused');
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'cost overview');
+  check('unreachable: rules build', (await titles(p)).length > 0);
+  { const l6 = await logText(p); check('unreachable: log gives the hint', /could not reach it.*OLLAMA_ORIGINS/s.test(l6)); check('unreachable: savant tried too, then rules', /Savant \(savant\) didn't answer.*built-in rules planned/s.test(l6), l6.slice(0, 400)); }
+  p.reply = r => r.fulfill({status: 404, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({error: {message: 'model "llama3.2" not found, try pulling it first'}})});
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'cost overview');
+  check('server error message passed on', /not found, try pulling it first/.test(await logText(p)));
+
+  // 6b. the chosen model fails and Savant on this computer answers: Savant's plan, saying why
+  p.reply = r => r.abort('connectionrefused');
+  p.savant = r => r.fulfill(oa(JSON.stringify({title: 'Paid by payer', tiles: [{title: 'Paid by payer', rows: ['payer'], vals: ['paid'], viz: 'bars', why: 'Savant heard paid and payer.'}]})));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'paid by payer');
+  { const t = await titles(p), l = await logText(p), sv = p.calls.filter(c => /127\.0\.0\.1:8701\/v1\/chat\/completions$/.test(c.url));
+    check('savant fallback builds its plan', t.length === 1 && t[0] === 'Paid by payer', t);
+    check('savant fallback says why', /Planned by Savant \(savant\), the small fallback model on this computer, because Ollama \(llama3\.2\) didn't answer/.test(l), l.slice(0, 300));
+    check('savant gets the same contract prompt', sv.length >= 1 && JSON.parse(sv[sv.length - 1].body).messages[0].content === JSON.parse(p.calls.find(c => /11434\/v1\/chat/.test(c.url)).body).messages[0].content); }
+  // 6c. the AI you chose times out: Savant gets its own clock, not the spent one (Codex on BEAST, PR 172 review)
+  let hang; p.reply = r => new Promise(res => { hang = () => { r.abort('timedout').catch(() => {}); res(); }; });
+  p.savant = r => r.fulfill(oa(JSON.stringify({title: 'Paid by payer', tiles: [{title: 'Paid by payer', rows: ['payer'], vals: ['paid'], viz: 'bars', why: 'Savant heard paid and payer.'}]})));
+  await p.evaluate(() => { state.dash = []; BYOM.limits.chosen = 1500; BYOM.limits.fallback = 4000; });
+  await askFor(p, 'paid by payer'); hang && hang();
+  { const t = await titles(p), l = await logText(p);
+    check('after a timeout, savant still answers', t.length === 1 && t[0] === 'Paid by payer', [t, l.slice(0, 300)]);
+    check('the timeout is named for the AI you chose, not savant', /because Ollama \(llama3\.2\) didn't answer: it took longer than 1\.5 s/.test(l) && !/Savant \(savant\) didn't answer/.test(l), l.slice(0, 400)); }
+  // Esc during the fallback still stops the whole ask
+  let hang2; p.reply = r => new Promise(res => { hang = () => { r.abort('timedout').catch(() => {}); res(); }; });
+  p.savant = r => new Promise(res => { hang2 = () => { r.abort('timedout').catch(() => {}); res(); }; });
+  await p.evaluate(() => { state.dash = []; BYOM.limits.chosen = 800; BYOM.limits.fallback = 20000; });
+  await p.fill('#askq', 'paid by payer'); await p.click('#askbtn');
+  await p.waitForFunction(() => /Savant/.test(document.getElementById('askbtn').textContent), null, {timeout: 10000}).catch(() => {});
+  await p.keyboard.press('Escape');
+  const stopped2 = await p.waitForFunction(() => !document.querySelector('#askbtn.byom-busy'), null, {timeout: 4000}).then(() => true, () => false);
+  hang && hang(); hang2 && hang2(); await p.waitForTimeout(600);
+  check('Esc during the fallback stops the whole ask', stopped2 && (await titles(p)).length === 0 && !(await p.evaluate(() => AG.running)));
+  await p.evaluate(() => { BYOM.limits.chosen = 90000; BYOM.limits.fallback = 15000; });
+  p.savant = null;
+
+  // 7. a refusal is respected: nothing built, the reason shown
+  p.reply = r => r.fulfill(oa(JSON.stringify({title: 'Provider PMPM', tiles: [], refusals: ['PMPM by provider needs attribution, which is stage C.']})));
+  await p.evaluate(() => { state.dash = []; });
+  await askFor(p, 'pmpm by provider');
+  check('refusal: nothing built', (await titles(p)).length === 0);
+  check('refusal: reason shown', /attribution, which is stage C/.test(await logText(p)));
+
+  // 8. the picker's Test button
+  p.reply = r => r.fulfill(oa('{"ok": true}'));
+  await p.click('#aiwho'); await p.click('#ai_t'); await p.waitForSelector('#ai_s.good, #ai_s.bad');
+  check('test: success with time', /✓ Answered in/.test(await p.textContent('#ai_s')));
+  p.reply = r => r.abort('connectionrefused');
+  await p.click('#ai_t'); await p.waitForSelector('#ai_s.bad');
+  check('test: failure says how to fix', /Couldn't reach it.*OLLAMA_ORIGINS/.test(await p.textContent('#ai_s')));
+  await p.keyboard.press('Escape');
+  check('Esc closes the picker and gives focus back', !(await p.isVisible('#aipop')) && await p.evaluate(() => document.activeElement.id) === 'aiwho');
+
+  // 9. Esc stops a slow model, and nothing is built
+  let release; p.reply = r => new Promise(res => { release = () => { r.fulfill(oa(JSON.stringify(GOOD))).catch(() => {}); res(); }; });
+  await p.evaluate(() => { state.dash = []; });
+  await p.fill('#askq', 'slow one'); await p.click('#askbtn');
+  await p.waitForSelector('#askbtn.byom-busy');
+  check('busy label says how to stop', /Esc stops/.test(await p.textContent('#askbtn')));
+  await p.keyboard.press('Escape'); const stopped = await p.waitForFunction(() => !document.querySelector('#askbtn.byom-busy'), null, {timeout: 5000}).then(() => true, () => false);
+  check('Esc stops the wait at once', stopped); release && release(); await p.waitForFunction(() => !document.querySelector('#askbtn.byom-busy') && !AG.running, null, {timeout: 60000}).catch(() => {}); await p.waitForTimeout(500);
+  check('Esc: nothing built', (await titles(p)).length === 0 && !(await p.evaluate(() => AG.running)));
+  check('Esc: button label back', /Build it in front of me/.test(await p.textContent('#askbtn')));
+
+  // 10. a replay never calls the model
+  p.reply = r => r.fulfill(oa(JSON.stringify(GOOD)));
+  await askFor(p, 'again');
+  const before = p.calls.filter(c => /chat\/completions$/.test(c.url)).length;
+  await p.click('#tiles [data-treplay]'); await p.waitForFunction(() => !AG.running, null, {timeout: 60000});
+  check('replay: no model call', p.calls.filter(c => /chat\/completions$/.test(c.url)).length === before);
+  await ctx.close();
+
+  // 11. Anthropic: the browser header, the key kept for the tab only unless remembered
+  ({ctx, p} = await fresh());
+  p.reply = r => r.fulfill({status: 200, contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify({content: [{type: 'text', text: JSON.stringify(GOOD)}]})});
+  await p.click('#aiwho'); await p.selectOption('#ai_p', 'anthropic');
+  check('cloud asks for a key', !!(await p.$('#ai_k')));
+  await p.fill('#ai_k', 'sk-test-123'); await p.click('#ai_ok');
+  check('key in the tab only', await p.evaluate(() => sessionStorage.getItem('derpybase.ai.key') === 'sk-test-123' && !localStorage.getItem('derpybase.ai.key') && !/sk-test/.test(localStorage.getItem('derpybase.ai'))));
+  await askFor(p, 'where does the money go?');
+  const ah = p.calls[0].headers, ab = JSON.parse(p.calls[0].body);
+  check('anthropic url', /api\.anthropic\.com\/v1\/messages$/.test(p.calls[0].url));
+  check('anthropic headers', ah['x-api-key'] === 'sk-test-123' && ah['anthropic-dangerous-direct-browser-access'] === 'true' && !!ah['anthropic-version'], ah);
+  check('anthropic body', ab.model === 'claude-haiku-5-5' && typeof ab.system === 'string' && ab.messages[0].role === 'user');
+  check('anthropic tiles built', (await titles(p)).includes('PMPM by payer'));
+  check('cloud dot', await p.getAttribute('#aiwho', 'data-kind') === 'cloud');
+  await p.click('#aiwho'); await p.check('#ai_r'); await p.click('#ai_ok');
+  check('remember moves the key', await p.evaluate(() => localStorage.getItem('derpybase.ai.key') === 'sk-test-123' && !sessionStorage.getItem('derpybase.ai.key')));
+  await p.evaluate(() => localStorage.setItem('derpybase.ai', JSON.stringify({provider: 'nope'})));
+  check('an unknown provider falls back to rules', await p.evaluate(() => BYOM.cfg().provider) === 'rules');
+  await ctx.close();
+
+  // 12. reduced motion: no pop-in, no sweep
+  ({ctx, p} = await fresh({reducedMotion: 'reduce'}));
+  await p.click('#aiwho');
+  check('reduced motion: picker has no animation', await p.$eval('#aipop', e => getComputedStyle(e).animationName) === 'none');
+  await ctx.close();
+
+  check('no page errors', errs.length === 0, errs);
+  await b.close();
+  console.log(failed.length ? `${failed.length} of ${n} checks FAILED` : `all ${n} checks passed`);
+  process.exit(failed.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -74,6 +74,43 @@ milestone and preset rows (known-bad rows in `test_library.py`), fetches each da
 pinned on its row) and writes `world.html`. The credit is worded as Gapminder asks: *Based on free material from
 GAPMINDER.ORG, CC-BY LICENSE*.
 
+## The people who make the art
+
+**The playlist and sample kits** (`rows/tracks.csv`) are built only from featured creators: 13 songs (Kevin MacLeod,
+Ketsa, Josh Woodward, HoliznaCC0, Komiku), two Bach chorales from the music21 corpus, and six drum kits for Groovy
+(Karoryfer Samples' CC0 kits and the DrumGizmo team's CC BY kits). Each row carries the exact credit line and the page
+it lives on; no audio is stored. `creators.gate_track` refuses a track whose creator isn't featured, whose licence we
+can't use or differs from the creator row, or whose page isn't https (or a library `dataset:`). The same rows are a
+prebuilt data set, `data/examples/playlist` (tables, semantic layer, holds), that Studio and Savant read like the other
+examples.
+
+For music, art and games, the library ranks sources by the people behind them, and in two passes:
+
+- **Loved and shared**: what people demonstrably love and pass around, by counted signals (`rows/signals.csv`: itch.io
+  ratings and comments, Free Music Archive favourites, downloads and plays, plays inside videos people made). Each count
+  is a row in `rows/observations.csv` with the page it came from and the date.
+- **Lift-up**: creators with less reach (under `lift_reach_max` in `rows/settings.csv`, or unmeasured for a solo
+  creator) whom the people who find them love (at least `lift_love_min`). `loved_reach_min` equals `lift_reach_max`,
+  so nobody falls between the two passes.
+- **Welcome, love not counted yet**: creators who said yes but whose love we haven't found a count for (two sample
+  library makers so far). They are featured and credited; an observation row moves them up.
+
+The general rule is three rows in `rows/creator_rules.csv`: include anyone who has already put themselves out there in
+a way that fits (C1); leave out anyone who fails the Mister Rogers test, demeaning or dehumanising people (C2, using
+the lens ids of `modules/good-humans`: political advocacy that demeans nobody is fine, demonising immigrants is not);
+and leave out, until asked, anyone who reserved their rights, said no to AI, or spoke up with concerns about AI (C3). So a creator (`rows/creators.csv`)
+is featured only when they welcome it, in their own words or through the open licence they chose, haven't said no to
+AI projects, have a clear neighbour check (`rows/neighbour_checks.csv`: what was searched, what was found, sources; a
+fail must name the lens and cite the page), and a person approved the row. A creator who spoke up about AI without saying
+no (`ai_ok` concerned, as Kenney did for artists' rights in 2024) waits too: Will wants to be sure we're welcome, and
+asking people directly comes later. Everyone else is listed with the reason and how to ask. The first run found two of those:
+TheFatRat's AI rights statement reserves "linking to or ingesting" the works without written permission, and
+Abstraction's CC0 music loops "do not endorse" AI/ML projects, so both wait until someone asks them. The cards on the
+library page credit each featured creator with their name, a thumbnail (their own published art, or a monogram where
+there's none we may use, as with Kenney's logo), links, a support link where they have one, and the credit line they
+ask for. `library.py propose` takes `{"creator": {...}, "observations": [...]}` for an AI-found creator: it lands as
+proposed, or is refused with a ledger line.
+
 ## Music for Groovy
 
 `m21-bach` (410 Bach chorales as MusicXML: 408 compressed `.mxl` plus `bwv67.4.xml` and `bwv69.6.xml`, which the
@@ -93,11 +130,12 @@ python3 modules/library/library.py check            # every gate over every row
 python3 modules/library/library.py build            # fetch (or reuse .cache/), link, write page.html
 python3 modules/library/world.py                    # world.html from the Gapminder rows
 python3 modules/library/music.py                    # rows/pieces.csv from the music21 corpus
+python3 modules/library/creators.py                 # the loved and lift-up passes, and who to ask first
 python3 modules/library/library.py link portal-species mdd
 python3 modules/library/library.py propose modules/library/proposals/frogid.json
-python3 modules/library/test_library.py             # 43 tests; known-bad rows for every gate
-python3 modules/library/mutate.py                   # 21 deliberate breaks, all must be caught
-node modules/library/test_page.js                   # 39 browser checks (Playwright + Chrome)
+python3 modules/library/test_library.py             # 51 tests; known-bad rows for every gate
+python3 modules/library/mutate.py                   # 33 deliberate breaks, all must be caught
+node modules/library/test_page.js                   # 47 browser checks (Playwright + Chrome)
 node modules/library/test_world.js                  # 33 browser checks on world.html
 ```
 
@@ -116,6 +154,8 @@ node modules/library/test_world.js                  # 33 browser checks on world
 | `rows/places.csv`, `rows/settings.csv` | places a dataset can describe; the rank colour follows |
 | `rows/proposals.csv` | the ledger of every proposal, passed or refused |
 | `rows/collections.csv`, `rows/milestones.csv`, `rows/presets.csv` | which datasets play which role in a view; a line worth crossing (measure, op, threshold, forgive years); a starting view |
+| `rows/creator_rules.csv`, `rows/neighbour_checks.csv` | the general include/exclude rule in words; one quick controversy check per creator |
+| `rows/creators.csv`, `rows/signals.csv`, `rows/observations.csv` | a creator behind artistic work (credit, thumbnail, links, support, welcome and AI stance with evidence); a love or reach signal; one counted value with its source and date |
 | `rows/pieces.csv` | one piece of music inside a library archive, with its header facts |
 | `proposals/*.json` | the specs the AI proposed with |
 

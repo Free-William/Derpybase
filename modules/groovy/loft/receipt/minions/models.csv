@@ -1,0 +1,18 @@
+tag,tier,family,params,box,why
+savant,built-in,recipe,0,any,"No language model: finds the most similar accepted answer in Groovy's other runs and replays it, skipping rows that already exist"
+qwen3.5:0.8b,small,qwen,0.8B,BEAST,smallest Qwen 3.5
+qwen3.5:2b,small,qwen,2B,BEAST,
+qwen3.5:4b,small,qwen,4B,BEAST,best small model on the Ask box tiles
+gemma4:e2b,small,gemma,2B effective,BEAST,
+gemma3:4b,small,gemma,4B,BEAST,best on the live Ask box check
+phi4-mini,small,phi,3.8B,BEAST,best small model on explanations
+llama3.2:3b,small,llama,3B,BEAST,the derpy model's base
+qwen3.5:9b,mid,qwen,9B,BEAST,
+gemma3:12b,mid,gemma,12B,BEAST,
+phi4,mid,phi,14B,BEAST,
+qwen3:14b,mid,qwen,14B,BEAST,
+gpt-oss:20b,large,gpt-oss,21B (3.6B active),DERPY,
+qwen3:30b-a3b,large,qwen,30B (3B active),DERPY,
+gemma3:27b,large,gemma,27B,DERPY,
+llama3.3:70b,xl,llama,70B,DERPY,
+gpt-oss:120b,xl,gpt-oss,117B (5B active),DERPY,

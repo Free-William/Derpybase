@@ -1,0 +1,21 @@
+file,old,new,why
+process.py,"int(r[""n""]) > n and","int(r[""n""]) >= n and",since is strictly after
+process.py,"""all"" in aff or ",,audience filter drops 'all'
+process.py,"if int(r[""n""]) != i:",if False:,gaps allowed
+process.py,"if SEEN_RE.search(text or """"):",if False:,seen line appended twice
+process.py,"""current"" if s >= top else ""behind""","""current""",behind ignores lag
+process.py,"state = ""unsigned"" if s is None else","state = ""current"" if s is None else",unsigned counted current
+process.py,for r in reversed(rows):\n        out.append,for r in rows:\n        out.append,digest oldest first
+process.py,what changed after #%d,what changed recently%.0d,baton loses its number
+process.py,".replace(""|"", ""\\\\|"")",,pipes unescaped
+process.py,if len(ids) > 3:,if False:,baseline range repeated
+process.py,"ok, detail = not missing,","ok, detail = True,",rules_exist always ok
+process.py,"ok = c[""expect""].lower() in fh.read().lower()",ok = True,contains always ok
+process.py,"ok = fh.read() == render(rows, rt)",ok = True,fresh always ok
+process.py,"if p[""fail_if""] and re.search",if False and re.search,fail pattern ignored
+process.py,"result = ""look""","result = ""pass""",no reader fallback
+process.py,if bad:\n        raise,if False:\n        raise,add skips rule check
+process.py,if unknown:\n        raise,if False:\n        raise,add skips audience check
+process.py,if a != b:,if False:,append-only blind to edits
+process.py,if len(rows) < len(base_rows):,if False:,append-only blind to drops
+process.py,"range(int(a), int(b) + 1)","range(int(a), int(b))",range expands short

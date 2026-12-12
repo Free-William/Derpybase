@@ -107,8 +107,6 @@ P,mutation-runner-js-loose::modules/bi-plugin/mutations_flows.js,1,Counts a cras
 P,mutation-runner-js-loose::modules/bi-plugin/mutations_recipes.js,1,Counts a crash or a timeout as a caught mutation
 P,mutation-runner-py::coordination/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,mutation-runner-py::modules/bi-blend/mutate.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
-P,mutation-runner-py::modules/process-log/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
-P,mutation-runner-py::modules/rights/mutate.py,1,Landed on master 12-12 while wave 2 (PR 202) was merging; move onto tools/mutate in wave 3
 P,mutation-runner-py::project/mutations.py,1,"15 hand-copied runners in two styles; some edit source in place, and any non-zero exit counts as caught"
 P,page-fill::apps/field-guide/build.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data
 P,page-fill::modules/bi-blend/make_page.py,1,Each page builder escapes and fills its template its own way; a missing marker ships a page with no data

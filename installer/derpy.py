@@ -833,8 +833,8 @@ def ai_report():
                 note("    → %s isn't installed; Studio will use the closest one it has: pick it in Studio's Model box" % r["model"])
         else:
             say("  {y}○{x} %-38s not running%s" % (r["name"], (" (" + r["get_it"] + ")") if r["get_it"] else ""))
-            if r["id"] == "savant":
-                note("    → python %s" % (REPO / "modules" / "savant" / "fallback" / "serve.py"))
+            if r["kind"] == "builtin" and r.get("origin_note"):
+                note("    → " + r["origin_note"])     # the row says how to start it (core line: no module path here)
     say("\nIn the cloud, with your own key (typed into Studio, kept in your browser, sent only to that provider):")
     for r in rows:
         if r["kind"] == "cloud":

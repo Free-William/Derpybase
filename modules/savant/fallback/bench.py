@@ -40,6 +40,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, "explain"), os.path.join(ROOT, "questions"), ROOT]
 import faithful  # noqa: E402
 import layers  # noqa: E402
+import paired_hints  # noqa: E402
 
 SETS = [("set1", "blind_examples.csv"), ("set2", "blind_examples_2.csv"), ("set3", "blind_examples_3.csv")]
 
@@ -306,6 +307,7 @@ def main(argv=None):
         res["tiles"][lv] = task_a(x.examples, x.base, x.model, x.key, rows, lv, x.schema, x.reasoning_effort, x.extra_set)
     if not x.skip_explain:
         res["explain"] = task_b(x.base, x.model, x.key, rows, effort=x.reasoning_effort)
+    res["hint_promotion_gate"] = paired_hints.evaluate(rows)
     os.makedirs(x.out, exist_ok=True)
     tag = re.sub(r"[^A-Za-z0-9.]+", "-", x.model) + ("-schema" if x.schema else "") + (
         "-effort-" + x.reasoning_effort if x.reasoning_effort else "")

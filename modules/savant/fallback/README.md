@@ -123,3 +123,46 @@ one the layer can't answer per example.
 
 The savant on set 3, which it had never seen: 19/24 bare, 17/24 at meanings and rich, and the same with docs v1. That is
 lower than its 21/24 on set 2.
+
+## Paired hint evidence for promotion review
+
+Adding the Savant hint to rich context moved the saved phi4-mini score from 40/64 to
+34/64. The six-answer decline hides 36 reversals. The same comparison for Gemma 4 E2B
+shows a gain. These are per-model observations from BEAST 592.
+
+```text
+                             Each block represents one tile task
+phi4-mini     Repairs        ███████████████          15
+              Regressions    █████████████████████    21
+
+Gemma 4 E2B   Repairs        ████████████             12
+              Regressions    ████                      4
+```
+
+| Model | Unchanged pass | Unchanged fail | Baseline seconds | Hinted seconds | Total seconds |
+|---|---:|---:|---:|---:|---:|
+| phi4-mini | 19 | 9 | 44.3 | 80.3 | 124.6 |
+| Gemma 4 E2B | 43 | 5 | 19.7 | 21.7 | 41.4 |
+
+Replay the [phi4-mini ledger](bench-results/beast-592/patched-scorer/bench-phi4-mini-effort-none.csv)
+or the [Gemma ledger](bench-results/beast-592/main/bench-gemma4-e2b-effort-none.csv):
+
+```sh
+python paired_hints.py bench-results/beast-592/patched-scorer/bench-phi4-mini-effort-none.csv
+python test_paired_hints.py
+```
+
+Run the commands from this directory. The scorer pairs the same task, set and case ID
+under the two support levels. Untouched tasks are paired cases whose pass/fail verdict
+stayed the same. Each ledger also has 30 explanation tasks outside this comparison.
+The pairing checks the observed ledger, so review its coverage against the run's case
+files. Cost here is the sum of logged request seconds for both arms. The benchmark
+logs endpoint failures as zero seconds and measures the model call after preparing the
+hint, so these totals describe recorded request time. Token use and full elapsed
+compute cost are unavailable for the saved comparison.
+
+[Gate B22](hint_promotion_gate.csv) requires repairs, regressions, total cost and untouched
+tasks in the review evidence. New benchmark receipts include the verdict under
+`hint_promotion_gate`. The replay command exits with status 1 on a hold. A
+`ready_for_review` verdict means the evidence is present. Promotion remains a review
+decision.

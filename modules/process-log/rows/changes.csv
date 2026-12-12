@@ -16,3 +16,9 @@ n,date,rule,change,affects,source,checks
 15,2026-12-11,P21,"Catch up first: read this log from the number you last saw, say in one line what changed, and record the newest number you read.",all,this module,C01 C02 C03 C04 C05 C06 Q05
 16,2026-12-11,P28,"Cloud agents doing Derpy work consult the relevant community's current craft records and name the specialist, persona, source and contribution. A live reply has its own credit.",all,"Will, Dec 11 cloud specialist consultation",C01 C02 C03 C04 C05 C06 Q06
 17,2026-12-11,P29,Clarifies #16. Put community and created-agent credits at the end. Each team agent logs actual multi-persona creations and why the task required that mix.,all,"Will, Dec 11 consultation footer and multi-persona log",C01 C05 Q06 Q07
+18,2026-12-12,U8,Set the low bar higher: a matched baseline is the floor; name one way ours goes above it.,all,"Will, WD-20261210-floor",C01
+19,2026-12-12,U9,"Go beyond the conventional concept: after the conventional version works, try one unconventional take on a fork.",all,"Will, WD-20261210-beyond",C01
+20,2026-12-12,P30,Re-check every wait before carrying it forward; answered waits close with a receipt.,all,Follow-ups sweep 2026-12-12,C01
+21,2026-12-12,P31,Archived or 48h-stalled owners' items return to the coordinator to reassign or drop.,all,Follow-ups sweep 2026-12-12,C01
+22,2026-12-12,P32,"A repeated ask gets an answer or a flag to the coordinator, never a silent third repeat.",all,Follow-ups sweep 2026-12-12,C01
+23,2026-12-12,P33,"Weekly: every draft PR gets merge, close or keep-with-reason; homeless ideas become saved fork rows with revisit_if.",all,Follow-ups sweep 2026-12-12,C01

@@ -423,8 +423,16 @@ def majordomo_witness(cfg, derpy_home, work, check=False, now=None):
                     "Use `derpy majordomo witness --check` to check progress." % (md.box, duty, delivery))
         if not w:
             return "no witness running: derpy majordomo witness"
+        if w.get("report"):                 # finished: reading it again changes nothing and sends nothing
+            return w["report"]
         duty, log = w["duty"], w["log"]
         d = md.duty(duty)
+        if any(x["step"] == 10 for x in log):  # finished by an older build that left the duty open: close it now
+            if d and d["state"] != "closed":
+                md.apply(dict(sender="owner", duty=duty, event="close", cmd_id="w-close-late"), "owner")
+            w["report"] = "witness %s already finished (step 10 recorded); its duty is closed now." % duty
+            save()
+            return w["report"]
         prog = md.db.execute("select sender, mode, at from event where duty=? and event='progress' and "
                              "outcome='verified_progress' order by id", (duty,)).fetchall()
         if not prog:
@@ -457,7 +465,9 @@ def majordomo_witness(cfg, derpy_home, work, check=False, now=None):
         out = Path(work) / "team-out" / "Discussions" / ("%s-majordomo-witness-%s.md" % (stamp[:10], md.box))
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text, "utf-8")
-        w["log"] = log
+        if md.duty(duty)["state"] == "active":      # a finished witness is closed, or the monitor would find its
+            md.apply(dict(sender="owner", duty=duty, event="close", cmd_id="w-close-done"), "owner")  # lead silent
+        w.update(log=log, report=text)          # and offer it again (DERPY rerun, 12-11: gens 7, 9 and 10)
         save()
         return text
     finally:

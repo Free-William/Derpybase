@@ -4,7 +4,7 @@
 
 ```
 cd data/stage-a/checks
-python3 -I static_checks.py      # prints the report
+python3 -I static_checks.py      # prints the report; add --write-report to save it as static_checks_report.md
 ```
 
 Each bullet lists every exception it finds and compares them with the exceptions the request says to expect, identified from `planted_cases.csv`. Each bullet also has a known-bad control, a small in-memory change to the data that it must reject, so a check that can't fail shows up.

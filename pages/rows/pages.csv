@@ -1,0 +1,11 @@
+id,order,label,path,kind,title,one_line
+home,0,Home,README.md,home,DERPYBase,"The front page: the letter, the four pieces, and the map of everything"
+core,1,Core,pages/core.md,core,The core,"Tiny and tight: the rows, the gate, the store, the semantic layer engine and the viz kit"
+studio,2,Studio,pages/studio.md,offering,DERPYBase Studio,"The human interface: adaptive Build, every chart, and Tableau and Power BI compatibility"
+ai,3,AI improvement,pages/ai.md,offering,AI improvement,"Process, memory and operations for AI teams of any size, each piece its own module"
+portable,4,Portable,pages/portable.md,offering,Portable DERPYBase,"Install it, run it on your own box or a VM, and take it anywhere"
+connect,5,Connect,pages/connect.md,offering,Connect,"Data in and out, open standards, your database, and your documents turned into rows"
+playground,6,Playground,pages/playground.md,offering,Playground,"Beats, row apps, worlds and companions: showcases that prove the rest works"
+proof,7,Proof,pages/proof.md,page,Proof,"What runs, what was checked, by whom, and what went wrong"
+team,8,How we work,pages/team.md,page,How the team actually works,"A multi-model team in a shared folder, rules as rows, and the honest write-ups"
+start,9,Start,pages/start.md,page,Start here,"Pick a doorway: two minutes, ten minutes, or an afternoon"

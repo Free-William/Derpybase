@@ -4448,9 +4448,13 @@ body.rig-right .main{margin-right:var(--fm-rig-rw,200px)}
 .rg-viz{display:inline-block;font-size:12px;border:1px dashed var(--line);border-radius:7px;padding:3px 8px}
 .rg-lock{display:block;font-size:11.5px;color:var(--ink2);margin:2px 0}
 
-/* ---------- drawer: a third row of the page */
-body.rig-drawer .app{grid-template-rows:auto minmax(0,1fr) auto}
-.rg-drawer{border-top:1px solid var(--line);background:var(--panel);z-index:45;position:relative;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+/* ---------- drawer: docked under the outline (or in the corner), never a row of its own, so the field list and
+   the chart keep the whole window height at rest; opened, it grows over the page and closes back */
+.rg-drawer{position:fixed;bottom:0;right:0;width:var(--fm-rig-rw,200px);box-sizing:border-box;border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--panel);z-index:45;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+body:not(.rig-right) .rg-drawer{right:12px;bottom:10px;width:auto;max-width:min(460px,calc(100vw - 24px));border:1px solid var(--line);border-radius:10px}
+.rg-drawer[data-open="1"],.rg-drawer[data-open="2"]{width:min(620px,calc(100vw - 24px));max-width:none}
+.rg-drawer[data-open="0"] .rg-dnow{display:none}
+body.rig-right .rg-drawer[data-open="0"] .rg-dbar{flex-wrap:wrap}
 .rg-dbar{display:flex;align-items:center;gap:4px;padding:4px 8px;min-height:var(--fm-rig-dh,34px);box-sizing:border-box}
 .rg-dt{border:1px solid transparent;background:none;border-radius:7px 7px 0 0;padding:4px 10px;font-size:12px;color:var(--ink2);cursor:pointer}
 .rg-dt b{font-size:10.5px;background:var(--line2);border-radius:8px;padding:0 5px;margin-left:3px;color:var(--ink2)}
@@ -4467,7 +4471,7 @@ button.rg-dl{cursor:pointer}button.rg-dl:hover{border-color:var(--accent)}
 .rg-dn{flex:none;min-width:22px;text-align:center;font:600 11px/1 var(--mono);color:var(--muted)}
 
 /* ---------- hand: next steps dealt as cards, sunk at the foot of the chart until reached for */
-.rg-hand{position:fixed;left:50%;bottom:calc(var(--rg-dh,0px) - 96px);transform:translateX(-50%);z-index:60;display:flex;align-items:flex-end;gap:0;padding:0 20px;pointer-events:none}
+.rg-hand{position:fixed;left:50%;bottom:-96px;transform:translateX(-50%);z-index:60;display:flex;align-items:flex-end;gap:0;padding:0 20px;pointer-events:none}
 body.rig-right .rg-hand{margin-left:calc(var(--fm-rig-rw,200px) * -.5)}
 .rg-hand .rg-hl{position:absolute;left:50%;top:-16px;transform:translateX(-50%);white-space:nowrap;background:var(--panel);border-radius:9px;padding:1px 8px;border:1px solid var(--line);pointer-events:none}
 .rg-card{pointer-events:auto;width:168px;height:150px;margin:0 -10px;display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:9px 11px;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer;transform:rotate(calc(var(--i)*6deg)) translateY(calc(var(--a)*7px));transform-origin:50% 120%;transition:transform .18s cubic-bezier(.2,.8,.2,1.2),box-shadow .18s;font-size:12px;overflow:hidden}
@@ -4484,7 +4488,7 @@ body.rig-hotbar.on-build #buildpane{padding-bottom:90px}
 
 /* ---------- hotbar: numbered slots */
 .rg-hotbar{position:fixed;z-index:55;display:flex;gap:5px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:5px 7px;box-shadow:0 8px 24px rgba(0,0,0,.14);backdrop-filter:blur(6px)}
-.rg-hotbar[data-place="bottom"]{left:calc(var(--dockcol,310px) + 18px);bottom:calc(var(--rg-dh,0px) + 10px)}
+.rg-hotbar[data-place="bottom"]{left:calc(var(--dockcol,310px) + 18px);bottom:10px}
 .rg-hotbar[data-place="top"]{left:50%;transform:translateX(-50%);top:calc(var(--rg-top,52px) + 6px)}
 .rg-hotbar[data-place="left"]{flex-direction:column;left:calc(var(--dockcol,310px) + 6px);top:calc(var(--rg-top,52px) + 120px);padding:7px 5px}
 .rg-hotbar[data-place="left"] .rg-hl{writing-mode:vertical-rl;transform:rotate(180deg)}
@@ -4500,7 +4504,7 @@ body.rig-hotbar[data-rig="bonkers"].on-build #buildpane{padding-top:62px}
 .rg-slot[aria-disabled="true"]{opacity:.45;cursor:default}
 
 /* ---------- codex: the field list's second step, over the chart */
-.rg-codexbtn{margin-top:2px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:600;cursor:pointer;text-align:left}
+.rg-codexbtn{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:7px;padding:1px 7px;font-size:12px;font-weight:600;cursor:pointer;line-height:1.5;white-space:nowrap}
 .rg-codexbtn:hover{background:var(--accent);color:#fff}
 .rg-codex{position:absolute;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:14px 18px 40px;animation:rg-in .18s ease-out}
 @keyframes rg-in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
@@ -4524,9 +4528,9 @@ body.rig-hotbar[data-rig="bonkers"].on-build #buildpane{padding-top:62px}
 .rg-cb button:disabled{opacity:.5;cursor:default}
 
 /* ---------- workbench: the drop zones as crafting slots */
-body.rig-bench #buildpane .shelves{gap:34px;position:relative;padding:14px 16px;border-radius:14px;background:repeating-linear-gradient(92deg,#a7774a 0 22px,#9b6c41 22px 24px,#ad7e50 24px 52px);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 0 rgba(0,0,0,.18),0 8px 20px rgba(60,30,0,.2)}
-body.rig-bench #buildpane .shelf{position:relative;background:color-mix(in srgb,var(--panel) 88%,#d9b98f);border:2px dashed #6f4a26;border-radius:10px;min-height:86px;box-shadow:inset 0 3px 8px rgba(60,30,0,.2)}
-body.rig-bench #buildpane .shelf:not(:last-child)::after{content:"+";position:absolute;left:50%;bottom:-31px;transform:translateX(-50%);font:800 22px/1 var(--sans);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+body.rig-bench #buildpane .shelves{gap:20px;position:relative;padding:8px 12px;border-radius:14px;background:repeating-linear-gradient(92deg,#a7774a 0 22px,#9b6c41 22px 24px,#ad7e50 24px 52px);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 0 rgba(0,0,0,.18),0 8px 20px rgba(60,30,0,.2)}
+body.rig-bench #buildpane .shelf{position:relative;background:color-mix(in srgb,var(--panel) 88%,#d9b98f);border:2px dashed #6f4a26;border-radius:10px;box-shadow:inset 0 3px 8px rgba(60,30,0,.2)}
+body.rig-bench #buildpane .shelf:not(:last-child)::after{content:"+";position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);font:800 18px/1 var(--sans);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 body.rig-bench #buildpane .shelves>:not(.shelf,svg,.snapsr,.snapcast){background:var(--panel);border-radius:8px}
 body.rig-bench #buildpane .shelf h4{display:inline-block;background:#5a3a1c;color:#f3dfc2;border-radius:5px;padding:2px 7px}
 body.rig-bench #buildpane .shelf.drop{border-style:solid;border-color:#ffcf5a;box-shadow:0 0 0 3px rgba(255,207,90,.5),inset 0 3px 8px rgba(60,30,0,.2)}
@@ -30167,10 +30171,12 @@ function press(slot){ const r = SLOTS.find(x => x.rig === rig() && x.slot === St
 // ------------------------------------------------------------ codex: the field list's second step
 let cOpen = false, cTab = 'all', cQ = '';
 function codexBtn(){
-  const p = piece('codex'), head = $('.pane.left .treehead'); let b = $('#rg-codexbtn');
+  // a small button in the list's own toolbar, not a row of its own: the field list keeps its height
+  const p = piece('codex'), head = $('#dbar') || $('.pane.left .treehead'); let b = $('#rg-codexbtn');
   if (!p || !head){ if (b) b.remove(); return; }
-  if (!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'rg-codexbtn'; b.className = 'rg-codexbtn'; head.appendChild(b); b.onclick = () => codex(!cOpen); }
-  b.textContent = cOpen ? `◂ Back to the list` : `Open the ${p.label.toLowerCase()} ▸`; b.setAttribute('aria-expanded', String(cOpen));
+  if (!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'rg-codexbtn'; b.className = 'rg-codexbtn'; const t = document.getElementById('dtuckbtn'); head.insertBefore(b, t && t.parentElement === head ? t : null); b.onclick = () => codex(!cOpen); }
+  b.textContent = cOpen ? '◂' : '📖'; b.setAttribute('aria-expanded', String(cOpen));
+  b.title = cOpen ? 'Back to the list' : `Open the ${p.label.toLowerCase()}`; b.setAttribute('aria-label', b.title);
 }
 function codex(on){
   const p = piece('codex'), host = $('.pane.center'); cOpen = !!(on && p && host);

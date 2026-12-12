@@ -7,5 +7,6 @@ portable,4,Portable,pages/portable.md,offering,Portable DERPYBase,"Install it, r
 connect,5,Connect,pages/connect.md,offering,Connect,"Data in and out, open standards, your database, and your documents turned into rows"
 playground,6,Playground,pages/playground.md,offering,Playground,"Beats, row apps, worlds and companions: showcases that prove the rest works"
 proof,7,Proof,pages/proof.md,page,Proof,"What runs, what was checked, by whom, and what went wrong"
-team,8,How we work,pages/team.md,page,How the team actually works,"A multi-model team in a shared folder, rules as rows, and the honest write-ups"
-start,9,Start,pages/start.md,page,Start here,"Pick a doorway: two minutes, ten minutes, or an afternoon"
+why,8,Why,pages/why.md,page,Why we made these calls,"The big calls, why we made them, and where to check each one"
+team,9,How we work,pages/team.md,page,How the team actually works,"A multi-model team in a shared folder, rules as rows, and the honest write-ups"
+start,10,Start,pages/start.md,page,Start here,"Pick a doorway: two minutes, ten minutes, or an afternoon"

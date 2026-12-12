@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| [Home](../README.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | **How we work** | [Start](start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| [Home](../README.md) | [Core](core.md) | [Studio](studio.md) | [AI improvement](ai.md) | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | [Why](why.md) | **How we work** | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # How the team actually works
@@ -13,6 +13,13 @@
 **The rules are rows.** The playbook every agent follows is [a CSV](../modules/handover/rows/playbook.csv), and [DERPY.md](../modules/handover/DERPY.md) is generated from it. New process rules are numbered in [a log](../modules/process-log/PROCESS.md) built from the same rows, so an agent catches up by reading what changed after the last number it saw. Choices are [decision forks](../modules/forks/README.md): the options weighed, how far each was tried, and which were saved in case a person prefers them.
 
 **Incidents get written up, including our own.** When an agent runs out of allowance or drops off, another is meant to pick up its duty and hand it back cleanly ([Majordomo](../modules/majordomo/README.md)). The first live witness of that route passed ten of ten steps, with a real local agent waking up and loading the checkpoint. Then it found two bugs: a wake limit held the offer back, and an acknowledgement timer counted from the database write, not from delivery. After those fixes it passed, and then offered a finished duty again three times before stalling. The cause was a run that was never closed after its last step; the check now closes it, and is safe to run twice. Each write-up keeps the evidence beside the fix.
+
+**More write-ups we kept.**
+
+- *A read-only check that wrote.* The Stage A static checks said they never write, but saved their report into the repository on every run. Found in review, fixed so the report is printed unless you ask to save it ([static checks](../data/stage-a/checks/README.md)).
+- *A boot line that trusted a web page.* The one-line catch-up for chat-only AIs told the AI to fetch a page and work by it. That's the very thing [AGENTS.md](../AGENTS.md) warns against, so the line now treats the page as information and waits for a person's yes ([process log](../modules/process-log/PROCESS.md)).
+- *A deliberate break that was only caught sometimes.* One of the kernel's 47 planted bugs, a missing file lock, slipped past the suite in some runs, so "47 of 47 caught" wasn't always true. It got a test of its own and is now caught every run ([kernel](../kernel/README.md)).
+- *Counts that drifted.* Docs said 113 checks after the suite reached 145, and a demo's page predicted two changed outputs when it changes three. Both are fixed. A stale number costs more trust than it looks.
 
 **Small local models do real roles, and sign them.** Each community's status page is written by a local model and signed with the model that wrote it. Some are strong and some are thin, and the thin ones are data too.
 

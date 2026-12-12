@@ -94,6 +94,15 @@ const b64 = f => fs.readFileSync(f).toString('base64');
   // repeat with tempo change restores bar 1's tempo on pass 2
   const rptT = await X(`<measure number="1">${att}<barline location="left"><repeat direction="forward"/></barline><direction><sound tempo="90"/></direction>${n('C', 4, 16)}</measure><measure number="2"><direction><sound tempo="140"/></direction>${n('D', 4, 16)}<barline location="right"><repeat direction="backward"/></barline></measure>`);
   ok(!rptT.bad && rptT.T.song.map(s => s.bpm || '90').join() === '90,140,90,140', 'repeating back to bar 1 restores bar 1\'s tempo', rptT.T && rptT.T.song);
+  // Regression (PR 222 review): backward repeat to a measure with no tempo marking restores its written-order tempo (120,120,90,120,90)
+  const rptMid = await X(`<measure number="1">${att}<direction><sound tempo="120"/></direction>${n('C', 4, 16)}</measure><measure number="2"><barline location="left"><repeat direction="forward"/></barline>${n('D', 4, 16)}</measure><measure number="3"><direction><sound tempo="90"/></direction>${n('E', 4, 16)}<barline location="right"><repeat direction="backward"/></barline></measure>`);
+  ok(!rptMid.bad && rptMid.T.song.flatMap(s => Array(+s.bars).fill(s.bpm || '120')).join() === '120,120,90,120,90', 'backward repeat into a measure without its own tempo restores its written-order tempo (120,120,90,120,90)', rptMid.T && rptMid.T.song);
+  // Regression (PR 222 review): direction <offset sound="yes"> moves a bar-start tempo mid-bar onto the next bar with a receipt
+  const offSound = await X(`<measure number="1">${att}<direction><sound tempo="120"/></direction>${n('C', 4, 16)}</measure><measure number="2"><direction><offset sound="yes">8</offset><sound tempo="90"/></direction>${n('D', 4, 16)}</measure><measure number="3">${n('E', 4, 16)}</measure>`);
+  ok(!offSound.bad && offSound.T.song.flatMap(s => Array(+s.bars).fill(s.bpm || '120')).join() === '120,120,90' && why(offSound, /mid-bar/), 'a bar-start tempo direction with <offset sound="yes">8</offset> shifts to the next bar with a mid-bar receipt (120,120,90)', offSound.T && [offSound.T.song, offSound.receipt]);
+  // visual-only <offset> (sound omitted / "no") still applies at bar start without a mid-bar receipt
+  const offVis = await X(`<measure number="1">${att}<direction><sound tempo="120"/></direction>${n('C', 4, 16)}</measure><measure number="2"><direction><offset>8</offset><sound tempo="90"/></direction>${n('D', 4, 16)}</measure><measure number="3">${n('E', 4, 16)}</measure>`);
+  ok(!offVis.bad && offVis.T.song.flatMap(s => Array(+s.bars).fill(s.bpm || '120')).join() === '120,90,90' && !why(offVis, /mid-bar/), 'a visual-only <offset> without sound="yes" stays at bar start (120,90,90)', offVis.T && [offVis.T.song, offVis.receipt]);
   // two parts where Part 1 plays straight quarters and Part 2 plays triplets share one div=3 bar
   const twoP = await p.evaluate(() => {
     const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Bass</part-name></score-part><score-part id="P2"><part-name>Lead</part-name></score-part></part-list>

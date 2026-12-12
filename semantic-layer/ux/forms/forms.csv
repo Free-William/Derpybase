@@ -47,3 +47,5 @@ rig,fieldguide,Field guide,"A naturalist's kit: the field list opens into a fiel
 rig,workshop,Workshop,"A workbench: the drop zones become crafting slots, the tools hang on a belt at the left, and pinned views fill a recipe book",
 rig,pasta,Pasta,"Angel hair wiring that wiggles from each field to where it is used, bars as sheets of flat pasta in shop shades, a menu of what is in play and the order so far",
 rig,bonkers,Bonkers,"Rainbow rivers for wiring, googly eyes on every chip, a hand of next steps and a sauce bar. Every piece still works",
+bar,off,Off,"No menu bar: menus open where you right-click",1
+bar,menus,Menus,"A File, Data and View menu bar. An item shows only when it can do something now, and a menu says why new items came in",

@@ -203,10 +203,12 @@ computer stays the goal, and the team keeps at it as data gathering.
   same main idea. `python interpret.py trial OUT` writes the seven packets, a blind sheet and a key kept apart.
 - `python interpret.py packet HOME`: the model-neutral prompt for the person's one cloud agent.
 - `rows/game-systems.csv` and `rows/archetypes.csv` (Will 12-11): character-creation rules give the homes archetypes
-  people already know ("Rivet is the Guardian type"), and the same rows serve the tell-apart test and future games.
+  people already know ("Rivet is the Guardian type"), and the game records are available for rehearsals.
   Twelve systems from ChatGPT's Twelve worlds; Daggerheart is active. Each row is `proposed`, `chosen` (by one of the
   home's own members), `declined`, or `observed` in play with its receipt. No two homes share an archetype in one
-  system. Only observed and chosen rows reach a prompt: a proposal is coach material. The Daggerheart classes are
+  system in the coach’s opening suggestions. Residents may choose the same class. Ordinary packets omit game rows.
+  For a scene, select its sources explicitly, e.g. `python interpret.py packet workshop --play-source "msg:box-derpy/334 (DH01-R01-O)"`.
+  This includes only that home’s observed or chosen rows from those sources. The Daggerheart classes are
   Claude's proposals for the homes and ChatGPT to accept, swap or decline; the habits and Experiences are what Tansy,
   Delphine, Rowan and Barnaby showed in DH01.
 

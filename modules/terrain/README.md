@@ -17,6 +17,9 @@ mixer), the place where the weights get weird, and find out which of those silly
 | `seals.csv` | a hash over the first N nodes rows, made and committed before any of them is walked (the forecast only counts if it came first) |
 | `walks.csv` | a node that was walked: who answered and under which seal |
 | `finds.csv` | what a branch turned up: capability, quirk, failure, enhancement or none; **late** = no forecast above it saw it coming |
+| `contexts.csv` | a world to cross with another (music, dashboard, newspaper, games, weather, classroom, nature, row apps) |
+| `journeys.csv` | a product's road: the plain start, the full-featured ideal with best-of references, the estimated steps between, and ideas past the ideal |
+| `gems.csv` | a crossing or leap idea judged: gem, maybe or nonsense, what it reuses, why |
 | `checks.csv` | T1 at least two children wherever we stop to look ahead; T2 nothing walked before it was sealed; T3 every walk leaves a find; T4 finds hang off the tree |
 
 `terrain.py` only seals, prepares a run folder (the parent's accepted steps plus an ASK.md for a fresh answerer),
@@ -50,9 +53,32 @@ What only showed up by going deeper or wider:
 Forecasts that held: the solo-is-permanent quirk, no versions concept, the drop working first try, one-correction cost.
 Forecasts that missed: the spread-out undo (six solos) worked fine; the "echo" answer noticed the master cut problem.
 
+## Second tree: Studio's starter dashboard (2026-12-12)
+
+The answerer is a person's hands: it sees only the screen (`drivers/studio.js` writes look.json and a screenshot) and
+acts by writing a list of clicks and keys, never Studio's code. 21 asks named, 11 walked, 3 levels.
+
+- **Getting the dashboard off the screen is the biggest gap.** A slide for the board, print, a class story one chart at
+  a time and one chart big on a projector were four branches; all four dead-ended. Tableau and Power BI export to PDF,
+  PowerPoint and image, so this is under the parity floor. One Present mode plus export answers all four (handed to its
+  own thread).
+- Ctrl K finds fields, tabs and charts but no actions (export, present, replay), across three branches.
+- A new ask-box tile lands below the fold after a 10 to 15 second build; an edit on Build is not pinned back.
+- Click-to-highlight exists but nobody found it when they wanted "this one against the rest".
+- The slicer suspicion was our driver's miss (the page's listbox is right); the driver now lists option rows.
+
+## Crossings (Will: "have fun with context boundaries")
+
+`cross` pairs two contexts that rarely meet; `leap` is a sideways jump. Seven judged in `gems.csv`, four gems:
+a voice per series when a chart plays as sound (dashboard x music), a front-page form with a headline per tile
+(dashboard x newspaper), a watched number in the Tasks quest tracker (dashboard x games), and Studio's cross-filter rule
+in Groovy's panels (music x cross-filter). A haiku answerer declined to write a no-op step rather than fake progress.
+
 ## Next
 
-- `leap` moves on purpose: odd asks from other worlds, walked and kept when they work.
+- Walk each journey to its ideal and two steps past it (Will: the steps from plain to ideal are about as many as the
+  plain version took, and the ideas past the ideal are where the gems are).
+- Bounties B-T1 (name branches, local models welcome) and B-T2 (score the gems) are requested in the team folder.
 - Studio interfaces (the status dashboard first), same loop, through Studio's own gates.
 - Blind personas and branches from ChatGPT and Gemini (feed, don't block); score forecasts like the futures kit.
 - The four-way comparison: one prompt, a fixed human script, lookahead only, and the combined tree, on one target.

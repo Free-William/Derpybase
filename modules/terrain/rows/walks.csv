@@ -21,3 +21,7 @@ s.1.1,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",4
 s.3.1,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",40
 s.4.1,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",40
 s.7.1,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",40
+s.9,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",48
+s.10,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",48
+s.11,claude/terrain,"claude-sonnet (Agent tool, fresh, sees only the screen)",48
+g.13,claude/terrain,"claude-haiku (Agent tool, fresh, blind to other steps)",48

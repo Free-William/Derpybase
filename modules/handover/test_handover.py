@@ -318,6 +318,12 @@ class Kit(unittest.TestCase):
         for word in (bytes.fromhex("6e656d70"), bytes.fromhex("6e6f6e6576696c")):   # a name our human keeps private
             self.assertNotIn(word.decode(), text.lower())
 
+    def test_short_why_drops_the_source_and_keeps_reconstructed(self):
+        self.assertEqual(ho.short_why("It broke twice (Habitat 1)."), "It broke twice.")
+        self.assertEqual(ho.short_why("Guessed (reconstructed from X)"), "Guessed. (Reconstructed.)")
+        self.assertEqual(ho.short_why("No source here."), "No source here.")
+        self.assertIn("_Why:_", ho.essentials())
+
     def test_essentials_green_ids_match_the_green_module_when_present(self):
         ids = [r["id"] for r in ho.read_csv(os.path.join(ho.ROWS, "essentials.csv")) if r["section"] == "Green commitments"]
         self.assertEqual(ids, ["G1", "G2", "G3", "G4", "G5", "G6"])

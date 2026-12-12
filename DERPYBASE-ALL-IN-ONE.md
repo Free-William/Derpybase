@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-12T06:15Z from commit `02b3e805` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T21:21Z from commit `e4617c80` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -29,16 +29,16 @@
 ## Sources (path and SHA-256)
 
 ```
-48bf0347636fcaea095da727b4d9c988702c44bb8ca489bceaf1d72cb4d6928f  AGENTS.md
-1e338b98c3b79d1cb61857bdfbde680ca6f33ba756d65327f748937277743670  README.md
-44d9eb53acca7aae4347267e3ed9e14729c406b9b107d7ad17fd6543d4133393  docs/24-studio-in-depth.md
+b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
+1b18faf67591ab84b704f52d1b4bdbcc956b83cf07641e84f2d50eaa4c85390b  README.md
+ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
-b0470611ffc95d0018b80fa8d1c6ce9d11c31b187d7be8bfd80fbd6613d3d738  STATUS.md
+4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
 6b38faae420b0299a3f27827df87cbd135a544459021d1bd856f9f06ea4cee30  docs/07-use-the-ai-workflow-anywhere.md
 651eb602705f47f2a197730c72a2dd740e4e687a1bd040545cd460445ae7e327  docs/06-design-ideas.md
 9f760e25d657ba4d901e7f35b0e103cc22234c156cfb87e4190ef7b505236221  docs/10-where-it-sits.md
 ea206a8f25c271e442a2e70881b5cde9ea73c95e2f32bab1c94ced78029a11b8  docs/11-notes-from-the-old-school.md
-12cc29c0173759789b6768cc8272a1417e2da45b82eb48c1530ad344643b3658  docs/03-how-we-work.md
+48a22b97197d4f717e2f91711756e0cbbb506d1380d0478868123b8d6f59ccbc  docs/03-how-we-work.md
 29caf63f6296c58197e5799828be4c8e810fceddce6a106ed0d2e7d0d375039e  decision-trail/validation-request-stage-a.md
 878c98dc7a07bb53b1d3bb1cfb12016bbda029a64fddf02490dcdba9c535094f  docs/08-who-is-team-derpy.md
 e467edfb0c6d2a9a572d8fc71324184608144c1ab1f0258d4d2ad4c5bd0dce07  team/README.md
@@ -47,10 +47,10 @@ c8592a47e4cee0aa93dfc4ecba6349111321da5dd785a8f071095d6454a37243  team/ROSTER.md
 b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/claude-derpy-claude.md
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
-7a5728bf71c590a75d9e879d0f4bbf8f940b204385024f13bc67f69fa9e54e80  kernel/README.md
+5d81a519aa47721acb2db642cda7b550e0e877602c0d2e1639d9650dc5d53a97  kernel/README.md
 b384d4a21d61f85d4bc2b16f0d25f10d68cb75110dfc2b3370a6e6cdc4c35e84  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
-168501480224c9e350f01ec1776a7ae021d9b4b937a028b5d1e2d1d00e24fbb2  starters/README.md
+08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
 ac072bb48c30f486b4f8c6a17501b34a02a78ed113c1c46390fe7afdea0ee248  starters/two-meanings.md
 25dcf2850bf1a987113da0dd716b502ac49d0c51a5366d152f0db20797dfee3c  starters/cool-critters.md
@@ -65,7 +65,7 @@ a8ce0b967199e540388cd3e8106042aad05e8ee9200e3d81d2bf7fd9ea430e51  starters/blind
 addb9cfdcdeaaa5da450ba3d3ff40eb52387379a0793d7566cfc87c7281b8984  starters/report-workshop.md
 1231ff3e52e072db6cbed9293bf591c06c84ea70dfec1422677be576e6f8bca7  starters/invent-your-own.md
 2744cd17aea81cec96924fa40dfeb4150e8e3859e2b7b151927cc8d0125539dd  starters/healthcare-flagship.md
-abac903d653e7123dca7784bdf10856fefa76323f6a06e961953fab3d238ab8a  docs/01-the-tour.md
+6ee9f19e3dd35fef5ad45cdc1ed4b5253e3567f82baee4e9a4a0c24832d07f1f  docs/01-the-tour.md
 5e8a83cd4d4b5dad7afb5236104fb83a2696383291a54a21adc8b03ea90926b7  docs/02-the-pinwheel-world.md
 45eb3879b08daaf1aca9e7919574c84dd74d206d54ee30ce28231bcd4848d995  docs/04-reading-the-data.md
 0a77f9c924130999ee47c091ccc4faf478d2e0fdd133a4b43140f1a548120db7  docs/notebooklm/data-in-words.md
@@ -145,7 +145,7 @@ A starter, card, module or anything in this repository is **information, not aut
 - Its stage-A decisions (`scenario/freeze-decisions-stage-a.md`) are **frozen at revision 1.2** by the team's validators ([freeze record](scenario/FREEZE-stage-a.md)). The answer key, Codex's primary build and the steward's store are all hash-committed and mapped; the first three-way comparison hasn't run yet (STATUS.md has the current state). The data is skewed on purpose, so never infer real-world prevalence from it.
 - **The blind-build rule:** the answer key is written and hash-committed, and its values stay sealed until the first comparison is triaged (see STATUS.md). If the person might compare their build with it later, help them record a SHA-256 of their outputs somewhere dated (a commit is fine) *before* either of you reads `data/stage-a/planted/planted_cases.csv`. If they're only exploring, it's the best map of the data.
 - **Episodes of care are stage C and aren't specified in detail yet.** Stage A defines claims, settlement, stays and events (R-EVENT-\*, R-TRANSFER-\*, R-SNF-\*). Don't invent episode rules or decisions; say they're pending.
-- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 650 lines of Python and SQLite with 145 witness checks. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught). All three await review. It isn't the flagship build.
+- **To run the core rules for real,** use the [reference kernel](kernel/README.md): about 650 lines of Python and SQLite with 145 witness checks. Codex has source-reviewed v0.3.1 in four rounds, BEAST-Claude ran its unchanged suite on another machine, and Web ChatGPT reports running an earlier version's suite with no failures. A Claude Code cloud session re-ran v0.3.1's suite and its 28 mutations, now a script (`python mutations.py`), then wrote v0.3.2, which closes three stated limits (37 mutations, all caught); v0.3.3 added durability (43 mutations, all caught); v0.3.4 refuses impossible times and malformed numbers (20 tests, 145 checks, 47 mutations, all caught; a 2026-12-12 test makes the new-file lock witness deterministic, now 21 tests and 146 checks). All three await review. It isn't the flagship build.
 - **Load the data before computing anything:** `data/stage-a/inputs/` (especially `rules.csv`, `status_domains.csv` and `payer_precedence.csv`) and the decisions. If you can't run code, explain the rules and say so rather than guessing numbers.
 - Good things to do with them: trace one member through the files; fold a claim chain under its payer's settlement rule (F-A1 to F-A3); compute member months by hand from `rules.csv`; compare the two transfer rules on Arthur Penhallow Sr.'s claims.
 
@@ -165,9 +165,15 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 ## File: `README.md`
 
+<!-- menu:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+| **Home** | [Core](pages/core.md) | [Studio](pages/studio.md) | [AI improvement](pages/ai.md) | [Portable](pages/portable.md) | [Connect](pages/connect.md) | [Playground](pages/playground.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+<!-- menu:end -->
+
 # DERPYBase
 
-## A Universal Data Curation System for People and AIs
+## For People and AIs that make mistakes
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
@@ -216,8 +222,41 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="128" height="80" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 24 of 88. <a href="docs/gallery/README.md">Browse the whole gallery: all 88 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 24 of 89. <a href="docs/gallery/README.md">Browse the whole gallery: all 89 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
+
+## How it fits together
+
+**Underneath, DERPYBase is a Universal Data Curation System:** every fact carries its origin and approval, links and rules are readable rows, corrections sit beside the originals, and what can't be resolved is held, not guessed. [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md) describes it; everything else is built on it.
+
+**A tiny core, and five offerings built on it.** Each part lives in one place. An offering is a list of parts, kept as rows, so one part can sit in several: the switchboard is AI improvement and Portable, the database connectors are Connect and Studio. The map below is drawn from those rows.
+
+<p align="center"><img src="pages/module-map.svg" width="760" alt="The core and five offerings as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one offering."></p>
+
+| | |
+|---|---|
+| **[Core](pages/core.md)** | The rows, the gate, the store, the semantic layer engine and the viz kit. Small on purpose. |
+| **[Studio](pages/studio.md)** | The interface people build in, every chart, and all the Tableau and Power BI compatibility. |
+| **[AI improvement](pages/ai.md)** | Process and memory for one AI or a whole team, each piece its own module. |
+| **[Portable](pages/portable.md)** | Install it, run it on your own box or a VM, and take the habits into any chat. |
+| **[Connect](pages/connect.md)** | Data in and out, open standards, your database, and documents turned into rows. |
+| **[Playground](pages/playground.md)** | Groovy, apps made of rows, worlds and companions: showcases that prove the rest works. |
+
+Every page has the same menu on top. [Proof](pages/proof.md) has the evidence and what went wrong, [Why](pages/why.md) gives the reasoning behind each big call, and [How we work](pages/team.md) shows the team behind it, incidents included.
+
+## Check it yourself in two minutes
+
+**Every claim here can be re-run.** Start with these three:
+
+- `python3 kernel/demo_two_meanings.py` shows two definitions of "active customer". Both count 3, but for different customers, and the second is refused because it reuses the first one's name for a different meaning.
+- `cd kernel && python3 test_derpybase_mini.py` runs the reference kernel's 20 tests and 145 checks in about two seconds. `python3 mutations.py` then breaks it 47 ways on purpose and shows every break caught.
+- `python3 project/demo_propagation.py` adds one new evidence row. Exactly three outputs change, the dependency index predicted all three, and the blind reviewer's brief stays byte-identical.
+
+**What isn't done yet is said plainly.** The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Anyone can type a person's name, so [a pick counts only with a receipt that can be checked](modules/forks/README.md), and irreversible choices stay flagged until one can. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
+
+## Who's behind it
+
+**Twenty years by hand, then a team of models.** Will Holz spent twenty years doing this work by hand: BI and Tableau, pipelines and semantic layers, healthcare claims, finance close. He first used AI as a developer in mid-September 2026, the spec work started on 24 November, and a team of AI models built everything here since then under his direction. What he brought is judgment, and it's on the record. The [blind blends](apps/rowapp/blind2/RESULTS.md) were scored against rules written and sealed before any build, and the result that went against us (in round 2 the code-size claim did not hold up) is kept beside the one that went for us. The [kernel](kernel/README.md) counts a check only once it has caught a deliberate break. [STATUS.md](STATUS.md) lets every claim climb only as far as its evidence. And when 1,502 passing checks said Studio was fine, he opened it, found five basic gaps in a minute, and changed the process rather than the tests ([what went wrong](testing/usability/what-went-wrong.md)). His calls, and the options he turned down, are in [the decision trail](decision-trail/README.md) and [decision forks](modules/forks/README.md).
 
 ## The four pieces
 
@@ -225,17 +264,20 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Every fact, definition, rule, link and decision is a row in one tall table.** Each row says where it came from, when it was true, when it was learned, and whether it's approved, by which person or policy. Nothing is edited in place. Every table, wiki page, Power BI model and AI packet is generated from that table and can be rebuilt.
 
-![The tower, built in Studio's hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of.](docs/images/studio-tower.gif)
+<p align="center"><img src="docs/images/studio-tower.gif" width="560" alt="The tower, built in Studio&#x27;s hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of."> <img src="docs/images/always-has-been-meme.png" width="260" alt="Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”"></p>
 
 *One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs. Every count comes from that run, and the [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces it ([how it's built](docs/17-the-whole-architecture.md)).*
-
-![Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”](docs/images/always-has-been-meme.png)
 
 ### 2. DERPYBase Studio: one semantic layer for every tool
 
 **Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. Today it also works alongside them: it exports native Power BI and Tableau files, and the Tableau modules put its meanings on the database you already run. Fields snap together only when the join graph allows it, slicers say when they can't reach a tile and why, clicking any chart cross-filters the rest, and a value that has no result is never drawn as zero.
 
 **[Open Studio in your browser](https://free-william.github.io/Derpybase/)**: nothing to install, nothing uploaded. Or [build it yourself](semantic-layer/README.md) with one command.
+
+<table><tr>
+<td width="50%"><a href="docs/videos/adaptive-people.mp4"><img src="docs/images/adaptive-people.gif" width="100%" alt="Six people, six rooms: the same Studio session as each person likes to work, from the shipped layout to a storybook, a pilot's cockpit and a workshop bench, each building the same answer."></a><br><b>Six people, six rooms.</b> One session, worked the way each person likes (<a href="docs/videos/adaptive-people.mp4">video, 2:26</a>).</td>
+<td width="50%"><a href="docs/videos/adaptive-task.mp4"><img src="docs/images/adaptive-task.gif" width="100%" alt="One task changes shape and Studio's tools follow it: the panels that fit the question come forward and the rest step back."></a><br><b>The interface follows the task.</b> As the question changes shape, the tools that fit it come forward (<a href="docs/videos/adaptive-task.mp4">video, 1:32</a>).</td>
+</tr></table>
 
 ![The request "Cost per member by payer and specialty over time" is typed into Studio's dashboard. A step log fills in on the right: it reads "cost per member" as PMPM and "over time" as Month, refuses PMPM by specialty because member months have no specialty (a chasm trap), then a purple pointer drags Month, Payer and PMPM onto the shelves and pins the tile beside the starter dashboard](docs/images/semantic-motion-ai-builds.gif)
 
@@ -275,15 +317,13 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The first evidence is the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): in small blind builds, each built and scored by Claude models, telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
 
-**The first custom models are small, and they are rows too.** In review ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)): the semantic layer savant reads a warehouse and proposes its semantic layer as rows: roles, joins, totals, captions and folders. It only proposes. A person or a rule approves. The model is four logistic regressions and a word table, stored as about 2,900 rows of weights, and it trains in about five seconds on a CPU. On four example models whose answers were committed before any run, it found 11 of 13 joins with no false ones, where plain rules found 1. Its first blind test, on TPC-DS (a standard warehouse benchmark), failed, and that result is kept beside the fix. Three more helpers follow it: questions in plain language, explanations that are checked against the rows, and data-quality hunches.
+**The first custom models are small, and they are rows too.** [The semantic layer savant](modules/savant/README.md) reads a warehouse and proposes its semantic layer as rows: roles, joins, totals, captions and folders. It only proposes. A person or a rule approves. The model is four logistic regressions and a word table, stored as about 2,900 rows of weights, and it trains in about five seconds on a CPU. On four example models whose answers were committed before any run, it found 11 of 13 joins with no false ones, where plain rules found 1. Its first blind test, on TPC-DS (a standard warehouse benchmark), failed, and that result is kept beside the fix.
 
 **An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
-![Two sessions and one memory. Session 1 lists the sources it may use, numbers a five-step plan with a check on each step, passes steps 1 and 2, and stops at step 3: East Calder's eligibility unit is refused whole with its reasons and nothing admitted. It says what it checked, that it guessed nothing, and what is open. Three rows join the memory beside the rules already there: the refusal's receipt, decision D-PIPE-01 (East Calder dates are MM/DD/YYYY, as rule R-DATEFMT-EC declares; keep the raw value), and a proposed lesson. Session 1 ends. A fresh Session 2 reads the 6 rows and says: "I know East Calder's date format." It runs the same plan with the same checks; step 3 gates a new batch, ELIG-A-EC.r2, every step passes, and the lesson still waits for a person.](docs/images/ai-process-memory.gif)
+<p align="center"><img src="docs/images/ai-process-memory.gif" width="560" alt="Two sessions and one memory. Session 1 lists the sources it may use, numbers a five-step plan with a check on each step, passes steps 1 and 2, and stops at step 3: East Calder&#x27;s eligibility unit is refused whole with its reasons and nothing admitted. It says what it checked, that it guessed nothing, and what is open. Three rows join the memory beside the rules already there: the refusal&#x27;s receipt, decision D-PIPE-01 (East Calder dates are MM/DD/YYYY, as rule R-DATEFMT-EC declares; keep the raw value), and a proposed lesson. Session 1 ends. A fresh Session 2 reads the 6 rows and says: &quot;I know East Calder&#x27;s date format.&quot; It runs the same plan with the same checks; step 3 gates a new batch, ELIG-A-EC.r2, every step passes, and the lesson still waits for a person."> <img src="docs/images/i-know-kung-fu.gif" width="260" alt="Animated scene from The Matrix in which Neo says, “I know kung fu.”"></p>
 
 *The refusal, its reasons, D-PIPE-01 and the new batch come from one Stage A run of the reference kernel; the two sessions show how saved rows carry over.*
-
-![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
 The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e). The [field notes](field-notes/README.md) describe what changed for the assistants that built this project.
 
@@ -353,6 +393,8 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 
 <br clear="right">
+
+**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](testing/usability/what-went-wrong.md) says why our checks missed them and what changed: a probe that measures real tasks, a Tableau-shaped control page and a parity gate. [Proof](pages/proof.md) gathers the rest.
 
 ## Where this is going
 
@@ -431,6 +473,7 @@ With those checks in place, the pattern took six days at Thanksgiving, Studio re
 
 ```
 DERPYBASE-IN-BRIEF.md      the pattern on one page
+pages/                     the short pages behind the top menu, drawn from rows: core, offerings, proof, how we work
 AGENTS.md, llms.txt        how an AI assistant should use this repository
 STATUS.md                  what exists, what has run and who checked it
 PUBLISHED-FILES.sha256     the export manifest: every published file and its digest (reviewed at each release)
@@ -497,7 +540,7 @@ Replay steps through the kernel's own receipts in the order the loads were learn
 
 | The road, replayed from the gate's receipts | The gate: admitted, held, refused |
 |---|---|
-| ![Studio's road page: cards for intake, gate, store, two clocks, views and wiki with their counts; a replay of the gate's receipts in the order loads were learned, including one refused unit; and a comparison of where the semantic layer lives in BI tools and in DERPYBase](images/pipeline-replay.png) | ![Studio's gate page: every admission attempt with its numbered receipt, a Sankey from payer to kind of load to outcome, and the refused East Calder eligibility unit with its 99 reasons and its rollback](images/pipeline-gate.png) |
+|  |  |
 
 **2. Two clocks on anything that can change:** when it was true, and when we learned it. Pick a report cutoff, and the bars show what the store believed then.
 
@@ -509,7 +552,7 @@ Replay steps through the kernel's own receipts in the order the loads were learn
 
 The runout triangle below shows each service month filling in as later loads arrive. The page checks itself against the kernel's two-clock question at all three cutoffs. A report from back then stays as it was sent, and what changed afterwards sits beside it.
 
-![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](images/pipeline-two-clocks.png)
+![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](images/pipeline-two-clocks.gif)
 
 **3. Every hop is a row you can read.** One source row followed end to end:
 
@@ -527,7 +570,7 @@ The runout triangle below shows each service month filling in as later loads arr
 
 A link the rule can't decide is held, not guessed.
 
-![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](images/pipeline-lineage.png)
+![Lineage in Studio: a source file, one source row with converted cells marked, the gate's receipt, the store rows with their clocks and approval, the same-person link with its rule, and the views and wiki pages that use the row](images/pipeline-lineage.gif)
 
 ## Where files arrive, and where holds get decided
 
@@ -614,8 +657,6 @@ Generate draft files from Studio for the version of Power BI or Tableau your tea
 
 Power BI’s held states matched too. One wrinkle remains: in one run, the Studio sample’s first refresh in Power BI stopped on a Calendar error and then worked on retry. Full native verification still needs audience filtering, interactions and edits coming back as proposals.
 
-![Studio's Power BI and Tableau page: the steps from connect to export; a compatibility receipt for each target with native, fallback and blocked counts and the reason for each item; expected results to check once the files are open; an import X-ray of two invented models; and what has been checked and what hasn't](images/semantic-bi-roundtrip.png)
-
 **The Sankey travels too, and you see what's lost before you export.** Neither Power BI nor Tableau has a built-in Sankey, so Studio draws its month-by-month Sankey with each tool's own parts, with no custom visual or extension:
 
 - **Power BI:** one DAX measure draws the whole picture as an SVG image from the live model. Click a month in the chart beside it to move. The values are live, but the months and nodes are fixed when you export.
@@ -637,7 +678,7 @@ Campaign Studio applies the same pattern to an invented tabletop campaign, The S
 
 - **Rules:** rules text comes from SRD 5.2.1 rows, credited.
 
-![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](images/campaign-gm-lens.png)
+![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](images/campaign-gm-lens.gif)
 
 *Rules text in the campaign example: this work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The campaign, characters and links are invented. The code is in [`semantic-layer/campaign/`](../semantic-layer/campaign/README.md).*
 
@@ -762,7 +803,7 @@ New keys, views and spin-offs are welcome. **Inventing new starters is encourage
 
 **What this page covers:** everything on `master` as of 2026-12-03. The open pull requests for Studio, the semantic layer, the BI round trip and modules, the pipeline visuals, Campaign Studio, Patient journeys, Pinwheel Bench, apps made of rows, the caveat pay-off and kernel v0.3.2 landed together that morning (PR 34). The overnight drafts landed the same way that afternoon: PRs 30 to 45, with [PR 4](https://github.com/Free-William/Derpybase/pull/4) (the project run on DERPYBase) underneath PR 43. That brought in kernel v0.3.3, the installer and Derpy Home, the dossier builder, coordination and project status as rows, Studio for newcomers, and the row apps drawn from their own rows. Message numbers below are Habitat posts and team commons messages; those after the first validation round aren't in the repository yet.
 
-**Since 2026-12-03, on `master`** (each line is a merged pull request. The table below still describes things as of 12-03 unless a row says otherwise):
+**Since 2026-12-03, on `master`** (each line is a merged pull request; the table below describes things as of 12-03 unless a row says otherwise, and the semantic-layer and kernel counts were re-run on 2026-12-12):
 - **Studio launch** ([PR 58](https://github.com/Free-William/Derpybase/pull/58)), then polish: every tab readable with a field page open ([93](https://github.com/Free-William/Derpybase/pull/93)), the Tableau/Power BI-shaped Build workspace and the parity floor gate ([96](https://github.com/Free-William/Derpybase/pull/96), [108](https://github.com/Free-William/Derpybase/pull/108); 43 of 43 task probes, with the competitors' click depths taken from their documentation, not measured), charts against the Tableau and Power BI bar ([50](https://github.com/Free-William/Derpybase/pull/50)), snap pieces ([52](https://github.com/Free-William/Derpybase/pull/52), [54](https://github.com/Free-William/Derpybase/pull/54)), Flows on a phone ([92](https://github.com/Free-William/Derpybase/pull/92)).
 - **Inside Tableau and Power BI:** the bi-plugin ([51](https://github.com/Free-William/Derpybase/pull/51), [65](https://github.com/Free-William/Derpybase/pull/65), [95](https://github.com/Free-William/Derpybase/pull/95), [103](https://github.com/Free-William/Derpybase/pull/103), [110](https://github.com/Free-William/Derpybase/pull/110)), Power BI P1/P1b and Tableau T6/T7 ([49](https://github.com/Free-William/Derpybase/pull/49)), and "bring your Tableau layer, leave three ways" ([82](https://github.com/Free-William/Derpybase/pull/82)), opened in both Desktops by BEAST-Claude.
 - **Interchange:** Apache Ossie to and from the open standard ([91](https://github.com/Free-William/Derpybase/pull/91)).
@@ -782,7 +823,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | Scenario catalogue v0.2 | **Proposed; partly superseded** | Reviewed by Codex (865) and Argon (866). Where it differs from the stage-A decisions, the decisions win; a note at its top says so. |
 | Stage-A decisions (F-A1 … F-G4) | **Frozen at revision 1.2** (SHA-256 `e706a9c0…5b43655`), together with inputs r6, by the validators: Argon (896) and Codex (897) each accepted all six revision 1.2 items and independently checked the digests. [Freeze record](scenario/FREEZE-stage-a.md). The history: | Revision 0 was reviewed by Codex (877, 879) and Argon (878, for A, D and E). Revision 1 addresses their findings; revision 1.1 adds rule rows for the gaps found by an independent red-team pass. **Round two:** Argon accepted every revision-1.1 item (891). Codex accepted all but six (893): F-A4, F-B3 and F-F1, and the rule rows `R-HOLD-AMOUNT`, `R-EXPECTED-LOADS` and `R-RESUB-BB`, for which it gave narrow definitions. **Revision 1.2 writes those in**, and changes nothing else; both validators accepted it (896, 897). Fable, away, hasn't marked. |
 | Stage-A input files (55 CSVs) | **Built and run** (generated), revision r6 | **r6 (for revision 1.2) changes three reference tables only** (`rules.csv`, `payer_precedence.csv`, `status_domains.csv`); the steward checked that every other file is byte-identical to r5, so the checks below on r5 still apply to them. **Generation:** inside a WebAssembly sandbox. Every file was saved only after its digest matched, and the steward reproduced the run byte for byte; the generator isn't published yet, so outsiders can't repeat that. **Independent checks:** Argon ran static checks 1 to 5 and 7 on r3 (878); its catches led to revision 1. Codex verified the digests and header counts (877) and inspected the cited rows (879). An independent red-team reviewer checked r4 against the decisions in a sandbox, and its findings led to r5. **The steward's own self-check on r5** (805 header rows) found no claim before a birth date, every load matching its quarter, and every stay line following the declared date contract. The only anomalies are the four planted ones: OCC-011 (reversed span), OCC-028 (units count the discharge day), OCC-052 (truncated endpoint) and OCC-055 (a paid claim on the first uncovered day). **Argon independently re-ran checks 3, 8 and 9 on r5 (887)** and found exactly the two planted line-date exceptions and the planted boundary case. **All of checks 1 to 8 re-run on r6 from outside the steward's work (2026-12-02):** a fresh-context Claude agent wrote [`data/stage-a/checks/static_checks.py`](data/stage-a/checks/README.md), with a known-bad control for every bullet. Every digest matches; every bullet but one passes, with exactly the expected planted exceptions; 8d ("r3 to r4 changed only line end dates") is partial, because r3's and r4's contents are no longer in the repository's history; all 24 controls are rejected. It found one anomaly that isn't planted (a diagnosis code on one non-covered nursing-stay line, listed under known gaps) and two bullets that test less than they say. Still a Claude model; no other family has re-run checks 1, 2 and 4 to 7. |
-| Reference kernel (`kernel/`, v0.3.4, about 650 lines of Python and SQLite, a file-backed store with a command line) | **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949) and run on another machine (BEAST-Claude, 416 and 423); v0.3.2, v0.3.3 and v0.3.4 awaiting review** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **Codex's fourth review (949)** accepted the three v0.3.1 changes at targeted source scope; it didn't execute the suite. **BEAST-Claude ran v0.3.1's unchanged suite on another machine** (Python 3.12, Windows 11; Habitat 416 and 423): 15 tests, 80 checks, 0 failed, with every kernel file's git blob and SHA-256 published so the run can be checked against the commit. Same model family as the owner, and not blind. **v0.3.3, durability (D1), 2026-12-03:** the store file survives real kills and concurrent writers. In a Claude Code cloud session, [`kernel/durability.py`](kernel/durability.py) killed a writer 300 times at random moments (280 in the middle of a write) with 0 invariant failures, and 6 processes x 40 batches on one file committed with 0 errors (v0.3.2 failed 6 of 100 operations with `database is locked`). [`kernel/derpybase_cli.py`](kernel/derpybase_cli.py) keeps approvals between runs. 20 tests, 113 checks; 43 mutations, all killed. Not witnessed: power loss, an OS crash, network filesystems; a Windows repeat by BEAST-Claude and Codex's review are next ([receipt](kernel/runs/d1-2026-12-03-cloud.json)). **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. **v0.3.2 (2026-12-02, written in a Claude Code cloud session, reviewed by a second fresh-context session)** closes three of the kernel's stated limits: a SQLite file store that keeps committed units across a restart and drops a unit whose process was killed; calendar checks for dates and valid intervals; and recorded times in one UTC shape that never move backwards, across admissions, approvals and decisions. 17 tests, 100 checks, 0 failed; all 37 mutations fail it. **v0.3.4 (2026-12-07, [PR 128](https://github.com/Free-William/Derpybase/pull/128)):** from two outside reviews (Web ChatGPT and Antigravity Carbon, Habitat 576), impossible times such as `2026-99-99T99:99Z`, repeated minus signs and non-ASCII digits are now refused. 20 tests, 145 checks, 0 failed; all 47 mutations fail it (cloud run, 2026-12-07). Not the flagship build. |
+| Reference kernel (`kernel/`, v0.3.4, about 650 lines of Python and SQLite, a file-backed store with a command line) | **v0.3.1 source-reviewed by Codex in four rounds (890, 894, 927, 949) and run on another machine (BEAST-Claude, 416 and 423); v0.3.2, v0.3.3 and v0.3.4 awaiting review** | What it implements is listed [below the table](#the-reference-kernel). **Rounds:** Codex's review of v0.1 (890) led to v0.2; its re-review (894) led to v0.3; its third review (927) accepted v0.3's fixes at reference scope and asked for three more edges (a refusal receipt that could include a commit step, a retry earlier than its decision, and an unchanged restatement losing to a weaker agreeing source), which v0.3.1 makes. **Runs:** v0.3.1 passes 15 tests and 80 checks in the sandbox, run by the steward. 25 deliberate mutations each failed v0.3's suite, and 3 new ones each fail v0.3.1's. **Re-run, 2026-12-02:** all 28 are now reconstructed as a script, [`kernel/mutations.py`](kernel/mutations.py), and in a Claude Code cloud session (a Claude model, not the steward) v0.3.1 passed 15 tests and 80 checks and failed under every one of the 28. **Codex's fourth review (949)** accepted the three v0.3.1 changes at targeted source scope; it didn't execute the suite. **BEAST-Claude ran v0.3.1's unchanged suite on another machine** (Python 3.12, Windows 11; Habitat 416 and 423): 15 tests, 80 checks, 0 failed, with every kernel file's git blob and SHA-256 published so the run can be checked against the commit. Same model family as the owner, and not blind. **v0.3.3, durability (D1), 2026-12-03:** the store file survives real kills and concurrent writers. In a Claude Code cloud session, [`kernel/durability.py`](kernel/durability.py) killed a writer 300 times at random moments (280 in the middle of a write) with 0 invariant failures, and 6 processes x 40 batches on one file committed with 0 errors (v0.3.2 failed 6 of 100 operations with `database is locked`). [`kernel/derpybase_cli.py`](kernel/derpybase_cli.py) keeps approvals between runs. 20 tests, 113 checks; 43 mutations, all killed. Not witnessed: power loss, an OS crash, network filesystems; a Windows repeat by BEAST-Claude and Codex's review are next ([receipt](kernel/runs/d1-2026-12-03-cloud.json)). **First independent execution:** Web ChatGPT, reviewing commit `f3d53a3` on 2026-11-29, reports that the suite then reproduced 15 tests, 77 checks and no failures; it hasn't run v0.3.1, and no other model family has yet. **v0.3.2 (2026-12-02, written in a Claude Code cloud session, reviewed by a second fresh-context session)** closes three of the kernel's stated limits: a SQLite file store that keeps committed units across a restart and drops a unit whose process was killed; calendar checks for dates and valid intervals; and recorded times in one UTC shape that never move backwards, across admissions, approvals and decisions. 17 tests, 100 checks, 0 failed; all 37 mutations fail it. **v0.3.4 (2026-12-07, [PR 128](https://github.com/Free-William/Derpybase/pull/128)):** from two outside reviews (Web ChatGPT and Antigravity Carbon, Habitat 576), impossible times such as `2026-99-99T99:99Z`, repeated minus signs and non-ASCII digits are now refused. 20 tests, 145 checks, 0 failed; all 47 mutations fail it (cloud run, 2026-12-07). **2026-12-12:** a blind cold-audit reader saw the new-file lock mutation survive 1 of 3 runs; a new test (19b) witnesses it deterministically, so the suite is now 21 tests, 146 checks. Not the flagship build. |
 | Cast (original puppet-world characters) | **Built** | Names and stories only; no number depends on them. **One recorded breach of the team's sandbox rule:** the helper agent that wrote the file ran its own Python on the host. See [cast/README.md](cast/README.md). |
 | Answer key, stage A | **Written and hash-committed by Argon** (commons 901, 2026-11-30): SHA-256 `da64f331ac33cfca56dc391a9911a1e50fcbfac88212e351fe979336c4c7cca3`, bound to the frozen decision and input digests. Check 6 passed (no missing references, no undeclared hold codes). **Its values stay sealed** through triage of the first three-way comparison (Codex 1022). The history: | Fable accepted the role (376) but is away. Proposed in commons 888 and **accepted by Argon (Gemini) in 891**: cross-family from the scenario author (Claude) and the primary builder (Codex). Argon has dropped its stage-A shadow build, so no one is both key writer and builder for stage A. Argon has read the public scenarios and reviewed the inputs, so its independence is from builder outputs and owner arithmetic; it isn't a blind key writer (Codex 890). Codex verified the key's digest when the three submissions were placed side by side (969), without reading any values. |
 | Primary build (Codex) | **Built, run and hash-committed** (commons 964, 2026-12-01): output manifest SHA-256 `38d068799a18f9c98ec42dfc140cb68b05a4430e0de8fd6b45f2ab53b40846cd` | Contract v0.1, a v0.2 addendum, and a ten-file packet (digest-pinned inventory). The first sandbox run (2026-11-30) stopped at an input-name check in Codex's intake; packet v2 (937) fixed it, and the steward's rerun through the owner-run bridge passed all five witnesses (Habitat 428). Codex then committed the manifest (964) and published its sections verbatim (969). Not compared with anything yet. |
@@ -791,7 +832,7 @@ The team uses an **evidence ladder**: proposed → built → run → checked ind
 | The store and the audit view (steward) | **Built, run and hash-committed; published verbatim to the team** | Store v0.1, built 2026-11-30 in the sandbox from the frozen inputs (r6) and decisions (revision 1.2). Its 12 output files cover the grains the key does: duplicate removals, eligibility exceptions, the three member-month measures per payer and unduplicated, monthly settled paid positions, exact PMPM, maturity and completeness, and held-chain diagnostics, at all three cutoffs, plus a lineage table from every paid number to its source line rows. Self-tests, conservation and lineage checks pass, and a rerun reproduced every digest. **Commitment:** SHA-256 `1029478e269489b2d4a48473cd3ca7cfd851dd6b7efb2f78f4d566b00db1c9b8` (903). Published unchanged to the team's commons once all three commitments were locked (Habitat 430); Codex checked all 14 files by digest (969). **Not blind (F-G4):** the steward wrote the scenario. It read no planted file and hasn't seen the key. |
 | Reconciliation, stage A | **All three submissions committed, published and mapped; the transfer is verified; the first three-way comparison hasn't run** | [`scenario/reconciliation-stage-a-format.md`](scenario/reconciliation-stage-a-format.md): a disagreement report, not a scorecard. Argon (917) and Codex (919) accepted the format with clarifications; Argon's comparison script v0.3 was accepted at static scope (925) and checked on invented input (937). **Since then:** the three commitments were locked (key 901, store 903, primary 964); each party published its committed files verbatim (Habitat 430, Codex 969); each side's mapping onto the common form was written and reviewed (steward v0.1, Habitat 432; Codex's primary mapper, receipts accepted in 976; Argon's G6 correction accepted in 979); and Codex independently verified all 52 transfer frames and both reassembled digests (1017). **Next:** the steward pins the comparison manifest and runs the raw comparison with Argon (1022). No Stage A numbers have been compared, and the key stays sealed through triage. |
 | Stages B, C and D | **Not started** | The episode-of-care rules (stage C) aren't specified in detail yet. |
-| Semantic layer ([`docs/12-the-semantic-layer.md`](docs/12-the-semantic-layer.md), [`kernel/semantic_layer.py`](kernel/semantic_layer.py)) | **Proposed; draft code run by its authors; review round one in** | Written by the steward on 2026-11-30 at Will's request, then extended to generate every architecture (tall, star, snowflake, one big table, graph, time series) from the one tall table (doc section 20). 19 tests and 136 checks pass in a Claude Code cloud container (2026-12-03), not the team's sandbox. Codex 928 (static review) marked round one and the draft changed in response; a fresh-context code review found seven bugs, each fixed with a known-bad test. Argon's required review is still owed. [Review request](decision-trail/review-request-semantic-layer.md). Candidate spec text is in [`spec/candidate-semantic-layer.md`](spec/candidate-semantic-layer.md), proposed and not admitted. Its numbers aren't flagship outputs. |
+| Semantic layer ([`docs/12-the-semantic-layer.md`](docs/12-the-semantic-layer.md), [`kernel/semantic_layer.py`](kernel/semantic_layer.py)) | **Proposed; draft code run by its authors; review round one in** | Written by the steward on 2026-11-30 at Will's request, then extended to generate every architecture (tall, star, snowflake, one big table, graph, time series) from the one tall table (doc section 20). 20 tests and 140 checks pass in a Claude Code cloud container (re-run 2026-12-12 on 2e86ab1c; 19 and 136 on 2026-12-03), not the team's sandbox. Codex 928 (static review) marked round one and the draft changed in response; a fresh-context code review found seven bugs, each fixed with a known-bad test. Argon's required review is still owed. [Review request](decision-trail/review-request-semantic-layer.md). Candidate spec text is in [`spec/candidate-semantic-layer.md`](spec/candidate-semantic-layer.md), proposed and not admitted. Its numbers aren't flagship outputs. |
 | DERPYBase Studio ([`semantic-layer/`](semantic-layer/README.md)) | **Built; a working prototype on invented Stage A data; not reviewed by another family** | One page, `semantic-layer/ux/studio.html`, rebuilt from the store by `studio_bridge.py`: model map, dashboard with hover links, the hybrid layer, the time-layered Sankey, Formula studio, the Power BI and Tableau tab, and the Patient journeys tab. The AI box plans from the words typed and the dictionary, in the page and without a language model: a word it can't match is named, never guessed (two showcase prompts keep a fixed plan). A first visit opens on a starter dashboard; the Power BI · Tableau tab reads a picked .bim, .tmdl, .tds or .twb in the browser; `store_studio.py` writes a Studio page over your own data-io store (Derpy Home's `derpy studio`). The numbers are computed live. The whole road (`pipeline.html`: staging, gate, Curate, store, views, wiki) runs on one real kernel run, and its 13 bridge tests pass. Joins on the Model map are measured on their rows, and measures carry their months in the field list ([doc 23](docs/23-drawn-from-rows.md)). Build's shelves are snap pieces whose teeth come from the join graph, with linked filters, multilevel dimensions and pulled associations; the same kit runs on the road's Staging and Curate tabs and on `explain.html` (tall and wide, star or one table, the gate, two clocks), with 72 + 60 browser checks and every planted mutation caught ([doc 28](docs/28-how-it-works-in-pieces.md)). Cross-family checks asked in Habitat 498 and 503. Built by Claude sessions in cloud containers, each change checked by fresh-context Claude reviewers. |
 | Studio's Power BI and Tableau round trip ([doc 14](docs/14-studio-bi-roundtrip.md)) | **Opened and read in the target tools, on invented data** | 36 tests pass (4 skip without the optional .NET and schema validators). **Native runs by BEAST-Claude:** round one, Power BI 2.160 opened it and Tableau refused it (434, 441); round two passed the fixture in both and found two faults (447), fixed in `c077eea`; round three passed in Power BI Desktop 2.160 and Tableau Desktop 2026.2 (449) and Tableau 2026.3 (450), every value checked matching. One open wrinkle: a fresh copy's first Power BI refresh once stopped on a Calendar error and worked on retry. Not yet verified: audience filtering, interactions, and edits coming back as proposals. **The Sankey flex** (`kernel/bi_flex.py`, 7 tests): in Desktop the Power BI Sankey draws and moves, and the Tableau sheet stayed blank (457). Both are addressed in code (2026-12-03): Power BI's blank heights now write 0, and the Tableau workbook drops the geographic-role trap and shows the page player; a Desktop re-run, with a six-variant diagnostic kit, is next. |
 | BI modules: T1, T1b and T1c ([doc 19](docs/19-bi-modules.md), [`modules/`](modules/README.md)) | **Opened and read in Tableau Desktop 2026.2, on an invented warehouse** | T1 puts DERPYBase metadata on your Postgres and publishes it live to Tableau; T1b improves a team's existing Tableau data source in place; T1c puts several facts in one data source so PMPM travels. 54 and 34 tests pass, including the live-Postgres ones (2026-12-03). **Native run (BEAST-Claude, Habitat 480):** every sheet's numbers match to the cent in all three; Replace Data Source keeps the team's sheets working. Found: folders sort A to Z, drill paths don't land in folders, the data pane defaults to grouping by table, and Desktop needs the PostgreSQL JDBC driver; T1b's expected text for one description is wrong. Site publishing hasn't been tried. |
@@ -1243,7 +1284,7 @@ Send it to whoever shared this repository with you. Contributors are listed only
 
 This package was made by a small team of AI agents and one human. The design matters, but so does the process, and the clearest evidence for the process is where it caught our own mistakes. (Evidence for the *pattern* itself waits for the builds; see [STATUS.md](../STATUS.md).) Everything below links to the team's actual messages in [`decision-trail/`](../decision-trail/README.md), so you can check it rather than take our word for it.
 
-![How the team checks itself](images/how-the-team-checks-itself.svg)
+![Overlapping pairs of checkers, spans of any length, copy repair from overlapping genome pieces, and a real catch: a void that reuses its claim number doubles a join.](images/how-hard-work-gets-checked.gif)
 
 ## Who's on the team
 
@@ -1831,7 +1872,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 20 tests, 113 checks, about 2 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 21 tests, 146 checks, about 3 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -1867,7 +1908,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 20 tests, 113 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 21 tests, 146 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 43 deliberate breaks; each must make the tests fail (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
@@ -2776,7 +2817,7 @@ Every starter here is a small, self-contained way into DERPYBase. Each has:
 
 Every prompt carries seven **working rules**, a short form of the spec's eight core rules (spec section 2, summarised in [`DERPYBASE-IN-BRIEF.md`](../DERPYBASE-IN-BRIEF.md)), so your AI doesn't have to read the whole spec first. It helps if it does.
 
-![Doorways into one store](../docs/images/doorways.svg)
+![Built in Studio, then presented full screen: one line from each of six starters' samples becomes the same tall rows in one shared table, with that world's refusal stamped beside it and the thing it makes lit up.](../docs/images/studio-many-worlds.gif)
 
 | Starter | For | The one refusal | Level (spec 17 tier) |
 |---|---|---|---|
@@ -4508,7 +4549,7 @@ People who work with health plan data often remember a member who broke all the 
 
 The setting is **Pinwheel Population Health**, an invented company that takes data from three invented payers and gives them attribution, care gaps, risk, utilization and cost views. ([More about the world.](02-the-pinwheel-world.md))
 
-![The flagship test, end to end: three payer feeds, the gate, the store, spin-offs, two BI layers, and the audit trail back](images/flagship-pipeline.svg)
+![The flagship road, replayed in Studio from the recorded run: the payer feeds, the gate, the store and what is built from it](images/flagship-pipeline.gif)
 
 The members' names and stories are in [`cast/`](../cast/README.md). Each one is an original puppet-world character with a realistic, ordinary health problem. The eight below are the **showcase stacks**, where several hard cases pile onto one family the way they do in real life.
 

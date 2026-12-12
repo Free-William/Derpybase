@@ -1,6 +1,12 @@
+<!-- menu:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+| **Home** | [Core](pages/core.md) | [Studio](pages/studio.md) | [AI improvement](pages/ai.md) | [Portable](pages/portable.md) | [Connect](pages/connect.md) | [Playground](pages/playground.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+<!-- menu:end -->
+
 # DERPYBase
 
-## A Universal Data Curation System for People and AIs
+## For People and AIs that make mistakes
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
@@ -49,8 +55,41 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <a href="docs/gallery/team-and-ai.md#status-as-an-evidence-ladder"><img src="docs/gallery/thumbs/evidence-ladder.gif" width="128" height="80" alt="Status as an evidence ladder" title="Status as an evidence ladder"></a>
 </p>
 
-<p align="center"><b>The best 24 of 88. <a href="docs/gallery/README.md">Browse the whole gallery: all 88 features, each with its clip and what it shows &rarr;</a></b></p>
+<p align="center"><b>The best 24 of 89. <a href="docs/gallery/README.md">Browse the whole gallery: all 89 features, each with its clip and what it shows &rarr;</a></b></p>
 <!-- gallery:end -->
+
+## How it fits together
+
+**Underneath, DERPYBase is a Universal Data Curation System:** every fact carries its origin and approval, links and rules are readable rows, corrections sit beside the originals, and what can't be resolved is held, not guessed. [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md) describes it; everything else is built on it.
+
+**A tiny core, and five offerings built on it.** Each part lives in one place. An offering is a list of parts, kept as rows, so one part can sit in several: the switchboard is AI improvement and Portable, the database connectors are Connect and Studio. The map below is drawn from those rows.
+
+<p align="center"><img src="pages/module-map.svg" width="760" alt="The core and five offerings as columns and every part as a row. A dot marks where a part sits; a blue line joins the dots of a part that sits in more than one offering."></p>
+
+| | |
+|---|---|
+| **[Core](pages/core.md)** | The rows, the gate, the store, the semantic layer engine and the viz kit. Small on purpose. |
+| **[Studio](pages/studio.md)** | The interface people build in, every chart, and all the Tableau and Power BI compatibility. |
+| **[AI improvement](pages/ai.md)** | Process and memory for one AI or a whole team, each piece its own module. |
+| **[Portable](pages/portable.md)** | Install it, run it on your own box or a VM, and take the habits into any chat. |
+| **[Connect](pages/connect.md)** | Data in and out, open standards, your database, and documents turned into rows. |
+| **[Playground](pages/playground.md)** | Groovy, apps made of rows, worlds and companions: showcases that prove the rest works. |
+
+Every page has the same menu on top. [Proof](pages/proof.md) has the evidence and what went wrong, [Why](pages/why.md) gives the reasoning behind each big call, and [How we work](pages/team.md) shows the team behind it, incidents included.
+
+## Check it yourself in two minutes
+
+**Every claim here can be re-run.** Start with these three:
+
+- `python3 kernel/demo_two_meanings.py` shows two definitions of "active customer". Both count 3, but for different customers, and the second is refused because it reuses the first one's name for a different meaning.
+- `cd kernel && python3 test_derpybase_mini.py` runs the reference kernel's 20 tests and 145 checks in about two seconds. `python3 mutations.py` then breaks it 47 ways on purpose and shows every break caught.
+- `python3 project/demo_propagation.py` adds one new evidence row. Exactly three outputs change, the dependency index predicted all three, and the blind reviewer's brief stays byte-identical.
+
+**What isn't done yet is said plainly.** The healthcare flagship's first three-way comparison hasn't run, so there's no flagship result. Anyone can type a person's name, so [a pick counts only with a receipt that can be checked](modules/forks/README.md), and irreversible choices stay flagged until one can. Where a plain single-file app beat the rows (it was the richer app to click through), [that result stays beside the others](apps/rowapp/README.md#against-the-plain-prompt-baseline-work-tracking).
+
+## Who's behind it
+
+**Twenty years by hand, then a team of models.** Will Holz spent twenty years doing this work by hand: BI and Tableau, pipelines and semantic layers, healthcare claims, finance close. He first used AI as a developer in mid-September 2026, the spec work started on 24 November, and a team of AI models built everything here since then under his direction. What he brought is judgment, and it's on the record. The [blind blends](apps/rowapp/blind2/RESULTS.md) were scored against rules written and sealed before any build, and the result that went against us (in round 2 the code-size claim did not hold up) is kept beside the one that went for us. The [kernel](kernel/README.md) counts a check only once it has caught a deliberate break. [STATUS.md](STATUS.md) lets every claim climb only as far as its evidence. And when 1,502 passing checks said Studio was fine, he opened it, found five basic gaps in a minute, and changed the process rather than the tests ([what went wrong](testing/usability/what-went-wrong.md)). His calls, and the options he turned down, are in [the decision trail](decision-trail/README.md) and [decision forks](modules/forks/README.md).
 
 ## The four pieces
 
@@ -58,17 +97,20 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Every fact, definition, rule, link and decision is a row in one tall table.** Each row says where it came from, when it was true, when it was learned, and whether it's approved, by which person or policy. Nothing is edited in place. Every table, wiki page, Power BI model and AI packet is generated from that table and can be rebuilt.
 
-![The tower, built in Studio's hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of.](docs/images/studio-tower.gif)
+<p align="center"><img src="docs/images/studio-tower.gif" width="560" alt="The tower, built in Studio&#x27;s hybrids bench. Show me how snaps the sentence together one piece at a time: stack up to report columns, coloured by source, one mark per row, drawn as a tower, while the steps list why each piece was chosen. Present then gives the picture the whole screen and Build it replays it: 22,388 intake rows pass the gate (21,897 admitted, 441 refused, 40 repeats, 10 held for a person), collect their tags, and land in one tall table that five reports each read one column of."> <img src="docs/images/always-has-been-meme.png" width="260" alt="Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”"></p>
 
 *One real row, followed through one run of the [reference kernel](kernel/README.md) on the frozen Stage A inputs. Every count comes from that run, and the [pipeline script](semantic-layer/ux/pipeline_bridge.py) reproduces it ([how it's built](docs/17-the-whole-architecture.md)).*
-
-![Two astronauts look at Earth. “Wait, it’s just one table?” “Always has been.”](docs/images/always-has-been-meme.png)
 
 ### 2. DERPYBase Studio: one semantic layer for every tool
 
 **Author your definitions once, then use them in any dashboard, in Power BI or in Tableau.** Studio is a semantic layer built on the store, meant to replace the separate semantic layers inside each BI tool. Today it also works alongside them: it exports native Power BI and Tableau files, and the Tableau modules put its meanings on the database you already run. Fields snap together only when the join graph allows it, slicers say when they can't reach a tile and why, clicking any chart cross-filters the rest, and a value that has no result is never drawn as zero.
 
 **[Open Studio in your browser](https://free-william.github.io/Derpybase/)**: nothing to install, nothing uploaded. Or [build it yourself](semantic-layer/README.md) with one command.
+
+<table><tr>
+<td width="50%"><a href="docs/videos/adaptive-people.mp4"><img src="docs/images/adaptive-people.gif" width="100%" alt="Six people, six rooms: the same Studio session as each person likes to work, from the shipped layout to a storybook, a pilot's cockpit and a workshop bench, each building the same answer."></a><br><b>Six people, six rooms.</b> One session, worked the way each person likes (<a href="docs/videos/adaptive-people.mp4">video, 2:26</a>).</td>
+<td width="50%"><a href="docs/videos/adaptive-task.mp4"><img src="docs/images/adaptive-task.gif" width="100%" alt="One task changes shape and Studio's tools follow it: the panels that fit the question come forward and the rest step back."></a><br><b>The interface follows the task.</b> As the question changes shape, the tools that fit it come forward (<a href="docs/videos/adaptive-task.mp4">video, 1:32</a>).</td>
+</tr></table>
 
 ![The request "Cost per member by payer and specialty over time" is typed into Studio's dashboard. A step log fills in on the right: it reads "cost per member" as PMPM and "over time" as Month, refuses PMPM by specialty because member months have no specialty (a chasm trap), then a purple pointer drags Month, Payer and PMPM onto the shelves and pins the tile beside the starter dashboard](docs/images/semantic-motion-ai-builds.gif)
 
@@ -108,15 +150,13 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Models were never the bottleneck. Process is.** Everything here was built and checked by models anyone can use today. What changed was the process around them, one that makes a model explore and check what it's told. If process carries this much, there is no rush for slightly better coders: the better use of time is working out which highly custom models would fill real gaps, and building those with care. That holds for all of DERPYBase, and most of all for [the portable workflow](docs/07-use-the-ai-workflow-anywhere.md), which brings the same habits to any chat with no software at all. The first evidence is the blind blends ([PR 53](https://github.com/Free-William/Derpybase/pull/53)): in small blind builds, each built and scored by Claude models, telling builders to prefer DERPYBase got about three times as many of the domain's own rules into the apps ([process, not models](docs/22-the-story-so-far.md#process-not-models)).
 
-**The first custom models are small, and they are rows too.** In review ([PR 113](https://github.com/Free-William/Derpybase/pull/113), [PR 120](https://github.com/Free-William/Derpybase/pull/120)): the semantic layer savant reads a warehouse and proposes its semantic layer as rows: roles, joins, totals, captions and folders. It only proposes. A person or a rule approves. The model is four logistic regressions and a word table, stored as about 2,900 rows of weights, and it trains in about five seconds on a CPU. On four example models whose answers were committed before any run, it found 11 of 13 joins with no false ones, where plain rules found 1. Its first blind test, on TPC-DS (a standard warehouse benchmark), failed, and that result is kept beside the fix. Three more helpers follow it: questions in plain language, explanations that are checked against the rows, and data-quality hunches.
+**The first custom models are small, and they are rows too.** [The semantic layer savant](modules/savant/README.md) reads a warehouse and proposes its semantic layer as rows: roles, joins, totals, captions and folders. It only proposes. A person or a rule approves. The model is four logistic regressions and a word table, stored as about 2,900 rows of weights, and it trains in about five seconds on a CPU. On four example models whose answers were committed before any run, it found 11 of 13 joins with no false ones, where plain rules found 1. Its first blind test, on TPC-DS (a standard warehouse benchmark), failed, and that result is kept beside the fix.
 
 **An assistant works as a visible pipeline, and what it learns is saved where the next one can use it.** It writes down which sources it may use, numbers its steps, stops at a named step when a check fails, and says what was checked, guessed or still open. Rules, lessons and decisions are saved as rows beside the evidence, so a fresh assistant can pick up an unfamiliar task where the last one stopped.
 
-![Two sessions and one memory. Session 1 lists the sources it may use, numbers a five-step plan with a check on each step, passes steps 1 and 2, and stops at step 3: East Calder's eligibility unit is refused whole with its reasons and nothing admitted. It says what it checked, that it guessed nothing, and what is open. Three rows join the memory beside the rules already there: the refusal's receipt, decision D-PIPE-01 (East Calder dates are MM/DD/YYYY, as rule R-DATEFMT-EC declares; keep the raw value), and a proposed lesson. Session 1 ends. A fresh Session 2 reads the 6 rows and says: "I know East Calder's date format." It runs the same plan with the same checks; step 3 gates a new batch, ELIG-A-EC.r2, every step passes, and the lesson still waits for a person.](docs/images/ai-process-memory.gif)
+<p align="center"><img src="docs/images/ai-process-memory.gif" width="560" alt="Two sessions and one memory. Session 1 lists the sources it may use, numbers a five-step plan with a check on each step, passes steps 1 and 2, and stops at step 3: East Calder&#x27;s eligibility unit is refused whole with its reasons and nothing admitted. It says what it checked, that it guessed nothing, and what is open. Three rows join the memory beside the rules already there: the refusal&#x27;s receipt, decision D-PIPE-01 (East Calder dates are MM/DD/YYYY, as rule R-DATEFMT-EC declares; keep the raw value), and a proposed lesson. Session 1 ends. A fresh Session 2 reads the 6 rows and says: &quot;I know East Calder&#x27;s date format.&quot; It runs the same plan with the same checks; step 3 gates a new batch, ELIG-A-EC.r2, every step passes, and the lesson still waits for a person."> <img src="docs/images/i-know-kung-fu.gif" width="260" alt="Animated scene from The Matrix in which Neo says, “I know kung fu.”"></p>
 
 *The refusal, its reasons, D-PIPE-01 and the new batch come from one Stage A run of the reference kernel; the two sessions show how saved rows carry over.*
-
-![Animated scene from The Matrix in which Neo says, “I know kung fu.”](docs/images/i-know-kung-fu.gif)
 
 The rules are in [How an AI should work with DERPYBase](DERPYBASE-IN-BRIEF.md#how-an-ai-should-work-with-derpybase-spec-15-part-e). The [field notes](field-notes/README.md) describe what changed for the assistants that built this project.
 
@@ -186,6 +226,8 @@ Each mark traces back to its source rows, a blank counts only where an approved 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 
 <br clear="right">
+
+**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](testing/usability/what-went-wrong.md) says why our checks missed them and what changed: a probe that measures real tasks, a Tableau-shaped control page and a parity gate. [Proof](pages/proof.md) gathers the rest.
 
 ## Where this is going
 
@@ -264,6 +306,7 @@ With those checks in place, the pattern took six days at Thanksgiving, Studio re
 
 ```
 DERPYBASE-IN-BRIEF.md      the pattern on one page
+pages/                     the short pages behind the top menu, drawn from rows: core, offerings, proof, how we work
 AGENTS.md, llms.txt        how an AI assistant should use this repository
 STATUS.md                  what exists, what has run and who checked it
 PUBLISHED-FILES.sha256     the export manifest: every published file and its digest (reviewed at each release)

@@ -1,0 +1,24 @@
+{
+ "n": 13,
+ "title": "Not that one",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "panels": 1
+ },
+ "ops": {
+  "add": [],
+  "set": [],
+  "remove": [
+   {
+    "table": "panels",
+    "where": {
+     "panel": "routing"
+    }
+   }
+  ]
+ }
+}

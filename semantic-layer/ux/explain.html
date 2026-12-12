@@ -1627,7 +1627,7 @@ const BOARDS = window.BOARDS = {};
   function draw(st, ev){
     // a decision on the record releases every held value it covers, however it arrived (snapped, a fix, undo); not mid-replay
     if (ev && ev.type !== 'replay' && !(BOARDS.gate && BOARDS.gate.busy) && st.dec.length){
-      const go = st.held.filter(id => passes(id, st)); if (go.length){ st.held = st.held.filter(id => !go.includes(id)); st.store.push(...go); setTimeout(() => B.render(), 0); }
+      const go = st.held.filter(id => passes(id, st)); if (go.length){ st.held = st.held.filter(id => !go.includes(id)); st.store.push(...go); setTimeout(() => { if (B.state === st) B.render(); }, 0); }
     }
     const inStore = st.store.length, held = st.held.length, all = values.length;
     const fail = CHECKS.map(([c, l]) => [l, st.held.filter(id => !SnapKit.teethOf(spec, id, st).includes(c)).length]);

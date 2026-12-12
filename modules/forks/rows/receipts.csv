@@ -1,0 +1,5 @@
+kind,strength,verifiable,ref,meaning
+approval,2,no,"a signed token id (modules/approvals, verb fork-pick, target fork:<id>/<option>)","Signed with the person's own passkey on their phone, so only they can make it. Strong. Not verifiable here until modules/approvals (PR 107) lands and a verifier checks that the token is signed by this person's paired key for verb fork-pick and target fork:<id>/<option> matching the pick; flip verifiable to yes only with that verifier."
+github,1,no,"a review or comment URL","Posted under the person's GitHub login. Medium: our own sessions post under that login too, so it shows the account, not the hand."
+chat,1,no,"a project chat or thread message id","The person's own message in the project. Medium: readable by the team, not checkable from the repository."
+note,0,no,"where the team's notes record it","Written afterwards from notes, as for reconstructed decisions. Weak: fine for the report, never for an irreversible step."

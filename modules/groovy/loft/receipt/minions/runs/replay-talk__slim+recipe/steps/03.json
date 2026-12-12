@@ -1,0 +1,278 @@
+{
+ "n": 3,
+ "title": "The drums as one thing",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "inserts": 1,
+  "params": 2,
+  "routes": 17,
+  "strips": 2,
+  "tracks": 6
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "strips",
+    "row": {
+     "strip": "drums",
+     "name": "Drums",
+     "kind": "group",
+     "color": "#7a4a2a",
+     "order": "10",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "room",
+     "name": "Room",
+     "kind": "send",
+     "color": "#4a6a8a",
+     "order": "11",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "drums",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "room",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "kick",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "snare",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "clap",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "hat",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "ohat",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "shaker",
+     "to": "drums",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "drums",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.2"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "chords",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.3"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "lead",
+     "to": "room",
+     "kind": "send",
+     "amount": "0.3"
+    }
+   },
+   {
+    "table": "inserts",
+    "row": {
+     "strip": "room",
+     "slot": "1",
+     "unit": "reverb",
+     "on": "1"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#1",
+     "param": "seconds",
+     "value": "1.6"
+    }
+   },
+   {
+    "table": "params",
+    "row": {
+     "owner": "room#1",
+     "param": "mix",
+     "value": "1"
+    }
+   }
+  ],
+  "set": [
+   {
+    "table": "tracks",
+    "where": {
+     "track": "kick"
+    },
+    "to": {
+     "group": "drums"
+    }
+   },
+   {
+    "table": "tracks",
+    "where": {
+     "track": "snare"
+    },
+    "to": {
+     "group": "drums"
+    }
+   },
+   {
+    "table": "tracks",
+    "where": {
+     "track": "clap"
+    },
+    "to": {
+     "group": "drums"
+    }
+   },
+   {
+    "table": "tracks",
+    "where": {
+     "track": "hat"
+    },
+    "to": {
+     "group": "drums"
+    }
+   },
+   {
+    "table": "tracks",
+    "where": {
+     "track": "ohat"
+    },
+    "to": {
+     "group": "drums"
+    }
+   },
+   {
+    "table": "tracks",
+    "where": {
+     "track": "shaker"
+    },
+    "to": {
+     "group": "drums"
+    }
+   }
+  ],
+  "remove": [
+   {
+    "table": "routes",
+    "where": {
+     "from": "kick",
+     "to": "master"
+    }
+   },
+   {
+    "table": "routes",
+    "where": {
+     "from": "snare",
+     "to": "master"
+    }
+   },
+   {
+    "table": "routes",
+    "where": {
+     "from": "clap",
+     "to": "master"
+    }
+   },
+   {
+    "table": "routes",
+    "where": {
+     "from": "hat",
+     "to": "master"
+    }
+   },
+   {
+    "table": "routes",
+    "where": {
+     "from": "ohat",
+     "to": "master"
+    }
+   },
+   {
+    "table": "routes",
+    "where": {
+     "from": "shaker",
+     "to": "master"
+    }
+   }
+  ]
+ }
+}

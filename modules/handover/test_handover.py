@@ -54,7 +54,7 @@ def live_like_bus():
 
 
 MEMDIR_FILES = {
-    "MEMORY.md": "# Derpybase\n- Standing rule: don't let our human be a barrier.\n- [switchboard](switchboard.md): bus\n",
+    "MEMORY.md": "# Derpybase\n- Standing rule: use our human's brain for what needs it.\n- [switchboard](switchboard.md): bus\n",
     "switchboard.md": "---\nname: switchboard\ndescription: The bus and its rules\nmetadata:\n  type: project\n"
                       "  modified: 2026-12-04T03:48:36.944Z\n---\n\nBody about the bus.\n",
     "fix-cause.md": "---\nname: fix-cause\ndescription: Fix the cause, not the caveat\nmetadata:\n  type: feedback\n---\n"
@@ -225,7 +225,7 @@ class Kit(unittest.TestCase):
     def test_memory_carries_index_feedback_and_bus_memories(self):
         files = ho.build(self.memcsv, self.d, self.out)
         idx = files["memory/index.md"]
-        self.assertIn("don't let our human be a barrier", idx)
+        self.assertIn("use our human's brain for what needs it", idx)
         self.assertIn("mem:gemini/desk", idx)
         self.assertNotIn("mem:codex/allowance", idx)
         self.assertIn("fix-cause", files["PLAYBOOK.md"])
@@ -309,7 +309,7 @@ class Kit(unittest.TestCase):
         text = ho.essentials()
         self.assertLess(len(text.split()), 1500)          # cheap to keep in any model's context
         for need in ("Universal Data Curation System", "You might be wrong", "Nobody is trapped",
-                     "Explore forks", "barrier", "never the bottleneck", "gamer check", "compute row", "Local first",
+                     "Explore forks", "brain for what needs it", "never the bottleneck", "gamer check", "compute row", "Local first",
                      "the gate", "Honest numbers", "One note per subject".lower(), "10%"):
             self.assertIn(need.lower(), text.lower(), need)
         for home, _c, _p in ho.sb.HOMES:                  # the communities come from the switchboard's genesis

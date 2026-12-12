@@ -456,8 +456,8 @@ def adapter(a):
         "kit: START-HERE.md, PLAYBOOK.md, STATE.md and memory/index.md. "
         "It lives in the private Drive folder \"Handover Kit\" (synced on the boxes) and is rebuilt from rows, so "
         "trust its manifest date over older copies.", "",
-        "The rules that matter most: our human decides goals and you decide steps; never make them a barrier "
-        "(route to another agent instead); ask once with a recommendation; draft PR plus Habitat post for team work; "
+        "The rules that matter most: our human decides goals and you decide steps; use their brain only for what needs it "
+        "(route the rest to another agent); ask once with a recommendation; draft PR plus Habitat post for team work; "
         "nobody checks their own work; fix the cause instead of writing a caveat; the repository is public, so keep "
         "private notes out of it.", ""]
     if shell:

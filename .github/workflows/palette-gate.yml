@@ -1,0 +1,43 @@
+# Palette gate (modules/swatch): every shipped palette is listed in modules/swatch/palettes.csv,
+# verified against its live source file, and checked by Swatch Hartley for WCAG contrast and
+# colour-blind distinguishability (typical, protan, deutan, tritan). Known pre-gate findings live
+# in modules/swatch/baseline.csv as a ratchet: any new bad pair, low-contrast colour, or source
+# drift fails CI.
+name: palette-gate
+
+on:
+  pull_request:
+    paths:
+      - "modules/swatch/**"
+      - ".github/workflows/palette-gate.yml"
+      - "semantic-layer/ux/**"
+      - "semantic-layer/campaign/**"
+      - "modules/groovy/**"
+      - "modules/bi-plugin/core/**"
+      - "modules/switchboard/**"
+      - "modules/tasks/rows/**"
+  push:
+    branches: [master]
+    paths:
+      - "modules/swatch/**"
+      - ".github/workflows/palette-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  palette-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Palette gate (no new contrast or colour-blind failures, no source drift)
+        run: python modules/swatch/swatch.py gate
+      - name: Swatch unit tests
+        run: python -m unittest modules/swatch/test_swatch.py
+      - name: Deliberate breaks (mutations)
+        run: python modules/swatch/mutate.py

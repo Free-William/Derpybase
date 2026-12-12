@@ -1,0 +1,16 @@
+model,tier,support,schema,reasoning_effort,cold_s,set1_right,set1_not_json,set1_invented,set1_warm_s,set2_right,set2_not_json,set2_invented,set2_warm_s,explain_faithful,digest,wall_s
+savant,built-in,bare,False,none,0.0,29/40,0,0,0.01,17/24,0,0,0.01,30/30,not an Ollama endpo,
+savant,built-in,names,False,none,0.0,32/40,0,0,0.01,19/24,0,0,0.0,30/30,not an Ollama endpo,
+savant,built-in,meanings,False,none,0.0,33/40,0,0,0.01,21/24,0,0,0.0,30/30,not an Ollama endpo,
+savant,built-in,rich,False,none,0.0,33/40,0,0,0.01,21/24,0,0,0.01,30/30,not an Ollama endpo,
+savant,built-in,rich+savant,False,none,0.0,33/40,0,0,0.01,21/24,0,0,0.01,30/30,not an Ollama endpo,
+gemma3:4b,small,bare,False,none,7.2,3/40,0,6,1.08,5/24,0,2,1.08,19/30,68ceab7e468a31c988b,367
+gemma3:4b,small,names,False,none,1.1,4/40,0,3,1.1,4/24,0,2,1.08,19/30,68ceab7e468a31c988b,367
+gemma3:4b,small,meanings,False,none,1.1,4/40,0,3,1.15,4/24,0,3,1.14,19/30,68ceab7e468a31c988b,367
+gemma3:4b,small,rich,False,none,1.0,20/40,1,0,0.85,18/24,0,0,0.76,19/30,68ceab7e468a31c988b,367
+gemma3:4b,small,rich+savant,False,none,0.8,29/40,2,0,1.25,19/24,1,0,1.32,19/30,68ceab7e468a31c988b,367
+phi4-mini,small,bare,False,none,17.0,0/40,6,28,0.87,1/24,1,17,0.89,23/30,,643
+phi4-mini,small,names,False,none,1.0,1/40,5,29,0.89,1/24,5,13,0.8,23/30,,643
+phi4-mini,small,meanings,False,none,1.3,0/40,6,22,1.12,0/24,4,12,0.99,23/30,,643
+phi4-mini,small,rich,False,none,0.7,23/40,3,6,0.7,17/24,0,2,0.67,23/30,,643
+phi4-mini,small,rich+savant,False,none,0.8,23/40,13,1,1.31,11/24,11,0,1.19,23/30,,643

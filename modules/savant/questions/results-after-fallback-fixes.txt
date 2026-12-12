@@ -1,0 +1,5 @@
+# after stems/synonyms rows, descriptions as features, one word per slot (practice held-out, Heronwood seen)
+held rules 0.488 2328
+held model 0.904 2328
+heronwood rules 12 / 24
+heronwood model 16 / 24

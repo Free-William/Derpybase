@@ -88,7 +88,7 @@ class Licences(unittest.TestCase):
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
         for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard", "voices"})):
+                         ("connect.py", {"switchboard", "voices", "majordomo"})):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -798,7 +798,8 @@ class Link(unittest.TestCase):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         self.assertEqual({(r["agent"], r["box"]) for r in rows},
-                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy")})
+                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy"),
+                          ("antigravity", "derpy")})
         for r in rows:
             self.assertTrue(r["branch_prefix"].startswith("box/%s-%s/" % (r["agent"], r["box"])))
             self.assertTrue(r["why"].startswith("Will's yes"))
@@ -860,6 +861,47 @@ class Link(unittest.TestCase):
         cmd = self.c.schedule(self.d / "a", dry=True)
         if cmd:
             self.assertIn("link-tick", " ".join(cmd))
+
+class LocalAI(unittest.TestCase):
+    """derpy ai: the choices come from Studio's provider rows; derpy only looks at loopback, never a cloud address."""
+
+    def test_rows_are_studios(self):
+        ids = [r["id"] for r in derpy.ai_rows()]
+        self.assertEqual(ids[0], "rules")
+        self.assertIn("ollama", ids)
+        self.assertIn("savant", ids)
+
+    def test_probe_finds_a_running_server_and_only_on_loopback(self):
+        import http.server as hs
+
+        class H(hs.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps({"data": [{"id": "llama3.2"}, {"id": "nomic-embed-text:latest"}, {"id": "bge-m3:latest"}]}).encode()
+                self.send_response(200 if self.path == "/v1/models" else 404)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        srv = hs.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            port = srv.server_address[1]
+            # embedding models are left out: they can't plan a dashboard
+            self.assertEqual(derpy.ai_probe({"base_url": "http://127.0.0.1:%d/v1" % port}), ["llama3.2"])
+            self.assertIsNone(derpy.ai_probe({"base_url": "http://127.0.0.1:1/v1"}, timeout=0.3))
+            # a cloud address is never called, even if it would answer
+            self.assertIsNone(derpy.ai_probe({"base_url": "https://api.openai.com/v1"}))
+            self.assertIsNone(derpy.ai_probe({"base_url": ""}))
+        finally:
+            srv.shutdown()
+
+    def test_doctor_has_a_local_ai_line(self):
+        names = [c["name"] for c in derpy.doctor_checks()]
+        self.assertIn("Local AI", names)
+        # Home's status never probes: on Windows it outlasted derpy start's answer check (PR 174 CI, 12-12)
+        self.assertNotIn("Local AI", [c["name"] for c in derpy.doctor_checks(probe_ai=False)])
 
 
 class HomeServer(unittest.TestCase):

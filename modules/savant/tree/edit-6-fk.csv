@@ -1,0 +1,4 @@
+set,columns,at edited leaf,weights right,(a) tree overrides,(b) refit weights,refit agrees with edited tree at leaf
+held-out domains,2295,0,0.993,0.993,0.985,0.000
+tpcds (not used for the edit),11,3,0.909,0.818,0.909,0.667
+heronwood (the edit was made from it),46,12,0.696,0.804,0.739,0.583

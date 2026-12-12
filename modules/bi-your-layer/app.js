@@ -355,6 +355,114 @@
       (props.length ? `<div class="muted" style="font-size:12px;margin-top:6px">${props.length} proposal${props.length > 1 ? 's' : ''}: ${props.map(p => `<span class="og o-${ORIGIN[p.origin]}"></span> ${ANAME[p.attr] || p.attr}${taken(tool, p.id) ? ' ✓' : ''}`).join(' · ')}</div>` : '');
   }
 
+  // ------------------------------------------------------------------ 2 · theirs, then ours: the tool's layer becoming our semantic layer
+  // Left: the tool's own data pane, exactly as the team built it. Right: before you take anything, what a field carries
+  // there and in ours (become.csv); once our layer is taken, every field again, now with its meaning, its place, where it
+  // comes from, its values and a picture of them, beside a graph of the model. Each field's old name flies to its new self.
+  const BEC = D.become || [];
+  const oursIn = tool => S.st[tool].ap.some(r => ORIGIN[r.origin] === 'ours');
+  function pic(P) {
+    if (!P) return '<div class="pic"></div>';
+    if (P.bins) { const mx = Math.max(1, ...P.bins); return `<div class="pic" role="img" aria-label="distribution of values">${P.bins.map(b => `<i style="height:${Math.max(6, 100 * b / mx)}%"></i>`).join('')}</div>`; }
+    if (P.top && P.top.length) { const mx = P.top[0][1] || 1; return `<div class="pic tops" role="img" aria-label="most common values">${P.top.slice(0, 4).map(([v, n]) => `<i style="width:${Math.max(4, 100 * n / mx)}%" title="${esc(v)}: ${NF.format(n)}"></i>`).join('')}</div>`; }
+    return '<div class="pic"></div>';
+  }
+  function oursOrder(tool) {
+    // our layer's own order: folders as they read, then each field's place (Data Source Order) inside them
+    const xs = F[tool].filter(x => !hidden(tool, x));
+    const pos = x => { const p = val(tool, x.s, 'position').v; return p == null ? 1e6 + (x.order || 0) : +p; };
+    const fol = x => { const f = val(tool, x.s, 'folder').v; return f ? String(f).split(/[\\/]/).filter(Boolean).join(' › ') : (x.table || 'Calculations'); };
+    const by = new Map();
+    xs.slice().sort((a, b) => pos(a) - pos(b)).forEach(x => { const k = fol(x); if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+    return by;
+  }
+  function graphSVG(tool, anim) {
+    const {names, rels} = tablesOf(tool), facts = names.filter(n => /^fct_/.test(n)), dims = names.filter(n => !/^fct_/.test(n));
+    const Wd = 300, Hd = 132, pos = {};
+    facts.forEach((n, i) => { pos[n] = [Wd / 2 + (i - (facts.length - 1) / 2) * 120, Hd / 2]; });
+    dims.forEach((n, i) => { pos[n] = [46 + i * ((Wd - 92) / Math.max(1, dims.length - 1)), i % 2 ? Hd - 18 : 18]; });
+    const cnt = n => F[tool].filter(x => x.table === n).length;
+    let g = `<svg viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="Our model graph: ${names.length} tables, ${rels.length} joins">`;
+    rels.forEach(([a, b], i) => { if (!pos[a] || !pos[b]) return; const [x1, y1] = pos[a], [x2, y2] = pos[b];
+      g += `<path class="e${anim ? ' draw' : ''}" style="--d:${0.5 + i * 0.15}s" d="M${x1} ${y1} C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}"/>`; });
+    names.forEach((n, i) => { const [x, y] = pos[n], f = /^fct_/.test(n), w = f ? 100 : 86;
+      g += `<g class="${anim ? 'n' : ''}" style="--d:${0.2 + i * 0.1}s;transform-box:fill-box;transform-origin:center"><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="30" rx="7" fill="#232733" stroke="${f ? '#6b74ff' : '#4fa3ff'}" stroke-width="1.4"/>` +
+        `<text x="${x}" y="${y - 1}" text-anchor="middle" fill="#eceef4" font-size="11" font-weight="700">${esc(n)}</text><text x="${x}" y="${y + 10}" text-anchor="middle" fill="#9aa1b4" font-size="9">${cnt(n)} fields</text></g>`; });
+    return g + '</svg>';
+  }
+  function drawBecome() {
+    const tool = S.tool, st = cur(), ours = oursIn(tool), anim = !!S.becomeGo && !still(), TN = isT() ? 'Tableau' : 'Power BI';
+    S.becomeGo = false;
+    $('#become').classList.toggle('ours', ours);
+    $('#bc-title').textContent = ours ? `Now ours: the same ${isT() ? 'data source' : 'model'}, every name kept` : `${TN}'s semantic layer, as the team built it`;
+    $('#bc-sub').textContent = ours ? ' · with meanings, folders, where each field comes from, its values, a picture of them, and the model as a graph'
+      : ` · ${isT() ? 'numbered captions, flat folders sorted A to Z, database names, no descriptions' : 'warehouse names, no descriptions, a flat field list'}`;
+    const b = $('#go-ours'); b.textContent = ours ? 'Ours ✓' : 'Make it ours'; b.disabled = ours || !st.imported; b.classList.toggle('done', ours);
+    $('#bc-ltag').innerHTML = `<i style="background:var(${isT() ? '--tab' : '--pbi'})"></i>${TN} Desktop · Data pane · as the team has it`;
+    const pane = $('#bc-pane'); pane.className = 'dpane ' + (isT() ? 'tab' : 'pbi');
+    // the pane as the team has it: the same drawing as "As the team has it" below, with the fields that have problems marked
+    const saveSel = st.selTable, saveQ = $('#fsearch').value; st.selTable = null; $('#fsearch').value = '';
+    pane.innerHTML = paneHTML(tool, true); st.selTable = saveSel; $('#fsearch').value = saveQ;
+    const iss = isT() ? T.issues : PB.issues;
+    pane.querySelectorAll('.ff').forEach(el => { el.removeAttribute('tabindex'); const x = byS[tool][el.dataset.s]; const k = x && (isT() ? iss[x.name] : iss[x.s]); if (k && k.length) { el.classList.add('bad'); el.title = k.join(', ').replace(/_/g, ' '); } });
+    const R = $('#bc-right');
+    if (!ours) {
+      R.innerHTML = `<div class="bc-tag">What each field carries</div><table class="bc-cmp"><thead><tr><th></th><th>In ${TN}'s layer</th><th>In ours</th></tr></thead><tbody>` +
+        BEC.map(r => `<tr><td>${esc(r.label)}</td><td class="th">${esc(isT() ? r.tableau : r.powerbi)}</td><td class="ou">${esc(r.ours)}</td></tr>`).join('') + '</tbody></table>' +
+        `<div class="bc-cta">${st.imported ? `Press <b>Make it ours</b> to take what our semantic layer holds for these fields. Nothing is written until you save; Ctrl+Z takes it back.` : 'Import their file first (step 1).'}</div>`;
+      return;
+    }
+    const by = oursOrder(tool), n = [...by.values()].reduce((a, xs) => a + xs.length, 0);
+    const desc = F[tool].filter(x => !hidden(tool, x) && (val(tool, x.s, 'description').v || '').trim().length > 20).length;
+    const {names, rels} = tablesOf(tool), stats = isT() ? T.gather.profile_rows : null;
+    const fixed = issueList(tool).filter(i => i.fixed).length;
+    let i = 0;
+    R.innerHTML = `<div class="bc-tag"><i style="background:var(--o-ours)"></i>DERPYBase semantic layer · built from rows</div>` +
+      `<div class="bc-top"><div class="bc-graph">${graphSVG(tool, anim)}</div><div><div class="bc-carry">${BEC.map((r, k) => `<span class="chip${anim ? ' go' : ''}" style="--d:${0.15 + k * 0.08}s" title="${esc(r.ours)}">✓ ${esc(r.label)}</span>`).join('')}</div>` +
+      `<div class="bc-count"><span><b>${n}</b>fields</span><span><b>${desc}</b>described</span><span><b>${names.length}</b>tables</span><span><b>${rels.length}</b>joins</span>${stats ? `<span><b>${NF.format(stats)}</b>statistics</span>` : ''}<span><b>${fixed}</b>problems fixed</span></div></div></div>` +
+      `<div class="bc-fields" id="bc-fields">` + [...by.entries()].map(([k, xs]) => `<div class="bc-fg">${esc(k)}</div>` + xs.map(x => {
+        const was = isT() ? (x.team.caption || x.name) : x.name, now = label(tool, x), P = profileOf(tool, x) || null;
+        const d = (val(tool, x.s, 'description').v || '').split('\n')[0], ki = ((isT() ? iss[x.name] : iss[x.s]) || []).length;
+        const role = x.kind === 'c' ? (isT() ? 'calculation' : 'measure') : x.kind === 'm' ? 'measure' : 'dimension';
+        const src = x.table ? `${x.table}.${isT() ? (x.f.remote || x.name) : (x.f.source_column || x.name)}` : 'calculated';
+        const row = `<div class="br${anim ? ' go' : ''}" tabindex="0" data-s="${esc(x.s)}" style="--d:${Math.min(1.6, 0.35 + i * 0.07)}s">` +
+          `<div><div class="nm"><b>${esc(now)}</b>${was !== now ? `<s>${esc(was)}</s>` : ''}<span class="mt"><span class="chip">${esc(src)}</span><span class="chip">${role}</span>${ki ? `<span class="chip fx">✓ ${ki} fixed</span>` : ''}</span></div>` +
+          (d ? `<div class="ds">${esc(d)}</div>` : '') + `</div>` + pic(P) +
+          `<div class="st2">${P && P.rows ? `${NF.format(P.rows)} rows<br>${NF.format(P.distinct || 0)} distinct · ${NF.format(P.blank || 0)} blank` : 'no profile'}</div></div>`;
+        i++; return row;
+      }).join('')).join('') + '</div>';
+    $$('#bc-fields .br').forEach(el => {
+      const pick = () => { st.sel = el.dataset.s; drawCard(el.dataset.s); };
+      el.onmouseenter = () => drawCard(el.dataset.s); el.onclick = pick;
+      el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    });
+    if (anim) fly();
+  }
+  // each visible field's old name flies from the tool's pane to its row in ours, and lands as the new name
+  function fly() {
+    const fl = $('#bc-fields'); if (!fl || innerWidth <= 1100 || !Element.prototype.animate) return;
+    const box = fl.getBoundingClientRect(), lb = $('#bc-pane').getBoundingClientRect();
+    let k = 0;
+    $$('#bc-pane .ff').forEach(a => {
+      const ra = a.getBoundingClientRect(); if (ra.bottom > lb.bottom || ra.top < lb.top) return;
+      const b = fl.querySelector(`.br[data-s="${CSS.escape(a.dataset.s)}"] .nm b`); if (!b) return;
+      // a field whose row is further down the list flies into the list's bottom edge
+      const r0 = b.getBoundingClientRect(), rb = {left: r0.left, top: Math.min(Math.max(r0.top, box.top + 20), box.bottom - 22)};
+      const g = document.createElement('div'); g.className = 'bc-fly'; g.textContent = a.firstChild ? a.firstChild.textContent : a.textContent;
+      g.style.left = (ra.left + 22) + 'px'; g.style.top = ra.top + 'px'; document.body.appendChild(g);
+      const dx = rb.left - ra.left - 22, dy = rb.top - ra.top, d = 120 + k++ * 45;
+      g.animate([{transform: 'translate(0,0)', opacity: 0, background: '#f3f3f3', color: '#333'}, {opacity: 1, offset: 0.12},
+        {transform: `translate(${dx}px,${dy}px)`, opacity: 1, background: 'rgba(79,163,255,.35)', color: '#fff', offset: 0.85}, {transform: `translate(${dx}px,${dy}px)`, opacity: 0}],
+      {duration: 1100, delay: d, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'both'}).onfinish = () => g.parentNode && g.parentNode.removeChild(g);
+    });
+  }
+  $('#go-ours').onclick = function () {
+    const xs = groups().g.find(x => x[0] === 'ours')[2].filter(p => !taken(S.tool, p.id) && !cur().ap.some(r => r.subject === p.subject && r.attr === p.attr && r.origin === 'person'));
+    if (!xs.length) return;
+    S.becomeGo = true; push(xs.map(asRow)); xp(this, '+' + xs.length); blip(880, 120);
+    toast(`Took ${xs.length} from ${ONAME.ours}: every ${isT() ? 'Tableau' : 'Power BI'} name kept · Ctrl+Z takes it back`);
+  };
+
   // ------------------------------------------------------------------ 3 · enrich: take, leave, write
   function push(rows, why) {
     const st = cur();
@@ -371,7 +479,7 @@
     after();
   }
   function drop(pred, why) { const st = cur(); if (!st.ap.some(pred)) { toast('Nothing to change'); return; } st.undo.push(st.ap.slice()); st.redo = []; st.ap = st.ap.filter(r => !pred(r)); if (why) toast(why); after(); }
-  function after() { cur().savedKinds = new Set(); refusals(S.tool); $('#undo').disabled = !cur().undo.length; $('#redo').disabled = !cur().redo.length; drawMeters(); drawMap(); drawPanes(); drawList(); drawSlots(); if (cur().sel) drawCard(cur().sel); drawSave(); rail(); }
+  function after() { cur().savedKinds = new Set(); refusals(S.tool); $('#undo').disabled = !cur().undo.length; $('#redo').disabled = !cur().redo.length; drawMeters(); drawMap(); drawPanes(); drawBecome(); drawList(); drawSlots(); if (cur().sel) drawCard(cur().sel); drawSave(); rail(); }
   $('#undo').onclick = () => { const st = cur(); if (!st.undo.length) return; st.redo.push(st.ap); st.ap = st.undo.pop(); toast('Undone'); after(); };
   $('#redo').onclick = () => { const st = cur(); if (!st.redo.length) return; st.undo.push(st.ap); st.ap = st.redo.pop(); toast('Redone'); after(); };
   $('#clear').onclick = () => drop(() => true, 'Cleared: back to the team\'s layer as it was (Ctrl+Z brings it back)');
@@ -734,7 +842,7 @@
       : 'Each visual is a native Power BI visual on a Dashboard page of the saved report, laid out the way you see it here.';
     $('#s5p').textContent = isT() ? 'Two files: a workbook to open, and the team\'s own data source to publish back.' : 'Two projects: one to open with the demo rows inside, and the team\'s own model, edited in place.';
     ['s2', 's3', 's4', 's5'].forEach(id => { document.getElementById(id).style.opacity = st.imported ? '' : '.45'; document.getElementById(id).inert = !st.imported; });
-    drawMeters(); drawMap(); drawPanes(); drawList(); pickEdit(st.sel); drawLays(); drawTiles(); drawSlots(); drawSave(); rail();
+    drawMeters(); drawMap(); drawPanes(); drawBecome(); drawList(); pickEdit(st.sel); drawLays(); drawTiles(); drawSlots(); drawSave(); rail();
     $('#undo').disabled = !st.undo.length; $('#redo').disabled = !st.redo.length;
   }
   document.addEventListener('keydown', e => {

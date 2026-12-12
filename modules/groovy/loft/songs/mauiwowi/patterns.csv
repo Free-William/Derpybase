@@ -1,0 +1,54 @@
+pattern,name,steps,color
+keys_1,Keys 1,32,#b8401f
+keys_2,Keys 2,32,#b8401f
+keys_3,Keys 3,32,#b8401f
+keys_4,Keys 4,32,#b8401f
+keys_5,Keys 5,32,#b8401f
+keys_6,Keys 6,32,#b8401f
+keys_7,Keys 7,32,#b8401f
+keys_8,Keys 8,32,#b8401f
+keys_9,Keys 9,32,#b8401f
+keys_10,Keys 10,32,#b8401f
+keys_11,Keys 11,32,#b8401f
+bass_1,Bass 1,32,#9a5a00
+bass_2,Bass 2,32,#9a5a00
+bass_3,Bass 3,32,#9a5a00
+bass_4,Bass 4,32,#9a5a00
+bass_5,Bass 5,32,#9a5a00
+bass_6,Bass 6,32,#9a5a00
+guitar_1,guitar 1,32,#7d6a00
+guitar_2,guitar 2,32,#7d6a00
+guitar_3,guitar 3,32,#7d6a00
+guitar_4,guitar 4,32,#7d6a00
+keys_2_1,Keys #2 1,32,#2e7a3c
+keys_2_2,Keys #2 2,32,#2e7a3c
+keys_2_3,Keys #2 3,32,#2e7a3c
+keys_2_4,Keys #2 4,32,#2e7a3c
+hat_1,Hat 1,32,#1f7a70
+hat_2,Hat 2,32,#1f7a70
+wood_1,Wood 1,32,#2a6f9e
+snare_1,Snare 1,32,#4b3fd1
+kick_1,Kick 1,32,#5b45c9
+kick_2,Kick 2,32,#5b45c9
+crash_1,Crash 1,32,#93378a
+lead_1,Lead 1,32,#bd2f63
+lead_2,Lead 2,32,#bd2f63
+lead_3,Lead 3,32,#bd2f63
+lead_4,Lead 4,32,#bd2f63
+lead_5,Lead 5,32,#bd2f63
+lead_6,Lead 6,32,#bd2f63
+lead_7,Lead 7,32,#bd2f63
+lead_8,Lead 8,32,#bd2f63
+lead_9,Lead 9,32,#bd2f63
+lead_10,Lead 10,32,#bd2f63
+ride_1,Ride 1,32,#8a6d1f
+snare_2_1,Snare #2 1,32,#5a6b2a
+snare_2_2,Snare #2 2,32,#5a6b2a
+snare_2_3,Snare #2 3,32,#5a6b2a
+snare_2_4,Snare #2 4,32,#5a6b2a
+kick_2_1,Kick #2 1,32,#b8401f
+kick_2_2,Kick #2 2,32,#b8401f
+kick_2_3,Kick #2 3,32,#b8401f
+wood_2_1,Wood #2 1,32,#9a5a00
+wood_2_2,Wood #2 2,32,#9a5a00
+wood_2_3,Wood #2 3,32,#9a5a00

@@ -1,0 +1,19 @@
+/* Arrange the dashboard (dash/arrange.js): the grip, a lifted tile, the slide, the settle pulse, and focused marks.
+   Less motion (body.feel-calm or the system setting): no lift, no pulse; the transforms the script sets are skipped. */
+.tile .tb .dmv-grip{cursor:grab;font-size:13px;line-height:1;padding:1px 5px;color:var(--muted,#5b5b66);letter-spacing:-1px}
+.tile .tb .dmv-grip:hover{color:var(--ink,#1c1c21);border-color:var(--accent,#3b5bdb)}
+.tile .tb .dmv-grip[aria-pressed="true"]{background:var(--accent,#3b5bdb);color:#fff;border-color:var(--accent,#3b5bdb);cursor:grabbing}
+.tile > h5.dmv-handle{cursor:grab;user-select:none;-webkit-user-select:none}
+body.dmv-dragging, body.dmv-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.tile.dmv-lift{z-index:20;box-shadow:0 14px 34px rgba(20,20,40,.22),0 2px 6px rgba(20,20,40,.12);opacity:.97;will-change:transform}
+.tile.dmv-lift *{pointer-events:none}
+.tile.dmv-carry{outline:2px dashed var(--accent,#3b5bdb);outline-offset:3px;box-shadow:0 10px 26px rgba(20,20,40,.16)}
+.tile.dmv-settle{animation:dmv-settle var(--dmv-settle,260ms) cubic-bezier(.2,.8,.2,1)}
+@keyframes dmv-settle{0%{box-shadow:0 0 0 0 rgba(59,91,219,.45)}60%{box-shadow:0 0 0 7px rgba(59,91,219,.12)}100%{box-shadow:0 0 0 0 rgba(59,91,219,0)}}
+/* a focused mark: the chart's own ring (.dv-focus) plus a focus ring a keyboard user can always see */
+#tiles svg [data-dmv]:focus{outline:none}
+#tiles svg [data-dmv]:focus-visible{stroke:var(--ink,#1c1c21)!important;stroke-width:2.4!important;opacity:1!important}
+#tiles td[data-dmv]:focus-visible{outline:2px solid var(--accent,#3b5bdb);outline-offset:-2px}
+body.feel-calm .tile.dmv-lift{box-shadow:0 0 0 2px var(--accent,#3b5bdb)}
+body.feel-calm .tile.dmv-settle{animation:none}
+@media (prefers-reduced-motion: reduce){ .tile.dmv-settle{animation:none} .tile.dmv-lift{box-shadow:0 0 0 2px var(--accent,#3b5bdb)} }

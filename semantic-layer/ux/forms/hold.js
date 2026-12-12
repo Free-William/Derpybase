@@ -80,7 +80,7 @@ document.addEventListener('dragover', e => { const c = on() && lockedAt(e.target
 document.addEventListener('dragleave', e => { const c = e.target.closest && e.target.closest('.fm-lockover'); c && c.classList.remove('fm-lockover'); }, true);
 document.addEventListener('drop', e => { const c = on() && lockedAt(e.target); if (c){ e.preventDefault(); e.stopImmediatePropagation(); c.classList.remove('fm-lockover'); refuse(c, 'dropping onto it'); } }, true);
 // a menu item that would change a locked container is marked, and refused when pressed
-const CHANGES = /^(Take off|Move earlier|Move later|Remove from the dashboard|Swap the two|Drill (down|up) to)/;
+const CHANGES = /^(Take off|Move earlier|Move later|Move to the (top|end)|Remove from the dashboard|Swap the two|Drill (down|up) to)/;
 const menuEl = () => document.getElementById('ctxmenu');
 let menuFor = null;
 document.addEventListener('contextmenu', e => { menuFor = on() ? lockedAt(e.target) : null; }, true);

@@ -13,7 +13,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } }
   await p.goto(url); await p.waitForTimeout(1500);
   ok(await p.evaluate(() => document.getElementById('watchbox').hidden), 'no watches: the tracker is hidden');
   // right-click the first bar of the first tile (a PMPM bar)
-  const mark = p.locator('#tiles .tile[data-ti] [data-cfk][role=graphics-symbol]').first();
+  const mark = p.locator('#tiles .tile[data-ti] svg [data-cfk][data-dv]').first();
   const lab = await mark.getAttribute('aria-label');
   await mark.click({button: 'right'}); await p.waitForTimeout(300);
   const items = await p.$$eval('#ctxmenu [role=menuitem]', e => e.map(x => x.textContent.trim()));

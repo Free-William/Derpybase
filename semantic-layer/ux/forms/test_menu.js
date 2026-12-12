@@ -114,6 +114,12 @@ let pass = 0, total = 0; const check = (name, ok, got) => { total++; if (ok) pas
   check('palette: the same choices as the list', JSON.stringify(await labels(p)) === JSON.stringify(want));
   check('palette: the box to type in has focus and a name', await p.evaluate(() => document.activeElement.classList.contains('fmq') && !!document.activeElement.getAttribute('aria-label')));
   check('palette: it opens at the pointer (within 60 px) and whole on the page', await p.evaluate(() => { const r = document.getElementById('ctxmenu').getBoundingClientRect(), a = FORMS.menu.at(); return a.x >= r.left - 60 && a.x <= r.right + 60 && a.y >= r.top - 60 && a.y <= r.bottom + 60 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
+  { const r = await p.evaluate(async () => { const m = document.getElementById('ctxmenu'), pane = document.querySelector('.pane.center'), t = document.querySelector('#tree .obj[data-id]'), b = t.getBoundingClientRect();
+      document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})); m.hidden = true;
+      t.dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true, button: 2, clientX: b.left + 12, clientY: b.top + 8})); const opened = !m.hidden;
+      pane.dispatchEvent(new Event('scroll')); const kept = !m.hidden; await new Promise(r => setTimeout(r, 320)); pane.dispatchEvent(new Event('scroll')); return {opened, kept, closedLater: m.hidden}; });
+    check('a scroll that arrives as the menu opens (the page settling under the press) does not close it; a scroll after that does', r.opened && r.kept && r.closedLater, r);
+    await field(p, 2); }
   await p.keyboard.type('renam'); await p.waitForTimeout(120);
   const vis = () => p.evaluate(() => [...document.querySelectorAll('#ctxmenu button[data-mi]')].filter(x => !x.hidden).map(x => x.textContent.trim()));
   check('palette: typing narrows to the matching choices', (await vis()).length >= 1 && (await vis()).every(t => /renam/i.test(t)), await vis());

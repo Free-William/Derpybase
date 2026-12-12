@@ -12,7 +12,7 @@ TAKES=(
   "hover-links|record.js hover-links|pasta|1440x900|900 10 128|semantic-motion-hover-links"
   "tooltips|record.js tooltips|learner|1440x900|900 10 128|semantic-motion-tooltips"
   "studio-snap|record_snap.js|learner|1440x900|900 12 128|studio-snap"
-  "studio-links|record_links.js|ledger|1440x900|900 12 128|studio-links"
+  "studio-links|record_links.js|tinkerer|1440x900|900 12 128|studio-links"
   "studio-pull|record_pull.js|nightowl||900 12 128|studio-pull"
   "flows|record_flows.js|playful||960 12 160|flows"
   "studio-adapt|record_adapt.js|studio||960 10 128|studio-adapt"

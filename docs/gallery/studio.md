@@ -126,9 +126,9 @@ Read more: [PR 58](https://github.com/Free-William/Derpybase/pull/58) · added 2
 
 ## Parameters and hierarchy stacks
 
-<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Ledger work style, one of Studio's twelve interfaces.">
+<img src="../images/studio-links.gif" width="720" alt="A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Tinkerer work style, one of Studio's twelve interfaces.">
 
-**A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Ledger work style, one of Studio's twelve interfaces.**
+**A filter's baked-in value pops out into a Payer pick parameter that drives the filter and a calculation, then Calendar year and Month stack into a drill hierarchy. Taken in the Tinkerer work style, one of Studio's twelve interfaces.**
 
 A parameter is a value you pick once, wired into every piece that uses it: change it and the filter, the calculation and every pinned sheet follow. Hierarchy stacks drill by stacking dimension pieces from the declared roll-ups, and each level keeps its own sockets, so you can see reach narrow as you drill.
 
@@ -324,7 +324,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 Across all 18 months the 21 providers form one network through 79 shared-patient pairs, but no single month links more than 10 of them: every month splits into 8 to 11 groups. Brush the bars, or use the keyboard, to set the window. BEAST-Claude built it on the Windows box, and a second session recounted its numbers (evidence batch 12-hybrids-518).
 
-Built with: Studio's Hybrids tab, in the Storyteller work style: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Learner work style: pieces, or a typed sentence.
 
 Read more: [PR 94](https://github.com/Free-William/Derpybase/pull/94) · added 2026-12-05
 
@@ -396,7 +396,7 @@ Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2
 
 The stray code 'f32.a ' is one $76 chain with a blank description, for a patient already under F32.A. Merged, F32.A goes from $6,439 to $6,515 with the same 15 patients, and the web goes from 33 nodes to 32.
 
-Built with: Studio's Hybrids tab, in the Pasta bar work style: pieces, or a typed sentence.
+Built with: Studio's Hybrids tab, in the Playful work style: pieces, or a typed sentence.
 
 Read more: [PR 63](https://github.com/Free-William/Derpybase/pull/63) · added 2026-12-05
 

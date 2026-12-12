@@ -1672,7 +1672,7 @@
     900
    ]
   ],
-  "query": "style=storyteller&adaptlevel=off"
+  "query": "style=learner&adaptlevel=off"
  },
  "bramble-hub-fragility": {
   "page": "semantic-layer/ux/studio.html#hybrids",
@@ -2008,7 +2008,7 @@
     900
    ]
   ],
-  "query": "style=pasta&adaptlevel=off"
+  "query": "style=playful&adaptlevel=off"
  },
  "opus-bars-open": {
   "page": "semantic-layer/ux/studio.html#hybrids",

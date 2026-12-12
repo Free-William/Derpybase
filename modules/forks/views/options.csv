@@ -35,3 +35,6 @@ glass-strength,subtle-74,Panels 74% opaque over a pale colour field,tried,data,,
 glass-strength,strong-60,"Panels 60% opaque over a strong colour field, tree rows clear",built,chosen,,,branch:claude/adaptive-all-the-way,,2026-12-12T05:48:42Z,claude/adaptive-all-the-way
 interface-forms-next-arms,scent-trace,"Codex arm: viz tricks on the chrome (usage scent, flow-line traces)",named,,,,drive:1hcMj5tLCJb24KK4q8xqJs-kSlURMK72G,,2026-12-12T05:48:42Z,claude/adaptive-all-the-way
 interface-forms-next-arms,fields-not-a-list,Antigravity arm: the field list as a bubble map / inventory grid,named,,,,drive:1hcMj5tLCJb24KK4q8xqJs-kSlURMK72G,,2026-12-12T05:48:42Z,claude/adaptive-all-the-way
+aim-learning,grow-not-move,Grow the likely target's hot area and ring; never move it; copies only via the strip,built,chosen,,,branch:claude/adaptive-aim,,2026-12-12T06:20:10Z,claude/adaptive-aim
+aim-learning,move-homes,Move the control itself to where the person usually ends up,sketched,data,,,doc:Findlater 2009 (adaptive layouts that move cost more),,2026-12-12T06:20:10Z,claude/adaptive-aim
+aim-learning,cursor-snap,Snap the pointer toward the predicted target (sticky/bubble cursor),named,saved,"controller or touch users want assisted aim, as console games do",,,,2026-12-12T06:20:10Z,claude/adaptive-aim

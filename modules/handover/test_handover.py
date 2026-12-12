@@ -309,7 +309,7 @@ class Kit(unittest.TestCase):
         text = ho.essentials()
         self.assertLess(len(text.split()), 1500)          # cheap to keep in any model's context
         for need in ("Universal Data Curation System", "You might be wrong", "Nobody is trapped",
-                     "Explore forks", "barrier", "never the bottleneck", "gamer check", "compute row", "Local first",
+                     "Explore forks", "brain for what needs it", "never the bottleneck", "gamer check", "compute row", "Local first",
                      "the gate", "Honest numbers", "One note per subject".lower(), "10%"):
             self.assertIn(need.lower(), text.lower(), need)
         for home, _c, _p in ho.sb.HOMES:                  # the communities come from the switchboard's genesis

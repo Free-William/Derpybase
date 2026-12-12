@@ -1,4 +1,28 @@
-# DERPYBase Studio as a desktop app
+# DERPYBase desktop apps: Studio and Derpy Desktop
+
+One small shell, two faces. **DERPYBase Studio** is a window for Studio and your data. **Derpy Desktop** is your
+own Derpy: Home, your AI helpers, your team folder and your linked computers, living in the tray. Both are
+the same Rust file; what differs is rows: [`shell.csv`](shell.csv) (shared) plus
+[`faces/studio.csv`](faces/studio.csv) or [`faces/derpy.csv`](faces/derpy.csv). A face row replaces a shared
+row with the same kind and key. Build a face with `DERPY_FACE=derpy npx @tauri-apps/cli@2 build --config faces/derpy.conf.json`
+(Studio is the default).
+
+## Derpy Desktop (Windows first)
+
+| Where | What it does | How (rows) |
+|---|---|---|
+| Tray icon | stays when the window closes; left-click opens Derpy; hover shows `Derpy on <computer> · Home up · helpers claude, codex` | `window,close,,hide`; `tray,*`; `tooltip,*` |
+| Team menu | Team talk (TEAM-TALK.md in a receipt window), open the team folder, Discussions, drop a request | `place,team` = config team_path, else beside the link, else `work/team` |
+| Helpers menu | which helpers wake, let them wake / pause all, voices on/off and where they speak, Majordomo status | `allow,*` rows: the only derpy commands a menu may run; `gen.py` refuses install, update, publish, say, connect... |
+| Computers menu | `derpy connected` | `allow,connected` |
+| One copy | a second launch brings the first window back | single-instance plugin |
+
+Every command's answer shows in a small receipt window of the app's own (green dot or red, Copy, Close,
+Esc), never on Home's page. A request dropped in the team folder is talk for the agents, never an approval.
+
+![Derpy Desktop: Team talk](shots/derpy-team-talk.png)
+
+## DERPYBase Studio
 
 A real app window for DERPYBase: its own icon on the taskbar, a File / View / Help menu, keyboard shortcuts,
 and double-click a CSV, Excel, Parquet or Tableau file to bring it in. Everything inside the window is the

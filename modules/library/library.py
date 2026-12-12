@@ -18,6 +18,8 @@ Fetched files go to .cache/ next to this file (git-ignored): the library points,
 import csv, hashlib, io, json, os, re, sys, urllib.request, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'semantic-layer', 'ux', 'pagekit'))
+import pagekit  # noqa: E402  (one filler: each marker exactly once, safe inside <script>)
 ROWS = os.path.join(HERE, 'rows')
 CACHE = os.path.join(HERE, '.cache')
 OUT = os.path.join(HERE, 'out')
@@ -354,9 +356,8 @@ def build(lib):
             'kinds': lib.t['key_kinds'], 'licences': lib.t['licences'], 'settings': {r['key']: r['value'] for r in lib.t['settings']}, 'detected': detect(lib, sp), 'receipts': [s['receipt'] for s in st.values()]}
     tpl = open(os.path.join(HERE, 'page.src.html'), encoding='utf-8').read()
     js = open(os.path.join(HERE, 'tree.js'), encoding='utf-8').read()
-    page = tpl.replace('/*DATA*/', 'window.LIB=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';') \
-              .replace('/*TREEJS*/', js.replace('</script', '<\\/script')) \
-              .replace('/*TREECSS*/', open(os.path.join(HERE, 'tree.css'), encoding='utf-8').read())
+    page = pagekit.fill(tpl, {'/*DATA*/': 'window.LIB=' + pagekit.js(data, ensure_ascii=False, separators=(',', ':')) + ';',
+                              '/*TREEJS*/': pagekit.script(js), '/*TREECSS*/': pagekit.read(os.path.join(HERE, 'tree.css'))}, 'page.src.html')
     # the same rows for Studio's library workspace (semantic-layer/ux/embed.py reads it)
     open(os.path.join(HERE, 'lib.json'), 'w', encoding='utf-8').write(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     open(os.path.join(HERE, 'page.html'), 'w', encoding='utf-8').write(page)

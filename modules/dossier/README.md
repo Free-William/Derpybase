@@ -19,7 +19,7 @@ It's built the way the [apps made of rows](../../apps/rowapp/README.md) are: the
 | **Your timeline** | Education, jobs, projects and interests on one line of years, from the dates the facts were true. |
 | **Build your own** | The top tier. Describe an idea by what it's made of (stages, dates, amounts, links, sources that disagree, suggestions, history). The blueprint shows the closest things already built on DERPYBase, and one command writes a small working app of your own with exactly those parts. |
 
-![A resume written for one posting](../../docs/images/dossier-resume.png)
+![A resume written for one posting](../../docs/images/dossier-resume.gif)
 
 ## Run it
 

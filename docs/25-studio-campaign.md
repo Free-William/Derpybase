@@ -35,7 +35,7 @@ Tamsin Reed, a gnome Evoker with the Sage background, is about to reach wizard l
 6. **Propose runs the gate.** Six checks run visibly; the proposal lands on the GM's desk and her sheet shows the level-4 rows as *proposed*.
 7. **The GM approves.** The sheet gains dated level-4 rows beside the level-3 ones. HP, spell DC and attack are recomputed; nothing is overwritten.
 
-![Level up: the heat grid and the feat cards](images/campaign-level-up.png)
+![Level up: the heat grid and the feat cards](images/campaign-level-up.gif)
 
 ## 3. The store: two halves, one semantic layer
 
@@ -55,8 +55,6 @@ Tamsin Reed, a gnome Evoker with the Sage background, is about to reach wizard l
 
 "No recorded problem it answers" is shown as exactly that, never as a verdict on the option. Options with nothing to say sit in a collapsed group, still pickable.
 
-![Spell cards and an SRD field page](images/campaign-spell-cards.png)
-
 ## 5. The refusals
 
 | Refusal | Where it acts | Witness |
@@ -67,7 +65,7 @@ Tamsin Reed, a gnome Evoker with the Sage background, is about to reach wizard l
 | Ineligible options stay visible with the SRD reason. | eligibility | Grappler: "needs Strength or Dexterity 13+ (Str 8, Dex 12)". Magic Initiate (Wizard): already taken from the Sage background, repeatable only with a different list. Fighting-style feats and Epic Boons fail their prerequisites. |
 | A level-up is a proposal; the sheet changes only when the GM approves, and old values stay as history. | gate, desk, sheet | See section 6. |
 
-![The GM lens: the same tile, with the rank changes the player can't see](images/campaign-gm-lens.png)
+![The GM lens: the same tile, with the rank changes the player can't see](images/campaign-gm-lens.gif)
 
 ## 6. The write path: the gate
 
@@ -84,7 +82,7 @@ The first failure stops the run (pilot rule). In the page, **Try it anyway** on 
 
 The page keeps its store in the browser, so its gate is a mirror of `campaign.gate()`. [`kernel_bridge.py`](../semantic-layer/campaign/kernel_bridge.py) runs the same level-up on the reference kernel: the level-3 sheet is admitted through `derpybase_mini`'s gate with dictionary terms; each level-4 change becomes a `semantic_layer.propose()` row and the sheet stays at level 3; `accept_proposal()` admits the new values and the kernel archives the old ones (C6). A malformed value ("four" for an integer level) is refused by the kernel's type check.
 
-![Proposed level-4 rows on the sheet](images/campaign-gate-proposed.png)
+![Proposed level-4 rows on the sheet](images/campaign-gate-proposed.gif)
 
 ## 7. What was tested, and what wasn't
 

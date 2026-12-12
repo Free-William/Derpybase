@@ -43,7 +43,7 @@ Replay steps through the kernel's own receipts in the order the loads were learn
 
 The runout triangle below shows each service month filling in as later loads arrive. The page checks itself against the kernel's two-clock question at all three cutoffs. A report from back then stays as it was sent, and what changed afterwards sits beside it.
 
-![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](images/pipeline-two-clocks.png)
+![Studio's store page: what the store believed at each report cutoff, with known, later and immature months drawn differently, a runout triangle of service months by load, and a check that the page matches the kernel at all three cutoffs](images/pipeline-two-clocks.gif)
 
 **3. Every hop is a row you can read.** One source row followed end to end:
 
@@ -169,7 +169,7 @@ Campaign Studio applies the same pattern to an invented tabletop campaign, The S
 
 - **Rules:** rules text comes from SRD 5.2.1 rows, credited.
 
-![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](images/campaign-gm-lens.png)
+![Studio's campaign level-up page under the GM lens: spellbook picks ranked by new coverage and by the past sessions where each would have helped, AI suggestions marked, a See Invisibility detail with its SRD 5.2.1 rules text and credit, and filters such as canon only](images/campaign-gm-lens.gif)
 
 *Rules text in the campaign example: this work includes material from the System Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode. The campaign, characters and links are invented. The code is in [`semantic-layer/campaign/`](../semantic-layer/campaign/README.md).*
 

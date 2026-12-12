@@ -1,0 +1,18 @@
+character,stat,value,source,house
+odalys,heritage,"Stairwell family: three generations raised under the third-floor leak",heritage,yes
+odalys,background,"Academic: meteorology apprentice, dismissed for forecasting indoors",background,no
+odalys,action:tinker,2,playbook,no
+odalys,action:study,1,playbook,no
+odalys,action:study,1,background,no
+odalys,action:survey,1,heritage,no
+odalys,action:sway,1,free,no
+odalys,action:finesse,1,free,no
+odalys,special_ability,"Cutaway: when you show a working drawing of your invention, take +1 effect on Study or Sway about it",playbook,yes
+odalys,vice,"Obligation: a dry pair of socks every week for Mr. Calloway",vice,no
+odalys,vice_purveyor,calloway,vice,no
+odalys,friend,ida,playbook,no
+odalys,rival,tobias,playbook,no
+odalys,stress_max,9,rules,no
+odalys,trauma_max,4,rules,no
+odalys,removes,"Wet paperwork on Desk 7",premise,no
+odalys,introduces,"Everyone wants their desk moved into the patch, and the Archive below gets the rain",premise,no

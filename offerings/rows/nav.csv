@@ -1,0 +1,9 @@
+order,id,label,file,offering_id,max_prose_words,tagline
+1,home,Home,README.md,,700,"Tight Core, five modular offerings, curated clips, and honest receipts."
+2,core,Core,core.md,core,420,"One tall table, the gate, the base semantic contract, and universal zero-dep viz."
+3,studio,Studio,studio.md,studio,420,"Visual semantic workbench, adaptive authoring, and Tableau / Power BI compatibility."
+4,ai-improvement,AI Improvement,ai-improvement.md,ai-improvement,420,"Workflow, memory, blind verification, handoff, and small models for any repo or chat."
+5,portable,Portable,portable.md,portable,420,"Modular Derpy Home, Desktop shell, sandboxed VMs, and static online pages."
+6,connect,Connect,connect.md,connect,420,"Warehouses, dbt, Apache Ossie, pipelines, external datasets, and doc importers."
+7,playground,Playground,playground.md,playground,420,"Starters, pure-rows apps, Groovy, tabletop worlds, and companions on one store."
+8,receipts,Receipts,receipts.md,,450,"Container-only vs real-tool status, mutation catch rates, kept mistakes, and decision forks."

@@ -530,3 +530,23 @@ at,by,item,attr,value
 2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/move-homes,verdict,data
 2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,verdict,saved
 2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,revisit_if,"controller or touch users want assisted aim, as console games do"
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg,ask,"How should DERPYBase organize its tight Core, five modular offerings (Studio, AI Improvement, Portable, Connect, Playground), Venn overlap, and web-bar README shape?"
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg,where,Process/BOUNTIES.md#B02
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg,where,Discussions/2026-12-12-reorg-blind-sketch-ask-claude.md
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg,area,reorg
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg,stakes,reversible
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg,status,open
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,label,"Tight Core (kernel + universal viz-core) + 5 offerings via One Home, Many Bundles rows, 10 gates, and 8-page web-bar README"
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,depth,built
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,evidence,branch:fork/reorg/antigravity-derpy
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,evidence,branch:box/antigravity-derpy/b02-reorg-fork
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,evidence,offerings/README.md
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,evidence,Discussions/2026-12-12-reorg-b02-antigravity-derpy.md
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,result,"10/10 gates clean over 63 components (31/31 modules, 22/22 top-level dirs) and 37 bundle edges; 0 ambiguous owners; 16/16 unit tests (0 warnings) and 18/18 mutants caught."
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-derpy,minutes,35
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-facets,label,Pure capability facets (no primary offering homes; each doorway is a saved tag query)
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-facets,depth,tried
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-facets,evidence,offerings/forks/facets_comparison.py
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-facets,result,"Measured on 52 user-facing components: 29/52 (55.8%) span 2-4 doorways, leaving 29 ambiguous owners and 1.71x doorway card bloat (89 vs 52 primary cards). Better as a secondary search lens on top of bundles.csv than as a replacement for primary homes."
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-facets,minutes,10
+2026-12-12T16:19:22Z,antigravity/derpy,fork:reorg/antigravity-facets,verdict,data

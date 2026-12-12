@@ -1,0 +1,11 @@
+id,kind,severity,limit,says,why
+O1,module_coverage,error,,"Every folder under modules/ must be assigned a primary_offering in components.csv.","No module may disappear into an uncategorized blind spot."
+O2,top_level_coverage,error,,"Every tracked top-level folder and every apps/* folder must be covered by components.csv.","Proves the Core + Offerings + Workshop map accounts for 100% of the repository."
+O3,paths_exist,error,,"Every shipped component's current_path must exist on disk.","Keeps catalog rows tied to real files instead of aspirational dead links."
+O4,core_two_part_gate,error,,"Every primary_offering=core component must have empty needs and kind in core|content.","Enforces Will's tight Core rule: zero external dependencies, universal substrate only."
+O5,viz_bi_split,error,,"viz-core must live in core (universal-kit, no needs) and every Tableau/Power BI component must live in studio.","Enforces Will's boundary: basic visualization is universal; Tableau/Power BI compatibility stays in Studio."
+O6,one_home_many_bundles,error,,"Valid primary_offering and bundles.csv references: no self-bundle, no workshop bundled into user offerings, no core depending on an offering, non-empty why.","Solves Venn-diagram overlap without duplicating module homes or breaking Core inward arrows."
+O7,manifest_alignment,error,,"For every modules/<id>/ component with module.csv, kind must match and adapters must declare needs.","Keeps the offerings catalog synchronized with core-line module manifests."
+O8,nav_and_links,error,,"Every page in nav.csv must exist, start with the exact top-bar nav strip (active bolded), and have zero broken relative links.","Ensures the top-bar menu works as a real multi-page web experience."
+O9,prose_budget,error,,"Authored prose in each page must stay within nav.csv max_prose_words.","Keeps offering pages short (~1 screen) so visitors explore without scrolling walls of text."
+O10,generated_fresh,error,,"Generated nav/table blocks and views/venn-matrix.md must match catalog.py build.","Prevents hand-edited drift between CSV rows and rendered READMEs."

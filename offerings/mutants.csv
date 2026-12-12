@@ -1,0 +1,19 @@
+file,old,new,why
+catalog.py,"if None in row or any(v is None for v in row.values()):",if False:,malformed CSV rows ignored
+catalog.py,"if os.path.isdir(os.path.join(mdir, name)) and name not in covered_mods:",if False:,O1 module coverage disabled
+catalog.py,"if os.path.isdir(full) and name not in skip_top and name not in covered_top:",if False:,O2 top-level coverage disabled
+catalog.py,"if os.path.isdir(os.path.join(adir, name)) and name not in covered_apps:",if False:,O2 apps coverage disabled
+catalog.py,"if not os.path.exists(os.path.join(root, p)):",if False:,O3 path existence check disabled
+catalog.py,"if split_tokens(c[""needs""]):",if False:,O4 core external needs allowed
+catalog.py,"if c[""kind""] not in (""core"", ""content""):",if False:,O4 core non-core kind allowed
+catalog.py,"if not vc or vc[""primary_offering""] != ""core"" or vc[""layer""] != ""universal-kit"" or split_tokens(vc[""needs""]):",if False:,O5 viz-core placement check disabled
+catalog.py,"if c[""primary_offering""] != ""studio"":",if False:,O5 BI in studio check disabled
+catalog.py,"if oid == c[""primary_offering""]:",if False:,O6 self-bundle allowed
+catalog.py,"if not (b[""why""] or """").strip():",if False:,O6 empty bundle reason allowed
+catalog.py,"if c[""primary_offering""] == ""workshop"" and oid != ""workshop"":",if False:,O6 workshop bundled into user offering
+catalog.py,"if oid == ""core"":",if False:,O6 core allowed to bundle offering
+catalog.py,"if c[""kind""] == ""adapter"" and not split_tokens(c[""needs""]):",if False:,O7 adapter without needs allowed
+catalog.py,"if mid in manifests and manifests[mid].get(""kind"") != c[""kind""]:",if False:,O7 manifest kind mismatch ignored
+catalog.py,"if not os.path.exists(resolved):",if False:,O8 broken relative link ignored
+catalog.py,"if words > budget:",if False:,O9 prose word budget disabled
+catalog.py,"if not os.path.isfile(vpath) or read_text(vpath) != expected_venn:",if False:,O10 stale venn-matrix ignored

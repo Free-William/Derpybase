@@ -62,3 +62,4 @@ field-notes/,field-notes,content,,
 cast/,cast,content,,
 .github/,ci,workshop,,
 site/,site,content,,The launch site for GitHub Pages (draft PR 58)
+offerings/,offerings,pack,,"Core + offerings catalog rows, validator, and offering READMEs (blind fork B02)"

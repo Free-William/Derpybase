@@ -1,0 +1,16 @@
+diagram,node,line,slot
+map,studio,0,0
+map,roundtrip,0,1
+map,adapt,0,2
+map,dataio,0,4
+map,dbt,0,5
+map,engine,1,1
+map,spec,1,2
+map,kernel,1,3
+map,rowapp,1,4
+map,switch,2,0
+map,forks,2,1
+map,savant,2,2
+map,install,2,3
+map,apps,2,4
+map,groovy,2,5

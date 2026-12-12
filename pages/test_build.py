@@ -98,5 +98,34 @@ class KnownBad(unittest.TestCase):
             build.replace_block('no markers here', 'menu', 'x')
 
 
+class Diagrams(unittest.TestCase):
+    """The approach diagrams and the clickable map, drawn from pages/diagrams/rows."""
+
+    def test_rows_are_clean_and_every_picture_is_described(self):
+        files, bad = build.diagrams.render(build.ROOT)
+        self.assertEqual(bad, [])
+        for path, svg in files.items():
+            self.assertIn('<desc id="d">', svg, path)
+            self.assertIn('prefers-reduced-motion', svg, path)
+            self.assertIn('prefers-color-scheme: dark', svg, path)
+
+    def test_map_boxes_link_to_real_parts(self):
+        files, _ = build.diagrams.render(build.ROOT)
+        svg = files['pages/diagrams/map.svg']
+        self.assertGreaterEqual(svg.count('<a href="https://github.com/Free-William/Derpybase/'), 15)
+        _, html = build.diagrams.tiles(build.ROOT)
+        hrefs = [h for h in html.split('href="')[1:]]
+        self.assertGreaterEqual(len(hrefs), 15)
+        for h in hrefs:
+            self.assertTrue(os.path.exists(os.path.join(build.ROOT, h.split('"')[0])), h.split('"')[0])
+
+    def test_a_bad_row_is_named(self):
+        rows = build.diagrams.load(build.ROOT)
+        rows['edges'].append({'diagram': 'map', 'from': 'kernel', 'to': 'nowhere', 'label': '', 'step': '1', 'route': 'sideways'})
+        bad = build.diagrams.problems(rows)
+        self.assertTrue(any('unknown node nowhere' in b for b in bad))
+        self.assertTrue(any('unknown route sideways' in b for b in bad))
+
+
 if __name__ == '__main__':
     unittest.main()

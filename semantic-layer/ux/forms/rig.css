@@ -1,0 +1,185 @@
+/* Rig (forms/rig.js): the pieces a work style grows around the chart. Each sits in its own place: the outline on the
+   right, the drawer along the bottom (a third row of the page), the hand of cards over the chart's foot, the action bar
+   where its row says, the codex over the chart, noodles over everything but never taking a press. */
+.rg-outline[hidden],.rg-drawer[hidden],.rg-hand[hidden],.rg-hotbar[hidden],.rg-codex[hidden]{display:none!important}
+.rg-r{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;font:700 10px/1 var(--sans);color:#fff;background:#6b6b74;font-style:normal;margin-right:6px;flex:none}
+.rg-r-measure{background:#267a4d}.rg-r-dimension{background:#3d6cb3}.rg-r-attribute{background:#56739e}.rg-r-filter{background:#9a6b2f}
+.rg-none{color:var(--muted);font-size:12px}
+.rg-hl{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+
+/* ---------- outline: a column on the right of what is in play */
+body.rig-right .main{margin-right:var(--fm-rig-rw,200px)}
+.rg-outline{position:fixed;right:0;top:var(--rg-top,52px);bottom:var(--rg-dh,0px);width:var(--fm-rig-rw,200px);z-index:40;overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:10px 10px 20px;box-sizing:border-box}
+.rg-outline h4{margin:2px 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink2)}
+.rg-og{margin:0 0 12px}
+.rg-og h5{display:flex;align-items:center;margin:0 0 5px;font-size:11.5px;color:var(--ink2);font-weight:650}
+.rg-og h5 b{margin-left:auto;font-size:11px;background:var(--accent-soft);color:var(--accent);border-radius:9px;padding:0 6px}
+.rg-oi{display:flex;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:4px 6px;margin:0 0 4px;font-size:12px;color:var(--ink);cursor:pointer;transition:transform .12s,border-color .12s}
+.rg-oi:hover,.rg-oi:focus-visible{border-color:var(--accent);transform:translateX(-2px)}
+.rg-viz{display:inline-block;font-size:12px;border:1px dashed var(--line);border-radius:7px;padding:3px 8px}
+.rg-lock{display:block;font-size:11.5px;color:var(--ink2);margin:2px 0}
+
+/* ---------- drawer: a third row of the page */
+body.rig-drawer .app{grid-template-rows:auto minmax(0,1fr) auto}
+.rg-drawer{border-top:1px solid var(--line);background:var(--panel);z-index:45;position:relative;box-shadow:0 -6px 18px rgba(0,0,0,.06)}
+.rg-dbar{display:flex;align-items:center;gap:4px;padding:4px 8px;min-height:var(--fm-rig-dh,34px);box-sizing:border-box}
+.rg-dt{border:1px solid transparent;background:none;border-radius:7px 7px 0 0;padding:4px 10px;font-size:12px;color:var(--ink2);cursor:pointer}
+.rg-dt b{font-size:10.5px;background:var(--line2);border-radius:8px;padding:0 5px;margin-left:3px;color:var(--ink2)}
+.rg-dt.on{border-color:var(--line);border-bottom-color:var(--panel);background:var(--panel);color:var(--ink);font-weight:600}
+.rg-dt:hover{color:var(--ink)}
+.rg-dnow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted);padding-left:10px}
+.rg-dx{border:1px solid var(--line);background:var(--bg);border-radius:7px;width:30px;height:24px;cursor:pointer;color:var(--ink2)}
+.rg-dlist{max-height:170px;overflow:auto;padding:4px 10px 10px;display:flex;flex-direction:column;gap:3px}
+.rg-drawer[data-open="2"] .rg-dlist{max-height:46vh}
+.rg-dl{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line2);background:var(--bg);border-radius:7px;padding:4px 8px;font-size:12px;color:var(--ink)}
+button.rg-dl{cursor:pointer}button.rg-dl:hover{border-color:var(--accent)}
+.rg-dl.now{border-color:var(--accent);background:var(--accent-soft)}
+.rg-dl em{margin-left:auto;font-style:normal;font-size:11px;color:var(--accent)}
+.rg-dn{flex:none;min-width:22px;text-align:center;font:600 11px/1 var(--mono);color:var(--muted)}
+
+/* ---------- hand: next steps dealt as cards, sunk at the foot of the chart until reached for */
+.rg-hand{position:fixed;left:50%;bottom:calc(var(--rg-dh,0px) - 96px);transform:translateX(-50%);z-index:60;display:flex;align-items:flex-end;gap:0;padding:0 20px;pointer-events:none}
+body.rig-right .rg-hand{margin-left:calc(var(--fm-rig-rw,200px) * -.5)}
+.rg-hand .rg-hl{position:absolute;left:50%;top:-16px;transform:translateX(-50%);white-space:nowrap;background:var(--panel);border-radius:9px;padding:1px 8px;border:1px solid var(--line);pointer-events:none}
+.rg-card{pointer-events:auto;width:168px;height:150px;margin:0 -10px;display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:9px 11px;box-shadow:0 8px 22px rgba(0,0,0,.16);cursor:pointer;transform:rotate(calc(var(--i)*6deg)) translateY(calc(var(--a)*7px));transform-origin:50% 120%;transition:transform .18s cubic-bezier(.2,.8,.2,1.2),box-shadow .18s;font-size:12px;overflow:hidden}
+.rg-card:hover,.rg-card:focus-visible{transform:rotate(0) translateY(-92px) scale(1.04);z-index:2;box-shadow:0 18px 40px rgba(0,0,0,.24);border-color:var(--accent)}
+.rg-card b{font-size:14px;line-height:1.2}
+.rg-ck{display:flex;align-items:center;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+.rg-ck em{margin-left:auto;font-style:normal;color:var(--accent);text-transform:none;letter-spacing:0}
+.rg-cm{color:var(--ink2);font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rg-mini{margin-top:auto;min-height:14px}.rg-mini svg{max-width:100%}
+.rg-card.rg-cv{background:linear-gradient(160deg,var(--accent-soft),var(--panel))}
+.rg-card.played{transform:translateY(-260px) rotate(-8deg) scale(.7);opacity:0;transition:transform .24s ease-in,opacity .24s}
+#buildpane{transition:padding .2s}
+body.rig-hand.on-build #buildpane{padding-bottom:90px}
+body.rig-hotbar.on-build #buildpane{padding-bottom:90px}
+
+/* ---------- hotbar: numbered slots */
+.rg-hotbar{position:fixed;z-index:55;display:flex;gap:5px;align-items:center;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:12px;padding:5px 7px;box-shadow:0 8px 24px rgba(0,0,0,.14);backdrop-filter:blur(6px)}
+.rg-hotbar[data-place="bottom"]{left:calc(var(--dockcol,310px) + 18px);bottom:calc(var(--rg-dh,0px) + 10px)}
+.rg-hotbar[data-place="top"]{left:50%;transform:translateX(-50%);top:calc(var(--rg-top,52px) + 6px)}
+.rg-hotbar[data-place="left"]{flex-direction:column;left:calc(var(--dockcol,310px) + 6px);top:calc(var(--rg-top,52px) + 120px);padding:7px 5px}
+.rg-hotbar[data-place="left"] .rg-hl{writing-mode:vertical-rl;transform:rotate(180deg)}
+body.rig-hotbar.on-build .rg-hotbar[data-place="left"]~* #buildpane,body.rig-hotbar[data-rig="workshop"].on-build #buildpane{padding-left:76px}
+body.rig-hotbar[data-rig="bonkers"].on-build #buildpane{padding-top:62px}
+.rg-slot{position:relative;width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;padding:0;transition:transform .1s,border-color .12s,background .12s}
+.rg-slot .rg-si{font-size:18px;line-height:1}
+.rg-slot .rg-sl{position:absolute;bottom:2px;left:0;right:0;font-size:8.5px;text-align:center;color:var(--ink2);white-space:nowrap;overflow:hidden}
+.rg-slot kbd{position:absolute;top:1px;left:3px;font:700 9px/1 var(--mono);color:var(--muted);background:none;border:0}
+.rg-slot:hover,.rg-slot:focus-visible{border-color:var(--accent);transform:translateY(-2px)}
+.rg-slot:active{transform:translateY(1px) scale(.96)}
+.rg-slot.on{background:var(--accent-soft);border-color:var(--accent)}
+.rg-slot[aria-disabled="true"]{opacity:.45;cursor:default}
+
+/* ---------- codex: the field list's second step, over the chart */
+.rg-codexbtn{margin-top:2px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 9px;font-size:12px;font-weight:600;cursor:pointer;text-align:left}
+.rg-codexbtn:hover{background:var(--accent);color:#fff}
+.rg-codex{position:absolute;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:14px 18px 40px;animation:rg-in .18s ease-out}
+@keyframes rg-in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.rg-ch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;position:sticky;top:-14px;background:var(--bg);padding:8px 0;z-index:2}
+.rg-ch h3{margin:0;font-size:18px}
+.rg-ch input{border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:var(--panel);color:var(--ink);width:200px}
+.rg-ctabs{display:flex;gap:4px;flex-wrap:wrap}
+.rg-ctabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:16px;padding:3px 10px;font-size:12px;cursor:pointer}
+.rg-ctabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rg-ctabs b{font-size:10.5px;opacity:.75}
+.rg-cx{margin-left:auto;border:1px solid var(--line);background:var(--panel);border-radius:8px;width:30px;height:28px;font-size:16px;cursor:pointer;color:var(--ink)}
+.rg-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.rg-cc{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;min-height:150px;transition:transform .14s,box-shadow .14s,border-color .14s}
+.rg-cc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12);border-color:var(--accent)}
+.rg-cc.used{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.rg-cc.unbuilt{opacity:.7}
+.rg-cc b{font-size:14px}
+.rg-cb{display:flex;gap:6px;margin-top:4px}
+.rg-cb button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:3px 8px;font-size:11.5px;cursor:pointer}
+.rg-cb button:first-child:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.rg-cb button:disabled{opacity:.5;cursor:default}
+
+/* ---------- workbench: the drop zones as crafting slots */
+body.rig-bench #buildpane .shelves{gap:34px;position:relative;padding:14px 16px;border-radius:14px;background:repeating-linear-gradient(92deg,#a7774a 0 22px,#9b6c41 22px 24px,#ad7e50 24px 52px);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 0 rgba(0,0,0,.18),0 8px 20px rgba(60,30,0,.2)}
+body.rig-bench #buildpane .shelf{position:relative;background:color-mix(in srgb,var(--panel) 88%,#d9b98f);border:2px dashed #6f4a26;border-radius:10px;min-height:86px;box-shadow:inset 0 3px 8px rgba(60,30,0,.2)}
+body.rig-bench #buildpane .shelf:not(:last-child)::after{content:"+";position:absolute;left:50%;bottom:-31px;transform:translateX(-50%);font:800 22px/1 var(--sans);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+body.rig-bench #buildpane .shelves>*:not(.shelf){background:var(--panel);border-radius:8px}
+body.rig-bench #buildpane .shelf h4{display:inline-block;background:#5a3a1c;color:#f3dfc2;border-radius:5px;padding:2px 7px}
+body.rig-bench #buildpane .shelf.drop{border-style:solid;border-color:#ffcf5a;box-shadow:0 0 0 3px rgba(255,207,90,.5),inset 0 3px 8px rgba(60,30,0,.2)}
+body.rig-bench #vizbar{position:relative}
+body.rig-bench #vizbar::before{content:"⚒ makes";display:block;font:700 11px/1 var(--sans);letter-spacing:.8px;text-transform:uppercase;color:#7a5530;margin:-2px 0 6px}
+
+/* ---------- wiring over the page: angel hair (pasta) or rainbow rivers (bonkers) */
+#rg-wires{position:fixed;inset:0;z-index:58;pointer-events:none;overflow:visible}
+#rg-wires .rg-hair{fill:none;stroke:#f1d48a;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 1px 0 rgba(120,80,10,.45))}
+#rg-wires .rg-twirl{fill:#f1d48a;stroke:#c99a3c;stroke-width:1}
+#rg-wires .rg-river{fill:none;stroke:url(#rg-rain);stroke-width:13;stroke-linecap:round;opacity:.55}
+#rg-wires .rg-glint{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:2 26;opacity:.9;animation:rg-flow 1s linear infinite}
+#rg-wires .rg-spark{font-size:14px;fill:#fff;stroke:#ff4dc4;stroke-width:.6;animation:rg-twinkle 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes rg-flow{to{stroke-dashoffset:-28}}
+@keyframes rg-twinkle{50%{opacity:.25;transform:scale(.6) rotate(45deg)}}
+body.rig-wires[data-rgwire="rivers"] #buildpane .shelf,body.rig-wires[data-rgwire="rivers"] .rg-outline{border:3px solid;border-image:linear-gradient(90deg,#ff4d4d,#ffa53a,#ffe14d,#4dd97a,#4db8ff,#8a6cff,#ff4dc4) 1}
+body[data-rig="bonkers"] .rg-card,body[data-rig="bonkers"] .rg-hotbar{border:3px solid;border-image:linear-gradient(120deg,#ff4d4d,#ffa53a,#ffe14d,#4dd97a,#4db8ff,#8a6cff,#ff4dc4) 1;border-radius:0}
+body[data-rig="bonkers"] .chip{border-radius:999px}
+body[data-rig="bonkers"] .rg-card:hover{transform:rotate(-4deg) translateY(-96px) scale(1.08)}
+/* googly eyes on chips */
+.rg-eyes{display:inline-flex;gap:1px;margin-left:2px;flex:none}
+.rg-eyes i{width:13px;height:13px;border-radius:50%;background:#fff;border:1.5px solid #222;display:grid;place-items:center;box-shadow:0 1px 1px rgba(0,0,0,.25)}
+.rg-eyes b{width:6px;height:6px;border-radius:50%;background:#111;transition:transform .08s linear}
+/* flat pasta bars */
+#vizbox rect.rg-sheet{filter:drop-shadow(0 1px 0 rgba(110,70,20,.35))}
+body[data-rig="pasta"] .rg-outline{font-family:Georgia,serif;background:linear-gradient(90deg,#fff 0 6px,transparent 6px),repeating-linear-gradient(45deg,#fbf3e4 0 10px,#f6ead3 10px 20px);color:#3b2a14;border-left:4px solid #b5302a}
+body[data-rig="pasta"] .rg-outline h4{color:#b5302a;font-size:15px;letter-spacing:2px;text-align:center;border-bottom:1px solid #d9c39a;padding-bottom:6px}
+body[data-rig="pasta"] .rg-og h5{color:#3b2a14;font-style:italic;justify-content:center}
+body[data-rig="pasta"] .rg-og h5 b{display:none}
+body[data-rig="pasta"] .rg-oi{background:transparent;border:0;border-bottom:1px dotted #c9ab78;border-radius:0;color:#3b2a14;font-family:Georgia,serif}
+body[data-rig="pasta"] .rg-viz{color:#3b2a14;border-color:#c9ab78}
+body[data-rig="pasta"] .rg-drawer{background:repeating-linear-gradient(90deg,#fff 0 18px,#f3d9d6 18px 36px);border-top:3px solid #b5302a}
+body[data-rig="pasta"] .rg-dt{color:#3b2a14}
+body[data-rig="pasta"] .rg-dnow{color:#6b4a2a;font-family:Georgia,serif;font-style:italic}
+
+/* ---------- per-rig touches: the same pieces in each room's own dress */
+body[data-rig="storybook"] .rg-outline{background:repeating-linear-gradient(transparent 0 23px,color-mix(in srgb,var(--line) 70%,transparent) 23px 24px),var(--panel);font-family:Georgia,"Iowan Old Style",serif}
+body[data-rig="storybook"] .rg-og h5{font-family:Georgia,serif;font-style:italic;font-size:13px;position:relative;padding-left:14px}
+body[data-rig="storybook"] .rg-og h5::before{content:"";position:absolute;left:0;top:-2px;width:8px;height:20px;background:var(--accent);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+body[data-rig="storybook"] .rg-card{font-family:Georgia,serif;background:linear-gradient(#fffdf6,#f6efdc);color:#2b2418;border-color:#d8c9a3}
+body[data-rig="storybook"] .rg-card .rg-cm{color:#5a4b30}
+body[data-rig="storybook"] .rg-cc{font-family:Georgia,serif}
+body[data-rig="pilot"] .rg-outline{background:#0e1512;color:#bfe9cf;border-left:2px solid #2d4a3a;font-family:var(--mono)}
+body[data-rig="pilot"] .rg-outline h4,body[data-rig="pilot"] .rg-og h5{color:#7fd9a3}
+body[data-rig="pilot"] .rg-og h5 b{background:#1d3a2b;color:#9ff0bf;min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #2d6a4a,0 0 10px rgba(100,255,160,.25)}
+body[data-rig="pilot"] .rg-oi{background:#13201a;border-color:#2d4a3a;color:#d6f5e2;font-family:var(--mono)}
+body[data-rig="pilot"] .rg-viz{color:#bfe9cf;border-color:#2d6a4a}
+body[data-rig="pilot"] .rg-drawer{font-family:var(--mono)}
+body[data-rig="pilot"] .rg-slot{border-radius:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+body[data-rig="fieldguide"] .rg-outline{background:#f3ecd9;color:#3b3220;font-family:Georgia,serif;border-left:3px double #b9a777}
+body[data-rig="fieldguide"] .rg-outline h4,body[data-rig="fieldguide"] .rg-og h5{color:#3b3220}
+body[data-rig="fieldguide"] .rg-og h5 b{background:#d4c49a;color:#3b3220}
+body[data-rig="fieldguide"] .rg-viz{color:#3b3220;border-color:#b9a777}
+body[data-rig="fieldguide"] .rg-oi{background:#fbf6e8;border-color:#d4c49a;color:#3b3220}
+body[data-rig="fieldguide"] .rg-cc{background:#fbf6e8;border-color:#d4c49a;color:#3b3220;font-family:Georgia,serif;box-shadow:2px 3px 0 #d4c49a}
+body[data-rig="fieldguide"] .rg-cc .rg-cm{color:#5d5134}
+body[data-rig="fieldguide"] .rg-cc b{font-style:italic}
+body[data-rig="fieldguide"] .rg-codex{background:#efe6cf}
+body[data-rig="fieldguide"] .rg-ch{background:#efe6cf}
+body[data-rig="workshop"] .rg-hotbar{background:#5a3a1c;border-color:#3d2610}
+body[data-rig="workshop"] .rg-hotbar .rg-hl{color:#f3dfc2}
+body[data-rig="workshop"] .rg-slot{background:#7a5530;border-color:#3d2610;color:#fff;border-radius:50%}
+body[data-rig="workshop"] .rg-slot .rg-sl,body[data-rig="workshop"] .rg-slot kbd{color:#f3dfc2}
+body[data-rig="bonkers"] .rg-outline{font-family:"Comic Sans MS","Chalkboard SE",var(--sans)}
+body[data-rig="bonkers"] .rg-hotbar .rg-slot{animation:rg-bob 2.4s ease-in-out infinite;animation-delay:calc(var(--n,0)*-.3s)}
+@keyframes rg-bob{50%{transform:translateY(-3px) rotate(-3deg)}}
+body[data-rig="bonkers"] .rg-card{font-family:"Comic Sans MS","Chalkboard SE",var(--sans)}
+
+@media (prefers-reduced-motion:reduce){
+  .rg-card,.rg-oi,.rg-slot,.rg-cc,.rg-codex{transition:none!important;animation:none!important}
+  .rg-card{transform:none}.rg-card:hover,.rg-card:focus-visible{transform:translateY(-64px)}
+  #rg-wires *{animation:none!important}.rg-hotbar .rg-slot{animation:none!important}
+}
+@media (forced-colors:active){.rg-card,.rg-slot,.rg-cc,.rg-oi{border:1px solid CanvasText}#rg-wires{display:none}}
+/* the Tools tab and bar stand just left of the outline, so neither covers the other */
+body.rig-right.on-build #adtab{right:var(--fm-rig-rw,200px)}
+body.rig-right.on-build #adbar{right:var(--fm-rig-rw,200px);bottom:var(--rg-dh,0px)}
+body.rig-right:not(.on-build) .main{margin-right:0}
+body:not(.on-build) .rg-outline{display:none}
+/* the pasta room's own page colours are the Trattoria theme (feel/looks.csv) */
+body[data-rig="pasta"] .shelf{border-radius:16px}
+body[data-rig="pasta"] .chip{background:#fbefd2;border-color:#e3c98f}
+/* while the drawer is open the hand of cards steps away, so neither covers the other */
+body.rig-dopen .rg-hand{display:none}

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-12T23:18Z from commit `195acc6` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T23:28Z from commit `a484756` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
-2b7073905b45ba1cd9dc6d4c8448b62be3aaccb62e871f94f33e6385d023f1f2  README.md
+454f8e48d2ef44adf0c32c419848ae357e7667223609a266756b3ece4c6b1542  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -236,7 +236,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 - **[Groovy](modules/groovy/loft/README.md):** a full music studio (arrangement, mixer with buses and routing, sampler instruments, effects) where the song, the wiring, every dial and every panel are rows, so undo, redo and replaying the whole session from empty come from the data.
 - **The team itself:** its process, decisions, forks and status are rows, and this page's menu and map are drawn from rows too.
 
-**How the parts tie together: a tiny core, and five offerings built on it.** Every offering plans with the semantic engine, loads through the kernel's gate, or is made of rows on the row-app engine. Each box below opens its part. [Open the animated map](https://free-william.github.io/Derpybase/map.html), where the boxes link too, or see [every part and where it sits](pages/core.md#the-module-map).
+**How the parts tie together: a tiny core, and five offerings built on it.** Every offering plans with the semantic engine, loads through the kernel's gate, or is made of rows on the row-app engine. Each box below opens its part. [See the whole map animated](pages/diagrams/map.svg) or see [every part and where it sits](pages/core.md#the-module-map).
 
 <!-- map:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->

@@ -25,3 +25,7 @@ jobs:
         run: python tools/core-line/check.py
       - name: The gate's own tests
         run: python -W ignore tools/core-line/test_check.py
+      - name: Every module is placed on a page, and the menu, parts tables and map are fresh (pages/rows)
+        run: python pages/build.py --check
+      - name: The pages' own tests
+        run: python -W ignore pages/test_build.py

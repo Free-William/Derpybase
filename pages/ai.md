@@ -1,0 +1,29 @@
+<!-- menu:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+| [Home](../README.md) | [Core](core.md) | [Studio](studio.md) | **AI improvement** | [Portable](portable.md) | [Connect](connect.md) | [Playground](playground.md) | [Proof](proof.md) | [How we work](team.md) | [Start](start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+<!-- menu:end -->
+
+# AI improvement
+
+**Models were never the bottleneck. Process is.** This offering is the process: how an assistant plans, checks and stops; how what it learns is saved as rows the next one can use; and how a team of models hands work to each other without a person in the middle of every step.
+
+**Each piece is its own module.** Someone with one AI in one chat can take just the portable workflow. A team can add the playbook, decision forks and the switchboard. Nothing here needs Studio or BI.
+
+<!-- parts:start -->
+<!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
+| Part | What it does | Also in |
+|---|---|---|
+| [The portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) | The same habits in any chat, with no software at all | [Portable](portable.md) |
+| [Handover](../modules/handover/README.md) | The playbook as rows, one-page DERPY.md, and a kit any agent can pick up | [Portable](portable.md) |
+| [Decision forks](../modules/forks/README.md) | The options weighed before picking one: how far each was tried and which are saved |  |
+| [Switchboard](../modules/switchboard/README.md) | Team comms, work, Selves and communities as rows, merged across boxes by signed batches | [Portable](portable.md) |
+| [Coordination as rows](../docs/21-coordination-on-derpybase.md) | Claims, desks and numbers checked before they are used |  |
+| [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder |  |
+| [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included |  |
+| [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions |  |
+| [Green Derpy](../modules/green/README.md) | Compute, energy, carbon and water as rows, and a ledger anyone can check | [Portable](portable.md) |
+| [Almanac](../modules/almanac/) | A companion: dated predictions with odds, scored when they resolve | [Playground](playground.md) |
+<!-- parts:end -->
+
+**Try it:** paste [the portable workflow](../docs/07-use-the-ai-workflow-anywhere.md) into any chat, or read [DERPY.md](../modules/handover/DERPY.md), the one page every team agent starts from.

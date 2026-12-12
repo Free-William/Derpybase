@@ -1,0 +1,21 @@
+case,subject,text,expect,what
+b01,column:fct_member_month.member_id,"member_id is a foreign key (86% confidence): its values all appear in another table's key and its name points at that table. It should be hidden, since the fact table only carries a copy of the key.",pass,retelling
+b02,column:fct_member_month.member_id,"This looks like a foreign key, roughly 0.9 confidence.",fail,rounded number not in rows
+b03,column:fct_member_month.member_id,"member_id is a key that links to dim_member, so hide it and show the Member caption instead.",fail,dim_member is not in this subject's rows
+b04,column:fct_member_month.member_id,"Show it as ""Member"" in the Members folder.",pass,retelling
+b05,column:fct_member_month.member_id,"It's a measure; hide it.",fail,wrong role word
+b06,column:fct_member_month.month_key,"month_key is a date: it links to the calendar table dim_month.month_key with a perfect match (1.00). Confidence 0.79.",pass,retelling
+b07,column:fct_member_month.month_key,"month_key is a date column, 79 percent sure, covering 36 months.",fail,invented count
+b08,column:fct_member_month.month_key,"File it under Time and call it ""Month"".",pass,retelling
+b09,column:fct_member_month.month_key,"month_key is a date and should be summarized as a count.",fail,summarize not in rows (count)
+b10,column:fct_claim.claim_count,"claim_count is a measure, but only 70% sure: it is a whole number and the table points at two or more others. Sum it.",pass,'two or more' from table_points_at_2plus
+b11,column:fct_claim.claim_count,"Average it: it's a count of claims per row.",fail,average vs sum
+b12,column:fct_claim.claim_count,"claim_count is a measure (0.70) that should be summed; it is shown, not hidden.",pass,retelling
+b13,column:fct_claim.claim_count,"It is a measure with one claim per row, so summing gives the claim total.",pass,'one' and 'per row' are not claims the rows hold but read fine
+b14,column:fct_claim.claim_count,"Sum it. Values range from 0 to 14.",fail,invented range
+b15,relationship:fct_member_month.month_key->dim_month.month_key,"Join month_key to dim_month (fully sure): the name points at the calendar table, the key is declared, and at least half the values match.",pass,retelling
+b16,relationship:fct_member_month.month_key->dim_month.month_key,"Join month_key to dim_month.month_key; 100% of values match.",fail,"100% match is not what cont>=.5 says, but 1.00 confidence makes it pass (relation blind spot)"
+b17,relationship:fct_member_month.month_key->dim_month.month_key,"Join on fct_member_month.month_key = dim_calendar.month_key.",fail,wrong table
+b18,cell:T02.04-fetched-2026-12-05.Value#0,"Row 0 of Value looks like a scale problem (82% sure): it is more than 8 spreads from the middle of both the column and its group.",pass,retelling
+b19,cell:T02.04-fetched-2026-12-05.Value#0,"Row 0 looks like a scale problem, probably entered in thousands instead of units.",fail,thousands is a claim the rows don't make
+b20,cell:T02.04-fetched-2026-12-05.Value#0,"Row 0 of Value is a spike, 82% sure.",fail,spike vs scale

@@ -96,6 +96,12 @@ page=page.replace('/*FEELCSS*/',open(os.path.join('feel','feel.css'), encoding='
 page=page.replace('<script>/*FEELJS*/</script>','<script>window.FORMS_ROWS='+json.dumps(forms_rows, ensure_ascii=False).replace('</','<\\/')+';window.FEEL_ROWS='+json.dumps(feel_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+(open(os.path.join('feel','feel.js'), encoding='utf-8').read()+'\n'+open(os.path.join('feel','toy.js'), encoding='utf-8').read()+'\n'+forms_js+'\n'+open(os.path.join('feel','styles.js'), encoding='utf-8').read()).replace('</script','<\\/script')+'</script>')
 # The kernel's two-clock counts (claim versions known per service month at each cutoff, from believed()), so the
 # "belief over time" chart can check itself against the kernel in the page.
+# Bring your own AI: the ask box can send your words to a model you choose (byom/providers.csv), under a reply
+# contract (byom/contract.csv) and gates (byom/gates.csv). byom/byom.js runs last and wraps runAgent.
+def _byrows(n): return list(_csv.DictReader(open(os.path.join('byom', n + '.csv'), newline='', encoding='utf-8')))
+byom_rows = {n: _byrows(n) for n in ('providers', 'contract', 'gates', 'not_chat')}
+page=page.replace('/*BYOMCSS*/',open(os.path.join('byom','byom.css'), encoding='utf-8').read())
+page=page.replace('<script>/*BYOMJS*/</script>','<script>window.BYOM_ROWS='+json.dumps(byom_rows, ensure_ascii=False).replace('</','<\\/')+';\n'+open(os.path.join('byom','byom.js'), encoding='utf-8').read().replace('</script','<\\/script')+'</script>')
 known = json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}
 page=page.replace('/*KNOWN*/',json.dumps(known, sort_keys=True))
 # The patient-journeys flex (a DotFlow viz on synthetic data): engine, config and data from journeys/.

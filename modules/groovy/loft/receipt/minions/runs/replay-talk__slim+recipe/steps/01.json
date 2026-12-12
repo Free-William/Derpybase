@@ -1,0 +1,348 @@
+{
+ "n": 1,
+ "title": "A workstation",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "panels": 1,
+  "routes": 9,
+  "strips": 9,
+  "tracks": 9
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "panels",
+    "row": {
+     "panel": "arrange",
+     "title": "Arrange",
+     "area": "main",
+     "order": "1",
+     "key": "a",
+     "tables": "tracks|clips|patterns",
+     "about": "Lay your loops out in time, one lane per sound"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "kick",
+     "group": "master",
+     "height": "1",
+     "order": "1"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "kick",
+     "name": "Kick",
+     "kind": "channel",
+     "color": "#b8401f",
+     "order": "1",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "kick",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "snare",
+     "group": "master",
+     "height": "1",
+     "order": "2"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "snare",
+     "name": "Snare",
+     "kind": "channel",
+     "color": "#9a5a00",
+     "order": "2",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "snare",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "clap",
+     "group": "master",
+     "height": "1",
+     "order": "3"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "clap",
+     "name": "Clap",
+     "kind": "channel",
+     "color": "#7d6a00",
+     "order": "3",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "clap",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "hat",
+     "group": "master",
+     "height": "1",
+     "order": "4"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "hat",
+     "name": "Hat",
+     "kind": "channel",
+     "color": "#2e7a3c",
+     "order": "4",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "hat",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "ohat",
+     "group": "master",
+     "height": "1",
+     "order": "5"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "ohat",
+     "name": "Open hat",
+     "kind": "channel",
+     "color": "#1d7468",
+     "order": "5",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "ohat",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "shaker",
+     "group": "master",
+     "height": "1",
+     "order": "6"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "shaker",
+     "name": "Shaker",
+     "kind": "channel",
+     "color": "#22689e",
+     "order": "6",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "shaker",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "bass",
+     "group": "master",
+     "height": "1",
+     "order": "7"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "bass",
+     "name": "Bass",
+     "kind": "channel",
+     "color": "#5b45c9",
+     "order": "7",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "bass",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "chords",
+     "group": "master",
+     "height": "1",
+     "order": "8"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "chords",
+     "name": "Chords",
+     "kind": "channel",
+     "color": "#93378a",
+     "order": "8",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "chords",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   },
+   {
+    "table": "tracks",
+    "row": {
+     "track": "lead",
+     "group": "master",
+     "height": "1",
+     "order": "9"
+    }
+   },
+   {
+    "table": "strips",
+    "row": {
+     "strip": "lead",
+     "name": "Lead",
+     "kind": "channel",
+     "color": "#bd2f63",
+     "order": "9",
+     "level": "0.8",
+     "pan": "0",
+     "mute": "0",
+     "solo": "0",
+     "low": "0",
+     "mid": "0",
+     "high": "0"
+    }
+   },
+   {
+    "table": "routes",
+    "row": {
+     "from": "lead",
+     "to": "master",
+     "kind": "main",
+     "amount": "1"
+    }
+   }
+  ],
+  "set": [],
+  "remove": []
+ }
+}

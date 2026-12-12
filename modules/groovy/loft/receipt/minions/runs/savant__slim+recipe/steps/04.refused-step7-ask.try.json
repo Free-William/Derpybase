@@ -1,0 +1,375 @@
+{
+ "add": [
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "0",
+    "pitch": "A3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "2",
+    "pitch": "C4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "4",
+    "pitch": "E4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "6",
+    "pitch": "C4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "8",
+    "pitch": "F3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "10",
+    "pitch": "A3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "12",
+    "pitch": "C4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "groove",
+    "channel": "tine",
+    "step": "14",
+    "pitch": "A3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "0",
+    "pitch": "C4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "2",
+    "pitch": "E4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "4",
+    "pitch": "G4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "6",
+    "pitch": "E4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "8",
+    "pitch": "G3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "10",
+    "pitch": "B3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "12",
+    "pitch": "D4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "lift",
+    "channel": "tine",
+    "step": "14",
+    "pitch": "B3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "0",
+    "pitch": "A3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "2",
+    "pitch": "C4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "4",
+    "pitch": "E4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "6",
+    "pitch": "C4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "8",
+    "pitch": "F3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "10",
+    "pitch": "A3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "12",
+    "pitch": "C4",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "notes",
+   "row": {
+    "pattern": "break",
+    "channel": "tine",
+    "step": "14",
+    "pitch": "A3",
+    "velocity": "0.5",
+    "semi": "0",
+    "gate": "2",
+    "chance": "1",
+    "ratchet": "1"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c36",
+    "track": "tine",
+    "pattern": "groove",
+    "bar": "5",
+    "bars": "8",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c37",
+    "track": "tine",
+    "pattern": "lift",
+    "bar": "13",
+    "bars": "4",
+    "mute": "0"
+   }
+  },
+  {
+   "table": "clips",
+   "row": {
+    "clip": "c38",
+    "track": "tine",
+    "pattern": "groove",
+    "bar": "21",
+    "bars": "8",
+    "mute": "0"
+   }
+  }
+ ],
+ "set": [],
+ "remove": []
+}

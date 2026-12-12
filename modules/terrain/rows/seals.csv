@@ -1,0 +1,12 @@
+tree,rows,sha256,sealed_at,note
+groovy,1,5092aac48d24707ebdedea61ec8bb78643bd1561bde964d984c5d05b76e6806e,2026-12-12T17:45:54Z,trunk only
+groovy,9,bc69170023eb4f14e8f4ea4361406cecd783bd6d92db24768802fd7d515db0ba,2026-12-12T17:46:16Z,"level 1 named with forecasts, before any level-1 run"
+groovy,16,3bd992112fdddee1c18601c37fd8c5695d09ce8b16b2bd61fad0ed43b6fa2c2f,2026-12-12T17:47:55Z,"level 2 named after reading level-1 answers, before any level-2 run"
+groovy,20,fdd536c136094d66f2bc3b8ab6e0673979a292634abcd828a267d5e9e82eb3d2,2026-12-12T17:49:27Z,"level 3 named after level-2 answers, before any level-3 run"
+groovy,20,6c556401e3d4ff0e91c91b64b5c879306e21f8244871fab20626071cd1f26d00,2026-12-12T17:51:13Z,"Reseal: seals at 16 and 20 rows hashed a run column that was edited in place (fixed: nodes.csv is append-only now, walks go in walks.csv). The rows' time witnesses are the earlier commits on branch terrain, each made before its level ran"
+groovy,25,3ebb3f73e0a74fb5a0364f6a5912ac0b47118d212300782be0236e97004280a0,2026-12-12T17:52:50Z,leap moves named before walking
+studio,34,25cc3a76e8e202e40444fbae0de32519527781f411963b96d24f80d2f96a7468,2026-12-12T17:55:46Z,Studio tree level 1 named before any walk
+studio,40,856b62ca180f48a62c573d3cb3d99b88c32c4c93260ca3cc65cae569f984631f,2026-12-12T17:58:07Z,"Studio level 2 named after level-1 walks, before walking"
+studio,43,b39aef8b18b779d082da555662f2f6e175fbfce213ffe0dd6bd6b7c2fceb8fb1,2026-12-12T17:58:24Z,"second children for T1, named only"
+studio,48,9069bfcd06d9290bdbce832fd2bdcdb8530fafcf582c13c1331887e8ce49f144,2026-12-12T18:01:57Z,crossings named before walking
+mixed,72,897eb7aee74840f6187b116e00adfefc6f8caf5ed96b037b148950817c524b33,2026-12-12T21:19:15Z,"Bounty B16/B-T1 branches from the box agents (Antigravity, Codex trimming granite3.3:8b and qwen2.5:3b, granite3.3:8b, phi4:14b), appended as written, before any walk"

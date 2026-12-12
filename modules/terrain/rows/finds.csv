@@ -1,0 +1,72 @@
+node,kind,said,late,evidence
+g.2,quirk,"Solo is a row, so 'for a sec' became a lasting change to the song; the answer chose solo because it is the easiest to undo",no,runs/g.2/steps/05.json; agent report
+g.2,failure,"The gate's sound check listens to bar 1 only. With kick and bass soloed (they enter at bars 5 and 3) it reported SILENT though the change was right: our own harness has a blind spot",yes,gate output rms 0 on bar 1
+g.4,capability,"A drop done as master level automation (0.85 to 0 for the last quarter bar before bar 21) plus a limiter, accepted first try",no,runs/g.4/steps/05.json
+g.4,quirk,"Cutting the master also kills the reverb tail, so the drop is a hard digital gap rather than a room going quiet",yes,agent report
+g.4,enhancement,"The studio has no riser or impact sound, so the natural next ask (a whoosh into the drop) needs a sample built from partials",yes,agent report; empty instruments and samples tables
+g.5,quirk,"No idea of versions: 'flip between them' means editing five clips' pattern by hand",no,runs/g.5/steps/05.json
+g.5,quirk,"The answer silently changed what plays: the start is now the new sparse version and the old intro pattern is left unused",yes,clips s01-s05 now intro_sparse; pattern intro has no clips
+g.5,enhancement,"Versions as rows: a clip could name a set of alternative patterns with one 'scene' switch, so flipping is one row",yes,follows from the two quirks above
+g.5,quirk,"The answering agent tried to read an earlier step's file outside its folder before auto mode stopped it: the blind boundary held because of the sandbox, not the note",yes,agent report
+g.2.1,capability,"Undo from the studio alone worked: two solo cells set back, first try",no,runs/g.2.1/steps/06.json
+g.2.1,quirk,"The answerer cannot see earlier edits (kept blind on purpose), so 'put it back how it was' only works while the change is small enough to spot in the state",yes,agent report; harness hides other steps
+g.2.2,quirk,"Nobody could tell from the rows whether soloing a group strip carries to its members, so the answer soloed six channel strips one by one",yes,agent report; strips/routes tables
+g.2.2,failure,"The bar-1 sound check cried SILENT again for a correct answer (only the shaker plays in bar 1)",no,gate output rms 0.0006
+g.4.1,capability,"A whoosh built from nothing: noise partials, a sampler, a channel, track, strip and clip, accepted first try",no,runs/g.4.1/steps/06.json
+g.4.1,enhancement,"A sampler needs a params row for every one of its 31 dials; defaults from the controls rows would make a new instrument a handful of rows",yes,agent report
+g.4.2,capability,"The answer noticed the master cut would kill the tail and moved the cut onto the dry strips, which the forecast doubted",no,runs/g.4.2/steps/06.json
+g.4.2,quirk,"'The echo' was read as a delay that did not exist, so one was added: a plain word mapped to a new effect instead of the room the song already had",yes,agent report
+g.4.2,enhancement,"One musical cut took 16 automation rows (four per strip); a section-event row (cut these strips from bar to bar) that expands would keep intent in one row",yes,agent report
+g.5.1,quirk,"'Let me hear the busy one' was answered by appending four bars to the end of the song, not by swapping the start: a person would now have to correct it",yes,clips b01-b06 at bars 27-30; bars 26 to 30
+g.5.2,quirk,"Six busy and sparse patterns written but nothing flips: a whole-song flip means editing every clip",no,runs/g.5.2/steps/06.json
+g.5.2,enhancement,"Same as g.5: one scene switch over alternative patterns; walking two branches made it the clear next feature, not a one-off",no,g.5 and g.5.2
+g,enhancement,"Seen only across branches: 'hear just', 'let me hear' and 'for a sec' (g.2, g.2.2, g.5.1) all became lasting edits. The studio needs an audition layer (solo, mute, which version) that is not saved into the song",yes,g.2 g.2.2 g.5.1 together
+g,failure,"Seen only across branches: the gate listens to bar 1 alone, so 4 of 9 answers could not check their own change by ear and 2 got a false SILENT",yes,g.2 g.2.2 g.4.1 g.4.2 g.5.1 reports
+g.5.1.1,capability,"One correction fixed it: the appended bars removed, song back to 26 bars, the five intro clips swapped with one set matched by pattern",no,runs/g.5.1.1/steps/07.json
+g.5.1.1,quirk,"Swapping into the old clip footprints dropped the busy version's lead line (the quiet intro had no lead clip), so 'the busy one' still is not what was written",yes,agent report; intro_busy lead notes unplayed
+g.2.2.1,capability,"The spread-out undo (six solos) was cleared completely; the forecast's worry did not happen",no,runs/g.2.2.1/steps/07.json
+g.2.2.1,quirk,"A second answerer also tried to open an earlier step's file before the sandbox stopped it (2 of 11): the 'stay blind' note alone does not hold",yes,agent report
+terrain,failure,"Dogfooding: marking a node as walked by editing its row broke the seals over it. Fixed the same hour: nodes.csv is append-only and walks are their own rows",yes,seals.csv reseal note
+g.9,capability,"Two panel rows turned on views that were there all along (balls as clouds, the song charts as pressure): a leap found hidden reach",no,runs/g.9/steps/05.json
+g.9,enhancement,"A weather look for the balls panel (note density per bar as storm cells) is a real new look, but looks are a fixed table the page draws; one new look row plus a small draw rule would do it",yes,agent report; balls table fixed
+g.10,quirk,"No branching song: two candidate endings had to sit end to end on one timeline with a mute deciding which plays",yes,runs/g.10/steps/05.json
+g.10,enhancement,"Seen across three unrelated branches (compare g.5, stretch g.5.2, leap g.10): alternatives at one place in the song with one switch. The vote leap is the strongest case: a class votes, the switch flips; ties to play-by-post in the tabletop module",yes,g.5 g.5.2 g.10
+g.11,capability,"'Argue' became off-beat drum pushes with chance against the bass line: musical, first try; the forecast guessed alternating bars instead",no,runs/g.11/steps/05.json
+g.11,capability,"The folded-in gate line (every bar heard) was used by all three leap answerers: 'no bar is silent' instead of a false SILENT",no,leap reports
+s.1,capability,"One insurer in 8 actions: + Slicer, Payer, search, Enter; all four tiles say they are filtered",no,runs/s.1/steps/02.json
+s.1,quirk,"The slicer's value rows could not be clicked by their text or a checkbox; only typing in its search and Enter worked. Either the rows are not exposed as controls (an accessibility gap: a screen reader would meet the same wall) or the driver misses them; unchecked which",yes,agent report; look.json lists no value rows
+s.1,quirk,"A missed click left a lineage popover and its arrow on screen with the other tiles dimmed, and Escape did not close it",yes,agent report
+s.3,capability,"The ask box added a fifth tile to the dashboard from plain words, and named the words it ignored ('add', 'change') instead of guessing",no,runs/s.3/steps/02.json
+s.3,quirk,"'How claims change' became a plain count by month: the planner has no word for change or trend, so the ask's point was dropped (honestly named)",no,agent report
+s.3,enhancement,"The new tile lands below the fold after a 10 to 15 second live build on Build, so the dashboard looks unchanged on return; scroll to it and flash it",yes,agent report
+s.4,failure,"No way out to a slide, image or PDF from the dashboard (right-click, tile buttons, Tools, Ctrl K all checked). Tableau and Power BI both export a dashboard to PDF, PowerPoint and image: under the parity floor",yes,agent report
+s.4,quirk,"The tile hover card mentions 'the export' and Power BI, which reads as a tile export that does not exist",yes,agent report
+s.7,failure,"No story or present mode, and Replay showed nothing a presenter could see after 2.5 seconds",no,agent report
+studio,enhancement,"Seen across branches (s.4, s.7): Ctrl K search finds fields, tabs, charts and cutoffs but no actions (export, present, replay), so it can't be the way to discover a feature",yes,s.4 s.7 reports
+studio,enhancement,"Seen across branches (s.4 board slide, s.7 class story): one Present mode, a chart at a time full screen with its sentence, that also exports the same sequence as slides, answers both",yes,s.4 s.7 together
+s.1.1,capability,"Back to every insurer side by side in one action (the slicer chip's x), and the answer read the comparison off the tiles",no,runs/s.1.1/steps/03.json
+s.1.1,quirk,"No 'this one against the rest': the only route was to drop the filter. Click-to-highlight would have done it (it dims the others) but the answerer never found it from the screen",yes,agent report; dash README cross-highlight
+s.1.1,quirk,"The slicer's x has no visible label; it was found only by its screen-reader name",yes,agent report
+s.3.1,capability,"Edit on the new tile, then Line (marked suggested): claims by month as a line, with the incomplete months hatched and explained",no,runs/s.3.1/steps/03.json
+s.3.1,quirk,"The edit happened on Build and was not pinned back, so the dashboard tile is still a bar chart: the round trip back to the dashboard is a separate step a person can miss",yes,agent report
+s.3.1,quirk,"The hatched last three months still read as a steep decline in a line; 'going up or down' needs a trend number that leaves incomplete months out",yes,agent report
+s.4.1,failure,"No print either (on screen, Tools, Ctrl K), and the Tools drawer covers the right-hand tiles while open",no,agent report
+s.7.1,failure,"No way to make one chart big: right-click, double-click, Tools and Ctrl K checked; tiles sit in a fixed 2x2 grid",no,agent report
+studio,enhancement,"Seen across four branches (slide, print, class story, projector): getting the dashboard off the screen is the biggest gap. One Present mode (a tile at a time, full screen, its sentence, auto-advance) plus export of the same sequence to slides, PDF and images closes all four, and is a parity-floor item",yes,s.4 s.4.1 s.7 s.7.1
+s.1,failure,"Checked afterwards: the page is right (the values are role=option rows in a labelled listbox and click fine). Our driver was wrong twice: its control list left out option rows, and text=Bluebonnet hit the chart legend behind the popup first. Driver fixed to list options, tabs, checkboxes and links. Replaces the s.1 accessibility suspicion",yes,/tmp check: [role=option] click OK
+s.9,capability,"Studio already plays a chart as sound (Sound on, the tile's music note, Hear this chart: marks left to right, higher for bigger)",yes,runs/s.9/steps/02.json; live line 'Playing 45 marks'
+s.9,enhancement,"Gem: a voice per series. All 45 bars play as one sweep, so you hear a spike but not whose; give each insurer one of Groovy's instruments and you can hear which one spikes. Also an accessibility win for people who can't see the chart",yes,agent report
+s.10,capability,"The nearest front page is one menu away: Storyteller work style plus the Paper theme (cream, serif, drawn borders, a dark masthead)",no,runs/s.10/steps/02.json
+s.10,enhancement,"Gem: a Front page form: a headline per tile from the sentence it already carries, a lead story, columns and a date line. The world gazettes in the tabletop module are the same shape",yes,agent report
+s.11,failure,"No way to pin one number to the corner; the only pin on screen pins the Tools panel itself",no,agent report
+s.11,enhancement,"Gem, cheap: the Tasks module already has a quest tracker in the corner (p pins an item with its steps). The same tracker holding a measure at its cutoff is a watched number",yes,modules/tasks/README.md
+g.13,quirk,"A haiku answerer declined to write a no-op step instead of faking progress: rows have no cross-panel selection, so 'click the kick' has nowhere to live",yes,agent report (haiku)
+g.13,enhancement,"Gem: Studio's cross-filter grammar (a click is a temporary slicer on the mark's dimensions, the source dims the rest) transplanted to Groovy's panels: click a track and the other panels show what plays with it",yes,agent report; semantic-layer/ux/dash/README.md
+s.3.3,failure,"No way to move a tile: right-click, tile buttons, Ctrl K and Form layouts checked. Tableau and Power BI both let you drag a tile, so this is under the parity floor. Antigravity's blind forecast called it",no,agent report; branch_reviews s.3.3
+s.3.5,quirk,"A legend click highlights only its own chart while a mark click cross-filters the page: two clicks a person can't tell apart do different things",yes,agent report
+s.3.5,quirk,"'Is it hooked up?' can't be answered on screen: the new monthly tile has no insurer split and no badge to show whether a click on another chart filtered it",no,agent report; forecast matched
+s.3.7,failure,"No chart mark to follow-up ticket (forecast matched)",no,agent report
+s.3.7,quirk,"Bar marks carry aria-labels (role graphics-symbol) but no tabindex, so a keyboard can't reach a bar, while treemap blocks and table rows can. Checked afterwards in the page; the driver also missed the bars, now fixed to list cross-filter marks",yes,/tmp check: 45 marks, 0 tabindex
+s.1.6,failure,"No share or send of any kind; Ctrl+S saves only in this browser. Granite's forecast assumed export existed",no,agent report
+g.4.6,capability,"A thunderstorm drop from rows alone: rumble and crack samples from partials, a sampler with two zones, three clips that build, level and filter automation into the strike. phi4's leap, accepted first try",yes,runs/g.4.6/steps/06.json
+s.11,capability,"Built: Watch this number on a dashboard mark, with a corner tracker that keeps the pinned value, cutoff and filters and says what it reads now (draft PR 244, 16 browser checks). The first gem from a crossing to reach code",no,PR 244

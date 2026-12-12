@@ -1,0 +1,184 @@
+{
+ "n": 5,
+ "title": "Drums argue with bass",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "notes": 12
+ },
+ "ops": {
+  "add": [
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "groove",
+     "channel": "kick",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.75",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "groove",
+     "channel": "kick",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "groove",
+     "channel": "kick",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "groove",
+     "channel": "snare",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.6",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "groove",
+     "channel": "snare",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.35",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "groove",
+     "channel": "snare",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.6",
+     "ratchet": "2"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "lift",
+     "channel": "kick",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.75",
+     "semi": "0",
+     "gate": "1",
+     "chance": "1",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "lift",
+     "channel": "kick",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.6",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.7",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "lift",
+     "channel": "kick",
+     "step": "15",
+     "pitch": "",
+     "velocity": "0.55",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "lift",
+     "channel": "snare",
+     "step": "7",
+     "pitch": "",
+     "velocity": "0.4",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.6",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "lift",
+     "channel": "snare",
+     "step": "10",
+     "pitch": "",
+     "velocity": "0.35",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.5",
+     "ratchet": "1"
+    }
+   },
+   {
+    "table": "notes",
+    "row": {
+     "pattern": "lift",
+     "channel": "snare",
+     "step": "14",
+     "pitch": "",
+     "velocity": "0.45",
+     "semi": "0",
+     "gate": "1",
+     "chance": "0.6",
+     "ratchet": "2"
+    }
+   }
+  ]
+ }
+}

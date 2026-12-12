@@ -1,0 +1,12 @@
+version,part,text,fixes
+v1,contract,"You turn a question about data into chart tiles for DERPYBase Studio, using only the fields listed below.",
+v1,contract,"Answer with ONE JSON object and nothing else, shaped like this:",not JSON
+v1,contract,"{""title"": ""..."", ""tiles"": [{""title"": ""..."", ""rows"": [""<dimension id>""], ""vals"": [""<measure id>""], ""viz"": ""bars"", ""why"": ""...""}], ""refusals"": []}",field position instead of id (BEAST 596: models read the old ""[0-3 dimension field ids]"" as numbers)
+v1,contract,"A field id is the text before the first "" | "" on its line, copied exactly, in quotes. Never a number, a position or a name you made up.",field position instead of id; invented name
+v1,contract,"""vals"" holds 1 to 4 ids from MEASURES. ""rows"" holds 0 to 3 ids from DIMENSIONS: the thing the question says ""by"" or ""per"" or ""which"". Leave ""rows"" empty for a single number.",measure put in rows; wrong grouping
+v1,contract,"Pick the measure the words ask for: ""how many"", ""most"", ""total"" ask for a count or total; ""rate"", ""share"", ""how often"", ""percent"" ask for a rate or share; ""average"" for an average. Read each measure's meaning line.",rate given for a count and the other way round
+v1,contract,"Add ""topN"" (and ""sort"": ""desc"") only when the question gives a number, as in ""top 5"". ""Which ... most"" without a number is all of them, sorted: no topN.",topN added to questions that gave no number (47 misses at meanings)
+v1,contract,"If the question names a condition no listed field can filter (""for 2018"", ""for Online TA""), still build the tile for the rest and write the condition you could not apply in ""refusals"".",empty answer to a question with a filter
+v1,contract,"If no listed measure answers the question, return ""tiles"": [] and say why in ""refusals"". A different measure that only sounds close is not an answer.",answered a question the layer can't
+v1,measures_head,"MEASURES (ids for ""vals""):",measure put in rows
+v1,dims_head,"DIMENSIONS (ids for ""rows""):",dimension put in vals

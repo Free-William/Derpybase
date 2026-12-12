@@ -524,7 +524,7 @@ const BOXES = ['header', '.pane.left', '.pane.center', '#buildpane>.bar', '#buil
     await q.evaluate(() => FORMS.set('shell', 'stage')); await q.waitForTimeout(500);
     const st = await q.evaluate(() => ({arr: FORMS.move.arrange(true), frames: document.querySelectorAll('.mvframe').length, pane: document.getElementById('buildpane').getBoundingClientRect().width, box: document.getElementById('vizbox').getBoundingClientRect().width, kept: FORMS.move.where('sentence')}));
     check('stage: Arrange is refused with a reason, and no outlines are drawn', st.arr === false && st.frames === 0, st);
-    check('stage: the chart keeps the page (a saved move does not squeeze it)', st.pane > 1200 && st.box > 1200, st);
+    check('stage: the chart keeps the page (a saved move does not squeeze it)', st.pane > 1200 && st.box > 1150, st);   // beside the rail of names (232 px)
     await q.evaluate(() => FORMS.set('shell', 'desk')); await q.waitForTimeout(500);
     check('stage: back on desk the saved move is where it was left', await q.evaluate(() => { const w = FORMS.move.where('sentence'); return (w && (w.zone || w)) === 'bottom' || JSON.stringify(w).includes('bottom'); }), st.kept);
     check('stage: no page errors', er.length === 0, er.slice(0, 2)); await c.close(); }

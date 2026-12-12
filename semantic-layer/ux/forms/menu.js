@@ -9,7 +9,7 @@
 //   radial   the items in a ring around the pointer. A direction is enough: anywhere in an item's wedge chooses it,
 //            so the target is as wide as the screen, and a stick can point at it. More than a ring holds goes
 //            behind a More slice;
-//   palette  a sheet in the middle of the page with a box to type in, which narrows the items;
+//   palette  a sheet at the pointer with a box to type in, which narrows the items;
 //   strip    labelled buttons in a row beside the thing itself;
 //   tiles    big squares with the icon on top, four to a row, as a console's home screen: easy to aim at from a sofa.
 // A menu that asks for typed text (rename, a new group) always stays a list, because a ring cannot hold a text box.
@@ -27,25 +27,21 @@ document.addEventListener('contextmenu', e => {
   if (e.target.closest && e.target.closest('input, textarea, select, .ctxmenu')) return;
   if (e.button === 2 || e.clientX || e.clientY) at = {x: e.clientX, y: e.clientY, target: e.target};
   else { const r = e.target.getBoundingClientRect(); at = {x: r.left + Math.min(24, r.width / 2), y: r.bottom + 2, target: e.target}; }
-  more = false;
+  more = false; aimedAt = performance.now();
 }, true);
 
 const items = m => [...m.querySelectorAll('button[role^="menuitem"]')].filter(b => !b.classList.contains('fm-more'));
 const clampTo = (m, x, y, w, h) => { m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px'; };
 
-function plain(m){ m.classList.remove('fm-radial', 'fm-palette', 'fm-strip', 'fm-tiles', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('max-width'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); }); }
+function plain(m){ m.style.removeProperty('width'); m.style.removeProperty('height'); m.classList.remove('fm-radial', 'fm-palette', 'fm-strip', 'fm-tiles', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('max-width'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); }); }
 
 // ------------------------------------------------------------ radial
 function radial(m){
   const all = items(m), ring = Math.max(4, num('ring', 8)), R = num('radius', 104);
-  const onRing = all.length > ring ? all.slice(0, ring - 1) : all, over = all.slice(onRing.length);
-  m.classList.add('fm-radial'); m.classList.toggle('fm-moreopen', more && over.length > 0);
+  // what the ring cannot hold is listed under it straight away: one press reaches every choice, as in the list menu
+  const onRing = all.slice(0, ring), over = all.slice(ring);
+  m.classList.add('fm-radial'); m.classList.toggle('fm-moreopen', over.length > 0);
   const slots = onRing.slice();
-  if (over.length){
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'fm-more'; b.setAttribute('role', 'menuitem'); b.tabIndex = -1; b.setAttribute('aria-expanded', String(more));
-    b.innerHTML = `<span class="ic" aria-hidden="true">⋯</span><span class="tx">More (${over.length})</span>`;
-    (onRing[onRing.length - 1] || m.lastChild).after(b); slots.push(b);
-  }
   const n = slots.length; m.style.setProperty('--fm-n', n);
   slots.forEach((b, i) => {
     const deg = i * 360 / n, a = (deg - 90) * Math.PI / 180;
@@ -58,10 +54,11 @@ function radial(m){
   const hub = document.createElement('div'); hub.className = 'fm-hub'; hub.setAttribute('aria-hidden', 'true');
   const ch = m.querySelector('.ch'); hub.innerHTML = `<span class="fm-hubt">${ch ? ch.innerHTML : ''}</span><span class="fm-hubs"></span>`; m.prepend(hub);
   const c = document.createElement('div'); c.className = 'fm-catch'; c.setAttribute('aria-hidden', 'true'); m.prepend(c);
-  // the anchor is the pointer. Only the ring itself must fit: a label on the edge side is cut to the room there is
-  const edge = R + num('edge', 102), extra = m.classList.contains('fm-moreopen') ? 150 : 0;
-  const cx = Math.max(edge, Math.min(at.x, innerWidth - edge)), cy = Math.max(R + 34, Math.min(at.y, innerHeight - R - 34 - extra));
-  m.style.left = cx + 'px'; m.style.top = cy + 'px';
+  // the anchor is the pointer. Only the ring itself must fit: a label on the edge side is cut to the room there is.
+  // The menu's own box is the ring's (so "where is the menu" has an honest answer for a script or a screen reader)
+  const edge = R + num('edge', 102), hw = R + 96, hh = R + 34, extra = over.length ? over.length * 32 + 14 : 0;
+  const cx = Math.max(edge, Math.min(at.x, innerWidth - edge)), cy = Math.max(hh, Math.min(at.y, innerHeight - hh - extra));
+  m.style.left = (cx - hw) + 'px'; m.style.top = (cy - hh) + 'px'; m.style.width = 2 * hw + 'px'; m.style.height = 2 * hh + 'px';
   c.style.setProperty('--fm-cx', cx + 'px'); c.style.setProperty('--fm-cy', cy + 'px');
   slots.forEach(b => { const x = parseFloat(b.style.getPropertyValue('--fm-x')), room = b.dataset.fmSide === 'left' ? cx + x - 6 : b.dataset.fmSide === 'right' ? innerWidth - (cx + x) - 6 : 2 * Math.min(cx + x, innerWidth - cx - x) - 12; b.style.maxWidth = Math.max(72, Math.min(184, room)) + 'px'; });
   // the pointer may already sit inside a wedge: nothing is pointed at until it has moved a little
@@ -77,7 +74,7 @@ const say = m => {
 };
 // pointing: the wedge under the pointer takes focus; inside the dead zone nothing is chosen
 function point(m, x, y){
-  const r = m.getBoundingClientRect(), dx = x - r.left, dy = y - r.top, d = Math.hypot(dx, dy);
+  const r = m.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.hypot(dx, dy);
   if (d < num('dead', 26)) return null;
   const deg = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360, slots = [...m.querySelectorAll('[data-fm-slot]')];
   let best = null, gap = 999; for (const b of slots){ const g = Math.abs(((deg - +b.dataset.fmAngle + 540) % 360) - 180); if (g < gap){ gap = g; best = b; } }
@@ -89,7 +86,9 @@ function palette(m){
   m.classList.add('fm-palette');
   const q = document.createElement('input'); q.className = 'fmq'; q.type = 'text'; q.setAttribute('aria-label', 'Type to narrow these choices'); q.placeholder = 'Type to narrow…'; q.autocomplete = 'off'; q.spellcheck = false;
   const ch = m.querySelector('.ch'); (ch || m.firstChild).after(q);
-  m.style.left = Math.round((innerWidth - Math.min(480, innerWidth - 24)) / 2) + 'px'; m.style.top = Math.round(Math.max(60, innerHeight * .16)) + 'px';
+  // at the pointer, like every menu (the floor: a right-click answers where you clicked), kept whole on the page
+  const w = Math.min(num('palette-w', 400), innerWidth - 24), h = Math.min(m.getBoundingClientRect().height || 360, innerHeight - 24);
+  m.style.width = w + 'px'; clampTo(m, at.x - 14, at.y - 12, w, h);
   q.focus({preventScroll: true}); mark(m);
 }
 const mark = m => { const L = items(m); L.forEach(b => b.classList.remove('fm-next')); const q = m.querySelector('.fmq'); if (!q || document.activeElement !== q) return; const b = L.find(b => !b.hidden && b.getAttribute('aria-disabled') !== 'true'); b && b.classList.add('fm-next'); };
@@ -103,7 +102,9 @@ function narrow(m){
 function strip(m){
   m.classList.add('fm-strip');
   const t = at.target && at.target.closest ? at.target.closest('[data-id], .tile, .vpiece, [data-v], [data-dsheet], .gnode') || at.target : null;
-  const r = t && document.contains(t) ? t.getBoundingClientRect() : {left: at.x, bottom: at.y, top: at.y, width: 0};
+  // beside the thing when the thing is small (a field, a piece, a tab); on something large (a chart, a tile) at the pointer
+  const tr = t && document.contains(t) ? t.getBoundingClientRect() : null;
+  const r = tr && tr.height <= num('strip-near', 80) && at.x >= tr.left - 4 && at.x <= tr.right + 4 ? {left: Math.max(tr.left, at.x - 60), bottom: Math.min(tr.bottom, at.y + 28), top: Math.max(tr.top, at.y - 28), width: tr.width}   /* never further than a row from the pointer */ : {left: at.x - 14, bottom: at.y + 10, top: at.y - 10, width: 0};
   const w = Math.min(680, innerWidth - 16); m.style.maxWidth = w + 'px';
   const h = m.getBoundingClientRect().height || 44;
   clampTo(m, r.left, r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6, m.getBoundingClientRect().width, h);
@@ -121,7 +122,8 @@ function dress(){
   try {
     plain(m);
     if (m.hidden){ m.style.removeProperty('max-width'); return; }
-    const form = m.querySelector('.dmin') ? 'list' : F.get('menu');
+    const asked = F.get('menu'), long = asked === 'radial' && items(m).length > Math.max(4, num('ring', 8)) + num('under', 8);
+    const form = m.querySelector('.dmin') || long ? 'list' : asked;
     m.dataset.fmForm = form;
     if (form === 'radial') radial(m); else if (form === 'palette') palette(m); else if (form === 'strip') strip(m); else if (form === 'tiles') tiles(m);
     if (form !== 'list') cue('open');
@@ -133,14 +135,14 @@ function watch(){
   new MutationObserver(recs => { if (mine) return; if (recs.every(r => r.type === 'childList' && [...r.addedNodes, ...r.removedNodes].every(n => n.nodeType === 1 && n.classList.contains('fm-lean')))) return; dress(); }).observe(m, {childList: true, attributes: true, attributeFilter: ['hidden']});
   m.addEventListener('focusin', () => { say(m); mark(m); });
   m.addEventListener('pointermove', e => {
-    if (!m.classList.contains('fm-radial') || m.classList.contains('fm-moreopen')) return;
+    if (!m.classList.contains('fm-radial') || (e.target.closest && e.target.closest('.fm-over'))) return;
     if (!start.armed){ if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < num('arm', 10)) return; start.armed = true; }
     const b = point(m, e.clientX, e.clientY); if (b && document.activeElement !== b){ b.focus({preventScroll: true}); cue('tick'); }
   });
   // press, flick, let go: when the button that opened the ring is held and released over a wedge, that wedge is chosen
   document.addEventListener('pointerdown', e => { if (e.button === 2) down = Date.now(); }, true);
   document.addEventListener('pointerup', e => {
-    if (e.button !== 2 || m.hidden || !m.classList.contains('fm-radial') || m.classList.contains('fm-moreopen')) return;
+    if (e.button !== 2 || m.hidden || !m.classList.contains('fm-radial') || (e.target.closest && e.target.closest('.fm-over'))) return;
     if (!start.armed || Date.now() - down < num('hold', 220)) return;
     const sat = e.target.closest && e.target.closest('.fm-then'); if (sat){ e.preventDefault(); sat.click(); return; }
     const b = point(m, e.clientX, e.clientY); if (b){ e.preventDefault(); b.click(); }
@@ -162,7 +164,7 @@ function watch(){
     if ((form === 'strip' || form === 'tiles') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.key === 'ArrowLeft' && m.querySelector('[data-mi] .ic[data-ic="←"]'))){
       const L = items(m), i = L.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); e.stopPropagation(); L[(i + (e.key === 'ArrowRight' ? 1 : -1) + L.length) % L.length].focus({preventScroll: true});
     }
-    if (form === 'radial' && !m.classList.contains('fm-moreopen') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Tab')){
+    if (form === 'radial' && document.activeElement && document.activeElement.hasAttribute('data-fm-slot') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || (e.key === 'Tab' && !m.querySelector('.fm-over')))){
       const L = [...m.querySelectorAll('[data-fm-slot]')], i = L.indexOf(document.activeElement), d = e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
       e.preventDefault(); e.stopPropagation(); L[((i < 0 ? 0 : i + d) + L.length) % L.length].focus({preventScroll: true}); cue('tick'); return;
     }
@@ -172,5 +174,10 @@ function watch(){
 }
 watch(); document.addEventListener('DOMContentLoaded', watch); window.addEventListener('load', watch);
 F.on(f => { if (f === 'menu' && window.DOCK && DOCK.closeMenu) DOCK.closeMenu(false); });
-F.menu = {aim: (x, y, target) => { at = {x, y, target: target || null}; more = false; }, dress, point: (x, y) => { const m = el(); return m ? point(m, x, y) : null; }, at: () => Object.assign({}, at)};
+// The press that opens a menu can also nudge the page (the chart takes focus and the pane settles by a pixel), and that
+// scroll arrives just after the menu is up. dock.js closes its menu on any scroll, so the menu would vanish as it appears.
+// A scroll in the first moments after the press is never the person scrolling: it is kept from closing the menu.
+let aimedAt = -1e9;
+window.addEventListener('scroll', e => { if (performance.now() - aimedAt < +F.token('menu', 'settle', 160) && !(el() && e.target instanceof Node && el().contains(e.target))) e.stopPropagation(); }, true);
+F.menu = {aim: (x, y, target) => { at = {x, y, target: target || null}; more = false; aimedAt = performance.now(); }, dress, point: (x, y) => { const m = el(); return m ? point(m, x, y) : null; }, at: () => Object.assign({}, at)};
 })();

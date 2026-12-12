@@ -14,7 +14,7 @@ const STY = Object.fromEntries(ROWS.work_styles.map(r => [r.style, r])), KEY = '
 const q = new URLSearchParams(location.search), ASK = STY[q.get('style')] ? q.get('style') : null;
 const get = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
-const FAMS = ['shell', 'menu', 'drill', 'fields', 'shape'];
+const FAMS = window.FORMS ? Object.keys(FORMS.FAM) : ['shell', 'menu', 'drill', 'fields', 'shape'];   // every family in forms/families.csv
 let busy = false, cur = ASK || (STY[get()] ? get() : null);
 
 // Adapt cycles a presentation family with its own header button; pressing it until it shows the wanted one keeps

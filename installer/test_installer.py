@@ -88,7 +88,7 @@ class Licences(unittest.TestCase):
         std = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         # derpy.py may use its sibling extras.py, which may use data-io's io_core; nothing else outside the stdlib
         for f, local in (("derpy.py", {"extras", "connect"}), ("extras.py", {"io_core"}),
-                         ("connect.py", {"switchboard"})):
+                         ("connect.py", {"switchboard", "voices", "majordomo"})):
             tree = ast.parse((HERE / f).read_text("utf-8"))
             mods = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
             mods |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
@@ -383,6 +383,65 @@ class Link(unittest.TestCase):
         got = self.c.update_wish(a, writers=[w])
         self.assertEqual((got["ref"], got["by"]), ("grandma-gate", w))
         self.assertIsNone(self.c.update_wish(a))            # only our human and the cloud, by default
+
+    def test_the_community_voices_speak_from_the_strongest_computer(self):
+        a = self.join("a", "Derpy")
+        b = self.join("b", "beast", join=True)
+        wa, wb = self.d / "wa", self.d / "wb"
+        wa.mkdir()
+        wb.mkdir()
+        big = {"gpt-oss:120b", "llama3.3:70b", "gemma4:31b-it-q8_0", "qwen3-next:80b", "deepseek-r1:70b"}
+        before = len(os.listdir(a["link_path"]))
+        self.c.voices_report(a, self.d / "a", ram=16, installed=None)
+        self.assertEqual(len(os.listdir(a["link_path"])), before)   # no Ollama, nothing said: no new file
+        self.assertEqual(self.c.voices_report(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})["ram_gb"], "64")
+        where, _ = self.c.voices_where(b, self.d / "b", ram=128, installed=big)
+        self.assertEqual(where, "beast")                       # the most memory with Ollama wins
+        self.assertEqual(self.c.voices_where(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})[0], "beast")
+        self.assertEqual(self.c.voices_where(dict(a, voices_box="derpy"), self.d / "a", ram=64,
+                                             installed=set())[0], "derpy")    # unless config names one
+        self.c.say(a, self.d / "a", "To Rivet: how would you break the voices?", sender="claude", work=wa)
+        asked = []
+
+        def ask(model, msgs):
+            asked.append((model, msgs))
+            return "NOTHING" if "status" in msgs[1]["content"] or "connection" in msgs[1]["content"] \
+                else "Feed it a message that names two communities at once."
+        V = self.c.voices_mod()
+        said = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertIn(("workshop", "addressed", "bus", "Feed it a message that names two communities at once."), said)
+        self.assertIn("gpt-oss:120b", [m for m, _ in asked])  # Rivet's big rung on the big computer
+        last = self.c.inbox(b, 50)
+        self.assertTrue(any(body.startswith("Barnaby for Rivet on beast: Feed it") for _w, _i, body in last))
+        self.assertTrue(V.voice_re(V.load()).match([x for x in last if "Barnaby" in x[2]][-1][2]))
+        again = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertEqual([x for x in again if x[3].startswith("Feed")], [])   # never twice, never to itself
+        self.assertEqual(self.c.voices_tick(a, self.d / "a", wa, launch=False), "they speak from beast")
+        # a computer that hasn't seen the stronger one's report yet would speak too; once it's in, it won't
+        self.c.say(b, self.d / "b", "To Rivet: and now?", sender="codex", work=wb)
+        late = self.c.voices_run(a, self.d / "a", wa, ask=ask, ram=64, installed={"gpt-oss:20b"})
+        self.assertEqual(late, [])                    # not the voices' computer: --run does nothing at all
+        # and another computer's voice already answering the news is enough
+        self.c.say(a, self.d / "a", "To Rivet: one more", sender="claude", work=wa)
+        self.c.say(a, self.d / "a", "already said", sender="Barnaby for Rivet", work=wa)
+        dup = self.c.voices_run(b, self.d / "b", wb, ask=ask, ram=128, installed=big)
+        self.assertEqual([x for x in dup if x[0] == "workshop" and x[1] == "addressed"], [])
+        # the host changes while a big model is still answering: the answer is dropped, not posted
+        self.c.say(a, self.d / "a", "To Rivet: last one", sender="claude", work=wa)
+
+        def slow(model, msgs):
+            b["voices_box"] = "derpy"                 # meanwhile, the person points the voices elsewhere
+            return "Late answer."
+        before = len(self.c.inbox(b, 200))
+        model, secs, text = self.c.voices_try(b, "hearth", "stuck-cheer", ask=lambda m, x: "Hold on, " + m,
+                                              ram=128, installed=big)
+        self.assertEqual((model, text), ("llama3.3:70b", "Hold on, llama3.3:70b"))
+        self.assertEqual(len(self.c.inbox(b, 200)), before)          # a try is printed, never posted
+        with self.assertRaises(SystemExit):
+            self.c.voices_try(b, "hearth", "review-break", ask=lambda m, x: "", ram=128, installed=big)
+        moved = self.c.voices_run(b, self.d / "b", wb, ask=slow, ram=128, installed=big)
+        b.pop("voices_box")
+        self.assertEqual(moved, [])
 
     def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
         a = self.join("a", "beast")
@@ -690,7 +749,8 @@ class Link(unittest.TestCase):
         with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         self.assertEqual({(r["agent"], r["box"]) for r in rows},
-                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy")})
+                         {("claude", "beast"), ("codex", "beast"), ("codex", "derpy"),
+                          ("antigravity", "derpy")})
         for r in rows:
             self.assertTrue(r["branch_prefix"].startswith("box/%s-%s/" % (r["agent"], r["box"])))
             self.assertTrue(r["why"].startswith("Will's yes"))

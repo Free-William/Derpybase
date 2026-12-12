@@ -41,7 +41,7 @@ The requirements and notes from Paper Trail's sample, plus source SQL, a five-fi
 
 Its rows went through the door on the first build with nothing held. It found each mismatch that was planted (absences counted only when unexcused, a join on the student alone that counts a student who changed school at both, the district rate as an average of school rates) and one that wasn't (the month taken from the recorded date, which it raised as an open question because no document settles it). Its checks reached the builder's hand numbers independently: 66.7, 0, 50 and 50 percent by school and month, and 45.5 for the district. Two of seven mappings are clean and the dashboard draws two tiles of five.
 
-What it tripped on is the useful part. It had to learn the row shapes from the first sample's CSVs, because the brief covered statements only; the format of an expected value was only in the prover's code; and nothing said a mapping takes one statement and one target. Those are now the `map`, `prove` and `design` briefs above. Still open from its log: a tile breaks down by one column, so "by school, by month" can't be one tile; there is no line mark; a hold reason isn't checked against the evidence; and a refused clean doesn't say which property is missing. Same family as the builder, so this is a cold run, not a cross-family one.
+What it tripped on is the useful part. It had to learn the row shapes from the first sample's CSVs, because the brief covered statements only; the format of an expected value was only in the prover's code; and nothing said a mapping takes one statement and one target. Those are now the `map`, `prove` and `design` briefs above. Still open from its log: a hold reason isn't checked against the evidence; and a refused clean doesn't say which property is missing. Same family as the builder, so this is a cold run, not a cross-family one.
 
 ## The test kit
 
@@ -62,9 +62,9 @@ The first three breaks are exactly what the held fields do, so the kit shows in 
 
 ![The Sunny Hollow dashboard: two tiles drawn, three saying why they aren't](dashboard.png)
 
-**Design.** An assistant drafts a design from the requirements alone: five tiles, each with a mark and a slot. A person approves and seals it. Only then can a design read off the mockup be written; one started early is held, and so is a tile added to the sealed design. Each difference between the two designs is an open question on a tile (is "Quarter total" a rate or a count?), not a silent choice. The mockup file itself was already read for the Map stage, so what the seal protects is the first design, not the designer's eyes.
+**Design.** An assistant drafts a design from the requirements alone: six tiles, each with a mark and a slot. A person approves and seals it. Only then can a design read off the mockup be written; one started early is held, and so is a tile added to the sealed design. Each difference between the two designs is an open question on a tile (is "Quarter total" a rate or a count?), not a silent choice. The mockup file itself was already read for the Map stage, so what the seal protects is the first design, not the designer's eyes.
 
-**Build.** Whether a tile may be drawn is a computed field, not something anyone sets: its mapping must be clean and its check must have passed. A tile that may be drawn shows what its check gave, so the number on the page is the number that was proved. Any other tile says why. On Sunny Hollow that gives two tiles drawn and three not. The quarter tile shows the point: its check passed at 437.5, but the field built for it averages months, so it stays undrawn until the field is fixed. Whether a tile is drawn can't go stale, because it isn't stored; and once a check has run, its query, expected value and break can't be edited.
+**Build.** Whether a tile may be drawn is a computed field, not something anyone sets: its mapping must be clean and its check must have passed. A tile that may be drawn shows what its check gave, so the number on the page is the number that was proved. Any other tile says why. On Sunny Hollow that gives three tiles drawn and three held. The quarter tile shows the point: its check passed at 437.5, but the field built for it averages months, so it stays undrawn until the field is fixed. Whether a tile is drawn can't go stale, because it isn't stored; and once a check has run, its query, expected value and break can't be edited.
 
 The dashboard is one row in `views.csv`, using a `tiles` view kind added to the row-app page for every pack.
 
@@ -84,7 +84,7 @@ Two documents, written from approved rows by `pack/docs.csv` with no code. **Sou
 
 - **Prove, the rest:** the care gap list's checks and the assumption ladder as switches.
 - **Build, the rest:** opening the files in Tableau and Power BI Desktop (a kit is ready for either box); sheets as bars and a filter tile as a real filter (today a sheet is the kernel's text table); number tiles with no breakdown; the same tiles in Studio.
-- No check yet for the monthly rate (600, 400, 333.3), so the main tile would stay undrawn even with its field fixed.
+- The monthly rate check gives 600, 400 and 333.3. The tile stays held until the source mapping is clean. The certified member-month line uses month on x and region as the series, with both columns in the tile's pipe-separated `by` field.
 - **Known gaps from the fresh review (7 December):** links aren't gated, so a tile's `draws` or `proved_by` link can still be added after its design is sealed; `found` matches inside a word, so a one-letter quote passes; a tile label containing ` | ` or `; ` is split wrongly.
 - The mockup is text an assistant read off a picture; the picture itself isn't in the sample.
 - Lineage is proposed by the reader and approved by a person. A second, deterministic route from the SQL (sqlglot) isn't wired.

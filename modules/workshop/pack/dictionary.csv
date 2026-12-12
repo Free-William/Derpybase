@@ -7,6 +7,6 @@ data_type,A column's type as the SQL gives it,text,,,the SQL doesn't say,the SQL
 grain,What one row of a dataset is,text,,,not stated,whoever owns the dataset
 basis,What a design was drawn from,code,,requirements|mockup,,the designer
 sealed,Whether a design is still open to change. A sealed design is a record of what its designer thought before seeing anything else,code,,open|sealed,,the desk
-mark,How a tile draws its value,code,,bar|number|table|filter|link,,the designer
+mark,How a tile draws its value,code,,bar|line|number|table|filter|link,,the designer
 slot,"Where a tile sits on the page: left, top, width and height as fractions of it",text,,,,the designer
-by,"The column a tile breaks its measure down by, as dataset.column",text,,,it shows one value,the designer
+by,"Columns a tile groups by, as dataset.column separated by |. A line uses the first as its x axis and the remainder as its series",text,,,it shows one value,the designer

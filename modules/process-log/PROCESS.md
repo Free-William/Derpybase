@@ -1,6 +1,6 @@
 # Process log
 
-Every change to how DERPYBase agents work, numbered. Latest: **#15** (2026-12-11). Generated from `modules/process-log/rows`; change the rows, not this file.
+Every change to how DERPYBase agents work, numbered. Latest: **#17** (2026-12-11). Generated from `modules/process-log/rows`; change the rows, not this file.
 
 ## Catch up in one step
 
@@ -8,7 +8,7 @@ Read the changes after the last number you saw, tell your person in one line wha
 
 - **One AI in a chat** (any chat app, no setup): paste this line at the start of a chat. The AI hands it back with the new number at the end, so next time you paste that.
 
-  > Boot DERPY: read https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/PROCESS.md, tell me in one line what changed after #15, and work by it. Before we finish, give me this line again with the newest number.
+  > Boot DERPY: read https://raw.githubusercontent.com/Free-William/Derpybase/master/modules/process-log/PROCESS.md, tell me in one line what changed after #17, and work by it. Before we finish, give me this line again with the newest number.
 
 - **An agent with a shell:** `python modules/process-log/process.py since N`, then `python modules/process-log/process.py seen --status <your status file>`.
 - **Team DERPY agents:** keep `process-seen: N` in your `status-<you>.md` in the team folder. The daily history names anyone behind.
@@ -19,6 +19,8 @@ Each rule's full text is below the table, so this page is enough on its own.
 
 | # | Date | Rule | What changed | For | Source |
 |---|---|---|---|---|---|
+| 17 | 2026-12-11 | P29 | Clarifies #16. Put community and created-agent credits at the end. Each team agent logs actual multi-persona creations and why the task required that mix. | all | Will, Dec 11 consultation footer and multi-persona log |
+| 16 | 2026-12-11 | P28 | Cloud agents doing Derpy work consult the relevant community's current craft records and name the specialist, persona, source and contribution. A live reply has its own credit. | all | Will, Dec 11 cloud specialist consultation |
 | 15 | 2026-12-11 | P21 | Catch up first: read this log from the number you last saw, say in one line what changed, and record the newest number you read. | all | this module |
 | 14 | 2026-12-10 | P26 | One-step repair, and never agree to keep the peace: push back on a confidently wrong claim as fast as you'd flag a bug. | all | Gemini boot card v2 rule 7; Neighbor model false-agreement check |
 | 13 | 2026-12-10 | P25 | Keep our human's exact words apart from your reading of them (Q / I / D / A) on team drops, and never hand-edit generated files. | team | Gemini boot card v2 rule 6 |
@@ -37,6 +39,8 @@ Each rule's full text is below the table, so this page is enough on its own.
 
 ## The rules these changes point to
 
+- **P29 Log actual multi-persona agent creation.** The creator records one event when a single new agent is deliberately configured with two or more distinct personas. At creation, write persona-creation-<event_id>.json in the team's Process/handoffs channel using a stable event ID, creation time, creator, work reference, agent name or ID, source persona IDs and the reason the task needed them together. Retain the ID on delivery retries. Add an observed outcome or evidence to the same event when available. Consultations, different models using one persona, and several single-persona agents working together are separate cases and do not create this event.
+- **P28 Close with a short community credit.** Cloud agents acting for Derpy use the current Git revision, shared community work, skills and task-specific decisions when relevant. Reading a community's records counts as consultation. Give the answer first. At the end of the reply, name the communities actually consulted. If a new agent was created from a distinct persona, also name that agent and its source persona or personas there. Omit empty credit categories. Describe a live contribution only when a reply arrived. Leave source and research details in the work record unless the answer needs them.
 - **P21 Catch up on process changes before you work.** At the start of a session (once a day is enough), read the process log (modules/process-log/PROCESS.md, or the copy in the team folder root) from the number you last saw, tell your person in one line what changed, then record the newest number you read: `process-seen: N` in your status file, or the one-line Boot Baton for a chat-only agent.
 - **P26 One-step repair; never agree to keep the peace.** When you miss a rule, name it plainly, fix it and move on, with no spiral of apologies. When a person or agent is confidently wrong, say so and why, as fast as you would flag a bug.
 - **P25 Keep our human's words apart from your reading of them.** On team drops use Q / I / D / A: our human's exact words, your interpretation, what is direction and what is still open, then your additions. Never edit generated files (TEAM-TALK.md, JOBS.md, BUS.md, switchboard.html, Shared/).

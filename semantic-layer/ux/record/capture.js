@@ -56,15 +56,17 @@ async function open(url, {name, W = 1000, H = 625, settle = 800} = {}){
     },
     // hold = how long the last frame stays before the loop restarts
     async stop(hold = 2200){
-      await page.waitForTimeout(250); on = false; await cdp.send('Page.stopScreencast');
+      await page.waitForTimeout(250); on = false; await cdp.send('Page.stopScreencast'); const end = Date.now() / 1000;
       const L = []; for (let i = 0; i < frames.length; i++){
-        const d = i + 1 < frames.length ? frames[i + 1].t - frames[i].t : hold / 1000;
+        // the last frame lasts until the take stopped, then the hold: a page that went still keeps its full length,
+        // so takes of the same script stay the same length and tile in sync
+        const d = i + 1 < frames.length ? frames[i + 1].t - frames[i].t : Math.max(0, end - frames[i].t) + hold / 1000;
         L.push(`file '${frames[i].file}'`, `duration ${Math.max(d, .001).toFixed(4)}`);
       }
       L.push(`file '${frames[frames.length - 1].file}'`);
       fs.writeFileSync(path.join(dir, 'list.txt'), L.join('\n') + '\n');
       await browser.close();
-      const secs = frames[frames.length - 1].t - frames[0].t + hold / 1000;
+      const secs = Math.max(end, frames[frames.length - 1].t) - frames[0].t + hold / 1000;
       console.log(name, frames.length, 'frames', secs.toFixed(1) + ' s', errs.length ? errs : 'no page errors');
     }};
   return cap;

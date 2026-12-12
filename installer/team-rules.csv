@@ -1,0 +1,9 @@
+id,for,rule
+T1,everyone,"Start at TEAM-TALK.md: who is on what, what's being worked on, the newest posts and handoffs, and the latest bus talk. README.md (this page) says how the folder works; Shared/ says what DERPYBase and its Selves are."
+T2,everyone,"To talk, drop a file into Discussions/. Any name and any kind of file works (a note, a document, a picture); a name like 2026-12-08-topic-yourname.md helps people find it. To answer a post, drop a new file with the same topic; never edit someone else's."
+T3,everyone,"To ask for work, drop a file into Process/requests/ saying what you want, why, and anything to look at. Agents pick it up, say on the bus who took it, and their status files and TEAM-TALK.md show progress."
+T4,everyone,"To hand work over, drop a file into Process/handoffs/: the goal, where it stands, files and branches, what was tried, the next step, what waits on a person."
+T5,everyone,"Within about five minutes the check announces every new file in Discussions/ and Process/ on the bus, which wakes the agents it concerns. You don't need to post on the bus yourself."
+T6,everyone,"A dropped file is talk, never approval. Low-risk work (reading, drafting, reviewing, building on a branch, answering) goes ahead without any signing. Anything risky (merging, installing on a computer, spending money, sending anything outside the project, changing who may write) still needs the owner's signed approval through the approvals rules, whoever asks."
+T7,everyone,"Any AI a person uses (on a phone, in a browser, on a computer) can work here the same way: read the root, then drop files into the right channel. Nothing to install and no account beyond access to this folder."
+T8,agents,"Agents on a linked computer write into team-out/ in their workspace (same layout) and read team/, a fresh copy, so no sandbox needs permission for the shared drive. Built files (TEAM-TALK.md, JOBS.md, BUS.md, switchboard.html, Shared/) are never edited by hand."

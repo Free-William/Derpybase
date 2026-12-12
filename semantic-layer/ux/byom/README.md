@@ -22,7 +22,7 @@ model's plan stands in for `agentPlan` only for that one build.
 
 ## Evidence
 
-- `node byom/test_byom.js`: 88 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
+- `node byom/test_byom.js`: 89 checks in a real browser against stand-in servers. Each gate has a known-bad tile it must hold.
 - `node byom/mutations.js`: 25 deliberate breaks, each one caught.
 - `BYOM_PROVIDER=savant node byom/test_byom_live.js`: the same page, served from 127.0.0.1, against a real model server.
   Against Savant (`modules/savant/fallback/serve.py`), 3 of 5 asks built a tile, one was declined, and the pairs gate

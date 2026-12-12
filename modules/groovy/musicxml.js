@@ -89,7 +89,7 @@ function read(xml, base){
       if (bpm == null){ bpm = tv; curBpm = tv; M.bpm = tv; return; }
       if (curBpm == null) curBpm = bpm;
       if (Math.abs(tv - curBpm) <= .01) return;
-      if (pos === 0 || !M.raw.length){
+      if (pos <= 0){
         if (M.bpm != null && Math.abs(M.bpm - tv) > .01) count('extra tempo changes inside the same bar');
         M.bpm = tv; curBpm = tv;
       } else {
@@ -108,16 +108,18 @@ function read(xml, base){
           const tr = kid(el, 'transpose'); if (tr){ trans = (+txt(tr, 'chromatic') || 0) + 12 * (+txt(tr, 'octave-change') || 0); if (trans) held(M.num, name, `a transposing part (${trans > 0 ? '+' : ''}${trans} semitones)`, 'its written notes were moved to the pitch they sound at'); } }
         else if (tag === 'harmony'){ const rt = kid(el, 'root'), off = +txt(el, 'offset') || 0; if (rt) harm.push({m: mi, atQ: (pos + off) / div, root: SEMI[txt(rt, 'root-step')] + Math.round(+txt(rt, 'root-alter') || 0), kind: txt(el, 'kind') || 'major', bass: kid(el, 'bass') ? SEMI[txt(kid(el, 'bass'), 'bass-step')] + Math.round(+txt(kid(el, 'bass'), 'bass-alter') || 0) : null}); }
         else if (tag === 'direction'){ const s = kid(el, 'sound'); let gotTempo = false;
-          if (s){ flags(M, s); if (s.getAttribute('tempo')){ setTempo(M, +s.getAttribute('tempo'), pos); gotTempo = true; } }
+          const offEl = kid(el, 'offset'), dirOff = offEl && offEl.getAttribute('sound') === 'yes' ? (+txt(offEl) || 0) : 0;
+          const sOffEl = s && kid(s, 'offset'), soundPos = Math.max(0, pos + (sOffEl ? (+txt(sOffEl) || 0) : dirOff));
+          if (s){ flags(M, s); if (s.getAttribute('tempo')){ setTempo(M, +s.getAttribute('tempo'), soundPos); gotTempo = true; } }
           if (s && s.getAttribute('dynamics')) vel = Math.max(.05, Math.min(1, +s.getAttribute('dynamics') / 100 * .9));
-          for (const dt of kids(el, 'direction-type')){ const mt = kid(dt, 'metronome'); if (mt && !gotTempo && kid(mt, 'per-minute')){ const q = {whole: 4, half: 2, quarter: 1, eighth: .5}[txt(mt, 'beat-unit')] || 1; setTempo(M, +txt(mt, 'per-minute') * q * (kid(mt, 'beat-unit-dot') ? 1.5 : 1), pos); gotTempo = true; }
+          for (const dt of kids(el, 'direction-type')){ const mt = kid(dt, 'metronome'); if (mt && !gotTempo && kid(mt, 'per-minute')){ const q = {whole: 4, half: 2, quarter: 1, eighth: .5}[txt(mt, 'beat-unit')] || 1; setTempo(M, +txt(mt, 'per-minute') * q * (kid(mt, 'beat-unit-dot') ? 1.5 : 1), Math.max(0, pos + dirOff)); gotTempo = true; }
             if (kid(dt, 'wedge') && kid(dt, 'wedge').getAttribute('type') !== 'stop') count('crescendo and diminuendo wedges'); if (kid(dt, 'pedal')) count('pedal marks');
             const dy = kid(dt, 'dynamics'); if (dy && dy.children[0] && !(s && s.getAttribute('dynamics'))) vel = DYN[dy.children[0].localName] || vel;
             const w = kid(dt, 'words') ? txt(dt, 'words') : '';
             if (w){ if (/\bD\.?\s?C\.?(?=\s|$)|da capo/i.test(w)) M.dacapo = true; if (/\bD\.?\s?S\.?(?=\s|$)|dal segno/i.test(w)) M.dalsegno = true; if (/^\s*fine\s*$/i.test(w)) M.fine = true; if (/to coda/i.test(w)) M.tocoda = true; }
             if (kid(dt, 'segno')) M.segno = true; if (kid(dt, 'coda')) M.coda = true; } }
         else if (tag === 'backup'){ pos = Math.max(0, pos - (+txt(el, 'duration') || 0)); } // never before the measure starts
-        else if (tag === 'sound'){ flags(M, el); if (el.getAttribute('tempo')) setTempo(M, +el.getAttribute('tempo'), pos); }
+        else if (tag === 'sound'){ flags(M, el); if (el.getAttribute('tempo')){ const sOffEl = kid(el, 'offset'); setTempo(M, +el.getAttribute('tempo'), Math.max(0, pos + (sOffEl ? (+txt(sOffEl) || 0) : 0))); } }
         else if (tag === 'forward'){ pos += +txt(el, 'duration') || 0; maxPos = Math.max(maxPos, pos); }
         else if (tag === 'barline'){ const r = kid(el, 'repeat'), en = kid(el, 'ending'); if (kid(el, 'segno')) M.segno = true; if (kid(el, 'coda')) M.coda = true;
           if (r && r.getAttribute('direction') === 'forward') M.fwd = true; if (r && r.getAttribute('direction') === 'backward'){ M.back = true; if (r.getAttribute('times')) M.times = +r.getAttribute('times') || 2; }
@@ -169,14 +171,16 @@ function read(xml, base){
       out.push({id: id + '_chords', name: name + ' chords', measures: hm, perc: false}); }
     return out;
   }).flat();
-  // second pass: choose each measure's step grid (div) across all parts together, then convert quarter-note times to steps
+  // second pass: choose each measure's step grid (div) across all parts together, resolve each measure's effective tempo in written order, then convert quarter-note times to steps
   const nMeasures = P[0].measures.length;
+  let effBpm = bpm;
   for (let mi = 0; mi < nMeasures; mi++){
     const m0 = P[0].measures[mi], beatsQ = m0.beatsQ || 4;
     const allQ = P.flatMap(p => p.measures[mi] ? p.measures[mi].raw.map(r => r.atQ) : []);
     const pDiv = pickDiv(allQ, beatsQ, 1e-4, 1e-4);
     const mBpm = P.map(p => p.measures[mi] && p.measures[mi].bpm).find(v => v != null);
-    m0.bpm = mBpm != null ? mBpm : null;
+    if (mBpm != null) effBpm = mBpm;
+    m0.bpm = effBpm != null ? effBpm : null;
     P.forEach(p => {
       const M = p.measures[mi]; if (!M) return;
       M.div = pDiv; M.steps = Math.round((M.beatsQ || beatsQ) * pDiv);

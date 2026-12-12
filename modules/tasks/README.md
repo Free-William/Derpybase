@@ -45,3 +45,23 @@ Checked against Linear and Things 3 (keyboard first, a palette for everything, i
 - Feed the log from the live sources instead of a snapshot: the switchboard bus's work items (same statuses), GitHub PR state, and the project threads.
 - A decision card answered here should reach the thread that asked; today an answer is a row someone has to carry over.
 - Try it with people, and have another model family check the gate.
+
+## Loose ends: the sweep
+
+Things slipped through the team for a week in December: waits copied forward after they were answered, work left with an agent that had been archived, asks repeated three times with no reply, fixes made on a box and never pushed, good ideas with no way back, and finished drafts nobody merged. The sweep catches each of those, and every check is a row in [`rows/sweeps.csv`](rows/sweeps.csv), tied to a process-log rule (P30 to P33):
+
+| Row | Catches |
+|---|---|
+| S1, S2 | A wait not re-checked in 48 hours, and a wait that was answered but is still blocked |
+| S3, S4 | Work whose owner is away in [`rows/presence.csv`](rows/presence.csv), and a claim with no move in 48 hours |
+| S5 | An ask repeated twice (`asked_again`) with no answer |
+| S6 | A box fix (`fix_local`) with no `pushed` receipt after 48 hours |
+| S7 | An idea with no `revisit_if`, so it can never come back |
+| S8 | A draft PR untouched for a week |
+
+```
+python3 modules/tasks/tasks.py recheck ID "what you found"     # a wait was looked at today
+python3 modules/tasks/tasks.py sweep [--prs prs.json] [--strict]
+```
+
+`.github/workflows/tasks-sweep.yml` runs the sweep daily over the log and the repo's open PRs and writes the list to the run summary. The log was seeded on 12 Dec with the 35 loose ends that sweep found: owners for the orphaned steward work, routed review findings, and twelve parked ideas, each with its `revisit_if`.

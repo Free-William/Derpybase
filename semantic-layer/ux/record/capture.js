@@ -9,6 +9,9 @@ const fs = require('fs');
 const path = require('path');
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
 async function open(url, {name, W = 1000, H = 625, settle = 800} = {}){
+  // VW/VH (window size) override a recorder's own size, for work styles whose rooms need more of the page to show the chart
+  if (process.env.VW) W = +process.env.VW;
+  if (process.env.VH) H = +process.env.VH;
   const dir = path.join(__dirname, 'frames', name);
   fs.rmSync(dir, {recursive: true, force: true}); fs.mkdirSync(dir, {recursive: true});
   const browser = await chromium.launch(process.env.CHROME ? {executablePath: process.env.CHROME, args: ['--no-sandbox']} : {});

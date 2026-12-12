@@ -8,7 +8,7 @@
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](../STATUS.md) says what exists, what has run and who checked it. Every check must fail once, on a deliberate mistake, before it counts.
 
-**What an outside reader reproduced.** Two fresh-context readers, one with the repository only and one with the team folder too, were given the same eight questions and the pinned commit 2e86ab1c. Both re-ran the kernel (20 tests, 145 checks), its 47 deliberate breaks (all caught), the Stage A pipeline (byte-identical output) and the core-line gate. Their own picks for what is worth noticing: mutation-tested checks everywhere, hash-sealed reproducibility, and [decision forks](../modules/forks/README.md).
+**Re-run it from a clean copy.** The kernel suite (20 tests, 145 checks), its 47 deliberate breaks, the Stage A pipeline (byte-identical output) and the core-line gate all run with the standard library from a fresh clone. Three things worth noticing along the way: mutation-tested checks everywhere, hash-sealed reproducibility, and [decision forks](../modules/forks/README.md).
 
 **What went wrong, kept in the open.** After 1,502 passing browser checks, a gamer check and three practitioner reviews, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](../testing/usability/what-went-wrong.md) says why the process missed them and how it changed: a measuring probe, a Tableau-shaped control page and a parity gate. The flagship's first three-way comparison hasn't run, so there is no flagship result yet.
 

@@ -290,4 +290,4 @@ project/                   the project itself as rows: a generated status page, 
 
 ## Licence
 
-**DERPYBase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYBase by Team DERPY", with a link. See [`LICENSE.md`](LICENSE.md).
+**DERPYBase, by Team DERPY.** © 2026 Will Holz. Text: CC BY 4.0. Code: Apache-2.0. Please credit "DERPYBase by Team DERPY", with a link. See [`LICENSE.md`](LICENSE.md), [privacy](PRIVACY.md) and [code signing](CODE-SIGNING.md).

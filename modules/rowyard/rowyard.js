@@ -72,13 +72,19 @@
   function renderTools() { const bar = $('tools'); bar.textContent = ''; const list = ['select'].concat(S.level.tools, ['erase']);
     list.forEach((k, i) => { const m = M.machines[k], b = el('button', 'tool'); b.type = 'button'; b.dataset.tool = k; b.setAttribute('aria-pressed', String(S.tool === k));
       b.appendChild(el('span', 'g', m ? m.glyph : k === 'select' ? '↖' : '×')); b.appendChild(el('span', '', m ? m.title : k === 'select' ? 'Select' : 'Erase')); b.appendChild(el('kbd', '', String(i + 1)));
-      b.title = m ? m.about : k === 'select' ? 'Select a square to read or reword its sentence' : 'Remove what you placed'; b.onclick = () => { S.tool = k; render(); }; bar.appendChild(b); }); }
+      b.title = m ? m.about : k === 'select' ? 'Select a square to read or reword its sentence' : 'Remove what you placed'; b.disabled = S.busy; b.onclick = () => chooseTool(k); bar.appendChild(b); }); }
+
+  function chooseTool(kind) {
+    S.tool = kind;
+    if (kind !== 'select') { multi = false; group.clear(); }
+    render();
+  }
 
   // ---- edits from the board
   function place(x, y, kind, dir) { push({act: 'place', x, y, kind, dir}); S.sel = {x, y}; bump(x, y, 'pop'); SND.place(); render(); }
-  function turn(x, y) { const t = tileAt(x, y); if (!t || t.fixed) return; const dir = C.TURN[(C.TURN.indexOf(t.dir) + 1) % 4]; S.dir = dir; push({act: 'turn', x, y, dir}); bump(x, y, 'pop'); SND.turn(); say(M.machines[t.kind].title + ' now sends ' + DIRNAME[dir] + '.'); }
-  function removeAt(x, y) { const t = tileAt(x, y); if (!t) return; if (t.fixed) { bump(x, y, 'shake'); say('The ' + M.machines[t.kind].title.toLowerCase() + ' is part of the yard and stays where it is.', 'bad'); return; }
-    push({act: 'remove', x, y}); if (S.sel && S.sel.x === x && S.sel.y === y) S.sel = null; SND.remove(); render(); }
+  function turn(x, y) { if (S.busy) return; const t = tileAt(x, y); if (!t || t.fixed) return; const dir = C.TURN[(C.TURN.indexOf(t.dir) + 1) % 4]; S.dir = dir; push({act: 'turn', x, y, dir}); bump(x, y, 'pop'); SND.turn(); say(M.machines[t.kind].title + ' now sends ' + DIRNAME[dir] + '.'); }
+  function removeAt(x, y) { if (S.busy) return; const t = tileAt(x, y); if (!t) return; if (t.fixed) { bump(x, y, 'shake'); say('The ' + M.machines[t.kind].title.toLowerCase() + ' is part of the yard and stays where it is.', 'bad'); return; }
+    group.delete(C.key(x, y)); push({act: 'remove', x, y}); if (S.sel && S.sel.x === x && S.sel.y === y) S.sel = null; SND.remove(); render(); }
   function bump(x, y, cls) { const c = cells[C.key(x, y)]; if (!c || calm) return; c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls); setTimeout(() => c.classList.remove(cls), 900); }
   function move(x, y, dx, dy) {
     if (S.busy || (!dx && !dy)) return;
@@ -118,15 +124,27 @@
     group.clear();
     if (t) { if (S.tool === 'erase') return removeAt(x, y); if (S.sel && S.sel.x === x && S.sel.y === y && !t.fixed && S.tool === t.kind) return turn(x, y); S.sel = {x, y}; S.proposal = null; render(); return; }
     if (M.machines[S.tool]) return place(x, y, S.tool, S.dir); S.sel = null; render(); }
-  let drag = null, longPress = null, suppressClick = false;
+  let drag = null, longPress = null, suppressClick = false, target = null;
+  function showDrop(cell) {
+    if (target === cell) return;
+    target?.classList.remove('drop-target');
+    target = cell;
+    target?.classList.add('drop-target');
+  }
   const cellFrom = ev => { const e = document.elementFromPoint(ev.clientX, ev.clientY); return e && e.closest ? e.closest('.cell') : null; };
   $('board').addEventListener('pointerdown', ev => { const c = ev.target.closest('.cell'); if (!c || ev.button !== 0 || S.busy) return; suppressClick = false;
     const tile = tileAt(+c.dataset.x, +c.dataset.y);
     if (S.tool === 'select' && tile && !tile.fixed) drag = {x: +c.dataset.x, y: +c.dataset.y, moving: true};
     if (S.tool === 'belt') drag = {x: +c.dataset.x, y: +c.dataset.y, moved: false};
     if (ev.pointerType === 'touch') { clearTimeout(longPress); longPress = setTimeout(() => { suppressClick = true; drag = null; openMenu(+c.dataset.x, +c.dataset.y); }, 550); } });
-  window.addEventListener('pointermove', ev => { if (!drag) return; const c = cellFrom(ev); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y, dx = x - drag.x, dy = y - drag.y;
-    if (drag.moving) { if (dx || dy) { clearTimeout(longPress); drag.moved = true; suppressClick = true; } return; }
+  window.addEventListener('pointermove', ev => { if (!drag) return; const c = cellFrom(ev);
+    if (drag.moving) {
+      const destination = c && (+c.dataset.x !== drag.x || +c.dataset.y !== drag.y);
+      if (!c || destination) { clearTimeout(longPress); drag.moved = true; suppressClick = true; }
+      showDrop(destination ? c : null);
+      return;
+    }
+    if (!c) return; const x = +c.dataset.x, y = +c.dataset.y, dx = x - drag.x, dy = y - drag.y;
     if (Math.abs(dx) + Math.abs(dy) !== 1) return;
     clearTimeout(longPress); const dir = dx === 1 ? 'E' : dx === -1 ? 'W' : dy === 1 ? 'S' : 'N'; S.dir = dir; const a = tileAt(drag.x, drag.y), b = tileAt(x, y);
     if (!a) push({act: 'place', x: drag.x, y: drag.y, kind: 'belt', dir}); else if (a.kind === 'belt' && a.dir !== dir) push({act: 'turn', x: drag.x, y: drag.y, dir});
@@ -136,9 +154,13 @@
     clearTimeout(longPress);
     const c = cellFrom(ev), origin = drag;
     drag = null;
-    if (origin?.moving && origin.moved && c) move(origin.x, origin.y, +c.dataset.x - origin.x, +c.dataset.y - origin.y);
+    showDrop(null);
+    if (origin?.moving && origin.moved) {
+      if (c) move(origin.x, origin.y, +c.dataset.x - origin.x, +c.dataset.y - origin.y);
+      else say('Move cancelled outside the yard.');
+    }
   });
-  window.addEventListener('pointercancel', () => { clearTimeout(longPress); drag = null; });
+  window.addEventListener('pointercancel', () => { clearTimeout(longPress); drag = null; showDrop(null); });
   $('board').addEventListener('click', ev => { const c = ev.target.closest('.cell'); if (!c) return; if (suppressClick) { suppressClick = false; return; } act(+c.dataset.x, +c.dataset.y, ev.shiftKey || ev.ctrlKey || ev.metaKey); });
   $('board').addEventListener('contextmenu', ev => { const c = ev.target.closest('.cell'); if (!c) return; ev.preventDefault(); openMenu(+c.dataset.x, +c.dataset.y); });
   $('board').addEventListener('keydown', ev => { const c = ev.target.closest('.cell'); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y; const mv = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1]}[ev.key];
@@ -150,7 +172,7 @@
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
     if (ev.key === 'Escape') closeMenu();
-    if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const list = ['select'].concat(S.level.tools, ['erase']), i = +ev.key - 1; if (ev.key.length === 1 && i >= 0 && i < list.length) { S.tool = list[i]; render(); } });
+    if (S.busy || ev.ctrlKey || ev.metaKey || ev.altKey) return; const list = ['select'].concat(S.level.tools, ['erase']), i = +ev.key - 1; if (ev.key.length === 1 && i >= 0 && i < list.length) chooseTool(list[i]); });
 
   // ---- right-click menu (also long-press, and the keyboard's menu key)
   function openMenu(x, y) { if (S.busy) return; const m = $('menu'), t = tileAt(x, y); m.textContent = ''; const add = (label, fn) => { const b = el('button', '', label); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.onclick = () => { closeMenu(); fn(); }; m.appendChild(b); };
@@ -252,9 +274,10 @@
     $('multi').setAttribute('aria-pressed', String(multi));
     $('inspector').inert = S.busy;
     for (const id of ['multi', 'zoomout', 'zoomin', 'zoomreset']) $(id).disabled = S.busy;
-    const nav = $('levels'); nav.textContent = ''; M.levels.forEach(L => { const b = el('button', 'lv' + (L === S.level ? ' on' : '') + (saved.won[L.id] ? ' won' : '')); b.type = 'button'; b.appendChild(el('b', '', String(L.n))); b.appendChild(document.createTextNode(L.title)); if (L === S.level) b.setAttribute('aria-current', 'true'); b.onclick = () => openLevel(L); nav.appendChild(b); });
+    const nav = $('levels'); nav.textContent = ''; M.levels.forEach(L => { const b = el('button', 'lv' + (L === S.level ? ' on' : '') + (saved.won[L.id] ? ' won' : '')); b.type = 'button'; b.disabled = S.busy; b.appendChild(el('b', '', String(L.n))); b.appendChild(document.createTextNode(L.title)); if (L === S.level) b.setAttribute('aria-current', 'true'); b.onclick = () => openLevel(L); nav.appendChild(b); });
     $('ltitle').textContent = S.level.n + '. ' + S.level.title; $('lbrief').textContent = S.level.brief; $('lhint').textContent = S.level.hint;
-    $('run').textContent = S.level.deliveries > 1 ? 'Run both deliveries' : 'Run the delivery'; $('run').disabled = S.busy; $('undo').disabled = !S.log.length; $('redo').disabled = !S.redo.length; $('clear').disabled = !S.log.length; $('replay').disabled = !S.log.length || S.busy;
+    $('run').textContent = S.level.deliveries > 1 ? 'Run both deliveries' : 'Run the delivery'; $('run').disabled = S.busy; $('undo').disabled = S.busy || !S.log.length; $('redo').disabled = S.busy || !S.redo.length; $('clear').disabled = S.busy || !S.log.length; $('next').disabled = S.busy; $('load').disabled = S.busy;
+    $('tools').querySelectorAll('button').forEach(button => { button.disabled = S.busy; }); $('replay').disabled = !S.log.length || S.busy;
     $('edits').textContent = S.log.length + (S.log.length === 1 ? ' edit row' : ' edit rows'); const i = M.levels.indexOf(S.level); $('next').hidden = !(S.result && S.result.won && i < M.levels.length - 1);
     $('sound').setAttribute('aria-pressed', String(soundOn)); $('sound').textContent = soundOn ? 'Sound is on' : 'Sound is off'; $('calm').setAttribute('aria-pressed', String(calm)); document.body.classList.toggle('calm', calm); }
   function render() { renderChrome(); renderTools(); renderBoard(); renderInspector(); renderPaperwork(); }
@@ -276,11 +299,13 @@
   function centre(k) { const c = cells[k], b = $('board').getBoundingClientRect(), r = c.getBoundingClientRect(); return {x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, s: r.width}; }
   function strip(g, row, x, y, s, alpha, ring) { const attrs = Object.keys(row.v).slice(0, 4), cw = Math.max(5, Math.min(9, s * .15)), w = attrs.length * cw + 4, h = cw + 4; g.globalAlpha = alpha; g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--panel'); g.strokeStyle = ring || getComputedStyle(document.documentElement).getPropertyValue('--ink'); g.lineWidth = 1;
     g.beginPath(); g.rect(x - w / 2, y - h / 2, w, h); g.fill(); g.stroke(); attrs.forEach((a, i) => { const v = row.v[a]; if (v === '') return; g.fillStyle = swatch(a, v); g.fillRect(x - w / 2 + 2 + i * cw, y - h / 2 + 2, cw - 1, cw); }); g.globalAlpha = 1; }
-  function animate(d, done) { if (calm && !startPaused) return done(); const T = 430, items = [], cues = []; let maxDepth = 0; const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const STEP_MS = 430;
+  function animate(d, done) { if (calm && !startPaused) return done(); const T = STEP_MS, items = [], cues = []; let maxDepth = 0; const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     for (const k in d.res.info) { const I = d.res.info[k]; if (!I.out.length && !I.dropped.length && !I.held.length) continue; const c = centre(k), t0 = I.depth * T; maxDepth = Math.max(maxDepth, I.depth); const dir = C.DIRS[I.tile.dir];
-      if (I.tile.kind !== 'store') { const to = I.to ? centre(I.to) : {x: c.x + dir[0] * c.s * .7, y: c.y + dir[1] * c.s * .7}; I.out.forEach((r, i) => items.push({r, a: c, b: to, t0: t0 + (i / Math.max(1, I.out.length)) * T * .6, dur: T * .85, fade: !I.to, ring: I.to ? null : css('--bad')})); }
-      I.dropped.forEach((r, i) => items.push({r, a: c, b: {x: c.x, y: c.y + c.s * .75}, t0: t0 + i * 40, dur: T, fade: true, ring: css('--hold')}));
-      I.held.forEach((h, i) => items.push({r: h.row, a: c, b: {x: c.x, y: c.y - c.s * .8}, t0: t0 + i * 40, dur: T * 1.2, fade: true, ring: css('--hold')}));
+      if (I.tile.kind !== 'store') { const to = I.to ? centre(I.to) : {x: c.x + dir[0] * c.s * .7, y: c.y + dir[1] * c.s * .7}; I.out.forEach((r, i) => items.push({r, stage: I.depth, a: c, b: to, t0: t0 + (i / Math.max(1, I.out.length)) * T * .6, dur: T * .85, fade: !I.to, ring: I.to ? null : css('--bad')})); }
+      else I.out.forEach(r => items.push({r, stage: I.depth, a: c, staticOnly: true}));
+      I.dropped.forEach((r, i) => items.push({r, stage: I.depth, a: c, b: {x: c.x, y: c.y + c.s * .75}, t0: t0 + i * 40, dur: T, fade: true, ring: css('--hold')}));
+      I.held.forEach((h, i) => items.push({r: h.row, stage: I.depth, a: c, b: {x: c.x, y: c.y - c.s * .8}, t0: t0 + i * 40, dur: T * 1.2, fade: true, ring: css('--hold')}));
       const nin = I.main.length, nout = I.out.length, kind = I.tile.kind; let label = '', col = css('--ink'), snd = () => SND.step(I.depth);
       if (I.held.length) { label = 'held ' + I.held.length; col = css('--hold'); snd = SND.held; } else if (kind !== 'dock' && kind !== 'store' && nout > nin) { label = '+' + (nout - nin); col = css('--made'); snd = SND.made; } else if (kind !== 'dock' && nout < nin) { label = '−' + (nin - nout); col = css('--hold'); }
       cues.push({k, t: t0, label, col, snd, c, fired: false, quiet: kind === 'belt'}); }
@@ -288,11 +313,19 @@
     const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
     (function frame(now) { if (!clock.paused) clock.elapsed += now - clock.last;
       clock.last = now;
-      const t = clock.elapsed; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      const t = clock.elapsed, stage = Math.max(0, Math.ceil(t / T) - 1); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
       for (const q of cues) { if (!q.fired && t >= q.t) { q.fired = true; if (!q.quiet && !calm) { bump.apply(null, q.k.split(',').map(Number).concat(['pulse'])); q.snd(); } }
-        if (!calm && q.label && t >= q.t && t < q.t + 900) { const u = (t - q.t) / 900; g.globalAlpha = 1 - u * u; g.fillStyle = q.col; g.font = '600 14px ' + css('--mono'); g.textAlign = 'center'; g.fillText(q.label, q.c.x, q.c.y - q.c.s * .42 - u * 14); g.globalAlpha = 1; } }
-      if (!calm) for (const it of items) { const u = (t - it.t0) / it.dur; if (u < 0 || u > 1) continue; const e = ease(u); strip(g, it.r, it.a.x + (it.b.x - it.a.x) * e, it.a.y + (it.b.y - it.a.y) * e, it.a.s, it.fade ? 1 - e : 1, it.ring); }
-      if (t < total) requestAnimationFrame(frame); else { g.clearRect(0, 0, cv.width, cv.height); playback = null; done(); } })(clock.last); }
+        if (q.label && (calm ? q.t === stage * T : t >= q.t && t < q.t + 900)) { const u = calm ? 0 : (t - q.t) / 900; g.globalAlpha = 1 - u * u; g.fillStyle = q.col; g.font = '600 14px ' + css('--mono'); g.textAlign = 'center'; g.fillText(q.label, q.c.x, q.c.y - q.c.s * .42 - u * 14); g.globalAlpha = 1; } }
+      if (calm) {
+        const stacks = new Map();
+        for (const it of items) {
+          if (it.stage !== stage) continue;
+          const offset = stacks.get(it.a) || 0;
+          strip(g, it.r, it.a.x, it.a.y + Math.min(offset, 3) * 3, it.a.s, 1, it.ring);
+          stacks.set(it.a, offset + 1);
+        }
+      } else for (const it of items) { if (it.staticOnly) continue; const u = (t - it.t0) / it.dur; if (u < 0 || u > 1) continue; const e = ease(u); strip(g, it.r, it.a.x + (it.b.x - it.a.x) * e, it.a.y + (it.b.y - it.a.y) * e, it.a.s, it.fade ? 1 - e : 1, it.ring); }
+      if ((!calm || clock.paused) && t < total) requestAnimationFrame(frame); else { g.clearRect(0, 0, cv.width, cv.height); playback = null; done(); } })(clock.last); }
   function run() { if (S.busy) return; closeMenu(); const result = C.runAll(M, S.level, state()); S.busy = true; S.result = null; S.proposal = null; renderChrome(); let i = 0;
     const finish = () => { S.busy = false; S.result = result; const bad = result.deliveries.find(d => !d.verdict.ok); S.d = bad ? bad.n : result.deliveries.length; render(); const sk = result.deliveries[0].res.storeKey.split(',').map(Number);
       if (result.won) { saved.won[S.level.id] = true; save(); renderChrome(); SND.won(); bump(sk[0], sk[1], 'winflash'); say('The store took ' + (S.level.deliveries > 1 ? 'every delivery' : 'the delivery') + '. ' + S.level.title + ' is done.', 'good'); if (!$('next').hidden) $('next').focus(); }
@@ -312,9 +345,9 @@
     if (!S.busy) run();
     if (!playback) return;
     playback.paused = true;
-    playback.elapsed += 430;
+    playback.elapsed += STEP_MS;
     renderPlayback();
-    say('Delivery ' + S.d + ', step ' + Math.ceil(playback.elapsed / 430) + '. Paused.');
+    say('Delivery ' + S.d + ', step ' + Math.ceil(playback.elapsed / STEP_MS) + '. Paused.');
   };
   $('multi').onclick = () => {
     if (S.busy) return;

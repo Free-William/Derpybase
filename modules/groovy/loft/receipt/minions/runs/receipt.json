@@ -1,0 +1,25 @@
+{
+ "source_revision": "5ea31a437254ac8e016a999b84520dcb62ff2648",
+ "hardware": "",
+ "api": "ollama",
+ "base": "http://localhost:11434",
+ "num_ctx": 32768,
+ "think": null,
+ "reasoning_effort": "",
+ "tries": 3,
+ "corrections": true,
+ "files": {
+  "HARNESS.md": "d840a1feefa327ee",
+  "script.csv": "e2afb3e889d339d4",
+  "checks.csv": "749aea19f40427b3",
+  "support.csv": "0284cb8d4ae36929",
+  "run.py": "d75e6a216d961a79"
+ },
+ "gate": "50f8af9b5eaff89c",
+ "models": [
+  "savant"
+ ],
+ "levels": [
+  "slim+recipe"
+ ]
+}

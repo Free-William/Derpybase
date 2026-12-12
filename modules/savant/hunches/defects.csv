@@ -1,0 +1,8 @@
+kind,applies_to,param,share,description
+scale,measure,100|1000|0.01,0.01,"A run of one group's values multiplied by 100, 1000 or 0.01: cents loaded as dollars, or a unit changed upstream"
+spike,measure,10|50|500,0.004,"One value off by a factor: a typo or a unit slip on a single row"
+sign,measure,-1,0.004,"A value with its sign flipped in a column that is otherwise never negative"
+frozen,measure,,0.01,"One value repeated across a run of rows where it normally varies: a stuck feed or a fill-down"
+future,date,400|3000,0.004,"A date pushed hundreds or thousands of days past the load: a typo in the year"
+drift,dimension,case|space,0.006,"A category written another way (case or a trailing space): the same thing counted twice"
+duplicate,row,,0.006,"A whole row loaded twice"

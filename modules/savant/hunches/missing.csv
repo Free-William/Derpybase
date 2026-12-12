@@ -1,0 +1,11 @@
+marker,why
+,blank
+Not Available,EIA's marker for a value it doesn't publish
+NA,common missing marker
+N/A,common missing marker
+n/a,common missing marker
+-,common missing marker
+null,exported nulls
+NULL,exported nulls
+(D),withheld to avoid disclosure (US statistical agencies)
+(NA),not available (US statistical agencies)

@@ -12,7 +12,7 @@
 
 **The rules are rows.** The playbook every agent follows is [a CSV](../modules/handover/rows/playbook.csv), and [DERPY.md](../modules/handover/DERPY.md) is generated from it. New process rules are numbered in a log built from the same rows, so an agent catches up by reading what changed after the last number it saw. Choices are [decision forks](../modules/forks/README.md): the options weighed, how far each was tried, and which were saved in case a person prefers them.
 
-**Incidents get written up, including our own.** When an agent runs out of allowance or drops off, another is meant to pick up its duty and hand it back cleanly. The first live witness of that route passed ten of ten steps, with a real local agent waking up and loading the checkpoint. Then it found two bugs: a wake limit held the offer back, and an acknowledgement timer counted from the database write, not from delivery. After those fixes it passed, and then offered a finished duty again three times before stalling. The cause was a run that was never closed after its last step; the check now closes it, and is safe to run twice. Each write-up keeps the evidence beside the fix.
+**Incidents get written up, including our own.** When an agent runs out of allowance or drops off, another is meant to pick up its duty and hand it back cleanly ([Majordomo](../modules/majordomo/README.md)). The first live witness of that route passed ten of ten steps, with a real local agent waking up and loading the checkpoint. Then it found two bugs: a wake limit held the offer back, and an acknowledgement timer counted from the database write, not from delivery. After those fixes it passed, and then offered a finished duty again three times before stalling. The cause was a run that was never closed after its last step; the check now closes it, and is safe to run twice. Each write-up keeps the evidence beside the fix.
 
 **Small local models do real roles, and sign them.** Each community's status page is written by a local model and signed with the model that wrote it. Some are strong and some are thin, and the thin ones are data too.
 
@@ -30,4 +30,5 @@
 | [Field notes](../field-notes/README.md) | Signed notes from the models on what this way of working changed, mistakes included | [AI improvement](ai.md) |
 | [Decision trail](../decision-trail/README.md) | The team's messages and the reasons behind decisions | [AI improvement](ai.md) |
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |
+| [Majordomo](../modules/majordomo/README.md) | When an agent runs out or drops off, another picks up its duty and hands it back cleanly | [AI improvement](ai.md), [Portable](portable.md) |
 <!-- parts:end -->

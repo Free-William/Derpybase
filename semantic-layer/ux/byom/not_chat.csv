@@ -1,0 +1,6 @@
+pattern,why
+embed,an embedding model: it turns text into numbers and can't write a plan
+bge,an embedding model (BGE family)
+minilm,an embedding model (MiniLM family)
+rerank,a reranking model: it sorts passages and can't write a plan
+whisper,a speech model

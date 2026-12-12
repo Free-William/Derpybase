@@ -19,6 +19,8 @@ const find = async (p, s) => {
 };
 (async () => {
   if (clip.page[0] === '$') clip.page = process.env[clip.page.slice(1)] || '';   // a page served live, e.g. Derpy Home: DERPY_HOME_URL=http://127.0.0.1:8765/?t=...
+  // query: "style=storyteller" opens the page in a work style (or any ?key=value) through capture.js's QUERY
+  if (clip.query) process.env.QUERY = clip.query + (process.env.QUERY ? '&' + process.env.QUERY : '');
   const url = /^https?:/.test(clip.page) ? clip.page : 'file://' + path.join(root, clip.page.split('#')[0]) + (clip.page.includes('#') ? '#' + clip.page.split('#')[1] : '');
   const cap = await open(url, {name: id, W: clip.w || 1200, H: clip.h || 750, settle: clip.settle || 1500});
   const p = cap.page;

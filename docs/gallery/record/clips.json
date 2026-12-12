@@ -193,7 +193,7 @@
   "trim": 19.5
  },
  "hybrids-build": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -268,7 +268,8 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=storyteller&adaptlevel=off"
  },
  "row-app-rules": {
   "page": "apps/rowapp/packs/equipment-loans/out/app.html",
@@ -413,10 +414,10 @@
   ]
  },
  "hybrids-build-loom": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -458,13 +459,14 @@
     1100,
     700
    ]
-  ]
+  ],
+  "query": "style=presenter&adaptlevel=off"
  },
  "hybrids-build-corona": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -506,13 +508,14 @@
     1100,
     700
    ]
-  ]
+  ],
+  "query": "style=learner&adaptlevel=off"
  },
  "hybrids-build-knockout": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "h": 860,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -554,7 +557,8 @@
     1100,
     700
    ]
-  ]
+  ],
+  "query": "style=nightowl&adaptlevel=off"
  },
  "derpy-home": {
   "page": "$DERPY_HOME_URL",
@@ -790,7 +794,7 @@
   "hold": 1500
  },
  "build-tower": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -872,10 +876,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=bonkers&adaptlevel=off"
  },
  "build-hourglass": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -957,10 +962,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=ledger&adaptlevel=off"
  },
  "build-tall-to-star": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1042,10 +1048,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=cockpit&adaptlevel=off"
  },
  "build-hybrid-layer": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1127,10 +1134,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=playful&adaptlevel=off"
  },
  "build-pivot": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1212,10 +1220,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=deepfocus&adaptlevel=off"
  },
  "build-same-total": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1297,10 +1306,11 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=storyteller&adaptlevel=off"
  },
  "build-many-worlds": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "branch": "hybrids-gallery",
   "w": 1200,
   "h": 900,
@@ -1382,7 +1392,8 @@
     "wait",
     5200
    ]
-  ]
+  ],
+  "query": "style=presenter&adaptlevel=off"
  },
  "studio-picker": {
   "page": "semantic-layer/ux/studio.html",
@@ -1569,9 +1580,9 @@
   "colours": 128
  },
  "beast-window-web": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1647,7 +1658,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1658,12 +1669,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=storyteller&adaptlevel=off"
  },
  "bramble-hub-fragility": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1702,7 +1714,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1713,12 +1725,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=nightowl&adaptlevel=off"
  },
  "opus-scatter-net": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1757,7 +1770,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1768,12 +1781,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=pasta&adaptlevel=off"
  },
  "ember-er-handoff": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1812,7 +1826,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1823,12 +1837,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=bonkers&adaptlevel=off"
  },
  "bramble-payer-exit": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1867,7 +1882,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1878,12 +1893,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=ledger&adaptlevel=off"
  },
  "ember-patient-threads": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1922,7 +1938,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1933,12 +1949,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=cockpit&adaptlevel=off"
  },
  "wick-code-twins": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -1977,7 +1994,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -1988,12 +2005,13 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=pasta&adaptlevel=off"
  },
  "opus-bars-open": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "h": 1000,
-  "setup": "(()=>{const h=[...document.querySelectorAll('h2,h3')].find(e=>/Build one yourself/.test(e.textContent));scrollTo(0,h.getBoundingClientRect().top+scrollY-12)})()",
+  "setup": "(()=>{const h=document.querySelector('.hs-forms');h&&h.scrollIntoView({block:'start'})})()",
   "steps": [
    [
     "wait",
@@ -2032,7 +2050,7 @@
    ],
    [
     "eval",
-    "(()=>{const h=document.querySelector('.hs-head');scrollTo(0,h.getBoundingClientRect().top+scrollY-10)})()"
+    "(()=>{const h=document.querySelector('.hs-head');h&&h.scrollIntoView({block:'start'})})()"
    ],
    [
     "wait",
@@ -2043,7 +2061,8 @@
     1100,
     900
    ]
-  ]
+  ],
+  "query": "style=deepfocus&adaptlevel=off"
  },
  "groovy": {
   "page": "modules/groovy/groovy.html",
@@ -2133,7 +2152,7 @@
   ]
  },
  "present-tower": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "w": 1200,
   "h": 760,
   "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
@@ -2205,10 +2224,11 @@
   "hold": 2600,
   "out": "studio-tower",
   "width": 900,
-  "colours": 128
+  "colours": 128,
+  "query": "style=storyteller&adaptlevel=off"
  },
  "present-same-total": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "w": 1200,
   "h": 760,
   "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
@@ -2280,10 +2300,11 @@
   "hold": 2600,
   "out": "studio-same-total",
   "width": 900,
-  "colours": 128
+  "colours": 128,
+  "query": "style=presenter&adaptlevel=off"
  },
  "present-many-worlds": {
-  "page": "semantic-layer/ux/hybrids/gallery.html",
+  "page": "semantic-layer/ux/studio.html#hybrids",
   "w": 1200,
   "h": 760,
   "setup": "(()=>{const h=document.querySelector('.hs-forms');scrollTo(0,h.getBoundingClientRect().top+scrollY-14)})()",
@@ -2355,6 +2376,7 @@
   "hold": 2600,
   "out": "studio-many-worlds",
   "width": 900,
-  "colours": 128
+  "colours": 128,
+  "query": "style=learner&adaptlevel=off"
  }
 }

@@ -1,7 +1,7 @@
 """Build studio.html: app.html with every slot filled from studio_slots.csv, in row order.
 
 What goes into the page is rows (studio_slots.csv: marker, kind, sources, why). Only the slots that compute
-something are functions here, named by their row. tools/pagekit fills each marker and stops the build if one
+something are functions here, named by their row. pagekit/ fills each marker and stops the build if one
 is missing or doubled. Run from this folder, after studio_bridge.py has written store.json (it runs this).
 """
 import csv
@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 
-sys.path.insert(0, os.path.join('..', '..', 'tools', 'pagekit'))
+sys.path.insert(0, 'pagekit')
 from pagekit import build, js, read, script  # noqa: E402
 sys.path.insert(0, 'feel')
 import feel_rows as feel  # noqa: E402  (feel/feel_rows.py: the feel tables and each look's CSS)

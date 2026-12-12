@@ -8,6 +8,7 @@ menu,list,List,"A plain list under the pointer, as desktop tools do it",1
 menu,radial,Radial,"Choices in a ring around the pointer: a direction is quicker to hit than a row, and works with a stick",
 menu,palette,Palette,"A sheet in the middle of the page that you type into to narrow down",
 menu,strip,Action strip,"The choices as labelled buttons beside the thing itself",
+menu,tiles,Tiles,"Big squares with the icon on top, four to a row, as a console home screen: easy to hit with a stick or a thumb",
 drill,glance,Glance,"A name and one line, and nothing opens by itself",
 drill,card,Card,"A card that locks, with chips for the next level",1
 drill,deep,Deep,"A card that opens straight down to its rule and its rows",

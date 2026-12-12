@@ -51,6 +51,7 @@ SUITES = [
     ("checks", UX, ["node", "forms/test_shell.js"]),
     ("checks", UX, ["node", "forms/test_look.js"]),
     ("checks", UX, ["node", "forms/test_move.js"]),
+    ("checks", UX, ["node", "forms/test_more.js"]),
     ("mutations", UX, ["node", "viz/mutations.js"]),
     ("mutations", UX, ["node", "snap/mutations.js"]),
     ("mutations", UX, ["node", "snap/mutations_links.js"]),

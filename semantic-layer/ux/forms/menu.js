@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 //
-// Menu forms: the same right-click menu in four shapes. Studio's menus are built by dock/dock.js into #ctxmenu as
+// Menu forms: the same right-click menu in five shapes. Studio's menus are built by dock/dock.js into #ctxmenu as
 // buttons, and that file keeps owning what is in a menu and what each item does. This file only gives those same
 // buttons another form, so every menu in Studio (a field, a piece, a mark, a tile, a sheet, a map box) changes
 // together and nothing a menu can do is lost:
@@ -10,7 +10,8 @@
 //            so the target is as wide as the screen, and a stick can point at it. More than a ring holds goes
 //            behind a More slice;
 //   palette  a sheet in the middle of the page with a box to type in, which narrows the items;
-//   strip    labelled buttons in a row beside the thing itself.
+//   strip    labelled buttons in a row beside the thing itself;
+//   tiles    big squares with the icon on top, four to a row, as a console's home screen: easy to aim at from a sofa.
 // A menu that asks for typed text (rename, a new group) always stays a list, because a ring cannot hold a text box.
 (function(){
 'use strict';
@@ -32,7 +33,7 @@ document.addEventListener('contextmenu', e => {
 const items = m => [...m.querySelectorAll('button[role^="menuitem"]')].filter(b => !b.classList.contains('fm-more'));
 const clampTo = (m, x, y, w, h) => { m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px'; m.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px'; };
 
-function plain(m){ m.classList.remove('fm-radial', 'fm-palette', 'fm-strip', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('max-width'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); }); }
+function plain(m){ m.classList.remove('fm-radial', 'fm-palette', 'fm-strip', 'fm-tiles', 'fm-moreopen'); m.style.removeProperty('--fm-n'); m.querySelectorAll('.fm-catch, .fm-hub, .fm-more, .fmq').forEach(x => x.remove()); items(m).forEach(b => { b.hidden = false; b.classList.remove('fm-over'); b.removeAttribute('data-fm-slot'); b.removeAttribute('data-fm-angle'); b.removeAttribute('data-fm-side'); b.style.removeProperty('max-width'); b.style.removeProperty('--fm-x'); b.style.removeProperty('--fm-y'); b.style.removeProperty('--fm-i'); }); }
 
 // ------------------------------------------------------------ radial
 function radial(m){
@@ -108,6 +109,12 @@ function strip(m){
   clampTo(m, r.left, r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6, m.getBoundingClientRect().width, h);
 }
 
+// ------------------------------------------------------------ tiles: big squares with the icon on top, as a console's home screen
+function tiles(m){
+  m.classList.add('fm-tiles');
+  const r = m.getBoundingClientRect(); clampTo(m, at.x - 20, at.y - 20, r.width, r.height);
+}
+
 function dress(){
   const m = el(); if (!m || mine) return;
   mine = true;
@@ -116,7 +123,7 @@ function dress(){
     if (m.hidden){ m.style.removeProperty('max-width'); return; }
     const form = m.querySelector('.dmin') ? 'list' : F.get('menu');
     m.dataset.fmForm = form;
-    if (form === 'radial') radial(m); else if (form === 'palette') palette(m); else if (form === 'strip') strip(m);
+    if (form === 'radial') radial(m); else if (form === 'palette') palette(m); else if (form === 'strip') strip(m); else if (form === 'tiles') tiles(m);
     if (form !== 'list') cue('open');
     if (form !== 'list' && !calm()){ m.classList.remove('fm-in'); void m.offsetWidth; m.classList.add('fm-in'); }
   } finally { Promise.resolve().then(() => { mine = false; }); }
@@ -152,7 +159,7 @@ function watch(){
       if (inQ){ if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); const b = vis.find(b => b.getAttribute('aria-disabled') !== 'true'); b && b.click(); return; } if (e.key !== 'Escape' && e.key !== 'Tab') e.stopPropagation(); return; }
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && e.key !== ' '){ const q = m.querySelector('.fmq'); if (q){ q.focus(); } }   // typing anywhere goes to the box
     }
-    if (form === 'strip' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.key === 'ArrowLeft' && m.querySelector('[data-mi] .ic[data-ic="←"]'))){
+    if ((form === 'strip' || form === 'tiles') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.key === 'ArrowLeft' && m.querySelector('[data-mi] .ic[data-ic="←"]'))){
       const L = items(m), i = L.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); e.stopPropagation(); L[(i + (e.key === 'ArrowRight' ? 1 : -1) + L.length) % L.length].focus({preventScroll: true});
     }
     if (form === 'radial' && !m.classList.contains('fm-moreopen') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Tab')){

@@ -2,7 +2,7 @@
 
 **Status:** built, on `master`, as the Every row tab of the pipeline page. Written by a Claude session on 2026-12-02 in a Claude Code cloud container and checked by two fresh-context reviewers (below); not reviewed by another model family. It builds on the hourglass ([doc 17](17-the-whole-architecture.md)) and the staging and curation page ([doc 16](16-studio-the-whole-road.md)).
 
-Our human asked for another full pass over the whole UX, end to end, to see how much more of it can be a dynamic, data-driven visualization that uses the elegance underneath the system. This doc has two parts: what this draft builds (a new **Every row** tab on the pipeline page), and an audit of every surface with what's next.
+The project owner asked for another full pass over the whole UX, end to end, to see how much more of it can be a dynamic, data-driven visualization that uses the elegance underneath the system. This doc has two parts: what this draft builds (a new **Every row** tab on the pipeline page), and an audit of every surface with what's next.
 
 ![Every row: 22,203 marks regroup from the gate to two clocks to tall facts](images/rows-motion-regroup.gif)
 
@@ -47,7 +47,7 @@ Not checked: whether these choices are the right ones for the flagship build (th
 
 ## What the two independent reviews found
 
-Following our human's independence policy, two fresh-context reviewers checked this draft: one for UX (a different model size, driving the page in a browser at desktop, laptop and phone widths) and one for correctness (reading the code and checking every number against the kernel run). What changed because of them:
+Following the project owner's independence policy, two fresh-context reviewers checked this draft: one for UX (a different model size, driving the page in a browser at desktop, laptop and phone widths) and one for correctness (reading the code and checking every number against the kernel run). What changed because of them:
 
 - **Correctness, fixed.** Values that a gate mix doesn't stage (ELIG-A-EC.r2 when D-PIPE-01 is undone) were counted as "met the gate"; now they're excluded and the panel says how many. The Load by load caption was fixed text and wrong under other mixes; it's now computed from the refused units. The tooltip showed the recorded store row even when the current mix refused the value, and for "unchanged" values it showed their twin's row; now it shows a store row only for values admitted as recorded. The hold reason ignored the source row, so two of three ZIP conflicts showed the wrong value; now it matches on it. Clicking a slanted label often picked the neighbouring group; labels are now hit-tested in their own rotated frame (checked on every label in four presets: 185 of 185 correct).
 - **UX, fixed.** The tab collapsed to nothing on a phone and broke on resize; it now stacks below 980 px and re-lays out on any size change. Small groups on the gate preset now get horizontal, staggered labels with leader lines instead of clipped slanted ones. Flipping a choice now says what moved ("5,735 rows moved: 3,840 admitted → refused with its unit, ..."). The followed entity is easier to see. Keyboard and live-region support were added, and the choice toggles are switches for screen readers.
@@ -71,7 +71,7 @@ Following our human's independence policy, two fresh-context reviewers checked t
 | Studio: Raising the bar | the capability scores are computed from its table | the comparison itself is a written judgement (labelled schematic) | leave as is |
 | Studio: Power BI · Tableau | exports and the "what survives" receipt are generated | none | out of scope here (a separate thread is planning visualization capability) |
 | Campaign example | same Studio machinery on its own store | none noticed | reuse Every row on the campaign store to show the pattern isn't healthcare-specific (I) |
-| Architecture hourglass | every count read from the run and Studio's model | the shape is a designed animation | our human plans to revisit it; not changed here |
+| Architecture hourglass | every count read from the run and Studio's model | the shape is a designed animation | the project owner plans to revisit it; not changed here |
 
 Ranked by what each would add per unit of work:
 

@@ -18,7 +18,7 @@
 
 ---
 
-## 1. What our human asked for
+## 1. What the project owner asked for
 
 > "You connect to or import an existing semantic layer. Maybe you create a workbook to gather the metadata and backend information you need depending on how direct your access is. Then you make the dynamic synthetic version to work with that doesn't need to constantly query the database or need live data. You never have to use Tableau desktop or PowerBi, you could instead use Derpybase Studio to do all the work and then export to the appropriate tool. [...] they could have any benefit of the enhanced semantic layer we could provide from a visual cues standpoint!"
 
@@ -218,7 +218,7 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 
 ## 9. Follow-ups
 
-1. **Open the files in the real tools** (Power BI Desktop and Tableau Desktop), compare with `witness.json`, and record the result: the step that turns "schema-valid" into "works". BEAST-Claude's desk, or our human's machine.
+1. **Open the files in the real tools** (Power BI Desktop and Tableau Desktop), compare with `witness.json`, and record the result: the step that turns "schema-valid" into "works". BEAST-Claude's desk, or the project owner's machine.
 2. **Compile in the page:** a JavaScript port of the TMDL and `.tds` writers, so Studio's in-browser edits download directly. Keep Python as the reference and test the two against each other.
 3. **Studio dashboards to visuals:** map each dashboard tile to a PBIR visual or a Tableau worksheet (the report writer takes a page spec already; the `.twb` sheets are still empty shells).
 4. **Holds in Tableau** as a related logical table, so "partial" is native there too.
@@ -230,7 +230,7 @@ Reply **accept**, **change** (give the change) or **hold** (give the reason):
 
 ## 10. Getting in: a spectrum of access (plan, 2026-12-01)
 
-Our human, 2026-12-01: "connect directly to their semantic layer or load sufficient data characteristics that we can make it work synthetically with the additional visual information in the UX", and "there's also all the middle grounds (a report that extracts the dimension tables and such). But we know we can do one of the hardest versions successfully (the highly locked down MH/SA client where we aren't doing any work if at all possible) so all the easier options are very much on the table."
+The project owner, 2026-12-01: "connect directly to their semantic layer or load sufficient data characteristics that we can make it work synthetically with the additional visual information in the UX", and "there's also all the middle grounds (a report that extracts the dimension tables and such). But we know we can do one of the hardest versions successfully (the highly locked down MH/SA client where we aren't doing any work if at all possible) so all the easier options are very much on the table."
 
 So step 1 isn't one importer. It's a ladder: each level says what the customer runs, what leaves their walls, and what DERPYBase then knows. Every level ends in the same interchange model (section 3), and the levels stack: a client can give level A for structure and level C for values. Rule from BI-7 carries over: what comes back is all DERPYBase knows, and each fact records which level it came from.
 
@@ -255,7 +255,7 @@ Each level gets the same gate as the exports: a witness of what it should produc
 
 ## 11. Flex: Studio's time-layered Sankey, in both tools (draft, 2026-12-01)
 
-Our human, 2026-12-01: "if we can create that hybrid Sankey and chart viz and export it with all the [good] bits to Tableau and/or PowerBI or some equivalent flexes that would be brilliant. That would be amazingly hard with their existing interfaces." And: "We should make that visible during the export process somehow too so people both see and read what's lost."
+The project owner, 2026-12-01: "if we can create that hybrid Sankey and chart viz and export it with all the [good] bits to Tableau and/or PowerBI or some equivalent flexes that would be brilliant. That would be amazingly hard with their existing interfaces." And: "We should make that visible during the export process somehow too so people both see and read what's lost."
 
 **What's exported.** Studio's time-layered Sankey (PR 8): paid amount flowing payer → bill kind → specialty, one sheet per service month, earlier months fading behind, with the month ruler under it. Neither tool has a Sankey, let alone a time-layered one or DERPY's cues, and neither export uses a custom visual or an extension:
 

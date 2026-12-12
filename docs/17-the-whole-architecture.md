@@ -2,7 +2,7 @@
 
 **Status:** built from one kernel run, on `master`; 12 bridge tests pass and the counts were reproduced on 2026-12-02. Written by a Claude session on 2026-12-02 in a Claude Code cloud container and checked by two fresh-context reviewers; not reviewed by another model family. It reads the kernel run and Studio model behind the staging and curation page ([doc 16](16-studio-the-whole-road.md)).
 
-Our human asked for one big picture of the whole architecture that a regular person could follow: intake as the first funnel, the ETL fanning out, one source of truth, then the semantic layers. This is that picture, as a looping animation and an interactive page: [`semantic-layer/ux/architecture.html`](../semantic-layer/ux/architecture.html).
+The project owner asked for one big picture of the whole architecture that a regular person could follow: intake as the first funnel, the ETL fanning out, one source of truth, then the semantic layers. This is that picture, as a looping animation and an interactive page: [`semantic-layer/ux/architecture.html`](../semantic-layer/ux/architecture.html).
 
 ![The DERPYBase hourglass: funnel, burst, gate, store, fan out, bloom](images/architecture-hourglass.gif)
 
@@ -58,7 +58,7 @@ Eight steps, 36 seconds, looping. Each step has a short plain-words caption at t
 
 ## What the two fresh-context reviews changed
 
-Per our human's independence policy, two separate sessions with no shared context reviewed the first draft: one for a layperson's clarity, one for architectural accuracy.
+Per the project owner's independence policy, two separate sessions with no shared context reviewed the first draft: one for a layperson's clarity, one for architectural accuracy.
 
 **Accuracy** (recomputed every count; all matched):
 - The first draft implied the right half was generated from the left half's store, and the recordings carried no draft notice. Now there's a dashed seam labelled "one real run · prototype", a notice line in every recording, "draft" in the header, and the surface threads are described as design.
@@ -76,7 +76,7 @@ Per our human's independence policy, two separate sessions with no shared contex
 
 ## Open
 
-- **AH-1** Should the README get this GIF near the top, as the one-picture answer to "what is DERPYBase"? (Not done: waiting on our human.)
+- **AH-1** Should the README get this GIF near the top, as the one-picture answer to "what is DERPYBase"? (Not done: waiting on the project owner.)
 - **AH-2** When surfaces are generated from the kernel's store for real, the seam can go and the right half can read the same run. Until then the two-draft split stays visible.
 - **AH-3** The GIF is 4.4 MB at 960 px, 8 fps, 64 colours. A shorter cut (steps 1, 4, 5 and 8) would be under 2 MB if the README needs it lighter.
 
@@ -84,7 +84,7 @@ Per our human's independence policy, two separate sessions with no shared contex
 
 # How it works: the tall table
 
-The hourglass shows the shape. Our human asked for the missing link inside it: how everything stacks up in intake, how rows gain the tags that carry them through the journey, how that defines the single tall table, and how that table makes everything after it possible. This part tells that story three ways, on one page: [`semantic-layer/ux/tall_table.html`](../semantic-layer/ux/tall_table.html) (tabs, or `?scene=tower|bags|cards`).
+The hourglass shows the shape. The project owner asked for the missing link inside it: how everything stacks up in intake, how rows gain the tags that carry them through the journey, how that defines the single tall table, and how that table makes everything after it possible. This part tells that story three ways, on one page: [`semantic-layer/ux/tall_table.html`](../semantic-layer/ux/tall_table.html) (tabs, or `?scene=tower|bags|cards`).
 
 All three follow the same real row: row `BBH-000001` of Bluebonnet's `bb_claims_header_2024Q1.csv`, 24 columns about claim 1761 version 1, which becomes 18 tall rows. Every row, count and value is read from one run of the reference kernel by [`tall_table_bridge.py`](../semantic-layer/ux/tall_table_bridge.py); the template types none of its own.
 
@@ -135,8 +135,8 @@ A ledger line is copied onto cards, one fact per card, every card with the same 
 
 ## Open
 
-- **TT-1** Decided (our human, 2026-12-02): the tower leads. Bags and cards stay on the page as alternate tabs.
-- **TT-2** Decided (our human, 2026-12-02): the tower replaces the hourglass as the lead "how it works" visual; the README restructure will place it. Ready-to-drop snippet:
+- **TT-1** Decided (the project owner, 2026-12-02): the tower leads. Bags and cards stay on the page as alternate tabs.
+- **TT-2** Decided (the project owner, 2026-12-02): the tower replaces the hourglass as the lead "how it works" visual; the README restructure will place it. Ready-to-drop snippet:
 
 ```markdown
 ![How DERPYBase works: one tall table](docs/images/tall-table-tower.gif)

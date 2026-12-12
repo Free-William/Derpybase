@@ -2,15 +2,15 @@
 
 **A design exploration of what a DERPYBase semantic layer could look like if it worked like the middle on the way in: definitions as governed rows, several physical shapes of the same facts, a planner that picks between them without ever changing the answer, and a page of context for every field and every dimension value.**
 
-> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at our human's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 19 witness tests (136 checks) that pass in a Claude Code cloud container (2026-12-03; sections 12, 15, 18 and 20). **Section 20 holds our human's current definition** (the spec text for it is proposed): one tall table, every other architecture generated from it and witnessed against it. Section 20 was checked by two fresh-context Claude reviewers in the same session. Codex's static review (928) marked round one and the draft changed in response (section 19); Argon's review is still owed, and no other family has run it. Nothing measures DERPYBase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of our human's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
+> **Status: DRAFT, proposed.** Written 2026-11-30 by the steward at the project owner's request, for team review. A minimal working version exists: [`kernel/semantic_layer.py`](../kernel/semantic_layer.py), run on the flagship's stage-A Heronwood rows by [`kernel/semantic_demo.py`](../kernel/semantic_demo.py), with 19 witness tests (136 checks) that pass in a Claude Code cloud container (2026-12-03; sections 12, 15, 18 and 20). **Section 20 holds the project owner's current definition** (the spec text for it is proposed): one tall table, every other architecture generated from it and witnessed against it. Section 20 was checked by two fresh-context Claude reviewers in the same session. Codex's static review (928) marked round one and the draft changed in response (section 19); Argon's review is still owed, and no other family has run it. Nothing measures DERPYBase against another approach. The landscape notes in section 11 summarise public vendor and project pages as of November 2026; they describe scope, not performance, and they haven't been checked against running products. This page covers part one of the project owner's request (the architecture). Part two, the developer interface, is being built separately as a working interface; section 10 lists the shapes the two agreed. New meta-keys use the `local.sem.` prefix (spec 4.1) until the core adopts any of them.
 
-## 0. What our human asked for
+## 0. What the project owner asked for
 
 > "With the Derpybase architecture we have an extremely powerful way to identify 'keys with or without various values' that can also include the metadata as a value AND dynamically manage relationships. All other semantic models can be spun up from our second funnel, but I think there is a very elegant semantic layer opportunity for us that works very much like our initial ETL in the middle... having access to the tall architecture, specific views that may or may not be partitioned or optimized, transposed views that could be tables or materialized views, and the ability to shift how queries are run dynamically when new opportunities arise or even if the data changes shape and contents enough."
 >
 > "Similarly we can offer a lot more context for all of our key fields... how they should be used and with what... what breaks... caveats... more advanced descriptions with links to demos and templates... a wiki for every field and dimensional value."
 >
-> (our human, 2026-11-30)
+> (the project owner, 2026-11-30)
 
 So, four things:
 1. **Query the tall store directly,** and also tuned copies of it: partitioned or indexed tall views, transposed wide views, tables, materialised views.
@@ -38,7 +38,7 @@ The input side already has a funnel: intake, a fixed chain of generated views, o
                                                          materialised, rollups, external
 ```
 
-**Our human's definition (2026-12-02): the semantic layer is polyglot** (proposed for the spec as 18.13). One governed tall table is the source of truth; wide, star, snowflake, one big table, time series, graph, document, inverted-index and rollup tables are all generated from it, contracted and witnessed against it, and connected by keys, context and relationships held as rows. The planner picks per question; there are no cubes. Section 20 has the details and where each technique fits at every stage.
+**The project owner's definition (2026-12-02): the semantic layer is polyglot** (proposed for the spec as 18.13). One governed tall table is the source of truth; wide, star, snowflake, one big table, time series, graph, document, inverted-index and rollup tables are all generated from it, contracted and witnessed against it, and connected by keys, context and relationships held as rows. The planner picks per question; there are no cubes. Section 20 has the details and where each technique fits at every stage.
 
 **One store, many surfaces, one meaning.** The store is the reference. Every surface is a spin-off (C4): generated, checked against the store, and replaceable. The output gate reads the same dictionary rows the input gate reads, so what a field means, how it may be combined and who may see it are decided once.
 
@@ -151,7 +151,7 @@ Q1 to Q6 decide *what* is being asked and *who* may see it. Only then does Q7 ch
 
 ### 4.2 When the data changes shape
 
-Our human's phrase was "if the data changes shape and contents enough". Concretely, a few things change underneath a surface:
+The project owner's phrase was "if the data changes shape and contents enough". Concretely, a few things change underneath a surface:
 
 | What changed | What notices | What happens |
 |---|---|---|
@@ -174,7 +174,7 @@ Most wide surfaces are current-only. A question about what was true in March, as
 
 ## 5. A page for every field and every dimension value
 
-Our human asked for "a wiki for every field and dimensional value". The metadata wiki starter already generates a page per field from dictionary rows. This proposal widens what those rows can say, adds pages for **dimension values**, and makes the part that matters most enforceable.
+The project owner asked for "a wiki for every field and dimensional value". The metadata wiki starter already generates a page per field from dictionary rows. This proposal widens what those rows can say, adds pages for **dimension values**, and makes the part that matters most enforceable.
 
 ### 5.1 What a field page holds
 
@@ -214,7 +214,7 @@ This is where the design is meant to be different from a catalogue. In most stac
 
 ## 6. Other semantic models are spin-offs
 
-Our human: "All other semantic models can be spun up from our second funnel." Each target is an emitter (spec 5, exports and adapters), with a **loss contract**: what the target can't represent, recorded so nobody mistakes the export for the whole.
+The project owner: "All other semantic models can be spun up from our second funnel." Each target is an emitter (spec 5, exports and adapters), with a **loss contract**: what the target can't represent, recorded so nobody mistakes the export for the whole.
 
 | Target | Roughly what it receives | What it usually can't carry |
 |---|---|---|
@@ -246,7 +246,7 @@ Take the Report Workshop's sample ([starter](../starters/report-workshop.md)) af
 
 ## 8. Shapes beyond the table: trees, flows and the model graph
 
-Our human: "We should be able to create node and flow and sankey type interactive diagrams and typical stacked bars and pies inside the same architecture... since we no longer have an artificial barrier between the data types." In a tall store, a hierarchy, a flow and a table are all views of the same rows, so a request can ask for any of them and go through the same gate.
+The project owner: "We should be able to create node and flow and sankey type interactive diagrams and typical stacked bars and pies inside the same architecture... since we no longer have an artificial barrier between the data types." In a tall store, a hierarchy, a flow and a table are all views of the same rows, so a request can ask for any of them and go through the same gate.
 
 - **`shape: table`** is the default.
 - **`shape: tree`** needs a chain of `hierarchy_parent` rows between the requested dimensions (`bill_kind` rolls up to `claim_form`). It's drawn from the same governed rows as the table, and **held** if the data breaks the hierarchy: a child value with two parents is a conflict to show, not to draw.
@@ -257,7 +257,7 @@ Our human: "We should be able to create node and flow and sankey type interactiv
 
 ## 9. Previewing without querying the store: profiles and synthetic values
 
-Our human: "There should be a middle ground between dragging objects blind and querying huge chunks of the database every time something is added... a usable synthetic data value set that creates usable and vaguely similar visualizations... a slider on how much work goes into staging that up." And: "in dimension tables using visual cues to see how common they are is awesome and they are pretty small by comparison."
+The project owner: "There should be a middle ground between dragging objects blind and querying huge chunks of the database every time something is added... a usable synthetic data value set that creates usable and vaguely similar visualizations... a slider on how much work goes into staging that up." And: "in dimension tables using visual cues to see how common they are is awesome and they are pretty small by comparison."
 
 - **A profile** is computed once per data revision from the store's current, approved rows. For each field it gives the row count, distinct count and held count. Dimensions also get exact value frequencies; dimension tables are small, so exact is cheap. Summed measures get their spread: min, quartiles, max, mean and the share of negative values. The profile also includes co-occurrence counts for pairs of dimensions. Fields the audience can't read are **left out, not blurred**.
 - **A synthetic preview** is shaped like the expected answer, at an effort level the interface can put on a slider:
@@ -333,7 +333,7 @@ Dimension cells may come back as **`(held)`**, **`(conflict)`** (two values vali
 
 ## 13. Old ideas we're standing on
 
-Our human asked for research "on very old ideas to strengthen our foundation". Two research passes (by subagents, from public sources; points they couldn't verify are marked in their notes, kept with this thread's working files) found that almost every part of this design has a predecessor. They also found what each predecessor learned the hard way.
+The project owner asked for research "on very old ideas to strengthen our foundation". Two research passes (by subagents, from public sources; points they couldn't verify are marked in their notes, kept with this thread's working files) found that almost every part of this design has a predecessor. They also found what each predecessor learned the hard way.
 
 | Old idea | When | What it teaches this design |
 |---|---|---|
@@ -343,7 +343,7 @@ Our human asked for research "on very old ideas to strengthen our foundation". T
 | **Data dictionaries and repositories:** IRDS (ANSI X3.138, 1988), IBM's AD/Cycle Repository Manager (1989, reportedly abandoned by 1992) | 1970s–92 | Repositories sat **beside** the running system, so they went stale. Semantic rows here are load-bearing: the planner, the pages and the interface read them on every request |
 | **Clinical EAV:** Duke's TMR (1970s–90s), LDS Hospital's HELP, Nadkarni's EAV/CR (1999) | 1970s–99 | The direct precedent for metadata-driven tall stores that generate SQL and forms from one dictionary. Their stated weakness, bulk and attribute-centric reads, is why wide and materialised surfaces are essential, not optional |
 | **Temporal databases:** TSQL2 (1994–95), valid time and transaction time | 1990s | Use the standard words exactly, and apply both clocks to definitions as well as facts |
-| **Business Objects universes:** classes and nested folders, object descriptions, lists of values, contexts and aliases for loops, fan and chasm traps, `@Aggregate_Aware` with a hand-kept incompatibility grid | 1990 onward | The usability bar our human remembers. Its weakness was the **hand-maintained** incompatibility grid, which went stale when tables were added. Here eligibility is **computed** from coverage contracts, never typed in |
+| **Business Objects universes:** classes and nested folders, object descriptions, lists of values, contexts and aliases for loops, fan and chasm traps, `@Aggregate_Aware` with a hand-kept incompatibility grid | 1990 onward | The usability bar the project owner remembers. Its weakness was the **hand-maintained** incompatibility grid, which went stale when tables were added. Here eligibility is **computed** from coverage contracts, never typed in |
 | **Cognos determinants and stitch queries; MicroStrategy VLDB properties; Oracle Discoverer's End User Layer stored as tables with stable identifiers** | 1990s | Grain declarations, a fixed recipe for multi-fact queries (one subquery per fact, then stitch), per-engine tuning kept apart from meaning, and semantic objects stored as rows with stable IDs |
 | **Kimball's aggregate navigator** | 1995–96 | The 1995 form of "how, not what". His advice to put the navigator below every consumer, not inside one BI tool, is why the planner sits under every output, including emitters |
 | **Harinarayan, Rajaraman and Ullman,** "Implementing data cubes efficiently" | 1996 | Rollups form a lattice; a greedy choice reaches at least 63% of the best possible benefit. A natural method for the layout advisor, weighted by query receipts |
@@ -366,7 +366,7 @@ These came up while drafting, building or researching. None is decided.
 8. **Synthetic previews at higher effort:** per-value measure spreads, and sampled real rows within an audience.
 9. **11179-style concept pages** for fields that share a meaning but differ in unit or grain.
 10. **"What breaks" linked to planted cases,** once the answer key is published (the blind-build rule keeps that closed until then).
-11. **Publishing the witness set as a small benchmark,** alongside the benchmark idea our human has already flagged, since its refusals and holds reward declining to guess.
+11. **Publishing the witness set as a small benchmark,** alongside the benchmark idea the project owner has already flagged, since its refusals and holds reward declining to guess.
 12. **Unify the output gate and the input gate in code.** They already share the machinery: every semantic-layer write goes through the kernel's `stage()` and `admit()`, approvals are the kernel's decision records, and query receipts use the kernel's `receipts` table and step format. The *pattern* is mirrored but not shared: both gates are ordered joints that cite a row, refuse or hold instead of guessing, and write a receipt, yet each has its own step runner. One small joint runner (name, read, check, result, detail; stop on refuse or hold; always write the receipt) used by `admit()`, `plan()` and `key_filter()` would make "the same gate, both directions" true in code, and let one mutation pass test both. Roughly: the semantic layer runs on about 1,670 lines, of which the kernel's 487 (about 30%) are reused unchanged and none duplicated.
 
 ## 15. Witnesses
@@ -397,7 +397,7 @@ Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/t
 
 ## 17. Open, and whose call
 
-- **Is the planner core or a module?** Decided by our human on 2026-11-30: core, so it can serve the internal ETL steps too (spec candidate, Part C). This page still describes it as `local.sem` until a spec version carries it; which keys drop the prefix is Codex's review.
+- **Is the planner core or a module?** Decided by the project owner on 2026-11-30: core, so it can serve the internal ETL steps too (spec candidate, Part C). This page still describes it as `local.sem` until a spec version carries it; which keys drop the prefix is Codex's review.
 - **How strict is equivalence?** Exact match on every witness request, or sampled shadow runs with a declared tolerance per measure for floating-point sums?
 - **Who approves a surface at the careful setting?** It changes no meaning, which argues for a policy; it changes what's fast enough to use, which argues for a person the first time.
 - **Should a pairing violation be a refusal or a hold?** This page says refusal, with the reason. A labelled override would be a scoped decision (spec 11.1).
@@ -406,7 +406,7 @@ Each has a known-bad input it must catch. **Implemented** ones are in [`kernel/t
 
 ## 18. The hybrid: Boolean key sets on the tall side, a star on the other
 
-> "We also want to add our hybrid architecture where we have a Derpybase style architecture that uses the metadata from the attributes and the values themselves to filter keys... (it'll be very Boolean), and it can integrate directly with a star or datamart." (our human, 2026-11-30)
+> "We also want to add our hybrid architecture where we have a Derpybase style architecture that uses the metadata from the attributes and the values themselves to filter keys... (it'll be very Boolean), and it can integrate directly with a star or datamart." (the project owner, 2026-11-30)
 
 The tall store is good at one question a star is bad at: *which keys have, or lack, a value or a piece of metadata?* "Members in ZIP3 022 with no recorded plan, whose ZIP3 was inferred" is three probes on a tall table and an awkward pile of nullable columns on a wide one. A star is good at the opposite: summing facts by dimension rows. The hybrid uses each for what it's good at, inside the same gate.
 
@@ -465,11 +465,11 @@ Tests now: 14 tests, 82 checks (the new test covers each finding above with a kn
 
 > "I think our idealized semantic layer combines every architecture dynamically and connects them cleanly with keys, context, and relationships. We're past needing cubes. So let's do it that way and have it try include multiple architectures with a little of everything in our example."
 >
-> "That probably has a strong venn diagram overlap with the intake and ETL stages, doesn't it? Every one of those techniques should have a place everywhere it fits." (our human, 2026-12-02)
+> "That probably has a strong venn diagram overlap with the intake and ETL stages, doesn't it? Every one of those techniques should have a place everywhere it fits." (the project owner, 2026-12-02)
 
 ### 20.1 The definition
 
-**The DERPYBase semantic layer is polyglot** (our human's definition; the spec clause, 18.13, is proposed). One governed tall table is the only source of truth. Every other architecture is a table generated from it: wide, star, snowflake, one big table, time series, graph, documents, inverted index and rollups. Each one carries a coverage contract and stays proposed until a witness shows it answers like the tall table for this very build. Three things connect them, and all three are rows in the store:
+**The DERPYBase semantic layer is polyglot** (the project owner's definition; the spec clause, 18.13, is proposed). One governed tall table is the only source of truth. Every other architecture is a table generated from it: wide, star, snowflake, one big table, time series, graph, documents, inverted index and rollups. Each one carries a coverage contract and stays proposed until a witness shows it answers like the tall table for this very build. Three things connect them, and all three are rows in the store:
 
 - **Keys.** Entity keys (`member:P112`, `provider:9000104185`) and the attributes that hold them (`member_key`, `provider_key`, `practice_key`, `prior_version`).
 - **Context.** Dictionary meaning, sensitivity, notes, the two clocks and holds. Every architecture reads the same rows, so a field means the same thing and is hidden from the same audiences everywhere.
@@ -479,7 +479,7 @@ The planner picks an architecture for each question, and one question can use tw
 
 ### 20.2 Where each technique fits, stage by stage
 
-Our human was right about the overlap: each technique has a job at the intake stage, in staging and the gate, in the store's generated tables and in the semantic layer. The table marks what exists today. **Built** means in this draft's code (`kernel/semantic_layer.py`, run by `semantic_demo.py` and the tests). **Studio build** means in `semantic-layer/ux/build_store.py`, which emits these holds (a separate prototype computation, not the kernel's gate). **Source shape** marks how data arrives, not code. **Spec** means the job is described in the spec's joints but not yet coded. **Proposed** is new here.
+The project owner was right about the overlap: each technique has a job at the intake stage, in staging and the gate, in the store's generated tables and in the semantic layer. The table marks what exists today. **Built** means in this draft's code (`kernel/semantic_layer.py`, run by `semantic_demo.py` and the tests). **Studio build** means in `semantic-layer/ux/build_store.py`, which emits these holds (a separate prototype computation, not the kernel's gate). **Source shape** marks how data arrives, not code. **Spec** means the job is described in the spec's joints but not yet coded. **Proposed** is new here.
 
 | Technique | Intake (rows arrive) | Staging and the gate (joints 1 to 9) | Generated from the store | Semantic layer (output gate) |
 |---|---|---|---|---|
@@ -566,7 +566,7 @@ A failed or stale graph, index or document store steps aside, and the answer com
 - **Rebuilding.** The graph, index and documents are rebuilt in full; incremental refresh is follow-up work.
 - **The one big table's columns** are chosen by hand (`OBT_COLUMNS`). A usage-driven choice could read `sem_usage`.
 
-Our human also asked, "Do we need any major additions for the kernel?" No. The tall table, the two clocks, the gate, holds, receipts and relationships as rows already carry every architecture above. Two small additions would help:
+The project owner also asked, "Do we need any major additions for the kernel?" No. The tall table, the two clocks, the gate, holds, receipts and relationships as rows already carry every architecture above. Two small additions would help:
 
 1. **Keys as core rows.** "This attribute holds another entity's key, with this cardinality" lives in `local.sem.joins` today. In the core dictionary, the gate could hold an orphan key at intake, and every generated table would read its joins from the same rows.
-2. **One step runner for both gates.** `Joints` already runs the query planner, the key filter and now drill-down. Our human decided on 2026-11-30 that the planner belongs in the core (spec candidate, Part C), so the same runner would drive `admit()` (follow-up 12).
+2. **One step runner for both gates.** `Joints` already runs the query planner, the key filter and now drill-down. The project owner decided on 2026-11-30 that the planner belongs in the core (spec candidate, Part C), so the same runner would drive `admit()` (follow-up 12).

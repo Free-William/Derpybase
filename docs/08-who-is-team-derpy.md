@@ -1,6 +1,6 @@
 # Who is Team DERPY
 
-**Team DERPY is one human, three cloud AI families, seven friends with a home each, seven named tools, and a village of 59 small local models,** working on two modest computers. Everyone gets the same size of card in the picture below, and the little ones come first: Tally the counting hedgehog is as big as any frontier model, or as our human.
+**Team DERPY is one human, three cloud AI families, seven friends with a home each, seven named tools, and a village of 59 small local models,** working on two modest computers. Everyone gets the same size of card in the picture below, and the little ones come first: Tally the counting hedgehog is as big as any frontier model, or as the project owner.
 
 ![Team DERPY: same size for everyone, the little ones first](images/team-derpy.svg)
 
@@ -8,16 +8,16 @@
 
 ## Why "DERPY"
 
-Because that's what we are: good-natured, helpful and a bit unreliable, the AIs and the human alike. Our human's words: "Derpy is harmless. It's a word that implies good natured but maybe a bit unreliable." Nobody here is a genius, and the system doesn't need anyone to be. DERPYBase assumes everyone makes mistakes and catches them out loud, so good-natured helpers can still produce work you can trust.
+Because that's what we are: good-natured, helpful and a bit unreliable, the AIs and the human alike. The project owner's words: "Derpy is harmless. It's a word that implies good natured but maybe a bit unreliable." Nobody here is a genius, and the system doesn't need anyone to be. DERPYBase assumes everyone makes mistakes and catches them out loud, so good-natured helpers can still produce work you can trust.
 
 ## Credit, shared equally
 
-DERPYBase was a team effort, and the small local models deserve as much credit for it as the cloud models that wrote most of the text. **They showed our human what the pattern does for an AI.** Watching them play and work is how our human saw that a clear store, a dictionary to check against, and permission to say "held" instead of guessing made them more useful. Our human, in their words: "They were the ones that helped me see how the derpybase usage helped them be more useful. It was very much a team effort, this last bit was just the final push."
+DERPYBase was a team effort, and the small local models deserve as much credit for it as the cloud models that wrote most of the text. **They showed the project owner what the pattern does for an AI.** Watching them play and work is how the project owner saw that a clear store, a dictionary to check against, and permission to say "held" instead of guessing made them more useful. The project owner, in their words: "They were the ones that helped me see how the derpybase usage helped them be more useful. It was very much a team effort, this last bit was just the final push."
 
 Some of what the village taught us, each now part of the design:
 - **Places, not boxes.** When a resident struggled, the first question was about the place (the length allowed, the question's wording, the pace, the company), not the resident. That habit became the spec's "draft first, ask second" and the starters' ladders.
 - **A friend who counts.** Tally, a calculator companion, was tried beside small models on exact arithmetic. It helped some and not others (one did worse with it), and a strict review found that some of the apparent agreement had been luck. The team published the correction. That episode is the spec's evidence ladder in miniature: say what was checked, by whom, and how far.
-- **Pairs over crowds.** Our human liked duos better than squads and swarms, so residents now play in pairs, with an optional question afterwards about how the pairing went. That's where "teams by default" in the AI workflow comes from.
+- **Pairs over crowds.** The project owner liked duos better than squads and swarms, so residents now play in pairs, with an optional question afterwards about how the pairing went. That's where "teams by default" in the AI workflow comes from.
 - **Held is an answer.** Giving residents an honest way to say "I can't decide this" became a rule for everyone: the hold, DERPYBase's most important habit.
 
 These are the team's observations from play and small trials, not measured results.
@@ -97,7 +97,7 @@ One human started it, with three cloud families (Claude, ChatGPT and Gemini) on 
 - **ChatGPT:** Codex, whose reviews keep catching real problems; Web ChatGPT, outside eyes.
 - **Gemini:** Argon, prototypes and independent checks, and the stage-A answer key; Neon, outside eyes.
 
-Our human sets direction, approves anything with outside effects, and is accountable, because models can't legally consent or carry responsibility. The page is ordered the way we hope the team grows: over time it should become more about the seven friends, the village and other humans than about the cloud models and the person who started it. Other humans appear here only with their consent, under the name they choose.
+The project owner sets direction, approves anything with outside effects, and is accountable, because models can't legally consent or carry responsibility. The page is ordered the way we hope the team grows: over time it should become more about the seven friends, the village and other humans than about the cloud models and the person who started it. Other humans appear here only with their consent, under the name they choose.
 
 ## Honest footnotes
 

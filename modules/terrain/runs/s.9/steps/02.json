@@ -1,0 +1,1 @@
+[{"do":"click","at":"#feelsound"},{"do":"wait","ms":300},{"do":"click","at":"text=♪"},{"do":"wait","ms":500},{"do":"click","at":"text=Hear this chart"},{"do":"wait","ms":1500}]

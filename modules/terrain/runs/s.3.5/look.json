@@ -1,0 +1,428 @@
+{
+ "tab": "dash",
+ "tiles": [
+  "▶ Replay♪Edit×Cost per member per month (PMPM) by insurer (money layer)⛁ stitch(member_mon",
+  "▶ Replay♪Edit×Claims by specialty and doctor (care layer)⛁ claim_event (partitioned by ser",
+  "▶ Replay♪Edit×Claims per 1,000 people, by insurer (mixes both)⛁ stitch(member_month, claim",
+  "▶ Replay♪Edit×Where each insurer's claims end up (care layer)⛁ claim_event (partitioned by",
+  "▶ Replay♪Edit×Claims (settled) by Month⛁ rollup_claim_payer_month ▾ CUT-2025-H1 · ⏸ 3 held"
+ ],
+ "live": [
+  "14 objects",
+  "Every piece it uses is already in the project. 14 of 351 fields in this project.",
+  "Ctrl+S saves the workbook in this browser"
+ ],
+ "menus": [],
+ "controls": [
+  {
+   "tag": "button",
+   "text": "Build"
+  },
+  {
+   "tag": "button",
+   "text": "Model map"
+  },
+  {
+   "tag": "button",
+   "text": "Dashboard 5"
+  },
+  {
+   "tag": "button",
+   "text": "Flows"
+  },
+  {
+   "tag": "button",
+   "text": "Hybrids"
+  },
+  {
+   "tag": "button",
+   "text": "Formula studio"
+  },
+  {
+   "tag": "button",
+   "text": "Raising the bar"
+  },
+  {
+   "tag": "button",
+   "text": "Power BI · Tableau"
+  },
+  {
+   "tag": "button",
+   "text": "Patient journeys"
+  },
+  {
+   "tag": "a",
+   "text": "The whole road ↗"
+  },
+  {
+   "tag": "a",
+   "text": "How it works ↗"
+  },
+  {
+   "tag": "select",
+   "id": "cutoff",
+   "text": "CUT-2024-YE · 2025-01-10CUT-2025-H1 · 2025-07-10CUT-FINAL · 2025-10-10"
+  },
+  {
+   "tag": "button",
+   "id": "feelsound",
+   "text": "Sound"
+  },
+  {
+   "tag": "button",
+   "id": "feelopen",
+   "text": "✦Feel: Studio▾"
+  },
+  {
+   "tag": "button",
+   "id": "cmdbtn",
+   "text": "Search and run Ctrl K"
+  },
+  {
+   "tag": "button",
+   "id": "drawerbtn",
+   "text": "Field pages"
+  },
+  {
+   "tag": "button",
+   "id": "deskbtn",
+   "text": "Decision desk 0"
+  },
+  {
+   "tag": "button",
+   "id": "fmopen",
+   "text": "Form: shape the interface"
+  },
+  {
+   "tag": "button",
+   "text": "New calculation"
+  },
+  {
+   "tag": "button",
+   "text": "Fold all"
+  },
+  {
+   "tag": "button",
+   "text": "Open all"
+  },
+  {
+   "tag": "button",
+   "id": "dtuckbtn",
+   "text": "Hide the Data panel"
+  },
+  {
+   "tag": "input",
+   "id": "q",
+   "text": "Search fields, meanings, caveats…"
+  },
+  {
+   "tag": "button",
+   "text": "Folders"
+  },
+  {
+   "tag": "button",
+   "text": "Sources"
+  },
+  {
+   "tag": "button",
+   "text": "Tables"
+  },
+  {
+   "tag": "button",
+   "text": "Status"
+  },
+  {
+   "tag": "button",
+   "text": "Layers"
+  },
+  {
+   "tag": "button",
+   "text": "All"
+  },
+  {
+   "tag": "button",
+   "text": "Finance"
+  },
+  {
+   "tag": "button",
+   "text": "Care"
+  },
+  {
+   "tag": "button",
+   "text": "Pharmacy"
+  },
+  {
+   "tag": "button",
+   "text": "Quality"
+  },
+  {
+   "tag": "button",
+   "text": "Provider"
+  },
+  {
+   "tag": "button",
+   "text": "Curated"
+  },
+  {
+   "tag": "button",
+   "text": "Most referenced"
+  },
+  {
+   "tag": "button",
+   "text": "A–Z"
+  },
+  {
+   "tag": "button",
+   "text": "Build"
+  },
+  {
+   "tag": "button",
+   "text": "Trust & audit"
+  },
+  {
+   "tag": "button",
+   "text": "Stakes"
+  },
+  {
+   "tag": "button",
+   "text": "Custom"
+  },
+  {
+   "tag": "select",
+   "id": "stakekind",
+   "text": "Cost: paid per member month or per claim Utilization: claims per membe"
+  },
+  {
+   "tag": "button",
+   "id": "dexample",
+   "text": "Leave out the 313 example fields (reloads)"
+  },
+  {
+   "tag": "button",
+   "id": "legendbtn",
+   "text": "How to read this list ▾"
+  },
+  {
+   "tag": "button",
+   "id": "pkopen",
+   "text": "Choose pieces…"
+  },
+  {
+   "tag": "button",
+   "text": "▸"
+  },
+  {
+   "tag": "button",
+   "text": "▸"
+  },
+  {
+   "tag": "button",
+   "text": "▸"
+  },
+  {
+   "tag": "button",
+   "text": "▸"
+  },
+  {
+   "tag": "button",
+   "text": "▸"
+  },
+  {
+   "tag": "button",
+   "text": "▸"
+  },
+  {
+   "tag": "button",
+   "text": "▸"
+  },
+  {
+   "tag": "button",
+   "text": "Resize the Data panel (arrow keys; double-click resets)"
+  },
+  {
+   "tag": "button",
+   "text": "Bluebonnet Mutual"
+  },
+  {
+   "tag": "button",
+   "text": "East Calder Medicaid"
+  },
+  {
+   "tag": "button",
+   "text": "Heronwood Advantage"
+  },
+  {
+   "tag": "rect",
+   "text": "Family medicine: 468. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Dr. Priya Castellan: 58. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Dr. Felix Amberly: 51. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Dr. June Ashdown: 42. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Dr. Marcus Feld: 35. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Outpatient dialysis: 66. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Kestrel Dialysis Center: 66. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Acute care hospital: 59. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Copperbeech Regional Hospital: 39. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Thistledown Medical Center: 20. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Psychiatry: 58. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Dr. Lena Moravec: 58. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Emergency medicine: 30. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Dr. Ivo Brandt: 30. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Skilled nursing facility: 15. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Hospitalist: 14. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Dr. Nadia Orme: 14. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "button",
+   "text": "▶ Replay"
+  },
+  {
+   "tag": "button",
+   "text": "Feel and sound for Claims per 1,000 people, by insurer (mixes both)"
+  },
+  {
+   "tag": "button",
+   "text": "Edit"
+  },
+  {
+   "tag": "button",
+   "text": "×"
+  },
+  {
+   "tag": "button",
+   "text": "⛁ stitch(member_month, claim_event) ▾"
+  },
+  {
+   "tag": "td",
+   "text": "Bluebonnet Mutual: cross-filter the other tiles by Payer = Bluebonnet "
+  },
+  {
+   "tag": "td",
+   "text": "East Calder Medicaid: cross-filter the other tiles by Payer = East Cal"
+  },
+  {
+   "tag": "td",
+   "text": "Heronwood Advantage: cross-filter the other tiles by Payer = Heronwood"
+  },
+  {
+   "tag": "button",
+   "text": "▶ Replay"
+  },
+  {
+   "tag": "button",
+   "text": "Feel and sound for Where each insurer's claims end up (care layer)"
+  },
+  {
+   "tag": "button",
+   "text": "Edit"
+  },
+  {
+   "tag": "button",
+   "text": "×"
+  },
+  {
+   "tag": "button",
+   "text": "⛁ claim_event (partitioned by service month) ▾"
+  },
+  {
+   "tag": "rect",
+   "text": "Bluebonnet Mutual: 273. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "Heronwood Advantage: 247. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "East Calder Medicaid: 203. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "paid: 678. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "rect",
+   "text": "encounter: 40. Enter cross-filters the other tiles"
+  },
+  {
+   "tag": "button",
+   "text": "▶ Replay"
+  },
+  {
+   "tag": "button",
+   "text": "Feel and sound for Claims (settled) by Month"
+  },
+  {
+   "tag": "button",
+   "text": "Edit"
+  },
+  {
+   "tag": "button",
+   "text": "×"
+  },
+  {
+   "tag": "button",
+   "text": "⛁ rollup_claim_payer_month ▾"
+  },
+  {
+   "tag": "button",
+   "id": "adtab",
+   "text": "Tools. 0 tools wait here. 0 changes to the workspace"
+  }
+ ],
+ "title": "DERPYBase Studio",
+ "misses": [],
+ "errors": [],
+ "steps": [
+  "01.json",
+  "02.json",
+  "03.json"
+ ]
+}

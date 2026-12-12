@@ -1,0 +1,74 @@
+{
+ "n": 7,
+ "title": "Busy intro at the start",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "clips": 11,
+  "params": 1
+ },
+ "ops": {
+  "set": [
+   {
+    "table": "clips",
+    "where": {
+     "pattern": "intro_sparse"
+    },
+    "to": {
+     "pattern": "intro_busy"
+    }
+   },
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "bars"
+    },
+    "to": {
+     "value": "26"
+    }
+   }
+  ],
+  "remove": [
+   {
+    "table": "clips",
+    "where": {
+     "clip": "b01"
+    }
+   },
+   {
+    "table": "clips",
+    "where": {
+     "clip": "b02"
+    }
+   },
+   {
+    "table": "clips",
+    "where": {
+     "clip": "b03"
+    }
+   },
+   {
+    "table": "clips",
+    "where": {
+     "clip": "b04"
+    }
+   },
+   {
+    "table": "clips",
+    "where": {
+     "clip": "b05"
+    }
+   },
+   {
+    "table": "clips",
+    "where": {
+     "clip": "b06"
+    }
+   }
+  ]
+ }
+}

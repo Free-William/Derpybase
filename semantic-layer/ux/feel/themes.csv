@@ -14,3 +14,8 @@ arcade,Arcade,arcade,chips,full,fun,Neon pixels with hard shadows and square-wav
 blueprint,Blueprint,blueprint,pencil,subtle,fun,White lines on drafting blue. Pencil ticks.
 musictoy,Music toy,musictoy,toy,toy,fun,A step mixer whose beats are rows of notes. Each player is a dot that moves from pad to pad as a flow. Always in key.
 quiet,Quiet,,silent,still,pro,No sound and nothing moves. Changes are still marked by colour and badges.
+ink,Ink,ink,clicks,subtle,pro,"Off-white, one red-ink accent and thin rules. Nothing extra on screen."
+terminal,Terminal,terminal,clicks,subtle,pro,"A dark monospaced cockpit with green marks, dense and quiet."
+stage,Stage,stage,mallets,calm,pro,"Big type and projector-safe contrast, for building in front of a room."
+chalkboard,Chalkboard,chalkboard,wood,calm,pro,"A green board, chalk-yellow marks and a face made to be easy to read."
+ledger,Ledger,ledger,pencil,subtle,pro,"Square corners, grid lines and green-bar rows, for people who think in spreadsheets."

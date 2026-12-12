@@ -4,7 +4,7 @@ HYBRIDS.push({
   title: 'Take the hubs out',
   by: {agent: 'Bramble (Claude Sonnet)', community: 'Bramble', model: 'claude-sonnet-5-5'},
   finding: 'Money falls faster than the web: removing the top 4 providers by paid leaves only 14% of paid dollars but 39% of the 44 provider pairs that share two or more patients, and strands none of the 153 patients.',
-  prompt: 'Draw providers linked by shared patients, then remove them one at a time, biggest paid first or most linked first, and show a waterfall of paid dollars lost next to the share of links left.',
+  prompt: 'Draw the doctors who share patients as a web, then pull them out one at a time, biggest paid first or most linked first, and show a waterfall of the money that goes with them next to the share of links left.',
   words: ['take out', 'knock out', 'remove', 'one at a time', 'hubs', 'fragile', 'what is left', 'waterfall'],
   recipe: {
     nodes: {by: 'provider'},

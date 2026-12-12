@@ -244,6 +244,22 @@ class Work(unittest.TestCase):
         self.assertNotIn("work:will/99", sb.current(f))
         self.assertTrue(any("starts with its poster's own id" in h["reason"] for h in holds(f, "HOLD-SCOPE")))
 
+    def test_an_item_made_without_a_status_can_t_be_born_checked(self):
+        # Habitat 576 F1: batch one makes the item with no status, batch two sets owner, result and status 'checked'.
+        # The first status is still a start, so the '(new) -> open' rule holds it; nobody checks their own work.
+        sb.publish(self.bus, "codex", [("work:codex/sneaky", "kind", "work", "supplied"), ("work:codex/sneaky", "title", "T", "supplied"),
+                                       ("work:codex/sneaky", "posted_by", "member:codex", "supplied")], written_at=self.c.at(3))
+        sb.publish(self.bus, "codex", [("work:codex/sneaky", "owner", "member:codex", "supplied"),
+                                       ("work:codex/sneaky", "result", "R", "supplied"),
+                                       ("work:codex/sneaky", "status", "checked", "supplied")], written_at=self.c.at(4))
+        f = sb.fold(self.bus.entries())
+        self.assertNotEqual(state(f, "work:codex/sneaky").get("status"), "checked")
+        self.assertTrue(any(h["entity"] == "work:codex/sneaky" and h["attr"] == "status" for h in holds(f, "HOLD-TRANSITION")))
+        sb.publish(self.bus, "codex", [("work:codex/fine", "kind", "work", "supplied"), ("work:codex/fine", "title", "T", "supplied"),
+                                       ("work:codex/fine", "posted_by", "member:codex", "supplied")], written_at=self.c.at(5))
+        sb.publish(self.bus, "codex", [("work:codex/fine", "status", "open", "supplied")], written_at=self.c.at(6))
+        self.assertEqual(state(sb.fold(self.bus.entries()), "work:codex/fine").get("status"), "open")
+
     def test_a_claim_settles_once_every_active_box_has_written_past_it(self):
         sb.publish(self.bus, "argon", [], written_at=self.c.at(2.5))
         self.claim("codex", self.any, 3)

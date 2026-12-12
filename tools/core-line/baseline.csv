@@ -9,3 +9,5 @@ R1,installer,bi-improve,Derpy Home's hand-written tile for improve.html,F7: tile
 R1,installer,data-io,"Derpy Home runs bring_in.py, send_out.py and demo.py for Your data and the data road",F7 with F2: the standard-library load and export move to the core; the rest becomes the module's commands
 R1,installer,dossier,Derpy Home's dossier tile and its home.html,F7: tiles read from the manifests
 R1,io-basics,bi-blend,io_core.py adds bi-blend's folder to the path to reach dbconnect.py,F5: dbconnect moves to modules/connect/ and io_core stops reaching for it
+R2,switchboard,data-io,"Not a dependency: demo-night/app.html embeds the team's store, and one holding row's link value is the text modules/data-io/connectors.csv",After launch: the checker skips paths inside embedded JSON data
+R6,switchboard,data-io,"Same false edge as the R2 row: a link value inside embedded store rows, not code that loads data-io",After launch: the checker skips paths inside embedded JSON data

@@ -1,0 +1,26 @@
+{
+ "n": 7,
+ "title": "Too hot",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "params": 1
+ },
+ "ops": {
+  "set": [
+   {
+    "table": "params",
+    "where": {
+     "owner": "song",
+     "param": "volume"
+    },
+    "to": {
+     "value": "2"
+    }
+   }
+  ]
+ }
+}

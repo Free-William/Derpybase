@@ -11,7 +11,7 @@ HYBRIDS.push({
   data: 'worlds',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
   finding: 'Six worlds, from a beetle in the park to a claim from a payer, land as the same four columns: 12 rows, 6 approved, 3 proposed and 3 held, and each world keeps its one refusal (the messy spreadsheet’s 6 rows in, 6 accounted for).',
-  prompt: 'Show all six worlds as one shared table of about, word, value and status, with each world’s refusal stamped and what it makes.',
+  prompt: 'Show all six example worlds as one shared table of about, word, value and status, with what each world refuses stamped on it and what it makes.',
   words: ['many worlds', 'one row shape', 'same row shape', 'six worlds', 'worlds', 'starters', 'modules', 'refusal', 'refusals', 'stamp', 'about word value status', 'dex card', 'decklist', 'handout', 'caterer', 'clean sheet', 'beetle', 'snail', 'rumour', 'pat lee', 'shared table', 'same rows'],
   hint: '“the messy spreadsheet as the shared table, up to its rows” or “same but only the held rows”.',
   glyph: '<rect x="2" y="3" width="6" height="4" rx="1" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="6" height="4" rx="1" fill="currentColor" opacity=".5"/><rect x="2" y="15" width="6" height="3" rx="1" fill="currentColor" opacity=".35"/><rect x="11" y="3" width="14" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M11 8 H25 M11 13 H25 M17 3 V18" stroke="currentColor" stroke-width=".9" opacity=".6"/>',

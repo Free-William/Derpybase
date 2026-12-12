@@ -1,0 +1,7 @@
+collection,preset,view,title,target,from,to,follow,about
+world,lex60,crossings,When lives got long,lex60,1800,2025,kor|ind|nga|gbr,"When each country's life expectancy reached 60, and how many of the world's people that covered"
+world,child20,crossings,When children stopped dying,child20,1800,2025,kor|ind|nga|gbr,When each country got below 1 child in 20 dying before age five
+world,online,crossings,When half got online,online,1990,2025,kor|ind|nga|gbr,"Thirty years from almost nobody to half the people, country by country"
+world,spread-lex,bands,How far apart lifespans are,lex,1800,2025,kor|nga,"Each region's spread of life expectancy across its countries: the middle half, most of the rest, and the median"
+world,spread-gdp,bands,How far apart incomes are,gdp_pcap,1800,2025,kor|nga,"Incomes spread out for two centuries; the bands show how far, region by region"
+world,spread-tfr,bands,How families shrank,children_per_woman_total_fertility,1900,2025,kor|nga,"Babies per woman across each region's countries, from wide spread to the same small families"

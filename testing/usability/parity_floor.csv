@@ -1,43 +1,44 @@
 id,area,feature,tableau_where,tableau_depth,powerbi_where,powerbi_depth,studio_where,studio_depth,probe,source
-W01,workspace,Field list is visible at full height while you build,"Data pane, left, from toolbar to status bar",0,"Data pane, right, full height",0,"Field tree, left, under sort tabs and the picker (55-67% of the window)",0,P3-field-pane-height,docs
-W02,workspace,Hide or collapse the field pane to give the view room,"Minimise arrow on the side bar, or Window > Show Side Bar",1,Collapse chevron on the pane header,1,none,missing,P4-field-pane-collapses,docs
-W03,workspace,Drop zones sit above or beside the view and stay small,"Columns and Rows shelves, thin strips above the view; Marks and Filters cards beside it",0,"Field wells in the Visualizations (Build) pane beside the canvas, or on-object",0,"Snap board above the view, 23-45% of the window height",0,P2-dropzones-above-canvas,docs
-W04,workspace,The whole view is on screen while you edit,View fills the rest of the window,0,Canvas fills the rest of the window,0,"Chart starts at 619-735 px, mostly below the fold",0,P1-canvas-at-rest,docs
-W05,workspace,"Drag a field to a drop zone and see the result, with no other scrolling",1 drag,1,1 drag or 1 tick,1,1 drag plus a scroll of the centre pane,2,P6-drag-and-see-round-trip,docs
+W01,workspace,Field list is visible at full height while you build,"Data pane, left, from toolbar to status bar",0,"Data pane, right, full height",0,"Data panel, left, full height under a compact head (71% of a 1280x800 window)",0,P3-field-pane-height,docs
+W02,workspace,Hide or collapse the field pane to give the view room,"Minimise arrow on the side bar, or Window > Show Side Bar",1,Collapse chevron on the pane header,1,⇤ Hide the Data panel (#dtuckbtn) or Ctrl+B; the rail brings it back or pops it out over the page,1,P4-field-pane-collapses,docs
+W03,workspace,Drop zones sit above or beside the view and stay small,"Columns and Rows shelves, thin strips above the view; Marks and Filters cards beside it",0,"Field wells in the Visualizations (Build) pane beside the canvas, or on-object",0,"Three thin strips above the view: Show, by, then only · as · with (19% of a 1280x800 window)",0,P2-dropzones-above-canvas,docs
+W04,workspace,The whole view is on screen while you edit,View fills the rest of the window,0,Canvas fills the rest of the window,0,"View fills the rest of the window, drawn at the height that fits",0,P1-canvas-at-rest,docs
+W05,workspace,"Drag a field to a drop zone and see the result, with no other scrolling",1 drag,1,1 drag or 1 tick,1,1 drag; the strips and the view stay on screen,1,P6-drag-and-see-round-trip,docs
 W06,workspace,Search the field list and see it narrow as you type,Search icon in the Data pane then type,2,Search box in the Data pane then type,1,Search box over the field tree then type,1,P8-field-search,docs
 W07,workspace,Browse fields in folders,Group by Folder (folders are one level),0,Display folders (can nest with a \ path),0,Curated nested folders,0,,docs
-W08,workspace,Create a folder for fields,Right-click a field > Folders > Create Folder,3,Model view: select fields > Properties > Display folder,3,unmeasured,unmeasured,,docs
-C01,menus,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",Right-click a field in the Data pane > command,2,Right-click or ... on a field in the Data pane > command,2,none,missing,P5a-context-menu-field,docs
-C02,menus,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",Right-click or the arrow on a pill > command,2,Drop-down arrow on the field in a well > command,2,Hover card and x only,missing,P5b-context-menu-shelf-piece,docs
-C03,menus,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",Right-click a mark > command,2,Right-click a data point > command,2,none,missing,P5c-context-menu-mark,docs
+W08,workspace,Create a folder for fields,Right-click a field > Folders > Create Folder,3,Model view: select fields > Properties > Display folder,3,Right-click a field > Move to a folder… > type the name,2,,docs
+C01,menus,"Right-click a field, then run one of its commands (rename / hide / new calculation / describe / default properties)",Right-click a field in the Data pane > command,2,Right-click or ... on a field in the Data pane > command,2,Right-click a field (#ctxmenu) > Rename / Hide / New calculation / Open its field page / Number format,2,P5a-context-menu-field,docs
+C02,menus,"Right-click a piece on a drop zone, then run one of its commands (filter / sort / aggregation / format / remove)",Right-click or the arrow on a pill > command,2,Drop-down arrow on the field in a well > command,2,Right-click a piece > Filter / Sort / Aggregation / Number format / Take off,2,P5b-context-menu-shelf-piece,docs
+C03,menus,"Right-click a mark, then run one of its commands (keep only, exclude, view data, sort, drill)",Right-click a mark > command,2,Right-click a data point > command,2,Right-click a mark > Keep only / Exclude / View the rows behind it / Sort / Drill down,2,P5c-context-menu-mark,docs
 C04,menus,Add a field to the view without dragging,Double-click the field,1,Tick the field's box,1,Double-click the field,1,,docs
 C05,menus,See the rows behind the view,Right-click a mark > View Data,2,Right-click > Show as a table,2,Data table button,1,,docs
 N01,navigation,Undo and redo,Ctrl+Z / Ctrl+Y or toolbar arrows,1,Ctrl+Z / Ctrl+Y (undo and redo buttons in recent builds),1,Toolbar arrows (keyboard not yet probed),1,,docs
 N02,navigation,Change the chart type of the view you're on,Show Me > pick (or the Marks type list),2,Click a visual in the Visualizations gallery,1,Chart gallery row always visible,1,,docs
-N03,navigation,Rename a field where it sits,Right-click > Rename,2,Right-click > Rename (or double-click),2,unmeasured,unmeasured,,docs
-N04,navigation,Hide a field from the list,Right-click > Hide,2,Right-click > Hide in report view,2,unmeasured,unmeasured,,docs
-N05,navigation,Start a new calculation,Analysis > Create Calculated Field,2,Home ribbon > New measure,1,Formula studio tab (path not yet probed),unmeasured,,docs
-F01,analysis,Filter the view on a field's values,Drag to Filters > pick values,2,Drag to the Filters pane > tick values,2,Drag to the only rail (values not yet probed),unmeasured,,docs
-F02,analysis,Put a filter control on the view for the reader,Right-click the filter pill > Show Filter,2,Add a slicer visual > drop the field,2,unmeasured,unmeasured,,docs
-F03,analysis,Sort the view,Sort icon on the axis or toolbar,1,Visual's More options > Sort axis,2,unmeasured,unmeasured,,docs
-F04,analysis,Change a measure's aggregation,Pill arrow > Measure > Average,3,Well item arrow > Average,2,unmeasured,unmeasured,,docs
-F05,analysis,Swap rows and columns,Toolbar Swap button (Ctrl+W),1,-,-,unmeasured,unmeasured,,docs
-F06,analysis,Colour the marks by a field,Drag to Color on the Marks card,1,Drag to the Legend well,1,Second dimension list > Colour,2,,docs
+N03,navigation,Rename a field where it sits,Right-click > Rename,2,Right-click > Rename (or double-click),2,"Right-click > Rename… (or F2 on the field), renamed where it sits",2,,docs
+N04,navigation,Hide a field from the list,Right-click > Hide,2,Right-click > Hide in report view,2,Right-click > Hide; '1 hidden' at the top of the panel shows it again,2,,docs
+N05,navigation,Start a new calculation,Analysis > Create Calculated Field,2,Home ribbon > New measure,1,ƒ+ on the Data panel's bar (or the Formula studio tab),1,,docs
+F01,analysis,Filter the view on a field's values,Drag to Filters > pick values,2,Drag to the Filters pane > tick values,2,Right-click a piece > Filter: choose values > tick (or right-click a mark > Keep only),2,,docs
+F02,analysis,Put a filter control on the view for the reader,Right-click the filter pill > Show Filter,2,Add a slicer visual > drop the field,2,Right-click a piece > Show a filter control on the view,2,,docs
+F03,analysis,Sort the view,Sort icon on the axis or toolbar,1,Visual's More options > Sort axis,2,"⇅ Sort on the chart's bar: one press cycles largest, smallest, natural (a time axis says why it keeps time order)",1,,docs
+F04,analysis,Change a measure's aggregation,Pill arrow > Measure > Average,3,Well item arrow > Average,2,"Right-click a piece > Aggregation: Average / Minimum / Maximum (a ratio refuses, with the reason)",2,,docs
+F05,analysis,Swap rows and columns,Toolbar Swap button (Ctrl+W),1,-,-,"⇄ Swap on the chart's bar, or Ctrl+W",1,,docs
+F06,analysis,Colour the marks by a field,Drag to Color on the Marks card,1,Drag to the Legend well,1,Drag a second dimension to by: colour is its default encoding,1,,docs
 F07,analysis,Show labels on the marks,Toolbar Show Mark Labels,1,Format pane > Data labels toggle,2,Data labels button,1,,docs
-F08,analysis,Edit the tooltip,Marks card > Tooltip,1,Drag to the Tooltips well,1,unmeasured,unmeasured,,docs
-F09,analysis,Format an axis or number format,Right-click the axis > Format,2,Format pane > X axis,2,unmeasured,unmeasured,,docs
+F08,analysis,Edit the tooltip,Marks card > Tooltip,1,Drag to the Tooltips well,1,"Tooltip… on the chart's bar: choose the lines, add your own",1,,docs
+F09,analysis,Format an axis or number format,Right-click the axis > Format,2,Format pane > X axis,2,Right-click a mark > Format <measure> as …,2,,docs
 F10,analysis,Add a reference line (average / median / target),Analytics pane: drag Reference Line onto the view,1,Format pane (Analytics) > Add line,2,"Reference buttons: Average, Median, Target",1,,docs
 F11,analysis,Drill down a hierarchy,+ on the pill,1,Drill arrows on the visual,1,+ and - on the piece,1,,docs
 F12,analysis,"Quick table calculation (percent of total, running total)",Pill arrow > Quick Table Calculation > pick,3,Well item arrow > Show value as > pick,3,Calculation list > pick,2,,docs
-F13,analysis,"Make a group, set or bins from a field",Right-click > Create > Group / Set / Bins,3,Right-click > New group,2,unmeasured,unmeasured,,docs
+F13,analysis,"Make a group, set or bins from a field",Right-click > Create > Group / Set / Bins,3,Right-click > New group,2,"Right-click a dimension > Group values… (tick, name, Group)",2,,docs
 F14,analysis,Make a parameter the reader can change,Right-click > Create > Parameter,3,Modeling > New parameter,2,Parameters rail: make one,1,,docs
-D01,sheets,Add a new sheet or page,New Worksheet tab,1,+ page tab,1,unmeasured,unmeasured,,docs
-D02,sheets,Duplicate a sheet or page,Right-click the tab > Duplicate,2,Right-click the tab > Duplicate page,2,unmeasured,unmeasured,,docs
-D03,sheets,Cross-filter between tiles of a dashboard,Use as Filter on the sheet,1,On by default,0,unmeasured,unmeasured,,docs
+D01,sheets,Add a new sheet or page,New Worksheet tab,1,+ page tab,1,＋ on the sheet tabs under the view,1,,docs
+D02,sheets,Duplicate a sheet or page,Right-click the tab > Duplicate,2,Right-click the tab > Duplicate page,2,Right-click the sheet tab > Duplicate,2,,docs
+D03,sheets,Cross-filter between tiles of a dashboard,"Use as Filter on the sheet, then click a mark",2,Click a mark (cross-filter is on by default),1,Click a mark or value in a tile (on by default),1,,docs
 D04,sheets,See a mark's values on hover,Tooltip on hover,0,Tooltip on hover,0,Hover card,0,,docs
-E01,files,Save,Ctrl+S,1,Ctrl+S,1,unmeasured,unmeasured,,docs
+V01,sheets,Give the view the whole screen,Presentation mode (F7),1,Focus mode on the visual,1,⤢ Full screen on the chart's bar (Esc comes back),1,,docs
+E01,files,Save,Ctrl+S,1,Ctrl+S,1,Ctrl+S (saves every sheet and the dashboard in this browser),1,,docs
 E02,files,Export the view's data or image,Worksheet > Export > Image / Data,3,Visual's More options > Export data,2,Download list > pick,2,,docs
 P01,pieces,Reorder pieces on a drop zone by dragging,Drag the pill,1,Drag the field in the well,1,Drag the piece,1,,docs
 P02,pieces,Tell dimensions from measures at a glance,Blue and green pills and field icons,0,Field icons (sigma for measures),0,D and sigma badges on every piece,0,,docs
-S01,scale,Hundreds of fields from several sources in one workspace,"Data pane lists every data source; you browse one at a time, its tables collapsible",0,"Many tables, hundreds of columns, each table collapsible",0,Tested only on one layer of 38 fields,0,P7-realistic-scale,docs
-S02,scale,Switch which source or layer you are browsing,Click the data source at the top of the Data pane,1,Expand the table in the Data pane,1,unmeasured,unmeasured,,docs
+S01,scale,Hundreds of fields from several sources in one workspace,"Data pane lists every data source; you browse one at a time, its tables collapsible",0,"Many tables, hundreds of columns, each table collapsible",0,"Five semantic layers in one Data panel (351 fields with the example workspace), folders collapsible",0,P7-realistic-scale,docs
+S02,scale,Switch which source or layer you are browsing,Click the data source at the top of the Data pane,1,Expand the table in the Data pane,1,One click on a layer chip under the Data panel's search box,1,,docs

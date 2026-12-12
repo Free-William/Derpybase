@@ -43,10 +43,11 @@ TW, TH, PER_ROW, SHOW_W = 192, 120, 6, 124      # the gallery page's captioned t
 MAX_THUMB = 150_000
 AREA_FILE = {'Studio': 'studio.md', 'BI tools': 'bi-tools.md', 'Pipeline': 'pipeline.md', 'Architecture': 'architecture.md',
              'Modules': 'modules.md', 'Team & AI': 'team-and-ai.md'}
-# The front page's grid. GitHub draws a README 800 to 830 px wide on a desktop, so 88 px thumbnails with a 4 px gap
-# run at least 8 to a line and each line is 61 px tall: README_MAX of 56 is 7 lines, about 430 px, under half of a
-# 900 px screen. More features than that and the front page shows only the rows marked best.
-FRONT_W, FRONT_H, FRONT_PER_LINE, FRONT_LINE_PX, README_MAX, HALF_SCREEN_PX = 88, 55, 8, 61, 56, 450
+# The front page's grid. GitHub draws a README 800 to 830 px wide on a desktop, so 128 px thumbnails with a 4 px gap
+# run exactly 6 to a line (788 px, so the lines fill the width and leave no ragged edge) and each line is 86 px
+# tall: README_MAX of 24 is 4 full lines, about 345 px, well under half of a 900 px screen. More features than that
+# and the front page shows only the rows marked best, so mark 24 (a multiple of 6 keeps the last line full).
+FRONT_W, FRONT_H, FRONT_PER_LINE, FRONT_LINE_PX, README_MAX, HALF_SCREEN_PX = 128, 80, 6, 86, 24, 450
 START, END = '<!-- gallery:start -->', '<!-- gallery:end -->'
 
 
@@ -248,8 +249,10 @@ def gallery_page(rows):
     L = ['# DERPYBase features gallery', '',
          f'{len(rows)} features, each in a short clip. This page is the index: a thumbnail of every feature, what it shows '
          'and which of our tools builds it. Click a thumbnail or a title for the full clip and the explanation.'
-         + (f' {len(review)} of them are in review: their pull requests are open, so they are marked here and aren\'t on '
-            '`master` yet.' if review else ''), '',
+         + ((' 1 of them is in review: its pull request is open, so it is marked here and is on its branch, not `master`.'
+             if len(review) == 1 else
+             f' {len(review)} of them are in review: their pull requests are open, so they are marked here and are on '
+             'their branches, not `master`.') if review else ''), '',
          ' · '.join(f'[{a}](#{slug(a)}) ({len(by[a])})' for a, _ in AREAS if by[a]), '']
     for area, blurb in AREAS:
         if not by[area]: continue

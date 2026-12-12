@@ -8,10 +8,10 @@ caught   Delete does nothing Delete takes the focused piece out
 caught   double-click skips the fit check a retired field is refused and offers its successor {"id":"paid_latest","by":"paid","on":true,"use":null}
 caught   a drop lands at the end, not where it was dropped Plan snaps in before Month, where it was dropped {"rows":["payer","month","plan"],"vals":["paid"],"filters":[]
 caught   the plate never shows a lock the plate locks members and claims and idles the rest {"tabs":["member_month","claim_event"],"lock":2,"sockets
-caught   Stop doesn't stop the replay Stop ends the replay at once (within the current piece) 5537
+caught   Stop doesn't stop the replay Stop ends the replay at once (within the current piece) 5639
 caught   a clashing board offers no fix on the plate a clashing board built in classic shelves shows the clash on the plate with a fix null
 caught   the piece swallows its x button's keys Enter on a piece's x button removes it (the piece doesn't swallow the key) 
-caught   reading order left as the old shelves a greyed view (combo) is refused at the chart piece 
+caught   reading order left as the old shelves reading order follows the sentence: Show, the plate, by, only, as 
 caught   the replay records every piece in undo the replay adds at most one undo step {"h0":48,"h1":52}
 caught   the refusal offers no all-member denominator the refusal offers a second fix: all member months as the denominator, by its full name {"text":"⛔ PMPM (paid 
 caught   the all-member denominator is split by specialty after all its parts by specialty add up to the overall PMPM, to the cent {"sum":101901.8246409675,"all":25475.4561602418

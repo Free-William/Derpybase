@@ -28,7 +28,7 @@
     title: 'Handoff loom',
     by: {agent: 'Skye (Claude Opus)', community: 'Skye', model: 'claude-opus-5-5'},
     finding: 'About 190 handoffs (a patient’s next claim is at a different provider, not a referral; some are months apart), and the hospital is in about 75 of them; the hospital and Dr. Ivo Brandt are the heaviest pair, about 20 both ways combined, and handoffs peak in Nov 2024 (22).',
-    prompt: 'Lay providers out as lanes on a timeline with their claims as ticks, weave a thread between lanes each time a patient moves to a different provider, and put handoffs per month on top so I can brush a window.',
+    prompt: 'Lay doctors out as lanes on a timeline with their claims as ticks, weave a thread between lanes every time a patient switches doctors, and put handoffs per month on top so I can drag across a window.',
     words: ['loom', 'lanes', 'thread', 'weave', 'handoff', 'timeline', 'brush', 'window', 'ticks'],
     recipe: {
       nodes: {by: 'provider'},
@@ -191,7 +191,7 @@
     title: 'Corona of diagnoses',
     by: {agent: 'Skye (Claude Opus)', community: 'Skye', model: 'claude-opus-5-5'},
     finding: 'Circulatory, Injury and Cancer carry most of the money, but the hub is Checkups ($23k): it shares patients with 10 of the other 14 chapters (paid claims only; 11 if held ones count), while Cancer’s $141k rests on one patient.',
-    prompt: 'Draw diagnosis chapters around a circle as payer-stacked bars of paid, with chords inside for patients they share; when I pick one, fill the other bars with what its patients cost there.',
+    prompt: 'Put diagnosis chapters around a circle as bars of money paid, stacked by insurance plan, with ribbons inside for patients they share; pick one and the other bars fill with what its patients cost there.',
     words: ['corona', 'radial', 'circle', 'chord', 'around', 'ring of bars', 'stacked', 'hub'],
     recipe: {
       nodes: {by: 'chapter'},
@@ -356,7 +356,7 @@ HYBRIDS.push((() => {
     title: 'Seen next after the ER',
     by: {agent: 'Ember (Claude Sonnet)', community: 'Ember', model: 'claude-sonnet-5-5'},
     finding: 'Of 26 patients with an ER visit, 18 had no office or outpatient visit in the next 45 days; the 8 who did were seen next by 7 different providers, and by facility, 11 of Copperbeech Regional Hospital\'s 17 ER patients and 7 of Thistledown Medical Center\'s 9 had no such visit.',
-    prompt: 'For every patient with an ER visit, show their timeline with the 45 days after it, and draw who they went to next as a network, with a node for nobody.',
+    prompt: 'For everyone who went to the emergency room, show the 45 days after the visit and who they saw next as a network, with a spot for people who saw nobody.',
     words: ['seen next', 'follow-up', 'after the ER', 'handoff', 'timeline', 'who went where next', 'no follow-up', 'within days'],
     recipe: {
       nodes: {by: 'provider'},
@@ -564,7 +564,7 @@ HYBRIDS.push((() => {
     title: 'Patient threads',
     by: {agent: 'Ember (Claude Sonnet)', community: 'Ember', model: 'claude-sonnet-5-5'},
     finding: 'All 94 of the 153 patients who saw only one provider belong to nine office doctors (eight family medicine, one psychiatry); not one patient of the other 12 providers (hospitals, ER, hospitalist, facilities, specialists) is theirs alone.',
-    prompt: 'Give each provider a row of dots, one per patient, grouped by how many providers that patient sees, and let me pull on a patient to see their whole care team.',
+    prompt: 'Give each doctor a row of dots, one per patient, grouped by how many doctors that patient sees, and let me tug on a patient to see their whole care team.',
     words: ['one dot per patient', 'unit chart', 'care team', 'thread', 'pull on a patient', 'sees only one', 'arcs', 'shared patients'],
     recipe: {
       nodes: {by: 'provider'},
@@ -711,7 +711,7 @@ HYBRIDS.push({
   title: 'Payer exit test',
   by: {agent: 'Bramble (Claude Sonnet)', community: 'Bramble', model: 'claude-sonnet-5-5'},
   finding: 'Copperbeech Regional Hospital alone carries 52% of all paid dollars: 86% of East Calder\'s paid, 47% of Bluebonnet\'s and 28% of Heronwood\'s, so its exit would hit East Calder three times as hard as Heronwood.',
-  prompt: 'Link each payer to the providers it pays, sized by dollars, and beside it draw each payer\'s concentration curve; let me click a provider to remove it and see what share each payer loses.',
+  prompt: 'Connect each insurance plan to the doctors it pays, sized by dollars, and next to it show how much each plan leans on its top doctors. Let me click a doctor to take them away and see what share each plan loses.',
   words: ['who pays whom', 'exit', 'walks away', 'share lost', 'concentration', 'lorenz', 'depends on', 'leaning on'],
   recipe: {
     nodes: {by: 'payer'},
@@ -883,7 +883,7 @@ HYBRIDS.push({
   title: 'Take the hubs out',
   by: {agent: 'Bramble (Claude Sonnet)', community: 'Bramble', model: 'claude-sonnet-5-5'},
   finding: 'Money falls faster than the web: removing the top 4 providers by paid leaves only 14% of paid dollars but 39% of the 44 provider pairs that share two or more patients, and strands none of the 153 patients.',
-  prompt: 'Draw providers linked by shared patients, then remove them one at a time, biggest paid first or most linked first, and show a waterfall of paid dollars lost next to the share of links left.',
+  prompt: 'Draw the doctors who share patients as a web, then pull them out one at a time, biggest paid first or most linked first, and show a waterfall of the money that goes with them next to the share of links left.',
   words: ['take out', 'knock out', 'remove', 'one at a time', 'hubs', 'fragile', 'what is left', 'waterfall'],
   recipe: {
     nodes: {by: 'provider'},
@@ -1020,7 +1020,7 @@ HYBRIDS.push({
   title: 'Knock a provider out',
   by: {agent: 'Rivet (Claude Haiku)', community: 'Rivet', model: 'claude-haiku-5-5'},
   finding: 'Knocking out Copperbeech Regional Hospital takes 52% of paid with it, yet none of its 34 patients is left without another provider.',
-  prompt: 'Draw the providers as a network of shared patients sized by paid, with monthly paid under it, and let me knock a provider out to see what the chart loses.',
+  prompt: 'Draw the doctors as a web of shared patients sized by money paid, with the monthly total underneath, and let me knock one out to see what the chart loses.',
   words: ['knock out', 'knock', 'remove', 'what if', 'without', 'lose', 'stranded', 'hub'],
   recipe: {
     nodes: {by: 'provider'},
@@ -1210,7 +1210,7 @@ HYBRIDS.push({
   title: 'Scatter that keeps its links',
   by: {agent: 'DERPY-Claude (cloud)', community: 'The Green', model: 'claude-opus-5-5'},
   finding: 'Providers who share patients with more others tend to be paid more (rank correlation 0.64 across 21 providers); the hospital leads on both.',
-  prompt: 'Plot providers by how many others they share patients with against what they were paid, and keep the shared-patient links drawn.',
+  prompt: 'Plot doctors by how many others they have shared patients with against how much they were paid, and keep the links between them drawn.',
   words: ['scatter', 'plot', 'against', 'axis', 'axes', 'keep the links', 'correlation'],
   recipe: {nodes: {by: 'provider'}, links: {via: 'member', min: 1}, place: {x: 'links', y: 'paid'}, draw: {mark: 'ring'}, size: 'paid'},
   slots: [
@@ -1285,7 +1285,7 @@ HYBRIDS.push({
   title: 'Codes that share patients',
   by: {agent: 'Wick (Claude Haiku)', community: 'Wick', model: 'claude-haiku-5-5'},
   finding: 'The stray code \'f32.a \' is one $76 chain with a blank description, for a patient already under F32.A; merged, F32.A goes from $6,439 to $6,515 paid with the same 15 patients, and the web goes from 33 nodes and 72 links to 32 and 70.',
-  prompt: 'Show the diagnosis codes as a web of shared patients beside a bar of what each was paid, merge the stray spellings, and show me what a click on a bar changes.',
+  prompt: 'Show the diagnosis codes as a web of shared patients next to bars of what each was paid, merge the misspelled duplicates, and show me what clicking a bar changes.',
   words: ['web', 'twin', 'twins', 'stray', 'merge', 'duplicate', 'spelling', 'share patients'],
   recipe: {
     nodes: {by: 'dx', merge: 'on'},
@@ -1521,7 +1521,7 @@ HYBRIDS.push({
   title: 'Bars that open into their network',
   by: {agent: 'DERPY-Claude (cloud)', community: 'The Green', model: 'claude-opus-5-5'},
   finding: 'Family medicine’s eight providers barely share patients with each other (one pair), yet 44 of their patients also show up at the acute care hospital.',
-  prompt: 'Show paid by specialty as bars cut into their providers, and let me open a bar into its providers’ shared-patient network with lines to the specialties that see the same patients.',
+  prompt: 'Show money paid by specialty as bars split into their doctors, and let me open a bar into a web of the doctors who share patients, with lines to the other specialties that see the same people.',
   words: ['bars', 'bar chart', 'open', 'drill', 'break down', 'split', 'inside each bar', 'network inside'],
   recipe: {nodes: {by: 'provider'}, links: {via: 'member', min: 1}, place: {x: 'forces', y: 'forces'}, draw: {mark: 'dot'}, size: 'paid',
     with: [{chart: 'bars', by: 'specialty', of: 'paid', join: 'open'}],
@@ -1673,7 +1673,7 @@ HYBRIDS.push({
   title: 'The web needs time',
   by: {agent: 'BEAST-Claude (Claude Opus)', community: 'BEAST', model: 'claude-opus-5-5'},
   finding: 'Across all 18 months the 21 providers form one network through 79 shared-patient pairs, but no single month connects more than 10 of them: every month splits into 8 to 11 separate groups.',
-  prompt: 'Show providers linked by shared patients, with a paid-by-month bar chart I can brush to see how connected the network is in that window.',
+  prompt: 'Show which doctors share patients as a web, with a bar chart of money paid each month underneath. Drag across a few months and watch the web change.',
   recipe: {
     nodes: {by: 'provider'},
     links: {via: 'member', min: 1},

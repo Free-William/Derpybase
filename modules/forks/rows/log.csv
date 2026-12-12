@@ -530,3 +530,145 @@ at,by,item,attr,value
 2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/move-homes,verdict,data
 2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,verdict,saved
 2026-12-12T06:20:11Z,claude/adaptive-aim,fork:aim-learning/cursor-snap,revisit_if,"controller or touch users want assisted aim, as console games do"
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route,ask,"How does Studio write PowerPoint, PDF and images when it has no server?"
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route,where,branch:claude/present-mode
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route,stakes,reversible
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route,status,open
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/in-page,label,"Write the files in the page: a stored zip for .pptx and .zip, a small PDF of JPEG pages"
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/in-page,depth,built
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/in-page,evidence,semantic-layer/ux/present/present.js
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/pptxgenjs,label,Vendor PptxGenJS (MIT) for the PowerPoint
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/pptxgenjs,depth,named
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/print-only,label,Browser print only (Save as PDF)
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/print-only,depth,tried
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/print-only,evidence,semantic-layer/ux/present/present.css
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/server,label,Render on a server
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/server,depth,named
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/pptxgenjs,verdict,saved
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/pptxgenjs,revisit_if,"Someone needs native, editable PowerPoint charts rather than a picture of the chart"
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/print-only,verdict,data
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/print-only,result,"Kept as its own target (vector, one tile per page), but it can't make a .pptx or a zip of images"
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/server,verdict,dropped
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route,chose,in-page
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route,why,"About 120 lines, no new dependency, works offline and in the desktop app; LibreOffice and python-pptx open the result"
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route,status,chosen
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-export-route/in-page,verdict,chosen
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence,ask,What sentence goes under each slide?
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence,where,branch:claude/present-mode
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence,stakes,reversible
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence,status,open
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence/engine-summary,label,The chart engine's own summary (its screen-reader line)
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence/engine-summary,depth,tried
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence/engine-summary,evidence,viz/viz.js:summarize
+2026-12-12T18:30:24Z,claude/present-mode,fork:present-sentence/engine-summary,verdict,data
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/engine-summary,result,"Reads like alt text ('Bars of PMPM by Month, coloured by Payer. 45 cells.'): right for a screen reader, no use to a room"
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/takeaway,label,"A takeaway computed from the tile's own rows: highest against lowest, a trend's start, end and peak, a category's typical month"
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/takeaway,depth,built
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/takeaway,evidence,semantic-layer/ux/present/present.js
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/ask-a-model,label,Ask the person's own AI (bring your own AI) for a narrative
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/ask-a-model,depth,named
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/ask-a-model,verdict,saved
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/ask-a-model,revisit_if,Bring your own AI is on and the person asks for a narrative; the numbers must still come from the rows
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence,chose,takeaway
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence,why,"Every number is checkable against the tile, no model invents one, and the test checks the top row and value"
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence,status,chosen
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-sentence/takeaway,verdict,chosen
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look,ask,Do exports follow the on-screen theme or always print on paper?
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look,where,branch:claude/present-mode
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look,stakes,reversible
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look,status,open
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/paper,label,Always light paper (present/tones.csv)
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/paper,depth,built
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/paper,evidence,semantic-layer/ux/present/tones.csv
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/theme,label,The theme on screen
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/theme,depth,sketched
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/theme,verdict,saved
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/theme,revisit_if,Exports start going to screens in dark rooms more than into decks and printers
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look,chose,paper
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look,why,Slides get pasted into other people's decks and printed; Present itself keeps the theme
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look,status,chosen
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-export-look/paper,verdict,chosen
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival,ask,How does a tile the ask box builds show that it arrived?
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival,where,branch:claude/present-mode
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival,stakes,reversible
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival,status,open
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/scroll-pulse,label,"Scroll it into view, pulse it three times, tag it New, announce it"
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/scroll-pulse,depth,built
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/scroll-pulse,evidence,semantic-layer/ux/present/present.js
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/toast-jump,label,A toast with a Show me button
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/toast-jump,depth,named
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/top,label,Put new tiles first
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/top,depth,named
+2026-12-12T18:30:25Z,claude/present-mode,fork:present-arrival/toast-jump,verdict,saved
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-arrival/toast-jump,revisit_if,People mind being scrolled while they read another tile
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-arrival/top,verdict,dropped
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-arrival/top,result,Reorders the person's own layout
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-arrival,chose,scroll-pulse
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-arrival,why,"Terrain find s.3: the dashboard looked unchanged on return; this shows it without a click, and reduced motion turns the pulse into an outline"
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-arrival,status,chosen
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-arrival/scroll-pulse,verdict,chosen
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap,ask,Unconventional take (U9): what would a game do with a slideshow?
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap,where,branch:claude/present-mode
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap,stakes,reversible
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap,status,open
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/marks-reveal,label,"Each slide's marks grow in, like a results screen revealing a score"
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/marks-reveal,depth,built
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/marks-reveal,evidence,semantic-layer/ux/present/present.js
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/phone-clicker,label,"Your phone as the clicker, through the shared approvals page"
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/phone-clicker,depth,named
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/blank-b,label,"B blanks the screen, as presenters expect from PowerPoint"
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/blank-b,depth,built
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/blank-b,evidence,semantic-layer/ux/present/keys.csv
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/phone-clicker,verdict,saved
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/phone-clicker,revisit_if,The approvals page (PR 107) is live and someone presents from a laptop across the room
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap,chose,marks-reveal
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap,why,The engine already animates marks; off under reduced motion
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap,status,chosen
+2026-12-12T18:30:26Z,claude/present-mode,fork:present-leap/marks-reveal,verdict,chosen
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,ask,How do we split DERPYBase into a core and offerings for the README and project parts?
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,where,thread:reorganize-readme
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,stakes,reversible
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split,status,open
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split/coordinator,label,"Tiny core plus five offerings (Studio, AI improvement, Portable, Connect, Playground); a part lives once and may sit in several"
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split/coordinator,depth,built
+2026-12-12T03:14:45Z,claude/reorg-offerings,fork:reorg-split/coordinator,evidence,branch:claude/reorg-offerings
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/chatgpt-blind,label,ChatGPT's blind sketch (asked in team Discussions 2026-12-12)
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/chatgpt-blind,depth,named
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/gemini-blind,label,Gemini's blind sketch (asked in team Discussions 2026-12-12)
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/gemini-blind,depth,named
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split,chose,coordinator
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split,why,The only sketch in hand when the draft was built; Will's own outline maps onto it one to one
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split,status,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/coordinator,verdict,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/chatgpt-blind,revisit_if,When its sketch lands in Discussions: compare and fold in the best parts
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:reorg-split/gemini-blind,revisit_if,When its sketch lands in Discussions: compare and fold in the best parts
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,ask,Where does a part's offering membership live?
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,where,thread:reorganize-readme
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,stakes,reversible
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,status,open
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,label,"One rows table (pages/rows/members.csv) over one parts table, covering modules and non-module parts alike"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,depth,built
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,evidence,branch:claude/reorg-offerings
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/module-csv,label,An offering key in each modules/*/module.csv
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/module-csv,depth,sketched
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,chose,members-csv
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,why,"Kernel, Studio, starters and docs aren't modules, so module.csv alone would split membership over two places; one table keeps it once and the check makes every new module take a row"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home,status,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/members-csv,verdict,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:offering-home/module-csv,revisit_if,"If every part, kernel and Studio included, gets a module.csv"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,ask,How do we draw the module map on the front page?
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,where,thread:reorganize-readme
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,stakes,reversible
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,status,open
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,label,"Animated SVG dot matrix drawn by pages/build.py from the rows, light and dark, reduced motion respected"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,depth,built
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,evidence,branch:claude/reorg-offerings
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/pil-gif,label,An animated GIF rendered from the same rows
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/pil-gif,depth,sketched
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/studio-recording,label,A Studio membership view recorded as a clip
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/studio-recording,depth,sketched
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,chose,svg-matrix
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,why,"Drawn straight from the rows in CI, crisp, about 10 KB, rebuilds with no browser; animates on GitHub"
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form,status,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/svg-matrix,verdict,chosen
+2026-12-12T03:14:46Z,claude/reorg-offerings,fork:module-map-form/studio-recording,revisit_if,"When Studio can draw part-by-offering membership itself, re-record it there per the buildable-from-our-UX rule"

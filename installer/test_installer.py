@@ -1330,6 +1330,24 @@ class StaysCurrent(unittest.TestCase):
         self.assertEqual(derpy.maybe_update(self.plan(ref="local copy"), now=10 ** 9, fetch=never), "off")
         self.assertEqual(derpy.maybe_update(self.plan(auto_update=False), now=10 ** 9, fetch=never), "off")
 
+    def test_a_bare_wake_on_undoes_the_last_pause_and_never_wakes_a_missing_helper(self):
+        import connect
+        from unittest import mock
+        rows = [{"app": a} for a in ("claude", "codex", "antigravity")]
+        here = lambda r: sys.executable if r["app"] != "antigravity" else None   # BEAST has no Antigravity
+        with mock.patch.object(connect, "runners", return_value=rows), mock.patch.object(connect, "find_runner", here):
+            cfg = derpy.load_config(); cfg.update(wake_apps=["codex"], wake_off=["claude"]); derpy.save_config(cfg)
+            derpy.agents_cli(["--wake", "off"])
+            self.assertEqual(derpy.load_config()["wake_apps"], [])
+            derpy.agents_cli(["--wake", "on"])
+            cfg = derpy.load_config()
+            self.assertEqual((cfg["wake_apps"], "claude" in cfg["wake_off"]), (["codex"], True))   # as before the pause
+            cfg.pop("wake_paused", None); cfg.update(wake_apps=[], wake_off=[]); derpy.save_config(cfg)
+            derpy.agents_cli(["--wake", "on"])                     # no pause to undo: only helpers this computer has
+            self.assertEqual(derpy.load_config()["wake_apps"], ["claude", "codex"])
+            derpy.agents_cli(["--wake", "on", "antigravity"])      # named: the person's own choice
+            self.assertIn("antigravity", derpy.load_config()["wake_apps"])
+
     def test_setup_asks_nothing_and_keeps_a_timer_someone_turned_off(self):
         cfg = derpy.load_config()
         cfg.update(wake_apps=[], wake_off=["codex"])

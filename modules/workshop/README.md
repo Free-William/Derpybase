@@ -84,7 +84,7 @@ Two documents, written from approved rows by `pack/docs.csv` with no code. **Sou
 
 - **Prove, the rest:** the care gap list's checks and the assumption ladder as switches.
 - **Build, the rest:** opening the files in Tableau and Power BI Desktop (a kit is ready for either box); sheets as bars and a filter tile as a real filter (today a sheet is the kernel's text table); number tiles with no breakdown; the same tiles in Studio.
-- The monthly rate check gives 600, 400 and 333.3. The tile stays held until the source mapping is clean. The certified member-month line uses month on x and region as the series, with both columns in the tile's pipe-separated `by` field.
+- The monthly rate check gives 600, 400 and 333.3. The tile stays held until the source mapping is clean. The certified member-month line uses month on x and region as the series, with both columns in the tile's pipe-separated `by` field. Order the prove query by the x column to control the axis order.
 - **Known gaps from the fresh review (7 December):** links aren't gated, so a tile's `draws` or `proved_by` link can still be added after its design is sealed; `found` matches inside a word, so a one-letter quote passes; a tile label containing ` | ` or `; ` is split wrongly.
 - The mockup is text an assistant read off a picture; the picture itself isn't in the sample.
 - Lineage is proposed by the reader and approved by a person. A second, deterministic route from the SQL (sqlglot) isn't wired.

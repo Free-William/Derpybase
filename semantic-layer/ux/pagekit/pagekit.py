@@ -7,7 +7,7 @@ some checked that a marker was there. A marker that is missing, or there twice, 
 data in the wrong place, and nothing says so. Here:
 
   js(obj)          an object as JSON that is safe inside <script> ("</" is written "<\\/")
-  script(text)     JavaScript or JSON text that is safe inside <script> ("</script" is written "<\\/script")
+  script(text)     JavaScript or JSON text that is safe inside <script> ("</script", any case, is written "<\\/script")
   fill(page, {marker: text, ...}, name)
                    fills each marker in order; a marker that isn't there exactly once stops the build, naming it
   slots(path, base, fns)
@@ -25,6 +25,7 @@ Standard library only.
 import csv
 import json
 import os
+import re
 
 KINDS = ("text", "script", "json", "fn")
 
@@ -36,7 +37,7 @@ def js(obj, **kw):
 
 def script(text):
     """Text that can sit inside <script>: "</script" written "<\\/script"."""
-    return text.replace("</script", "<\\/script")
+    return re.sub(r"</(script)", r"<\\/\1", text, flags=re.I)
 
 
 def read(path):
@@ -78,6 +79,12 @@ def value(r, base, page, fns):
     if r["kind"] == "json":
         return text.replace("</", "<\\/")
     return text
+
+
+def write(path, page):
+    """Write a built page as UTF-8 with LF line ends on every system, so a build on Windows matches one anywhere."""
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(page)
 
 
 def build(template, slots_csv, fns=None, name=None, base=None):

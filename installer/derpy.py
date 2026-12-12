@@ -17,6 +17,24 @@
   derpy demo io|blend        run the data in/out road or the Tableau blend demo into your workspace
   derpy postgres start|stop|status|url    a private local PostgreSQL (installed with the Postgres option)
   derpy add postgres|everything           add an option later, without running the installer again
+  derpy start | stop         run Derpy Home in the background (for AI agents and shortcuts) and print its address
+  derpy connect [--join]     link this computer with your others through a folder they share (Google Drive...)
+  derpy connected            which computers are linked, and the digest to compare between them
+  derpy disconnect           stop keeping this computer in step (the link and its history stay)
+  derpy agents [APP]         which agent app to use (codex, antigravity, claude, chatgpt): folder and safe mode
+  derpy agents --setup       write AGENTS.md (and CLAUDE.md, GEMINI.md) into your workspace for any agent you open there,
+                             and let the five-minute check wake each agent app when the link has news for it
+  derpy agents --wake [on|off] [APP]      which agents wake by timer (rows: agent-runners.csv)
+  derpy agents --install [APP]            add an agent's command line with its maker's installer (claude, codex, antigravity)
+  derpy sandbox [--net] IMAGE [CMD]           run CMD in a throwaway container with only the workspace mounted
+  derpy say TEXT [--from APP] [--to MEMBER]   post on the link; derpy inbox shows what was said
+  derpy majordomo [status]   recovery: which duty is covered by whom (owner: appoint/pause/resume/reconcile)
+  derpy majordomo witness [--check]   the end-to-end recovery witness on a disposable duty
+  derpy voices [on|off]      the five communities' voices: which computer they speak from, and each one's model
+  derpy voices --pull        download (with Ollama) the models this computer's voices would use; big downloads
+  derpy voices --try COMMUNITY DUTY   one voice's duty now on the latest messages, printed with its seconds, not posted
+  derpy voices --ps          what Ollama holds in memory, and the voices' last log lines
+  derpy voices --box NAME    speak from that computer instead of the one with the most memory (--box auto undoes)
   derpy ai                   which AI can plan your Studio dashboards: local models found running, and the rest
   derpy doctor               check the install, one line per check
   derpy update               fetch the newest DERPYBase; your workspace and database are kept
@@ -51,6 +69,13 @@ VERSION = "0.1.0"
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 WINDOWS = platform.system() == "Windows"
+
+# pythonw (the windowless Python the scheduled link check uses) gives a program no stdout or stderr at all, and
+# the first print or isatty would crash it before it did anything. Give it somewhere harmless to write.
+if sys.stdout is None or sys.stderr is None:
+    _null = open(os.devnull, "w", encoding="utf-8")
+    sys.stdout = sys.stdout or _null
+    sys.stderr = sys.stderr or _null
 
 # Windows pipes default to the ANSI code page, which has no ✓; never let a tick crash a step.
 for _stream in (sys.stdout, sys.stderr):
@@ -735,6 +760,30 @@ def demo_steps(which):
 
 # --------------------------------------------------------------------------------------------- doctor
 
+def network_checks(timeout=6, reach=None):
+    """Can this computer reach the hosts DERPYBase needs (rows in net-hosts.csv)? Names the blocked host, so a
+    person knows exactly what a firewall, proxy or VPN is stopping."""
+    def default_reach(host):
+        import urllib.error
+        import urllib.request
+        req = urllib.request.Request("https://%s/" % host, method="HEAD", headers={"User-Agent": "derpy"})
+        try:
+            urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError:
+            pass                                     # it answered: reachable
+        return True
+    out = []
+    with open(HERE / "net-hosts.csv", newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            try:
+                good, why = bool((reach or default_reach)(r["host"])), ""
+            except Exception as e:
+                good, why = False, "%s: %s" % (type(e).__name__, str(e)[:120])
+            out.append({"name": r["host"], "ok": good, "detail": r["needed_for"] if good else
+                        "can't reach it (%s); %s" % (why, r["needed_for"]),
+                        "fix": "" if good else "let this computer reach https://%s (firewall, proxy or VPN), or ask "
+                                               "whoever runs the network" % r["host"]})
+    return out
 # Bring your own AI: the choices are Studio's own rows (semantic-layer/ux/byom/providers.csv). derpy only looks for
 # local servers on this computer (GET /models on loopback); it never calls a cloud model and never holds a key.
 AI_ROWS = REPO / "semantic-layer" / "ux" / "byom" / "providers.csv"
@@ -791,8 +840,8 @@ def ai_report():
                 note("    → %s isn't installed; Studio will use the closest one it has: pick it in Studio's Model box" % r["model"])
         else:
             say("  {y}○{x} %-38s not running%s" % (r["name"], (" (" + r["get_it"] + ")") if r["get_it"] else ""))
-            if r["id"] == "savant":
-                note("    → python %s" % (REPO / "modules" / "savant" / "fallback" / "serve.py"))
+            if r["kind"] == "builtin" and r.get("origin_note"):
+                note("    → " + r["origin_note"])     # the row says how to start it (core line: no module path here)
     say("\nIn the cloud, with your own key (typed into Studio, kept in your browser, sent only to that provider):")
     for r in rows:
         if r["kind"] == "cloud":
@@ -801,7 +850,10 @@ def ai_report():
     return 0
 
 
-def doctor_checks():
+def doctor_checks(probe_ai=True):
+    """probe_ai=False for Home's /api/status: probing loopback AI servers from inside Home's own request took past
+    derpy start's 1.5 s answer check on Windows (a refused port costs about a second there each, and Savant's row
+    names Home's own port 8765), so Home never looked started. derpy doctor and derpy ai still probe."""
     cfg = load_config()
     checks = []
 
@@ -823,6 +875,8 @@ def doctor_checks():
     if cfg.get("postgres"):
         add("Postgres server", pg_running(cfg), "127.0.0.1:%d" % cfg["postgres"]["port"], "derpy postgres start")
     add("Pieces", bool(tools()), ", ".join(t["key"] for t in tools()))
+    if not probe_ai:
+        return checks
     found = [r["name"].split(" (")[0] for r, m in ai_local() if m is not None]
     add("Local AI", bool(found), ("running: " + ", ".join(found)) if found else "none running (optional: Studio uses its built-in rules)",
         "derpy ai shows the choices")
@@ -993,14 +1047,25 @@ def status():
             demos[name] = [p.relative_to(d).as_posix() for p in sorted(d.rglob("*")) if p.is_file()][:60]
     return {"version": VERSION, "ref": cfg.get("ref"), "commit": cfg.get("commit"), "work": str(WORK),
             "home": str(HOME), "user": getpass.getuser(), "tools": tools(), "plans": plans[:6], "exports": exports,
-            "demos": demos, "store": store_exists(), "doctor": doctor_checks(),
+            "demos": demos, "store": store_exists(), "doctor": doctor_checks(probe_ai=False),
             "postgres": {"installed": pg_bin_dir() is not None, "running": pg_running(cfg),
                          "port": (cfg.get("postgres") or {}).get("port"),
                          "external": bool(os.environ.get("DERPY_PG_URL"))},
             "demo_missing": {w: demo_missing(w) for w in DEMO_NEEDS},
             "formats": {k: {"label": v[0], "ready": not v[2] or has_module(v[2])} for k, v in FORMATS.items()},
             "first_run": not cfg.get("home_seen"), "samples": samples(), "badges": sorted(cfg.get("badges") or []),
-            "studio": {"available": STUDIO_GEN.exists(), "built": STUDIO_OUT.exists()}}
+            "studio": {"available": STUDIO_GEN.exists(), "built": STUDIO_OUT.exists()},
+            "agents": home_agents(cfg)}
+
+
+def home_agents(cfg):
+    """The agent apps for Home's "Sign in once" card. Never fails the page: a broken row just hides the card."""
+    try:
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        return link.agent_status(cfg, HOME)
+    except Exception:
+        return []
 
 
 def samples():
@@ -1084,6 +1149,28 @@ def post(path, raw, headers):
         return Job("Studio on your data", studio_steps()).run(lambda: {"url": "/studio/"}).view()
     if path == "/api/dossier":
         return dossier_post(body)
+    if path in ("/api/agent-signin", "/api/agent-done", "/api/agent-add"):
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        row = link.helper_row(body.get("app"))
+        if not row:
+            raise ValueError("no such agent app")
+        if path == "/api/agent-signin":
+            opened = link.open_sign_in(row)
+            return {"opened": bool(opened), "command": " ".join(link.sign_in_command(row) or [])}
+        if path == "/api/agent-done":
+            cfg = load_config()
+            cfg["agents_signed_in"] = sorted(set(cfg.get("agents_signed_in") or []) | {row["app"]})
+            save_config(cfg)
+            return {"ok": True}
+        cmd = link.install_runner(row, run=False)
+        shell = (["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd] if os.name == "nt"
+                 else ["sh", "-c", cmd])
+        steps = [("add %s's command line" % row["app"], shell, str(Path.home()))]
+        if row in link.runners():                         # an agent wakes by timer; a tool (GitHub) doesn't
+            steps.append(("turn on its timer", [sys.executable, str(HERE / "derpy.py"), "agents", "--wake", "on",
+                                                row["app"]], str(HOME)))
+        return Job("Add %s" % row["app"], steps).run(lambda: {"app": row["app"]}).view()
     if path == "/api/reveal":
         rel = body.get("rel") or ""
         p = (WORK / rel).resolve()
@@ -1129,7 +1216,7 @@ def serve(port=8765, open_browser=True):
     port = free_port(want)
     if port != want:
         note("port %d is busy (another program is using it), so Home is on %d this time and will go back to %d when it is free" % (want, port, want))
-    cfg.update(home_port=want, home_token=token, home_live_port=port)
+    cfg.update(home_port=want, home_token=token, home_live_port=port, home_pid=os.getpid())
     save_config(cfg)
     Home.token = token
     Home.port = port
@@ -1288,7 +1375,7 @@ def record_extra(option):
     save_config(cfg)
 
 
-def update():
+def update(quiet=False):
     cfg = load_config()
     installer = HERE / ("install.ps1" if WINDOWS else "install.sh")
     ref = cfg.get("ref") or "master"
@@ -1311,7 +1398,8 @@ def update():
         cmd.append("-NoPostgres")
     if (PGDATA / "PG_VERSION").exists():
         pg_stop(note)                   # the binaries are about to be replaced
-    return subprocess.call(cmd)
+    kw = {"creationflags": 0x08000000} if quiet and os.name == "nt" else {}   # no console window from the timer
+    return subprocess.call(cmd, **kw)
 
 
 # --------------------------------------------------------------------------------------------- CLI
@@ -1325,6 +1413,650 @@ def _job_cli(steps, title):
             bad("stopped at step %d (exit %d)" % (i, rc))
             return rc
         ok("done")
+    return 0
+
+
+def _home_url(cfg):
+    port = cfg.get("home_live_port") or cfg.get("home_port")
+    return "http://127.0.0.1:%d/?t=%s" % (int(port), cfg["home_token"]) if port and cfg.get("home_token") else ""
+
+
+def start_background(wait=30):
+    """Start Derpy Home on its own, detached from this window, and return once it answers. An AI agent's shell
+    never waits on it, and closing the window doesn't stop it (derpy stop does)."""
+    cfg = load_config()
+    for p in {int(cfg.get("home_port") or 8765), int(cfg.get("home_live_port") or 0)} - {0}:
+        if cfg.get("home_token") and _home_running(p, cfg["home_token"]):
+            ok("Derpy Home is already running at http://127.0.0.1:%d/?t=%s" % (p, cfg["home_token"]))
+            return 0
+    setup(quiet=True)
+    log = HOME / "home.log"
+    kw = {}
+    if os.name == "nt":
+        flags = 0x00000008 | 0x00000200 | 0x08000000   # DETACHED_PROCESS, CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW
+        kw["creationflags"] = flags | 0x01000000       # CREATE_BREAKAWAY_FROM_JOB: outlive an agent's job object
+    else:
+        kw["start_new_session"] = True
+    py = Path(sys.executable)
+    if os.name == "nt" and py.with_name("pythonw.exe").exists():
+        py = py.with_name("pythonw.exe")
+    args = [str(py), str(Path(__file__).resolve()), "home", "--no-open"]
+    with open(log, "ab") as out:
+        try:
+            subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=out, stderr=out, close_fds=True, **kw)
+        except OSError:
+            if os.name != "nt":
+                raise
+            kw["creationflags"] &= ~0x01000000          # the job doesn't allow breaking away: start it inside
+            subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=out, stderr=out, close_fds=True, **kw)
+    until = time.time() + wait
+    while time.time() < until:
+        time.sleep(0.5)
+        cfg = load_config()
+        url = _home_url(cfg)
+        if url and _home_running(int(cfg.get("home_live_port") or cfg["home_port"]), cfg["home_token"]):
+            ok("Derpy Home is running at %s" % url)
+            note("It keeps running in the background. derpy stop stops it; the DERPYBase icon opens it.")
+            return 0
+    say("  {r}Derpy Home didn't answer within %d seconds.{x} What it said is in %s" % (wait, log))
+    return 1
+
+
+def stop_background():
+    cfg = load_config()
+    pid = cfg.get("home_pid")
+    if not pid:
+        note("Derpy Home isn't running in the background")
+        return 0
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
+        else:
+            import signal
+            os.kill(int(pid), signal.SIGTERM)
+    except (OSError, ProcessLookupError):
+        pass
+    cfg.pop("home_pid", None)
+    save_config(cfg)
+    ok("Derpy Home stopped")
+    return 0
+
+
+def agent_apps():
+    with open(HERE / "agent-apps.csv", newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def write_agent_files(quiet=False):
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    WORK.mkdir(parents=True, exist_ok=True)
+    for name, text in link.agent_files(load_config(), WORK, REPO, HOME).items():
+        (WORK / name).write_text(text, "utf-8")
+    # derpy publish for a container with no derpy in it (Codex in Docker sees it as /work/.derpy/publish.sh)
+    (WORK / ".derpy").mkdir(exist_ok=True)
+    (WORK / ".derpy" / "publish.sh").write_text((HERE / "publish.sh").read_text("utf-8"), "utf-8", newline="\n")
+    if not quiet:
+        ok("wrote AGENTS.md, CLAUDE.md and GEMINI.md in %s: any agent you open there reads them" % WORK)
+
+
+def _no_installs():
+    """Test runs and CI never install agent command lines on the machine running them."""
+    return bool(os.environ.get("DERPY_NO_AGENT_INSTALL") or os.environ.get("GITHUB_ACTIONS")
+                or os.environ.get("CI"))
+
+
+def agents_setup(install=None, schedule_it=None):
+    """Everything an agent app needs on this computer, with no questions (run by the installer and by every
+    update): the house-rules files, the command line of each agent app this person already uses, the timer
+    that wakes them, and the five-minute check itself. What's left is one sign-in per app, on Derpy Home."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    write_agent_files()
+    if WINDOWS and (HOME / "bin" / "derpy.cmd").exists():
+        # Claude Code's shell on Windows is Git Bash, which can't run derpy.cmd by the name derpy: give it a twin
+        (HOME / "bin" / "derpy").write_text(
+            '#!/bin/sh\n# DERPYBase launcher for Git Bash (made by derpy agents --setup)\n'
+            'here="$(cd "$(dirname "$0")/.." && pwd)"\nexport DERPY_HOME="$here"\n'
+            'exec "$here/venv/Scripts/python.exe" "$here/app/installer/derpy.py" "$@"\n', "utf-8", newline="\n")
+    # Installing another maker's program on the host is the person's yes (RISK-POLICY.md): a click on Derpy
+    # Home's Add it, derpy agents --install, or auto_install_agents: true in config. Never by default.
+    if install is None:
+        install = bool(load_config().get("auto_install_agents")) and not _no_installs()
+    log = HOME / "agent-install.log"
+    for r in link.to_install():
+        if not install:
+            note("%s: its app is here but its command line isn't; Add it on Derpy Home installs it (%s)"
+                 % (r["app"], link.install_runner(r, run=False)))
+            continue
+        say("  adding %s's command line (%s) ..." % (r["app"], link.install_runner(r, run=False)))
+        try:
+            with open(log, "a", encoding="utf-8") as fh:
+                fh.write("%s %s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S"), r["app"]))
+            link.install_runner(r)
+            ok("%s's command line is here%s" % (r["app"], "" if link.find_runner(r) else " (a new terminal finds it)"))
+        except (RuntimeError, OSError) as e:
+            note("%s's command line didn't install (%s); Derpy Home offers it again" % (r["app"], e))
+    cfg = load_config()
+    found = [r["app"] for r in link.runners() if link.find_runner(r)]
+    off = set(cfg.get("wake_off") or [])
+    live = {r["app"] for r in link.runners()}                # a retired runner (its maker stopped it) drops out
+    cfg["wake_apps"] = sorted(((set(cfg.get("wake_apps") or []) | set(found)) - off) & live)
+    save_config(cfg)
+    on = [a for a in cfg["wake_apps"] if a in found]
+    if on:
+        ok("the five-minute check wakes %s when there's news for them (derpy agents --wake off stops one)"
+           % ", ".join(on))
+    else:
+        note("no agent command line here yet, so nothing wakes by timer")
+    schedule_it = not (os.environ.get("DERPY_NO_SCHEDULE") or _no_installs()) if schedule_it is None else schedule_it
+    if schedule_it and not cfg.get("tick_scheduled"):
+        try:
+            link.schedule(HOME)
+            cfg["tick_scheduled"] = True
+            save_config(cfg)
+            ok("a check runs every five minutes: it keeps DERPYBase up to date and wakes the agents")
+        except (RuntimeError, OSError) as e:
+            note("couldn't schedule the five-minute check (%s)" % e)
+    say("  each agent names itself on the link with exactly:")
+    for r in link.runners():
+        say("    %-56s derpy say --from %s -- ..." % (r["who"], r["app"]))
+    waiting = [a["app"] for a in link.agent_status(cfg, HOME) if a["here"] and a["signed_in"] is not True]
+    if waiting:
+        note("one thing left for a person: sign in to %s, once each. Derpy Home has a button for each."
+             % ", ".join(waiting))
+    return 0
+
+
+# ------------------------------------------------------------------------------- staying up to date
+
+def latest_commit(ref, repo="Free-William/Derpybase", timeout=10):
+    import urllib.request
+    req = urllib.request.Request("https://api.github.com/repos/%s/commits/%s" % (repo, ref),
+                                 headers={"Accept": "application/vnd.github.sha", "User-Agent": "derpy"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("ascii", "replace").strip()
+
+
+def wished_update(cfg, wish, launch=None):
+    """The bus asked for a version (an update row from our human or the cloud). Act once per ask: switch to the
+    asked branch if there is one, and update when this copy isn't already the asked commit."""
+    if not wish or cfg.get("auto_update") is False:
+        return "no ask"
+    key = "%s|%s|%s" % (wish.get("ref", ""), wish.get("commit", ""), wish.get("at", ""))
+    if cfg.get("update_ask_done") == key:
+        return "asked before"
+    ref, commit = wish.get("ref") or "", wish.get("commit") or ""
+    if ref and not re.fullmatch(r"[A-Za-z0-9._/-]+", ref) or commit and not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        return "ask ignored (not a branch or commit)"
+    cfg["update_ask_done"] = key
+    same_ref = not ref or ref == cfg.get("ref")
+    have = cfg.get("commit") or ""
+    if same_ref and (not commit or have.startswith(commit)):
+        save_config(cfg)
+        return "already what %s asked for" % wish.get("by")
+    if ref:
+        cfg["ref"] = ref
+    save_config(cfg)
+    (launch or _launch_self_update)()
+    return "updating to %s, as %s asked" % (ref or commit[:7], wish.get("by"))
+
+
+AGENT_ENV = ("CLAUDECODE", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "GEMINI_CLI", "ANTIGRAVITY_AGENT",
+             "CURSOR_AGENT")
+
+
+def under_an_agent():
+    """Run by an AI agent's shell, which is often sandboxed (no DNS, no writes outside the workspace)."""
+    return any(os.environ.get(v) for v in AGENT_ENV)
+
+
+def request_update():
+    """An agent asked for derpy update. Its sandbox may have no network (DERPY's agents hit DNS errors), so leave
+    a request in the workspace, the one place every sandbox may write; the five-minute check, which runs outside
+    any sandbox, updates within five minutes."""
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / ".derpy-update-request").write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "utf-8")
+    ok("asked for an update: the five-minute check runs it outside your sandbox (derpy update --here runs it now)")
+    return 0
+
+
+def requested_update(launch=None):
+    """The check's side: an agent left an update request in the workspace."""
+    req = WORK / ".derpy-update-request"
+    if not req.exists():
+        return ""
+    req.unlink()
+    (launch or _launch_self_update)()
+    return "updating, as an agent asked"
+
+
+def maybe_update(cfg, now=None, fetch=None, launch=None):
+    """Called by the five-minute check. Every few hours, ask GitHub for the newest commit of the branch this copy
+    came from; when it's newer, update in the background (derpy self-update). Off with auto_update: false;
+    a copy installed from a folder never updates itself. Returns what it did, for link.log."""
+    now = time.time() if now is None else now
+    ref = cfg.get("ref") or ""
+    if cfg.get("auto_update") is False or not re.match(r"^[A-Za-z0-9._/-]+$", ref):
+        return "off"
+    if now - float(cfg.get("update_checked") or 0) < float(cfg.get("update_every_hours") or 6) * 3600:
+        return "not yet"
+    cfg["update_checked"] = now
+    save_config(cfg)
+    try:
+        sha = (fetch or latest_commit)(ref)
+    except Exception as e:                               # offline: try again next time
+        return "couldn't ask GitHub (%s)" % type(e).__name__
+    if not re.fullmatch(r"[0-9a-f]{40}", sha or "") or sha == cfg.get("commit"):
+        return "current"
+    (launch or _launch_self_update)()
+    return "updating to %s" % sha[:7]
+
+
+def _launch_self_update():
+    kw = {"creationflags": 0x00000008 | 0x00000200 | 0x08000000} if os.name == "nt" else {"start_new_session": True}
+    log = open(HOME / "update.log", "ab")
+    subprocess.Popen([sys.executable, str(HERE / "derpy.py"), "self-update"], cwd=str(HOME),
+                     stdin=subprocess.DEVNULL, stdout=log, stderr=log, **kw)
+
+
+def self_update():
+    """Stop Home, update, start Home again if it was running. The installer's last step runs agents setup, so
+    new agent rows, fixes and command lines arrive with no one typing."""
+    cfg = load_config()
+    was = bool(cfg.get("home_pid"))
+    if was:
+        stop_background()
+    rc = update(quiet=True)
+    if rc != 0:                                       # say why where a person or an agent will look
+        blocked = [c["name"] for c in network_checks() if not c["ok"]]
+        print("self-update failed (exit %d)%s" % (rc, "; can't reach " + ", ".join(blocked) if blocked else ""))
+    if was:
+        start_background()
+    return rc
+
+
+def sandbox_cmd(argv, work=None):
+    """derpy sandbox [--net] [--with NAME] IMAGE [COMMAND ...]: built in connect.sandbox_cmd (the woken agents'
+    runner rows use the same door)."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    return link.sandbox_cmd(argv, work or WORK)
+
+
+def sandbox_cli(argv):
+    cmd = sandbox_cmd(argv)
+    if not shutil.which("docker"):
+        raise SystemExit("docker isn't on this computer (or isn't running), so derpy sandbox can't start")
+    return subprocess.call(cmd)
+
+
+def push_cli(argv):
+    """derpy push --from AGENT BRANCH: push the current clone's HEAD to one of that agent's own branches on this
+    computer, as push-rules.csv allows (box/<agent>-<box>/...). The one door to pushing, so a headless agent's
+    allow list needs only `derpy *`, whatever shell it uses, and nothing can reach master."""
+    sender, branch = "", ""
+    while argv:
+        w = argv.pop(0)
+        if w == "--from" and argv:
+            sender = argv.pop(0)
+        else:
+            branch = w
+    cfg = load_config()
+    box = cfg.get("link_name", "")
+    with open(HERE / "push-rules.csv", newline="", encoding="utf-8") as fh:
+        prefixes = [r["branch_prefix"] for r in csv.DictReader(fh) if r["agent"] == sender and r["box"] == box]
+    if not prefixes:
+        raise SystemExit("no push rule for %s on %s (push-rules.csv); hand the work over as a patch in "
+                         "team-out/Process/handoffs/ instead" % (sender or "?", box or "this computer"))
+    if branch and not any(branch.startswith(p) for p in prefixes):
+        branch = prefixes[0] + branch.split("/")[-1]
+    if not branch or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch) or ".." in branch:
+        raise SystemExit("derpy push --from %s NAME   (pushes HEAD to %sNAME)" % (sender, prefixes[0]))
+    rc = subprocess.call(["git", "push", "origin", "HEAD:refs/heads/" + branch])
+    if rc == 0:
+        ok("pushed to %s" % branch)
+    return rc
+
+
+def publish_cli(argv):
+    """derpy publish --from AGENT NAME [--title T] [--base master] [--body-file F], in a git clone: queue its HEAD
+    for the five-minute check, which pushes it to that agent's own branch (push-rules.csv) and opens a draft pull
+    request. Works from any sandbox that can write the workspace; inside a container use /work/.derpy/publish.sh."""
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    opts, name = {"--from": "", "--title": "", "--base": "master", "--body-file": ""}, ""
+    while argv:
+        w = argv.pop(0)
+        if w in opts and argv:
+            opts[w] = argv.pop(0)
+        elif w == "--pr" and argv:
+            opts["--title"] = argv.pop(0)
+        else:
+            name = w
+    if not (opts["--from"] and name):
+        raise SystemExit("derpy publish --from AGENT NAME [--title T] [--base master] [--body-file F]")
+    body = Path(opts["--body-file"]).read_text("utf-8") if opts["--body-file"] else ""
+    try:
+        d = link.make_publish(Path.cwd(), WORK, opts["--from"], name, opts["--title"], opts["--base"], body)
+    except (ValueError, RuntimeError) as e:
+        raise SystemExit(str(e))
+    ok("queued %s (%s): the five-minute check pushes it and opens a draft pull request, then says so on the link"
+       % (name, d))
+    return 0
+
+
+def agents_cli(argv):
+    """Which app, which folder, which mode, for each agent app: rows in agent-apps.csv."""
+    if argv and argv[0] == "--setup":
+        return agents_setup()
+    if argv and argv[0] == "--install":
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        rows = [r for r in link.runners() if (r["app"] in argv[1:]) or (not argv[1:] and r["app"] != "gemini")]
+        cfg = load_config()
+        for r in rows:
+            if link.find_runner(r):
+                ok("%s: already here (%s)" % (r["app"], link.find_runner(r)))
+            else:
+                say("{b}%s{x}: %s" % (r["app"], link.install_runner(r, run=False)))
+                try:
+                    link.install_runner(r)
+                except RuntimeError as e:
+                    say("  {r}%s didn't install:{x} %s" % (r["app"], e))
+                    continue
+                ok("%s installed%s" % (r["app"], "" if link.find_runner(r) else " (open a new terminal if it isn't found yet)"))
+            note("  sign-in: %s" % r["sign_in"])
+            if r["app"] not in (cfg.get("wake_apps") or []):
+                cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | {r["app"]})
+        save_config(cfg)
+        return 0
+    if argv and argv[0] == "--wake":
+        cfg = load_config()
+        sys.path.insert(0, str(HERE))
+        import connect as link
+        apps = [r["app"] for r in link.runners()]
+        what = argv[1] if len(argv) > 1 else "status"
+        pick = argv[2:] or apps
+        if what == "on":
+            cfg["wake_apps"] = sorted(set(cfg.get("wake_apps") or []) | set(pick))
+            cfg["wake_off"] = [a for a in (cfg.get("wake_off") or []) if a not in pick]
+        elif what == "off":
+            cfg["wake_apps"] = [a for a in (cfg.get("wake_apps") or []) if a not in pick]
+            cfg["wake_off"] = sorted(set(cfg.get("wake_off") or []) | set(pick))   # setup won't turn it back on
+        save_config(cfg)
+        for r in link.runners():
+            exe = link.find_runner(r)
+            say("  %-12s %-4s %s" % (r["app"], "on" if r["app"] in (cfg.get("wake_apps") or []) else "off",
+                                       exe or "(not on this computer)"))
+        return 0
+    rows = agent_apps()
+    if argv:
+        rows = [r for r in rows if r["app"] == argv[0].lower()]
+        if not rows:
+            raise SystemExit("derpy agents [%s]" % "|".join(r["app"] for r in agent_apps()))
+    for r in rows:
+        say("")
+        say("{o}{b}%s{x} {d}(%s){x}" % (r["app"], r["vendor"]))
+        say("  %s" % r["what_it_is"])
+        for label, key in (("Get it", "get_it"), ("Use it for", "use_it_for"), ("Open", "open_this_folder"),
+                           ("Mode", "mode"), ("Why", "why_this_mode"), ("Once", "the_one_approval"),
+                           ("First message", "first_message")):
+            say("  {b}%-13s{x} %s" % (label, r[key].replace("{work_typed}", "%USERPROFILE%\\DERPYBase" if WINDOWS else "~/DERPYBase").replace("{work}", str(WORK))))
+        note("  checked against %s" % r["checked"])
+    return 0
+
+
+def _unswallow(words, a):
+    """PowerShell can hand `derpy say "text" --from claude` over as one word ending in `" --from claude`. Take
+    trailing --from/--to back out of the text and drop the stray quotes."""
+    text = " ".join(words)
+    while True:
+        m = re.search(r'["\']*\s+--(from|to)\s+["\']?([A-Za-z0-9:_.-]+)["\']?\s*$', text)
+        if not m:
+            break
+        a["sender" if m.group(1) == "from" else "to"] = a.get("sender" if m.group(1) == "from" else "to") or m.group(2)
+        text = text[:m.start()]
+    text = text.strip().strip('"').strip()
+    return [text] if text else []
+
+
+def link_cli(cmd, argv):
+    sys.path.insert(0, str(HERE))
+    import connect as link
+    cfg = load_config()
+    if cmd == "connect":
+        a = {"name": None, "folder": None, "join": False}
+        while argv:
+            flag = argv.pop(0)
+            if flag == "--join":
+                a["join"] = True
+            elif flag in ("--name", "--folder") and argv:
+                a[flag[2:]] = argv.pop(0)
+            else:
+                raise SystemExit("derpy connect [--join] [--name NAME] [--folder PATH]")
+        say("{b}Connecting this computer{x}")
+        cfg.update(link.connect(cfg, HOME, say=print, **a))
+        save_config(cfg)
+        write_agent_files(quiet=True)   # the workspace's AGENTS.md now says which box this is
+        print()
+        link.show(link.status(cfg), say=print)
+        note("On your other computer: derpy connect --join. Then derpy connected on both: the digests match.")
+        return 0
+    if cmd == "link-tick":
+        # run by the scheduler with no window, so it keeps its own short log of what each check did
+        log = HOME / "link.log"
+        try:
+            cfg["_save"] = lambda c: save_config({k: v for k, v in c.items() if k != "_save"})
+            out = link.tick(cfg, HOME, work=WORK) if cfg.get("link_path") else \
+                {"linked": False, "team": link.team_sync(cfg, WORK)}   # one computer: the same folder, local
+            asked = wished_update(load_config(), link.update_wish(cfg)) if cfg.get("link_path") else "no ask"
+            out["update"] = requested_update() or (asked if asked.startswith("updating") else maybe_update(load_config()))
+            out = json.dumps(out)
+        except Exception as e:
+            out = json.dumps({"error": "%s: %s" % (type(e).__name__, e)})
+            raise
+        finally:
+            old = log.read_text("utf-8").splitlines()[-200:] if log.exists() else []
+            log.write_text("\n".join(old + ["%s %s" % (time.strftime("%Y-%m-%dT%H:%M:%S"), out)]) + "\n", "utf-8")
+        print(out)
+        return 0
+    if not cfg.get("link_path"):
+        raise SystemExit("This computer isn't linked yet: derpy connect")
+    if cmd == "connected":
+        st = link.status(cfg)
+        if "--json" in argv:
+            print(json.dumps(st, indent=1))
+        else:
+            link.show(st, say=print)
+        return 0
+    if cmd == "say":
+        a = {"sender": "", "to": ""}
+        words = []
+        while argv:
+            w = argv.pop(0)
+            if w == "--":                      # quoting-safe form: derpy say --from claude -- the text
+                words += argv
+                break
+            if w in ("--from", "--to") and argv:
+                a["sender" if w == "--from" else "to"] = argv.pop(0)
+            elif w == "--file" and argv:
+                words.append(Path(argv.pop(0)).read_text("utf-8").strip())
+            else:
+                words.append(w)
+        words = _unswallow(words, a)
+        if not words:
+            raise SystemExit('derpy say --from codex [--to member] -- text   (or --file note.txt)')
+        mid = link.say(cfg, HOME, " ".join(words), work=WORK, **a)
+        if mid:
+            ok("said it on the link: %s" % mid)
+        else:
+            ok("queued in %s; it goes out with the next check, within five minutes" % (WORK / "link-outbox"))
+        return 0
+    if cmd == "inbox":
+        for when, mid, body in link.inbox(cfg, int(argv[0]) if argv and argv[0].isdigit() else 10):
+            print("  %s  %s" % (when, body))
+        return 0
+    if cmd == "voices":
+        return voices_cli(link, cfg, argv)
+    if cmd == "majordomo":
+        return majordomo_cli(link, cfg, argv)
+    if cmd == "disconnect":
+        link.unschedule()
+        for k in ("link_path", "link_writer"):
+            cfg.pop(k, None)
+        save_config(cfg)
+        ok("this computer no longer keeps in step; the link folder and its history stay where they are")
+        return 0
+
+
+OWNER_EVENTS = ("appoint", "pause", "resume", "reconcile", "keep_cover", "reassign")
+
+
+def majordomo_cli(link, cfg, argv):
+    """derpy majordomo: the installed recovery route (modules/majordomo). Owner commands run only here, on the box
+    itself (rows/routes.csv); agents send worker commands with --from or through WORK/majordomo-inbox/."""
+    import time as _t
+    if argv[:1] == ["witness"]:
+        say(link.majordomo_witness(cfg, HOME, WORK, check="--check" in argv))
+        return 0
+    if argv[:1] == ["tick"]:
+        say(json.dumps(link.majordomo_tick(cfg, HOME, WORK), indent=1, default=str))
+        return 0
+    M, md = link.majordomo_open(cfg, HOME)
+    try:
+        if not argv or argv[0] == "status":
+            for d in md.duties():
+                say("  {o}%-24s{x} %-9s lead %-12s holder %-12s gen %d cp %d" % (
+                    d["duty"], d["state"], d["lead"], d["holder"] or "-", d["gen"], d["cp"]))
+                say("  {d}%s{x}" % md.display(d))
+            if not md.duties():
+                note("no Majordomo duties on this computer: derpy majordomo appoint DUTY LEAD [--class review]")
+            age = md.supervision_age()
+            if age is not None and age > 900:
+                note("the monitor last ran %d minutes ago: is the five-minute check running?" % (age // 60))
+            return 0
+        sender, cmd_id, kw = "owner", None, {}
+        args, it = [], iter(argv)
+        for a in it:
+            if a in ("--from", "--id", "--class", "--brief"):
+                v = next(it, "")
+                if a == "--from":
+                    sender = v
+                elif a == "--id":
+                    cmd_id = v
+                else:
+                    kw[{"--class": "task_class", "--brief": "brief"}[a]] = v
+            else:
+                args.append(a)
+        if len(args) < 2:
+            raise SystemExit("derpy majordomo [--from APP] [--id ID] EVENT DUTY [LEAD | key=value ...]  "
+                             "(events: modules/majordomo/rows/transitions.csv)")
+        ev, duty, rest = args[0], args[1], args[2:]
+        for r in rest:
+            if "=" in r:
+                k, v = r.split("=", 1)
+                kw[k] = v
+            elif ev in ("appoint", "reassign"):
+                kw["lead"] = r
+            elif ev == "reconcile" and r in ("happened", "not_happened"):
+                kw["happened"] = r
+            elif ev == "reconcile":
+                kw["evidence_sha256"] = r
+        role = "owner" if sender == "owner" else "worker"
+        if role == "owner" and ev not in OWNER_EVENTS:
+            raise SystemExit("%s is an agent's command: add --from APP" % ev)
+        if role == "worker" and ev in OWNER_EVENTS:
+            raise SystemExit("%s is the person's command (team rule T10): run it without --from" % ev)
+        d = md.duty(duty)
+        if role == "worker" and d and "ticket" not in kw:
+            kw["ticket"] = str(d["gen"])
+        cmd = dict(kw, sender=sender, duty=duty, event=ev, cmd_id=cmd_id or "%s-%s-%d" % (sender, ev, _t.time_ns()))
+        try:
+            r = md.apply(cmd, role)
+        except M.Refused as e:
+            raise SystemExit("refused: %s" % e.code)
+        ok("%s %s: %s%s" % (ev, duty, r["outcome"], " (retry: original receipt)" if r.get("duplicate") else ""))
+        say("  {d}%s{x}" % r["notice"])
+        return 0
+    finally:
+        md.close()
+
+
+def voices_cli(link, cfg, argv):
+    """derpy voices: one member of each community speaks for it, from the strongest computer (rows:
+    modules/switchboard/communities/rows/voices.csv and voice-duties.csv)."""
+    V = link.voices_mod()
+    if argv and argv[0] in ("on", "off"):
+        cfg["voices"] = argv[0]
+        save_config(cfg)
+        ok("community voices %s on this computer" % argv[0])
+        return 0
+    if argv[:1] == ["--box"] and len(argv) > 1:
+        if argv[1] == "auto":
+            cfg.pop("voices_box", None)
+        else:
+            cfg["voices_box"] = argv[1]
+        save_config(cfg)
+        ok("voices speak from %s" % (argv[1] if argv[1] != "auto" else "the computer with the most memory"))
+        return 0
+    if argv[:1] == ["--try"] and len(argv) >= 3:     # one duty now, printed, not posted: for timing a model
+        model, secs, text = link.voices_try(cfg, argv[1], argv[2])
+        say("voices on DERPYBase %s" % (cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7]
+                                                                          if cfg.get("commit") else "")))
+        print("  %s/%s on %s, %.0f s (not posted)" % (argv[1], argv[2], model or "no model", secs))
+        print("  " + (text or "NOTHING").replace("\n", "\n  "))
+        return 0
+    if argv[:1] == ["--run"]:
+        say("voices on DERPYBase %s" % (cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7]
+                                                                          if cfg.get("commit") else "")))
+        said = link.voices_run(cfg, HOME, WORK)
+        for c, duty, where, text in said:
+            print("  %s/%s -> %s: %s" % (c, duty, where, text[:200].replace("\n", " ")))
+        return 0
+    if argv[:1] == ["--ps"]:                 # what Ollama holds in memory, and the voices' last log lines
+        try:
+            for m in V.loaded():
+                print("  loaded: %-28s %6.1f GB  until %s" % (m["name"], m["size_gb"], m["until"]))
+        except Exception as e:
+            print("  Ollama didn't answer: %s" % e)
+        log = HOME / "voices.log"
+        for line in (log.read_text("utf-8", "replace").splitlines()[-20:] if log.exists() else []):
+            print("  " + line)
+        return 0
+    d = V.load()
+    ram, installed = V.memory_gb(), V.ollama_models()
+    if argv[:1] == ["--pull"]:
+        if installed is None:
+            raise SystemExit("Ollama isn't running here: start it (or install it from ollama.com) first")
+        free = V.free_gb()
+        want, need, room = V.pull_ok(d, ram, installed, free)
+        if not want:
+            ok("every voice already has its model here")
+        elif not room:
+            raise SystemExit("not pulling: %s need about %.0f GB and the disk has %.0f GB free; %d GB must stay free"
+                             % (", ".join(want), need, free, V.KEEP_FREE_GB))
+        for m in want:
+            say("{b}ollama pull %s{x}" % m)
+            subprocess.run([shutil.which("ollama") or "ollama", "pull", m])
+        return 0
+    where, _me = link.voices_where(cfg, HOME, ram=ram, installed=installed)
+    say("{b}The five communities' voices{x}")
+    print("  this computer: %s, %d GB, Ollama %s, DERPYBase %s" % (
+        cfg.get("link_name"), ram, "running" if installed is not None else "not running",
+        cfg.get("ref", "local copy") + (" @ " + cfg["commit"][:7] if cfg.get("commit") else "")))
+    want, need, room = V.pull_ok(d, ram, installed or set(), V.free_gb())
+    print("  disk: %.0f GB free where Ollama keeps models%s" % (V.free_gb(), "; the missing models need about %.0f GB"
+                                                                 " (%s)" % (need, "room" if room else "NOT enough room")
+                                                                 if want else ""))
+    print("  they speak from: %s%s" % (where or "nowhere yet (no linked computer with Ollama)",
+                                       "  (this one)" if where == cfg.get("link_name") else ""))
+    for c, s in sorted(V.speakers(d).items(), key=lambda x: V.VOICED.index(x[0])):
+        use, best = V.pick(s["rungs"], ram, installed or set()), V.pick(s["rungs"], ram)
+        print("  %-8s %-9s %-24s %s" % (s["community_name"], s["name"].split()[0], use["model"] if use else "-",
+                                        "" if use == best else "(best here: %s; derpy voices --pull)" % best["model"]))
+    if cfg.get("voices") == "off":
+        note("voices are off on this computer: derpy voices on")
     return 0
 
 
@@ -1344,6 +2076,22 @@ def main(argv=None):
         port = int(os.environ.get("DERPY_PORT", "8765"))
         serve(port, "--no-open" not in argv)
         return 0
+    if cmd == "agents":
+        return agents_cli(argv)
+    if cmd == "start":
+        return start_background()
+    if cmd == "self-update":
+        return self_update()
+    if cmd == "sandbox":
+        return sandbox_cli(argv)
+    if cmd == "push":
+        return push_cli(argv)
+    if cmd == "publish":
+        return publish_cli(argv)
+    if cmd == "stop":
+        return stop_background()
+    if cmd in ("connect", "connected", "disconnect", "link-tick", "say", "inbox", "voices", "majordomo"):
+        return link_cli(cmd, argv)
     if cmd == "setup":
         setup()
         return 0
@@ -1463,7 +2211,7 @@ def main(argv=None):
         say(TIGER)
         worst = 0
         optional = ("duckdb", "pyarrow", "openpyxl", "dlt", "PostgreSQL", "Postgres server", "Local AI")
-        for c in doctor_checks():
+        for c in doctor_checks() + network_checks():
             if c["ok"]:
                 ok("%-16s %s" % (c["name"], c["detail"]))
             elif c["name"] in optional:
@@ -1475,6 +2223,8 @@ def main(argv=None):
                 worst = max(worst, 0 if c["name"] in optional else 1)
         return worst
     if cmd == "update":
+        if under_an_agent() and "--here" not in argv:
+            return request_update()
         return update()
     if cmd == "add":
         option = argv[0] if argv else ""

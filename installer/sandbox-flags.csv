@@ -1,0 +1,8 @@
+flag,why
+--rm,the container is gone when the command ends
+--init,a tiny init reaps child processes so nothing lingers
+--cap-drop=ALL,no Linux capabilities: it can't change the network or mount anything
+--security-opt=no-new-privileges,nothing inside can gain privileges (no setuid escalation)
+--pids-limit=512,a runaway script can't fork-bomb the computer
+--memory=4g,it can't take all the memory
+--cpus=2,it can't take every core

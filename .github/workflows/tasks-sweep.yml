@@ -1,0 +1,36 @@
+name: tasks-sweep
+# Loose ends stop slipping: the Tasks gate tests on every change, and once a day the sweep rows
+# (modules/tasks/rows/sweeps.csv) run over the log and over this repo's open PRs. The daily run reports;
+# it does not fail, so a loose end shows up in the summary instead of blocking anyone's merge.
+on:
+  pull_request:
+    paths: ['modules/tasks/**', '.github/workflows/tasks-sweep.yml']
+  push:
+    branches: [master]
+    paths: ['modules/tasks/**']
+  schedule:
+    - cron: '23 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - name: Gate tests and mutations
+        run: |
+          python3 modules/tasks/test_tasks.py
+          python3 modules/tasks/mutate.py
+          node modules/tasks/test_page.js
+      - name: Sweep the log and the open PRs
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" > /tmp/prs.json
+          python3 modules/tasks/tasks.py sweep --prs /tmp/prs.json | tee /tmp/sweep.txt
+          { echo '### Loose ends'; echo '```'; cat /tmp/sweep.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

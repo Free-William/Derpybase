@@ -12,6 +12,9 @@ core (core/plugin_core.js). Nothing is copied by hand, so the plugins draw exact
                                          certification audit (no fetch, XMLHttpRequest or eval)
   python build.py tableau-hybrids [--lib PATH]   recipes/tableau/dist: Studio's hybrid cards as a second viz extension
   python build.py powerbi-hybrids                recipes/powerbi/dist/*.pbiviz: the same cards as a second visual
+  python build.py tableau-groovy [--lib PATH]     groovy/tableau/dist: Groovy, the beat maker (modules/groovy/toyview.js),
+                                                 playing the worksheet's rows as its notes
+  python build.py powerbi-groovy                  groovy/powerbi/dist/*.pbiviz: the same toy as a Power BI visual
 """
 import glob
 import os
@@ -122,9 +125,55 @@ def powerbi_hybrids(audit=True):
     return sorted(glob.glob(os.path.join(root, "dist", "*.pbiviz")))[-1]
 
 
+GROOVY = os.path.join(HERE, "..", "groovy")
+GROOVY_SHARED = [(os.path.join(GROOVY, "toyview.js"), "toyview.js"), (os.path.join(HERE, "core", "groovy_rows.js"), "groovy_rows.js"),
+                (os.path.join(HERE, "core", "groovy_host.js"), "groovy_host.js"), (os.path.join(HERE, "core", "groovy_host.css"), "groovy_host.css")]
+
+
+def groovy_toyview():
+    """toyview.js is built from Groovy's rows and feel.js's voices; build it fresh so the plugins carry the current toy."""
+    subprocess.run([sys.executable, os.path.join(GROOVY, "build.py")], check=True, stdout=subprocess.DEVNULL)
+
+
+def tableau_groovy(lib=None):
+    groovy_toyview()
+    out = os.path.join(HERE, "groovy", "tableau", "dist")
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    for src, name in GROOVY_SHARED:
+        shutil.copy(src, os.path.join(out, name))
+    for name in ("groovy.html", "groovy_main.js", "derpy-groovy.trex"):
+        shutil.copy(os.path.join(HERE, "groovy", "tableau", name), os.path.join(out, name))
+    if lib:
+        shutil.copy(lib, os.path.join(out, "tableau.extensions.1.latest.js"))
+    return out
+
+
+def powerbi_groovy(audit=True):
+    groovy_toyview()
+    root = os.path.join(HERE, "groovy", "powerbi")
+    vend = os.path.join(root, "src", "vendor")
+    shutil.rmtree(vend, ignore_errors=True)
+    os.makedirs(vend)
+    for src, name in GROOVY_SHARED:
+        shutil.copy(src, os.path.join(vend, name))
+    if not os.path.isdir(os.path.join(root, "node_modules")):
+        for nm in (os.path.join(HERE, "powerbi", "node_modules"), os.path.join(HERE, "recipes", "powerbi", "node_modules")):
+            if os.path.isdir(nm):
+                os.symlink(os.path.relpath(nm, root), os.path.join(root, "node_modules"))
+                break
+        else:
+            subprocess.run(["npm", "install", "--no-audit", "--no-fund"], cwd=root, check=True)
+    subprocess.run(["npx", "pbiviz", "package"], cwd=root, check=True)
+    if audit:
+        subprocess.run(["npx", "pbiviz", "package", "--certification-audit"], cwd=root, check=True)
+    return sorted(glob.glob(os.path.join(root, "dist", "*.pbiviz")))[-1]
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    targets = {"tableau": tableau, "powerbi": powerbi, "tableau-hybrids": tableau_hybrids, "powerbi-hybrids": powerbi_hybrids}
+    targets = {"tableau": tableau, "powerbi": powerbi, "tableau-hybrids": tableau_hybrids, "powerbi-hybrids": powerbi_hybrids,
+               "tableau-groovy": tableau_groovy, "powerbi-groovy": powerbi_groovy}
     if not a or a[0] not in targets:
         sys.exit(__doc__)
     if a[0].startswith("tableau"):

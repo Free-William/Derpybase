@@ -1,0 +1,7 @@
+id,title,mark,dims,measure,rows,cols,color,size,text,detail,wedge,pbi_type,pbi_category,pbi_values,pbi_series,pbi_columns
+t_payer,Paid by payer,bar,payer,paid,payer_code (dim_payer),sum:paid_amt,,,,,,clusteredBarChart,dim_payer.payer_name,fct_claim.Total Paid,,
+t_month,Paid by service month,line,month payer,paid,sum:paid_amt,svc_month,payer_code (dim_payer),,,,,lineChart,fct_claim.svc_month,fct_claim.Total Paid,dim_payer.payer_name,
+t_setting,Paid by care setting and payer,heat,bill_kind payer,paid,bill_kind,payer_code (dim_payer),sum:paid_amt,,sum:paid_amt,,,pivotTable,fct_claim.bill_kind,fct_claim.Total Paid,,dim_payer.payer_name
+t_provider,Paid by provider,bar,provider,paid,provider_name (dim_provider),sum:paid_amt,,,,,,clusteredBarChart,fct_claim.provider_name,fct_claim.Total Paid,,
+t_claims,Claims by service month,line,month,claims,sum:claim_count,svc_month,,,,,,lineChart,fct_claim.svc_month,fct_claim.Claims,,
+t_status,Claims by status,bar,status,claims,claim_status,sum:claim_count,,,,,,clusteredBarChart,fct_claim.claim_status,fct_claim.Claims,,

@@ -10,9 +10,11 @@ caught   a held piece pulls toward pieces outside the project · a held piece pu
 caught   select-all ticks only the first field of a group · select-all ticks every field in the group and the count says 3 of 3 {"n":"1 of 3","all":false,"rows":false,"ms
 caught   search reads names only, not meanings or caveats · …and the tree says there are matches in the full layer {"obj":false,"more":""}
 caught   / opens the palette while picking · / while picking focuses the layer search, not the palette {"focus":"","cmd":false}
-caught   Escape does not close the picker · Escape closes the picker and says what Build now offers {"open":true,"body":true,"msg":"Showing everything."}
-caught   the pick step ignores prefers-reduced-motion · reduced motion: the replay's pick step skips the typing and is short {"rm":{"a":"none","dt":2275.4000000003725
-caught   the tick pulse plays under reduced motion · reduced motion: a tick does not pulse {"a":"pkpulse","dt":344.29999999981374}
+caught   Escape does not close the picker · the first Escape clears the search and keeps the picker open {"open":true,"q":"","rows":44,"msg":"The whole la
+caught   Escape closes the picker even with a search typed · the first Escape clears the search and keeps the picker open {"open":false,"q":"zzqx","rows":0,"msg":"16 of 38
+caught   the empty search offers no way out · a search with no match says so, suggests a meaning, and offers to clear it and drop the filters {"text":"No fi
+caught   the pick step ignores prefers-reduced-motion · reduced motion: the replay's pick step skips the typing and is short {"rm":{"a":"none","dt":2247.5},"tFull":22
+caught   the tick pulse plays under reduced motion · reduced motion: a tick does not pulse {"a":"pkpulse","dt":336.0999999977648}
 caught   the mute is not remembered · the sound switch turns sound on, shared with the snap sound, and saves it {"store":"off","cap":"♪ piece untick
 caught   a sound plays without its caption · each sound shows its caption {"store":"on","cap":"","snap":true,"pressed":"true"}
 caught   the AI build skips the pick step · the AI build picks the pieces it needs into the project, shown ticked first {"had":[false,false],"now":[false,
@@ -22,5 +24,5 @@ caught   All leaves the layer narrowed · All puts the whole layer in the projec
 caught   the starter set forgets the palette presets · the starter set is exactly the pieces the examples use (opening board, presets, starter dashboard) {"loaded":"
 caught   a broken saved value empties the project · a broken saved value falls back to the starter set 
 caught   a part-ticked group shows as ticked · a part-ticked group shows a mixed box and 2 of 3 {"n":"2 of 3","ind":false,"chk":true}
-22/22 picker mutations caught
+24/24 picker mutations caught
 

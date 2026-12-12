@@ -1,0 +1,26 @@
+channel,name,kind,sound,color,poly,root,low,high,order,swing
+intro_arp,intro arp,chords,chord_chime,#b8401f,1,G4,F#3,A5,1,0
+lead_rev_env,Lead Rev Env,chords,chord_glass,#9a5a00,1,C5,F#4,F#5,2,0
+lead,Lead,chords,chord_bell,#7d6a00,1,D5,E4,C#6,3,0
+trans_notes_fadein,trans notes fadein,chords,chord_chime,#2e7a3c,1,E5,D5,F#5,4,0
+trans_notes_fadeou,trans notes fadeout,chords,chord_glass,#1f7a70,1,G5,F#5,A5,5,0
+alt_melody,alt melody,lead,lead_mallet,#2a6f9e,0,G5,B4,A5,6,0
+siney_accent_thing,siney accent thing,lead,lead_boop,#4b3fd1,0,F5,B4,C#6,7,0
+rebuild_lead,rebuild lead,chords,chord_bell,#5b45c9,1,A5,E5,C#6,8,0
+rebuild_lower,rebuild lower,chords,chord_chime,#93378a,1,A4,E4,C#5,9,0
+rbld_ld,Rbld Ld,chords,chord_glass,#bd2f63,1,D5,E4,C#6,10,0
+noise_to_be_combed,Noise to be combed,lead,lead_blip,#8a6d1f,0,A5,E5,C#6,11,0
+another_chords,another chords,chords,chord_bell,#5a6b2a,1,D3,F#2,A3,12,0
+build_chords,Build Chords,chords,chord_chime,#b8401f,1,E4,B2,F#5,13,0
+chords,Chords,chords,chord_glass,#9a5a00,1,A#3,B2,F#4,14,0
+kick,Kick,drum,kick_round,#7d6a00,0,,,,15,0
+bass,Bass,bass,bass_pluck,#2e7a3c,1,G#1,B0,F#2,16,0
+plucky_bass,Plucky Bass,bass,bass_buzz,#1f7a70,1,G#1,B0,F#2,17,0
+sub,Sub,bass,bass_squelch,#2a6f9e,1,B1,B0,F#2,18,0
+build_snare_main,Build Snare Main,drum,snare_soft,#4b3fd1,0,,,,19,0
+thanks_fr_0zz_3n_x,Thanks Fr 0Zz 3N X,lead,lead_mallet,#5b45c9,0,C5,C5,C5,20,0
+build_snare_fluff,Build Snare Fluff,drum,snare_soft,#93378a,0,,,,21,0
+build_snare,Build Snare,drum,snare_soft,#bd2f63,0,,,,22,0
+kick_2,Kick #2,drum,kick_round,#8a6d1f,0,,,,23,0
+snareclap,Snareclap,drum,clap_triple,#5a6b2a,0,,,,24,0
+hats,Hats,drum,hat_closed,#b8401f,0,,,,25,0

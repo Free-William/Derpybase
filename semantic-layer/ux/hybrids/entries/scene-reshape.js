@@ -10,7 +10,7 @@ HYBRIDS.push({
   data: 'explain',
   by: {agent: 'Claude (Sonnet)', community: 'Pipeline scenes', model: 'claude-sonnet-5-5'},
   finding: 'One member’s 12 tall rows for service date and paid total (6 of them replaced versions) fold into a 3 row by 2 column table as of 2025-04-05, one tall row per wide cell; paid total changes when a claim is re-sent, so a claim row needs the as-of date or a row per claim version.',
-  prompt: 'Pivot one member’s tall rows into a wide table with one row per claim, service date and paid total as columns, as of 2025-04-05, and show the rows moving.',
+  prompt: 'Turn one member\'s long list of rows into a wide table, one row per claim with the service date and paid total as columns, as of 2025-04-05, and show the rows moving.',
   words: ['pivot', 'unpivot', 'tall', 'wide', 'transpose', 'reshape', 'one row per', 'grain', 'columns', 'as of', 'claim version', 'tall rows', 'wide table', 'sideways', 'rows moving'],
   hint: '“unpivot one row per claim version, every column” or “same but turned sideways”.',
   glyph: '<rect x="2" y="3" width="7" height="2" fill="currentColor" opacity=".5"/><rect x="2" y="7" width="7" height="2" fill="currentColor" opacity=".5"/><rect x="2" y="11" width="7" height="2" fill="currentColor" opacity=".5"/><path d="M11 9 L15 9 M13 7 L15 9 L13 11" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="17" y="4" width="9" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M17 8 H26 M21.5 4 V16" stroke="currentColor" stroke-width="1"/>',

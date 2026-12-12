@@ -1,0 +1,21 @@
+pattern,name,steps,color
+intro,Intro,16,#4b3fd1
+groove,Groove,16,#b8401f
+lift,Lift,16,#2e7a3c
+break,Break,16,#93378a
+d_intro,Dense intro,32,#3f5fbf
+d_intro_arp,Dense intro arp (12),12,#5a78d6
+d_intro_perc,Dense intro perc (24),24,#7a90e0
+d_verse,Dense verse,32,#b8401f
+d_verse_arp,Dense verse arp (24),24,#d0603a
+d_verse_perc,Dense verse perc (12),12,#e08a5e
+d_drive,Dense drive,32,#2e7a3c
+d_drive_arp,Dense drive arp (12),12,#4f9a5c
+d_drive_perc,Dense drive perc (24),24,#7bb886
+d_break,Dense break,32,#93378a
+d_break_arp,Dense break arp (24),24,#b25aa9
+d_break_perc,Dense break perc (12),12,#c98cc2
+d_peak,Dense peak,32,#bd2f63
+d_peak_arp,Dense peak arp (12),12,#d4567f
+d_peak_perc,Dense peak perc (24),24,#e386a5
+d_fill,Dense fill,16,#6b6b75

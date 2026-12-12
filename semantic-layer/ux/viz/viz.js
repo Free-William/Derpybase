@@ -194,6 +194,14 @@
     return null; }, score(F, R) { return F.dims.length >= 2 && R.y.length >= 2 ? 4 : 2; }});
   // Filled map by a geographic dimension. Geometry: vendor/geo-new-england.js (ZIP3 tiles at approximate centroids).
   const geoIn = F => F.dims.filter(d => fld(F, d).geo);
+  mk('span', {label: 'Spans', group: 'Time and trend', check(F, R) {
+    if (R.y.length !== 2) return 'needs exactly two measures: where each span starts and where it ends';
+    if (!R.x || Array.isArray(R.x)) return 'needs one dimension for the lanes (a track, a room, a person)';
+    if (R.facet) return 'draws its lanes in one panel; remove the panels';
+    const [a, b] = R.y, bad = F.cells.find(c => hasVal(c.st[a]) && hasVal(c.st[b]) && c.v[b] < c.v[a]);
+    if (bad) return `has a span that ends before it starts (${nameOf(F, a)} ${fmtOf(F, a, bad.v[a])}, ${nameOf(F, b)} ${fmtOf(F, b, bad.v[b])})`;
+    if (!F.cells.some(c => hasVal(c.st[a]) && hasVal(c.st[b]))) return 'has no row with both a start and an end';
+    return null; }, score() { return 0; }});
   mk('map', {label: 'Map', group: 'Geography', check(F, R) {
     if (R.y.length !== 1) return 'needs exactly one measure (a filled map shades one)';
     if (!F.dims.length) return 'needs a geographic dimension, such as ZIP3';
@@ -228,6 +236,7 @@
       box: N('native', 'extension', ['row_level'], {tableau: 'box plot from Show Me', powerbi: 'no built-in box plot; AppSource custom visuals only'}),
       hist: N('native', 'native', ['row_level'], {tableau: 'bins on a bar mark', powerbi: 'bin group on a column chart'}),
       treemap: N('native', 'native', ['rows'], {tableau: 'square mark (treemap)', powerbi: 'treemap'}),
+      span: N('native', 'extension', ['rows'], {tableau: 'Gantt bar mark sized by a duration', powerbi: 'no span mark: a Gantt custom visual, or a stacked bar with a hidden first series'}),
       waterfall: N('extension', 'native', ['rows'], {tableau: 'no waterfall mark: a workaround of Gantt bars sized by a running total table calculation', powerbi: 'waterfall chart'}),
       pie: N('extension', 'native', ['rows'], {tableau: 'the pie mark is built in; a donut is a workaround of two pies on a dual axis with a blank one on top', powerbi: 'donut chart'}),
       tree: N('drawn', 'drawn', ['rows'], {tableau: 'no hierarchy-block chart', powerbi: 'the decomposition tree is a different view'}),
@@ -283,7 +292,7 @@
   // a plain-words name for every entry (the landing page's table prints these)
   DV.NATIVE_LABELS = {
     table: 'Table', line: 'Line', area: 'Area', bar: 'Bars', combo: 'Combo (two axes)', point: 'Scatter and bubble', heat: 'Heatmap', kpi: 'KPI cards',
-    box: 'Box and strip', hist: 'Histogram', treemap: 'Treemap', waterfall: 'Waterfall', pie: 'Donut', tree: 'Tree blocks', sankey: 'Sankey',
+    box: 'Box and strip', hist: 'Histogram', treemap: 'Treemap', span: 'Spans (Gantt bars)', waterfall: 'Waterfall', pie: 'Donut', tree: 'Tree blocks', sankey: 'Sankey',
     graph: 'Network', crosstab: 'Crosstab (matrix)', map: 'Filled map', belief: 'Belief over time',
     pct_total: 'Percent of total', running: 'Running total', pop: 'Change vs previous', pop_pct: '% change vs previous', sply: 'Same period last year',
     ytd: 'Year to date', rolling3: 'Rolling 3 periods', rolling12: 'Rolling 12 periods', rank: 'Rank',
@@ -661,7 +670,9 @@
     (opt.refs || []).forEach(r => r.value != null && vals.push(r.value));
     let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals, lo === 0 ? 1e-9 : 0);
     if (fld(F, ms[0]).rank) { lo = 0; hi = Math.max(1, ...vals); }
-    const ticks = niceTicks(lo, hi, mini ? 2 : 5); lo = ticks[0]; hi = ticks[ticks.length - 1];
+    let ticks = niceTicks(lo, hi, mini ? 2 : 5); lo = ticks[0]; hi = ticks[ticks.length - 1];
+    // a fixed axis (S.domain.y = [lo, hi]): the axis stays put while the rows change, so a dragged or playing mark can be read
+    if (R.domain && R.domain.y && !fld(F, ms[0]).rank) { lo = R.domain.y[0]; hi = R.domain.y[1]; ticks = niceTicks(lo, hi, mini ? 2 : 5).filter(t => t >= lo && t <= hi); }
     const y = fld(F, ms[0]).rank ? lin(hi, lo, Y0, Y1) : lin(lo, hi, Y1, Y0);
     const baseY = fld(F, ms[0]).rank ? Y1 : y(0);
     let g = '';
@@ -708,7 +719,7 @@
           else { y0 = baseY; y1 = y(v); }
           const top = Math.min(y0, y1), h = Math.max(v === 0 ? 0 : .8, Math.abs(y1 - y0));
           const inc = !mature(F, xd, JSON.parse(xk)[xs.length - 1]);
-          const tip = Object.assign(tipFor(c, m, xk, s), {delay: i * ctx.stagger + j * 20, cls: 'dv-bar'});
+          const tip = Object.assign(tipFor(c, m, xk, s), {delay: i * ctx.stagger + j * 20, cls: 'dv-bar', edit: stacked || mark === 'combo' || fld(F, m).rank || fld(F, m).derived ? null : {type: 'bar', m, cell: c, scale: {lo, hi, p0: Y1, p1: Y0}}});
           if (v === 0) { g += `<rect x="${r1(x)}" y="${r1(baseY - 1)}" width="${r1(Math.max(1, gw))}" height="2" fill="${col(s, j)}"${markAttrs(ctx, tip)}/>`; return; }
           g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" rx="${mini ? 0 : Math.min(2, gw / 6)}" fill="${col(s, j, xk)}"${inc || st === 'immature' ? ' fill-opacity=".5"' : ''}${markAttrs(ctx, tip)}/>`;
           if (inc || st === 'immature') g += `<rect x="${r1(x)}" y="${r1(top)}" width="${r1(Math.max(1, gw))}" height="${r1(h)}" fill="url(#${st === 'immature' ? 'd' : 'h'}${u})" pointer-events="none"/>`;
@@ -930,6 +941,37 @@
   }
 
   // ------------------------------------------------------------------ treemap (squarified)
+  // ------------------------------------------------------------------ span panel: one bar per row from a start to an end, on a lane per value
+  // (a Gantt bar, a stay, a clip on a track). Lanes run down, the two measures share the horizontal axis.
+  function spanPanel(F, R, box, ctx) {
+    const mini = ctx.mini, laneD = R.x, [m0, m1] = R.y, colorD = R.color && R.color !== laneD ? R.color : null;
+    let lanes = DV.valuesOf(F, laneD); const ord = fld(F, laneD).order; if (ord) lanes = lanes.slice().sort((a, b) => (ord.indexOf(a) + 1 || 1e9) - (ord.indexOf(b) + 1 || 1e9));
+    const series = colorD ? DV.valuesOf(F, colorD) : [null];
+    const ok = F.cells.filter(c => hasVal(c.st[m0]) && hasVal(c.st[m1]));
+    const longest = lanes.reduce((n, v) => Math.max(n, String(ctx.lab(laneD, v)).length), 0);
+    const L = mini ? 2 : Math.min(150, Math.max(46, longest * 6.4 + 14)), Rt = mini ? 2 : 12, Tp = mini ? 2 : 8, B = mini ? 2 : 24;
+    const X0 = box.x + L, X1 = box.x + box.w - Rt, Y0 = box.y + Tp, Y1 = box.y + box.h - B;
+    const fixed = R.domain && R.domain.x;
+    let lo = fixed ? fixed[0] : Math.min(...ok.map(c => c.v[m0]), ok.length ? Infinity : 0), hi = fixed ? fixed[1] : Math.max(...ok.map(c => c.v[m1]), ok.length ? -Infinity : 1);
+    let ticks = niceTicks(lo, hi, mini ? 2 : Math.max(3, Math.min(10, Math.floor((X1 - X0) / 64))));
+    if (fixed) ticks = ticks.filter(t => t >= lo && t <= hi); else { lo = ticks[0]; hi = ticks[ticks.length - 1]; }
+    const x = lin(lo, hi, X0, X1), lh = (Y1 - Y0) / Math.max(1, lanes.length), bh = Math.max(3, Math.min(22, lh * .72));
+    let g = '';
+    if (!mini) {
+      ticks.forEach(t => { g += `<line x1="${r1(x(t))}" x2="${r1(x(t))}" y1="${Y0}" y2="${Y1}" class="dv-grid"/>` + T(x(t), Y1 + 14, axOf(F, m0, t), {a: 'middle', c: 'dv-t dv-ax'}); });
+      lanes.forEach((v, i) => { g += (i ? `<line x1="${X0}" x2="${X1}" y1="${r1(Y0 + lh * i)}" y2="${r1(Y0 + lh * i)}" class="dv-grid"/>` : '') + T(X0 - 6, Y0 + lh * (i + .5) + 3.5, clip(ctx.lab(laneD, v), Math.floor((L - 8) / 6)), {a: 'end', c: 'dv-t dv-ax'}); });
+    }
+    const scale = {lo, hi, p0: X0, p1: X1};
+    F.cells.forEach((c, n) => { const i = lanes.indexOf(c.kv[laneD]); if (i < 0 || !hasVal(c.st[m0]) || !hasVal(c.st[m1])) return;
+      const a = c.v[m0], b = c.v[m1], s = colorD ? c.kv[colorD] : null, j = colorD ? series.indexOf(s) : 0, xa = x(Math.max(lo, Math.min(hi, a))), xb = x(Math.max(lo, Math.min(hi, b))), w = Math.max(2, xb - xa), y = Y0 + lh * (i + .5) - bh / 2;
+      const name = [ctx.lab(laneD, c.kv[laneD]), ...R.extra.map(d => ctx.lab(d, c.kv[d])), s != null ? ctx.lab(colorD, s) : null].filter(v => v != null && v !== '').join(' · ');
+      const idx = ctx.marks.length, text = s != null ? ctx.lab(colorD, s) : R.extra.length ? ctx.lab(R.extra[0], c.kv[R.extra[0]]) : '';
+      g += `<rect x="${r1(xa)}" y="${r1(y)}" width="${r1(w)}" height="${r1(bh)}" rx="${mini ? 0 : 3}" fill="${colorD ? ctx.color(colorD, s, j) : ctx.color(null, m0, 0)}"${markAttrs(ctx, {lines: [name, `${nameOf(F, m0)}: ${fmtOf(F, m0, a)}`, `${nameOf(F, m1)}: ${fmtOf(F, m1, b)}`], k: c.k, m: m0, cf: ctx.cf(c, colorD || laneD), series: s, cls: 'dv-bar dv-span', delay: n * ctx.stagger,
+        edit: {type: 'span', ms: [m0, m1], cell: c, scale}})}/>`;
+      if (!mini && text && w > 30) g += `<text x="${r1(xa + 5)}" y="${r1(y + bh / 2 + 3.5)}" class="dv-t dv-spanlab" data-dv-lab="${idx}" pointer-events="none">${esc(clip(text, Math.floor((w - 8) / 6)))}</text>`; });
+    return {svg: `<g class="dv-body">${g}</g>`, series, colorD};
+  }
+
   function squarify(items, x, y, w, h) {
     const out = [], tot = items.reduce((a, it) => a + it.v, 0); if (!tot) return out;
     const scale = w * h / tot; let rest = items.map(it => Object.assign({}, it, {a: it.v * scale})).filter(it => it.a > 0);
@@ -1170,6 +1212,8 @@
     if (S.calc && S.calc.op) { const c = DV.calc(F, S); if (c.refused) return {refused: c.refused, marks: []}; F = c; }
     if (S.topN) F = DV.topN(F, S);
     const R = DV.resolve(F, S); R.mark = S.mark;
+    if (S.domain) { const bad = ['x', 'y'].find(a => S.domain[a] != null && !(Array.isArray(S.domain[a]) && S.domain[a].length === 2 && S.domain[a].every(v => typeof v === 'number' && isFinite(v)) && S.domain[a][0] < S.domain[a][1]));
+      if (bad) return {refused: `${mark.label}: the fixed ${bad} axis needs two numbers, the lower first (it is ${JSON.stringify(S.domain[bad])}).`, marks: []}; }
     const why = mark.check(F, R); if (why) return {refused: `${mark.label}: ${why}.`.replace(/\.\.$/, '.'), marks: []};
     // one rule for every view that reads a restricted dimension (Table, Crosstab, Map): small cells are suppressed and
     // any total that contains one is withheld, so the hidden block can't be worked out by subtraction (practitioner
@@ -1225,6 +1269,9 @@
       const res = treemapPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (res.none && !mini) extra = `${res.none} cell(s) with no eligible result are not drawn (an area can't show them); the data table lists them.`;
     } else if (S.mark === 'waterfall') {
       body = waterfallPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx).svg;
+    } else if (S.mark === 'span') {
+      if (!mini && !ctx.height) H = Math.min(560, Math.max(110, 36 + 26 * DV.valuesOf(F, R.x).length));
+      const res = spanPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; series = res.series; colorD = res.colorD;
     } else if (S.mark === 'map') {
       if (!mini) H = ctx.height || 420;
       const res = mapPanel(F, R, {x: 0, y: 0, w: W, h: H}, ctx); body = res.svg; if (!mini) { legend = res.legend; extra = res.note; }
@@ -1321,7 +1368,7 @@
   // SVG file: the chart plus its receipt as a footer, standalone (styles inlined)
   DV.svgFile = function (svg, footer) {
     const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg); const w = vb ? +vb[1] : 800, h = vb ? +vb[2] : 320, fh = footer ? 16 + 13 * footer.length : 0;
-    let s = svg.replace(/<svg ([^>]*)viewBox="0 0 [\d.]+ [\d.]+"/, `<svg xmlns="http://www.w3.org/2000/svg" $1viewBox="0 0 ${w} ${h + fh}" width="${w * 1.5}" height="${(h + fh) * 1.5}"`)
+    let s = svg.replace(/<svg ([^>]*)viewBox="0 0 [\d.]+ [\d.]+"/, (m, a) => `<svg xmlns="http://www.w3.org/2000/svg" ${a.replace(/\s*xmlns="[^"]*"\s*/g, ' ').trimStart()}viewBox="0 0 ${w} ${h + fh}" width="${w * 1.5}" height="${(h + fh) * 1.5}"`)
       .replace(/ tabindex="0"/, '').replace(/ class="dv-in[^"]*"/g, '').replace(/ style="--d:\d+ms"/g, '');
     s = s.replace(/(<svg[^>]*>)/, `$1<style>${DV.CSS_EXPORT}</style><rect width="100%" height="100%" fill="#fff"/>`);
     if (footer) s = s.replace(/<\/svg>$/, `<g transform="translate(0,${h + 10})"><line x1="0" x2="${w}" y1="0" y2="0" stroke="#e4e2dc"/>${footer.map((l, i) => `<text x="2" y="${14 + 13 * i}" class="dv-t" font-size="10" fill="#76767f">${esc(l)}</text>`).join('')}</g></svg>`);
@@ -1421,6 +1468,96 @@ ${g.edges.map((e, i) => `    <edge id="e${i}" source="${x(e.source)}" target="${
       else if (e.key === 'Escape') { hide(); markEls.forEach(x => x.classList.remove('dv-focus')); fi = -1; }
     });
     svg.addEventListener('blur', () => { hide(); markEls.forEach(x => x.classList.remove('dv-focus')); });
+    if (h.focusAt != null && markEls[h.focusAt]) { try { svg.focus({preventScroll: true}); } catch (e) {} focus(h.focusAt); }   // a redrawn chart keeps the mark that had focus
+  };
+
+  // ------------------------------------------------------------------ direct manipulation: marks a person can drag
+  // DV.editable(el, res, o) lets a person change the rows behind a chart by working its marks. A bar's top is dragged
+  // to change its measure; a span is dragged sideways to move it, and by an end to stretch it. Nothing is written here:
+  // the engine reports what the mark would become, in data terms, and the caller owns the rows.
+  //   o.step       snap to this (default 1 for a span, none for a bar)
+  //   o.min, o.max limits (default: the axis the mark is drawn on)
+  //   o.can(e)     false for a mark that may not be worked (default: every bar that is not stacked, every span)
+  //   o.onLive(e)  called as the mark moves; o.onCommit(e) once when it is let go (return false to refuse: the mark
+  //                goes back); o.onCancel(e) when Escape ends a drag
+  // e = {type: 'bar' | 'span', part: 'value' | 'move' | 'start' | 'end', key, kv, values: {measure: new}, from: {measure: old}}
+  // With the keyboard: Shift + arrows on the focused mark change it by one step (Page Up and Page Down by ten); for a
+  // span, Shift + Left or Right moves it and Alt + Shift + Left or Right moves its end. Each press is one commit.
+  DV.editable = function (el, res, o = {}) {
+    if (typeof document === 'undefined' || !el || !res || !res.marks) return null;
+    const svg = el.querySelector('svg.dv-svg'); if (!svg) return null;
+    const marks = res.marks, live = el.querySelector('.dv-live');
+    const info = t => { const mk = t && marks[+t.dataset.dv]; return mk && mk.edit ? mk : null; };
+    const evt = (mk, part, values) => { const E = mk.edit, from = {}; (E.ms || [E.m]).forEach(m => from[m] = E.cell.v[m]); return {type: E.type, part, key: E.cell.k, kv: E.cell.kv, values, from}; };
+    const allowed = (mk, part) => !o.can || o.can(evt(mk, part, {})) !== false;
+    const snap = (v, step) => step ? Math.round(v / step) * step : v, fix = v => +(+v).toFixed(6);
+    const lim = E => [o.min != null ? o.min : E.scale.lo, o.max != null ? o.max : E.scale.hi];
+    const stepOf = E => o.step != null ? o.step : E.type === 'span' ? 1 : 0;
+    el.classList.add('dv-edit'); el.querySelectorAll('[data-dv]').forEach(t => { const mk = info(t); if (mk && allowed(mk, mk.edit.type === 'bar' ? 'value' : 'move')) t.classList.add('dv-can', 'dv-can-' + mk.edit.type); });
+    // what the mark would be for these values, in the picture's own units (no row is touched)
+    const place = (t, mk, vals) => { const E = mk.edit, s = E.scale, px = v => s.p0 + (s.p1 - s.p0) * (Math.max(s.lo, Math.min(s.hi, v)) - s.lo) / ((s.hi - s.lo) || 1);
+      if (E.type === 'bar') { const yv = px(vals[E.m]), y0 = px(Math.max(s.lo, Math.min(s.hi, 0))); t.setAttribute('y', r1(Math.min(yv, y0))); t.setAttribute('height', r1(Math.max(1, Math.abs(y0 - yv)))); }
+      else { const xa = px(vals[E.ms[0]]), xb = px(vals[E.ms[1]]); t.setAttribute('x', r1(xa)); t.setAttribute('width', r1(Math.max(2, xb - xa))); const lab = svg.querySelector(`[data-dv-lab="${t.dataset.dv}"]`); if (lab) lab.setAttribute('x', r1(xa + 5)); } };
+    const say = e => { if (live) live.textContent = Object.keys(e.values).map(m => `${nameOf(res.frame, m)} ${fmtOf(res.frame, m, e.values[m])}`).join(', '); };
+    const next = (mk, part, delta) => { const E = mk.edit, st = stepOf(E), [mn, mx] = lim(E), c = E.cell, vals = {};
+      if (E.type === 'bar') vals[E.m] = fix(Math.max(mn, Math.min(mx, snap(c.v[E.m] + delta, st))));
+      else { const a = c.v[E.ms[0]], b = c.v[E.ms[1]], len = b - a, min = st || (E.scale.hi - E.scale.lo) / 200;
+        if (part === 'move') { const na = Math.max(mn, Math.min(mx - len, snap(a + delta, st))); vals[E.ms[0]] = fix(na); vals[E.ms[1]] = fix(na + len); }
+        else if (part === 'start') { vals[E.ms[0]] = fix(Math.max(mn, Math.min(b - min, snap(a + delta, st)))); vals[E.ms[1]] = b; }
+        else { vals[E.ms[0]] = a; vals[E.ms[1]] = fix(Math.min(mx, Math.max(a + min, snap(b + delta, st)))); } }
+      return vals; };
+    const same = (mk, vals) => Object.keys(vals).every(m => vals[m] === mk.edit.cell.v[m]);
+    const refuse = t => { t.classList.add('dv-refused'); setTimeout(() => t.classList.remove('dv-refused'), 400); };
+    const pt = e => { const m = svg.getScreenCTM(); if (!m) return {x: e.clientX, y: e.clientY}; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
+    let d = null;
+    const partAt = (t, mk, e) => { if (mk.edit.type === 'bar') return 'value'; const p = pt(e), x = +t.getAttribute('x'), w = +t.getAttribute('width'), edge = Math.min(7, w / 4); return p.x < x + edge ? 'start' : p.x > x + w - edge ? 'end' : 'move'; };
+    const end = (commit, cancel) => { if (!d) return; const {t, mk, part, vals, id} = d; d = null; try { t.releasePointerCapture(id); } catch (e) {} t.classList.remove('dv-dragging'); el.classList.remove('dv-working');
+      const changed = vals && !same(mk, vals), e = evt(mk, part, vals || {});
+      if (!commit || !changed) { place(t, mk, mk.edit.cell.v); if (cancel && o.onCancel) o.onCancel(e); }
+      else if (o.onCommit && o.onCommit(e) === false) { place(t, mk, mk.edit.cell.v); refuse(t); }
+      if (o.busy) o.busy(false, changed && commit); };
+    el.addEventListener('pointerdown', e => { const t = e.target.closest('[data-dv]'), mk = info(t); if (!mk || e.button > 0) return; const part = partAt(t, mk, e); if (!allowed(mk, part)) return;
+      d = {t, mk, part, p: pt(e), id: e.pointerId, vals: null, moved: false}; try { t.setPointerCapture(e.pointerId); } catch (err) {} t.classList.add('dv-dragging'); el.classList.add('dv-working'); if (o.busy) o.busy(true); e.preventDefault(); });
+    el.addEventListener('pointermove', e => { if (!d) { const t = e.target.closest && e.target.closest('[data-dv]'), mk = info(t); if (mk && mk.edit.type === 'span' && t.classList.contains('dv-can')) t.style.cursor = partAt(t, mk, e) === 'move' ? 'grab' : 'ew-resize'; return; }
+      const E = d.mk.edit, s = E.scale, p = pt(e), per = (s.hi - s.lo) / ((s.p1 - s.p0) || 1), delta = (E.type === 'bar' ? p.y - d.p.y : p.x - d.p.x) * per, vals = next(d.mk, d.part, delta);
+      if (d.vals && Object.keys(vals).every(m => vals[m] === d.vals[m])) return; d.vals = vals; d.moved = true; el.dataset.dvMoved = '1'; place(d.t, d.mk, vals); const ev = evt(d.mk, d.part, vals); say(ev); if (o.onLive) o.onLive(ev); });
+    el.addEventListener('pointerup', () => end(true)); el.addEventListener('pointercancel', () => end(false, true));
+    // a drag is not a press: the click that follows one does not drill
+    el.addEventListener('click', e => { if (el.dataset.dvMoved) { delete el.dataset.dvMoved; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    el.addEventListener('pointerdown', () => { delete el.dataset.dvMoved; }, true);
+    svg.addEventListener('keydown', e => { if (e.key === 'Escape' && d) { end(false, true); e.stopImmediatePropagation(); return; }
+      if (!e.shiftKey || !/^(Arrow|Page)/.test(e.key)) return; const t = el.querySelector('.dv-focus[data-dv]'), mk = info(t); if (!mk) return; const E = mk.edit, st = stepOf(E) || (E.scale.hi - E.scale.lo) / 100;
+      let part, delta; if (E.type === 'bar') { part = 'value'; delta = e.key === 'ArrowUp' ? st : e.key === 'ArrowDown' ? -st : e.key === 'PageUp' ? st * 10 : e.key === 'PageDown' ? -st * 10 : 0; }
+      else { part = e.altKey ? 'end' : 'move'; delta = e.key === 'ArrowRight' ? st : e.key === 'ArrowLeft' ? -st : e.key === 'PageUp' ? st * 10 : e.key === 'PageDown' ? -st * 10 : 0; }
+      if (!delta) return; e.preventDefault(); e.stopImmediatePropagation(); if (!allowed(mk, part)) return;
+      const vals = next(mk, part, delta); if (same(mk, vals)) return; const ev = evt(mk, part, vals); place(t, mk, vals); say(ev); if (o.busy) o.busy(true); if (o.onLive) o.onLive(ev);
+      const no = o.onCommit && o.onCommit(ev) === false; if (no) { place(t, mk, mk.edit.cell.v); refuse(t); } if (o.busy) o.busy(false, !no); }, true);
+    return {next, place};
+  };
+
+  // ------------------------------------------------------------------ a chart that stays where it is put
+  // DV.mount(el, F, S, ctx, h) draws a chart into el and hands back {res, update(F, S), el}. update() draws new rows
+  // in the same place: el and whatever else is inside it stay, the drawing is swapped in one step with no entrance
+  // animation, the focused mark keeps its focus, and an update that arrives while a mark is being dragged waits until
+  // it is let go. h takes DV.wire's handlers, and h.edit takes DV.editable's options. A view the engine refuses leaves
+  // its reason in el, in words.
+  DV.mount = function (el, F, S, ctx = {}, h = {}) {
+    if (typeof document === 'undefined' || !el) return null;
+    const H = {el, res: null, host: null, dragging: false, pending: null};
+    const draw = (F1, S1, first) => {
+      const res = DV.render(F1, S1, Object.assign({}, ctx, {width: ctx.width || el.clientWidth || 640, anim: first ? ctx.anim : false}));
+      const old = H.host, marksOld = old ? [...old.querySelectorAll('[data-dv]')] : [], fEl = old && old.querySelector('.dv-focus'), fi = fEl && old.contains(document.activeElement) ? marksOld.indexOf(fEl) : -1;
+      const host = document.createElement('div'); host.className = 'dv-mount';
+      if (res.refused) { const p = document.createElement('p'); p.className = 'dv-refusal'; p.textContent = res.refused; host.appendChild(p); }
+      else { const doc = new DOMParser().parseFromString('<div>' + res.html + '</div>', 'text/html'); [...doc.body.firstChild.childNodes].forEach(n => host.appendChild(document.importNode(n, true))); }
+      if (old && old.parentNode === el) el.replaceChild(host, old); else el.appendChild(host);
+      H.host = host; H.res = res;
+      if (!res.refused) { DV.wire(host, res, Object.assign({}, h, fi >= 0 ? {focusAt: fi} : {}));
+        if (h.edit) DV.editable(host, res, Object.assign({}, h.edit, {busy: (on, done) => { H.dragging = on; if (h.edit.busy) h.edit.busy(on, done); if (!on && H.pending) { const p = H.pending; H.pending = null; H.update(p[0], p[1]); } }})); }
+      return res; };
+    H.update = (F2, S2) => { if (S2) S = S2; if (F2) F = F2; if (H.dragging) { H.pending = [F, S]; return H.res; } return draw(F, S, false); };
+    draw(F, S, true);
+    return H;
   };
 
   // The crosstab is an ARIA grid: one tab stop (a roving tabindex), arrows move by cell, Home and End go to the ends of a

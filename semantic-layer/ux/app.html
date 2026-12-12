@@ -205,8 +205,9 @@ td.na{color:#c3c3ca;text-align:center!important}
 .mapwrap{padding:14px 16px 40px}
 .maptools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 svg.graph{background:#fff;border:1px solid var(--line);border-radius:12px;width:100%;height:auto}
-/* the model map never shrinks its boxes past readable: below 1000 px it keeps its size and scrolls sideways inside the tab */
-svg.graph{min-width:1000px}
+/* the model map never shrinks its boxes past readable: below 920 px it keeps its size and scrolls sideways inside the tab
+   (920 fits the tab at a 1280 px window, so a laptop sees the whole map with no sideways scroll) */
+svg.graph{min-width:920px}
 #mapbody{overflow-x:auto}
 .gnode{cursor:pointer}
 .gnode text{font-size:12px;fill:var(--ink)}
@@ -450,18 +451,22 @@ table.res td.n:hover{background:#f4f3ff}
 .toast.on{opacity:1}
 
 /* layout: folders left, wide canvas, field pages in a drawer */
-.main{grid-template-columns:310px 1fr 0}
-body.drawer .main{grid-template-columns:310px 1fr 390px}
+.main{grid-template-columns:var(--dockcol,310px) 1fr 0}
+body.drawer .main{grid-template-columns:var(--dockcol,310px) 1fr 390px}
 /* The field-page drawer shares space like a game's side panel: it never makes the page beside it unreadable.
    Wide tabs hide the folder column, so the page keeps every pixel the drawer does not take (it used to land in the 310 px folder slot). */
 body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 390px}
+/* the field-page switcher shows only where the field list is hidden (wide tabs) */
+.wikipick{display:none;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin:0 36px 10px 0}
+body.wide .wikipick{display:flex}
+.wikipick select{flex:1;min-width:0;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 /* the header button shows at a glance whether the drawer is open */
 body.drawer #drawerbtn{background:#3a3a4c;box-shadow:inset 0 -2px 0 var(--accent)}
 .main>.center{min-width:0}
 /* Under 1260 px the folders, the page and the drawer cannot all fit with the page at 560 px or more, so the drawer floats over the page's right edge instead. */
 @media (min-width:821px) and (max-width:1259px){
   .main{position:relative}
-  body.drawer .main{grid-template-columns:310px minmax(0,1fr) 0}
+  body.drawer .main{grid-template-columns:var(--dockcol,310px) minmax(0,1fr) 0}
   body.wide.drawer .main{grid-template-columns:minmax(0,1fr) 0}
   body.drawer .right{position:absolute;top:0;right:0;bottom:0;width:390px;z-index:40;overflow:auto;background:var(--panel);box-shadow:-14px 0 34px rgba(20,20,40,.18)}}
 .right{display:none;position:relative}
@@ -696,6 +701,8 @@ td:has(>.stpart){white-space:nowrap}
 /*DASHCSS*/
 /*FLOWCSS*/
 /*PICKERCSS*/
+/*DOCKCSS*/
+/*ADAPTCSS*/
 /*HYBCSS*/
 /*FEELCSS*/
 </style>
@@ -829,7 +836,7 @@ td:has(>.stpart){white-space:nowrap}
     <!-- DASHBOARD -->
     <div class="view" id="v-dash"><div class="dash">
       <div class="dashhead"><h2>Dashboard</h2>
-        <div class="ask"><input id="askq" placeholder="Ask the AI to build a dashboard, e.g. &quot;cost and utilization for Medicare Advantage&quot;"><button class="btn" id="askbtn">Build it in front of me</button></div>
+        <div class="ask"><input id="askq" placeholder="Ask the AI for a dashboard, e.g. &quot;where does the money go for Medicare Advantage?&quot;"><button class="btn" id="askbtn">Build it in front of me</button></div>
       </div>
       <div class="small" id="dashnote" style="margin-bottom:10px">Pin views from the Build tab, or ask the AI. It builds every tile through the same field list and shelves you use, so you can watch, stop, and edit any step.</div>
       <div id="dashlayers"></div>
@@ -922,7 +929,7 @@ const state = {
   lens:'folders', sort:'curated', q:'',
   enc:{shade:true, weight:true, holds:true, fade:true, use:true, stakes:true},
   rows:['payer','month'], vals:['paid','mm_any','pmpm'], filters:['f_mature'],
-  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{},
+  sel:'pmpm', wiring:true, preview:'live', effort:2, vopen:{}, viz:'bars', compare:'', keyset:[], vfil:[], dash:[], drawer:false, showSrc:false, cutoff:'CUT-2025-H1', tab:'build', map:'graph', open:{},
   vz:{calc:'', ref:[], target:'', layout:'color', topN:0, sort:'', scale:'shared', tool:'advanced'}, vzTable:false, vzReplay:false
 };
 
@@ -1030,6 +1037,11 @@ function whyNot(dimId, measId){
 }
 
 // ------------------------------------------------------------ query engine (Q steps mirror plan())
+// keep only / exclude (right-click a mark): value filters on a dimension, applied to every fact that carries it
+function vfilRows(fact, rows){
+  for (const v of (state.vfil || [])){ const D = DIM[v.d] && DIM[v.d][fact]; if (!D) continue; const S = new Set(v.vals.map(String)); rows = rows.filter(r => S.has(String(D[1](r))) === !!v.keep); }
+  return rows;
+}
 function runQuery(){
   const dims = state.rows.filter(id => DIM[id]);
   const meas = state.vals.filter(id => MEAS[id] && !['deprecated','not_built'].includes(FB[id].status));
@@ -1037,13 +1049,20 @@ function runQuery(){
   const facts = [...new Set(base.map(id => MEAS[id].fact))];
   const steps = [], sums = {}, keys = new Map(), heldBy = {}, popSets = dims.some(d => RELEASE[d]) ? {} : null;
   const KS = evalKeyset();
+  // aggregation other than the governed sum (right-click a piece): average, minimum or maximum per group of rows; never
+  // on a ratio; a ratio on the view that divides an averaged measure keeps that measure's own sums (rsums)
+  const comp = new Set(meas.filter(m => MEAS[m].ratio).flatMap(m => MEAS[m].ratio)), AGG = {}, cnts = {}, rsums = {};
+  Object.entries(state.agg || {}).forEach(([id, a]) => { if (meas.includes(id) && !MEAS[id].ratio && ['avg','min','max'].includes(a)) AGG[id] = a; });
+  Object.entries(AGG).forEach(([id, a]) => steps.push(`Aggregation: ${({avg:'average', min:'minimum', max:'maximum'})[a]} of ${FB[id].name} per group of ${MEAS[id].fact.replace('_',' ')} rows, instead of its sum`));
   steps.push(`Resolve ${dims.length + meas.length} fields against the dictionary`);
+  (state.vfil || []).filter(v => DIM[v.d]).forEach(v => steps.push(`${v.keep ? 'Keep only' : 'Exclude'} ${FB[v.d].name} = ${v.vals.join(', ')} (a value filter on the only shelf)`));
   if (KS) steps.push(`Q5b key set (key_filter): ${ksText()}. Resolved on the tall side: ${state.keyset.length} Boolean term(s) over the attribute index give ${kCount(KS.size)} member keys, semi-joined into every fact that carries member_key`);
   steps.push(`Knowledge clock: loads learned by ${M.cutoffs[state.cutoff].as_of_utc.slice(0,10)} (${state.cutoff}), service window ${M.cutoffs[state.cutoff].window.join(' to ')}`);
   for (const fact of facts){
     let rows = factRows(fact), n0 = rows.length;
     for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
     if (KS && fact!=='intake') rows = rows.filter(r => KS.has(r.member_key));
+    rows = vfilRows(fact, rows);
     const okDims = dims.filter(d => DIM[d][fact]);
     steps.push(`${fact}: ${n0} rows, ${rows.length} after filters, grouped by ${okDims.map(d=>FB[d].name).join(', ') || 'nothing'}`);
     for (const r of rows){
@@ -1052,11 +1071,16 @@ function runQuery(){
       if (!keys.has(k)) keys.set(k, kv);
       if (popSets && r.member_key) (popSets[k] = popSets[k] || new Set()).add(r.member_key);
       for (const id of base.filter(b => MEAS[b].fact === fact)){
-        sums[id] = sums[id] || {}; sums[id][k] = (sums[id][k]||0) + MEAS[id].f(r);
-        sums[id].__tot = (sums[id].__tot||0) + MEAS[id].f(r);
+        sums[id] = sums[id] || {};
+        const v = MEAS[id].f(r), a = AGG[id];
+        if (!a){ sums[id][k] = (sums[id][k]||0) + v; sums[id].__tot = (sums[id].__tot||0) + v; continue; }
+        const c = cnts[id] = cnts[id] || {};
+        for (const kk of [k, '__tot']){ c[kk] = (c[kk]||0) + 1; const o = sums[id][kk]; sums[id][kk] = a==='min' ? (o==null ? v : Math.min(o, v)) : a==='max' ? (o==null ? v : Math.max(o, v)) : (o||0) + v; }
+        if (comp.has(id)){ const rs = rsums[id] = rsums[id] || {}; rs[k] = (rs[k]||0) + v; rs.__tot = (rs.__tot||0) + v; } // a ratio on the view keeps its own sums
       }
     }
   }
+  Object.keys(AGG).forEach(id => { if (AGG[id]==='avg' && sums[id]) Object.keys(sums[id]).forEach(kk => { sums[id][kk] = sums[id][kk] / (cnts[id][kk] || 1); }); });
   if (facts.length > 1) steps.push(`Stitch ${facts.length} fact queries on the dimensions they share (drill-across), never one SQL join`);
   let allDen = null, denNote = '';
   const adm = meas.filter(id => MEAS[id].allDen);
@@ -1065,6 +1089,7 @@ function runQuery(){
     let rows = factRows(fact), n0 = rows.length;
     for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); }
     if (KS) rows = rows.filter(r => KS.has(r.member_key));
+    rows = vfilRows(fact, rows);
     const keep = dims.map((d, i) => DIM[d][fact] ? i : -1).filter(i => i >= 0), drop = dims.filter(d => !DIM[d][fact]);
     const g = {}; let tot = 0;
     for (const r of rows){ const sk = JSON.stringify(keep.map(i => DIM[dims[i]][fact][1](r))), v = MEAS[b].f(r); g[sk] = (g[sk]||0) + v; tot += v; }
@@ -1098,7 +1123,7 @@ function runQuery(){
   steps.push(`Return ${merged.size} rows with a receipt`);
   if (popSets) steps.push(`Count distinct members per cell for the small-cell rule (${dims.filter(d => RELEASE[d]).map(d => FB[d].name).join(', ')} is restricted)`);
   const pop = popSets ? Object.fromEntries(Object.entries(popSets).map(([k, s]) => [k, s.size])) : null;
-  const Q = {dims, meas, base, facts, sums, rows:[...merged.values()], held, heldBy, steps, pop, allDen, denNote};
+  const Q = {dims, meas, base, facts, sums, rsums, rows:[...merged.values()], held, heldBy, steps, pop, allDen, denNote};
   // a suppressed cell's held chains must not be recoverable as the held total minus the visible cells' held counts
   // (and the row counts after filters must not give a suppressed cell's size away when it is the only cell)
   if (popSets && supOf(Q) && supOf(Q).hid){
@@ -1111,10 +1136,12 @@ function runQuery(){
 // all-member denominator's total is every member's member months in scope (Q.allDen.__tot), never a missing sum.
 function totalOf(Q, id){
   const m = MEAS[id]; if (!m.ratio) return (Q.sums[id]||{}).__tot;
-  const [a, b] = m.ratio, A = (Q.sums[a]||{}).__tot, B = m.allDen ? (Q.allDen||{}).__tot : (Q.sums[b]||{}).__tot;
+  const [a, b] = m.ratio, A = RS(Q, a).__tot, B = m.allDen ? (Q.allDen||{}).__tot : RS(Q, b).__tot;
   return B ? m.k * (A || 0) / B : null;
 }
-function ratioAB(Q, id, k){ const m = MEAS[id], [a, b] = m.ratio; return [(Q.sums[a]||{})[k], m.allDen ? (Q.allDen||{})[k] : (Q.sums[b]||{})[k]]; }
+// a ratio's parts are always sums, even when one of them is shown averaged on the same view
+const RS = (Q, a) => (Q.rsums && Q.rsums[a]) || Q.sums[a] || {};
+function ratioAB(Q, id, k){ const m = MEAS[id], [a, b] = m.ratio; return [RS(Q, a)[k], m.allDen ? (Q.allDen||{})[k] : RS(Q, b)[k]]; }
 function val(Q, id, k){
   const m = MEAS[id];
   // a ratio with a denominator and no numerator rows (enrolled members, no claims) is a real 0; with no denominator
@@ -1651,7 +1678,7 @@ function objHTML(f, depth){
   const hc = holdCount(f.id), c = compat(f), w = weight(f);
   const cls = ['obj', 'w'+w, 'st-'+(f.status==='built' ? f.approval : f.status), hc?'has-holds':'', !c.ok?'faded':'', state.sel===f.id?'sel':''].join(' ');
   const title = [f.meaning, !c.ok ? '\n\nFaded: ' + c.why : ''].join('');
-  return `<div class="${cls}" style="--d:${depth}" data-id="${f.id}" draggable="true" data-why="${esc(c.ok ? '' : c.why)}">
+  return `<div class="${cls}" style="--d:${depth}" data-id="${f.id}" tabindex="0" draggable="true" data-why="${esc(c.ok ? '' : c.why)}">
     <span class="sb">${stripeHTML(f)}</span>
     <span class="role r-${f.role}">${ROLE_CH[f.role]}</span>
     <span class="nm">${esc(f.caption || f.name)}</span>${lyrHTML(f.id)}
@@ -1719,7 +1746,7 @@ function addToCanvas(id){
 }
 // ------------------------------------------------------------ undo / redo: every canvas change is a snapshot
 const HIST = {stack:[], i:-1, restoring:false};
-const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset','vz'];
+const snapKeys = ['rows','vals','filters','cutoff','viz','preview','effort','compare','keyset','vz','vfil'];
 function snapshot(){
   if (HIST.restoring) return;
   const s2 = JSON.stringify(Object.fromEntries(snapKeys.map(k => [k, state[k]])));
@@ -2042,7 +2069,7 @@ function renderViz(Q, Q2){
   $('#reswrap').style.display = state.viz==='table' ? '' : 'none';
   if (state.viz==='table'){ $('#vizbox').innerHTML = ''; return; }
   const boxW = Math.max(560, Math.min(1400, ($('#vizbox').clientWidth || $('#reswrap').clientWidth || 900) - 28));
-  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay, width: boxW, height: Math.round(Math.min(420, Math.max(300, boxW * .4))), labels: !!vz.labels});
+  const vz = state.vz, res = drawViz(Q, state.viz, vz, {Q2, cy:true, anim: !!state.vzReplay, replay: state.vzReplay, width: boxW, height: (h => window.DOCK && DOCK.chartH ? DOCK.chartH(h) : h)(Math.round(Math.min(420, Math.max(300, boxW * .4)))), labels: !!vz.labels});
   state.vzReplay = false;
   window.__lastViz = res;
   const dvView = !!VIZ_DV[state.viz] || state.viz==='belief';
@@ -2316,9 +2343,9 @@ function drill(k, m){
   const bases = MEAS[m].ratio ? MEAS[m].ratio : (MEAS[m].bases || [m]);
   const facts = [...new Set(bases.map(b => MEAS[b].fact))];
   const match = (fact, r) => !kv || Q.dims.every((d,i) => !DIM[d][fact] || DIM[d][fact][1](r) === kv[i]);
-  const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return rows; };
+  const filt = (fact, rows) => { for (const fid of state.filters){ const fl = FILT[fid]; if (fl && fl.applies.includes(fact)) rows = rows.filter(r => fl.test(fact, r)); } return vfilRows(fact, rows); };   // the same keep / exclude filters runQuery applies
   let h = `<div class="wiki drill"><div class="small">The rows behind this number · answers show their working</div><h2>${esc(FB[m].name)}</h2><div class="sub">${kv ? Q.dims.map((d,i)=>`${esc(FB[d].name)} = <b>${esc(d==='payer'?SRC_NAME[kv[i]]:kv[i])}</b>`).join(' · ') : 'Total'} · ${state.cutoff}</div>`;
-  if (MEAS[m].ratio){ const [ra, rb] = MEAS[m].ratio, [A, B] = k==='__tot' ? [(Q.sums[ra]||{}).__tot, MEAS[m].allDen ? (Q.allDen||{}).__tot : (Q.sums[rb]||{}).__tot] : ratioAB(Q, m, k);
+  if (MEAS[m].ratio){ const [ra, rb] = MEAS[m].ratio, [A, B] = k==='__tot' ? [RS(Q, ra).__tot, MEAS[m].allDen ? (Q.allDen||{}).__tot : RS(Q, rb).__tot] : ratioAB(Q, m, k);
     h += `<div class="ctx how_to_use">${esc(FB[m].name)} = ${fmt(ra, A ?? 0)} ÷ ${MEAS[m].allDen ? 'all members\' ' : ''}${fmt(rb, B)}, each summed first, then divided.<span class="cf">Ratio of sums (spec section 5)</span></div>`; }
   for (const fact of facts){
     const rows = filt(fact, factRows(fact)).filter(r => match(fact, r));
@@ -2342,8 +2369,8 @@ function drill(k, m){
 }
 
 // ------------------------------------------------------------ dashboards: tiles are saved canvas specs, rendered by the same engine
-function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth}; }
-function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, JSON.parse(JSON.stringify(spec))); state.preview = 'live';
+function specOf(){ return {rows:state.rows.slice(), vals:state.vals.slice(), filters:state.filters.slice(), viz:state.viz, vz:JSON.parse(JSON.stringify(state.vz)), cutoff:state.cutoff, keyset:JSON.parse(JSON.stringify(state.keyset)), s3cur:state.s3cur, s3depth:state.s3depth, vfil:JSON.parse(JSON.stringify(state.vfil || [])), agg:Object.assign({}, state.agg || {})}; }
+function withSpec(spec, fn){ const save = specOf(); const pv = state.preview; Object.assign(state, {vfil: [], agg: {}}, JSON.parse(JSON.stringify(spec))); state.preview = 'live';   // a tile saved before value filters reads as having none, not Build's
   if (state.dashFocus) state.keyset = [...(state.keyset||[]), {op:'AND', attr:state.dashFocus.attr, value:state.dashFocus.value}]; try { return fn(); } finally { Object.assign(state, save); state.preview = pv; } }
 function tileTitle(spec){ const v = spec.vals.map(x => FB[x].caption || FB[x].name).join(', '), d = spec.rows.map(x => FB[x].caption || FB[x].name).join(' and '); return d ? `${v} by ${d}` : v; }
 function pin(title){
@@ -2546,28 +2573,44 @@ function barsWord(t){
   const ratio = t.vals.filter(m => MEAS[m] && (MEAS[m].ratio || /non-additive|do not add/i.test((FB[m] || {}).additivity || '')));
   return ratio.length ? `grouped bars, side by side: ${ratio.map(m => FB[m].name).join(' and ')} ${ratio.length > 1 ? 'are ratios' : 'is a ratio'}, and a ratio's parts don't add up to the whole` : 'stacked bars';
 }
+// everyday ways of asking, read as what they mean (Will, 12-06: prompts regular people would type and roughly understand)
+// [what people say, the scripted dashboard it means, what it means when they also name a breakdown]
+const PLAIN_ASKS = [
+  [/where (does|did|do) (all )?(the |our |my )?money go/i, 'cost overview', 'paid'],
+  [/who (costs|cost|spends|spent) the most|most expensive (people|members|patients)|(biggest|top) spenders/i, 'high-cost members cost', 'top 10 paid'],
+  [/can i trust (these|the|this|our) (numbers|data)|(trust|check) (these|the) numbers/i, 'data quality holds reconcile', 'held claims'],
+  [/mix(es)? money and care|money and care together/i, 'cost and care network across both layers'],
+  [/which (doctors|providers) share (the most )?patients|(doctors|providers) who share patients/i, 'doctors linked by shared patients'],
+  [/what happens after (an |a )?(er|emergency room|emergency) visit/i, 'after an ER visit, who they saw next as a network'],
+];
+// words beyond the scripted dashboards' own (they are all by insurer, and take an insurer filter): a breakdown, a time, a top N, or words we don't know
+const asksMore = W => W.dims.some(d => d !== 'payer') || W.time.length || W.unmatched.length || (W.top && W.top.n);
+const plainAsk = ask => PLAIN_ASKS.reduce((a, [re, to, word]) => !re.test(a) ? a : a.replace(re, word && asksMore(agentWords(a.replace(re, ' '))) ? word : to), String(ask || ''));
 function agentPlan(ask){
+  ask = plainAsk(ask);
   { const R = window.PLANROUTES && PLANROUTES.route(ask); if (R) return R; }   // plan/routes.js: crosstab, map, KPI, heat, box, hist, hybrids; otherwise fall through
   const q = ask.toLowerCase(), plan = {title:'', tiles:[]};
   const W = agentWords(ask);
   const showcase = (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) || (/sankey|flow/.test(q) && /time|year|month|over/.test(q));
-  if (!showcase && (W.dims.length || W.time.length || W.unmatched.length || (W.top && W.top.n) || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
+  // the scripted dashboards (an everyday ask read as one of them, or the palette's) are built whole, not word by word
+  const SCRIPTED = /\b(data quality( holds reconcile)?|high-cost members( cost)?|cost overview)\b/g, scripted = SCRIPTED.test(q) && !asksMore(agentWords(q.replace(SCRIPTED, ' ')));
+  if (!showcase && !scripted && (W.dims.length || W.time.length || W.unmatched.length || (W.top && W.top.n) || W.meas.some(m => !['paid','pmpm','claim_events','mm_any','held_chains'].includes(m)))) return agentWordPlan(ask, W);
   if (/network|both layers|two layers/.test(q) && !/sankey/.test(q)) return {title:'cost and care network, across two semantic layers', tiles:[
-    {title:'PMPM by payer (Finance layer)', rows:['payer','month'], vals:['pmpm'], viz:'bars', why:'Finance layer: settled paid over member months.'},
-    {title:'Claims by specialty and provider (Care layer)', rows:['specialty','provider'], vals:['claim_events'], viz:'tree', why:'Care layer: where the work lands, as a tree from the declared hierarchy.'},
-    {title:'Claims per 1,000 by payer (combines both)', rows:['payer'], vals:['per_1000','claim_events','mm_any'], viz:'table', why:'Claims come from the Care layer and member months from the Finance layer, so this tile is striped: it combines both. Payer only has a ring: both layers share it.'},
-    {title:'Claims from payer to status (Care layer)', rows:['payer','claim_status'], vals:['claim_events'], viz:'sankey', why:'Care layer: where volume ends up.'}]};
+    {title:'Cost per member per month (PMPM) by insurer (money layer)', rows:['payer','month'], vals:['pmpm'], viz:'bars', why:'Finance layer: settled paid over member months.'},
+    {title:'Claims by specialty and doctor (care layer)', rows:['specialty','provider'], vals:['claim_events'], viz:'tree', why:'Care layer: where the work lands, as a tree from the declared hierarchy.'},
+    {title:'Claims per 1,000 people, by insurer (mixes both)', rows:['payer'], vals:['per_1000','claim_events','mm_any'], viz:'table', why:'Claims come from the Care layer and member months from the Finance layer, so this tile is striped: it combines both. Payer only has a ring: both layers share it.'},
+    {title:'Where each insurer\'s claims end up (care layer)', rows:['payer','claim_status'], vals:['claim_events'], viz:'sankey', why:'Care layer: where volume ends up.'}]};
   if (/sankey|flow/.test(q) && /time|year|month|over/.test(q)) return {title:'cost by category, flowing through time', tiles:[{special:'s3d', title:'Cost by category over time', rows:['payer','bill_kind','specialty'], vals:['paid'], viz:'sankey', why:'A three-step flow: payer, then category of service, then specialty.'}]};
   const payerF = W.filters.includes('f_hw') ? 'HW' : null;
   const T = (title, rows, vals, viz, why, extra={}) => plan.tiles.push({title, rows, vals, viz, why, ...extra});
   const wantCost = /cost|pmpm|spend|paid|money|\$/.test(q), wantUtil = /util|claim|visit|volume/.test(q), wantMem = /\bmember|\benrol|population|\bage\b/.test(q), wantQ = /quality|hold|trust|reconcil/.test(q), wantHigh = /high[- ]cost|top|expensive|risk/.test(q) || !!W.top;
   const any = wantCost || wantUtil || wantMem || wantQ || wantHigh;
   plan.title = (payerF ? SRC_NAME[payerF] + ': ' : '') + (any ? [wantCost&&'cost', wantUtil&&'utilization', wantMem&&'membership', wantQ&&'data quality', wantHigh&&'high-cost members'].filter(Boolean).join(', ') : 'cost and utilization overview');
-  if (wantCost || !any){ T('PMPM trend by payer', ['month','payer'], ['pmpm'], 'bars', 'PMPM is the approved headline cost measure.'); T('Paid and member months by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Show the numerator and denominator beside the ratio.'); }
-  if (wantUtil || !any){ T('Claims from payer to status', ['payer','claim_status'], ['claim_events'], 'sankey', 'A flow shows where volume ends up, paid or not.'); }
-  if (wantMem || !any){ T('Cost by age band', ['age_band'], ['pmpm','mm_any'], 'table', 'Age band carries cost heat, so the costly bands stand out.'); }
-  if (wantHigh){ T('High-cost members by payer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Key set on the tall side: cost band = top 10%.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); T('Where high-cost members get care', ['specialty','provider'], ['paid'], 'tree', 'Same key set, as a tree from the declared hierarchy.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); }
-  if (wantQ){ T('What settlement changed', ['payer'], ['raw_paid','paid'], 'table', 'Raw rows against settled positions, for reconciliation.'); T('Held chains by payer', ['payer'], ['held_chains','held_amount'], 'table', 'Held is a real answer; show it.'); }
+  if (wantCost || !any){ T('Cost per member per month (PMPM), by insurer', ['month','payer'], ['pmpm'], 'bars', 'PMPM is the approved headline cost measure.'); T('Money paid and members covered, by insurer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Show the numerator and denominator beside the ratio.'); }
+  if (wantUtil || !any){ T('Where each insurer\'s claims end up (paid, held, denied)', ['payer','claim_status'], ['claim_events'], 'sankey', 'A flow shows where volume ends up, paid or not.'); }
+  if (wantMem || !any){ T('Cost by age group', ['age_band'], ['pmpm','mm_any'], 'table', 'Age band carries cost heat, so the costly bands stand out.'); }
+  if (wantHigh){ T('The costliest 10% of people, by insurer', ['payer'], ['paid','mm_any','pmpm'], 'table', 'Key set on the tall side: cost band = top 10%.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); T('Where high-cost members get care', ['specialty','provider'], ['paid'], 'tree', 'Same key set, as a tree from the declared hierarchy.', {keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}]}); }
+  if (wantQ){ T('What the final payments changed', ['payer'], ['raw_paid','paid'], 'table', 'Raw rows against settled positions, for reconciliation.'); T('Claims on hold, by insurer', ['payer'], ['held_chains','held_amount'], 'table', 'Held is a real answer; show it.'); }
   if (W.filters.length) plan.tiles.forEach(t => t.filtersExtra = W.filters.slice());
   plan.preface = W.payers.map(p => `“${p.phrase}” is a payer, ${SRC_NAME[p.code]}, but the dictionary has no predefined filter that keeps only it, so every tile shows every payer. Add a Payer slicer on the dashboard to keep only it.`);
   if (/provider/.test(q)) plan.refusals = ['PMPM by provider was not built: member months have no provider, and attribution is stage C.'];
@@ -2697,10 +2740,10 @@ const PRESETS = [
 ];
 function commands(){
   const out = [];
-  out.push({k:'Ask AI', t:'Build a dashboard across two semantic layers (Finance and Care)', run:() => runAgent('cost and care network across both layers')});
-  out.push({k:'Ask AI', t:'Build a cost and utilization dashboard, step by step', run:() => runAgent('cost and utilization overview')});
-  out.push({k:'Ask AI', t:'Build a high-cost member dashboard for Medicare Advantage', run:() => runAgent('high-cost members medicare advantage cost')});
-  out.push({k:'Ask AI', t:'Build a data quality dashboard', run:() => runAgent('data quality holds reconcile')});
+  out.push({k:'Ask AI', t:'Build a dashboard that mixes money and care (two layers of data)', run:() => runAgent('cost and care network across both layers')});
+  out.push({k:'Ask AI', t:'Build a where-does-the-money-go dashboard, step by step', run:() => runAgent('cost and utilization overview')});
+  out.push({k:'Ask AI', t:'Build a dashboard of the people who cost the most (Medicare Advantage)', run:() => runAgent('high-cost members medicare advantage cost')});
+  out.push({k:'Ask AI', t:'Build a can-I-trust-these-numbers dashboard', run:() => runAgent('data quality holds reconcile')});
   out.push({k:'Preset', t:'High-cost members with coverage overlap (key set)', run:() => { Object.assign(state, {rows:['payer'], vals:['paid','mm_any','pmpm'], filters:[], viz:'table', keyset:[{op:'AND', attr:'cost_band', value:'top 10%'}, {op:'OR', attr:'dual', value:'multiple payers'}]}); switchTab('build'); }});
   out.push({k:'Go', t:'Open Dashboard', run:() => switchTab('dash')});
   PRESETS.forEach(p => out.push({k:'Preset', t:p.n, run:() => { Object.assign(state, {rows:p.rows.slice(), vals:p.vals.slice(), filters:p.filters.slice(), viz:p.viz, compare:p.compare||'', preview:'live'}); if (p.cutoff){ state.cutoff = p.cutoff; $('#cutoff').value = p.cutoff; } $('#compare').value = state.compare; switchTab('build'); }}));
@@ -2823,7 +2866,10 @@ function renderWiki(){
   const ent = ENT[f.entity] || {};
   const lin = RELS.filter(r => r.to===f.entity && ['derivation','intake','identity'].includes(r.kind));
   const status = f.status!=='built' ? `<span class="pill rj">${({deprecated:'retired', not_built:'designed, not built', exploration:'exploration only'})[f.status]}</span>` : '';
-  $('#wiki').innerHTML = `<div class="wiki">
+  // wide tabs hide the field list, so the page carries its own way to another field: every project piece, by role
+  const pickable = FIELDS.filter(g => g.id === f.id || !window.PICKER || PICKER.inSet(g.id));
+  const wpick = `<label class="wikipick">Field page for <select id="wikipick" aria-label="Show the field page for">${['measure','dimension','attribute','filter'].map(r => { const g = pickable.filter(x => x.role === r); return g.length ? `<optgroup label="${({measure:'Measures',dimension:'Dimensions',attribute:'Attributes',filter:'Filters'})[r]}">${g.map(x => `<option value="${x.id}"${x.id===f.id?' selected':''}>${esc(x.caption || x.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>`;
+  $('#wiki').innerHTML = `<div class="wiki">${wpick}
     <div class="small">Field page · generated from the dictionary, never typed</div>
     ${f.description ? `<div class="ctx demo" style="margin-top:6px">${esc(f.description)}<span class="cf">Advanced description · display override, proposed</span></div>` : ''}
     <h2><span class="role r-${f.role}">${ROLE_CH[f.role]}</span>${esc(f.name)}</h2>
@@ -2884,13 +2930,17 @@ function usedEntities(){ const s = new Set(); [...state.rows, ...state.vals, ...
 // a box's second line (grain · form) is cut to the 150 px box with an ellipsis; the whole line is in the box's tooltip
 function fitGrain(E){ const t = E.grain + (E.form ? ' · ' + E.form.replace('_',' ') : ''); return t.length > 25 ? t.slice(0,24).trimEnd() + '…' : t; }
 function renderGraph(){
-  const W = 1120, H = 570, used = $('#onlyused').checked ? usedEntities() : null;
+  const W = 1100, H = 570, used = $('#onlyused').checked ? usedEntities() : null;
   let s = `<svg class="graph${used?' dim':''}" viewBox="0 0 ${W} ${H}" id="gsvg"><defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#f2f2f2"/></pattern></defs>`;
   // lanes
   // lanes: each payer's name sits at the foot of its lane, below its boxes, so no box covers it
   [['BB',30,150],['HW',185,132],['EC',340,150]].forEach(([p,y,h]) => s += `<rect x="12" y="${y}" width="190" height="${h}" rx="12" fill="${({BB:'#e3eff8',HW:'#e0f4ee',EC:'#fbf0db'})[p]}"/><text x="22" y="${y+h-9}" font-size="11" font-weight="700" fill="${SRC_COL[p]}">${SRC_NAME[p]}</text>`);
   s += `<text x="470" y="20" font-size="11" fill="#999" text-anchor="middle">STORE (through the gate)</text><text x="930" y="20" font-size="11" fill="#999" text-anchor="middle">CONFORMED DIMENSIONS</text>`;
   const relMax = Math.max(1, ...RELS.map(r => relStats(r)?.rows || 0)), placed = Object.values(GPOS).map(([x,y]) => [x, y, 75, 20]);
+  // every line, sampled, so a join's small chart lands where the fewest other lines cross it
+  const curve = r => { const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return null; const x1 = a[0]+75, x2 = b[0]-75, [sx, ex] = x1 < x2 ? [x1, x2] : [a[0]-75, b[0]+75];
+    return t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, a[1] + (b[1]-a[1])*(3*t*t*u + t*t*t)]; }; };
+  const samples = RELS.map(r => { const c = curve(r); return c ? Array.from({length: 41}, (_, i) => c(i/40)) : []; });
   RELS.forEach(r => {
     const a = GPOS[r.from], b = GPOS[r.to]; if (!a || !b) return;
     const hi = !used || (used.has(r.from) && used.has(r.to));
@@ -2904,7 +2954,9 @@ function renderGraph(){
     if (st){ // put the glyph on its own line, at the first spot along it that is clear of boxes and of other glyphs
       const at = t => { const u = 1-t; return [u*u*u*sx + 3*u*t*(u+t)*(sx+ex)/2 + t*t*t*ex, y1 + (y2-y1)*(3*t*t*u + t*t*t)]; };
       const clear = ([x,y]) => !placed.some(([px,py,pw,ph]) => Math.abs(px-x) < pw+31 && Math.abs(py-y) < ph+11);
-      const [gx, gy] = [.5,.4,.6,.3,.7,.22,.78,.15,.85].map(at).find(clear) || at(.5), bm = Math.max(...st.bins);
+      const ri = RELS.indexOf(r), crossings = ([x,y]) => samples.reduce((n, pts, j) => n + (j === ri ? 0 : pts.filter(([qx,qy]) => Math.abs(qx-x) < 33 && Math.abs(qy-y) < 12).length), 0);
+      const spots = [.5,.4,.6,.3,.7,.22,.78,.15,.85,.35,.65,.45,.55].map(at).filter(clear);
+      const [gx, gy] = spots.length ? spots.reduce((b, p) => crossings(p) < crossings(b) ? p : b) : at(.5), bm = Math.max(...st.bins);
       placed.push([gx, gy, 29, 9]);
       s += `<g class="relg" transform="translate(${(gx-29).toFixed(1)},${(gy-9).toFixed(1)})"><title>${esc(`${ENT[r.from]?.name} → ${ENT[r.to]?.name}${r.role?' ('+r.role+')':''}${measured}${st.keys>=10?'\nBars: how many keys fan out to few rows (left) or many (right).':''}`)}</title><rect class="bg" width="58" height="18" rx="5"/>${st.keys<10 ? '' : st.bins.map((n,i) => n ? `<rect x="${4+i*3.2}" y="${(15-Math.max(1.5,11*n/bm)).toFixed(1)}" width="2.4" height="${Math.max(1.5,11*n/bm).toFixed(1)}" fill="${col}"/>` : '').join('')}<text x="${st.keys<10?8:33}" y="12.5">${st.keys<10?'~'+st.med+'/key':'~'+st.med}</text>${st.missing ? `<circle cx="53" cy="5" r="2.5" fill="var(--held)"/>` : ''}</g>`; }
     if (r.cardinality==='1:N'){ const d = ex > sx ? -1 : 1; s += `<path d="M${ex+d*10},${y2-5} L${ex},${y2} L${ex+d*10},${y2+5}" stroke="${col}" fill="none" stroke-width="1.3"/><path d="M${sx-d*7},${y1-5} L${sx-d*7},${y1+5}" stroke="${col}" stroke-width="1.5"/>`; }
@@ -3513,6 +3565,7 @@ function init(){
   document.addEventListener('input', e => { if (!e.target.matches('[data-s3depth]')) return; const el = e.target.closest('.s3d'); el.dataset.depth = e.target.value; if (el.closest('#vizbox')) state.s3depth = +e.target.value; s3dLayout(el); });
   // drawer
   $('#drawerbtn').onclick = () => openDrawer(!state.drawer);
+  $('#wiki').addEventListener('change', e => { if (e.target.id === 'wikipick'){ state.sel = e.target.value; renderWiki(); const n = $('#wikipick'); n && n.focus(); } });
   $('#drawerx').onclick = () => openDrawer(false);
   // tooltips
   tree.addEventListener('mouseover', e => { const o = e.target.closest('.obj'); if (!o || o.dataset.id===TIP.id && $('#tip').classList.contains('on')) return; clearTimeout(TIP.t); TIP.t = setTimeout(() => showTip(o), state.tab==='dash' ? 1200 : 280); });
@@ -3555,6 +3608,10 @@ function init(){
   $('#pin').onclick = () => pin();
   $('#askbtn').onclick = () => runAgent($('#askq').value);
   $('#askq').addEventListener('keydown', e => { if (e.key==='Enter') runAgent($('#askq').value); });
+  // the ask box keeps its hint whole: the longest wording that fits the box's width (the drawer or a narrow window shrinks it)
+  { const q = $('#askq'), H = [q.placeholder, 'Ask for a dashboard, e.g. "who costs the most?"', 'Ask the AI for a dashboard…', 'Ask the AI…'], cv = document.createElement('canvas').getContext('2d');
+    const fit = () => { const w = q.clientWidth - 24; if (w <= 0) return; const cs = getComputedStyle(q); cv.font = `${cs.fontSize} ${cs.fontFamily}`; q.placeholder = H.find(h => cv.measureText(h).width <= w) || H[H.length - 1]; };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(q); fit(); }
   $('#dashfocus').addEventListener('click', e => { if (e.target.closest('[data-cfclear]')){ state.dashFocus = null; renderDash(); } });
   $('#tiles').addEventListener('click', e => { const rp = e.target.closest('[data-treplay]');
     if (rp){ const t = state.dash[+rp.dataset.treplay]; runAgent('replay', {title:'Replay: ' + t.title, steps:t.steps}); return; }
@@ -3614,7 +3671,7 @@ function init(){
   $$('#pmode button').forEach(b => b.onclick = () => { state.preview = b.dataset.p; $$('#pmode button').forEach(x=>x.classList.toggle('on', x===b)); $('#effort').disabled = state.preview==='live'; effLbl(); renderBuild(); });
   $('#effort').oninput = e => { state.effort = +e.target.value; effLbl(); renderBuild(); };
   effLbl();
-  $('#clear').onclick = () => { state.rows = []; state.vals = []; state.filters = []; renderAll(); };
+  $('#clear').onclick = () => { state.rows = []; state.vals = []; state.filters = []; state.vfil = []; renderAll(); };
   $('#wiki').addEventListener('click', e => {
     const g = e.target.closest('[data-goto]'); if (g){ state.sel = g.dataset.goto; renderTree(); renderWiki(); return; }
     const s = e.target.closest('[data-studio]'); if (s){ const f = FB[s.dataset.studio]; $('#fname').value = f.name + ' (copy)'; $('#fmean').value = f.meaning; $('#expr').value = f.formula; switchTab('studio'); return; }
@@ -3732,7 +3789,10 @@ function fitSvgLabels(root){
 <script>/*SNAPJS*/</script>
 <script>/*DASHJS*/</script>
 <script>/*FLOWJS*/</script>
+<script>/*LAYERSJS*/</script>
 <script>/*PICKERJS*/</script>
+<script>/*DOCKJS*/</script>
+<script>/*ADAPTJS*/</script>
 <script>/*HYBJS*/</script>
 <script>/*ROUTESJS*/</script>
 <script>/*FEELJS*/</script>

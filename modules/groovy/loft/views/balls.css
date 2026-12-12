@@ -1,0 +1,25 @@
+/* Groovy, balls: the look picker, the canvas the balls are drawn on, and the legend */
+.bl-body{display:flex;flex-direction:column;min-height:0;height:100%;padding:8px 12px;gap:6px;box-sizing:border-box}
+.bl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.bl-looks{display:flex;flex-wrap:wrap;gap:4px}
+.lf-panel .bl-looks button{border-radius:999px;padding:3px 12px;min-height:28px;transition:transform .12s ease,background .12s ease}
+.lf-panel .bl-looks button:hover{transform:translateY(-1px)}
+.lf-panel .bl-looks button:active{transform:scale(.96)}
+.lf-panel .bl-looks button[aria-checked=true]{background:var(--f-ink,#1c1c21);color:var(--f-panel,#fff);border-color:var(--f-ink,#1c1c21);font-weight:600}
+.bl-about{margin:0;flex:1 1 260px;min-width:0}
+.bl-stage{position:relative;flex:1;min-height:150px;border:1px solid var(--f-line,#e4e2dc);border-radius:var(--f-rs,7px);background:var(--f-panel,#fff);overflow:hidden}
+.bl-cv{display:block;touch-action:pan-y;outline-offset:-3px}
+.bl-cv[hidden]{display:none}
+.bl-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;margin:0;padding:16px}
+.bl-empty[hidden]{display:none}
+.bl-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:24px}
+.bl-legend[hidden]{display:none}
+.lf-panel .bl-key{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:1px 9px;font-size:12px}
+.bl-key i{width:9px;height:9px;border-radius:50%;flex:none}
+.bl-how{color:var(--f-muted,#6b6b74);font-size:12px;margin-left:4px}
+body.feel-calm .bl-looks button{transition:none}
+@media (prefers-reduced-motion:reduce){.bl-looks button{transition:none}}
+@media (max-width:700px){.bl-stage{min-height:220px}.bl-body{height:auto}}
+.lf-panel .bl-grow{border-radius:999px;padding:3px 12px;min-height:28px}
+.bl-big .bl-stage{min-height:430px}
+.bl-big{height:auto}

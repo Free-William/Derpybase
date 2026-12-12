@@ -1,0 +1,17 @@
+key,value
+id,bi-plugin
+version,0.1.0
+kind,adapter
+title,DERPYBase charts inside Tableau and Power BI
+for,"Run DERPYBase dashboards inside a Tableau viz extension or a Power BI custom visual, on the host's own data and security"
+needs,tableau power-bi node
+python,
+depends,bi-blend
+core_contract,merge-5
+licence,Apache-2.0
+panel,
+command,python modules/bi-plugin/build.py tableau
+tests,node modules/bi-plugin/test_plugin.js
+status_design,proposed
+status_source,reviewed by fresh-context Claude checkers
+status_run,its node suites pass in a cloud container; opened in Tableau and Power BI Desktop on BEAST (team-reported); bi-blend is used only by fixtures/make_fixture.py

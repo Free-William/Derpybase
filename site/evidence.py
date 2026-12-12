@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UX = os.path.join(ROOT, "semantic-layer", "ux")
@@ -40,6 +41,11 @@ SUITES = [
     ("checks", UX, ["node", "hybtab/test_tab.js"]),
     ("checks", UX, ["node", "plan/test_routes.js"]),
     ("checks", UX, ["node", "picker/test_picker.js"]),
+    ("checks", UX, ["node", "dock/test_dock.js"]),
+    ("checks", UX, ["node", "adapt/test_adapt.js"]),
+    ("checks", UX, ["node", "adapt/test_canvas.js"]),
+    ("checks", UX, ["node", "adapt/test_tabs.js"]),
+    ("checks", UX, ["node", "adapt/test_source.js"]),
     ("mutations", UX, ["node", "viz/mutations.js"]),
     ("mutations", UX, ["node", "snap/mutations.js"]),
     ("mutations", UX, ["node", "snap/mutations_links.js"]),
@@ -54,6 +60,10 @@ SUITES = [
     ("mutations", UX, ["node", "flow/mutations_mobile.js"]),
     ("mutations", UX, ["node", "plan/mutations.js"]),
     ("mutations", UX, ["node", "picker/mutations.js"]),
+    ("mutations", UX, ["node", "dock/mutations.js"]),
+    ("mutations", UX, ["node", "adapt/mutations.js"]),
+    ("mutations", UX, ["node", "adapt/mutations_canvas.js"]),
+    ("mutations", UX, ["node", "adapt/mutations_source.js"]),
     ("tests", os.path.join(ROOT, "kernel"), [sys.executable, "-m", "unittest", "test_derpybase_mini", "test_semantic_layer",
                                              "test_bi_roundtrip", "test_bi_flex"]),
     ("tests", UX, [sys.executable, "-m", "unittest", "test_pipeline_bridge", "test_architecture_bridge", "test_tall_table_bridge", "test_studio_feel"]),
@@ -86,7 +96,7 @@ def count(kind, out):
         sk = re.search(r"skipped=(\d+)", out)
         ran = int(m.group(1)) - (int(sk.group(1)) if sk else 0)   # a skipped test is not a passed one
         return ran, ran
-    m = re.search(r"(\d+)\s*/\s*(\d+)", last_line(out)) or re.search(r"(\d+) checks?, (\d+) failed", last_line(out))
+    m = re.search(r"(\d+)\s*(?:/|of)\s*(\d+)", last_line(out)) or re.search(r"(\d+) checks?, (\d+) failed", last_line(out))
     if not m:
         return None
     a, b = int(m.group(1)), int(m.group(2))
@@ -99,9 +109,22 @@ def main():
     if dirty:   # the figures are stamped with HEAD, so they must describe HEAD
         sys.exit("stopped: semantic-layer/ or kernel/ has uncommitted changes; commit or revert them first\n" + dirty)
     runs, tot = [], {"checks": [0, 0], "mutations": [0, 0], "tests": [0, 0]}
-    for kind, cwd, cmd in SUITES:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3600)
-        out = p.stdout + "\n" + p.stderr
+    # --resume keeps each finished suite's output in a folder named for this commit, so a run that was cut off
+    # (a cloud session stops a long run after two hours) picks up at the first suite it has no result for.
+    # Every figure still comes from a run on this exact commit.
+    keep = os.path.join(tempfile.gettempdir(), "derpy-evidence-" + commit) if "--resume" in sys.argv else None
+    if keep:
+        os.makedirs(keep, exist_ok=True)
+    for i, (kind, cwd, cmd) in enumerate(SUITES):
+        kept = keep and os.path.join(keep, f"{i:02d}.json")
+        if kept and os.path.exists(kept):
+            d = json.load(open(kept))
+            p, out = subprocess.CompletedProcess(cmd, d["exit"]), d["out"]
+        else:
+            p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3600)
+            out = p.stdout + "\n" + p.stderr
+            if kept and p.returncode == 0:
+                json.dump({"cmd": cmd, "exit": p.returncode, "out": out}, open(kept, "w"))
         c = count(kind, out)
         rel = os.path.relpath(cwd, ROOT)
         print(f"{rel}$ {' '.join(cmd[1:] if cmd[0] == sys.executable else cmd)} -> {last_line(out)!r} exit {p.returncode}")

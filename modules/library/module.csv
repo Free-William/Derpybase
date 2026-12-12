@@ -1,0 +1,19 @@
+key,value
+id,library
+version,0.1.0
+kind,adapter
+title,Dataset library
+for,"Outside datasets as rows: where each lives, its licence, credit, recipe, checksum and the kinds of keys it carries, never the data itself. An AI can find a new one and propose it through gates; picking one links it to what you have (a species list to a taxonomy) and offers the views that fit (trees)"
+needs,"the network, to fetch each dataset from where it lives (raw.githubusercontent.com, files.pythonhosted.org)"
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,page.html|Dataset library|preview
+panel,world.html|When each country crossed the line|preview
+command,python3 modules/library/library.py build
+tests,python3 modules/library/test_library.py && python3 modules/library/mutate.py && node modules/library/test_page.js && node modules/library/test_world.js
+status_design,proposed
+status_source,first pass
+status_run,"55 tests, 37 of 37 mutations caught, 50 + 33 browser checks in a cloud container"
+audience,user

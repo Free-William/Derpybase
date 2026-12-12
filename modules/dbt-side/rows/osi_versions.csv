@@ -1,0 +1,7 @@
+from_version,to_version,from_path,to_path,rule,why
+0.1.1,0.3.0.dev0,version,version,set,dbt Core 1.12 writes target/osi_document.json in OSI 0.1.1; Apache Ossie main is 0.3.0.dev0
+0.1.1,0.3.0.dev0,semantic_model[].name,name,one_model,0.1.1 holds a list of semantic models; 0.3 is one model per document (more than one is refused)
+0.1.1,0.3.0.dev0,semantic_model[].datasets,datasets,copy,Datasets keep their name/source/primary_key/description/fields
+0.1.1,0.3.0.dev0,semantic_model[].metrics,metrics,copy,Model-level metrics stay model-level
+0.1.1,0.3.0.dev0,*.expression.dialects[dialect=ANSI_SQL].expression,*.expression.sql,ansi_to_sql,"0.3 has one portable sql string; other dialects go to expression.nonportable_dialects"
+0.1.1,0.3.0.dev0,dialects,,drop,The document-level dialect list has no 0.3 home; each expression keeps its own

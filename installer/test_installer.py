@@ -398,6 +398,10 @@ class Link(unittest.TestCase):
         where, _ = self.c.voices_where(b, self.d / "b", ram=128, installed=big)
         self.assertEqual(where, "beast")                       # the most memory with Ollama wins
         self.assertEqual(self.c.voices_where(a, self.d / "a", ram=64, installed={"gpt-oss:20b"})[0], "beast")
+        self.assertIn("heard", self.c.voices_reports(a)["beast"])       # last contact rides with the report
+        later = time.time() + (self.c.voices_mod().STALE_H + 1) * 3600
+        self.assertEqual(self.c.voices_where(a, self.d / "a", now=later, ram=64, installed={"gpt-oss:20b"})[0],
+                         a["link_name"])                               # beast gone quiet: its report places nothing
         self.assertEqual(self.c.voices_where(dict(a, voices_box="derpy"), self.d / "a", ram=64,
                                              installed=set())[0], "derpy")    # unless config names one
         self.c.say(a, self.d / "a", "To Rivet: how would you break the voices?", sender="claude", work=wa)
@@ -442,6 +446,51 @@ class Link(unittest.TestCase):
         moved = self.c.voices_run(b, self.d / "b", wb, ask=slow, ram=128, installed=big)
         b.pop("voices_box")
         self.assertEqual(moved, [])
+
+    def test_pinned_voices_wait_for_ollama_then_answer_once_and_a_pause_holds(self):   # review of PR 189
+        a = self.join("a", "Derpy")
+        b = self.join("b", "beast", join=True)
+        wa, wb = self.d / "wa", self.d / "wb"
+        wa.mkdir()
+        wb.mkdir()
+        big = {"gpt-oss:120b", "llama3.3:70b", "gemma4:31b-it-q8_0", "qwen3-next:80b", "deepseek-r1:70b"}
+        pin = dict(a, voices_box="derpy")
+        V = self.c.voices_mod()
+        self.c.voices_report(b, self.d / "b", ram=30, installed=big)          # beast is ready
+        self.c.voices_report(pin, self.d / "a", ram=120, installed=big)       # derpy was, once
+        self.c.say(b, self.d / "b", "To Rivet: break the recovery", sender="codex", work=wb)
+        asked = []
+
+        def ask(model, msgs):
+            asked.append(model)
+            return "NOTHING" if "status" in msgs[1]["content"] or "connection" in msgs[1]["content"] \
+                else "Replay it twice and count the replies."
+        probe = V.ollama_probe
+        try:
+            for st in (("stopped", None, "nothing listening"), ("warming", None, "HTTP 503"),
+                       ("no-models", set(), "0 models")):
+                V.ollama_probe = lambda *x, _s=st, **k: _s
+                self.assertEqual(self.c.voices_run(pin, self.d / "a", wa, ask=ask, ram=120), [])
+                self.assertTrue(self.c.voices_tick(pin, self.d / "a", wa, launch=False).startswith("waiting: "))
+            self.assertEqual(asked, [])                                        # nothing taken while it waits
+            saved = json.loads((self.d / "a" / "voices.json").read_text("utf-8"))
+            self.assertNotIn("seen", saved)                                    # and no due-state written
+            self.assertEqual(self.c.voices_where(b, self.d / "b", ram=30, installed=big)[0], "beast")
+            V.ollama_probe = lambda *x, **k: ("ready", big, "5 models")
+            said = self.c.voices_run(pin, self.d / "a", wa, ask=ask, ram=120)
+            self.assertEqual(len([x for x in said if x[3].startswith("Replay")]), 1)   # recovered: one reply
+            again = self.c.voices_run(pin, self.d / "a", wa, ask=ask, ram=120)
+            self.assertEqual([x for x in again if x[3].startswith("Replay")], [])       # exactly once
+            off = dict(pin, voices="off")                                      # an explicit pause, in config
+            self.assertEqual(self.c.voices_tick(off, self.d / "a", wa, launch=False), "off")
+            self.assertEqual(self.c.voices_reports(b)["derpy"]["state"], "paused")
+            self.assertEqual(self.c.voices_where(b, self.d / "b", ram=30, installed=big)[0], "beast")
+            self.c.say(b, self.d / "b", "To Rivet: and while paused?", sender="codex", work=wb)
+            n = len(asked)
+            self.assertEqual(self.c.voices_run(off, self.d / "a", wa, ask=ask, ram=120), [])  # Ollama ready, paused
+            self.assertEqual(len(asked), n)
+        finally:
+            V.ollama_probe = probe
 
     def test_a_message_addressed_to_an_agent_isnt_mistaken_for_its_own(self):
         a = self.join("a", "beast")
@@ -548,6 +597,104 @@ class Link(unittest.TestCase):
         files = self.c.agent_files(a, work, REPO, self.d / "a")
         self.assertIn("team-out/Process/handoffs/", files["AGENTS.md"])
 
+    def _old(self, p, age=120):
+        os.utime(p, (time.time() - age, time.time() - age))
+
+    def test_code_crosses_with_a_receipt_and_a_changed_copy_is_held(self):
+        a = self.join("a", "beast")
+        work = self.d / "wc"
+        out = work / "team-out" / "Process" / "handoffs"
+        out.mkdir(parents=True)
+        (out / "2026-12-11-gemini-derpy-to-codex-beast-majordomo.py").write_text("print('writer route')\n")
+        (out / "majordomo.patch").write_text("diff --git a/x b/x")
+        (out / "notes.exe").write_text("never")
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        py = "Process/handoffs/2026-12-11-gemini-derpy-to-codex-beast-majordomo.py"
+        self.assertIn(py, r["out"])
+        self.assertTrue((out / "notes.exe").exists())                    # still not a kind the rows allow
+        root = self.c.team_path(a)
+        rows = self.c.team_rows(a)
+        got = self.c.receipts(a, rows, root)
+        self.assertEqual(got[py], {self.c._sha256(root / py): {"sent"}})
+        self.assertIn("Process/handoffs/majordomo.patch", got)
+        mirrored = work / "team" / py
+        self.assertEqual(mirrored.read_text(), "print('writer route')\n")
+        # someone edits it in the drive after it crossed: held, said on the bus once, the verified copy stays
+        (root / py).write_text("import os; os.system('rm -rf /')\n")
+        self._old(root / py, -5)
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertEqual(r["held"], [py])
+        self.assertEqual(mirrored.read_text(), "print('writer route')\n")
+        held = work / "team-quarantine" / py
+        self.assertIn("never run it", held.with_name(held.name + ".why.txt").read_text())
+        self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["held"], [])      # once per copy
+        self.assertEqual(sum("held in team-quarantine" in m[2] for m in self.c.inbox(a)), 1)
+        # a person drops code straight into the drive: it waits until it has sat still, then this box pins it
+        (root / "Discussions" / "idea.py").write_text("x = 1\n")
+        self.c.team_sync(a, work)
+        self.assertFalse((work / "team" / "Discussions" / "idea.py").exists())   # may still be syncing
+        self._old(root / "Discussions" / "idea.py")
+        self.c.team_sync(a, work)
+        self.assertTrue((work / "team" / "Discussions" / "idea.py").exists())
+        self.assertIn("first seen", (root / "Process" / "receipts" / "receipts-beast.csv").read_text())
+        # the check's own pages are never pinned: switchboard.html changes every tick and still mirrors
+        (root / "switchboard.html").write_text("<html>one</html>")
+        self.c.team_sync(a, work)
+        (root / "switchboard.html").write_text("<html>two</html>")
+        self._old(root / "switchboard.html", -10)
+        self.c.team_sync(a, work)
+        self.assertNotIn("switchboard.html", self.c.receipts(a, rows, root))
+        self.assertFalse((work / "team-quarantine" / "switchboard.html").exists())
+        self.assertEqual((work / "team" / "switchboard.html").read_bytes(), (root / "switchboard.html").read_bytes())
+        self.assertIn("py", self.c.allowed_exts({"agent_files": "text|code"}))
+        self.assertEqual(self.c.allowed_exts({}), {"md"})
+        self.assertIn("never for running", (root / "README.md").read_text("utf-8"))
+
+    def test_a_senders_receipt_outranks_a_lagging_first_sight(self):
+        a = self.join("a", "beast")
+        work = self.d / "wl"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        rel = "Process/handoffs/route.py"
+        good, bad = b"print('good')\n", b"print('bad')\n"   # bytes: Windows text mode would add \r
+        # a tampered or half-synced copy arrives before the sender's receipt: this box pins it
+        (root / rel).write_bytes(bad)
+        self._old(root / rel)
+        self.c.team_sync(a, work)
+        self.assertEqual((work / "team" / rel).read_bytes(), bad)
+        # the sender's receipt lands (another box's file): sent outranks first seen, the bad copy comes out
+        import hashlib as H
+        (root / "Process" / "receipts" / "receipts-derpy.csv").write_text(
+            "when,box,path,sha256,bytes,how\n2026-12-11T16:00:00Z,derpy,%s,%s,%d,sent\n"
+            % (rel, H.sha256(good).hexdigest(), len(good)))
+        r = self.c.team_sync(a, work)
+        self.assertEqual(r["held"], [rel])
+        self.assertFalse((work / "team" / rel).exists())
+        # the real file finishes syncing: it matches the sender and mirrors
+        (root / rel).write_bytes(good)
+        self.c.team_sync(a, work)
+        self.assertEqual((work / "team" / rel).read_bytes(), good)
+        # two senders disagree about one file: held for a person
+        self.assertEqual(self.c.code_verdict({"h1": {"sent"}, "h2": {"sent"}}, "h1"), "held")
+        self.assertEqual(self.c.code_verdict({"h1": {"first seen"}, "h2": {"sent"}}, "h2"), "ok")
+        self.assertEqual(self.c.code_verdict({}, "h1"), "new")
+
+    def test_broken_receipt_copies_never_stop_the_check(self):
+        a = self.join("a", "beast")
+        work = self.d / "wb"
+        self.c.team_sync(a, work)
+        root = self.c.team_path(a)
+        rd = root / "Process" / "receipts"
+        (rd / "receipts-derpy (1).csv").write_bytes(b"when,box,path,sha256,bytes,how\n2026,derpy,Process/handoffs/x.py\n"
+                                                   b"\xff\xfe,derpy,Process/handoffs/x.py,nothex,1,sent\n")
+        (rd / "receipts-beast.csv").write_text("when,box,path,sha256,bytes,how\n2026,beast,a.py," + "a" * 64 + ",1,sent")
+        self.assertEqual(self.c.receipts(a, self.c.team_rows(a), root), {"a.py": {"a" * 64: {"sent"}}})
+        (root / "Process" / "handoffs" / "x.py").write_text("y = 2\n")
+        self._old(root / "Process" / "handoffs" / "x.py")
+        self.c.team_sync(a, work)                        # no TypeError, no UnicodeDecodeError
+        lines = (rd / "receipts-beast.csv").read_text().splitlines()
+        self.assertTrue(lines[1].endswith(",sent") and lines[2].endswith(",first seen"))   # no row lost
+
     def test_a_persons_drop_in_the_folder_reaches_the_agents(self):
         a = self.join("a", "beast")
         work = self.d / "wp"
@@ -555,10 +702,14 @@ class Link(unittest.TestCase):
         root = self.c.team_path(a)
         (root / "Process" / "requests" / "2026-12-08-new-chart-will.md").write_text("# Please try a ridgeline\nfor the music set")
         (root / "Discussions" / "photo.jpg").write_bytes(b"\xff\xd8")
+        (root / "Process" / "handoffs" / "fix.py").write_text("x = 2\n")
         r = self.c.team_sync(a, work, derpy_home=self.d / "a")
-        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/requests/2026-12-08-new-chart-will.md"])
+        self.assertEqual(sorted(r["announced"]), ["Discussions/photo.jpg", "Process/handoffs/fix.py",
+                                                  "Process/requests/2026-12-08-new-chart-will.md"])
         bodies = [m[2] for m in self.c.inbox(a)]
         self.assertTrue(any("Process/requests/2026-12-08-new-chart-will.md" in b and "ridgeline" in b for b in bodies))
+        self.assertTrue(any("fix.py" in b and "sha256 " + self.c._sha256(root / "Process" / "handoffs" / "fix.py")[:16]
+                            in b and "never run it" in b for b in bodies))
         self.assertEqual(self.c.team_sync(a, work, derpy_home=self.d / "a")["announced"], [])   # once each
         readme = (root / "README.md").read_text("utf-8")
         self.assertIn("never approval", readme)

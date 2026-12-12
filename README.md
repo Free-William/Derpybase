@@ -1,7 +1,7 @@
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| **Home** | [Core](pages/core.md) | [Studio](pages/studio.md) | [AI improvement](pages/ai.md) | [Portable](pages/portable.md) | [Connect](pages/connect.md) | [Playground](pages/playground.md) | [Proof](pages/proof.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Home** | [Core](pages/core.md) | [Studio](pages/studio.md) | [AI improvement](pages/ai.md) | [Portable](pages/portable.md) | [Connect](pages/connect.md) | [Playground](pages/playground.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase
@@ -75,7 +75,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 | **[Connect](pages/connect.md)** | Data in and out, open standards, your database, and documents turned into rows. |
 | **[Playground](pages/playground.md)** | Groovy, apps made of rows, worlds and companions: showcases that prove the rest works. |
 
-Every page has the same menu on top. [Proof](pages/proof.md) has the evidence and what went wrong, and [How we work](pages/team.md) shows the team behind it.
+Every page has the same menu on top. [Proof](pages/proof.md) has the evidence and what went wrong, [Why](pages/why.md) gives the reasoning behind each big call, and [How we work](pages/team.md) shows the team behind it, incidents included.
 
 ## Check it yourself in two minutes
 

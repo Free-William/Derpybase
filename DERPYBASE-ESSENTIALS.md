@@ -6,7 +6,7 @@
 >
 > **This is the short version.** For the healthcare flagship test and the full spec, use DERPYBASE-ALL-IN-ONE.md.
 >
-> Generated 2026-12-12T21:13Z from commit `5c36e1ca` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-12T21:21Z from commit `e4617c80` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ```
 b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
-0c0519187d28a6b8c4650b915be5a5ae6bd2b13884af4d0c67a6144014cf52f4  README.md
+1b18faf67591ab84b704f52d1b4bdbcc956b83cf07641e84f2d50eaa4c85390b  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -148,8 +148,8 @@ Say so plainly. The team would rather hear it. A starter that needs something DE
 
 <!-- menu:start -->
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
-| **Home** | [Core](pages/core.md) | [Studio](pages/studio.md) | [AI improvement](pages/ai.md) | [Portable](pages/portable.md) | [Connect](pages/connect.md) | [Playground](pages/playground.md) | [Proof](pages/proof.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **Home** | [Core](pages/core.md) | [Studio](pages/studio.md) | [AI improvement](pages/ai.md) | [Portable](pages/portable.md) | [Connect](pages/connect.md) | [Playground](pages/playground.md) | [Proof](pages/proof.md) | [Why](pages/why.md) | [How we work](pages/team.md) | [Start](pages/start.md) |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 <!-- menu:end -->
 
 # DERPYBase
@@ -223,7 +223,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 | **[Connect](pages/connect.md)** | Data in and out, open standards, your database, and documents turned into rows. |
 | **[Playground](pages/playground.md)** | Groovy, apps made of rows, worlds and companions: showcases that prove the rest works. |
 
-Every page has the same menu on top. [Proof](pages/proof.md) has the evidence and what went wrong, and [How we work](pages/team.md) shows the team behind it.
+Every page has the same menu on top. [Proof](pages/proof.md) has the evidence and what went wrong, [Why](pages/why.md) gives the reasoning behind each big call, and [How we work](pages/team.md) shows the team behind it, incidents included.
 
 ## Check it yourself in two minutes
 

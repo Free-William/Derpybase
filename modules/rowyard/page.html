@@ -28,9 +28,17 @@
       <details id="hintbox"><summary>Hint</summary><p id="lhint"></p></details>
     </section>
     <div id="tools" role="toolbar" aria-label="Tools"></div>
-    <div id="boardwrap"><div id="board" role="group" aria-label="The yard"></div><canvas id="fx" aria-hidden="true"></canvas></div>
+    <div class="runbar">
+      <button class="btn" id="multi" aria-pressed="false">Multi-select</button>
+      <button class="btn" id="zoomout" aria-label="Zoom out">−</button>
+      <button class="btn" id="zoomin" aria-label="Zoom in">+</button>
+      <button class="btn" id="zoomreset" aria-label="Fit yard">Fit</button>
+    </div>
+    <div id="boardpan"><div id="boardwrap"><div id="board" role="group" aria-label="The yard"></div><canvas id="fx" aria-hidden="true"></canvas></div></div>
     <div class="runbar">
       <button class="btn primary" id="run">Run the delivery</button>
+      <button class="btn" id="pause" disabled>Pause</button>
+      <button class="btn" id="step">Step</button>
       <button class="btn" id="next" hidden>Next level</button>
       <button class="btn" id="undo">Undo</button>
       <button class="btn" id="redo">Redo</button>

@@ -145,6 +145,77 @@ for (const [table, edit, says, name] of [
   await page.click('#sound');
   ok(errors.length === 0, 'no page errors', errors);
 
+  // ---- Moving and inspecting a delivery with the playability controls
+  await R(() => window.ROWYARD.openLevel(window.ROWYARD.M.by.first));
+  await page.locator('.tool[data-tool="select"]').click();
+  await drag([1, 1], [1, 0]);
+  ok(await R(() => window.ROWYARD.state().tiles['1,0']?.dir === 'E' && !window.ROWYARD.state().tiles['1,1']), 'drag-move preserves the belt direction');
+  await page.click('#multi'); await cell(2, 1).click(); await cell(3, 1).click();
+  ok(await page.locator('.cell.multi').count() === 2, 'the multi-select toggle marks two tiles');
+  await drag([2, 1], [3, 1]);
+  ok(/Move blocked/.test(await caption()) && await R(() => window.ROWYARD.S.log.length) === 5, 'an occupied destination blocks the entire group without an edit');
+  await drag([2, 1], [2, 2]);
+  ok(await R(() => ['2,2', '3,2'].every(k => k in window.ROWYARD.state().tiles) && window.ROWYARD.S.log.at(-1).act === 'move'), 'dragging translates both selected tiles with one edit');
+  await page.click('#undo');
+  ok(await R(() => ['2,1', '3,1'].every(k => k in window.ROWYARD.state().tiles)), 'one undo restores the group');
+  await page.click('#redo');
+  ok(await R(() => ['2,2', '3,2'].every(k => k in window.ROWYARD.state().tiles)), 'one redo reapplies the group');
+  await page.locator('#rowsbox details').evaluate(d => { d.open = true; });
+  const movedCSV = await page.locator('#csv').inputValue();
+  await page.click('#clear'); await page.fill('#csv', movedCSV); await page.click('#load');
+  ok(await R(() => ['1,0', '2,2', '3,2'].every(k => k in window.ROWYARD.state().tiles)), 'the exported move rows reconstruct the yard');
+  await cell(1, 0).focus(); await page.keyboard.press('Alt+ArrowRight');
+  ok(await R(() => window.ROWYARD.state().tiles['2,0']?.dir === 'E'), 'keyboard movement uses the same edit');
+  if (await page.locator('#multi').getAttribute('aria-pressed') === 'false') await page.click('#multi');
+  await cell(2, 2).click(); await cell(3, 2).click();
+  await cell(2, 2).focus(); await page.keyboard.press('Delete');
+  ok(!(await cell(2, 2).evaluate(c => c.classList.contains('multi'))) && await page.locator('.cell.multi').count() === 1,
+    'Delete removes just the deleted tile from the selected group');
+  await cell(3, 2).focus(); await page.keyboard.press('Alt+ArrowUp');
+  ok(await R(() => '3,1' in window.ROWYARD.state().tiles), 'the surviving selection can still move');
+  await page.locator('.tool[data-tool="belt"]').click();
+  ok(await page.locator('#multi').getAttribute('aria-pressed') === 'false' && await page.locator('.cell.multi').count() === 0,
+    'switching tools clears multi-select');
+  const beforeZoom = (await cell(1, 0).boundingBox()).width;
+  await page.click('#zoomin');
+  ok((await cell(1, 0).boundingBox()).width > beforeZoom, 'Zoom in enlarges the board cells');
+  await page.click('#zoomreset');
+  ok((await cell(1, 0).boundingBox()).width === beforeZoom, 'Fit restores the default zoom');
+  await page.fill('#csv', C.toCSV(['act', 'x', 'y', 'kind', 'dir', 'key', 'value'], sol('first')));
+  await page.click('#load');
+  await page.click('#step'); await page.waitForTimeout(550);
+  ok(await page.locator('#pause').textContent() === 'Resume' && /step 1/.test(await caption()) && await R(() => window.ROWYARD.S.busy), 'Step starts a delivery, advances once and waits');
+  await page.click('#step');
+  ok(/step 2.+Paused/.test(await caption()), 'Step advances a paused delivery by one more step');
+  await page.click('#pause'); await page.click('#pause');
+  ok(await page.locator('#pause').textContent() === 'Resume', 'a running delivery can be paused again');
+  await page.click('#pause'); await waitRun();
+  ok(await R(() => window.ROWYARD.S.result.won), 'resuming produces the same winning verdict');
+  await cell(2, 1).focus(); await page.keyboard.press('r');
+  await page.click('#undo'); // leave both undo and redo available before playback
+  await page.click('#calm');
+  await page.click('#step');
+  const snapshot = () => R(() => document.querySelector('#fx').toDataURL());
+  const blank = await R(() => {
+    const canvas = document.querySelector('#fx'), empty = document.createElement('canvas');
+    empty.width = canvas.width; empty.height = canvas.height;
+    return empty.toDataURL();
+  });
+  await page.waitForFunction(blank => document.querySelector('#fx').toDataURL() !== blank, blank);
+  const firstSnapshot = await snapshot();
+  await page.waitForTimeout(150);
+  ok(await snapshot() === firstSnapshot, 'Less motion shows a static snapshot while stepping');
+  ok(await page.locator('#undo:disabled, #redo:disabled, #clear:disabled, #levels button:disabled').count()
+    === 3 + await page.locator('#levels button').count(), 'history and level controls lock during delivery');
+  await page.click('#step');
+  await page.waitForFunction(first => document.querySelector('#fx').toDataURL() !== first, firstSnapshot);
+  ok(await snapshot() !== blank, 'the next Less motion step shows a different snapshot');
+  await page.click('#pause'); await waitRun();
+  ok(await page.locator('#undo').isEnabled() && await page.locator('#redo').isEnabled() &&
+    await page.locator('#clear').isEnabled() && await page.locator('#levels button:disabled').count() === 0,
+    'history and level controls return after delivery');
+  ok(errors.length === 0, 'no page errors after the playability controls', errors);
+
   // ---- 8. reduced motion from the system, a phone, dark theme
   const calmCtx = await browser.newContext({viewport: {width: 390, height: 800}, reducedMotion: 'reduce', colorScheme: 'dark', hasTouch: true}); const ph = await calmCtx.newPage(); await ph.goto('file://' + PAGE); await ph.waitForSelector('.cell');
   ok(await ph.evaluate(() => window.ROWYARD.calm) === true, 'a system that asks for less motion gets it without a click');

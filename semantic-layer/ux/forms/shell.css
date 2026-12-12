@@ -31,52 +31,56 @@ body.on-build:not(.adkit)[data-fm-shell="cockpit"] #buildpane{animation-name:shl
 @keyframes shl-in3{from{opacity:.25}to{opacity:1}}
 @keyframes shl-in4{from{opacity:.25}to{opacity:1}}
 
-/* ---------- stage: the chart fills the page; a tab on the left edge and one on the top edge ---------- */
-body.on-build:not(.adkit)[data-fm-shell="stage"]{--dockcol:0px}
+/* ---------- stage: the chart leads. Nothing is hidden at rest: the Data panel narrows to a rail of field names and the
+   sentence to one live line, and each opens to its full size from a tab on its edge (or by itself when a drag or the
+   keyboard goes in). Tableau and Power BI authors can still reach every field, piece and tool without a reveal step. ---------- */
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck){--dockcol:var(--fm-shell-rail,232px)}
 body.on-build:not(.adkit)[data-fm-shell="stage"] .main>.center{grid-column:2}
 body.on-build:not(.adkit)[data-fm-shell="stage"] .main>.right{grid-column:3}
-body.on-build:not(.adkit)[data-fm-shell="stage"] .main>.left{position:absolute;top:0;left:0;bottom:0;width:var(--dockw,310px);z-index:60;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--line);transform:translateX(-103%);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease;animation:none}
-body.on-build:not(.adkit)[data-fm-shell="stage"].shl-data .main>.left{transform:none;box-shadow:16px 0 36px rgba(10,10,30,.24)}
-/* a panel tucked on desk is whole again behind its tab (the rail would be a tab behind a tab) */
-body.on-build:not(.adkit)[data-fm-shell="stage"].dtuck .main>.left>*:not(.drail){display:revert}
-body.on-build:not(.adkit)[data-fm-shell="stage"].dtuck .main>.left>.treehead{display:flex}
-body.on-build:not(.adkit)[data-fm-shell="stage"].dtuck .main>.left>.treebody{display:block}
-body.on-build:not(.adkit)[data-fm-shell="stage"].dtuck .main>.left>.legend:not(.on){display:none}
-body.on-build:not(.adkit)[data-fm-shell="stage"].dtuck .main>.left>.drail{display:none}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane{padding:32px 14px 30px 36px;grid-template-rows:repeat(8,auto) minmax(0,1fr)}
+body.on-build:not(.adkit)[data-fm-shell="stage"].shl-data:not(.dtuck) .main>.left{position:absolute;top:0;left:0;bottom:0;width:var(--dockw,310px);z-index:60;background:var(--bg);border-right:1px solid var(--line);box-shadow:16px 0 36px rgba(10,10,30,.24);animation:shl-wide .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes shl-wide{from{width:var(--fm-shell-rail,232px)}}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane{padding:30px 14px 30px 14px;grid-template-rows:repeat(4,auto) var(--shl-lines,auto) repeat(3,auto) minmax(0,1fr)}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]{--shl-line:40px;--shl-lines:calc(2 * var(--shl-line) + 1px)}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#synthbanner{grid-row:2}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#warns{grid-row:3}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.bar{grid-row:4}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.shelves{grid-row:5}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#keyset{grid-row:6}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.bar{grid-row:4;margin:0 0 4px}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.shelves{grid-row:5;margin:0;align-self:start;position:relative;z-index:30}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#keyset{grid-row:6;margin:4px 0 0}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#lane{grid-row:7;margin:0}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#vizbar{grid-row:8}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#vizbox,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#reswrap{grid-row:4/10;align-self:start;position:relative;z-index:1}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#reswrap{max-height:calc(100vh - 150px)}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#vizbar{grid-row:8;margin:4px 0}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#vizbox,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#reswrap{grid-row:9;align-self:start;position:relative;z-index:1}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#reswrap{max-height:calc(100vh - 220px)}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#foot{grid-row:11}
-/* the sentence: its five rows float over the top of the chart as one sheet, and wait unseen until asked for */
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.bar,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.shelves,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#keyset,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#lane,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#vizbar{position:relative;z-index:30;margin:0;opacity:0;pointer-events:none;transform:translateY(-12px);transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1),margin-left .2s cubic-bezier(.2,.8,.2,1)}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.bar,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#keyset,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#lane,body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#vizbar{background:var(--panel);border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;padding:6px 10px;box-sizing:border-box}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#lane{padding:0 10px}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.bar{border-top:1px solid var(--line);border-radius:10px 10px 0 0}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>.shelves{border-radius:0;box-shadow:none}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #buildpane>#vizbar{border-bottom:1px solid var(--line);border-radius:0 0 10px 10px;box-shadow:0 22px 30px -18px rgba(10,10,30,.34)}
-body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top #buildpane>.bar,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top #buildpane>.shelves,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top #buildpane>#keyset,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top #buildpane>#lane,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top #buildpane>#vizbar{opacity:1;pointer-events:auto;transform:none}
-body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top.shl-data #buildpane>.bar,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top.shl-data #buildpane>.shelves,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top.shl-data #buildpane>#keyset,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top.shl-data #buildpane>#lane,body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top.shl-data #buildpane>#vizbar{margin-left:calc(var(--dockw,310px) - 28px)}
-body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #wires{opacity:0}
-/* the lines from a field to its pieces need the pieces in view */
-body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #links{visibility:hidden}
+/* the sentence at rest: two lines. Show has the first; by, only, as and with share the second. Each keeps its pieces on one
+   row and scrolls sideways if they do not fit, so every piece can still be pressed, dragged or right-clicked where it is */
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves{grid-template-columns:minmax(0,4fr) minmax(0,2fr) auto auto;grid-template-rows:var(--shl-line) var(--shl-line);grid-template-areas:"vals vals vals vals" "rows filt as with";height:var(--shl-lines);overflow:clip}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves>.shelf[data-shelf="vals"]{border-bottom:1px solid var(--line)!important}
+/* at rest the legend plate and the Tableau / Power BI badges (they inform, they do nothing) wait for the open sentence; the drill buttons keep their arrow and the start of their name */
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves>.snapplate{display:none}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves .snapctl .nat{display:none}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves .snapctl button{max-width:11ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves>*{height:var(--shl-line);min-height:0;max-height:var(--shl-line);overflow:clip;border-bottom:0!important;border-right:1px solid var(--line);padding-top:0;padding-bottom:0}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves .chips{flex-wrap:nowrap!important;flex:1 1 auto;min-width:0;height:var(--shl-line);max-height:var(--shl-line);align-items:center;align-content:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves .chips::-webkit-scrollbar{display:none}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves .chips>*{flex:0 0 auto}
+/* a soft edge says there is more to the right */
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves .chips{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"]:not(.shl-top) #buildpane>.shelves>.shelf>h4{min-width:0;width:auto;flex:0 0 auto}
+/* opened: the sentence drops down to its full rows over the chart, which does not move */
+body.snap.on-build:not(.adkit)[data-fm-shell="stage"].shl-top #buildpane>.shelves{box-shadow:0 22px 30px -18px rgba(10,10,30,.34),0 0 0 1px var(--accent);animation:shl-drop .16s ease-out}
+@keyframes shl-drop{from{opacity:.6;transform:translateY(-4px)}}
+
 /* the tabs: always there, each says what it holds */
 body.on-build:not(.adkit)[data-fm-shell="stage"] .shl-h{display:inline-flex;align-items:center;gap:7px;position:absolute;z-index:45;margin:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 3px 10px rgba(10,10,30,.12);transition:background .12s ease,border-color .12s ease,color .12s ease,box-shadow .12s ease,transform .18s cubic-bezier(.2,.8,.2,1),left .2s cubic-bezier(.2,.8,.2,1)}
 body.on-build:not(.adkit)[data-fm-shell="stage"] .shl-h .shl-g{width:0;height:0;border:5px solid transparent;flex:0 0 auto;transition:transform .18s ease}
 body.on-build:not(.adkit)[data-fm-shell="stage"] .shl-h .shl-s{font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 body.on-build:not(.adkit)[data-fm-shell="stage"] .shl-h .shl-s:empty{display:none}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-top{top:0;left:0;right:0;width:fit-content;margin:0 auto;border-top:0;border-radius:0 0 11px 11px;padding:5px 16px 6px;min-height:28px;max-width:min(62%,760px)}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-top{top:0;left:var(--dockcol,0px);right:0;width:fit-content;margin:0 auto;border-top:0;border-radius:0 0 11px 11px;padding:5px 16px 6px;min-height:28px;max-width:min(62%,760px)}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-top .shl-g{border-top-color:currentColor;margin-top:5px}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-top:hover{transform:translateY(2px)}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-top:active{transform:translateY(3px) scale(.985)}
 body.on-build:not(.adkit)[data-fm-shell="stage"].shl-top #shl-h-top .shl-g{transform:translateY(-5px) rotate(180deg)}
-body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-data{left:0;top:0;bottom:0;height:fit-content;margin:auto 0;border-left:0;border-radius:0 11px 11px 0;padding:14px 6px;min-width:28px;writing-mode:vertical-rl;z-index:61}
+body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-data{left:var(--dockcol,0px);top:0;bottom:0;height:fit-content;margin:auto 0;border-left:0;border-radius:0 11px 11px 0;padding:14px 6px;min-width:28px;writing-mode:vertical-rl;z-index:61}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-data .shl-g{border-left-color:currentColor;margin-left:5px}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-data .shl-s{display:none}
 body.on-build:not(.adkit)[data-fm-shell="stage"] #shl-h-data:hover{transform:translateX(2px)}
@@ -184,6 +188,17 @@ body.feel-calm[data-fm-shell] .shl-h:hover,body.feel-calm[data-fm-shell] .shl-h:
 /* outside desk a narrower centre must never cut a control off: the toolbar wraps instead */
 body.on-build:not(.adkit)[data-fm-shell]:not([data-fm-shell="desk"]) #buildpane>.bar{flex-wrap:wrap;overflow:visible}
 /* cockpit: the picture always keeps a readable height above the table (the centre scrolls when the window is short),
-   and "only" gets its own row so it never runs under "as" */
+   */
 body.on-build:not(.adkit)[data-fm-shell="cockpit"] #buildpane>#vizbox.on{min-height:calc(var(--shl-th) + 280px)}
-body.snap.on-build:not(.adkit)[data-fm-shell="cockpit"] #buildpane>.shelves{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"vals vals vals" "rows rows rows" "filt filt filt" "as with plate"}
+/* the rail keeps the field list tall (the floor asks for 70% of the window): the head's rows stay one line each and sit closer */
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #lens{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #lens::-webkit-scrollbar{display:none}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #lens>button{flex:0 0 auto}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck) .main>.left .treehead{gap:2px;padding-top:3px;padding-bottom:3px}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck) .main>.left #pickhead{padding-top:2px;padding-bottom:2px}
+/* in the rail the head's controls keep a compact height in every shape (still above the 24 px minimum), and no row wraps */
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left .treehead button,body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left .treehead input,body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #pickhead button{min-height:26px!important;height:26px!important;padding-top:0!important;padding-bottom:0!important;line-height:1.1}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #dbar,body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left .dopts,body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #dlayer{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:0}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #dbar::-webkit-scrollbar,body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #dlayer::-webkit-scrollbar{display:none}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #dbar>*,body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left #dlayer>*{flex:0 0 auto}
+body.on-build:not(.adkit)[data-fm-shell="stage"]:not(.dtuck):not(.shl-data) .main>.left .treehead{gap:1px;padding-top:2px;padding-bottom:2px}

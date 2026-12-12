@@ -1,3 +1,3 @@
 form,edge,side,label,about,holds,focus
-stage,data,left,Data,"The Data panel: every field, its folders and the search","aside.pane.left",#q
-stage,top,top,Sentence,"Show, by, only, as: the sentence, its toolbar and the chart types","#buildpane>.bar,#buildpane>.shelves,#buildpane>#keyset,#buildpane>#lane,#buildpane>#vizbar",#undo
+stage,data,left,Data,"The Data panel at full width: every field with its marks, folders and search","aside.pane.left",#q
+stage,top,top,Sentence,"Show, by, only, as: the sentence opened to its full rows","#buildpane>.shelves",#sh-vals

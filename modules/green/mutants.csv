@@ -1,0 +1,27 @@
+file,old,new,why
+green.py,if not (0 <= lo <= mid <= hi):,if False:,low<=mid<=high skipped
+green.py,if x not in src:,if False:,unknown source passes
+green.py,"if r[""kind""] == ""clean"" and num(r[""grid_g_per_kwh_high""]) > CLEAN_CEILING_G:",if False:,clean ceiling ignored
+green.py,"if t.get(""kind"") == ""train"" and (not t.get(""gate"", """").strip() or t[""gate""] not in gated):",if False:,training gate ignored
+green.py,cached * share,cached * 1,cached input full price
+green.py,wh[i] / 1000 * g[i],wh[i] / 1000 * g[1],carbon uses mid grid for all
+green.py,"(w * 0.8, w, w * 1.25)","(w, w, w)",meter range collapsed
+green.py,"e[""kind""] == ""local"") / n","e[""kind""] != ""clean"") / n",local share counts premium
+green.py,if deferrable and est_wh >= HEAVY_WH:,if False:,deferrable rule off
+green.py,if not gate_ok:,if False:,train refused never
+green.py,vals[(s + k) % len(vals)],"vals[min(s + k, len(vals) - 1)]",window no wrap
+green.py,"a.get(""checker_family"", """").strip().lower() == a.get(""builder_family"", """").strip().lower()",False,same family allowed
+green.py,"a[""checker""].strip().lower() != ""will""",False,Will not required
+green.py,"if c[""op""] == "">=""",if True,op ignored
+green.py,"if not s[""limit""].strip():",if False:,missing limit passes
+green.py,if None in r:,if False:,extra field passes
+green.py,"if v and (num(v, -1) < 0):",if False:,non-numbers pass
+green.py,"if a.get(""passed"") == ""1"" and a.get(""gate_id"", """").strip()}","if a.get(""passed"") == ""1""}",blank gate id passes
+green.py,"if a.get(""passed"") == ""1"" and",if,gate ignores passed
+green.py,"[""kind""] != ""clean"":","[""kind""] == ""nowhere"":",training anywhere
+green.py,if deferrable and est_wh >= HEAVY_WH:,if deferrable and est_wh > HEAVY_WH:,heavy boundary moved
+green.py,!= list(range(len(hs))):,!= list(range(len(hs))) and False:,window gaps allowed
+green.py,"and e[""wh""][1] >= HEAVY_WH]",],G4 counts light jobs
+green.py,all(e[k][0] <= e[k][1] <= e[k][2],all(True,G6 hard-coded
+green.py,"m[""method_known""] = sum(1 for e in ests if e[""method""] != ""unmetered"") / n","m[""method_known""] = 1.0",G1 counts unmetered
+green.py,"key=lambda i: (num(d[""tasks""][i][""day""]), i)",key=lambda i: i,replay out of order

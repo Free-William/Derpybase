@@ -91,3 +91,8 @@ team,tabletop
 ai,process-log
 portable,process-log
 team,process-log
+connect,dbt-side
+portable,desktop
+studio,desktop
+core,rights
+studio,rights

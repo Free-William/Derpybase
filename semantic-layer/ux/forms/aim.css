@@ -1,0 +1,10 @@
+/* Aim (family "aim"): a target you usually head for grows a bigger hot area and a soft ring as you start toward it.
+   The ring is drawn outside the control and the extra hot area is an invisible skirt, so nothing in the layout moves. */
+.fm-aimhot{position:relative;z-index:3;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#4b3fd1) 30%,transparent),0 0 18px 2px color-mix(in srgb,var(--accent,#4b3fd1) 35%,transparent)!important;transition:box-shadow .12s ease-out}
+.fm-aimhot::after{content:"";position:absolute;inset:calc(var(--fm-aim-pad,14px) * -1);border-radius:inherit;z-index:-1}
+.fm-aimhot:is(button,select,.chip,[data-v]){scale:1.06;transition:scale .14s cubic-bezier(.2,.9,.3,1.3),box-shadow .12s}
+#adstrip .fm-joker{outline:2px dashed #c58b00;outline-offset:2px;position:relative}
+#adstrip .fm-joker::before{content:"🃏";position:absolute;top:-10px;left:-8px;font-size:13px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+#adstrip .fm-aimx{min-width:22px;min-height:22px;padding:0 5px;border:1px solid var(--line,#d0d0dc);border-radius:999px;background:var(--panel,#fff);color:var(--muted,#5d5d6c);font-size:12px;line-height:1;cursor:pointer;margin-left:-2px}
+#adstrip .fm-aimx:hover,#adstrip .fm-aimx:focus-visible{color:var(--ink,#16161c);border-color:var(--accent,#4b3fd1)}
+@media (prefers-reduced-motion:reduce){.fm-aimhot{scale:none!important;transition:none}}

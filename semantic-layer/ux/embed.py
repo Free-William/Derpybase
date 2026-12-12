@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, 'pagekit')
-from pagekit import build, js, read, script  # noqa: E402
+from pagekit import build, js, read, script, write  # noqa: E402
 sys.path.insert(0, 'feel')
 import feel_rows as feel  # noqa: E402  (feel/feel_rows.py: the feel tables and each look's CSS)
 
@@ -120,7 +120,6 @@ FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': f
 
 if __name__ == '__main__':
     page = build('app.html', 'studio_slots.csv', FNS, 'studio.html')  # before opening studio.html: the hybrids read the old one
-    with open('studio.html', 'w', encoding='utf-8') as f:
-        f.write(page)
+    write('studio.html', page)
     # The Power BI / Tableau tab: compile the model just embedded and put the downloads and receipts in the page.
     subprocess.run([sys.executable, os.path.join('..', '..', 'kernel', 'bi_demo.py'), 'studio-payload', 'studio.html'], check=True)

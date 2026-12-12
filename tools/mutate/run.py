@@ -33,6 +33,7 @@ Verdicts, strictest first (as in semantic-layer/ux/mut_verdict.js, a crash is ne
 Exit 0 only when every mutant is caught (or errors) and no test skipped. Standard library only.
 """
 import argparse
+import contextlib
 import csv
 import os
 import re
@@ -107,6 +108,30 @@ def repo_root(folder):
     return os.path.abspath(folder)
 
 
+def link(src, dst):
+    """A link from dst to src. Windows without the symlink privilege (WinError 1314): a folder becomes a junction and a
+    file a copy, so the mirror still works there."""
+    try:
+        os.symlink(src, dst)
+    except OSError:
+        if os.path.isdir(src):
+            import _winapi  # only reached on Windows
+            _winapi.CreateJunction(src, dst)
+        else:
+            shutil.copy2(src, dst)
+
+
+def is_link(p):
+    return os.path.islink(p) or (hasattr(os.path, "isjunction") and os.path.isjunction(p))
+
+
+def unlink(p):
+    if os.path.islink(p) or not os.path.isdir(p):
+        os.unlink(p)
+    else:
+        os.rmdir(p)  # a junction: removes the link, never the folder it points at
+
+
 def materialize(root, tmp, rel):
     """Make tmp/rel a real copy: each linked folder on the way down becomes a real folder of links, then rel is copied."""
     parts = [p for p in rel.replace(os.sep, "/").split("/") if p and p != "."]
@@ -114,22 +139,41 @@ def materialize(root, tmp, rel):
     for i, part in enumerate(parts):
         nxt = os.path.join(cur, part)
         src = os.path.join(root, *parts[:i + 1])
-        if os.path.islink(nxt):
-            os.unlink(nxt)
+        if is_link(nxt):
+            unlink(nxt)
             if i == len(parts) - 1:
                 shutil.copytree(src, nxt, ignore=IGNORE)
             else:
                 os.mkdir(nxt)
                 for child in os.listdir(src):
-                    os.symlink(os.path.join(src, child), os.path.join(nxt, child))
+                    link(os.path.join(src, child), os.path.join(nxt, child))
         cur = nxt
+
+
+@contextlib.contextmanager
+def mirror(root, folder_rel, targets):
+    """A temporary mirror of the repository (build_tree). Every link is removed before the folder is deleted, so the
+    cleanup can never reach through a link or a Windows junction into the real repository."""
+    tmp = tempfile.mkdtemp(prefix="mutate-")
+    try:
+        build_tree(root, folder_rel, targets, tmp)
+        yield tmp
+    finally:
+        for here, dirs, files in os.walk(tmp, topdown=True, followlinks=False):
+            for name in list(dirs) + files:
+                p = os.path.join(here, name)
+                if is_link(p):
+                    unlink(p)
+                    if name in dirs:
+                        dirs.remove(name)
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def build_tree(root, folder_rel, targets, tmp):
     """tmp mirrors the repository by links; the folder and each mutated file's folder become real copies."""
     for name in os.listdir(root):
         if name != ".git":
-            os.symlink(os.path.join(root, name), os.path.join(tmp, name))
+            link(os.path.join(root, name), os.path.join(tmp, name))
     done = []
     for rel in [folder_rel] + sorted({os.path.dirname(t) for t in targets}):
         rel = os.path.normpath(rel)
@@ -173,8 +217,7 @@ def run_one(folder, m, suite, timeout, root=None):
     n = src.count(m["old"])
     if n != 1:
         return "stale", "old text found %d times (must be exactly once)" % n
-    with tempfile.TemporaryDirectory() as tmp:
-        build_tree(root, folder_rel, [target_rel], tmp)
+    with mirror(root, folder_rel, [target_rel]) as tmp:
         with open(os.path.join(tmp, target_rel), "w", encoding="utf-8") as f:
             f.write(src.replace(m["old"], m["new"]))
         rc, out = run_suite(os.path.join(tmp, folder_rel), suite, timeout)
@@ -183,8 +226,7 @@ def run_one(folder, m, suite, timeout, root=None):
 
 def baseline(folder, suite, timeout, root=None):
     root, folder_rel = _paths(folder, root)
-    with tempfile.TemporaryDirectory() as tmp:
-        build_tree(root, folder_rel, [], tmp)
+    with mirror(root, folder_rel, []) as tmp:
         return run_suite(os.path.join(tmp, folder_rel), suite, timeout)
 
 

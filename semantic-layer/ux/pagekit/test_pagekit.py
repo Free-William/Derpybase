@@ -19,6 +19,15 @@ class Escape(unittest.TestCase):
     def test_script_text(self):
         self.assertEqual(P.script("x='</script>';y='</div>'"), "x='<\\/script>';y='</div>'")
 
+    def test_script_any_case(self):
+        self.assertEqual(P.script("a='</SCRIPT>';b='</Script'"), "a='<\\/SCRIPT>';b='<\\/Script'")
+
+    def test_write_uses_lf(self):
+        p = os.path.join(tempfile.mkdtemp(), "p.html")
+        P.write(p, "a\nb\n")
+        with open(p, "rb") as f:
+            self.assertEqual(f.read(), b"a\nb\n")
+
 
 class Fill(unittest.TestCase):
     def test_fills_in_order(self):

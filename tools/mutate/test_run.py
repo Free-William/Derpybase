@@ -128,5 +128,34 @@ class Runner(unittest.TestCase):
         self.assertEqual(run.skipped("Ran 9 tests\n\nOK"), 0)
 
 
+class NoSymlinks(unittest.TestCase):
+    """Windows without the symlink privilege (WinError 1314): files are copied, and cleanup never reaches the source."""
+    def test_file_falls_back_to_a_copy(self):
+        d = tempfile.mkdtemp()
+        src, dst = os.path.join(d, "a.txt"), os.path.join(d, "b.txt")
+        with open(src, "w") as f:
+            f.write("x")
+        with mock.patch("os.symlink", side_effect=OSError(1314, "A required privilege is not held by the client")):
+            run.link(src, dst)
+        self.assertFalse(os.path.islink(dst))
+        with open(dst) as f:
+            self.assertEqual(f.read(), "x")
+        shutil.rmtree(d)
+
+    def test_cleanup_removes_links_without_following_them(self):
+        root = tempfile.mkdtemp()
+        os.makedirs(os.path.join(root, "keep", "deep"))
+        os.makedirs(os.path.join(root, "mod"))
+        with open(os.path.join(root, "keep", "deep", "f.txt"), "w") as f:
+            f.write("still here")
+        with open(os.path.join(root, "mod", "m.py"), "w") as f:
+            f.write("")
+        with run.mirror(root, "mod", []) as tmp:
+            self.assertTrue(os.path.islink(os.path.join(tmp, "keep")))
+        self.assertFalse(os.path.exists(tmp))
+        self.assertTrue(os.path.exists(os.path.join(root, "keep", "deep", "f.txt")))
+        shutil.rmtree(root)
+
+
 if __name__ == "__main__":
     unittest.main()

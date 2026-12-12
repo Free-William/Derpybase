@@ -1,0 +1,72 @@
+# Bring your own AI
+
+DERPYBase doesn't need any particular AI, and it doesn't need one at all: Studio plans dashboards with built-in rules when nothing else is set up. When you want a model's help, use the one you already have: a chat assistant, a coding agent, a model running on your own computer, or a cloud model with your own key. This page shows each way in, from no install at all to Studio's own ask box.
+
+**Models were never the bottleneck. The process is.** Each way in below gives the model the same thing: the dictionary to check against, the rules as rows, and permission to say "held" instead of guessing. That's why a small model on your own computer can do useful work here, and why switching models changes the quality of the plans, not what's allowed.
+
+## 1. In any chat, with nothing installed
+
+Paste a [starter](../starters/README.md) into ChatGPT, Gemini, Claude, Le Chat, or a chat app running a local model (LM Studio, Jan, Open WebUI). Each starter is one prompt plus an invented sample, and it works the same in any of them. For your own work, [use the AI workflow anywhere](07-use-the-ai-workflow-anywhere.md) gives four habits that fit in any chat.
+
+If the assistant can read files, give it [`DERPYBASE-ALL-IN-ONE.md`](../DERPYBASE-ALL-IN-ONE.md) (everything) or [`DERPYBASE-ESSENTIALS.md`](../DERPYBASE-ESSENTIALS.md) (the core). A chat follows the rules on the honour system: [the starters page](../starters/README.md) says what that means and how to check it.
+
+## 2. With a coding agent on the repository
+
+Any agent that can read and edit a folder can work on DERPYBase, because the work is mostly rows: CSV files that Studio, the kernel and the modules read. Point the agent at [`AGENTS.md`](../AGENTS.md) first. Codex reads it on its own; for Claude Code, Gemini CLI, Cursor, Aider and others, say "read AGENTS.md first" in your first message, or add a line to that tool's own instructions file. Many of these agents can run on a local model through Ollama or LM Studio: the tool's own docs say how.
+
+This is how Groovy was built by talking: each ask wrote rows, and the page drew them ([Groovy](../modules/groovy/loft/README.md)).
+
+## 3. Inside Studio: the ask box
+
+The Dashboard tab's ask box ("Build it in front of me") has a picker beside it that chooses who plans the dashboard. The choices are rows in [`semantic-layer/ux/byom/providers.csv`](../semantic-layer/ux/byom/providers.csv):
+
+| Kind | Choices | Cost | What you set |
+|---|---|---|---|
+| Built in | The rules (the default), and Savant, DERPYBase's own small model | Free | Nothing for the rules; start Savant with one command |
+| On this computer | Ollama, LM Studio, a llama.cpp server | Free, private | The model name, if you want one other than the default |
+| Cloud, with your own key | OpenRouter, Claude (Anthropic API), OpenAI, Gemini | Your provider bills you | Your key and a model name |
+| Anything else | Any server that speaks OpenAI's `/chat/completions` (vLLM, LocalAI, a company gateway) | Yours to say | Its address, and a key if it needs one |
+
+**Set one up in a minute (Ollama).**
+1. Install [Ollama](https://ollama.com/download), then run `ollama pull llama3.2` (about 2 GB). A bigger model plans better if your computer has the memory.
+2. Open Studio from [Derpy Home](../installer/README.md) (`derpy open studio`), or serve the folder with `python -m http.server` in `semantic-layer/ux` and open `http://localhost:8000/studio.html`. Ollama accepts calls from pages on localhost and 127.0.0.1 as it is. For `studio.html` opened straight from disk, start Ollama with `OLLAMA_ORIGINS=*` instead.
+3. In the Dashboard tab, press the picker beside the ask box, choose Ollama, press **Test**, then **Done**. Ask for a dashboard.
+
+LM Studio needs CORS switched on in its Developer tab. A cloud provider needs only your key.
+
+**What happens to your ask.**
+- **What is sent:** your words, plus the names, roles, grains and meanings of the fields in your project set (the field list's "N of M"), and the dictionary's "avoid" pairs. Keeping to the project set keeps the prompt small enough for a small local model. No data rows are sent. They go only to the address shown in the picker.
+- **What comes back** must be one plan: a title and up to six tiles, each with fields to group by, numbers to show, a chart type and a reason. The keys and limits are rows in [`contract.csv`](../semantic-layer/ux/byom/contract.csv), and the prompt is written from those rows.
+- **Eight gates** check every tile ([`gates.csv`](../semantic-layer/ux/byom/gates.csv)). They hold a field the dictionary doesn't have, a field on the wrong shelf, an unbuilt measure, a chart Studio doesn't draw, too many fields, a tile with no reason, and a number grouped by a field the dictionary says to avoid it with. A held tile is named in the build log with its gate; the tiles beside it still build.
+- **Studio computes every number.** The model only chooses fields and charts. The passing tiles are built in front of you through the same field list and shelves you use, exactly as the rules build them.
+- **When your AI doesn't answer** (not running, a bad key, a reply that isn't a plan), Studio tries Savant if it's running, then the built-in rules, and the log says why.
+- **Your key** stays in your browser, and only for the tab, unless you tick "remember on this computer". It's sent only to the provider you chose.
+- **Esc** stops a slow model, and nothing is built.
+
+**Savant, the small fallback.** Savant is a small model made of rows, not a language model. It needs no download and no graphics card: `python modules/savant/fallback/serve.py` serves it at `http://127.0.0.1:8765/v1`. It plans simple bar and table dashboards from the field list, and it says plainly when an ask is beyond it. Its benchmark and results are in [`modules/savant/fallback`](../modules/savant/fallback/README.md).
+
+## 4. On your own DERPYBase
+
+Derpy Home serves Studio from 127.0.0.1, so a local model works without any settings. `derpy ai` lists the choices and says which local servers are running now, and `derpy doctor` shows a **Local AI** line. derpy itself never calls a model and never holds a key: it only checks the local addresses on your own computer.
+
+Studio on your own data (`derpy studio`) keeps its own plain-words box, without a model. That page is cut off from the network on purpose, so your data can't leave through it. Letting it reach a model through Home is a security decision, and it waits for that review.
+
+## Which model?
+
+Measure it on your own asks. `BYOM_PROVIDER=ollama BYOM_MODEL=llama3.2 node semantic-layer/ux/byom/test_byom_live.js` serves Studio from 127.0.0.1, sends five asks to a real model, and reports how many tiles each built and which gates held the rest. A model that plans badly is a finding, not a failure.
+
+What has run so far:
+- Every provider path has been checked against stand-in servers in a real browser: 89 checks in `byom/test_byom.js`, and 25 deliberate breaks in `byom/mutations.js`, each one caught.
+- **Ollama, live on BEAST** (Windows 11, RTX 5060, Ollama 0.40), five asks per model, no page errors in any run:
+
+  | Model | Asks that built a tile | Tiles | What held the rest |
+  |---|---|---|---|
+  | gemma3:4b | 4 of 5 | 7 | the pairs gate, on PMPM by provider |
+  | phi4-mini | 3 of 5 | 3 | an invented field (`total_revenue`) on one ask; it declined PMPM by provider itself |
+  | llama3.2:3b | 2 of 5 | 2 | measures on the categories shelf, on three asks |
+  | Savant | 3 of 5 | 3 | it declined one ask; the pairs gate held one |
+
+  No model got PMPM by provider through. Since that run, a measure on the categories shelf (or a dimension on the numbers shelf) is moved to its own shelf and the log says so, instead of the tile being held, which was llama3.2:3b's only kind of miss. A model name that isn't installed (Ollama reads `llama3.2` as `llama3.2:latest`) now falls to the closest chat model the server has, and the Model box lists the installed ones. Embedding models are left out of both, and out of `derpy ai`.
+- LM Studio and the cloud providers haven't been run live yet. The live check above is the way to try one.
+
+**Our pick for now:** gemma3:4b on a computer with a graphics card, and Savant when nothing else is running. These are early numbers from five asks on one layer, so measure on your own asks.

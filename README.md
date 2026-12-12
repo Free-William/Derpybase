@@ -6,7 +6,7 @@
 
 # DERPYBase
 
-## For People and AIs that make mistakes
+## For People and AI that make mistakes
 
 ![Derpy the tiger from KPop Demon Hunters peeks over a ledge.](docs/images/derpy-tiger.png)
 
@@ -66,7 +66,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 - **[Apps made of rows](apps/rowapp/README.md):** a service desk, a work tracker, a finance close, a CRM, a data catalog and an equipment loan desk, each about 50 lines of CSV on one shared engine. Their rules, history, audit and the replay of any past moment come with the store.
 - **[Studio](pages/studio.md):** the semantic layer, and even the workspace's own layout, are rows; a rule or a model can only propose more of them.
-- **[Groovy](modules/groovy/README.md):** a song is rows, so undo, redo and replaying the whole session from empty come from the data.
+- **[Groovy](modules/groovy/loft/README.md):** a full music studio (arrangement, mixer with buses and routing, sampler instruments, effects) where the song, the wiring, every dial and every panel are rows, so undo, redo and replaying the whole session from empty come from the data.
 - **The team itself:** its process, decisions, forks and status are rows, and this page's menu and map are drawn from rows too.
 
 **How the parts tie together: a tiny core, and five offerings built on it.** Every offering plans with the semantic engine, loads through the kernel's gate, or is made of rows on the row-app engine. Each box below opens its part. [Open the animated map](https://free-william.github.io/Derpybase/map.html), where the boxes link too, or see [every part and where it sits](pages/core.md#the-module-map).
@@ -78,7 +78,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 <img src="pages/diagrams/tiles/map-strip-0.svg" width="792" height="54" alt=""><br>
 <img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><a href="docs/12-the-semantic-layer.md"><img src="pages/diagrams/tiles/map-engine.svg" width="132" height="66" alt="Semantic engine: planner, relationships" title="Semantic engine: planner, relationships"></a><a href="spec/DERPYbase-spec-draft-0.1-merge-5.md"><img src="pages/diagrams/tiles/map-spec.svg" width="132" height="66" alt="The spec: what a row must carry" title="The spec: what a row must carry"></a><a href="kernel/README.md"><img src="pages/diagrams/tiles/map-kernel.svg" width="132" height="66" alt="Kernel: the gate and the store" title="Kernel: the gate and the store"></a><a href="apps/rowapp/README.md"><img src="pages/diagrams/tiles/map-rowapp.svg" width="132" height="66" alt="Row-app engine: apps from CSV" title="Row-app engine: apps from CSV"></a><img src="pages/diagrams/tiles/map-blank.svg" width="132" height="66" alt=""><br>
 <img src="pages/diagrams/tiles/map-strip-1.svg" width="792" height="54" alt=""><br>
-<a href="modules/switchboard/README.md"><img src="pages/diagrams/tiles/map-switch.svg" width="132" height="66" alt="Switchboard: team work as rows" title="Switchboard: team work as rows"></a><a href="modules/forks/README.md"><img src="pages/diagrams/tiles/map-forks.svg" width="132" height="66" alt="Decision forks: options kept" title="Decision forks: options kept"></a><a href="modules/savant/README.md"><img src="pages/diagrams/tiles/map-savant.svg" width="132" height="66" alt="Savant: a small model as rows" title="Savant: a small model as rows"></a><a href="installer/README.md"><img src="pages/diagrams/tiles/map-install.svg" width="132" height="66" alt="Derpy Home: your own box" title="Derpy Home: your own box"></a><a href="apps/rowapp/packs/"><img src="pages/diagrams/tiles/map-apps.svg" width="132" height="66" alt="Six row apps: CRM to finance close" title="Six row apps: CRM to finance close"></a><a href="modules/groovy/README.md"><img src="pages/diagrams/tiles/map-groovy.svg" width="132" height="66" alt="Groovy: a song made of rows" title="Groovy: a song made of rows"></a>
+<a href="modules/switchboard/README.md"><img src="pages/diagrams/tiles/map-switch.svg" width="132" height="66" alt="Switchboard: team work as rows" title="Switchboard: team work as rows"></a><a href="modules/forks/README.md"><img src="pages/diagrams/tiles/map-forks.svg" width="132" height="66" alt="Decision forks: options kept" title="Decision forks: options kept"></a><a href="modules/savant/README.md"><img src="pages/diagrams/tiles/map-savant.svg" width="132" height="66" alt="Savant: a small model as rows" title="Savant: a small model as rows"></a><a href="installer/README.md"><img src="pages/diagrams/tiles/map-install.svg" width="132" height="66" alt="Derpy Home: your own box" title="Derpy Home: your own box"></a><a href="apps/rowapp/packs/"><img src="pages/diagrams/tiles/map-apps.svg" width="132" height="66" alt="Six row apps: CRM to finance close" title="Six row apps: CRM to finance close"></a><a href="modules/groovy/loft/README.md"><img src="pages/diagrams/tiles/map-groovy.svg" width="132" height="66" alt="Groovy: a music studio of rows" title="Groovy: a music studio of rows"></a>
 </p>
 <!-- map:end -->
 
@@ -193,7 +193,7 @@ We don't need any more data centers making models until we know what to make. It
 | Use it on your own database and BI tools | [Modules](modules/README.md), [the BI roadmap](docs/19-bi-modules.md), [data in and out](docs/20-data-in-and-out.md) | 15 min |
 | See the whole architecture | [The hourglass and the tower](docs/17-the-whole-architecture.md), [every row](docs/26-every-row.md), [how it works, in pieces](docs/28-how-it-works-in-pieces.md) | 10 min |
 | Bring your own Tableau or Power BI layer | [Your layer in, a dashboard out](modules/bi-your-layer/README.md), and [our charts inside both tools](modules/bi-plugin/README.md) | 10 min |
-| Make a beat out of rows | [Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy), or the [beat maker](modules/groovy/README.md) and the [full Groovy studio](modules/groovy/loft/README.md) on their own, opened from disk | 5 min |
+| Make music out of rows | [Open Groovy in the running Studio](https://free-william.github.io/Derpybase/groovy.html?groovy), or the [beat maker](modules/groovy/README.md) and the [full Groovy studio](modules/groovy/loft/README.md) on their own, opened from disk | 5 min |
 | See apps made of rows | [Apps made of rows](apps/rowapp/README.md): one engine, six apps, each a folder of CSV | 10 min |
 | Know why it's built this way | [Design ideas worth noticing](docs/06-design-ideas.md), [notes from the old school](docs/11-notes-from-the-old-school.md), [where DERPYBase sits](docs/10-where-it-sits.md) | 20 min |
 | See how far it can go | [Where it can go](docs/09-where-it-can-go.md) | 10 min |

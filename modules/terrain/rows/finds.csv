@@ -33,3 +33,14 @@ g.10,quirk,"No branching song: two candidate endings had to sit end to end on on
 g.10,enhancement,"Seen across three unrelated branches (compare g.5, stretch g.5.2, leap g.10): alternatives at one place in the song with one switch. The vote leap is the strongest case: a class votes, the switch flips; ties to play-by-post in the tabletop module",yes,g.5 g.5.2 g.10
 g.11,capability,"'Argue' became off-beat drum pushes with chance against the bass line: musical, first try; the forecast guessed alternating bars instead",no,runs/g.11/steps/05.json
 g.11,capability,"The folded-in gate line (every bar heard) was used by all three leap answerers: 'no bar is silent' instead of a false SILENT",no,leap reports
+s.1,capability,"One insurer in 8 actions: + Slicer, Payer, search, Enter; all four tiles say they are filtered",no,runs/s.1/steps/02.json
+s.1,quirk,"The slicer's value rows could not be clicked by their text or a checkbox; only typing in its search and Enter worked. Either the rows are not exposed as controls (an accessibility gap: a screen reader would meet the same wall) or the driver misses them; unchecked which",yes,agent report; look.json lists no value rows
+s.1,quirk,"A missed click left a lineage popover and its arrow on screen with the other tiles dimmed, and Escape did not close it",yes,agent report
+s.3,capability,"The ask box added a fifth tile to the dashboard from plain words, and named the words it ignored ('add', 'change') instead of guessing",no,runs/s.3/steps/02.json
+s.3,quirk,"'How claims change' became a plain count by month: the planner has no word for change or trend, so the ask's point was dropped (honestly named)",no,agent report
+s.3,enhancement,"The new tile lands below the fold after a 10 to 15 second live build on Build, so the dashboard looks unchanged on return; scroll to it and flash it",yes,agent report
+s.4,failure,"No way out to a slide, image or PDF from the dashboard (right-click, tile buttons, Tools, Ctrl K all checked). Tableau and Power BI both export a dashboard to PDF, PowerPoint and image: under the parity floor",yes,agent report
+s.4,quirk,"The tile hover card mentions 'the export' and Power BI, which reads as a tile export that does not exist",yes,agent report
+s.7,failure,"No story or present mode, and Replay showed nothing a presenter could see after 2.5 seconds",no,agent report
+studio,enhancement,"Seen across branches (s.4, s.7): Ctrl K search finds fields, tabs, charts and cutoffs but no actions (export, present, replay), so it can't be the way to discover a feature",yes,s.4 s.7 reports
+studio,enhancement,"Seen across branches (s.4 board slide, s.7 class story): one Present mode, a chart at a time full screen with its sentence, that also exports the same sequence as slides, answers both",yes,s.4 s.7 together

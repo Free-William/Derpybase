@@ -656,7 +656,7 @@ def build(rows=ROWS, views=VIEWS):
     md += [f"- **{x['n']}** {x['what']}: {x['more']}" for x in friction_rows(rows)]
     md += ['', '### Nope, with receipts', '']
     md += [f"- **PR {', '.join(x['pr'].split())}, {x['at'][:10]}.** {x['claimed_by'][0].upper() + x['claimed_by'][1:]}: {x['claim']} "
-           f"{x['answered_by'][0].upper() + x['answered_by'][1:]}: {x['nope']} Receipts: {x['receipts']} Outcome: {x['outcome']}"
+           f"{x['answered_by'][0].upper() + x['answered_by'][1:]}: {x['nope']} Receipts: {x['receipts']} Outcome: {x['outcome']} Time to fix: {x.get('time_to_fix', '')}"
            for x in rd('nope', rows)]
     md += ['', '### Every change can be rolled back', '',
           '| Safety net | What it undoes | Count |', '|---|---|---|']

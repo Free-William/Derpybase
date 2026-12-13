@@ -55,8 +55,7 @@ UNITS = re.compile(r"(?:days?|d|weeks?|wks?|wk|w|months?|mos?|m|quarters?|qtrs?|
 USER_FILTER = re.compile(r"\b(USERNAME|ISMEMBEROF|USERDOMAIN|FULLNAME|ISFULLNAME|ISUSERNAME|USERATTRIBUTE|USERATTRIBUTEINCLUDES)\s*\(", re.I)
 AGGS = r"SUM|AVG|MIN|MAX|COUNT|COUNTD|ATTR|MEDIAN|PERCENTILE|STDEV|STDEVP|VAR|VARP|TOTAL|WINDOW_\w+|RUNNING_\w+|CORR|COVAR|COVARP"
 # what approve-all approves together; hides are never in the default set (they can break sheets that use the field)
-KINDS = {"caption": "captions", "description": "descriptions", "value_labels": "descriptions", "folder": "pane",
-         "position": "pane", "levels": "pane", "hidden": "hides"}
+KINDS, DEFAULT_KINDS = bi_review.groups(WRITABLE + ("levels",))
 ZZ = re.compile(r"^\s*z{2,}[\s._-]*", re.I)                                         # "zz Other": sort-to-the-end hack
 NUMERIC = {"integer", "real"}
 _FROM_LOCAL = {"integer": "int64", "real": "double", "string": "string", "date": "date", "datetime": "datetime", "boolean": "boolean"}
@@ -499,7 +498,7 @@ def accept(fill_path, rows_path, who="fill"):
     return bi_review.accept(fill_path, rows_path, who, WRITABLE, check_value)
 
 
-def approve_all(rows_path, origin=None, who="person", kinds=("captions", "descriptions", "pane")):
+def approve_all(rows_path, origin=None, who="person", kinds=DEFAULT_KINDS):
     return bi_review.approve_all(rows_path, origin, who, kinds, KINDS)
 
 
@@ -949,7 +948,7 @@ def main(argv=None):
     aa = sp.add_parser("approve-all")
     aa.add_argument("rows")
     aa.add_argument("--origin")
-    aa.add_argument("--kind", nargs="+", choices=sorted(set(KINDS.values())), default=["captions", "descriptions", "pane"],
+    aa.add_argument("--kind", nargs="+", choices=sorted(set(KINDS.values())), default=DEFAULT_KINDS,
                     help="what to approve together; hides only when named, because a hidden field breaks the sheets that use it")
     w = sp.add_parser("write", help="step 5: the same file back, improved")
     w.add_argument("file")

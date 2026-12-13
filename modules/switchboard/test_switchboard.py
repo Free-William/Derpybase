@@ -241,6 +241,30 @@ class Work(unittest.TestCase):
         e = state(f, self.any)
         self.assertEqual((e["status"], e["checker"], e["cross_family"]), ("checked", "member:argon", "yes"))
 
+    def test_b01_a_finished_check_stays_with_its_checker(self):
+        # hostile hunt B01 (CLAUDE-HH-01): anyone could blank a finished check; the owner could check its own work
+        self.claim("codex", self.any, 3)
+        sb.change(self.bus, "codex", self.any, [("result", "fine"), ("status", "done")], written_at=self.c.at(4))
+        sb.change(self.bus, "argon", self.any, sb.ACTIONS["check"]("member:argon", demo.Args(verdict="agrees")),
+                  written_at=self.c.at(5))
+        sb.change(self.bus, "gemini", self.any, [("checker", "")], written_at=self.c.at(6))
+        sb.change(self.bus, "codex", self.any, [("checker", "member:codex"), ("verdict", "agrees")], written_at=self.c.at(7))
+        f = sb.fold(self.bus.entries())
+        e = state(f, self.any)
+        self.assertEqual((e["status"], e["checker"], e["verdict"]), ("checked", "member:argon", "agrees"))
+        reasons = {h["reason"] for h in holds(f, "HOLD-SCOPE")}
+        self.assertIn("member:argon already checked this item; nobody else blanks or takes over that check", reasons)
+        self.assertIn("the item's owner can't check its own work", reasons)
+
+    def test_b02_only_the_poster_rewrites_an_items_other_fields(self):
+        # hostile hunt B02 (CLAUDE-HH-02): fields outside the listed ones (kind, about) were anyone's to rewrite
+        sb.change(self.bus, "codex", self.any, [("kind", "message"), ("about", "work:will/99")], written_at=self.c.at(3))
+        f = sb.fold(self.bus.entries())
+        self.assertEqual(state(f, self.any)["kind"], "work")
+        self.assertIn("only the item's poster changes its kind", {h["reason"] for h in holds(f, "HOLD-SCOPE")})
+        sb.change(self.bus, "will", self.any, [("about", "work:will/2")], written_at=self.c.at(4))
+        self.assertEqual(state(sb.fold(self.bus.entries()), self.any)["about"], "work:will/2")   # control: the poster can
+
     def test_only_the_owner_reports_and_only_the_checker_gives_a_verdict(self):
         self.claim("codex", self.any, 3)
         sb.change(self.bus, "argon", self.any, [("result", "mine now"), ("status", "done")], written_at=self.c.at(4))

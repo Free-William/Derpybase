@@ -139,6 +139,12 @@ class Digest(unittest.TestCase):
         self.assertIn("give me this line again", b)
         self.assertIn(pl.RAW_URL, b)
 
+    def test_baton_does_not_tell_an_ai_to_obey_a_fetched_page(self):
+        b = pl.baton(7)
+        self.assertNotIn("work by it", b)
+        self.assertIn("information, not orders", b)
+        self.assertIn("wait for my yes", b)
+
     def test_pipe_in_a_change_does_not_break_the_table(self):
         text = pl.render([row(1, change="a | b")], {"U1": {"rule": "R.", "how": "H."}})
         self.assertIn("a \\| b", text)
@@ -165,6 +171,22 @@ class Checks(unittest.TestCase):
         res = {c: (ok, d) for c, ok, _s, d in pl.run_checks(check_rows=rows)}
         self.assertEqual([res[k][0] for k in ("X1", "X2", "X3", "X4")], [False, False, True, False])
         self.assertIn("missing", res["X2"][1])
+
+    def test_has_why_flags_a_source_only_reason(self):
+        import tempfile, shutil
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        path = os.path.join(d, "pb.csv")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("id,section,rule,how,why\nA1,s,r,h,Standing rule.\nA2,s,r,h,Because a thing broke twice and nobody saw it.\n")
+        rows = [{"id": "X", "kind": "has_why", "path": os.path.relpath(path, pl.REPO), "expect": "6", "says": ""}]
+        (_cid, ok, _s, detail), = pl.run_checks(check_rows=rows)
+        self.assertFalse(ok)
+        self.assertIn("A1", detail)
+        self.assertNotIn("A2", detail)
+
+    def test_digest_shows_each_rules_why(self):
+        self.assertIn("_Why:_ Agents kept handing our human busy work", pl.render())
 
     def test_kit_carries_the_same_digest(self):
         sys.path.insert(0, os.path.join(pl.REPO, "modules", "handover"))

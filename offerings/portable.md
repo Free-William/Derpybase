@@ -1,6 +1,6 @@
 <!-- catalog:nav:start -->
 <!-- Drawn from offerings/rows/nav.csv by offerings/catalog.py. -->
-[Home](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · **Portable** · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
+[Home](../README.md) · [Offerings](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · **Portable** · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
 <!-- catalog:nav:end -->
 
 # Portable: modular local Home, Desktop shell, VMs & static web
@@ -42,12 +42,14 @@ Read the full install guide in [installer/README.md](../installer/README.md) or 
 | **Universal visualization and page kit** (`viz-core`) | [Core](core.md) | foundation | Derpy Home and static online pages render charts and visual explainers with zero vendor BI code. |
 | **Pure-rows app engine** (`rowapp-engine`) | [Core](core.md) | foundation | Derpy Home runs pure-rows apps locally on the shared stdlib engine. |
 | **Architecture and pipeline explainers** (`explainers`) | [Core](core.md) | optional-panel | Derpy Home and the static site ship interactive explainers for first-time visitors. |
+| **Top-menu doorway pages and diagrams** (`doorway-pages`) | [Core](core.md) | optional-panel | Derpy Home and the static site reuse the short doorway pages and row-driven SVG diagrams. |
 | **Studio workbench shell** (`studio-shell`) | [Studio](studio.md) | optional-panel | Toggle Studio on inside Derpy Home or Studio Desktop when you want visual BI authoring. |
 | **Portable AI workflow and guides** (`portable-workflow`) | [AI Improvement](ai-improvement.md) | optional-panel | Derpy Home ships the portable AI workflow cards alongside local data curation. |
 | **Switchboard bus and communities** (`switchboard`) | [AI Improvement](ai-improvement.md) | integration | Derpy Desktop links computers and wakes helpers over the switchboard bus. |
 | **Cross-family agent handover kit** (`handover`) | [AI Improvement](ai-improvement.md) | integration | Derpy Home ships DERPY.md and the handover kit so local agents share one memory. |
 | **Tasks and loose-ends tracker** (`tasks`) | [AI Improvement](ai-improvement.md) | optional-panel | Derpy Home exposes the Needs-you and Tasks board directly in the local shell. |
 | **Majordomo recovery route** (`majordomo`) | [AI Improvement](ai-improvement.md) | integration | The five-minute box link check runs Majordomo recovery outside every agent. |
+| **Project history and hardening timeline** (`history`) | [AI Improvement](ai-improvement.md) | optional-panel | Browse the dated idea timeline and hardening receipts locally inside Derpy Home. |
 | **Green Derpy compute ledger** (`green`) | [AI Improvement](ai-improvement.md) | optional-panel | Local boxes log compute and energy rows into the green ledger. |
 | **Data in and out adapters** (`data-io`) | [Connect](connect.md) | optional-panel | Derpy Home bring-in and send-out use data-io when the user enables DuckDB/Excel/Parquet/Postgres options. |
 | **Eleven domain starters** (`starters`) | [Playground](playground.md) | optional-panel | Derpy Home offers starters for a person's first five minutes on a new store. |

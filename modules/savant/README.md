@@ -8,7 +8,7 @@ It is small on purpose. Four logistic regressions and a learned word table: **2,
 
 ## Where it helps, and where it doesn't
 
-Scores against the plain-rules baseline ([`rules.py`](rules.py): declared keys believed, a date type is a date, a number that isn't an id is a measure, `_id`/`_code` names link to the table that owns them, captions from bi-improve's own `pretty()`). Every number is in [`results.csv`](results.csv); `python run_all.py` rebuilds all of it in about 10 seconds, byte for byte.
+Scores against the plain-rules baseline ([`rules.py`](rules.py): declared keys believed, a date type is a date, a number that isn't an id is a measure, `_id`/`_code` names link to the table that owns them, captions from bi-improve's own `pretty()`). Every number is in [`results.csv`](results.csv); `python run_all.py` rebuilds all of it in about 20 seconds on four CPU cores, byte for byte.
 
 | Test set | How much it says | Relationships F1 (rules → savant) | Role | Summarize | Captions, exact |
 |---|---|---|---|---|---|
@@ -64,3 +64,7 @@ On the team's Heronwood source, bi-improve's own rules already propose most capt
 4. **Studio:** show the savant's proposals in Build's proposal tray with their "why", so accepting one is a click.
 
 The other three helper models Will asked to try are planned in [`IDEAS.md`](IDEAS.md) and built and measured in [`HELPERS.md`](HELPERS.md), with a readable tree distilled from these weights.
+
+## Next experiments
+
+[`next.csv`](next.csv) has the next experiments as rows: savant as UX support (N1, N2), application management (N3), one small specialist per community (N4), little models in the loop (N5), and the savant learning from people's accepted and refused proposals (N6). Each row names what we already measured, the baseline to beat, the forks to try and a first step.

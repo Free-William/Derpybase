@@ -1,6 +1,6 @@
 <!-- catalog:nav:start -->
 <!-- Drawn from offerings/rows/nav.csv by offerings/catalog.py. -->
-[Home](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · **Playground** · [Receipts](receipts.md)
+[Home](../README.md) · [Offerings](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · **Playground** · [Receipts](receipts.md)
 <!-- catalog:nav:end -->
 
 # Playground: starters, pure-rows apps, Groovy & worlds
@@ -47,6 +47,7 @@ python -m unittest apps/rowapp/test_rowapp.py
 | **Pure-rows app engine** (`rowapp-engine`) | [Core](core.md) | foundation | Dossier and the six CSV row-app packs all execute on rowapp-engine. |
 | **Swatch palette gate** (`swatch`) | [Studio](studio.md) | companion | Swatch Hartley is Kite's palette companion shared across playful themes and Groovy. |
 | **Pinboard portfolio gate** (`pinboard`) | [Studio](studio.md) | companion | Pinny Corkwell signs community crests and world art into the portfolio. |
+| **Terrain next-ask explorer** (`terrain`) | [AI Improvement](ai-improvement.md) | demo | Walks Groovy trees and records crossing ideas as rows. |
 | **Homes and agents Studio view** (`homes`) | [AI Improvement](ai-improvement.md) | demo | Draws the seven community homes and the village square as an explorable world. |
 | **Almanac forecast ledger** (`almanac`) | [AI Improvement](ai-improvement.md) | companion | Almanac Sprout is Orchard's forecast companion. |
 | **External dataset catalog** (`library`) | [Connect](connect.md) | optional-panel | Provides external dataset metadata (such as species trees and TidyTuesday) for exploratory apps. |

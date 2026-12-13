@@ -1,6 +1,6 @@
 <!-- catalog:nav:start -->
 <!-- Drawn from offerings/rows/nav.csv by offerings/catalog.py. -->
-[Home](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · **Receipts**
+[Home](../README.md) · [Offerings](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · **Receipts**
 <!-- catalog:nav:end -->
 
 # Receipts: unproven claims, kept mistakes & decision forks
@@ -26,7 +26,7 @@ When agents weigh more than one plausible road, [modules/forks](../modules/forks
 
 ## 4. Open relocations & planned gaps (from catalog rows)
 
-Nothing in this blind fork moves files yet; the table below lists every known boundary cleanup (`core-line` findings) and planned Connect item tracked in `offerings/rows/components.csv`:
+Nothing in this catalog moves files yet; the table below lists every known boundary cleanup (`core-line` findings) and planned Connect item tracked in `offerings/rows/components.csv`:
 
 <!-- catalog:receipts:start -->
 <!-- Drawn from offerings/rows/components.csv (relocations & planned items). -->

@@ -43,6 +43,12 @@
       "why": "Derpy Home and the static site ship interactive explainers for first-time visitors."
     },
     {
+      "component_id": "doorway-pages",
+      "offering_id": "portable",
+      "role": "optional-panel",
+      "why": "Derpy Home and the static site reuse the short doorway pages and row-driven SVG diagrams."
+    },
+    {
       "component_id": "studio-shell",
       "offering_id": "portable",
       "role": "optional-panel",
@@ -107,6 +113,24 @@
       "offering_id": "portable",
       "role": "integration",
       "why": "The five-minute box link check runs Majordomo recovery outside every agent."
+    },
+    {
+      "component_id": "history",
+      "offering_id": "portable",
+      "role": "optional-panel",
+      "why": "Browse the dated idea timeline and hardening receipts locally inside Derpy Home."
+    },
+    {
+      "component_id": "terrain",
+      "offering_id": "studio",
+      "role": "optional-panel",
+      "why": "Walks Studio dashboard trees ahead of users so late UX quirks turn up before release."
+    },
+    {
+      "component_id": "terrain",
+      "offering_id": "playground",
+      "role": "demo",
+      "why": "Walks Groovy trees and records crossing ideas as rows."
     },
     {
       "component_id": "homes",
@@ -329,12 +353,26 @@
       "kind": "content",
       "layer": "universal-kit",
       "needs": "",
-      "one_line": "Row-driven catalog, Venn-bundle map, top-bar navigation, and offering READMEs.",
+      "one_line": "Row-driven catalog, Venn-bundle map, top-bar navigation, and small offering READMEs.",
       "primary_offering": "core",
       "proposed_path": "offerings/",
       "relocate_note": "",
       "status": "shipped",
       "title": "Core and offerings catalog rows"
+    },
+    {
+      "current_path": "pages/",
+      "extra_paths": "",
+      "id": "doorway-pages",
+      "kind": "content",
+      "layer": "universal-kit",
+      "needs": "",
+      "one_line": "Short narrative pages behind the root README top bar plus row-driven SVG approach diagrams and module map.",
+      "primary_offering": "core",
+      "proposed_path": "pages/",
+      "relocate_note": "",
+      "status": "shipped",
+      "title": "Top-menu doorway pages and diagrams"
     },
     {
       "current_path": "semantic-layer/ux/studio.html",
@@ -343,7 +381,7 @@
       "kind": "core",
       "layer": "workbench",
       "needs": "",
-      "one_line": "Model Map, Build, adaptive workspace (adapt, dock, forms), BYOM ask box, and Studio on your own store.",
+      "one_line": "Model Map, Build, Present mode & exports, adaptive workspace (adapt, dock, forms), BYOM ask box, and Studio on your own store.",
       "primary_offering": "studio",
       "proposed_path": "semantic-layer/ux/studio.html",
       "relocate_note": "core-line F4: BI export panel profile rows move to bi-roundtrip",
@@ -601,6 +639,34 @@
       "relocate_note": "",
       "status": "shipped",
       "title": "Decision forks ledger"
+    },
+    {
+      "current_path": "modules/history/",
+      "extra_paths": "",
+      "id": "history",
+      "kind": "pack",
+      "layer": "governance",
+      "needs": "",
+      "one_line": "Dated, name-free timeline of ideas, asks, pull requests, safety-net counts, and how fast ideas became work.",
+      "primary_offering": "ai-improvement",
+      "proposed_path": "modules/history/",
+      "relocate_note": "",
+      "status": "shipped",
+      "title": "Project history and hardening timeline"
+    },
+    {
+      "current_path": "modules/terrain/",
+      "extra_paths": "",
+      "id": "terrain",
+      "kind": "pack",
+      "layer": "calibration",
+      "needs": "",
+      "one_line": "Explores human-like next asks as a tree a few levels ahead with sealed forecasts so quirks surface early.",
+      "primary_offering": "ai-improvement",
+      "proposed_path": "modules/terrain/",
+      "relocate_note": "",
+      "status": "shipped",
+      "title": "Terrain next-ask explorer"
     },
     {
       "current_path": "modules/tasks/",
@@ -1109,13 +1175,22 @@
   ],
   "nav": [
     {
-      "file": "README.md",
+      "file": "../README.md",
       "id": "home",
       "label": "Home",
-      "max_prose_words": "700",
+      "max_prose_words": "0",
+      "offering_id": "",
+      "order": "0",
+      "tagline": "Main DERPYBase front page (robust root README)."
+    },
+    {
+      "file": "README.md",
+      "id": "offerings",
+      "label": "Offerings",
+      "max_prose_words": "320",
       "offering_id": "",
       "order": "1",
-      "tagline": "Tight Core, five modular offerings, curated clips, and honest receipts."
+      "tagline": "Small offerings catalog index linked from the root README."
     },
     {
       "file": "core.md",
@@ -1321,9 +1396,9 @@
       "id": "O8",
       "kind": "nav_and_links",
       "limit": "",
-      "says": "Every page in nav.csv must exist, start with the exact top-bar nav strip (active bolded), and have zero broken relative links.",
+      "says": "Every page in nav.csv must exist, start with the exact top-bar nav strip (active bolded), have zero broken relative links, and any external root-README nav target must link back to offerings/README.md.",
       "severity": "error",
-      "why": "Ensures the top-bar menu works as a real multi-page web experience."
+      "why": "Ensures the top-bar menu works as a real multi-page web experience anchored to the main root README."
     },
     {
       "id": "O9",

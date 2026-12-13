@@ -147,6 +147,52 @@ class Chain(unittest.TestCase):
         self.assertIn(bad, sb.current(f))
 
 
+    def test_a_future_clock_cant_pin_everyone_after_it(self):
+        """Blind review run 2, finding 11: one file written with a clock in 2099 used to become the store's clock, so
+        every later file's learned_at was pinned to 2099. A file dated beyond now plus max_clock_skew_minutes waits."""
+        bus, c = new_bus()
+        c.at(1)
+        n1 = sb.say(bus, "codex", "from the future", community="community:lantern", written_at="2099-01-01T00:00:00Z")
+        c.at(5)
+        sb.say(bus, "will", "on time", community="community:lantern", written_at=c.at(5))
+        f = sb.fold(bus.entries(), upto=T0 + 6 * 60)
+        fut = [r for r in f.ledger if r["writer"] == "codex"]
+        now = [r for r in f.ledger if r["writer"] == "will" and r["written_at"] == sb.utc(T0 + 5 * 60)]
+        self.assertTrue(fut and fut[-1]["state"] == "waiting" and "later than" in fut[-1]["why"])
+        self.assertNotIn(n1, sb.current(f))
+        self.assertEqual(now[0]["state"], "admitted")
+        self.assertEqual(now[0]["admitted_at"], sb.utc(T0 + 5 * 60))   # its own honest time, not 2099
+        later = sb.fold(bus.entries(), upto=sb.parse_time("2099-01-01T00:00:00Z"))
+        self.assertIn(n1, sb.current(later))                           # positive control: its time comes, it goes in
+
+
+class HostileHunt(unittest.TestCase):
+    """Hostile hunt (P37, 2026-12-13): GEMINI-HH-06 and GEMINI-HH-07, each reproduced by a second model family."""
+
+    def test_an_impossible_stamp_in_one_raw_file_never_stops_the_fold(self):
+        bus, c = new_bus()
+        with open(os.path.join(bus.path, "zed.000001.deadbeefcafe.csv"), "wb") as fh:
+            fh.write(b"entity,attr,value,origin\n#batch,written_at,0000-00-00T00:00:00Z,supplied\n")
+        f = sb.fold(bus.entries())                      # crashed with "year 0 is out of range"
+        self.assertEqual(ledger(f, "zed.000001.deadbeefcafe.csv")["state"], "refused")
+        self.assertIn("member:will", sb.current(f))
+
+    def test_a_refused_file_leaves_no_holds_behind(self):
+        bus, c = new_bus()
+        name, data = sb.encode("codex", 1, "genesis", c.at(1), [("beat:will", "pulse", "x", "supplied"),
+                                                                ("msg:codex/1", "nonexistent_attr_xyz", "boom", "supplied")])
+        bus.write(name, data)
+        f = sb.fold(bus.entries())
+        self.assertEqual(ledger(f, name)["state"], "refused")
+        self.assertEqual([h for h in holds(f) if h["entity"] == "beat:will"], [])
+        name2, data2 = sb.encode("codex", 2, sb.sha(data), c.at(2), [("beat:will", "pulse", "x", "supplied"),
+                                                                     ("msg:codex/2", "body", "hi", "supplied")])
+        bus.write(name2, data2)
+        f = sb.fold(bus.entries())                      # control: an admitted file keeps its scope hold
+        self.assertEqual(ledger(f, name2)["state"], "admitted")
+        self.assertEqual(len([h for h in holds(f, "HOLD-SCOPE") if h["entity"] == "beat:will"]), 1)
+
+
 class Work(unittest.TestCase):
     def setUp(self):
         self.bus, self.c = new_bus()

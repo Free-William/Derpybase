@@ -1,6 +1,6 @@
 <!-- catalog:nav:start -->
 <!-- Drawn from offerings/rows/nav.csv by offerings/catalog.py. -->
-[Home](README.md) · **Core** · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
+[Home](../README.md) · [Offerings](README.md) · **Core** · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
 <!-- catalog:nav:end -->
 
 # Core: the tight universal substrate
@@ -17,7 +17,7 @@ A component belongs in **Core** only if it passes **both** tests:
 ## Two tight layers inside Core
 
 - **`kernel` (~2.7k lines):** One tall table (`derpybase_mini.py`, `durability.py`) with typed facts, explicit holds, approvals, append-only history, two clocks, and replay; the base semantic contract & planner (`semantic_layer.py` — dictionary, join graph, grain/additivity, three honest result states); and stdlib CSV/JSONL/SQLite I/O with the licence gate (`io_core.py`, slated to move from `modules/data-io/` per `core-line` F2).
-- **`universal-kit` (zero-dep browser primitives):** `viz-core` (charts, dashboards, Flows, Hybrids, Journeys, Snap, Feel themes, and `pagekit` with **zero Tableau or Power BI code**), `rowapp-engine` (pure-rows app runtime), and reproducible kernel explainers. Keeping `viz-core` here means Studio, Portable, and Playground all draw with one visual grammar while vendor BI compatibility stays strictly inside [Studio](studio.md).
+- **`universal-kit` (zero-dep browser primitives):** `viz-core` (charts, dashboards, Flows, Hybrids, Journeys, Snap, Feel themes, and `pagekit` with **zero Tableau or Power BI code**), `rowapp-engine` (pure-rows app runtime), reproducible kernel explainers, and the row-driven navigation pages (`pages/`, `offerings/`). Per Will's 2026-12-11 direction, keeping basic `viz-core` universal inside Core lets Studio, Portable, and Playground share one visual grammar while vendor BI compatibility stays strictly inside [Studio](studio.md).
 
 ## Try Core in 30 seconds
 
@@ -40,5 +40,6 @@ Read the short spec in [DERPYBASE-IN-BRIEF.md](../DERPYBASE-IN-BRIEF.md) or the 
 | **Universal visualization and page kit** (`viz-core`) | core | shipped | [`semantic-layer/ux/viz/`](../semantic-layer/ux/viz/) | Zero-dep SVG/HTML chart, dashboard, flow, hybrid, journey, theme, snap, and pagekit engine (no vendor BI code). |
 | **Pure-rows app engine** (`rowapp-engine`) | core | shipped | [`apps/rowapp/rowapp.py`](../apps/rowapp/rowapp.py) | Shared stdlib runtime that draws complete CRUD and workflow apps directly from CSV rows. |
 | **Architecture and pipeline explainers** (`explainers`) | core | shipped | [`semantic-layer/ux/pipeline_bridge.py`](../semantic-layer/ux/pipeline_bridge.py) | Reproducible visual explainers (pipeline, architecture, tall table, explain) rebuilt from the kernel. |
-| **Core and offerings catalog rows** (`offerings-catalog`) | content | shipped | [`offerings/`](../offerings/) | Row-driven catalog, Venn-bundle map, top-bar navigation, and offering READMEs. |
+| **Core and offerings catalog rows** (`offerings-catalog`) | content | shipped | [`offerings/`](../offerings/) | Row-driven catalog, Venn-bundle map, top-bar navigation, and small offering READMEs. |
+| **Top-menu doorway pages and diagrams** (`doorway-pages`) | content | shipped | [`pages/`](../pages/) | Short narrative pages behind the root README top bar plus row-driven SVG approach diagrams and module map. |
 <!-- catalog:table:end -->

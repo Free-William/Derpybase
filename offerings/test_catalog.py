@@ -56,9 +56,14 @@ def make_fixture(tmp):
         "workshop,3,Workshop,internal,maintainers,never-installed,,Workshop pitch,Workshop rule\n",
     )
     write_f(
+        os.path.join(tmp, "README.md"),
+        "# Root README\n\nMain front page with a link to [offerings catalog](offerings/README.md).\n",
+    )
+    write_f(
         os.path.join(rdir, "nav.csv"),
         "order,id,label,file,offering_id,max_prose_words,tagline\n"
-        "1,home,Home,README.md,,80,Home tag\n"
+        "0,home,Home,../README.md,,0,Main root README\n"
+        "1,offerings,Offerings,README.md,,80,Offerings index tag\n"
         "2,core,Core,core.md,core,80,Core tag\n"
         "3,studio,Studio,studio.md,studio,80,Studio tag\n",
     )
@@ -238,6 +243,17 @@ class TestCatalogGates(unittest.TestCase):
         txt = read_f(sp)
         write_f(sp, txt + "\nSee [nowhere](../does-not-exist.md).\n")
         self.assertIn("O8", self.rule_ids())
+
+    def test_O8_root_readme_link_back_and_untouched_by_build(self):
+        rp = os.path.join(self.tmp, "README.md")
+        orig = read_f(rp)
+        # build_catalog must never overwrite the main root README.md
+        catalog.build_catalog(self.tmp)
+        self.assertEqual(read_f(rp), orig)
+        # Removing the link from root README to offerings/README.md must fail O8
+        write_f(rp, "# Root README\n\nNo link to the offerings catalog.\n")
+        findings = [f for f in catalog.check_catalog(self.tmp) if f[0] == "O8"]
+        self.assertTrue(any("offerings/README.md" in f[2] for f in findings), findings)
 
     def test_O9_prose_budget(self):
         sp = os.path.join(self.tmp, "offerings", "studio.md")

@@ -1,0 +1,81 @@
+{
+ "n": 6,
+ "title": "Drums together, no bass",
+ "tries": [
+  {
+   "refused": null
+  }
+ ],
+ "rows": {
+  "strips": 6
+ },
+ "ops": {
+  "add": [],
+  "set": [
+   {
+    "table": "strips",
+    "where": {
+     "strip": "kick"
+    },
+    "to": {
+     "solo": "1"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "snare"
+    },
+    "to": {
+     "solo": "1"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "clap"
+    },
+    "to": {
+     "solo": "1"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "hat"
+    },
+    "to": {
+     "solo": "1"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "ohat"
+    },
+    "to": {
+     "solo": "1"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "shaker"
+    },
+    "to": {
+     "solo": "1"
+    }
+   },
+   {
+    "table": "strips",
+    "where": {
+     "strip": "bass"
+    },
+    "to": {
+     "solo": "0"
+    }
+   }
+  ],
+  "remove": []
+ }
+}

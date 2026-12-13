@@ -134,7 +134,7 @@ def build(rows, face=DEFAULT_FACE):
         "bundle": {"active": True, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico"],
                    "fileAssociations": files,
                    "shortDescription": "Universal Data Curation System",
-                   "licenseFile": "../../../LICENSE.md",
+                   "licenseFile": "licence.txt",   # plain text: the installer shows it as is
                    # The normal installers ride along, unchanged, so one download is enough: no Python or
                    # other third-party binary is redistributed; first run fetches them as the installer does.
                    "resources": {"../../../installer/install.sh": "setup/install.sh",
@@ -167,13 +167,33 @@ def outputs():
             diff = {k: conf[k] for k in ("productName", "mainBinaryName", "identifier") if conf[k] != base[k]}
             diff["bundle"] = {"fileAssociations": conf["bundle"]["fileAssociations"]}
             out[HERE / "src-tauri" / "faces" / (face + ".conf.json")] = diff
+    out[HERE / "src-tauri" / "licence.txt"] = plain(LICENCE.read_text("utf-8"))
     return out
+
+
+LICENCE = HERE.parent.parent / "LICENSE.md"
+
+
+def plain(md):
+    """The licence as plain text, since the installer's licence page shows Markdown marks raw."""
+    lines = []
+    for line in md.splitlines():
+        h = re.match(r"#+\s+(.*)", line)
+        if h:
+            line = h.group(1).upper()
+        line = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: m.group(1) if m.group(2).startswith("docs/") or m.group(2) == m.group(1)
+                      else "%s (%s)" % (m.group(1), m.group(2)), line)
+        line = re.sub(r"\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`", lambda m: next(g for g in m.groups() if g), line)
+        lines.append(re.sub(r"^- ", "  * ", line))
+    # ASCII only: the Windows installer's licence page reads the file in the system code page.
+    text = "\n".join(lines).rstrip().replace("\u00a9", "(c)") + "\n"
+    return text.encode("ascii", "replace").decode("ascii")
 
 
 def main(argv):
     stale = []
     for p, obj in outputs().items():
-        text = json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
+        text = obj if isinstance(obj, str) else json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
         if "--check" in argv:
             if not p.exists() or p.read_text("utf-8") != text:
                 stale.append(str(p.relative_to(HERE)))

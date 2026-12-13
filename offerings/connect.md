@@ -1,6 +1,6 @@
 <!-- catalog:nav:start -->
 <!-- Drawn from offerings/rows/nav.csv by offerings/catalog.py. -->
-[Home](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · **Connect** · [Playground](playground.md) · [Receipts](receipts.md)
+[Home](../README.md) · [Offerings](README.md) · [Core](core.md) · [Studio](studio.md) · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · **Connect** · [Playground](playground.md) · [Receipts](receipts.md)
 <!-- catalog:nav:end -->
 
 # Connect: warehouses, dbt, open standards & document bridges

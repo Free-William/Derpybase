@@ -624,6 +624,16 @@ def order_key(e):
     return (0, seen, m.group(1).decode(errors="replace"), n.group(1) if n else e["name"], int(n.group(2)) if n else 0)
 
 
+def _real_stamp(s):
+    """True when a written_at read from a file's raw bytes names a real time. The fold reads stamps before any file
+    is decoded or checked, so one tampered 0000-00-00 stamp crashed it (hostile hunt GEMINI-HH-06)."""
+    try:
+        parse_time(s)
+    except (ValueError, OverflowError):
+        return False
+    return True
+
+
 def fold(entries, pack=PACK, upto=None):
     """Fold bus entries into a fresh store. upto: only entries the bus had at or before this time (epoch).
     Returns a Fold with conn, data (row-app compatible, plus 'bus'), ledger and digest."""
@@ -636,6 +646,7 @@ def fold(entries, pack=PACK, upto=None):
     conn = k.connect()
     stamps = [m.group(1).decode() for m in (re.search(rb"\n#batch,written_at,(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ),",
                                                       e["data"] or b"") for e in entries) if m]
+    stamps = [s for s in stamps if _real_stamp(s)]   # an impossible date in one raw file never stops the fold
     first = min(stamps) if stamps else utc(0)
     first_at = parse_time(first)
     terms = [{"source_row": "dictionary.csv:%d" % (i + 2), "entity": "term:" + d["attr"], "attr": a, "value": d[a],
@@ -646,6 +657,7 @@ def fold(entries, pack=PACK, upto=None):
     k.admit(conn, "dictionary", first, POLICY)
 
     ledger, chains, waiting, clock = [], {}, [], [0.0]
+    horizon = (upto if upto is not None else time.time()) + float(app.get("max_clock_skew_minutes", 10)) * 60
     by_name = {}
 
     def note(e, state, why="", meta=None, admitted_at=None, held=0, admitted=0):
@@ -666,6 +678,13 @@ def fold(entries, pack=PACK, upto=None):
         w = meta["writer"]
         if w != root and _ents(conn).get("member:" + w, {}).get("writer") != "yes":
             return "waiting: %s isn't a member writer yet" % w
+        # A file dated later than now (plus max_clock_skew_minutes) waits until its time comes. Admitted early, its
+        # written_at would become the store's clock, and the clock never runs back, so one fast clock would pin
+        # learned_at for every writer after it (blind review run 2, finding 11). "Now" is the fold's cutoff when it
+        # has one, so a replay decides the same way; every box waits on the same file until its time is real.
+        if parse_time(meta["written_at"]) > horizon:
+            return "waiting: written at %s, later than this fold's now plus %s minutes of clock skew" % (
+                meta["written_at"], app.get("max_clock_skew_minutes", 10))
         last = chains.get(w, (0, "genesis"))
         if int(meta["seq"]) != last[0] + 1:
             return "waiting: %s's file %d hasn't arrived" % (w, last[0] + 1)
@@ -712,19 +731,22 @@ def fold(entries, pack=PACK, upto=None):
         for r, why in theld:   # a second claim on a claimed item: say so in the team's words
             held.append((r, "HOLD-TRANSITION",
                          re.sub(r"no rule allows owner from '(member:[^']+)' to '[^']*'", r"already claimed by \1", why)))
-        for r, code, why in held:
-            k._hold(conn, bid, r["source_row"], r["entity"], r["attr"], r["value"],
-                    (r["source"], r["origin"], None, None), code, why, stamp)
-        if keep:
+        if keep:   # the fold's holds go in with the file's admission unit, so a refused file leaves none behind
+            engine = [dict(source_row=r["source_row"], entity=r["entity"], attr=r["attr"], value=r["value"],
+                           source=r["source"], origin=r["origin"], valid_from=None, valid_to=None, code=code, reason=why)
+                      for r, code, why in held]   # (hostile hunt GEMINI-HH-07: they were written before the unit)
             k.stage(conn, bid, keep)
             try:
-                res = k.admit(conn, bid, stamp, POLICY)
+                res = k.admit(conn, bid, stamp, POLICY, engine_holds=engine)
             except k.Refusal as ref:
                 note(e, "refused", "; ".join(ref.args[0] if ref.args and isinstance(ref.args[0], list)
                                              else map(str, ref.args)), meta, at)
                 return
-            note(e, "admitted", "", meta, at, held=res["held"] + len(held), admitted=res["admitted"])
+            note(e, "admitted", "", meta, at, held=res["held"], admitted=res["admitted"])
         else:
+            for r, code, why in held:
+                k._hold(conn, bid, r["source_row"], r["entity"], r["attr"], r["value"],
+                        (r["source"], r["origin"], None, None), code, why, stamp)
             note(e, "admitted", "every row held", meta, at, held=len(held))
 
     def safe_admit(e, meta, body):

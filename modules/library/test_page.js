@@ -90,6 +90,25 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); }
   ok(await count('#mk .pl li') === cr.tracks.length && cr.tracks.length > 0, 'the playlist and kits show every track that passed');
   ok(await p.$$eval('#mk .pl li', els => els.every(e => e.querySelector('.credit') && e.querySelector('.credit').textContent.trim())), 'every track carries its credit line');
   ok(await count('#mk .pl[data-set=kit] li') > 0 && await count('#mk .pl li[data-track^=kenney]') === 0, 'drum kits are credited, and nobody we ask first appears in the playlist');
+  // C23: shelf audience filter, multi-taxonomy switcher (US Colleges & UK Nonprofit Museums), and Join-Spine Matchmaker
+  await p.click('[data-shelf-aud=schools]'); await p.waitForTimeout(150);
+  ok(await count('#shelf .ds:not([hidden])') >= 8 && await count('#shelf .ds') === await p.evaluate(() => LIB.library.length), 'shelf filters to >=8 school datasets while keeping all rows');
+  await p.click('[data-shelf-aud=all]'); await p.waitForTimeout(100);
+  await p.click('[data-mm-aud=nonprofits]'); await p.click('[data-mm-kind=ein]'); await p.waitForTimeout(150);
+  ok((await p.textContent('#mm-recipes')).includes('irs-eo-oregon') && (await p.textContent('#mm-recipes')).includes('irs-1023ez'), 'matchmaker surfaces IRS EIN nonprofit 2-table join recipe');
+  await p.click('[data-tax=colleges]'); await p.waitForTimeout(750);
+  ok(await count('.lt-node.mine[data-id^="species:"]') >= 75, 'colleges tree: >=75 linked Opportunity Insights colleges drawn');
+  await p.click('[data-scope=all]'); await p.waitForTimeout(750);
+  ok(await p.evaluate(() => LIBPAGE.tree.root.species) > 2500, 'colleges tree all scope: >2,500 US colleges and community colleges');
+  await p.click('[data-scope=yours]'); await p.waitForTimeout(600);
+  if (await p.$('[data-pick="Massachusetts Institute of Technology"]')) {
+    await p.click('[data-pick="Massachusetts Institute of Technology"]'); await p.waitForTimeout(550);
+    ok(!!(await p.$('.lt-node.mine[data-id="species:Massachusetts Institute of Technology"]')), 'colleges tree: human decision links MIT campus variant');
+  }
+  await p.click('[data-tax=museums]'); await p.waitForTimeout(750);
+  await p.click('[data-scope=all]'); await p.waitForTimeout(750);
+  ok(await p.evaluate(() => LIBPAGE.tree.root.species) > 4000, 'museums tree: >4,000 accredited and community UK museums');
+  await p.click('[data-tax=mammals]'); await p.waitForTimeout(600);
   ok(errs.length === 0, 'no page errors after all of it: ' + errs.join('; '));
   await b.close();
   console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -1,0 +1,38 @@
+dataset,audience,grain,primary_key,pitfall
+mdd,science,One living or recently extinct mammal species,id,sciName uses Genus_species underscores in the raw CSV and extinct=1 rows must be filtered for living trees
+portal-species,science,One rodent species trapped at the Portal study site,species,Peromyscus maniculatus was split into sister species whose range covers Arizona
+portal-surveys,science,One rodent capture event at Portal (collapsed by recipe to species count),species,Raw captures contain blank species codes on non-target traps
+gbif-match,science,One live name-match query against Catalogue of Life,scientificName,Per-name HTTPS endpoint; rate-limit bulk lookups and cache answers as rows
+frogid,science,One expert-verified Australian frog call observation,scientificName,Licensed CC BY-NC 4.0: keep pointer only and never embed or redistribute rows
+gm-countries,world,One country or territory entity in Gapminder Fast Track,country,Filter is--country=TRUE to exclude historical aggregates and sub-regions
+gm-lex,world,One country and calendar year,country+time,Series extend past today as projections; clip at observed year before charting
+gm-gdp,world,One country and calendar year,country+time,Constant 2021 PPP international dollars; series extend past today as projections
+gm-pop,world,One country and calendar year,country+time,Series include long historical reconstructions and post-present UN projections
+gm-tfr,world,One country and calendar year,country+time,Total fertility rate projections extend past current year
+gm-u5mr,world,One country and calendar year,country+time,Expressed per 1000 live births; clip projected years past present
+gm-co2,world,One country and calendar year,country+time,Consumption-based tonnes per person; shorter historical window than production CO2
+gm-net,world,One country and calendar year,country+time,Zero before 1990 for most countries; percentage 0-100 rather than 0-1 share
+m21-bach,art,One four-part Bach chorale inside the music21 wheel,path,408 files are compressed .mxl and 2 are uncompressed .xml inside the archive
+m21-ryans,art,One 1883 fiddle tune collection member in ABC notation,path,Multiple tunes can appear per ABC file; music.py indexes header metadata only
+school-diversity,schools,One US public school district (LEA) and school year period,LEAID+SCHOOL_YEAR,LEAID is a 7-digit string with leading zeros on states 01-09; keep as text
+college-tuition,schools,One US degree-granting college or community college,name+state_code,52 rows have NA state (territories or academies) and 35 institutions share names across campuses
+college-diversity,schools,One US college by demographic or gender enrollment category,name+state+category,Categories overlap (Total Minority alongside individual race rows and Women); never sum across all categories
+college-admissions,schools,One selective US college by parental income bin,super_opeid+par_income_bin,Title-Cases prepositions (Of/In/The) unlike IPEDS legal names; 14 income rows per college
+pell-grants,schools,One US college and award year,NAME+STATE+YEAR,Institution names shift across 1999-2017 mergers and uppercase formatting differs from IPEDS mixed case
+hbcu-enrollment,schools,One fall academic year across all US HBCUs,Year,Annual national totals rather than institution-level rows; pre-1990 years appear at multi-year intervals
+student-loans,schools,One private collection agency and fiscal quarter,agency_name+year+quarter,Two-digit fiscal year (15-18 means FY2015-FY2018) and quarterly rehabilitation flows
+english-education,schools,One built-up town in England (2011 Census geography),town11cd,Excludes London boroughs and villages below town threshold; cohort follows 2012-13 KS4 pupils
+gm-educ,schools,One country and calendar year,country+time,OWID Education Index scaled 0-1; sparse coverage before 1950 outside Europe and Americas
+unesco-teachers,schools,One country by ISCED education level and year,country_code+edulit_ind+year,Contains regional UNESCO aggregates alongside ISO-3 country codes
+irs-eo-oregon,nonprofits,One IRS tax-exempt organization registered in Oregon,EIN,EIN is 9 digits without hyphen (pad leading zero); INCOME_AMT is 0 for Form 990-N postcard filers
+irs-1023ez,nonprofits,One approved IRS Form 1023-EZ streamlined 501(c)(3) applicant,EIN,EIN omits hyphen; checkbox activity flags are numeric 0/1 strings
+kids-spending,nonprofits,One US state by child/family spending program and year,state+variable+year,24 distinct program variables (PK12ed, lib, parkrec, SNAP, TANF); filter variable before summing
+uk-museums,nonprofits,One UK accredited or community museum (1960-2020),museum_id,Year_opened and Year_closed use YYYY:YYYY uncertainty intervals rather than single integers
+us-grant-details,nonprofits,One US federal grant opportunity on Grants.gov,opportunity_id,expected_number_of_awards and award ceilings contain NA on open-ended discretionary notices
+sfi-grants,nonprofits,One Science Foundation Ireland grant commitment,proposal_id,Multi-year commitments in EUR; supplement awards share root programme names with primary grants
+shelter-lifesaving,nonprofits,One US state shelter lifesaving gap record (2025),state,save_rate is blank for states without comprehensive statewide reporting; check gap_is_upper_bound
+childcare-counties,civic,One US county FIPS to state crosswalk row,county_fips_code,county_fips_code drops leading zero for states 01-09 (e.g. 1001 for 01001); left-pad to 5 digits
+childcare-costs,civic,One US county and study year (2008-2018),county_fips_code+study_year,Weekly price columns (mcsa, mfccsa) are missing in counties without state market-rate surveys
+broadband-county,civic,One US county broadband availability vs actual usage row,COUNTY ID,BROADBAND USAGE is 0-1 decimal string and missing values appear as '-' rather than empty
+broadband-zip,civic,One US ZIP code broadband usage estimate,POSTAL CODE+COUNTY ID,ZIP codes crossing county boundaries appear once per intersecting COUNTY ID
+ti-cpi,civic,One country and calendar year,Country Code+Year,CPI methodology rescaled in 2012 (0-100 vs pre-2012 0-10); avoid raw level comparisons across 2011/2012

@@ -1,0 +1,6 @@
+{"dataset": {"dataset": "nsf-grant-terminations", "title": "National Science Foundation Grant Terminations under the Trump Administration", "publisher": "Grant Watch (via TidyTuesday 2025-05-06)",
+  "landing": "https://grant-watch.us/nsf-data.html",
+  "url": "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-05-06/nsf_terminations.csv", "format": "csv",
+  "licence": "CC0-1.0", "credit": "Grant Watch NSF terminations tracker (TidyTuesday 2025-05-06)", "place": "USA",
+  "about": "Terminated NSF grant awards tracked during 2025 administration policy disputes; refused by the library topic gate",
+  "found_by": "antigravity-derpy"}}

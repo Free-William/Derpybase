@@ -55,6 +55,17 @@ main{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;paddi
 .focuscard dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13px}.focuscard dt{color:var(--ink2)}
 .rows{grid-column:1/-1}
 .makers{grid-column:1/-1}
+.matchmaker{grid-column:1/-1}
+.mm-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.mm-bars{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.mm-rec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--surface) 94%,var(--bg))}
+.mm-rec:hover{border-color:var(--accent)}
+.mm-join{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.mm-pit{font-size:11.5px;color:var(--held);border-left:2px solid var(--held);padding-left:7px}
+.ds[hidden]{display:none}
+.aud-bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+#shelf{max-height:540px;overflow:auto;padding-right:4px}
 .makers .lede{margin:0 0 10px;color:var(--ink2);max-width:80ch}
 .makers h3{font-size:15px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
 .makers h3 .chip{font-weight:500}
@@ -95,23 +106,26 @@ a{color:var(--accent)}
 </header>
 <main>
   <section class="col">
-    <div class="card"><h2>Library</h2><div id="shelf"></div><p class="note">Each card is one row of <code>rows/datasets.csv</code>. The files are fetched when needed, checked against the sha256 on the row, and never kept in the repository.</p></div>
+    <div class="card"><h2>Library</h2><div class="aud-bar" id="audiences" role="group" aria-label="Filter library by who uses it first"></div><div id="shelf"></div><p class="note">Each card is one row of <code>rows/datasets.csv</code> paired with <code>rows/catalog.csv</code> (audience, grain, key and newcomer pitfall). The files are fetched when needed, checked against the sha256 on the row, and never kept in the repository.</p></div>
     <div class="card"><h2>What the library saw in your data</h2><div id="detected"></div></div>
     <div class="card"><h2>Proposals ledger</h2><div id="ledger"></div></div>
   </section>
   <section class="col">
     <div class="card">
+      <div class="bar" id="treebar" style="margin-bottom:8px">
+        <div class="grp" role="group" aria-label="Taxonomy" id="trees"></div>
+      </div>
       <div class="bar">
         <div class="grp" role="group" aria-label="View" id="views"></div>
         <div class="grp" role="group" aria-label="Scope">
-          <button class="btn" data-scope="yours" aria-pressed="true">Your species</button>
-          <button class="btn" data-scope="all" aria-pressed="false">All mammals</button>
+          <button class="btn" data-scope="yours" aria-pressed="true" id="btn-scope-yours">Your species</button>
+          <button class="btn" data-scope="all" aria-pressed="false" id="btn-scope-all">All mammals</button>
         </div>
         <div class="grp" role="group" aria-label="Size by" id="sizes">
-          <button class="btn" data-size="species" aria-pressed="true">Size: species</button>
-          <button class="btn" data-size="captures" aria-pressed="false">Size: captures</button>
+          <button class="btn" data-size="species" aria-pressed="true" id="btn-size-unit">Size: species</button>
+          <button class="btn" data-size="captures" aria-pressed="false" id="btn-size-cap">Size: captures</button>
         </div>
-        <input type="search" id="find" placeholder="Find any mammal: platypus, Felidae…" aria-label="Find a mammal by scientific or common name" list="names">
+        <input type="search" id="find" placeholder="Find any mammal: platypus, Felidae…" aria-label="Find a node in the active taxonomy" list="names">
         <datalist id="names"></datalist>
       </div>
       <nav class="crumbs" id="crumbs" aria-label="Lineage"></nav>
@@ -124,6 +138,18 @@ a{color:var(--accent)}
     <div class="card"><h2>Links to the taxonomy</h2><div id="decide"></div><div id="links"></div></div>
     <div class="card focuscard"><h2>Focus</h2><div id="focus"><p class="note">Rest on or press any branch.</p></div></div>
     <div class="card"><h2>In Studio</h2><div id="studio"></div></div>
+  </section>
+  <section class="card matchmaker" id="matchmaker" aria-labelledby="mm-h">
+    <div class="mm-head">
+      <h2 id="mm-h" style="margin:0">Join-Spine Matchmaker (Schools, Nonprofits &amp; Civic Ops)</h2>
+      <span class="note" id="mm-stat"></span>
+    </div>
+    <p class="note" style="margin:0 0 8px">Pick who you serve first or a shared join key (<code>ein</code>, <code>fips</code>, <code>state_us</code>, <code>zip5</code>, <code>nces_id</code>, <code>iso3</code>) to see which two outside datasets join cleanly, what bites newcomers, and a one-click DuckDB/SQL join over their live HTTPS addresses.</p>
+    <div class="mm-bars">
+      <div class="grp" role="group" aria-label="Matchmaker audience" id="mm-aud"></div>
+      <div class="grp" role="group" aria-label="Shared join spine" id="mm-kind"></div>
+    </div>
+    <div class="mm-grid" id="mm-recipes"></div>
   </section>
   <section class="card makers" id="makers" aria-labelledby="mk-h">
     <h2 id="mk-h">The people who make the art</h2>
@@ -144,28 +170,85 @@ a{color:var(--accent)}
 'use strict';
 const L = window.LIB, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const you = [];   // decisions you made: rows {name, taxon, at, supersedes}
+const youByTree = {mammals: []};   // decisions you made per taxonomy: rows {tree, name, taxon, at, supersedes}
+let curTreeId = 'mammals';
+const trees = (L.trees && L.trees.length) ? L.trees : [{tree: 'mammals', title: 'Mammals (Portal species)', taxonomy: 'mdd', source: 'portal-species', unit: 'species', countLabel: 'captures', ranks: L.ranks, dicts: L.dicts, species: L.species, yours: L.yours, links: L.links, notes: L.notes, ranges: L.ranges}];
+const curTree = () => trees.find(t => t.tree === curTreeId) || trees[0];
+const you = () => (youByTree[curTreeId] = youByTree[curTreeId] || []);
+const catByDs = Object.fromEntries((L.catalog || []).map(c => [c.dataset, c]));
 const ds = id => L.library.find(d => d.dataset === id) || {};
 
-// ---- shelf: one card per dataset row
-$('#shelf').innerHTML = L.library.map(d => `<div class="ds${d.dataset === 'portal-species' ? ' yours' : ''}" title="${esc(d.about)}">
+// ---- shelf: one card per dataset row, filterable by audience
+const AUD_LABELS = {all: 'All', schools: 'Schools', nonprofits: 'Nonprofits', civic: 'Civic', world: 'World', science: 'Science', art: 'Art'};
+let shelfAud = 'all';
+function paintAudiences(){
+  const counts = {all: L.library.length};
+  L.library.forEach(d => { const a = (catByDs[d.dataset] || {}).audience || 'other'; counts[a] = (counts[a] || 0) + 1; });
+  $('#audiences').innerHTML = Object.keys(AUD_LABELS).filter(k => counts[k]).map(k =>
+    `<button class="btn" style="padding:3px 8px;font-size:12px" data-shelf-aud="${k}" aria-pressed="${k === shelfAud}">${esc(AUD_LABELS[k])} (${counts[k]})</button>`
+  ).join('');
+  $$('#shelf .ds').forEach(el => { el.hidden = shelfAud !== 'all' && el.dataset.aud !== shelfAud; });
+}
+$('#shelf').innerHTML = L.library.map(d => {
+  const cat = catByDs[d.dataset] || {};
+  return `<div class="ds${d.dataset === 'portal-species' ? ' yours' : ''}" data-ds="${esc(d.dataset)}" data-aud="${esc(cat.audience || 'other')}" title="${esc(d.about)}">
   <b>${esc(d.title)}</b><div class="meta">${esc(d.publisher)}${d.dataset === 'portal-species' ? ' · <b style="display:inline">your data</b>' : ''}</div>
-  <div class="chips"><span class="chip ok">${esc(d.licence)}</span><span class="chip">${esc(d.status)}</span>
+  <div class="chips">${cat.audience ? `<span class="chip live">${esc(cat.audience)}</span>` : ''}<span class="chip ok">${esc(d.licence)}</span><span class="chip">${esc(d.status)}</span>
   ${(L.licences.find(l => l.licence === d.licence) || {}).use === 'point' ? '<span class="chip refused" title="The licence lets the library point at it, not fetch or show it">point only</span>' : d.format === 'json-per-name' ? '<span class="chip live">live, per name</span>' : d.sha256 ? `<span class="chip" title="sha256 ${esc(d.sha256)}">sha ${esc(d.sha256.slice(0, 8))} · ${(+d.bytes / 1e6).toFixed(d.bytes > 1e6 ? 1 : 3)} MB</span>` : ''}
   <span class="chip">found by ${esc(d.found_by)}</span></div>
-  <div class="meta" style="margin-top:4px"><a href="${esc(d.landing)}" target="_blank" rel="noopener">source</a> · ${esc(d.about.slice(0, 110))}${d.about.length > 110 ? '…' : ''}</div></div>`).join('');
-$('#detected').innerHTML = `<p class="note">In <b>${esc(ds('portal-species').title)}</b> the library matched each column against <code>key_kinds.csv</code>:</p>`
+  <div class="meta" style="margin-top:4px"><a href="${esc(d.landing)}" target="_blank" rel="noopener">source</a> · ${esc(d.about.slice(0, 110))}${d.about.length > 110 ? '…' : ''}</div>
+  ${cat.primary_key ? `<div class="meta" style="margin-top:3px">Key: <code>${esc(cat.primary_key)}</code> · Watch: ${esc(cat.pitfall.slice(0, 88))}${cat.pitfall.length > 88 ? '…' : ''}</div>` : ''}</div>`;
+}).join('');
+paintAudiences();
+$('#detected').innerHTML = `<p class="note">In <b>${esc(ds('portal-species').title)}</b> the library matched each column against <code>key_kinds.csv</code> (${L.kinds.length} key kinds including <code>ein</code>, <code>nces_id</code>, <code>fips</code>, <code>zip5</code>, <code>state_us</code> and <code>iso3</code>):</p>`
   + L.detected.map(d => { const k = L.kinds.find(x => x.kind === d.kind) || {}; return `<div class="sigrow"><span class="kind">${esc(d.column)}</span>→<b>${esc(k.title)}</b><span class="chip">${esc(d.share)}</span><span class="chip live">signal ${esc(d.signal)}</span></div>`; }).join('')
-  + `<p class="note">A scientific-name column is what lets it reach for a taxonomy. <b>${esc(ds('mdd').title)}</b> carries that key, so the two link.</p>`;
+  + `<p class="note">A scientific-name or institution column lets it reach for a taxonomy; shared civic/school keys feed the Join-Spine Matchmaker below.</p>`;
 $('#ledger').innerHTML = L.proposals.length ? L.proposals.map(p => `<div class="sigrow"><span class="chip ${p.status === 'refused' ? 'refused' : 'ok'}">${esc(p.status)}</span><b>${esc(p.dataset)}</b>${p.gate ? `<span class="note">gate ${esc(p.gate)}: ${esc(p.why)}</span>` : ''}</div>`).join('') : '<p class="note">No proposals yet.</p>';
 
-// ---- the tree
+// ---- the trees (mammals, US colleges & community colleges, civic & nonprofit museums)
 const tree = TREE.mount($('#tree'), {data: L, onFocus: focus, onChange: () => { legend(); crumbs(); }});
+$('#trees').innerHTML = trees.map(t => `<button class="btn" data-tax="${esc(t.tree)}" aria-pressed="${t.tree === curTreeId}" title="${esc(t.about || '')}">${esc(t.title)}</button>`).join('');
 $('#views').innerHTML = L.views.slice().sort((a, b) => a.order - b.order).map((v, i) => `<button class="btn" data-view="${esc(v.view)}" aria-pressed="${i === 0}" title="${esc(v.about)}">${esc(v.title)}</button>`).join('');
 const press = (sel, attr, v) => $$(sel).forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === v)));
+
+function syncTreeChrome(){
+  const t = curTree();
+  $('#btn-scope-yours').textContent = t.tree === 'mammals' ? 'Your species' : `Your ${t.unit}`;
+  $('#btn-scope-all').textContent = t.tree === 'mammals' ? 'All mammals' : `All ${t.unit}`;
+  $('#btn-size-unit').textContent = `Size: ${t.unit || 'species'}`;
+  $('#btn-size-cap').textContent = `Size: ${t.countLabel || 'captures'}`;
+  $('#find').placeholder = t.tree === 'mammals' ? 'Find any mammal: platypus, Felidae…' : t.tree === 'colleges' ? 'Find any college: Auburn, California, 2 Year…' : 'Find any museum: Tate Modern, Science Museum…';
+  const extras = t.tree === 'mammals' ? ['Platypus', 'Felidae', 'Chiroptera', 'Primates', 'Heteromyidae', 'Blue Whale', 'Aardvark']
+    : t.tree === 'colleges' ? ['Auburn University', 'Arizona State University', 'Columbia University', 'Massachusetts Institute of Technology', '2 Year', 'Public']
+    : ['Tate Modern', 'Science Museum', 'National Gallery', 'Independent-Not for profit', 'Accredited'];
+  $('#names').innerHTML = (t.yours || []).slice(0, 40).map(y => `<option value="${esc(y.common || y.name)}">`).join('') + extras.map(n => `<option value="${esc(n)}">`).join('');
+}
+
+function selectTaxonomy(id){
+  const next = trees.find(t => t.tree === id);
+  if (!next) return;
+  curTreeId = id;
+  press('[data-tax]', 'tax', id);
+  tree.load(next);
+  (youByTree[id] || []).forEach(d => tree.decide(d.name, d.taxon));
+  press('[data-scope]', 'scope', tree.state.scope);
+  syncTreeChrome(); legend(); hint(); links(); rowTable(); crumbs();
+  $('#focus').innerHTML = `<p class="note">${esc(next.about || 'Rest on or press any branch.')}</p>`;
+  tree.sound.play('open');
+}
+
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.view){ tree.view(b.dataset.view); press('[data-view]', 'view', b.dataset.view); hint(); tree.sound.play('open'); }
+  if (b.dataset.tax){ selectTaxonomy(b.dataset.tax); }
+  else if (b.dataset.shelfAud){ shelfAud = b.dataset.shelfAud; paintAudiences(); tree.sound.play('hover'); }
+  else if (b.dataset.mmAud){ mmAud = b.dataset.mmAud; paintMatchmaker(); tree.sound.play('hover'); }
+  else if (b.dataset.mmKind){ mmKind = b.dataset.mmKind; paintMatchmaker(); tree.sound.play('hover'); }
+  else if (b.dataset.sql !== undefined){
+    const sql = (mmShown()[+b.dataset.sql] || {}).sql || '';
+    navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(sql).then(() => { b.textContent = 'Copied SQL'; setTimeout(() => { b.textContent = 'Copy SQL join'; }, 1400); }, () => { b.textContent = 'Copy refused'; }) : (b.textContent = 'Ready');
+    tree.sound.play('pick');
+  }
+  else if (b.dataset.view){ tree.view(b.dataset.view); press('[data-view]', 'view', b.dataset.view); hint(); tree.sound.play('open'); }
   else if (b.dataset.scope){ tree.scope(b.dataset.scope); press('[data-scope]', 'scope', b.dataset.scope); hint(); rowTable(); }
   else if (b.dataset.size){ tree.size(b.dataset.size); press('[data-size]', 'size', b.dataset.size); hint(); }
   else if (b.dataset.crumb){ tree.zoomTo(b.dataset.crumb); focus(tree.index[b.dataset.crumb]); }
@@ -176,7 +259,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.copy){ navigator.clipboard.writeText(csvText()).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy CSV'; }, 1400); }, () => { b.textContent = 'Copy refused'; }); }
 });
 $('#find').addEventListener('keydown', e => { if (e.key === 'Enter'){ const n = tree.find(e.target.value); e.target.setCustomValidity(n ? '' : 'Not in this taxonomy'); e.target.reportValidity(); if (n) $$('[data-scope]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scope === tree.state.scope))); } });
-$('#names').innerHTML = L.yours.map(y => `<option value="${esc(y.common)}">`).join('') + ['Platypus', 'Felidae', 'Chiroptera', 'Primates', 'Heteromyidae', 'Blue Whale', 'Aardvark'].map(n => `<option value="${n}">`).join('');
+syncTreeChrome();
 $('#sound').setAttribute('aria-pressed', String(tree.sound.on));
 $('#sound').onclick = () => { $('#sound').setAttribute('aria-pressed', String(tree.sound.toggle())); tree.sound.play('pick'); };
 $('#theme').onclick = () => { const r = document.documentElement, dark = getComputedStyle(r).colorScheme === 'dark'; r.dataset.theme = dark ? 'light' : 'dark'; tree.redraw(); };
@@ -184,45 +267,81 @@ $('#theme').onclick = () => { const r = document.documentElement, dark = getComp
 function legend(){ $('#legend').innerHTML = tree.legend.map(l => `<span><i style="background:${l.c}"></i>${esc(l.name)}${l.rank ? ' <span class="note">' + esc(l.rank) + '</span>' : ''}</span>`).join('') + `<span><i style="background:none;border:2px dashed var(--held)"></i>held for you</span>`; }
 function crumbs(){ const s = tree.state, id = s.focus || s.zoom; $('#crumbs').innerHTML = tree.lineage(id).map(n => `<button data-crumb="${esc(n.id)}" title="${esc(n.rank)}">${esc(n.name)}</button>`).join('<span class="note">›</span>'); }
 function hint(){
-  const s = tree.state;
+  const s = tree.state, t = curTree(), u = t.unit || 'species', cl = t.countLabel || 'captures';
   $('#hint').textContent = (s.view === 'tidy' || s.view === 'radial' ? 'Press a branch to fold or open it. ' : 'Press a band to zoom in, press it again to step back. ')
-    + 'Arrow keys walk the tree; Enter presses. ' + (s.scope === 'all' ? `All ${tree.root.species.toLocaleString()} living mammals, your ${tree.root.mine} lit.` : `The ${tree.root.mine} species of yours, with every rank above them.`)
-    + (s.size === 'captures' && (s.view === 'tidy' || s.view === 'radial') ? ' Size by captures shows in the icicle and sunburst.' : '');
+    + 'Arrow keys walk the tree; Enter presses. ' + (s.scope === 'all' ? `All ${tree.root.species.toLocaleString()} ${t.tree === 'mammals' ? 'living mammals' : u}, your ${tree.root.mine} lit.` : `The ${tree.root.mine} ${u} of yours, with every rank above them.`)
+    + (s.size === 'captures' && (s.view === 'tidy' || s.view === 'radial') ? ` Size by ${cl} shows in the icicle and sunburst.` : '');
 }
 function focus(n){
   if (!n) return; crumbs();
-  const notes = L.notes[n.name];
+  const t = curTree(), notes = (t.notes || {})[n.name], rng = (t.ranges || {})[n.name];
   $('#focus').innerHTML = `<dl><dt>name</dt><dd><b>${esc(n.name)}</b>${n.common ? ' · ' + esc(n.common) : ''}</dd><dt>rank</dt><dd>${esc(n.rank)}</dd>
-    <dt>species</dt><dd>${n.species.toLocaleString()}</dd><dt>yours</dt><dd>${n.mine}${n.cap ? ' · ' + n.cap.toLocaleString() + ' captures' : ''}</dd>
-    ${(n.yours || []).map(y => `<dt>code</dt><dd>${esc(y.code)} · ${esc(y.common)} · ${esc(y.meanwgt ? (+y.meanwgt).toFixed(1) + ' g mean' : '')}</dd>`).join('')}
-    ${L.ranges[n.name] ? `<dt>range</dt><dd>${esc(L.ranges[n.name])}</dd>` : ''}
+    <dt>${esc(t.unit || 'species')}</dt><dd>${n.species.toLocaleString()}</dd><dt>yours</dt><dd>${n.mine}${n.cap ? ' · ' + n.cap.toLocaleString() + ' ' + esc(t.countLabel || 'captures') : ''}</dd>
+    ${(n.yours || []).map(y => `<dt>code</dt><dd>${esc(y.code)}${y.common ? ' · ' + esc(y.common) : ''}${y.meanwgt ? ' · ' + (+y.meanwgt).toFixed(1) + ' g mean' : ''}</dd>`).join('')}
+    ${rng ? `<dt>range</dt><dd>${esc(rng)}</dd>` : ''}
     ${notes && notes !== 'NA' ? `<dt>notes</dt><dd>${esc(notes)}</dd>` : ''}</dl><p class="note">From rows: <code>${esc(n.id)}</code> under <code>${esc(n.parent ? n.parent.id : '(root)')}</code></p>`;
 }
 
-// ---- links and the one decision that is yours
+// ---- links and the decisions that are yours
 function links(){
-  const held = L.links.filter(l => l.status !== 'linked');
-  $('#decide').innerHTML = held.map(l => {
-    const mine = you.filter(d => d.name === l.name).pop();
+  const t = curTree(), tLinks = t.links || [], tNotes = t.notes || {}, tRanges = t.ranges || {}, yList = you();
+  const held = tLinks.filter(l => l.status !== 'linked');
+  const actionable = held.filter(l => l.taxon || l.suggest).slice(0, 8);
+  $('#decide').innerHTML = actionable.map(l => {
+    const mine = yList.filter(d => d.name === l.name).pop();
     const opts = [l.taxon].concat(l.suggest ? l.suggest.split('|') : []).filter(Boolean);
-    return `<div class="decide" id="dec-${esc(l.code)}"><b>${esc(l.name)}</b> <span class="st ${mine ? 'you' : l.status}">${mine ? 'decided by you' : esc(l.status)}</span>
+    const safeId = (l.code || l.name).replace(/[^A-Za-z0-9_-]/g, '_');
+    return `<div class="decide" id="dec-${esc(safeId)}"><b>${esc(l.name)}</b> <span class="st ${mine ? 'you' : l.status}">${mine ? 'decided by you' : esc(l.status)}</span>
       <p>${esc(l.reason.split('. Recorded there')[0])}.</p>
       <p>Your data is from <b>${esc(ds(l.source).place === 'US-AZ' ? 'Arizona' : ds(l.source).place)}</b>. Under ${esc(ds(l.taxonomy).title)}:</p>
-      <div class="opts">${opts.map(o => `<button class="btn" data-name="${esc(l.name)}" data-pick="${esc(o)}" aria-pressed="${mine ? String(mine.taxon === o) : 'false'}">${o === l.taxon ? 'Keep' : 'Move to'} <i>${esc(o)}</i><br><span class="note">range ${esc((L.ranges[o] || '').slice(0, 70))}${(L.ranges[o] || '').length > 70 ? '…' : ''}</span></button>`).join('')}
+      <div class="opts">${opts.map(o => `<button class="btn" data-name="${esc(l.name)}" data-pick="${esc(o)}" aria-pressed="${mine ? String(mine.taxon === o) : 'false'}">${o === l.taxon ? 'Keep' : 'Move to'} <i>${esc(o)}</i>${tRanges[o] ? `<br><span class="note">range ${esc((tRanges[o] || '').slice(0, 70))}${(tRanges[o] || '').length > 70 ? '…' : ''}</span>` : ''}</button>`).join('')}
       ${mine ? '<button class="btn" data-undo="1">Undo</button>' : ''}</div>
-      <details><summary>The taxonomy's note</summary>${esc(L.notes[l.name] || '')}</details></div>`;
+      ${tNotes[l.name] ? `<details><summary>The taxonomy's note</summary>${esc(tNotes[l.name])}</details>` : ''}</div>`;
   }).join('');
-  $('#links').innerHTML = `<p class="note">${L.links.filter(l => l.status === 'linked').length} of ${L.links.length} names link by rule <b>L1</b> (same accepted name, range covers Arizona). ${held.length} waits for a person.</p>`
-    + L.links.map(l => { const mine = you.filter(d => d.name === l.name).pop(); return `<div class="link"><code>${esc(l.code)}</code><span><i>${esc(l.name)}</i>${mine && mine.taxon !== l.name ? ' → <i>' + esc(mine.taxon) + '</i>' : ''}</span><span class="st ${mine ? 'you' : l.status}">${mine ? 'you' : esc(l.rule)}</span></div>`; }).join('');
+  $('#links').innerHTML = `<p class="note">${tLinks.filter(l => l.status === 'linked').length} of ${tLinks.length} names link by rule <b>L1</b>. ${held.length} wait${held.length === 1 ? 's' : ''} for a person.</p>`
+    + tLinks.slice(0, 60).map(l => { const mine = yList.filter(d => d.name === l.name).pop(); return `<div class="link"><code>${esc((l.code || '—').slice(0, 6))}</code><span><i>${esc(l.name)}</i>${mine && mine.taxon !== l.name ? ' → <i>' + esc(mine.taxon) + '</i>' : ''}</span><span class="st ${mine ? 'you' : l.status}">${mine ? 'you' : esc(l.rule)}</span></div>`; }).join('')
+    + (tLinks.length > 60 ? `<p class="note">First 60 of ${tLinks.length} links shown; open the Links tab below for all rows.</p>` : '');
 }
 function decide(name, taxon){
-  const prev = you.filter(d => d.name === name).pop();
-  you.push({name, taxon, at: new Date().toISOString().slice(0, 19), supersedes: prev ? prev.at : ''});
+  const yList = you(), prev = yList.filter(d => d.name === name).pop();
+  yList.push({tree: curTreeId, name, taxon, at: new Date().toISOString().slice(0, 19), supersedes: prev ? prev.at : ''});
   tree.decide(name, taxon); links(); rowTable();
   const n = tree.index['species:' + taxon]; if (n) focus(n);
-  const card = document.getElementById('dec-' + (L.links.find(l => l.name === name) || {}).code); card && card.classList.add('flash');
+  const lk = (curTree().links || []).find(l => l.name === name) || {};
+  const card = document.getElementById('dec-' + ((lk.code || name).replace(/[^A-Za-z0-9_-]/g, '_'))); card && card.classList.add('flash');
 }
-function undo(){ const last = you.pop(); if (!last) return; const prev = you.filter(d => d.name === last.name).pop(); tree.decide(last.name, prev ? prev.taxon : null); links(); rowTable(); }
+function undo(){ const yList = you(), last = yList.pop(); if (!last) return; const prev = yList.filter(d => d.name === last.name).pop(); tree.decide(last.name, prev ? prev.taxon : null); links(); rowTable(); }
+
+// ---- Join-Spine Matchmaker (U9 fork: who uses it first + shared join spines)
+const MM = L.matchmaker || {spines: [], recipes: []};
+let mmAud = 'all', mmKind = 'all';
+function mmShown(){
+  return (MM.recipes || []).filter(r =>
+    (mmAud === 'all' || r.left_audience === mmAud || r.right_audience === mmAud) &&
+    (mmKind === 'all' || r.kind === mmKind)
+  );
+}
+function paintMatchmaker(){
+  const audOpts = [['all', 'All domains'], ['schools', 'Schools & Colleges'], ['nonprofits', 'Nonprofits & Charities'], ['civic', 'Civic & Local Ops']];
+  $('#mm-aud').innerHTML = audOpts.map(([k, lab]) => `<button class="btn" data-mm-aud="${k}" aria-pressed="${mmAud === k}">${esc(lab)}</button>`).join('');
+  const kindOpts = [['all', 'All join spines']].concat((MM.spines || []).map(s => [s.kind, `${s.kind} (${s.datasets.length})`]));
+  $('#mm-kind').innerHTML = kindOpts.map(([k, lab]) => `<button class="btn" data-mm-kind="${esc(k)}" aria-pressed="${mmKind === k}">${esc(lab)}</button>`).join('');
+  const list = mmShown();
+  $('#mm-stat').textContent = `${list.length} verified 2-table join recipes across ${(MM.spines || []).length} shared key spines`;
+  $('#mm-recipes').innerHTML = list.slice(0, 12).map((r, i) => `<article class="mm-rec" data-recipe="${esc(r.left)}__${esc(r.right)}__${esc(r.kind)}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+      <span class="chip live"><code>${esc(r.kind)}${r.extra_key ? ' + ' + esc(r.extra_key) : ''}</code> · ${esc(r.kind_title)}</span>
+      <button class="btn" style="padding:2px 8px;font-size:11.5px" data-sql="${i}">Copy SQL join</button>
+    </div>
+    <div class="mm-join">
+      <span><b>${esc(r.left_title)}</b> <span class="chip">${esc(r.left_audience)}</span><br><code class="note">${esc(r.left)}.${esc(r.left_col)}</code></span>
+      <span class="note">⟷</span>
+      <span><b>${esc(r.right_title)}</b> <span class="chip">${esc(r.right_audience)}</span><br><code class="note">${esc(r.right)}.${esc(r.right_col)}</code></span>
+    </div>
+    ${r.pitfall ? `<div class="mm-pit">Watch: ${esc(r.pitfall)}</div>` : ''}
+  </article>`).join('') || '<p class="note">No two tables share both filters; try All join spines.</p>';
+}
+paintMatchmaker();
 
 // ---- In Studio: the rows a Studio kit reads
 $('#studio').innerHTML = `<p class="note">Studio reads the same rows: a column of kind <span class="kind">taxon_name</span> raises the signal <b>taxon</b>, and these views come forward on the strip, each with its reason:</p>`
@@ -263,9 +382,11 @@ $('#studio').innerHTML = `<p class="note">Studio reads the same rows: a column o
 
 // ---- rows behind it
 let rowTab = 'lineage';
-const TABS = {lineage: 'Lineage rows (this view)', links: 'Links', decisions: 'Your decisions', datasets: 'datasets.csv', columns: 'columns.csv', rules: 'link_rules.csv', receipts: 'Fetch receipts', creators: 'creators.csv', tracks: 'tracks.csv'};
+const TABS = {lineage: 'Lineage rows (this view)', links: 'Links', decisions: 'Your decisions', joins: 'Join recipes', catalog: 'catalog.csv', datasets: 'datasets.csv', columns: 'columns.csv', rules: 'link_rules.csv', receipts: 'Fetch receipts', creators: 'creators.csv', tracks: 'tracks.csv'};
 function tableOf(){
-  return {lineage: () => tree.rows(), links: () => L.links.map(l => Object.assign({}, l, {reason: l.reason.slice(0, 140)})), decisions: () => you,
+  return {lineage: () => tree.rows(), links: () => (curTree().links || []).map(l => Object.assign({}, l, {reason: l.reason.slice(0, 140)})), decisions: () => you(),
+    joins: () => (MM.recipes || []).map(r => ({spine: r.kind, extra: r.extra_key, left: r.left, left_col: r.left_col, right: r.right, right_col: r.right_col, audiences: r.left_audience + '+' + r.right_audience, pitfall: r.pitfall})),
+    catalog: () => L.catalog || [],
     datasets: () => L.library.map(d => ({dataset: d.dataset, licence: d.licence, status: d.status, found_by: d.found_by, sha256: d.sha256, url: d.url})),
     columns: () => L.columns, rules: () => L.rules, receipts: () => L.receipts,
     tracks: () => (L.creators.tracks || []).map(t => ({track: t.track, creator: t.creator, title: t.title, kind: t.kind, set: t.set, genre: t.genre, mood: t.mood, length: t.length, licence: t.licence, page: t.page})),
@@ -289,7 +410,7 @@ function download(){
 $('#credit').innerHTML = 'Credit: ' + L.library.filter(d => d.format !== 'json-per-name' && /^derive/.test((L.licences.find(l => l.licence === d.licence) || {}).use || '') && d.sha256).map(d => `${esc(d.credit)} (${esc(d.licence)})`).join('; ') + '. Drawn from the rows by DERPYBase.';
 
 legend(); hint(); links(); rowTable(); crumbs();
-window.LIBPAGE = {tree, decide, undo, you};
+window.LIBPAGE = {tree, decide, undo, get you(){ return you(); }, selectTaxonomy, matchmaker: mmShown};
 })();
 </script>
 </body>

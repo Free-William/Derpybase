@@ -11,7 +11,7 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 // ------------------------------------------------------------------ hierarchy from the compact species rows
 function hierarchy(L, decisions){
   const ranks = L.ranks.concat(['species']);
-  const root = {id: 'class:Mammalia', name: 'Mammalia', rank: 'class', level: 0, children: [], parent: null};
+  const root = {id: L.rootId || 'class:Mammalia', name: L.rootName || 'Mammalia', rank: L.rootRank || 'class', level: 0, children: [], parent: null};
   const byId = {[root.id]: root};
   const yours = {};   // taxon name -> your row(s)
   L.links.forEach(l => {
@@ -20,12 +20,13 @@ function hierarchy(L, decisions){
     const t = chosen !== undefined ? chosen : (l.status === 'linked' ? l.taxon : l.taxon || '');
     if (t) (yours[t] = yours[t] || []).push(Object.assign({}, y, {link: l, held: chosen === undefined && l.status !== 'linked'}));
   });
+  const gIdx = L.ranks.indexOf('genus');
   L.species.forEach(row => {
     let parent = root;
-    const genus = L.dicts.genus[row[L.ranks.indexOf('genus')]];
+    const genus = !L.leafFull && gIdx >= 0 && L.dicts.genus ? L.dicts.genus[row[gIdx]] : '';
     for (let i = 0; i < ranks.length; i++){
       const rank = ranks[i];
-      const name = rank === 'species' ? genus + ' ' + row[L.ranks.length] : L.dicts[rank][row[i]];
+      const name = rank === 'species' ? (L.leafFull ? row[L.ranks.length] : genus + ' ' + row[L.ranks.length]) : L.dicts[rank][row[i]];
       if (!name) continue;
       const id = rank + ':' + name;
       let n = byId[id];
@@ -50,7 +51,7 @@ function hierarchy(L, decisions){
       n.held = n.children.some(c => c.held);
     }
   })(root);
-  return {root, byId, ranks: ['class'].concat(ranks)};
+  return {root, byId, ranks: [L.rootRank || 'class'].concat(ranks)};
 }
 
 // Prune to the nodes that hold your species (scope "yours"); copies so the full tree stays whole.
@@ -130,7 +131,7 @@ const Sound = {
 
 // ------------------------------------------------------------------ the view
 function mount(el, opts){
-  const L = opts.data;
+  let L = opts.data;
   const st = {view: opts.view || 'tidy', scope: opts.scope || 'yours', size: 'species', decisions: {}, focus: null, hover: null,
               folded: new Set(), zoom: null, from: null, t0: 0, raf: 0, key: null};
   let H, T, IX, CK, ready = false;
@@ -141,13 +142,15 @@ function mount(el, opts){
   function rebuild(keepZoom){
     H = hierarchy(L, st.decisions);
     T = st.scope === 'yours' ? prune(H.root) : H.root;
+    if (!T) T = H.root;
     IX = index(T, {});
-    CK = colourKey(T, 7, (L.settings || {}).colour_rank);
+    CK = colourKey(T, 7, L.colourRank || (L.settings || {}).colour_rank);
     if (!keepZoom || !IX[st.zoom]){ let z = T; if (st.scope === 'yours') while (z.children.length === 1) z = z.children[0]; st.zoom = z.id; }
     if (st.scope === 'all' && !st.foldedAll){
-      // all mammals: fold at order, open only the paths to your species
+      // fold deep branches, open only the paths to your lit items
+      const foldAt = Math.min(3, Math.max(1, H.ranks.length - 2));
       st.folded = new Set(); st.foldedAll = true;
-      Object.values(IX).forEach(n => { if (n.children.length && n.level >= 3 && !n.mine) st.folded.add(n.id); });
+      Object.values(IX).forEach(n => { if (n.children.length && n.level >= foldAt && !n.mine) st.folded.add(n.id); });
     }
     ready && opts.onChange && opts.onChange(api);
   }
@@ -221,8 +224,8 @@ function mount(el, opts){
         if (radial){ const a = g.pos[n.id].a || 0, deg = a * 180 / Math.PI, flip = Math.cos(a) < 0;
           if (leaf){ rot = ` transform="rotate(${flip ? deg + 180 : deg},${p.x},${p.y})"`; anchor = flip ? 'end' : 'start'; lx = flip ? -9 : 9; } }
         else if (!leaf){ lx = -8; anchor = 'end'; }
-        const extra = radial && !folded ? '' : folded ? ` <tspan class="lt-count">+${n.species.toLocaleString()}</tspan>` : n.rank === 'species' && n.mine && n.cap ? ` <tspan class="lt-count">${n.cap.toLocaleString()} caught</tspan>` : '';
-        const italic = n.rank === 'species' && !n.common || n.rank === 'genus' ? ' it' : '';
+        const extra = radial && !folded ? '' : folded ? ` <tspan class="lt-count">+${n.species.toLocaleString()}</tspan>` : n.rank === 'species' && n.mine && n.cap ? ` <tspan class="lt-count">${n.cap.toLocaleString()} ${L.leafFull ? esc(L.countLabel || 'count') : 'caught'}</tspan>` : '';
+        const italic = !L.leafFull && (n.rank === 'species' && !n.common || n.rank === 'genus') ? ' it' : '';
         labels += `<text class="lt-lab${n.mine ? ' mine' : ''}${italic}" x="${(p.x + lx).toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="${anchor}"${rot}>${esc(nodeLabel(n))}${extra}</text>`;
       }
     });
@@ -296,7 +299,8 @@ function mount(el, opts){
   }
   function describe(){
     const v = (L.views.find(x => x.view === st.view) || {}).title || st.view;
-    return `${v} of ${T.species.toLocaleString()} mammal species${st.scope === 'yours' ? ' that hold your ' + T.mine + ' species' : ', your ' + T.mine + ' lit'}. Focus: ${st.focus ? IX[st.focus] && IX[st.focus].name : 'none'}.`;
+    const u = L.leafFull ? (L.unit || 'items') : 'mammal species';
+    return `${v} of ${T.species.toLocaleString()} ${u}${st.scope === 'yours' ? ' that hold your ' + T.mine + ' ' + (L.unit || 'species') : ', your ' + T.mine + ' lit'}. Focus: ${st.focus ? IX[st.focus] && IX[st.focus].name : 'none'}.`;
   }
 
   // ---------------------------------------------------------------- input
@@ -327,9 +331,9 @@ function mount(el, opts){
   });
   function tipHtml(n){
     const path = lineageOf(n).slice(1).map(x => esc(x.name)).join(' › ');
-    const y = (n.yours || []).map(r => `<div class="lt-tipmine">${esc(r.code)} · ${esc(r.common)}${r.held ? ' · <b>held for you</b>' : ''}</div>`).join('');
-    return `<b>${esc(n.rank === 'species' ? n.name : n.name)}</b> <span>${esc(n.rank)}</span>${n.common ? `<div>${esc(n.common)}</div>` : ''}`
-      + `<div class="lt-tipnum">${n.species.toLocaleString()} species · ${n.mine} of yours${n.cap ? ' · ' + n.cap.toLocaleString() + ' captures' : ''}</div>`
+    const y = (n.yours || []).map(r => `<div class="lt-tipmine">${esc(r.code)}${r.common ? ' · ' + esc(r.common) : ''}${r.held ? ' · <b>held for you</b>' : ''}</div>`).join('');
+    return `<b>${esc(n.name)}</b> <span>${esc(n.rank)}</span>${n.common ? `<div>${esc(n.common)}</div>` : ''}`
+      + `<div class="lt-tipnum">${n.species.toLocaleString()} ${esc(L.unit || 'species')} · ${n.mine} of yours${n.cap ? ' · ' + n.cap.toLocaleString() + ' ' + esc(L.countLabel || 'captures') : ''}</div>`
       + `<div class="lt-tippath">${path}</div>${y}`;
   }
   function reveal(id){ let n = IX[id]; for (let x = n && n.parent; x; x = x.parent) st.folded.delete(x.id); }
@@ -361,6 +365,11 @@ function mount(el, opts){
       Sound.play('zoom'); opts.onFocus && opts.onFocus(IX[n.id]); return IX[n.id];
     },
     zoomTo(id){ if (IX[id]){ st.zoom = id; st.focus = id; reveal(id); draw(true); Sound.play('zoom'); } },
+    load(nextData){
+      L = Object.assign({}, opts.data, nextData, {views: opts.data.views, settings: opts.data.settings});
+      st.decisions = {}; st.folded = new Set(); st.foldedAll = false; st.focus = null; st.hover = null; st.zoom = null;
+      rebuild(false); draw(true);
+    },
     foldAll(open){ st.folded = new Set(); if (!open) Object.values(IX).forEach(n => { if (n.children.length && n !== T && n.level >= 3) st.folded.add(n.id); }); draw(true); },
     rows(){ return Object.values(IX).map(n => ({id: n.id, name: n.name, rank: n.rank, parent: n.parent ? n.parent.id : '', species: n.species, yours: n.mine, captures: n.cap})); },
     lineage: id => lineageOf(IX[id] || T),

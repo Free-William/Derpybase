@@ -154,10 +154,18 @@ node modules/library/test_world.js                  # 33 browser checks on world
 | `rows/places.csv`, `rows/settings.csv` | places a dataset can describe; the rank colour follows |
 | `rows/proposals.csv` | the ledger of every proposal, passed or refused |
 | `rows/collections.csv`, `rows/milestones.csv`, `rows/presets.csv` | which datasets play which role in a view; a line worth crossing (measure, op, threshold, forgive years); a starting view |
+| `rows/taxonomies.csv`, `rows/catalog.csv` | every multi-rank taxonomy tree wired on `page.html` (`mammals`, `colleges`, `museums`); each dataset's audience (`schools`, `nonprofits`, `civic`, `world`, `science`, `art`), grain, primary key and newcomer pitfall for the Join-Spine Matchmaker |
 | `rows/creator_rules.csv`, `rows/neighbour_checks.csv` | the general include/exclude rule in words; one quick controversy check per creator |
 | `rows/creators.csv`, `rows/signals.csv`, `rows/observations.csv` | a creator behind artistic work (credit, thumbnail, links, support, welcome and AI stance with evidence); a love or reach signal; one counted value with its source and date |
 | `rows/pieces.csv` | one piece of music inside a library archive, with its header facts |
 | `proposals/*.json` | the specs the AI proposed with |
+
+## Schools, nonprofits and the Join-Spine Matchmaker
+
+Beyond the mammal and Gapminder worked examples, the library ships **37 verified non-healthcare datasets** (`2.47x` the baseline catalog), prioritizing **Schools & Education** (NCES public school districts, IPEDS college tuition & enrollment, Federal Pell Grants, Federal Student Loans, HBCU enrollment, Opportunity Insights college mobility, ONS English towns, UNESCO teacher ratios, OWID/Gapminder education index) and **Nonprofits, Libraries & Civic Operations** (IRS Exempt Organizations Business Master File, IRS Form 1023-EZ approvals, Urban Institute public spending on kids & libraries, Mapping Museums, Grants.gov opportunities, Science Foundation Ireland grants, US DOL county childcare prices, Microsoft/FCC county & ZIP broadband usage, Shelter Lifesaving, and Transparency International CPI).
+
+- **Three live multi-rank taxonomy trees** (`rows/taxonomies.csv`): switch on `page.html` between **Mammals (`mdd`)**, **US Colleges & Community Colleges (`college-tuition` linked with `college-admissions` and sized by `pell-grants`)**, and **Civic & Nonprofit Museums (`uk-museums`)**.
+- **Join-Spine Matchmaker** (`library.py` `matchmaker`): connects school, nonprofit and civic tables across shared keys (`ein`, `nces_id`, `fips`, `zip5`, `state_us`, `iso3`, `geo`, `year`), surfacing newcomer pitfalls (`rows/catalog.csv`) and one-click DuckDB/SQL joins over the live HTTPS URLs.
 
 ## Not done yet
 
@@ -165,4 +173,3 @@ node modules/library/test_world.js                  # 33 browser checks on world
   endpoint itself answers; checked by a fetch from outside). It's the route for frogs, plants and bugs.
 - Studio: the source card and the tree tools on the strip go through the adaptive workspace's `ADAPT.source.add`,
   which is on draft PR 147, not master.
-- Only one taxonomy (mammals) is wired as a tree. Any dataset with rank columns in `columns.csv` becomes one.

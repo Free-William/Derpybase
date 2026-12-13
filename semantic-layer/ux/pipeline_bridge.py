@@ -159,10 +159,11 @@ class Intake:
     def eligibility(self, src, batch, declared=None):
         declared = self.declared if declared is None else declared
         out = []
+        member_col = source_column(ELIG[src], "member_id")
         for r in read("%s_eligibility.csv" % src.lower()):
             srow = r["source_row_id"]
             self.raw[srow] = r
-            pmid = r[source_column(ELIG[src], "member_id")]
+            pmid = r[member_col]
             ent = "mbr:%s:%s" % (src, pmid)
             start, sp = fmt_date(src, r["span_start"], declared)
             end_raw = r.get("span_end", r.get("span_end_exclusive", ""))
@@ -190,6 +191,8 @@ class Intake:
 
     def claims(self, src, batch, hfile, lfile):
         out = []
+        service_col = source_column(HDR[src], "svc_from")
+        line_service_col = source_column(LINE[src], "line_svc_from")
         hdr = read(hfile)
         nlines = Counter()
         lines = read(lfile)
@@ -202,7 +205,7 @@ class Intake:
             self.raw[srow] = r
             self.raw_by_ent[ent] = r
             self.entity_of[key_of(r)] = ent
-            svc, _ = fmt_date(src, r[source_column(HDR[src], "svc_from")], self.declared)
+            svc, _ = fmt_date(src, r[service_col], self.declared)
             self.stage_value(out, batch, srow, src, ent, "payer", src, self.declared, vf=svc)
             for col, key in HDR[src].items():
                 if key:
@@ -243,7 +246,7 @@ class Intake:
             if not ent_c:
                 continue
             ent = "line:%s:%s" % (ent_c[4:], ln["line_no"])
-            svc, _ = fmt_date(src, ln[source_column(LINE[src], "line_svc_from")], self.declared)
+            svc, _ = fmt_date(src, ln[line_service_col], self.declared)
             for col, key in LINE[src].items():
                 if col not in ln:
                     continue

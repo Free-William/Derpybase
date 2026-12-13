@@ -57,6 +57,7 @@ class PipelineRows(unittest.TestCase):
             ("columns.csv", "eligibility,HW,sex,sex", "eligibility,HW,sex,typo"),
             ("adjustments.csv", ",sex,U,", ",sex,M,"),
             ("adjustments.csv", ",sex,U,", ",sex,U,meaning"),
+            ("adjustments.csv", ",bb_line_status,SUSP-RVW,", ",sex,Q,"),
             ("adjustments.csv", "zip_pad,intake,", "zip_pad,typo,"),
         ]:
             with self.subTest(old=old):
@@ -69,6 +70,11 @@ class PipelineRows(unittest.TestCase):
         self.edit("checks.csv", ",interval,", ",blank,")
         with self.assertRaisesRegex(ValueError, "checks.csv"):
             eb.gate_rules(self.folder / "checks.csv")
+
+    def test_unknown_hold_names_the_missing_check_and_batch(self):
+        with patch.object(pb, "FIXES", ()), patch.object(eb, "gate_rules", return_value=({}, [])):
+            with self.assertRaisesRegex(ValueError, "checks.csv.*HOLD-UNKNOWN-CODE.*ELIG-A-BB"):
+                eb.build()
 
 
 if __name__ == "__main__":

@@ -62,6 +62,7 @@ def load(inputs, folder=ROWS):
                 raise ValueError(f"columns.csv: {table} {src} needs exactly one {anchor}")
 
     adjustments, patches, fixes = {}, {}, []
+    edited = set()
     for r in rows(folder / "adjustments.csv", "id kind title what fix keys add_code blank_meaning", "id"):
         name, kind = r["id"], r["kind"]
         add, blank, keys = r["add_code"], r["blank_meaning"], r["keys"]
@@ -76,8 +77,9 @@ def load(inputs, folder=ROWS):
             continue
         changes = patches[name] = {}
         for key in keys.split("|"):
-            if key not in terms or key in changes or bool(add) == bool(blank):
+            if key not in terms or key in edited or bool(add) == bool(blank):
                 raise ValueError(f"adjustments.csv: {name} needs a known key once and one change per key ({key})")
+            edited.add(key)
             term = terms[key]
             if add and (term.type != "code" or not term.allowed or "|" in add or add in term.allowed.split("|")):
                 raise ValueError(f"adjustments.csv: {name} cannot add {add} to {key}")

@@ -57,7 +57,7 @@ The code ([`common_tongue.py`](common_tongue.py)) does only what rows can't: the
 
 ## What it was tested on
 
-`python modules/common-tongue/test_common_tongue.py` runs 28 checks on real modules:
+`python modules/common-tongue/test_common_tongue.py` runs 38 checks on real modules (the last 10 cover "did you mean?", below):
 
 | Test | Against | Result |
 |---|---|---|
@@ -68,6 +68,43 @@ The code ([`common_tongue.py`](common_tongue.py)) does only what rows can't: the
 | Money for multi-month stays (R-ALLOC-DAY v2) | the rule written again in the test | all 1,036 real claim lines. 5 run over more than one month, and 1 runs backwards and is held. Bluebonnet's 2025 rename of `paid_amt` to `paid_amount` is one context row at `claim lines/from 2025` |
 
 Limits, stated plainly: the two member-month implementations and the two allocation implementations were written by the same model family, so their agreement is bounded consistency, not independent proof. The member crosswalk is still done by the test harness, not by a program. Sentences are fixed patterns: Common Tongue writes and reads its own English, not free English. And the lexicon was grown from what these programs needed, so it is small and untested by human readers.
+
+## Did you mean this? People's own words, and looking back
+
+Language is fluid and everyone uses words their own way. [`did_you_mean.py`](did_you_mean.py) reads a request in a person's own words. When a word could mean two things *here*, it asks once, and shows a real case from the data where the two readings part ways:
+
+> By "clinic", did you mean:
+>   1. the practice: the place, with all the doctors who work there
+>   2. the provider: one doctor or other person who gives care
+>
+> For example, in providers.csv, Dr. Imogen Vale and Dr. Tobias Quillon are both under Sandpiper Family Practice. Read as the practice, "clinic" counts them together as one; read as the provider, it counts them apart.
+
+> By "members", did you mean members (each person once) or member months? For example, in bb_eligibility.csv, BBM001007-01 is 1 as members but 18 as member months. (That case is worked out by the member months program above.)
+
+Every answer is a row, and the log only ever grows, so answers become data:
+
+- **Dialects.** A person's answer becomes their own meaning, so they aren't asked again. Anyone else still is. If someone changes their mind, the new answer sits beside the old one and the latest wins.
+- **Looking back.** When an answer arrives, earlier requests that used the word are read again. Any that now read differently are offered back to run again, never changed silently.
+- **Refining the language.** `refine` turns answers into proposals. If everyone who answered reads a word the same way, it's proposed as the shared meaning for that scope. If people differ, each keeps their own meaning. If only one person has answered, it stays theirs until a second person answers.
+
+The phrases come from the three planners' word lists that the code-into-data thread pulled into rows (PR 300): the hybrids planner, the Flows planner and Studio's ask box, 318 phrases in all. Each planner is its own scope, and inside a scope nothing collides. Put all three into one shared vocabulary and 13 phrases collide, even after joining two planners' names for one meaning ([`rows/same.csv`](rows/same.csv)): *plans* (payer or plan), *clinic(s)* (practice or provider), *members* (people or member months), *claims/visits/volume* (claims or claim events), *held* (claims or chains) and *er* (a filter or a triage grouping). The member months one quietly changes a denominator, so it matters.
+
+| File | What it holds |
+|---|---|
+| [`rows/phrases.csv`](rows/phrases.csv) | scope, phrase, concept: what a phrase can mean, per planner |
+| [`rows/concepts.csv`](rows/concepts.csv) | each meaning in plain words |
+| [`rows/examples.csv`](rows/examples.csv) | where to find a real case that tells two meanings apart (a table, or a Common Tongue program) |
+| [`rows/said.csv`](rows/said.csv), [`rows/asks.csv`](rows/asks.csv) | what people asked, and every "did you mean?" with its answer. Append-only, and empty in the repository: no answers have been recorded yet |
+
+```
+python modules/common-tongue/did_you_mean.py conflicts --scope studio
+python modules/common-tongue/did_you_mean.py read "paid by clinic for plans in March" --person will --scope studio
+python modules/common-tongue/did_you_mean.py answer clinic practice --person will --scope studio --said "paid by clinic for plans in March"
+python modules/common-tongue/did_you_mean.py look-back --person will
+python modules/common-tongue/did_you_mean.py refine
+```
+
+Not yet: an answer in your own words (the "or tell me" line) isn't parsed yet; it should become a proposed phrase row. And no person has used it yet: the tests use invented people.
 
 ## Try it
 
@@ -81,7 +118,7 @@ python modules/common-tongue/test_common_tongue.py
 
 ## Decision forks
 
-Five decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Common Tongue on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) and `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently).
+Six decisions are recorded in [`modules/forks`](../forks/README.md): `tongue-form` (step rows, chosen; English-as-source tried and saved), `tongue-context` (scope chain, chosen; wording-only context saved), `tongue-core` (house lexicon, chosen; Basic English saved), `tongue-name` (our human picked Common Tongue on 2026-12-13; Tongue, Plainspeak and Rowspeak stay saved) `tongue-backwards-line` (hold, chosen after sharing out over no days lost money silently) and `tongue-collisions` (scopes, then ask; one merged vocabulary saved until the refine proposals show agreement).
 
 ## Next
 

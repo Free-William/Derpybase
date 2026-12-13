@@ -950,3 +950,25 @@ at,by,item,attr,value
 2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,verdict,chosen
 2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,verdict,saved
 2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,revisit_if,never mind the jokes
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,ask,"When a word means different things in different places (plans: payer or plan), what do we do?"
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,where,pr:298
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,area,tongue
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,stakes,costly
+2026-12-13T22:19:29Z,claude/tongue,fork:tongue-collisions,status,open
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,label,"Each planner keeps its own words as a scope; where scopes meet, ask 'did you mean?' with a real case, and keep the answer as the person's dialect"
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,depth,built
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,evidence,branch:claude/tongue
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,result,13 colliding phrases found in a shared vocabulary; 0 inside any one planner
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,label,"Merge the three planners into one vocabulary (code-into-data thread, fork:dic-vocab/one-vocabulary)"
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,depth,tried
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,evidence,branch:claude/data-in-code
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,result,merging turns 3 known collisions into 13 once names for the same meaning are joined
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,label,Pick one meaning per word and use it silently
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,depth,named
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/first-wins,result,changes who or what gets counted with no one told
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,chose,scope-then-ask
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,why,People keep their own words; the data settles what can be settled and the rest is asked once
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions,status,chosen
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/scope-then-ask,verdict,chosen
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,verdict,saved
+2026-12-13T22:19:30Z,claude/tongue,fork:tongue-collisions/one-vocabulary,revisit_if,the refine proposals show everyone reads a word the same way: then it joins one shared vocabulary

@@ -258,10 +258,58 @@ def t10_examples_run():
     ok(tongue.read_date("03/04/24", "iso or us") == D(2024, 3, 4), "M/D/YY means 20YY (R-DATEFMT-BB)")
 
 
+# ---------------------------------------------------------------------------------------------------- 11 did you mean?
+def t11_did_you_mean():
+    import shutil
+    import tempfile
+    import did_you_mean as dym
+    tmp = tempfile.mkdtemp()
+    shutil.copytree(os.path.join(HERE, "rows"), os.path.join(tmp, "rows"))
+    W = dym.Words(rows=os.path.join(tmp, "rows"))
+    shared = W.conflicts("studio")
+    ok({"plans", "clinic", "clinics"} <= set(shared),
+       "the 3 collisions the code-into-data thread found (PR 300) are found from the rows: plans, clinic, clinics")
+    ok(len(shared) == 13, "with one shared vocabulary, 13 phrases collide once two planners' names for one meaning are joined (same.csv): %s" % ", ".join(shared))
+    ok(not W.conflicts("studio/hybrids planner"), "inside one planner's own scope nothing collides: the scope settles it")
+    r = W.read("paid by clinic in March", "person a", "studio", "2026-12-13T10:00:00Z")
+    q = [x for x in r if x["phrase"] == "clinic"][0]
+    ok(q["how"] == "open" and "Sandpiper Family Practice" in q["question"] and "Dr. Imogen Vale" in q["question"],
+       "an open word gets a question with a real case from providers.csv that shows the two readings part ways")
+    m = [x for x in W.read("how many members", "person a", "studio") if x["phrase"] == "members"][0]
+    ok("18 as member months" in m["question"], "members vs member months is shown with a real member, worked out by the member months program")
+    W.say("person a", "paid by clinic in March", "studio", "2026-12-13T10:00:00Z")
+    W.answer("person a", "clinic", "practice", "studio", "paid by clinic in March", "2026-12-13T10:05:00Z")
+    again = [x for x in W.read("visits by clinic", "person a", "studio") if x["phrase"] == "clinic"][0]
+    other = [x for x in W.read("visits by clinic", "person b", "studio") if x["phrase"] == "clinic"][0]
+    ok(again["read_as"] == "practice" and again["how"] == "your earlier answer" and other["how"] == "open",
+       "the answer becomes person a's own meaning; person b is still asked")
+    lb = W.look_back("person a")
+    ok(len(lb) == 1 and lb[0]["changed"] == [("clinic", None, "practice")],
+       "looking back: the request made before the answer now reads differently, and is offered back to run again")
+    try:
+        W.answer("person a", "clinic", "payer", "studio")
+        refused = False
+    except ValueError:
+        refused = True
+    ok(refused, "an answer that isn't one of the word's meanings is refused (add it as a phrase row first)")
+    W.answer("person b", "clinic", "practice", "studio", "", "2026-12-13T11:00:00Z")
+    W.answer("person a", "plans", "plan", "studio", "", "2026-12-13T11:01:00Z")
+    W.answer("person b", "plans", "payer", "studio", "", "2026-12-13T11:02:00Z")
+    W.answer("person c", "members", "mm_any", "studio", "", "2026-12-13T11:03:00Z")
+    kinds = {(o["phrase"]): o["kind"] for o in W.refine()}
+    ok(kinds == {"clinic": "shared", "plans": "personal", "members": "one voice"},
+       "answers become proposals: shared when everyone agrees, personal when people differ, one voice until a second person answers: %s" % kinds)
+    W.answer("person a", "clinic", "provider", "studio", "", "2026-12-13T12:00:00Z")
+    rows_ = list(csv.DictReader(open(os.path.join(tmp, "rows", "asks.csv"))))
+    ok(len([x for x in rows_ if x["person"] == "person a" and x["phrase"] == "clinic"]) == 2 and W.dialect("person a", "clinic", "studio") == "provider",
+       "a changed mind is a new row beside the old one; the latest answer wins and the history stays")
+    shutil.rmtree(tmp)
+
+
 if __name__ == "__main__":
     for t in (t1_checks, t2_calendar_matches_kernel, t3_nests_match_kernel, t4_member_months_match_builder,
               t5_context_does_the_work, t6_mm_any_vs_mid, t7_stays, t8_mutations_change_the_words,
-              t9_explanations_stay_in_the_core, t10_examples_run):
+              t9_explanations_stay_in_the_core, t10_examples_run, t11_did_you_mean):
         t()
     n_bad = sum(1 for g, _ in RESULTS if not g)
     print("\n%d checks, %d failed" % (len(RESULTS), n_bad))

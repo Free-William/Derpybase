@@ -31,3 +31,7 @@ handover.py,"               ""bus"": v[""digest""]}","               ""bus"": ""
 handover.py,"    files[""DERPY.md""] = essentials(playbook)",    pass,"the kit: files[""DERPY.md""] = essentials(playbook)"
 handover.py,"            for p in playbook if p[""id""].startswith(""U"")] + [""""]","            for p in playbook if p[""id""].startswith(""P0"")] + [""""]","the kit: for p in playbook if p[""id""].startswith(""U"")] + [""""]"
 handover.py,"    for home, _colour, _plot in sb.HOMES:","    for home, _colour, _plot in sb.HOMES[:3]:","the kit: for home, _colour, _plot in sb.HOMES:"
+handover.py,"    return sorted(rows, key=lambda r: (-len(r[""prefix""].strip()), r[""prefix""].strip()))","    return sorted(rows, key=lambda r: (len(r[""prefix""].strip()), r[""prefix""].strip()))","pools: longest family prefix wins (gpt-oss before gpt-)"
+handover.py,        used = fmt_pct(100.0 - rem),        used = fmt_pct(rem),pools: agy usage reports remaining % so used is 100 - rem
+handover.py,"    bus_mems = [e for e in bus_mems if not e[""id""].endswith(""-allowance"")]",    pass,"the kit: exclude secondary pool -allowance rows from working memories"
+handover.py,        if ex and fam == ex:,        if False:,pools: enforce P35/P37 cross-family exclusion in fanout

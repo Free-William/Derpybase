@@ -1,0 +1,7 @@
+primitive,element,channels,why
+rect,rect,x y w h rx,"Bars, tiles, lollipop hit areas."
+circle,circle,cx cy r,"Dots, bubbles, bump-chart nodes."
+line,line,x1 y1 x2 y2 width,"Sticks, rules, ticks."
+text,text,x y s size anchor,"Labels drawn inside marks."
+ribbon,path,x0 y0 x1 y1 w0 w1,"A band whose centre runs from (x0,y0) to (x1,y1) along the layer's curve, its thickness easing from w0 to w1. Bump-chart ribbons, Sankey-like links, slope bands."
+arc,path,cx cy r0 r1 a0 a1,"An annular sector (angles in radians, 0 at twelve o'clock, clockwise). Rose and radial bars, donut slices."

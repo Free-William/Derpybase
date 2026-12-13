@@ -14,15 +14,15 @@ A claims analyst wants a wide table. A data steward wants to know who approved t
 
 ### What one table looks like in practice
 
-Five real rows from [`kernel/demo_two_meanings.py`](kernel/demo_two_meanings.py) — facts, a declared blank, two competing definitions, and a refusal, all in the same append-only store:
+Five runnable rows from [`kernel/demo_two_meanings.py`](kernel/demo_two_meanings.py) (synthetic customer sample) — facts, a declared blank, two competing definitions, and a refusal, all in the same append-only store:
 
 | Kind | About | Term | Value / rule | Origin & gate outcome |
 |---|---|---|---|---|
-| Fact | `Cobalt Studio` | `last_order` | `2026-04-12` | Sales export · **admitted** |
-| Fact | `Cobalt Studio` | `contract_end` | *(blank)* | Support CRM · **admitted** as `'no recorded contract'` |
-| Definition | `active_customer_sales` | `meaning` | ordered 1 Apr–report date | owner: Sales · **admitted** → counts **3** (Aster, **Cobalt**, Elm) |
-| Definition | `active_customer_support` | `meaning` | contract active on report date | owner: Support · **admitted** → counts **3** (Aster, **Birch**, Elm) |
-| Overwrite attempt | `active_customer_sales` | `meaning` | contract active on report date | same key, new meaning · **refused (name-collision rule), store untouched** |
+| Fact | `Cobalt Studio` | `last_order` | `2026-05-20` | `source=crm` (`observed`) · **admitted** |
+| Fact | `Cobalt Studio` | `contract_end` | *(blank)* | `source=crm` (`observed`) · **admitted** as `'no recorded contract'` |
+| Definition | `active_customer_sales` | `meaning` | placed an order 1 Apr–report date (inclusive) | `source=owners`, owner: Sales · **admitted** → counts **3** (Aster, **Cobalt**, Elm) |
+| Definition | `active_customer_support` | `meaning` | contract hasn't ended by report date | `source=owners`, owner: Support · **admitted** → counts **3** (Aster, **Birch**, Elm) |
+| Overwrite attempt | `active_customer_sales` | `meaning` | contract hasn't ended by report date | `source=a dashboard`, same key / new meaning · **refused (one meaning per key), store untouched** |
 
 *Same total (3), different people (Cobalt vs Birch). Cobalt's blank keeps its declared meaning instead of turning into a fake zero, both definitions stay visible side by side, and reusing an existing metric key for a different meaning is refused whole.*
 
@@ -66,9 +66,9 @@ Five real rows from [`kernel/demo_two_meanings.py`](kernel/demo_two_meanings.py)
 Every core claim runs locally with Python's standard library alone:
 
 ```bash
-python3 kernel/demo_two_meanings.py                                  # 2 definitions of "active customer": both count 3, different people; overwrite refused
-cd kernel && python3 test_derpybase_mini.py && python3 mutations.py  # full reference kernel suite (~2 s), then 47 deliberate breaks all caught
-python3 project/demo_propagation.py                                  # +1 evidence row -> exactly 3 predicted outputs change; blind brief stays byte-identical
+python3 kernel/demo_two_meanings.py                                    # 2 definitions of "active customer": both count 3, different people; overwrite refused
+(cd kernel && python3 test_derpybase_mini.py && python3 mutations.py)  # full reference kernel suite (~2 s), then 47 deliberate breaks all caught
+python3 project/demo_propagation.py                                    # +1 evidence row -> exactly 3 predicted outputs change; blind brief stays byte-identical
 ```
 
 ![Same total, built in Studio's hybrids bench. Show me how snaps the sentence together, then Present gives the picture the whole screen and Build it replays it: two tiles both say 3 active customers, Sales counting Aster, Cobalt and Elm and Support counting Aster, Birch and Elm. A table of five customers shows why, with Birch and Cobalt marked as the two that differ. Cobalt's blank contract end is traced to row R9 and rule R2, which says a blank means no recorded contract, and a decision card asks the two owners to adopt one definition or rename one measure.](docs/images/studio-same-total.gif)

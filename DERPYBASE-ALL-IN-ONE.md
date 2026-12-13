@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-13T00:19Z from commit `7b9cbea` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-13T00:38Z from commit `27e61d9` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
-3326691eb4723649dce138c0850b4ef4daa9bd6c9bd552071194c29c17e2ed91  README.md
+f6de77f882b5c845ffbffe2b004640daf0e7b525e9c82a86109a84faab4b4d2b  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -333,7 +333,9 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio works on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent.
 
-**Our process is our hardening.** On top, it's very fast iterative prototyping. Underneath, the foundation gets beaten on from practical angles that normal development processes miss: every model family tries to break or beat what the others built, checks prove themselves by catching deliberate breaks, and real use finds what tests don't. That's safe because everything is data. Facts, rules, decisions and logs are rows kept with their origin, the logs are append-only, and nearly any change can be rolled back. So review goes to the running product and to checks that execute, not to line-by-line reading of code that isn't the final product. Of 183 merged pull requests, none has needed a revert, and every month of rough play leaves the foundation stronger.
+**Our process is our hardening.** On top, it's very fast iterative prototyping. Underneath, the foundation gets beaten on from practical angles that normal development processes miss: every model family tries to break or beat what the others built, checks prove themselves by catching deliberate breaks, and real use finds what tests don't. That's safe because everything is data. Facts, rules, decisions and logs are rows kept with their origin, the logs are append-only, and nearly any change can be rolled back. So review goes to the running product and to checks that execute, not to line-by-line reading of code that isn't the final product. Every month of rough play leaves the foundation stronger.
+
+**Does the speed break things? No, and here are the receipts.** 183 merged pull requests, none reverted. 300 times the store was killed mid-write, and 0 times it came back damaged ([the kill test](kernel/README.md#what-changed-in-v033-d1-durability)). [Every safety net, counted from its rows](modules/history/README.md#our-process-is-our-hardening), and one miss worked through from the first report to an app-wide gate.
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 

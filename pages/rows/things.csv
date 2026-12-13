@@ -57,3 +57,4 @@ process-log,Process log,modules/process-log/README.md,"Every change to how agent
 dbt-side,Beside your dbt project,modules/dbt-side/README.md,"Reads a dbt project as rows, writes back documented assumptions and checks, and proves every check in real dbt"
 desktop,Derpy Desktop,modules/desktop/README.md,"Studio in its own window and your own Derpy in the tray, each face made of rows"
 rights,Rights,modules/rights/README.md,"Who may see which rows and columns, enforced by one evaluator and carried out to Tableau and Power BI"
+history,History,modules/history/README.md,"A dated timeline of the project's ideas, rules and discoveries as rows, and how fast each ask became work, with the tests it cites beside the speed"

@@ -52,7 +52,7 @@ switchboard.py,"    if not re.fullmatch(r""[1-9]\\d{0,15}"", meta[""seen""]):", 
 switchboard.py,        if active and latest[w][0] <= place:,        if False:,"order from the files, and settling: if active and latest[w][0] <= place:"
 switchboard.py,        active = any(t >= claimed - stale for t in written),        active = False,"order from the files, and settling: active = any(t >= claimed - stale for t in written)"
 switchboard.py,"    if not beat or t - parse_time(beat) >= float(f.app.get(""beat_minutes"", 15)) * 60 or waiting_on_me:","    if not beat or t - parse_time(beat) >= float(f.app.get(""beat_minutes"", 15)) * 60:","order from the files, and settling: if not beat or t - parse_time(beat) >= float(f.app.get(""beat"
-switchboard.py,            if self.SKIP.match(name) or not os.path.isfile(p):,            if not os.path.isfile(p):,"order from the files, and settling: if self.SKIP.match(name) or not os.path.isfile(p):"
+switchboard.py,                if self.SKIP.match(name) or name in names or not os.path.isfile(p):,                if name in names or not os.path.isfile(p):,"order from the files, and settling: if self.SKIP.match(name) or not os.path.isfile(p):"
 switchboard.py,"        w, at = meta[""writer""], max(parse_time(meta[""written_at""]), clock[0])","        w, at = meta[""writer""], parse_time(meta[""written_at""])","order from the files, and settling: w, at = meta[""writer""], max(parse_time(meta[""written_at""]), "
 switchboard.py,"        if w in (claimant, root):",        if w == claimant:,"order from the files, and settling: if w in (claimant, root):"
 pack/dictionary.csv,user|feedback|project|reference|itch,user|feedback|project|reference,"order from the files, and settling: user|feedback|project|reference|itch"

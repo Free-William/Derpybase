@@ -3,15 +3,15 @@
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
 """How DERPYBase works, in snap pieces: the inner workings and the reshaping people need, as boards you snap and unsnap.
 
-Runs the reference kernel once on the stage-A inputs (pipeline_bridge.run) and reads real rows for four boards:
+Runs the reference kernel on the stage-A inputs and once per candidate fix, then reads real rows for four boards:
 
   reshape   one member's claims as the store keeps them (tall rows) and as a person asks for them (one wide row per
             something). The teeth on a column are what its value really varies by, measured on these rows, so a pivot
             that would need two values in one cell is refused before it is drawn, and the fix is one click.
   shape     star or one big table: claim versions as the fact, member, payer and claim lines as the pieces joined in.
             Lines are one-to-many, so joining them raw would repeat a claim's paid total on every line; the board says so.
-  gate      real holds and their failed checks. A recorded adjustment can release a matching code and
-            field. A reversed coverage span stays held until the source dates are corrected.
+  gate      real holds and their failed checks. Replay a fix against the exact fact before offering it.
+            A reversed coverage span stays held until the source dates are corrected.
   clocks    the two clocks: claim versions known per service month at each cutoff, from the kernel's believed().
 
 Nothing on the page is typed in by hand. This is the reference kernel, not the flagship build. It never opens
@@ -21,6 +21,7 @@ Run from this folder:   python explain_bridge.py      (writes explain.html)
 Python 3.9+, standard library only.
 """
 import json
+from contextlib import closing
 import os
 import re
 
@@ -30,6 +31,7 @@ from pipeline_rows import ROWS, rows
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEVELS = ("member", "claim", "version")     # the reshape board's tooth slots, coarse to fine
 SHOW = ("payer", "sex", "dob", "zip", "svc_from", "bill_kind", "billing_name", "billed_total", "paid_total", "paid_date")
+
 
 def gate_rules(path=ROWS / "checks.csv"):
     checks = {}
@@ -62,12 +64,27 @@ def pick_member(q, need_lines=1, need_claims=2):
     return best[0]
 
 
+def releases(held):
+    """Only credit a fix when this exact source fact has a successful outcome in a fresh kernel run."""
+    found = {}
+    for fix in pb.FIXES:
+        with closing(pb.run({fix})[0]) as trial:
+            accepted = trial.execute("SELECT batch_id, source_row, entity, attr FROM outcomes "
+                                     "WHERE outcome IN ('admitted', 'unchanged', 'corroborated')")
+            for key in held.intersection(accepted):
+                if key in found:
+                    raise ValueError(f"adjustments.csv: both {found[key]} and {fix} resolve {key}")
+                found[key] = fix
+    return found
+
+
 def build(conn=None, it=None, log=None):
     if conn is None:
-        conn, it, log, _ = pb.run()
+        conn, it, log, manifest = pb.run()
+    else:
+        manifest = pb.read("load_manifest.csv")
     q = lambda sql, a=(): conn.execute(sql, a).fetchall()  # noqa: E731
-    with open(os.path.join(HERE, "pipeline.json"), encoding="utf-8") as f:
-        p = json.load(f)
+    p = pb.export(conn, it, log, manifest)
     terms = {t[0]: {"meaning": t[1], "type": t[2], "grain": t[7]} for t in p["terms"]}
 
     # ---------------------------------------------------------------- reshape: one member's tall rows
@@ -118,11 +135,12 @@ def build(conn=None, it=None, log=None):
 
     # ---------------------------------------------------------------- gate: real holds and admitted neighbours
     check_of, checks = gate_rules()
+    resolved = releases(set(q("SELECT batch_id, source_row, entity, attr FROM holds")))
 
     def held(batch, source_row, entity, attr, value, code, reason):
         if code not in check_of:
             raise ValueError(f"checks.csv: no check for {code} on {attr} in {batch}")
-        release = pb.RELEASE.get((code, attr))
+        release = resolved.get((batch, source_row, entity, attr))
         return dict(batch=batch, source_row=source_row, entity=entity, attr=attr, value=value, code=code,
                     reason=reason, check=check_of[code], release=release,
                     release_title=pb.ADJUSTMENTS[release]["title"] if release else None)

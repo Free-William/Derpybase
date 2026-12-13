@@ -17,6 +17,7 @@
 // Run: node test_kit.js [explain.html] [pipeline.html]
 'use strict';
 const path = require('path'), fs = require('fs');
+const {pathToFileURL} = require('url');
 let chromium; try { ({chromium} = require('playwright')); } catch (e) { console.log('SKIP: Playwright is not installed'); process.exit(0); }
 const EX = process.argv[2] || path.join(__dirname, '..', 'explain.html');
 const PL = process.argv[3] || path.join(__dirname, '..', 'pipeline.html');
@@ -38,7 +39,7 @@ async function dragTo(p, from, to){
 (async () => {
   const b = await chromium.launch();
   const errs = [];
-  const open = async (file, w = 1440) => { const p = await b.newPage({viewport: {width: w, height: 1000}}); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); await p.goto('file://' + path.resolve(file)); await p.waitForFunction(() => window.SnapKit); return p; };
+  const open = async (file, w = 1440) => { const p = await b.newPage({viewport: {width: w, height: 1000}}); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); await p.goto(pathToFileURL(file).href); await p.waitForFunction(() => window.SnapKit); return p; };
 
   // 0. one tooth for the whole product: the kit draws snap.js's cup
   const snapSrc = fs.readFileSync(path.join(__dirname, 'snap.js'), 'utf8');

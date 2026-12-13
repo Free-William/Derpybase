@@ -147,6 +147,25 @@ class Chain(unittest.TestCase):
         self.assertIn(bad, sb.current(f))
 
 
+    def test_a_future_clock_cant_pin_everyone_after_it(self):
+        """Blind review run 2, finding 11: one file written with a clock in 2099 used to become the store's clock, so
+        every later file's learned_at was pinned to 2099. A file dated beyond now plus max_clock_skew_minutes waits."""
+        bus, c = new_bus()
+        c.at(1)
+        n1 = sb.say(bus, "codex", "from the future", community="community:lantern", written_at="2099-01-01T00:00:00Z")
+        c.at(5)
+        sb.say(bus, "will", "on time", community="community:lantern", written_at=c.at(5))
+        f = sb.fold(bus.entries(), upto=T0 + 6 * 60)
+        fut = [r for r in f.ledger if r["writer"] == "codex"]
+        now = [r for r in f.ledger if r["writer"] == "will" and r["written_at"] == sb.utc(T0 + 5 * 60)]
+        self.assertTrue(fut and fut[-1]["state"] == "waiting" and "later than" in fut[-1]["why"])
+        self.assertNotIn(n1, sb.current(f))
+        self.assertEqual(now[0]["state"], "admitted")
+        self.assertEqual(now[0]["admitted_at"], sb.utc(T0 + 5 * 60))   # its own honest time, not 2099
+        later = sb.fold(bus.entries(), upto=sb.parse_time("2099-01-01T00:00:00Z"))
+        self.assertIn(n1, sb.current(later))                           # positive control: its time comes, it goes in
+
+
 class Work(unittest.TestCase):
     def setUp(self):
         self.bus, self.c = new_bus()

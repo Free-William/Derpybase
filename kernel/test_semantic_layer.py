@@ -432,6 +432,44 @@ def t20_graph_keeps_no_result_apart_from_zero():
     check("a second parent seen only on a no-result row is still a tree conflict", len(t["conflicts"]) == 1)
 
 
+def t21_stored_names_never_become_sql():
+    """Blind review run 2, finding 12: names stored as rows are spliced into SQL, so they must be plain identifiers."""
+    conn, _ = fresh()
+    bad = "claim_form') OR 1=1 --"
+    why = None
+    try:
+        sl.admit_rows(conn, "inject-1", [("field:claim_form", "source_attr", bad)], "2099-01-01T00:00:00Z")
+    except k.Refusal as e:
+        why = str(e)
+    check("a source_attr with quotes and comment marks is refused at the gate", why and "not a valid name" in why)
+    check("positive control: the question still answers", sl.plan(conn, Q)["status"] == "answered")
+    # a store admitted before the 'name' type existed: the bad row is already there
+    conn.execute("UPDATE store SET value = ? WHERE entity = 'field:claim_form' AND attr = ? AND superseded_at IS NULL",
+                 (bad, sl.P + "source_attr"))
+    r = sl.plan(conn, Q)
+    check("an old unsafe row is refused at compile time, before any SQL runs",
+          r["status"] == "refused: unsafe name in the semantic rows")
+
+
+def t22_one_interval_contract():
+    """Spec 18.6/19.1 (Will, 2026-12-13): valid_to is the last valid day, read against calendar rows."""
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE s (valid_from TEXT, valid_to TEXT)")
+    db.execute("INSERT INTO s VALUES ('2024-01-15', '2024-01-31')")
+    day = lambda d: db.execute("SELECT COUNT(*) FROM s WHERE " + sl.covers_day("", "?", "?"), (d, d)).fetchone()[0]
+    month = lambda m: db.execute("SELECT COUNT(*) FROM s WHERE " + sl.covers_month("", ":m"), {"m": m}).fetchone()[0]
+    check("the last valid day is covered", day("2024-01-31") == 1)
+    check("a time on the last valid day is read as that day", day("2024-01-31T23:59") == 1)
+    check("the day after isn't", day("2024-02-01") == 0)
+    check("the first day is covered, the day before isn't", day("2024-01-15") == 1 and day("2024-01-14") == 0)
+    check("the month dimension: January is covered, February isn't", month("2024-01-01") == 1 and month("2024-02-01") == 0)
+    check("Python's hop test agrees", sl._valid_on("2024-01-15", "2024-01-31", "2024-01-31T10:00")
+          and not sl._valid_on("2024-01-15", "2024-01-31", "2024-02-01"))
+    check("Heronwood's exclusive end becomes the last covered day at import; the open sentinel stays open",
+          demo.exclusive_end_to_last_day("2024-07-01") == "2024-06-30" and demo.exclusive_end_to_last_day("9999-12-31") == "9999-12-31")
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

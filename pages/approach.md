@@ -90,7 +90,7 @@ The healthcare flagship's first three-way comparison hasn't run, so there's no f
 <!-- Drawn from pages/rows by pages/build.py. Change the rows and rerun; don't edit this block. -->
 | Part | What it does | Also in |
 |---|---|---|
-| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 145 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
+| [The reference kernel](../kernel/README.md) | The gate and the store in about 650 lines of Python and SQLite, 146 witness checks, 47 deliberate breaks all caught | [Core](core.md), [Portable](portable.md) |
 | [The spec](../spec/DERPYbase-spec-draft-0.1-merge-5.md) | The whole design, draft 0.1 merge 5; Part 0.1 says which sections a goal needs | [Core](core.md) |
 | [Semantic layer engine](../docs/12-the-semantic-layer.md) | Planner, relationships, transposing and result states: every architecture joined by keys, no cubes | [Core](core.md), [Studio](studio.md) |
 | [Status as rows](../project/README.md) | Status, decisions and agent briefs generated from rows; the evidence ladder | [AI improvement](ai.md) |

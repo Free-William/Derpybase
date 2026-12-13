@@ -20,7 +20,13 @@ mixer), the place where the weights get weird, and find out which of those silly
 | `contexts.csv` | a world to cross with another (music, dashboard, newspaper, games, weather, classroom, nature, row apps) |
 | `journeys.csv` | a product's road: the plain start, the full-featured ideal with best-of references, the estimated steps between, and ideas past the ideal |
 | `gems.csv` | a crossing or leap idea judged: gem, maybe or nonsense, what it reuses, why |
-| `checks.csv` | T1 at least two children wherever we stop to look ahead; T2 nothing walked before it was sealed; T3 every walk leaves a find; T4 finds hang off the tree |
+| `checks.csv` | T1 at least two children wherever we stop to look ahead; T2 nothing walked before it was sealed; T3 every walk leaves a find; T4 finds hang off the tree; T5 sibling `p` over 1 |
+| `move_grammar.csv` | 18 tactical human owner pivots across 6 move families (`concretize_ugly_data`, `raise_floor_invert`, `adversarial_break`, `cross_pollinate`, `collapse_human_friction`, `close_feedback_loop`), linked to `moves.csv` and `personas.csv`, with non-hedging `expect` forecasts, explicit `rationale_why`, and depth-2/3 transition edges |
+| `state_signals.csv` | contextual cues from artifact, UX, schema, or process state that activate specific move families and tactical pivots |
+| `persona_lenses.csv` | 5 owner perspective lenses (`empirical_skeptic`, `craft_bar_raiser`, `hostile_outsider`, `zero_help_newcomer`, `systems_weaver`) mapped to `personas.csv` |
+| `anti_cliche.csv` | penalties against generic LLM filler ("increase unit test coverage to 95%", "add Redis caching") and hedging forecasts (`branch_reviews.csv`: "attempts to... might struggle") |
+| `heldout_will_asks.csv` | 17 chronological held-out `(prior_state -> Will's actual next ask)` episodes (`WD01`..`WD17`) with automated 5-gram zero-leakage verification |
+| `backtest_results.csv` | per-episode head-to-head backtest scores across Incumbent, Phase-A Blind Build, and Integrated Challenger |
 
 `terrain.py` only seals, prepares a run folder (the parent's accepted steps plus an ASK.md for a fresh answerer),
 checks and draws `views/terrain.html`. Each walk is a fresh agent that sees only the studio as the branch left it, and
@@ -104,3 +110,16 @@ a cheap pipeline: local models name many branches, one stronger pass trims, Clau
 - Studio interfaces (the status dashboard first), same loop, through Studio's own gates.
 - Blind personas and branches from ChatGPT and Gemini (feed, don't block); score forecasts like the futures kit.
 - The four-way comparison: one prompt, a fixed human script, lookahead only, and the combined tree, on one target.
+
+## Row-Driven Human Next-Ask Predictor & U9 Negative-Space Detector (Challenge C07)
+
+To grow tools, UX, and processes (not just static product scripts), `predict.py` adds a pure-stdlib, row-driven 3-level tree expander and probability-calibrated ranker (`sum(p) <= 1.0`, `T5`-clean):
+
+```bash
+python modules/terrain/terrain.py predict "Studio shelf matches Tableau baseline parity on clean sample demo data." --depth 3 --html modules/terrain/views/predict.html
+python modules/terrain/terrain.py predict "Next Studio dashboard walk" --tree studio --depth 2
+python modules/terrain/terrain.py backtest
+```
+
+- **U9 Negative-Space / Blind-Spot Detector:** Linear predictors repeat recent momentum (e.g., predicting a 6th feature turn after 5 feature turns). `compute_negative_space()` inspects either recent `--history` turns or the walked branches of an existing `--tree` (`nodes.csv` + `walks.csv`), measures streak absence (`turns_since_seen`) and equilibrium share deficit, dampens over-saturated ruts, and boosts neglected move families (such as `adversarial_break` or `concretize_ugly_data`).
+- **Gamer Check (`views/predict.html`):** Interactive tree explorer checked against *Into the Breach* (telegraphed move probabilities and explicit causal `Forecast` + `Why`), *Slay the Spire* (3-hop route preview and blind-spot warning tags), and *Civilization VI* (clear parent-to-child dashed flow lines, keyboard focus rings, high contrast, and `prefers-reduced-motion`).

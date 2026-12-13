@@ -470,6 +470,50 @@ def t22_one_interval_contract():
           demo.exclusive_end_to_last_day("2024-07-01") == "2024-06-30" and demo.exclusive_end_to_last_day("9999-12-31") == "9999-12-31")
 
 
+def t23_multi_level_dimensions_are_rows():
+    """Will (2026-12-13): date -> week -> month -> year and code -> subgroup -> group are data-dictionary rows: each field
+    names its level (transform), how levels nest (hierarchy_parent) and, for codes, each code's parent (dimval rows)."""
+    conn, _ = fresh()
+    total = lambda rows: round(sum(r["paid_amount"] for r in rows), 2)
+    flat = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month"]})
+    tree = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_year", "service_quarter", "service_month", "service_day"],
+                          "shape": "tree"})
+    check("year > quarter > month > day draws as a tree", tree["status"] == "answered")
+    check("the tree's leaves add up to the same total as months", total(tree["rows"]) == total(flat["rows"]))
+    check("every day sits in its own month, quarter and year", all(
+        r["service_day"].startswith(r["service_month"]) and r["service_month"].startswith(r["service_year"])
+        and r["service_quarter"] == "%s-Q%d" % (r["service_year"], (int(r["service_month"][5:7]) + 2) // 3) for r in tree["rows"]))
+    week = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_week", "service_day"], "shape": "tree"})
+    check("a day also rolls up to its week (two parents, one pipe-separated row)", week["status"] == "answered")
+    wk = lambda d: conn.execute("SELECT " + sl.transform_sql({"transform": "week"}, "?"), (d,)).fetchone()[0]
+    check("a week starts on Monday: Sunday 2024-02-04 is in the week of 2024-01-29; Monday is its own week start",
+          wk("2024-02-04") == "2024-01-29" and wk("2024-01-29") == "2024-01-29")
+    check("no hierarchy row, no tree: week under month is refused", sl.plan(conn, {"measures": ["paid_amount"], "dimensions": [
+        "service_month", "service_week"], "shape": "tree"})["status"] == "refused: not a hierarchy")
+    sl.admit_rows(conn, "bad-nest", [("field:service_week", "hierarchy_parent", "service_month")], "2099-01-01T00:00:00Z")
+    check("a hierarchy row claiming a week nests in a month is refused: a week can straddle two months",
+          sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["service_month", "service_week"], "shape": "tree"})["status"]
+          == "refused: levels don't nest")
+    # code -> subgroup -> group, one dimval: parent_value row per code
+    groups = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["specialty_group", "specialty_subgroup", "specialty"],
+                            "shape": "tree"})
+    plain = sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["specialty"]})
+    check("specialty group > subgroup > specialty draws as a tree", groups["status"] == "answered")
+    check("the code tree adds up to the plain specialty total", total(groups["rows"]) == total(plain["rows"]))
+    check("each specialty sits under its subgroup and group from the rows",
+          all(demo.SPECIALTY_SUBGROUP[r["specialty"]] == r["specialty_subgroup"]
+              and demo.SUBGROUP_GROUP[r["specialty_subgroup"]] == r["specialty_group"] for r in groups["rows"]))
+    up = lambda code: conn.execute("SELECT " + sl.transform_sql(sl.field(conn, "specialty_group"), ":c"), {"c": code}).fetchone()[0]
+    check("a code with no parent row shows as (ungrouped), not as missing", up("Dermatology") == "(ungrouped)" and up("Cardiology")
+          == "Clinicians")
+    check("a missing code stays missing", up(None) is None)
+    sl.admit_rows(conn, "loop", [("field:specialty_subgroup", "group_of", "specialty_group")], "2099-01-01T00:00:00Z")
+    check("a group_of loop is refused, not followed", sl.plan(conn, {"measures": ["paid_amount"], "dimensions": ["specialty_group"]})[
+        "status"] == "refused: broken group_of chain")
+    check("the exported model names the new levels", {"day", "week", "quarter", "parent"} <= set(
+        sl.export_model(conn, "2099-01-01T00:00:00Z")["operators"]["transforms"]))
+
+
 if __name__ == "__main__":
     tests = [v for kk, v in sorted(globals().items()) if kk.startswith("t") and kk[1:2].isdigit() and callable(v)]
     for t in tests:

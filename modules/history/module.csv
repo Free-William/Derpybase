@@ -1,0 +1,17 @@
+key,value
+id,history
+version,0.1.0
+kind,pack
+title,History
+for,"Where the project's ideas came from, and how fast and how deeply the team acted on them: an outside reader's idea register as proposed rows, plus origin rows derived from asks, pull requests, the process log, decision forks and terrain"
+needs,
+python,
+depends,
+core_contract,merge-5
+licence,Apache-2.0
+panel,views/history.html|History|preview
+command,python modules/history/history.py build
+tests,python -m unittest modules/history/test_history.py
+status_design,proposed
+status_source,first pass
+status_run,"18 tests in a cloud container (six plant a known-bad row: an edited log row, screened text, a hand-promoted state, a same-family check, a dangling link, a wrong rule); 343 of 356 register records public, all proposed; 101 asks tied to 189 pull requests"

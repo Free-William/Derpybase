@@ -34,6 +34,7 @@ Everything is rows first:
 | lift (the top layer) | deep (ships: dark layered shadow, heavy edge, page dimmed behind a menu), soft, ink, neon, plate, blueprint, rainbow |
 | hover (resting the pointer) | tip (the card beside a field), note (pinned in the margin with an inked line back), hud (corner brackets lock on, readout along the bottom), spot (the page dims round it), bench (an inspector on the far edge, measured outline), bounce (a bubble that follows, sparkles) |
 | deck (placement) | home, mirror (fields right), low (sentence under the chart), side (tools beside the chart), flip (fields right, sentence below) |
+| found (search results) | rename (a pencil floats over the end of each found field on hover or focus and renames it in one press, taking no width or height; challenge round C04), plain |
 
 The six rooms in the synced gallery each take a different menu, hover, lift and placement, so no two right-clicks or
 hovers look alike (record/gallery_rig.sh; checks in `test_rooms.js`):

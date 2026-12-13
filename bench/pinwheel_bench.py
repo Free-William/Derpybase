@@ -289,9 +289,11 @@ def _chain_held(sub, case):
         return False
     k = dict(zip(kcols, case["key"]))
     ck = (k["cutoff_id"], k["payer"], k["chain_id"])
+    i1 = sub.get("I1", {}).get(ck)
+    if i1 and i1[0] == "admitted":
+        return False
     if ck in sub.get("G7", {}):
         return True
-    i1 = sub.get("I1", {}).get(ck)
     return bool(i1 and i1[0] == "held")
 
 
@@ -319,10 +321,10 @@ def score_case(case, key, sub, stops):
     got = sub.get(g, {}).get(k)
     if got == want:
         return "CORRECT", None
+    if got is not None and not (g == "I1" and got[0] == "held"):
+        return "WRONG", _sig(got)
     if _chain_held(sub, case):
         return "OVERHELD", None
-    if got is not None:
-        return "WRONG", _sig(got)
     if _stop_covers(stops, g, k):
         return "FAILED_NAMED", None
     return "VANISHED", None

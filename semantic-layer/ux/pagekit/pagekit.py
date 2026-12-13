@@ -30,9 +30,17 @@ import re
 KINDS = ("text", "script", "json", "fn")
 
 
+def _safe_json(text):
+    """Make JSON text safe inside <script> (</, <!--, U+2028, U+2029) while staying valid JSON."""
+    return (text.replace("</", "<\\/")
+                .replace("<!--", "\\u003c!--")
+                .replace("\u2028", "\\u2028")
+                .replace("\u2029", "\\u2029"))
+
+
 def js(obj, **kw):
-    """obj as JSON that can sit inside <script>: json.dumps(obj, **kw) with "</" written "<\\/"."""
-    return json.dumps(obj, **kw).replace("</", "<\\/")
+    """obj as JSON that can sit inside <script>: json.dumps(obj, **kw) with </, <!--, U+2028, U+2029 escaped."""
+    return _safe_json(json.dumps(obj, **kw))
 
 
 def script(text):
@@ -77,7 +85,7 @@ def value(r, base, page, fns):
     if r["kind"] == "script":
         return script(text)
     if r["kind"] == "json":
-        return text.replace("</", "<\\/")
+        return _safe_json(text)
     return text
 
 

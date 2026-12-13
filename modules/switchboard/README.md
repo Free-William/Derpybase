@@ -90,8 +90,8 @@ The switchboard page got the first pass. We checked it against Mini Metro (flow 
 
 ```
 python modules/switchboard/demo.py                 # a demo night on a temp bus; writes out/switchboard.html and out/app.html
-python modules/switchboard/test_switchboard.py     # 56 tests; the page checks need node and Playwright
-python modules/switchboard/mutate.py               # 74 deliberate breaks, each must fail the tests
+python modules/switchboard/test_switchboard.py     # 59 tests; the page checks need node and Playwright
+python modules/switchboard/mutate.py               # 76 deliberate breaks, each must fail the tests
 ```
 
 As a member, on any box (`--bus` is the shared folder, and `--as` is your member id):

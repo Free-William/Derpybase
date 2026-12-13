@@ -121,6 +121,14 @@ def test_scoring(tmp):
     check("an unwarranted hold is listed by key", res["holds"]["unwarranted"] == ["CUT-X;BB;B1"], res["holds"])
     check("an unwarranted hold lowers hold precision", res["holds"]["precision"] < 1)
 
+    # B09: admitting a wrong value while also listing the chain in G7 must still score WRONG and fail no_wrong.
+    s_game = perfect()
+    s_game["I1.csv"] = s_game["I1.csv"].replace("CUT-X,BB,B1,admitted,150000", "CUT-X,BB,B1,admitted,999")
+    s_game["G7.csv"] += "CUT-X,BB,B1,1,999,HOLD-NEAR-DUP\n"
+    res_game = pb.score(run_sub(tmp, "g7_masks_wrong", s_game), key)
+    check("wrong admission listed in G7 still scores WRONG (not OVERHELD)",
+          outcomes(res_game)["MINI-5"] == "WRONG" and res_game["gate"]["no_wrong"] is False, res_game["gate"])
+
     s = perfect(); s["G5.csv"] = s["G5.csv"].replace("CUT-X,HW,2024-01,0,0,unavailable", "CUT-X,HW,2024-01,0,0,0/1")
     check("PMPM 0/1 where the key says unavailable -> WRONG (a zero isn't 'unavailable')",
           outcomes(pb.score(run_sub(tmp, "zero", s), key))["MINI-6"] == "WRONG")

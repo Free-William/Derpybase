@@ -788,7 +788,7 @@ def believed(conn, recorded_at, valid_on=None, require_approved=False):
         rows = [r for r in rows if r[3] == "approved" or (r[0], r[1], r[5]) not in have]
         pending = [r for r in rows if r[3] != "approved" and not r[0].startswith(("term:", "edge:"))]
         if pending:
-            raise Refusal(["%s.%s was %s at %s, and this view needs approved values" % (r[0], r[1], r[3], recorded_at)
+            raise Refusal(["%s.%s is %s (as of %s), and this view needs approved values" % (r[0], r[1], r[3], recorded_at)
                            for r in pending])
         rows = [r for r in rows if r[3] == "approved"]
     return rows

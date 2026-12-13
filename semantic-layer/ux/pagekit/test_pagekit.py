@@ -13,6 +13,16 @@ class Escape(unittest.TestCase):
         self.assertEqual(P.js({"a": "</script><b>"}), '{"a": "<\\/script><b>"}')
         self.assertNotIn("</", P.js(["</style>", "</SCRIPT"]))
 
+    def test_js_escapes_html_comment_and_line_separators_as_valid_json(self):
+        import json
+        payload = {"ask": "Label <!--<script> test\u2028line\u2029para</script>"}
+        encoded = P.js(payload, ensure_ascii=False)
+        self.assertNotIn("<!--", encoded)
+        self.assertNotIn("</", encoded)
+        self.assertNotIn("\u2028", encoded)
+        self.assertNotIn("\u2029", encoded)
+        self.assertEqual(json.loads(encoded), payload)
+
     def test_js_passes_dump_options(self):
         self.assertEqual(P.js({"b": 1, "a": "é"}, sort_keys=True, ensure_ascii=False, separators=(",", ":")), '{"a":"é","b":1}')
 

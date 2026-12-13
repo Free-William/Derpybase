@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -240,6 +241,7 @@ def next_items(v, writer, limit=3):
     me = v["members"].get("member:" + writer, {})
     box = me.get("box", "")
     open_work = sorted((e for e in v["work"] if e.get("status") == "open" and e.get("mode", "work") == "work"
+                        and (e.get("tier") != "local" or sb.is_local(me))
                         and e.get("needs_box") in ("any", box, "")), key=lambda e: e["id"])
     menu = sorted((e for e in v["work"] if e.get("mode") == "play" and e.get("status") == "open"),
                   key=lambda e: e["id"])
@@ -278,6 +280,13 @@ def md_table(rows, cols, heads=None):
     return "\n".join(lines)
 
 
+def check_memory_key(key):
+    k = (key or "").strip()
+    if not k or k != key or k.startswith(".") or ".." in k or any(c in k for c in ("/", "\\", ":", "\0")):
+        raise ValueError("unsafe memory key: %r" % (key,))
+    return k
+
+
 def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=None):
     """Return {relative path: text}. Pure: same rows, same kit."""
     files = {}
@@ -286,6 +295,8 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
     footer = "\n\n---\nGenerated %s by modules/handover/handover.py from rows. Don't edit: change the rows and rebuild.\n" % stamp
 
     # --- memory
+    for m in memory:
+        check_memory_key(m["key"])
     idx = next((m for m in memory if m["key"].upper() == "MEMORY"), None)
     rest = [m for m in memory if m is not idx]
     lines = ["# Project memory", "",
@@ -305,7 +316,7 @@ def kit_files(memory, v, playbook, agents, prs=None, generated_at=None, sources=
              sorted(bus_mems, key=lambda e: e["id"])], ["id", "type", "shared", "description", "body"]), ""]
     files["memory/index.md"] = "\n".join(lines) + footer
     for m in rest:
-        files["memory/%s.md" % m["key"]] = "# %s\n\n_%s_ (type: %s, updated %s)\n\n%s\n%s" % (
+        files["memory/%s.md" % check_memory_key(m["key"])] = "# %s\n\n_%s_ (type: %s, updated %s)\n\n%s\n%s" % (
             m["name"], m["description"], m["mem_type"] or "note", m["updated"][:10] or "?", m["body"], footer)
 
     # --- rules and playbook
@@ -574,8 +585,14 @@ def build(memory_csv, bus, out, listing=None, prs_json=None, generated_at=None):
                "agents.csv": sha(read_bytes(os.path.join(ROWS, "agents.csv"))),
                "bus": v["digest"]}
     files = kit_files(memory, v, playbook, agents, prs, generated_at, sources)
+    out_root = Path(out).resolve()
     for rel, text in files.items():   # only files that changed, so a synced folder isn't churned every tick
-        p = os.path.join(out, rel)
+        rel_p = Path(rel)
+        if rel_p.is_absolute() or rel_p.drive or any(part.startswith(".") or ":" in part for part in rel_p.parts):
+            raise ValueError("unsafe kit output path: %r" % (rel,))
+        target = (out_root / rel_p).resolve()
+        target.relative_to(out_root)
+        p = str(target)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         if os.path.exists(p) and read_bytes(p) == text.encode("utf-8"):
             continue
@@ -601,8 +618,8 @@ def inbox(v, writer):
     to_check = sorted((e for e in v["work"] if e.get("status") == "done" and e.get("owner") != me), key=lambda e: e["id"])
     msgs = [e for e in v["messages"] if e.get("to") == me or e.get("community") in (m.get("home"), "community:green")]
     out = ["Inbox for %s (%s), bus digest %s" % (writer, m.get("name", "not a member yet"), v["digest"][:12])]
-    out += ["", "Yours:"] + ["  %s [%s] %s%s" % (e["id"], e.get("status"), e.get("title", ""), wait_note(v, e["id"]))
-                             for e in mine] or ["  none"]
+    out += ["", "Yours:"] + (["  %s [%s] %s%s" % (e["id"], e.get("status"), e.get("title", ""), wait_note(v, e["id"]))
+                              for e in mine] or ["  none"])
     out += ["", "You may claim:"] + ["  %s %s" % (e["id"], e.get("title", "")) for e in work]
     out += ["", "Play menu:"] + ["  %s %s" % (e["id"], e.get("title", "")) for e in menu]
     out += ["", "Waiting for a checker who isn't the owner:"] + ["  %s %s (owner %s)" % (

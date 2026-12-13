@@ -101,3 +101,11 @@ readme-clickable-map,pages-page,"The same SVG inlined on the Pages site (map.htm
 readme-diagrams,one-store,"One store, the view each reader needs (first screen)",built,chosen,,Both diagram readers named it the fastest explainer,,,2026-12-12T23:12:01Z,claude/approach-diagrams
 readme-diagrams,data-and-meaning,"Data and meaning, one store (from Will's ChatGPT image 4)",built,,,Both readers said it earned its space; some crossing lines,,,2026-12-12T23:12:01Z,claude/approach-diagrams
 readme-diagrams,curation-loop,The curation loop on the README (kept on the Approach page),built,saved,a version shows measured costs per round,Both readers said it restated the sentence above it,,,2026-12-12T23:12:08Z,claude/approach-diagrams
+arc-fan,wide-150,"A wide hand: 150 degrees, cards turned the full angle",built,data,,,"file:semantic-layer/ux/forms/menu.js (first take, screenshots in thread)",,2026-12-13T01:25:00Z,claude/rooms-one-up
+arc-fan,narrow-96,"A narrower hand: 96 degrees on a 320px arc, cards turned 70% of their angle, top card above the press",shipped,chosen,,,file:semantic-layer/ux/forms/test_rooms.js,,2026-12-13T01:25:00Z,claude/rooms-one-up
+arc-fan,rainbow-pills,"Pills along a rainbow arc, unrotated",sketched,saved,a room wants a fan with more than eight items,,,,2026-12-13T01:25:00Z,claude/rooms-one-up
+hud-card,wide-columns,A wide three-column panel along the bottom,built,data,,,,,2026-12-13T01:25:00Z,claude/rooms-one-up
+hud-card,low-card,"A 560px card above the bottom readout, labelled TARGET LOCK",shipped,chosen,,,,,2026-12-13T01:25:00Z,claude/rooms-one-up
+c04-rename-results,codex-button,"Codex (PR 257): a Rename button beside each found field, as a fields form",built,data,,,,,2026-12-13T03:30:00Z,claude/c04-synthesis
+c04-rename-results,floating-pencil,"A pencil floating over the row end on hover or focus, in its own family (found), with focus kept on the pressed row",shipped,chosen,,,,,2026-12-13T03:30:00Z,claude/c04-synthesis
+c04-rename-results,alt-enter,Codex: Alt+Enter in the search box renames the top result,named,data,,,,,2026-12-13T03:30:00Z,claude/c04-synthesis

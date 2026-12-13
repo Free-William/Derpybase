@@ -187,15 +187,16 @@ async function dragTo(p, from, to){
     const B = BOARDS.gate, out = [];
     Object.entries(B.spec.pieces).filter(([, P]) => P.value).forEach(([id, P]) => {
       const t = SnapKit.teethOf(B.spec, id, {store: [], held: [], dec: []}), F = B.spec.fit(id, 'store', {store: [], held: [], dec: []});
-      const ok = P.value.held ? (!F.ok && t.length === 3 && !t.includes(P.value.check)) : (F.ok && t.length === 4);
+      const n = D.gate.checks.length;
+      const ok = P.value.held ? (!F.ok && t.length === n - 1 && !t.includes(P.value.check)) : (F.ok && t.length === n);
       if (!ok) out.push(id);
     });
     return out;
   });
-  check('every staged value\'s sockets are its kernel verdict: admitted ones pass four checks, held ones miss exactly their code\'s check', g.length === 0, g);
+  check('admitted values pass all checks and held values miss precisely the check named by the kernel', g.length === 0, g);
   const gs = await S('gate');
   const sexU = await p.evaluate(() => Object.entries(BOARDS.gate.spec.pieces).find(([, P]) => P.value && P.value.attr === 'sex' && P.value.held)[0]);
-  check('the gate starts where the kernel left it: the 13 holds are held', gs.held.length === 13, gs);
+  check('the gate starts with all 13 kernel and 3 intake holds', gs.held.length === 16, gs);
   await dragTo(p, `#b-gate .skit-sentence .chip[data-id="${sexU}"]`, '#b-gate .skit-rail[data-rail="store"]');
   check('a held value is refused at the store, board unchanged', JSON.stringify(await S('gate')) === JSON.stringify(gs) && await p.evaluate(() => /HOLD-UNKNOWN-CODE/.test(document.querySelector('#b-gate .snappop').innerText)));
   await p.click('#b-gate .snappop [data-fix="0"]');
@@ -210,10 +211,16 @@ async function dragTo(p, from, to){
   gst = await S('gate');
   check('snapping the decision back in releases it from the holds again', gst.store.includes(sexU) && !gst.held.includes(sexU), gst);
   await setS('gate', {store: [], held: Object.keys(await p.evaluate(() => BOARDS.gate.spec.pieces)).filter(x => x.startsWith('v')), dec: []});
-  await p.evaluate(() => { const B = BOARDS.gate; const id = Object.entries(B.spec.pieces).find(([, P]) => P.value && P.value.attr === 'ec_aid_category' && P.value.held)[0]; B.goHome(id); });
+  await p.evaluate(() => { const B = BOARDS.gate; const id = Object.entries(B.spec.pieces).find(([, P]) => P.value && P.value.attr === 'ec_aid_category' && P.value.code === 'HOLD-BLANK')[0]; B.goHome(id); });
   await p.click('#b-gate .snappop [data-fix="0"]');
   const wf = await p.evaluate(() => { const B = BOARDS.gate; return Object.entries(B.spec.pieces).filter(([, P]) => P.value && P.value.release === 'aid_blank').map(([id]) => B.state.store.includes(id)); });
   check('a decision that lands through a fix releases every value it covers, not just the one asked about', wf.length === 4 && wf.every(Boolean), wf);
+  const spans = await p.evaluate(() => {
+    const b = BOARDS.gate;
+    return Object.entries(b.spec.pieces).filter(([, P]) => P.value?.code === 'HOLD-REVERSED-SPAN')
+      .map(([id]) => b.state.held.includes(id) && !b.fitOf(id).ok);
+  });
+  check('giving blanks a meaning cannot correct reversed dates on the same fields', spans.length === 3 && spans.every(Boolean), spans);
   check('a released value turns from red to green', await p.evaluate(() => { const c = [...document.querySelectorAll('#b-gate .skit-rail[data-rail="store"] .chip')].find(c => /ec_aid_category/.test(c.textContent) && /blank/.test(c.textContent)); return c && c.querySelector('.cb i').style.background.includes('29, 122, 79'); }));
   const release = await p.evaluate(() => D.gate.holds.map(h => [h.entity + '|' + h.attr + '|' + h.source_row, h.release]));
 

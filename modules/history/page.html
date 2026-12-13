@@ -83,13 +83,14 @@ a{color:var(--accent)}
  </div>
  <div class="bar"><button id="theme" title="Light or dark">Theme</button></div>
 </header>
-<div class="tiles" id="tiles"></div>
-
 <section id="safe">
  <h2>Why speed is safe</h2>
  <p class="sub">Everything is data, so nearly any change can be rolled back. That is what lets work move fast without a person reading every line: review effort goes to the running product and to checks that execute, not to line-by-line code reading of something that is not the final product. Each safety net is counted from the rows it names.</p>
  <table><thead><tr><th>Safety net</th><th>What it undoes</th><th style="text-align:right">Count</th><th>Evidence</th></tr></thead><tbody id="safe-rows"></tbody></table>
 </section>
+
+<div class="tiles" id="tiles"></div>
+
 
 <section id="act">
  <h2>Idea to action</h2>
@@ -166,7 +167,7 @@ function blip(f=520){if(window.FEEL)FEEL.play(CUE[f]||'tick')}
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';blip()};
 
 const S=D.summary;
-$('#lede').textContent=`${D.ideas.length} recorded ideas from 18 October to 12 December 2026, and ${S.asks} asks traced from the moment they arrived to the pull requests that answered them.`;
+$('#lede').textContent=`Everything here is data, so nearly any change can be rolled back; that is why the speed below is safe. ${D.ideas.length} recorded ideas from 18 October to 12 December 2026, and ${S.asks} asks traced from the moment they arrived to the pull requests that answered them.`;
 const fmtH=h=>h==null||h===''?'–':h<1?Math.round(h*60)+' min':h<48?(+h).toFixed(1)+' h':(h/24).toFixed(1)+' days';
 $('#safe-rows').innerHTML=(D.recover||[]).map(v=>`<tr><td><b>${esc(v.net)}</b></td><td>${esc(v.undoes)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${v.n===''?'':esc(v.n)}</td><td>${esc(v.evidence)}</td></tr>`).join('');
 $('#tiles').innerHTML=[

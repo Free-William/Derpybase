@@ -1036,17 +1036,24 @@ def play_share(f, member, days=None):
     return 1 - work / span, {"work": work, "span": round(span), "logged_play": logged}
 
 
-ACTIONS = {
-    "claim": lambda me, a: [("owner", me), ("status", "claimed")],
-    "start": lambda me, a: [("status", "running")],
-    "block": lambda me, a: [("blocked_on", a.text), ("status", "blocked")],
-    "done": lambda me, a: [("result", a.text), ("status", "done")] + ([("receipt", a.receipt)] if a.receipt else [])
-                          + ([("outcome", a.outcome)] if getattr(a, "outcome", "") else []),
-    "check": lambda me, a: [("checker", me), ("verdict", a.verdict),
-                            ("status", "checked" if a.verdict == "agrees" else "running")],
-    "release": lambda me, a: [("owner", ""), ("release_note", a.text), ("status", "open")],
-    "drop": lambda me, a: [("status", "dropped")],
-}
+# What each work action writes is rows: pack/actions.csv (action, attr, value, when), where value and when are
+# expressions in the row apps' language over me, text, receipt, verdict and outcome.
+def _action(rows):
+    def act(me, a):
+        ctx = {"me": me, **{k: getattr(a, k, "") for k in ("text", "receipt", "verdict", "outcome")}}
+        return [(r["attr"], r["value"](ctx, {})) for r in rows if r["when"] is None or r["when"](ctx, {})]
+    return act
+
+
+def _actions():
+    out = {}
+    for r in ra.read_csv(os.path.join(PACK, "actions.csv")):
+        out.setdefault(r["action"], []).append({"attr": r["attr"], "value": ra.Expr(r["value"]),
+                                                "when": ra.Expr(r["when"]) if r["when"] else None})
+    return {k: _action(v) for k, v in out.items()}
+
+
+ACTIONS = _actions()
 
 
 # ---------------------------------------------------------------- genesis

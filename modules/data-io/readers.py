@@ -25,6 +25,7 @@ import os
 import sys
 import urllib.parse
 
+import io_core as ioc  # noqa: E402
 from io_core import IORefused, Stream, json_schema_type, typed_columns, kernel_value  # noqa: F401
 
 FILE_KINDS = {".csv": "csv", ".tsv": "csv", ".jsonl": "jsonl", ".ndjson": "jsonl", ".parquet": "arrow",
@@ -87,8 +88,7 @@ def _csvw(path):
         return {}, {}, []
     meta = json.load(open(side))
     schema = meta.get("tableSchema", {})
-    back = {"integer": "int64", "decimal": "decimal", "double": "double", "date": "date", "dateTime": "datetime",
-            "boolean": "boolean", "string": "string"}
+    back = ioc.type_map("csvw.to.interchange")
     types = {c["name"]: back.get(c.get("datatype", "string"), "string") for c in schema.get("columns", [])}
     notes = {c["name"]: c.get("dc:description") for c in schema.get("columns", []) if c.get("dc:description")}
     key = schema.get("primaryKey") or []
@@ -202,7 +202,7 @@ def read_with_duckdb(path):
     if not fn:
         raise IORefused("duckdb reads Parquet here; Arrow IPC and Feather need pyarrow (pip install pyarrow)")
     rel = con.sql("SELECT * FROM %s(?)" % fn, params=[path])
-    back = {"BOOLEAN": "boolean", "DATE": "date", "DOUBLE": "double", "FLOAT": "double", "VARCHAR": "string"}
+    back = ioc.type_map("duckdb.to.interchange")
     cols = []
     for name, typ in zip(rel.columns, rel.types):
         t = str(typ).upper()

@@ -32,6 +32,8 @@ import sys
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "pagekit"))
+import pagekit  # noqa: E402
 ROOT = os.path.join(HERE, "..", "..")
 INPUTS = os.path.join(ROOT, "data", "stage-a", "inputs")
 sys.path.insert(0, os.path.join(ROOT, "kernel"))
@@ -467,11 +469,17 @@ def studio_const(js, name):
     raise SystemExit("could not find the end of Studio constant %s" % name)
 
 
-def build_page(data):
-    """pipeline.html = Studio's own stylesheet and helpers (read from app.html, not copied) + the pipeline app."""
-    app = open(os.path.join(HERE, "app.html"), encoding="utf-8").read()
+def board_page(name, app, values):
+    """Build both snap boards from Studio's style sheet and one shared set of slots."""
     css = app[app.index("<style>") + 7: app.index("</style>")]
     css = re.sub(r"/\*[A-Z]+CSS\*/\n?", "", css)  # Studio's module-sheet placeholders are filled by studio_bridge only
+    template = os.path.join(HERE, name + "_app.html")
+    page = pagekit.build(template, os.path.join(HERE, "board_slots.csv"), {"studio_css": lambda _: css})
+    pagekit.write(os.path.join(HERE, name + ".html"), pagekit.fill(page, values, name))
+
+
+def build_page(data):
+    app = pagekit.read(os.path.join(HERE, "app.html"))
     js = app[app.index("<script>", app.index('id="bi-export"')) + 8: app.rindex("</script>")]
     kit = []
     # Studio's own chart and helper functions, reused as written (not copied into this repo twice): the Sankey, the
@@ -483,21 +491,16 @@ def build_page(data):
     # Studio's two semantic layers (colours, names) and the engage-to-scroll state, as written in app.html
     kit.append(studio_const(js, "LAYERS"))
     kit.append(studio_const(js, "S3ARM"))
-    page = open(os.path.join(HERE, "pipeline_app.html"), encoding="utf-8").read()
-    page = page.replace("/*STUDIO_CSS*/", css).replace("/*STUDIO_KIT*/", "\n".join(kit))
-    # Snap pieces: Studio's own snap.css and the shared kit (snap/kit.js), so Curate's choices snap like Build's fields.
-    rd = lambda *p: open(os.path.join(HERE, *p), encoding="utf-8").read()  # noqa: E731
-    page = (page.replace("/*SNAPCSS*/", rd("snap", "snap.css")).replace("/*KITCSS*/", rd("snap", "kit.css"))
-            .replace("<script>/*KITJS*/</script>", "<script>" + rd("snap", "kit.js").replace("</script", "<\\/script") + "</script>"))
-    page = page.replace("/*PIPELINE*/", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
-    open(os.path.join(HERE, "pipeline.html"), "w", encoding="utf-8").write(page)
+    board_page("pipeline", app, {"/*STUDIO_KIT*/": "\n".join(kit),
+                                 "/*PIPELINE*/": pagekit.js(data, separators=(",", ":"))})
 
 
 def main():
     export.truth = truth_runs()
     conn, it, log, manifest = run()
     data = export(conn, it, log, manifest)
-    json.dump({k2: v for k2, v in data.items() if k2 not in ("store", "strings", "raw", "intake")}, open(os.path.join(HERE, "pipeline.json"), "w"), indent=1)
+    overview = {k: v for k, v in data.items() if k not in ("store", "strings", "raw", "intake")}
+    pagekit.write(os.path.join(HERE, "pipeline.json"), json.dumps(overview, indent=1))
     build_page(data)
     ok = sum(1 for x in log if x["ok"])
     print("%d admission attempts (%d admitted, %d refused); %d store rows; %d gate holds; %d intake holds; wrote pipeline.html"

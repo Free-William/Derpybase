@@ -817,3 +817,11 @@ at,by,item,attr,value
 2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results/alt-enter,verdict,data
 2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,chose,floating-pencil
 2026-12-13T03:30:00Z,claude/c04-synthesis,fork:c04-rename-results,why,"Keeps Codex's one-press rename and event isolation; fixes the four findings Antigravity's judging raised (name width, row height, family choice, focus on duplicate rows)"
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,label,"Village Dispatch & Futures Atlas: 7-home constellation, 7x4 box matrix, 80-agent roster, C15 packet preview, and sealed SHA-256 probability tree"
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,depth,built
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,evidence,branch:fork/community-view/antigravity-derpy
+2026-12-11T17:46:26Z,antigravity-derpy,fork:community-view/antigravity-derpy,result,"51/51 tests pass (24 core + 27 Playwright Chromium E2E, 0 WCAG audit errors, 14/14 library regression clean)"
+2026-12-13T17:33:23Z,claude/community-views,fork:community-view/claude,label,"Claude: Homes and agents (modules/homes, PR 196 merged): seven homes round the Green, three lenses, route tree + sealed forecast tree docked"
+2026-12-13T17:33:24Z,claude/community-views,fork:community-view/claude,result,Merged 12-12 (PR 196). 11 tests; route counts match PR 194; 1 of 4 process forecasts revealed by build time
+2026-12-13T17:33:24Z,claude/community-views,fork:community-view/claude,evidence,pr:196
+2026-12-13T17:33:24Z,claude/community-views,fork:community-view,note,"Reveal 12-13 17:30Z: two versions (Claude, Antigravity on DERPY). Both blind builders independently chose a constellation of the seven homes round the Green with orbiting agents. Antigravity adds a 7x4 voice matrix, roster+workflow lens, emblems per home, live in-page seal checks and trials/reuses rows. No seal from ChatGPT, Codex, Antigravity on BEAST or the voices by the reveal"

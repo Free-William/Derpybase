@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The definition asks — DERPYBase</title>
+<meta name="claude:search" content="Neutral review of conflicting rows for ambiguous business questions like Who came twice in May? No preferred answer is pre-selected; answers save as append-only decision rows and rerun automatically when a new interpretation arrives, surfacing only the minimal new distinguishing case and flagging equal-total contact swaps.">
+<style>
+:root{
+  --paper:#f6f5f1;
+  --panel:#ffffff;
+  --panel-alt:#f0eee7;
+  --ink:#1b2230;
+  --mute:#525b6e;
+  --line:#d5d8e0;
+  --brand:#1d5fbf;
+  --brand-soft:#e8f0fc;
+  --good:#136f45;
+  --good-soft:#e6f6ee;
+  --bad:#a62828;
+  --bad-soft:#fdecec;
+  --warn:#9a4e08;
+  --warn-soft:#fef4e4;
+  --unsure:#5b4b8a;
+  --unsure-soft:#f1eefb;
+  --swap:#8e2a57;
+  --swap-soft:#fcebf3;
+  --focus:#6d28d9;
+  --shadow:0 3px 12px rgb(20 28 45 / .06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#12161f;
+    --panel:#1a202c;
+    --panel-alt:#222a38;
+    --ink:#edf0f6;
+    --mute:#a6b0c4;
+    --line:#313b4e;
+    --brand:#78aeff;
+    --brand-soft:#1d2e4a;
+    --good:#5bd49a;
+    --good-soft:#153628;
+    --bad:#f58a8a;
+    --bad-soft:#3d1d21;
+    --warn:#f5b864;
+    --warn-soft:#3b2c15;
+    --unsure:#c4b5fd;
+    --unsure-soft:#2c2447;
+    --swap:#f59ac3;
+    --swap-soft:#3e1c2e;
+    --focus:#c4b5fd;
+    --shadow:0 4px 16px rgb(0 0 0 / .28);
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink)}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+kbd{background:var(--panel-alt);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header.top{max-width:1180px;margin:0 auto;padding:22px 20px 10px;display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+.title-wrap{max-width:740px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:700;margin:0 0 4px}
+h1{margin:0 0 6px;font-size:27px;line-height:1.18;letter-spacing:-.015em}
+.lede{margin:0;color:var(--mute)}
+.ctl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:transform .12s ease,border-color .15s ease,background .15s ease,color .15s ease}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.985)}
+.btn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.btn.subtle{background:var(--panel-alt)}
+.btn:disabled{opacity:.48;cursor:not-allowed;transform:none}
+main{max-width:1180px;margin:0 auto;padding:8px 20px 56px}
+.ask-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;align-items:center}
+.tab-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .12s ease,background .15s ease,border-color .15s ease}
+.tab-btn:hover{border-color:var(--brand)}
+.tab-btn[aria-selected="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.rev-pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--panel-alt);color:var(--ink)}
+.badge.neutral{background:var(--panel-alt);color:var(--mute)}
+.badge.good{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.badge.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.badge.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.badge.unsure{background:var(--unsure-soft);border-color:var(--unsure);color:var(--unsure)}
+.badge.swap{background:var(--swap-soft);border-color:var(--swap);color:var(--swap)}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:0 0 16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.stat .k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.stat .v{font-size:21px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.stat .s{font-size:12.5px;color:var(--mute);margin-top:2px}
+.swap-banner{background:var(--swap-soft);border:1.5px solid var(--swap);color:var(--ink);border-radius:12px;padding:11px 14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.swap-banner strong{color:var(--swap)}
+.bench{display:grid;grid-template-columns:minmax(290px,1.05fr) 86px minmax(300px,1.1fr);gap:12px;align-items:start;margin:0 0 18px}
+@media (max-width:960px){
+  .bench{grid-template-columns:1fr}
+  .flow-col{display:none}
+}
+.col-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.col-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.col-head h2{margin:0;font-size:17px}
+.col-sub{margin:0 0 12px;font-size:13.5px;color:var(--mute)}
+.case-card{border:1.5px solid var(--line);border-radius:11px;padding:12px 13px;margin:0 0 10px;background:var(--paper);transition:border-color .16s ease,box-shadow .16s ease,transform .14s ease}
+.case-card.answered-include{border-color:var(--good);background:var(--good-soft)}
+.case-card.answered-exclude{border-color:var(--bad);background:var(--bad-soft)}
+.case-card.answered-unsure{border-color:var(--unsure);background:var(--unsure-soft)}
+.case-card.pivot-highlight{border-color:var(--warn);box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 25%,transparent)}
+.case-card.witness-highlight{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.case-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.case-name{font-weight:800;font-size:15.5px}
+.case-desc{margin:0 0 8px;font-size:13.5px;color:var(--ink)}
+.cal-strip{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.cal-dot{font-size:11.5px;padding:2px 7px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cal-dot.out-window{border-style:dashed;color:var(--mute)}
+.verdict-row{display:flex;flex-wrap:wrap;gap:6px}
+.vbtn{flex:1 1 82px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:transform .1s ease,background .15s ease,border-color .15s ease,color .15s ease}
+.vbtn:hover{border-color:var(--brand);transform:translateY(-1px)}
+.vbtn:active{transform:translateY(1px)}
+.vbtn[data-choice="include"][aria-pressed="true"]{background:var(--good);border-color:var(--good);color:#fff}
+.vbtn[data-choice="exclude"][aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.vbtn[data-choice="unsure"][aria-pressed="true"]{background:var(--unsure);border-color:var(--unsure);color:#fff}
+.certain-box{border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;font-size:13px;color:var(--mute);display:grid;gap:6px}
+.certain-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flow-col{position:sticky;top:16px;padding-top:44px}
+svg.flows{width:100%;height:320px;display:block;overflow:visible}
+.flow-path{fill:none;stroke-width:2.5;stroke-linecap:round;transition:opacity .18s ease,stroke-width .18s ease}
+.flow-path.dim{opacity:.14}
+.flow-path.preview{stroke-width:4;opacity:1}
+.rule-card{border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;margin:0 0 10px;background:var(--paper);transition:opacity .2s ease,border-color .2s ease,background .2s ease}
+.rule-card.compatible{border-color:var(--line);background:var(--panel)}
+.rule-card.settled{border-color:var(--good);background:var(--good-soft)}
+.rule-card.eliminated{opacity:.52;border-style:dashed}
+.rule-card.preview-keep{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.rule-card.preview-drop{opacity:.35;border-style:dashed}
+.rule-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.rule-title{font-weight:800;font-size:15px}
+.rule-plain{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.rule-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.rule-reason{margin:6px 0 0;font-size:12.5px;color:var(--bad);font-weight:600}
+.callout{border-radius:11px;padding:12px 14px;margin:12px 0 0;border:1.5px solid var(--line);background:var(--panel-alt)}
+.callout.pivot{border-color:var(--warn);background:var(--warn-soft)}
+.callout.holdout{border-color:var(--good);background:var(--good-soft)}
+.callout.rerun{border-color:var(--brand);background:var(--brand-soft)}
+.callout.nonefit{border-color:var(--bad);background:var(--bad-soft)}
+.callout h3{margin:0 0 4px;font-size:14.5px}
+.callout p{margin:0 0 8px;font-size:13.5px}
+.save-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.save-bar input[type="text"]{flex:1 1 180px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit;font-size:13.5px}
+.custom-rule-box{margin-top:14px;border:1px dashed var(--line);border-radius:11px;padding:12px;background:var(--panel-alt)}
+.custom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:8px 0}
+.custom-grid label{display:grid;gap:3px;font-size:12px;color:var(--mute);font-weight:700}
+.custom-grid input,.custom-grid select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px}
+.section-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px;box-shadow:var(--shadow)}
+.section-card h2{margin:0 0 6px;font-size:17.5px}
+.table-wrap{overflow-x:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);background:var(--panel-alt)}
+.diff-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.diff-pane{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel)}
+.diff-pane h4{margin:0 0 4px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+#toast{position:fixed;bottom:14px;right:14px;background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s ease;max-width:340px;z-index:20}
+#toast.on{opacity:1}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 32px;color:var(--mute);font-size:13px}
+body.feel-calm *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="title-wrap">
+    <p class="eyebrow">B20 · Top 15 #3 · Data-first clarifying questions</p>
+    <h1 id="page-title">The definition asks</h1>
+    <p class="lede">Review the conflicting rows with <strong>no preferred answer</strong>. Save your pick as an append-only row, then rerun the question when a new interpretation arrives.</p>
+  </div>
+  <div class="ctl-bar" role="toolbar" aria-label="Page controls">
+    <button type="button" class="btn" id="btn-sound" aria-pressed="false" title="Toggle Web Audio cues (M)">♪ Sound off</button>
+    <button type="button" class="btn" id="btn-motion" aria-pressed="false" title="Toggle reduced motion">Motion</button>
+    <button type="button" class="btn subtle" id="btn-reset">Start fresh</button>
+  </div>
+</header>
+
+<main>
+  <div class="ask-tabs" role="tablist" aria-label="Choose an ask">
+    <div id="ask-tab-list" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <div class="rev-pill">
+      <span class="badge neutral" id="rev-badge">Rev 1 · Base rules</span>
+      <button type="button" class="btn primary" id="btn-arrive-rev2">Arrive Rev 2 interpretation →</button>
+    </div>
+  </div>
+
+  <section class="strip" id="stat-strip" aria-label="Current review status"></section>
+  <div id="swap-alert" aria-live="polite"></div>
+  <div id="rerun-banner" aria-live="polite"></div>
+
+  <section class="bench" aria-label="Neutral conflicting rows and candidate rules">
+    <div class="col-card" id="cases-col">
+      <div class="col-head">
+        <h2>1. Conflicting rows</h2>
+        <span class="badge neutral" id="neutral-badge">No preferred answer</span>
+      </div>
+      <p class="col-sub" id="cases-sub">Every conflicting case starts unanswered. Pick Include, Exclude, or Unsure — no SQL required.</p>
+      <div id="case-list"></div>
+      <div id="pivot-slot"></div>
+      <div id="holdout-slot"></div>
+      <div class="certain-box" id="certain-box"></div>
+    </div>
+
+    <div class="flow-col" aria-hidden="true">
+      <svg class="flows" id="flow-svg" viewBox="0 0 86 320"></svg>
+    </div>
+
+    <div class="col-card" id="rules-col">
+      <div class="col-head">
+        <h2>2. Candidate interpretations</h2>
+        <span class="badge neutral" id="compat-badge">4 compatible</span>
+      </div>
+      <p class="col-sub">Listed in neutral alphabetical order. Hover a button on the left to preview which rules survive.</p>
+      <div id="rule-list"></div>
+      <div id="nonefit-slot"></div>
+      <div class="save-bar" id="save-bar">
+        <input type="text" id="reviewer-name" value="reviewer" aria-label="Reviewer name" placeholder="Reviewer name">
+        <input type="text" id="decision-note" aria-label="Decision note" placeholder="Optional note for this decision row">
+        <button type="button" class="btn primary" id="btn-save-decision">Save decision row</button>
+        <button type="button" class="btn subtle" id="btn-none-fit">None of these fit</button>
+      </div>
+      <details class="custom-rule-box" id="custom-rule-details">
+        <summary style="cursor:pointer;font-weight:700;font-size:13.5px">+ Add a new interpretation row &amp; rerun live</summary>
+        <p style="margin:6px 0 4px;font-size:12.5px;color:var(--mute)">Declarative row parameters only (zero code eval). Adding a rule immediately reruns your current or saved answers.</p>
+        <div class="custom-grid">
+          <label>Label<input type="text" id="cr-label" value="Weekday two distinct days"></label>
+          <label>Grain<select id="cr-grain"><option value="days">days</option><option value="visits">visits</option></select></label>
+          <label>Comparison<select id="cr-comp"><option value="exactly">exactly</option><option value="at_least">at_least</option></select></label>
+          <label>Threshold<input type="number" id="cr-thr" min="1" max="10" value="2"></label>
+          <label>Consecutive days?<select id="cr-consec"><option value="0">No</option><option value="1">Yes (days only)</option></select></label>
+          <label>Weekdays only?<select id="cr-wknd"><option value="1">Yes (skip Sat/Sun)</option><option value="0">No</option></select></label>
+        </div>
+        <button type="button" class="btn primary" id="btn-add-custom">Add interpretation &amp; rerun</button>
+      </details>
+    </div>
+  </section>
+
+  <section class="section-card" id="decisions-section">
+    <div class="col-head">
+      <h2>3. Saved decision rows &amp; reruns</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn subtle" id="btn-copy-csv">Copy decisions CSV</button>
+      </div>
+    </div>
+    <p class="col-sub">Append-only rows matching <code>rows/decisions.csv</code>. Click <strong>Rerun at Rev 2</strong> on any Round 1 decision to watch prior answers replay against the newly arrived interpretation.</p>
+    <div id="rerun-diff-slot"></div>
+    <div class="table-wrap">
+      <table id="decisions-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Ask · Rev</th>
+            <th>Reviewer &amp; Answers</th>
+            <th>Status &amp; Rule</th>
+            <th>Contacts</th>
+            <th>Supersedes / Witness</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="decisions-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card" id="holds-section">
+    <div class="col-head">
+      <h2>4. Hold controls &amp; cross-check receipts</h2>
+      <span class="badge good" id="holds-badge">6/6 holds verified</span>
+    </div>
+    <p class="col-sub" id="crosscheck-line"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Hold ID</th><th>Ask</th><th>Control</th><th>Expected hold code</th><th>Observed</th><th>Why it holds</th></tr>
+        </thead>
+        <tbody id="holds-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section-card" id="fork-section">
+    <div class="col-head">
+      <h2>5. Fork evidence: Static panel vs Adaptive pivot-on-unsure</h2>
+      <button type="button" class="btn warn" id="btn-try-pivot">Try F02 live (Bo=Unsure, Cy=Exclude → Dee)</button>
+    </div>
+    <p class="col-sub">When a reviewer answers <strong>Unsure</strong> on a primary panel case, a static 2-case panel stalls in 4/4 Rev 1 scenarios. Pivoting automatically to hold-out case <strong>Dee</strong> resolves 2/4 Rev 1 stalls (and 2/5 open Rev 2 stalls) without forcing a guess.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Trial</th><th>Scenario</th><th>Static panel</th><th>Adaptive pivot</th><th>Pivot case</th></tr>
+        </thead>
+        <tbody id="fork-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Built with <code>python modules/definition-asks/asks.py build</code> via <code>semantic-layer/ux/pagekit</code> and <code>semantic-layer/ux/feel/feel.js</code>. Sound is off by default (press <kbd>M</kbd> to toggle). Synthetic data adapted from EX-132 (<em>Who counts</em>) and EX-133.
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// SPDX-License-Identifier: Apache-2.0
+// DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
+//
+// Feel: the game-feel layer for DERPYBase Studio. It adds what a player expects from a good game and changes no number:
+//  - sound: a small set of cues, every one synthesised here with the Web Audio API (no samples, no files, nothing
+//    borrowed). Off by default; one button in the header turns it on, and the choice is remembered;
+//  - a wave on the Dashboard: when a slicer or a cross-filter changes, a line runs from where you clicked to every tile
+//    it reaches, the tile pulses as it lands, and the cells whose text changed flash. A tile the filter can't reach gets
+//    a grey line that stops short and its "not filtered" badge nods, so the refusal is felt as well as read;
+//  - streams on the Flows tab: light dashes run along a band in the direction members move (on hover, on a pick, and
+//    once after each redraw), so a flow chart shows which way it flows;
+//  - press, hover, pop-in and focus feedback, a sliding tab marker, a progress strip while the AI builds or a replay
+//    runs, and a pulse where a piece snaps in.
+// It is an observer: it wraps renderDash, switchTab, pin, runAgent and toast, and reads DASH.plan for what each tile
+// did with a filter. Everything it draws is pointer-events:none and aria-hidden. "Less motion" (the header button, or
+// the system's reduced-motion setting) removes every moving thing and keeps the still cues.
+// Runs after the other modules. On a page without Studio's globals it still gives sound, ripples and the two buttons.
+'use strict';
+(function(){
+if (window.FEEL) return;
+const store = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};
+const mm = window.matchMedia ? window.matchMedia.bind(window) : null;
+const osCalm = () => !!(mm && mm('(prefers-reduced-motion: reduce)').matches);
+const FEEL = window.FEEL = {sound: store.get('derpy-sound') === 'on', less: store.get('derpy-motion') === 'less', log: [], t0: performance.now(), busy: 0, volume: (v => v == null || isNaN(+v) ? .12 : Math.max(0, Math.min(1, +v)))(store.get('derpy-volume'))};
+FEEL.calm = () => FEEL.less || osCalm();
+// ------------------------------------------------------------------ themes are rows
+// feel/themes.csv, sound_packs.csv, motion_sets.csv and tricks.csv, embedded by embed.py as window.FEEL_ROWS. A theme
+// names a sound pack and a motion set. A sound pack row says which voice a cue plays and how (transpose in semitones,
+// gain, decay, wave shape); a motion set row turns one trick on or off. The dashboard has one theme; a tile, or any
+// element with data-feel="theme", can have its own. Menu choices over the theme (another pack, a trick on or off) are
+// kept beside it and saved in the browser.
+const ROWS = window.FEEL_ROWS || {themes: [{theme: 'studio', name: 'Studio', sound_pack: 'mallets', motion_set: 'full', description: ''}], sound_packs: [{pack: 'mallets', cue: '*', voice: '=', transpose: 0, gain: 1, decay: 1, wave: ''}], motion_sets: [], tricks: []};
+FEEL.rows = ROWS;
+const THEME = {}, PACK = {}, SET = {}; ROWS.themes.forEach(t => { THEME[t.theme] = t; });
+ROWS.sound_packs.forEach(r => { (PACK[r.pack] = PACK[r.pack] || {})[r.cue] = {voice: r.voice, k: Math.pow(2, (+r.transpose || 0) / 12), g: r.gain === '' ? 1 : +r.gain, d: r.decay === '' ? 1 : +r.decay, wave: r.wave || ''}; });
+ROWS.motion_sets.forEach(r => { (SET[r.set] = SET[r.set] || {})[r.trick] = String(r.on) === '1'; });
+const saved = (() => { try { return JSON.parse(store.get('derpy-feel') || '{}') || {}; } catch (e) { return {}; } })();
+const ASK = (() => { try { return new URLSearchParams(location.search).get('feel'); } catch (e) { return null; } })();
+FEEL.theme = THEME[ASK] ? ASK : THEME[saved.theme] ? saved.theme : ROWS.themes[0].theme; FEEL.pack = PACK[saved.pack] ? saved.pack : null; FEEL.tricks = saved.tricks && typeof saved.tricks === 'object' ? saved.tricks : {};
+const save = () => store.set('derpy-feel', JSON.stringify({theme: FEEL.theme, pack: FEEL.pack, tricks: FEEL.tricks}));
+// the theme in force at an element: its own or its nearest ancestor's data-feel, else the dashboard's
+const host = el => el && el.closest ? el.closest('[data-feel]') : null; // the nearest element that carries its own theme
+FEEL.themeAt = el => { const h = host(el), id = h && h.dataset.feel; return THEME[id] ? id : FEEL.theme; };
+const own = el => { const h = host(el); return !!(h && THEME[h.dataset.feel]); };
+FEEL.packAt = el => own(el) ? THEME[FEEL.themeAt(el)].sound_pack : FEEL.pack || THEME[FEEL.theme].sound_pack;
+// whether a trick runs at an element. Less motion wins over everything (mark tones are sound, not motion).
+const SOUND_TRICK = {mark_tones: 1, ui_sounds: 1, tile_notes: 1}; // these are sound, not motion
+FEEL.on = (trick, el) => { if (!SOUND_TRICK[trick] && FEEL.calm()) return false; const s = SET[THEME[FEEL.themeAt(el)].motion_set] || {};
+  if (!own(el) && trick in FEEL.tricks) return !!FEEL.tricks[trick]; return trick in s ? s[trick] : true; };
+// a look is dark when its panel is: dark looks get lightened status colours and dark tints (feel/skin.py)
+function isDark(look){ const p = ((window.FEEL_ROWS && window.FEEL_ROWS.looks) || []).find(r => r.look === look && r.var === 'f-panel'); if (!p) return false; const h = p.value.replace('#', ''), v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] < .4; }
+FEEL.isDark = isDark;
+// Varied colours: when the theme has no look of its own (Studio, Quiet), each area of Studio and each chart on a
+// dashboard takes a look from surfaces.csv, so the product isn't one off-white everywhere. A theme with a look wins.
+const SURF = {}; (ROWS.surfaces || []).forEach(r => { SURF[r.surface] = r.look; });
+const TILE_LOOKS = Object.keys(SURF).filter(k => k.startsWith('tile:')).length;
+FEEL.varied = store.get('derpy-varied') !== 'off';
+const variedNow = () => FEEL.varied && !THEME[FEEL.theme].look;
+function surfaceLook(){ if (!variedNow()) return ''; const tab = typeof state !== 'undefined' && state.tab; return SURF['tab:' + tab] || SURF['tab:*'] || ''; }
+FEEL.setVaried = function(on){ FEEL.varied = !!on; store.set('derpy-varied', on ? 'on' : 'off'); paintBody(); if (typeof renderDash === 'function') renderDash(); paintCtl(); announce(on ? 'Varied colours on: each area and each chart has its own.' : 'Varied colours off.'); };
+function paintBody(){ const b = document.body; if (!b) return; b.classList.toggle('feel-calm', FEEL.calm()); b.dataset.feelTheme = FEEL.theme; const lk = THEME[FEEL.theme].look || surfaceLook(); if (lk) b.dataset.feelLook = lk; else delete b.dataset.feelLook; if (isDark(lk)) b.dataset.feelDark = '1'; else delete b.dataset.feelDark;
+  ['tab_slide', 'view_fade', 'pop_in', 'tile_pulse'].forEach(t => b.classList.toggle('feel-no-' + t, !FEEL.on(t, null))); }
+FEEL.setTheme = function(id){ if (!THEME[id]) return false; FEEL.theme = id; FEEL.pack = null; FEEL.tricks = {}; save(); clearFx(); paintBody(); tileButtons(); movePill(true); paintCtl(); FEEL.play('done'); announce(`Theme: ${THEME[id].name}. ${THEME[id].description}`); if (FEEL.toyOpen) id === 'musictoy' ? FEEL.toyOpen() : FEEL.toyClose(); return true; };
+FEEL.setPack = function(p){ FEEL.pack = PACK[p] && p !== THEME[FEEL.theme].sound_pack ? p : null; save(); paintCtl(); FEEL.play('snap'); };
+FEEL.setTrick = function(t, on){ const s = SET[THEME[FEEL.theme].motion_set] || {}; if ((t in s ? s[t] : true) === !!on) delete FEEL.tricks[t]; else FEEL.tricks[t] = !!on; save(); paintBody(); movePill(true); paintCtl(); };
+// Every module asks matchMedia whether to animate. With "Less motion" on, that question gets a yes from here too.
+if (mm) window.matchMedia = function(q){ const r = mm(q); if (!FEEL.less || !/prefers-reduced-motion:\s*reduce/.test(String(q))) return r;
+  return {matches: true, media: r.media, onchange: null, addEventListener(){}, removeEventListener(){}, addListener(){}, removeListener(){}, dispatchEvent(){ return false; }}; };
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+// ------------------------------------------------------------------ sound: every cue is built from oscillators and noise
+// A voice is (C, out, t, p): it schedules its nodes on context C into node out at time t. The same voices play live and
+// render offline (FEEL.wav), so a recording carries exactly the sounds the page made.
+const noiseOf = new WeakMap();
+function noise(C){ let b = noiseOf.get(C); if (b) return b; b = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = b.getChannelData(0); let s = 22222;
+  for (let i = 0; i < d.length; i++){ s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } noiseOf.set(C, b); return b; }
+let MOD = {k: 1, g: 1, d: 1, wave: ''};
+function tone(C, out, t, {f, f2, type = 'sine', g = .1, a = .004, d = .12}){
+  f *= MOD.k; if (f2) f2 *= MOD.k; g *= MOD.g; d *= MOD.d; type = MOD.wave || type;
+  const o = C.createOscillator(), v = C.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + a + d);
+  o.connect(v); v.connect(out); o.start(t); o.stop(t + a + d + .03); }
+function hiss(C, out, t, {f = 2000, f2, q = 1.2, g = .05, a = .003, d = .05, kind = 'bandpass'}){
+  g *= Math.min(1, MOD.g * 1.6); d *= MOD.d;
+  const s = C.createBufferSource(), fl = C.createBiquadFilter(), v = C.createGain(); s.buffer = noise(C); s.loop = true; fl.type = kind; fl.Q.value = q;
+  fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + a); v.gain.exponentialRampToValueAtTime(.0001, t + a + d);
+  s.connect(fl); fl.connect(v); v.connect(out); s.start(t, (t * 7.3) % .9); s.stop(t + a + d + .03); }
+// a soft mallet note: the fundamental, a quiet fourth partial that dies fast, and a felt tap
+function mallet(C, out, t, f, g = .09, d = .32){ tone(C, out, t, {f, g, a: .014, d}); tone(C, out, t, {f: f * 2, g: g * .07, a: .014, d: d * .4}); }
+// A mouth: a buzzy source through two or three vowel formants, with vibrato and a wobble in pitch, so it sounds like
+// someone doing the noise themselves. syl = [{v: vowel, f: start pitch, f2: end pitch, d: seconds, c: 1 for a "d/b" onset}].
+const VOW = {oo: [310, 870, 2250], ee: [280, 2250, 2900], oh: [500, 900, 2500], ah: [730, 1150, 2500], uh: [600, 1050, 2400], ih: [400, 1900, 2550]};
+function vox(C, out, t, syl, g = .2){
+  let at = t; g *= MOD.g;
+  syl.forEach((s, n) => { const d = s.d * MOD.d, f = s.f * MOD.k, f2 = (s.f2 || s.f) * MOD.k, o = C.createOscillator(), lfo = C.createOscillator(), lg = C.createGain(), env = C.createGain(), K = s.s || 1, V = VOW[s.v].map(x => x * K), V2 = VOW[s.v2 || s.v].map(x => x * K);
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f * (1 + ((n * 37) % 7 - 3) * .006), at); o.frequency.exponentialRampToValueAtTime(f2, at + d * (s.v2 ? .55 : 1)); if (s.f3) o.frequency.exponentialRampToValueAtTime(s.f3 * MOD.k, at + d);
+    lfo.frequency.value = 5.5 + n; lg.gain.value = f * .018; lfo.connect(lg); lg.connect(o.frequency);
+    env.gain.setValueAtTime(.0001, at); env.gain.exponentialRampToValueAtTime(g, at + (s.c ? .012 : .05)); env.gain.setValueAtTime(g, at + d * .7); env.gain.exponentialRampToValueAtTime(.0001, at + d);
+    V.forEach((fq, i) => { const b = C.createBiquadFilter(), bg = C.createGain(); b.type = 'bandpass'; b.Q.value = i ? 9 : 5; b.frequency.setValueAtTime(fq, at);
+      if (s.v2){ b.frequency.linearRampToValueAtTime(V2[i], at + d * .45); if (s.v3) b.frequency.linearRampToValueAtTime(VOW[s.v3][i] * K, at + d * .95); }
+      bg.gain.value = [1, .55, .22][i]; o.connect(b); b.connect(bg); bg.connect(env); });
+    env.connect(out); o.start(at); lfo.start(at); o.stop(at + d + .03); lfo.stop(at + d + .03);
+    if (s.c){ const k = MOD; MOD = {k: 1, g: 1, d: 1, wave: ''}; hiss(C, out, at, {f: s.c === 'b' ? 500 : 2400, g: .05 * k.g, d: .012, kind: s.c === 'b' ? 'lowpass' : 'bandpass'}); MOD = k; }
+    if (s.n){ const k = MOD; MOD = {k: 1, g: 1, d: 1, wave: ''}; hiss(C, out, at, {f: s.n[0], g: s.n[2] * k.g, d: s.n[1], q: 1.4}); MOD = k; } // p, z, h, wh: breath or buzz at the start
+    at += d + (s.gap || 0); });
+}
+const G = 1.32;
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51]; // C major pentatonic from C5: any two of them sit well together
+const VOICES = {
+  tap:    (C, o, t) => { hiss(C, o, t, {f: 3200, g: .035, d: .014}); tone(C, o, t, {f: 1500, f2: 1100, g: .03, d: .03}); },
+  tick:   (C, o, t) => { hiss(C, o, t, {f: 4200, g: .02, d: .008}); },
+  tab:    (C, o, t) => { tone(C, o, t, {f: 587.33, g: .05, d: .07}); tone(C, o, t + .055, {f: 880, g: .05, d: .1}); },
+  open:   (C, o, t) => { tone(C, o, t, {f: 520, f2: 780, g: .04, d: .06}); },
+  close:  (C, o, t) => { tone(C, o, t, {f: 740, f2: 500, g: .032, d: .06}); },
+  toggle: (C, o, t, p) => { tone(C, o, t, {f: p && p.on === false ? 660 : 880, type: 'triangle', g: .05, d: .06}); hiss(C, o, t, {f: 3000, g: .02, d: .01}); },
+  snap:   (C, o, t) => { hiss(C, o, t, {f: 2600, q: 2, g: .07, d: .016}); tone(C, o, t + .004, {f: 1318.5, f2: 659.25, type: 'triangle', g: .085, d: .09}); tone(C, o, t + .004, {f: 329.63, g: .05, d: .07}); },
+  unsnap: (C, o, t) => { tone(C, o, t, {f: 659.25, f2: 392, type: 'triangle', g: .05, d: .09}); hiss(C, o, t, {f: 1800, g: .025, d: .02}); },
+  refuse: (C, o, t) => { for (const k of [0, .085]){ tone(C, o, t + k, {f: 185, f2: 120, g: .11, d: .09}); hiss(C, o, t + k, {f: 420, q: .8, g: .04, d: .03, kind: 'lowpass'}); } },
+  bonk:   (C, o, t) => { tone(C, o, t, {f: 220, f2: 150, g: .07, d: .08}); hiss(C, o, t, {f: 500, g: .025, d: .02, kind: 'lowpass'}); },
+  wave:   (C, o, t) => { hiss(C, o, t, {f: 500, f2: 2600, q: 1.6, g: .035, a: .05, d: .24}); tone(C, o, t, {f: 392, g: .05, d: .12}); },
+  mark:   (C, o, t, p) => mallet(C, o, t, SCALE[Math.max(0, Math.min(SCALE.length - 1, (p && p.i) || 0))], .05, .16),
+  // more recipes for the packs (sound_packs.csv picks which cue uses which)
+  blip:   (C, o, t, p) => { const f = p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 660; tone(C, o, t, {f, f2: f * 1.5, type: 'square', g: .05, d: .07}); },
+  ping:   (C, o, t, p) => { const f = p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 880; tone(C, o, t, {f, g: .07, a: .002, d: .5}); tone(C, o, t, {f: f * 1.006, g: .05, a: .002, d: .6}); tone(C, o, t, {f: f * 2.76, g: .012, d: .15}); },
+  boop:   (C, o, t, p) => { const f = (p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 523.25) * .75; tone(C, o, t, {f: f * 1.25, f2: f, g: .13, a: .012, d: .16}); },
+  squelch:(C, o, t, p) => { const f = (p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 440) * .5; tone(C, o, t, {f: f * .8, f2: f * 1.3, g: .1, a: .02, d: .09}); tone(C, o, t + .07, {f: f * 1.3, f2: f * .9, g: .07, a: .01, d: .1}); hiss(C, o, t, {f: 700, f2: 300, q: 3, g: .05, a: .02, d: .12}); },
+  // the mouth pack: an AI derpily doing console noises itself
+  bip:    (C, o, t) => vox(C, o, t, [{v: 'ih', f: 420, f2: 470, d: .07, c: 'b'}], .16),
+  doo:    (C, o, t, p) => { const f = (p && p.i != null ? SCALE[Math.max(0, Math.min(7, p.i))] : 587.33) * .5; vox(C, o, t, [{v: 'oo', f, f2: f * 1.04, d: .16, c: 'd'}], .2); },
+  doobly: (C, o, t) => vox(C, o, t, [{v: 'oo', f: 262, d: .11, c: 'd'}, {v: 'uh', v2: 'ee', f: 330, f2: 392, d: .12, c: 'b'}, {v: 'oo', f: 311, f2: 250, d: .2, c: 'd'}], .2),
+  woo:    (C, o, t) => vox(C, o, t, [{v: 'oo', v2: 'ee', v3: 'oo', f: 196, f2: 590, f3: 240, d: .85}], .19),
+  nuhuh:  (C, o, t) => vox(C, o, t, [{v: 'uh', f: 185, f2: 175, d: .13, c: 'd', gap: .05}, {v: 'uh', f: 150, f2: 120, d: .2, c: 'd'}], .2),
+  // 8-bit: a small voice doing every noise itself, like a child playing spaceships. G is her formant scale; all of it is synthesis.
+  pew:    (C, o, t) => vox(C, o, t, [{v: 'ee', v2: 'oo', f: 980, f2: 420, d: .17, s: G, n: [3500, .02, .07]}], .17),
+  zoom:   (C, o, t) => vox(C, o, t, [{v: 'oo', f: 330, f2: 700, d: .3, s: G, n: [5200, .12, .045]}, {v: 'oo', f: 700, f2: 650, d: .09, s: 1}], .17),
+  vwoo:   (C, o, t) => vox(C, o, t, [{v: 'oo', v2: 'oh', v3: 'oo', f: 300, f2: 620, f3: 340, d: .32, s: G}], .17),
+  whee:   (C, o, t) => vox(C, o, t, [{v: 'ee', f: 520, f2: 1050, d: .3, s: G, n: [2200, .07, .05]}], .36),
+  yay:    (C, o, t) => vox(C, o, t, [{v: 'ee', v2: 'ah', f: 620, f2: 760, d: .2, s: G}, {v: 'ah', v2: 'ee', f: 760, f2: 600, d: .16, s: G}], .16),
+  uhoh:   (C, o, t) => vox(C, o, t, [{v: 'uh', f: 560, d: .12, s: G, gap: .06}, {v: 'oh', f: 420, f2: 400, d: .2, s: G}], .3),
+  nope:   (C, o, t) => vox(C, o, t, [{v: 'oh', f: 520, f2: 360, d: .15, s: G, c: 'd'}], .3),
+  tada:   (C, o, t) => vox(C, o, t, [{v: 'ah', f: 560, d: .07, s: G, c: 'd', gap: .02}, {v: 'ah', f: 840, f2: 860, d: .24, s: G, c: 'd'}], .17),
+  bing:   (C, o, t) => vox(C, o, t, [{v: 'ih', f: 880, f2: 900, d: .14, s: G, c: 'b'}], .34),
+  pip:    (C, o, t) => vox(C, o, t, [{v: 'ih', f: 760, f2: 820, d: .05, s: G, c: 'b'}], .24),
+  boing:  (C, o, t) => vox(C, o, t, [{v: 'oh', v2: 'ih', f: 300, f2: 700, d: .2, s: G, c: 'b'}], .16),
+  hehe:   (C, o, t) => vox(C, o, t, [820, 740, 660].map((f, i) => ({v: 'ih', f, d: i === 2 ? .08 : .06, s: G, n: [2200, .03, .035], gap: .03})), .3),
+  la:     (C, o, t, p) => { const f = SCALE[Math.max(0, Math.min(7, (p && p.i) || 0))] * .75; vox(C, o, t, [{v: 'ah', f, f2: f * 1.02, d: .13, s: G, c: 'd'}], .22); },
+  // clicks only, a rustle of leaves, and the music toy's bells
+  clk:    (C, o, t, p) => { const f = 900 + ((p && p.i) || 0) * 140; hiss(C, o, t, {f: 3000, g: .09, d: .014}); tone(C, o, t, {f, f2: f * .7, g: .08, d: .03}); },
+  clack:  (C, o, t) => { for (const [k, f] of [[0, 760], [.075, 560]]){ hiss(C, o, t + k, {f: 2200, g: .09, d: .016}); tone(C, o, t + k, {f, f2: f * .7, g: .09, d: .035}); } },
+  swish:  (C, o, t, p) => hiss(C, o, t, {f: 600, f2: 1800 + ((p && p.i) || 0) * 320, q: 1.1, g: .2, a: .03, d: .16}),
+  bell:   (C, o, t, p) => { const f = SCALE[Math.max(0, Math.min(7, (p && p.i) || 0))]; tone(C, o, t, {f, g: .075, a: .006, d: .5}); tone(C, o, t, {f: f * 2, g: .028, a: .006, d: .3}); tone(C, o, t, {f: f * 3.01, g: .012, a: .004, d: .15}); },
+  jingle: (C, o, t, p) => { const n = Math.max(2, Math.min(7, (p && p.n) || 3)); for (let k = 0; k < n; k++) VOICES.bell(C, o, t + k * .075, {i: (k * 2 + ((p && p.i) || 0)) % 8}); hiss(C, o, t, {f: 7000, g: .012, d: .05 + n * .03}); },
+  // the music toy's pads: a drum kit, a plucked bass and a chime, each at the pitch its pad row gives
+  kick:   (C, o, t, p) => { const f = (p && p.f) || 52; tone(C, o, t, {f: f * 2.6, f2: f, g: .5, a: .003, d: .2}); },
+  snare:  (C, o, t, p) => { const f = (p && p.f) || 190; hiss(C, o, t, {f: 1700, q: .7, g: .22, a: .002, d: .11}); tone(C, o, t, {f, f2: f * .75, g: .14, a: .002, d: .08}); },
+  clap:   (C, o, t, p) => { for (const k of [0, .012, .026]) hiss(C, o, t + k, {f: (p && p.f) || 1100, q: 1.4, g: .2, a: .001, d: k === .026 ? .09 : .012}); },
+  hat:    (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 3200, q: 1.1, g: .3, a: .001, d: .03}),
+  ohat:   (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 3000, q: .9, g: .26, a: .002, d: .2}),
+  shake:  (C, o, t, p) => hiss(C, o, t, {f: (p && p.f) || 2400, q: 1.2, g: .2, a: .012, d: .05}),
+  pluck:  (C, o, t, p) => { const f = (p && p.f) || 110; tone(C, o, t, {f, type: 'triangle', g: .3, a: .006, d: .26}); tone(C, o, t, {f: f * 2, g: .06, a: .006, d: .12}); },
+  chime:  (C, o, t, p) => { const f = (p && p.f) || 523.25; tone(C, o, t, {f, g: .2, a: .008, d: .5}); tone(C, o, t, {f: f * 2, g: .05, a: .008, d: .28}); },
+  note:   (C, o, t, p) => mallet(C, o, t, SCALE[Math.max(0, Math.min(SCALE.length - 1, (p && p.i) || 0))]),
+  clear:  (C, o, t) => { mallet(C, o, t, 880, .06, .22); mallet(C, o, t + .08, 659.25, .06, .26); },
+  pin:    (C, o, t) => { tone(C, o, t, {f: 1318.5, g: .06, d: .5}); tone(C, o, t + .03, {f: 1975.5, g: .035, d: .6}); hiss(C, o, t, {f: 5000, g: .02, d: .02}); },
+  done:   (C, o, t) => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => mallet(C, o, t + i * .07, f, .07, .34)); },
+  start:  (C, o, t) => { mallet(C, o, t, 392, .06, .2); mallet(C, o, t + .09, 523.25, .06, .26); },
+  morph:  (C, o, t) => { hiss(C, o, t, {f: 300, f2: 1800, q: 1.2, g: .03, a: .08, d: .34}); mallet(C, o, t + .3, 783.99, .06, .3); },
+  drop:   (C, o, t) => { tone(C, o, t, {f: 300, f2: 190, g: .09, d: .07}); hiss(C, o, t, {f: 900, g: .03, d: .02, kind: 'lowpass'}); },
+};
+FEEL.voices = Object.keys(VOICES);
+// Every sound goes through one soft low-pass (the mute felt on a piano), then the volume, then a limiter.
+const MUTE_HZ = 1900;
+function master(C){ const g = C.createGain(), c = C.createDynamicsCompressor(), lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = MUTE_HZ; lp.Q.value = .5; g.gain.value = FEEL.volume * 2.2; c.threshold.value = -16; c.ratio.value = 4; c.attack.value = .003; c.release.value = .12; lp.connect(g); g.connect(c); c.connect(C.destination); g.input = lp; return g; }
+let AC = null, OUT = null, lastAt = 0;
+// What a cue plays in a pack: its own row, else the pack's * row. voice "=" is the cue's own voice, "none" is silence.
+function cueOf(pack, name){ const P = PACK[pack] || {}, r = P[name] || P['*'] || {voice: '=', k: 1, g: 1, d: 1, wave: ''}; const v = r.voice === '=' ? name : r.voice, lv = P.level ? P.level.g : 1; return VOICES[v] ? {v, m: lv === 1 ? r : Object.assign({}, r, {g: r.g * lv})} : null; }
+FEEL.cueOf = cueOf;
+function voice(C, out, t, e){ MOD = e.m; try { VOICES[e.v](C, out, t, e.p || {}); } finally { MOD = {k: 1, g: 1, d: 1, wave: ''}; } }
+// p.el (optional) is the element the cue is about: its theme decides the pack. p.delay is seconds from now.
+// A caption per sound, as games do: a short line at the bottom left says what the cue was (cues.csv). Captions have
+// their own switch, so they also work with the sound off.
+const CAP = {}; (ROWS.cues || []).forEach(r => { CAP[r.cue] = r.caption; });
+FEEL.captions = store.get('derpy-captions') === 'on';
+let capT = 0;
+function caption(name){ const t = CAP[name]; if (!FEEL.captions || !t) return; let c = document.getElementById('feelcap'); if (!c){ c = document.createElement('div'); c.id = 'feelcap'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c); }
+  c.textContent = '♪ ' + t; c.classList.add('on'); clearTimeout(capT); capT = setTimeout(() => c.classList.remove('on'), 1500); FEEL.lastCaption = t; }
+const UI_CUE = {tap: 1, tick: 1, tab: 1, open: 1, close: 1, toggle: 1};
+FEEL.play = function(name, p){
+  if (UI_CUE[name] && !(p && p.force) && !FEEL.on('ui_sounds', p && p.el)) return false;
+  const late = p && p.delay; if (!late) caption(name); else if (FEEL.captions && CAP[name] && name !== 'note') setTimeout(() => caption(name), late * 1000);
+  if (!FEEL.sound) return false;
+  const c = cueOf(FEEL.packAt(p && p.el), name); lastAt = performance.now(); if (!c) return false;
+  const at = (p && p.delay) || 0, q = Object.assign({}, p); delete q.el; delete q.delay;
+  const e = {t: (lastAt - FEEL.t0) / 1000 + at, name, v: c.v, m: {k: c.m.k, g: c.m.g, d: c.m.d, wave: c.m.wave}, p: q};
+  FEEL.log.push(e); if (FEEL.log.length > 5000) FEEL.log.shift();
+  try { if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = master(AC); }
+    if (AC.state === 'suspended') AC.resume();
+    voice(AC, OUT.input, AC.currentTime + .005 + at, e); } catch (err) {}
+  return true;
+};
+// One note of an instrument, outside the cue packs (the music toy's pads). v is a voice, p.f its pitch in Hz, g its level.
+FEEL.note = function(v, p, g, delay){
+  if (!FEEL.sound || !VOICES[v]) return false;
+  const e = {t: FEEL.now() + (delay || 0), name: 'pad', v, m: {k: 1, g: g == null ? 1 : g, d: 1, wave: ''}, p: p || {}};
+  FEEL.log.push(e); if (FEEL.log.length > 5000) FEEL.log.shift();
+  try { if (!AC){ AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = master(AC); }
+    if (AC.state === 'suspended') AC.resume();
+    voice(AC, OUT.input, AC.currentTime + .005 + (delay || 0), e); } catch (err) {}
+  return true;
+};
+// The log as a WAV file (16-bit stereo, 48 kHz), rendered offline with the voices above. from/to are seconds on the log's clock.
+FEEL.wav = async function(from, to){
+  const sr = 48000, len = Math.max(1, Math.ceil((to - from) * sr)), C = new OfflineAudioContext(2, len, sr), out = master(C);
+  FEEL.log.filter(e => e.t >= from - .01 && e.t < to).forEach(e => voice(C, out.input, Math.max(0, e.t - from), e));
+  const buf = await C.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + len * 4));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + len * 4, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 4, true);
+  for (let i = 0; i < len; i++){ dv.setInt16(44 + i * 4, Math.max(-1, Math.min(1, L[i])) * 32767, true); dv.setInt16(46 + i * 4, Math.max(-1, Math.min(1, R[i])) * 32767, true); }
+  let s = ''; const u = new Uint8Array(dv.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s);
+};
+FEEL.now = () => (performance.now() - FEEL.t0) / 1000;
+
+// ------------------------------------------------------------------ the header: a sound button and the Feel menu
+const escH = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+function setSound(on){ FEEL.sound = !!on; store.set('derpy-sound', on ? 'on' : 'off'); store.set('derpy-snap-sound', on ? 'on' : 'off'); if (window.SNAP) window.SNAP.sound = !!on; paintCtl(); if (on) FEEL.play('toggle', {on: true, force: true}); announce(on ? 'Sound on.' : 'Sound off.'); }
+function setLess(on){ FEEL.less = !!on; store.set('derpy-motion', on ? 'less' : 'full'); paintBody(); paintCtl(); movePill(true); if (on) clearFx(); FEEL.play('toggle', {on: !on}); announce(on ? 'Less motion: lines, pulses and slides are off.' : 'Full motion.'); }
+FEEL.setSound = setSound; FEEL.setLess = setLess;
+const LOOK = {}; (ROWS.looks || []).forEach(r => { (LOOK[r.look] = LOOK[r.look] || {})[r.var] = r.value; });
+FEEL.looks = LOOK;
+function swatch(t){ const l = LOOK[t.look] || {'f-bg': '#f6f5f2', 'f-panel': '#ffffff', 'f-accent': '#4b3fd1', 'f-ink': '#1c1c21'}; return `<span class="feel-sw" aria-hidden="true">${['f-bg', 'f-panel', 'f-accent', 'f-ink'].map(k => `<i style="background:${escH(l[k])}"></i>`).join('')}</span>`; }
+function menuHTML(){
+  const T = THEME[FEEL.theme], pack = FEEL.pack || T.sound_pack, os = osCalm(), set = SET[T.motion_set] || {};
+  const th = t => `<label class="feel-th${t.theme === FEEL.theme ? ' on' : ''}"><input type="radio" name="feeltheme" value="${escH(t.theme)}"${t.theme === FEEL.theme ? ' checked' : ''}><span><b>${swatch(t)}${escH(t.name)}</b><small>${escH(t.description)}</small></span></label>`;
+  const fun = ROWS.themes.filter(t => t.kind === 'fun'); // the professional themes lead; the fun ones are one line until asked for
+  const themes = `<div class="feel-kind">Professional</div>${ROWS.themes.filter(t => t.kind !== 'fun').map(th).join('')}<details class="feel-fun"${FEEL.funOpen || T.kind === 'fun' ? ' open' : ''}><summary>Fun themes <small>${fun.length} more, from ${escH(fun[0].name)} to ${escH(fun[fun.length - 1].name)}</small></summary>${fun.map(th).join('')}</details>`;
+  const packs = Object.keys(PACK).map(k => `<option value="${escH(k)}"${k === pack ? ' selected' : ''}>${escH(k[0].toUpperCase() + k.slice(1))}${k === T.sound_pack ? ' (theme)' : ''}</option>`).join('');
+  const tricks = ROWS.tricks.map(t => { const on = t.trick in FEEL.tricks ? FEEL.tricks[t.trick] : (t.trick in set ? set[t.trick] : true), dis = !SOUND_TRICK[t.trick] && FEEL.calm();
+    return `<label class="feel-tr" title="${escH(t.what)}"><input type="checkbox" data-feeltrick="${escH(t.trick)}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${escH(t.label)}</span></label>`; }).join('');
+  const changed = FEEL.pack || Object.keys(FEEL.tricks).length;
+  return `<h4>Theme <small>for the whole of Studio; a tile can take its own from its ♪ menu</small></h4><div class="feel-ths" role="radiogroup" aria-label="Theme">${themes}</div>
+    <div class="feel-row"><label class="feel-tr" title="Build, Dashboard, Flows and Hybrids each get their own colour, and so does each chart on a dashboard. Applies to themes that have no colours of their own (Studio and Quiet)."><input type="checkbox" data-feelvaried${FEEL.varied ? ' checked' : ''}${THEME[FEEL.theme].look ? ' disabled' : ''}><span>Varied colours <small>each area and each chart gets its own</small></span></label></div>
+    <h4>Sounds <small>all made in the page, no files</small></h4><div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelsound${FEEL.sound ? ' checked' : ''}><span>Sound on</span></label><label class="feel-tr" title="A short line at the bottom left names each sound, with the sound on or off"><input type="checkbox" data-feelcap${FEEL.captions ? ' checked' : ''}><span>Captions</span></label><label>Pack <select data-feelpack aria-label="Sound pack">${packs}</select></label><label>Volume <input type="range" data-feelvol min="0" max="100" step="5" value="${Math.round(FEEL.volume * 100)}" aria-label="Volume"></label><button type="button" class="feel-lnk" data-feeltry>▶ Try it</button></div>
+    <div class="feel-row"><label class="feel-tr"><input type="checkbox" data-feelless${FEEL.calm() ? ' checked' : ''}${os && !FEEL.less ? ' disabled' : ''}><span>Less motion (turns off everything that moves)</span></label>${changed ? '<button type="button" class="feel-lnk" data-feelreset>Back to the theme’s own</button>' : ''}</div>
+    <details class="feel-more"${FEEL.moreOpen ? ' open' : ''}><summary>Choose each interaction <small>${os && !FEEL.less ? 'your system asks for reduced motion, so the moving ones are off' : ROWS.tricks.length + ' effects you can switch on or off'}</small></summary><div class="feel-trs">${tricks}</div></details>`;
+}
+function paintCtl(){
+  const s = $('#feelsound'), m = $('#feelopen'); if (!s) return;
+  s.setAttribute('aria-pressed', FEEL.sound); s.setAttribute('aria-label', 'Sound'); s.innerHTML = `<span aria-hidden="true">${FEEL.sound ? '\u{1F50A}' : '\u{1F507}'}</span><span class="lb">Sound ${FEEL.sound ? 'on' : 'off'}</span>`;
+  s.title = FEEL.sound ? 'Sound is on: snaps, filters and refusals each have a cue. Click to mute.' : 'Sound is off. Click for soft cues on snaps, filters and refusals (all made in the page, no files).';
+  m.innerHTML = `<span aria-hidden="true">✦</span><span class="lb">Feel: ${escH(THEME[FEEL.theme].name)}${FEEL.calm() ? ' · less motion' : ''}</span><span aria-hidden="true">▾</span>`;
+  const pop = $('#feelmenu'); if (pop && !pop.hidden){ const f = document.activeElement, inside = !!(f && pop.contains(f)), key = inside ? (f.dataset.feeltrick ? `[data-feeltrick="${f.dataset.feeltrick}"]` : f.name === 'feeltheme' ? `input[name=feeltheme][value="${f.value}"]` : f.matches('[data-feelpack]') ? '[data-feelpack]' : f.matches('[data-feelsound]') ? '[data-feelsound]' : f.matches('[data-feelcap]') ? '[data-feelcap]' : f.matches('[data-feelvol]') ? '[data-feelvol]' : f.matches('[data-feelless]') ? '[data-feelless]' : f.matches('[data-feelvaried]') ? '[data-feelvaried]' : null) : null;
+    pop.innerHTML = menuHTML(); const again = (key && $(key, pop)) || (inside && ($('input[name=feeltheme]:checked', pop) || $('input', pop))); again && again.focus(); }
+}
+function liveEl(){ let l = $('#feellive'); if (!l){ l = document.createElement('div'); l.id = 'feellive'; l.className = 'feel-sr'; l.setAttribute('aria-live', 'polite'); l.setAttribute('role', 'status'); document.body.appendChild(l); } return l; }
+FEEL.announce = say => announce(say);
+function announce(say){ const l = liveEl(); l.textContent = ''; setTimeout(() => { l.textContent = say; }, 40); }
+function openMenu(on){
+  const pop = $('#feelmenu'), b = $('#feelopen'); if (!pop) return; on = on == null ? pop.hidden : on; pop.hidden = !on; b.setAttribute('aria-expanded', on);
+  if (on){ pop.innerHTML = menuHTML(); const r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.right = Math.max(8, innerWidth - r.right) + 'px'; const f = $('input:checked', pop) || $('input', pop); f && f.focus(); FEEL.play('open'); } else FEEL.play('close');
+}
+FEEL.openMenu = openMenu;
+function mountCtl(){
+  if ($('#feelctl')) return;
+  const g = document.createElement('span'); g.id = 'feelctl'; g.className = 'feel-ctl'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Sound and feel');
+  g.innerHTML = '<button type="button" id="feelsound" class="feel-btn"></button><button type="button" id="feelopen" class="feel-btn" aria-haspopup="dialog" aria-expanded="false" title="Themes, sound packs and which interactions run"></button>';
+  const h = $('header'), before = h && ($('#cmdbtn', h) || null);
+  if (h) h.insertBefore(g, before); else { g.classList.add('float'); document.body.appendChild(g); }
+  const pop = document.createElement('div'); pop.id = 'feelmenu'; pop.className = 'feel-menu'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Feel: theme, sounds and interactions'); document.body.appendChild(pop);
+  $('#feelsound').addEventListener('click', () => setSound(!FEEL.sound)); $('#feelopen').addEventListener('click', () => openMenu());
+  pop.addEventListener('change', e => { const t = e.target;
+    if (t.name === 'feeltheme') FEEL.setTheme(t.value); else if (t.matches('[data-feelpack]')) FEEL.setPack(t.value); else if (t.dataset.feeltrick) FEEL.setTrick(t.dataset.feeltrick, t.checked);
+    else if (t.matches('[data-feelvaried]')) FEEL.setVaried(t.checked); else if (t.matches('[data-feelsound]')) setSound(t.checked); else if (t.matches('[data-feelless]')) setLess(t.checked);
+    else if (t.matches('[data-feelcap]')){ FEEL.captions = t.checked; store.set('derpy-captions', t.checked ? 'on' : 'off'); if (t.checked) caption('toggle'); announce(t.checked ? 'Sound captions on.' : 'Sound captions off.'); } });
+  pop.addEventListener('input', e => { if (e.target.matches('[data-feelvol]')){ FEEL.volume = +e.target.value / 100; store.set('derpy-volume', String(FEEL.volume)); if (OUT) OUT.gain.value = FEEL.volume * 2.2; } });
+  pop.addEventListener('click', e => { if (e.target.closest('[data-feelreset]')){ FEEL.pack = null; FEEL.tricks = {}; save(); paintBody(); paintCtl(); }
+    if (e.target.closest('[data-feeltry]')){ const was = FEEL.sound; FEEL.sound = true; FEEL.play('snap'); [0, 1, 2, 3].forEach(i => FEEL.play('note', {i, delay: .25 + i * .11})); FEEL.play('refuse', {delay: .9}); FEEL.play('done', {delay: 1.35}); FEEL.sound = was; } });
+  document.addEventListener('pointerdown', e => { if (!pop.hidden && !e.target.closest('#feelmenu,#feelopen')) openMenu(false); if (!e.target.closest('#feeltile,[data-feeltile]')) closeTileMenu(); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!pop.hidden){ e.stopPropagation(); openMenu(false); $('#feelopen').focus(); } else if ($('#feeltile')){ e.stopPropagation(); const b = closeTileMenu(); b && b.focus(); } }, true);
+  // the menu is a dialog: Tab stays inside it until it is closed
+  pop.addEventListener('keydown', e => { if (e.key !== 'Tab') return; const fs = $$('input,select,button,summary', pop).filter(x => !x.disabled && x.offsetParent && (x.type !== 'radio' || x.checked)); if (!fs.length) return;
+    const k = fs.indexOf(document.activeElement); if (e.shiftKey ? k <= 0 : k === fs.length - 1){ e.preventDefault(); fs[e.shiftKey ? fs.length - 1 : 0].focus(); } });
+  pop.addEventListener('toggle', e => { if (e.target.matches('details.feel-fun')) FEEL.funOpen = e.target.open; else if (e.target.matches('details')) FEEL.moreOpen = e.target.open; }, true);
+  liveEl(); paintCtl();
+}
+// ------------------------------------------------------------------ a tile's own theme, and "hear this chart"
+function closeTileMenu(){ const m = $('#feeltile'); if (!m) return null; const i = m.dataset.ti; m.remove(); const b = $(`#tiles .tile[data-ti="${i}"] [data-feeltile]`); b && b.setAttribute('aria-expanded', 'false'); return b; }
+function tileMenu(btn){
+  const had = $('#feeltile'), i = +btn.dataset.feeltile; if (had){ const same = +had.dataset.ti === i; closeTileMenu(); if (same) return; }
+  const t = state.dash[i]; if (!t) return; const m = document.createElement('div'); m.id = 'feeltile'; m.className = 'feel-menu tile'; m.dataset.ti = i; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Feel for this tile');
+  const item = (id, name, note) => `<button type="button" role="menuitemradio" aria-checked="${(t.feelTheme || '') === id}" data-feelpick="${escH(id)}"><b>${escH(name)}</b><small>${escH(note)}</small></button>`;
+  const pick = x => `<button type="button" role="menuitemradio" aria-checked="${(t.feelTheme || '') === x.theme}" data-feelpick="${escH(x.theme)}" title="${escH(x.description)}">${swatch(x)}<b>${escH(x.name)}</b></button>`;
+  m.innerHTML = `<h4>This tile’s feel</h4>${item('', 'Same as the dashboard', 'Now: ' + THEME[FEEL.theme].name)}<div class="feel-grid">${ROWS.themes.map(pick).join('')}</div><h4>Listen</h4><button type="button" role="menuitem" data-feelhear><b>▶ Hear this chart</b><small>Plays its marks left to right, higher for bigger. Turns sound on for the run.</small></button>`;
+  document.body.appendChild(m); const r = btn.getBoundingClientRect(); m.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - m.offsetHeight - 8)) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - 290, r.right - 280)) + 'px'; btn.setAttribute('aria-expanded', 'true'); FEEL.play('open');
+  m.addEventListener('click', e => { const p = e.target.closest('[data-feelpick]');
+    if (p){ if (p.dataset.feelpick) t.feelTheme = p.dataset.feelpick; else delete t.feelTheme; closeTileMenu(); renderDash(); const b = $(`#tiles .tile[data-ti="${i}"] [data-feeltile]`); b && b.focus(); FEEL.play('done', {el: b}); announce(`${t.title}: ${t.feelTheme ? THEME[t.feelTheme].name + ' theme' : 'the dashboard’s theme'}.`); }
+    else if (e.target.closest('[data-feelhear]')){ closeTileMenu(); FEEL.hear($(`#tiles .tile[data-ti="${i}"]`)); } });
+  m.addEventListener('keydown', e => { const bs = $$('button', m), k = bs.indexOf(document.activeElement); if (['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)){ e.preventDefault(); bs[(k + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length].focus(); } });
+  ($('[aria-checked=true]', m) || $('button', m)).focus();
+}
+function tileButtons(){ $$('#tiles .tile').forEach(el => { const i = +el.dataset.ti, t = state.dash[i] || {}; if (t.feelTheme && THEME[t.feelTheme]){ el.dataset.feel = t.feelTheme; const lk = THEME[t.feelTheme].look || 'studio'; el.dataset.feelLook = lk; if (isDark(lk)){ el.dataset.feelDark = '1'; delete el.dataset.feelLight; } else { el.dataset.feelLight = '1'; delete el.dataset.feelDark; } } else { delete el.dataset.feel; delete el.dataset.feelDark; const sl = variedNow() && TILE_LOOKS ? SURF['tile:' + (i % TILE_LOOKS)] : ''; if (sl){ el.dataset.feelLook = sl; el.dataset.feelLight = '1'; } else { delete el.dataset.feelLook; delete el.dataset.feelLight; } }
+  const tb = $('.tb', el); if (!tb || $('[data-feeltile]', tb)) return; const b = document.createElement('button'); b.type = 'button'; b.dataset.feeltile = i; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Feel and sound for ' + (t.title || 'this tile')); b.title = 'This tile’s theme, and hear the chart'; b.textContent = '♪'; if (t.feelTheme) b.classList.add('own');
+  tb.insertBefore(b, $('[data-tedit]', tb) || tb.firstChild); }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-feeltile]'); if (b){ e.stopPropagation(); tileMenu(b); } }, true);
+// A mark's height on the page stands for its value: 0 (lowest) to 7 (highest) on the pack's scale.
+function markLevel(m){ const svg = m.ownerSVGElement; if (!svg) return 3; const r = m.getBoundingClientRect(), s = svg.getBoundingClientRect(); if (!s.height) return 3;
+  const tall = m.tagName === 'rect' && r.height > r.width * .6 ? r.height / s.height : m.tagName === 'rect' ? r.width / s.width : 1 - (r.top + r.height / 2 - s.top) / s.height; return Math.max(0, Math.min(7, Math.round(tall * 8.5))); }
+let lastMark = null, lastMarkAt = 0;
+document.addEventListener('pointerover', e => { const m = e.target.closest && e.target.closest('svg [data-dv], svg .fl-node, svg .fl-link'); if (!m || m === lastMark || !FEEL.sound) return; lastMark = m;
+  const n = performance.now(); if (n - lastMarkAt < 70 || !FEEL.on('mark_tones', m)) return; lastMarkAt = n; FEEL.play('mark', {el: m, i: markLevel(m)}); const keep = lastAt; later(0, () => { lastAt = keep; }); }, true);
+// Play a chart: its marks from left to right, each lit as it sounds.
+FEEL.hear = async function(host){
+  if (!host) return 0; const marks = $$('svg [data-dv]', host).filter(m => { const r = m.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !m.classList.contains('dv-hit'); }).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+  if (!marks.length){ announce('This tile has no chart marks to play.'); return 0; }
+  const was = FEEL.sound, gap = Math.max(45, Math.min(160, 3200 / marks.length)); FEEL.sound = true; FEEL.hearing = true; announce(`Playing ${marks.length} marks, left to right.`);
+  for (const m of marks){ if (!m.isConnected || !FEEL.hearing) break; FEEL.play('note', {el: m, i: markLevel(m)}); m.classList.add('feel-play'); later(gap * 1.6, () => m.classList.remove('feel-play')); await new Promise(r => later(gap, r)); }
+  FEEL.hearing = false; FEEL.sound = was; return marks.length;
+};
+
+// ------------------------------------------------------------------ the overlay everything is drawn on
+let FX = null;
+function fx(){ if (FX && document.body.contains(FX)) return FX; FX = svgEl('svg', {id: 'feelfx', 'aria-hidden': 'true', focusable: 'false'}); document.body.appendChild(FX); return FX; }
+function clearFx(){ if (FX) FX.innerHTML = ''; $$('.feel-rip').forEach(x => x.remove()); }
+const later = (ms, fn) => setTimeout(fn, ms);
+function anim(el, frames, o){ try { const a = el.animate(frames, Object.assign({easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both'}, o)); return a; } catch (e) { return null; } }
+// a ring that opens from a point
+function ring(x, y, o){ o = o || {}; if (FEEL.calm()) return;
+  const c = svgEl('circle', {cx: x, cy: y, r: o.r || 26, fill: 'none', stroke: o.col || 'var(--accent,#4b3fd1)', 'stroke-width': o.w || 2, class: 'feel-ring'}); c.style.transformOrigin = `${x}px ${y}px`; fx().appendChild(c);
+  const a = anim(c, [{transform: 'scale(.15)', opacity: .9}, {transform: 'scale(1)', opacity: 0}], {duration: o.ms || 520, delay: o.delay || 0}); if (a) a.onfinish = () => c.remove(); else c.remove(); }
+FEEL.ring = ring;
+// press ripple on anything you can press
+const PRESSABLE = 'button,[role=button],[role=option],.chip,.vcard,.uchip,[data-cfd],summary,.obj,.fl-mode,select,input[type=range],input[type=checkbox],a[href]';
+let PTR = {x: 0, y: 0, t: 0};
+document.addEventListener('pointerdown', e => { PTR = {x: e.clientX, y: e.clientY, t: performance.now()};
+  const t = e.target.closest && e.target.closest(PRESSABLE); if (!t || t.disabled || !FEEL.on('press_ripple', t)) return;
+  const r = document.createElement('i'); r.className = 'feel-rip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r);
+  const a = anim(r, [{transform: 'translate(-50%,-50%) scale(.2)', opacity: .5}, {transform: 'translate(-50%,-50%) scale(1)', opacity: 0}], {duration: 420}); if (a) a.onfinish = () => r.remove(); else r.remove();
+}, true);
+
+// ------------------------------------------------------------------ plain presses: a soft tap unless the action made its own sound
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('button,[role=button],[role=option],.chip,.vcard,summary,a[href],input[type=checkbox]'); if (!t || t.closest('#feelctl')) return;
+  const before = lastAt, tab = t.closest('header nav') && t.dataset.tab;
+  later(0, () => { if (lastAt !== before) return; FEEL.play(tab ? 'tab' : 'tap'); });
+}, true);
+document.addEventListener('change', e => { if (e.target.matches && e.target.matches('select')) FEEL.play('tap'); }, true);
+let lastTick = 0;
+document.addEventListener('input', e => { if (e.target.matches && e.target.matches('input[type=range]')){ const n = performance.now(); if (n - lastTick > 55){ lastTick = n; FEEL.play('tick'); } } }, true);
+
+// ------------------------------------------------------------------ the tab marker slides
+let PILL = null;
+function movePill(now){
+  const nav = $('#tabs'); if (!nav) return; const on = $('button.on', nav);
+  if (!PILL){ PILL = document.createElement('i'); PILL.className = 'feel-pill'; PILL.setAttribute('aria-hidden', 'true'); nav.insertBefore(PILL, nav.firstChild); now = true; }
+  if (!on){ PILL.style.opacity = 0; return; }
+  if (now || !FEEL.on('tab_slide', null)){ PILL.style.transition = 'none'; later(60, () => { PILL.style.transition = ''; }); }
+  PILL.style.opacity = 1; PILL.style.width = on.offsetWidth + 'px'; PILL.style.height = on.offsetHeight + 'px'; PILL.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+}
+window.addEventListener('resize', () => movePill(true));
+
+// ------------------------------------------------------------------ progress strip: shown while something is really running
+function busy(d){ FEEL.busy = Math.max(0, FEEL.busy + d); let b = $('#feelbar'); if (!b){ b = document.createElement('div'); b.id = 'feelbar'; b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', 'Working'); b.innerHTML = '<i></i>'; document.body.appendChild(b); }
+  b.classList.toggle('on', FEEL.busy > 0); b.setAttribute('aria-hidden', FEEL.busy > 0 ? 'false' : 'true'); }
+FEEL.track = async function(promise){ busy(1); try { return await promise; } finally { busy(-1); } };
+
+// ------------------------------------------------------------------ Dashboard: the wave
+// What each tile did with the dashboard's filters, and what it showed. Compared before and after a redraw.
+const hasDash = typeof window.renderDash === 'function' && window.DASH && typeof state !== 'undefined';
+function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h; }
+function filterSig(){ return JSON.stringify([state.slicers, state.dashFocus]); }
+function tileSnap(){ return $$('#tiles .tile').map(el => { const t = state.dash[+el.dataset.ti] || {}, body = [...el.children].filter(c => !c.matches('.tb,h5,.uses,.meta,.dsl-badges'));
+  const cells = new Map(); $$('td,.dv-kpi b,.dv-kpi .v', el).forEach(td => { const tr = td.closest('tr'); const k = (tr ? tr.children[0].textContent + '|' + [...tr.children].indexOf(td) : td.className + [...td.parentNode.children].indexOf(td)); cells.set(k, td.textContent); });
+  return {title: t.title, body: hash(body.map(c => c.outerHTML.replace(/ class="[^"]*"/g, '')).join('')), cells}; }); }
+function edgePoint(r, x, y){ // the point on a box's edge nearest to (x, y), a little inside it
+  const cx = Math.max(r.left + 16, Math.min(r.right - 16, x)), cy = Math.max(r.top + 14, Math.min(r.bottom - 14, y));
+  if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return null; return {x: cx, y: cy}; }
+function line(a, b, o){
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, k = Math.min(60, d * .18), mx = (a.x + b.x) / 2 - dy / d * k, my = (a.y + b.y) / 2 + dx / d * k;
+  const end = o.short ? {x: a.x + (b.x - a.x) * .86, y: a.y + (b.y - a.y) * .86} : b;
+  const p = svgEl('path', {d: `M${a.x.toFixed(1)},${a.y.toFixed(1)}Q${mx.toFixed(1)},${my.toFixed(1)} ${end.x.toFixed(1)},${end.y.toFixed(1)}`, fill: 'none', stroke: o.col, 'stroke-width': o.short ? 1.6 : 2.2, 'stroke-linecap': 'round', class: 'feel-line' + (o.short ? ' no' : '')});
+  fx().appendChild(p); const L = p.getTotalLength();
+  if (o.short) p.setAttribute('stroke-dasharray', '5 5'); else { p.setAttribute('stroke-dasharray', L); }
+  const a1 = o.short ? anim(p, [{opacity: 0}, {opacity: .8, offset: .3}, {opacity: .8, offset: .7}, {opacity: 0}], {duration: o.ms + 520, delay: o.delay, easing: 'linear'})
+    : anim(p, [{strokeDashoffset: L, opacity: .95}, {strokeDashoffset: 0, opacity: .95, offset: .55}, {strokeDashoffset: 0, opacity: 0}], {duration: o.ms + 420, delay: o.delay, easing: 'cubic-bezier(.3,.6,.3,1)'});
+  if (a1) a1.onfinish = () => p.remove(); else p.remove();
+  // the head of the line: a dot that rides it
+  const dot = svgEl('circle', {r: o.short ? 3 : 4.2, fill: o.col, class: 'feel-dot'}); fx().appendChild(dot); const t0 = performance.now() + o.delay;
+  const step = now => { const u = (now - t0) / (o.ms * .58); if (u < 0){ dot.setAttribute('opacity', 0); return requestAnimationFrame(step); } if (u >= 1 || !dot.isConnected){ dot.remove(); return; }
+    const e = 1 - Math.pow(1 - u, 2.2), q = p.isConnected ? p.getPointAtLength(L * e) : end; dot.setAttribute('cx', q.x); dot.setAttribute('cy', q.y); dot.setAttribute('opacity', 1); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  return end;
+}
+// One-shot effects run through the Web Animations API, so no class or attribute of the page's own elements changes
+// (other modules and their tests read those).
+const FRAMES = {
+  'feel-hit': a => [[{boxShadow: `0 0 0 0 color-mix(in srgb,${a} 70%,transparent)`}, {boxShadow: `0 0 0 4px color-mix(in srgb,${a} 55%,transparent),0 8px 26px rgba(40,30,120,.16)`, offset: .35}, {boxShadow: '0 0 0 12px transparent'}], {duration: 900}],
+  'feel-chg': a => [[{backgroundColor: 'transparent'}, {backgroundColor: `color-mix(in srgb,${a} 28%,transparent)`, offset: .18}, {backgroundColor: 'transparent'}], {duration: 1100, easing: 'ease-out'}],
+  'feel-nod': () => [[{transform: 'none'}, {transform: 'translateX(-4px)', offset: .2}, {transform: 'translateX(4px)', offset: .45}, {transform: 'translateX(-2px)', offset: .7}, {transform: 'none'}], {duration: 500, easing: 'ease-in-out'}],
+  'feel-pop': () => [[{transform: 'scale(.7)', opacity: .2}, {transform: 'none', opacity: 1}], {duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+  'feel-bump': () => [[{transform: 'scale(1)'}, {transform: 'scale(1.6)', offset: .4}, {transform: 'scale(1)'}], {duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+  'feel-in': () => [[{opacity: .25, transform: 'translateY(4px)'}, {opacity: 1, transform: 'none'}], {duration: 200}],
+  'feel-toast': () => [[{marginBottom: '-14px', opacity: 0}, {marginBottom: '0', opacity: 1}], {duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)'}],
+};
+const RUN = new WeakMap();
+function restart(el, name, delay){
+  if (FEEL.calm() || !el.animate) return null; const k = RUN.get(el) || {}; if (k[name]) try { k[name].cancel(); } catch (e) {}
+  const accent = getComputedStyle(el).getPropertyValue('--accent').trim() || '#4b3fd1', [frames, o] = FRAMES[name](accent);
+  if (name === 'feel-bump' && getComputedStyle(el).display === 'inline') el.style.display = 'inline-block';
+  const a = anim(el, frames, Object.assign({delay: delay || 0, fill: 'none'}, o)); k[name] = a; RUN.set(el, k); FEEL.ran = (FEEL.ran || 0) + 1; (FEEL.last = FEEL.last || {})[name] = el; return a;
+}
+function wave(before, sigBefore, why){
+  const tiles = $$('#tiles .tile'), after = tileSnap(), sigNow = filterSig(), filterChanged = sigNow !== sigBefore;
+  if (!before || before.length !== after.length || !tiles.length) return;
+  const plans = state.dash.map(window.DASH.plan), F = state.dashFocus;
+  // where it starts: the mark just clicked, or the slicer chip that changed, or the source tile
+  let o = null; const fresh = performance.now() - PTR.t < 700;
+  const chip = why.dim && $(`#dashslicers [data-dslwrap="${why.dim}"]`);
+  if (chip){ const r = chip.getBoundingClientRect(); o = {x: r.left + r.width / 2, y: r.top + r.height / 2}; }
+  else if (fresh && document.elementFromPoint(PTR.x, PTR.y) && $('#v-dash') && $('#v-dash').contains(document.elementFromPoint(PTR.x, PTR.y))) o = {x: PTR.x, y: PTR.y};
+  else { const si = plans.findIndex(p => p.src), el = si >= 0 ? tiles[si] : $('#dashslicers'); if (el){ const r = el.getBoundingClientRect(); o = {x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 120)}; } }
+  let hits = 0, cant = 0, drawn = 0; const order = [];
+  tiles.forEach((el, i) => { const P = plans[i] || {};
+    // a tile the change can't reach: the slicer that changed misses one of its facts, or the pick does
+    const refused = filterChanged && !P.src && !!(why.dim ? (P.notOn || []).some(x => x.dim === why.dim) : P.cfNot);
+    const changed = !refused && !P.src && before[i].body !== after[i].body;
+    if (!changed && !refused) return;
+    const r = el.getBoundingClientRect(), d = o ? Math.hypot(r.left + r.width / 2 - o.x, r.top + r.height / 2 - o.y) : 0;
+    order.push({el, i, changed, refused, r, d}); });
+  order.sort((a, b) => a.d - b.d);
+  if (filterChanged && o && order.length && FEEL.on('origin_ring', $('#tiles'))) ring(o.x, o.y, {r: 34});
+  order.forEach(w => { const delay = filterChanged && o ? Math.round(60 + Math.min(520, w.d * .42)) : 0, ms = 380 + Math.min(260, w.d * .25);
+    const end = filterChanged && o && FEEL.on('wave_lines', w.el) ? edgePoint(w.r, o.x, o.y) : null;
+    if (end){ drawn++; line(o, end, {col: w.refused ? '#9a9aa3' : 'var(--accent,#4b3fd1)', delay, ms, short: w.refused}); }
+    const land = delay + (end ? ms * .58 : 0);
+    if (w.refused){ cant++; const b = $('.dsl-badge.no', w.el); if (b && FEEL.on('refusal_nod', w.el)) restart(b, 'feel-nod', land); if (filterChanged) FEEL.play('bonk', {delay: land / 1000, el: w.el}); return; }
+    if (FEEL.on('tile_pulse', w.el)) restart(w.el, 'feel-hit', land); const flash = FEEL.on('cell_flash', w.el);
+    // the cells whose text changed
+    $$('td,.dv-kpi b,.dv-kpi .v', w.el).forEach(td => { const tr = td.closest('tr'); const k = (tr ? tr.children[0].textContent + '|' + [...tr.children].indexOf(td) : td.className + [...td.parentNode.children].indexOf(td)); const old = before[w.i].cells.get(k);
+      if (flash && old != null && old !== td.textContent && !td.querySelector('table')) restart(td, 'feel-chg', land); });
+    if (filterChanged && FEEL.on('tile_notes', w.el)) FEEL.play('note', {i: hits, delay: land / 1000, el: w.el}); hits++; });
+  if (!filterChanged) return;
+  const cleared = !F && !state.slicers.some(s => window.DASH.active(s));
+  if (cleared && sigBefore !== sigNow) FEEL.play('clear'); else if (order.length) FEEL.play('wave');
+  // a slicer chip that just arrived pops in
+  if (why.added){ const c = $(`#dashslicers [data-dslwrap="${why.added}"]`); c && restart(c, 'feel-pop', 0); }
+  FEEL.lastWave = {hits, cant, lines: drawn, at: FEEL.now()};
+}
+if (hasDash){
+  const baseDash = renderDash; let lastTab = state.tab;
+  renderDash = function(){
+    const visible = state.tab === 'dash' && lastTab === 'dash', before = visible ? tileSnap() : null;
+    // which slicer the change is about: the one whose values differ from what the last redraw saw
+    const prev = renderDash.seen || {}, now = {}; state.slicers.forEach(s => { now[s.dim] = JSON.stringify(s); });
+    const out = baseDash.apply(this, arguments); closeTileMenu(); tileButtons();
+    lastTab = state.tab;
+    const dim = Object.keys(now).find(d => prev[d] !== now[d]) || null, added = Object.keys(now).find(d => !(d in prev)) || null, removed = Object.keys(prev).some(d => !(d in now));
+    const sigWas = renderDash.sig; renderDash.seen = now; renderDash.sig = filterSig();
+    if (visible && before) try { wave(before, sigWas, {dim, added, kind: dim || removed ? 'slicer' : 'pick'}); } catch (e) { FEEL.err = e; }
+    return out;
+  };
+  renderDash.sig = filterSig(); renderDash.seen = {}; state.slicers.forEach(s => { renderDash.seen[s.dim] = JSON.stringify(s); });
+}
+
+// ------------------------------------------------------------------ Flows: streams along the bands, in the direction of travel
+// A band's path is its top edge out and its bottom edge back; the centre line is the mean of the two.
+function centre(d){
+  const n = (d.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); if (n.length !== 16 || !/^M[^C]+C[^L]+L[^C]+C[^Z]+Z$/.test(d)) return null;
+  const P = [[n[0], n[1]], [n[2], n[3]], [n[4], n[5]], [n[6], n[7]]], Q = [[n[14], n[15]], [n[12], n[13]], [n[10], n[11]], [n[8], n[9]]];
+  const m = P.map((p, i) => [(p[0] + Q[i][0]) / 2, (p[1] + Q[i][1]) / 2]), w = Math.min(Math.hypot(P[0][0] - Q[0][0], P[0][1] - Q[0][1]), Math.hypot(P[3][0] - Q[3][0], P[3][1] - Q[3][1]));
+  return {d: `M${m[0][0].toFixed(1)},${m[0][1].toFixed(1)}C${m[1][0].toFixed(1)},${m[1][1].toFixed(1)} ${m[2][0].toFixed(1)},${m[2][1].toFixed(1)} ${m[3][0].toFixed(1)},${m[3][1].toFixed(1)}`, w};
+}
+FEEL.centre = centre;
+function streams(svg, links, cls, ms){
+  let g = $('g.feel-streams', svg); if (!g){ g = svgEl('g', {class: 'feel-streams', 'aria-hidden': 'true'}); const after = $('g.fl-links', svg); after ? after.after(g) : svg.appendChild(g); }
+  $$('path.' + cls, g).forEach(p => p.remove());
+  if (!FEEL.on('flow_streams', svg)) return 0; let n = 0;
+  links.forEach(l => { const c = centre(l.getAttribute('d') || ''); if (!c || c.w < .6) return;
+    const p = svgEl('path', {d: c.d, class: 'feel-stream ' + cls, 'stroke-width': Math.max(1.4, Math.min(5, c.w * .5)).toFixed(1)}); p.dataset.for = l.dataset.key || ''; g.appendChild(p); n++; });
+  if (ms) later(ms, () => $$('path.' + cls, g).forEach(p => { const a = anim(p, [{opacity: .75}, {opacity: 0}], {duration: 500}); if (a) a.onfinish = () => p.remove(); else p.remove(); }));
+  return n;
+}
+function flowsWire(){
+  const host = $('#v-flows') || $('.fl-wrap'); if (!host) return;
+  let timer = 0, lastMode = null, hov = null;
+  const svgOf = () => $('.fl-canvas svg.fl-svg', host);
+  const refresh = () => { const svg = svgOf(); if (!svg || !svg.isConnected) return; const all = $$('g.fl-links > path.fl-link', svg).filter(p => !p.style.pointerEvents);
+    FEEL.lastStreams = FEEL.on('stream_auto', svg) ? streams(svg, all.filter(p => !p.classList.contains('fl-dim')), 'once', 2200) : 0; streams(svg, all.filter(p => p.classList.contains('fl-lit')), 'lit', 0); };
+  const mo = new MutationObserver(ms => {
+    if (ms.every(m => m.target.closest && m.target.closest('.feel-streams'))) return;
+    const svg = svgOf(); if (!svg) return; const mode = (svg.getAttribute('class') || '').replace(/\s*fl-svg\s*/, '').trim();
+    if (lastMode != null && mode !== lastMode && state.tab === 'flows') FEEL.play('morph'); lastMode = mode;
+    clearTimeout(timer); timer = later(820, refresh); });
+  const arm = () => { const svg = svgOf(); if (!svg || svg.__feel) return; svg.__feel = true; mo.observe(svg, {subtree: true, attributes: true, attributeFilter: ['d', 'class'], childList: true});
+    svg.addEventListener('pointerover', e => { const l = e.target.closest('path.fl-link'); if (l === hov) return; hov = l; streams(svg, l ? [l] : [], 'hov', 0); });
+    svg.addEventListener('pointerleave', () => { hov = null; streams(svg, [], 'hov', 0); });
+    svg.addEventListener('focusin', e => { const l = e.target.closest && e.target.closest('path.fl-link'); streams(svg, l ? [l] : [], 'hov', 0); });
+    timer = later(300, refresh); };
+  FEEL.flowsArm = arm; arm();
+}
+// picks on the Flows tab and its linked charts
+if (window.FLOWS){
+  const F = window.FLOWS, basePick = F.pick, baseClear = F.clear;
+  if (basePick) F.pick = function(){ const had = !!state.dashFocus, r = basePick.apply(this, arguments); FEEL.play(state.dashFocus ? 'wave' : had ? 'clear' : 'tap'); if (state.dashFocus && FEEL.on('origin_ring', $('.fl-wrap')) && performance.now() - PTR.t < 700) ring(PTR.x, PTR.y, {r: 30}); later(60, () => { $$('.fl-ltile').forEach((t, i) => { if (FEEL.on('tile_pulse', t)) restart(t, 'feel-hit', 120 + i * 90); if (state.dashFocus) FEEL.play('note', {i, delay: (120 + i * 90) / 1000}); }); }); return r; };
+  if (baseClear) F.clear = function(){ const r = baseClear.apply(this, arguments); if (r) FEEL.play('clear'); return r; };
+}
+
+// ------------------------------------------------------------------ Studio hooks: tabs, pins, the AI build, toasts, snaps
+if (typeof window.switchTab === 'function'){ const base = switchTab; switchTab = function(t){ const was = state.tab, r = base.apply(this, arguments); paintBody(); movePill(); if (was !== t){ const v = $('#v-' + t); if (v && FEEL.on('view_fade', null)) restart(v, 'feel-in', 0); } if (t === 'flows') later(50, () => FEEL.flowsArm && FEEL.flowsArm()); return r; }; }
+if (typeof window.pin === 'function'){ const base = pin; pin = function(){ const r = base.apply(this, arguments); if (r){ FEEL.play('pin'); const n = $('#dashn'); if (n){ restart(n, 'feel-bump', 0); const b = n.getBoundingClientRect(); ring(b.left + b.width / 2, b.top + b.height / 2, {r: 22, col: '#fff'}); } } else FEEL.play('refuse'); return r; }; }
+if (typeof window.runAgent === 'function'){ const base = runAgent; runAgent = function(){ const was = typeof AG !== 'undefined' && AG.running; if (was) return base.apply(this, arguments); FEEL.play('start'); return FEEL.track(base.apply(this, arguments)).then(r => { FEEL.play('done'); return r; }); }; }
+if (typeof window.aiPoint === 'function'){ const base = aiPoint; aiPoint = async function(){ const r = await base.apply(this, arguments); FEEL.play('tap'); return r; }; }
+if (typeof window.toast === 'function'){ const base = toast; toast = function(t){ const el = $('#toast'), was = el && el.classList.contains('on'); const r = base.apply(this, arguments); if (el && !was && FEEL.on('pop_in', null)) restart(el, 'feel-toast', 0); return r; }; }
+// A piece that snaps in (Build shelves, the Flows board, any SnapKit board) gets a ring; a refusal gets a low double knock.
+// snap.js and kit.js call FEEL.snapped(ok) from their tick() when this module is on the page.
+FEEL.snapped = function(ok){
+  FEEL.play(ok ? 'snap' : 'refuse');
+  later(30, () => { const c = $('.chip.snapin') || $('.ppiece.snapin'); if (ok && c && FEEL.on('snap_ring', c)){ const r = c.getBoundingClientRect(); if (r.width) ring(r.left + r.width / 2, r.top + r.height / 2, {r: Math.max(30, r.width * .6), ms: 460, w: 1.6}); } });
+};
+const popSeen = new WeakSet();
+new MutationObserver(ms => { for (const m of ms){ const el = m.target; if (!(el instanceof Element)) continue;
+  if (el.matches('#dslpop,#rpop,#cmdk,#agentlog')){ const on = el.classList.contains('on'); if (on && !popSeen.has(el)){ popSeen.add(el); FEEL.play('open'); } else if (!on && popSeen.has(el)){ popSeen.delete(el); FEEL.play('close'); } } } })
+  .observe(document.body, {subtree: true, attributes: true, attributeFilter: ['class']});
+
+// ------------------------------------------------------------------ contrast audit (tests and the theme check use it)
+// Every visible piece of HTML text in the open view: its colour against the first solid background behind it.
+// Returns the ones under WCAG AA (4.5:1, or 3:1 for text of 18.66px bold / 24px and up).
+FEEL.audit = function(root){
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const parse = s => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const v = m[1].split(/[, /]+/).map(Number); return [v[0], v[1], v[2], v[3] == null || isNaN(v[3]) ? 1 : v[3]]; };
+  const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
+  // what is behind a piece of text: the nearest solid colour, or, where a solid gradient is nearer, each of its colours (the text must clear the worst one).
+  // A see-through gradient is a texture over the colour beneath it and is looked through.
+  const bgOf = el => { let c = [0, 0, 0, 0]; for (let e = el; e && e.nodeType === 1; e = e.parentElement){ const cs = getComputedStyle(e), b = parse(cs.backgroundColor);
+      if (/gradient/.test(cs.backgroundImage)){ const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse); if (stops.length && stops.every(x => x[3] >= .9)) return stops.map(x => c[3] ? over(c, x) : x); }
+      if (b && b[3] > 0){ c = c[3] ? over(c, b) : b; if (c[3] >= .999 || b[3] >= .999){ c = c[3] >= .999 ? c : over(c, b); break; } } } if (c[3] < .999) c = over(c, [255, 255, 255, 1]); return [c]; };
+  const ratioOf = (fg0, bg) => { const fg = over(fg0, bg), L1 = lum(fg), L2 = lum(bg); return (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); };
+  const out = [], dimmed = [], seen = new Set(), w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()){ const t = n.nodeValue.trim(), el = n.parentElement; if (t.length < 2 || !el || seen.has(el) || el.closest('svg,script,style,[aria-hidden=true],.feel-sr,.dsl-sr,.snapsr,option')) continue; seen.add(el);
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+    const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity < .05) continue; let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (el.closest(':disabled,[aria-disabled=true]')) continue; // only a disabled control is exempt
+    const dim = op < .6; // dimmed on purpose (a faded field, a tile that stepped back): counted apart, as FEEL.audit.dimmed
+    const fg0 = parse(cs.color); if (!fg0) continue; fg0[3] *= op; const B = bgOf(el).map(c => ({c, r: ratioOf(fg0, c)})).sort((x, y) => x.r - y.r)[0], ratio = B.r;
+    const big = parseFloat(cs.fontSize) >= 24 || (parseFloat(cs.fontSize) >= 18.66 && +cs.fontWeight >= 700);
+    if (ratio < (big ? 3 : 4.49)) (dim ? dimmed : out).push({r: ratio.toFixed(2), fg: cs.color, bg: `rgb(${B.c.slice(0, 3).map(Math.round)})`, sel: (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).join('.') : '')) + ' < ' + (el.parentElement.className || el.parentElement.id || el.parentElement.tagName), text: t.slice(0, 28)}); }
+  FEEL.audit.dimmed = dimmed; return out;
+};
+
+// ------------------------------------------------------------------ start
+function start(){
+  document.body.classList.add('feel'); paintBody();
+  if (window.SNAP) window.SNAP.sound = FEEL.sound;
+  mountCtl(); movePill(true); flowsWire(); if (hasDash && state.tab === 'dash') tileButtons(); later(400, () => movePill(true));
+  const sb = $('#snapsound'); if (sb){ sb.hidden = true; sb.classList.add('feel-gone'); } // one sound button, in the header (the piece board still owns this one, so it stays in the page, hidden)
+  if (mm){ const q = mm('(prefers-reduced-motion: reduce)'); const on = () => { paintBody(); paintCtl(); }; q.addEventListener ? q.addEventListener('change', on) : q.addListener && q.addListener(on); }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const DATA = {"module": "definition-asks", "asks": {"came-twice-may": {"meta": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revisions": {"1": {"ask": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revision": 1, "spec_sha256": "21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659", "preferred_rule": null, "entities": [{"ask_id": "came-twice-may", "entity_id": "Ada", "label": "Ada", "summary": "Visited May 1, May 2, and June 1 (June 1 falls outside May).", "arrived_rev": "1", "role_note": "Always included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "label": "Bo", "summary": "Visited twice on May 1, both times on the same day.", "arrived_rev": "1", "role_note": "Splits visit-count readings from distinct-day readings"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "label": "Cy", "summary": "Visited on May 1, May 2, and May 31 (three separate days).", "arrived_rev": "1", "role_note": "Splits exact-count readings from at-least readings"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "label": "Dee", "summary": "Visited three times across two days: twice on May 1, once on May 2.", "arrived_rev": "1", "role_note": "Hold-out check case and adaptive fallback when Bo or Cy is Unsure"}, {"ask_id": "came-twice-may", "entity_id": "Eli", "label": "Eli", "summary": "No visits recorded in May.", "arrived_rev": "1", "role_note": "Never included across listed readings"}], "events": [{"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "2", "event_date": "2026-06-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "2", "event_date": "2026-05-31", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "2", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}], "rules": [{"ask_id": "came-twice-may", "rule_id": "at_least_days", "label": "At least two distinct days", "grain": "days", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "at_least_visits", "label": "At least two visits", "grain": "visits", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "exact_days", "label": "Exactly two distinct days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2."}, {"ask_id": "came-twice-may", "rule_id": "exact_visits", "label": "Exactly two visits", "grain": "visits", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with exactly 2."}], "members": {"at_least_days": ["Ada", "Cy", "Dee"], "at_least_visits": ["Ada", "Bo", "Cy", "Dee"], "exact_days": ["Ada", "Dee"], "exact_visits": ["Ada", "Bo"]}, "partition": {"always_in": ["Ada"], "never_in": ["Eli"], "depends": ["Bo", "Cy", "Dee"]}, "minimal_panels": [["Bo", "Cy"]], "primary_panel": ["Bo", "Cy"], "holdout_cases": ["Dee"], "equal_total_swaps": [{"rule_a": "exact_days", "rule_b": "exact_visits", "count": 2, "only_a": ["Dee"], "only_b": ["Bo"], "shared": ["Ada"]}]}, "2": {"ask": {"ask_id": "came-twice-may", "title": "Who came twice in May?", "question": "Who came twice in May?", "domain": "visits", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic guest register adapted from EX-132 and Derpy_Ideas.xlsx Who counts", "source_ref": "EX-132", "base_rev": "1", "latest_rev": "2"}, "revision": 2, "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad", "preferred_rule": null, "entities": [{"ask_id": "came-twice-may", "entity_id": "Ada", "label": "Ada", "summary": "Visited May 1, May 2, and June 1 (June 1 falls outside May).", "arrived_rev": "1", "role_note": "Always included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "label": "Bo", "summary": "Visited twice on May 1, both times on the same day.", "arrived_rev": "1", "role_note": "Splits visit-count readings from distinct-day readings"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "label": "Cy", "summary": "Visited on May 1, May 2, and May 31 (three separate days).", "arrived_rev": "1", "role_note": "Splits exact-count readings from at-least readings"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "label": "Dee", "summary": "Visited three times across two days: twice on May 1, once on May 2.", "arrived_rev": "1", "role_note": "Hold-out check case and adaptive fallback when Bo or Cy is Unsure"}, {"ask_id": "came-twice-may", "entity_id": "Eli", "label": "Eli", "summary": "No visits recorded in May.", "arrived_rev": "1", "role_note": "Never included across listed readings"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "label": "Fay", "summary": "Visited on May 1 and May 3 (two distinct days with a gap on May 2).", "arrived_rev": "2", "role_note": "Separates distinct days from consecutive days when Rev 2 arrives"}], "events": [{"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Ada", "event_id": "2", "event_date": "2026-06-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Bo", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "1", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Cy", "event_id": "2", "event_date": "2026-05-31", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "1", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Dee", "event_id": "2", "event_date": "2026-05-02", "layer": "register", "arrived_rev": "1"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "event_id": "0", "event_date": "2026-05-01", "layer": "register", "arrived_rev": "2"}, {"ask_id": "came-twice-may", "entity_id": "Fay", "event_id": "1", "event_date": "2026-05-03", "layer": "register", "arrived_rev": "2"}], "rules": [{"ask_id": "came-twice-may", "rule_id": "at_least_days", "label": "At least two distinct days", "grain": "days", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "at_least_visits", "label": "At least two visits", "grain": "visits", "comparison": "at_least", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with 2 or more."}, {"ask_id": "came-twice-may", "rule_id": "exact_consecutive_days", "label": "Exactly two consecutive days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 1, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 2, "origin": "Who counts row 12", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2 back-to-back days."}, {"ask_id": "came-twice-may", "rule_id": "exact_days", "label": "Exactly two distinct days", "grain": "days", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct calendar days in May 2026; include guests with exactly 2."}, {"ask_id": "came-twice-may", "rule_id": "exact_visits", "label": "Exactly two visits", "grain": "visits", "comparison": "exactly", "threshold": 2, "consecutive_only": 0, "layer_filter": "register", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-132", "plain_english": "Count distinct visits in May 2026; include guests with exactly 2."}], "members": {"at_least_days": ["Ada", "Cy", "Dee", "Fay"], "at_least_visits": ["Ada", "Bo", "Cy", "Dee", "Fay"], "exact_consecutive_days": ["Ada", "Dee"], "exact_days": ["Ada", "Dee", "Fay"], "exact_visits": ["Ada", "Bo", "Fay"]}, "partition": {"always_in": ["Ada"], "never_in": ["Eli"], "depends": ["Bo", "Cy", "Dee", "Fay"]}, "minimal_panels": [["Bo", "Cy", "Fay"]], "primary_panel": ["Bo", "Cy", "Fay"], "holdout_cases": ["Dee"], "equal_total_swaps": [{"rule_a": "exact_days", "rule_b": "exact_visits", "count": 3, "only_a": ["Dee"], "only_b": ["Bo"], "shared": ["Ada", "Fay"]}]}}}, "plan-gold-renewals": {"meta": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revisions": {"1": {"ask": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revision": 1, "spec_sha256": "ca84799f186be6ac715712f48789f2089a76657c2d82b0d9c83fd40f26fdf84b", "preferred_rule": null, "entities": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "label": "Policy p03", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "label": "Policy p10", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "label": "Policy p18", "summary": "Marked renewing in Published only (dropped in Revised).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "label": "Policy p40", "summary": "Marked renewing in Revised only (added after revision).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p55", "label": "Policy p55", "summary": "Not renewing in either Published or Revised.", "arrived_rev": "1", "role_note": "Never included across layers"}], "events": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "pub-1", "event_date": "2026-05-10", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "rev-1", "event_date": "2026-05-10", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "pub-1", "event_date": "2026-05-12", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "rev-1", "event_date": "2026-05-12", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "event_id": "pub-1", "event_date": "2026-05-14", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "rev-1", "event_date": "2026-05-15", "layer": "revised", "arrived_rev": "1"}], "rules": [{"ask_id": "plan-gold-renewals", "rule_id": "published_layer", "label": "Published cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "published", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Published layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_layer", "label": "Revised cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "revised", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Revised layer."}], "members": {"published_layer": ["p03", "p10", "p18"], "revised_layer": ["p03", "p10", "p40"]}, "partition": {"always_in": ["p03", "p10"], "never_in": ["p55"], "depends": ["p18", "p40"]}, "minimal_panels": [["p18"], ["p40"]], "primary_panel": ["p18"], "holdout_cases": ["p40"], "equal_total_swaps": [{"rule_a": "published_layer", "rule_b": "revised_layer", "count": 3, "only_a": ["p18"], "only_b": ["p40"], "shared": ["p03", "p10"]}]}, "2": {"ask": {"ask_id": "plan-gold-renewals", "title": "Which Plan Gold policies are renewing?", "question": "Both reports show 3 renewing Plan Gold policies. Which policies belong on the contact list?", "domain": "cohorts", "window_start": "2026-05-01", "window_stop_exclusive": "2026-06-01", "coverage_rule": "complete_register", "complete_register": "1", "origin": "Synthetic cohort swap transfer test adapted from EX-133 W03/E03", "source_ref": "EX-133", "base_rev": "1", "latest_rev": "2"}, "revision": 2, "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398", "preferred_rule": null, "entities": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "label": "Policy p03", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "label": "Policy p10", "summary": "Marked renewing in both Published and Revised layers.", "arrived_rev": "1", "role_note": "Always included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "label": "Policy p18", "summary": "Marked renewing in Published only (dropped in Revised).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "label": "Policy p40", "summary": "Marked renewing in Revised only (added after revision).", "arrived_rev": "1", "role_note": "Separates Published vs Revised despite equal count of 3"}, {"ask_id": "plan-gold-renewals", "entity_id": "p55", "label": "Policy p55", "summary": "Not renewing in either Published or Revised.", "arrived_rev": "1", "role_note": "Never included across layers"}, {"ask_id": "plan-gold-renewals", "entity_id": "p62", "label": "Policy p62", "summary": "Marked renewing in the late-May Grace layer only.", "arrived_rev": "2", "role_note": "Separates Revised from Revised + Grace when Rev 2 arrives"}], "events": [{"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "pub-1", "event_date": "2026-05-10", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "rev-1", "event_date": "2026-05-10", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "pub-1", "event_date": "2026-05-12", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "rev-1", "event_date": "2026-05-12", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p18", "event_id": "pub-1", "event_date": "2026-05-14", "layer": "published", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "rev-1", "event_date": "2026-05-15", "layer": "revised", "arrived_rev": "1"}, {"ask_id": "plan-gold-renewals", "entity_id": "p03", "event_id": "grc-1", "event_date": "2026-05-10", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p10", "event_id": "grc-1", "event_date": "2026-05-12", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p40", "event_id": "grc-1", "event_date": "2026-05-15", "layer": "grace", "arrived_rev": "2"}, {"ask_id": "plan-gold-renewals", "entity_id": "p62", "event_id": "grc-1", "event_date": "2026-05-28", "layer": "grace", "arrived_rev": "2"}], "rules": [{"ask_id": "plan-gold-renewals", "rule_id": "published_layer", "label": "Published cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "published", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Published layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_layer", "label": "Revised cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "revised", "exclude_weekends": 0, "arrived_rev": 1, "origin": "EX-133", "plain_english": "Include policies marked renewing in the Revised layer."}, {"ask_id": "plan-gold-renewals", "rule_id": "revised_with_grace", "label": "Revised + Grace cohort", "grain": "visits", "comparison": "at_least", "threshold": 1, "consecutive_only": 0, "layer_filter": "grace", "exclude_weekends": 0, "arrived_rev": 2, "origin": "EX-133 rerun", "plain_english": "Include policies marked renewing in Revised plus the late-May Grace window."}], "members": {"published_layer": ["p03", "p10", "p18"], "revised_layer": ["p03", "p10", "p40"], "revised_with_grace": ["p03", "p10", "p40", "p62"]}, "partition": {"always_in": ["p03", "p10"], "never_in": ["p55"], "depends": ["p18", "p40", "p62"]}, "minimal_panels": [["p18", "p62"], ["p40", "p62"]], "primary_panel": ["p18", "p62"], "holdout_cases": ["p40"], "equal_total_swaps": [{"rule_a": "published_layer", "rule_b": "revised_layer", "count": 3, "only_a": ["p18"], "only_b": ["p40"], "shared": ["p03", "p10"]}]}}}}, "decisions": [{"decision_id": "dec-001", "at": "2026-12-12T23:40:00Z", "by": "demo-reviewer", "ask_id": "came-twice-may", "revision": "1", "supersedes": "", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\"}", "status": "settled", "chosen_rule_id": "exact_days", "compatible_rules": "exact_days", "contact_list": "Ada|Dee", "contact_count": "2", "holdout_case": "Dee", "holdout_ok": "match", "reopen_witness": "", "note": "Round 1 neutral review: same-day visits excluded, 3-day visitor excluded; Dee confirmed.", "spec_sha256": "21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659"}, {"decision_id": "dec-002", "at": "2026-12-12T23:45:00Z", "by": "demo-reviewer", "ask_id": "came-twice-may", "revision": "2", "supersedes": "dec-001", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\",\"Fay\":\"exclude\"}", "status": "settled", "chosen_rule_id": "exact_consecutive_days", "compatible_rules": "exact_consecutive_days", "contact_list": "Ada|Dee", "contact_count": "2", "holdout_case": "", "holdout_ok": "", "reopen_witness": "Fay", "note": "Rev 2 rerun after exact_consecutive_days arrived: Bo and Cy answers preserved, Fay (May 1 & May 3) settled the split.", "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad"}, {"decision_id": "dec-003", "at": "2026-12-12T23:46:00Z", "by": "demo-reviewer", "ask_id": "plan-gold-renewals", "revision": "1", "supersedes": "", "answers_json": "{\"p18\":\"exclude\",\"p40\":\"include\"}", "status": "settled", "chosen_rule_id": "revised_layer", "compatible_rules": "revised_layer", "contact_list": "p03|p10|p40", "contact_count": "3", "holdout_case": "", "holdout_ok": "", "reopen_witness": "", "note": "EX-133 transfer check: both layers report count 3, reviewer inspected p18 vs p40 and picked Revised.", "spec_sha256": "ca84799f186be6ac715712f48789f2089a76657c2d82b0d9c83fd40f26fdf84b"}, {"decision_id": "dec-004", "at": "2026-12-12T23:48:00Z", "by": "demo-reviewer", "ask_id": "plan-gold-renewals", "revision": "2", "supersedes": "dec-003", "answers_json": "{\"p18\":\"exclude\",\"p40\":\"include\",\"p62\":\"include\"}", "status": "settled", "chosen_rule_id": "revised_with_grace", "compatible_rules": "revised_with_grace", "contact_list": "p03|p10|p40|p62", "contact_count": "4", "holdout_case": "", "holdout_ok": "", "reopen_witness": "p62", "note": "EX-133 Rev 2 rerun after Revised + Grace arrived: p62 settled the split (+1 contact).", "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398"}], "reruns": [{"ask_id": "came-twice-may", "prior_decision_id": "dec-001", "prior_revision": 1, "target_revision": 2, "prior_rule": "exact_days", "prior_contacts": ["Ada", "Dee"], "prior_answers": {"Bo": "exclude", "Cy": "exclude"}, "rerun_state": "reopened_by_new_interpretation", "reopen_witness": "Fay", "synthetic_witness": null, "replay_before_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["exact_consecutive_days", "exact_days"], "eliminated": {"at_least_days": ["includes Cy"], "at_least_visits": ["includes Bo", "includes Cy"], "exact_visits": ["includes Bo"]}, "certain_in": ["Ada", "Dee"], "certain_out": ["Bo", "Cy", "Eli"], "still_depends": ["Fay"], "next_separating_cases": ["Fay"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "merged_answers": {"Bo": "exclude", "Cy": "exclude"}, "replay_after_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["exact_consecutive_days", "exact_days"], "eliminated": {"at_least_days": ["includes Cy"], "at_least_visits": ["includes Bo", "includes Cy"], "exact_visits": ["includes Bo"]}, "certain_in": ["Ada", "Dee"], "certain_out": ["Bo", "Cy", "Eli"], "still_depends": ["Fay"], "next_separating_cases": ["Fay"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "diff": {"added": [], "removed": [], "unchanged": [], "count_before": 2, "count_after": null, "equal_total_swap": false}, "spec_sha256": "5e69b20edfd7006b6ca1a563fc3d84ba6a05d53a04a2328d60dfdba56fb4c8ad"}, {"ask_id": "plan-gold-renewals", "prior_decision_id": "dec-003", "prior_revision": 1, "target_revision": 2, "prior_rule": "revised_layer", "prior_contacts": ["p03", "p10", "p40"], "prior_answers": {"p18": "exclude", "p40": "include"}, "rerun_state": "reopened_by_new_interpretation", "reopen_witness": "p62", "synthetic_witness": null, "replay_before_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["revised_layer", "revised_with_grace"], "eliminated": {"published_layer": ["includes p18", "excludes p40"]}, "certain_in": ["p03", "p10", "p40"], "certain_out": ["p18", "p55"], "still_depends": ["p62"], "next_separating_cases": ["p62"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "merged_answers": {"p18": "exclude", "p40": "include"}, "replay_after_new_answer": {"status": "open", "chosen_rule_id": "", "compatible_rules": ["revised_layer", "revised_with_grace"], "eliminated": {"published_layer": ["includes p18", "excludes p40"]}, "certain_in": ["p03", "p10", "p40"], "certain_out": ["p18", "p55"], "still_depends": ["p62"], "next_separating_cases": ["p62"], "panel_unsure": [], "pivot_cases": [], "blocked_on_unsure": false, "holdout_predictions": {}, "contact_list": [], "contact_count": null}, "diff": {"added": [], "removed": [], "unchanged": [], "count_before": 3, "count_after": null, "equal_total_swap": false}, "spec_sha256": "1b6b9acbe2a41e328462046d84f256cf200c736fe87f3245ba266c57e1f2f398"}], "holds": [{"hold_id": "H1", "ask_id": "came-twice-may", "kind": "bad_date", "expected": "bad_date", "got": "bad_date", "passed": true, "message": "came-twice-may/Ada/bad1: invalid ISO date '2026-05-99'"}, {"hold_id": "H2", "ask_id": "came-twice-may", "kind": "duplicate_key", "expected": "duplicate_event_key", "got": "duplicate_event_key", "passed": true, "message": "duplicate or empty key ('Ada', '0')"}, {"hold_id": "H3", "ask_id": "came-twice-may", "kind": "unknown_coverage", "expected": "coverage_unknown", "got": "coverage_unknown", "passed": true, "message": "came-twice-may: complete register required"}, {"hold_id": "H4", "ask_id": "came-twice-may", "kind": "unknown_entity", "expected": "unknown_entity", "got": "unknown_entity", "passed": true, "message": "event references unlisted entity 'Zoe'"}, {"hold_id": "H5", "ask_id": "came-twice-may", "kind": "changed_spec", "expected": "spec_hash_mismatch", "got": "spec_hash_mismatch", "passed": true, "message": "expected 0000000000000000000000000000000000000000000000000000000000000000, got 21f7d758f00243263b975c2819792e6674e5bd8e838767aad328c34af4ef5659"}, {"hold_id": "H6", "ask_id": "plan-gold-renewals", "kind": "aggregate_only", "expected": "aggregate_only_cannot_prove_membership", "got": "aggregate_only_cannot_prove_membership", "passed": true, "message": "aggregate summary {'gold': 3} erases member identities"}], "fork_trials": [{"trial_id": "F01", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Bo=unsure, Cy=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F02", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Bo=unsure, Cy=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F03", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Cy=unsure, Bo=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F04", "ask_id": "came-twice-may", "revision": "1", "scenario": "rev1: Cy=unsure, Bo=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F05", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=include, Fay=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F06", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=include, Fay=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"include\",\"Fay\":\"exclude\"}", "static_panel_status": "none_fit", "static_remaining": "0", "adaptive_status": "none_fit", "adaptive_remaining": "0", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F07", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=exclude, Fay=include", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F08", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Bo=unsure, Cy=exclude, Fay=exclude", "answers_json": "{\"Bo\":\"unsure\",\"Cy\":\"exclude\",\"Fay\":\"exclude\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F09", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=include, Fay=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "Dee", "resolved_by_pivot": "1"}, {"trial_id": "F10", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=include, Fay=exclude", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"unsure\",\"Fay\":\"exclude\"}", "static_panel_status": "none_fit", "static_remaining": "0", "adaptive_status": "none_fit", "adaptive_remaining": "0", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F11", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=exclude, Fay=include", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\",\"Fay\":\"include\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F12", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Cy=unsure, Bo=exclude, Fay=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"unsure\",\"Fay\":\"exclude\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F13", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=include, Cy=include", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"include\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F14", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=include, Cy=exclude", "answers_json": "{\"Bo\":\"include\",\"Cy\":\"exclude\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F15", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=exclude, Cy=include", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"include\",\"Fay\":\"unsure\"}", "static_panel_status": "settled", "static_remaining": "1", "adaptive_status": "settled", "adaptive_remaining": "1", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}, {"trial_id": "F16", "ask_id": "came-twice-may", "revision": "2", "scenario": "rev2: Fay=unsure, Bo=exclude, Cy=exclude", "answers_json": "{\"Bo\":\"exclude\",\"Cy\":\"exclude\",\"Fay\":\"unsure\"}", "static_panel_status": "open", "static_remaining": "2", "adaptive_status": "open", "adaptive_remaining": "2", "adaptive_pivot_case": "", "resolved_by_pivot": "0"}], "cross_check_126": {"histories": 126, "rule_pairs_separated": 6}};
+
+  // Safe DOM builder (textContent only — zero innerHTML injection, zero esc-helper copies).
+  function h(tag, attrs, ...kids){
+    const el = document.createElement(tag);
+    if (attrs){
+      for (const [k, v] of Object.entries(attrs)){
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else if (k === 'dataset'){ for (const [dk, dv] of Object.entries(v)) el.dataset[dk] = dv; }
+        else el.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    for (const kid of kids){
+      if (kid == null || kid === false) continue;
+      el.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+    }
+    return el;
+  }
+  const byId = id => document.getElementById(id);
+  const clear = el => { while (el.firstChild) el.removeChild(el.firstChild); };
+
+  // Sound & motion bridged to shared FEEL engine.
+  function playCue(name){
+    try { if (window.FEEL && window.FEEL.sound && window.FEEL.play) window.FEEL.play(name); } catch (_) {}
+  }
+  let toastTimer = null;
+  function toast(msg){
+    const t = byId('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+
+  // In-memory state (always starts strictly neutral: no preferred rule, no pre-filled answers).
+  const state = {
+    askId: 'came-twice-may',
+    rev: 1,
+    answers: {},
+    noneFit: false,
+    holdoutVerdict: '',
+    replayingFrom: null, // prior decision object when replaying
+    preview: null,       // {entityId, choice} while hovering/focusing a verdict button
+    customRules: {},     // askId -> array of custom declarative rule objects
+    decisions: (DATA.decisions || []).map(d => Object.assign({}, d)),
+    activeRerunDiff: null,
+  };
+
+  // Pure JS evaluator mirroring asks.py evaluate_python (for live custom rule additions).
+  function parseDayNum(iso){
+    const [y, m, d] = iso.split('-').map(Number);
+    return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+  }
+  function isWeekend(iso){
+    const [y, m, d] = iso.split('-').map(Number);
+    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return wd === 0 || wd === 6;
+  }
+  function maxConsecRun(dayNums){
+    if (!dayNums.length) return 0;
+    const s = dayNums.slice().sort((a, b) => a - b);
+    let best = 1, cur = 1;
+    for (let i = 1; i < s.length; i++){
+      if (s[i] - s[i - 1] === 1){ cur++; if (cur > best) best = cur; }
+      else cur = 1;
+    }
+    return best;
+  }
+  function evalRuleJS(ask, entities, events, rule){
+    const buckets = {};
+    entities.forEach(e => { buckets[e.entity_id] = new Set(); });
+    for (const ev of events){
+      if (ev.event_date < ask.window_start || ev.event_date >= ask.window_stop_exclusive) continue;
+      if (rule.layer_filter && ev.layer !== rule.layer_filter) continue;
+      if (rule.exclude_weekends && isWeekend(ev.event_date)) continue;
+      if (buckets[ev.entity_id]) buckets[ev.entity_id].add(rule.grain === 'visits' ? ev.event_id : ev.event_date);
+    }
+    const out = [];
+    for (const e of entities){
+      const vals = Array.from(buckets[e.entity_id]);
+      let ok = false;
+      if (rule.consecutive_only){
+        const nums = vals.map(parseDayNum);
+        const run = maxConsecRun(nums);
+        ok = rule.comparison === 'exactly' ? (nums.length === rule.threshold && run === rule.threshold) : (run >= rule.threshold);
+      } else {
+        ok = rule.comparison === 'exactly' ? (vals.length === rule.threshold) : (vals.length >= rule.threshold);
+      }
+      if (ok) out.push(e.entity_id);
+    }
+    return out.sort();
+  }
+
+  function currentAnalysis(){
+    const base = DATA.asks[state.askId].revisions[String(state.rev)];
+    const extras = state.customRules[state.askId] || [];
+    if (!extras.length) return base;
+    const rules = base.rules.concat(extras).slice().sort((a, b) => a.rule_id.localeCompare(b.rule_id));
+    const members = Object.assign({}, base.members);
+    for (const r of extras) members[r.rule_id] = evalRuleJS(base.ask, base.entities, base.events, r);
+    const allIds = base.entities.map(e => e.entity_id);
+    const sets = rules.map(r => new Set(members[r.rule_id]));
+    const alwaysIn = allIds.filter(id => sets.every(s => s.has(id))).sort();
+    const possible = new Set();
+    sets.forEach(s => s.forEach(id => possible.add(id)));
+    const neverIn = allIds.filter(id => !possible.has(id)).sort();
+    const depends = allIds.filter(id => possible.has(id) && !alwaysIn.includes(id));
+    // Recompute equal-total swaps
+    const swaps = [];
+    const rids = rules.map(r => r.rule_id);
+    for (let i = 0; i < rids.length; i++){
+      for (let j = i + 1; j < rids.length; j++){
+        const a = members[rids[i]], b = members[rids[j]];
+        if (a.length === b.length && a.join('|') !== b.join('|')){
+          const sa = new Set(a), sb = new Set(b);
+          swaps.push({
+            rule_a: rids[i], rule_b: rids[j], count: a.length,
+            only_a: a.filter(x => !sb.has(x)), only_b: b.filter(x => !sa.has(x)),
+            shared: a.filter(x => sb.has(x)),
+          });
+        }
+      }
+    }
+    return Object.assign({}, base, {
+      rules, members,
+      partition: {always_in: alwaysIn, never_in: neverIn, depends},
+      equal_total_swaps: swaps,
+    });
+  }
+
+  function splitScore(eid, members, compat){
+    const n = compat.length;
+    if (n <= 1) return 0;
+    const k = compat.filter(r => members[r].includes(eid)).length;
+    if (k === 0 || k === n) return 0;
+    const p = k / n;
+    return -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
+  }
+
+  function resolveJS(analysis, answers, noneFit){
+    const allRids = analysis.rules.map(r => r.rule_id);
+    const compatible = [];
+    const eliminated = {};
+    if (!noneFit){
+      for (const rid of allRids){
+        const reasons = [];
+        for (const eid of Object.keys(answers).sort()){
+          const v = answers[eid];
+          if (v === 'unsure') continue;
+          const isIn = analysis.members[rid].includes(eid);
+          if (v === 'include' && !isIn) reasons.push('excludes ' + eid);
+          else if (v === 'exclude' && isIn) reasons.push('includes ' + eid);
+        }
+        if (reasons.length) eliminated[rid] = reasons;
+        else compatible.push(rid);
+      }
+    } else {
+      for (const rid of allRids) eliminated[rid] = ['reviewer indicated none of the listed rules fit'];
+    }
+    const allIds = analysis.entities.map(e => e.entity_id);
+    let certainIn = [], certainOut = [], stillDepends = [];
+    if (compatible.length){
+      const sets = compatible.map(r => new Set(analysis.members[r]));
+      certainIn = allIds.filter(id => sets.every(s => s.has(id))).sort();
+      const poss = new Set();
+      sets.forEach(s => s.forEach(id => poss.add(id)));
+      certainOut = allIds.filter(id => !poss.has(id)).sort();
+      stillDepends = allIds.filter(id => poss.has(id) && !certainIn.includes(id));
+    }
+    let status = 'open', chosen = '';
+    if (noneFit || !compatible.length) status = 'none_fit';
+    else if (compatible.length === 1){ status = 'settled'; chosen = compatible[0]; }
+
+    const unsureIds = Object.keys(answers).filter(k => answers[k] === 'unsure');
+    const splitters = stillDepends
+      .filter(eid => !(eid in answers))
+      .map(eid => ({eid, score: splitScore(eid, analysis.members, compatible)}))
+      .filter(x => x.score > 0)
+      .sort((a, b) => (b.score - a.score) || a.eid.localeCompare(b.eid))
+      .map(x => x.eid);
+
+    const primarySet = new Set(analysis.primary_panel);
+    const panelUnsure = unsureIds.filter(id => primarySet.has(id)).sort();
+    const pivotCases = panelUnsure.length ? splitters.filter(id => !primarySet.has(id)) : [];
+    const blockedOnUnsure = status === 'open' && !splitters.length && unsureIds.length > 0;
+    const holdoutPredictions = {};
+    if (status === 'settled'){
+      for (const eid of analysis.holdout_cases){
+        if (!(eid in answers)) holdoutPredictions[eid] = analysis.members[chosen].includes(eid) ? 'include' : 'exclude';
+      }
+    }
+    return {
+      status, chosen_rule_id: chosen, compatible_rules: compatible, eliminated,
+      certain_in: certainIn, certain_out: certainOut, still_depends: stillDepends,
+      next_separating_cases: splitters, panel_unsure: panelUnsure, pivot_cases: pivotCases,
+      blocked_on_unsure: blockedOnUnsure, holdout_predictions: holdoutPredictions,
+      contact_list: chosen ? analysis.members[chosen] : [],
+      contact_count: chosen ? analysis.members[chosen].length : null,
+    };
+  }
+
+  function eventsFor(analysis, eid){
+    return analysis.events.filter(ev => ev.entity_id === eid);
+  }
+
+  function renderFlowSvg(analysis, displayedCases, res){
+    const svg = byId('flow-svg');
+    clear(svg);
+    const NS = 'http://www.w3.org/2000/svg';
+    const rules = analysis.rules;
+    const nL = Math.max(1, displayedCases.length);
+    const nR = Math.max(1, rules.length);
+    const H = Math.max(260, Math.max(nL, nR) * 76);
+    svg.setAttribute('viewBox', '0 0 86 ' + H);
+    svg.style.height = H + 'px';
+    const yL = i => ((i + 0.5) / nL) * H;
+    const yR = j => ((j + 0.5) / nR) * H;
+
+    displayedCases.forEach((eid, i) => {
+      rules.forEach((rule, j) => {
+        const inc = analysis.members[rule.rule_id].includes(eid);
+        const compat = res.compatible_rules.includes(rule.rule_id);
+        let cls = 'flow-path';
+        let stroke = inc ? 'var(--good)' : 'var(--bad)';
+        let dash = inc ? '' : '4 4';
+        if (state.preview && state.preview.entityId === eid){
+          const matchesPreview = state.preview.choice === 'unsure'
+            || (state.preview.choice === 'include' && inc)
+            || (state.preview.choice === 'exclude' && !inc);
+          cls += matchesPreview && compat ? ' preview' : ' dim';
+          if (state.preview.choice === 'unsure') stroke = 'var(--unsure)';
+        } else if (!compat){
+          cls += ' dim';
+        }
+        const p = document.createElementNS(NS, 'path');
+        const y1 = yL(i), y2 = yR(j);
+        p.setAttribute('d', `M 2 ${y1} C 38 ${y1}, 48 ${y2}, 84 ${y2}`);
+        p.setAttribute('class', cls);
+        p.setAttribute('stroke', stroke);
+        if (dash) p.setAttribute('stroke-dasharray', dash);
+        svg.appendChild(p);
+      });
+    });
+  }
+
+  function makeCaseCard(analysis, entity, res, opts){
+    const eid = entity.entity_id;
+    const ans = state.answers[eid] || '';
+    const isCarried = !!(state.replayingFrom && (eid in state.replayingFrom.priorAnswers));
+    const card = h('article', {
+      class: 'case-card'
+        + (ans ? ' answered-' + ans : '')
+        + (opts.pivot ? ' pivot-highlight' : '')
+        + (opts.witness ? ' witness-highlight' : ''),
+      dataset: {entityId: eid},
+    });
+    const badgeText = opts.witness ? 'New witness (Rev 2)'
+      : opts.pivot ? 'Adaptive pivot'
+      : isCarried ? 'Carried from ' + state.replayingFrom.decision_id
+      : ans ? ans.toUpperCase()
+      : 'Unanswered';
+    const badgeCls = opts.witness ? 'badge good'
+      : opts.pivot ? 'badge warn'
+      : ans === 'include' ? 'badge good'
+      : ans === 'exclude' ? 'badge bad'
+      : ans === 'unsure' ? 'badge unsure'
+      : 'badge neutral';
+    card.appendChild(h('div', {class: 'case-top'},
+      h('span', {class: 'case-name', text: entity.label}),
+      h('span', {class: badgeCls, text: badgeText}),
+    ));
+    card.appendChild(h('p', {class: 'case-desc', text: entity.summary}));
+
+    const evs = eventsFor(analysis, eid);
+    const strip = h('div', {class: 'cal-strip', 'aria-label': 'Recorded events for ' + entity.label});
+    if (!evs.length){
+      strip.appendChild(h('span', {class: 'cal-dot out-window', text: '0 events in window'}));
+    } else {
+      evs.forEach(ev => {
+        const out = ev.event_date < analysis.ask.window_start || ev.event_date >= analysis.ask.window_stop_exclusive;
+        const txt = ev.layer && ev.layer !== 'register' ? `${ev.layer}: ${ev.event_date}` : ev.event_date + (out ? ' (outside)' : '');
+        strip.appendChild(h('span', {class: 'cal-dot' + (out ? ' out-window' : ''), text: txt}));
+      });
+    }
+    card.appendChild(strip);
+
+    const row = h('div', {class: 'verdict-row', role: 'group', 'aria-label': 'Include ' + entity.label + '?'});
+    [['include', 'Include'], ['exclude', 'Exclude'], ['unsure', 'Unsure']].forEach(([choice, label]) => {
+      const btn = h('button', {
+        type: 'button',
+        class: 'vbtn',
+        dataset: {entity: eid, choice},
+        'aria-pressed': ans === choice ? 'true' : 'false',
+        text: label,
+        onmouseenter: () => { state.preview = {entityId: eid, choice}; renderPreviewOnly(); },
+        onmouseleave: () => { state.preview = null; renderPreviewOnly(); },
+        onfocus: () => { state.preview = {entityId: eid, choice}; renderPreviewOnly(); },
+        onblur: () => { state.preview = null; renderPreviewOnly(); },
+        onclick: () => {
+          state.noneFit = false;
+          state.holdoutVerdict = '';
+          if (state.answers[eid] === choice){
+            delete state.answers[eid];
+            playCue('unsnap');
+          } else {
+            state.answers[eid] = choice;
+            playCue(choice === 'unsure' ? 'tap' : 'snap');
+          }
+          render();
+        },
+      });
+      row.appendChild(btn);
+    });
+    card.appendChild(row);
+    return card;
+  }
+
+  function renderPreviewOnly(){
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const displayed = getDisplayedCases(analysis, res);
+    renderFlowSvg(analysis, displayed, res);
+    document.querySelectorAll('.rule-card').forEach(el => {
+      el.classList.remove('preview-keep', 'preview-drop');
+      if (!state.preview) return;
+      const rid = el.dataset.ruleId;
+      if (!res.compatible_rules.includes(rid)) return;
+      const inc = analysis.members[rid].includes(state.preview.entityId);
+      const keep = state.preview.choice === 'unsure'
+        || (state.preview.choice === 'include' && inc)
+        || (state.preview.choice === 'exclude' && !inc);
+      el.classList.add(keep ? 'preview-keep' : 'preview-drop');
+    });
+  }
+
+  function getDisplayedCases(analysis, res){
+    const list = analysis.primary_panel.slice();
+    // Always show any case already answered, any adaptive pivot case, and any new witness splitter.
+    Object.keys(state.answers).forEach(id => { if (!list.includes(id)) list.push(id); });
+    res.pivot_cases.forEach(id => { if (!list.includes(id)) list.push(id); });
+    res.next_separating_cases.forEach(id => { if (!list.includes(id)) list.push(id); });
+    return list;
+  }
+
+  function render(){
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const askMeta = DATA.asks[state.askId].meta;
+
+    // Ask tabs
+    const tabList = byId('ask-tab-list');
+    clear(tabList);
+    Object.keys(DATA.asks).forEach(aid => {
+      const m = DATA.asks[aid].meta;
+      tabList.appendChild(h('button', {
+        type: 'button',
+        role: 'tab',
+        class: 'tab-btn',
+        'aria-selected': aid === state.askId ? 'true' : 'false',
+        text: m.title + ' (' + m.source_ref + ')',
+        onclick: () => {
+          state.askId = aid;
+          state.rev = Number(m.base_rev);
+          state.answers = {};
+          state.noneFit = false;
+          state.holdoutVerdict = '';
+          state.replayingFrom = null;
+          state.activeRerunDiff = null;
+          playCue('tab');
+          render();
+        },
+      }));
+    });
+
+    byId('page-title').textContent = askMeta.question;
+    byId('rev-badge').textContent = state.rev === 1
+      ? `Rev 1 · ${analysis.rules.length} candidate rules`
+      : `Rev ${state.rev} · ${analysis.rules.length} rules (new interpretation arrived)`;
+
+    const arriveBtn = byId('btn-arrive-rev2');
+    if (state.rev < Number(askMeta.latest_rev)){
+      arriveBtn.textContent = 'Arrive Rev 2 interpretation →';
+      arriveBtn.disabled = false;
+    } else {
+      arriveBtn.textContent = '← Return to Rev 1 base';
+      arriveBtn.disabled = false;
+    }
+
+    // Stat strip
+    const strip = byId('stat-strip');
+    clear(strip);
+    const statusLabel = res.status === 'settled' ? 'Settled (1 rule)'
+      : res.status === 'none_fit' ? 'Open — new rule needed'
+      : Object.keys(state.answers).length === 0 ? 'Neutral (unanswered)'
+      : `Open (${res.compatible_rules.length} rules left)`;
+    const chosenObj = analysis.rules.find(r => r.rule_id === res.chosen_rule_id);
+    const stats = [
+      ['Review state', statusLabel, Object.keys(state.answers).length ? 'Answers saved only when you click Save' : 'No rule is pre-selected'],
+      ['Compatible rules', `${res.compatible_rules.length} / ${analysis.rules.length}`, chosenObj ? chosenObj.label : 'Answer conflicting cases to narrow'],
+      ['Always in (certain)', res.certain_in.length ? res.certain_in.join(', ') : 'None', `Never in: ${res.certain_out.join(', ') || 'None'}`],
+      ['Contact list', chosenObj ? `${res.contact_list.join(', ')} (${res.contact_count})` : 'Pending decision', `Spec ${analysis.spec_sha256.slice(0, 10)}…`],
+    ];
+    stats.forEach(([k, v, s]) => {
+      strip.appendChild(h('div', {class: 'stat'},
+        h('div', {class: 'k', text: k}),
+        h('div', {class: 'v', text: v}),
+        h('div', {class: 's', text: s}),
+      ));
+    });
+
+    // Equal-total swap banner
+    const swapSlot = byId('swap-alert');
+    clear(swapSlot);
+    if (analysis.equal_total_swaps.length){
+      const sw = analysis.equal_total_swaps[0];
+      const rA = analysis.rules.find(r => r.rule_id === sw.rule_a);
+      const rB = analysis.rules.find(r => r.rule_id === sw.rule_b);
+      swapSlot.appendChild(h('div', {class: 'swap-banner'},
+        h('span', {},
+          h('strong', {text: 'Equal-total swap alert: '}),
+          `"${rA.label}" and "${rB.label}" both return count `,
+          h('strong', {text: String(sw.count)}),
+          `, yet swap `,
+          h('strong', {text: `${sw.only_a.join(', ')} ↔ ${sw.only_b.join(', ')}`}),
+          '. Totals alone hide who gets contacted.',
+        ),
+        h('span', {class: 'badge swap', text: `Count ${sw.count} == ${sw.count} · different members`}),
+      ));
+    }
+
+    // Rerun banner when replaying a saved decision
+    const rrBanner = byId('rerun-banner');
+    clear(rrBanner);
+    if (state.replayingFrom){
+      const p = state.replayingFrom;
+      const box = h('div', {class: 'callout rerun', style: 'margin:0 0 16px'});
+      box.appendChild(h('h3', {text: `Rerunning saved decision ${p.decision_id} (${p.chosen_rule_id || p.status} from Rev ${p.revision}) at Rev ${state.rev}`}));
+      if (res.status === 'open'){
+        box.appendChild(h('p', {text: `Prior answers (${Object.entries(p.priorAnswers).map(([k, v]) => `${k}=${v}`).join(', ')}) were preserved. The newly arrived interpretation collided with ${p.chosen_rule_id}, reopening ${res.compatible_rules.length} rules. Answer only the new witness (${res.next_separating_cases.join(', ')}) below and click Save decision row.`}));
+      } else if (res.status === 'settled'){
+        box.appendChild(h('p', {text: `Rerun settled on "${chosenObj.label}" (${res.contact_list.join(', ')}, count ${res.contact_count}). Click Save decision row to record the superseding Rev ${state.rev} row.`}));
+      }
+      rrBanner.appendChild(box);
+    }
+
+    // Column 1: Conflicting cases
+    const entMap = {};
+    analysis.entities.forEach(e => { entMap[e.entity_id] = e; });
+    const displayed = getDisplayedCases(analysis, res);
+    const caseList = byId('case-list');
+    clear(caseList);
+    displayed.forEach(eid => {
+      const entity = entMap[eid];
+      if (!entity) return;
+      const isPivot = res.pivot_cases.includes(eid);
+      const isWitness = !!(state.replayingFrom && !(eid in state.replayingFrom.priorAnswers) && res.next_separating_cases.includes(eid));
+      caseList.appendChild(makeCaseCard(analysis, entity, res, {pivot: isPivot, witness: isWitness}));
+    });
+
+    // Adaptive pivot explanation or blocked-on-unsure honesty note
+    const pivotSlot = byId('pivot-slot');
+    clear(pivotSlot);
+    if (res.pivot_cases.length){
+      pivotSlot.appendChild(h('div', {class: 'callout pivot'},
+        h('h3', {text: `Adaptive pivot active: ${res.pivot_cases.join(', ')} can still settle this`}),
+        h('p', {text: `You marked ${res.panel_unsure.join(', ')} Unsure. Instead of stalling or forcing a guess, ${res.pivot_cases[0]} cleanly separates the remaining ${res.compatible_rules.length} rules.`}),
+      ));
+    } else if (res.blocked_on_unsure){
+      pivotSlot.appendChild(h('div', {class: 'callout'},
+        h('h3', {text: 'Keeping the question open (honest stall)'}),
+        h('p', {text: `No other row separates ${res.compatible_rules.join(' vs ')}. Keeping the question open rather than guessing.`}),
+      ));
+    }
+
+    // Hold-out check card (e.g. Dee after Bo + Cy settle a rule)
+    const holdoutSlot = byId('holdout-slot');
+    clear(holdoutSlot);
+    const hKeys = Object.keys(res.holdout_predictions);
+    if (res.status === 'settled' && hKeys.length){
+      const hEid = hKeys[0];
+      const pred = res.holdout_predictions[hEid];
+      const ent = entMap[hEid];
+      const box = h('div', {class: 'callout holdout'});
+      box.appendChild(h('h3', {text: `Hold-out sanity check: ${ent.label}`}));
+      box.appendChild(h('p', {text: `${ent.summary} Your selected rule predicts: ${pred.toUpperCase()} ${ent.label}. Does that match your intent?`}));
+      const btns = h('div', {class: 'verdict-row'});
+      btns.appendChild(h('button', {
+        type: 'button', class: 'btn',
+        'aria-pressed': state.holdoutVerdict === 'match' ? 'true' : 'false',
+        text: `Yes, ${pred} ${ent.label}`,
+        onclick: () => { state.holdoutVerdict = 'match'; playCue('done'); toast(`Hold-out ${ent.label} confirmed.`); render(); },
+      }));
+      btns.appendChild(h('button', {
+        type: 'button', class: 'btn warn',
+        'aria-pressed': state.holdoutVerdict === 'mismatch' ? 'true' : 'false',
+        text: 'No — we missed a rule',
+        onclick: () => {
+          state.holdoutVerdict = 'mismatch';
+          state.noneFit = true;
+          byId('custom-rule-details').open = true;
+          playCue('refuse');
+          toast('Hold-out mismatch: add a new interpretation below.');
+          render();
+        },
+      }));
+      box.appendChild(btns);
+      holdoutSlot.appendChild(box);
+    }
+
+    // Certain-answer partition footer
+    const cBox = byId('certain-box');
+    clear(cBox);
+    cBox.appendChild(h('div', {class: 'certain-row'},
+      h('strong', {text: 'Always in (no decision needed):'}),
+      h('span', {text: res.certain_in.length ? res.certain_in.join(', ') : 'none'}),
+    ));
+    cBox.appendChild(h('div', {class: 'certain-row'},
+      h('strong', {text: 'Always out:'}),
+      h('span', {text: res.certain_out.length ? res.certain_out.join(', ') : 'none'}),
+    ));
+
+    // Column 2: Candidate rules
+    const ruleList = byId('rule-list');
+    clear(ruleList);
+    byId('compat-badge').textContent = `${res.compatible_rules.length} of ${analysis.rules.length} compatible`;
+    byId('neutral-badge').textContent = Object.keys(state.answers).length === 0 ? 'No preferred answer' : `${Object.keys(state.answers).length} answered`;
+
+    analysis.rules.forEach(rule => {
+      const compat = res.compatible_rules.includes(rule.rule_id);
+      const settled = res.chosen_rule_id === rule.rule_id;
+      const members = analysis.members[rule.rule_id];
+      const card = h('article', {
+        class: 'rule-card ' + (settled ? 'settled' : compat ? 'compatible' : 'eliminated'),
+        dataset: {ruleId: rule.rule_id},
+      });
+      const tag = settled ? ['badge good', 'Selected by your answers']
+        : compat ? ['badge neutral', 'Compatible']
+        : ['badge bad', 'Ruled out'];
+      card.appendChild(h('div', {class: 'rule-head'},
+        h('span', {class: 'rule-title', text: rule.label}),
+        h('span', {class: tag[0], text: tag[1]}),
+      ));
+      card.appendChild(h('p', {class: 'rule-plain', text: rule.plain_english}));
+      const meta = h('div', {class: 'rule-meta'},
+        h('span', {class: 'badge neutral', text: `Contacts (${members.length}): ${members.join(', ') || 'none'}`}),
+        h('span', {class: 'badge neutral', text: `Rev ${rule.arrived_rev}`}),
+      );
+      if (analysis.holdout_cases.length){
+        const he = analysis.holdout_cases[0];
+        meta.appendChild(h('span', {class: 'badge neutral', text: `${he}: ${members.includes(he) ? 'Yes' : 'No'}`}));
+      }
+      card.appendChild(meta);
+      if (!compat && res.eliminated[rule.rule_id]){
+        card.appendChild(h('p', {class: 'rule-reason', text: 'Ruled out because this rule ' + res.eliminated[rule.rule_id].join(' and ') + '.'}));
+      }
+      ruleList.appendChild(card);
+    });
+
+    // None-fit callout
+    const nfSlot = byId('nonefit-slot');
+    clear(nfSlot);
+    if (res.status === 'none_fit'){
+      nfSlot.appendChild(h('div', {class: 'callout nonefit'},
+        h('h3', {text: 'None of the listed interpretations fit'}),
+        h('p', {text: 'You can save this as a "none_fit" decision row or open "+ Add a new interpretation row" below to test a new rule right away.'}),
+      ));
+    }
+
+    renderFlowSvg(analysis, displayed, res);
+    renderDecisionsTable();
+    renderHoldsAndForks();
+  }
+
+  function saveCurrentDecision(){
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, state.noneFit);
+    const by = (byId('reviewer-name').value || 'reviewer').trim() || 'reviewer';
+    const note = (byId('decision-note').value || '').trim();
+    const nextNum = state.decisions.length + 1;
+    const decId = 'dec-' + String(nextNum).padStart(3, '0');
+    const prior = state.replayingFrom;
+    const row = {
+      decision_id: decId,
+      at: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+      by,
+      ask_id: state.askId,
+      revision: String(state.rev),
+      supersedes: prior ? prior.decision_id : '',
+      answers_json: JSON.stringify(state.answers),
+      status: res.status,
+      chosen_rule_id: res.chosen_rule_id,
+      compatible_rules: res.compatible_rules.join('|'),
+      contact_list: res.contact_list.join('|'),
+      contact_count: res.contact_count == null ? '' : String(res.contact_count),
+      holdout_case: Object.keys(res.holdout_predictions)[0] || '',
+      holdout_ok: state.holdoutVerdict || '',
+      reopen_witness: prior && prior.witness ? prior.witness : '',
+      note: note || (prior ? `Rerun of ${prior.decision_id} at Rev ${state.rev}` : 'Interactive review pick'),
+      spec_sha256: analysis.spec_sha256,
+    };
+    state.decisions.push(row);
+    if (prior){
+      const beforeSet = new Set(prior.contacts);
+      const afterSet = new Set(res.contact_list);
+      state.activeRerunDiff = {
+        priorId: prior.decision_id,
+        newId: decId,
+        priorRule: prior.chosen_rule_id,
+        newRule: res.chosen_rule_id || res.status,
+        priorContacts: prior.contacts,
+        newContacts: res.contact_list,
+        added: res.contact_list.filter(x => !beforeSet.has(x)),
+        removed: prior.contacts.filter(x => !afterSet.has(x)),
+        equalTotalSwap: prior.contacts.length === res.contact_list.length && prior.contacts.join('|') !== res.contact_list.join('|'),
+      };
+      state.replayingFrom = null;
+    }
+    byId('decision-note').value = '';
+    playCue('done');
+    toast(`Saved ${decId} (${row.status}${row.chosen_rule_id ? ': ' + row.chosen_rule_id : ''})`);
+    render();
+  }
+
+  function startRerunFromDecision(dec){
+    const askMeta = DATA.asks[dec.ask_id].meta;
+    state.askId = dec.ask_id;
+    state.rev = Number(askMeta.latest_rev);
+    const priorAnswers = JSON.parse(dec.answers_json || '{}');
+    state.answers = Object.assign({}, priorAnswers);
+    state.noneFit = false;
+    state.holdoutVerdict = '';
+    const analysis = currentAnalysis();
+    const res = resolveJS(analysis, state.answers, false);
+    state.replayingFrom = {
+      decision_id: dec.decision_id,
+      revision: dec.revision,
+      chosen_rule_id: dec.chosen_rule_id,
+      status: dec.status,
+      priorAnswers,
+      contacts: (dec.contact_list || '').split('|').filter(Boolean),
+      witness: res.next_separating_cases[0] || '',
+    };
+    playCue('morph');
+    toast(res.status === 'open'
+      ? `Reopened ${dec.decision_id}: answer ${res.next_separating_cases.join(', ')}`
+      : `${dec.decision_id} stayed settled at Rev ${state.rev}`);
+    render();
+    window.scrollTo({top: 0, behavior: window.FEEL && window.FEEL.calm && window.FEEL.calm() ? 'auto' : 'smooth'});
+  }
+
+  function renderDecisionsTable(){
+    const diffSlot = byId('rerun-diff-slot');
+    clear(diffSlot);
+    if (state.activeRerunDiff){
+      const d = state.activeRerunDiff;
+      const box = h('div', {class: 'callout rerun'});
+      box.appendChild(h('h3', {text: `Rerun receipt: ${d.priorId} → ${d.newId}`}));
+      const grid = h('div', {class: 'diff-box'},
+        h('div', {class: 'diff-pane'},
+          h('h4', {text: `Before (${d.priorId})`}),
+          h('div', {text: `Rule: ${d.priorRule || 'open'}`}),
+          h('div', {text: `Contacts (${d.priorContacts.length}): ${d.priorContacts.join(', ') || 'none'}`}),
+        ),
+        h('div', {class: 'diff-pane'},
+          h('h4', {text: `After (${d.newId})`}),
+          h('div', {text: `Rule: ${d.newRule}`}),
+          h('div', {text: `Contacts (${d.newContacts.length}): ${d.newContacts.join(', ') || 'none'}`}),
+          h('div', {text: `Added: ${d.added.join(', ') || 'none'} · Removed: ${d.removed.join(', ') || 'none'}`}),
+        ),
+      );
+      box.appendChild(grid);
+      diffSlot.appendChild(box);
+    }
+
+    const tbody = byId('decisions-tbody');
+    clear(tbody);
+    state.decisions.forEach(d => {
+      const ansObj = JSON.parse(d.answers_json || '{}');
+      const ansText = Object.entries(ansObj).map(([k, v]) => `${k}=${v}`).join(', ') || '—';
+      const askMeta = DATA.asks[d.ask_id].meta;
+      const canRerun = Number(d.revision) < Number(askMeta.latest_rev);
+      const tr = h('tr', {},
+        h('td', {}, h('code', {text: d.decision_id})),
+        h('td', {text: `${d.ask_id} · Rev ${d.revision}`}),
+        h('td', {}, h('strong', {text: d.by}), h('div', {style: 'font-size:12.5px;color:var(--mute)', text: ansText})),
+        h('td', {}, h('span', {class: d.status === 'settled' ? 'badge good' : 'badge warn', text: d.chosen_rule_id || d.status})),
+        h('td', {text: d.contact_list ? `${d.contact_list.split('|').join(', ')} (${d.contact_count})` : '—'}),
+        h('td', {text: [d.supersedes ? 'supersedes ' + d.supersedes : '', d.reopen_witness ? 'witness ' + d.reopen_witness : ''].filter(Boolean).join(' · ') || '—'}),
+        h('td', {}, canRerun
+          ? h('button', {type: 'button', class: 'btn subtle', text: `Rerun at Rev ${askMeta.latest_rev}`, onclick: () => startRerunFromDecision(d)})
+          : h('span', {style: 'font-size:12.5px;color:var(--mute)', text: 'Latest rev'}),
+        ),
+      );
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderHoldsAndForks(){
+    const cc = DATA.cross_check_126;
+    const passed = DATA.holds.filter(x => x.passed).length;
+    byId('holds-badge').textContent = `${passed}/${DATA.holds.length} holds verified`;
+    byId('crosscheck-line').textContent = `Python and SQLite agreed on ${cc.histories} synthetic single-guest histories × 4 readings (${cc.rule_pairs_separated}/6 rule pairs separated). Every negative control below holds rather than guessing.`;
+
+    const hBody = byId('holds-tbody');
+    clear(hBody);
+    DATA.holds.forEach(x => {
+      hBody.appendChild(h('tr', {},
+        h('td', {}, h('code', {text: x.hold_id})),
+        h('td', {text: x.ask_id}),
+        h('td', {text: x.kind}),
+        h('td', {}, h('code', {text: x.expected})),
+        h('td', {}, h('span', {class: x.passed ? 'badge good' : 'badge bad', text: x.passed ? 'HOLD ' + x.got : 'FAIL ' + x.got})),
+        h('td', {text: x.message}),
+      ));
+    });
+
+    const fBody = byId('fork-tbody');
+    clear(fBody);
+    DATA.fork_trials.forEach(f => {
+      const resolved = String(f.resolved_by_pivot) === '1';
+      fBody.appendChild(h('tr', {},
+        h('td', {}, h('code', {text: f.trial_id})),
+        h('td', {text: f.scenario}),
+        h('td', {text: `${f.static_panel_status} (${f.static_remaining} left)`}),
+        h('td', {}, h('span', {class: resolved ? 'badge good' : 'badge neutral', text: `${f.adaptive_status} (${f.adaptive_remaining} left)`})),
+        h('td', {text: f.adaptive_pivot_case || '—'}),
+      ));
+    });
+  }
+
+  function exportDecisionsCsv(){
+    const cols = ['decision_id','at','by','ask_id','revision','supersedes','answers_json','status','chosen_rule_id','compatible_rules','contact_list','contact_count','holdout_case','holdout_ok','reopen_witness','note','spec_sha256'];
+    const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(',')].concat(state.decisions.map(r => cols.map(c => q(r[c])).join(','))).join('\n') + '\n';
+  }
+
+  // Wire controls
+  byId('btn-arrive-rev2').addEventListener('click', () => {
+    const askMeta = DATA.asks[state.askId].meta;
+    if (state.rev < Number(askMeta.latest_rev)){
+      // Preserve any existing answers as a live rerun!
+      const priorAns = Object.assign({}, state.answers);
+      const analysisBefore = currentAnalysis();
+      const resBefore = resolveJS(analysisBefore, priorAns, state.noneFit);
+      state.rev = Number(askMeta.latest_rev);
+      if (Object.keys(priorAns).length){
+        state.replayingFrom = {
+          decision_id: 'in-progress',
+          revision: String(askMeta.base_rev),
+          chosen_rule_id: resBefore.chosen_rule_id,
+          status: resBefore.status,
+          priorAnswers: priorAns,
+          contacts: resBefore.contact_list,
+          witness: '',
+        };
+      }
+      playCue('morph');
+      toast('Rev 2 interpretation arrived — replaying answers.');
+    } else {
+      state.rev = Number(askMeta.base_rev);
+      state.answers = {};
+      state.replayingFrom = null;
+      playCue('close');
+      toast('Returned to Rev 1 neutral bench.');
+    }
+    render();
+  });
+
+  byId('btn-reset').addEventListener('click', () => {
+    state.answers = {};
+    state.noneFit = false;
+    state.holdoutVerdict = '';
+    state.replayingFrom = null;
+    state.activeRerunDiff = null;
+    playCue('clear');
+    toast('Reset to neutral — no preferred answer.');
+    render();
+  });
+
+  byId('btn-save-decision').addEventListener('click', saveCurrentDecision);
+  byId('btn-none-fit').addEventListener('click', () => {
+    state.noneFit = !state.noneFit;
+    if (state.noneFit) byId('custom-rule-details').open = true;
+    playCue('refuse');
+    render();
+  });
+
+  byId('btn-add-custom').addEventListener('click', () => {
+    const label = (byId('cr-label').value || '').trim();
+    const grain = byId('cr-grain').value;
+    const comparison = byId('cr-comp').value;
+    const threshold = Math.max(1, parseInt(byId('cr-thr').value || '2', 10));
+    const consec = grain === 'days' && byId('cr-consec').value === '1' ? 1 : 0;
+    const wknd = byId('cr-wknd').value === '1' ? 1 : 0;
+    if (!label){ toast('Enter a label for the new interpretation.'); return; }
+    const slug = 'custom_' + label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + (Date.now() % 1000);
+    const newRule = {
+      ask_id: state.askId,
+      rule_id: slug,
+      label,
+      grain,
+      comparison,
+      threshold,
+      consecutive_only: consec,
+      layer_filter: state.askId === 'came-twice-may' ? 'register' : '',
+      exclude_weekends: wknd,
+      arrived_rev: state.rev + 1,
+      origin: 'Live reviewer rule',
+      plain_english: `Count distinct ${grain}${wknd ? ' (weekdays only)' : ''}; include with ${comparison.replace('_', ' ')} ${threshold}${consec ? ' consecutive' : ''}.`,
+    };
+    (state.customRules[state.askId] = state.customRules[state.askId] || []).push(newRule);
+    state.noneFit = false;
+    playCue('morph');
+    toast(`Added "${label}" and reran active answers.`);
+    render();
+  });
+
+  byId('btn-copy-csv').addEventListener('click', () => {
+    const csvText = exportDecisionsCsv();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(csvText).then(() => toast('Copied decisions CSV to clipboard.'), () => toast('CSV ready in window.DEF_ASKS.csv()'));
+    } else {
+      toast('CSV ready in window.DEF_ASKS.csv()');
+    }
+    playCue('tap');
+  });
+
+  byId('btn-try-pivot').addEventListener('click', () => {
+    state.askId = 'came-twice-may';
+    state.rev = 1;
+    state.answers = {Bo: 'unsure', Cy: 'exclude'};
+    state.noneFit = false;
+    state.replayingFrom = null;
+    playCue('morph');
+    toast('Loaded F02 (Bo=Unsure, Cy=Exclude) — watch Dee pivot open!');
+    render();
+    window.scrollTo({top: 0, behavior: window.FEEL && window.FEEL.calm && window.FEEL.calm() ? 'auto' : 'smooth'});
+  });
+
+  // Wire sound & motion buttons to shared FEEL state
+  function syncFeelButtons(){
+    const sBtn = byId('btn-sound');
+    const mBtn = byId('btn-motion');
+    const on = !!(window.FEEL && window.FEEL.sound);
+    const calm = !!(window.FEEL && window.FEEL.less);
+    sBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    sBtn.textContent = on ? '♪ Sound on' : '♪ Sound off';
+    mBtn.setAttribute('aria-pressed', calm ? 'true' : 'false');
+    mBtn.textContent = calm ? 'Less motion: on' : 'Motion';
+    document.body.classList.toggle('feel-calm', calm);
+  }
+  byId('btn-sound').addEventListener('click', () => {
+    if (!window.FEEL) return;
+    window.FEEL.sound = !window.FEEL.sound;
+    try { localStorage.setItem('derpy-sound', window.FEEL.sound ? 'on' : 'off'); } catch (_) {}
+    syncFeelButtons();
+    if (window.FEEL.sound) playCue('toggle');
+    toast(window.FEEL.sound ? 'Sound on (remembered).' : 'Sound muted (remembered).');
+  });
+  byId('btn-motion').addEventListener('click', () => {
+    if (!window.FEEL) return;
+    window.FEEL.less = !window.FEEL.less;
+    try { localStorage.setItem('derpy-motion', window.FEEL.less ? 'less' : 'full'); } catch (_) {}
+    syncFeelButtons();
+    toast(window.FEEL.less ? 'Less motion enabled.' : 'Standard motion enabled.');
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.target && /INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return;
+    if (ev.key === 'm' || ev.key === 'M') byId('btn-sound').click();
+  });
+
+  window.DEF_ASKS = {
+    state,
+    currentAnalysis,
+    resolve: () => resolveJS(currentAnalysis(), state.answers, state.noneFit),
+    csv: exportDecisionsCsv,
+  };
+
+  syncFeelButtons();
+  render();
+})();
+</script>
+</body>
+</html>

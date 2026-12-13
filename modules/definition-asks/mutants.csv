@@ -1,0 +1,19 @@
+file,old,new,why
+asks.py,"if not (start < stop):","if start > stop:",accepts empty window where start == stop
+asks.py,"if str(a.get(""complete_register"", """")) != ""1"":","if False:",skips unknown coverage hold check
+asks.py,"if key in seen_events:","if False:",accepts duplicate entity+event keys
+asks.py,"if not (start <= d < stop):","if not (start <= d <= stop):",includes June 1 stop_exclusive boundary in May
+asks.py,"if (sorted_dates[i] - sorted_dates[i - 1]).days == 1:","if (sorted_dates[i] - sorted_dates[i - 1]).days <= 2:",treats May 1 and May 3 gap as consecutive days
+asks.py,"ok = len(days) == thr and run == thr","ok = run >= thr",breaks exact consecutive days check
+asks.py,"ok = (n == thr) if comp == ""exactly"" else (n >= thr)","ok = n >= thr",conflates exactly with at_least in Python evaluator
+asks.py,"op = ""="" if rule[""comparison""] == ""exactly"" else "">=""","op = "">=""",conflates exactly with at_least in SQLite evaluator
+asks.py,"if len(sigs) == len(rids):","if len(sigs) >= len(rids) - 1:",accepts incomplete panel that fails to separate all rules
+asks.py,"if len(s1) == len(s2) and s1 != s2:","if False:",drops equal-total membership swap detection
+asks.py,"""preferred_rule"": None,","""preferred_rule"": rules[0][""rule_id""],",violates neutral no-preferred-answer invariant
+asks.py,"if verdict == ""unsure"":","if verdict == ""unsure"": reasons.append(""unsure"") #",treats Unsure as eliminating candidate rules
+asks.py,"if verdict == ""include"" and not is_in:","if verdict == ""include"" and is_in:",inverts include filter in resolve_answers
+asks.py,"elif verdict == ""exclude"" and is_in:","elif verdict == ""exclude"" and not is_in:",inverts exclude filter in resolve_answers
+asks.py,"pivot_cases = [eid for eid in next_cases if eid not in primary_set] if panel_unsure else []","pivot_cases = []",disables adaptive pivot-on-unsure fallback
+asks.py,"rerun_state = ""reopened_by_new_interpretation""","rerun_state = ""still_settled_unchanged""",hides reopened collision when new interpretation arrives
+asks.py,"if actual_sha != payload.get(""pinned_sha256""):","if False:",ignores tampered spec hash hold control
+asks.py,"if ""summary"" in payload and ""events"" not in payload:","if False:",ignores aggregate-only membership hold control

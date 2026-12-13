@@ -1,92 +1,59 @@
 # Present and export (`present/`)
 
-Studio's dashboard can now leave the screen. **▶ Present** shows one tile at a time, full screen, with its title and a sentence that says what the tile shows. **⛶** on a tile makes that one chart as big as the screen allows, for a projector. **⇩ Export** writes the same sequence as PowerPoint slides, a PDF or a zip of images. **Ctrl P** on the dashboard prints one tile per landscape page.
+Studio's dashboard leaves the screen without losing its vectors, its words or its provenance. **▶ Present** shows one tile at a time, full screen, with its data-computed takeaway sentence and a zero-help **Teacher Control Dock**. **⛶** on a tile makes that one chart as big as the screen allows, for a projector. **⇩ Export** writes the same sequence as native editable PowerPoint slides (`.pptx`), a selectable-text vector PDF (`.pdf`), a classroom **Predict → Reveal** deck, a **Speaker Notes Handout**, or a zip of 1920×1080 PNGs. **Ctrl P** on the dashboard prints one tile per landscape page.
 
-This closes the biggest gap the terrain walk found on the status dashboard (`modules/terrain/rows/finds.csv`: s.4, s.4.1, s.7, s.7.1 and the two `studio` cross-branch rows). Four different people asked for four different things: a slide for a board meeting, a printout, a story for a class, and a chart big enough for a projector. One mode answers all four.
+This closes the terrain walk findings on the status dashboard (`modules/terrain/rows/finds.csv`: s.4, s.4.1, s.7, s.7.1 and the two `studio` cross-branch rows) and raises the Challenge `C06` bar above bitmap-wrapper exports and hidden presenter hotkeys.
 
 ## Rows, not code
 
-Everything Present and export can do is a row. `present.js` reads the rows, draws slides with Studio's own chart engine and writes the files.
+Everything Present and export can do is a row in `present/*.csv`:
 
 | File | What its rows are |
 |---|---|
-| [`modes.csv`](modes.csv) | Present, Play as a story (auto-advance, `auto_ms`), Make it big, Print. Each row has how to start it, and the `zoom` it draws the chart at so axis text reads from the back of a room |
-| [`exports.csv`](exports.csv) | PowerPoint, PDF, images (zip), this slide as an image, copy this slide, print. Each row names what Tableau and Power BI do and how ours goes above it |
-| [`keys.csv`](keys.csv) | The keys inside Present. The **?** card is drawn from these rows |
-| [`slide.csv`](slide.csv) | The slide's regions on a 1920×1080 page: title, sentence, chart, footer, count. The same rows place text on the exported picture, in the PowerPoint and in print |
-| [`tones.csv`](tones.csv) | The exported slide's colours. Exports are always on paper, so they print and paste into anyone's deck. Present itself keeps the look you chose in Feel |
-| [`actions.csv`](actions.csv) | What Ctrl K offers: present, play as a story, make one tile big, each export, print and replay. The `w` column holds the words people search with ("slide", "projector", "deck"), so Ctrl K finds actions as well as fields. `per=tile` makes one action per tile |
+| [`modes.csv`](modes.csv) | Present, Play as a story (`auto_ms`), Make it big (`spotlight`), Print, and **Predict before reveal** (`predict`). Each row sets how to start it and the base `zoom` for back-of-room legibility |
+| [`exports.csv`](exports.csv) | PowerPoint (`.pptx`), PDF (`.pdf`), Predict → Reveal (`.pptx` and `.pdf`), PDF Handout + Speaker Notes (`.pdf`), images (`.zip`), single slide (`.png`), clipboard copy, and print. Each row names its `builder`, `variant`, what Tableau and Power BI do, and how ours goes above them |
+| [`keys.csv`](keys.csv) | Both the keyboard shortcuts inside Present, the **?** card, and the 1-click **Teacher Control Dock** buttons (`dock`, `icon`, `tip`) |
+| [`slide.csv`](slide.csv) | Slide regions on a 1920×1080 canvas: `title`, `sentence`, `chart`, `predict`, `notes`, `footer`, `count` |
+| [`tones.csv`](tones.csv) | Paper-first export palette (`ink`, `muted`, `paper`, `accent`, `soft`, `line`, `warn`), all verified at WCAG AA/AAA contrast |
+| [`actions.csv`](actions.csv) | What `Ctrl K` offers across Present modes, classroom Predict mode, all exports, print and tile replay |
 
-To add an export target, add a row to `exports.csv` with an existing `builder` (pptx, pdf, pngzip, png, copy, print). A new builder is the one thing that needs code.
+To add an export target, add a row to `exports.csv` with an existing `builder` (`pptx`, `pdf`, `pngzip`, `png`, `copy`, `print`) and optional `variant` (`predict`, `notes`).
 
-## The sentence
+## The files (zero external libraries, zero server)
 
-Each slide's sentence is computed from the tile's own rows. It is never written by a model, so every number in it can be checked against the tile.
+- **Native Editable OOXML PowerPoint (`.pptx`):** Valid stored ZIP of Open XML parts (`[Content_Types].xml`, `presentation.xml`, `slideMasters`, `notesMasters`, `slideLayouts`, `theme1.xml`, `slides/slideN.xml`, and `notesSlides/notesSlideN.xml`).
+  - Every title, takeaway sentence, chart axis/mark label, provenance footer and slide count is a **real editable DrawingML `<a:t>` text box**.
+  - Tabular tiles export as **real editable `<a:tbl>` PowerPoint tables** (`<a:tr>`, `<a:tc>`), never a picture of a table.
+  - Chart marks (bars, treemap rectangles, axes, gridlines, scatter dots, and cubic Bezier Sankey ribbons with `<a:alpha>`) export as **crisp native DrawingML `<p:sp>` vector shapes** (`0` raster PNG chart blobs).
+  - Every slide carries **native `notesSlideN.xml` speaker notes** with the takeaway, classroom discussion prompt, top figures, provenance receipt, and any teacher note typed in Present.
+- **Native Selectable-Text Vector PDF (`.pdf`):** Standards-compliant multi-page 16:9 landscape `%PDF-1.4` (`960 × 540 pt`) with exact byte-offset `xref` table, embedded `/Type1` `/WinAnsiEncoding` fonts (`Helvetica`, `Helvetica-Bold`, `Courier`), `/ExtGState` translucency, crisp PDF vector paths (`re`, `m`, `l`, `c`, `f`, `S`), and **100% selectable `BT ... Tf Td/Tm (...) Tj ET` text streams** (`0` `/DCTDecode` JPEG slide blobs).
+- **Predict → Reveal & Speaker Notes Handouts (`.pptx` / `.pdf`):** One-click classroom variants that pair a masked *"What do you predict?"* prompt slide with its measured data reveal slide, or place full selectable Speaker Notes underneath each slide.
+- **Images & Print:** 1920×1080 PNG zip/single-slide export and vector `@media print` pages.
 
-- **Two or more categories:** the highest and the lowest, with how far apart they are. For example: "East Calder Medicaid has the highest Claims per 1,000 member-years at 3,842.3, 39% above the lowest, Bluebonnet Mutual at 2,764.6."
-- **A trend:** where it started, where it ended, the change and the peak.
-- **A category over time:** each category's typical (median) month, compared.
-- **Held chains:** the sentence says how many aren't in the totals, as the tile does.
+## Zero-help Teacher Control Dock (`<= 1` click)
 
-The footer names the knowledge cutoff, the slicers, the cross-filter, the tile's filters and the held count, so a slide pasted into someone else's deck still says what it shows and as of when.
+Every presenter aid sits un-nested (`<= 1` click) on the dock, driven by `keys.csv`:
 
-## The files
+1. **⊞ Slides (`G`):** Visual slide overview grid showing slide number, chart type, title and takeaway to jump anywhere in one click.
+2. **🎯 Predict (`P`):** *Predict Before Reveal* classroom mode (U9 unconventional fork, kept as rows) — masks the winning marks and table figures behind an *"Ask the class first"* card with clickable candidate pills from the tile's own rows, then reveals the measured answer on `Space` or **Reveal answer**.
+3. **⏸ Focus (`B`):** Calm classroom pause card (*"Eyes up front — discuss with your partner"* on a high-contrast slate card, rather than a dead black screen that looks like an unplugged projector).
+4. **◎ Pointer (`L`) & `A−` / `A+` (`-` / `+` / `0`):** High-visibility spotlight callout ring that tracks the teacher's pointer, plus remembered back-of-room text zoom (`85%`–`145%`) scaling slide typography and chart labels together.
+5. **🗒 Notes (`N`):** Non-modal Speaker Notes & Classroom Pacing Timer drawer (`1m`, `3m`, `5m`, pause/reset, smooth progress bar) plus a per-slide teacher scratchpad saved in `localStorage` and exported straight into `.pptx` `notesSlides` and `.pdf` handouts.
+6. **♪ Sound (`M`):** One-click toggle for Studio's shared `FEEL` WebAudio chimes with remembered mute (`derpy-sound`).
 
-They're all written in the page, with no server and no new library:
+## The gamer check (U4)
 
-- **PowerPoint:** a stored zip of the Open XML parts. Each slide has the chart as a picture, with the chart's description as its alt text, and the title, sentence, footer and count as **editable text boxes**. Tableau and Power BI both export each sheet or page as a picture.
-- **PDF:** one 16:9 landscape page per tile, each a JPEG of the slide.
-- **Images:** a zip of 1920×1080 PNGs, one per tile, named by tile.
-- **Print:** HTML pages drawn as vectors, so they stay sharp on paper and in Save as PDF.
+Checked against:
 
-Charts are drawn by Studio's engine at two thirds of their slide size and scaled up 1.5 times (`slide.csv`, `zoom`), so axis labels stay readable.
-
-## Also in this change
-
-- **New tiles arrive in view** (terrain find s.3). A tile the ask box builds used to land below the fold after the build, so the dashboard looked unchanged. Now it scrolls into view, pulses three times, carries a New tag for six seconds, and is announced to screen readers. Under reduced motion the pulse is a still outline.
-- **Ctrl K finds actions** (the `studio` cross-branch find): export, present, print, replay and make big, from `actions.csv`. Search also reads each command's hidden words.
-
-## Keys inside Present
-
-→, Space, Enter or Page Down moves to the next tile. ← or Page Up goes back. Home and End jump to the first and last tile, and 1 to 9 jump to that tile. A plays or pauses the story. F toggles full screen. B blanks the screen, as presenters expect from PowerPoint. E opens the export menu. ? shows the keys, and Esc goes back to the dashboard, to the tile you were on. Any move during the story takes the wheel back. P on the dashboard opens Present, as F7 does in Tableau, and a P typed into a text box stays a letter.
-
-## The gamer check
-
-These games were the reference:
-
-- **Hades** (the boon screen): one big card at a time, with its line of text.
-- **Slay the Spire:** a key hint on every control, and the map's dots show where you are.
-- **Rocket League** (the replay HUD): the bar fades away after 2.6 seconds without the mouse moving and comes back on any move.
-- **Celeste** (Assist Mode): motion is optional, never required.
-
-What that gives Present:
-
-- **Feedback:** every press has a hover and press state, and moves play Feel's tab, bonk, open and close cues. Sound stays muted until you turn it on, and the mute is remembered.
-- **Exports:** a chip shows "Drawing 2 of 4: …" with a progress bar, then turns green with the file name, or red with what to try instead.
-- **Story mode:** a progress line runs under the slide.
-- **Motion:** slides slide in with an ease-out (0.32 s), and a chart's marks grow in like a results screen. Reduced motion, or Feel's Less motion, turns all of it off.
-- **Contrast:** the slide's text is checked at 4.5:1 or better on every look.
+- **Jackbox Party Pack** (group prompt → vote → reveal loop): *Predict Before Reveal* turns any chart or table into a shared prediction round with candidate pills and a clean reveal beat.
+- **Dorfromantik** (calm focus & zero-anxiety pacing): *Classroom Focus* (`B`) and the *Classroom Pacing Timer* (`N`) use calm surfaces and smooth progress bars with no flashing alarms.
+- **FTL: Faster Than Light** (1-level tactical HUD): every presenter tool is visible at depth `<= 1` with its key hint and `aria-pressed` state.
+- **Hades, Slay the Spire, Rocket League & Celeste:** one big card per view, dot map, 2.6 s idle dock fade (held open whenever a drawer or grid is active), WCAG AA `>= 4.5:1` contrast across every `FEEL` theme, and instant stillness under `prefers-reduced-motion` or Feel's *Less motion*.
 
 ## Tests
 
 ```
-node semantic-layer/ux/present/test_present.js     # 40 checks, each with a known-bad twin where it can fail silently
-node testing/usability/probe_workspace.js          # P44 to P49: present, make big, slides, PDF, images, print
-python testing/usability/check_floor.py --gate     # rows D10 to D15 meet the floor
+node semantic-layer/ux/present/test_present.js     # 60 checks: UI, teacher HUD, 12/12 OOXML+PDF structural audits & known-bad twins
+python tools/core-line/check.py
+python tools/dup-scan/check.py
 ```
-
-`test_present.js` opens the files with Python's standard library. It checks every zip CRC, parses every XML part and checks that the PDF's cross-reference table points at each object. A PowerPoint with one byte flipped, and a PDF whose first offset is off by three, must both be refused.
-
-## Decisions weighed
-
-The options considered are recorded in `modules/forks`: `fork:present-export-route`, `fork:present-sentence`, `fork:present-export-look`, `fork:present-arrival` and `fork:present-leap`. Three were saved for later:
-
-- Vendoring PptxGenJS, in case native, editable PowerPoint charts are needed.
-- A model-written narrative through bring your own AI, with the numbers still coming from the rows.
-- A phone as the clicker, through the approvals page.
-
-## Not done yet
-
-- **The Tools drawer** still covers the right-hand tiles while it is open (s.4.1).
-- **Speaker notes:** they need a notes master, so the receipt sits in the footer for now.
-- **Copy this slide:** some browsers won't let a page put a picture on the clipboard. When that happens, the slide downloads instead and Studio says so.

@@ -4,15 +4,17 @@ marker,kind,sources,join,why
 /*VIZCSS*/,text,viz/viz.css,,The chart engine's styles
 /*SNAPCSS*/,text,snap/snap.css|snap/links.css|snap/pull.css,,Snap: the Build shelves as pieces that snap together
 /*SNAPJS*/,script,snap/snap.js|snap/links.js|snap/pull.js,nl,Snap runs after the main script and uses its globals
-/*DASHCSS*/,text,dash/dash.css,,Dashboard slicers and click-to-cross-filter
+/*DASHCSS*/,text,dash/dash.css|dash/watch.css,,Dashboard slicers and click-to-cross-filter
 /*DASHJS*/,script,dash/dash.js,,Runs after snap and wraps the dashboard's globals
+/*DASHMOVECSS*/,text,dash/arrange.css,,"Arrange the dashboard: the tile grip, a lifted tile, the slide and settle, focused marks"
+/*DASHMOVEJS*/,fn,dash_move_js,,"The move, key and tuning rows (dash/move*.csv) and arrange.js: drag or carry a tile, and one tab stop per chart"
 /*FLOWCSS*/,text,snap/kit.css|flow/flow.css|flow/layers.css,,Flows: charts built from nodes; SnapKit draws the board
 /*FLOWJS*/,fn,flow_js,,"The flow grammar, the tab, and the real energy rows (EIA MER) and the wood-to-gas plant as globals"
 /*PICKERCSS*/,text,picker/picker.css,,The piece picker: the whole semantic layer searched and ticked down to a project set
 /*LAYERSJS*/,script,dock/layers.js,,Layers for the dock
 /*PICKERJS*/,script,picker/picker.js,,"Runs after snap, dash and flow, and uses the page's globals"
 /*DOCKCSS*/,text,dock/dock.css,,"Build shaped like Tableau and Power BI: a Data panel that resizes, tucks and pops out"
-/*DOCKJS*/,script,dock/dock.js,,Right-click menus on every object; runs after the picker
+/*DOCKJS*/,script,dock/dock.js|dash/watch.js,nl,"Right-click menus on every object; runs after the picker. watch.js adds Watch this number to a tile mark's menu"
 /*ADAPTCSS*/,text,adapt/adapt.css|adapt/canvas.css|../../modules/library/tree.css|../../modules/library/studio.css|../../modules/homes/studio.css,,"Adapt: Build's workspace as rows, plus the dataset library's and the homes' workspaces"
 /*ADAPTJS*/,fn,adapt_js,,"The workspace rows (adapt/*.csv), the parity floor's depths, the canvas, and the library's rows and tree"
 /*HYBCSS*/,text,hybrids/tab.css|hybtab/tab.css|hybtab/tip.css,,"Network and chart hybrids; tip.css is the gallery's tooltip style, which kit.js's K.tip needs"
@@ -22,6 +24,8 @@ marker,kind,sources,join,why
 /*FEELCSS*/,fn,feel_css,,"Sound, motion and themes: each look's variables as one CSS block, the skin made from Studio's own sheets, then looks.css and toy.css"
 /*FEELJS*/,fn,feel_js,,"The feel rows (feel/*.csv) and feel.js, toy.js and styles.js; feel runs last and wraps the globals above"
 /*BYOMCSS*/,text,byom/byom.css,,"Bring your own AI: the ask box's styles"
+/*PRESENTCSS*/,text,present/present.css,,"Present and export: one tile at a time, and the same slides as PowerPoint, PDF, images and print"
+/*PRESENTJS*/,fn,present_js,,"The present rows (present/*.csv) and present.js, which runs after byom and wraps renderDash, switchTab and the Ctrl K commands"
 /*BYOMJS*/,fn,byom_js,,"The provider, reply-contract and gate rows (byom/*.csv) and byom.js, which runs last and wraps runAgent"
 /*KNOWN*/,fn,known,,"The kernel's two-clock counts, so the belief-over-time chart checks itself against the kernel"
 /*DOTFLOW*/,fn,dotflow,,The patient-journeys engine (journeys/build_journeys.py)

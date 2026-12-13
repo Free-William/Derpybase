@@ -1,6 +1,6 @@
 <!-- catalog:nav:start -->
 <!-- Drawn from offerings/rows/nav.csv by offerings/catalog.py. -->
-[Home](README.md) · [Core](core.md) · **Studio** · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
+[Home](../README.md) · [Offerings](README.md) · [Core](core.md) · **Studio** · [AI Improvement](ai-improvement.md) · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
 <!-- catalog:nav:end -->
 
 # Studio: visual semantic workbench & BI compatibility
@@ -31,7 +31,7 @@ python semantic-layer/ux/store_studio.py --help
 <!-- Drawn from offerings/rows/components.csv and bundles.csv. -->
 | Component | Kind | Status | Where today | What it does |
 |---|---|---|---|---|
-| **Studio workbench shell** (`studio-shell`) | core | shipped | [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Model Map, Build, adaptive workspace (adapt, dock, forms), BYOM ask box, and Studio on your own store. |
+| **Studio workbench shell** (`studio-shell`) | core | shipped | [`semantic-layer/ux/studio.html`](../semantic-layer/ux/studio.html) | Model Map, Build, Present mode & exports, adaptive workspace (adapt, dock, forms), BYOM ask box, and Studio on your own store. |
 | **Row and column rights** (`rights`) | pack | shipped | [`modules/rights/`](../modules/rights/) | Row security, column masking, capabilities, small-cell suppression, four-eyes, and time travel. |
 | **Power BI and Tableau file writers** (`bi-roundtrip`) | adapter | shipped | [`kernel/bi_roundtrip.py`](../kernel/bi_roundtrip.py) -> `modules/bi-roundtrip/` | Native .pbip/PBIR and .twb emitters plus Studio export panel data. |
 | **Tableau metadata on your database (T1/T1c)** (`bi-blend`) | adapter | shipped | [`modules/bi-blend/`](../modules/bi-blend/) | Blend DERPYBase semantic metadata onto your existing database for Tableau Desktop. |
@@ -52,6 +52,7 @@ python semantic-layer/ux/store_studio.py --help
 |---|---|---|---|
 | **Universal visualization and page kit** (`viz-core`) | [Core](core.md) | foundation | Studio's charts, dashboards, Flows, Hybrids, Snap, and Feel themes all draw through universal viz-core. |
 | **Architecture and pipeline explainers** (`explainers`) | [Core](core.md) | optional-panel | Studio embeds the pipeline, architecture, and tall-table explainers beside authoring. |
+| **Terrain next-ask explorer** (`terrain`) | [AI Improvement](ai-improvement.md) | optional-panel | Walks Studio dashboard trees ahead of users so late UX quirks turn up before release. |
 | **Homes and agents Studio view** (`homes`) | [AI Improvement](ai-improvement.md) | optional-panel | Homes and agents opens as a native Studio workspace (studio.html?source=homes). |
 | **Semantic layer Savant small model** (`savant`) | [AI Improvement](ai-improvement.md) | optional-panel | Feeds Studio's Ask box and semantic layer enrichment with CPU-local weight rows. |
 | **Derpy Desktop and Studio Desktop shell** (`desktop`) | [Portable](portable.md) | optional-panel | The faces/studio.csv configuration turns the Tauri shell into DERPYBase Studio Desktop. |

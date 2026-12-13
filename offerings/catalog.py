@@ -427,11 +427,17 @@ def check_catalog(root=DEFAULT_ROOT):
     # O8, O9, O10: nav, links, prose budget, generated freshness
     odir = os.path.join(root, "offerings")
     for nr in cat["nav"]:
-        fpath = os.path.join(odir, nr["file"])
+        fpath = os.path.normpath(os.path.join(odir, nr["file"]))
         if not os.path.isfile(fpath):
             add("nav_and_links", "nav page %s is missing" % nr["file"])
             continue
         text = read_text(fpath)
+        if nr["file"].startswith("../"):
+            if "nav_and_links" in rules_by_kind:
+                links = {m.group(1).split("#", 1)[0].split("?", 1)[0] for m in LINK_RE.finditer(text)}
+                if "offerings/README.md" not in links:
+                    add("nav_and_links", "%s: root page must link to offerings/README.md" % nr["file"])
+            continue
         if "nav_and_links" in rules_by_kind:
             expected_nav = "<!-- catalog:nav:start -->\n%s\n<!-- catalog:nav:end -->" % render_nav(cat["nav"], nr["id"])
             if expected_nav not in text:
@@ -470,6 +476,8 @@ def build_catalog(root=DEFAULT_ROOT):
     odir = os.path.join(root, "offerings")
     updated = []
     for nr in cat["nav"]:
+        if nr["file"].startswith("../"):
+            continue
         fpath = os.path.join(odir, nr["file"])
         if os.path.isfile(fpath):
             orig = read_text(fpath)

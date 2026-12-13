@@ -9,6 +9,13 @@ class Gen(unittest.TestCase):
     def rows(self, face):
         return gen.merged(face)
 
+    def test_links_never_go_through_a_shell(self):
+        """Blind review run 1: `cmd /C start "" <url>` let a link holding & or | run a second command on Windows."""
+        src = (Path(__file__).resolve().parent / "src-tauri" / "src" / "main.rs").read_text("utf-8")
+        body = src[src.index("fn open_external"):src.index("fn port_of")]
+        self.assertNotIn('Command::new("cmd")', body)
+        self.assertIn("FileProtocolHandler", body)
+
     def test_committed_config_matches_rows(self):
         self.assertEqual(gen.main(["--check"]), 0, "run python modules/desktop/gen.py")
 

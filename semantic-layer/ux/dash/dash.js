@@ -467,10 +467,11 @@ document.addEventListener('keydown', e => {
     if (!m && svg) m = svg.querySelector('.dv-focus[data-cfd]');
     if (!m || !cfAble(m.dataset.cfd)) return;
     e.preventDefault(); e.stopPropagation();
-    const ti = +m.closest('.tile').dataset.ti, attr = m.dataset.cfd, v = m.dataset.cfv, isTd = m.matches('td');
+    const ti = +m.closest('.tile').dataset.ti, attr = m.dataset.cfd, v = m.dataset.cfv, isTd = m.matches('td'), cfk = m.dataset.cfk;
     DS.pick(ti, DS.kvOf(m), e.ctrlKey || e.metaKey);
     const el = document.querySelector(`#tiles .tile[data-ti="${ti}"]`); if (!el) return;
-    const back = svg ? el.querySelector('svg.dv-svg') : el.querySelector(`${isTd ? 'td' : '[data-cfd]'}[data-cfd="${CSS.escape(attr)}"][data-cfv="${CSS.escape(v)}"]`); back && back.focus();
+    // the same mark again: by all its dimension values when it has them (a payer-and-month bar), else by its own one
+    const back = svg ? el.querySelector('svg.dv-svg') : (cfk && !isTd && el.querySelector(`[data-cfk="${CSS.escape(cfk)}"]`)) || el.querySelector(`${isTd ? 'td' : '[data-cfd]'}[data-cfd="${CSS.escape(attr)}"][data-cfv="${CSS.escape(v)}"]`); back && back.focus();
   }
 }, true);
 // a click on any mark or cell with a member cross-filters (the capture runs before the page's own cell handler)

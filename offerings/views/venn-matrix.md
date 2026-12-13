@@ -13,6 +13,7 @@ Legend: **HOME** = single owning offering; `foundation` / `integration` / `optio
 | `rowapp-engine` | **HOME** |  |  | foundation |  | foundation |
 | `explainers` | **HOME** | optional-panel |  | optional-panel |  |  |
 | `offerings-catalog` | **HOME** |  |  |  |  |  |
+| `doorway-pages` | **HOME** |  |  | optional-panel |  |  |
 | `studio-shell` |  | **HOME** |  | optional-panel |  |  |
 | `rights` |  | **HOME** |  |  | integration |  |
 | `bi-roundtrip` |  | **HOME** |  |  |  |  |
@@ -32,6 +33,8 @@ Legend: **HOME** = single owning offering; `foundation` / `integration` / `optio
 | `handover` |  |  | **HOME** | integration |  |  |
 | `process-log` |  |  | **HOME** |  |  |  |
 | `forks` |  |  | **HOME** |  |  |  |
+| `history` |  |  | **HOME** | optional-panel |  |  |
+| `terrain` |  | optional-panel | **HOME** |  |  | demo |
 | `tasks` |  |  | **HOME** | optional-panel |  |  |
 | `majordomo` |  |  | **HOME** | integration |  |  |
 | `homes` |  | optional-panel | **HOME** |  |  | demo |

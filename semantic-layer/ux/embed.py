@@ -113,6 +113,20 @@ def byom_js(page):
     return 'window.BYOM_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('byom', 'byom.js')))
 
 
+def present_js(page):
+    """Present and export: the modes, export targets, keys, slide regions, tones and Ctrl K actions are rows
+    (present/*.csv); present.js reads them, draws slides with Studio's engine and writes the files."""
+    rows = {n: csv_rows(os.path.join('present', n + '.csv')) for n in ('modes', 'exports', 'keys', 'slide', 'tones', 'actions')}
+    return 'window.PRESENT_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('present', 'present.js')))
+
+
+def dash_move_js(page):
+    """Arrange the dashboard: what a move is, the keys and the feel are rows (dash/moves.csv, move_keys.csv,
+    move_tunings.csv); arrange.js reads them."""
+    rows = {'moves': csv_rows('dash/moves.csv'), 'keys': csv_rows('dash/move_keys.csv'), 'tunings': csv_rows('dash/move_tunings.csv')}
+    return 'window.DASH_MOVE_ROWS=' + js(rows, ensure_ascii=False) + ';\n' + script(read(os.path.join('dash', 'arrange.js')))
+
+
 def known(page):
     return json.dumps(json.load(open('pipeline.json'))['known'] if os.path.exists('pipeline.json') else {}, sort_keys=True)
 
@@ -130,7 +144,7 @@ def journeys_part(i):
     return part
 
 
-FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'known': known,
+FNS = {'flow_js': flow_js, 'adapt_js': adapt_js, 'hyb_js': hyb_js, 'feel_css': feel_css, 'feel_js': feel_js, 'byom_js': byom_js, 'present_js': present_js, 'dash_move_js': dash_move_js, 'known': known,
        'dotflow': journeys_part(0), 'triage': journeys_part(1), 'journeys': journeys_part(2)}
 
 if __name__ == '__main__':

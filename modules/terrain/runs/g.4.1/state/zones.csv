@@ -1,0 +1,2 @@
+instrument,zone,sample,low,high,start,end,gain
+whoosh,z1,whoosh,A3,A5,0,1,1

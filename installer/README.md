@@ -20,7 +20,7 @@ irm https://raw.githubusercontent.com/Free-William/Derpybase/master/installer/in
 
 It asks two questions (both have sensible defaults, so pressing Return all the way is fine), then opens **Derpy Home** in your browser. Next time, type `derpy` in a terminal, or double-click DERPYBase: on your desktop and Start menu (Windows), in the Applications folder inside your home folder (Mac), or in your apps menu (Linux). If you close the window that runs it, the page says so and how to reopen it.
 
-![Derpy Home: tiles for every piece, a drop zone for your own files, demos, badges](../docs/images/installer-derpy-home.png)
+![Derpy says hello, then members.csv is planned: one proposed meaning per column and nothing loads. The first approve is stopped because five meanings are still first drafts; the second loads the rows and offers Studio and exports.](../docs/images/derpy-home.gif)
 
 ## Rather have your AI agent do it?
 

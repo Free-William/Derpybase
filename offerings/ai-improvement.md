@@ -1,6 +1,6 @@
 <!-- catalog:nav:start -->
 <!-- Drawn from offerings/rows/nav.csv by offerings/catalog.py. -->
-[Home](README.md) · [Core](core.md) · [Studio](studio.md) · **AI Improvement** · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
+[Home](../README.md) · [Offerings](README.md) · [Core](core.md) · [Studio](studio.md) · **AI Improvement** · [Portable](portable.md) · [Connect](connect.md) · [Playground](playground.md) · [Receipts](receipts.md)
 <!-- catalog:nav:end -->
 
 # AI Improvement: process, memory, blind checks & small models
@@ -13,7 +13,7 @@
 
 - **Zero-install habits:** [Use the AI workflow anywhere](../docs/07-use-the-ai-workflow-anywhere.md) brings numbered plans, explicit source lists, named stops, and blind checks to any chat window with no software at all.
 - **Continuity across models & sessions:** `switchboard` (shared bus and communities), `handover` (`DERPY.md`, allowance meters, manifest-hashed kits), `process-log` (numbered process rules, `process-seen` receipts, Boot Baton), `tasks` (move-gated work board), and `majordomo` (automatic fallback to local agents when a lead hits its allowance limit).
-- **Evidence & calibration:** `forks` (decision forks, exploration depth, sealed append-only history, human-pick receipts), `almanac` (Brier-scored forecast ledger), `homes` (village route trees and sealed forecasts in Studio), and `green` (compute/energy/carbon/water ledger).
+- **Evidence & calibration:** `forks` (decision forks, exploration depth, sealed append-only history, human-pick receipts), `history` (dated timeline of ideas, asks, PRs, and hardening counts), `terrain` (human-like next-ask tree with sealed forecasts), `almanac` (Brier-scored forecast ledger), `homes` (village route trees and sealed forecasts in Studio), and `green` (compute/energy/carbon/water ledger).
 - **Small custom models as rows:** `savant` trains in seconds on a CPU, stores ~2,300 logistic-regression weights as rows, and proposes semantic roles, joins, captions, and hunches into `bi-improve` — with its first blind TPC-DS failure kept right beside its fix.
 
 ## Try it on any repo
@@ -36,6 +36,8 @@ Or read [How we work](../docs/03-how-we-work.md) and [Bring your own AI](../docs
 | **Cross-family agent handover kit** (`handover`) | pack | shipped | [`modules/handover/`](../modules/handover/) | DERPY.md, allowance meters, and manifest-hashed kits so any model family picks up cold. |
 | **Process log and Boot Baton** (`process-log`) | pack | shipped | [`modules/process-log/`](../modules/process-log/) | Numbered process rules, process-seen read receipts, Boot Baton, tripwires, and behaviour probes. |
 | **Decision forks ledger** (`forks`) | pack | shipped | [`modules/forks/`](../modules/forks/) | Sealed append-only log of options weighed, depth tried, human-pick receipts, and checks K1-K10. |
+| **Project history and hardening timeline** (`history`) | pack | shipped | [`modules/history/`](../modules/history/) | Dated, name-free timeline of ideas, asks, pull requests, safety-net counts, and how fast ideas became work. |
+| **Terrain next-ask explorer** (`terrain`) | pack | shipped | [`modules/terrain/`](../modules/terrain/) | Explores human-like next asks as a tree a few levels ahead with sealed forecasts so quirks surface early. |
 | **Tasks and loose-ends tracker** (`tasks`) | pack | shipped | [`modules/tasks/`](../modules/tasks/) | Needs-you queue, Board, List, Tree, and Timeline views folded through move-row gates. |
 | **Majordomo recovery route** (`majordomo`) | pack | shipped | [`modules/majordomo/`](../modules/majordomo/) | Installed fallback routing to local agents when a lead runs out of allowance or disconnects. |
 | **Homes and agents Studio view** (`homes`) | pack | shipped | [`modules/homes/`](../modules/homes/) | Community village view, route trees, and sealed probability-tree forecasts inside Studio. |

@@ -694,19 +694,22 @@ def test_blind_review_kernel_findings():
     cur = conn.execute("SELECT value, approval, approved_by FROM current WHERE entity='cust:pine'").fetchall()
     check("finding 2: approve() replaces the approved value the proposal waited beside",
           cur == [("Pine Group", "approved", "D-A1")], str(cur))
-    # Finding 3: intervals are half-open everywhere: valid_to is the first day the fact no longer holds.
+    # Finding 3: one interval contract everywhere: valid_to is the last day the fact holds (spec 18.6, inclusive).
     conn = fresh()
-    db.stage(conn, "h1", [row("r1", "cust:yew", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-03-01")])
+    db.stage(conn, "h1", [row("r1", "cust:yew", "status", "OPEN", "crm", "observed", "2026-01-01", "2026-02-28")])
     db.admit(conn, "h1", "2026-02-01T00:00Z")
-    check("finding 3: believed() on valid_to itself no longer finds the fact",
-          not [r for r in db.believed(conn, "2026-02-01T00:00Z", "2026-03-01") if r[0] == "cust:yew"])
-    check("finding 3, positive control: the day before valid_to still does",
+    check("finding 3: believed() on valid_to itself still finds the fact (the last day is included)",
           [r for r in db.believed(conn, "2026-02-01T00:00Z", "2026-02-28") if r[0] == "cust:yew"])
-    db.stage(conn, "h2", [row("r1", "cust:yew", "amount", "5", "crm", "observed", "2026-03-01", "2026-03-01")])
+    check("finding 3, control: the day after valid_to doesn't",
+          not [r for r in db.believed(conn, "2026-02-01T00:00Z", "2026-03-01") if r[0] == "cust:yew"])
+    db.stage(conn, "h2", [row("r1", "cust:yew", "amount", "5", "crm", "observed", "2026-03-02", "2026-03-01")])
     res = db.admit(conn, "h2", "2026-02-02T00:00Z")
     code = conn.execute("SELECT code FROM holds WHERE batch_id='h2'").fetchone()
-    check("finding 3: an empty or reversed span is held (F-F3), not stored and not refused",
+    check("finding 3: a reversed span is held (F-F3), not stored and not refused",
           res["held"] == 1 and res["admitted"] == 0 and code == ("HOLD-REVERSED-SPAN",), str((res, code)))
+    db.stage(conn, "h3", [row("r1", "cust:yew", "amount", "5", "crm", "observed", "2026-03-01", "2026-03-01")])
+    res = db.admit(conn, "h3", "2026-02-03T00:00Z")
+    check("finding 3, control: a one-day span (valid_from = valid_to) is stored", res["admitted"] == 1, str(res))
     # Finding 4: links and dictionary rows pass the same calendar check as data.
     conn = fresh()
     db.stage(conn, "e1", [row("r1", "edge:x", "from", "cust:a", "crm", "observed", "banana")])

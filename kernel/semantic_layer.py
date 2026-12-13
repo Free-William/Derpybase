@@ -205,6 +205,23 @@ def _rows(conn, sql, args=()):
     return [dict(zip(names, r)) for r in cur.fetchall()]
 
 
+def covers_day(alias, day, day2=None):
+    """SQL: the span on `alias` covers calendar day `day`. One interval contract everywhere (spec 18.6, 19.1; Will,
+    2026-12-13): valid_from and valid_to are calendar days and both are included, so a span is read against calendar
+    rows, never by end arithmetic. Open ends cover every day. A time finer than a day (an anchor like
+    2024-03-31T10:00) is read as its calendar day, so it counts on the last valid day too: spans are day-grain.
+    `day2` repeats the placeholder for positional '?'."""
+    return ("(%svalid_from IS NULL OR %svalid_from <= substr(%s, 1, 10)) AND (%svalid_to IS NULL OR substr(%s, 1, 10)"
+            " <= %svalid_to)" % (alias, alias, day, alias, day2 or day, alias))
+
+
+def covers_month(alias, month_start):
+    """SQL: the span on `alias` covers at least one day of the calendar month starting on `month_start` (a month
+    dimension row): it starts on or before the month's last day and ends on or after its first day."""
+    return ("(%svalid_from IS NULL OR %svalid_from <= date(%s, '+1 month', '-1 day')) AND (%svalid_to IS NULL OR"
+            " %svalid_to >= %s)" % (alias, alias, month_start, alias, alias, month_start))
+
+
 def data_revision(conn, known_at=None):
     """The store revision that answers can depend on: the newest data or definition row learned by known_at, plus the
     number of holds opened and released by then (a held-only batch writes no store row, yet changes how an answer is
@@ -227,7 +244,7 @@ def hold_counts(conn, known_at, valid_on=None, kinds=None):
         q += " AND (" + " OR ".join("entity LIKE ?" for _ in kinds) + ")"
         args += [kk + ":%" for kk in sorted(kinds)]
     if valid_on:
-        q += " AND (valid_from IS NULL OR valid_from <= ?) AND (valid_to IS NULL OR valid_to > ?)"
+        q += " AND " + covers_day("", "?", "?")
         args += [valid_on, valid_on]
     return _rows(conn, q + " GROUP BY attr, code ORDER BY attr, code", args)
 
@@ -865,7 +882,7 @@ def _compile(conn, s, req, fields, joins, known_at):
             # A time-series fact: one row per entity and calendar month in which it holds the series attribute.
             cal = ("(WITH RECURSIVE cal(m) AS (SELECT '%s-01' UNION ALL SELECT date(m, '+1 month') FROM cal WHERE m < '%s-01')"
                    " SELECT m FROM cal)" % (series["first"], series["last"]))
-            over = "(x.valid_from IS NULL OR x.valid_from < date(c.m, '+1 month')) AND (x.valid_to IS NULL OR x.valid_to > c.m)"
+            over = covers_month("x.", "c.m")
             frm = ("(SELECT DISTINCT entity FROM %s WHERE entity LIKE '%s:%%') f JOIN %s c ON EXISTS (SELECT 1 FROM %s x WHERE"
                    " x.entity = f.entity AND x.attr = '%s' AND %s)" % (fbase, fact, cal, fbase, series["on"], over))
 
@@ -881,7 +898,7 @@ def _compile(conn, s, req, fields, joins, known_at):
 
         def hop(key, a):   # one step along a relationship, valid on the measure's anchor date; two answers are a conflict
             at = fcol(anchor_attr) if anchor_attr and not series else None
-            when = (" AND (y.valid_from IS NULL OR y.valid_from <= %s) AND (y.valid_to IS NULL OR %s < y.valid_to)" % (at, at)) if at else ""
+            when = (" AND " + covers_day("y.", at)) if at else ""
             cond = "FROM %s y WHERE y.entity = %s AND y.attr = '%s'%s" % (mbase, key, a, when)
             return "(SELECT value %s)" % cond, "(SELECT COUNT(*) %s) > 1" % cond
 
@@ -1049,7 +1066,7 @@ def keyset(conn, expr, kind, known_at=None, audience="internal", valid_on=None, 
                 "kind": kind, "expr": expr}
     asof = "learned_at <= :k AND (superseded_at IS NULL OR superseded_at > :k)"
     if valid_on:
-        asof += " AND (valid_from IS NULL OR valid_from <= :v) AND (valid_to IS NULL OR :v < valid_to)"
+        asof += " AND " + covers_day("", ":v")
     base = "(SELECT * FROM store WHERE %s AND approval = 'approved' AND entity LIKE '%s:%%')" % (asof, kind)
     any_base = "(SELECT * FROM store WHERE %s AND entity LIKE '%s:%%')" % (asof, kind)
     every = "SELECT DISTINCT entity FROM %s" % base
@@ -1315,8 +1332,8 @@ def build_star(conn, fact_kind, dim_kind, anchor_attr, join_attr, learned_at, au
     conn.execute("CREATE TABLE %s AS SELECT entity, %s, NULL AS dim_sk, NULL AS _dim_state FROM current WHERE entity LIKE '%s:%%'"
                  " AND approval='approved' GROUP BY entity" % (ft, fcols, fact_kind))
     for ent, key, at in conn.execute('SELECT entity, "%s", "%s" FROM %s' % (join_attr, anchor_attr, ft)).fetchall():
-        hits = conn.execute("SELECT dim_sk FROM %s WHERE entity = ? AND (valid_from IS NULL OR valid_from <= ?) AND"
-                            " (valid_to IS NULL OR ? < valid_to)" % dt, (key, at, at)).fetchall()
+        hits = conn.execute("SELECT dim_sk FROM %s WHERE entity = ? AND %s" % (dt, covers_day("", "?", "?")),
+                            (key, at, at)).fetchall()
         state = "ok" if len(hits) == 1 else ("conflict" if hits else "none")
         conn.execute("UPDATE %s SET dim_sk = ?, _dim_state = ? WHERE entity = ?" % ft, (hits[0][0] if len(hits) == 1 else None, state, ent))
     rows = [("surface:star", kk, v) for kk, v in (
@@ -1350,8 +1367,10 @@ def _approved(conn, kind):
 
 
 def _valid_on(vf, vt, at):
-    """The tall hop's test, in Python: valid_from <= at < valid_to, open ends allowed; no date means only undated rows."""
-    return (vf is None or (at is not None and vf <= at)) and (vt is None or (at is not None and at < vt))
+    """The tall hop's test, in Python (covers_day): valid_from <= at <= valid_to, open ends allowed; no date means
+    only undated rows."""
+    day = at[:10] if at is not None else None   # a time finer than a day is read as its calendar day (covers_day)
+    return (vf is None or (day is not None and vf <= day)) and (vt is None or (day is not None and day <= vt))
 
 
 def _register(conn, name, contract, learned_at, source):

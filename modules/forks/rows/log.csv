@@ -938,3 +938,15 @@ at,by,item,attr,value
 2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/rowspeak,revisit_if,our human prefers it
 2026-12-13T21:26:35Z,claude/tongue,fork:tongue-name/tongue,evidence,branch:claude/tongue
 2026-12-13T21:26:36Z,claude/tongue,fork:tongue-backwards-line/share-nothing,evidence,branch:claude/tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,depth,built
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,evidence,branch:claude/tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,picked_by,will
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,pick_receipt,chat:cmsg_016xNmGAQMb4prbZVRNVYvsLR62eHBLAccxvyQXJasAM1q
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,human_pick,common-tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,human_why,People might have a bit too much fun with plain 'Tongue'
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,chose,common-tongue
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,why,Our human's pick (2026-12-13 22:13Z)
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name,status,chosen
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/common-tongue,verdict,chosen
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,verdict,saved
+2026-12-13T22:13:37Z,claude/tongue,fork:tongue-name/tongue,revisit_if,never mind the jokes

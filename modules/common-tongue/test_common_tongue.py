@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # DERPYBase, by Team DERPY. (c) 2026 Will Holz. Code: Apache-2.0.
-"""Tests for Tongue, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
+"""Tests for Common Tongue, on real modules: the kernel's calendar levels (PR 274), member months on the stage-A eligibility
 files (against the Studio store builder), and money for stays that run over more than one month (R-ALLOC-DAY).
 
-  python modules/tongue/test_tongue.py
+  python modules/common-tongue/test_common_common_tongue.py
 """
 import collections
 import copy
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "kernel"))
-import tongue  # noqa: E402
+import common_tongue as tongue  # noqa: E402
 
 D = dt.date
 INPUTS = os.path.join(REPO, "data", "stage-a", "inputs")

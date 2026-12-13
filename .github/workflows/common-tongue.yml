@@ -1,0 +1,32 @@
+# Common Tongue (modules/common-tongue): the rows' own checks (T1-T7), tests on the kernel's calendar SQL and the stage-A inputs,
+# and the generated views must be current.
+name: common-tongue
+
+on:
+  pull_request:
+    paths: ["modules/common-tongue/**", "kernel/semantic_layer.py", "semantic-layer/ux/build_store.py", "data/stage-a/inputs/**", ".github/workflows/tongue.yml"]
+  push:
+    branches: [master]
+    paths: ["modules/common-tongue/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  common-tongue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checks
+        run: python modules/common-tongue/common_tongue.py check
+      - name: Tests
+        run: python modules/common-tongue/test_common_common_tongue.py
+      - name: Views are current
+        run: |
+          python modules/common-tongue/common_tongue.py build
+          git diff --exit-code modules/common-tongue/views

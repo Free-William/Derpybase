@@ -47,7 +47,7 @@ def read(name, root=ROWS):
 
 def load(root=ROWS):
     return {"voices": read("voices.csv", root), "duties": read("voice-duties.csv", root),
-            "rules": read("voice-rules.csv", root),
+            "rules": read("voice-rules.csv", root), "grounding": read("voice-grounding.csv", root),
             "roster": read("roster.csv", root), "self": read("self.csv", root), "workflow": read("workflow.csv", root),
             # Hearth interprets for a home with no speaker here (interpret.py)
             "homes": read("homes.csv", root), "profiles": read("profiles.csv", root),
@@ -139,6 +139,25 @@ def check(d):
     if not any(r.get("match") and re.search(r["match"], "review PR 12: looks fine") for r in d.get("rules", [])
                if not _bad(r["match"])):
         out.append(("C14", "voice-rules", "nothing stops a voice's words being taken for a review (review PR n:)"))
+    gids, gcats = set(), set()
+    for g in d.get("grounding", []):
+        if g["id"] in gids:
+            out.append(("C14", g["id"], "grounding rule listed twice"))
+        gids.add(g["id"])
+        gcats.add(g.get("category", ""))
+        if g.get("kind") not in GROUNDING_KINDS:
+            out.append(("C14", g["id"], "unknown grounding kind %r" % g.get("kind")))
+        if g.get("action") not in ("verify", "forbid", "scrub"):
+            out.append(("C14", g["id"], "grounding action is verify, forbid or scrub"))
+        if not (g.get("why") or "").strip():
+            out.append(("C14", g["id"], "a grounding rule says why"))
+        if _bad(g.get("match", "")) or not (g.get("match") or "").strip():
+            out.append(("C14", g["id"], "its grounding pattern doesn't compile"))
+        if g.get("action") in ("verify", "forbid") and "{token}" not in (g.get("scrub") or ""):
+            out.append(("C14", g["id"], "a verify or forbid rule gives a {token} scrub receipt"))
+    for need in GROUNDING_NEEDED:
+        if need not in gcats:
+            out.append(("C14", "voice-grounding", "missing factual grounding category %s" % need))
     for c in VOICED:
         if not any(u["community"] == c and u["when"] == "message" for u in d["duties"]):
             out.append(("C14", c, "the voice has no part in the work, only answers when called"))
@@ -565,6 +584,10 @@ def messages(d, job, model_row, box=""):
         user += ["", "What's been said on the link lately (your only source for news; if it shows nothing for your "
                  "community, say what you're watching, not news):"]
         user += ["- %s  %s" % (w, b[:400]) for w, _i, b in job["context"][-15:]]
+    anchors = evidence_anchors(d, job)
+    user += ["", "Verified anchors in these messages (cite only these or your rows above; leave out or mark "
+             "\"not recorded\" any commit hash, PR/issue number, file:line path, metric, or sender not listed): "
+             + (anchors or "(none in this window — speak only from your community's rows)")]
     return [{"role": "system", "content": "\n".join(sys_lines)}, {"role": "user", "content": "\n".join(user)}]
 
 
@@ -588,7 +611,12 @@ PERSONISH = re.compile(r"^(?:'s\b|\s+(?:noticed|said|asked|told|wrote|has|had|ha
                        r"went|left|joined|thinks|wants|needs|says|feels|saw|made|took|ran|found|sent|got|kept|"
                        r"will|would|can|could|should|might|[a-z]{2,}ed)\b)")   # 12-08: "Alice reviewed the queue"
 CALENDAR = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February",
-            "March", "April", "June", "July", "August", "September", "October", "November", "December"}
+            "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
+            "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Jan", "Feb", "Mar", "Apr", "Jun", "Jul", "Aug", "Sep",
+            "Oct", "Nov", "Dec"}
+GROUNDING_KINDS = ("evidence_hex", "evidence_id", "evidence_path", "evidence_metric", "forbid", "scrub_always",
+                   "speaker_self", "evidence_box", "strangers")
+GROUNDING_NEEDED = ("commit_sha", "pr_issue", "file_path", "metric_money", "future_promise", "speaker_attribution")
 # Sentence starters that are never a someone, even before a verb ("Nothing changed", "Everyone agreed").
 NOBODY = {"Nothing", "Nobody", "Everyone", "Everybody", "Everything", "Someone", "Somebody", "Something", "Anyone",
           "Anybody", "Anything", "None", "Each", "Both", "Most", "Many", "Several", "Others", "This", "That", "These",
@@ -600,12 +628,20 @@ ACRONYM_AFTER = re.compile(r"^ [A-Z]{2,}\b")
 ACRONYM_BEFORE = re.compile(r"\b[A-Z]{2,} $")
 
 
+def _norm_ground(s):
+    s = re.sub(r"[\u2018\u2019]", "'", s or "")
+    return re.sub(r"[\u2010\u2011\u2012\u2013\u2014]", "-", re.sub(r"[\u202f\u00a0]", " ", s))
+
+
 def strangers(text, known):
     """Names in text that appear nowhere in known. Mid-sentence, a Title-case word must appear in known as
     written. At the start of a sentence it counts only when it reads as a someone (followed by 's or a verb like
     noticed/said/has) and isn't in known in any case. Days, months, paths, @handles and model tags pass."""
+    text = _norm_ground(text)
+    known = _norm_ground(known)
     words = set(re.findall(r"[A-Za-z][A-Za-z'-]*", known or ""))
     words.update(w[:-2] for w in tuple(words) if w.endswith("'s"))
+    words.update(p for w in tuple(words) if "'" in w for p in w.split("'") if len(p) >= 3)
     lower = {w.lower() for w in words}
     out = []
     for m in NAME.finditer(text or ""):
@@ -623,29 +659,167 @@ def strangers(text, known):
 
 
 def known_text(d, msgs):
-    """What a voice may name: everything it was shown, and every member of the village by full name."""
-    return "\n".join([m["content"] for m in msgs] + [r.get("name", "") for r in d.get("roster", [])])
+    """What a voice may name: everything it was shown, every home, and every member of the village by full name."""
+    homes = ["%s %s" % (h.get("home", ""), h.get("home_name", "")) for h in d.get("homes", [])]
+    return "\n".join([m["content"] for m in msgs] + [r.get("name", "") for r in d.get("roster", [])] + homes + ["Will"])
 
 
-def guarded(ask, model, msgs, d, log=print, tag=""):
-    """Ask, clean, and check for strangers: one rewrite if any, held ("") if any remain. "" means post nothing.
+def evidence_anchors(d, job):
+    """Compact factual anchors present in the job's input messages, extracted using rows/voice-grounding.csv."""
+    raw = _norm_ground("\n".join(b for _w, _i, b in (job.get("msgs") or []) + (job.get("context") or [])))
+    if not raw.strip():
+        return ""
+    found = []
+    for g in d.get("grounding", ()):
+        kind = g.get("kind")
+        if kind not in ("evidence_hex", "evidence_id", "evidence_path", "evidence_metric", "evidence_box"):
+            continue
+        grp = int(g.get("token_group") or 0)
+        for m in re.finditer(g["match"], raw, re.I if kind in ("evidence_id", "evidence_metric", "evidence_box") else 0):
+            tok = m.group(grp).strip()
+            if kind == "evidence_hex" and not (any(c.isdigit() for c in tok) and any(c in "abcdef" for c in tok.lower())):
+                continue
+            if tok and tok not in found:
+                found.append(tok)
+    return ", ".join(found[:24])
+
+
+def _token_verified(kind, tok, nknown, d, community):
+    low = nknown.lower()
+    if kind == "evidence_hex":
+        if not (any(c.isdigit() for c in tok) and any(c in "abcdef" for c in tok.lower())):
+            return True
+        return tok.lower() in low
+    if kind == "evidence_id":
+        if tok.lower().startswith(("cloud/", "b")):
+            return bool(re.search(r"(?<![\w-])" + re.escape(tok.lower()) + r"\b", low))
+        num = re.search(r"\d+", tok)
+        return bool(num and re.search(r"\b" + re.escape(num.group(0)) + r"\b", nknown))
+    if kind == "evidence_path":
+        return tok.lower() in low
+    if kind == "evidence_metric":
+        if tok.startswith("$") or "/" in tok or tok.endswith("%"):
+            return tok in nknown
+        num = re.search(r"\d+", tok).group(0)
+        if tok.lower().startswith(("row ", "line ")):
+            return bool(re.search(r"(?:row|line|:)\s*" + re.escape(num) + r"\b", nknown, re.I))
+        unit = tok.split()[-1].rstrip("s").lower()
+        return bool(re.search(r"\b" + re.escape(num) + r"\b[^.\n]{0,30}\b" + re.escape(unit), low))
+    if kind == "evidence_box":
+        return tok.lower() in low
+    if kind == "speaker_self":
+        m = re.search(r"\bI(?:\s*\(\s*([A-Z][\w -]{1,40}?)\s*\)|,\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s*,)", tok)
+        who = ((m.group(1) or m.group(2)) if m else tok).strip()
+        sp = speakers(d).get(community)
+        if not sp or not who:
+            return True
+        allowed = {sp["name"].lower(), sp["name"].split()[0].lower(), sp["speaker"].lower(), sp["community_name"].lower()}
+        return who.lower() in allowed
+    return True
+
+
+def audit_grounding(text, known, d, community=""):
+    """Row-driven factual grounding auditor. Checks text against known evidence using rows/voice-grounding.csv.
+    Returns {'grounded': [(cat, tok, id)], 'ungrounded': [(cat, tok, id, span)], 'scrubs': [(id, tok, span)]}."""
+    ntext = _norm_ground(text)
+    nknown = _norm_ground(known)
+    grounded, ungrounded, scrubs = [], [], []
+    for g in d.get("grounding", ()):
+        gid, cat, kind, act = g["id"], g["category"], g["kind"], g["action"]
+        if act == "scrub":
+            for m in re.finditer(g["match"], ntext):
+                scrubs.append((gid, m.group(0), m.span(0)))
+                ungrounded.append((cat, m.group(0).strip(), gid, m.span(0)))
+            continue
+        if kind == "strangers":
+            for w in strangers(ntext, nknown):
+                m = re.search(r"(?<![\w@#/.:-])" + re.escape(w) + r"(?![\w:/-])", ntext)
+                span = m.span(0) if m else (0, 0)
+                ungrounded.append((cat, w, gid, span))
+            continue
+        flags = re.I if kind in ("evidence_id", "evidence_metric", "evidence_box") else 0
+        grp = int(g.get("token_group") or 0)
+        for m in re.finditer(g["match"], ntext, flags):
+            tok = (m.group(grp) or m.group(0)).strip()
+            span = m.span(grp) if grp else m.span(0)
+            if kind == "evidence_hex" and not (any(c.isdigit() for c in tok) and any(c in "abcdef" for c in tok.lower())):
+                continue
+            if act == "forbid":
+                ungrounded.append((cat, tok, gid, span))
+            elif _token_verified(kind, tok, nknown, d, community):
+                grounded.append((cat, tok, gid))
+            else:
+                ungrounded.append((cat, tok, gid, span))
+    return {"grounded": grounded, "ungrounded": ungrounded, "scrubs": scrubs}
+
+
+def scrub_grounding(text, known, d, community="", receipt_mode="gate"):
+    """Apply deterministic meta-leak scrubs, and in U9 'receipt' mode replace unverified spans inline with
+    [held-unverified: ...] rows and append [grounded: N facts]."""
+    ntext = _norm_ground(text)
+    for g in d.get("grounding", ()):
+        if g.get("action") == "scrub":
+            ntext = re.sub(g["match"], g.get("scrub", ""), ntext)
+    ntext = ntext.strip()
+    if not ntext or receipt_mode != "receipt":
+        return ntext
+    rep = audit_grounding(ntext, known, d, community)
+    by_id = {g["id"]: g for g in d.get("grounding", ())}
+    spans = sorted([u for u in rep["ungrounded"] if u[3][1] > u[3][0]], key=lambda u: (u[3][0], -(u[3][1] - u[3][0])))
+    merged, last_end = [], -1
+    for cat, tok, gid, (s, e) in spans:
+        if s < last_end:
+            continue
+        merged.append((s, e, (by_id.get(gid, {}).get("scrub") or "[held-unverified: {token}]").format(token=tok)))
+        last_end = e
+    out = ntext
+    for s, e, repl in reversed(merged):
+        out = out[:s] + repl + out[e:]
+    n_ok = len(rep["grounded"])
+    n_held = len(merged)
+    tag = "[grounded: %d facts%s]" % (n_ok, ", held: %d" % n_held if n_held else "")
+    return ("%s %s" % (out.strip(), tag)).strip()
+
+
+def guarded(ask, model, msgs, d, log=print, tag="", community="", receipt_mode="gate"):
+    """Ask, clean, and verify factual grounding against rows/voice-grounding.csv:
+    - receipt_mode='gate' (default): one targeted rewrite on ungrounded claims or strangers, held ('') if any remain.
+    - receipt_mode='receipt' (U9 fork): single-pass inline [held-unverified: ...] scrubbing + [grounded: N facts] tag.
     An exception from ask propagates, so the rung ladder still hands over to the next model down."""
+    community = community or (tag.split("/", 1)[0] if "/" in tag else "")
     known = known_text(d, msgs)
-    text = clean(ask(model, msgs), d.get("rules", ()))
-    who = strangers(text, known)
-    if not who:
+    raw = clean(ask(model, msgs), d.get("rules", ()))
+    if not raw:
+        return ""
+    if receipt_mode == "receipt":
+        return scrub_grounding(raw, known, d, community, receipt_mode="receipt")
+    text = scrub_grounding(raw, known, d, community, receipt_mode="gate")
+    rep = audit_grounding(text, known, d, community)
+    if not rep["ungrounded"]:
         return text
-    log("voices: %s on %s named %s, who aren't in the messages or rows; asking once for a rewrite"
-        % (tag, model, ", ".join(who)))
-    again = msgs + [{"role": "assistant", "content": text},
-                    {"role": "user", "content": "You named %s. No one by that name appears in the messages or rows: "
-                                                "there is no such person here. Rewrite without them, saying only "
-                                                "what the messages show. If nothing is left, answer NOTHING."
-                                                % ", ".join(who)}]
-    text = clean(ask(model, again), d.get("rules", ()))
-    still = strangers(text, known)
+    who = [tok for _c, tok, gid, _sp in rep["ungrounded"] if gid == "speaker-stranger"]
+    other = ["%s (%s)" % (tok, cat) for cat, tok, gid, _sp in rep["ungrounded"] if gid != "speaker-stranger"]
+    summary = ", ".join(who + other)
+    log("voices: %s on %s named ungrounded %s, not in the messages or rows; asking once for a rewrite"
+        % (tag, model, summary))
+    parts = []
+    if who:
+        parts.append("You named %s. No one by that name appears in the messages or rows: there is no such person here."
+                     % ", ".join(who))
+    if other:
+        parts.append("You included ungrounded factual claims or unapproved promises not supported by the messages or "
+                     "rows: %s." % "; ".join(other))
+    parts.append("Rewrite without any unverified people, paths, line numbers, hashes, metrics or future delivery "
+                 "promises, saying only what the messages and rows show (or 'not recorded'). If nothing is left, "
+                 "answer NOTHING.")
+    again = msgs + [{"role": "assistant", "content": text}, {"role": "user", "content": " ".join(parts)}]
+    text = scrub_grounding(clean(ask(model, again), d.get("rules", ())), known, d, community, receipt_mode="gate")
+    if not text:
+        return ""
+    still = audit_grounding(text, known, d, community)["ungrounded"]
     if still:
-        log("voices: %s held: still names %s, not in the messages or rows" % (tag, ", ".join(still)))
+        log("voices: %s held: still has ungrounded %s, not in the messages or rows"
+            % (tag, ", ".join(tok for _c, tok, _g, _s in still)))
         return ""
     return text
 
@@ -682,7 +856,8 @@ def sender(d, community):
     return "%s for %s" % (s["name"].split()[0], s["community_name"])
 
 
-def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="", log=print, still_mine=None):
+def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="", log=print, still_mine=None,
+        receipt_mode="gate"):
     """Do the jobs one at a time (one big model loaded at a time). say(text, sender, community) posts on the
     link; write_team(relative path, text) leaves a file for the team folder. Returns what was said, as
     [(community, duty, where, text)]. still_mine(job), if given, is asked just before each answer: False when this
@@ -710,7 +885,8 @@ def run(d, jobs, state, now, ram_gb, installed, say, write_team, ask=chat, box="
             t0 = _t.time()
             try:
                 text = guarded(ask, r["model"], (I.messages if via else messages)(d, j, r, box), d, log,
-                               "%s/%s" % (j["community"], j["duty"]))
+                               "%s/%s" % (j["community"], j["duty"]), community=j["community"],
+                               receipt_mode=receipt_mode)
                 log("voices: %s/%s on %s, %.0f s" % (j["community"], j["duty"], r["model"], _t.time() - t0))
                 break
             except Exception as e:  # one voice failing doesn't silence the rest
@@ -746,6 +922,75 @@ def batch_rows(boxes, d=None):
     return [("member:" + b, "guilds", guilds, "supplied") for b in boxes]
 
 
+def audit_corpus(d, rows):
+    """Score a corpus of voice lines (rows/voice-grounding-corpus.csv) across Incumbent (clean + strangers only),
+    Challenger Gate (receipt_mode='gate'), and U9 Receipt Fork (receipt_mode='receipt')."""
+    sp = speakers(d)
+    by_cat = {}
+    inc_claims, gate_claims, rec_claims = 0, 0, 0
+    inc_lines, gate_lines, rec_lines = 0, 0, 0
+    kept_gate, kept_rec = 0, 0
+    details = []
+    strip_tags = re.compile(r"\[(?:held-unverified|grounded):[^\]]*\]")
+    for r in rows:
+        cid = r.get("community") or "hearth"
+        ctx = r.get("context") or ""
+        line = r.get("text") or ""
+        rew = r.get("rewrite") or line
+        job = {"community": cid, "duty": "daily-status", "msgs": [], "context": [("", "ctx:0", ctx)], "where": "bus"}
+        pmsgs = messages(d, job, sp[cid]["rungs"][0], "derpy")
+        known = known_text(d, pmsgs) + "\n" + ctx
+        # 1. Incumbent: clean + strangers only (two attempts if stranger)
+        inc_txt = clean(line, d.get("rules", ()))
+        if strangers(inc_txt, known):
+            inc_txt = clean(rew, d.get("rules", ()))
+            if strangers(inc_txt, known):
+                inc_txt = ""
+        inc_rep = audit_grounding(inc_txt, known, d, cid) if inc_txt else {"ungrounded": []}
+        if inc_rep["ungrounded"]:
+            inc_lines += 1
+            inc_claims += len(inc_rep["ungrounded"])
+            for cat, tok, gid, _sp in inc_rep["ungrounded"]:
+                by_cat[cat] = by_cat.get(cat, 0) + 1
+        # 2. Challenger Gate (receipt_mode='gate')
+        answers = [line, rew]
+        calls = []
+        gate_txt = guarded(lambda _m, ms: (calls.append(1), answers[min(len(calls) - 1, 1)])[1],
+                           sp[cid]["rungs"][0]["model"], pmsgs + [{"role": "user", "content": ctx}], d,
+                           log=lambda *_: None, tag="%s/audit" % cid, community=cid, receipt_mode="gate")
+        if gate_txt:
+            kept_gate += 1
+        gate_rep = audit_grounding(gate_txt, known, d, cid) if gate_txt else {"ungrounded": []}
+        if gate_rep["ungrounded"]:
+            gate_lines += 1
+            gate_claims += len(gate_rep["ungrounded"])
+        # 3. Challenger U9 Receipt Fork (receipt_mode='receipt')
+        rec_txt = guarded(lambda _m, _ms: line, sp[cid]["rungs"][0]["model"],
+                          pmsgs + [{"role": "user", "content": ctx}], d,
+                          log=lambda *_: None, tag="%s/audit" % cid, community=cid, receipt_mode="receipt")
+        if rec_txt:
+            kept_rec += 1
+        rec_clean = strip_tags.sub("", rec_txt)
+        rec_rep = audit_grounding(rec_clean, known, d, cid) if rec_clean.strip() else {"ungrounded": []}
+        if rec_rep["ungrounded"]:
+            rec_lines += 1
+            rec_claims += len(rec_rep["ungrounded"])
+        if inc_rep["ungrounded"] or gate_rep["ungrounded"] or rec_rep["ungrounded"]:
+            details.append({"id": r.get("id", ""), "kind": r.get("kind", "real"), "community": cid,
+                            "incumbent_ungrounded": [(c, t) for c, t, _g, _s in inc_rep["ungrounded"]],
+                            "gate_ungrounded": [(c, t) for c, t, _g, _s in gate_rep["ungrounded"]],
+                            "receipt_output": rec_txt})
+    n = max(1, len(rows))
+    drop = 100.0 * (inc_claims - gate_claims) / inc_claims if inc_claims else 100.0
+    return {"lines": len(rows), "by_category": by_cat,
+            "incumbent": {"claims": inc_claims, "per_100": round(100.0 * inc_claims / n, 2), "bad_lines": inc_lines},
+            "challenger_gate": {"claims": gate_claims, "per_100": round(100.0 * gate_claims / n, 2),
+                                "bad_lines": gate_lines, "kept_lines": kept_gate, "reduction_pct": round(drop, 2)},
+            "challenger_receipt": {"claims": rec_claims, "per_100": round(100.0 * rec_claims / n, 2),
+                                   "bad_lines": rec_lines, "kept_lines": kept_rec},
+            "details": details}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -755,6 +1000,9 @@ def main(argv=None):
     b = sub.add_parser("batch")
     b.add_argument("out")
     b.add_argument("boxes", nargs="+")
+    au = sub.add_parser("audit")
+    au.add_argument("--corpus", default=os.path.join(ROWS, "voice-grounding-corpus.csv"))
+    au.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     d = load()
     if a.cmd == "check":
@@ -775,6 +1023,20 @@ def main(argv=None):
             w = csv.writer(fh)
             w.writerow(["entity", "attr", "value", "origin"])
             w.writerows(batch_rows(a.boxes))
+        return 0
+    if a.cmd == "audit":
+        with open(a.corpus, newline="", encoding="utf-8") as fh:
+            crows = list(csv.DictReader(fh))
+        rep = audit_corpus(d, crows)
+        if a.json:
+            print(json.dumps(rep, indent=2))
+        else:
+            print("Corpus: %d lines | Incumbent: %d ungrounded (%.2f/100) | Gate: %d (%.2f/100, -%.1f%%) | "
+                  "U9 Receipt: %d (%.2f/100)" % (rep["lines"], rep["incumbent"]["claims"], rep["incumbent"]["per_100"],
+                                                 rep["challenger_gate"]["claims"], rep["challenger_gate"]["per_100"],
+                                                 rep["challenger_gate"]["reduction_pct"],
+                                                 rep["challenger_receipt"]["claims"],
+                                                 rep["challenger_receipt"]["per_100"]))
         return 0
 
 

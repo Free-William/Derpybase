@@ -46,6 +46,7 @@ def load(root=ROWS):
     d = {n: read(n + ".csv", root) for n in ("roster", "workflow", "self", "companions", "palette", "custom-models")}
     d["voices"], d["duties"] = read("voices.csv", root), read("voice-duties.csv", root)
     d["rules"] = read("voice-rules.csv", root)
+    d["grounding"] = read("voice-grounding.csv", root)
     d["homes"], d["profiles"] = read("homes.csv", root), read("profiles.csv", root)
     d["interpreting"], d["grid"] = read("interpreting.csv", root), read("voice-grid.csv", root)
     d["tellapart"] = read("tell-apart.csv", root)

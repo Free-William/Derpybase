@@ -5,7 +5,7 @@ kind,pack
 title,Tongue (plain-English programs as rows)
 for,"Programs written as rows that read as plain English and run exactly; meaning set by context from higher-up scopes"
 needs,
-python,3.9+
+python,
 depends,
 core_contract,
 licence,Apache-2.0

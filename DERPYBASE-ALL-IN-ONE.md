@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-13T00:34Z from commit `4df4060` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-13T00:42Z from commit `8dca244` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 09a6f84c900151aeb364d57725fac42e84f915af03f7769d3ab88676c903c879  AGENTS.md
-3326691eb4723649dce138c0850b4ef4daa9bd6c9bd552071194c29c17e2ed91  README.md
+5a687d87f394490cf17ce096395aa80a0005cc529a0613c891f2e32d9c5a6bf4  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -335,7 +335,9 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Studio, the kernel, the BI round trip and the Tableau modules run today.** Studio works on invented data. With its latest export files, in two runs, Power BI Desktop 2.160 and Tableau 2026.2 and 2026.3 opened the small fixture and the Studio sample, and every value checked matched. The three Tableau modules ([our semantic layer on your database](modules/README.md)) opened in Tableau Desktop 2026.2 with every number matching to the cent.
 
-**Our process is our hardening.** On top, it's very fast iterative prototyping. Underneath, the foundation gets beaten on from practical angles that normal development processes miss: every model family tries to break or beat what the others built, checks prove themselves by catching deliberate breaks, and real use finds what tests don't. That's safe because everything is data. Facts, rules, decisions and logs are rows kept with their origin, the logs are append-only, and nearly any change can be rolled back. So review goes to the running product and to checks that execute, not to line-by-line reading of code that isn't the final product. Of 183 merged pull requests, none has needed a revert, and every month of rough play leaves the foundation stronger.
+**Our process is our hardening.** On top, it's very fast iterative prototyping. Underneath, the foundation gets beaten on from practical angles that normal development processes miss: every model family tries to break or beat what the others built, checks prove themselves by catching deliberate breaks, and real use finds what tests don't. That's safe because everything is data. Facts, rules, decisions and logs are rows kept with their origin, the logs are append-only, and nearly any change can be rolled back. So review goes to the running product and to checks that execute, not to line-by-line reading of code that isn't the final product. Every month of rough play leaves the foundation stronger.
+
+**Does the speed break things? No, and here are the receipts.** 183 merged pull requests, none reverted. 300 times the store was killed mid-write, and 0 times it came back damaged ([the kill test](kernel/README.md#what-changed-in-v033-d1-durability)). [Every safety net, counted from its rows](modules/history/README.md#our-process-is-our-hardening), and one miss worked through from the first report to an app-wide gate.
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 
@@ -371,6 +373,7 @@ We don't need any more data centers making models until we know what to make. It
 | Use your own AI with it | [Bring your own AI](docs/32-bring-your-own-ai.md): any chat, a coding agent, a model on your own computer, or a cloud model with your own key, right in Studio's ask box | 5 min |
 | Use the AI workflow on everyday work | [Use the AI workflow anywhere](docs/07-use-the-ai-workflow-anywhere.md): no DERPYBase needed, and where "process, not models" is truest | 5 min |
 | Test an AI data agent | [Pinwheel Bench](docs/15-pinwheel-bench.md) (proposed) | 15 min |
+| See how it got here | [The history](modules/history/README.md): a dated timeline of ideas, rules and discoveries, and each ask traced to its pull requests, the checks that ran and what slowed it down | 15 min |
 | See how the team works | [How we work](docs/03-how-we-work.md), the [decision trail](decision-trail/README.md), [who is Team DERPY](docs/08-who-is-team-derpy.md), the [field notes](field-notes/README.md) | 30 min |
 | Read the whole design | [The spec](spec/DERPYbase-spec-draft-0.1-merge-5.md); its Part 0.1, "Ways in", says which sections you need | 1 hour+ |
 

@@ -243,8 +243,15 @@ fn ensure_home(res: &Path, show: &dyn Fn(&str)) -> Option<((u16, String), PathBu
 // ------------------------------------------------------------------------------------------------ windows
 
 fn open_external(target: &str) {
+    // A link is handed to the system as one argument, never through a shell: `cmd /C start` reparsed it, so a URL
+    // holding `&` or `|` ran a second command (blind review run 1). Control characters, spaces and quotes have no place
+    // in a link we open, so such a link is dropped rather than escaped. (Folder paths may hold spaces; they go to
+    // explorer, open or xdg-open as one argument, also without a shell.)
+    if target.starts_with("https://") && target.chars().any(|ch| ch.is_control() || ch.is_whitespace() || ch == '"') {
+        return;
+    }
     #[cfg(windows)] let mut c = if target.starts_with("https://") {
-        let mut c = Command::new("cmd"); c.args(["/C", "start", "", target]); c
+        let mut c = Command::new("rundll32"); c.args(["url.dll,FileProtocolHandler", target]); c
     } else { let mut c = Command::new("explorer"); c.arg(target); c };
     #[cfg(target_os = "macos")] let mut c = { let mut c = Command::new("open"); c.arg(target); c };
     #[cfg(all(unix, not(target_os = "macos")))] let mut c = { let mut c = Command::new("xdg-open"); c.arg(target); c };

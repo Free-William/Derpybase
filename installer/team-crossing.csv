@@ -1,0 +1,12 @@
+rule,kind,pattern,scope,action,why
+R01,quarantine_ext,exe|com|dll|so|dylib|sys|drv|ocx|cpl|scr|pif|msi|msp|msix|appx|deb|rpm|dmg|pkg|appimage|command|jar|apk,any,quarantine,Native or packaged executables and shared libraries never cross or mirror into team/.
+R02,quarantine_ext,hta|vbs|vbe|jse|wsf|wsh|sct|lnk|url|reg|inf|chm|hlp|gadget|xbap|psm1|psd1|psc1|msh,any,quarantine,Host active scripts, shell shortcuts, registry imports and PowerShell modules/manifests are quarantined.
+R03,name_trail,[. ]$,any,quarantine,Windows Win32 strips trailing dots and spaces when opening a file, hiding its real extension.
+R04,name_char,[:\x00-\x1f\x7f],any,quarantine,NTFS alternate data stream colons and control characters have no place in team filenames.
+R05,reserved_stem,^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$),any,quarantine,Windows reserved device names cannot safely cross operating systems.
+R06,reserved_part,^(?:process/receipts|receipts)(?:/|$),out,quarantine,Receipts are written only by each box's own check, never injected from team-out/.
+R07,svg_active,<\s*script\b|<\s*foreignobject\b|<\s*(?:iframe|object|embed)\b|\bon[a-z0-9_]+\s*=|(?:href|xlink:href|src)\s*=\s*["']?\s*(?:javascript|vbscript|data\s*:\s*text/html)\s*:,svg,quarantine,SVG pictures in the team folder are static graphics only; active scripts and event handlers are quarantined.
+R08,binary_magic,^(?:4d5a|7f454c46|feedface|feedfacf|cefaedfe|cffaedfe|cafebabe),any,quarantine,PE/MZ, ELF, and Mach-O binary headers disguised under team extensions are quarantined.
+R09,nul_byte,00,text_like,quarantine,Text, table, patch, SVG and source-code files never carry raw NUL bytes (binary disguise).
+R10,ntfs_ads,^(?!::\$DATA$|:Zone\.Identifier:\$DATA$),any,quarantine,Hidden NTFS alternate data streams attached to team files are quarantined.
+R11,hardlink,2,out,quarantine,Hardlinked files in team-out/ (st_nlink > 1) are blocked so a sandbox cannot hardlink host files on the same volume.

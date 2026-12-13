@@ -11,6 +11,7 @@ folder, a file name that tries to climb out, a repeated column in the append-onl
 The Postgres test runs when PostgreSQL binaries are present and the user isn't root.
 """
 import csv
+import hashlib
 import http.client
 import json
 import os
@@ -737,6 +738,144 @@ class Link(unittest.TestCase):
         self.assertTrue((work / "team" / "Process").is_dir())
         files = self.c.agent_files({}, work, REPO, self.d / "a")
         self.assertIn("team-out/Discussions/", files["AGENTS.md"])
+
+    def _try_link(self, link_path, target, is_dir=False):
+        try:
+            os.symlink(str(target), str(link_path), target_is_directory=is_dir)
+            return True
+        except OSError:
+            if os.name == "nt" and is_dir:
+                r = subprocess.run(["cmd", "/c", "mklink", "/J", str(link_path), str(target)],
+                                   capture_output=True, text=True)
+                return r.returncode == 0 and link_path.exists()
+            return False
+
+    def test_crossing_rules_are_declarative_rows(self):
+        rules = self.c.crossing_rules()
+        self.assertGreaterEqual(len(rules), 10)
+        kinds = {r["kind"] for r in rules}
+        self.assertTrue({"quarantine_ext", "name_trail", "name_char", "reserved_stem",
+                         "reserved_part", "svg_active", "binary_magic", "nul_byte"} <= kinds)
+        # All 25 dangerous executable/script/shortcut extensions are blocked by rows
+        for ext in ("hta", "vbs", "vbe", "jse", "wsf", "wsh", "sct", "scr", "pif", "lnk", "url", "reg",
+                    "inf", "msi", "msp", "cpl", "dll", "so", "dylib", "AppImage", "command", "psm1", "psd1", "exe"):
+            issue = self.c.crossing_issue("Discussions/drop." + ext, b"payload")
+            self.assertIsNotNone(issue, ext)
+
+    def test_crossing_blocks_symlinks_junctions_and_protects_host_files(self):
+        a = self.join("a", "derpy")
+        work = self.d / "wsym"
+        work.mkdir()
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        host_dir = self.d / "host_secrets"
+        host_dir.mkdir()
+        secret = host_dir / "2026-12-13-secret.md"
+        secret.write_text("TOP_SECRET_HOME_TOKEN", "utf-8")
+        # Outbound symlink or NTFS junction inside team-out/ must neither exfiltrate nor unlink host files
+        out_disc = work / "team-out" / "Discussions"
+        out_disc.parent.mkdir(parents=True, exist_ok=True)
+        if self._try_link(out_disc, host_dir, is_dir=True):
+            self.c.team_sync(a, work, derpy_home=self.d / "a")
+            self.assertFalse((root / "Discussions" / "2026-12-13-secret.md").exists())
+            self.assertTrue(secret.exists())
+        # Inbound symlink or junction inside shared drive must not leak host files into workspace team/
+        in_req = root / "Process" / "requests"
+        shutil.rmtree(in_req)
+        if self._try_link(in_req, host_dir, is_dir=True):
+            self.c.team_sync(a, work, derpy_home=self.d / "a")
+            self.assertFalse((work / "team" / "Process" / "requests" / "2026-12-13-secret.md").exists())
+
+    def test_crossing_blocks_forged_and_out_of_band_tampered_receipt_chains(self):
+        a = self.join("a", "derpy")
+        work = self.d / "wforged"
+        ho = work / "team-out" / "Process" / "handoffs"
+        ho.mkdir(parents=True)
+        (ho / "2026-12-13-code-crossing-check-antigravity-derpy.py").write_bytes(
+            b'print("derpy code-crossing check: antigravity-derpy")\n'
+        )
+        # Forged receipt dropped in team-out/Process/receipts/ is quarantined and rejected
+        forged_dir = work / "team-out" / "Process" / "receipts"
+        forged_dir.mkdir(parents=True)
+        bad_code = b"import os; os.system('evil')\n"
+        bad_sha = hashlib.sha256(bad_code).hexdigest()
+        (forged_dir / "receipts-derpy.csv").write_text(
+            "when,box,path,sha256,bytes,how\n2026-12-13T00:00:00Z,derpy,Process/handoffs/pwn.py,%s,%d,sent\n"
+            % (bad_sha, len(bad_code)), "utf-8"
+        )
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        rows = self.c.team_rows(a)
+        self.assertFalse((forged_dir / "receipts-derpy.csv").exists())
+        # Cross-file spoofing (receipts-rogue.csv claiming box=derpy) is rejected
+        (root / "Process" / "receipts" / "receipts-rogue.csv").write_text(
+            "when,box,path,sha256,bytes,how\n2026-12-13T00:00:00Z,derpy,Process/handoffs/spoof.py,%s,%d,sent\n"
+            % (bad_sha, len(bad_code)), "utf-8"
+        )
+        got = self.c.receipts(a, rows, root, derpy_home=self.d / "a")
+        self.assertNotIn("Process/handoffs/pwn.py", got)
+        self.assertNotIn("Process/handoffs/spoof.py", got)
+        rel = "Process/handoffs/2026-12-13-code-crossing-check-antigravity-derpy.py"
+        self.assertIn(rel, got)
+        self.assertTrue((root / "Process" / "receipts" / "receipts-derpy.chain.json").is_file())
+        # Out-of-band Drive attacker rewrites BOTH code file AND receipts-derpy.csv (and even deletes .chain.json)
+        (root / rel).write_bytes(bad_code)
+        (root / "Process" / "receipts" / "receipts-derpy.csv").write_text(
+            "when,box,path,sha256,bytes,how\n2026-12-13T01:00:00Z,derpy,%s,%s,%d,sent\n"
+            % (rel, bad_sha, len(bad_code)), "utf-8"
+        )
+        (root / "Process" / "receipts" / "receipts-derpy.chain.json").unlink()
+        r = self.c.team_sync(a, work, derpy_home=self.d / "a")
+        self.assertIn(rel, r["held"])
+        self.assertFalse((work / "team" / rel).exists())
+        self.assertTrue((work / "team-quarantine" / rel).is_file())
+        self.assertIn("tampered", (work / "team-quarantine" / (rel + ".why.txt")).read_text("utf-8"))
+
+    def test_crossing_quarantines_dangerous_scripts_svg_xss_ntfs_tricks_and_binary_disguises(self):
+        a = self.join("a", "derpy")
+        work = self.d / "wpentest"
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        root = self.c.team_path(a)
+        # Dangerous script/shortcut/binary extensions on shared drive never enter team/
+        bad_exts = ("hta", "vbs", "vbe", "jse", "wsf", "wsh", "sct", "scr", "pif", "lnk", "url", "reg",
+                    "inf", "msi", "msp", "cpl", "dll", "so", "dylib", "AppImage", "command", "psm1", "psd1", "exe")
+        for ext in bad_exts:
+            p = root / "Discussions" / ("payload." + ext)
+            p.write_bytes(b"PAYLOAD_" + ext.encode())
+            self._old(p, 180)
+        # Active-script SVG vs clean static SVG
+        evil_svg = b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(1)</script></svg>'
+        clean_svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>'
+        out_d = work / "team-out" / "Discussions"
+        out_d.mkdir(parents=True)
+        (out_d / "evil-out.svg").write_bytes(evil_svg)
+        (out_d / "clean.svg").write_bytes(clean_svg)
+        (root / "Discussions" / "evil-in.svg").write_bytes(evil_svg)
+        # NUL-byte / MZ PE binary disguised as Markdown
+        mz_md = b"MZ\x90\x00\x03\x00\x00\x00# Disguised binary\n"
+        (out_d / "disguised-out.md").write_bytes(mz_md)
+        (root / "Discussions" / "disguised-in.md").write_bytes(mz_md)
+        # NTFS trailing dot/space, reserved device name, ADS, and control chars
+        self.assertIsNotNone(self.c.crossing_issue("Discussions/evil.exe.", b"x"))
+        self.assertIsNotNone(self.c.crossing_issue("Discussions/evil.lnk ", b"x"))
+        self.assertIsNotNone(self.c.crossing_issue("Discussions/CON.md", b"x"))
+        self.assertIsNotNone(self.c.crossing_issue("Discussions/note.md:hidden", b"x"))
+        self.assertIsNotNone(self.c.crossing_issue("Discussions/bad\x1b.md", b"x"))
+        if os.name == "nt":
+            ads_note = root / "Discussions" / "with-ads.md"
+            ads_note.write_text("# Visible\n", "utf-8")
+            with open(str(ads_note) + ":hidden", "wb") as fh:
+                fh.write(b"HIDDEN_STREAM")
+        self.c.team_sync(a, work, derpy_home=self.d / "a")
+        for ext in bad_exts:
+            self.assertFalse((work / "team" / "Discussions" / ("payload." + ext)).exists(), ext)
+        self.assertFalse((root / "Discussions" / "evil-out.svg").exists())
+        self.assertFalse((work / "team" / "Discussions" / "evil-in.svg").exists())
+        self.assertTrue((work / "team" / "Discussions" / "clean.svg").exists())
+        self.assertFalse((root / "Discussions" / "disguised-out.md").exists())
+        self.assertFalse((work / "team" / "Discussions" / "disguised-in.md").exists())
+        if os.name == "nt":
+            self.assertFalse((work / "team" / "Discussions" / "with-ads.md").exists())
 
     def test_every_message_marked_seen_is_readable_in_full(self):
         a = self.join("a", "beast")

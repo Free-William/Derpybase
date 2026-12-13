@@ -8,16 +8,18 @@ modules/switchboard/communities/rows (PR 79, PR 183, PR 194); the workspace, pan
 tree (futures.csv, seals.csv, outcomes.csv, reuses.csv) are here. The one thing code does that rows can't is fold:
 the route for each home on each computer (first routes.csv row whose condition holds) and the forecast scores.
 """
-import csv, hashlib, json, os, sys
+import csv, hashlib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ATLAS = os.path.join(HERE, 'rows', 'atlas')
 ROWS, COMM = os.path.join(HERE, 'rows'), os.path.join(HERE, '..', 'switchboard', 'communities', 'rows')
 rd = lambda d, n: list(csv.DictReader(open(os.path.join(d, n + '.csv'), newline='', encoding='utf-8')))
 
 
 def load():
     c = {n: rd(COMM, n) for n in ('homes', 'profiles', 'roster', 'companions', 'palette', 'voice-grid', 'archetypes', 'game-systems', 'self', 'workflow', 'voices')}
-    s = {n: rd(ROWS, n) for n in ('kit', 'lenses', 'routes', 'futures', 'seals', 'outcomes', 'reuses')}
+    s = {n: rd(ROWS, n) for n in ('kit', 'lenses', 'routes', 'futures', 'seals', 'outcomes', 'reuses', 'emblems')}
+    s['atlas'] = {n: rd(ATLAS, n) for n in ('groups', 'bridges', 'community_forecasts', 'community_trials', 'community_reuses', 'build_forecasts', 'build_trials', 'build_reuses')}
     return c, s
 
 
@@ -66,6 +68,41 @@ def score(s):
     return res
 
 
+ATLAS_WAS, ATLAS_NOW = 'modules/' + 'switchboard/communities/atlas/', 'atlas (branch fork/community-view/antigravity-derpy) '
+ISO = re.compile(r'^\d{4}-\d\d-\d\dT')
+
+
+def atlas_sealed(name):
+    """Antigravity's seals are whole-file digests (<file>.sha256, sha256sum format), kept verbatim from its blind build."""
+    want = open(os.path.join(ATLAS, name + '.sha256'), encoding='utf-8').read().split()[0]
+    return hashlib.sha256(open(os.path.join(ATLAS, name + '.csv'), 'rb').read()).hexdigest() == want
+
+
+def atlas_trees(s):
+    """Antigravity's forecast rows in this view's tree shape: each group is a question, each row a branch. A trial whose
+    outcome_code is 'happened' is the outcome for its group; 'missed' and 'unknown' leave the group unrevealed."""
+    A, out = s['atlas'], {'futures': [], 'outcomes': [], 'trials': [], 'reuses': []}
+    q = {g['group_id']: g for g in A['groups']}
+    for f in ('community', 'build'):
+        sealed = atlas_sealed(f + '_forecasts')
+        for g in [g for g in A['groups'] if g['file'] == f]:
+            rows = [r for r in A[f + '_forecasts'] if r['group_id'] == g['group_id']]
+            scope = '|'.join(sorted({h for r in rows for h in (r.get('home_scope') or '').split('|') if h}))
+            out['futures'].append({'id': 'ag:' + g['group_id'], 'parent': '', 'tree': 'atlas-' + f, 'subject': scope, 'author': rows[0]['author'] if rows else 'antigravity-derpy',
+                                   'method': rows[0]['method'] if rows else '', 'horizon': rows[0]['horizon'] if rows else '', 'guess': q[g['group_id']]['question'], 'p': '', 'sealed': sealed, 'at': max([r['created_at'] for r in rows if ISO.match(r.get('created_at') or '')] or [''])})
+            for r in rows:
+                out['futures'].append({'id': 'ag:' + r['forecast_id'], 'parent': 'ag:' + g['group_id'], 'tree': 'atlas-' + f, 'subject': scope, 'author': r['author'], 'method': r['method'],
+                                       'horizon': r['horizon'], 'guess': r['exact_guess'], 'p': r['probability'], 'kind': r['branch_kind'], 'disconfirm': r['disconfirming_observation']})
+        for t in A[f + '_trials']:
+            # Antigravity's evidence names the Atlas where it was built; the Atlas now lives on its fork branch, so say so
+            # (the rows keep the original words). Studio's page must not name the switchboard pack (core-line R1).
+            t = {k: (v.replace(ATLAS_WAS, ATLAS_NOW) if isinstance(v, str) else v) for k, v in t.items()}
+            out['trials'].append(dict(t, file=f))
+            if t['outcome_code'] == 'happened': out['outcomes'].append({'forecast': 'ag:' + t['group_id'], 'outcome': 'ag:' + t['forecast_id'], 'observed_at': t['recorded_at'], 'by': 'antigravity-derpy', 'evidence': t['evidence_link'], 'note': t['actual_observation']})
+        out['reuses'] += [dict(r, file=f) for r in A[f + '_reuses']]
+    return out
+
+
 def checks(c, s):
     errs, warns = [], []
     for seal in s['seals']:
@@ -97,6 +134,19 @@ def checks(c, s):
         if r['row'] == 'rule':
             for t in r['tools'].split('|'):
                 if t not in kt: errs.append(f"S7 rule {r['id']} brings tool {t}, which kit.csv doesn't define")
+    for name in ('community_forecasts', 'build_forecasts'):
+        for r in s['atlas'].get(name, []):
+            if r.get(None): warns.append(f"S9 {name}.csv row {r.get('forecast_id') or r.get('trial_id') or '?'} has {len(r[None])} more field(s) than its header (an unquoted comma); read as sealed, never edited")
+        if not atlas_sealed(name): errs.append(f"S9 Antigravity's sealed {name}.csv no longer matches its .sha256: a sealed forecast was edited")
+    at = atlas_trees(s); kids = {}
+    for f in at['futures']:
+        if f['parent']: kids.setdefault(f['parent'], []).append(float(f['p'] or 0))
+    for q, ps in kids.items():
+        if abs(sum(ps) - 1) > 0.011: errs.append(f"S9 the branches of {q} add to {sum(ps):.2f}, not 1")
+    for b in s['atlas']['bridges']:
+        if b['from_home'] not in homes or b['to_home'] not in homes: errs.append(f"S10 bridge {b['bridge_id']} names a home that isn't in homes.csv")
+    for h in homes:
+        if h not in {e['home'] for e in s['emblems']}: errs.append(f"S10 home {h} has no emblem in emblems.csv")
     for h in homes:
         if not any(m['community'] == h for m in c['roster']): warns.append(f"S8 {h} has no members on the roster: the village shows it empty, honestly")
     return errs, warns
@@ -110,6 +160,8 @@ def data(c, s):
         'archetypes': c['archetypes'], 'voices': [{k: v[k] for k in ('community', 'speaker', 'min_gb', 'model', 'sees')} for v in c['voices']],
         'self': [{k: x[k] for k in ('community', 'key', 'title', 'shared')} for x in c['self']],
         'routes': s['routes'], 'grid': route_grid(c, s), 'lenses': s['lenses'], 'kit': s['kit'],
+        'emblems': s['emblems'], 'bridges': s['atlas']['bridges'], 'atlas': atlas_trees(s),
+        'workflow': [{k: w[k] for k in ('community', 'step', 'stage', 'what', 'check', 'known_bad')} for w in c['workflow']],
         'futures': s['futures'], 'seals': [dict(x, ok=seal_ok(x)) for x in s['seals']], 'outcomes': s['outcomes'], 'scores': score(s), 'reuses': s['reuses'],
     }
 

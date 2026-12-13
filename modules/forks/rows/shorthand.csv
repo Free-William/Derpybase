@@ -1,0 +1,12 @@
+key,value,about
+stakes,reversible,Default stakes when --stakes is omitted in quick or harvest
+origin,live,Default origin when --origin is omitted in quick or harvest
+win_depth,built,Default exploration depth for the winning option when not specified after |
+alt_depth,tried,Default exploration depth for explored non-chosen options when not specified after |
+alt_verdict,data,Default verdict for non-chosen options (kept as data unless saved or dropped is named)
+require_why_not,yes,Refuse quick and harvest batches when any non-chosen option omits why_not
+why_not_prefix,"Why not: ",Prefix stored in option result so every report and wide CSV displays why_not explicitly
+auto_git,yes,Infer --where branch:<branch> --evidence commit:<sha> and --area from git when available
+trailer_ask,Fork:,Commit-message trailer opening a harvested decision question
+trailer_win,Fork-Win:,Commit-message trailer naming the chosen option and why (Label | Why [| depth])
+trailer_alt,Fork-Alt:,Commit-message trailer naming an alternative and why_not (Label | [verdict |] Why not [| revisit:when])

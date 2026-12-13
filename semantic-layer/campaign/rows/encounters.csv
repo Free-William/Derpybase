@@ -1,0 +1,9 @@
+id,session,title,place,outcome,rounds,hp_low
+e2,2,Rooftop chase,Saltmere docks,two bandits caught; spy escaped,5,13
+e3,3,Cellar rats,Under the Gull's Rest,won,3,14
+e4,4,Sea caves,Gullwing caves,"won, badly",4,6
+e5,5,Jetty ambush,Smugglers' cove,won; captain fled,6,0
+e6,6,The ledger,Smugglers' cove,a day lost,0,20
+e7,7,Reef at low tide,Hook Reef,won; spy escaped by boat,5,11
+e8,8,The lamp room,Saltmere lighthouse,"won, slowly",7,5
+e9,9,Marsh lights,Causeway marsh,won,6,9

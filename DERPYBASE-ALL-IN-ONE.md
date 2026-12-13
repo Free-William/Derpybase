@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-13T00:16Z from commit `b9e1754` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-13T00:17Z from commit `ab0def7` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -30,7 +30,7 @@
 
 ```
 b5ad868cd182c4b8ceb6fe3034d0982eaff5100aeb8f196ae912f6c0efdc5ac0  AGENTS.md
-5250069ca92b974ad5c9f0700d2978c556daa64fc0affd276211c522a4dedfb6  README.md
+f70135d0d20de0298afe44b191d73a9ece3b4c55cd0d4aa8e1bf2e72ff281d19  README.md
 ad79a4c85130b7a250956d6fcda798866ea586573e457c18b6af042bef478315  docs/24-studio-in-depth.md
 146b399744af57f493806a74b3504426e5cca58291f389cc16522b61e557eb47  DERPYBASE-IN-BRIEF.md
 4c00a27308925ab17208415143d8469681766bcb9b6d5cd74d90bf6e7194e690  STATUS.md
@@ -337,7 +337,7 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 
 **Every claim climbs only as far as its evidence.** [STATUS.md](STATUS.md) has the evidence for every piece, and the [evidence ladder](project/README.md) draws it from rows: proposed, built, run by its owner, checked independently, opened in the target tool. In the healthcare flagship, the first stage's decisions and input files (Stage A) are frozen, and all three submissions (the answer key, the primary build and the steward's store) are hash-committed and mapped.
 
-**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. [What went wrong](testing/usability/what-went-wrong.md) says why the checks missed them and what changed. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
+**What went wrong stays in view.** After 1,502 passing browser checks, Will found five basic gaps in Studio's Build tab in his first minute. The fix didn't stop at the five. [What went wrong](testing/usability/what-went-wrong.md) traces seven reasons the checks missed them, and turns his rule (never less than the competition, never nested deeper) into a 42-row gate that CI won't let slip. That's the habit now: when anything lands, the other model families try to beat it or poke holes in it, and the original author folds the best of every version back in, with credit. The disagreement is on purpose. It's where much of the quality comes from. [Proof](pages/proof.md) gathers the rest, and [Why](pages/why.md) gives the reasoning behind each big call.
 
 ## Who's behind it
 

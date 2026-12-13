@@ -69,7 +69,7 @@ function show(b){
     const mr = m.getBoundingClientRect();
     [...g.children].forEach((c, i) => { const da = (i - (k - 1) / 2) * .44, r2 = R * 1.8;
       // kept on the screen: a satellite that would leave it slides back in along its own line
-      const x = Math.max(16 - mr.left, Math.min(innerWidth - 16 - mr.left, Math.cos(a + da) * r2)), y = Math.max(18 - mr.top, Math.min(innerHeight - 18 - mr.top, Math.sin(a + da) * r2));
+      const x = Math.max(16 - mr.left, Math.min(innerWidth - 16 - mr.left, mr.width / 2 + Math.cos(a + da) * r2)), y = Math.max(18 - mr.top, Math.min(innerHeight - 18 - mr.top, mr.height / 2 + Math.sin(a + da) * r2));   // from the wheel's centre
       c.style.setProperty('--fm-x', Math.round(x) + 'px'); c.style.setProperty('--fm-y', Math.round(y) + 'px'); c.dataset.fmSide = Math.cos(a + da) > .3 ? 'right' : Math.cos(a + da) < -.3 ? 'left' : 'mid'; });
     m.appendChild(g);
     // measured without transforms (offsetWidth), so the bloom animation cannot fool it

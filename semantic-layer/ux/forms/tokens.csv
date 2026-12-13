@@ -109,3 +109,58 @@ rig,storybook,cards,3
 rig,bonkers,cards,4
 rig,pasta,rw,190px
 rig,pasta,dh,34px
+menu,pie,ring,8
+menu,pie,outer,172
+menu,pie,inner,50
+menu,pie,gap,2.5
+menu,pie,under,8
+menu,pie,dead,30
+menu,pie,arm,10
+menu,pie,hold,220
+menu,arc,ring,8
+menu,arc,radius,320
+menu,arc,spread,96
+menu,arc,lift,84
+menu,arc,card-w,92
+menu,arc,card-h,104
+menu,arc,under,8
+menu,arc,dead,24
+menu,arc,arm,8
+menu,arc,hold,220
+hover,note,delay,260
+hover,hud,delay,140
+hover,spot,delay,420
+hover,bench,delay,180
+hover,bounce,delay,120
+hover,tip,delay,280
+lift,deep,shadow,"0 1px 0 rgba(0,0,0,.35), 0 10px 24px rgba(8,8,20,.45), 0 30px 70px rgba(8,8,20,.5)"
+lift,deep,border,"2px solid rgba(10,10,25,.78)"
+lift,deep,scrim,"rgba(10,10,30,.24)"
+lift,deep,chip,"0 1px 0 rgba(0,0,0,.4), 0 8px 18px rgba(8,8,20,.45)"
+lift,deep,glow,"rgba(10,10,25,.85)"
+lift,ink,shadow,"7px 8px 0 rgba(24,16,6,.9), 0 18px 40px rgba(24,16,6,.35)"
+lift,ink,border,2.5px solid #1d150b
+lift,ink,scrim,"rgba(48,32,10,.2)"
+lift,ink,chip,"4px 5px 0 rgba(24,16,6,.9)"
+lift,ink,glow,#1d150b
+lift,neon,shadow,"0 0 0 1px #000, 0 0 22px color-mix(in srgb, var(--accent, #4b3fd1) 75%, transparent), 0 26px 64px rgba(0,0,0,.85)"
+lift,neon,border,2px solid var(--accent)
+lift,neon,scrim,"rgba(0,0,0,.55)"
+lift,neon,chip,"0 0 0 1px #000, 0 0 12px color-mix(in srgb, var(--accent, #4b3fd1) 70%, transparent)"
+lift,neon,glow,var(--accent)
+lift,plate,shadow,"0 7px 0 #6e2612, 0 24px 54px rgba(60,20,8,.6)"
+lift,plate,border,3px solid #6e2612
+lift,plate,scrim,"rgba(60,25,10,.28)"
+lift,plate,chip,"0 4px 0 #6e2612, 0 10px 20px rgba(60,20,8,.45)"
+lift,plate,glow,#6e2612
+lift,blueprint,shadow,"0 0 0 3px #000, 9px 11px 0 rgba(0,0,0,.88), 0 30px 64px rgba(0,0,0,.65)"
+lift,blueprint,border,2px solid #ffb000
+lift,blueprint,scrim,"rgba(0,0,0,.48)"
+lift,blueprint,chip,"0 0 0 2px #000, 5px 6px 0 rgba(0,0,0,.88)"
+lift,blueprint,glow,#ffb000
+lift,rainbow,shadow,"0 0 0 4px #fff, 0 0 0 8px #ff3d7f, 0 0 0 12px #ffd23f, 0 0 0 16px #2fd3ff, 0 34px 80px rgba(0,0,0,.7)"
+lift,rainbow,border,3px solid #111
+lift,rainbow,scrim,"rgba(40,0,50,.32)"
+lift,rainbow,chip,"0 0 0 3px #fff, 0 0 0 6px #ff3d7f, 0 12px 24px rgba(0,0,0,.55)"
+lift,rainbow,glow,#ff3d7f
+found,rename,glyph,✎

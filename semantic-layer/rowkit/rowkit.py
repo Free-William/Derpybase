@@ -100,3 +100,40 @@ class Rows:
 
     def tuples(self, name):
         return [tuple(r.values()) for r in self.table(name)]
+
+
+# ------------------------------------------------------------------------------------------------ type maps
+# Every translation between one system's types and another's (SQL databases, CSVW, OSI, Power BI, Tableau, the
+# store's dictionary) is a row in typemaps.csv, and each map's systems, fallback and users are a row in
+# typemap_index.csv. An empty from_type is the key for "no type given" as an empty string; a missing type (None)
+# gets the map's fallback.
+class TypeMap(dict):
+    """A dict from one system's type to another's, plus the map's fallback for a type it doesn't list."""
+    fallback = None
+
+
+def _read(name):
+    with open(os.path.join(HERE, name), encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+_MAPS = None
+
+
+def type_map(name):
+    global _MAPS
+    if _MAPS is None:
+        idx = {r["map"]: r for r in _read("typemap_index.csv")}
+        _MAPS = {}
+        for r in _read("typemaps.csv"):
+            if r["map"] not in idx:
+                raise ValueError("typemaps.csv: map %r has no row in typemap_index.csv" % r["map"])
+            m = _MAPS.setdefault(r["map"], TypeMap())
+            m[r["from_type"]] = r["to_type"]
+        for name_, r in idx.items():
+            _MAPS.setdefault(name_, TypeMap()).fallback = r["fallback"] or None
+    if name not in _MAPS:
+        raise KeyError("no type map %r in typemap_index.csv" % name)
+    m = TypeMap(_MAPS[name])
+    m.fallback = _MAPS[name].fallback
+    return m

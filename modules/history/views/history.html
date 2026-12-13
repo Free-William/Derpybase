@@ -827,7 +827,7 @@ function blip(f=520){if(window.FEEL)FEEL.play(CUE[f]||'tick')}
 $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark';blip()};
 
 const S=D.summary;
-$('#lede').textContent=`Everything here is data, so nearly any change can be rolled back; that is why the speed below is safe. ${D.ideas.length} recorded ideas from 18 October to 12 December 2026, and ${S.asks} asks traced from the moment they arrived to the pull requests that answered them.`;
+$('#lede').textContent=`${D.ideas.length} recorded ideas from 18 October to 12 December 2026, and ${S.asks} asks traced from the moment they arrived to the pull requests that answered them.`;
 const fmtH=h=>h==null||h===''?'–':h<1?Math.round(h*60)+' min':h<48?(+h).toFixed(1)+' h':(h/24).toFixed(1)+' days';
 $('#safe-rows').innerHTML=(D.recover||[]).map(v=>`<tr><td><b>${esc(v.net)}</b></td><td>${esc(v.undoes)}</td><td style="text-align:right;font-variant-numeric:tabular-nums">${v.n===''?'':esc(v.n)}</td><td>${esc(v.evidence)}</td></tr>`).join('');
 $('#tiles').innerHTML=[

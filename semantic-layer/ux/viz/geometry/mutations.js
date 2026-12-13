@@ -5,6 +5,7 @@
 // test_geometry.js must fail on it. Run: node mutations.js (exits non-zero if any survive or no longer applies).
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), {spawnSync} = require('child_process');
+const {tally} = require(path.join(__dirname, '..', '..', 'mut_verdict.js'));
 const JS = path.join(__dirname, 'rowmarks.js'), SRC = fs.readFileSync(JS, 'utf8');
 const M = [
   // code
@@ -31,21 +32,20 @@ const ROWM = [
   ['heat_red ramp drifts', 'ramps.csv', 'heat_red,#fff5f0,#a50f15,ramp_55', 'heat_red,#fff5f0,#a50f15,ramp_65'],
   ['partial shown as plain', 'states.csv', 'partial,badge,', 'partial,draw,'],
 ];
-let bad = 0;
+let bad = 0; const T = tally();
 const run = (env) => spawnSync(process.execPath, [path.join(__dirname, 'test_geometry.js')], {env: Object.assign({}, process.env, env), encoding: 'utf8'});
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'geo-mut-'));
 M.forEach(([name, a, b]) => {
   if (!SRC.includes(a)) { console.log('STALE', name); bad++; return; }
   const f = path.join(__dirname, `.mut-${process.pid}.js`); fs.writeFileSync(f, SRC.replace(a, b));
   const r = run({ROWMARKS_JS: f}); fs.rmSync(f);
-  if (r.status === 0) { console.log('SURVIVED', name); bad++; } else console.log('caught  ', name);
+  console.log(T.add(name, r).padEnd(9), name);
 });
 ROWM.forEach(([name, file, a, b]) => {
   const p = path.join(ROWS_DIR, file), orig = fs.readFileSync(p, 'utf8');
   if (!orig.includes(a)) { console.log('STALE', name); bad++; return; }
-  try { fs.writeFileSync(p, orig.replace(a, b)); const r = run({}); if (r.status === 0) { console.log('SURVIVED', name); bad++; } else console.log('caught  ', name); }
+  try { fs.writeFileSync(p, orig.replace(a, b)); console.log(T.add(name, run({})).padEnd(9), name); }
   finally { fs.writeFileSync(p, orig); }
 });
-fs.rmSync(tmp, {recursive: true, force: true});
-console.log(`${M.length + ROWM.length} mutations, ${bad} survived or stale`);
-process.exit(bad ? 1 : 0);
+const total = M.length + ROWM.length;
+console.log(T.line('mutations', total) + (bad ? `; ${bad} stale` : ''));
+process.exit(bad || !T.ok(total) ? 1 : 0);

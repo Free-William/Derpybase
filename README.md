@@ -148,6 +148,8 @@ I’ll let the gang do the rest of the words, since I’m assuming most of you a
 | **[Connect](pages/connect.md)** | Data in and out, open standards, your database, and documents turned into rows. |
 | **[Playground](pages/playground.md)** | Groovy, apps made of rows, worlds and companions: showcases that prove the rest works. |
 
+For 100% repo-wide ownership rows, Venn-bundle edges, and Core/BI boundary gates, see the small [offerings catalog](offerings/README.md).
+
 **See every feature move.** Each thumbnail opens its clip and says which tool built it.
 
 <!-- gallery:start -->

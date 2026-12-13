@@ -63,3 +63,4 @@ cast/,cast,content,,
 .github/,ci,workshop,,
 pages/,pages,content,,"The short pages behind the README top menu, and their rows (pages/build.py draws the menu, parts tables and module map)"
 site/,site,content,,The launch site for GitHub Pages (draft PR 58)
+offerings/,offerings,pack,,"Core + offerings catalog rows, validator, and small offering READMEs"

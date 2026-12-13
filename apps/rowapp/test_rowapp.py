@@ -321,6 +321,39 @@ def blind_review():
           "run 2.13: the page posts saved rows to its host's origin, not to '*'")
 
 
+def hostile_hunt():
+    """Hostile hunt (P37, 2026-12-13): GEMINI-HH-08 and BEAST-DEC13-01, each reproduced by a second model family."""
+    k = rowapp.k
+    def store():
+        c = k.connect()
+        k.stage(c, "d", [dict(source_row="t1", entity="term:name", attr="meaning", value="a name", source="s", origin="supplied"),
+                         dict(source_row="t2", entity="term:name", attr="type", value="text", source="s", origin="supplied")])
+        k.admit(c, "d", "2026-01-01T00:00Z")
+        k.stage(c, "b1", [dict(source_row="1", entity="acct:1", attr="name", value="Oak", source="crm", origin="observed")])
+        k.admit(c, "b1", "2026-01-02T00:00Z")
+        k.stage(c, "b2", [dict(source_row="1", entity="acct:1", attr="name", value="Pine", source="ai", origin="inferred")])
+        k.admit(c, "b2", "2026-01-03T00:00Z")
+        return c
+    name = lambda c, **kw: rowapp.state(c, approved=True, **kw)[0].get("acct:1", {}).get("name")
+    c = store()
+    check(name(c) == "Oak" and name(c, at="2026-01-03T00:00Z") == "Oak",
+          "GEMINI-HH-08: approved=True holds at a past time too: Oak while Pine waits, now and on day 3")
+    k.reject(c, "acct:1", "owner", "D-R", "2026-01-04T00:00Z")
+    check(name(c) == "Oak" and [r[2] for r in k.values(c, True)] == ["Oak"],
+          "BEAST-DEC13-01: rejecting Pine keeps Oak in the approved Rowapp view, as in the kernel")
+    check(name(c, at="2026-01-03T00:00Z") == "Oak" and name(c, at="2026-01-02T00:00:30Z") == "Oak",
+          "BEAST-DEC13-01: day 3 still reads Oak after the rejection (and a seconds time reads its minute)")
+    c = store()
+    k.approve(c, "acct:1", "owner", "D-A", "2026-01-04T00:00Z")
+    check(name(c) == "Pine" and name(c, at="2026-01-03T00:00Z") == "Oak",
+          "BEAST-DEC13-01, control: approving Pine shows Pine now and Oak on day 3")
+    check(rowapp.state(c, at="2026-01-03T00:00Z")[0]["acct:1"]["name"] == "Pine",
+          "control: without approved=True, day 3 shows the waiting proposal")
+
+
+hostile_hunt()
+
+
 blind_review()
 
 

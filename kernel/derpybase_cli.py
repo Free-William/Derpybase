@@ -81,8 +81,11 @@ def run(argv):
             db.approve(conn, a.entity, a.by, a.decision, a.at, a.attr)
             print("approved %s%s under %s" % (a.entity, "." + a.attr if a.attr else "", a.decision))
         elif a.cmd == "show":
-            if a.at:
-                _table(db.believed(conn, a.at, a.valid_on),
+            if a.valid_on and not a.at:   # hostile hunt OPENAI-HH-01: a lone --valid-on was ignored and showed expired rows
+                print("REFUSED --valid-on needs --at (the recorded time to read at)", file=sys.stderr)
+                return 2
+            if a.at:   # --approved holds at a recorded time too (hostile hunt GEMINI-HH-01)
+                _table(db.believed(conn, a.at, a.valid_on, require_approved=a.approved),
                        ("entity", "attr", "value", "approval", "origin", "valid_from", "valid_to", "learned_at"))
             else:
                 _table(db.values(conn, require_approved=a.approved), ("entity", "attr", "value", "approval", "origin"))

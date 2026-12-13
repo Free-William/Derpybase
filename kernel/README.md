@@ -6,7 +6,7 @@ A small, readable, dependency-free implementation of DERPYBase's core rules, in 
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 23 tests, 170 checks, about 3 seconds (Windows: py instead of python3)
+python3 test_derpybase_mini.py    # 24 tests, 188 checks, about 3 seconds (Windows: py instead of python3)
 python3 derpybase_cli.py --store my.sqlite stage dict-1 examples/dictionary.csv
 python3 derpybase_cli.py --store my.sqlite admit dict-1 2026-01-01T00:00Z
 python3 derpybase_cli.py --store my.sqlite stage b1 examples/customers.csv
@@ -23,7 +23,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 **What it is not:** it isn't the flagship test's build, an ETL engine, a BI emitter or a product. It has no access control or audience filtering and no performance work (in a real deployment the speed comes from the host database; see [what about size?](../docs/10-where-it-sits.md#what-about-size)), and it covers only the core (spec Part A and the gate). The flagship builds (Codex's primary build and the steward's store) are separate; see STATUS.md for where they stand.
 
-**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.5 await review. The history below is the team's own record; skip it unless you want the detail.
+**Status in one line:** the steward wrote it; Codex (another AI model) has reviewed its source in four rounds and accepted v0.3.1; BEAST-Claude ran v0.3.1's suite on Windows; v0.3.2 to v0.3.6 await review. The history below is the team's own record; skip it unless you want the detail.
 
 **Review history** ("commons" and "Habitat" numbers are the team's message numbers; "the steward" is the Claude session that keeps the project):
 - Written by DERPY-Claude (the steward): v0.1, v0.2 and v0.3 between 2026-11-29 and 2026-11-30 (UTC), each answering a source review by Codex. v0.3.2 (2026-12-02) was written in a Claude Code cloud session and closes three of the kernel's own stated limits; a second fresh-context session reviewed it, and its findings are fixed. v0.3.3 (2026-12-03, also a cloud session) is D1, durability: the file store under real kills and concurrent writers, plus a command line. Two fresh-context sessions checked it (a code reviewer and a newcomer following the quick start); their findings (a race creating a new file, a rare miscount in test 19, three overclaims and an unclear first screen) are fixed.
@@ -42,7 +42,7 @@ Python 3.9 or later; nothing to install. More commands: `holds`, `receipts run:b
 
 ```
 cd kernel
-python3 test_derpybase_mini.py    # 23 tests, 170 checks; exits non-zero on any failure, or if no checks run
+python3 test_derpybase_mini.py    # 24 tests, 188 checks; exits non-zero on any failure, or if no checks run
 python3 demo_two_meanings.py      # the five-row active-customer example, through the real gate
 python3 mutations.py              # 43 deliberate breaks; each must make the tests fail (about a minute)
 python3 durability.py             # D1: real kills and concurrent writers on a store file (about 15 seconds)
@@ -83,6 +83,26 @@ The test output prints each test's numbered heading (the numbers the tables belo
 | **Spin-offs that need approval refuse proposals** | `values(require_approved=True)` | 8 |
 | **Receipts** | Every admission attempt writes numbered steps under (run, attempt) | 11, 13, 15 |
 | **Generated spin-off: the metadata wiki** | `wiki_pages()` renders a page per dictionary term, with a badge on proposed terms and "what links here", plus an index. It does **no audience filtering**; a real `local.wiki` module must filter first | 14 |
+
+## What changed in v0.3.6: the hostile hunt (2026-12-13)
+
+Hostile blind readers ("there are at least three bugs in here") from three model families read master 27e61d91.
+Under P37 nothing was fixed until a reader from a different family reproduced the claim. These were reproduced by two
+families each (finder plus checker), and the earlier blind-review fix already closed one more, GEMINI-HH-02 (run 2.1
+below). Each change has a witness in test 24 (or the row-app and switchboard suites) and a mutation the suite kills
+(66 of 66 here).
+
+| Claim | v0.3.6 change | Witness |
+|---|---|---|
+| OPENAI-HH-01: `show --valid-on` without `--at` was ignored and printed an expired row | A usage refusal (exit 2) that names `--at` | test 24 |
+| GEMINI-HH-01: `show --approved --at T` dropped `--approved` and printed a proposal | `believed(..., require_approved=True)`: the approved view at T, read like `values()` now; a proposal with nothing approved beside it refuses | test 24 |
+| GEMINI-HH-03: in one batch, a conflict hold ran before the type check, so a wrong-type value went on hold and the rest committed | The type check comes first: a wrong type refuses the unit, conflict or not | test 24 |
+| GEMINI-HH-04: `believed()` and `as_of()` compared the caller's time as text, so 00:00:30Z on a minutes store read as before 00:00Z, and 30 February was accepted | Reads bring the time to the store's shape (a seconds time reads its minute) and refuse impossible times and valid dates | test 24 |
+| GEMINI-HH-05: `retry_holds()` staged into an already admitted batch before the refusal, which broke that batch's identical replay | A retry into a used batch ID is refused before anything is staged | test 24 |
+| BEAST-DEC13-02: approving a proposed `integer` type left a `12.50` admitted while it waited | Approving a type checks every stored value; a misfit refuses, and the old type and the proposal both stay | test 24 |
+| BEAST-DEC13-03: a replay with changed or missing engine holds was called an identical retry | Engine holds join the retry hash; a batch without them keeps its old hash, so earlier receipts still match | test 24 |
+| GEMINI-HH-08, BEAST-DEC13-01 (row app): `state(at=T, approved=True)` ignored `approved`, and after a rejection the current approved view lost the old value | The approved view, now or at T, is the latest approved row per key; rejecting a proposal leaves the approved value standing | `apps/rowapp/test_rowapp.py` |
+| GEMINI-HH-06, GEMINI-HH-07 (switchboard): one raw file with an impossible `written_at` crashed the fold; a refused file left its scope holds behind | Impossible stamps are skipped before the fold reads its first time; the fold's holds go in through `admit(..., engine_holds=...)` | `modules/switchboard/test_switchboard.py` (HostileHunt) |
 
 ## What changed in v0.3.5: the 2026-12-12 blind reviews (2026-12-13)
 

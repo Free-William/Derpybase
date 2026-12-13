@@ -36,11 +36,20 @@ SCHEMA_POLICY = {"name": "rights-dictionary-v1", "auto_approve": ("supplied",)}
 EVER = "9999-12-31T23:59Z"
 RESTRICT = {"show": 0, "mask": 1, "aggregate_only": 2, "hide": 3}
 PREFIX = {"user:": "user", "agent:": "agent", "service:": "service", "grp:": "group"}
+PRED_OPS = ("eq", "ne", "in", "gt", "ge", "lt", "le", "startswith", "contains")
 
 
 def read_csv(name):
     with open(os.path.join(ROWS, name), newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+CLS_OPS = {(r["treatment"], r["operation"]): r for r in read_csv("cls-ops.csv")}
+RECEIPT_RULES = {r["section"]: r for r in read_csv("receipt-rules.csv")}
+
+
+def cls_policy(treatment, operation):
+    return CLS_OPS.get((treatment, operation), {"decision": "refuse", "reason": "operation not permitted by cls-ops.csv"})
 
 
 def _stage_admit(conn, batch, rows, at, source, policy):
@@ -118,10 +127,16 @@ class Rights:
         self.cols = {e: d for e, d in ents.items() if e.startswith("col:")}
         self.grants = {e: d for e, d in ents.items() if e.startswith("grant:")}
         self.ent_rows = {e: d for e, d in ents.items() if e.startswith("ent:")}
+        self.derived = {}
+        for e, d in sorted(ents.items()):
+            if e.startswith("derived:") and self._counts(d, "deny"):
+                srcs = [s.strip() for s in (d.get("sources") or "").split(",") if s.strip()]
+                if d.get("applies_to") and d.get("attr") and srcs:
+                    self.derived.setdefault((d["applies_to"], d["attr"]), []).extend(srcs)
         self.data = {}
         for e, d in ents.items():
             if ":" in e and e.split(":")[0] not in ("edge", "rule", "col", "grant", "ent", "setting", "term", "user", "grp",
-                                                     "agent", "service"):
+                                                     "agent", "service", "derived"):
                 self.data.setdefault(e.split(":")[0], {})[e] = d
 
     # ------------------------------------------------------------- what counts
@@ -190,7 +205,8 @@ class Rights:
         if op == "entitled":
             return val is not None and val in self.entitled(p, arg)
         if op == "self":
-            return val is not None and val in (p, (self.ents.get(p) or {}).get("login"))
+            login = (self.ents.get(p) or {}).get("login")
+            return val not in (None, "") and (val == p or (bool(login) and val == login))
         if op == "under":
             return val is not None and val in self.under(p)
         if op == "held":
@@ -198,7 +214,7 @@ class Rights:
         return False
 
     def row_decision(self, p, kind, ent, row):
-        allows, denies = [], []
+        allows, denies, dim_allows = [], [], {}
         for rid, r in sorted(self.rules.items()):
             if r.get("applies_to") != kind:
                 continue
@@ -210,10 +226,19 @@ class Rights:
             if r.get("op") == "held" and self.setting("untranslated_rule") == "deny_all":
                 denies.append(rid)   # a rule we couldn't translate closes the table for its principals
                 continue
+            dim = r.get("dimension") or ""
+            if eff == "allow":
+                dim_allows.setdefault(dim, False)
             if self._match(r, row, p):
                 (allows if eff == "allow" else denies).append(rid)
+                if eff == "allow":
+                    dim_allows[dim] = True
+            elif eff == "deny" and self.setting("null_deny_attr") == "deny" and r.get("attr") not in (None, "", "*") and row.get(r.get("attr")) in (None, ""):
+                denies.append(rid)
         ok = bool(allows) and not (denies and self.setting("deny_wins") != "no")
-        if not allows and self.setting("default_effect") == "allow" and not denies:
+        if ok and dim_allows:
+            ok = all(dim_allows.values())
+        if not allows and not dim_allows and self.setting("default_effect") == "allow" and not denies:
             ok = True
         return {"visible": ok, "allowed_by": allows, "denied_by": denies}
 
@@ -221,16 +246,40 @@ class Rights:
         return {e: self.row_decision(p, kind, e, row) for e, row in sorted(self.data.get(kind, {}).items())}
 
     # ------------------------------------------------------------- columns
-    def column(self, p, kind, attr):
-        """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins)."""
+    def schema_attrs(self, kind):
+        pre = "term:" + kind + "."
+        out = {e[5:] for e in self.ents if e.startswith(pre)}
+        out |= {a for (k_name, a) in self.derived if k_name == kind}
+        out |= {c.get("attr") for c in self.cols.values() if c.get("applies_to") == kind and c.get("attr") not in (None, "*")}
+        return sorted(out)
+
+    def column(self, p, kind, attr, _seen=None):
+        """User rules beat group rules beat everyone; within a level the most restrictive wins (deny wins). Derived
+        attributes transitively inherit at least the strictest treatment among their declared source attributes."""
+        own = None
         for lv in self.levels(p, "deny"):
             hits = [(rid, c) for rid, c in sorted(self.cols.items())
                     if c.get("applies_to") == kind and c.get("attr") in (attr, "*") and c.get("principal") in lv
                     and self._counts(c, "allow" if c.get("treatment") == "show" else "deny")]
             if hits:
                 rid, c = max(hits, key=lambda h: RESTRICT[h[1]["treatment"]])
-                return {"treatment": c["treatment"], "by": rid}
-        return {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
+                own = {"treatment": c["treatment"], "by": rid}
+                break
+        if own is None:
+            own = {"treatment": self.setting("column_default") or "hide", "by": "setting:column_default"}
+        srcs = self.derived.get((kind, attr), ())
+        if srcs:
+            seen = (_seen or set()) | {attr}
+            cands = [own] if own["by"] != "setting:column_default" else []
+            for s in srcs:
+                if s in seen:
+                    cands.append({"treatment": "hide", "by": "cycle:" + s})
+                else:
+                    st = self.column(p, kind, s, _seen=seen)
+                    cands.append({"treatment": st["treatment"], "by": "derived:%s<-%s" % (attr, st["by"])})
+            if cands:
+                return max(cands, key=lambda t: RESTRICT[t["treatment"]])
+        return own
 
     # ------------------------------------------------------------- capabilities
     def can(self, p, capability, obj):
@@ -268,17 +317,91 @@ class Rights:
 
 
 # ----------------------------------------------------------------- reads
-def _mask(v):
-    return None if v is None else "•••" + str(v)[-2:]
+def _mask(v, min_hidden=4, full=False):
+    if v is None:
+        return None
+    s = str(v)
+    return "••••" if (full or len(s) - 2 < min_hidden) else "•••" + s[-2:]
+
+
+def _as_num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _eval_pred(val, op, arg):
+    if val is None:
+        return False
+    if op == "in":
+        items = arg if isinstance(arg, (list, tuple, set)) else [x.strip() for x in str(arg).split(",")]
+        return val in items or str(val) in {str(x) for x in items}
+    if op == "startswith":
+        return str(val).startswith(str(arg))
+    if op == "contains":
+        return str(arg) in str(val)
+    nv, na = _as_num(val), _as_num(arg)
+    a, b = (nv, na) if (nv is not None and na is not None) else (str(val), str(arg))
+    if op == "eq":
+        return a == b
+    if op == "ne":
+        return a != b
+    if op == "gt":
+        return a > b
+    if op == "ge":
+        return a >= b
+    if op == "lt":
+        return a < b
+    if op == "le":
+        return a <= b
+    return False
+
+
+def _sort_key(val):
+    if val is None:
+        return (2, 0.0, "")
+    nv = _as_num(val)
+    return (0, nv, "") if nv is not None else (1, 0.0, str(val))
+
+
+def _redaction_receipt(snap, who, kind, k_info=None):
+    """Zero-leak redaction receipt (rows/receipt-rules.csv): computed strictly from policy rows, principal entitlements,
+    and dictionary schema terms — never touching snap.data — so hidden row counts and sub-k values leak 0 bits."""
+    policies = []
+    for rid, r in sorted(snap.rules.items()):
+        eff = r.get("effect")
+        if r.get("applies_to") != kind or not snap._counts(r, eff):
+            continue
+        holders = [w for w in who if snap.applies(r.get("principal"), w, eff)
+                   and not (eff == "deny" and r.get("unless") and snap.applies(r["unless"], w, "allow"))]
+        if not holders:
+            continue
+        op = r.get("op")
+        scope = sorted({v for w in holders for v in snap.entitled(w, r.get("arg"))}) if op == "entitled" else (r.get("arg") or op)
+        policies.append({"rule": rid, "effect": eff, "dimension": r.get("dimension") or "default", "grain": kind,
+                         "attr": r.get("attr"), "op": op, "scope": scope, "why": r.get("why") or op})
+    col_red = {}
+    for a in snap.schema_attrs(kind):
+        t = max((snap.column(w, kind, a) for w in who), key=lambda x: RESTRICT[x["treatment"]])
+        if t["treatment"] != "show":
+            col_red[a] = {"treatment": t["treatment"], "by": t["by"]}
+    rcpt = {"mode": "zero_leak", "grain": kind, "principals": list(who), "row_policies": policies,
+            "column_redactions": col_red, "rules_spec": sorted(RECEIPT_RULES.keys()),
+            "zero_leak_invariant": RECEIPT_RULES["row_policies"]["invariant"]}
+    if k_info is not None:
+        rcpt["k_suppression"] = k_info
+    return rcpt
 
 
 def _read_cap(snap, p):
     return "ai_read" if snap.kind(p) == "agent" else "view"
 
 
-def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):
+def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True, where=None, order_by=None):
     """Rows of `kind` as principal p sees them. An agent acting for a person gets the intersection of both: the rows
-    both may see, each column at the stricter treatment of the two."""
+    both may see, each column at the stricter treatment of the two. Filter (`where`) and sort (`order_by`) operations
+    are gated by rows/cls-ops.csv so hidden, masked and aggregate-only columns cannot be probed by side channels."""
     snap = Rights(conn, known_at=at, on=on)
     who = [p] + ([on_behalf_of] if on_behalf_of else [])
     steps, out = [], {"rows": [], "columns": {}, "refused": None}
@@ -289,51 +412,95 @@ def read(conn, p, kind, obj, at, on=None, on_behalf_of=None, record=True):
         if not c["allowed"]:
             out["refused"] = "%s may not %s %s" % (w, _read_cap(snap, w), obj)
     if out["refused"] is None:
-        attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
+        attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")} | set(snap.schema_attrs(kind)))
         for a in attrs:
             ts = [snap.column(w, kind, a) for w in who]
             out["columns"][a] = max(ts, key=lambda t: RESTRICT[t["treatment"]])
         if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):
             out["refused"] = "every column is aggregate-only or hidden for %s: use aggregate()" % " and ".join(who)
             steps.append(("column rules", "col rows", "", "some column readable", "refused", out["refused"]))
+    if out["refused"] is None and where:
+        for w_attr, w_op, _w_arg in where:
+            wt = max((snap.column(w, kind, w_attr) for w in who), key=lambda t: RESTRICT[t["treatment"]])
+            pol = cls_policy(wt["treatment"], "where")
+            if pol["decision"] != "allow" or w_op not in PRED_OPS:
+                out["refused"] = "cannot filter %s (%s): %s" % (w_attr, wt["treatment"], pol["reason"] if w_op in PRED_OPS else "unknown operator")
+                steps.append(("filter gate", "cls-ops.csv", "", "where %s %s" % (w_attr, w_op), "refused", out["refused"]))
+                break
+    if out["refused"] is None and order_by:
+        o_attr = order_by[1:] if order_by.startswith("-") else order_by
+        if o_attr != "entity":
+            ot = max((snap.column(w, kind, o_attr) for w in who), key=lambda t: RESTRICT[t["treatment"]])
+            pol = cls_policy(ot["treatment"], "order_by")
+            if pol["decision"] != "allow":
+                out["refused"] = "cannot sort by %s (%s): %s" % (o_attr, ot["treatment"], pol["reason"])
+                steps.append(("sort gate", "cls-ops.csv", "", "order_by %s" % o_attr, "refused", out["refused"]))
     if out["refused"] is None:
+        min_hidden = int(snap.setting("mask_min_hidden") or 4)
+        present_attrs = {a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")}
         decisions = [snap.visible(w, kind) for w in who]
         for ent, row in sorted(snap.data.get(kind, {}).items()):
             if all(d[ent]["visible"] for d in decisions):
+                if where and not all(_eval_pred(row.get(wa), wo, wg) for wa, wo, wg in where):
+                    continue
                 shown = {"entity": ent}
                 for a, t in out["columns"].items():
+                    if a not in present_attrs and a not in row:
+                        continue
                     if t["treatment"] == "show":
                         shown[a] = row.get(a)
                     elif t["treatment"] == "mask":
-                        shown[a] = _mask(row.get(a))
+                        shown[a] = _mask(row.get(a), min_hidden=min_hidden, full=t["by"].startswith("derived:"))
                 out["rows"].append(shown)
+        if order_by:
+            desc = order_by.startswith("-")
+            o_attr = order_by[1:] if desc else order_by
+            out["rows"].sort(key=lambda x: _sort_key(x.get(o_attr)), reverse=desc)
         steps.append(("row rules", "rule rows", "", "visible to every principal in %s" % who, "pass", "%d rows" % len(out["rows"])))
         steps.append(("column rules", "col rows", "", "stricter treatment wins", "pass",
                       ";".join("%s=%s" % (a, t["treatment"]) for a, t in out["columns"].items())))
+    if snap.setting("redaction_receipt") == "zero_leak":
+        out["redaction_receipt"] = _redaction_receipt(snap, who, kind)
     if record:
-        run = "rights-read:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([who, obj, at, on]).encode()).hexdigest()[:10])
+        run = "rights-read:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([who, obj, at, on, where, order_by]).encode()).hexdigest()[:10])
         k._receipts(conn, run, steps)
         conn.commit()
         out["receipt"] = run
     return out
 
 
-def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
-    """Sum of `measure` and row count by `by`, over the rows p may see. Columns p may only aggregate are allowed here;
-    hidden ones are refused. Cells under min_cell are suppressed; if exactly one cell would be suppressed, the next
-    smallest goes too, so the total can't give it away (complementary suppression)."""
+def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True, on_behalf_of=None, where=None, having=None):
+    """Sum of `measure` and row count by `by`, over the rows p (and `on_behalf_of`) may see. Columns allowed only in
+    aggregates work here; hidden or masked ones are refused. Small cells under min_cell plus enough complementary
+    neighbours to bring the suppressed pool >= min_cell are suppressed; sub-threshold totals and parent-slice deltas
+    under min_cell suppress the grand total too; HAVING runs only over post-suppression visible cells."""
     snap = Rights(conn, known_at=at, on=on)
-    c = snap.can(p, _read_cap(snap, p), obj)
-    if not c["allowed"]:
-        return {"refused": "%s may not %s %s" % (p, _read_cap(snap, p), obj)}
+    who = [p] + ([on_behalf_of] if on_behalf_of else [])
+    for w in who:
+        c = snap.can(w, _read_cap(snap, w), obj)
+        if not c["allowed"]:
+            return {"refused": "%s may not %s %s" % (w, _read_cap(snap, w), obj)}
     for a in (measure, by):
-        t = snap.column(p, kind, a)["treatment"]
+        t = max((snap.column(w, kind, a) for w in who), key=lambda x: RESTRICT[x["treatment"]])["treatment"]
         if t in ("hide", "mask"):
-            return {"refused": "%s is %s for %s" % (a, "hidden" if t == "hide" else "masked", p)}
-    vis = snap.visible(p, kind)
-    cells = {}
+            return {"refused": "%s is %s for %s" % (a, "hidden" if t == "hide" else "masked", " and ".join(who))}
+    if where:
+        for w_attr, w_op, _w_arg in where:
+            wt = max((snap.column(w, kind, w_attr) for w in who), key=lambda x: RESTRICT[x["treatment"]])
+            pol = cls_policy(wt["treatment"], "where")
+            if pol["decision"] != "allow" or w_op not in PRED_OPS:
+                return {"refused": "cannot filter %s (%s): %s" % (w_attr, wt["treatment"], pol["reason"] if w_op in PRED_OPS else "unknown operator")}
+    if having:
+        for h_metric, h_op, _h_arg in having:
+            if h_metric not in ("sum", "rows") or h_op not in PRED_OPS:
+                return {"refused": "invalid having predicate (%s, %s)" % (h_metric, h_op)}
+    vis_maps = [snap.visible(w, kind) for w in who]
+    cells, parent_rows = {}, 0
     for ent, row in snap.data.get(kind, {}).items():
-        if vis[ent]["visible"]:
+        if all(vm[ent]["visible"] for vm in vis_maps):
+            parent_rows += 1
+            if where and not all(_eval_pred(row.get(wa), wo, wg) for wa, wo, wg in where):
+                continue
             g = cells.setdefault(row.get(by), {"rows": 0, "sum": 0.0})
             g["rows"] += 1
             g["sum"] += float(row.get(measure) or 0)
@@ -342,15 +509,35 @@ def aggregate(conn, p, kind, measure, by, obj, at, on=None, record=True):
     if len(small) == 1 and len(cells) > 1:
         rest = sorted((v["rows"], g) for g, v in cells.items() if g not in small)
         small.append(rest[0][1])
+    while len(small) >= 2 and sum(cells[g]["rows"] for g in small) < n:
+        rest = sorted((v["rows"], g) for g, v in cells.items() if g not in small)
+        if not rest:
+            break
+        small.append(rest[0][1])
     total_rows = sum(v["rows"] for v in cells.values())
-    out = {"cells": {}, "suppressed": sorted(small), "min_cell": n,
-           "total": {"rows": total_rows, "sum": round(sum(v["sum"] for v in cells.values()), 2)}}
+    slice_diff_leak = bool(where) and snap.setting("complementary_slice_guard") == "yes" and 0 < (parent_rows - total_rows) < n
+    if slice_diff_leak and not small and cells:
+        small.append(sorted((v["rows"], g) for g, v in cells.items())[0][1])
+    total_suppressed = (total_rows < n) or slice_diff_leak
+    total_val = None if total_suppressed else {"rows": total_rows, "sum": round(sum(v["sum"] for v in cells.values()), 2)}
+    out = {"cells": {}, "suppressed": sorted(small), "min_cell": n, "total": total_val}
     for g, v in sorted(cells.items()):
-        out["cells"][g] = None if g in small else {"rows": v["rows"], "sum": round(v["sum"], 2)}
+        if g in small:
+            out["cells"][g] = None
+        else:
+            cell_obj = {"rows": v["rows"], "sum": round(v["sum"], 2)}
+            if not having or all(_eval_pred(cell_obj[hm], ho, hg) for hm, ho, hg in having):
+                out["cells"][g] = cell_obj
+    if snap.setting("redaction_receipt") == "zero_leak":
+        uniform_msg = "suppressed under k-anonymity pool (min_cell=%d with complementary protection)" % n
+        k_info = {"policy": "setting:complementary_slice_guard" if slice_diff_leak else "setting:min_cell",
+                  "grain": by, "min_cell": n, "total_suppressed": total_suppressed,
+                  "cells": {str(g): uniform_msg for g in sorted(small)}}
+        out["redaction_receipt"] = _redaction_receipt(snap, who, kind, k_info=k_info)
     if record:
-        run = "rights-agg:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([measure, by, obj, at, on]).encode()).hexdigest()[:10])
+        run = "rights-agg:%s:%s:%s" % (p, kind, hashlib.sha256(json.dumps([who, measure, by, obj, at, on, where, having]).encode()).hexdigest()[:10])
         k._receipts(conn, run, [("aggregate", "rule rows, col rows", "", "min cell %d, complementary" % n, "pass",
-                                 "suppressed %s" % ",".join(map(str, small)))])
+                                 "suppressed %s" % ",".join(map(str, sorted(small))))])
         conn.commit()
         out["receipt"] = run
     return out
@@ -395,37 +582,58 @@ def native_entitlements(snap, kind):
                 closed.add(login)
                 vals = [("*", "*")] if eff == "deny" or snap.setting("untranslated_rule") == "deny_all" else []
                 eff = "deny"
-            out += [{"login": login, "key": a, "value": v, "effect": eff, "rule": rid} for a, v in vals]
+            dim = r.get("dimension") or ""
+            null_deny = eff == "deny" and snap.setting("null_deny_attr") == "deny"
+            if eff == "allow" and not vals:
+                out.append({"login": login, "key": "__none__", "value": "__none__", "effect": "allow", "rule": rid,
+                            "dimension": dim, "null_deny": False})
+            out += [{"login": login, "key": a, "value": v, "effect": eff, "rule": rid,
+                     "dimension": dim, "null_deny": null_deny} for a, v in vals]
     return out, sorted(closed)
 
 
 def simulate_native(table, login, row):
     """What the exported filter does, written independently of Rights: the twin we test the export against."""
     mine = [t for t in table if t["login"] == login]
-    hit = lambda t: t["key"] == "*" or row.get(t["key"]) == t["value"]  # noqa: E731
-    return any(hit(t) for t in mine if t["effect"] == "allow") and not any(hit(t) for t in mine if t["effect"] == "deny")
+    hit = lambda t: t["key"] == "*" or (t["key"] != "__none__" and row.get(t["key"]) == t["value"])  # noqa: E731
+    deny_hit = lambda t: hit(t) or (t.get("null_deny") and t["key"] not in ("*", "__none__") and row.get(t["key"]) in (None, ""))  # noqa: E731
+    allows_by_dim = {}
+    for t in mine:
+        if t["effect"] == "allow":
+            allows_by_dim.setdefault(t.get("dimension", ""), []).append(t)
+    if not allows_by_dim:
+        return False
+    return all(any(hit(t) for t in grp) for grp in allows_by_dim.values()) and not any(deny_hit(t) for t in mine if t["effect"] == "deny")
 
 
 def _dax_str(s):
     return '"%s"' % str(s).replace('"', '""')
 
 
-def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
+def write_powerbi(conn, kind, table_name, out_dir, at, columns=None, id_col="id"):
     """A Power BI role per column profile (OLS can't vary per user inside one role), all sharing one dynamic RLS
     filter over the Entitlements table. Masks and aggregate-only columns have no native form: they go over as hidden
-    (stricter), and the receipt says so."""
+    (stricter), and the receipt says so. When a role's OLS hides a column referenced by the dynamic RLS filter (RK-5),
+    that role automatically switches to pre-flattened primary-key entitlements on `id_col` so DAX never touches an
+    OLS-hidden column."""
     snap = Rights(conn, known_at=at)
     table, closed = native_entitlements(snap, kind)
+    export_table = list(table)
     os.makedirs(os.path.join(out_dir, "roles"), exist_ok=True)
-    keys = sorted({t["key"] for t in table if t["key"] != "*"})
+    keys = sorted({t["key"] for t in table if t["key"] not in ("*", "__none__")})
     columns = columns or {a: a.split(".", 1)[1] for a in keys}
     test = " || ".join(['Entitlements[Key] = "*"'] + ['(Entitlements[Key] = %s && Entitlements[Value] = %s[%s])'
                                                       % (_dax_str(a), table_name, columns.get(a, a.split(".", 1)[-1])) for a in keys])
     dax = ("VAR u = USERPRINCIPALNAME()\n\t\t\tVAR mine = FILTER(Entitlements, Entitlements[Login] = u)\n\t\t\tRETURN\n"
            "\t\t\t\tNOT ISEMPTY(FILTER(mine, Entitlements[Effect] = \"allow\" && (%s)))\n"
            "\t\t\t\t&& ISEMPTY(FILTER(mine, Entitlements[Effect] = \"deny\" && (%s)))") % (test, test)
+    id_test = '(Entitlements[Key] = %s && Entitlements[Value] = %s[%s])' % (_dax_str(id_col), table_name, id_col)
+    id_dax = ("VAR u = USERPRINCIPALNAME()\n\t\t\tVAR mine = FILTER(Entitlements, Entitlements[Login] = u)\n\t\t\tRETURN\n"
+              "\t\t\t\tNOT ISEMPTY(FILTER(mine, Entitlements[Effect] = \"allow\" && (%s)))\n"
+              "\t\t\t\t&& ISEMPTY(FILTER(mine, Entitlements[Effect] = \"deny\" && (%s)))") % (id_test, id_test)
     attrs = sorted({a for row in snap.data.get(kind, {}).values() for a in row if not a.startswith("_")})
-    profiles, receipt = {}, {"native": [], "stricter": [], "closed": closed, "roles": {}}
+    login_to_p = {(snap.ents.get(p) or {}).get("login"): p for p in snap.principals() if (snap.ents.get(p) or {}).get("login")}
+    profiles, receipt = {}, {"native": [], "stricter": [], "closed": closed, "roles": {}, "ols_rls_mitigated": []}
     for p in snap.principals():
         login = (snap.ents.get(p) or {}).get("login")
         if not login:
@@ -435,7 +643,17 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
     for i, (prof, logins) in enumerate(sorted(profiles.items(), key=lambda x: x[1])):
         name = "DERPYBase rights %d" % (i + 1)
         hidden = [a for a, t in prof if t != "show"]
-        lines = ["role '%s'" % name, "\tmodelPermission: read", "", "\ttablePermission %s =" % table_name, "\t\t\t" + dax]
+        conflict = sorted(set(keys) & set(hidden))
+        role_dax = id_dax if conflict else dax
+        if conflict:
+            receipt["ols_rls_mitigated"].append({"role": name, "avoided_hidden_keys": conflict, "via": id_col})
+            for lg in logins:
+                pr = login_to_p[lg]
+                for ent_id, dec in sorted(snap.visible(pr, kind).items()):
+                    if dec["visible"]:
+                        export_table.append({"login": lg, "key": id_col, "value": ent_id, "effect": "allow",
+                                             "rule": ",".join(dec["allowed_by"]) or "ols-safe"})
+        lines = ["role '%s'" % name, "\tmodelPermission: read", "", "\ttablePermission %s =" % table_name, "\t\t\t" + role_dax]
         for a in hidden:
             lines += ["", "\t\tcolumnPermission %s" % columns.get(a, a.split(".", 1)[-1]), "\t\t\tmetadataPermission: none"]
         lines += ["", "\ttablePermission Entitlements = Entitlements[Login] = USERPRINCIPALNAME()", ""]
@@ -445,7 +663,7 @@ def write_powerbi(conn, kind, table_name, out_dir, at, columns=None):
         for a, t in prof:
             (receipt["native"] if t in ("show", "hide") else receipt["stricter"]).append(
                 {"role": name, "column": a, "ours": t, "power_bi": "visible" if t == "show" else "hidden (OLS)"})
-    _write_table(out_dir, table)
+    _write_table(out_dir, export_table)
     with open(os.path.join(out_dir, "receipt-powerbi.json"), "w", encoding="utf-8") as f:
         json.dump(receipt, f, indent=1, sort_keys=True)
     return receipt

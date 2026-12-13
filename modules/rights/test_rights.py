@@ -12,6 +12,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import rights as r  # noqa: E402
+from test_pentest import PentestRightsSuite  # noqa: E402
 
 k = r.k
 NOW = "2026-12-12T06:00Z"
@@ -34,7 +35,7 @@ def claims(where):
     return {e for e, d in data.items() if where(d)}
 
 
-class Rights(unittest.TestCase):
+class Rights(PentestRightsSuite):
     def setUp(self):
         self.c = r.demo()
 
@@ -357,6 +358,13 @@ class Rights(unittest.TestCase):
             if row["status"] in ("meets", "beyond"):
                 self.assertIn(row["test"], names, row["id"])
                 self.assertTrue(re.match(r"https://", row["source"]), row["id"])
+        vectors = r.read_csv("pentest-vectors.csv")
+        self.assertEqual(len(vectors), 18)
+        for v in vectors:
+            self.assertIn(v["test"], names, v["id"])
+
+
+del PentestRightsSuite
 
 
 if __name__ == "__main__":

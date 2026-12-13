@@ -40,6 +40,12 @@ M = [
  ('denies.append(rid)   # a rule we couldn', 'allows.append(rid)   # a rule we couldn'),
  ('if not any(t["treatment"] in ("show", "mask") for t in out["columns"].values()):', 'if False:'),
  ('for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at, valid_on=on):', 'for (e, a, v, appr, _o, vf, vt, _l) in k.believed(conn, known_at):'),
+ ('return "••••" if (full or len(s) - 2 < min_hidden) else "•••" + s[-2:]', 'return "•••" + s[-2:]'),
+ ('while len(small) >= 2 and sum(cells[g]["rows"] for g in small) < n:', 'while False:'),
+ ('total_suppressed = (total_rows < n) or slice_diff_leak', 'total_suppressed = False'),
+ ('elif eff == "deny" and self.setting("null_deny_attr") == "deny"', 'elif False'),
+ ('if ok and dim_allows:\n            ok = all(dim_allows.values())', 'if ok and dim_allows:\n            ok = any(dim_allows.values())'),
+ ('if pol["decision"] != "allow" or w_op not in PRED_OPS:\n                out["refused"]', 'if False:\n                out["refused"]'),
 ]
 caught = 0
 for old, new in M:

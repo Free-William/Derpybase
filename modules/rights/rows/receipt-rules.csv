@@ -1,0 +1,4 @@
+section,source_kind,include_when,expose_fields,forbid_fields,invariant
+row_policies,rule,rule applies to principal on kind,rule|effect|dimension|grain|attr|op|scope|why,matched_rows|hidden_rows|hidden_sum,receipt depends only on policy snapshot and principal entitlements never on hidden data rows
+column_redactions,col_and_derived,effective treatment != show,attr|treatment|by,raw_values|distinct_count,receipt depends only on dictionary schema attributes and policy lineage never on cell values
+k_suppression,setting:min_cell,any cell or total suppressed,policy|grain|min_cell|cells|total_suppressed,cell_row_count|cell_sum|is_primary_vs_complementary,every suppressed cell receives an identical reason string regardless of whether its count was < min_cell or >= min_cell

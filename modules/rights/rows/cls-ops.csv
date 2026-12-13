@@ -1,0 +1,25 @@
+treatment,operation,decision,reason
+show,project,allow,shown verbatim
+show,where,allow,shown column may be filtered
+show,order_by,allow,shown column may be sorted
+show,group_by,allow,shown column may group aggregates
+show,measure,allow,shown column may be aggregated
+show,having,allow,post-suppression cell may be filtered
+mask,project,mask,masked to hide short and leading characters
+mask,where,refuse,filtering a masked column opens a binary-search oracle
+mask,order_by,refuse,sorting a masked column leaks relative order of unmasked values
+mask,group_by,refuse,grouping by a masked column isolates distinct unmasked values
+mask,measure,refuse,aggregating a masked column leaks numeric magnitude
+mask,having,refuse,having on a masked column leaks unmasked values
+aggregate_only,project,refuse,aggregate-only column cannot be read at row grain
+aggregate_only,where,refuse,filtering an aggregate-only column before aggregation opens a threshold oracle
+aggregate_only,order_by,refuse,sorting by an aggregate-only column leaks row-level rank order
+aggregate_only,group_by,allow,aggregate-only column may group cells subject to min_cell suppression
+aggregate_only,measure,allow,aggregate-only column may be summed subject to min_cell suppression
+aggregate_only,having,allow,post-suppression aggregate cells above min_cell may be filtered
+hide,project,refuse,hidden column is omitted from row reads
+hide,where,refuse,filtering a hidden column opens a predicate side-channel oracle
+hide,order_by,refuse,sorting by a hidden column leaks hidden values via row permutation
+hide,group_by,refuse,hidden column cannot group aggregates
+hide,measure,refuse,hidden column cannot be aggregated
+hide,having,refuse,hidden column cannot be tested in having

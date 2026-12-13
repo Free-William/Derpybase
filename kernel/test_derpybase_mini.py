@@ -774,6 +774,113 @@ def test_store_v2():
         "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('store_key', 'authoritative')").fetchone()[0] == 2)
 
 
+# 24. Hostile hunt (P37, 2026-12-13), each claim reproduced by a second model family before this fix: the CLI's date
+#     and approval flags, type refusal inside a conflict, reading clocks, retries into a used batch, type approval,
+#     and engine holds in the retry check.
+def test_hostile_hunt_findings():
+    import os, subprocess, tempfile
+    here = os.path.dirname(os.path.abspath(db.__file__))
+    with tempfile.TemporaryDirectory() as tmp:
+        store = os.path.join(tmp, "h.sqlite")
+        conn = db.connect(store)
+        dictionary_batch(conn)
+        db.stage(conn, "b1", [row("1", "acct:1", "status", "OPEN", vf="2026-02-01", vt="2026-02-28"),
+                              row("2", "cust:birch", "customer_name", "Birch & Co", "ai", "inferred")])
+        db.admit(conn, "b1", "2026-01-02T00:00Z")
+        conn.close()
+
+        def cli(*args):
+            return subprocess.run([sys.executable, os.path.join(here, "derpybase_cli.py"), "--store", store] + list(args),
+                                  capture_output=True, text=True)
+        r = cli("show", "--valid-on", "2026-03-01")
+        check("OPENAI-HH-01: --valid-on without --at is a usage refusal, not an expired row (exit 2)",
+              r.returncode == 2 and "acct:1" not in r.stdout and "--at" in r.stderr, r.stdout + r.stderr)
+        r = cli("show", "--at", "2026-01-02T00:00Z", "--valid-on", "2026-03-01")
+        check("...control: with --at, the expired row is left out", r.returncode == 0 and "acct:1" not in r.stdout, r.stdout)
+        r = cli("show", "--at", "2026-01-02T00:00Z", "--valid-on", "2026-02-28")
+        check("...control: its last valid day still shows it", r.returncode == 0 and "acct:1" in r.stdout, r.stdout)
+        r = cli("show", "--approved", "--at", "2026-01-02T00:00Z")
+        check("GEMINI-HH-01: --approved holds at a recorded time too: a proposed-only name refuses (exit 2)",
+              r.returncode == 2 and "Birch" not in r.stdout and "proposed" in r.stderr, r.stdout + r.stderr)
+
+    # GEMINI-HH-03: a wrong type on a key whose sources disagree refuses the unit; nothing commits around it
+    conn = fresh()
+    db.stage(conn, "h3", [row("1", "acct:1", "amount", "100"), row("2", "acct:1", "amount", "NOT_A_NUMBER", "erp"),
+                          row("3", "acct:2", "amount", "50")])
+    before = snapshot(conn)
+    err = refused(db.admit, conn, "h3", "2026-01-02T00:00Z")
+    check("GEMINI-HH-03: a wrong type inside a conflicted key refuses the whole unit",
+          err and "NOT_A_NUMBER" in err and snapshot(conn) == before, str(err))
+    db.stage(conn, "h3c", [row("1", "acct:1", "amount", "100"), row("2", "acct:1", "amount", "101", "erp"),
+                           row("3", "acct:2", "amount", "50")])
+    res = db.admit(conn, "h3c", "2026-01-02T00:00Z")
+    check("...control: two well-typed disagreeing values are still held, the unrelated row admitted",
+          (res["admitted"], res["held"]) == (1, 2), str(res))
+
+    # GEMINI-HH-04: reading clocks: a seconds time on a minutes store, and impossible times and dates
+    conn = fresh()
+    db.stage(conn, "h4", [row("1", "cust:oak", "customer_name", "Oak")])
+    db.admit(conn, "h4", "2026-01-02T00:00Z")
+    names = lambda t: [r[2] for r in db.believed(conn, t) if r[0] == "cust:oak"]
+    check("GEMINI-HH-04: a seconds time 30 s after admission still sees it on a minutes store",
+          names("2026-01-02T00:00:30Z") == ["Oak"] and [r[2] for r in db.as_of(conn, "2026-01-02T00:00:59Z")
+                                                        if r[0] == "cust:oak"] == ["Oak"], str(names("2026-01-02T00:00:30Z")))
+    check("...control: a second before it doesn't", names("2026-01-01T23:59:59Z") == [], str(names("2026-01-01T23:59:59Z")))
+    check("...an impossible valid date (30 February) refuses", refused(db.believed, conn, "2026-01-03T00:00Z", "2026-02-30"))
+    check("...and so does a recorded time that isn't UTC-shaped", refused(db.believed, conn, "2026-01-03 00:00"))
+
+    # GEMINI-HH-05: a hold retry into an already-admitted batch refuses before it stages anything
+    conn = fresh()
+    db.stage(conn, "h5", [row("1", "acct:1", "status", "PENDING")])
+    db.admit(conn, "h5", "2026-01-02T00:00Z")
+    db.decide(conn, "D-5", "term:status", "add PENDING", "pending is real", "owner", "2026-01-03T00:00Z")
+    intake = conn.execute("SELECT COUNT(*) FROM intake WHERE batch_id='h5'").fetchone()[0]
+    err = refused(db.retry_holds, conn, "h5", "2026-01-03T00:00Z", "D-5")
+    check("GEMINI-HH-05: a retry naming a used batch is refused and stages nothing", err and "already used" in err and
+          conn.execute("SELECT COUNT(*) FROM intake WHERE batch_id='h5'").fetchone()[0] == intake, str(err))
+    check("...so the original batch still replays as an identical retry",
+          db.admit(conn, "h5", "2026-01-02T00:00Z").get("note") == "already admitted (identical retry)")
+
+    # BEAST-DEC13-02: approving a proposed type rechecks values admitted while it waited
+    conn = fresh()
+    db.stage(conn, "p", [row("1", "term:amount", "type", "integer", "ai", "inferred")])
+    db.admit(conn, "p", "2026-01-02T00:00Z")
+    db.stage(conn, "d", [row("1", "acct:1", "amount", "12.50")])
+    db.admit(conn, "d", "2026-01-03T00:00Z")
+    err = refused(db.approve, conn, "term:amount", "owner", "D-T", "2026-01-04T00:00Z", "type")
+    t = db._term(conn, "amount")
+    check("BEAST-DEC13-02: approving integer over a stored 12.50 refuses; the old type and the proposal stay",
+          err and "12.50" in err and t["type"] == "decimal" and conn.execute(
+              "SELECT COUNT(*) FROM current WHERE entity='term:amount' AND attr='type' AND approval='proposed'").fetchone()[0] == 1
+          and not conn.execute("SELECT 1 FROM decisions WHERE decision_id='D-T'").fetchone(), str(err))
+    conn = fresh()
+    db.stage(conn, "p", [row("1", "term:amount", "type", "integer", "ai", "inferred")])
+    db.admit(conn, "p", "2026-01-02T00:00Z")
+    db.stage(conn, "d", [row("1", "acct:1", "amount", "12")])
+    db.admit(conn, "d", "2026-01-03T00:00Z")
+    check("...control: with only whole amounts stored, the approval succeeds",
+          not refused(db.approve, conn, "term:amount", "owner", "D-T", "2026-01-04T00:00Z", "type")
+          and db._term(conn, "amount")["type"] == "integer")
+
+    # BEAST-DEC13-03: an identical retry restates the engine's holds; a changed or missing hold is different input
+    conn = fresh()
+    hold = lambda v: [dict(source_row="1", entity="acct:1", attr="amount", value=v, source="app", origin="observed",
+                           valid_from=None, valid_to=None, code="HOLD-TRANSITION", reason="no rule allows it")]
+    db.admit(conn, "e1", "2026-01-02T00:00Z", engine_holds=hold("12"))
+    check("BEAST-DEC13-03: the same engine hold replays as an identical retry",
+          db.admit(conn, "e1", "2026-01-02T00:00Z", engine_holds=hold("12")).get("note") == "already admitted (identical retry)")
+    check("...a changed engine hold is refused as different input", refused(db.admit, conn, "e1", "2026-01-02T00:00Z",
+                                                                             engine_holds=hold("34")))
+    check("...and so is a missing one", refused(db.admit, conn, "e1", "2026-01-02T00:00Z"))
+    conn = fresh()
+    db.stage(conn, "plain", [row("1", "acct:1", "amount", "5")])
+    db.admit(conn, "plain", "2026-01-02T00:00Z")
+    check("...control: a batch with no engine holds keeps its earlier hash, so old receipts still match",
+          conn.execute("SELECT input_hash FROM admitted_batches WHERE batch_id='plain'").fetchone()[0] == db._input_hash(
+              conn.execute("SELECT row_id, source_row, entity, attr, value, source, origin, valid_from, valid_to FROM intake"
+                           " WHERE batch_id='plain' ORDER BY row_id").fetchall(), db.DEFAULT_POLICY))
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for t in tests:

@@ -6,7 +6,7 @@
 >
 > **If your tool has a small limit,** Parts 1 to 9 carry the essentials; Part 13, the full spec, is long.
 >
-> Generated 2026-12-13T06:46Z from commit `a6e8bb1a` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
+> Generated 2026-12-13T16:44Z from commit `5a956658` plus the working files listed below. Regenerated whenever its sources change; never edit this file by hand.
 
 ## Contents
 
@@ -48,7 +48,7 @@ b6ba57224bf508b707889dc1f6c33789a3a6ab429e0e523f07230b686442d1bb  field-notes/cl
 f12d4c057fccfbc476e43e4184aa69e4821822f16142b082b17d7109d5e47814  field-notes/chatgpt-codex.md
 2f5c1ec5d4bb524859114885ecd8c14d43fa0b7bb14dd9a7b0f88dacadb37030  field-notes/gemini-argon.md
 64045854ea4ec54e0d681c433da78f05de7459a1cb9820c8b9a79529327a4da9  kernel/README.md
-91f32e31d4bec363f4dd3acab8c7a6849d31ba7df82b962fdefe1dfd5da96f33  kernel/derpybase_mini.py
+b211a95fb9567887e8a9b9eb74dc2ddf6b9e716e46e91e61b93fa8f8366fb891  kernel/derpybase_mini.py
 2816c3d6f7125ec1191166191e3e54b16599abe5f7f7a24e4c70bc39226f7c40  kernel/demo_two_meanings.py
 08129e16ae4e3d42caf2b787787c6436bdd30e17162a8b65b29fdf4cdccf1eeb  starters/README.md
 93ec53dfc4df1c1b54216e2953eedc69eb97c87cbe9f329838cb0f01c558abb6  docs/09-where-it-can-go.md
@@ -2882,7 +2882,7 @@ def believed(conn, recorded_at, valid_on=None, require_approved=False):
         rows = [r for r in rows if r[3] == "approved" or (r[0], r[1], r[5]) not in have]
         pending = [r for r in rows if r[3] != "approved" and not r[0].startswith(("term:", "edge:"))]
         if pending:
-            raise Refusal(["%s.%s was %s at %s, and this view needs approved values" % (r[0], r[1], r[3], recorded_at)
+            raise Refusal(["%s.%s is %s (as of %s), and this view needs approved values" % (r[0], r[1], r[3], recorded_at)
                            for r in pending])
         rows = [r for r in rows if r[3] == "approved"]
     return rows

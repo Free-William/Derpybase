@@ -1,18 +1,27 @@
-key,action,label
-ArrowRight,next,Next tile
-ArrowDown,next,
-PageDown,next,
-" ",next,
-Enter,next,
-ArrowLeft,prev,Previous tile
-ArrowUp,prev,
-PageUp,prev,
-Backspace,prev,
-Home,first,First tile
-End,last,Last tile
-a,auto,Play or pause the story
-f,full,Full screen on or off
-b,blank,Blank the screen (press again to come back)
-e,export,Export menu
-?,help,These keys
-Escape,exit,Back to the dashboard
+key,action,label,dock,icon,tip
+ArrowLeft,prev,Previous tile,nav,◀,Previous tile (←)
+ArrowUp,prev,,,,
+PageUp,prev,,,,
+Backspace,prev,,,,
+ArrowRight,next,Next tile,nav,▶,Next tile (→ or Space)
+ArrowDown,next,,,,
+PageDown,next,,,,
+" ",next,,,,
+Enter,next,,,,
+Home,first,First tile,,,
+End,last,Last tile,,,
+g,grid,Slide overview grid,tool,⊞ Slides,Slide filmstrip & overview grid (G)
+p,predict,Predict before reveal,tool,🎯 Predict,Ask the class to predict before revealing the answer (P)
+b,blank,Classroom focus pause,tool,⏸ Focus,Calm classroom focus card — eyes up front (B)
+l,laser,Spotlight pointer,tool,◎ Pointer,Laser & spotlight pointer on the slide (L)
+-,zoomOut,Smaller text,zoom,A−,Smaller slide & chart text (-)
+=,zoomIn,Larger text for back of room,zoom,A+,Larger slide & chart text for back-of-room reading (+)
++,zoomIn,,,,
+0,zoomReset,Reset text zoom,,,
+n,notes,Speaker notes and pacing timer,tool,🗒 Notes,Speaker notes & classroom pacing timer (N)
+a,auto,Play or pause the story,tool,⏵ Auto,Play as a story: moves on by itself (A)
+m,sound,Slide sound chimes on or off,util,♪,Subtle slide chimes on or off — remembered (M)
+f,full,Full screen on or off,util,⛶ Full,Full screen (F)
+e,export,Export menu,menu,⇩ Export,"Export slides, PDF, handout or images (E)"
+?,help,These keys,util,?,Keyboard shortcuts (?)
+Escape,exit,Back to the dashboard,exit,✕ Esc,Back to the dashboard (Esc)

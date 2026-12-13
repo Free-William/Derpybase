@@ -825,3 +825,10 @@ at,by,item,attr,value
 2026-12-13T17:33:24Z,claude/community-views,fork:community-view/claude,result,Merged 12-12 (PR 196). 11 tests; route counts match PR 194; 1 of 4 process forecasts revealed by build time
 2026-12-13T17:33:24Z,claude/community-views,fork:community-view/claude,evidence,pr:196
 2026-12-13T17:33:24Z,claude/community-views,fork:community-view,note,"Reveal 12-13 17:30Z: two versions (Claude, Antigravity on DERPY). Both blind builders independently chose a constellation of the seven homes round the Green with orbiting agents. Antigravity adds a 7x4 voice matrix, roster+workflow lens, emblems per home, live in-page seal checks and trials/reuses rows. No seal from ChatGPT, Codex, Antigravity on BEAST or the voices by the reveal"
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,label,"Combined: Homes and agents + Antigravity's Village Atlas (emblems, How work flows lens from bridges.csv, Who speaks where matrix, Roster and workflows panel, Antigravity's sealed forecast/trial/reuse rows read as-is)"
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,depth,built
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,result,13 tests; studio page 318/318; core-line clean; Atlas seals verified by S9
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view,chose,combined
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view,why,Will 12-13 17:58Z: combine away. Neither version alone had both the sealed process trees and the matrix/workflow lenses; Antigravity credited on every piece taken
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view,status,chosen
+2026-12-13T18:08:15Z,claude/community-views,fork:community-view/combined,verdict,chosen
